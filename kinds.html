@@ -44,15 +44,21 @@ main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;paddin
 main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
 main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-p.kindsw{margin:0 0 .5rem;color:var(--mute)}p.kindsw strong{color:var(--fg)}
+div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
+div.kindch>span[id]{position:absolute}
+div.kindch label{font-size:1.25rem;font-weight:650}
+div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;background:var(--code);
+border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
+div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
+div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
 .onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
 </style></head>
-<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html" class=on>Results</a><a href="compare.html">Compare</a><a href="method.html">Method</a><a href="reproduce.html">Reproduce</a><a href="repeats.html">Repeats</a><a href="findings.html">Findings</a><a href="reports.html">Reports</a></nav></header>
-<main><h1 id="results">Results</h1>
+<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html" data-nav="kinds" class=on>Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></nav></header>
+<main><div class="kindch"><span id="ring-buffers"></span><span id="crc"></span><span id="pools"></span><span id="timers"></span><span id="all"></span><label for="kind-select">Kind of library:</label><select id="kind-select" hidden><option value="ring-buffers" selected>Ring buffers</option><option value="crc">CRC calculation</option><option value="pools">Memory pools</option><option value="timers">Software timers</option><option value="all">All kinds</option></select><ul id="kind-links" aria-label="Kind of library"><li><a href="#embedded-ring-buffers">Ring buffers</a></li><li><a href="#crc-calculation">CRC calculation</a></li><li><a href="#fixed-block-memory-pools">Memory pools</a></li><li><a href="#software-timers">Software timers</a></li><li><strong aria-current="page">All kinds</strong></li></ul></div><h1 id="results">Results</h1>
 <p>Four kinds of library are tested so far. Each has its own results, method
 and records; the numbers of one kind are not compared with another's.
 The kinds are in the order they were added.</p>
-<h2 id="embedded-ring-buffers">Embedded ring buffers</h2>
+<section class="kindblock" data-kind="ring-buffers"><h2 id="embedded-ring-buffers">Embedded ring buffers</h2>
 <ul>
 <li><strong>What is measured:</strong> cycles per push and pop and per block, code size, an
     interrupt stress test in which a deliberately broken buffer must be
@@ -64,8 +70,8 @@ The kinds are in the order they were added.</p>
 <li><strong>Comparison page:</strong> <a href="compare.html">Compare</a></li>
 <li><strong>Records:</strong> <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a></li>
 <li><strong>How to repeat:</strong> <a href="reproduce.html">Reproduce</a></li>
-</ul>
-<h2 id="crc-calculation">CRC calculation</h2>
+</ul></section>
+<section class="kindblock" data-kind="crc"><h2 id="crc-calculation">CRC calculation</h2>
 <ul>
 <li><strong>What is measured:</strong> cycles of one call that computes a CRC, for messages
     of 1 to 1024 bytes, with the cache off and on, and the bytes of flash and
@@ -80,8 +86,8 @@ The kinds are in the order they were added.</p>
 <li><strong>Comparison page:</strong> <a href="compare-crc.html">Compare</a></li>
 <li><strong>Records:</strong> <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/crc</code></a></li>
 <li><strong>How to repeat:</strong> <a href="reproduce.html#the-crc-records">Reproduce, "The CRC records"</a></li>
-</ul>
-<h2 id="fixed-block-memory-pools">Fixed-block memory pools</h2>
+</ul></section>
+<section class="kindblock" data-kind="pools"><h2 id="fixed-block-memory-pools">Fixed-block memory pools</h2>
 <ul>
 <li><strong>What is measured:</strong> cycles of alloc and free of one block size (32
     blocks of 32 bytes) in six scenarios and of creating the pool, with the
@@ -96,8 +102,8 @@ The kinds are in the order they were added.</p>
 <li><strong>Comparison page:</strong> <a href="compare-pools.html">Compare</a></li>
 <li><strong>Records:</strong> <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a></li>
 <li><strong>How to repeat:</strong> <a href="reproduce.html#the-pools-records">Reproduce, "The pools records"</a></li>
-</ul>
-<h2 id="software-timers">Software timers</h2>
+</ul></section>
+<section class="kindblock" data-kind="timers"><h2 id="software-timers">Software timers</h2>
 <ul>
 <li><strong>What is checked:</strong> whether a library that keeps many one-shot alarms
     on one hardware timer keeps its documented promises when an interrupt
@@ -113,10 +119,29 @@ The kinds are in the order they were added.</p>
 <li><strong>Comparison page:</strong> <a href="compare-timers.html">Compare</a></li>
 <li><strong>Records:</strong> <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/timers-isr</code></a></li>
 <li><strong>How to repeat:</strong> <a href="reproduce.html#the-timers-records">Reproduce, "The timers records"</a></li>
-</ul>
+</ul></section>
 <p>The counts are written from the data by
 <a href="https://github.com/verified-libs/verified-libs/blob/main/site/kinds_page.py"><code>site/kinds_page.py</code></a>; the site is not built if this
-page and the data disagree.</p></main>
+page and the data disagree.</p><script>(function () {
+  var K = {"ring-buffers": {"compare": "compare.html", "method": "method.html"}, "crc": {"compare": "compare-crc.html", "method": "method-crc.html"}, "pools": {"compare": "compare-pools.html", "method": "method-pools.html"}, "timers": {"compare": "compare-timers.html", "method": "method-timers.html"}}, s = document.getElementById("kind-select"), l = document.getElementById("kind-links");
+  var blocks = document.querySelectorAll("section.kindblock"), nav = {}, site = {};
+  ["compare", "method"].forEach(function (n) {
+    nav[n] = document.querySelector('nav a[data-nav="' + n + '"]'); site[n] = nav[n].getAttribute("href");
+  });
+  // the kind of the address: a kind's key, all (every block), or the first kind when there is none
+  function chosen() { var h = location.hash.slice(1); return K.hasOwnProperty(h) || h === "all" ? h : "ring-buffers"; }
+  function show(k) {
+    s.value = k;
+    for (var i = 0; i < blocks.length; i++) blocks[i].hidden = k !== "all" && blocks[i].getAttribute("data-kind") !== k;
+    for (var n in nav) nav[n].setAttribute("href", k !== "all" ? K[k][n] : site[n]);
+  }
+  s.hidden = false; l.hidden = true;
+  s.addEventListener("change", function () { history.pushState(null, "", "#" + s.value); show(s.value); });
+  window.addEventListener("popstate", function () { show(chosen()); });     // the back and forward buttons
+  window.addEventListener("hashchange", function () { show(chosen()); });   // an address typed or followed
+  window.addEventListener("pageshow", function () { show(chosen()); });
+  show(chosen());
+})();</script></main>
 <footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
 <script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

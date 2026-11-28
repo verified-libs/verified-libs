@@ -44,11 +44,22 @@ main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;paddin
 main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
 main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-p.kindsw{margin:0 0 .5rem;color:var(--mute)}p.kindsw strong{color:var(--fg)}
+div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
+div.kindch>span[id]{position:absolute}
+div.kindch label{font-size:1.25rem;font-weight:650}
+div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;background:var(--code);
+border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
+div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
+div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
 .onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
 </style></head>
-<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html">Results</a><a href="compare.html" class=on>Compare</a><a href="method.html">Method</a><a href="reproduce.html">Reproduce</a><a href="repeats.html">Repeats</a><a href="findings.html">Findings</a><a href="reports.html">Reports</a></nav></header>
-<main><p class="kindsw">Kind: <strong>Ring buffers</strong> | <a href="compare-crc.html">CRC</a> | <a href="compare-pools.html">Memory pools</a> | <a href="compare-timers.html">Software timers</a></p>
+<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html#ring-buffers" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare" class=on>Compare</a><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></nav></header>
+<main><div class="kindch"><label for="kind-select">Kind of library:</label><select id="kind-select" hidden><option value="compare.html" selected>Ring buffers</option><option value="compare-crc.html">CRC calculation</option><option value="compare-pools.html">Memory pools</option><option value="compare-timers.html">Software timers</option></select><ul id="kind-links" aria-label="Kind of library"><li><strong aria-current="page">Ring buffers</strong></li><li><a href="compare-crc.html">CRC calculation</a></li><li><a href="compare-pools.html">Memory pools</a></li><li><a href="compare-timers.html">Software timers</a></li></ul></div><script>(function () {
+  var s = document.getElementById("kind-select"), l = document.getElementById("kind-links"), own = s.value;
+  s.hidden = false; l.hidden = true;
+  s.addEventListener("change", function () { if (s.value !== own) location.href = s.value; });
+  window.addEventListener("pageshow", function () { s.value = own; });   // back to this page: its own kind again
+})();</script>
 <h1>Compare embedded ring buffers by what matters to you</h1>
 <p>Pick a board, filter on hard requirements, and set weights for the speeds you care about.
 There is no ranking of ours: without weights the table is alphabetical, and any ranking is the
