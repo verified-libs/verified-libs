@@ -1,9 +1,6 @@
 # Results: embedded ring buffers
 
-The results of one of the three kinds of library so far; the others are CRC
-calculation and fixed-block memory pools ([all kinds](site/content/kinds.md),
-[CRC results](site/content/results-crc.md),
-[memory pool results](site/content/results-pools.md)).
+The results of one of the kinds of library ([all kinds](site/content/kinds.md)).
 
 Speed, interrupt stress tests, model checks and contract checks of the ring
 buffer libraries on six boards; every number comes from a record. Every

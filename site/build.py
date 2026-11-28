@@ -89,7 +89,13 @@ main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;paddin
 main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
 main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-p.kindsw{margin:0 0 .5rem;color:var(--mute)}p.kindsw strong{color:var(--fg)}
+div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
+div.kindch>span[id]{position:absolute}
+div.kindch label{font-size:1.25rem;font-weight:650}
+div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;background:var(--code);
+border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
+div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
+div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
 .onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
 """
 
@@ -166,10 +172,115 @@ FOLD_SCRIPT = """<script>(function () {
 """
 
 
+# The kinds of library and their pages: the one list a new kind is added to (name, its key in the overview's
+# address, comparison, results and method page). It gives:
+#   - the kind chooser at the top of every comparison page and every method page: one labelled select in larger
+#     type, the page's own kind chosen; choosing another goes to that kind's page of the same set. Without script
+#     the select stays hidden and the same pages are a plain list of links, the page's own kind not a link. On a
+#     comparison page the marker <!-- kind chooser --> in its content file says where it goes; on a method page it
+#     goes before the page's heading;
+#   - the same chooser at the top of the overview of all kinds (kinds.html, "Results" in the menu), where it
+#     chooses which kind's block the page shows: one kind (the first by default) or "All kinds" (the last entry,
+#     every block), in the address (kinds.html#timers, kinds.html#all), so it can be linked and holds over a reload
+#     and the back button. The page's opening lines show with any choice. The menu's "Compare" and "Method" go to
+#     the chosen kind's pages (with "All kinds", the site's). Without script every block shows and the list links
+#     to each block's heading. Every block's text stays in the page;
+#   - the menu of a kind's own pages (comparison, results, method): "Results" goes to the overview with that kind
+#     chosen, "Compare" and "Method" to that kind's pages; on the other pages the menu is NAV as it is.
+# Nothing is stored in the browser.
+KINDS = [("Ring buffers", "ring-buffers", "compare.html", "results.html", "method.html"),
+         ("CRC calculation", "crc", "compare-crc.html", "results-crc.html", "method-crc.html"),
+         ("Memory pools", "pools", "compare-pools.html", "results-pools.html", "method-pools.html"),
+         ("Software timers", "timers", "compare-timers.html", "results-timers.html", "method-timers.html")]
+COMPARE_KINDS = [(c, n) for n, _, c, _, _ in KINDS]
+METHOD_KINDS = [(m, n) for n, _, _, _, m in KINDS]
+OVERVIEW_ALL = ("all", "All kinds")
+# page -> {menu entry: that kind's page} for the menu of a kind's own pages
+KIND_NAV = {p: {"kinds": "kinds.html#" + k, "compare": c, "method": m} for _, k, c, r, m in KINDS for p in (c, r, m)}
+KIND_MARK = "<!-- kind chooser -->"
+KIND_SCRIPT = """<script>(function () {
+  var s = document.getElementById("kind-select"), l = document.getElementById("kind-links"), own = s.value;
+  s.hidden = false; l.hidden = true;
+  s.addEventListener("change", function () { if (s.value !== own) location.href = s.value; });
+  window.addEventListener("pageshow", function () { s.value = own; });   // back to this page: its own kind again
+})();</script>"""
+# The overview's chooser: which kind's block shows; the kind in the address; the menu's "Compare" and "Method".
+OVERVIEW_SCRIPT = """<script>(function () {
+  var K = __KIND_PAGES__, s = document.getElementById("kind-select"), l = document.getElementById("kind-links");
+  var blocks = document.querySelectorAll("section.kindblock"), nav = {}, site = {};
+  ["compare", "method"].forEach(function (n) {
+    nav[n] = document.querySelector('nav a[data-nav="' + n + '"]'); site[n] = nav[n].getAttribute("href");
+  });
+  // the kind of the address: a kind's key, all (every block), or the first kind when there is none
+  function chosen() { var h = location.hash.slice(1); return K.hasOwnProperty(h) || h === __ALL__ ? h : __FIRST__; }
+  function show(k) {
+    s.value = k;
+    for (var i = 0; i < blocks.length; i++) blocks[i].hidden = k !== __ALL__ && blocks[i].getAttribute("data-kind") !== k;
+    for (var n in nav) nav[n].setAttribute("href", k !== __ALL__ ? K[k][n] : site[n]);
+  }
+  s.hidden = false; l.hidden = true;
+  s.addEventListener("change", function () { history.pushState(null, "", "#" + s.value); show(s.value); });
+  window.addEventListener("popstate", function () { show(chosen()); });     // the back and forward buttons
+  window.addEventListener("hashchange", function () { show(chosen()); });   // an address typed or followed
+  window.addEventListener("pageshow", function () { show(chosen()); });
+  show(chosen());
+})();</script>""".replace("__KIND_PAGES__", json.dumps({k: {"compare": c, "method": m} for _, k, c, _, m in KINDS})) \
+    .replace("__ALL__", json.dumps(OVERVIEW_ALL[0])).replace("__FIRST__", json.dumps(KINDS[0][1]))
+
+
+def chooser_box(opts, links, anchors=""):
+    return (f'<div class="kindch">{anchors}<label for="kind-select">Kind of library:</label>'
+            f'<select id="kind-select" hidden>{opts}</select>'
+            f'<ul id="kind-links" aria-label="Kind of library">{links}</ul></div>')
+
+
+def kind_chooser(own, kinds=COMPARE_KINDS):
+    """the chooser on page own among kinds [(page, kind)] (the comparison or the method pages)"""
+    assert own in dict(kinds), f"{own} is not one of the pages of the kind chooser"
+    opts = "".join(f'<option value="{u}"{" selected" if u == own else ""}>{t}</option>' for u, t in kinds)
+    links = "".join(f'<li><strong aria-current="page">{t}</strong></li>' if u == own else f'<li><a href="{u}">{t}</a></li>'
+                    for u, t in kinds)
+    return chooser_box(opts, links) + KIND_SCRIPT
+
+
+def with_chooser(own, content):
+    assert content.count(KIND_MARK) == 1, f"{own}: the content must hold {KIND_MARK} once"
+    return content.replace(KIND_MARK, kind_chooser(own))
+
+
+def overview(body):
+    """the overview of all kinds (kinds.html, rendered): each kind's block (its heading and the list after it, found
+    by its link to the kind's comparison page) in a <section> of its own, and the chooser before the page's heading"""
+    heads = [m.start() for m in re.finditer(r"<h2[ >]", body)]
+    assert len(heads) == len(KINDS), f"kinds.html: {len(heads)} headings of kinds, KINDS has {len(KINDS)}"
+    ids, out, pos = {}, [], 0
+    for h in heads:
+        m = re.compile(r'<h2 id="([^"]+)">.*?</h2>\s*<ul>.*?</ul>', re.S).match(body, h)
+        assert m, "kinds.html: a kind's heading not followed by its list"
+        kind = [k for k in KINDS if f'href="{k[2]}"' in m.group(0)]
+        assert len(kind) == 1, f"kinds.html: the block under {m.group(1)} links to {len(kind)} comparison pages"
+        ids[kind[0][1]] = m.group(1)
+        out += [body[pos:h], f'<section class="kindblock" data-kind="{kind[0][1]}">{m.group(0)}</section>']
+        pos = m.end()
+    assert len(ids) == len(KINDS), "kinds.html: a kind has no block or two"
+    # the first kind selected (the script's default); without script every block shows, so the list's current
+    # entry is "All kinds"
+    opts = ("".join(f'<option value="{k}"{" selected" if i == 0 else ""}>{n}</option>' for i, (n, k, *_) in enumerate(KINDS))
+            + f'<option value="{OVERVIEW_ALL[0]}">{OVERVIEW_ALL[1]}</option>')
+    links = ("".join(f'<li><a href="#{ids[k]}">{n}</a></li>' for n, k, *_ in KINDS)
+             + f'<li><strong aria-current="page">{OVERVIEW_ALL[1]}</strong></li>')
+    # each address the chooser writes (kinds.html#timers, #all) names an anchor at the chooser itself: a link to it
+    # is a link to a place in the page, and the page opens at its top, the chooser in view
+    anchors = "".join(f'<span id="{k}"></span>' for k in [k for _, k, *_ in KINDS] + [OVERVIEW_ALL[0]])
+    return chooser_box(opts, links, anchors) + "".join(out) + body[pos:] + OVERVIEW_SCRIPT
+
+
 def page(slug, title, body, nav_on, desc="", listed=True):
     """One page. listed=False: a page that is not content (404.html): no address of its own, not for search engines."""
-    links = "".join(f'<a href="{s}.html"{" class=on" if s == nav_on else ""}>{t}</a>' for s, t in NAV[1:])
     name = slug if slug.endswith(".html") else slug + ".html"
+    href = KIND_NAV.get(name, {})   # on a kind's own pages the menu goes to that kind's pages
+    links = "".join(f'<a href="{href.get(s, s + ".html")}" data-nav="{s}"{" class=on" if s == nav_on else ""}>{t}</a>'
+                    for s, t in NAV[1:])
     full = title if title.startswith("verified-libs") else title + " - verified-libs"
     seo = (f'<meta name="description" content="{html.escape(desc)}">\n' if desc else "")
     if not listed:
@@ -412,7 +523,12 @@ def main():
                   "reproduce.html": "reproduce", "repeats.html": "repeats"}.get(
             dst, "reports" if dst.startswith("report-") else "findings")
         title = INDEX_TITLE if dst == "index.html" else title_of(text, dst)
-        pages[dst] = page(dst, title, render(text, src, c, pagemap), nav_on, DESCRIPTIONS.get(dst) or describe(text))
+        body = render(text, src, c, pagemap)
+        if dst == "kinds.html":   # the overview: a block per kind, the chooser of which shows
+            body = overview(body)
+        elif dst in dict(METHOD_KINDS):   # a method page: the chooser before its heading
+            body = kind_chooser(dst, METHOD_KINDS) + body
+        pages[dst] = page(dst, title, body, nav_on, DESCRIPTIONS.get(dst) or describe(text))
 
     rep = "".join(f'<li><a href="{pagemap["reports/" + r]}">{html.escape(title_of(open(os.path.join(ROOT, "reports", r)).read(), r))}</a> '
                   f'<span style="color:var(--mute)">({r[:10]})</span></li>' for r in reversed(reports))
@@ -432,7 +548,7 @@ def main():
     # below covers the data like any other page text.
     data = open(os.path.join(SITE, "data/libs.json")).read().replace("</", "<\\/")
     pages["compare.html"] = page("compare", "Compare embedded ring buffers", (
-        open(os.path.join(SITE, "content/compare.html")).read()
+        with_chooser("compare.html", open(os.path.join(SITE, "content/compare.html")).read())
         + f'<script type="application/json" id="libdata">{data}</script>'
         + f'<script>{open(os.path.join(SITE, "compare.js")).read()}</script>'), "compare",
         "Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, "
@@ -441,7 +557,7 @@ def main():
     # site/compare-crc.js, all inline, as for the ring buffers.
     cdata = open(os.path.join(SITE, "data/crc.json")).read().replace("</", "<\\/")
     pages["compare-crc.html"] = page("compare-crc", "Compare CRC calculation", (
-        open(os.path.join(SITE, "content/compare-crc.html")).read()
+        with_chooser("compare-crc.html", open(os.path.join(SITE, "content/compare-crc.html")).read())
         + f'<script type="application/json" id="crcdata">{cdata}</script>'
         + f'<script>{open(os.path.join(SITE, "compare-crc.js")).read()}</script>'), "compare",
         "Compare CRC calculation by CRC, board and message: libraries that compute a CRC in software and, on the "
@@ -452,7 +568,7 @@ def main():
     # site/compare-pools.js, all inline, as for the other kinds.
     pdata = open(os.path.join(SITE, "data/pools.json")).read().replace("</", "<\\/")
     pages["compare-pools.html"] = page("compare-pools", "Compare fixed-block memory pools", (
-        open(os.path.join(SITE, "content/compare-pools.html")).read()
+        with_chooser("compare-pools.html", open(os.path.join(SITE, "content/compare-pools.html")).read())
         + f'<script type="application/json" id="poolsdata">{pdata}</script>'
         + f'<script>{open(os.path.join(SITE, "compare-pools.js")).read()}</script>'), "compare",
         "Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc "
@@ -463,7 +579,7 @@ def main():
     # site/compare-timers.js, all inline, as for the other kinds.
     tdata = open(os.path.join(SITE, "data/timers.json")).read().replace("</", "<\\/")
     pages["compare-timers.html"] = page("compare-timers", "Compare software timers", (
-        open(os.path.join(SITE, "content/compare-timers.html")).read()
+        with_chooser("compare-timers.html", open(os.path.join(SITE, "content/compare-timers.html")).read())
         + f'<script type="application/json" id="timersdata">{tdata}</script>'
         + f'<script>{open(os.path.join(SITE, "compare-timers.js")).read()}</script>'), "compare",
         "Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each "

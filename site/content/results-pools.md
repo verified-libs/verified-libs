@@ -1,7 +1,6 @@
 # Results: fixed-block memory pools
 
-The results of one of the four kinds of library so far; the others are
-embedded ring buffers, CRC calculation and software timers ([all kinds](kinds.md)).
+The results of one of the kinds of library ([all kinds](kinds.md)).
 
 Cycles and bytes of fixed-block memory pools on six boards, alloc and free
 in six patterns, measured in one context; every number comes from a record.
