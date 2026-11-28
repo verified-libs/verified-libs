@@ -363,6 +363,51 @@ commit that can be rebuilt; your tree is not written to. It was run from such a
 tree on a Raspberry Pi Pico 2 on 2026-11-26 (quick level, one bundle that was
 already on the board, no flash write); its build step is tested
 (<code>lab/tools/test-pools-repeat-export.sh</code>).</p>
+<h2 id="the-timers-records">The timers records</h2>
+<p>The records of the software timers (<code>records/timers-isr/&lt;bundle&gt;/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and
+configuration; <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>) are the interrupt sweep of bundle 400. They are rebuilt and
+repeated with the kind's own tools. They need the toolchain image <code>verified-libs/toolchain:2026-11-13</code> and fetch
+the libraries at their pins (<code>kinds/timers/libs.lock</code>).</p>
+<p><strong>Rebuild, without a board.</strong></p>
+<pre><code class="language-sh">bash kinds/timers/bench/timersverify.sh records/timers-isr/400/stm32g474/*.json
+</code></pre>
+<p>For each record it builds the record's bundle for its board from the sources of the record's commit and
+compares the record's image: the bytes in flash (<code>image_sha256</code>) decide, and the image's address, the boot stub,
+the bundle's number and checksum, the toolchain and the libraries' pins must be the record's: <code>MATCH</code> or
+<code>DIFFERS</code>. In a tree without git history it takes the sources from the tree if the record's commit is in
+<code>EXPORTED_FROM</code> or in <code>SAME_SOURCES_TIMERS_ISR</code>.</p>
+<p><strong>Run it on your own board.</strong></p>
+<pre><code class="language-sh">kinds/timers/repeat.sh --check          # the tools, the image and the board
+kinds/timers/repeat.sh                  # quick: five images at 1 pending alarm, the cache off and on
+kinds/timers/repeat.sh --level full     # every image of the board, as our series
+kinds/timers/repeat.sh --board pico2    # choose the board when more than one is connected
+</code></pre>
+<p>It works as the pools kind's script:</p>
+<ul>
+<li>it builds bundle 400 of this tree;</li>
+<li>it reads the board's option registers without writing anything;</li>
+<li>it writes the bundle, and our boot stub if the board does not have it, and runs the images;</li>
+<li>it makes records of your runs and compares them with ours (<code>kinds/timers/bench/timerscompare.py</code>);</li>
+<li>it packs everything into one archive (below, "Send us your result").</li>
+</ul>
+<p><strong>What the comparison compares.</strong> Per configuration and scenario (S1, S2):</p>
+<ul>
+<li>the class each cell has (within or outside the library's documentation, ours, our control);</li>
+<li>the sweep (how many alarms were pending);</li>
+<li>every judged verdict: passed or a finding within a library's documentation and for our reference, caught or
+    not for our controls.</li>
+</ul>
+<p>It does not compare what was observed outside a library's documentation: the library promises nothing there,
+so an alarm lost in one run may not be lost in another. It shows both. Nor does it compare the trial counts
+or the longest wait of an interrupt, which depend on the board and the run.</p>
+<p><strong>Time and flash.</strong></p>
+<ul>
+<li>The quick level takes about a minute on five boards and about 40 minutes on the Raspberry Pi Pico 2.</li>
+<li>The full level takes what our series took on that board; the script prints it before it starts.</li>
+<li>On the Pico 2 the full level sweeps 1 pending alarm only, as our series there.</li>
+<li>Flash: at most two writes, the bundle (28 to 31 units of 4 KB) and our boot stub, each only if it is not on
+    the board already.</li>
+</ul>
 <h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
 <p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:
 a base image pinned by digest, Ubuntu packages from a dated snapshot, GenMC

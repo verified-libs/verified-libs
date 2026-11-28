@@ -1,0 +1,1783 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; no ranking.">
+<link rel="canonical" href="https://verified-libs.org/compare-timers.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Compare software timers - verified-libs">
+<meta property="og:description" content="Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; no ranking.">
+<meta property="og:url" content="https://verified-libs.org/compare-timers.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Compare software timers - verified-libs</title><style>
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
+nav{display:flex;gap:20px;align-items:baseline;padding:14px 16px;flex-wrap:wrap}
+nav .brand{font-weight:650;margin-right:auto;color:var(--fg)}nav a{color:var(--mute);text-decoration:none}
+nav a.on,nav a:hover{color:var(--acc)}main{padding:24px 16px 64px}
+h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:4px}
+a{color:var(--acc)}code{background:var(--code);padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);padding:12px;overflow-x:auto;border-radius:6px}pre code{padding:0}
+.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;white-space:nowrap}footer{max-width:1060px;margin:0 auto;padding:24px 16px;color:var(--mute);
+font-size:.85rem;border-top:1px solid var(--line)}
+form.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:1rem 0}
+form.cmp fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0;min-width:0}
+form.cmp legend{font-weight:600;padding:0 4px}form.cmp label{display:block;margin:4px 0}
+form.cmp label.w{display:grid;grid-template-columns:minmax(0,11rem) minmax(60px,1fr) 2ch;gap:8px;align-items:center}
+form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code);border:1px solid var(--line);
+border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
+form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
+table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
+.sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.sortb:hover,.sortb:focus-visible{color:var(--acc)}.sub{color:var(--mute);font-size:.82rem;font-weight:400}
+.tag{color:var(--mute);font-size:.82rem}.tag a{color:inherit}.warn{color:var(--bad)}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
+tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:600}
+main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
+main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
+main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+p.kindsw{margin:0 0 .5rem;color:var(--mute)}p.kindsw strong{color:var(--fg)}
+.onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
+</style></head>
+<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html">Results</a><a href="compare.html" class=on>Compare</a><a href="method.html">Method</a><a href="reproduce.html">Reproduce</a><a href="repeats.html">Repeats</a><a href="findings.html">Findings</a><a href="reports.html">Reports</a></nav></header>
+<main><p class="kindsw">Kind: <a href="compare.html">Ring buffers</a> | <a href="compare-crc.html">CRC</a> | <a href="compare-pools.html">Memory pools</a> | <strong>Software timers</strong></p>
+<h1>Compare software timers</h1>
+<p>What the interrupt sweep found or observed for each software-timer library on each board: S1, the timer
+interrupt runs the expiry while the main context starts or stops an alarm; S2, the interrupt starts or stops one.
+Each cell is in the class the library's own documentation gives it: within its documentation (passed, or a
+finding), outside it (only what was observed, never called failing), or our control (must be caught). There is no
+score and no ranking: the rows are in the order of the configuration list. The time is virtual, so nothing here
+says how accurate a timer is. All rows and how they were made:
+<a href="results-timers.html">Software timer results</a> and <a href="method-timers.html">Method</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
+<a href="results-timers.html">software timer results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<fieldset><legend>What to show</legend>
+<label>Board <select id="tm-board"></select></label>
+<label>Configuration (with "every board") <select id="tm-config"></select></label>
+</fieldset>
+<fieldset><legend>Filters</legend>
+<label>Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
+<label>Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="outside">outside its documentation</option><option value="ours">ours and our controls</option></select></label>
+<button type="button" id="tm-reset">Reset</button>
+</fieldset>
+</form>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw"><table id="cmp-table" class="cmp"></table></div>
+<p id="cmp-src" class="mute"></p>
+<p class="mute">The longest wait of an interrupt is shown where the configuration takes interrupts off as built:
+the largest time an interrupt waited during main's call less our reference without a lock in the same image,
+cache off / on, for these calls only. Instructions reached: the configuration's own instructions an interrupt
+landed on; for a row that runs its list or queue code with interrupts off it shows where an interrupt could land
+at all. What each library documents, point by point: <a href="results-timers.html#what-each-library-documents">results page</a>.</p>
+<script type="application/json" id="timersdata">{
+ "kind": "timers",
+ "series": "the interrupt sweep (S1, S2), bundle 400",
+ "boards": [
+  {
+   "name": "nRF5340 DK",
+   "desc": "nRF5340 DK, application core (Cortex-M33)",
+   "mhz": 64,
+   "n_max": 100,
+   "bundle": 400,
+   "preview": false
+  },
+  {
+   "name": "Raspberry Pi Pico 2 H",
+   "desc": "Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33)",
+   "mhz": 150,
+   "n_max": 1,
+   "bundle": 400,
+   "preview": false
+  },
+  {
+   "name": "NUCLEO-G474RE",
+   "desc": "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
+   "mhz": 170,
+   "n_max": 100,
+   "bundle": 400,
+   "preview": false
+  },
+  {
+   "name": "NUCLEO-H723ZG",
+   "desc": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
+   "mhz": 520,
+   "n_max": 100,
+   "bundle": 400,
+   "preview": false
+  },
+  {
+   "name": "NUCLEO-G0B1RE",
+   "desc": "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
+   "mhz": 64,
+   "n_max": 100,
+   "bundle": 400,
+   "preview": false
+  },
+  {
+   "name": "SAM D20 Xplained Pro",
+   "desc": "SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+)",
+   "mhz": 48,
+   "n_max": 100,
+   "bundle": 400,
+   "preview": false
+  }
+ ],
+ "configs": [
+  {
+   "adapter": "adapter_multitimer",
+   "name": "MultiTimer (C)",
+   "ours": false,
+   "masks": false
+  },
+  {
+   "adapter": "adapter_lwip",
+   "name": "lwIP timeouts, NO_SYS (C)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_riot_ztimer",
+   "name": "RIOT ztimer (C)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_zephyr",
+   "name": "Zephyr k_timer, timeout queue DLIST (C)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_zephyr_minheap",
+   "name": "Zephyr k_timer, timeout queue MINHEAP (C)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_nuttx",
+   "name": "NuttX watchdog timers (C)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_threadx",
+   "name": "ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_contiki",
+   "name": "Contiki-NG ctimer (C)",
+   "ours": false,
+   "masks": false
+  },
+  {
+   "adapter": "adapter_embassy",
+   "name": "embassy-time-queue-utils, generic queue (Rust)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_rtic",
+   "name": "rtic-time timer queue (Rust)",
+   "ours": false,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_ref_primask",
+   "name": "reference sorted list, interrupts off (ours; not a library)",
+   "ours": true,
+   "masks": true
+  },
+  {
+   "adapter": "adapter_ref",
+   "name": "reference sorted list, no lock (our control)",
+   "ours": true,
+   "masks": false
+  },
+  {
+   "adapter": "adapter_broken_unmask",
+   "name": "broken: interrupts on one store early (our control)",
+   "ours": true,
+   "masks": true
+  }
+ ],
+ "cells": {
+  "nRF5340 DK": {
+   "adapter_broken_unmask": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 2612 of 48068 trials (our control)"
+    },
+    "S2": {
+     "class": "na",
+     "text": "– (a control of S1's path only)"
+    },
+    "wait": "2294 / 1354",
+    "coverage": "29 of 180",
+    "record": "records/timers-isr/400/nrf5340/adapter_broken_unmask.json"
+   },
+   "adapter_contiki": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 25102 of 812770 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "138 of 700",
+    "record": "records/timers-isr/400/nrf5340/adapter_contiki.json"
+   },
+   "adapter_embassy": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 40821 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 120528 trials (outside its documentation)"
+    },
+    "wait": "6084 / 2779",
+    "coverage": "12 of 317",
+    "record": "records/timers-isr/400/nrf5340/adapter_embassy.json"
+   },
+   "adapter_lwip": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 3194 of 300990 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "97 / 37",
+    "coverage": "83 of 180",
+    "record": "records/timers-isr/400/nrf5340/adapter_lwip.json"
+   },
+   "adapter_multitimer": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 1522 of 151130 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "76 of 139",
+    "record": "records/timers-isr/400/nrf5340/adapter_multitimer.json"
+   },
+   "adapter_nuttx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 22023 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 134280 trials (within its documentation)"
+    },
+    "wait": "2953 / 1054",
+    "coverage": "46 of 228",
+    "record": "records/timers-isr/400/nrf5340/adapter_nuttx.json"
+   },
+   "adapter_ref": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 966 of 44002 trials (our control)"
+    },
+    "S2": {
+     "class": "control",
+     "text": "caught in 1660 of 265128 trials (our control)"
+    },
+    "wait": "–",
+    "coverage": "82 of 170",
+    "record": "records/timers-isr/400/nrf5340/adapter_ref.json"
+   },
+   "adapter_ref_primask": {
+    "S1": {
+     "class": "ours",
+     "text": "passed, 48126 trials (ours)"
+    },
+    "S2": {
+     "class": "ours",
+     "text": "passed, 289914 trials (ours)"
+    },
+    "wait": "2484 / 1359",
+    "coverage": "14 of 180",
+    "record": "records/timers-isr/400/nrf5340/adapter_ref_primask.json"
+   },
+   "adapter_riot_ztimer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 74450 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 445926 trials (outside its documentation)"
+    },
+    "wait": "3556 / 1297",
+    "coverage": "32 of 338",
+    "record": "records/timers-isr/400/nrf5340/adapter_riot_ztimer.json"
+   },
+   "adapter_rtic": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 34454 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 214188 trials (outside its documentation)"
+    },
+    "wait": "1153 / 675",
+    "coverage": "95 of 1420",
+    "record": "records/timers-isr/400/nrf5340/adapter_rtic.json"
+   },
+   "adapter_threadx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 28812 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 170370 trials (within its documentation)"
+    },
+    "wait": "226 / 73",
+    "coverage": "25 of 381",
+    "record": "records/timers-isr/400/nrf5340/adapter_threadx.json"
+   },
+   "adapter_zephyr": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 71376 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 435756 trials (outside its documentation)"
+    },
+    "wait": "3952 / 1968",
+    "coverage": "35 of 666",
+    "record": "records/timers-isr/400/nrf5340/adapter_zephyr.json"
+   },
+   "adapter_zephyr_minheap": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 67376 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 414604 trials (outside its documentation)"
+    },
+    "wait": "2210 / 946",
+    "coverage": "35 of 695",
+    "record": "records/timers-isr/400/nrf5340/adapter_zephyr_minheap.json"
+   }
+  },
+  "Raspberry Pi Pico 2 H": {
+   "adapter_broken_unmask": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 14934 of 65226 trials (our control)"
+    },
+    "S2": {
+     "class": "na",
+     "text": "– (a control of S1's path only)"
+    },
+    "wait": "2393 / 154",
+    "coverage": "31 of 180",
+    "record": "records/timers-isr/400/rp2350/adapter_broken_unmask.json"
+   },
+   "adapter_contiki": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 25110 of 436392 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "123 of 700",
+    "record": "records/timers-isr/400/rp2350/adapter_contiki.json"
+   },
+   "adapter_embassy": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 41913 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 120798 trials (outside its documentation)"
+    },
+    "wait": "11906 / 367",
+    "coverage": "12 of 317",
+    "record": "records/timers-isr/400/rp2350/adapter_embassy.json"
+   },
+   "adapter_lwip": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 11768 of 441636 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "1124 / 25",
+    "coverage": "80 of 180",
+    "record": "records/timers-isr/400/rp2350/adapter_lwip.json"
+   },
+   "adapter_multitimer": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 8678 of 150108 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "74 of 139",
+    "record": "records/timers-isr/400/rp2350/adapter_multitimer.json"
+   },
+   "adapter_nuttx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 43481 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 284532 trials (within its documentation)"
+    },
+    "wait": "5846 / 148",
+    "coverage": "46 of 228",
+    "record": "records/timers-isr/400/rp2350/adapter_nuttx.json"
+   },
+   "adapter_ref": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 5182 of 54594 trials (our control)"
+    },
+    "S2": {
+     "class": "control",
+     "text": "caught in 7718 of 357828 trials (our control)"
+    },
+    "wait": "–",
+    "coverage": "77 of 170",
+    "record": "records/timers-isr/400/rp2350/adapter_ref.json"
+   },
+   "adapter_ref_primask": {
+    "S1": {
+     "class": "ours",
+     "text": "passed, 65806 trials (ours)"
+    },
+    "S2": {
+     "class": "ours",
+     "text": "passed, 425232 trials (ours)"
+    },
+    "wait": "6541 / 160",
+    "coverage": "14 of 180",
+    "record": "records/timers-isr/400/rp2350/adapter_ref_primask.json"
+   },
+   "adapter_riot_ztimer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 131212 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 787824 trials (outside its documentation)"
+    },
+    "wait": "8743 / 232",
+    "coverage": "30 of 338",
+    "record": "records/timers-isr/400/rp2350/adapter_riot_ztimer.json"
+   },
+   "adapter_rtic": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 65404 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 420516 trials (outside its documentation)"
+    },
+    "wait": "1150 / 30",
+    "coverage": "95 of 1420",
+    "record": "records/timers-isr/400/rp2350/adapter_rtic.json"
+   },
+   "adapter_threadx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 76178 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 459720 trials (within its documentation)"
+    },
+    "wait": "2219 / 162",
+    "coverage": "25 of 381",
+    "record": "records/timers-isr/400/rp2350/adapter_threadx.json"
+   },
+   "adapter_zephyr": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 163466 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 1054356 trials (outside its documentation)"
+    },
+    "wait": "13392 / 359",
+    "coverage": "35 of 666",
+    "record": "records/timers-isr/400/rp2350/adapter_zephyr.json"
+   },
+   "adapter_zephyr_minheap": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 173536 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 1126470 trials (outside its documentation)"
+    },
+    "wait": "14914 / 401",
+    "coverage": "35 of 695",
+    "record": "records/timers-isr/400/rp2350/adapter_zephyr_minheap.json"
+   }
+  },
+  "SAM D20 Xplained Pro": {
+   "adapter_broken_unmask": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 2310 of 42796 trials (our control)"
+    },
+    "S2": {
+     "class": "na",
+     "text": "– (a control of S1's path only)"
+    },
+    "wait": "2005 / 1494",
+    "coverage": "42 of 222",
+    "record": "records/timers-isr/400/samd20/adapter_broken_unmask.json"
+   },
+   "adapter_contiki": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 20338 of 632364 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "162 of 807",
+    "record": "records/timers-isr/400/samd20/adapter_contiki.json"
+   },
+   "adapter_embassy": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 51453 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 152367 trials (outside its documentation)"
+    },
+    "wait": "7161 / 5384",
+    "coverage": "12 of 370",
+    "record": "records/timers-isr/400/samd20/adapter_embassy.json"
+   },
+   "adapter_lwip": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 3462 of 261348 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "60 / 53",
+    "coverage": "105 of 220",
+    "record": "records/timers-isr/400/samd20/adapter_lwip.json"
+   },
+   "adapter_multitimer": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 1077 of 142680 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "94 of 167",
+    "record": "records/timers-isr/400/samd20/adapter_multitimer.json"
+   },
+   "adapter_nuttx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 20949 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 127854 trials (within its documentation)"
+    },
+    "wait": "2704 / 1899",
+    "coverage": "62 of 305",
+    "record": "records/timers-isr/400/samd20/adapter_nuttx.json"
+   },
+   "adapter_ref": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 1014 of 39906 trials (our control)"
+    },
+    "S2": {
+     "class": "control",
+     "text": "caught in 2058 of 239976 trials (our control)"
+    },
+    "wait": "–",
+    "coverage": "116 of 209",
+    "record": "records/timers-isr/400/samd20/adapter_ref.json"
+   },
+   "adapter_ref_primask": {
+    "S1": {
+     "class": "ours",
+     "text": "passed, 42668 trials (ours)"
+    },
+    "S2": {
+     "class": "ours",
+     "text": "passed, 256560 trials (ours)"
+    },
+    "wait": "2015 / 1503",
+    "coverage": "22 of 220",
+    "record": "records/timers-isr/400/samd20/adapter_ref_primask.json"
+   },
+   "adapter_riot_ztimer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 64208 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 383868 trials (outside its documentation)"
+    },
+    "wait": "2285 / 1643",
+    "coverage": "35 of 350",
+    "record": "records/timers-isr/400/samd20/adapter_riot_ztimer.json"
+   },
+   "adapter_rtic": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 34786 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 214608 trials (outside its documentation)"
+    },
+    "wait": "1343 / 949",
+    "coverage": "104 of 1781",
+    "record": "records/timers-isr/400/samd20/adapter_rtic.json"
+   },
+   "adapter_threadx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 23694 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 140880 trials (within its documentation)"
+    },
+    "wait": "135 / 119",
+    "coverage": "31 of 489",
+    "record": "records/timers-isr/400/samd20/adapter_threadx.json"
+   },
+   "adapter_zephyr": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 67572 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 411648 trials (outside its documentation)"
+    },
+    "wait": "4092 / 3244",
+    "coverage": "49 of 930",
+    "record": "records/timers-isr/400/samd20/adapter_zephyr.json"
+   },
+   "adapter_zephyr_minheap": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 60420 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 371928 trials (outside its documentation)"
+    },
+    "wait": "1780 / 1550",
+    "coverage": "48 of 1006",
+    "record": "records/timers-isr/400/samd20/adapter_zephyr_minheap.json"
+   }
+  },
+  "NUCLEO-G0B1RE": {
+   "adapter_broken_unmask": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 2508 of 45438 trials (our control)"
+    },
+    "S2": {
+     "class": "na",
+     "text": "– (a control of S1's path only)"
+    },
+    "wait": "2122 / 1495",
+    "coverage": "42 of 222",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_broken_unmask.json"
+   },
+   "adapter_contiki": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 20330 of 670788 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "162 of 807",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_contiki.json"
+   },
+   "adapter_embassy": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 54522 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 161502 trials (outside its documentation)"
+    },
+    "wait": "7464 / 5753",
+    "coverage": "12 of 370",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_embassy.json"
+   },
+   "adapter_lwip": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 3370 of 280404 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "67 / 60",
+    "coverage": "105 of 220",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_lwip.json"
+   },
+   "adapter_multitimer": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 1038 of 149424 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "94 of 167",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_multitimer.json"
+   },
+   "adapter_nuttx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 22594 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 138048 trials (within its documentation)"
+    },
+    "wait": "2913 / 1896",
+    "coverage": "62 of 305",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_nuttx.json"
+   },
+   "adapter_ref": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 1032 of 42346 trials (our control)"
+    },
+    "S2": {
+     "class": "control",
+     "text": "caught in 1958 of 254652 trials (our control)"
+    },
+    "wait": "–",
+    "coverage": "116 of 209",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_ref.json"
+   },
+   "adapter_ref_primask": {
+    "S1": {
+     "class": "ours",
+     "text": "passed, 45404 trials (ours)"
+    },
+    "S2": {
+     "class": "ours",
+     "text": "passed, 272940 trials (ours)"
+    },
+    "wait": "2129 / 1503",
+    "coverage": "22 of 220",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_ref_primask.json"
+   },
+   "adapter_riot_ztimer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 69338 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 414540 trials (outside its documentation)"
+    },
+    "wait": "2351 / 1674",
+    "coverage": "35 of 350",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_riot_ztimer.json"
+   },
+   "adapter_rtic": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 36752 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 228048 trials (outside its documentation)"
+    },
+    "wait": "1350 / 945",
+    "coverage": "104 of 1781",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_rtic.json"
+   },
+   "adapter_threadx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 26282 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 156252 trials (within its documentation)"
+    },
+    "wait": "157 / 131",
+    "coverage": "31 of 489",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_threadx.json"
+   },
+   "adapter_zephyr": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 74342 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 453144 trials (outside its documentation)"
+    },
+    "wait": "4340 / 3569",
+    "coverage": "49 of 930",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_zephyr.json"
+   },
+   "adapter_zephyr_minheap": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 65586 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 403980 trials (outside its documentation)"
+    },
+    "wait": "1935 / 1605",
+    "coverage": "48 of 1006",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_zephyr_minheap.json"
+   }
+  },
+  "NUCLEO-G474RE": {
+   "adapter_broken_unmask": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 2298 of 43826 trials (our control)"
+    },
+    "S2": {
+     "class": "na",
+     "text": "– (a control of S1's path only)"
+    },
+    "wait": "2030 / 1367",
+    "coverage": "34 of 179",
+    "record": "records/timers-isr/400/stm32g474/adapter_broken_unmask.json"
+   },
+   "adapter_contiki": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 26242 of 727404 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "144 of 697",
+    "record": "records/timers-isr/400/stm32g474/adapter_contiki.json"
+   },
+   "adapter_embassy": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 41916 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 123651 trials (outside its documentation)"
+    },
+    "wait": "6020 / 3227",
+    "coverage": "11 of 317",
+    "record": "records/timers-isr/400/stm32g474/adapter_embassy.json"
+   },
+   "adapter_lwip": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 3420 of 288444 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "69 / 44",
+    "coverage": "87 of 181",
+    "record": "records/timers-isr/400/stm32g474/adapter_lwip.json"
+   },
+   "adapter_multitimer": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 1436 of 144840 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "71 of 134",
+    "record": "records/timers-isr/400/stm32g474/adapter_multitimer.json"
+   },
+   "adapter_nuttx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 21524 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 128622 trials (within its documentation)"
+    },
+    "wait": "2631 / 1301",
+    "coverage": "46 of 228",
+    "record": "records/timers-isr/400/stm32g474/adapter_nuttx.json"
+   },
+   "adapter_ref": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 1076 of 40960 trials (our control)"
+    },
+    "S2": {
+     "class": "control",
+     "text": "caught in 1640 of 244308 trials (our control)"
+    },
+    "wait": "–",
+    "coverage": "89 of 170",
+    "record": "records/timers-isr/400/stm32g474/adapter_ref.json"
+   },
+   "adapter_ref_primask": {
+    "S1": {
+     "class": "ours",
+     "text": "passed, 43494 trials (ours)"
+    },
+    "S2": {
+     "class": "ours",
+     "text": "passed, 259236 trials (ours)"
+    },
+    "wait": "1935 / 1377",
+    "coverage": "17 of 179",
+    "record": "records/timers-isr/400/stm32g474/adapter_ref_primask.json"
+   },
+   "adapter_riot_ztimer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 74360 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 441216 trials (outside its documentation)"
+    },
+    "wait": "3080 / 1652",
+    "coverage": "31 of 338",
+    "record": "records/timers-isr/400/stm32g474/adapter_riot_ztimer.json"
+   },
+   "adapter_rtic": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 37210 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 231444 trials (outside its documentation)"
+    },
+    "wait": "1199 / 825",
+    "coverage": "92 of 1415",
+    "record": "records/timers-isr/400/stm32g474/adapter_rtic.json"
+   },
+   "adapter_threadx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 28406 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 157776 trials (within its documentation)"
+    },
+    "wait": "197 / 122",
+    "coverage": "25 of 381",
+    "record": "records/timers-isr/400/stm32g474/adapter_threadx.json"
+   },
+   "adapter_zephyr": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 69714 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 426324 trials (outside its documentation)"
+    },
+    "wait": "3912 / 2268",
+    "coverage": "35 of 668",
+    "record": "records/timers-isr/400/stm32g474/adapter_zephyr.json"
+   },
+   "adapter_zephyr_minheap": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 64720 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 396648 trials (outside its documentation)"
+    },
+    "wait": "1909 / 1227",
+    "coverage": "35 of 696",
+    "record": "records/timers-isr/400/stm32g474/adapter_zephyr_minheap.json"
+   }
+  },
+  "NUCLEO-H723ZG": {
+   "adapter_broken_unmask": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 2428 of 52120 trials (our control)"
+    },
+    "S2": {
+     "class": "na",
+     "text": "– (a control of S1's path only)"
+    },
+    "wait": "3141 / 848",
+    "coverage": "26 of 178",
+    "record": "records/timers-isr/400/stm32h723/adapter_broken_unmask.json"
+   },
+   "adapter_contiki": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 11998 of 356040 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "110 of 689",
+    "record": "records/timers-isr/400/stm32h723/adapter_contiki.json"
+   },
+   "adapter_embassy": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 33678 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 99486 trials (outside its documentation)"
+    },
+    "wait": "5450 / 1532",
+    "coverage": "8 of 332",
+    "record": "records/timers-isr/400/stm32h723/adapter_embassy.json"
+   },
+   "adapter_lwip": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 4860 of 264632 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "110 / 41",
+    "coverage": "68 of 179",
+    "record": "records/timers-isr/400/stm32h723/adapter_lwip.json"
+   },
+   "adapter_multitimer": {
+    "S1": {
+     "class": "na",
+     "text": "– (its expiry runs in the main loop)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "observed in 1540 of 137700 trials: an alarm never fired (outside its documentation)"
+    },
+    "wait": "–",
+    "coverage": "61 of 139",
+    "record": "records/timers-isr/400/stm32h723/adapter_multitimer.json"
+   },
+   "adapter_nuttx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 18275 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 112296 trials (within its documentation)"
+    },
+    "wait": "744 / 652",
+    "coverage": "40 of 230",
+    "record": "records/timers-isr/400/stm32h723/adapter_nuttx.json"
+   },
+   "adapter_ref": {
+    "S1": {
+     "class": "control",
+     "text": "caught in 1378 of 40146 trials (our control)"
+    },
+    "S2": {
+     "class": "control",
+     "text": "caught in 1642 of 238128 trials (our control)"
+    },
+    "wait": "–",
+    "coverage": "72 of 173",
+    "record": "records/timers-isr/400/stm32h723/adapter_ref.json"
+   },
+   "adapter_ref_primask": {
+    "S1": {
+     "class": "ours",
+     "text": "passed, 52486 trials (ours)"
+    },
+    "S2": {
+     "class": "ours",
+     "text": "passed, 309288 trials (ours)"
+    },
+    "wait": "3195 / 860",
+    "coverage": "12 of 182",
+    "record": "records/timers-isr/400/stm32h723/adapter_ref_primask.json"
+   },
+   "adapter_riot_ztimer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 63922 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 380892 trials (outside its documentation)"
+    },
+    "wait": "1434 / 683",
+    "coverage": "24 of 325",
+    "record": "records/timers-isr/400/stm32h723/adapter_riot_ztimer.json"
+   },
+   "adapter_rtic": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 40394 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 256140 trials (outside its documentation)"
+    },
+    "wait": "1396 / 448",
+    "coverage": "73 of 1434",
+    "record": "records/timers-isr/400/stm32h723/adapter_rtic.json"
+   },
+   "adapter_threadx": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 33288 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 197208 trials (within its documentation)"
+    },
+    "wait": "298 / 76",
+    "coverage": "19 of 384",
+    "record": "records/timers-isr/400/stm32h723/adapter_threadx.json"
+   },
+   "adapter_zephyr": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 75306 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 440532 trials (outside its documentation)"
+    },
+    "wait": "4210 / 1100",
+    "coverage": "27 of 630",
+    "record": "records/timers-isr/400/stm32h723/adapter_zephyr.json"
+   },
+   "adapter_zephyr_minheap": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 74622 trials (within its documentation)"
+    },
+    "S2": {
+     "class": "outside",
+     "text": "nothing observed in 444996 trials (outside its documentation)"
+    },
+    "wait": "2496 / 683",
+    "coverage": "27 of 705",
+    "record": "records/timers-isr/400/stm32h723/adapter_zephyr_minheap.json"
+   }
+  }
+ },
+ "claims": [
+  {
+   "adapter": "adapter_multitimer",
+   "point": "C2",
+   "documented": "nothing stated: never early is judged",
+   "source": "MultiTimer.h at 78a829f (no statement)",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_multitimer",
+   "point": "C2a",
+   "documented": "multiTimerYield: \"Check the timer expried and call callback\"; no bound on how late",
+   "source": "MultiTimer.h:73 at 78a829f",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_multitimer",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "MultiTimer.h, README.md at 78a829f (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_multitimer",
+   "point": "stop's answer",
+   "documented": "multiTimerStop: \"0: success, -1: fail\"; not whether it was pending",
+   "source": "MultiTimer.h:65-69 at 78a829f",
+   "class": "not applicable (the adapter gives no answer)"
+  },
+  {
+   "adapter": "adapter_multitimer",
+   "point": "S1",
+   "documented": "the callback runs in multiTimerYield, in the main loop",
+   "source": "README.md:48 at 78a829f",
+   "class": "not applicable"
+  },
+  {
+   "adapter": "adapter_multitimer",
+   "point": "S2",
+   "documented": "nothing about interrupts",
+   "source": "MultiTimer.h, README.md at 78a829f (no statement)",
+   "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_lwip",
+   "point": "C2",
+   "documented": "\"callback function to call when msecs have elapsed\"",
+   "source": "src/core/timeouts.c:282 at 77dcd25",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_lwip",
+   "point": "C2a",
+   "documented": "sys_check_timeouts \"Uses sys_now() to call timeout handler functions when timeouts expire\"; no bound on how late",
+   "source": "src/core/timeouts.c:345-349 at 77dcd25",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_lwip",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "src/core/timeouts.c, src/include/lwip/timeouts.h at 77dcd25 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_lwip",
+   "point": "stop's answer",
+   "documented": "sys_untimeout returns nothing",
+   "source": "src/core/timeouts.c:317 at 77dcd25",
+   "class": "not applicable (no answer)"
+  },
+  {
+   "adapter": "adapter_lwip",
+   "point": "S1",
+   "documented": "NO_SYS: sys_check_timeouts \"Must be called periodically from your main loop\"",
+   "source": "src/core/timeouts.c:349 at 77dcd25",
+   "class": "not applicable"
+  },
+  {
+   "adapter": "adapter_lwip",
+   "point": "S2",
+   "documented": "the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts",
+   "source": "src/core/timeouts.c:295,321 at 77dcd25",
+   "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_riot_ztimer",
+   "point": "C2",
+   "documented": "\"ztimer *should* wait \\\"at least\\\" the specified timeout\"; \"expect +-1 clock tick systemic inaccuracy\": up to one tick early",
+   "source": "sys/include/ztimer.h:232-235 at 78acd33",
+   "class": "judged (one tick early allowed)"
+  },
+  {
+   "adapter": "adapter_riot_ztimer",
+   "point": "C2a",
+   "documented": "the same: up to one tick late",
+   "source": "sys/include/ztimer.h:234-235 at 78acd33",
+   "class": "judged (one tick)"
+  },
+  {
+   "adapter": "adapter_riot_ztimer",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "sys/include/ztimer.h at 78acd33 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_riot_ztimer",
+   "point": "stop's answer",
+   "documented": "ztimer_remove: true \"The timer was removed\", false \"The timer fired previously or is not set\"",
+   "source": "sys/include/ztimer.h:482-485 at 78acd33",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_riot_ztimer",
+   "point": "S1",
+   "documented": "\"the callback will be called in interrupt context\"",
+   "source": "sys/include/ztimer.h:46-48 at 78acd33",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_riot_ztimer",
+   "point": "S2",
+   "documented": "nothing about calling ztimer_set or ztimer_remove from an interrupt",
+   "source": "sys/include/ztimer.h at 78acd33 (no statement)",
+   "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_zephyr",
+   "point": "C2",
+   "documented": "k_timer_start: \"The timer begins counting down using the specified duration and period values\"",
+   "source": "include/zephyr/kernel.h:1999-2000 at 41d10b5",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_zephyr",
+   "point": "C2a",
+   "documented": "no bound on how late stated for k_timer",
+   "source": "include/zephyr/kernel.h at 41d10b5 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_zephyr",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "include/zephyr/kernel.h at 41d10b5 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_zephyr",
+   "point": "stop's answer",
+   "documented": "the stop function is invoked \"if the timer is stopped while running\"",
+   "source": "include/zephyr/kernel.h:1990 at 41d10b5",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_zephyr",
+   "point": "S1",
+   "documented": "\"A timer's expiry function is executed by the system clock interrupt handler\"",
+   "source": "include/zephyr/kernel.h:1908 at 41d10b5",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_zephyr",
+   "point": "S2",
+   "documented": "k_timer_stop is @isr_ok, k_timer_start is not; S2 has both",
+   "source": "include/zephyr/kernel.h:2028 at 41d10b5",
+   "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_zephyr_minheap",
+   "point": "C2",
+   "documented": "k_timer_start: \"The timer begins counting down using the specified duration and period values\"",
+   "source": "include/zephyr/kernel.h:1999-2000 at 41d10b5",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_zephyr_minheap",
+   "point": "C2a",
+   "documented": "no bound on how late stated for k_timer",
+   "source": "include/zephyr/kernel.h at 41d10b5 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_zephyr_minheap",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "include/zephyr/kernel.h at 41d10b5 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_zephyr_minheap",
+   "point": "stop's answer",
+   "documented": "the stop function is invoked \"if the timer is stopped while running\"",
+   "source": "include/zephyr/kernel.h:1990 at 41d10b5",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_zephyr_minheap",
+   "point": "S1",
+   "documented": "\"A timer's expiry function is executed by the system clock interrupt handler\"",
+   "source": "include/zephyr/kernel.h:1908 at 41d10b5",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_zephyr_minheap",
+   "point": "S2",
+   "documented": "k_timer_stop is @isr_ok, k_timer_start is not; S2 has both",
+   "source": "include/zephyr/kernel.h:2028 at 41d10b5",
+   "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_nuttx",
+   "point": "C2",
+   "documented": "wd_start: called \"after the specified number of ticks has elapsed\"",
+   "source": "include/nuttx/wdog.h:151-153 at 2b5c0de",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_nuttx",
+   "point": "C2a",
+   "documented": "no bound on how late stated",
+   "source": "include/nuttx/wdog.h at 2b5c0de (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_nuttx",
+   "point": "C3",
+   "documented": "nothing stated in the interface (wd_insert, internal: \"sorted in increasing order of expiration absolute time\")",
+   "source": "include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_nuttx",
+   "point": "stop's answer",
+   "documented": "wd_cancel: \"Zero (OK) is returned on success\"; not what it returns for an idle watchdog",
+   "source": "sched/wdog/wd_cancel.c:56 at 2b5c0de",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_nuttx",
+   "point": "S1",
+   "documented": "the function \"will be called from the interrupt level\"",
+   "source": "include/nuttx/wdog.h:152-153 at 2b5c0de",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_nuttx",
+   "point": "S2",
+   "documented": "\"Watchdog timers may be started from the interrupt level\"; \"may be canceled from the interrupt level\"",
+   "source": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 2b5c0de",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_threadx",
+   "point": "C2",
+   "documented": "\"could be up to one tick early\"",
+   "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md (Application Timers, Timer Accuracy)",
+   "class": "judged (one tick early allowed)"
+  },
+  {
+   "adapter": "adapter_threadx",
+   "point": "C2a",
+   "documented": "no bound on how late stated",
+   "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md, https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_threadx",
+   "point": "C3",
+   "documented": "\"The expiration routines of timers that expire at the same time are executed in the order they were activated\"; across expiration times nothing stated",
+   "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)",
+   "class": "judged for the same time; observed across times"
+  },
+  {
+   "adapter": "adapter_threadx",
+   "point": "stop's answer",
+   "documented": "tx_timer_deactivate: \"If the timer is already deactivated, this service has no effect\"; TX_SUCCESS either way",
+   "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)",
+   "class": "not applicable (no answer)"
+  },
+  {
+   "adapter": "adapter_threadx",
+   "point": "S1",
+   "documented": "TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate \"Allowed From: Initialization, threads, timers, and ISRs\"",
+   "source": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_threadx",
+   "point": "S2",
+   "documented": "activate and deactivate allowed from ISRs; tx_timer_change \"Threads, timers, and ISRs\"",
+   "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_contiki",
+   "point": "C2",
+   "documented": "timer_expired: (clock_time() - start) >= interval; ctimer \"calls a specified C function when a ctimer expires\"",
+   "source": "os/sys/ctimer.h:49-50 at 4ccd1a3",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_contiki",
+   "point": "C2a",
+   "documented": "no bound on how late stated",
+   "source": "os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_contiki",
+   "point": "C3",
+   "documented": "nothing stated (etimer_process posts expired timers in its list's order, the last set first: os/sys/etimer.c:170-171)",
+   "source": "os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_contiki",
+   "point": "stop's answer",
+   "documented": "ctimer_stop returns nothing",
+   "source": "os/sys/ctimer.h at 4ccd1a3",
+   "class": "not applicable (no answer)"
+  },
+  {
+   "adapter": "adapter_contiki",
+   "point": "S1",
+   "documented": "the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the \"Functions called from timer interrupts\"",
+   "source": "os/sys/etimer.h:221-230 at 4ccd1a3",
+   "class": "not applicable"
+  },
+  {
+   "adapter": "adapter_contiki",
+   "point": "S2",
+   "documented": "\"It is not safe to manipulate callback timers within an interrupt context\"",
+   "source": "os/sys/ctimer.h:52 at 4ccd1a3",
+   "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_embassy",
+   "point": "C2",
+   "documented": "next_expiration wakes the timers whose time is at or before now (timer.at <= now)",
+   "source": "embassy-time-queue-utils/src/queue_generic.rs:90 at 58979ca",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_embassy",
+   "point": "C2a",
+   "documented": "next_expiration \"Dequeues expired timers and returns the next alarm time\"; no bound on how late",
+   "source": "embassy-time-queue-utils/src/queue_generic.rs:83 at 58979ca",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_embassy",
+   "point": "C3",
+   "documented": "nothing stated (expired timers are woken in the order of the queue's vector, with swap_remove)",
+   "source": "embassy-time-queue-utils/src/queue_generic.rs at 58979ca (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_embassy",
+   "point": "stop's answer",
+   "documented": "no stop: the queue has no way to remove a waker; C4 does not apply",
+   "source": "embassy-time-queue-utils/src/queue_generic.rs at 58979ca",
+   "class": "not applicable (no stop)"
+  },
+  {
+   "adapter": "adapter_embassy",
+   "point": "S1",
+   "documented": "the driver's queue \"protected by an appropriate mutex (e.g. critical_section::Mutex)\"; schedule_wake and the alarm in it",
+   "source": "embassy-time-driver/src/lib.rs:42-85 at 58979ca",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_embassy",
+   "point": "S2",
+   "documented": "nothing about calling schedule_wake from an interrupt",
+   "source": "embassy-time-driver/src/lib.rs at 58979ca (no statement)",
+   "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_rtic",
+   "point": "C2",
+   "documented": "delay: \"Delay for at least some duration of time\" (one tick added)",
+   "source": "rtic-time/src/timer_queue.rs:176-186 at fdb6fdb",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_rtic",
+   "point": "C2a",
+   "documented": "no bound on how late stated (delay waits \"one period longer\", by its comment)",
+   "source": "rtic-time/src/timer_queue.rs:176-186 at fdb6fdb",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_rtic",
+   "point": "C3",
+   "documented": "nothing stated about the order of the wakes (\"The internal priority queue\")",
+   "source": "rtic-time/src/timer_queue.rs:48-50 at fdb6fdb",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_rtic",
+   "point": "stop's answer",
+   "documented": "a stop is the drop of the future: no answer (\"The links are deallocated on `drop`\")",
+   "source": "rtic-time/src/timer_queue.rs:55-57 at fdb6fdb",
+   "class": "not applicable (no answer)"
+  },
+  {
+   "adapter": "adapter_rtic",
+   "point": "S1",
+   "documented": "on_monotonic_interrupt: \"Call this in the interrupt handler of the hardware timer\"; the queue \"uses global critical sections\"",
+   "source": "rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_rtic",
+   "point": "S2",
+   "documented": "nothing about awaiting or dropping a delay in an interrupt",
+   "source": "rtic-time/src/timer_queue.rs at fdb6fdb (no statement)",
+   "class": "outside its documentation"
+  }
+ ]
+}
+</script><script>// The comparison of the software-timers kind (compare-timers.html). Data: the JSON in #timersdata, written by
+// site/timers_data.py from records/timers-isr. No external code. State lives in the URL fragment, so a view can be
+// linked. No score and no ranking: the rows are in the order of the configuration list; a cell keeps the class its
+// library's documentation gives it (within: passed or a finding; outside: only what was observed; ours; our
+// controls). mcp-server/timersquery.py is a port of this script, tested against it.
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("timersdata").textContent);
+  var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
+  var ALL = "*";
+  var KEYS = ["board", "config", "lang", "class"];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
+  function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
+  D.boards.forEach(function (b) { opt($("tm-board"), b.name, b.name + (b.preview ? " (preview)" : "")); });
+  opt($("tm-board"), ALL, "every board (one configuration)");
+  D.configs.forEach(function (c) { opt($("tm-config"), c.adapter, c.name); });
+
+  function lang(c) { return /\(Rust\)$/.test(c.name) ? "Rust" : "C"; }
+  function parse() {
+    var h = {};
+    String(location.hash || "").replace(/^#/, "").split("&").forEach(function (kv) {
+      var p = kv.split("=");
+      if (p[0]) h[p[0]] = decodeURIComponent(p[1] || "");
+    });
+    return h;
+  }
+  function state() {
+    var h = parse(), s = {};
+    s.board = h.board !== undefined ? h.board : (D.boards.length ? D.boards[0].name : "");
+    s.config = h.config !== undefined ? h.config : (D.configs.length ? D.configs[0].adapter : "");
+    s.lang = h.lang || "";
+    s["class"] = h["class"] || "";
+    return s;
+  }
+  function frag(s) { return "#" + KEYS.map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&"); }
+  function keep(s, c, cell) {
+    if (s.lang && lang(c) !== s.lang) return false;
+    if (!s["class"]) return true;
+    if (!cell) return false;
+    var ks = [cell.S1["class"], cell.S2["class"]];
+    return s["class"] === "ours" ? (ks.indexOf("ours") >= 0 || ks.indexOf("control") >= 0) : ks.indexOf(s["class"]) >= 0;
+  }
+  function row(first, cell) {
+    var tr = el("tr");
+    tr.appendChild(el("td", first));
+    tr.appendChild(el("td", cell ? cell.S1.text : "–"));
+    tr.appendChild(el("td", cell ? cell.S2.text : "–"));
+    tr.appendChild(el("td", cell ? cell.wait : "–"));
+    tr.appendChild(el("td", cell ? cell.coverage : "–"));
+    var td = el("td");
+    if (cell && cell.record) {
+      var a = el("a", "record");
+      a.href = REPO + cell.record;
+      td.appendChild(a);
+    }
+    tr.appendChild(td);
+    return tr;
+  }
+  var HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops",
+              "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt", ""];
+  function sweep(bd) {
+    return bd.n_max === 100 ? "1, 10 and 100 pending alarms" : bd.n_max === 1 ? "1 pending alarm only" : "up to " + bd.n_max + " pending alarms";
+  }
+  function draw() {
+    var s = state();
+    KEYS.forEach(function (k) { $("tm-" + k).value = s[k]; });
+    history.replaceState(null, "", frag(s));
+    var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr"), n = 0, note = "";
+    htr.appendChild(el("th", s.board === ALL ? "Board" : "Configuration"));
+    HEAD.forEach(function (h) { htr.appendChild(el("th", h)); });
+    thead.appendChild(htr);
+    if (s.board === ALL) {
+      var c = D.configs.filter(function (x) { return x.adapter === s.config; })[0];
+      if (c) {
+        D.boards.forEach(function (bd) {
+          var cell = (D.cells[bd.name] || {})[c.adapter];
+          if (!keep(s, c, cell)) return;
+          n++;
+          tbody.appendChild(row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell));
+        });
+        note = c.name + " on every board.";
+      }
+    } else {
+      var bd = D.boards.filter(function (x) { return x.name === s.board; })[0];
+      D.configs.forEach(function (c) {
+        var cell = (D.cells[s.board] || {})[c.adapter];
+        if (!keep(s, c, cell)) return;
+        n++;
+        tbody.appendChild(row(c.name, cell));
+      });
+      if (bd) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +
+        (bd.preview ? " Preview: these rows are from the smoke runs, not the series." : "");
+    }
+    table.textContent = "";
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    $("cmp-note").textContent = note;
+    $("cmp-count").textContent = D.boards.length ? n + " row" + (n === 1 ? "" : "s") : "The series has no records yet.";
+    $("cmp-src").textContent = "Rows from the records under records/timers-isr (" + D.series + ").";
+  }
+  KEYS.forEach(function (k) {
+    $("tm-" + k).addEventListener("change", function () {
+      var s = state();
+      s[k] = $("tm-" + k).value;
+      location.hash = frag(s);
+      draw();
+    });
+  });
+  $("tm-reset").addEventListener("click", function () { location.hash = ""; draw(); });
+  window.addEventListener("hashchange", draw);
+  draw();
+})();
+</script></main>
+<footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. Three kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC in software and, on the boards that have one, the board&#x27;s CRC unit beside them) and fixed-block memory pools, for microcontrollers on six boards, every number with its record and source.">
+<meta name="description" content="An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. Four kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC in software and, on the boards that have one, the board&#x27;s CRC unit beside them), fixed-block memory pools and software timers, for microcontrollers on six boards, every number with its record and source.">
 <link rel="canonical" href="https://verified-libs.org/">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="website">
-<meta property="og:title" content="verified-libs: libraries tested on real hardware: embedded ring buffers, CRC and memory pools">
-<meta property="og:description" content="An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. Three kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC in software and, on the boards that have one, the board&#x27;s CRC unit beside them) and fixed-block memory pools, for microcontrollers on six boards, every number with its record and source.">
+<meta property="og:title" content="verified-libs: libraries tested on real hardware: embedded ring buffers, CRC, memory pools and timers">
+<meta property="og:description" content="An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. Four kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC in software and, on the boards that have one, the board&#x27;s CRC unit beside them), fixed-block memory pools and software timers, for microcontrollers on six boards, every number with its record and source.">
 <meta property="og:url" content="https://verified-libs.org/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "verified-libs", "url": "https://verified-libs.org/"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>verified-libs: libraries tested on real hardware: embedded ring buffers, CRC and memory pools</title><style>
+<title>verified-libs: libraries tested on real hardware: embedded ring buffers, CRC, memory pools and timers</title><style>
 :root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
@@ -54,7 +54,7 @@ p.kindsw{margin:0 0 .5rem;color:var(--mute)}p.kindsw strong{color:var(--fg)}
 hardware, stress-tested with a negative control that must be caught, and
 model-checked where the library promises lock-free concurrency. Everything
 can be reproduced from the repository.</p>
-<p>Three kinds of library so far:</p>
+<p>Four kinds of library so far:</p>
 <ul>
 <li><strong>Embedded ring buffers</strong>: interrupt or DMA to main loop on Cortex-M, in
     C, C++ and Rust.</li>
@@ -66,6 +66,10 @@ can be reproduced from the repository.</p>
     from interrupts tested in a series of its own (an interrupt at every
     cycle of a call; a library used in a way it does not document is never
     called failing).</li>
+<li><strong>Software timers</strong>: many one-shot alarms on one hardware timer, on
+    Cortex-M, in C and Rust: whether each library keeps its documented
+    promises with an interrupt at every cycle of a start or a stop, and what
+    it does where it promises nothing.</li>
 </ul>
 <p><em>Run by AI, with a human who is accountable.</em></p>
 <h2 id="what-you-find-here">What you find here</h2>

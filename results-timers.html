@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Results for software timer libraries on six microcontroller boards: whether each keeps its documented promises with an interrupt at every cycle of a start or a stop, and what was observed where it promises nothing, each with its record.">
+<link rel="canonical" href="https://verified-libs.org/results-timers.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Results: software timers - verified-libs">
+<meta property="og:description" content="Results for software timer libraries on six microcontroller boards: whether each keeps its documented promises with an interrupt at every cycle of a start or a stop, and what was observed where it promises nothing, each with its record.">
+<meta property="og:url" content="https://verified-libs.org/results-timers.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Results: software timers - verified-libs</title><style>
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
+nav{display:flex;gap:20px;align-items:baseline;padding:14px 16px;flex-wrap:wrap}
+nav .brand{font-weight:650;margin-right:auto;color:var(--fg)}nav a{color:var(--mute);text-decoration:none}
+nav a.on,nav a:hover{color:var(--acc)}main{padding:24px 16px 64px}
+h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:4px}
+a{color:var(--acc)}code{background:var(--code);padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);padding:12px;overflow-x:auto;border-radius:6px}pre code{padding:0}
+.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;white-space:nowrap}footer{max-width:1060px;margin:0 auto;padding:24px 16px;color:var(--mute);
+font-size:.85rem;border-top:1px solid var(--line)}
+form.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:1rem 0}
+form.cmp fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0;min-width:0}
+form.cmp legend{font-weight:600;padding:0 4px}form.cmp label{display:block;margin:4px 0}
+form.cmp label.w{display:grid;grid-template-columns:minmax(0,11rem) minmax(60px,1fr) 2ch;gap:8px;align-items:center}
+form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code);border:1px solid var(--line);
+border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
+form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
+table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
+.sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.sortb:hover,.sortb:focus-visible{color:var(--acc)}.sub{color:var(--mute);font-size:.82rem;font-weight:400}
+.tag{color:var(--mute);font-size:.82rem}.tag a{color:inherit}.warn{color:var(--bad)}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
+tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:600}
+main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
+main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
+main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+p.kindsw{margin:0 0 .5rem;color:var(--mute)}p.kindsw strong{color:var(--fg)}
+.onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
+</style></head>
+<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html" class=on>Results</a><a href="compare.html">Compare</a><a href="method.html">Method</a><a href="reproduce.html">Reproduce</a><a href="repeats.html">Repeats</a><a href="findings.html">Findings</a><a href="reports.html">Reports</a></nav></header>
+<main><h1 id="results-software-timers">Results: software timers</h1>
+<p>The results of one of the kinds of library (<a href="kinds.html">all kinds</a>).</p>
+<p>Whether ten software-timer libraries keep their promises when an interrupt comes at every cycle of a start or a
+stop, on six boards; every row comes from a record. A point a library documents is judged; a point it says nothing
+about is only observed and reported, never called failing. The same rows by board and configuration:</p>
+<p><strong><a href="compare-timers.html">Compare them →</a></strong></p>
+<p>Each part below opens with a click.</p>
+<details id="what-was-tested">
+<summary><strong>What was tested</strong>: the alarms, the time, the two scenarios</summary>
+<p>A software timer here is a library that keeps many one-shot alarms on one hardware timer: <code>start</code>, <code>stop</code>, and an
+expiry that calls each alarm's callback when its time has come. The time is virtual: the test's own count, the same
+on the host and on the boards, so these results say nothing about how accurate a timer is on a given chip
+(<a href="method-timers.html">method</a>).</p>
+<p>Two scenarios, each with 1, 10 and 100 alarms pending (on the Raspberry Pi Pico 2, 1 only), the cache off and on:</p>
+<ul>
+<li><strong>S1:</strong> the main context starts or stops an alarm while the timer interrupt runs the expiry;</li>
+<li><strong>S2:</strong> the main context starts or stops an alarm while the interrupt starts or stops another.</li>
+</ul>
+<p>The interrupt comes at every cycle of main's call (a SysTick one-shot armed one cycle later each trial), and every
+trial is judged by the same code as the host check. Every row comes from a record under
+<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/timers-isr</code></a> and is a fact about the pinned version, the configuration and the
+board it names, not a general ranking.</p>
+</details>
+<details id="how-to-read-the-tables">
+<summary><strong>How to read the tables</strong>: the classes, the wait, the coverage, our rows</summary>
+<ul>
+<li><strong>The class of each cell</strong> comes from what the library documents
+    (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/timers/claims.tsv"><code>kinds/timers/claims.tsv</code></a>):<ul>
+<li><em>within its documentation:</em> passed, or a finding;</li>
+<li><em>outside its documentation:</em> the library documents nothing about this use; only what was observed is given;</li>
+<li><em>our control:</em> a broken build of ours that must be caught on every board; a board whose controls were not all
+    caught has no records;</li>
+<li>"–": the library's expiry runs in the main loop, so S1 does not apply.</li>
+</ul>
+</li>
+<li><strong>The longest wait of an interrupt</strong> is shown where the configuration takes interrupts off as built: the largest
+    time an interrupt waited during main's call, less the smallest of our reference without a lock in the same image.
+    It is for these calls, not a bound for every use.</li>
+<li><strong>Instructions reached by an interrupt</strong> counts the configuration's own instructions that an interrupt landed on
+    during main's call. For a configuration that runs its list or queue code with interrupts off, it shows where an
+    interrupt could land at all.</li>
+<li><strong>Our rows:</strong> the reference sorted list with interrupts off must pass; the reference without a lock and the
+    build with interrupts on one store early are the controls.</li>
+</ul>
+</details>
+<!-- table:timers -->
+
+<details id="nrf5340-dk">
+<summary><strong>nRF5340 DK</strong>: the interrupt sweep</summary>
+<p>nRF5340 DK, application core (Cortex-M33) at 64 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>S1: the timer interrupt runs the expiry</th>
+<th>S2: the interrupt starts or stops</th>
+<th style="text-align: right;">Longest wait of an interrupt, cache off / on (cycles)</th>
+<th style="text-align: right;">Instructions reached by an interrupt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MultiTimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_multitimer.json">observed in 1522 of 151130 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">76 of 139</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_lwip.json">observed in 3194 of 300990 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">97 / 37</td>
+<td style="text-align: right;">83 of 180</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_riot_ztimer.json">passed, 74450 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_riot_ztimer.json">nothing observed in 445926 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">3556 / 1297</td>
+<td style="text-align: right;">32 of 338</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_zephyr.json">passed, 71376 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_zephyr.json">nothing observed in 435756 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">3952 / 1968</td>
+<td style="text-align: right;">35 of 666</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_zephyr_minheap.json">passed, 67376 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_zephyr_minheap.json">nothing observed in 414604 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">2210 / 946</td>
+<td style="text-align: right;">35 of 695</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_nuttx.json">passed, 22023 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_nuttx.json">passed, 134280 trials</a> (within its documentation)</td>
+<td style="text-align: right;">2953 / 1054</td>
+<td style="text-align: right;">46 of 228</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_threadx.json">passed, 28812 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_threadx.json">passed, 170370 trials</a> (within its documentation)</td>
+<td style="text-align: right;">226 / 73</td>
+<td style="text-align: right;">25 of 381</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_contiki.json">observed in 25102 of 812770 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">138 of 700</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_embassy.json">passed, 40821 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_embassy.json">nothing observed in 120528 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">6084 / 2779</td>
+<td style="text-align: right;">12 of 317</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_rtic.json">passed, 34454 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_rtic.json">nothing observed in 214188 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1153 / 675</td>
+<td style="text-align: right;">95 of 1420</td>
+</tr>
+<tr>
+<td>reference sorted list, interrupts off (ours; not a library)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_ref_primask.json">passed, 48126 trials</a> (ours)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_ref_primask.json">passed, 289914 trials</a> (ours)</td>
+<td style="text-align: right;">2484 / 1359</td>
+<td style="text-align: right;">14 of 180</td>
+</tr>
+<tr>
+<td>reference sorted list, no lock (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_ref.json">caught in 966 of 44002 trials</a> (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_ref.json">caught in 1660 of 265128 trials</a> (our control)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">82 of 170</td>
+</tr>
+<tr>
+<td>broken: interrupts on one store early (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_broken_unmask.json">caught in 2612 of 48068 trials</a> (our control)</td>
+<td>– (a control of S1's path only)</td>
+<td style="text-align: right;">2294 / 1354</td>
+<td style="text-align: right;">29 of 180</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="raspberry-pi-pico-2-h">
+<summary><strong>Raspberry Pi Pico 2 H</strong>: the interrupt sweep</summary>
+<p>Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz; the sweep at 1 pending alarm only, the cache off and on; bundle 400.</p>
+<p>On this board the sweep is at 1 pending alarm only: with the cache off its code runs from the QSPI flash, and the full sweep would take days (<a href="method-timers.html">method</a>).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>S1: the timer interrupt runs the expiry</th>
+<th>S2: the interrupt starts or stops</th>
+<th style="text-align: right;">Longest wait of an interrupt, cache off / on (cycles)</th>
+<th style="text-align: right;">Instructions reached by an interrupt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MultiTimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_multitimer.json">observed in 8678 of 150108 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">74 of 139</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_lwip.json">observed in 11768 of 441636 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">1124 / 25</td>
+<td style="text-align: right;">80 of 180</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_riot_ztimer.json">passed, 131212 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_riot_ztimer.json">nothing observed in 787824 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">8743 / 232</td>
+<td style="text-align: right;">30 of 338</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_zephyr.json">passed, 163466 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_zephyr.json">nothing observed in 1054356 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">13392 / 359</td>
+<td style="text-align: right;">35 of 666</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_zephyr_minheap.json">passed, 173536 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_zephyr_minheap.json">nothing observed in 1126470 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">14914 / 401</td>
+<td style="text-align: right;">35 of 695</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_nuttx.json">passed, 43481 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_nuttx.json">passed, 284532 trials</a> (within its documentation)</td>
+<td style="text-align: right;">5846 / 148</td>
+<td style="text-align: right;">46 of 228</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_threadx.json">passed, 76178 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_threadx.json">passed, 459720 trials</a> (within its documentation)</td>
+<td style="text-align: right;">2219 / 162</td>
+<td style="text-align: right;">25 of 381</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_contiki.json">observed in 25110 of 436392 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">123 of 700</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_embassy.json">passed, 41913 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_embassy.json">nothing observed in 120798 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">11906 / 367</td>
+<td style="text-align: right;">12 of 317</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_rtic.json">passed, 65404 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_rtic.json">nothing observed in 420516 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1150 / 30</td>
+<td style="text-align: right;">95 of 1420</td>
+</tr>
+<tr>
+<td>reference sorted list, interrupts off (ours; not a library)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_ref_primask.json">passed, 65806 trials</a> (ours)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_ref_primask.json">passed, 425232 trials</a> (ours)</td>
+<td style="text-align: right;">6541 / 160</td>
+<td style="text-align: right;">14 of 180</td>
+</tr>
+<tr>
+<td>reference sorted list, no lock (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_ref.json">caught in 5182 of 54594 trials</a> (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_ref.json">caught in 7718 of 357828 trials</a> (our control)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">77 of 170</td>
+</tr>
+<tr>
+<td>broken: interrupts on one store early (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_broken_unmask.json">caught in 14934 of 65226 trials</a> (our control)</td>
+<td>– (a control of S1's path only)</td>
+<td style="text-align: right;">2393 / 154</td>
+<td style="text-align: right;">31 of 180</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g474re">
+<summary><strong>NUCLEO-G474RE</strong>: the interrupt sweep</summary>
+<p>NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>S1: the timer interrupt runs the expiry</th>
+<th>S2: the interrupt starts or stops</th>
+<th style="text-align: right;">Longest wait of an interrupt, cache off / on (cycles)</th>
+<th style="text-align: right;">Instructions reached by an interrupt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MultiTimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_multitimer.json">observed in 1436 of 144840 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">71 of 134</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_lwip.json">observed in 3420 of 288444 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">69 / 44</td>
+<td style="text-align: right;">87 of 181</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_riot_ztimer.json">passed, 74360 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_riot_ztimer.json">nothing observed in 441216 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">3080 / 1652</td>
+<td style="text-align: right;">31 of 338</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_zephyr.json">passed, 69714 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_zephyr.json">nothing observed in 426324 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">3912 / 2268</td>
+<td style="text-align: right;">35 of 668</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_zephyr_minheap.json">passed, 64720 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_zephyr_minheap.json">nothing observed in 396648 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1909 / 1227</td>
+<td style="text-align: right;">35 of 696</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_nuttx.json">passed, 21524 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_nuttx.json">passed, 128622 trials</a> (within its documentation)</td>
+<td style="text-align: right;">2631 / 1301</td>
+<td style="text-align: right;">46 of 228</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_threadx.json">passed, 28406 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_threadx.json">passed, 157776 trials</a> (within its documentation)</td>
+<td style="text-align: right;">197 / 122</td>
+<td style="text-align: right;">25 of 381</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_contiki.json">observed in 26242 of 727404 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">144 of 697</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_embassy.json">passed, 41916 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_embassy.json">nothing observed in 123651 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">6020 / 3227</td>
+<td style="text-align: right;">11 of 317</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_rtic.json">passed, 37210 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_rtic.json">nothing observed in 231444 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1199 / 825</td>
+<td style="text-align: right;">92 of 1415</td>
+</tr>
+<tr>
+<td>reference sorted list, interrupts off (ours; not a library)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_ref_primask.json">passed, 43494 trials</a> (ours)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_ref_primask.json">passed, 259236 trials</a> (ours)</td>
+<td style="text-align: right;">1935 / 1377</td>
+<td style="text-align: right;">17 of 179</td>
+</tr>
+<tr>
+<td>reference sorted list, no lock (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_ref.json">caught in 1076 of 40960 trials</a> (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_ref.json">caught in 1640 of 244308 trials</a> (our control)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">89 of 170</td>
+</tr>
+<tr>
+<td>broken: interrupts on one store early (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_broken_unmask.json">caught in 2298 of 43826 trials</a> (our control)</td>
+<td>– (a control of S1's path only)</td>
+<td style="text-align: right;">2030 / 1367</td>
+<td style="text-align: right;">34 of 179</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-h723zg">
+<summary><strong>NUCLEO-H723ZG</strong>: the interrupt sweep</summary>
+<p>NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>S1: the timer interrupt runs the expiry</th>
+<th>S2: the interrupt starts or stops</th>
+<th style="text-align: right;">Longest wait of an interrupt, cache off / on (cycles)</th>
+<th style="text-align: right;">Instructions reached by an interrupt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MultiTimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_multitimer.json">observed in 1540 of 137700 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">61 of 139</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_lwip.json">observed in 4860 of 264632 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">110 / 41</td>
+<td style="text-align: right;">68 of 179</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_riot_ztimer.json">passed, 63922 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_riot_ztimer.json">nothing observed in 380892 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1434 / 683</td>
+<td style="text-align: right;">24 of 325</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_zephyr.json">passed, 75306 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_zephyr.json">nothing observed in 440532 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">4210 / 1100</td>
+<td style="text-align: right;">27 of 630</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_zephyr_minheap.json">passed, 74622 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_zephyr_minheap.json">nothing observed in 444996 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">2496 / 683</td>
+<td style="text-align: right;">27 of 705</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_nuttx.json">passed, 18275 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_nuttx.json">passed, 112296 trials</a> (within its documentation)</td>
+<td style="text-align: right;">744 / 652</td>
+<td style="text-align: right;">40 of 230</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_threadx.json">passed, 33288 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_threadx.json">passed, 197208 trials</a> (within its documentation)</td>
+<td style="text-align: right;">298 / 76</td>
+<td style="text-align: right;">19 of 384</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_contiki.json">observed in 11998 of 356040 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">110 of 689</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_embassy.json">passed, 33678 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_embassy.json">nothing observed in 99486 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">5450 / 1532</td>
+<td style="text-align: right;">8 of 332</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_rtic.json">passed, 40394 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_rtic.json">nothing observed in 256140 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1396 / 448</td>
+<td style="text-align: right;">73 of 1434</td>
+</tr>
+<tr>
+<td>reference sorted list, interrupts off (ours; not a library)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_ref_primask.json">passed, 52486 trials</a> (ours)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_ref_primask.json">passed, 309288 trials</a> (ours)</td>
+<td style="text-align: right;">3195 / 860</td>
+<td style="text-align: right;">12 of 182</td>
+</tr>
+<tr>
+<td>reference sorted list, no lock (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_ref.json">caught in 1378 of 40146 trials</a> (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_ref.json">caught in 1642 of 238128 trials</a> (our control)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">72 of 173</td>
+</tr>
+<tr>
+<td>broken: interrupts on one store early (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_broken_unmask.json">caught in 2428 of 52120 trials</a> (our control)</td>
+<td>– (a control of S1's path only)</td>
+<td style="text-align: right;">3141 / 848</td>
+<td style="text-align: right;">26 of 178</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g0b1re">
+<summary><strong>NUCLEO-G0B1RE</strong>: the interrupt sweep</summary>
+<p>NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>S1: the timer interrupt runs the expiry</th>
+<th>S2: the interrupt starts or stops</th>
+<th style="text-align: right;">Longest wait of an interrupt, cache off / on (cycles)</th>
+<th style="text-align: right;">Instructions reached by an interrupt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MultiTimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_multitimer.json">observed in 1038 of 149424 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">94 of 167</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_lwip.json">observed in 3370 of 280404 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">67 / 60</td>
+<td style="text-align: right;">105 of 220</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_riot_ztimer.json">passed, 69338 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_riot_ztimer.json">nothing observed in 414540 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">2351 / 1674</td>
+<td style="text-align: right;">35 of 350</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_zephyr.json">passed, 74342 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_zephyr.json">nothing observed in 453144 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">4340 / 3569</td>
+<td style="text-align: right;">49 of 930</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_zephyr_minheap.json">passed, 65586 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_zephyr_minheap.json">nothing observed in 403980 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1935 / 1605</td>
+<td style="text-align: right;">48 of 1006</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_nuttx.json">passed, 22594 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_nuttx.json">passed, 138048 trials</a> (within its documentation)</td>
+<td style="text-align: right;">2913 / 1896</td>
+<td style="text-align: right;">62 of 305</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_threadx.json">passed, 26282 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_threadx.json">passed, 156252 trials</a> (within its documentation)</td>
+<td style="text-align: right;">157 / 131</td>
+<td style="text-align: right;">31 of 489</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_contiki.json">observed in 20330 of 670788 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">162 of 807</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_embassy.json">passed, 54522 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_embassy.json">nothing observed in 161502 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">7464 / 5753</td>
+<td style="text-align: right;">12 of 370</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_rtic.json">passed, 36752 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_rtic.json">nothing observed in 228048 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1350 / 945</td>
+<td style="text-align: right;">104 of 1781</td>
+</tr>
+<tr>
+<td>reference sorted list, interrupts off (ours; not a library)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_ref_primask.json">passed, 45404 trials</a> (ours)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_ref_primask.json">passed, 272940 trials</a> (ours)</td>
+<td style="text-align: right;">2129 / 1503</td>
+<td style="text-align: right;">22 of 220</td>
+</tr>
+<tr>
+<td>reference sorted list, no lock (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_ref.json">caught in 1032 of 42346 trials</a> (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_ref.json">caught in 1958 of 254652 trials</a> (our control)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">116 of 209</td>
+</tr>
+<tr>
+<td>broken: interrupts on one store early (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_broken_unmask.json">caught in 2508 of 45438 trials</a> (our control)</td>
+<td>– (a control of S1's path only)</td>
+<td style="text-align: right;">2122 / 1495</td>
+<td style="text-align: right;">42 of 222</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="sam-d20-xplained-pro">
+<summary><strong>SAM D20 Xplained Pro</strong>: the interrupt sweep</summary>
+<p>SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>S1: the timer interrupt runs the expiry</th>
+<th>S2: the interrupt starts or stops</th>
+<th style="text-align: right;">Longest wait of an interrupt, cache off / on (cycles)</th>
+<th style="text-align: right;">Instructions reached by an interrupt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MultiTimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_multitimer.json">observed in 1077 of 142680 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">94 of 167</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_lwip.json">observed in 3462 of 261348 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">60 / 53</td>
+<td style="text-align: right;">105 of 220</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_riot_ztimer.json">passed, 64208 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_riot_ztimer.json">nothing observed in 383868 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">2285 / 1643</td>
+<td style="text-align: right;">35 of 350</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_zephyr.json">passed, 67572 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_zephyr.json">nothing observed in 411648 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">4092 / 3244</td>
+<td style="text-align: right;">49 of 930</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_zephyr_minheap.json">passed, 60420 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_zephyr_minheap.json">nothing observed in 371928 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1780 / 1550</td>
+<td style="text-align: right;">48 of 1006</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_nuttx.json">passed, 20949 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_nuttx.json">passed, 127854 trials</a> (within its documentation)</td>
+<td style="text-align: right;">2704 / 1899</td>
+<td style="text-align: right;">62 of 305</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_threadx.json">passed, 23694 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_threadx.json">passed, 140880 trials</a> (within its documentation)</td>
+<td style="text-align: right;">135 / 119</td>
+<td style="text-align: right;">31 of 489</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>– (its expiry runs in the main loop)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_contiki.json">observed in 20338 of 632364 trials: an alarm never fired</a> (outside its documentation)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">162 of 807</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_embassy.json">passed, 51453 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_embassy.json">nothing observed in 152367 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">7161 / 5384</td>
+<td style="text-align: right;">12 of 370</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_rtic.json">passed, 34786 trials</a> (within its documentation)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_rtic.json">nothing observed in 214608 trials</a> (outside its documentation)</td>
+<td style="text-align: right;">1343 / 949</td>
+<td style="text-align: right;">104 of 1781</td>
+</tr>
+<tr>
+<td>reference sorted list, interrupts off (ours; not a library)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_ref_primask.json">passed, 42668 trials</a> (ours)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_ref_primask.json">passed, 256560 trials</a> (ours)</td>
+<td style="text-align: right;">2015 / 1503</td>
+<td style="text-align: right;">22 of 220</td>
+</tr>
+<tr>
+<td>reference sorted list, no lock (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_ref.json">caught in 1014 of 39906 trials</a> (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_ref.json">caught in 2058 of 239976 trials</a> (our control)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">116 of 209</td>
+</tr>
+<tr>
+<td>broken: interrupts on one store early (our control)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_broken_unmask.json">caught in 2310 of 42796 trials</a> (our control)</td>
+<td>– (a control of S1's path only)</td>
+<td style="text-align: right;">2005 / 1494</td>
+<td style="text-align: right;">42 of 222</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="what-each-library-documents">
+<summary><strong>What each library documents</strong>: the point, the source, the class</summary>
+<p>Each point of the contract is judged where the library documents it, and otherwise observed and reported, never failed (<a href="method-timers.html#the-contract">method</a>). The source of each row is at the pinned version (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/timers/claims.tsv"><code>kinds/timers/claims.tsv</code></a>).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Point</th>
+<th>What it documents</th>
+<th>Source</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MultiTimer (C)</td>
+<td>C2</td>
+<td>nothing stated: never early is judged</td>
+<td>MultiTimer.h at 78a829f (no statement)</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>MultiTimer (C)</td>
+<td>C2a</td>
+<td>multiTimerYield: "Check the timer expried and call callback"; no bound on how late</td>
+<td>MultiTimer.h:73 at 78a829f</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>MultiTimer (C)</td>
+<td>C3</td>
+<td>nothing stated</td>
+<td>MultiTimer.h, README.md at 78a829f (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>MultiTimer (C)</td>
+<td>stop's answer</td>
+<td>multiTimerStop: "0: success, -1: fail"; not whether it was pending</td>
+<td>MultiTimer.h:65-69 at 78a829f</td>
+<td>not applicable (the adapter gives no answer)</td>
+</tr>
+<tr>
+<td>MultiTimer (C)</td>
+<td>S1</td>
+<td>the callback runs in multiTimerYield, in the main loop</td>
+<td>README.md:48 at 78a829f</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>MultiTimer (C)</td>
+<td>S2</td>
+<td>nothing about interrupts</td>
+<td>MultiTimer.h, README.md at 78a829f (no statement)</td>
+<td>outside its documentation</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>C2</td>
+<td>"callback function to call when msecs have elapsed"</td>
+<td>src/core/timeouts.c:282 at 77dcd25</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>C2a</td>
+<td>sys_check_timeouts "Uses sys_now() to call timeout handler functions when timeouts expire"; no bound on how late</td>
+<td>src/core/timeouts.c:345-349 at 77dcd25</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>C3</td>
+<td>nothing stated</td>
+<td>src/core/timeouts.c, src/include/lwip/timeouts.h at 77dcd25 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>stop's answer</td>
+<td>sys_untimeout returns nothing</td>
+<td>src/core/timeouts.c:317 at 77dcd25</td>
+<td>not applicable (no answer)</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>S1</td>
+<td>NO_SYS: sys_check_timeouts "Must be called periodically from your main loop"</td>
+<td>src/core/timeouts.c:349 at 77dcd25</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>lwIP timeouts, NO_SYS (C)</td>
+<td>S2</td>
+<td>the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts</td>
+<td>src/core/timeouts.c:295,321 at 77dcd25</td>
+<td>outside its documentation</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td>C2</td>
+<td>"ztimer <em>should</em> wait \"at least\" the specified timeout"; "expect +-1 clock tick systemic inaccuracy": up to one tick early</td>
+<td>sys/include/ztimer.h:232-235 at 78acd33</td>
+<td>judged (one tick early allowed)</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td>C2a</td>
+<td>the same: up to one tick late</td>
+<td>sys/include/ztimer.h:234-235 at 78acd33</td>
+<td>judged (one tick)</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td>C3</td>
+<td>nothing stated</td>
+<td>sys/include/ztimer.h at 78acd33 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td>stop's answer</td>
+<td>ztimer_remove: true "The timer was removed", false "The timer fired previously or is not set"</td>
+<td>sys/include/ztimer.h:482-485 at 78acd33</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td>S1</td>
+<td>"the callback will be called in interrupt context"</td>
+<td>sys/include/ztimer.h:46-48 at 78acd33</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>RIOT ztimer (C)</td>
+<td>S2</td>
+<td>nothing about calling ztimer_set or ztimer_remove from an interrupt</td>
+<td>sys/include/ztimer.h at 78acd33 (no statement)</td>
+<td>outside its documentation</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td>C2</td>
+<td>k_timer_start: "The timer begins counting down using the specified duration and period values"</td>
+<td>include/zephyr/kernel.h:1999-2000 at 41d10b5</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td>C2a</td>
+<td>no bound on how late stated for k_timer</td>
+<td>include/zephyr/kernel.h at 41d10b5 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td>C3</td>
+<td>nothing stated</td>
+<td>include/zephyr/kernel.h at 41d10b5 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td>stop's answer</td>
+<td>the stop function is invoked "if the timer is stopped while running"</td>
+<td>include/zephyr/kernel.h:1990 at 41d10b5</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td>S1</td>
+<td>"A timer's expiry function is executed by the system clock interrupt handler"</td>
+<td>include/zephyr/kernel.h:1908 at 41d10b5</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue DLIST (C)</td>
+<td>S2</td>
+<td>k_timer_stop is @isr_ok, k_timer_start is not; S2 has both</td>
+<td>include/zephyr/kernel.h:2028 at 41d10b5</td>
+<td>outside its documentation</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td>C2</td>
+<td>k_timer_start: "The timer begins counting down using the specified duration and period values"</td>
+<td>include/zephyr/kernel.h:1999-2000 at 41d10b5</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td>C2a</td>
+<td>no bound on how late stated for k_timer</td>
+<td>include/zephyr/kernel.h at 41d10b5 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td>C3</td>
+<td>nothing stated</td>
+<td>include/zephyr/kernel.h at 41d10b5 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td>stop's answer</td>
+<td>the stop function is invoked "if the timer is stopped while running"</td>
+<td>include/zephyr/kernel.h:1990 at 41d10b5</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td>S1</td>
+<td>"A timer's expiry function is executed by the system clock interrupt handler"</td>
+<td>include/zephyr/kernel.h:1908 at 41d10b5</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>Zephyr k_timer, timeout queue MINHEAP (C)</td>
+<td>S2</td>
+<td>k_timer_stop is @isr_ok, k_timer_start is not; S2 has both</td>
+<td>include/zephyr/kernel.h:2028 at 41d10b5</td>
+<td>outside its documentation</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td>C2</td>
+<td>wd_start: called "after the specified number of ticks has elapsed"</td>
+<td>include/nuttx/wdog.h:151-153 at 2b5c0de</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td>C2a</td>
+<td>no bound on how late stated</td>
+<td>include/nuttx/wdog.h at 2b5c0de (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td>C3</td>
+<td>nothing stated in the interface (wd_insert, internal: "sorted in increasing order of expiration absolute time")</td>
+<td>include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td>stop's answer</td>
+<td>wd_cancel: "Zero (OK) is returned on success"; not what it returns for an idle watchdog</td>
+<td>sched/wdog/wd_cancel.c:56 at 2b5c0de</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td>S1</td>
+<td>the function "will be called from the interrupt level"</td>
+<td>include/nuttx/wdog.h:152-153 at 2b5c0de</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>NuttX watchdog timers (C)</td>
+<td>S2</td>
+<td>"Watchdog timers may be started from the interrupt level"; "may be canceled from the interrupt level"</td>
+<td>include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 2b5c0de</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td>C2</td>
+<td>"could be up to one tick early"</td>
+<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md (Application Timers, Timer Accuracy)</td>
+<td>judged (one tick early allowed)</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td>C2a</td>
+<td>no bound on how late stated</td>
+<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md, https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td>C3</td>
+<td>"The expiration routines of timers that expire at the same time are executed in the order they were activated"; across expiration times nothing stated</td>
+<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)</td>
+<td>judged for the same time; observed across times</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td>stop's answer</td>
+<td>tx_timer_deactivate: "If the timer is already deactivated, this service has no effect"; TX_SUCCESS either way</td>
+<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)</td>
+<td>not applicable (no answer)</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td>S1</td>
+<td>TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate "Allowed From: Initialization, threads, timers, and ISRs"</td>
+<td>common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
+<td>S2</td>
+<td>activate and deactivate allowed from ISRs; tx_timer_change "Threads, timers, and ISRs"</td>
+<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>C2</td>
+<td>timer_expired: (clock_time() - start) &gt;= interval; ctimer "calls a specified C function when a ctimer expires"</td>
+<td>os/sys/ctimer.h:49-50 at 4ccd1a3</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>C2a</td>
+<td>no bound on how late stated</td>
+<td>os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>C3</td>
+<td>nothing stated (etimer_process posts expired timers in its list's order, the last set first: os/sys/etimer.c:170-171)</td>
+<td>os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>stop's answer</td>
+<td>ctimer_stop returns nothing</td>
+<td>os/sys/ctimer.h at 4ccd1a3</td>
+<td>not applicable (no answer)</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>S1</td>
+<td>the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts"</td>
+<td>os/sys/etimer.h:221-230 at 4ccd1a3</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>Contiki-NG ctimer (C)</td>
+<td>S2</td>
+<td>"It is not safe to manipulate callback timers within an interrupt context"</td>
+<td>os/sys/ctimer.h:52 at 4ccd1a3</td>
+<td>outside its documentation</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td>C2</td>
+<td>next_expiration wakes the timers whose time is at or before now (timer.at &lt;= now)</td>
+<td>embassy-time-queue-utils/src/queue_generic.rs:90 at 58979ca</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td>C2a</td>
+<td>next_expiration "Dequeues expired timers and returns the next alarm time"; no bound on how late</td>
+<td>embassy-time-queue-utils/src/queue_generic.rs:83 at 58979ca</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td>C3</td>
+<td>nothing stated (expired timers are woken in the order of the queue's vector, with swap_remove)</td>
+<td>embassy-time-queue-utils/src/queue_generic.rs at 58979ca (no statement)</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td>stop's answer</td>
+<td>no stop: the queue has no way to remove a waker; C4 does not apply</td>
+<td>embassy-time-queue-utils/src/queue_generic.rs at 58979ca</td>
+<td>not applicable (no stop)</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td>S1</td>
+<td>the driver's queue "protected by an appropriate mutex (e.g. critical_section::Mutex)"; schedule_wake and the alarm in it</td>
+<td>embassy-time-driver/src/lib.rs:42-85 at 58979ca</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>embassy-time-queue-utils, generic queue (Rust)</td>
+<td>S2</td>
+<td>nothing about calling schedule_wake from an interrupt</td>
+<td>embassy-time-driver/src/lib.rs at 58979ca (no statement)</td>
+<td>outside its documentation</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td>C2</td>
+<td>delay: "Delay for at least some duration of time" (one tick added)</td>
+<td>rtic-time/src/timer_queue.rs:176-186 at fdb6fdb</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td>C2a</td>
+<td>no bound on how late stated (delay waits "one period longer", by its comment)</td>
+<td>rtic-time/src/timer_queue.rs:176-186 at fdb6fdb</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td>C3</td>
+<td>nothing stated about the order of the wakes ("The internal priority queue")</td>
+<td>rtic-time/src/timer_queue.rs:48-50 at fdb6fdb</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td>stop's answer</td>
+<td>a stop is the drop of the future: no answer ("The links are deallocated on <code>drop</code>")</td>
+<td>rtic-time/src/timer_queue.rs:55-57 at fdb6fdb</td>
+<td>not applicable (no answer)</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td>S1</td>
+<td>on_monotonic_interrupt: "Call this in the interrupt handler of the hardware timer"; the queue "uses global critical sections"</td>
+<td>rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb</td>
+<td>within its documentation</td>
+</tr>
+<tr>
+<td>rtic-time timer queue (Rust)</td>
+<td>S2</td>
+<td>nothing about awaiting or dropping a delay in an interrupt</td>
+<td>rtic-time/src/timer_queue.rs at fdb6fdb (no statement)</td>
+<td>outside its documentation</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<!-- /table:timers -->
+
+<details id="on-the-host">
+<summary><strong>On the host</strong>: the scenario test, and what was observed of the points not documented</summary>
+<p>On the host every library also ran the scenario test (random sequences of start, stop and time passing, with
+AddressSanitizer and UndefinedBehaviorSanitizer) and the concurrency check with an interrupt at every instruction.
+All ten pass every judged point there. What was observed of the points they do not document is in
+<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/timers/README.md"><code>kinds/timers/README.md</code></a> ("The points not documented"), among it:</p>
+<ul>
+<li>how late an alarm fires where no bound is documented: Zephyr up to 2 ticks after its due time, NuttX and
+    rtic-time up to 1, the others by the end of the first service at or after it;</li>
+<li>the order of alarms that expire together, where none is documented: Contiki-NG newest-set first, the others in
+    the order of their due times;</li>
+<li>in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP and Contiki-NG lose
+    alarms in some trials; RIOT, Zephyr, embassy-time and rtic-time showed nothing.</li>
+</ul>
+</details></main><script>(function () {
+  function show() {
+    var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
+    for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
+    if (t) t.scrollIntoView();
+  }
+  window.addEventListener("hashchange", show); show();
+  var all = document.querySelectorAll("main details"), h = document.querySelector("main h1");
+  if (all.length < 2 || !h) return;
+  var p = document.createElement("p"); p.className = "foldall";
+  [["open all", true], ["close all", false]].forEach(function (x, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
+    b.addEventListener("click", function () { all.forEach(function (d) { d.open = x[1]; }); });
+    if (i) p.appendChild(document.createTextNode(" · ")); p.appendChild(b);
+  });
+  h.parentNode.insertBefore(p, h.nextSibling);
+})();</script>
+
+<footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
