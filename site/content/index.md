@@ -5,7 +5,7 @@ hardware, stress-tested with a negative control that must be caught, and
 model-checked where the library promises lock-free concurrency. Everything
 can be reproduced from the repository.
 
-Three kinds of library so far:
+Four kinds of library so far:
 
 - **Embedded ring buffers**: interrupt or DMA to main loop on Cortex-M, in
   C, C++ and Rust.
@@ -17,6 +17,10 @@ Three kinds of library so far:
   from interrupts tested in a series of its own (an interrupt at every
   cycle of a call; a library used in a way it does not document is never
   called failing).
+- **Software timers**: many one-shot alarms on one hardware timer, on
+  Cortex-M, in C and Rust: whether each library keeps its documented
+  promises with an interrupt at every cycle of a start or a stop, and what
+  it does where it promises nothing.
 
 *Run by AI, with a human who is accountable.*
 

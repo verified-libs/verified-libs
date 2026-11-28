@@ -1,8 +1,9 @@
 # Results: CRC calculation
 
-The results of one of the three kinds of library so far; the others are
-embedded ring buffers and fixed-block memory pools ([all kinds](kinds.md),
-[ring buffer results](../../RESULTS.md), [memory pool results](results-pools.md)).
+The results of one of the four kinds of library so far; the others are
+embedded ring buffers, fixed-block memory pools and software timers ([all kinds](kinds.md),
+[ring buffer results](../../RESULTS.md), [memory pool results](results-pools.md),
+[software timer results](results-timers.md)).
 
 Cycles and bytes of CRC calculation on six boards: libraries that compute
 a CRC in software and, on four boards, the board's CRC unit beside them,

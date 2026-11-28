@@ -47,25 +47,28 @@ class PoolsUnpublished(unittest.TestCase):
         with self.assertRaises(server.ToolError):
             server.call_tool(self.D, self.prov, "compare_pools", {"nosuch": 1})
         names = [t["name"] for t in server.tool_list(self.D)]
-        self.assertEqual(names[-2:], ["list_pool_configurations", "compare_pools"])
+        self.assertEqual(names[-4:-2], ["list_pool_configurations", "compare_pools"])   # then the timers tools
         self.assertNotIn("enum", [t for t in server.tool_list(self.D) if t["name"] == "compare_pools"][0]
                          ["inputSchema"]["properties"]["board"])
 
     def test_about_names_the_pools_tools(self):
         about = server.call_tool(self.D, self.prov, "about", {})["project"]
-        self.assertIn("Three kinds", about)
+        self.assertIn("Four kinds", about)
         for t in ("list_pool_configurations", "compare_pools", "method-pools.html", "compare_crc"):
             self.assertIn(t, about)
 
     def test_other_tools_unchanged(self):
-        """The tool list is the other tools' definitions, unchanged, then the two pools tools."""
-        keep = pt.tool_defs
+        """The tool list is the other tools' definitions, unchanged, then the two pools tools (the timers tools,
+        which come after them, are left out of both lists here: test_server_timers.py checks them)."""
+        keep, keep_t = pt.tool_defs, server.tt.tool_defs
         try:
+            server.tt.tool_defs = lambda: []
             pt.tool_defs = lambda: []
             without = server.tool_list(self.D)
-        finally:
             pt.tool_defs = keep
-        with_pools = server.tool_list(self.D)
+            with_pools = server.tool_list(self.D)
+        finally:
+            pt.tool_defs, server.tt.tool_defs = keep, keep_t
         self.assertEqual(with_pools[:len(without)], without)
         self.assertEqual(len(with_pools), len(without) + 2)
 

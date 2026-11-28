@@ -1,0 +1,31 @@
+<p class="kindsw">Kind: <a href="compare.html">Ring buffers</a> | <a href="compare-crc.html">CRC</a> | <a href="compare-pools.html">Memory pools</a> | <strong>Software timers</strong></p>
+<h1>Compare software timers</h1>
+<p>What the interrupt sweep found or observed for each software-timer library on each board: S1, the timer
+interrupt runs the expiry while the main context starts or stops an alarm; S2, the interrupt starts or stops one.
+Each cell is in the class the library's own documentation gives it: within its documentation (passed, or a
+finding), outside it (only what was observed, never called failing), or our control (must be caught). There is no
+score and no ranking: the rows are in the order of the configuration list. The time is virtual, so nothing here
+says how accurate a timer is. All rows and how they were made:
+<a href="results-timers.html">Software timer results</a> and <a href="method-timers.html">Method</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
+<a href="results-timers.html">software timer results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<fieldset><legend>What to show</legend>
+<label>Board <select id="tm-board"></select></label>
+<label>Configuration (with "every board") <select id="tm-config"></select></label>
+</fieldset>
+<fieldset><legend>Filters</legend>
+<label>Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
+<label>Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="outside">outside its documentation</option><option value="ours">ours and our controls</option></select></label>
+<button type="button" id="tm-reset">Reset</button>
+</fieldset>
+</form>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw"><table id="cmp-table" class="cmp"></table></div>
+<p id="cmp-src" class="mute"></p>
+<p class="mute">The longest wait of an interrupt is shown where the configuration takes interrupts off as built:
+the largest time an interrupt waited during main's call less our reference without a lock in the same image,
+cache off / on, for these calls only. Instructions reached: the configuration's own instructions an interrupt
+landed on; for a row that runs its list or queue code with interrupts off it shows where an interrupt could land
+at all. What each library documents, point by point: <a href="results-timers.html#what-each-library-documents">results page</a>.</p>

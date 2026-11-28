@@ -1,6 +1,6 @@
 # Results
 
-Three kinds of library are tested so far. Each has its own results, method
+Four kinds of library are tested so far. Each has its own results, method
 and records; the numbers of one kind are not compared with another's.
 The kinds are in the order they were added.
 
@@ -48,6 +48,23 @@ The kinds are in the order they were added.
 - **Comparison page:** [Compare](compare-pools.html)
 - **Records:** [`records/pools`](../../records/README.md)
 - **How to repeat:** [Reproduce, "The pools records"](reproduce.md#the-pools-records)
+
+## Software timers
+
+- **What is checked:** whether a library that keeps many one-shot alarms
+  on one hardware timer keeps its documented promises when an interrupt
+  comes at every cycle of a start or a stop (the timer interrupt running
+  the expiry, or starting and stopping alarms itself), and what it does
+  where it promises nothing; every point is classed from the library's
+  own documentation. Virtual time: nothing here says how accurate a timer
+  is.
+- **Libraries:** 9, in 10 configurations, and rows of ours (not libraries).
+- **Boards:** 6.
+- **Results:** [results page](results-timers.md)
+- **Method:** [method page](method-timers.md)
+- **Comparison page:** [Compare](compare-timers.html)
+- **Records:** [`records/timers-isr`](../../records/README.md)
+- **How to repeat:** [Reproduce, "The timers records"](reproduce.md#the-timers-records)
 
 The counts are written from the data by
 [`site/kinds_page.py`](../kinds_page.py); the site is not built if this

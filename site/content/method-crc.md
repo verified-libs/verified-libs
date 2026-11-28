@@ -1,8 +1,9 @@
 # Method: how CRC libraries are measured and checked
 
-The method of one of the three kinds of library so far ([all kinds](kinds.md));
-the other kinds': [embedded ring buffers](method.md) and
-[fixed-block memory pools](method-pools.md).
+The method of one of the four kinds of library so far ([all kinds](kinds.md));
+the other kinds': [embedded ring buffers](method.md),
+[fixed-block memory pools](method-pools.md) and
+[software timers](method-timers.md).
 
 The numbers are on the [results page](results-crc.md). The details and
 every run's output are in [`kinds/crc/README.md`](../../kinds/crc/README.md),

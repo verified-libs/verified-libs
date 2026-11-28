@@ -347,6 +347,58 @@ tree on a Raspberry Pi Pico 2 on 2026-11-26 (quick level, one bundle that was
 already on the board, no flash write); its build step is tested
 (`lab/tools/test-pools-repeat-export.sh`).
 
+## The timers records
+
+The records of the software timers (`records/timers-isr/<bundle>/<board>/<adapter>.json`, one per board and
+configuration; [`records/`](../../records/README.md)) are the interrupt sweep of bundle 400. They are rebuilt and
+repeated with the kind's own tools. They need the toolchain image `verified-libs/toolchain:2026-11-13` and fetch
+the libraries at their pins (`kinds/timers/libs.lock`).
+
+**Rebuild, without a board.**
+
+```sh
+bash kinds/timers/bench/timersverify.sh records/timers-isr/400/stm32g474/*.json
+```
+
+For each record it builds the record's bundle for its board from the sources of the record's commit and
+compares the record's image: the bytes in flash (`image_sha256`) decide, and the image's address, the boot stub,
+the bundle's number and checksum, the toolchain and the libraries' pins must be the record's: `MATCH` or
+`DIFFERS`. In a tree without git history it takes the sources from the tree if the record's commit is in
+`EXPORTED_FROM` or in `SAME_SOURCES_TIMERS_ISR`.
+
+**Run it on your own board.**
+
+```sh
+kinds/timers/repeat.sh --check          # the tools, the image and the board
+kinds/timers/repeat.sh                  # quick: five images at 1 pending alarm, the cache off and on
+kinds/timers/repeat.sh --level full     # every image of the board, as our series
+kinds/timers/repeat.sh --board pico2    # choose the board when more than one is connected
+```
+
+It works as the pools kind's script:
+- it builds bundle 400 of this tree;
+- it reads the board's option registers without writing anything;
+- it writes the bundle, and our boot stub if the board does not have it, and runs the images;
+- it makes records of your runs and compares them with ours (`kinds/timers/bench/timerscompare.py`);
+- it packs everything into one archive (below, "Send us your result").
+
+**What the comparison compares.** Per configuration and scenario (S1, S2):
+- the class each cell has (within or outside the library's documentation, ours, our control);
+- the sweep (how many alarms were pending);
+- every judged verdict: passed or a finding within a library's documentation and for our reference, caught or
+  not for our controls.
+
+It does not compare what was observed outside a library's documentation: the library promises nothing there,
+so an alarm lost in one run may not be lost in another. It shows both. Nor does it compare the trial counts
+or the longest wait of an interrupt, which depend on the board and the run.
+
+**Time and flash.**
+- The quick level takes about a minute on five boards and about 40 minutes on the Raspberry Pi Pico 2.
+- The full level takes what our series took on that board; the script prints it before it starts.
+- On the Pico 2 the full level sweeps 1 pending alarm only, as our series there.
+- Flash: at most two writes, the bundle (28 to 31 units of 4 KB) and our boot stub, each only if it is not on
+  the board already.
+
 ## 3. Rebuild the toolchain image
 
 The image is built from [`toolchain/Containerfile`](../../toolchain/README.md):

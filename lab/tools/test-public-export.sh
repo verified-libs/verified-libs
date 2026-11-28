@@ -51,16 +51,22 @@ printf '{\n "schema": "crc-bench/1",\n "adapter": "adapter_test",\n "bench_commi
 mkdir -p records/pools/stm32g474
 printf '{\n "schema": "pools-bench/1",\n "adapter": "adapter_test",\n "bench_commit": "%s",\n "images": []\n}\n' "$src" \
     > records/pools/stm32g474/adapter_test.json
-git add records/crc records/pools && git commit -q -m "test: a made-up CRC record and a made-up pools record"
+# and a made-up record of the timers concurrency series (timers-isr/1, the fields isr_images_digest reads), in its
+# bundle's directory as records.py writes them (records/timers-isr/<bundle>/<board>/)
+mkdir -p records/timers-isr/400/stm32g474
+printf '{\n "schema": "timers-isr/1",\n "adapter": "adapter_test",\n "bench_commit": "%s",\n "image_base": "0x08015000",\n "image_sha256": "%s",\n "boot_image_sha256": "%s",\n "bundle": 400,\n "bundle_sha256": "%s",\n "toolchain_image": "verified-libs/toolchain:2026-11-13"\n}\n' \
+    "$src" "$(printf 0%.0s {1..64})" "$(printf 1%.0s {1..64})" "$(printf 2%.0s {1..64})" > records/timers-isr/400/stm32g474/adapter_test.json
+git add records/crc records/pools records/timers-isr && git commit -q -m "test: a made-up CRC record, pools record and timers record"
 base=$(git rev-parse HEAD)
 
 fails=0
-# case NAME FILE EXPECT_CRC_STOPPED EXPECT_RB_STOPPED EXPECT_POOLS_STOPPED [EXPECT_POOLS_ISR_STOPPED]
+# case NAME FILE EXPECT_CRC_STOPPED EXPECT_RB_STOPPED EXPECT_POOLS_STOPPED [EXPECT_POOLS_ISR_STOPPED [EXPECT_TIMERS_STOPPED]]
 # The pools concurrency kind's test sources hold the pools kind's (POOLS_ISR_TEST_SOURCES), so its records
 # (records/pools-isr, of a commit whose sources differ from HEAD's, held by the host fixes) stop wherever the
-# pools records do; the sixth column is given where it differs.
+# pools records do; the sixth column is given where it differs. The timers concurrency series' records
+# (records/timers-isr, the made-up one) stop only where the seventh column says so (default no).
 case_() {
-    local name=$1 file=$2 crc=$3 rb=$4 pools=$5 isr=${6:-$5} out rc got_crc=no got_rb=no got_pools=no got_isr=no
+    local name=$1 file=$2 crc=$3 rb=$4 pools=$5 isr=${6:-$5} tim=${7:-no} out rc got_crc=no got_rb=no got_pools=no got_isr=no got_tim=no
     git reset -q --hard "$base"
     if [ -n "$file" ]; then
         printf '\n/* test change */\n' >> "$file"
@@ -71,14 +77,15 @@ case_() {
     grep -q "whose test sources (firmware" <<<"$out" && got_rb=yes
     grep -q "under records/pools/ name commit" <<<"$out" && got_pools=yes
     grep -q "under records/pools-isr/ name commit" <<<"$out" && got_isr=yes
+    grep -q "under records/timers-isr/ name commit" <<<"$out" && got_tim=yes
     # without records of that kind in the tree, none can stop
     [ -n "$(git ls-files records/pools-isr | head -1)" ] || isr=no
     local want_rc=0
-    { [ "$crc" = yes ] || [ "$rb" = yes ] || [ "$pools" = yes ] || [ "$isr" = yes ]; } && want_rc=1
-    if [ "$got_crc" = "$crc" ] && [ "$got_rb" = "$rb" ] && [ "$got_pools" = "$pools" ] && [ "$got_isr" = "$isr" ] && [ "$rc" = "$want_rc" ]; then
-        echo "ok   $name: CRC records stopped: $got_crc, ring-buffer records stopped: $got_rb, pools records stopped: $got_pools, pools concurrency records stopped: $got_isr"
+    { [ "$crc" = yes ] || [ "$rb" = yes ] || [ "$pools" = yes ] || [ "$isr" = yes ] || [ "$tim" = yes ]; } && want_rc=1
+    if [ "$got_crc" = "$crc" ] && [ "$got_rb" = "$rb" ] && [ "$got_pools" = "$pools" ] && [ "$got_isr" = "$isr" ] && [ "$got_tim" = "$tim" ] && [ "$rc" = "$want_rc" ]; then
+        echo "ok   $name: CRC records stopped: $got_crc, ring-buffer records stopped: $got_rb, pools records stopped: $got_pools, pools concurrency records stopped: $got_isr, timers records stopped: $got_tim"
     else
-        echo "FAIL $name: CRC records stopped: $got_crc (want $crc), ring-buffer records stopped: $got_rb (want $rb), pools records stopped: $got_pools (want $pools), pools concurrency records stopped: $got_isr (want $isr), rc $rc"
+        echo "FAIL $name: CRC records stopped: $got_crc (want $crc), ring-buffer records stopped: $got_rb (want $rb), pools records stopped: $got_pools (want $pools), pools concurrency records stopped: $got_isr (want $isr), timers records stopped: $got_tim (want $tim), rc $rc"
         sed 's/^/     /' <<<"$out"
         fails=$((fails + 1))
     fi
@@ -87,11 +94,11 @@ case_ "nothing changed"                                ""                       
 case_ "a file of the CRC kind (kinds/crc/ref_crc.c)"   kinds/crc/ref_crc.c                         yes no  no
 case_ "a proof of the CRC kind (kinds/crc/proof/)"     "$(git ls-files kinds/crc/proof | grep -m1 '\.c$')" no no no
 case_ "a ring-buffer file (firmware/, not common)"     firmware/nrf5340-rb-bench/main.c            no  yes no
-case_ "the board support (firmware/common)"            firmware/common/benchboot.c                 yes yes yes
-case_ "a version 2 program the kinds import"           firmware/nrf5340-rb-bench/onebundle.py      yes yes yes
+case_ "the board support (firmware/common)"            firmware/common/benchboot.c                 yes yes yes yes yes
+case_ "a version 2 program the kinds import"           firmware/nrf5340-rb-bench/onebundle.py      yes yes yes yes yes
 case_ "pools: the reference (kinds/pools/adapter_ref.c)" kinds/pools/adapter_ref.c                 no  no  yes
 case_ "pools: the bench program (bench/main.c)"        kinds/pools/bench/main.c                    no  no  yes
-case_ "pools: the runner (bench/run-pools.py)"         kinds/pools/bench/run-pools.py              no  no  yes
+case_ "pools: the runner (bench/run-pools.py)"         kinds/pools/bench/run-pools.py              no  no  yes yes yes
 case_ "pools: the slots (slots.txt)"                   kinds/pools/slots.txt                       no  no  yes
 case_ "pools: the host test (test_pool.c)"             kinds/pools/test_pool.c                     no  no  no
 case_ "pools: a proof (kinds/pools/proof/)"            "$(git ls-files kinds/pools/proof | grep -m1 '\.c$')" no no no
@@ -104,6 +111,18 @@ case_ "pools: the comparison (bench/poolscompare.py)"  kinds/pools/bench/poolsco
 case_ "pools: control, an adapter (adapter_lwip.c)"    kinds/pools/adapter_lwip.c                  no  no  yes
 case_ "pools concurrency: its image (pools-isr/main.c)" kinds/pools-isr/main.c                     no  no  no  yes
 case_ "pools concurrency: its host check (contract.c)"  kinds/pools-isr/contract.c                  no  no  no
+case_ "pools concurrency: the runner timers import (run-isr.py)" kinds/pools-isr/run-isr.py         no  no  no  yes yes
+case_ "timers: an adapter (kinds/timers/adapter_ref.c)" kinds/timers/adapter_ref.c                 no  no  no  no  yes
+case_ "timers: the harness (bench/main.c)"             kinds/timers/bench/main.c                   no  no  no  no  yes
+case_ "timers: the classes built in (contract.c)"      kinds/timers/contract.c                     no  no  no  no  yes
+case_ "timers: the Rust library (rust/src/lib.rs)"     kinds/timers/rust/src/lib.rs                no  no  no  no  yes
+case_ "timers: the runner (bench/run-timers.py)"       kinds/timers/bench/run-timers.py            no  no  no  no  yes
+case_ "timers: the pins (libs.lock)"                   kinds/timers/libs.lock                      no  no  no  no  yes
+case_ "timers: the host test (test_timers.c)"          kinds/timers/test_timers.c                  no  no  no  no  no
+case_ "timers: the claims file (claims.tsv)"           kinds/timers/claims.tsv                     no  no  no  no  no
+case_ "timers: the job script (bench/enqueue.sh)"      kinds/timers/bench/enqueue.sh               no  no  no  no  no
+case_ "timers: the repeat from outside (repeat.sh)"     kinds/timers/repeat.sh                      no  no  no  no  no
+case_ "timers: its compare step (timerscompare.py)"    kinds/timers/bench/timerscompare.py         no  no  no  no  no
 
 # an archived series whose records have left the tree (method version 3: replaced at their paths by the
 # records measured again) is kept in the public history its entry names: nothing stops; a series only partly
@@ -147,6 +166,29 @@ scase() {   # NAME FILE WANT_STOPPED
 scase "session name: in a public file (README.md)" README.md yes
 scase "session name: in a path left out (lab/drafts)" "$(git ls-files lab/drafts | grep -m1 '\.md$')" no
 
+# the embargoed words (site/embargo.txt, which is never exported): the last two words of the list, put into a public
+# file, stop the export, which names the file; the same in a path left out (lab/drafts) does not. The words are read
+# from the list, so this file names none.
+ecase() {   # NAME FILE WORD WANT_STOPPED
+    local name=$1 file=$2 word=$3 want=$4 out rc got=no want_rc=0
+    git reset -q --hard "$base"
+    printf '\nsee %s\n' "$word" >> "$file"
+    git commit -q -am "test: $name"
+    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    grep -q "EMBARGO: $file:" <<<"$out" && got=yes
+    [ "$want" = yes ] && want_rc=1
+    if [ "$got" = "$want" ] && [ "$rc" = "$want_rc" ]; then
+        echo "ok   $name: stopped: $got"
+    else
+        echo "FAIL $name: stopped: $got (want $want), rc $rc"; sed 's/^/     /' <<<"$out"; fails=$((fails + 1))
+    fi
+}
+ew1=$(grep -v '^#' site/embargo.txt | sed '/^$/d' | tail -n 1)
+ew2=$(grep -v '^#' site/embargo.txt | sed '/^$/d' | tail -n 2 | head -n 1)
+ecase "embargo: the list's last word in a public file (README.md)" README.md "$ew1" yes
+ecase "embargo: the list's word before it in a timers file (kinds/timers/README.md)" kinds/timers/README.md "$ew2" yes
+ecase "embargo: the same in a path left out (lab/drafts)" "$(git ls-files lab/drafts | grep -m1 '\.md$')" "$ew1" no
+
 # the export writes the CRC records' commits to SAME_SOURCES_CRC: exactly the
 # commits (12 digits, sorted) the records under records/crc of the clone name,
 # the made-up record's and the tree's real ones, but those whose records the
@@ -189,6 +231,21 @@ if [ "$n_stubs" -gt 0 ] && [ -z "$bad_s" ] && [ "$n_int" = 0 ] && [ ! -e "$T/out
 else
     echo "FAIL the internal paths: $n_int exported, lab/public-stubs/ $([ -e "$T/out/lab/public-stubs" ] && echo exported || echo not exported), stubs not byte-equal:${bad_s:- none} ($n_stubs stubs)"
     fails=$((fails + 1))
+fi
+# the site built from an export of the tree at hand (as the publication builds it; the tree before the made-up
+# records, which have no site data): no page, no line of reports.html, no sitemap entry and no link for a report
+# on the internal list; reports.html lists each exported report once
+int_reps=$(grep -v '^#' site/internal-paths.txt | grep '^reports/.*\.md$' | sed 's#^reports/##; s#\.md$##')
+git checkout -q "$src"; python3 lab/tools/public-export.py "$T/out-src" > /dev/null 2>&1; git checkout -q "$base"
+s_out=$(python3 "$T/out-src/site/build.py" "$T/site" 2>&1); s_rc=$?
+n_pub=$(ls "$T/out-src/reports" 2>/dev/null | grep -c '\.md$')
+n_list=$(grep -o '<li><a href="report-[^"]*"' "$T/site/reports.html" 2>/dev/null | wc -l)
+seen=""; for r in $int_reps; do grep -rqF -- "$r" "$T/site" && seen="$seen $r"; done
+if [ "$s_rc" = 0 ] && [ -n "$int_reps" ] && [ -z "$seen" ] && [ "$n_list" = "$n_pub" ] && [ ! -e "$T/site/report-$(sed -n 1p <<<"$int_reps").html" ]; then
+    echo "ok   the site from the export: $(ls "$T/site"/*.html | wc -l) pages, reports.html lists the $n_pub exported reports, none of the $(wc -w <<<"$int_reps") internal ones anywhere"
+else
+    echo "FAIL the site from the export: build rc $s_rc, reports.html $n_list lines for $n_pub reports, internal reports seen:${seen:- none}"
+    tail -n 3 <<<"$s_out" | sed 's/^/     /'; fails=$((fails + 1))
 fi
 # a link of an exported markdown file to an internal path without a stub, or to a path the export lacks, stops the
 # export; a link to a stubbed path does not; a stub that stands for a public path is refused
@@ -463,7 +520,7 @@ for n in sys.stdin.read().split():
         base3=$(git rev-parse HEAD)
         # a fetch that fails: no mirror, no library at hand, no transport but file: every rebuild fails at its
         # fetch; the held records stop, each with "could not fetch", none as "HEAD builds another image"
-        ( export GIT_CONFIG_COUNT=0 VL_CRC_LIBS_FROM=$T/none VL_POOLS_LIBS_FROM=$T/none; unset VL_LIB_MIRROR VL_LIBS_FROM
+        ( export GIT_CONFIG_COUNT=0 VL_CRC_LIBS_FROM=$T/none VL_POOLS_LIBS_FROM=$T/none VL_TIMERS_LIBS_FROM=$T/none; unset VL_LIB_MIRROR VL_LIBS_FROM
           run2 python3 lab/tools/image-ledger.py > "$T/ledger-nofetch.log" 2>&1 )
         git add records/rebuilt.json && git commit -q -m "test: a ledger whose fetches failed"
         out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?

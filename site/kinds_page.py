@@ -14,6 +14,11 @@ One block per kind, the same fields in the same order, no ranking. The counts:
     "crc", boards = the distinct "board"; the board's CRC unit (the class of
     step 11 of kinds/crc/README.md, site/crc_tables.py) is not a library and
     is counted apart, by the boards that have one;
+  - software timers: the records under records/timers-isr (schema timers-isr/1,
+    read by site/timers_tables.py; a smoke's records are not counted):
+    configurations = the distinct adapters of the libraries, libraries =
+    those with Zephyr's two queue backends as one, boards = the distinct
+    "board"; our rows are not counted;
   - fixed-block memory pools: the records under records/pools (schema
     pools-bench/1, read by site/pools_tables.py): configurations = the
     distinct adapters of the libraries, libraries = the distinct libraries
@@ -96,11 +101,46 @@ def pools_block(p):
 """
 
 
+def timers_counts():
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "site"))
+    import timers_tables
+    recs = [r for _, r in timers_tables.load() if r.get("mode") != "smoke"]
+    libs = [r for r in recs if r["adapter"] in dict(timers_tables.LIBS)]
+    lib_of = lambda a: "zephyr" if a.startswith("adapter_zephyr") else a   # Zephyr's two queue backends: one library
+    return {"records": len(recs), "configurations": len({r["adapter"] for r in libs}),
+            "libraries": len({lib_of(r["adapter"]) for r in libs}), "boards": len({r["board"] for r in recs})}
+
+
+def timers_block(t):
+    if not t["records"]:
+        counts = ("- **Status:** the first board series is not published yet; the pages below fill from its\n"
+                  "  records when it is.\n")
+    else:
+        counts = (f"- **Libraries:** {t['libraries']}, in {t['configurations']} configurations, and rows of ours "
+                  f"(not libraries).\n- **Boards:** {t['boards']}.\n")
+    return f"""## Software timers
+
+- **What is checked:** whether a library that keeps many one-shot alarms
+  on one hardware timer keeps its documented promises when an interrupt
+  comes at every cycle of a start or a stop (the timer interrupt running
+  the expiry, or starting and stopping alarms itself), and what it does
+  where it promises nothing; every point is classed from the library's
+  own documentation. Virtual time: nothing here says how accurate a timer
+  is.
+{counts}- **Results:** [results page](results-timers.md)
+- **Method:** [method page](method-timers.md)
+- **Comparison page:** [Compare](compare-timers.html)
+- **Records:** [`records/timers-isr`](../../records/README.md)
+- **How to repeat:** [Reproduce, "The timers records"](reproduce.md#the-timers-records)
+"""
+
+
 def markdown():
-    rb, crc, pools = ring_counts(), crc_counts(), pools_counts()
+    rb, crc, pools, timers = ring_counts(), crc_counts(), pools_counts(), timers_counts()
     return f"""# Results
 
-Three kinds of library are tested so far. Each has its own results, method
+Four kinds of library are tested so far. Each has its own results, method
 and records; the numbers of one kind are not compared with another's.
 The kinds are in the order they were added.
 
@@ -134,6 +174,7 @@ The kinds are in the order they were added.
 - **How to repeat:** [Reproduce, "The CRC records"](reproduce.md#the-crc-records)
 
 {pools_block(pools)}
+{timers_block(timers)}
 The counts are written from the data by
 [`site/kinds_page.py`](../kinds_page.py); the site is not built if this
 page and the data disagree.

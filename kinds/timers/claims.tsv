@@ -1,0 +1,70 @@
+# What each configuration's library documents about the points of the contract (test_timers.c, contract.c):
+# a point the library documents is judged against that (pass or FAIL); a point it says nothing about is observed
+# and reported, never failed (timer.h: early, late_doc, order_doc, stop_doc hold the same, per adapter).
+# C1 (exactly once) and C4 (a stopped alarm never fires) are judged for every configuration: no library here
+# documents otherwise (C4 does not apply to a configuration with no stop: embassy). Sources: file and line at the pin of libs.lock, or the documentation's URL.
+# Tab-separated; lines that begin with # are comments.
+# Columns: adapter, point (C2 never early, C2a not late, C3 order, stop's answer, S1, S2), documented (a short
+# phrase or a quote), source, class (judged; judged: within / outside its documentation for S1 and S2; observed;
+# not applicable).
+adapter	point	documented	source	class
+adapter_multitimer	C2	nothing stated: never early is judged	MultiTimer.h at 78a829f (no statement)	judged
+adapter_multitimer	C2a	multiTimerYield: "Check the timer expried and call callback"; no bound on how late	MultiTimer.h:73 at 78a829f	observed
+adapter_multitimer	C3	nothing stated	MultiTimer.h, README.md at 78a829f (no statement)	observed
+adapter_multitimer	stop's answer	multiTimerStop: "0: success, -1: fail"; not whether it was pending	MultiTimer.h:65-69 at 78a829f	not applicable (the adapter gives no answer)
+adapter_multitimer	S1	the callback runs in multiTimerYield, in the main loop	README.md:48 at 78a829f	not applicable
+adapter_multitimer	S2	nothing about interrupts	MultiTimer.h, README.md at 78a829f (no statement)	outside its documentation
+adapter_lwip	C2	"callback function to call when msecs have elapsed"	src/core/timeouts.c:282 at 77dcd25	judged
+adapter_lwip	C2a	sys_check_timeouts "Uses sys_now() to call timeout handler functions when timeouts expire"; no bound on how late	src/core/timeouts.c:345-349 at 77dcd25	observed
+adapter_lwip	C3	nothing stated	src/core/timeouts.c, src/include/lwip/timeouts.h at 77dcd25 (no statement)	observed
+adapter_lwip	stop's answer	sys_untimeout returns nothing	src/core/timeouts.c:317 at 77dcd25	not applicable (no answer)
+adapter_lwip	S1	NO_SYS: sys_check_timeouts "Must be called periodically from your main loop"	src/core/timeouts.c:349 at 77dcd25	not applicable
+adapter_lwip	S2	the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts	src/core/timeouts.c:295,321 at 77dcd25	outside its documentation
+adapter_riot_ztimer	C2	"ztimer *should* wait \"at least\" the specified timeout"; "expect +-1 clock tick systemic inaccuracy": up to one tick early	sys/include/ztimer.h:232-235 at 78acd33	judged (one tick early allowed)
+adapter_riot_ztimer	C2a	the same: up to one tick late	sys/include/ztimer.h:234-235 at 78acd33	judged (one tick)
+adapter_riot_ztimer	C3	nothing stated	sys/include/ztimer.h at 78acd33 (no statement)	observed
+adapter_riot_ztimer	stop's answer	ztimer_remove: true "The timer was removed", false "The timer fired previously or is not set"	sys/include/ztimer.h:482-485 at 78acd33	judged
+adapter_riot_ztimer	S1	"the callback will be called in interrupt context"	sys/include/ztimer.h:46-48 at 78acd33	within its documentation
+adapter_riot_ztimer	S2	nothing about calling ztimer_set or ztimer_remove from an interrupt	sys/include/ztimer.h at 78acd33 (no statement)	outside its documentation
+adapter_zephyr	C2	k_timer_start: "The timer begins counting down using the specified duration and period values"	include/zephyr/kernel.h:1999-2000 at 41d10b5	judged
+adapter_zephyr	C2a	no bound on how late stated for k_timer	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
+adapter_zephyr	C3	nothing stated	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
+adapter_zephyr	stop's answer	the stop function is invoked "if the timer is stopped while running"	include/zephyr/kernel.h:1990 at 41d10b5	judged
+adapter_zephyr	S1	"A timer's expiry function is executed by the system clock interrupt handler"	include/zephyr/kernel.h:1908 at 41d10b5	within its documentation
+adapter_zephyr	S2	k_timer_stop is @isr_ok, k_timer_start is not; S2 has both	include/zephyr/kernel.h:2028 at 41d10b5	outside its documentation
+adapter_zephyr_minheap	C2	k_timer_start: "The timer begins counting down using the specified duration and period values"	include/zephyr/kernel.h:1999-2000 at 41d10b5	judged
+adapter_zephyr_minheap	C2a	no bound on how late stated for k_timer	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
+adapter_zephyr_minheap	C3	nothing stated	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
+adapter_zephyr_minheap	stop's answer	the stop function is invoked "if the timer is stopped while running"	include/zephyr/kernel.h:1990 at 41d10b5	judged
+adapter_zephyr_minheap	S1	"A timer's expiry function is executed by the system clock interrupt handler"	include/zephyr/kernel.h:1908 at 41d10b5	within its documentation
+adapter_zephyr_minheap	S2	k_timer_stop is @isr_ok, k_timer_start is not; S2 has both	include/zephyr/kernel.h:2028 at 41d10b5	outside its documentation
+adapter_nuttx	C2	wd_start: called "after the specified number of ticks has elapsed"	include/nuttx/wdog.h:151-153 at 2b5c0de	judged
+adapter_nuttx	C2a	no bound on how late stated	include/nuttx/wdog.h at 2b5c0de (no statement)	observed
+adapter_nuttx	C3	nothing stated in the interface (wd_insert, internal: "sorted in increasing order of expiration absolute time")	include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172	observed
+adapter_nuttx	stop's answer	wd_cancel: "Zero (OK) is returned on success"; not what it returns for an idle watchdog	sched/wdog/wd_cancel.c:56 at 2b5c0de	observed
+adapter_nuttx	S1	the function "will be called from the interrupt level"	include/nuttx/wdog.h:152-153 at 2b5c0de	within its documentation
+adapter_nuttx	S2	"Watchdog timers may be started from the interrupt level"; "may be canceled from the interrupt level"	include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 2b5c0de	within its documentation
+adapter_threadx	C2	"could be up to one tick early"	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md (Application Timers, Timer Accuracy)	judged (one tick early allowed)
+adapter_threadx	C2a	no bound on how late stated	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md, https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (no statement)	observed
+adapter_threadx	C3	"The expiration routines of timers that expire at the same time are executed in the order they were activated"; across expiration times nothing stated	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)	judged for the same time; observed across times
+adapter_threadx	stop's answer	tx_timer_deactivate: "If the timer is already deactivated, this service has no effect"; TX_SUCCESS either way	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)	not applicable (no answer)
+adapter_threadx	S1	TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate "Allowed From: Initialization, threads, timers, and ISRs"	common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)	within its documentation
+adapter_threadx	S2	activate and deactivate allowed from ISRs; tx_timer_change "Threads, timers, and ISRs"	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)	within its documentation
+adapter_contiki	C2	timer_expired: (clock_time() - start) >= interval; ctimer "calls a specified C function when a ctimer expires"	os/sys/ctimer.h:49-50 at 4ccd1a3	judged
+adapter_contiki	C2a	no bound on how late stated	os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)	observed
+adapter_contiki	C3	nothing stated (etimer_process posts expired timers in its list's order, the last set first: os/sys/etimer.c:170-171)	os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)	observed
+adapter_contiki	stop's answer	ctimer_stop returns nothing	os/sys/ctimer.h at 4ccd1a3	not applicable (no answer)
+adapter_contiki	S1	the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts"	os/sys/etimer.h:221-230 at 4ccd1a3	not applicable
+adapter_contiki	S2	"It is not safe to manipulate callback timers within an interrupt context"	os/sys/ctimer.h:52 at 4ccd1a3	outside its documentation
+adapter_embassy	C2	next_expiration wakes the timers whose time is at or before now (timer.at <= now)	embassy-time-queue-utils/src/queue_generic.rs:90 at 58979ca	judged
+adapter_embassy	C2a	next_expiration "Dequeues expired timers and returns the next alarm time"; no bound on how late	embassy-time-queue-utils/src/queue_generic.rs:83 at 58979ca	observed
+adapter_embassy	C3	nothing stated (expired timers are woken in the order of the queue's vector, with swap_remove)	embassy-time-queue-utils/src/queue_generic.rs at 58979ca (no statement)	observed
+adapter_embassy	stop's answer	no stop: the queue has no way to remove a waker; C4 does not apply	embassy-time-queue-utils/src/queue_generic.rs at 58979ca	not applicable (no stop)
+adapter_embassy	S1	the driver's queue "protected by an appropriate mutex (e.g. critical_section::Mutex)"; schedule_wake and the alarm in it	embassy-time-driver/src/lib.rs:42-85 at 58979ca	within its documentation
+adapter_embassy	S2	nothing about calling schedule_wake from an interrupt	embassy-time-driver/src/lib.rs at 58979ca (no statement)	outside its documentation
+adapter_rtic	C2	delay: "Delay for at least some duration of time" (one tick added)	rtic-time/src/timer_queue.rs:176-186 at fdb6fdb	judged
+adapter_rtic	C2a	no bound on how late stated (delay waits "one period longer", by its comment)	rtic-time/src/timer_queue.rs:176-186 at fdb6fdb	observed
+adapter_rtic	C3	nothing stated about the order of the wakes ("The internal priority queue")	rtic-time/src/timer_queue.rs:48-50 at fdb6fdb	observed
+adapter_rtic	stop's answer	a stop is the drop of the future: no answer ("The links are deallocated on `drop`")	rtic-time/src/timer_queue.rs:55-57 at fdb6fdb	not applicable (no answer)
+adapter_rtic	S1	on_monotonic_interrupt: "Call this in the interrupt handler of the hardware timer"; the queue "uses global critical sections"	rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb	within its documentation
+adapter_rtic	S2	nothing about awaiting or dropping a delay in an interrupt	rtic-time/src/timer_queue.rs at fdb6fdb (no statement)	outside its documentation

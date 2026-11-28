@@ -95,7 +95,8 @@ spec.loader.exec_module(lm)
 # per kind of pe.KINDS with a check of a record (its "verify", run with VL_TREE=1): where its libraries are copied
 # from. A kind of KINDS without "verify" is not rebuilt; one with a "verify" but no entry here is an error.
 KIND_LIBS = {"crc": ("VL_CRC_LIBS_FROM", "~/vl-next/kind-crc"), "pools": ("VL_POOLS_LIBS_FROM", "~/vl-next/kind-pools"),
-             "pools-isr": ("VL_POOLS_LIBS_FROM", "~/vl-next/kind-pools")}
+             "pools-isr": ("VL_POOLS_LIBS_FROM", "~/vl-next/kind-pools"),
+             "timers-isr": ("VL_TIMERS_LIBS_FROM", "~/vl-scratch/kind-timers-libs")}
 KIND_VERIFY = {k: (v["verify"], *KIND_LIBS[k]) for k, v in pe.KINDS.items() if v.get("verify")}
 # a fetch of the libraries that failed, in the note of a record "not checked" (git's own words, and the verify scripts')
 FETCH_FAULT = re.compile(r"could not be fetched|could not fetch|fatal: early EOF|fetch-pack|could not read from remote|"
@@ -115,12 +116,16 @@ LEDGER_JOBS = 2
 def parse_images(prefix, field):
     """the parser of a kind's verify script (crcverify.sh, poolverify.sh, isrverify.sh) or of version 2's
     oneverify.sh: their lines "<board>/<file>: MATCH|DIFFERS  ...", the indented lines that say why, and
-    "<board>/<file>: <why not checked>"; record names are PREFIX<board>/<file>.json"""
+    "<board>/<file>: <why not checked>"; record names are PREFIX<board>/<file>.json. A script may name a record of
+    a deeper directory by its last three parts (timersverify.sh: 400/<board>/<file>); such a name is taken under
+    the kind's directory, the first part of PREFIX"""
     def parse(lines, mine):
+        def named(part):
+            return next((n for n in (prefix + part + ".json", prefix.split("/")[0] + "/" + part + ".json") if n in mine), None)
         got, last = {}, None
         for line in lines:
             m = re.match(r"^(\S+): (MATCH|DIFFERS)  (.*)$", line)
-            name = prefix + m.group(1) + ".json" if m else None
+            name = named(m.group(1)) if m else None
             if name in mine:
                 last = name
                 got[last] = {field: mine[last], "result": "match" if m.group(2) == "MATCH" else "differs"}
@@ -130,8 +135,8 @@ def parse_images(prefix, field):
                 got[last]["note"] = "; ".join(filter(None, [got[last].get("note"), line.strip()]))
             else:
                 m = re.match(r"^(\S+): (.*)$", line)
-                if m and prefix + m.group(1) + ".json" in mine:
-                    last = prefix + m.group(1) + ".json"
+                if m and named(m.group(1)):
+                    last = named(m.group(1))
                     got[last] = {field: mine[last], "result": "not checked", "note": m.group(2)}
         return got
     return parse
@@ -349,6 +354,7 @@ def main():
             libs3 = os.environ.get(libs_var, os.path.expanduser(libs_default))
             if os.path.isdir(libs3):
                 env3["VL_LIBS_FROM"] = libs3
+                env3[libs_var] = libs3   # a kind's script may read its own name (timersverify.sh: VL_TIMERS_LIBS_FROM)
             # a verify script names a record by its last two parts (<board>/<file>): the records of a kind under
             # a deeper directory (records/pools-isr/b301/<board>/<file>.json, bundle 301) go in a job of their
             # own, so that no two records of one job have the same name (the controls of bundles 300 and 301)

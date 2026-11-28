@@ -99,6 +99,24 @@
    "what": "The check of a record builds the bundle the record names (its 'bundle': 300 into build/v1 as before, 301 into build/b301, BUNDLE of onebuild.sh) and groups the records by it; a record of another bundle number is refused as not of the series.",
    "numbers": "Nothing of a record is changed: the check reads records and rebuilds images. For a record of bundle 300 it builds and compares exactly as before.",
    "control": "2026-11-28, VL_TREE=1 at 28e6a8f, NUCLEO-G474RE: adapter_c_allocator and adapter_ref of bundle 300 (records made at f344730): MATCH; a stand-in record of bundle 301 made from that build's manifest (adapter_c_allocator_lock): MATCH, bundle 301."
+  },
+  {
+   "file": "kinds/timers/bench/timersverify.sh",
+   "from": "none",
+   "to": "fd912f78d7c1a9be2c1ef24a36c9d8c4cd97892a",
+   "date": "2026-11-28",
+   "what": "The timers concurrency series gets a check of a record, as the pools concurrency series has: it rebuilds a record's bundle in the toolchain image from the sources of a commit (or of this tree, VL_TREE=1, which the ledger image-ledger.py uses) and compares the record's image (address and flash bytes), the boot stub, the bundle, the toolchain and the libraries' pins. The series' commit did not have the file.",
+   "numbers": "It reads records and builds images; it writes no record, runs nothing on a board and changes nothing that was read from a board, worked out or stored. A record it cannot hold stops the export.",
+   "control": "2026-11-28: the NUCLEO-H723ZG's 13 records of job H1 rebuilt from their commit ff918a8 and from the tree (VL_TREE=1): 13 MATCH each time; two of them with a changed image checksum (adapter_nuttx) and a changed bundle checksum (adapter_lwip): DIFFERS for each, the unchanged record beside them MATCH."
+  },
+  {
+   "file": "kinds/timers/bench/run-timers.py",
+   "from": "b02ffd4af0f4ca2c78b2a5486d89d42e2f466f69",
+   "to": "8d941bccb4a4bd6f12900e72901f487ae5b27713",
+   "date": "2026-11-28",
+   "what": "The runner gets --boot for the repeat from outside (kinds/timers/repeat.sh): with --flash, a boot stub on the board that is not the bundle's is written too (one more flash write, counted), for a board that has never held our bundles. Without --boot the run stops there as before, and nothing is written.",
+   "numbers": "Only the step before the first image changes, and only with --flash --boot. Every run of the series was made without --flash: the six jobs H1, G1, B1, D1, N1 and P1 (commit ff918a8) had 0 flash writes and found the stub on the board. A start, a look, a trial count, a verdict and a run file are made as before.",
+   "control": "2026-11-28: kinds/timers/bench/test_runner.py at 8d941bc, without a board (a stand-in for probe-rs), on the NUCLEO-G474RE's bundle 400 of ff918a8: every case as expected (done, vcatch, n1, vcatch-nodfsr: no flash written; boot: the stub written once with --boot; boot-refused: without --boot the run stops and nothing is written). The queue files of the six series jobs: no --flash in any command, 0 flash writes."
   }
  ]
 }

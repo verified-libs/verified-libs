@@ -37,8 +37,10 @@ function flat(n) {
 }
 
 function run(src, data, fragment) {
-  // the ring buffers' page reads #libdata, the CRC page (compare-crc.js) #crcdata, the pools page #poolsdata
-  const byId = { libdata: { textContent: data }, crcdata: { textContent: data }, poolsdata: { textContent: data } };
+  // the ring buffers' page reads #libdata, the CRC page (compare-crc.js) #crcdata, the pools page #poolsdata,
+  // the timers page #timersdata
+  const byId = { libdata: { textContent: data }, crcdata: { textContent: data }, poolsdata: { textContent: data },
+                 timersdata: { textContent: data } };
   const document = {
     getElementById: function (id) { return byId[id] || (byId[id] = new Node("#" + id)); },
     createElement: function (tag) { return new Node(tag); },

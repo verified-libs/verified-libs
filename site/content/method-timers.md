@@ -1,0 +1,214 @@
+# Method: how software timers are checked
+
+The method of one of the kinds of library ([all kinds](kinds.md)). The others':
+[embedded ring buffers](method.md), [CRC calculation](method-crc.md) and
+[fixed-block memory pools](method-pools.md).
+
+The results are on the [results page](results-timers.md) and the
+[comparison page](compare-timers.html). The details, the host tests' output and
+the corrections made on the way are in
+[`kinds/timers/README.md`](../../kinds/timers/README.md). This page says what
+they add up to.
+
+## What a software timer is here
+
+A library that keeps many alarms on one hardware timer: `start` (an alarm due a
+delay from now), `stop`, and an expiry that calls each alarm's callback when its
+time has come. Each configuration is one library's one-shot alarms behind one
+small interface ([`kinds/timers/timer.h`](../../kinds/timers/timer.h)): `init`,
+`start`, `stop`, the timer interrupt's handler (`expire`) or the main loop's work
+(`poll`), the width of the time the library reads, and what the library
+documents about the points of the contract (below). 128 timer objects per
+configuration; periodic alarms are not tested.
+
+**The time is virtual.** It is the test's own count, the same on the host and on
+the boards: `now` reads it, a compare register is written to ask for the
+interrupt, and the interrupt comes when the count reaches the compare. No board
+timer is used for time. So these results say nothing about how accurate a timer
+is on a given chip. They say whether a library keeps its promises, and what it
+does where it promises nothing. A compare written at or behind the count is
+missed until the count comes round again, as an equality comparator's is; a
+library that writes a compare in the past and does not check the time again
+loses that alarm, which one of our controls does on purpose.
+
+## The contract
+
+After every step of a test, every alarm is judged against a model of ours:
+- **C1, exactly once:** an alarm started and not stopped fires exactly once.
+- **C2, never early:** not before its due time, less the ticks the library
+  documents it may be early.
+- **C2a, not late:** fired by the end of the first service (interrupt or poll)
+  that began at or after its due time, plus the library's documented bound.
+- **C3, in order:** alarms due at different times fire in the order of their due
+  times.
+- **C4, a stopped alarm never fires:** once `stop` has returned, its callback
+  does not run.
+- **C5, across the wrap:** C1 to C4 hold with the count started just before the
+  top of the library's time width.
+- **stop's answer,** where the library gives one: "it was pending" exactly when
+  it was; and interrupts are on again after every call.
+
+**Each point is classed per library from its documentation**
+([`kinds/timers/claims.tsv`](../../kinds/timers/claims.tsv), with the source of
+each row at the pinned version):
+- a point the library documents is **judged** against what it documents: pass,
+  or a finding;
+- a point it says nothing about is **observed** and reported, never failed, also
+  where the library happens to keep it;
+- C1 and C4 are judged for every library: none documents otherwise.
+
+What that gives, at the pinned versions:
+- **C2:** RIOT ("expect +-1 clock tick systemic inaccuracy") and ThreadX ("could
+  be up to one tick early") document one tick early, so for them C2 allows one
+  tick. The others document no early margin.
+- **C2a:** only RIOT states a bound on lateness (the same tick). For every other
+  library how late an alarm fires is observed.
+- **C3:** no library states an order across due times, so it is observed for all.
+  ThreadX documents that timers expiring at the same time run in the order they
+  were activated, and that is judged.
+- **stop's answer:** judged for RIOT (`ztimer_remove`) and Zephyr (the stop
+  function); observed for NuttX, whose documentation says only "Zero (OK) is
+  returned on success". The others give no answer. embassy-time's queue has no
+  way to remove an alarm, so it has no stop, and C4 does not apply to it.
+
+## Checked on the host
+
+In the toolchain image, from the pinned sources
+([`kinds/timers/libs.lock`](../../kinds/timers/libs.lock)), each library
+compiled unchanged:
+- **The scenario test** (`test_timers.c`): 64 random sequences of 20,000 steps
+  (start, stop, time passing) for each start of the count (0 and, below 64 bits,
+  just before the top of the width), with and without time passing inside a
+  call. Built plain and with AddressSanitizer and UndefinedBehaviorSanitizer.
+- **The concurrency check** (`contract.c`): main's start or stop runs with the x86
+  trap flag, so the CPU stops after every instruction, and at every instruction
+  an interrupt runs:
+  - **S1:** the timer interrupt runs the expiry, a tick before or at the first
+    alarm's due time;
+  - **S2:** the interrupt starts or stops another alarm.
+
+  With 1, 10 and 100 alarms pending, main's call and the interrupt's at the
+  first, the middle and the last place.
+
+All ten libraries pass every judged point on the host. What was observed of the
+points they do not document is in the README's table "The points not
+documented", among it:
+- Zephyr's alarms fire up to 2 ticks after their due time (its code adds one
+  tick to a relative timeout), NuttX's up to 1 tick, rtic-time's up to 1 tick
+  (its `delay` adds one on purpose);
+- Contiki-NG fires timers that expire together newest-set first, not in the
+  order of their due times;
+- in S2, where the library documents nothing about calls from an interrupt,
+  MultiTimer, lwIP and Contiki-NG lose alarms in some trials.
+
+## The interrupt sweep on the boards
+
+One image per configuration on each of six boards
+([`kinds/timers/bench/main.c`](../../kinds/timers/bench/main.c)), in one bundle
+per board. Every trial is judged by the same code as the host check
+([`kinds/timers/trial.h`](../../kinds/timers/trial.h)): the same start states,
+the same calls, the same services afterwards, the same verdict.
+- **How:** SysTick is a one-shot interrupt, armed d cycles before main's call,
+  for d = 1, 2, 3 … until the interrupt has come after the call 16 times in a
+  row: so the interrupt comes at every cycle of the call. For S1 it is the timer
+  interrupt (the count moves on by one tick, and the expiry runs if the compare
+  is reached); for S2 it starts or stops an alarm. "Interrupts off" is the
+  core's PRIMASK. The cache off and on.
+- **How many pending:** 1, 10 and 100 alarms on five boards. On the Raspberry Pi
+  Pico 2, **1 pending alarm only**: its code runs from the QSPI flash when the
+  cache is off, and the full sweep would take days there (decided 2026-11-28).
+- **A trial that faults is a failed trial,** as a signal is on the host: the
+  image's fault handler ends the trial and the next one starts clean. A NULL
+  pointer does not fault on a Cortex-M (address 0 is the vector table), so a
+  broken list faults a step or two later than on the host.
+- **Each library's class per scenario** is the host check's (from its
+  documentation): S1 is within the documentation of RIOT, Zephyr, NuttX,
+  ThreadX, embassy-time (its driver's queue "protected by an appropriate mutex")
+  and rtic-time; S2 is within the documentation of NuttX and ThreadX only. The
+  expiry of MultiTimer, lwIP and Contiki-NG runs in the main loop, so they have
+  no S1.
+- **Controls.** On every board two builds of ours must be caught: the reference
+  without a lock (S1 and S2), and the reference with interrupts on again one
+  store too early (S1). A board whose controls were not all caught has no
+  records. The reference with interrupts off must pass.
+- **The interrupts-off time.** As for the pools: the interrupt reads how many
+  cycles ago SysTick ran out. The largest such latency of a configuration, less
+  the smallest of the reference without a lock in the same image, is the longest
+  an interrupt waited because the configuration had interrupts off: for this
+  shape of calls, cache off and on, not a bound for every use.
+- **Coverage.** The record lists, per function of the configuration's own code,
+  the instructions an interrupt landed on during main's call and those it did
+  not. For a configuration that runs its list or queue code with interrupts off
+  (our reference with interrupts off, embassy-time behind its critical section),
+  the count shows where an interrupt could land at all, not a gap of the sweep.
+
+## The libraries and their versions
+
+| Configuration | Licence | Version (commit) | The expiry runs | Time width |
+|---|---|---|---|---|
+| MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop | 64 bits |
+| lwIP timeouts, `NO_SYS` | BSD-3-Clause | 2.2.1 (`77dcd25`) | in the main loop | 32 bits |
+| RIOT `ztimer` | LGPL-2.1 | 2026.10 (`78acd33`) | in the timer interrupt | 32 bits |
+| Zephyr `k_timer`, DLIST | Apache-2.0 | v4.5.0 (`41d10b5`) | in the system clock interrupt | 32-bit counter of our driver |
+| Zephyr `k_timer`, MINHEAP | Apache-2.0 | v4.5.0 (`41d10b5`) | the same | the same |
+| NuttX watchdog | Apache-2.0 | 13.1.0 (`2b5c0de`) | in the timer interrupt | 64 bits |
+| ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603 (`93387b0`) | in the periodic tick interrupt | 32 bits |
+| Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
+| embassy-time-queue-utils, generic queue (Rust) | MIT OR Apache-2.0 | 0.3.2 (`58979ca`) | in our driver's alarm interrupt | 64 bits |
+| rtic-time (Rust) | MIT OR Apache-2.0 | 3.1.0 (`fdb6fdb`) | in the timer interrupt | 32 bits |
+
+Every library is compiled unchanged. What is ours is named on its row in the
+README: the ports and drivers on the test's time and interrupts off, the
+configuration headers of Zephyr and NuttX (built alone, not with their own build
+systems), the time driver of embassy-time (as embassy-time-driver documents one)
+and the backend of rtic-time.
+
+## What is not measured
+
+- **No timer accuracy:** the time is virtual.
+- **No cycles per call yet:** the cost of start, stop and the expiry in one
+  context is a series of its own, later.
+- **One interrupt per trial:** no nesting, no two interrupts in one call, one
+  core.
+- **Only the configurations as built:** our ports, drivers and shims are part of
+  each row.
+- FreeRTOS is not in this first series: its timers need its scheduler and timer
+  task.
+
+It is not a proof: a trial covers the states it tried.
+
+## Change log
+
+<details id="change-log" markdown="1">
+<summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
+
+- <span id="log-2026-11-28-pico2"></span>**2026-11-28, The Raspberry Pi Pico 2 at one pending alarm.**
+    - On the Pico 2 the sweep is at 1 pending alarm only, every other part as on
+      the other boards: with the cache off its code runs from the QSPI flash,
+      and the full sweep (1, 10 and 100 pending) would take days there
+      ([above](#the-interrupt-sweep-on-the-boards)).
+    - Decided by the owner, after a measured rate run on another board.
+- <span id="log-2026-11-28-classes"></span>**2026-11-28, Each point classed from the library's documentation.**
+    - A point of the contract a library documents is judged against what it
+      documents; a point it says nothing about is observed and reported,
+      never failed ([above](#the-contract)).
+    - C1 (exactly once) and C4 (a stopped alarm never fires) are judged for
+      every library; the source of every class is in
+      [`kinds/timers/claims.tsv`](../../kinds/timers/claims.tsv).
+- <span id="log-2026-11-28-virtual-time"></span>**2026-11-28, Virtual time.**
+    - The time every library sees is the test's own count, on the host and on
+      the boards; no board timer is used for time, so the pages say nothing
+      about timer accuracy ([above](#what-a-software-timer-is-here)).
+    - A compare written at or behind the count is missed until the count
+      comes round, as an equality comparator's is.
+- <span id="log-2026-11-28-first"></span>**2026-11-28, First series: the interrupt sweep.**
+    - Ten configurations on six boards, one-shot alarms only, bundle 400
+      (records under [`records/timers-isr`](../../records/README.md)).
+    - S1 and S2 with an interrupt at every cycle of a start or a stop, the
+      cache off and on; two controls of ours caught on every board.
+    - The cost of the calls in one context is not measured yet.
+    - Its records are held by the same-image rule, with a check of a record
+      added after the series ([every kind](method.md#log-2026-11-27-host-file);
+      what this repository publishes: [every kind](method.md#log-2026-11-28-scope)).
+
+</details>

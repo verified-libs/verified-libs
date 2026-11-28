@@ -31,6 +31,7 @@ from embargo_strip import strip_embargo   # noqa: E402
 import kinds_page   # noqa: E402
 import crc_data   # noqa: E402
 import pools_data   # noqa: E402
+import timers_data   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -203,18 +204,18 @@ def page(slug, title, body, nav_on, desc="", listed=True):
 
 # The front page's heading is the project's name; its browser title says more.
 # The project is a registry of more than one kind of library; ring buffers
-# CRC calculation and fixed-block memory pools are the kinds so far. Name the project first.
-INDEX_TITLE = "verified-libs: libraries tested on real hardware: embedded ring buffers, CRC and memory pools"
+# CRC calculation, fixed-block memory pools and software timers are the kinds so far. Name the project first.
+INDEX_TITLE = "verified-libs: libraries tested on real hardware: embedded ring buffers, CRC, memory pools and timers"
 INDEX_DESC = ("An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. "
-              "Three kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC "
-              "in software and, on the boards that have one, the board's CRC unit beside them) and fixed-block memory "
-              "pools, for microcontrollers on six boards, every number with its record and source.")
+              "Four kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC "
+              "in software and, on the boards that have one, the board's CRC unit beside them), fixed-block memory "
+              "pools and software timers, for microcontrollers on six boards, every number with its record and source.")
 # What a search engine shows under the page's title. Pages not named here
 # (reports, findings) get their first paragraph (describe).
 DESCRIPTIONS = {
     "index.html": INDEX_DESC,
-    "kinds.html": "The kinds of library tested so far, embedded ring buffers, CRC calculation and fixed-block "
-                  "memory pools: "
+    "kinds.html": "The kinds of library tested so far, embedded ring buffers, CRC calculation, fixed-block "
+                  "memory pools and software timers: "
                   "what is measured, how many libraries and boards, and where the results, method and records are.",
     "method.html": "How the ring buffer libraries are tested: cycle-counted benchmarks on six microcontroller boards, "
                    "interrupt stress tests with a known-bad control, model checks and contract checks.",
@@ -233,13 +234,20 @@ DESCRIPTIONS = {
                          "placement, every call checked on the board, host tests with broken controls, a CBMC proof of "
                          "the reference; use from interrupts tested in a series of its own, with an interrupt at every cycle "
                          "of a call.",
+    "results-timers.html": "Results for software timer libraries on six microcontroller boards: whether each keeps its "
+                           "documented promises with an interrupt at every cycle of a start or a stop, and what was "
+                           "observed where it promises nothing, each with its record.",
+    "method-timers.html": "How the software timers are checked: one-shot alarms on virtual time, every point of the "
+                          "contract classed from the library's own documentation, host tests with an interrupt at every "
+                          "instruction, and an interrupt at every cycle of a call on the boards.",
     "reproduce.html": "How to rebuild the firmware bit for bit and repeat the measurements: every number comes from a "
                       "record that names the commit, the toolchain, the flags and the pinned library versions.",
     "repeats.html": "Repeats of the tests by people outside the project, and how to send in your own.",
 }
 
 SITE_PAGES = {"reports.html", "findings.html"}   # pages with no markdown source
-SITE_FILES = {"data/libs.json": "data/libs.json", "data/crc.json": "data/crc.json", "data/pools.json": "data/pools.json"}   # served as they are: output path -> file under site/
+SITE_FILES = {"data/libs.json": "data/libs.json", "data/crc.json": "data/crc.json", "data/pools.json": "data/pools.json",
+              "data/timers.json": "data/timers.json"}   # served as they are: output path -> file under site/
 MISSING = []   # (page source, link target): links to files that are not in the tree
 
 
@@ -357,7 +365,10 @@ def main():
                "site/content/results-crc.md": "results-crc.html", "site/content/method-crc.md": "method-crc.html",
                # the pools kind
                "site/content/compare-pools.html": "compare-pools.html",
-               "site/content/results-pools.md": "results-pools.html", "site/content/method-pools.md": "method-pools.html"}
+               "site/content/results-pools.md": "results-pools.html", "site/content/method-pools.md": "method-pools.html",
+               # the software-timers kind
+               "site/content/compare-timers.html": "compare-timers.html",
+               "site/content/results-timers.md": "results-timers.html", "site/content/method-timers.md": "method-timers.html"}
     for r in reports:
         pagemap[f"reports/{r}"] = "report-" + r[:-3] + ".html"
     for f in findings:
@@ -381,6 +392,14 @@ def main():
     for pg in pools_data.t.PAGES.values():
         if len(set(pools_data.t.page_text(os.path.join(ROOT, pg), isr_dir=isr_syn))) != 1:
             sys.exit(f"build refused: {pg} is not up to date (python3 -I site/pools_tables.py --write {pg})")
+    # The timers kind's data (site/data/timers.json, site/timers_data.py) and the tables of its results page
+    # (site/timers_tables.py), from records/timers-isr. A preview from records outside the tree (the smoke runs'):
+    # --preview and VL_TIMERS_RECORDS; every page made from them says preview. Never without --preview.
+    tm_dir = os.environ.get("VL_TIMERS_RECORDS") if preview else None
+    if open(os.path.join(SITE, "data/timers.json")).read() != timers_data.text(tm_dir):
+        sys.exit("build refused: site/data/timers.json is not up to date (python3 -I site/timers_data.py --write)")
+    if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE), tm_dir))) != 1:
+        sys.exit(f"build refused: {timers_data.t.PAGE} is not up to date (python3 -I site/timers_tables.py --write {timers_data.t.PAGE})")
     pages = {}
     for src, dst in pagemap.items():
         if src.endswith(".html"):   # the comparison page is built below; in pagemap only as a link target
@@ -389,6 +408,7 @@ def main():
         nav_on = {"index.html": "index", "method.html": "method", "results.html": "kinds", "kinds.html": "kinds",
                   "results-crc.html": "kinds", "method-crc.html": "method",
                   "results-pools.html": "kinds", "method-pools.html": "method",
+                  "results-timers.html": "kinds", "method-timers.html": "method",
                   "reproduce.html": "reproduce", "repeats.html": "repeats"}.get(
             dst, "reports" if dst.startswith("report-") else "findings")
         title = INDEX_TITLE if dst == "index.html" else title_of(text, dst)
@@ -438,6 +458,17 @@ def main():
         "Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc "
         "and free as ranges over eight code placements, flash and RAM bytes, what each library documents about "
         "interrupts and what the concurrency series observed; no ranking.")
+
+    # The timers kind's comparison: site/content/compare-timers.html with its data (site/data/timers.json) and
+    # site/compare-timers.js, all inline, as for the other kinds.
+    tdata = open(os.path.join(SITE, "data/timers.json")).read().replace("</", "<\\/")
+    pages["compare-timers.html"] = page("compare-timers", "Compare software timers", (
+        open(os.path.join(SITE, "content/compare-timers.html")).read()
+        + f'<script type="application/json" id="timersdata">{tdata}</script>'
+        + f'<script>{open(os.path.join(SITE, "compare-timers.js")).read()}</script>'), "compare",
+        "Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each "
+        "library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; "
+        "no ranking.")
 
     # What the server shows for an address that does not exist (GitHub Pages serves 404.html).
     pages["404.html"] = page("404", "Page not found", (

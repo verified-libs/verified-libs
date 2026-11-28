@@ -170,6 +170,22 @@ image-ledger.py rebuilds its records with); a kind without one fails
 closed: a record of a commit whose sources differ from HEAD's stops the
 export ("no check of a record ..."), whatever the ledger holds for it.
 Nothing of the other kinds changes.
+
+The timers concurrency series (records/timers-isr/<bundle>/<board>/,
+kinds/timers/bench) is held the same way: TIMERS_ISR_TEST_SOURCES (the
+kind's directory, whose adapters, shims, ports, Rust library, harness and
+the classes in contract.c are built into its images; the pools kind's
+board class and runner and the pools concurrency series' runner, decoder
+and coverage map it imports; the board support and version 2's programs
+they import; the three lab files), TIMERS_ISR_NOT_SOURCES (its host test
+and checks, its no-board test and probe, its job and smoke scripts, and
+claims.tsv, which no image or run uses), TIMERS_ISR_BUILT_BY (build.py,
+onebuild.sh, fetch.sh, zgen.sh and the stand-in Python modules zgen.sh runs
+Zephyr's scripts with, .gitignore, and the pools kind's POOLS_BUILT_BY) and
+TIMERS_ISR_HOST_FIXABLE (run-timers.py, records.py, decode.py,
+bench/timersverify.sh). Its records' commits go to SAME_SOURCES_TIMERS_ISR.
+Its records carry one image each, held by isr_images_digest as the pools
+concurrency series'. Its check of a record is bench/timersverify.sh.
 """
 import hashlib
 import json
@@ -232,6 +248,31 @@ POOLS_ISR_NOT_SOURCES = tuple("kinds/pools-isr/" + n for n in (
 POOLS_ISR_BUILT_BY = tuple("kinds/pools-isr/" + n for n in ("build.py", "onebuild.sh", ".gitignore")) + POOLS_BUILT_BY
 POOLS_ISR_HOST_FIXABLE = tuple("kinds/pools-isr/" + n for n in (
     "run-isr.py", "isrrecords.py", "decode.py", "covmap.py", "bench/isrverify.sh"))
+# The timers concurrency series (records/timers-isr/<bundle>/<board>/): its images are built from the kind's own
+# directory (adapters, shims, ports, the Rust library, the harness bench/main.c, trial.h, timer.h, and contract.c,
+# whose classes build.py builds into each image) by bench/build.py, which takes the board class from the pools
+# kind's onepool.py; its runner imports the pools concurrency series' run-isr.py (and through it decode.py and the
+# pools kind's run-pools.py), its record writer that series' covmap.py and the pools kind's poolrecords.py.
+TIMERS_ISR_RECORDS = "records/timers-isr/"
+TIMERS_ISR_TEST_SOURCES = ["kinds/timers"] + ["kinds/pools/bench/" + n for n in (
+    "onepool.py", "run-pools.py", "poolrecords.py")] + ["kinds/pools-isr/" + n for n in (
+    "run-isr.py", "decode.py", "covmap.py")] + ["firmware/common"] + ["firmware/nrf5340-rb-bench/" + n for n in (
+    "onebundle.py", "oneslots.py", "run-one.py", "decode.py")] + TEST_SOURCES[1:]
+# In kinds/timers but neither built into an image nor used to build, run or record one: the host test and its
+# checks, the no-board runner test, the compile probe of step 2a, the job and smoke scripts, and claims.tsv (what
+# the libraries document, which the pages show and no image or run uses); and, as for the CRC and pools kinds, the
+# repeat from outside and its compare step, which measure nothing and check no record (repeat.sh,
+# bench/timerscompare.py), and their no-board test (bench/test_repeat.py).
+TIMERS_ISR_NOT_SOURCES = tuple("kinds/timers/" + n for n in (
+    "test_timers.c", "run.sh", "check_claims.py", "claims.tsv", "bench/test_runner.py", "bench/xprobe.sh",
+    "bench/enqueue.sh", "bench/smoke-check.sh", "repeat.sh", "bench/timerscompare.py", "bench/test_repeat.py"))
+TIMERS_ISR_BUILT_BY = tuple("kinds/timers/" + n for n in (
+    "bench/build.py", "bench/onebuild.sh", "fetch.sh", "zgen.sh", ".gitignore",
+    "shims/zephyr/py/README", "shims/zephyr/py/elftools/__init__.py", "shims/zephyr/py/elftools/elf/__init__.py",
+    "shims/zephyr/py/elftools/elf/elffile.py", "shims/zephyr/py/elftools/elf/sections.py",
+    "shims/zephyr/py/packaging/__init__.py", "shims/zephyr/py/packaging/version.py")) + POOLS_BUILT_BY
+TIMERS_ISR_HOST_FIXABLE = tuple("kinds/timers/bench/" + n for n in (
+    "run-timers.py", "records.py", "decode.py", "timersverify.sh"))
 # The kinds with test sources of their own: kind -> what holds its records (the ring buffers are the rest
 # of records/). "name" is the kind as the output says it, "same" the file of the export that lists the
 # records' commits with HEAD's test sources (the kind's verify script reads it).
@@ -247,6 +288,9 @@ KINDS = {
     "pools-isr": {"records": POOLS_ISR_RECORDS, "sources": POOLS_ISR_TEST_SOURCES, "not": POOLS_ISR_NOT_SOURCES,
                   "built_by": POOLS_ISR_BUILT_BY, "name": "pools concurrency", "same": "SAME_SOURCES_POOLS_ISR",
                   "verify": "kinds/pools-isr/bench/isrverify.sh"},
+    "timers-isr": {"records": TIMERS_ISR_RECORDS, "sources": TIMERS_ISR_TEST_SOURCES, "not": TIMERS_ISR_NOT_SOURCES,
+                   "built_by": TIMERS_ISR_BUILT_BY, "name": "timers concurrency", "same": "SAME_SOURCES_TIMERS_ISR",
+                   "verify": "kinds/timers/bench/timersverify.sh"},
 }
 RECORD_COMMIT = re.compile(r'"(?:source_commit|bench_commit)":\s*"([0-9a-f]{12,40})"|"commits":\s*\[([^\]]*)\]')
 
@@ -264,7 +308,7 @@ HOST_FIXES = "records/host-fixes.json"
 # The host-side files a recorded fix may change without a new series: they
 # run images and write, collect and check records, and build nothing.
 HOST_FIXABLE = ("firmware/nrf5340-rb-bench/run-one.py", "firmware/nrf5340-rb-bench/onerecords.py",
-                "firmware/nrf5340-rb-bench/oneverify.sh") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE
+                "firmware/nrf5340-rb-bench/oneverify.sh") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE
 # Benchmark version 2 (records/bench-v2): the host-side files its images are
 # built by. A change in one of them is held like a change in a source file:
 # the record stands if the tree still builds its images, byte for byte, at
@@ -315,7 +359,7 @@ def side(path):
 
 
 KINDS["crc"]["digest"] = KINDS["pools"]["digest"] = crc_images_digest
-KINDS["pools-isr"]["digest"] = isr_images_digest
+KINDS["pools-isr"]["digest"] = KINDS["timers-isr"]["digest"] = isr_images_digest
 
 
 def kind_digest(rec, kind):

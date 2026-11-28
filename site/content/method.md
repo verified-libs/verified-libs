@@ -1,8 +1,9 @@
 # Method: how the embedded ring buffers are measured and tested
 
-The method of one of the three kinds of library so far ([all kinds](kinds.md));
-the other kinds': [CRC calculation](method-crc.md) and
-[fixed-block memory pools](method-pools.md).
+The method of one of the four kinds of library so far ([all kinds](kinds.md));
+the other kinds': [CRC calculation](method-crc.md),
+[fixed-block memory pools](method-pools.md) and
+[software timers](method-timers.md).
 
 ## Hardware
 

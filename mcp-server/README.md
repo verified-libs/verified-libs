@@ -3,16 +3,18 @@
 An AI agent asked to "pick a ring buffer for this Cortex-M0+ project" usually
 answers from memory: the library it has seen most often. This server gives it
 measurements instead: the comparisons a person gets on
-<https://verified-libs.org/compare.html> (embedded ring buffers) and
-<https://verified-libs.org/compare-crc.html> (CRC calculation) and
-<https://verified-libs.org/compare-pools.html> (fixed-block memory pools),
+<https://verified-libs.org/compare.html> (embedded ring buffers),
+<https://verified-libs.org/compare-crc.html> (CRC calculation),
+<https://verified-libs.org/compare-pools.html> (fixed-block memory pools) and
+<https://verified-libs.org/compare-timers.html> (software timers),
 as tools an agent can call.
 
 It is a small [Model Context Protocol](https://modelcontextprotocol.io)
-server over stdio, version 0.7.0. It reads three files of this checkout,
+server over stdio, version 0.8.0. It reads four files of this checkout,
 [`site/data/libs.json`](../site/data/libs.json),
-[`site/data/crc.json`](../site/data/crc.json) and
-[`site/data/pools.json`](../site/data/pools.json) (the files the website's
+[`site/data/crc.json`](../site/data/crc.json),
+[`site/data/pools.json`](../site/data/pools.json) and
+[`site/data/timers.json`](../site/data/timers.json) (the files the website's
 comparisons are built from), and nothing else: no network, no other files,
 no writing. Python 3.9 or newer (tested with 3.14), standard library only;
 nothing to install.
@@ -68,6 +70,8 @@ of the same kind.
 | `compare_crc` | The CRC comparison table for one CRC, board, message length, start and cache: per configuration the cycles for one call and per byte as `{min, max}` over eight placements of the code, the same as the page shows them, flash and RAM bytes, the link to its record, and per number `overlaps`: the rows whose range overlaps this one's, which this series does not tell apart. The reference (baseline) is the last row. In the order of the configuration list, or sorted by name, flash or RAM bytes; cycles are not sorted. Optional weights (cycles, cycles per byte, bytes) give each row a score range as on the page, order the rows by its highest end and mark a score that overlaps the one above (`score_not_told_apart_from_the_row_above`). Length 1 is in the data, not on the page, and the answer says why. The board's CRC unit, driven by our code (not a library), is a row of the same table after the libraries, with `hardware_not_a_library`, and with weights it is scored like any row; `kind: "library"` leaves it out. Only on the boards that have one. |
 | `list_pool_configurations` | The fixed-block memory pool configurations (one pool of 32 blocks of 32 bytes, alloc and free) with library, version, language, licence, the lock as built and `documented_use_from_interrupts`: the library's own words with their source, `tested: false` (the words are the library's, not a result; what the concurrency series observed is in `compare_pools`). Our reference free list with interrupts off is listed apart, as ours. No numbers. Until the first series is published: `published: false` and nothing else. |
 | `compare_pools` | The pools comparison table for one board, scenario (`pair`, `pair_full`, `fill_drain_lifo`, `fill_drain_fifo`, `mixed`, `empty`) and cache: per configuration the cycles of init, alloc and free as `{min, max}` over eight placements of the code, the same as the page shows them, flash and RAM bytes, the lock as built, `documented_use_from_interrupts` (the library's words, in no filter and no score), where the concurrency series has records `use_from_interrupts_observed` (its class and what it observed; a library used outside its documentation is never called failing; never a score) with the argument `use_from_interrupts: "passed"` as a filter, `use_from_interrupts_other_builds` where the series ran another build of the row's library as a configuration of its own (C_Allocator with its lock option `ALLOC_LOCK_CMSIS_RTOS2`; not the build the row's cycles come from, and not part of the filter), the link to its record, and per number `overlaps`. Our row with interrupts off has `ours_not_a_library`, is scored like any row, and `kind: "library"` leaves it out; the reference free list (baseline) is the last row. Optional weights (alloc, free, bytes) give a score range as on the page. Until the first series is published: `published: false` and no rows. |
+| `list_timer_configurations` | The software-timer configurations (many one-shot alarms on one hardware timer), our rows (not libraries), the boards with the sweep each ran (1, 10 and 100 pending alarms; on the Pico 2 1 only), and what each library documents of each point of the contract with its source (`documented`). No results and no ranking. |
+| `compare_timers` | The timers comparison table for one board (or `board: "every"` with one `configuration`): per configuration what the interrupt sweep found or observed in S1 (the timer interrupt runs the expiry) and S2 (the interrupt starts or stops), each with its `class` from the library's own documentation (`within`: passed, or a finding; `outside`: only what was observed, never failing; `ours`; `control`; `na`) and its text as on the page, the longest wait of an interrupt where the configuration takes interrupts off, the coverage, and the link to its record. Filters `language` and `class`, never a score; no ranking. |
 
 All seven are read-only and take a fraction of a second. A full comparison
 (all configurations) is about 30 000 characters; filters make it shorter.
@@ -98,7 +102,14 @@ made-up numbers, never in the tree): 2024 views (every board, scenario and
 cache; every sort; every configuration chosen, with its overlap marks;
 filters; seven sets of weights on every board, with the score marks; 1500
 views drawn with a fixed seed). The pools tools are in
-[`poolstools.py`](poolstools.py).
+[`poolstools.py`](poolstools.py). And for the software timers:
+[`timersquery.py`](timersquery.py) is a port of
+[`site/compare-timers.js`](../site/compare-timers.js), and
+[`tests/test_parity_timers.py`](tests/test_parity_timers.py) compares them for
+every board (and every board for each configuration), every language and class
+filter, on the committed data and on data made by the test from other records
+(the smoke runs of all six boards, where they exist). The timers tools are in
+[`timerstools.py`](timerstools.py).
 
 What follows from that:
 
@@ -147,9 +158,10 @@ python3 -m unittest discover -s mcp-server/tests
 ```
 
 `test_server.py` starts the server and talks to it as a client would.
-`test_parity.py`, `test_parity_crc.py` and `test_parity_pools.py` need `gjs`
-to run the website's scripts and are skipped without it. When
-`site/compare.js`, `site/compare-crc.js` or `site/compare-pools.js` changes,
-its port changes with it, and the parity test says where they differ.
-`test_server_pools.py` checks the pools tools, and that the other tools'
-definitions are unchanged by them.
+`test_parity.py`, `test_parity_crc.py`, `test_parity_pools.py` and
+`test_parity_timers.py` need `gjs` to run the website's scripts and are skipped
+without it. When `site/compare.js`, `site/compare-crc.js`,
+`site/compare-pools.js` or `site/compare-timers.js` changes, its port changes
+with it, and the parity test says where they differ. `test_server_pools.py` and
+`test_server_timers.py` check the pools and timers tools, and that the other
+tools' definitions are unchanged by them.
