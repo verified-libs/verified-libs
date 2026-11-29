@@ -1,14 +1,43 @@
 // The comparison of the software-timers kind (compare-timers.html). Data: the JSON in #timersdata, written by
-// site/timers_data.py from records/timers-isr. No external code. State lives in the URL fragment, so a view can be
-// linked. No score and no ranking: the rows are in the order of the configuration list; a cell keeps the class its
+// site/timers_data.py from records/timers-isr and the one-context series' records (records/timers: its sizes and
+// cycles). No external code. Two views: the interrupt sweep (with the bytes), and bytes and cycles in one context
+// (one operation, the cache on or off, at 1, 10 and 100 pending alarms). State lives in the URL fragment, so a view can be
+// linked. No ranking of ours: without weights the rows are in the order of the configuration list; with the reader's
+// weights the one-context view of one board orders them by a score that is a range, as the numbers are, and a score
+// that overlaps the one above it is marked, as on the pools page (compare-pools.js). The weights are on the measured
+// bytes and cycles only (the kernel stubs counted apart are in no score); a cell of the sweep keeps the class its
 // library's documentation gives it (within: passed or a finding; outside: only what was observed; ours; our
-// controls). mcp-server/timersquery.py is a port of this script, tested against it.
+// controls), a column and a filter, never part of a score. Our reference with interrupts off is scored like any row;
+// the reference without a lock, the baseline, has no score and stays last. mcp-server/timersquery.py is a port of
+// this script, tested against it.
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("timersdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var ALL = "*";
-  var KEYS = ["board", "config", "lang", "class"];
+  var KEYS = ["board", "config", "lang", "class"], COST_KEYS = ["view", "op", "cache", "n"];
+  // The weights: flash; RAM at the form's N (static + N x per alarm); and three groups of operations, their cycles at
+  // the form's N and cache. parts: the values a weight is made of (a group: its operations).
+  var WEIGHTS = [{ id: "flash", label: "Flash bytes", parts: ["flash"] },
+                 { id: "ram", label: "RAM bytes at the pending alarms chosen", parts: ["ram"] },
+                 { id: "start", label: "Cycles, start", parts: ["start_first", "start_middle", "start_last"] },
+                 { id: "stop", label: "Cycles, stop", parts: ["stop_first", "stop_middle", "stop_last"] },
+                 { id: "expiry", label: "Cycles, expiry and poll",
+                   parts: ["expire_nothing_due", "expire_one_due", "poll_nothing_due", "poll_one_due"] }];
+  var BASE = "adapter_ref";
+  var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
+  // a verdict cell: its text, the verdict's words in a badge of its colour (site/verdicts.py, the data's badge),
+  // never the colour alone; "–" where there is none
+  function verdict(v) {
+    var td = el("td");
+    if (!v || !TONE[v.tone] || !v.badge) { td.textContent = v ? v.text : "–"; return td; }
+    var i = v.badge[0], j = v.badge[1], b = el("span", v.text.slice(i, j));
+    b.className = TONE[v.tone];
+    if (i > 0) td.appendChild(document.createTextNode(v.text.slice(0, i)));
+    td.appendChild(b);
+    if (j < v.text.length) td.appendChild(document.createTextNode(v.text.slice(j)));
+    return td;
+  }
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
@@ -16,6 +45,12 @@
   D.boards.forEach(function (b) { opt($("tm-board"), b.name, b.name + (b.preview ? " (preview)" : "")); });
   opt($("tm-board"), ALL, "every board (one configuration)");
   D.configs.forEach(function (c) { opt($("tm-config"), c.adapter, c.name); });
+  opt($("tm-view"), "", "the interrupt sweep");
+  opt($("tm-view"), "cost", "bytes and cycles in one context");
+  D.ops.forEach(function (o) { opt($("tm-op"), o.op, o.name); });
+  opt($("tm-cache"), "on", "on");
+  opt($("tm-cache"), "off", "off");
+  D.ns.forEach(function (n) { opt($("tm-n"), String(n), String(n)); });
 
   function lang(c) { return /\(Rust\)$/.test(c.name) ? "Rust" : "C"; }
   function parse() {
@@ -32,9 +67,26 @@
     s.config = h.config !== undefined ? h.config : (D.configs.length ? D.configs[0].adapter : "");
     s.lang = h.lang || "";
     s["class"] = h["class"] || "";
+    s.view = h.view === "cost" ? "cost" : "";
+    s.op = D.ops.some(function (o) { return o.op === h.op; }) ? h.op : (D.ops.length ? D.ops[0].op : "");
+    s.cache = h.cache === "off" ? "off" : "on";
+    s.n = D.ns.some(function (n) { return String(n) === h.n; }) ? h.n : (D.ns.length ? String(D.ns[0]) : "");
+    s.w = {};
+    WEIGHTS.forEach(function (m) { s.w[m.id] = 0; });
+    // an address with more values than there are weights is of another set of weights: no weights, not a guess
+    if (h.w !== undefined && h.w.split(",").length <= WEIGHTS.length) h.w.split(",").forEach(function (x, i) {
+      s.w[WEIGHTS[i].id] = Math.max(0, Math.min(10, parseInt(x, 10) || 0));
+    });
     return s;
   }
-  function frag(s) { return "#" + KEYS.map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&"); }
+  function weighted(s) { return WEIGHTS.some(function (m) { return s.w[m.id] > 0; }); }
+  // the one-context keys are in the address only in that view, the weights only when one is above 0
+  function frag(s) {
+    return "#" + KEYS.concat(s.view ? COST_KEYS : []).map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&") +
+      (weighted(s) ? "&w=" + WEIGHTS.map(function (m) { return s.w[m.id]; }).join(",") : "");
+  }
+  // the score is in the one-context view of one board
+  function scored(s) { return s.view === "cost" && s.board !== ALL && weighted(s); }
   function keep(s, c, cell) {
     if (s.lang && lang(c) !== s.lang) return false;
     if (!s["class"]) return true;
@@ -42,13 +94,113 @@
     var ks = [cell.S1["class"], cell.S2["class"]];
     return s["class"] === "ours" ? (ks.indexOf("ours") >= 0 || ks.indexOf("control") >= 0) : ks.indexOf(s["class"]) >= 0;
   }
-  function row(first, cell) {
+  function bytes(board, adapter) {
+    var z = (D.sizes || {})[board];
+    return z ? z.rows[adapter] || null : null;
+  }
+  var NO_SCORE = "Your weights score the view of bytes and cycles in one context on one board; this view has no score.";
+  var RANGE_NOTE = "Cycles per call: the range of the means over the eight placements, first pass; two rows differ " +
+    "only where their ranges do not overlap.";
+  function opName(op) { var o = D.ops.filter(function (x) { return x.op === op; })[0]; return o ? o.name : op; }
+  // the cycles of a configuration on a board for the view's operation and cache: [N = 1, 10, 100], or the reason
+  // it is not timed, or null where there are none
+  function cyc(board, adapter, s) {
+    var cb = (D.cycles || {})[board];
+    if (!cb) return null;
+    var six = adapter === "adapter_ref" ? cb.reference[s.op] : cb.rows[adapter] ? cb.rows[adapter].ops[s.op] : null;
+    if (!six) return cb.not_timed[adapter] !== undefined ? "not timed" : cb.rows[adapter] ? "not its operation" : null;
+    return s.cache === "on" ? six.slice(0, 3) : six.slice(3, 6);
+  }
+  function costRow(first, board, c, s, sc) {
+    var tr = el("tr"), z = bytes(board, c.adapter), y = cyc(board, c.adapter, s);
+    tr.appendChild(el("td", first));
+    if (sc) tr.appendChild(sc);
+    tr.appendChild(el("td", z ? z.flash : "–"));
+    tr.appendChild(el("td", z ? z.ram_static : "–"));
+    tr.appendChild(el("td", z ? z.ram_per_alarm : "–"));
+    for (var i = 0; i < 3; i++) tr.appendChild(el("td", y === null ? "–" : typeof y === "string" ? y : y[i]));
+    var td = el("td"), cb = (D.cycles || {})[board], rec = cb && cb.rows[c.adapter] ? cb.rows[c.adapter].record : null;
+    if (rec) {
+      var a = el("a", "record");
+      a.href = REPO + rec;
+      td.appendChild(a);
+    }
+    tr.appendChild(td);
+    return tr;
+  }
+  function costHead(s) {
+    return ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)"].concat(D.ns.map(function (n) {
+      return opName(s.op) + ": N = " + n + ", cache " + s.cache + " (cycles)";
+    })).concat([""]);
+  }
+  // A row's value of each part of a weight as a range [lower end, upper end], null where it has none: flash and RAM
+  // exact (RAM at the form's N: static + N x per alarm, with our adapter's own storage per alarm, as the cells show
+  // them; the kernel stubs counted apart are not in it), the cycles of an operation at the form's N and cache.
+  function valuesOf(board, adapter, s) {
+    var z = bytes(board, adapter), cb = (D.cycles || {})[board], r = cb ? cb.rows[adapter] : null, v = {};
+    var k = (s.cache === "on" ? 0 : D.ns.length) + D.ns.map(String).indexOf(s.n);
+    var zv = z && z.values ? z.values : null, ram = zv ? zv.ram_static + Number(s.n) * zv.ram_per_alarm : null;
+    WEIGHTS.forEach(function (m) {
+      m.parts.forEach(function (p) {
+        if (p === "flash") v[p] = zv ? [zv.flash, zv.flash] : null;
+        else if (p === "ram") v[p] = zv ? [ram, ram] : null;
+        else v[p] = r && r.values[p] ? r.values[p][k] : null;
+      });
+    });
+    return v;
+  }
+  // The score as on the other comparison pages (smallest value / own value, weighted mean x 100), as a range, as
+  // compare-pools.js: for each part, the smallest lower end among the rows scored over the row's own upper end (its
+  // lowest) and lower end (its highest). A group's value is the plain mean of its parts over the operations the row
+  // has; one it does not have by design is left out of the mean; a row with none of a group's operations (and a value
+  // missing for flash or RAM) counts 0 for it.
+  function score(xs, board, s) {
+    var wsum = WEIGHTS.reduce(function (a, m) { return a + s.w[m.id]; }, 0), best = {};
+    xs.forEach(function (x) { x.v = valuesOf(board, x.c.adapter, s); });
+    WEIGHTS.forEach(function (m) {
+      m.parts.forEach(function (p) {
+        xs.forEach(function (x) {
+          var v = x.v[p];
+          if (v && v[0] > 0 && (best[p] === undefined || v[0] < best[p])) best[p] = v[0];
+        });
+      });
+    });
+    xs.forEach(function (x) {
+      var lo = 0, hi = 0;
+      WEIGHTS.forEach(function (m) {
+        if (!s.w[m.id]) return;
+        var glo = 0, ghi = 0, n = 0;
+        m.parts.forEach(function (p) {
+          var v = x.v[p];
+          if (!v || !(v[0] > 0)) return;
+          glo += best[p] / v[1];
+          ghi += best[p] / v[0];
+          n++;
+        });
+        if (!n) return;
+        lo += s.w[m.id] * glo / n;
+        hi += s.w[m.id] * ghi / n;
+      });
+      x.score = [100 * lo / wsum, 100 * hi / wsum];
+    });
+  }
+  function overlap(a, b) { return !!a && !!b && a[0] <= b[1] && b[0] <= a[1]; }
+  function dec1(n) { return n.toFixed(1); }
+  function scoreText(r) { var a = dec1(r[0]), b = dec1(r[1]); return a === b ? a : a + "–" + b; }
+  // a configuration with nothing of the one-context series on a board is not a row of that view
+  function inCost(board, adapter) {
+    var cb = (D.cycles || {})[board];
+    return !!(bytes(board, adapter) || (cb && (cb.rows[adapter] || cb.not_timed[adapter] !== undefined)));
+  }
+  function row(first, cell, z) {
     var tr = el("tr");
     tr.appendChild(el("td", first));
-    tr.appendChild(el("td", cell ? cell.S1.text : "–"));
-    tr.appendChild(el("td", cell ? cell.S2.text : "–"));
+    ["S1", "S2"].forEach(function (k) { tr.appendChild(verdict(cell ? cell[k] : null)); });
     tr.appendChild(el("td", cell ? cell.wait : "–"));
     tr.appendChild(el("td", cell ? cell.coverage : "–"));
+    tr.appendChild(el("td", z ? z.flash : "–"));
+    tr.appendChild(el("td", z ? z.ram_static : "–"));
+    tr.appendChild(el("td", z ? z.ram_per_alarm : "–"));
     var td = el("td");
     if (cell && cell.record) {
       var a = el("a", "record");
@@ -59,54 +211,127 @@
     return tr;
   }
   var HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops",
-              "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt", ""];
+              "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt",
+              "Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)", ""];
+  // where the bytes of the boards shown come from: the sizes records, or a preview from the host build
+  function cyclesSrc(shown) {
+    var z = shown.map(function (b) { return (D.cycles || {})[b]; }).filter(function (x) { return x; });
+    if (!z.length) return " Cycles: not measured yet.";
+    return z.some(function (x) { return x.preview; }) ?
+      " Cycles: preview, from records made before the series' records are committed." :
+      " Cycles from the records under records/timers (the one-context series): the range over the eight placements, first pass.";
+  }
+  function bytesSrc(shown) {
+    var z = shown.map(function (b) { return (D.sizes || {})[b]; }).filter(function (x) { return x; });
+    if (!z.length) return " Bytes: not measured yet.";
+    return z.some(function (x) { return x.preview; }) ?
+      " Bytes: preview, from the host build of the one-context images, before their records exist." :
+      " Bytes from the records under records/timers/sizes (the one-context series).";
+  }
   function sweep(bd) {
     return bd.n_max === 100 ? "1, 10 and 100 pending alarms" : bd.n_max === 1 ? "1 pending alarm only" : "up to " + bd.n_max + " pending alarms";
   }
   function draw() {
     var s = state();
-    KEYS.forEach(function (k) { $("tm-" + k).value = s[k]; });
+    KEYS.concat(COST_KEYS).forEach(function (k) { $("tm-" + k).value = s[k]; });
+    var cost = s.view === "cost";
     history.replaceState(null, "", frag(s));
-    var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr"), n = 0, note = "";
+    var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr"), n = 0, note = "", shown = [];
     htr.appendChild(el("th", s.board === ALL ? "Board" : "Configuration"));
-    HEAD.forEach(function (h) { htr.appendChild(el("th", h)); });
+    if (scored(s)) htr.appendChild(el("th", "Score (your weights)"));
+    (cost ? costHead(s) : HEAD).forEach(function (h) { htr.appendChild(el("th", h)); });
     thead.appendChild(htr);
     if (s.board === ALL) {
       var c = D.configs.filter(function (x) { return x.adapter === s.config; })[0];
       if (c) {
         D.boards.forEach(function (bd) {
           var cell = (D.cells[bd.name] || {})[c.adapter];
-          if (!keep(s, c, cell)) return;
+          if (!keep(s, c, cell) || (cost && !inCost(bd.name, c.adapter))) return;
           n++;
-          tbody.appendChild(row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell));
+          tbody.appendChild(cost ? costRow(bd.name, bd.name, c, s) :
+                            row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell, bytes(bd.name, c.adapter)));
+          shown.push(bd.name);
         });
-        note = c.name + " on every board.";
+        note = c.name + " on every board." + (cost ? " " + RANGE_NOTE + D.boards.map(function (bd) {
+          return ((D.cycles || {})[bd.name] || {not_timed: {}}).not_timed[c.adapter];
+        }).filter(function (w, i, a) { return w !== undefined && a.indexOf(w) === i; }).map(function (w) {
+          return " Not timed: " + w + ".";
+        }).join("") : "");
       }
     } else {
-      var bd = D.boards.filter(function (x) { return x.name === s.board; })[0];
-      D.configs.forEach(function (c) {
+      var bd = D.boards.filter(function (x) { return x.name === s.board; })[0], xs = [];
+      D.configs.forEach(function (c, i) {
         var cell = (D.cells[s.board] || {})[c.adapter];
-        if (!keep(s, c, cell)) return;
-        n++;
-        tbody.appendChild(row(c.name, cell));
+        if (!keep(s, c, cell) || (cost && !inCost(s.board, c.adapter))) return;
+        xs.push({ c: c, i: i, cell: cell });
       });
-      if (bd) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +
+      if (scored(s)) {   // the baseline apart: no score, never the smallest value, last
+        var base = xs.filter(function (x) { return x.c.adapter === BASE; });
+        xs = xs.filter(function (x) { return x.c.adapter !== BASE; });
+        score(xs, s.board, s);
+        xs.sort(function (a, b) { var d = b.score[1] - a.score[1]; return (d > 0) - (d < 0) || a.i - b.i; });
+        xs = xs.concat(base);
+      }
+      xs.forEach(function (x, j) {
+        var c = x.c, sc = null;
+        n++;
+        if (scored(s)) {
+          sc = el("td", x.score ? scoreText(x.score) : "–");
+          sc.className = "n score";
+          if (x.score && j > 0 && overlap(xs[j - 1].score, x.score)) {
+            var ov = el("div", "overlaps above");
+            ov.className = "sub";
+            sc.appendChild(ov);
+          }
+        }
+        tbody.appendChild(cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc) :
+                          row(c.name, x.cell, bytes(s.board, c.adapter)));
+      });
+      shown.push(s.board);
+      if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +
         (bd.preview ? " Preview: these rows are from the smoke runs, not the series." : "");
+      var cb = (D.cycles || {})[s.board];
+      if (cost) note = (cb ? cb.desc + " at " + cb.mhz + " MHz. " : bd ? bd.desc + ". " : "") +
+        RANGE_NOTE + (cb ? Object.keys(cb.not_timed).map(function (a) {
+          return " Not timed: " + cb.not_timed[a] + ".";
+        }).join("") : "");
     }
+    if (weighted(s) && !scored(s)) note += (note ? " " : "") + NO_SCORE;
     table.textContent = "";
     table.appendChild(thead);
     table.appendChild(tbody);
     $("cmp-note").textContent = note;
-    $("cmp-count").textContent = D.boards.length ? n + " row" + (n === 1 ? "" : "s") : "The series has no records yet.";
-    $("cmp-src").textContent = "Rows from the records under records/timers-isr (" + D.series + ").";
+    $("cmp-count").textContent = D.boards.length ? n + " row" + (n === 1 ? "" : "s") + (cost && s.board !== ALL ?
+      ", " + (scored(s) ? "ordered by the score of your weights, its highest end first; a score marked “overlaps above” " +
+              "is not told apart from the row above by this series" :
+              "in the order of the configuration list; this is not a ranking") + "." : "") :
+      "The series has no records yet.";
+    WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
+    $("tm-wnote").textContent = cost && s.board !== ALL ? "" :
+      "The score needs the view “bytes and cycles in one context” and one board.";
+    $("cmp-src").textContent = cost ? bytesSrc(shown).slice(1) + cyclesSrc(shown) :
+      "Rows from the records under records/timers-isr (" + D.series + ")." + bytesSrc(shown);
   }
-  KEYS.forEach(function (k) {
+  KEYS.concat(COST_KEYS).forEach(function (k) {
     $("tm-" + k).addEventListener("change", function () {
       var s = state();
       s[k] = $("tm-" + k).value;
       location.hash = frag(s);
       draw();
     });
+  });
+  WEIGHTS.forEach(function (m) {
+    var lab = el("label"), inp = el("input"), out = el("output", "0");
+    lab.className = "w";
+    lab.appendChild(el("span", m.label));
+    inp.type = "range"; inp.min = 0; inp.max = 10; inp.step = 1; inp.id = "w-" + m.id; out.id = "wv-" + m.id;
+    inp.addEventListener("input", function () {
+      var s = state();
+      s.w[m.id] = parseInt(inp.value, 10);
+      location.hash = frag(s);
+      draw();
+    });
+    lab.appendChild(inp); lab.appendChild(out); $("tm-weights").appendChild(lab);
   });
   $("tm-reset").addEventListener("click", function () { location.hash = ""; draw(); });
   window.addEventListener("hashchange", draw);

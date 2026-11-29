@@ -14,7 +14,19 @@ on), and how many of the configuration's instructions an interrupt landed on.
 
 Records from a run of mode "smoke" (N = 1, the check before a series) are shown only with a banner saying so,
 for a preview; from a directory outside records/ the same.
-Usage: python3 -I site/timers_tables.py [--records DIR] [--write|--check site/content/results-timers.md]
+
+And the bytes of the one-context series (between the page's second pair of markers), from its sizes records
+(records/timers/sizes/<board>.json, schema "timers-sizes/1", kinds/timers/bench/onetimer.py): per board and
+configuration, flash, static RAM and RAM per alarm against a null image, and the kernel stubs counted apart.
+Sizes from a directory outside records/ are shown only with a banner saying so, for a preview.
+
+And the cycles of the one-context series (between the page's third pair of markers), from its records
+(records/timers/<board>/<adapter>.json, schema "timers-bench/1", kinds/timers/bench/costrecords.py): per board and
+operation, each configuration's cycles per call at 1, 10 and 100 pending alarms, cache on and off, as the range of
+the means over the eight placements, first pass, and our reference without a lock timed in the same images as the
+last row. Records from outside records/ or of a smoke are shown only with a banner saying so, for a preview.
+Usage: python3 -I site/timers_tables.py [--records DIR] [--sizes DIR] [--cycles DIR]
+                                        [--write|--check site/content/results-timers.md]
 """
 import glob
 import json
@@ -26,12 +38,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import crc_tables   # noqa: E402  (the board order)
+import verdicts   # noqa: E402  (the colour of a verdict cell)
 
 RECORDS = os.path.join(ROOT, "records/timers-isr")
 SCHEMA = "timers-isr/1"
 CLAIMS = os.path.join(ROOT, "kinds/timers/claims.tsv")
 PAGE = "site/content/results-timers.md"
 MARK_A, MARK_B = "<!-- table:timers -->\n", "<!-- /table:timers -->"
+SIZES = os.path.join(ROOT, "records/timers/sizes")
+SIZES_SCHEMA = "timers-sizes/1"
+MARK_SA, MARK_SB = "<!-- table:timers-sizes -->\n", "<!-- /table:timers-sizes -->"
+# the page's name of a sizes record's board (its "board", the directory name of the records)
+SIZE_BOARD = {"nrf5340": "nRF5340 DK", "rp2350": "Raspberry Pi Pico 2 H", "stm32g474": "NUCLEO-G474RE",
+              "stm32h723": "NUCLEO-H723ZG", "stm32g0b1": "NUCLEO-G0B1RE", "samd20": "SAM D20 Xplained Pro"}
 
 # the configurations in the page's order (the bundle's), with the names of kinds/timers/README.md
 LIBS = [("adapter_multitimer", "MultiTimer (C)"), ("adapter_lwip", "lwIP timeouts, NO_SYS (C)"),
@@ -44,6 +63,28 @@ OURS = [("adapter_ref_primask", "reference sorted list, interrupts off (ours; no
         ("adapter_ref", "reference sorted list, no lock (our control)"),
         ("adapter_broken_unmask", "broken: interrupts on one store early (our control)")]
 NAMES = dict(LIBS + OURS)
+# the rows of the bytes tables: the configurations with images, then the reference without a lock, which is in the
+# fixed part of every image (the record's "reference", shown under adapter_ref's name in its sizes role)
+SIZE_ROWS = [a for a, _ in LIBS] + ["adapter_ref_primask", "adapter_ref"]
+SIZE_REF_NAME = "reference sorted list, no lock (ours; the baseline in every image)"
+CYCLES = os.path.join(ROOT, "records/timers")
+CYCLES_SCHEMA = "timers-bench/1"
+MARK_CA, MARK_CB = "<!-- table:timers-cycles -->\n", "<!-- /table:timers-cycles -->"
+# the operations of the one-context series (kinds/timers/bench/costdecode.py OPS), in the page's order; a
+# configuration has only its own ("ops" of its record)
+OPS = [("start_first", "start: the new alarm due first"), ("start_middle", "start: the new alarm due in the middle"),
+       ("start_last", "start: the new alarm due last"), ("stop_first", "stop: of the alarm due first"),
+       ("stop_middle", "stop: of the alarm in the middle"), ("stop_last", "stop: of the alarm due last"),
+       ("expire_nothing_due", "expiry: a tick with nothing due (a periodic tick)"),
+       ("expire_one_due", "expiry: one alarm due"),
+       ("poll_nothing_due", "poll: nothing due (an expiry in the main loop)"), ("poll_one_due", "poll: one alarm due")]
+CYCLE_NS = [1, 10, 100]
+CYCLE_ROWS = [a for a, _ in LIBS] + ["adapter_ref_primask"]
+CYCLE_REF_NAME = "reference sorted list, no lock (ours; timed in the same images)"
+COST_REF_NAME = "reference sorted list, no lock (ours; in every image)"   # the comparison page's one-context view
+NOT_ON_BOARDS = {"adapter_ref_primask": "our reference with interrupts off, which is ours, not a library: its cost "
+                                        "here is the reference's plus a save and restore of the interrupt mask, and "
+                                        "the interrupt sweep tests it on the boards"}
 # where the configuration takes interrupts off as built (its port, driver or library: kinds/timers/README.md)
 MASKS = {"adapter_lwip", "adapter_riot_ztimer", "adapter_zephyr", "adapter_zephyr_minheap", "adapter_nuttx",
          "adapter_threadx", "adapter_embassy", "adapter_rtic", "adapter_ref_primask", "adapter_broken_unmask"}
@@ -64,6 +105,173 @@ def load(rdir=None):
             sys.exit(f"{f}: not of schema {SCHEMA}")
         out.append((f, r))
     return out
+
+
+def load_sizes(sdir=None):
+    """[(path, record)] of the one-context series' sizes records, in the page's board order; none if the
+    directory does not exist yet"""
+    sdir = sdir or SIZES
+    out = []
+    for f in sorted(glob.glob(os.path.join(sdir, "*.json"))):
+        with open(f) as fh:
+            r = json.load(fh)
+        if r.get("schema") != SIZES_SCHEMA:
+            sys.exit(f"{f}: not of schema {SIZES_SCHEMA}")
+        if r["board"] not in SIZE_BOARD:
+            sys.exit(f"{f}: board {r['board']!r} is not one of the page's")
+        missing = [a for a in SIZE_ROWS[:-1] if a not in r["rows"]]
+        extra = [a for a in r["rows"] if a not in SIZE_ROWS[:-1]]
+        if missing or extra or "reference" not in r:
+            sys.exit(f"{f}: rows not those of the series (missing {missing}, not listed {extra})")
+        out.append((f, r))
+    return sorted(out, key=lambda x: crc_tables.PAGE_ORDER.index(SIZE_BOARD[x[1]["board"]]))
+
+
+def size_row(rec, adapter):
+    """the sizes of one row of a sizes record (adapter_ref: the record's reference)"""
+    return rec["reference"] if adapter == "adapter_ref" else rec["rows"][adapter]
+
+
+def size_cells(z):
+    """the texts of one row's bytes: flash, static RAM, RAM per alarm (with our adapter's own storage per alarm
+    named apart), and the kernel stubs counted apart: their bytes; "named, not linked" for stubs the library names
+    that the linker left out (apart_not_linked); "–" only where it names none"""
+    per = str(z["ram_per_alarm_bytes"]) + (f" + {z['adapter_per_alarm_bytes']} (our adapter)"
+                                           if z.get("adapter_per_alarm_bytes") else "")
+    stubs = [f"{z[k]} {w}" for k, w in (("stub_code_bytes", "code"), ("stub_ram_bytes", "RAM")) if z.get(k)]
+    unlinked = any(w == "stub" for w, _ in z.get("apart_not_linked") or [])
+    text = ", ".join(stubs) + ("; others named, not linked" if unlinked else "") if stubs else \
+        "named, not linked" if unlinked else "–"
+    return {"flash": str(z["flash_bytes"]), "ram_static": str(z["ram_static_bytes"]), "ram_per_alarm": per,
+            "stubs": text}
+
+
+def sizes_preview(f):
+    return not os.path.abspath(f).startswith(SIZES + os.sep)
+
+
+def sizes_fold(f, r, page_dir):
+    board = SIZE_BOARD[r["board"]]
+    preview = sizes_preview(f)
+    src = ("from the build output, not from records" if preview else
+           f"[`records/timers/sizes/{r['board']}.json`]({os.path.relpath(f, page_dir)})")
+    lines = [f"{board}, built for `{r['cpu']}` at `{r['opt']}`; RAM per alarm from {r['timer_n']} alarm objects; {src}.\n"]
+    if preview:
+        lines.append("*PREVIEW: these bytes are from the host build of the one-context images, before their "
+                     "records exist.*\n")
+    lines += ["| Configuration | Flash (bytes) | RAM, static (bytes) | RAM per alarm (bytes) | Kernel stubs, counted apart (bytes) |",
+              "|---|---:|---:|---:|---:|"]
+    for a in SIZE_ROWS:
+        c = size_cells(size_row(r, a))
+        name = SIZE_REF_NAME if a == "adapter_ref" else NAMES[a]
+        lines.append(f"| {name} | {c['flash']} | {c['ram_static']} | {c['ram_per_alarm']} | {c['stubs']} |")
+    lines.append("")
+    return fold(slug(board) + "-bytes", f"<strong>{board}</strong>: flash and RAM", lines)
+
+
+def sizes_block(sdir=None, page_dir=None):
+    page_dir = page_dir or os.path.join(ROOT, "site/content")
+    recs = load_sizes(sdir)
+    if not recs:
+        return "*The bytes have not been measured yet.*\n"
+    lines = []
+    for f, r in recs:
+        lines += sizes_fold(f, r, page_dir)
+    return "\n".join(lines)
+
+
+def load_cycles(cdir=None):
+    """{board: [(path, record)]} of the one-context series' cycle records (the page's board names)"""
+    cdir = cdir or CYCLES
+    out = {}
+    for f in sorted(glob.glob(os.path.join(cdir, "*", "adapter_*.json"))):
+        with open(f) as fh:
+            r = json.load(fh)
+        if r.get("schema") != CYCLES_SCHEMA:
+            sys.exit(f"{f}: not of schema {CYCLES_SCHEMA}")
+        if r["adapter"] not in CYCLE_ROWS:
+            sys.exit(f"{f}: {r['adapter']} is not one of the series' configurations")
+        if any(o not in dict(OPS) for o in r["ops"]):
+            sys.exit(f"{f}: an operation not on the page: {r['ops']}")
+        b, _ = board_name({"board": r["board"], "board_decoded": r.get("board_decoded")})
+        out.setdefault(b, []).append((f, r))
+    return out
+
+
+def cycles_preview(f, r):
+    return r.get("mode") != "series" or not os.path.abspath(f).startswith(CYCLES + os.sep)
+
+
+def first_pass(r):
+    """placement -> the first pass's run"""
+    return {im["place"]: sorted(im["runs"], key=lambda x: x["pass"])[0] for im in r["images"]}
+
+
+def cycle_range(runs, part, key):
+    """[lo, hi] of the means of key over the runs (part: results or baseline), None where none has it"""
+    vals = [ru[part][key]["mean"] for ru in runs if (ru.get(part) or {}).get(key)]
+    return [min(vals), max(vals)] if vals else None
+
+
+def range_text(rg):
+    if not rg:
+        return "–"
+    lo, hi = f"{rg[0]:.0f}", f"{rg[1]:.0f}"
+    return lo if lo == hi else f"{lo}–{hi}"
+
+
+def cycle_cells(runs, part, op):
+    """the six cells of one operation: N = 1, 10, 100 with the cache on, then off"""
+    return [range_text(cycle_range(runs, part, f"{op}/n{n}/cache_{c}")) for c in ("on", "off") for n in CYCLE_NS]
+
+
+def cycles_fold(board, recs, sizes_rec, page_dir):
+    by = {r["adapter"]: (f, r) for f, r in recs}
+    first = recs[0][1]
+    preview = any(cycles_preview(f, r) for f, r in recs)
+    lines = [f"{first['board_decoded']} at {round(first['clock_hz'] / 1e6)} MHz, code in {first['code_location']}. "
+             "Cycles per call: the range of the means over the eight placements, first pass, the counter-read "
+             "overhead subtracted. Two rows differ only where their ranges do not overlap.\n"]
+    if preview:
+        lines.append("*PREVIEW: these cycles are from records made before the series' records are committed.*\n")
+    ref_runs = [ru for _, r in recs for ru in first_pass(r).values()]
+    for op, text in OPS:
+        rows = [a for a in CYCLE_ROWS if a in by and op in by[a][1]["ops"]]
+        if not rows:
+            continue
+        lines += [f"**{text}** (`{op}`)\n",
+                  "| Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | "
+                  "N = 1, cache off | N = 10, cache off | N = 100, cache off |",
+                  "|---|---:|---:|---:|---:|---:|---:|"]
+        for a in rows:
+            f, r = by[a]
+            name = NAMES[a] if cycles_preview(f, r) else f"[{NAMES[a]}]({os.path.relpath(f, page_dir)})"
+            lines.append(f"| {name} | " + " | ".join(cycle_cells(list(first_pass(r).values()), "results", op)) + " |")
+        ref = cycle_cells(ref_runs, "baseline", op)
+        if any(c != "–" for c in ref):
+            lines.append(f"| {CYCLE_REF_NAME} | " + " | ".join(ref) + " |")
+        lines.append("")
+    rows_meta = (sizes_rec or {}).get("rows", {})
+    off = [a for a in CYCLE_ROWS if rows_meta.get(a, {}).get("on_boards") is False]
+    for a in off:
+        lines.append(f"Not timed: {NOT_ON_BOARDS.get(a, NAMES[a] + ' is not timed in one context')}.\n")
+    missing = [NAMES[a] for a in CYCLE_ROWS if a not in by and a not in off]
+    if missing:
+        lines.append("Not measured on this board yet: " + "; ".join(missing) + ".\n")
+    return fold(slug(board) + "-cycles", f"<strong>{board}</strong>: cycles in one context", lines)
+
+
+def cycles_block(cdir=None, sdir=None, page_dir=None):
+    page_dir = page_dir or os.path.join(ROOT, "site/content")
+    by = load_cycles(cdir)
+    if not by:
+        return "*The cycles have not been measured yet.*\n"
+    sizes = {SIZE_BOARD[r["board"]]: r for _, r in load_sizes(sdir)}
+    lines = []
+    for b in sorted(by, key=lambda k: (crc_tables.PAGE_ORDER.index(k) if k in crc_tables.PAGE_ORDER else 99, k)):
+        recs = sorted(by[b], key=lambda x: CYCLE_ROWS.index(x[1]["adapter"]))
+        lines += cycles_fold(b, recs, sizes.get(b), page_dir)
+    return "\n".join(lines)
 
 
 def claims(path=None):
@@ -97,6 +305,15 @@ def board_name(r):
         if d.startswith(b):
             return b, d
     return d, d
+
+
+def scen_tone(r, scen):
+    """the colour of one scenario's cell (site/verdicts.py): passed, nothing observed or caught; observed outside
+    the documentation; a failure or a control not caught; none where the scenario does not apply"""
+    k = r["class"][scen]
+    v = r["verdict"].get(scen, "–")
+    seen = any(n for c in r["result"]["r"] if c["scenario"] == scen for n in c["faults"].values())
+    return verdicts.tone(k, not seen if k == "outside" else v == "caught" if k == "control" else v == "pass")
 
 
 def scen_cell(r, scen, rel):
@@ -163,8 +380,9 @@ def board_fold(board, desc, recs, page_dir):
             continue
         f, r = by[a]
         rel = None if smoke else os.path.relpath(f, page_dir)
-        lines.append(f"| {name} | {scen_cell(r, 'S1', rel)} | {scen_cell(r, 'S2', rel)} | {wait_cell(r)} | {cover_cell(r)} |")
-    lines.append("")
+        lines.append(f"| {name} | {verdicts.md(scen_cell(r, 'S1', rel), scen_tone(r, 'S1'))} | "
+                     f"{verdicts.md(scen_cell(r, 'S2', rel), scen_tone(r, 'S2'))} | {wait_cell(r)} | {cover_cell(r)} |")
+    lines += ["", f"<p class=\"mute\">Colours: {verdicts.LEGEND}</p>", ""]
     return fold(slug(board), f"<strong>{board}</strong>: the interrupt sweep", lines)
 
 
@@ -201,20 +419,33 @@ def block(rdir=None, page_dir=None, claims_path=None):
     return "\n".join(lines)
 
 
-def page_text(path, rdir=None):
+def page_text(path, rdir=None, sdir=None, cdir=None):
     s = open(path).read()
-    i, j = s.index(MARK_A) + len(MARK_A), s.index(MARK_B)
-    return s, s[:i] + "\n" + block(rdir, os.path.dirname(os.path.abspath(path))) + "\n" + s[j:]
+    page_dir = os.path.dirname(os.path.abspath(path))
+    new = s
+    for (ma, mb), text in (((MARK_A, MARK_B), lambda: block(rdir, page_dir)),
+                           ((MARK_SA, MARK_SB), lambda: sizes_block(sdir, page_dir)),
+                           ((MARK_CA, MARK_CB), lambda: cycles_block(cdir, sdir, page_dir))):
+        i, j = new.index(ma) + len(ma), new.index(mb)
+        new = new[:i] + "\n" + text() + "\n" + new[j:]
+    return s, new
 
 
 def main():
     a = sys.argv[1:]
-    rdir = None
+    rdir = sdir = None
     if "--records" in a:
         i = a.index("--records")
         rdir, a = a[i + 1], a[:i] + a[i + 2:]
+    if "--sizes" in a:
+        i = a.index("--sizes")
+        sdir, a = a[i + 1], a[:i] + a[i + 2:]
+    cdir = None
+    if "--cycles" in a:
+        i = a.index("--cycles")
+        cdir, a = a[i + 1], a[:i] + a[i + 2:]
     if a[:1] in (["--write"], ["--check"]) and len(a) == 2:
-        s, new = page_text(a[1], rdir)
+        s, new = page_text(a[1], rdir, sdir, cdir)
         if a[0] == "--check":
             print(f"{a[1]}: " + ("up to date" if new == s else "not up to date (python3 -I site/timers_tables.py --write)"))
             return 0 if new == s else 1

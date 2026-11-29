@@ -188,18 +188,26 @@ def main():
                 want = []
                 for r in data["rows"]:
                     if r["board"] == b["id"]:   # the row, then another build of its library (site/pools_isr.py VARIANTS)
-                        want += [(names[r["adapter"]], r["isr"]["text"])] + [(v["name"], v["text"]) for v in r.get("isr_variants", [])]
+                        want += [(names[r["adapter"]], r["isr"]["text"], r["isr"]["tone"])] + [
+                            (v["name"], v["text"], v["tone"]) for v in r.get("isr_variants", [])]
                 base = next(x for x in data["baseline_isr"] if x["board"] == b["id"])
-                want.append((t.BASE_LABEL, base["text"]))
-                want += [(x["name"], x["text"]) for x in data["isr_controls"] if x["board"] == b["id"]]
+                want.append((t.BASE_LABEL, base["text"], base["tone"]))
+                want += [(x["name"], x["text"], x["tone"]) for x in data["isr_controls"] if x["board"] == b["id"]]
                 if len(rows) != len(want):
                     fails.append(f"{b['id']}: {len(rows)} rows in 'Use from interrupts', {len(want)} in the data")
                     continue
-                for got, (name, text) in zip(rows, want):
+                for got, (name, text, tone) in zip(rows, want):
                     n1 += 1
-                    # synthetic records lie outside the tree: the cell is the text, not linked
-                    if not got[0].startswith(("[" + name + "]", name)) or got[2] != text.replace("|", "\\|"):
-                        fails.append(f"{b['id']} {name}: 'Use from interrupts' says {got[2][:80]!r}, the data {text[:80]!r}")
+                    # synthetic records lie outside the tree: the cell is the text, not linked; its colour (site/verdicts.py)
+                    # is a span around it, the data's tone
+                    m = re.search(r'<span class="v-(ok|note|bad)">([^<]*)</span>', got[2])
+                    cell, got_tone = (got[2][:m.start()] + m.group(2) + got[2][m.end():], m.group(1)) if m else (got[2], "")
+                    if m and not re.fullmatch(r"NOT CAUGHT|nothing observed|observed|caught|passed|FAILED", m.group(2)):
+                        fails.append(f"{b['id']} {name}: the badge {m.group(2)!r} is not a verdict's words")
+                    if not got[0].startswith(("[" + name + "]", name)) or cell != text.replace("|", "\\|"):
+                        fails.append(f"{b['id']} {name}: 'Use from interrupts' says {cell[:80]!r}, the data {text[:80]!r}")
+                    if got_tone != tone:
+                        fails.append(f"{b['id']} {name}: 'Use from interrupts' coloured {got_tone!r}, the data {tone!r}")
             nvar = sum(len(r.get("isr_variants", [])) for r in data["rows"])
             if nvar != len(data["boards"]) or pools_isr.VARIANT_NOTE not in blk:
                 fails.append(f"C_Allocator's lock build: {nvar} rows in the data for {len(data['boards'])} boards, "

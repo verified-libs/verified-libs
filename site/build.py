@@ -56,8 +56,8 @@ def embargo_words():
 
 
 CSS = """
-:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f}}
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e;--ok-bg:#1d7a3a;--ok-fg:#fff;--note-bg:#f0b020;--note-fg:#1d1d1b;--bad-bg:#b3261e;--bad-fg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f;--ok-bg:#45b86a;--ok-fg:#0e0e0d;--note-bg:#f2b84b;--note-fg:#0e0e0d;--bad-bg:#f06b60;--bad-fg:#0e0e0d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
@@ -78,12 +78,15 @@ form.cmp label.w{display:grid;grid-template-columns:minmax(0,11rem) minmax(60px,
 form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code);border:1px solid var(--line);
 border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
 form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
+form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
 table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
 table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
 .sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .sortb:hover,.sortb:focus-visible{color:var(--acc)}.sub{color:var(--mute);font-size:.82rem;font-weight:400}
 .tag{color:var(--mute);font-size:.82rem}.tag a{color:inherit}.warn{color:var(--bad)}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
+.v-ok,.v-note,.v-bad{display:inline-block;padding:0 6px;border-radius:9px;font-weight:650;font-size:.88em;line-height:1.5;white-space:nowrap}
+.v-ok{background:var(--ok-bg);color:var(--ok-fg)}.v-note{background:var(--note-bg);color:var(--note-fg)}.v-bad{background:var(--bad-bg);color:var(--bad-fg)}
 tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:600}
 main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
 main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
@@ -505,11 +508,16 @@ def main():
             sys.exit(f"build refused: {pg} is not up to date (python3 -I site/pools_tables.py --write {pg})")
     # The timers kind's data (site/data/timers.json, site/timers_data.py) and the tables of its results page
     # (site/timers_tables.py), from records/timers-isr. A preview from records outside the tree (the smoke runs'):
-    # --preview and VL_TIMERS_RECORDS; every page made from them says preview. Never without --preview.
+    # --preview and VL_TIMERS_RECORDS; every page made from them says preview. Never without --preview. The same
+    # for the bytes of the one-context series (records/timers/sizes): a preview from sizes files outside the tree
+    # (the host build's), --preview and VL_TIMERS_SIZES; and for its cycles (records/timers/<board>), --preview
+    # and VL_TIMERS_CYCLES.
     tm_dir = os.environ.get("VL_TIMERS_RECORDS") if preview else None
-    if open(os.path.join(SITE, "data/timers.json")).read() != timers_data.text(tm_dir):
+    tz_dir = os.environ.get("VL_TIMERS_SIZES") if preview else None
+    tc_dir = os.environ.get("VL_TIMERS_CYCLES") if preview else None
+    if open(os.path.join(SITE, "data/timers.json")).read() != timers_data.text(tm_dir, tz_dir, tc_dir):
         sys.exit("build refused: site/data/timers.json is not up to date (python3 -I site/timers_data.py --write)")
-    if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE), tm_dir))) != 1:
+    if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE), tm_dir, tz_dir, tc_dir))) != 1:
         sys.exit(f"build refused: {timers_data.t.PAGE} is not up to date (python3 -I site/timers_tables.py --write {timers_data.t.PAGE})")
     pages = {}
     for src, dst in pagemap.items():

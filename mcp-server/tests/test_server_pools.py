@@ -181,10 +181,12 @@ class PoolsIsrSynthetic(unittest.TestCase):
             self.assertEqual([r["name"] for r in out["rows"]], [r[0][0] for r in view["rows"]], args)
             for r, cells in zip(out["rows"], view["rows"]):
                 obs = r["use_from_interrupts_observed"]
-                want = cells[-1][0]
+                # the page's cell: the result, its verdict's words in a badge (a piece of their own), then any
+                # variant of the same library
+                want = "".join(cells[-1])
                 got = "–" if obs is None else (("our control without a lock: " if r.get("reference_baseline_not_a_library") else "")
                                                 + obs["as_on_the_page"])
-                self.assertEqual(got, want, args)
+                self.assertTrue(want.startswith(got), (got, want, args))
                 if obs and obs["class"] == "outside":
                     self.assertFalse(any(w in obs["as_on_the_page"] for w in ("pass", "FAIL", "fail", "caught")))
             self.assertIn("concurrency series", out["notes"][0])

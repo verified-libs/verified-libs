@@ -251,7 +251,8 @@
       tr.appendChild(el("td", l.genmc || "–", l.genmc ? "" : "mute"));
       var ct = contractOf(l), cc;
       if (ct) {
-        cc = el("td", ct.verdict, ct.verdict === "pass" ? "" : "bad");
+        cc = el("td");   // the verdict in a badge of its colour (site/verdicts.py), the text unchanged
+        cc.appendChild(el("span", ct.verdict, ct.verdict === "pass" ? "v-ok" : "v-bad"));
         cc.appendChild(el("div", num(ct.trials) + " trials", "sub"));
         var rc = mpMode() === "MPSC" && l.contract["MPSC reserve/commit"];
         if (rc) cc.appendChild(el("div", "reserve/commit: " + rc.verdict + ", " + num(rc.trials) + " trials", "sub"));

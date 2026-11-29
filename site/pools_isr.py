@@ -25,6 +25,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import verdicts   # noqa: E402  (the colour of a verdict cell)
+
 RECORDS = os.path.join(ROOT, "records/pools-isr")
 SCHEMA = "pools-isr/1"
 SERIES = "the concurrency series"
@@ -156,6 +159,9 @@ def summary(board_dir, path, rec, rdir=None):
     s["coverage"] = [cov.get("reached"), cov.get("instructions")] if cov else None
     s["text"] = cell(s)
     s["passed"] = cls in ("within", "ours") and not n_seen
+    # the cell's colour beside its text (site/verdicts.py): nothing observed or caught; observed outside; a failure
+    s["tone"] = verdicts.tone(cls, bool(n_seen) if cls == "control" else not n_seen)
+    s["badge"] = verdicts.badge(s["text"], s["tone"])
     return s
 
 

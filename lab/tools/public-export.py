@@ -186,6 +186,22 @@ TIMERS_ISR_HOST_FIXABLE (run-timers.py, records.py, decode.py,
 bench/timersverify.sh). Its records' commits go to SAME_SOURCES_TIMERS_ISR.
 Its records carry one image each, held by isr_images_digest as the pools
 concurrency series'. Its check of a record is bench/timersverify.sh.
+
+The timers kind's one-context series (records/timers/<board>/<adapter>.json,
+cycles, and records/timers/sizes/<board>.json, bytes;
+lab/plans/2026-11-28-timers-cost.md) is held the same way: TIMERS_TEST_SOURCES
+(the kind's directory, the pools kind's image builder and runner it
+imports, the board support and version 2's programs, the three lab files),
+TIMERS_NOT_SOURCES (the concurrency series' list, and this series' no-board
+tests, job and smoke scripts), TIMERS_BUILT_BY (onetimer.py, timerslots.py,
+costbuild.sh, build.py whose configurations it builds, the configuration,
+slot, sizes-only and counted-apart tables, and the concurrency series'
+TIMERS_ISR_BUILT_BY) and TIMERS_HOST_FIXABLE (run-cost.py, costrecords.py,
+costdecode.py, bench/costverify.sh). Its records' commits go to
+SAME_SOURCES_TIMERS. Its records are held by timers_images_digest: a cycle
+record by crc_images_digest (its eight images), a sizes record by every
+configuration's images, the null image, the fixed part and the toolchain
+image. Its check of a record is bench/costverify.sh.
 """
 import hashlib
 import json
@@ -263,9 +279,17 @@ TIMERS_ISR_TEST_SOURCES = ["kinds/timers"] + ["kinds/pools/bench/" + n for n in 
 # the libraries document, which the pages show and no image or run uses); and, as for the CRC and pools kinds, the
 # repeat from outside and its compare step, which measure nothing and check no record (repeat.sh,
 # bench/timerscompare.py), and their no-board test (bench/test_repeat.py).
-TIMERS_ISR_NOT_SOURCES = tuple("kinds/timers/" + n for n in (
+TIMERS_ISR_NOT_BASE = tuple("kinds/timers/" + n for n in (
     "test_timers.c", "run.sh", "check_claims.py", "claims.tsv", "bench/test_runner.py", "bench/xprobe.sh",
     "bench/enqueue.sh", "bench/smoke-check.sh", "repeat.sh", "bench/timerscompare.py", "bench/test_repeat.py"))
+# the one-context series' own files (records/timers, below): none is built into a concurrency image or used to
+# build, run or record one, so they are not that series' sources
+TIMERS_COST_FILES = tuple("kinds/timers/" + n for n in (
+    "bench/onemain.c", "bench/null_timer.c", "bench/onetimer.py", "bench/timerslots.py", "bench/costbuild.sh",
+    "bench/apart.txt", "configs.txt", "slots.txt", "sizes-only.txt", "bench/run-cost.py", "bench/costrecords.py",
+    "bench/costdecode.py", "bench/costverify.sh", "bench/test_costrunner.py", "bench/test_costrecords.py",
+    "bench/enqueue-cost.sh", "bench/smoke-cost.sh"))
+TIMERS_ISR_NOT_SOURCES = TIMERS_ISR_NOT_BASE + TIMERS_COST_FILES
 TIMERS_ISR_BUILT_BY = tuple("kinds/timers/" + n for n in (
     "bench/build.py", "bench/onebuild.sh", "fetch.sh", "zgen.sh", ".gitignore",
     "shims/zephyr/py/README", "shims/zephyr/py/elftools/__init__.py", "shims/zephyr/py/elftools/elf/__init__.py",
@@ -273,6 +297,26 @@ TIMERS_ISR_BUILT_BY = tuple("kinds/timers/" + n for n in (
     "shims/zephyr/py/packaging/__init__.py", "shims/zephyr/py/packaging/version.py")) + POOLS_BUILT_BY
 TIMERS_ISR_HOST_FIXABLE = tuple("kinds/timers/bench/" + n for n in (
     "run-timers.py", "records.py", "decode.py", "timersverify.sh"))
+# The timers kind's one-context series (records/timers/: cycles per board and configuration, and sizes/ per board):
+# its images are built from the kind's own directory (the adapters, shims, ports and Rust library of the concurrency
+# series, bench/onemain.c, trial.h, timer.h, bench/null_timer.c) by bench/onetimer.py, which takes each
+# configuration's objects from bench/build.py and the board class, link map reader and image helpers from the pools
+# kind's onepool.py; its runner imports the pools kind's run-pools.py (and through it version 2's run-one.py).
+TIMERS_RECORDS = "records/timers/"
+TIMERS_TEST_SOURCES = ["kinds/timers"] + ["kinds/pools/bench/" + n for n in ("onepool.py", "run-pools.py")] + [
+    "firmware/common"] + ["firmware/nrf5340-rb-bench/" + n for n in (
+    "onebundle.py", "oneslots.py", "run-one.py", "decode.py")] + TEST_SOURCES[1:]
+# In kinds/timers but neither built into an image nor used to build, run or record one: what the concurrency series
+# leaves out (its host test and checks, claims.tsv, the repeat), and this series' no-board tests, job and smoke
+# scripts.
+TIMERS_COST_ONLY_NOT = tuple("kinds/timers/bench/" + n for n in (
+    "test_costrunner.py", "test_costrecords.py", "enqueue-cost.sh", "smoke-cost.sh"))
+TIMERS_NOT_SOURCES = TIMERS_ISR_NOT_BASE + TIMERS_COST_ONLY_NOT
+TIMERS_BUILT_BY = tuple("kinds/timers/" + n for n in (
+    "bench/onetimer.py", "bench/timerslots.py", "bench/costbuild.sh", "configs.txt", "slots.txt", "sizes-only.txt",
+    "bench/apart.txt")) + TIMERS_ISR_BUILT_BY
+TIMERS_HOST_FIXABLE = tuple("kinds/timers/bench/" + n for n in (
+    "run-cost.py", "costrecords.py", "costdecode.py", "costverify.sh"))
 # The kinds with test sources of their own: kind -> what holds its records (the ring buffers are the rest
 # of records/). "name" is the kind as the output says it, "same" the file of the export that lists the
 # records' commits with HEAD's test sources (the kind's verify script reads it).
@@ -291,6 +335,9 @@ KINDS = {
     "timers-isr": {"records": TIMERS_ISR_RECORDS, "sources": TIMERS_ISR_TEST_SOURCES, "not": TIMERS_ISR_NOT_SOURCES,
                    "built_by": TIMERS_ISR_BUILT_BY, "name": "timers concurrency", "same": "SAME_SOURCES_TIMERS_ISR",
                    "verify": "kinds/timers/bench/timersverify.sh"},
+    "timers": {"records": TIMERS_RECORDS, "sources": TIMERS_TEST_SOURCES, "not": TIMERS_NOT_SOURCES,
+               "built_by": TIMERS_BUILT_BY, "name": "timers", "same": "SAME_SOURCES_TIMERS",
+               "verify": "kinds/timers/bench/costverify.sh"},
 }
 RECORD_COMMIT = re.compile(r'"(?:source_commit|bench_commit)":\s*"([0-9a-f]{12,40})"|"commits":\s*\[([^\]]*)\]')
 
@@ -308,7 +355,7 @@ HOST_FIXES = "records/host-fixes.json"
 # The host-side files a recorded fix may change without a new series: they
 # run images and write, collect and check records, and build nothing.
 HOST_FIXABLE = ("firmware/nrf5340-rb-bench/run-one.py", "firmware/nrf5340-rb-bench/onerecords.py",
-                "firmware/nrf5340-rb-bench/oneverify.sh") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE
+                "firmware/nrf5340-rb-bench/oneverify.sh") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE + TIMERS_HOST_FIXABLE
 # Benchmark version 2 (records/bench-v2): the host-side files its images are
 # built by. A change in one of them is held like a change in a source file:
 # the record stands if the tree still builds its images, byte for byte, at
@@ -360,6 +407,23 @@ def side(path):
 
 KINDS["crc"]["digest"] = KINDS["pools"]["digest"] = crc_images_digest
 KINDS["pools-isr"]["digest"] = KINDS["timers-isr"]["digest"] = isr_images_digest
+
+
+def timers_images_digest(rec):
+    """One checksum for what a record of the timers kind's one-context series was measured from: a cycle record
+    (timers-bench/1) as crc_images_digest (its eight images, the fixed part, the boot stub, the toolchain image and
+    the layout); a sizes record (timers-sizes/1) over every configuration's images (placement, address, flash
+    bytes), the null image, the fixed part and the toolchain image, which costverify.sh compares."""
+    if rec.get("schema") != "timers-sizes/1":
+        return crc_images_digest(rec)
+    lines = [f"fixed {rec['fixed_sha256']}", f"null {rec['null']['sha256']}", f"toolchain_image {rec['toolchain_image']}"]
+    for a in sorted(rec["rows"]):
+        lines += [f"{a} {im['place']} {int(im['base'], 16):#x} {im['image_sha256']}"
+                  for im in sorted(rec["rows"][a]["images"], key=lambda im: im["place"])]
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
+KINDS["timers"]["digest"] = timers_images_digest
 
 
 def kind_digest(rec, kind):

@@ -265,6 +265,7 @@ def isr_fold(board, bdir, data, isr, isr_rel, cl):
         cov = sm["coverage"]
         # linked to its record; synthetic records (a preview) lie outside the tree: no link
         link = f"[{pools_isr.cell(sm)}]({isr_rel}/{pools_isr.sub_path(f)})" if isr_rel else pools_isr.cell(sm)
+        link = pools_isr.verdicts.md(link, sm["tone"])
         return (f"| {name} | {claim_cell(cl.get(adapter)) if adapter not in pools_isr.CONTROLS[1:] else '–'} | {link} | "
                 f"{sm['trials']} | {'–' if not cov else f'{cov[0]} of {cov[1]}'} |")
     for name, r, _s, _rg in data:
@@ -275,7 +276,7 @@ def isr_fold(board, bdir, data, isr, isr_rel, cl):
     lines.append(row(BASE_LABEL + "; the control without a lock", "adapter_ref"))
     for a in pools_isr.CONTROLS[1:]:
         lines.append(row(pools_isr.CONTROL_TEXT[a], a))
-    lines.append("")
+    lines += ["", f"<p class=\"mute\">Colours: {pools_isr.verdicts.LEGEND}</p>", ""]
     return fold(slug(board) + "-use-from-interrupts", "Use from interrupts on this board (the concurrency series)", lines)
 
 

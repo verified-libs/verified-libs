@@ -142,6 +142,83 @@ the same calls, the same services afterwards, the same verdict.
   (our reference with interrupts off, embassy-time behind its critical section),
   the count shows where an interrupt could land at all, not a gap of the sweep.
 
+## One context
+
+What a configuration costs where nothing interrupts it: the bytes it takes, read from
+the images built for each board, and the cycles of its calls, from the same images
+run on the boards.
+
+- **The images:** one per configuration and placement, eight placements, built
+  for each board at `-O2` with the same harness, start-up code and C library.
+  Every library is built with the pins, ports and shims of the interrupt sweep
+  (bundle 400). Our reference without a lock is in the fixed part of every image,
+  so it has no image of its own.
+- **The null image:** the same harness and reference with an adapter whose start,
+  stop, expiry and poll do nothing, built once per board and never written to a
+  board.
+- **What is counted:** the input sections, by object and section, that a
+  configuration's image has and the null image has not:
+    - *flash:* code and constants: the library's, and our adapter, port, driver
+      and shim for it; for the Rust rows also what the crate pulls in from `core`
+      and `compiler_builtins`;
+    - *static RAM:* `.data` and `.bss`, less the alarm objects;
+    - *RAM per alarm:* the library's alarm objects divided by their number in the
+      image, with any storage per alarm the library keeps elsewhere (Zephyr
+      MINHEAP's heap slots); our adapter's own storage per alarm is given apart.
+- **Not counted:** the harness, the timing code, the reference beside the
+  configuration, the start-up code, the C library functions the null image
+  already has, and the placement padding.
+- **Counted apart, not in flash:** the kernel functions and variables a library
+  names and the test stands in for (in RIOT, Zephyr and ThreadX): a real system
+  has the kernel. A stub the linker leaves out is listed in the record as not
+  linked.
+
+Every counted section is in the board's record under
+[`records/timers/sizes`](../../records/README.md), with the sha256 of each image and
+of the null image, so each number can be traced and the images built again.
+
+**The cycles.** Each image runs on its board with no interrupt enabled. The board's
+`time_call()` counts the cycles of every call, less the board's counter-read
+overhead, as in the [pools kind](method-pools.md#what-is-measured). Ten
+operations, each where the configuration has it:
+
+- *start:* the new alarm due first, in the middle, last;
+- *stop:* of the first, the middle, the last alarm;
+- *the expiry:* with nothing due (a periodic tick only) and with one due (the
+  timer interrupt's handler, called with the interrupt not taken);
+- *the poll:* with nothing due and with one due (the configurations whose expiry
+  runs in the main loop).
+
+Each is timed 256 times at 1, 10 and 100 pending alarms, with the cache off, then
+on, each call from a new start state (alarm *i* due at 10 (*i* + 1)). Every call is
+judged by the verdict of the interrupt sweep
+([`kinds/timers/trial.h`](../../kinds/timers/trial.h)), and a record has no call
+whose verdict was not as the contract says. A number on the pages is the mean of a
+case's calls, as the range over **eight placements** (the adapter's code moved by
+0, 4 ... 28 bytes), first pass of two. Our reference without a lock is timed in the
+same images. The cycle records are under
+[`records/timers`](../../records/README.md), one per board and configuration.
+
+**What a timed call includes.** The cycles of a call (with the runs on the boards)
+include the library's calls into the test's time source: `vt_now`, `vt_set_alarm`,
+`vt_pend` and `vt_cancel` in [`kinds/timers/trial.h`](../../kinds/timers/trial.h).
+That code is the same in the fixed part of every image and stands where a board's
+timer driver would be. So a library that sets a compare pays for that call (our
+reference, Zephyr, RIOT, NuttX, embassy-time and rtic-time), and a library that
+only polls does not (MultiTimer and lwIP). The time is still virtual: nothing here
+says how accurate a timer is.
+
+**The host's wait is not in the numbers.** The runner starts an image, sleeps, and
+then reads the image's result block. The image runs to its end on its own; a read
+before it is done is thrown away and the start repeated with a longer wait. The
+wait appears in a run file only as the logged `wait_s`, `attempt` and `seconds`.
+On the Pico 2 with the cache off, Contiki-NG needs more than the 400 s the ring
+buffers' runner waits at most (`MAX_WAIT` in
+[`firmware/nrf5340-rb-bench/run-one.py`](../../firmware/nrf5340-rb-bench/run-one.py)),
+so the runner's default there is 1200 s (`MAX_WAIT_BOARD` in
+[`kinds/timers/bench/run-cost.py`](../../kinds/timers/bench/run-cost.py), option
+`--max-wait`): the run can be repeated with the same command.
+
 ## The libraries and their versions
 
 | Configuration | Licence | Version (commit) | The expiry runs | Time width |
@@ -166,8 +243,6 @@ and the backend of rtic-time.
 ## What is not measured
 
 - **No timer accuracy:** the time is virtual.
-- **No cycles per call yet:** the cost of start, stop and the expiry in one
-  context is a series of its own, later.
 - **One interrupt per trial:** no nesting, no two interrupts in one call, one
   core.
 - **Only the configurations as built:** our ports, drivers and shims are part of
@@ -182,6 +257,14 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-11-29-cost"></span>**2026-11-29, One context: the bytes and the cycles.**
+    - A second series, of the cost where nothing interrupts: the flash and RAM
+      each configuration adds to the board's own images, against a null image,
+      and the cycles of start, stop, the expiry and the poll in the same images
+      on the six boards ([above](#one-context)).
+    - The kernel stubs are counted apart, not in flash; the alarm objects are
+      given per alarm, not in static RAM.
+    - No number of the interrupt sweep changes.
 - <span id="log-2026-11-28-pico2"></span>**2026-11-28, The Raspberry Pi Pico 2 at one pending alarm.**
     - On the Pico 2 the sweep is at 1 pending alarm only, every other part as on
       the other boards: with the cache off its code runs from the QSPI flash,

@@ -96,7 +96,8 @@ spec.loader.exec_module(lm)
 # from. A kind of KINDS without "verify" is not rebuilt; one with a "verify" but no entry here is an error.
 KIND_LIBS = {"crc": ("VL_CRC_LIBS_FROM", "~/vl-next/kind-crc"), "pools": ("VL_POOLS_LIBS_FROM", "~/vl-next/kind-pools"),
              "pools-isr": ("VL_POOLS_LIBS_FROM", "~/vl-next/kind-pools"),
-             "timers-isr": ("VL_TIMERS_LIBS_FROM", "~/vl-scratch/kind-timers-libs")}
+             "timers-isr": ("VL_TIMERS_LIBS_FROM", "~/vl-scratch/kind-timers-libs"),
+             "timers": ("VL_TIMERS_LIBS_FROM", "~/vl-scratch/kind-timers-libs")}
 KIND_VERIFY = {k: (v["verify"], *KIND_LIBS[k]) for k, v in pe.KINDS.items() if v.get("verify")}
 # a fetch of the libraries that failed, in the note of a record "not checked" (git's own words, and the verify scripts')
 FETCH_FAULT = re.compile(r"could not be fetched|could not fetch|fatal: early EOF|fetch-pack|could not read from remote|"

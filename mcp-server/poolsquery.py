@@ -108,8 +108,8 @@ VARIANT_TEXT = "a build of its own, not the one timed here: "
 
 def isr_cell(r):
     """The concurrency series' cell of a row, as compare-pools.js writes it: the row's result, then each variant's."""
-    return ([r["isr"]["text"] if r.get("isr") else "–"]
-            + [v["name"] + ", " + VARIANT_TEXT + v["text"] for v in r.get("isr_variants") or []])
+    return (q.verdict_pieces("", r.get("isr"))
+            + [p for v in r.get("isr_variants") or [] for p in q.verdict_pieces(v["name"] + ", " + VARIANT_TEXT, v)])
 
 
 def has_isr(P):
@@ -376,7 +376,7 @@ def page_view(P, st):
         seps.append([len(rows), BASE_TEXT])
         rows.append([[s] for s in (BASE_NAME,) + (("–",) if wd else ()) + ("–", "–", "C", "none", "–", "–")]
                     + numbers(base, False) + [claim_cell({"documented_interrupts": P.get("baseline_documented")})]
-                    + ([[("our control without a lock: " + bi["text"]) if bi else "–"]] if isr else []))
+                    + ([q.verdict_pieces("our control without a lock: ", bi) if bi else ["–"]] if isr else []))
     count = (f"{len(rs)} of {len(every)} rows shown, "
              + ("sorted by " + SORT_TEXT[st["sort"]] + (", descending" if st["dir"] < 0 else "") if st["sort"]
                 else "ordered by the score of your weights, its highest end first; a score marked “overlaps above” "

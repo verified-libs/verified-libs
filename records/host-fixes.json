@@ -117,6 +117,33 @@
    "what": "The runner gets --boot for the repeat from outside (kinds/timers/repeat.sh): with --flash, a boot stub on the board that is not the bundle's is written too (one more flash write, counted), for a board that has never held our bundles. Without --boot the run stops there as before, and nothing is written.",
    "numbers": "Only the step before the first image changes, and only with --flash --boot. Every run of the series was made without --flash: the six jobs H1, G1, B1, D1, N1 and P1 (commit ff918a8) had 0 flash writes and found the stub on the board. A start, a look, a trial count, a verdict and a run file are made as before.",
    "control": "2026-11-28: kinds/timers/bench/test_runner.py at 8d941bc, without a board (a stand-in for probe-rs), on the NUCLEO-G474RE's bundle 400 of ff918a8: every case as expected (done, vcatch, n1, vcatch-nodfsr: no flash written; boot: the stub written once with --boot; boot-refused: without --boot the run stops and nothing is written). The queue files of the six series jobs: no --flash in any command, 0 flash writes."
+  },
+  {
+   "file": "kinds/timers/bench/run-cost.py",
+   "from": "bda681e42d6768279e5717acfaaad1700bdd6b09",
+   "to": "b2eddd9d4e6af9ea3090cb7610f5be9ca8c276a8",
+   "date": "2026-11-29",
+   "what": "The runner of the timers one-context series gets --max-wait, the longest wait before it reads an image's result block, with a default per board (MAX_WAIT_BOARD: 1200 s on the Pico 2, else version 2's 400 s), so that the Pico 2's run can be repeated without a wrapper: with the cache off, Contiki-NG's images run longer than 400 s there.",
+   "numbers": "The wait is the host's sleep before a read: the image runs to its end on its own, a read before it is done is thrown away and the start repeated, and the wait enters a run file only as the logged wait_s, attempt and seconds. The series' runs were made with the runner at 287f9a9 (longest wait 400 s), and the Pico 2's rerun of Contiki-NG (PF32R) with that same runner through wrap-max-wait.py, which raised the longest wait to 1200 s and changed nothing else; no result, verdict or image depends on the wait.",
+   "control": "2026-11-29: kinds/timers/bench/test_costrunner.py at ed41f38, without a board (a stand-in for probe-rs), on the NUCLEO-G474RE's bundle 256: every case as expected, the new case maxwait too (a --max-wait below twice the wait gives no second start and no run file)."
+  },
+  {
+   "file": "kinds/timers/bench/costrecords.py",
+   "from": "48a75669e752ba57740b9cdf012940b91dfe533f",
+   "to": "9100a0d94481e1e366984d3a7d1d45f37eafdefa",
+   "date": "2026-11-29",
+   "what": "The record writer takes the reason of a configuration measured for its bytes only (why_not_on_boards) from kinds/timers/sizes-only.txt of the tree that writes the records, in public words, and checks that the build's list of such configurations is the same.",
+   "numbers": "Only that text changes: every byte count, section, image checksum and cycle of a record is taken from the build and the run files as before.",
+   "control": "2026-11-29: kinds/timers/bench/test_costrecords.py at 9a056e9: every case as expected; the sizes records of the series build, made with it, have the new text and the same numbers."
+  },
+  {
+   "file": "kinds/timers/bench/costverify.sh",
+   "from": "none",
+   "to": "c1b1093567c36a41904b8a7d42ef6883d0122937",
+   "date": "2026-11-29",
+   "what": "The check of a record of the timers one-context series (cycles, timers-bench/1, and sizes, timers-sizes/1), written after the series' commit: it rebuilds a board's images with that commit's costbuild.sh (or this tree's, VL_TREE=1) and compares every image, the fixed part, the boot stub, the null image, the sizes, the toolchain and the pins.",
+   "numbers": "It measures nothing and changes no record: it only says whether a record's images are the ones a tree builds.",
+   "control": "2026-11-29: on the NUCLEO-H723ZG's records of the series (made outside the repository), rebuilt from ed41f38: adapter_lwip, adapter_rtic and the sizes record MATCH; a copy with one image checksum changed and a copy with one size changed by 4 bytes DIFFERS, naming the placement and the configuration."
   }
  ]
 }

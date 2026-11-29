@@ -123,6 +123,17 @@ def locale_compare(a, b):
     return (ka > kb) - (ka < kb)
 
 
+def verdict_pieces(prefix, v):
+    """A verdict cell's texts as the comparison pages draw it (compare-timers.js and compare-pools.js verdict()):
+    with a colour and a badge (site/verdicts.py) the text before the verdict's words, the words, the rest; else the
+    whole text. v: the data's {text, tone, badge}, or None ("–")."""
+    text = prefix + (v["text"] if v else "–")
+    if not v or v.get("tone") not in ("ok", "note", "bad") or not v.get("badge"):
+        return [text]
+    i, j = len(prefix) + v["badge"][0], len(prefix) + v["badge"][1]
+    return ([text[:i]] if i > 0 else []) + [text[i:j]] + ([text[j:]] if j < len(text) else [])
+
+
 def _parse_int(x):
     m = re.match(r"\s*([+-]?\d+)", x)
     return int(m.group(1)) if m else 0

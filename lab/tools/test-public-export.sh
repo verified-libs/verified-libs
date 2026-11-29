@@ -56,17 +56,23 @@ printf '{\n "schema": "pools-bench/1",\n "adapter": "adapter_test",\n "bench_com
 mkdir -p records/timers-isr/400/stm32g474
 printf '{\n "schema": "timers-isr/1",\n "adapter": "adapter_test",\n "bench_commit": "%s",\n "image_base": "0x08015000",\n "image_sha256": "%s",\n "boot_image_sha256": "%s",\n "bundle": 400,\n "bundle_sha256": "%s",\n "toolchain_image": "verified-libs/toolchain:2026-11-13"\n}\n' \
     "$src" "$(printf 0%.0s {1..64})" "$(printf 1%.0s {1..64})" "$(printf 2%.0s {1..64})" > records/timers-isr/400/stm32g474/adapter_test.json
-git add records/crc records/pools records/timers-isr && git commit -q -m "test: a made-up CRC record, pools record and timers record"
+# and one of the timers kind's one-context series (timers-bench/1, records/timers/<board>/)
+mkdir -p records/timers/stm32g474
+printf '{\n "schema": "timers-bench/1",\n "adapter": "adapter_test",\n "bench_commit": "%s",\n "images": []\n}\n' "$src" \
+    > records/timers/stm32g474/adapter_test.json
+git add records/crc records/pools records/timers-isr records/timers && git commit -q -m "test: a made-up CRC record, pools record and timers records"
 base=$(git rev-parse HEAD)
 
 fails=0
-# case NAME FILE EXPECT_CRC_STOPPED EXPECT_RB_STOPPED EXPECT_POOLS_STOPPED [EXPECT_POOLS_ISR_STOPPED [EXPECT_TIMERS_STOPPED]]
+# case NAME FILE EXPECT_CRC_STOPPED EXPECT_RB_STOPPED EXPECT_POOLS_STOPPED [EXPECT_POOLS_ISR_STOPPED [EXPECT_TIMERS_STOPPED
+#       [EXPECT_TIMERS_COST_STOPPED]]]
 # The pools concurrency kind's test sources hold the pools kind's (POOLS_ISR_TEST_SOURCES), so its records
 # (records/pools-isr, of a commit whose sources differ from HEAD's, held by the host fixes) stop wherever the
 # pools records do; the sixth column is given where it differs. The timers concurrency series' records
-# (records/timers-isr, the made-up one) stop only where the seventh column says so (default no).
+# (records/timers-isr, the made-up one) stop only where the seventh column says so (default no); the timers
+# one-context series' (records/timers) where the eighth says so (default: as the seventh, the same kind directory).
 case_() {
-    local name=$1 file=$2 crc=$3 rb=$4 pools=$5 isr=${6:-$5} tim=${7:-no} out rc got_crc=no got_rb=no got_pools=no got_isr=no got_tim=no
+    local name=$1 file=$2 crc=$3 rb=$4 pools=$5 isr=${6:-$5} tim=${7:-no} cost=${8:-${7:-no}} out rc got_crc=no got_rb=no got_pools=no got_isr=no got_tim=no got_cost=no
     git reset -q --hard "$base"
     if [ -n "$file" ]; then
         printf '\n/* test change */\n' >> "$file"
@@ -78,14 +84,15 @@ case_() {
     grep -q "under records/pools/ name commit" <<<"$out" && got_pools=yes
     grep -q "under records/pools-isr/ name commit" <<<"$out" && got_isr=yes
     grep -q "under records/timers-isr/ name commit" <<<"$out" && got_tim=yes
+    grep -q "under records/timers/ name commit" <<<"$out" && got_cost=yes
     # without records of that kind in the tree, none can stop
     [ -n "$(git ls-files records/pools-isr | head -1)" ] || isr=no
     local want_rc=0
-    { [ "$crc" = yes ] || [ "$rb" = yes ] || [ "$pools" = yes ] || [ "$isr" = yes ] || [ "$tim" = yes ]; } && want_rc=1
-    if [ "$got_crc" = "$crc" ] && [ "$got_rb" = "$rb" ] && [ "$got_pools" = "$pools" ] && [ "$got_isr" = "$isr" ] && [ "$got_tim" = "$tim" ] && [ "$rc" = "$want_rc" ]; then
-        echo "ok   $name: CRC records stopped: $got_crc, ring-buffer records stopped: $got_rb, pools records stopped: $got_pools, pools concurrency records stopped: $got_isr, timers records stopped: $got_tim"
+    { [ "$crc" = yes ] || [ "$rb" = yes ] || [ "$pools" = yes ] || [ "$isr" = yes ] || [ "$tim" = yes ] || [ "$cost" = yes ]; } && want_rc=1
+    if [ "$got_crc" = "$crc" ] && [ "$got_rb" = "$rb" ] && [ "$got_pools" = "$pools" ] && [ "$got_isr" = "$isr" ] && [ "$got_tim" = "$tim" ] && [ "$got_cost" = "$cost" ] && [ "$rc" = "$want_rc" ]; then
+        echo "ok   $name: CRC records stopped: $got_crc, ring-buffer records stopped: $got_rb, pools records stopped: $got_pools, pools concurrency records stopped: $got_isr, timers records stopped: $got_tim, timers cost records stopped: $got_cost"
     else
-        echo "FAIL $name: CRC records stopped: $got_crc (want $crc), ring-buffer records stopped: $got_rb (want $rb), pools records stopped: $got_pools (want $pools), pools concurrency records stopped: $got_isr (want $isr), timers records stopped: $got_tim (want $tim), rc $rc"
+        echo "FAIL $name: CRC records stopped: $got_crc (want $crc), ring-buffer records stopped: $got_rb (want $rb), pools records stopped: $got_pools (want $pools), pools concurrency records stopped: $got_isr (want $isr), timers records stopped: $got_tim (want $tim), timers cost records stopped: $got_cost (want $cost), rc $rc"
         sed 's/^/     /' <<<"$out"
         fails=$((fails + 1))
     fi
@@ -111,7 +118,7 @@ case_ "pools: the comparison (bench/poolscompare.py)"  kinds/pools/bench/poolsco
 case_ "pools: control, an adapter (adapter_lwip.c)"    kinds/pools/adapter_lwip.c                  no  no  yes
 case_ "pools concurrency: its image (pools-isr/main.c)" kinds/pools-isr/main.c                     no  no  no  yes
 case_ "pools concurrency: its host check (contract.c)"  kinds/pools-isr/contract.c                  no  no  no
-case_ "pools concurrency: the runner timers import (run-isr.py)" kinds/pools-isr/run-isr.py         no  no  no  yes yes
+case_ "pools concurrency: the runner timers import (run-isr.py)" kinds/pools-isr/run-isr.py         no  no  no  yes yes no
 case_ "timers: an adapter (kinds/timers/adapter_ref.c)" kinds/timers/adapter_ref.c                 no  no  no  no  yes
 case_ "timers: the harness (bench/main.c)"             kinds/timers/bench/main.c                   no  no  no  no  yes
 case_ "timers: the classes built in (contract.c)"      kinds/timers/contract.c                     no  no  no  no  yes
@@ -123,6 +130,12 @@ case_ "timers: the claims file (claims.tsv)"           kinds/timers/claims.tsv  
 case_ "timers: the job script (bench/enqueue.sh)"      kinds/timers/bench/enqueue.sh               no  no  no  no  no
 case_ "timers: the repeat from outside (repeat.sh)"     kinds/timers/repeat.sh                      no  no  no  no  no
 case_ "timers: its compare step (timerscompare.py)"    kinds/timers/bench/timerscompare.py         no  no  no  no  no
+case_ "timers cost: its image (bench/onemain.c)"       kinds/timers/bench/onemain.c                no  no  no  no  no  yes
+case_ "timers cost: the runner (bench/run-cost.py)"    kinds/timers/bench/run-cost.py              no  no  no  no  no  yes
+case_ "timers cost: the slots (slots.txt)"             kinds/timers/slots.txt                      no  no  no  no  no  yes
+case_ "timers cost: what is counted apart (apart.txt)" kinds/timers/bench/apart.txt                no  no  no  no  no  yes
+case_ "timers cost: its no-board test"                 kinds/timers/bench/test_costrunner.py       no  no  no  no  no  no
+case_ "timers cost: its job script (enqueue-cost.sh)"  kinds/timers/bench/enqueue-cost.sh          no  no  no  no  no  no
 
 # an archived series whose records have left the tree (method version 3: replaced at their paths by the
 # records measured again) is kept in the public history its entry names: nothing stops; a series only partly

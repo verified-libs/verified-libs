@@ -5,6 +5,8 @@
   count, the same text in every cell, and the address of the same view on the site.
 - A cell keeps its class; a library outside its documentation is never given a verdict word.
 - Bad arguments are refused; board 'every' needs a configuration.
+- With weights in view 'one_context' on one board, the rows, their order and their scores are the page's; outside
+  that view there is no score.
 - The other tools: their definitions are those of the server without the timers tools, which come last.
 
     python3 -m unittest discover -s mcp-server/tests
@@ -52,8 +54,8 @@ class Timers(unittest.TestCase):
                 self.assertEqual([[r["configuration"]] for r in out["rows"]], [v[0] for v in view["rows"]])
                 for r, v in zip(out["rows"], view["rows"]):
                     if "S1" in r:
-                        self.assertEqual([r["S1"]["as_on_the_page"]], v[1])
-                        self.assertEqual([r["S2"]["as_on_the_page"]], v[2])
+                        self.assertEqual(r["S1"]["as_on_the_page"], "".join(v[1]))
+                        self.assertEqual(r["S2"]["as_on_the_page"], "".join(v[2]))
                         for scen in ("S1", "S2"):
                             if r[scen]["class"] == "outside":
                                 self.assertNotRegex(r[scen]["as_on_the_page"], "passed|FAIL|caught")
@@ -75,8 +77,32 @@ class Timers(unittest.TestCase):
             self.call("compare_timers", {"board": "nosuch"})
         with self.assertRaises(server.ToolError):
             self.call("compare_timers", {"class": "best"})
-        with self.assertRaises(server.ToolError):
-            self.call("compare_timers", {"weights": {}})
+        for bad in ({"weights": {"best": 3}}, {"weights": {"flash": 11}}, {"weights": {"flash": True}},
+                    {"weights": [3]}, {"view": "one_context", "pending_alarms": 7}):
+            with self.assertRaises(server.ToolError):
+                self.call("compare_timers", bad)
+
+    def test_weights(self):
+        if not self.T.get("cycles"):
+            self.skipTest("no cycle records")
+        ids = tq.weight_ids(self.T)
+        for b in [x["name"] for x in self.T["boards"]]:
+            for w in ({"flash": 3, "start": 5}, {"ram": 10}, {"expiry": 4, "stop": 1}, {m: 1 for m in ids}):
+                out = self.call("compare_timers", {"board": b, "view": "one_context", "pending_alarms": 100,
+                                                   "cache": "off", "weights": w})
+                st = dict(tq.default_state(self.T), board=b, view="cost", n="100", cache="off")
+                st["w"].update(w)
+                view = tq.page_view(self.T, st)
+                self.assertEqual(view["header"][1], "Score (your weights)")
+                self.assertEqual([r["configuration"] for r in out["rows"]], [x[1]["name"] for x in tq.rows(self.T, st)])
+                for r, v in zip(out["rows"], view["rows"]):
+                    self.assertEqual(r["score"]["as_on_the_page"] if r["score"] else "–", v[1][0])
+                self.assertTrue(out["rows"][-1].get("baseline_not_scored"))
+                self.assertEqual(out["same_view_on_the_site"], tq.view_url(st))
+                self.assertTrue(any("Ordered by the score" in n for n in out["notes"]))
+        out = self.call("compare_timers", {"weights": {"flash": 5}})
+        self.assertNotIn("score", out["rows"][0])
+        self.assertIn(tq.NO_SCORE, out["note"])
 
     def test_timers_tools_last_and_the_others_unchanged(self):
         keep = tt.tool_defs

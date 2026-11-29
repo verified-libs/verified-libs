@@ -33,6 +33,19 @@
   var NOT_PUBLISHED = "The first board series of this kind is not published yet: there are no records, so there is nothing to compare.";
   var ISR = !!D.isr_source;   // records of the concurrency series
   var VARIANT_TEXT = "a build of its own, not the one timed here: ";
+  // the colour of a verdict beside its text (site/verdicts.py), never alone; numbers and scores are never coloured
+  var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
+  // a verdict cell: a prefix, then its text with the verdict's words in a badge of its colour (site/verdicts.py, the
+  // data's badge), never the colour alone; "–" where there is none
+  function verdict(tag, prefix, v, cls) {
+    var n = el(tag, null, cls), text = prefix + (v ? v.text : "–");
+    if (!v || !TONE[v.tone] || !v.badge) { n.textContent = text; return n; }
+    var i = prefix.length + v.badge[0], j = prefix.length + v.badge[1], b = el("span", text.slice(i, j), TONE[v.tone]);
+    if (i > 0) n.appendChild(document.createTextNode(text.slice(0, i)));
+    n.appendChild(b);
+    if (j < text.length) n.appendChild(document.createTextNode(text.slice(j)));
+    return n;
+  }
   var ISR_FILTER = "use from interrupts: tested within its documentation, and passed";
   var st;
 
@@ -251,9 +264,9 @@
       claimCell(ct, c);
       tr.appendChild(ct);
       if (ISR) {
-        var it = el("td", r.isr ? r.isr.text : "–");
+        var it = verdict("td", "", r.isr);
         // another build of the same library in the concurrency series (C_Allocator with its lock option)
-        (r.isr_variants || []).forEach(function (v) { it.appendChild(el("div", v.name + ", " + VARIANT_TEXT + v.text, "sub")); });
+        (r.isr_variants || []).forEach(function (v) { it.appendChild(verdict("div", v.name + ", " + VARIANT_TEXT, v, "sub")); });
         tr.appendChild(it);
       }
       tb.appendChild(tr);
@@ -271,7 +284,7 @@
       btr.appendChild(bc);
       if (ISR) {
         var bi = (D.baseline_isr || []).filter(function (x) { return x.board === st.board; })[0];
-        btr.appendChild(el("td", bi ? "our control without a lock: " + bi.text : "–"));
+        btr.appendChild(bi ? verdict("td", "our control without a lock: ", bi) : el("td", "–"));
       }
       tb.appendChild(btr);
     }
@@ -319,6 +332,7 @@
       $("pools-isr-box").appendChild(lab);
       var bn = el("p");   // what one board's cells need beside them (site/pools_isr.py BOARD_NOTE)
       bn.id = "pools-isr-board-note";
+
       $("pools-isr-box").appendChild(bn);
       // the box above the table: the series is in (the results page says the same, site/pools_tables.py)
       var box = $("pools-onectx"), a = el("a", "method");
@@ -331,6 +345,7 @@
       box.appendChild(el("span", "). The last column says what it observed; a library used in a way it does not document " +
         "is never called failing, and the column is part of no score. The cycles are of one context."));
     }
+    if (!ISR) $("pools-isr-legend").hidden = true;   // the colours are of the concurrency series' column
     var wbox = $("pools-weights");
     WEIGHTS.forEach(function (m) {
       var lab = el("label", null, "w"), inp = el("input"), out = el("output", "0");
