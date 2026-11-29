@@ -37,6 +37,9 @@
   var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
   // a verdict cell: a prefix, then its text with the verdict's words in a badge of its colour (site/verdicts.py, the
   // data's badge), never the colour alone; "–" where there is none
+  // the short form of a concurrency series cell (site/pools_isr.py short): the verdict and the few words it needs;
+  // the full text is on the results page
+  function shortOf(v) { return v ? { text: v.short, tone: v.tone, badge: v.short_badge } : null; }
   function verdict(tag, prefix, v, cls) {
     var n = el(tag, null, cls), text = prefix + (v ? v.text : "–");
     if (!v || !TONE[v.tone] || !v.badge) { n.textContent = text; return n; }
@@ -190,7 +193,15 @@
   function claimCell(td, c) {
     var d = c.documented_interrupts;
     td.appendChild(el("span", d ? d.text : "–"));
-    if (d && d.source) td.appendChild(el("div", "source: " + d.source, "sub"));
+    if (!d || !d.source) return;
+    // a source on the web is a short link (its address as the link and its title); a path in a repository stays text
+    var m = /https?:\/\/\S+/.exec(d.source), sub = el("div", null, "sub");
+    if (!m) { sub.textContent = "source: " + d.source; td.appendChild(sub); return; }
+    var a = el("a", "source"), rest = (d.source.slice(0, m.index) + d.source.slice(m.index + m[0].length)).trim();
+    a.href = m[0]; a.title = m[0];
+    sub.appendChild(a);
+    if (rest) sub.appendChild(document.createTextNode(" " + rest));
+    td.appendChild(sub);
   }
 
   function render() {
@@ -254,19 +265,19 @@
         tr.appendChild(sc);
       }
       tr.appendChild(el("td", c.library == null ? "–" : c.library));
-      tr.appendChild(el("td", c.pin == null ? "–" : c.pin));
+      tr.appendChild(el("td", c.pin == null ? "–" : c.pin, "cap"));
       tr.appendChild(el("td", c.lang));
-      tr.appendChild(el("td", c.lock == null ? "–" : c.lock));
+      tr.appendChild(el("td", c.lock == null ? "–" : c.lock, "cap"));
       tr.appendChild(el("td", r.flash_bytes == null ? "–" : num(r.flash_bytes), "n"));
       tr.appendChild(el("td", r.ram_bytes == null ? "–" : num(r.ram_bytes), "n"));
       numbers(tr, r, isChosen);
-      var ct = el("td");
+      var ct = el("td", null, "doc");
       claimCell(ct, c);
       tr.appendChild(ct);
       if (ISR) {
-        var it = verdict("td", "", r.isr);
+        var it = verdict("td", "", shortOf(r.isr));
         // another build of the same library in the concurrency series (C_Allocator with its lock option)
-        (r.isr_variants || []).forEach(function (v) { it.appendChild(verdict("div", v.name + ", " + VARIANT_TEXT, v, "sub")); });
+        (r.isr_variants || []).forEach(function (v) { it.appendChild(verdict("div", v.name + ", " + VARIANT_TEXT, shortOf(v), "sub")); });
         tr.appendChild(it);
       }
       tb.appendChild(tr);
@@ -284,7 +295,7 @@
       btr.appendChild(bc);
       if (ISR) {
         var bi = (D.baseline_isr || []).filter(function (x) { return x.board === st.board; })[0];
-        btr.appendChild(bi ? verdict("td", "our control without a lock: ", bi) : el("td", "–"));
+        btr.appendChild(bi ? verdict("td", "our control without a lock: ", shortOf(bi)) : el("td", "–"));
       }
       tb.appendChild(btr);
     }

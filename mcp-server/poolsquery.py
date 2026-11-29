@@ -108,8 +108,13 @@ VARIANT_TEXT = "a build of its own, not the one timed here: "
 
 def isr_cell(r):
     """The concurrency series' cell of a row, as compare-pools.js writes it: the row's result, then each variant's."""
-    return (q.verdict_pieces("", r.get("isr"))
-            + [p for v in r.get("isr_variants") or [] for p in q.verdict_pieces(v["name"] + ", " + VARIANT_TEXT, v)])
+    return (q.verdict_pieces("", short_of(r.get("isr")))
+            + [p for v in r.get("isr_variants") or [] for p in q.verdict_pieces(v["name"] + ", " + VARIANT_TEXT, short_of(v))])
+
+
+def short_of(v):
+    """the short form of a concurrency series cell, as compare-pools.js shortOf"""
+    return {"text": v["short"], "tone": v["tone"], "badge": v["short_badge"]} if v else None
 
 
 def has_isr(P):
@@ -328,7 +333,13 @@ def _nb(v):
 
 def claim_cell(c):
     d = c.get("documented_interrupts")
-    return [d["text"] if d else "–"] + (["source: " + d["source"]] if d and d.get("source") else [])
+    if not d or not d.get("source"):
+        return [d["text"] if d else "–"]
+    m = re.search(r"https?://\S+", d["source"])   # a source on the web: a short link, as compare-pools.js claimCell
+    if not m:
+        return [d["text"], "source: " + d["source"]]
+    rest = (d["source"][:m.start()] + d["source"][m.end():]).strip()
+    return [d["text"], "source"] + ([" " + rest] if rest else [])
 
 
 def scenario_text(P, st):
@@ -376,7 +387,7 @@ def page_view(P, st):
         seps.append([len(rows), BASE_TEXT])
         rows.append([[s] for s in (BASE_NAME,) + (("–",) if wd else ()) + ("–", "–", "C", "none", "–", "–")]
                     + numbers(base, False) + [claim_cell({"documented_interrupts": P.get("baseline_documented")})]
-                    + ([q.verdict_pieces("our control without a lock: ", bi) if bi else ["–"]] if isr else []))
+                    + ([q.verdict_pieces("our control without a lock: ", short_of(bi)) if bi else ["–"]] if isr else []))
     count = (f"{len(rs)} of {len(every)} rows shown, "
              + ("sorted by " + SORT_TEXT[st["sort"]] + (", descending" if st["dir"] < 0 else "") if st["sort"]
                 else "ordered by the score of your weights, its highest end first; a score marked “overlaps above” "

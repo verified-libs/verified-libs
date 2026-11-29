@@ -162,7 +162,28 @@ def summary(board_dir, path, rec, rdir=None):
     # the cell's colour beside its text (site/verdicts.py): nothing observed or caught; observed outside; a failure
     s["tone"] = verdicts.tone(cls, bool(n_seen) if cls == "control" else not n_seen)
     s["badge"] = verdicts.badge(s["text"], s["tone"])
+    s["short"] = short(s)
+    s["short_badge"] = verdicts.badge(s["short"], s["tone"])
     return s
+
+
+def short(s):
+    """The short form of a cell, for the comparison page (as the timers page's S1 and S2): the verdict and the few
+    words it needs, no trial counts, the longest wait compact, the class last where it is not within; the full text
+    stays on the results tables."""
+    cls, seen, obs = s["class"], s["observed_trials"], "; ".join(s["observed"])
+    if cls == "outside":
+        t = f"observed: {obs}" if seen else "nothing observed"
+    elif cls == "control":
+        t = "caught" if seen else "NOT CAUGHT"
+    else:
+        t = "passed" if not seen else f"FAILED: {obs}"
+    if s.get("stopped"):
+        t += "; the sweep stopped"
+    w = s.get("irq_wait_cycles")
+    if w and w["off"] is not None and w["on"] is not None:
+        t += f"; an interrupt waited at most {w['off']} / {w['on']} cycles, cache off / on"
+    return t + {"outside": " (outside its documentation)", "control": " (our control)", "ours": " (ours)"}.get(cls, "")
 
 
 def cell(s):

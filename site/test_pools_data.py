@@ -219,6 +219,22 @@ def main():
             if [x for x in data["rows"] if x.get("isr") and x["isr"]["class"] == "outside"
                     and any(w in x["isr"]["text"] for w in ("pass", "FAIL", "fail", "caught"))]:
                 fails.append("a verdict word for a library outside its documentation")
+    # the comparison page's short form (site/pools_isr.py short) carries the same verdict as the full text: the same
+    # badge words, its class at the end where not within, "–"-free; in the committed data
+    cd = json.load(open(pools_data.OUT))
+    ns = 0
+    for v in ([r["isr"] for r in cd["rows"] if r.get("isr")] + [v for r in cd["rows"] for v in r.get("isr_variants", [])]
+              + cd.get("baseline_isr", []) + cd.get("isr_controls", [])):
+        ns += 1
+        b, sb = v["badge"], v["short_badge"]
+        if (b is None) != (sb is None) or (b and v["text"][b[0]:b[1]] != v["short"][sb[0]:sb[1]]):
+            fails.append(f"short form {v['short']!r}: not the verdict of {v['text'][:60]!r}")
+        want = {"outside": " (outside its documentation)", "control": " (our control)", "ours": " (ours)"}.get(v["class"], "")
+        if want and not v["short"].endswith(want):
+            fails.append(f"short form {v['short']!r}: its class {v['class']} not said")
+        if v["class"] == "outside" and any(w in v["short"] for w in ("pass", "FAIL", "caught")):
+            fails.append(f"short form {v['short']!r}: a verdict word outside the documentation")
+    print(f"{ns} short forms checked")
     for f in fails:
         print("FAIL " + f)
     print(f"committed records: {n0} cells compared; synthetic records: {n1} cells compared; {len(fails)} failed")

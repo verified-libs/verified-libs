@@ -29,7 +29,8 @@ ISR_CONTEXT = ("Use from interrupts was tested in a series of its own, the concu
                "#use-from-interrupts). use_from_interrupts_observed says what it observed, in its classes: 'within' the "
                "library's documentation (passed, or a finding), 'ours', 'outside' its documentation (the library was used "
                "in a way it does not document: only what was observed, never call it failing), and 'control' (our "
-               "control, which must be caught). It is part of no score; use_from_interrupts 'passed' keeps the rows that "
+               "control, which must be caught); its as_on_the_page is the page's short form (the verdict and the few words it "
+               "needs), full_text the results page's. It is part of no score; use_from_interrupts 'passed' keeps the rows that "
                "passed within their documentation (and ours). documented_use_from_interrupts is each library's own words. "
                "use_from_interrupts_other_builds, where a row has it, is another build of the same library that the series "
                "ran as a configuration of its own (C_Allocator with its lock option ALLOC_LOCK_CMSIS_RTOS2): not the build "
@@ -136,7 +137,8 @@ def _observed(s):
     """A row's result of the concurrency series as the tool gives it, or None (no record of the row)."""
     if not s:
         return None
-    out = {"class": s["class"], "as_on_the_page": s["text"], "trials": s["trials"], "observed": s["observed"],
+    out = {"class": s["class"], "as_on_the_page": s["short"], "full_text": s["text"], "trials": s["trials"],
+           "observed": s["observed"],
            "record": pq.REPO + s["record"]}
     if s.get("irq_wait_cycles"):
         out["longest_wait_of_an_interrupt_cycles"] = s["irq_wait_cycles"]
