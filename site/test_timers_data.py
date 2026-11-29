@@ -122,6 +122,11 @@ def compare(rdir, data, page=None, label=""):
             tone = ("" if got.startswith("–") else "ok" if got.startswith(("passed", "nothing observed", "caught"))
                     else "note" if k == "outside" and got.startswith("observed") else "bad")
             check(cell[scen]["tone"] == tone, f"{label}{f} {scen}: coloured {cell[scen]['tone']!r}, the text says {tone!r}")
+            sh, sb = cell[scen]["short"], cell[scen]["short_badge"]
+            b0 = cell[scen]["badge"]
+            check((sb is None) == (not tone) and (not sb or (b0 and got[b0[0]:b0[1]] == sh[sb[0]:sb[1]])),
+                  f"{label}{f} {scen}: the short form {sh!r} has the same verdict as the cell")
+            check(sh.startswith("–") == got.startswith("–"), f"{label}{f} {scen}: the short form is '–' where the cell is")
             bd = cell[scen]["badge"]
             check((bd is None) == (not tone) and (not bd or PHRASES.fullmatch(got[bd[0]:bd[1]])),
                   f"{label}{f} {scen}: its badge {bd} is the verdict's words")

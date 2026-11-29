@@ -66,9 +66,14 @@ def fragments(T, seed=20261129, random_views=600):
         for c in ([x["adapter"] for x in T["configs"]] if b == tq.ALL else [T["configs"][0]["adapter"]]):
             for o in [x["op"] for x in T.get("ops") or []]:
                 for cache in ["on", "off"]:
-                    out.append(f(board=b, config=c, view="cost", op=o, cache=cache))
-            out.append(f(board=b, config=c, lang="Rust", view="cost", op="start_middle", cache="off", **{"class": "ours"}))
-    out.append("#view=cost&op=nothing-of-that-name&cache=neither")
+                    out.append(f(board=b, config=c, view="op", op=o, cache=cache))
+            for n in [str(x) for x in T.get("ns") or []]:
+                for cache in ["on", "off"]:
+                    out.append(f(board=b, config=c, view="cost", n=n, cache=cache))
+            out.append(f(board=b, config=c, lang="Rust", view="op", op="start_middle", cache="off", **{"class": "ours"}))
+            out.append(f(board=b, config=c, lang="Rust", view="cost", n="10", cache="off", **{"class": "ours"}))
+    out += ["#view=cost&op=nothing-of-that-name&cache=neither", "#view=op&op=stop_last&n=10", "#view=nosuch&w=5",
+            "#view=op&w=5,5,5,5,5"]
     # the weights: each weight alone at every N and cache on every board, a few mixes, filters with weights, the
     # weights outside the scored view (the sweep, every board), and addresses a reader could write by hand
     c0 = T["configs"][0]["adapter"] if T["configs"] else ""
@@ -100,7 +105,7 @@ def fragments(T, seed=20261129, random_views=600):
     for _ in range(random_views if len(boards) > 1 else 0):
         w = [rnd.choice([0, 0, 0, 1, 3, 10]) for _ in ids]
         out.append(f(board=rnd.choice(boards), config=rnd.choice([x["adapter"] for x in T["configs"]]),
-                     lang=rnd.choice(["", "", "C", "Rust"]), view=rnd.choice(["", "cost", "cost"]),
+                     lang=rnd.choice(["", "", "C", "Rust"]), view=rnd.choice(["", "cost", "cost", "op"]),
                      op=rnd.choice(ops) if ops else "", cache=rnd.choice(["on", "off"]),
                      n=rnd.choice([str(x) for x in T.get("ns") or ["1"]]), w=w,
                      **{"class": rnd.choice(["", "", "within", "outside", "ours"])}))
@@ -134,8 +139,19 @@ class Parity(unittest.TestCase):
                 self.assertEqual(js["count"], py["count"])
                 self.assertEqual(js["note"], py["note"])
                 self.assertEqual(js["src"], py["src"])
+                self.assertEqual(js["note_more"], py["note_more"])
+                # the first render from the address hides what a change would: the configuration choice unless
+                # every board, the operation unless its view
+                self.assertEqual(js["hidden"], sorted((["tm-config-l"] if st["board"] != tq.ALL else [])
+                                                      + (["tm-op-l"] if st.get("view") != "op" else [])
+                                                      + (["cmp-note-more-p"] if not py["note_more"] else [])))
             n += len(py["rows"])
         return len(frags), n
+
+    def test_hidden_is_hidden(self):
+        """the hidden attribute must win over the form's label display (site/build.py CSS)"""
+        css = open(os.path.join(ROOT, "site", "build.py")).read()
+        self.assertIn("form.cmp [hidden]{display:none}", css)
 
     def test_committed(self):
         v, r = self.compare(tq.default_data_path())

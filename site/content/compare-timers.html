@@ -1,59 +1,77 @@
 <!-- kind chooser -->
 <h1>Compare software timers</h1>
-<p>What the interrupt sweep found or observed for each software-timer library on each board: S1, the timer
-interrupt runs the expiry while the main context starts or stops an alarm; S2, the interrupt starts or stops one.
-Each cell is in the class the library's own documentation gives it: within its documentation (passed, or a
-finding), outside it (only what was observed, never called failing), or our control (must be caught). The classes
-are never part of a score. There is no ranking of ours: without weights the rows are in the order of the
-configuration list; with weights, the view of bytes and cycles in one context on one board is ordered by the
-score of your weights, which are stored in the address so the view can be linked. The time is virtual, so nothing here
-says how accurate a timer is. The last three columns are the flash and RAM each configuration takes on the board,
-read from its built images. All rows and how they were made:
+<p>Software-timer libraries side by side: what the interrupt sweep found on each board, the bytes each takes, and
+the cycles of a call. There is no ranking unless you set weights. All rows and how they were made:
 <a href="results-timers.html">Software timer results</a> and <a href="method-timers.html">Method</a>.</p>
 <noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
 <a href="results-timers.html">software timer results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
 <fieldset><legend>What to show</legend>
 <label>Board <select id="tm-board"></select></label>
-<label>Configuration (with "every board") <select id="tm-config"></select></label>
+<label id="tm-config-l">Configuration <select id="tm-config"></select></label>
 <label>Show <select id="tm-view"></select></label>
 </fieldset>
-<fieldset><legend>In one context</legend>
-<label>Operation <select id="tm-op"></select></label>
+<fieldset><legend>Cost of a call</legend>
+<label>Pending alarms <select id="tm-n"></select></label>
 <label>Cache <select id="tm-cache"></select></label>
-<label>Pending alarms (for the score) <select id="tm-n"></select></label>
+<label id="tm-op-l">Operation <select id="tm-op"></select></label>
 </fieldset>
 <fieldset><legend>Filters</legend>
 <label>Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
 <label>Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="outside">outside its documentation</option><option value="ours">ours and our controls</option></select></label>
 </fieldset>
-<fieldset class="wide"><legend>Weights (0 = ignore, 10 = most important; in one context, on one board)</legend>
+<fieldset class="wide"><legend>Weights (0 = ignore, 10 = most important; per call, on one board)</legend>
 <p id="tm-wnote" class="mute"></p>
 <div id="tm-weights" class="wgrid"></div>
 <button type="button" id="tm-reset">Reset weights and choices</button>
 </fieldset>
 </form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p><strong>S1 and S2</strong> are the interrupt sweep's two scenarios: in S1 the timer interrupt runs the expiry
+while the main context starts or stops an alarm; in S2 the interrupt starts or stops one itself. An interrupt lands
+at every cycle of main's call, with the cache off and on.</p>
+<p><strong>Classes.</strong> Each S1 and S2 cell is in the class the library's own documentation gives it: within
+its documentation (passed, or a finding), outside it (only what was observed, never called failing), ours, or our
+control, which must be caught. The classes are a column and a filter, never part of a score.</p>
+<p><strong>Per call.</strong> The cost of a call, in "bytes and cycles per call", is that of one call nothing
+interrupts, as opposed to the interrupt sweep. Each cycle number is the range of the means over the eight placements
+of the code, first pass: two rows differ only where their ranges do not overlap.</p>
+<p><strong>Order.</strong> There is no ranking of ours: without weights the rows are in the order of the
+configuration list; with weights, the view of bytes and cycles per call on one board is ordered by the score of your
+weights, which are stored in the address so the view can be linked.</p>
+<p><strong>Time.</strong> The time is virtual, so nothing here says how accurate a timer is.</p>
+<p class="mute" id="cmp-note-more-p"><strong>In this view:</strong> <span id="cmp-note-more"></span></p>
+</details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw"><table id="cmp-table" class="cmp"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
 <p id="cmp-src" class="mute"></p>
-<p class="mute">Colours in the interrupt sweep: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
-<p class="mute">The longest wait of an interrupt is shown where the configuration takes interrupts off as built:
-the largest time an interrupt waited during main's call less our reference without a lock in the same image,
-cache off / on, for these calls only. Instructions reached: the configuration's own instructions an interrupt
-landed on; for a row that runs its list or queue code with interrupts off it shows where an interrupt could land
-at all. What each library documents, point by point: <a href="results-timers.html#what-each-library-documents">results page</a>.</p>
-<p class="mute">The bytes are those a configuration adds to the board's own images at <code>-O2</code>, against a
-null image whose timer calls do nothing: flash is the library's code and constants with our adapter, port and shim;
-static RAM its data less the alarm objects; RAM per alarm the library's alarm object, with any storage per alarm it
-keeps elsewhere. Kernel stubs a library calls are counted apart, not in flash, and are in no score; they and every
-counted section are
-on the <a href="results-timers.html">results page</a> and in the records
-(<a href="method-timers.html#one-context">method</a>). "Bytes and cycles in one context" shows, for one operation
-and the cache on or off, the cycles of a call where nothing interrupts it at 1, 10 and 100 pending alarms: the range
-over the eight placements, first pass, with our reference without a lock timed in the same images.</p>
-<h2>How the score is computed</h2>
-<p>With a weight above 0, in the view of bytes and cycles in one context on one board, each row gets a score from
+<p class="mute">Colours of S1 and S2, in every view: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
+<details id="columns"><summary><strong>What the columns mean</strong></summary>
+<p><strong>Flash, RAM.</strong> The bytes a configuration adds to the board's own images at <code>-O2</code>, against
+a null image whose timer calls do nothing: flash is the library's code and constants with our adapter, port and
+shim; static RAM its data less the alarm objects; RAM per alarm the library's alarm object, with any storage per
+alarm it keeps elsewhere. Kernel stubs a library calls are counted apart, not in flash, and are in no score; they and
+every counted section are on the <a href="results-timers.html">results page</a> and in the records
+(<a href="method-timers.html#one-context">method</a>). RAM at N is the static RAM plus N times the RAM per alarm; a
+per-alarm value in brackets is the library's plus our adapter's own.</p>
+<p><strong>Cycles per call.</strong> "Bytes and cycles per call" shows, at the pending alarms and the cache chosen,
+each operation the configuration has on a line of its own: start and stop of the alarm due first, in the middle and
+last; the expiry (tick: a periodic tick with nothing due; one due: the expiry with one alarm due) and the poll (poll
+nothing, poll one: the main-loop configurations). An operation a configuration does not have by design is not
+listed. "One operation, cycles per call" shows one operation at 1, 10 and 100 pending alarms. Our reference without
+a lock is timed in the same images.</p>
+<p><strong>Longest wait of an interrupt.</strong> Shown where the configuration takes interrupts off as built: the
+largest time an interrupt waited during main's call less our reference without a lock in the same image, cache off /
+on, for these calls only. <strong>Instructions reached:</strong> the configuration's own instructions an interrupt
+landed on; for a row that runs its list or queue code with interrupts off it shows where an interrupt could land at
+all.</p>
+<p><strong>S1 and S2 in the per-call views</strong> are the sweep's verdicts in short (the verdict and the few words
+it needs; the counts are in the sweep view): beside the numbers, never part of a score. What each library
+documents, point by point: <a href="results-timers.html#what-each-library-documents">results page</a>.</p>
+</details>
+<details id="score"><summary><strong>How the score is computed</strong></summary>
+<p>With a weight above 0, in the view of bytes and cycles per call on one board, each row gets a score from
 0 to 100, as on the other comparison pages: for each weighted value, the smallest value among the rows shown
 divided by the row's own, then the mean weighted by your weights, times 100, shown to one decimal. There are five
 weights. <strong>Flash</strong>: the flash bytes. <strong>RAM</strong>: the static RAM bytes plus the pending alarms
@@ -66,7 +84,7 @@ rows shown divided by the row's own), and the group's value is the plain mean of
 configuration has. An operation a configuration does not have by design (a poll where the expiry runs in an
 interrupt, a tick where there is no periodic tick) is left out of its mean rather than counted as 0: within a group
 that is the fairer reading. A row with none of a group's operations timed (our reference with interrupts off, which
-is not timed in one context) counts 0 for that group. The cycles are ranges, so the score is a range too: the
+is not timed per call) counts 0 for that group. The cycles are ranges, so the score is a range too: the
 smallest value is the smallest lower end among the rows shown; a row's lowest score uses its own upper ends, its
 highest score its lower ends. Bytes are exact. The rows are ordered by the highest end of the score, ties in list
 order, and a score whose range overlaps the one above it is marked "overlaps above": this series does not tell the
@@ -77,3 +95,4 @@ apart as the last row.</p>
 score. Nor are the classes of the interrupt sweep (S1 and S2), what a library documents, language, licence, or how
 the API looks; the time is virtual, so no score says how accurate a timer is. Those are for you to judge, with the
 filters and the records.</p>
+</details>

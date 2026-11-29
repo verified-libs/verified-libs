@@ -6,7 +6,7 @@
 //   (compare.js with libs.json, compare-crc.js with crc.json, or compare-pools.js with pools.json)
 //
 // FRAGMENTS_FILE: one address fragment per line. Output: one JSON line per
-// fragment: {hash, written, header, rows, seps, count, src, note}, and first one
+// fragment: {hash, written, header, rows, seps, count, src, note, hidden}, and first one
 // line with the engine's order of the printable ASCII characters.
 const GLib = imports.gi.GLib;
 
@@ -65,7 +65,11 @@ function run(src, data, fragment) {
     header: thead.children[0].children.map(function (th) { return th.textContent; }),
     rows: rows, seps: seps,
     count: byId["cmp-count"].textContent, src: byId["cmp-src"].textContent,
-    note: byId["cmp-note"] ? byId["cmp-note"].textContent : null
+    note: byId["cmp-note"] ? byId["cmp-note"].textContent : null,
+    // the timers page's part of the note in its fold "How to read this page"
+    note_more: byId["cmp-note-more"] ? byId["cmp-note-more"].textContent : null,
+    // the elements the script hid on this render (the timers page hides the choices that do nothing in a view)
+    hidden: Object.keys(byId).filter(function (k) { return byId[k].hidden === true; }).sort()
   };
 }
 

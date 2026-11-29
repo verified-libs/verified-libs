@@ -40,9 +40,11 @@ def sizes(sdir=None):
 
 def size_values(z):
     """the bytes the comparison page's weights score (compare-timers.js): flash, static RAM, and RAM per alarm with
-    our adapter's own storage per alarm, as the cell shows them together; the kernel stubs counted apart are not in it"""
+    our adapter's own storage per alarm, as the cell shows them together (and that storage alone, for the RAM at N
+    the page writes out); the kernel stubs counted apart are not in it"""
     return {"flash": z["flash_bytes"], "ram_static": z["ram_static_bytes"],
-            "ram_per_alarm": z["ram_per_alarm_bytes"] + (z.get("adapter_per_alarm_bytes") or 0)}
+            "ram_per_alarm": z["ram_per_alarm_bytes"] + (z.get("adapter_per_alarm_bytes") or 0),
+            "adapter_per_alarm": z.get("adapter_per_alarm_bytes") or 0}
 
 
 def cycle_values(runs, op):
@@ -90,7 +92,9 @@ def data(rdir=None, sdir=None, cdir=None):
         for scen in ("S1", "S2"):
             k = r["class"][scen]
             text, tone = t.scen_cell(r, scen, None), t.scen_tone(r, scen)
-            cell[scen] = {"class": k, "text": text, "tone": tone, "badge": t.verdicts.badge(text, tone)}
+            short = t.scen_short(r, scen)
+            cell[scen] = {"class": k, "text": text, "tone": tone, "badge": t.verdicts.badge(text, tone),
+                          "short": short, "short_badge": t.verdicts.badge(short, tone)}
         cell["wait"] = t.wait_cell(r)
         cell["coverage"] = t.cover_cell(r)
         cell["record"] = rel

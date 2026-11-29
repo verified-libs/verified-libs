@@ -146,7 +146,7 @@ the same calls, the same services afterwards, the same verdict.
 
 What a configuration costs where nothing interrupts it: the bytes it takes, read from
 the images built for each board, and the cycles of its calls, from the same images
-run on the boards.
+run on the boards (the results and comparison pages call it the cost per call).
 
 - **The images:** one per configuration and placement, eight placements, built
   for each board at `-O2` with the same harness, start-up code and C library.

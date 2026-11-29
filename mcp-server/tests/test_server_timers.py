@@ -54,8 +54,8 @@ class Timers(unittest.TestCase):
                 self.assertEqual([[r["configuration"]] for r in out["rows"]], [v[0] for v in view["rows"]])
                 for r, v in zip(out["rows"], view["rows"]):
                     if "S1" in r:
-                        self.assertEqual(r["S1"]["as_on_the_page"], "".join(v[1]))
-                        self.assertEqual(r["S2"]["as_on_the_page"], "".join(v[2]))
+                        self.assertEqual(r["S1"]["as_on_the_page"], "".join(v[6]))
+                        self.assertEqual(r["S2"]["as_on_the_page"], "".join(v[7]))
                         for scen in ("S1", "S2"):
                             if r[scen]["class"] == "outside":
                                 self.assertNotRegex(r[scen]["as_on_the_page"], "passed|FAIL|caught")
@@ -100,6 +100,18 @@ class Timers(unittest.TestCase):
                 self.assertTrue(out["rows"][-1].get("baseline_not_scored"))
                 self.assertEqual(out["same_view_on_the_site"], tq.view_url(st))
                 self.assertTrue(any("Ordered by the score" in n for n in out["notes"]))
+                # the tool's note is the page's line above the table and its part in the fold, together
+                self.assertEqual(out["note"], " ".join(x for x in (view["note"], view["note_more"]) if x))
+                for r, v in zip(out["rows"], view["rows"]):   # the values behind the score, as the page shows them
+                    self.assertEqual(r["ram_at_pending_alarms"]["as_on_the_page"], v[3][0])
+                    self.assertEqual([r["cycles"]["as_on_the_page"][m] for m in ("start", "stop", "expiry")], v[4:7])
+                    if "S1" in r:   # the sweep's verdicts in short, last
+                        self.assertEqual([r["S1"]["short_as_on_the_page"], r["S2"]["short_as_on_the_page"]],
+                                         ["".join(v[7]), "".join(v[8])])
+        out = self.call("compare_timers", {"board": self.T["boards"][0]["name"], "view": "one_operation",
+                                           "operation": "stop_last"})
+        self.assertEqual(out["rows"][0]["cycles"]["operation"], "stop_last")
+        self.assertIn("view=op", out["same_view_on_the_site"])
         out = self.call("compare_timers", {"weights": {"flash": 5}})
         self.assertNotIn("score", out["rows"][0])
         self.assertIn(tq.NO_SCORE, out["note"])

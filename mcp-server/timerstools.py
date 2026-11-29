@@ -27,16 +27,18 @@ NOTES = [
     "The time is virtual: the test's own count, no board timer, so nothing here says how accurate a timer is.",
     "The longest wait of an interrupt is for these calls only, where the configuration takes interrupts off; it is not "
     "a bound for every use. On the Raspberry Pi Pico 2 the sweep is at 1 pending alarm only.",
-    "Bytes (the one-context series): what a configuration adds to the board's own images at -O2 against a null image "
+    "Bytes (the series of the cost per call: one call nothing interrupts, as opposed to the interrupt sweep): what a configuration adds to the board's own images at -O2 against a null image "
     "whose timer calls do nothing. Flash is the library's code and constants with our adapter, port and shim (for the "
     "Rust rows also what they pull in from core and compiler_builtins); static RAM its data less the alarm objects; "
     "RAM per alarm the library's alarm object with any storage per alarm it keeps elsewhere. Kernel stubs are counted "
     "apart, not in flash. 'preview' bytes come from the host build before their records exist.",
-    "Cycles (the one-context series, view 'one_context'): one call where nothing interrupts it, at 1, 10 and 100 "
-    "pending alarms, the cache on or off: the range of the means over eight code placements, first pass. Two rows "
+    "Cycles per call (the same series; the pages call it the cost per call): one call where nothing interrupts it, the cache on or off: in view "
+    "'one_context' at pending_alarms, per group (start: first, middle, last; stop: first, middle, last; expiry: tick, "
+    "one due, poll nothing, poll one), each operation the configuration has; in view 'one_operation' one operation at "
+    "1, 10 and 100 pending alarms. Each the range of the means over eight code placements, first pass. Two rows "
     "differ only where their ranges do not overlap; never rank them. A timed call includes the library's calls into "
     "the test's time source (it stands where a board's timer driver would be). Our reference with interrupts off is "
-    "not timed in one context ('not timed', with why in the note).",
+    "not timed per call ('not timed', with why in the note).",
     "Method: " + SITE + "/method-timers.html; results: " + SITE + "/results-timers.html.",
 ]
 
@@ -81,7 +83,7 @@ def tool_defs():
                            "for one configuration every board), what the interrupt sweep found or observed in S1 and S2, "
                            "each in its class from the library's own documentation, the longest wait of an interrupt "
                            "where the configuration takes interrupts off, the coverage, the flash and RAM it takes "
-                           "on the board (the one-context series), and the link to the record. Optional weights on "
+                           "on the board (the cost per call), and the link to the record. Optional weights on "
                            "the bytes and cycles of view 'one_context' on one board give a score range, as the page; "
                            "without them there is no ranking.",
             "inputSchema": {
@@ -92,20 +94,23 @@ def tool_defs():
                                       "description": "With board 'every': the configuration, by its adapter name or its "
                                                      "name (" + ", ".join(c["name"] for c in T["configs"]) + ")."},
                     "language": {"type": "string", "enum": ["any"] + tq.LANGS, "default": "any"},
-                    "view": {"type": "string", "enum": ["sweep", "one_context"], "default": "sweep",
-                             "description": "'sweep': the interrupt sweep (with the bytes); 'one_context': the bytes "
-                                            "and the cycles of one call where nothing interrupts it, for one operation "
-                                            "and cache, at 1, 10 and 100 pending alarms."},
+                    "view": {"type": "string", "enum": ["sweep", "one_context", "one_operation"], "default": "sweep",
+                             "description": "'sweep': the interrupt sweep (with the bytes); 'one_context' (on the page "
+                                            "'bytes and cycles per call'): the values the "
+                                            "weights score, at pending_alarms and cache: flash, RAM at N (static + N x "
+                                            "per alarm), and the cycles of one call where nothing interrupts it for "
+                                            "each operation of start, stop, and expiry and poll; 'one_operation': the "
+                                            "bytes and one operation's cycles at 1, 10 and 100 pending alarms."},
                     "operation": {"type": "string", "enum": [o["op"] for o in T.get("ops") or []],
-                                  "description": "With view 'one_context': the operation ("
+                                  "description": "With view 'one_operation': the operation ("
                                                  + "; ".join(f"{o['op']}: {o['name']}" for o in T.get("ops") or [])
                                                  + "). Default: the first."},
                     "cache": {"type": "string", "enum": ["on", "off"], "default": "on"},
                     "pending_alarms": {"type": "integer", "enum": T.get("ns") or [1],
                                        "default": (T.get("ns") or [1])[0],
-                                       "description": "With view 'one_context' and weights: the number of pending "
-                                                      "alarms whose RAM (static + N x per alarm) and cycles the score "
-                                                      "uses."},
+                                       "description": "With view 'one_context': the number of pending alarms "
+                                                      "whose RAM (static + N x per alarm) and cycles are shown and "
+                                                      "scored."},
                     "weights": {"type": "object", "additionalProperties": False,
                                 "properties": {m: {"type": "integer", "minimum": 0, "maximum": 10}
                                                for m in tq.weight_ids(T)},
@@ -170,7 +175,8 @@ def tool_compare_timers(args, check_args, choice):
     lg = choice(args, "language", ["any"] + tq.LANGS, "any")
     st["lang"] = "" if lg == "any" else lg
     st["class"] = CLASS_ARG[choice(args, "class", list(CLASS_ARG), "any")]
-    st["view"] = "cost" if choice(args, "view", ["sweep", "one_context"], "sweep") == "one_context" else ""
+    st["view"] = {"sweep": "", "one_context": "cost", "one_operation": "op"}[
+        choice(args, "view", ["sweep", "one_context", "one_operation"], "sweep")]
     ops = [o["op"] for o in T.get("ops") or []]
     if st["view"]:
         st["op"] = choice(args, "operation", ops, ops[0] if ops else "")
@@ -182,7 +188,7 @@ def tool_compare_timers(args, check_args, choice):
         st["n"] = str(pa)
     w = args.get("weights", {})
     if not isinstance(w, dict):
-        raise ToolError("'weights' must be an object, e.g. {\"flash\": 5, \"start_first\": 5}.")
+        raise ToolError("'weights' must be an object, e.g. {\"flash\": 5, \"start\": 5}.")
     check_args(w, tq.weight_ids(T))
     for k, v in w.items():
         if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 10:
@@ -196,14 +202,23 @@ def tool_compare_timers(args, check_args, choice):
              "ours_not_a_library": c["ours"]}
         if cell:
             for scen in ("S1", "S2"):
-                o[scen] = {"class": cell[scen]["class"], "as_on_the_page": cell[scen]["text"]}
+                o[scen] = {"class": cell[scen]["class"], "as_on_the_page": cell[scen]["text"],
+                           "short_as_on_the_page": cell[scen]["short"]}
             o["longest_wait_of_an_interrupt_cycles_off_on"] = cell["wait"]
             o["instructions_reached_by_an_interrupt"] = cell["coverage"]
             o["record"] = tq.REPO + cell["record"] if cell.get("record") else None
         else:
             o["no_record"] = True
-        if st["view"]:
-            y = tq.cyc(T, bd["name"] if bd else st["board"], c["adapter"], st)
+        board = bd["name"] if bd else st["board"]
+        if st["view"] == "cost":
+            z = tq.bytes_of(T, board, c["adapter"])
+            o["ram_at_pending_alarms"] = {"pending_alarms": int(st["n"]), "as_on_the_page": tq.ram_text(z, st["n"])}
+            o["cycles"] = {"pending_alarms": int(st["n"]), "cache": st["cache"],
+                           "groups": tq.group_values(T, board, c["adapter"], st),
+                           "as_on_the_page": {m: tq.group_cell(T, board, c["adapter"], st, parts)
+                                              for m, _, parts in tq.WEIGHTS[2:]}}
+        elif st["view"]:
+            y = tq.cyc(T, board, c["adapter"], st)
             o["cycles"] = {"operation": st["op"], "cache": st["cache"],
                            "pending_1_10_100": y if isinstance(y, list) else None,
                            "as_on_the_page": "–" if y is None else y if isinstance(y, str) else ", ".join(y)}
@@ -234,5 +249,5 @@ def tool_compare_timers(args, check_args, choice):
             "the score before rounding (the page shows one decimal). The reference without a lock is the baseline: no "
             "score, last. The score does not judge the S1/S2 classes, the kernel stubs counted apart, what a library "
             "documents, language, licence or the API.")
-    return {"published": True, "header": view["header"], "rows": out_rows, "count": view["count"], "note": view["note"],
+    return {"published": True, "header": view["header"], "rows": out_rows, "count": view["count"], "note": tq.full_note(T, st),
             "source": view["src"], "same_view_on_the_site": tq.view_url(st), "notes": notes, "data": prov}

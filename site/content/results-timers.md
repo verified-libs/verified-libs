@@ -277,7 +277,7 @@ Each point of the contract is judged where the library documents it, and otherwi
 
 <!-- /table:timers -->
 
-**Flash and RAM, in one context.** The bytes a configuration adds to the board's own images, at `-O2`, against a
+**Flash and RAM.** The bytes a configuration adds to the board's own images, at `-O2`, against a
 null image built the same way whose timer calls do nothing:
 - *flash:* the library's code and constants, and our adapter, port and shim for it; for the Rust rows also what
   they pull in from `core` and `compiler_builtins`;
@@ -427,7 +427,7 @@ SAM D20 Xplained Pro, built for `cortex-m0plus` at `-O2`; RAM per alarm from 128
 
 <!-- /table:timers-sizes -->
 
-**Cycles, in one context.** The cycles of one call where nothing interrupts it, on each board: start, stop, the
+**Cycles per call.** The cycles of one call where nothing interrupts it, on each board: start, stop, the
 expiry and the poll, each at 1, 10 and 100 pending alarms, the cache on and off. A configuration has only its own
 operations: a poll only where its expiry runs in the main loop, a tick with nothing due only for a periodic tick.
 A timed call includes the library's calls into the test's time source, which stands where a board's timer driver
@@ -436,7 +436,7 @@ would be ([method](method-timers.md#one-context)).
 <!-- table:timers-cycles -->
 
 <details id="nrf5340-dk-cycles" markdown="1">
-<summary><strong>nRF5340 DK</strong>: cycles in one context</summary>
+<summary><strong>nRF5340 DK</strong>: cycles per call</summary>
 
 nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.
 
@@ -575,7 +575,7 @@ Not timed: our reference with interrupts off, which is ours, not a library: its 
 </details>
 
 <details id="raspberry-pi-pico-2-h-cycles" markdown="1">
-<summary><strong>Raspberry Pi Pico 2 H</strong>: cycles in one context</summary>
+<summary><strong>Raspberry Pi Pico 2 H</strong>: cycles per call</summary>
 
 Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.
 
@@ -714,7 +714,7 @@ Not timed: our reference with interrupts off, which is ours, not a library: its 
 </details>
 
 <details id="nucleo-g474re-cycles" markdown="1">
-<summary><strong>NUCLEO-G474RE</strong>: cycles in one context</summary>
+<summary><strong>NUCLEO-G474RE</strong>: cycles per call</summary>
 
 NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.
 
@@ -853,7 +853,7 @@ Not timed: our reference with interrupts off, which is ours, not a library: its 
 </details>
 
 <details id="nucleo-h723zg-cycles" markdown="1">
-<summary><strong>NUCLEO-H723ZG</strong>: cycles in one context</summary>
+<summary><strong>NUCLEO-H723ZG</strong>: cycles per call</summary>
 
 NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.
 
@@ -992,7 +992,7 @@ Not timed: our reference with interrupts off, which is ours, not a library: its 
 </details>
 
 <details id="nucleo-g0b1re-cycles" markdown="1">
-<summary><strong>NUCLEO-G0B1RE</strong>: cycles in one context</summary>
+<summary><strong>NUCLEO-G0B1RE</strong>: cycles per call</summary>
 
 NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.
 
@@ -1131,7 +1131,7 @@ Not timed: our reference with interrupts off, which is ours, not a library: its 
 </details>
 
 <details id="sam-d20-xplained-pro-cycles" markdown="1">
-<summary><strong>SAM D20 Xplained Pro</strong>: cycles in one context</summary>
+<summary><strong>SAM D20 Xplained Pro</strong>: cycles per call</summary>
 
 SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.
 

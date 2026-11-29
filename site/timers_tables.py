@@ -157,7 +157,7 @@ def sizes_fold(f, r, page_dir):
            f"[`records/timers/sizes/{r['board']}.json`]({os.path.relpath(f, page_dir)})")
     lines = [f"{board}, built for `{r['cpu']}` at `{r['opt']}`; RAM per alarm from {r['timer_n']} alarm objects; {src}.\n"]
     if preview:
-        lines.append("*PREVIEW: these bytes are from the host build of the one-context images, before their "
+        lines.append("*PREVIEW: these bytes are from the host build of the per-call images, before their "
                      "records exist.*\n")
     lines += ["| Configuration | Flash (bytes) | RAM, static (bytes) | RAM per alarm (bytes) | Kernel stubs, counted apart (bytes) |",
               "|---|---:|---:|---:|---:|"]
@@ -254,11 +254,11 @@ def cycles_fold(board, recs, sizes_rec, page_dir):
     rows_meta = (sizes_rec or {}).get("rows", {})
     off = [a for a in CYCLE_ROWS if rows_meta.get(a, {}).get("on_boards") is False]
     for a in off:
-        lines.append(f"Not timed: {NOT_ON_BOARDS.get(a, NAMES[a] + ' is not timed in one context')}.\n")
+        lines.append(f"Not timed: {NOT_ON_BOARDS.get(a, NAMES[a] + ' is not timed per call')}.\n")
     missing = [NAMES[a] for a in CYCLE_ROWS if a not in by and a not in off]
     if missing:
         lines.append("Not measured on this board yet: " + "; ".join(missing) + ".\n")
-    return fold(slug(board) + "-cycles", f"<strong>{board}</strong>: cycles in one context", lines)
+    return fold(slug(board) + "-cycles", f"<strong>{board}</strong>: cycles per call", lines)
 
 
 def cycles_block(cdir=None, sdir=None, page_dir=None):
@@ -314,6 +314,22 @@ def scen_tone(r, scen):
     v = r["verdict"].get(scen, "–")
     seen = any(n for c in r["result"]["r"] if c["scenario"] == scen for n in c["faults"].values())
     return verdicts.tone(k, not seen if k == "outside" else v == "caught" if k == "control" else v == "pass")
+
+
+def scen_short(r, scen):
+    """the short form of a scenario's cell, for the comparison page's one-context view (as compare-pools' last
+    column): the verdict and the few words it needs, no trial counts; the class where it is not within"""
+    k = r["class"][scen]
+    if k == "na":
+        return NA_OTHER.get(r["adapter"], NA_TEXT)
+    v = r["verdict"].get(scen, "–")
+    seen = sorted({t for c in r["result"]["r"] if c["scenario"] == scen for t, n in c["faults"].items() if n})
+    if k == "outside":
+        return (f"observed: {'; '.join(seen)}" if seen else "nothing observed") + f" ({CLASS_TEXT[k]})"
+    if k == "control":
+        return ("caught" if v == "caught" else "NOT CAUGHT") + f" ({CLASS_TEXT[k]})"
+    text = "passed" if v == "pass" else "FAIL: " + "; ".join(seen)
+    return text + (f" ({CLASS_TEXT[k]})" if k == "ours" or v != "pass" else "")
 
 
 def scen_cell(r, scen, rel):

@@ -26,12 +26,13 @@ WEIGHTS = [("flash", "Flash bytes", ["flash"]), ("ram", "RAM bytes at the pendin
            ("stop", "Cycles, stop", ["stop_first", "stop_middle", "stop_last"]),
            ("expiry", "Cycles, expiry and poll", ["expire_nothing_due", "expire_one_due", "poll_nothing_due", "poll_one_due"])]
 BASE = "adapter_ref"
-NO_SCORE = "Your weights score the view of bytes and cycles in one context on one board; this view has no score."
+NO_SCORE = "Your weights score the view of bytes and cycles per call on one board; this view has no score."
 RANGE_NOTE = ("Cycles per call: the range of the means over the eight placements, first pass; two rows differ "
               "only where their ranges do not overlap.")
-HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops",
-        "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt",
-        "Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)", ""]
+S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"]
+GROUP_HEAD = ["Start (cycles)", "Stop (cycles)", "Expiry and poll (cycles)"]   # N and the cache are in the note
+HEAD = (["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
+         "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"] + S_HEAD + [""])
 LANGS = ["C", "Rust"]
 CLASSES = {"within": "within its documentation", "outside": "outside its documentation",
            "ours": "ours and our controls"}
@@ -98,7 +99,7 @@ def state_of(T, fragment):
             w[ids[i]] = max(0, min(10, q._parse_int(x)))
     return {"board": h["board"] if "board" in h else d["board"], "config": h["config"] if "config" in h else d["config"],
             "lang": h.get("lang") or "", "class": h.get("class") or "",
-            "view": "cost" if h.get("view") == "cost" else "",
+            "view": h["view"] if h.get("view") in ("cost", "op") else "",
             "op": h["op"] if h.get("op") in ops else d["op"], "cache": "off" if h.get("cache") == "off" else "on",
             "n": h["n"] if h.get("n") in [str(n) for n in T.get("ns") or []] else d["n"], "w": w}
 
@@ -141,8 +142,8 @@ def bytes_src(T, shown):
     z = [x for x in ((T.get("sizes") or {}).get(b) for b in shown) if x]
     if not z:
         return " Bytes: not measured yet."
-    return (" Bytes: preview, from the host build of the one-context images, before their records exist."
-            if any(x["preview"] for x in z) else " Bytes from the records under records/timers/sizes (the one-context series).")
+    return (" Bytes: preview, from the host build of the per-call images, before their records exist."
+            if any(x["preview"] for x in z) else " Bytes from the records under records/timers/sizes (the series of cycles per call).")
 
 
 def op_name(T, op):
@@ -240,7 +241,7 @@ def rows(T, st):
     """[(first cell, configuration, board, cell, score)] as the page shows them, in its order; score: [lo, hi] in
     the scored view (None for the baseline, which stays last), else None"""
     out = []
-    cost = st.get("view") == "cost"
+    cost = bool(st.get("view"))   # either view of the one-context series
     if st["board"] == ALL:
         c = next((x for x in T["configs"] if x["adapter"] == st["config"]), None)
         if c:
@@ -268,34 +269,58 @@ def rows(T, st):
 
 
 def _note(T, st):
-    cost = st.get("view") == "cost"
+    """(the line above the table, the rest the page writes into its fold "How to read this page")"""
+    cost = bool(st.get("view"))   # either view of the one-context series
     cyc_all = T.get("cycles") or {}
     if st["board"] == ALL:
         c = next((x for x in T["configs"] if x["adapter"] == st["config"]), None)
         if not c:
-            return ""
+            return "", ""
         if not cost:
-            return c["name"] + " on every board."
+            return c["name"] + " on every board.", ""
         why = []
         for bd in T["boards"]:
             w = cyc_all.get(bd["name"], {"not_timed": {}})["not_timed"].get(c["adapter"])
             if w is not None and w not in why:
                 why.append(w)
-        return c["name"] + " on every board. " + RANGE_NOTE + "".join(" Not timed: " + w + "." for w in why)
+        return c["name"] + " on every board.", RANGE_NOTE + "".join(" Not timed: " + w + "." for w in why)
     bd = next((x for x in T["boards"] if x["name"] == st["board"]), None)
     cb = cyc_all.get(st["board"])
     if cost:
-        return ((cb["desc"] + " at " + str(cb["mhz"]) + " MHz. ") if cb else (bd["desc"] + ". ") if bd else "") + \
+        return ((cb["desc"] + " at " + str(cb["mhz"]) + " MHz.") if cb else (bd["desc"] + ".") if bd else ""), \
             RANGE_NOTE + ("".join(" Not timed: " + w + "." for w in cb["not_timed"].values()) if cb else "")
     if not bd:
-        return ""
+        return "", ""
     return (f"{bd['desc']} at {bd['mhz']} MHz; the sweep at {sweep(bd)}, the cache off and on."
-            + (" Preview: these rows are from the smoke runs, not the series." if bd["preview"] else ""))
+            + (" Preview: these rows are from the smoke runs, not the series." if bd["preview"] else "")), ""
+
+
+def _short(T, st):
+    n = _note(T, st)[0]
+    if st.get("view") == "cost":   # N and the cache, said once above the table
+        n = f"N = {st['n']} pending alarm{'' if st['n'] == '1' else 's'}, the cache {st['cache']}." + (" " + n if n else "")
+    return n
+
+
+def _no_score(st):
+    return NO_SCORE if weighted(st) and not scored(st) else ""
 
 
 def note(T, st):
-    n = _note(T, st)
-    return n + ((" " if n else "") + NO_SCORE if weighted(st) and not scored(st) else "")
+    """the line above the table (#cmp-note)"""
+    n, x = _short(T, st), _no_score(st)
+    return n + ((" " if n else "") + x if x else "")
+
+
+def note_more(T, st):
+    """what the page writes into its fold "How to read this page" for the view (#cmp-note-more)"""
+    return _note(T, st)[1]
+
+
+def full_note(T, st):
+    """the line and the fold's part together, as the MCP tool gives them"""
+    parts = [p for p in (_short(T, st), note_more(T, st), _no_score(st)) if p]
+    return " ".join(parts)
 
 
 def cycles_src(T, shown):
@@ -303,15 +328,59 @@ def cycles_src(T, shown):
     if not z:
         return " Cycles: not measured yet."
     return (" Cycles: preview, from records made before the series' records are committed." if any(x["preview"] for x in z)
-            else " Cycles from the records under records/timers (the one-context series): the range over the eight "
+            else " Cycles from the records under records/timers (the series of cycles per call): the range over the eight "
                  "placements, first pass.")
+
+
+LABEL = {"start_first": "first", "start_middle": "middle", "start_last": "last", "stop_first": "first",
+         "stop_middle": "middle", "stop_last": "last", "expire_nothing_due": "tick", "expire_one_due": "one due",
+         "poll_nothing_due": "poll nothing", "poll_one_due": "poll one"}
+
+
+def ram_text(z, n):
+    """RAM at N as the page writes it: static + N x per alarm (our adapter's part named) = the total"""
+    v = z.get("values") if z else None
+    if not v:
+        return "–"
+    ad = v.get("adapter_per_alarm") or 0
+    per = f"({v['ram_per_alarm'] - ad} + {ad})" if ad else str(v["ram_per_alarm"])   # the library's + our adapter's
+    return f"{v['ram_static']} + {n} × {per} = {v['ram_static'] + int(n) * v['ram_per_alarm']}"
+
+
+def group_cell(T, board, adapter, st, parts):
+    """a group's cell: each operation the configuration has, "label: range", one a line; else "not timed" or "–"
+    """
+    cb = (T.get("cycles") or {}).get(board)
+    if not cb:
+        return ["–"]
+    ns = [str(x) for x in T.get("ns") or []]
+    k = (0 if st["cache"] == "on" else len(ns)) + (ns.index(st["n"]) if st["n"] in ns else -1)
+    ops = cb["reference"] if adapter == BASE else cb["rows"][adapter]["ops"] if adapter in cb["rows"] else None
+    out = [LABEL[p] + ": " + ops[p][k] for p in parts if ops and ops.get(p)]
+    return out or (["not timed"] if adapter in cb["not_timed"] else ["–"])
+
+
+def group_values(T, board, adapter, st):
+    """{weight id: {label: range text}} of the cycle groups, as the page shows them (None where it shows none)"""
+    out = {}
+    for m, _, parts in WEIGHTS[2:]:
+        cells = group_cell(T, board, adapter, st, parts)
+        out[m] = dict(x.split(": ", 1) for x in cells) if ": " in cells[0] else None
+    return out
+
+
+def short_cells(T, board, adapter):
+    """the sweep's verdicts in short for the one-context views (compare-timers.js shortCells)"""
+    cell = T["cells"].get(board, {}).get(adapter)
+    return [q.verdict_pieces("", {"text": cell[k]["short"], "tone": cell[k]["tone"], "badge": cell[k]["short_badge"]}
+                             if cell else None) for k in ("S1", "S2")]
 
 
 def page_view(T, st):
     """what the page shows: {written, header, rows (the cells' texts), count, src, note}"""
     rs = rows(T, st)
     n = len(rs)
-    cost = st.get("view") == "cost"
+    cost = bool(st.get("view"))   # either view of the one-context series
     body = []
     shown = []
     sc_on = scored(st)
@@ -319,28 +388,37 @@ def page_view(T, st):
         board = b["name"] if st["board"] == ALL else st["board"]
         z = bytes_of(T, board, c["adapter"])
         zc = [[z["flash"] if z else "–"], [z["ram_static"] if z else "–"], [z["ram_per_alarm"] if z else "–"]]
-        if cost:
-            y = cyc(T, board, c["adapter"], st)
+        if st.get("view") == "cost":
             cb = (T.get("cycles") or {}).get(board)
             rec = cb["rows"][c["adapter"]]["record"] if cb and c["adapter"] in cb["rows"] else None
             sct = []
             if sc_on:
                 sct = [[score_text(sc) if sc else "–"]
                        + (["overlaps above"] if sc and j > 0 and overlap(rs[j - 1][4], sc) else [])]
-            body.append([[first]] + sct + zc
+            body.append([[first]] + sct + [[z["flash"] if z else "–"], [ram_text(z, st["n"])]]
+                        + [group_cell(T, board, c["adapter"], st, parts) for _, _, parts in WEIGHTS[2:]]
+                        + short_cells(T, board, c["adapter"]) + [["record"] if rec else []])
+        elif cost:
+            y = cyc(T, board, c["adapter"], st)
+            cb = (T.get("cycles") or {}).get(board)
+            rec = cb["rows"][c["adapter"]]["record"] if cb and c["adapter"] in cb["rows"] else None
+            body.append([[first]] + zc
                         + [["–" if y is None else y if isinstance(y, str) else y[i]] for i in range(3)]
-                        + [["record"] if rec else []])
+                        + short_cells(T, board, c["adapter"]) + [["record"] if rec else []])
         else:
-            body.append([[first], q.verdict_pieces("", cell["S1"] if cell else None),
-                         q.verdict_pieces("", cell["S2"] if cell else None),
-                         [cell["wait"] if cell else "–"], [cell["coverage"] if cell else "–"]] + zc
+            body.append([[first]] + zc + [[cell["wait"] if cell else "–"], [cell["coverage"] if cell else "–"],
+                                          q.verdict_pieces("", cell["S1"] if cell else None),
+                                          q.verdict_pieces("", cell["S2"] if cell else None)]
                         + [["record"] if cell and cell.get("record") else []])
         if st["board"] == ALL:
             shown.append(board)
     if st["board"] != ALL:
         shown.append(st["board"])
-    head = (["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)"]
-            + [f"{op_name(T, st['op'])}: N = {k}, cache {st['cache']} (cycles)" for k in T.get("ns") or []] + [""]
+    head = ((["Flash (bytes)", f"RAM at N = {st.get('n')} (bytes)"] + GROUP_HEAD + S_HEAD + [""])
+            if st.get("view") == "cost" else
+            (["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)"]
+             + [f"{op_name(T, st['op'])}: N = {k}, cache {st['cache']} (cycles)" for k in T.get("ns") or []] + S_HEAD
+             + [""])
             if cost else HEAD)
     order = ""
     if cost and st["board"] != ALL:
@@ -352,7 +430,7 @@ def page_view(T, st):
             "count": (f"{n} row" + ("" if n == 1 else "s") + order) if T["boards"] else "The series has no records yet.",
             "src": (bytes_src(T, shown)[1:] + cycles_src(T, shown)) if cost else
             f"Rows from the records under records/timers-isr ({T['series']})." + bytes_src(T, shown),
-            "note": note(T, st)}
+            "note": note(T, st), "note_more": note_more(T, st)}
 
 
 def view_url(st):
