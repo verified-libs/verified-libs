@@ -35,6 +35,9 @@ border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-c
 form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
 form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
 table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
+form.cmp [hidden]{display:none}
+.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 7px}.tw.wide td:first-child{max-width:11rem}
 table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
 .sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
@@ -64,17 +67,8 @@ div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
   window.addEventListener("pageshow", function () { s.value = own; });   // back to this page: its own kind again
 })();</script>
 <h1>Compare CRC calculation</h1>
-<p>The table holds the libraries and, on the boards that have one, the board's own CRC unit, driven
-by our code: it is not a library, and its name says so in every row. Its bytes are our adapter
-code only. On the Pico 2 the unit is a DMA transfer that computes the CRC on the way, and the CPU
-waits for it; for CRC-32 on the STM32 unit the final XOR is done in our code. With the unit shown,
-scores are relative to it where its value is the lowest; the filter "Kind of row" takes it out.</p>
-<p>Pick a CRC, a board and a message, and set weights for what you care about. There is no ranking
-of ours: without weights the rows are in the order of the configuration list, and any order is the
-result of your weights, which are stored in the address so the view can be linked. Every number
-is the range over eight placements of the code (min–max), first pass, and so is the score. Choose a
-configuration's name to mark the rows whose range overlaps its range. All numbers and how they
-were measured:
+<p>CRC libraries side by side, with the board's own CRC unit where it has one: the cycles of a CRC and the bytes
+each takes on each board. There is no ranking unless you set weights. All numbers and how they were measured:
 <a href="results-crc.html">CRC results</a> and <a href="method-crc.html">Method</a>.</p>
 <noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
 <a href="results-crc.html">CRC results</a> page.</p></noscript>
@@ -100,9 +94,19 @@ were measured:
 <button type="button" id="crc-reset">Reset weights and choices</button>
 </fieldset>
 </form>
-<p id="cmp-note"></p>
-<p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw"><table id="cmp-table" class="cmp"></table></div>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p>The table holds the libraries and, on the boards that have one, the board's own CRC unit, driven
+by our code: it is not a library, and its name says so in every row. Its bytes are our adapter
+code only. On the Pico 2 the unit is a DMA transfer that computes the CRC on the way, and the CPU
+waits for it; for CRC-32 on the STM32 unit the final XOR is done in our code. With the unit shown,
+scores are relative to it where its value is the lowest; the filter "Kind of row" takes it out.</p>
+<p>Pick a CRC, a board and a message, and set weights for what you care about. There is no ranking
+of ours: without weights the rows are in the order of the configuration list, and any order is the
+result of your weights, which are stored in the address so the view can be linked. Every number
+is the range over eight placements of the code (min–max), first pass, and so is the score. Choose a
+configuration's name to mark the rows whose range overlaps its range. All numbers and how they
+were measured:
+<a href="results-crc.html">CRC results</a> and <a href="method-crc.html">Method</a>.</p>
 <p class="mute">A range is min–max over eight placements of the code. Two rows differ only where their
 ranges do not overlap. With a configuration chosen, "overlaps" marks the rows whose range overlaps
 its range in that column, compared as the numbers are shown: this series does not tell those rows
@@ -110,8 +114,12 @@ apart from the chosen one. With weights, a score marked "overlaps above" overlap
 row above it: this series does not tell the two apart. The score's marks are judged on the score
 before rounding, so two rows can show the same score without a mark when they differ by less than
 the rounding.</p>
+</details>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw"><table id="cmp-table" class="cmp"></table></div>
 <p id="cmp-src" class="mute"></p>
-<h2>How the score is computed</h2>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
 <p>With a weight above 0, each row gets a score from 0 to 100, as on the ring buffers'
 comparison: for each weighted value, the smallest value among the rows shown divided by
 the row's own, then the mean weighted by your weights, times 100, shown to one decimal. The rows
@@ -137,7 +145,8 @@ marked.</p>
 <p>What the score does not say: every row's results were checked against the reference on every
 call, so correctness is not a weight; nor are language, licence or how the library's API looks.
 Those are for you to judge, with the filters and the records.</p>
-<h2>What the columns are</h2>
+</details>
+<details id="what-the-columns-are"><summary><strong>What the columns are</strong></summary>
 <p><strong>Cycles</strong>: the mean of 256 calls (the first call included) on a message of the
 chosen length and start. <strong>Cycles per byte</strong>: (mean at 1024 bytes − mean at 256 bytes) /
 768, at the chosen start. <strong>Flash bytes</strong>: the table in flash and the code at
@@ -152,6 +161,7 @@ parameters and timed in the same images: it is the baseline, not a library. The 
 an 8-byte boundary with the cache on, that scenario is the first one after the cache is switched
 on. The second pass and the minimum, maximum and first call of each scenario are in the records,
 one per row.</p>
+</details>
 <script type="application/json" id="crcdata">{
  "schema": "crc-data/2",
  "about": {
@@ -34159,7 +34169,24 @@ one per row.</p>
   }
   build();
 })();
-</script></main>
+</script></main><script>(function () {
+  function show() {
+    var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
+    for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
+    if (t) t.scrollIntoView();
+  }
+  window.addEventListener("hashchange", show); show();
+  var all = document.querySelectorAll("main details"), h = document.querySelector("main h1");
+  if (all.length < 2 || !h) return;
+  var p = document.createElement("p"); p.className = "foldall";
+  [["open all", true], ["close all", false]].forEach(function (x, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
+    b.addEventListener("click", function () { all.forEach(function (d) { d.open = x[1]; }); });
+    if (i) p.appendChild(document.createTextNode(" · ")); p.appendChild(b);
+  });
+  h.parentNode.insertBefore(p, h.nextSibling);
+})();</script>
+
 <footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
 <script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

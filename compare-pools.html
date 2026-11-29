@@ -35,6 +35,9 @@ border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-c
 form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
 form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
 table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
+form.cmp [hidden]{display:none}
+.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 7px}.tw.wide td:first-child{max-width:11rem}
 table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
 .sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
@@ -64,17 +67,10 @@ div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
   window.addEventListener("pageshow", function () { s.value = own; });   // back to this page: its own kind again
 })();</script>
 <h1>Compare fixed-block memory pools</h1>
-<p><strong>Measured in one context.</strong> The cycles are timed with no interrupt calling the pool.
-Whether a pool stays correct when an interrupt calls it is tested by a series of its own, the
-concurrency series (<a href="method-pools.html#use-from-interrupts">method</a>). The column of what each
-library documents about use from interrupts gives its own words, with their source; no score uses it.</p>
-<p>Pick a board, a scenario and the cache, and set weights for what you care about. There is no
-ranking of ours: without weights the rows are in the order of the configuration list, and any order
-is the result of your weights, which are stored in the address so the view can be linked. Every
-number is the range over eight placements of the code (min–max), first pass, and so is the score.
-Choose a configuration's name to mark the rows whose range overlaps its range. One pool shape: 32
-blocks of 32 bytes. All numbers and how they were measured:
-<a href="results-pools.html">Memory pool results</a> and <a href="method-pools.html">Method</a>.</p>
+<p>Fixed-block memory pools side by side: the cycles of alloc and free and the bytes each takes on each board, and
+what the concurrency series observed when an interrupt calls the pool. There is no ranking unless you set weights.
+All numbers and how they were measured: <a href="results-pools.html">Memory pool results</a> and
+<a href="method-pools.html">Method</a>.</p>
 <noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
 <a href="results-pools.html">memory pool results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
@@ -97,11 +93,18 @@ blocks of 32 bytes. All numbers and how they were measured:
 <button type="button" id="pools-reset">Reset weights and choices</button>
 </fieldset>
 </form>
-<p id="cmp-note"></p>
-<p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="onectx" id="pools-onectx"><strong>Measured in one context.</strong> Use from interrupts is not tested in this series; the last column is what each library documents.</div>
-<div class="tw"><table id="cmp-table" class="cmp"></table></div>
-<p id="pools-isr-legend" class="mute">Colours in the last column: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p><strong>Measured in one context.</strong> The cycles are timed with no interrupt calling the pool.
+Whether a pool stays correct when an interrupt calls it is tested by a series of its own, the
+concurrency series (<a href="method-pools.html#use-from-interrupts">method</a>). The column of what each
+library documents about use from interrupts gives its own words, with their source; no score uses it.</p>
+<p>Pick a board, a scenario and the cache, and set weights for what you care about. There is no
+ranking of ours: without weights the rows are in the order of the configuration list, and any order
+is the result of your weights, which are stored in the address so the view can be linked. Every
+number is the range over eight placements of the code (min–max), first pass, and so is the score.
+Choose a configuration's name to mark the rows whose range overlaps its range. One pool shape: 32
+blocks of 32 bytes. All numbers and how they were measured:
+<a href="results-pools.html">Memory pool results</a> and <a href="method-pools.html">Method</a>.</p>
 <p class="mute">A range is min–max over eight placements of the code. Two rows differ only where their
 ranges do not overlap. With a configuration chosen, "overlaps" marks the rows whose range overlaps
 its range in that column, compared as the numbers are shown (whole cycles): this series does not
@@ -109,8 +112,14 @@ tell those rows apart from the chosen one. With weights, a score marked "overlap
 the score of the row above it: this series does not tell the two apart. The score's marks are
 judged on the score before rounding, so two rows can show the same score without a mark when they
 differ by less than the rounding.</p>
+</details>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="onectx" id="pools-onectx"><strong>Measured in one context.</strong> Use from interrupts is not tested in this series; the last column is what each library documents.</div>
+<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
+<p id="pools-isr-legend" class="mute">Colours in the last column: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
 <p id="cmp-src" class="mute"></p>
-<h2>How the score is computed</h2>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
 <p>With a weight above 0, each row gets a score from 0 to 100, as on the other comparison pages: for
 each weighted value, the smallest value among the rows shown divided by the row's own, then the mean
 weighted by your weights, times 100, shown to one decimal. The values are the cycles of one alloc
@@ -128,7 +137,8 @@ exactly when one is free, in the pool, aligned, not given twice, its contents an
 canaries intact), so correctness is not a weight. Nor is what a library documents about
 interrupts, which this series does not test, nor language, licence, the lock or how the API looks.
 Those are for you to judge, with the filter and the records.</p>
-<h2>What the columns are</h2>
+</details>
+<details id="what-the-columns-are"><summary><strong>What the columns are</strong></summary>
 <p><strong>Cycles</strong>: the mean of the scenario's calls (the first call included), in CPU cycles
 less the counter-read overhead; <strong>init</strong> is one call that creates the pool.
 <strong>Version</strong>: the pin measured; MemoryPool is measured at a commit after its only release,
@@ -141,6 +151,7 @@ with interrupts off around each call: the price of the simplest lock on the core
 last row, apart, is the reference free list without a lock, timed in the same images: the baseline,
 not a library. The second pass and the minimum, maximum and first call of each scenario are in the
 records, one per row.</p>
+</details>
 <script type="application/json" id="poolsdata">{
  "schema": "pools-data/1",
  "about": {
@@ -10800,7 +10811,24 @@ records, one per row.</p>
   }
   build();
 })();
-</script></main>
+</script></main><script>(function () {
+  function show() {
+    var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
+    for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
+    if (t) t.scrollIntoView();
+  }
+  window.addEventListener("hashchange", show); show();
+  var all = document.querySelectorAll("main details"), h = document.querySelector("main h1");
+  if (all.length < 2 || !h) return;
+  var p = document.createElement("p"); p.className = "foldall";
+  [["open all", true], ["close all", false]].forEach(function (x, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
+    b.addEventListener("click", function () { all.forEach(function (d) { d.open = x[1]; }); });
+    if (i) p.appendChild(document.createTextNode(" · ")); p.appendChild(b);
+  });
+  h.parentNode.insertBefore(p, h.nextSibling);
+})();</script>
+
 <footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
 <script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

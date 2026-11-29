@@ -35,6 +35,9 @@ border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-c
 form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
 form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
 table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
+form.cmp [hidden]{display:none}
+.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 7px}.tw.wide td:first-child{max-width:11rem}
 table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
 .sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
@@ -64,60 +67,78 @@ div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
   window.addEventListener("pageshow", function () { s.value = own; });   // back to this page: its own kind again
 })();</script>
 <h1>Compare software timers</h1>
-<p>What the interrupt sweep found or observed for each software-timer library on each board: S1, the timer
-interrupt runs the expiry while the main context starts or stops an alarm; S2, the interrupt starts or stops one.
-Each cell is in the class the library's own documentation gives it: within its documentation (passed, or a
-finding), outside it (only what was observed, never called failing), or our control (must be caught). The classes
-are never part of a score. There is no ranking of ours: without weights the rows are in the order of the
-configuration list; with weights, the view of bytes and cycles in one context on one board is ordered by the
-score of your weights, which are stored in the address so the view can be linked. The time is virtual, so nothing here
-says how accurate a timer is. The last three columns are the flash and RAM each configuration takes on the board,
-read from its built images. All rows and how they were made:
+<p>Software-timer libraries side by side: what the interrupt sweep found on each board, the bytes each takes, and
+the cycles of a call. There is no ranking unless you set weights. All rows and how they were made:
 <a href="results-timers.html">Software timer results</a> and <a href="method-timers.html">Method</a>.</p>
 <noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
 <a href="results-timers.html">software timer results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
 <fieldset><legend>What to show</legend>
 <label>Board <select id="tm-board"></select></label>
-<label>Configuration (with "every board") <select id="tm-config"></select></label>
+<label id="tm-config-l">Configuration <select id="tm-config"></select></label>
 <label>Show <select id="tm-view"></select></label>
 </fieldset>
-<fieldset><legend>In one context</legend>
-<label>Operation <select id="tm-op"></select></label>
+<fieldset><legend>Cost of a call</legend>
+<label>Pending alarms <select id="tm-n"></select></label>
 <label>Cache <select id="tm-cache"></select></label>
-<label>Pending alarms (for the score) <select id="tm-n"></select></label>
+<label id="tm-op-l">Operation <select id="tm-op"></select></label>
 </fieldset>
 <fieldset><legend>Filters</legend>
 <label>Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
 <label>Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="outside">outside its documentation</option><option value="ours">ours and our controls</option></select></label>
 </fieldset>
-<fieldset class="wide"><legend>Weights (0 = ignore, 10 = most important; in one context, on one board)</legend>
+<fieldset class="wide"><legend>Weights (0 = ignore, 10 = most important; per call, on one board)</legend>
 <p id="tm-wnote" class="mute"></p>
 <div id="tm-weights" class="wgrid"></div>
 <button type="button" id="tm-reset">Reset weights and choices</button>
 </fieldset>
 </form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p><strong>S1 and S2</strong> are the interrupt sweep's two scenarios: in S1 the timer interrupt runs the expiry
+while the main context starts or stops an alarm; in S2 the interrupt starts or stops one itself. An interrupt lands
+at every cycle of main's call, with the cache off and on.</p>
+<p><strong>Classes.</strong> Each S1 and S2 cell is in the class the library's own documentation gives it: within
+its documentation (passed, or a finding), outside it (only what was observed, never called failing), ours, or our
+control, which must be caught. The classes are a column and a filter, never part of a score.</p>
+<p><strong>Per call.</strong> The cost of a call, in "bytes and cycles per call", is that of one call nothing
+interrupts, as opposed to the interrupt sweep. Each cycle number is the range of the means over the eight placements
+of the code, first pass: two rows differ only where their ranges do not overlap.</p>
+<p><strong>Order.</strong> There is no ranking of ours: without weights the rows are in the order of the
+configuration list; with weights, the view of bytes and cycles per call on one board is ordered by the score of your
+weights, which are stored in the address so the view can be linked.</p>
+<p><strong>Time.</strong> The time is virtual, so nothing here says how accurate a timer is.</p>
+<p class="mute" id="cmp-note-more-p"><strong>In this view:</strong> <span id="cmp-note-more"></span></p>
+</details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw"><table id="cmp-table" class="cmp"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
 <p id="cmp-src" class="mute"></p>
-<p class="mute">Colours in the interrupt sweep: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
-<p class="mute">The longest wait of an interrupt is shown where the configuration takes interrupts off as built:
-the largest time an interrupt waited during main's call less our reference without a lock in the same image,
-cache off / on, for these calls only. Instructions reached: the configuration's own instructions an interrupt
-landed on; for a row that runs its list or queue code with interrupts off it shows where an interrupt could land
-at all. What each library documents, point by point: <a href="results-timers.html#what-each-library-documents">results page</a>.</p>
-<p class="mute">The bytes are those a configuration adds to the board's own images at <code>-O2</code>, against a
-null image whose timer calls do nothing: flash is the library's code and constants with our adapter, port and shim;
-static RAM its data less the alarm objects; RAM per alarm the library's alarm object, with any storage per alarm it
-keeps elsewhere. Kernel stubs a library calls are counted apart, not in flash, and are in no score; they and every
-counted section are
-on the <a href="results-timers.html">results page</a> and in the records
-(<a href="method-timers.html#one-context">method</a>). "Bytes and cycles in one context" shows, for one operation
-and the cache on or off, the cycles of a call where nothing interrupts it at 1, 10 and 100 pending alarms: the range
-over the eight placements, first pass, with our reference without a lock timed in the same images.</p>
-<h2>How the score is computed</h2>
-<p>With a weight above 0, in the view of bytes and cycles in one context on one board, each row gets a score from
+<p class="mute">Colours of S1 and S2, in every view: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
+<details id="columns"><summary><strong>What the columns mean</strong></summary>
+<p><strong>Flash, RAM.</strong> The bytes a configuration adds to the board's own images at <code>-O2</code>, against
+a null image whose timer calls do nothing: flash is the library's code and constants with our adapter, port and
+shim; static RAM its data less the alarm objects; RAM per alarm the library's alarm object, with any storage per
+alarm it keeps elsewhere. Kernel stubs a library calls are counted apart, not in flash, and are in no score; they and
+every counted section are on the <a href="results-timers.html">results page</a> and in the records
+(<a href="method-timers.html#one-context">method</a>). RAM at N is the static RAM plus N times the RAM per alarm; a
+per-alarm value in brackets is the library's plus our adapter's own.</p>
+<p><strong>Cycles per call.</strong> "Bytes and cycles per call" shows, at the pending alarms and the cache chosen,
+each operation the configuration has on a line of its own: start and stop of the alarm due first, in the middle and
+last; the expiry (tick: a periodic tick with nothing due; one due: the expiry with one alarm due) and the poll (poll
+nothing, poll one: the main-loop configurations). An operation a configuration does not have by design is not
+listed. "One operation, cycles per call" shows one operation at 1, 10 and 100 pending alarms. Our reference without
+a lock is timed in the same images.</p>
+<p><strong>Longest wait of an interrupt.</strong> Shown where the configuration takes interrupts off as built: the
+largest time an interrupt waited during main's call less our reference without a lock in the same image, cache off /
+on, for these calls only. <strong>Instructions reached:</strong> the configuration's own instructions an interrupt
+landed on; for a row that runs its list or queue code with interrupts off it shows where an interrupt could land at
+all.</p>
+<p><strong>S1 and S2 in the per-call views</strong> are the sweep's verdicts in short (the verdict and the few words
+it needs; the counts are in the sweep view): beside the numbers, never part of a score. What each library
+documents, point by point: <a href="results-timers.html#what-each-library-documents">results page</a>.</p>
+</details>
+<details id="score"><summary><strong>How the score is computed</strong></summary>
+<p>With a weight above 0, in the view of bytes and cycles per call on one board, each row gets a score from
 0 to 100, as on the other comparison pages: for each weighted value, the smallest value among the rows shown
 divided by the row's own, then the mean weighted by your weights, times 100, shown to one decimal. There are five
 weights. <strong>Flash</strong>: the flash bytes. <strong>RAM</strong>: the static RAM bytes plus the pending alarms
@@ -130,7 +151,7 @@ rows shown divided by the row's own), and the group's value is the plain mean of
 configuration has. An operation a configuration does not have by design (a poll where the expiry runs in an
 interrupt, a tick where there is no periodic tick) is left out of its mean rather than counted as 0: within a group
 that is the fairer reading. A row with none of a group's operations timed (our reference with interrupts off, which
-is not timed in one context) counts 0 for that group. The cycles are ranges, so the score is a range too: the
+is not timed per call) counts 0 for that group. The cycles are ranges, so the score is a range too: the
 smallest value is the smallest lower end among the rows shown; a row's lowest score uses its own upper ends, its
 highest score its lower ends. Bytes are exact. The rows are ordered by the highest end of the score, ties in list
 order, and a score whose range overlaps the one above it is marked "overlaps above": this series does not tell the
@@ -141,6 +162,7 @@ apart as the last row.</p>
 score. Nor are the classes of the interrupt sweep (S1 and S2), what a library documents, language, licence, or how
 the API looks; the time is virtual, so no score says how accurate a timer is. Those are for you to judge, with the
 filters and the records.</p>
+</details>
 <script type="application/json" id="timersdata">{
  "kind": "timers",
  "series": "the interrupt sweep (S1, S2), bundle 400",
@@ -284,13 +306,20 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
      "class": "na",
      "text": "– (a control of S1's path only)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (a control of S1's path only)",
+     "short_badge": null
     },
     "wait": "2294 / 1354",
     "coverage": "29 of 180",
@@ -301,13 +330,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 25102 of 812770 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -324,6 +360,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -331,6 +372,11 @@ filters and the records.</p>
      "text": "nothing observed in 120528 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -344,13 +390,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 3194 of 300990 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -364,13 +417,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 1522 of 151130 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -387,6 +447,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -394,6 +459,11 @@ filters and the records.</p>
      "text": "passed, 134280 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -410,6 +480,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -417,6 +492,11 @@ filters and the records.</p>
      "text": "caught in 1660 of 265128 trials (our control)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
       0,
       6
      ]
@@ -433,6 +513,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -440,6 +525,11 @@ filters and the records.</p>
      "text": "passed, 289914 trials (ours)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
       0,
       6
      ]
@@ -456,6 +546,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -463,6 +558,11 @@ filters and the records.</p>
      "text": "nothing observed in 445926 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -479,6 +579,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -486,6 +591,11 @@ filters and the records.</p>
      "text": "nothing observed in 214188 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -502,6 +612,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -509,6 +624,11 @@ filters and the records.</p>
      "text": "passed, 170370 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -525,6 +645,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -532,6 +657,11 @@ filters and the records.</p>
      "text": "nothing observed in 435756 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -548,6 +678,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -555,6 +690,11 @@ filters and the records.</p>
      "text": "nothing observed in 414604 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -573,13 +713,20 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
      "class": "na",
      "text": "– (a control of S1's path only)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (a control of S1's path only)",
+     "short_badge": null
     },
     "wait": "2393 / 154",
     "coverage": "31 of 180",
@@ -590,13 +737,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 25110 of 436392 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -613,6 +767,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -620,6 +779,11 @@ filters and the records.</p>
      "text": "nothing observed in 120798 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -633,13 +797,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 11768 of 441636 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -653,13 +824,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 8678 of 150108 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -676,6 +854,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -683,6 +866,11 @@ filters and the records.</p>
      "text": "passed, 284532 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -699,6 +887,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -706,6 +899,11 @@ filters and the records.</p>
      "text": "caught in 7718 of 357828 trials (our control)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
       0,
       6
      ]
@@ -722,6 +920,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -729,6 +932,11 @@ filters and the records.</p>
      "text": "passed, 425232 trials (ours)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
       0,
       6
      ]
@@ -745,6 +953,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -752,6 +965,11 @@ filters and the records.</p>
      "text": "nothing observed in 787824 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -768,6 +986,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -775,6 +998,11 @@ filters and the records.</p>
      "text": "nothing observed in 420516 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -791,6 +1019,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -798,6 +1031,11 @@ filters and the records.</p>
      "text": "passed, 459720 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -814,6 +1052,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -821,6 +1064,11 @@ filters and the records.</p>
      "text": "nothing observed in 1054356 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -837,6 +1085,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -844,6 +1097,11 @@ filters and the records.</p>
      "text": "nothing observed in 1126470 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -862,13 +1120,20 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
      "class": "na",
      "text": "– (a control of S1's path only)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (a control of S1's path only)",
+     "short_badge": null
     },
     "wait": "2005 / 1494",
     "coverage": "42 of 222",
@@ -879,13 +1144,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 20338 of 632364 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -902,6 +1174,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -909,6 +1186,11 @@ filters and the records.</p>
      "text": "nothing observed in 152367 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -922,13 +1204,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 3462 of 261348 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -942,13 +1231,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 1077 of 142680 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -965,6 +1261,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -972,6 +1273,11 @@ filters and the records.</p>
      "text": "passed, 127854 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -988,6 +1294,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -995,6 +1306,11 @@ filters and the records.</p>
      "text": "caught in 2058 of 239976 trials (our control)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
       0,
       6
      ]
@@ -1011,6 +1327,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1018,6 +1339,11 @@ filters and the records.</p>
      "text": "passed, 256560 trials (ours)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
       0,
       6
      ]
@@ -1034,6 +1360,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1041,6 +1372,11 @@ filters and the records.</p>
      "text": "nothing observed in 383868 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1057,6 +1393,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1064,6 +1405,11 @@ filters and the records.</p>
      "text": "nothing observed in 214608 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1080,6 +1426,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1087,6 +1438,11 @@ filters and the records.</p>
      "text": "passed, 140880 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -1103,6 +1459,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1110,6 +1471,11 @@ filters and the records.</p>
      "text": "nothing observed in 411648 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1126,6 +1492,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1133,6 +1504,11 @@ filters and the records.</p>
      "text": "nothing observed in 371928 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1151,13 +1527,20 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
      "class": "na",
      "text": "– (a control of S1's path only)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (a control of S1's path only)",
+     "short_badge": null
     },
     "wait": "2122 / 1495",
     "coverage": "42 of 222",
@@ -1168,13 +1551,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 20330 of 670788 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1191,6 +1581,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1198,6 +1593,11 @@ filters and the records.</p>
      "text": "nothing observed in 161502 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1211,13 +1611,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 3370 of 280404 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1231,13 +1638,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 1038 of 149424 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1254,6 +1668,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1261,6 +1680,11 @@ filters and the records.</p>
      "text": "passed, 138048 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -1277,6 +1701,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1284,6 +1713,11 @@ filters and the records.</p>
      "text": "caught in 1958 of 254652 trials (our control)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
       0,
       6
      ]
@@ -1300,6 +1734,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1307,6 +1746,11 @@ filters and the records.</p>
      "text": "passed, 272940 trials (ours)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
       0,
       6
      ]
@@ -1323,6 +1767,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1330,6 +1779,11 @@ filters and the records.</p>
      "text": "nothing observed in 414540 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1346,6 +1800,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1353,6 +1812,11 @@ filters and the records.</p>
      "text": "nothing observed in 228048 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1369,6 +1833,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1376,6 +1845,11 @@ filters and the records.</p>
      "text": "passed, 156252 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -1392,6 +1866,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1399,6 +1878,11 @@ filters and the records.</p>
      "text": "nothing observed in 453144 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1415,6 +1899,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1422,6 +1911,11 @@ filters and the records.</p>
      "text": "nothing observed in 403980 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1440,13 +1934,20 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
      "class": "na",
      "text": "– (a control of S1's path only)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (a control of S1's path only)",
+     "short_badge": null
     },
     "wait": "2030 / 1367",
     "coverage": "34 of 179",
@@ -1457,13 +1958,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 26242 of 727404 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1480,6 +1988,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1487,6 +2000,11 @@ filters and the records.</p>
      "text": "nothing observed in 123651 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1500,13 +2018,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 3420 of 288444 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1520,13 +2045,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 1436 of 144840 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1543,6 +2075,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1550,6 +2087,11 @@ filters and the records.</p>
      "text": "passed, 128622 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -1566,6 +2108,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1573,6 +2120,11 @@ filters and the records.</p>
      "text": "caught in 1640 of 244308 trials (our control)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
       0,
       6
      ]
@@ -1589,6 +2141,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1596,6 +2153,11 @@ filters and the records.</p>
      "text": "passed, 259236 trials (ours)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
       0,
       6
      ]
@@ -1612,6 +2174,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1619,6 +2186,11 @@ filters and the records.</p>
      "text": "nothing observed in 441216 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1635,6 +2207,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1642,6 +2219,11 @@ filters and the records.</p>
      "text": "nothing observed in 231444 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1658,6 +2240,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1665,6 +2252,11 @@ filters and the records.</p>
      "text": "passed, 157776 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -1681,6 +2273,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1688,6 +2285,11 @@ filters and the records.</p>
      "text": "nothing observed in 426324 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1704,6 +2306,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1711,6 +2318,11 @@ filters and the records.</p>
      "text": "nothing observed in 396648 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1729,13 +2341,20 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
      "class": "na",
      "text": "– (a control of S1's path only)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (a control of S1's path only)",
+     "short_badge": null
     },
     "wait": "3141 / 848",
     "coverage": "26 of 178",
@@ -1746,13 +2365,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 11998 of 356040 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1769,6 +2395,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1776,6 +2407,11 @@ filters and the records.</p>
      "text": "nothing observed in 99486 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1789,13 +2425,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 4860 of 264632 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1809,13 +2452,20 @@ filters and the records.</p>
      "class": "na",
      "text": "– (its expiry runs in the main loop)",
      "tone": "",
-     "badge": null
+     "badge": null,
+     "short": "– (its expiry runs in the main loop)",
+     "short_badge": null
     },
     "S2": {
      "class": "outside",
      "text": "observed in 1540 of 137700 trials: an alarm never fired (outside its documentation)",
      "tone": "note",
      "badge": [
+      0,
+      8
+     ],
+     "short": "observed: an alarm never fired (outside its documentation)",
+     "short_badge": [
       0,
       8
      ]
@@ -1832,6 +2482,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1839,6 +2494,11 @@ filters and the records.</p>
      "text": "passed, 112296 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -1855,6 +2515,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1862,6 +2527,11 @@ filters and the records.</p>
      "text": "caught in 1642 of 238128 trials (our control)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "caught (our control)",
+     "short_badge": [
       0,
       6
      ]
@@ -1878,6 +2548,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1885,6 +2560,11 @@ filters and the records.</p>
      "text": "passed, 309288 trials (ours)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed (ours)",
+     "short_badge": [
       0,
       6
      ]
@@ -1901,6 +2581,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1908,6 +2593,11 @@ filters and the records.</p>
      "text": "nothing observed in 380892 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1924,6 +2614,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1931,6 +2626,11 @@ filters and the records.</p>
      "text": "nothing observed in 256140 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1947,6 +2647,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1954,6 +2659,11 @@ filters and the records.</p>
      "text": "passed, 197208 trials (within its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
       0,
       6
      ]
@@ -1970,6 +2680,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -1977,6 +2692,11 @@ filters and the records.</p>
      "text": "nothing observed in 440532 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -1993,6 +2713,11 @@ filters and the records.</p>
      "badge": [
       0,
       6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
      ]
     },
     "S2": {
@@ -2000,6 +2725,11 @@ filters and the records.</p>
      "text": "nothing observed in 444996 trials (outside its documentation)",
      "tone": "ok",
      "badge": [
+      0,
+      16
+     ],
+     "short": "nothing observed (outside its documentation)",
+     "short_badge": [
       0,
       16
      ]
@@ -2448,7 +3178,8 @@ filters and the records.</p>
      "values": {
       "flash": 376,
       "ram_static": 8,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_lwip": {
@@ -2459,7 +3190,8 @@ filters and the records.</p>
      "values": {
       "flash": 512,
       "ram_static": 25,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_riot_ztimer": {
@@ -2470,7 +3202,8 @@ filters and the records.</p>
      "values": {
       "flash": 844,
       "ram_static": 24,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_zephyr": {
@@ -2481,7 +3214,8 @@ filters and the records.</p>
      "values": {
       "flash": 1928,
       "ram_static": 32,
-      "ram_per_alarm": 60
+      "ram_per_alarm": 60,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_zephyr_minheap": {
@@ -2492,7 +3226,8 @@ filters and the records.</p>
      "values": {
       "flash": 2072,
       "ram_static": 40,
-      "ram_per_alarm": 56
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_nuttx": {
@@ -2503,7 +3238,8 @@ filters and the records.</p>
      "values": {
       "flash": 652,
       "ram_static": 17,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_threadx": {
@@ -2514,7 +3250,8 @@ filters and the records.</p>
      "values": {
       "flash": 1056,
       "ram_static": 172,
-      "ram_per_alarm": 44
+      "ram_per_alarm": 44,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_contiki": {
@@ -2525,7 +3262,8 @@ filters and the records.</p>
      "values": {
       "flash": 1804,
       "ram_static": 441,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_embassy": {
@@ -2536,7 +3274,8 @@ filters and the records.</p>
      "values": {
       "flash": 953,
       "ram_static": 8,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_rtic": {
@@ -2547,7 +3286,8 @@ filters and the records.</p>
      "values": {
       "flash": 4497,
       "ram_static": 8,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref_primask": {
@@ -2558,7 +3298,8 @@ filters and the records.</p>
      "values": {
       "flash": 484,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref": {
@@ -2569,7 +3310,8 @@ filters and the records.</p>
      "values": {
       "flash": 456,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     }
    }
@@ -2589,7 +3331,8 @@ filters and the records.</p>
      "values": {
       "flash": 376,
       "ram_static": 8,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_lwip": {
@@ -2600,7 +3343,8 @@ filters and the records.</p>
      "values": {
       "flash": 512,
       "ram_static": 25,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_riot_ztimer": {
@@ -2611,7 +3355,8 @@ filters and the records.</p>
      "values": {
       "flash": 844,
       "ram_static": 24,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_zephyr": {
@@ -2622,7 +3367,8 @@ filters and the records.</p>
      "values": {
       "flash": 1928,
       "ram_static": 32,
-      "ram_per_alarm": 60
+      "ram_per_alarm": 60,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_zephyr_minheap": {
@@ -2633,7 +3379,8 @@ filters and the records.</p>
      "values": {
       "flash": 2072,
       "ram_static": 40,
-      "ram_per_alarm": 56
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_nuttx": {
@@ -2644,7 +3391,8 @@ filters and the records.</p>
      "values": {
       "flash": 652,
       "ram_static": 17,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_threadx": {
@@ -2655,7 +3403,8 @@ filters and the records.</p>
      "values": {
       "flash": 1056,
       "ram_static": 172,
-      "ram_per_alarm": 44
+      "ram_per_alarm": 44,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_contiki": {
@@ -2666,7 +3415,8 @@ filters and the records.</p>
      "values": {
       "flash": 1804,
       "ram_static": 441,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_embassy": {
@@ -2677,7 +3427,8 @@ filters and the records.</p>
      "values": {
       "flash": 953,
       "ram_static": 8,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_rtic": {
@@ -2688,7 +3439,8 @@ filters and the records.</p>
      "values": {
       "flash": 4497,
       "ram_static": 8,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref_primask": {
@@ -2699,7 +3451,8 @@ filters and the records.</p>
      "values": {
       "flash": 484,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref": {
@@ -2710,7 +3463,8 @@ filters and the records.</p>
      "values": {
       "flash": 456,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     }
    }
@@ -2730,7 +3484,8 @@ filters and the records.</p>
      "values": {
       "flash": 368,
       "ram_static": 8,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_lwip": {
@@ -2741,7 +3496,8 @@ filters and the records.</p>
      "values": {
       "flash": 516,
       "ram_static": 25,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_riot_ztimer": {
@@ -2752,7 +3508,8 @@ filters and the records.</p>
      "values": {
       "flash": 844,
       "ram_static": 24,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_zephyr": {
@@ -2763,7 +3520,8 @@ filters and the records.</p>
      "values": {
       "flash": 1924,
       "ram_static": 32,
-      "ram_per_alarm": 60
+      "ram_per_alarm": 60,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_zephyr_minheap": {
@@ -2774,7 +3532,8 @@ filters and the records.</p>
      "values": {
       "flash": 2068,
       "ram_static": 40,
-      "ram_per_alarm": 56
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_nuttx": {
@@ -2785,7 +3544,8 @@ filters and the records.</p>
      "values": {
       "flash": 656,
       "ram_static": 17,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_threadx": {
@@ -2796,7 +3556,8 @@ filters and the records.</p>
      "values": {
       "flash": 1056,
       "ram_static": 172,
-      "ram_per_alarm": 44
+      "ram_per_alarm": 44,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_contiki": {
@@ -2807,7 +3568,8 @@ filters and the records.</p>
      "values": {
       "flash": 1800,
       "ram_static": 441,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_embassy": {
@@ -2818,7 +3580,8 @@ filters and the records.</p>
      "values": {
       "flash": 953,
       "ram_static": 8,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_rtic": {
@@ -2829,7 +3592,8 @@ filters and the records.</p>
      "values": {
       "flash": 4475,
       "ram_static": 8,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref_primask": {
@@ -2840,7 +3604,8 @@ filters and the records.</p>
      "values": {
       "flash": 484,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref": {
@@ -2851,7 +3616,8 @@ filters and the records.</p>
      "values": {
       "flash": 456,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     }
    }
@@ -2871,7 +3637,8 @@ filters and the records.</p>
      "values": {
       "flash": 376,
       "ram_static": 8,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_lwip": {
@@ -2882,7 +3649,8 @@ filters and the records.</p>
      "values": {
       "flash": 512,
       "ram_static": 25,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_riot_ztimer": {
@@ -2893,7 +3661,8 @@ filters and the records.</p>
      "values": {
       "flash": 812,
       "ram_static": 24,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_zephyr": {
@@ -2904,7 +3673,8 @@ filters and the records.</p>
      "values": {
       "flash": 1824,
       "ram_static": 32,
-      "ram_per_alarm": 60
+      "ram_per_alarm": 60,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_zephyr_minheap": {
@@ -2915,7 +3685,8 @@ filters and the records.</p>
      "values": {
       "flash": 2092,
       "ram_static": 40,
-      "ram_per_alarm": 56
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_nuttx": {
@@ -2926,7 +3697,8 @@ filters and the records.</p>
      "values": {
       "flash": 664,
       "ram_static": 17,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_threadx": {
@@ -2937,7 +3709,8 @@ filters and the records.</p>
      "values": {
       "flash": 1060,
       "ram_static": 172,
-      "ram_per_alarm": 44
+      "ram_per_alarm": 44,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_contiki": {
@@ -2948,7 +3721,8 @@ filters and the records.</p>
      "values": {
       "flash": 1784,
       "ram_static": 441,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_embassy": {
@@ -2959,7 +3733,8 @@ filters and the records.</p>
      "values": {
       "flash": 987,
       "ram_static": 8,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_rtic": {
@@ -2970,7 +3745,8 @@ filters and the records.</p>
      "values": {
       "flash": 4511,
       "ram_static": 8,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref_primask": {
@@ -2981,7 +3757,8 @@ filters and the records.</p>
      "values": {
       "flash": 488,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref": {
@@ -2992,7 +3769,8 @@ filters and the records.</p>
      "values": {
       "flash": 464,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     }
    }
@@ -3012,7 +3790,8 @@ filters and the records.</p>
      "values": {
       "flash": 392,
       "ram_static": 8,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_lwip": {
@@ -3023,7 +3802,8 @@ filters and the records.</p>
      "values": {
       "flash": 568,
       "ram_static": 25,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_riot_ztimer": {
@@ -3034,7 +3814,8 @@ filters and the records.</p>
      "values": {
       "flash": 804,
       "ram_static": 24,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_zephyr": {
@@ -3045,7 +3826,8 @@ filters and the records.</p>
      "values": {
       "flash": 2140,
       "ram_static": 32,
-      "ram_per_alarm": 60
+      "ram_per_alarm": 60,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_zephyr_minheap": {
@@ -3056,7 +3838,8 @@ filters and the records.</p>
      "values": {
       "flash": 2304,
       "ram_static": 40,
-      "ram_per_alarm": 56
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_nuttx": {
@@ -3067,7 +3850,8 @@ filters and the records.</p>
      "values": {
       "flash": 720,
       "ram_static": 17,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_threadx": {
@@ -3078,7 +3862,8 @@ filters and the records.</p>
      "values": {
       "flash": 1188,
       "ram_static": 172,
-      "ram_per_alarm": 44
+      "ram_per_alarm": 44,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_contiki": {
@@ -3089,7 +3874,8 @@ filters and the records.</p>
      "values": {
       "flash": 1876,
       "ram_static": 441,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_embassy": {
@@ -3100,7 +3886,8 @@ filters and the records.</p>
      "values": {
       "flash": 1319,
       "ram_static": 8,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_rtic": {
@@ -3111,7 +3898,8 @@ filters and the records.</p>
      "values": {
       "flash": 4545,
       "ram_static": 8,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref_primask": {
@@ -3122,7 +3910,8 @@ filters and the records.</p>
      "values": {
       "flash": 504,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref": {
@@ -3133,7 +3922,8 @@ filters and the records.</p>
      "values": {
       "flash": 472,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     }
    }
@@ -3153,7 +3943,8 @@ filters and the records.</p>
      "values": {
       "flash": 392,
       "ram_static": 8,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_lwip": {
@@ -3164,7 +3955,8 @@ filters and the records.</p>
      "values": {
       "flash": 568,
       "ram_static": 25,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_riot_ztimer": {
@@ -3175,7 +3967,8 @@ filters and the records.</p>
      "values": {
       "flash": 804,
       "ram_static": 24,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_zephyr": {
@@ -3186,7 +3979,8 @@ filters and the records.</p>
      "values": {
       "flash": 2140,
       "ram_static": 32,
-      "ram_per_alarm": 60
+      "ram_per_alarm": 60,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_zephyr_minheap": {
@@ -3197,7 +3991,8 @@ filters and the records.</p>
      "values": {
       "flash": 2304,
       "ram_static": 40,
-      "ram_per_alarm": 56
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 4
      }
     },
     "adapter_nuttx": {
@@ -3208,7 +4003,8 @@ filters and the records.</p>
      "values": {
       "flash": 720,
       "ram_static": 17,
-      "ram_per_alarm": 24
+      "ram_per_alarm": 24,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_threadx": {
@@ -3219,7 +4015,8 @@ filters and the records.</p>
      "values": {
       "flash": 1188,
       "ram_static": 172,
-      "ram_per_alarm": 44
+      "ram_per_alarm": 44,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_contiki": {
@@ -3230,7 +4027,8 @@ filters and the records.</p>
      "values": {
       "flash": 1876,
       "ram_static": 441,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_embassy": {
@@ -3241,7 +4039,8 @@ filters and the records.</p>
      "values": {
       "flash": 1319,
       "ram_static": 8,
-      "ram_per_alarm": 16
+      "ram_per_alarm": 16,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_rtic": {
@@ -3252,7 +4051,8 @@ filters and the records.</p>
      "values": {
       "flash": 4545,
       "ram_static": 8,
-      "ram_per_alarm": 32
+      "ram_per_alarm": 32,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref_primask": {
@@ -3263,7 +4063,8 @@ filters and the records.</p>
      "values": {
       "flash": 504,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     },
     "adapter_ref": {
@@ -3274,7 +4075,8 @@ filters and the records.</p>
      "values": {
       "flash": 472,
       "ram_static": 4,
-      "ram_per_alarm": 12
+      "ram_per_alarm": 12,
+      "adapter_per_alarm": 0
      }
     }
    }
@@ -19053,8 +19855,9 @@ filters and the records.</p>
 }
 </script><script>// The comparison of the software-timers kind (compare-timers.html). Data: the JSON in #timersdata, written by
 // site/timers_data.py from records/timers-isr and the one-context series' records (records/timers: its sizes and
-// cycles). No external code. Two views: the interrupt sweep (with the bytes), and bytes and cycles in one context
-// (one operation, the cache on or off, at 1, 10 and 100 pending alarms). State lives in the URL fragment, so a view can be
+// cycles). No external code. Three views: the interrupt sweep (with the bytes); bytes and cycles in one context at the
+// chosen pending alarms and cache, in the columns of the weights (flash, RAM at N, and the operations of start, stop,
+// and expiry and poll); and one operation in one context at 1, 10 and 100 pending alarms. State lives in the URL fragment, so a view can be
 // linked. No ranking of ours: without weights the rows are in the order of the configuration list; with the reader's
 // weights the one-context view of one board orders them by a score that is a range, as the numbers are, and a score
 // that overlaps the one above it is marked, as on the pools page (compare-pools.js). The weights are on the measured
@@ -19099,7 +19902,8 @@ filters and the records.</p>
   opt($("tm-board"), ALL, "every board (one configuration)");
   D.configs.forEach(function (c) { opt($("tm-config"), c.adapter, c.name); });
   opt($("tm-view"), "", "the interrupt sweep");
-  opt($("tm-view"), "cost", "bytes and cycles in one context");
+  opt($("tm-view"), "cost", "bytes and cycles per call");
+  opt($("tm-view"), "op", "one operation, cycles per call at 1, 10 and 100 pending alarms");
   D.ops.forEach(function (o) { opt($("tm-op"), o.op, o.name); });
   opt($("tm-cache"), "on", "on");
   opt($("tm-cache"), "off", "off");
@@ -19120,7 +19924,7 @@ filters and the records.</p>
     s.config = h.config !== undefined ? h.config : (D.configs.length ? D.configs[0].adapter : "");
     s.lang = h.lang || "";
     s["class"] = h["class"] || "";
-    s.view = h.view === "cost" ? "cost" : "";
+    s.view = h.view === "cost" || h.view === "op" ? h.view : "";
     s.op = D.ops.some(function (o) { return o.op === h.op; }) ? h.op : (D.ops.length ? D.ops[0].op : "");
     s.cache = h.cache === "off" ? "off" : "on";
     s.n = D.ns.some(function (n) { return String(n) === h.n; }) ? h.n : (D.ns.length ? String(D.ns[0]) : "");
@@ -19139,7 +19943,7 @@ filters and the records.</p>
       (weighted(s) ? "&w=" + WEIGHTS.map(function (m) { return s.w[m.id]; }).join(",") : "");
   }
   // the score is in the one-context view of one board
-  function scored(s) { return s.view === "cost" && s.board !== ALL && weighted(s); }
+  function scored(s) { return s.view === "cost" && s.board !== ALL && weighted(s); }   // the view of the weights
   function keep(s, c, cell) {
     if (s.lang && lang(c) !== s.lang) return false;
     if (!s["class"]) return true;
@@ -19151,7 +19955,7 @@ filters and the records.</p>
     var z = (D.sizes || {})[board];
     return z ? z.rows[adapter] || null : null;
   }
-  var NO_SCORE = "Your weights score the view of bytes and cycles in one context on one board; this view has no score.";
+  var NO_SCORE = "Your weights score the view of bytes and cycles per call on one board; this view has no score.";
   var RANGE_NOTE = "Cycles per call: the range of the means over the eight placements, first pass; two rows differ " +
     "only where their ranges do not overlap.";
   function opName(op) { var o = D.ops.filter(function (x) { return x.op === op; })[0]; return o ? o.name : op; }
@@ -19172,6 +19976,7 @@ filters and the records.</p>
     tr.appendChild(el("td", z ? z.ram_static : "–"));
     tr.appendChild(el("td", z ? z.ram_per_alarm : "–"));
     for (var i = 0; i < 3; i++) tr.appendChild(el("td", y === null ? "–" : typeof y === "string" ? y : y[i]));
+    shortCells(tr, board, c.adapter);
     var td = el("td"), cb = (D.cycles || {})[board], rec = cb && cb.rows[c.adapter] ? cb.rows[c.adapter].record : null;
     if (rec) {
       var a = el("a", "record");
@@ -19181,10 +19986,57 @@ filters and the records.</p>
     tr.appendChild(td);
     return tr;
   }
+  // The view of the weights: flash, RAM at N, and the cycles of each group of operations at N and the cache, each
+  // operation the configuration has on a line of its own with a short label.
+  var LABEL = { start_first: "first", start_middle: "middle", start_last: "last", stop_first: "first",
+                stop_middle: "middle", stop_last: "last", expire_nothing_due: "tick", expire_one_due: "one due",
+                poll_nothing_due: "poll nothing", poll_one_due: "poll one" };
+  function ramText(z, n) {
+    var v = z && z.values;
+    if (!v) return "–";
+    var ad = v.adapter_per_alarm || 0;
+    return v.ram_static + " + " + n + " × " + (ad ? "(" + (v.ram_per_alarm - ad) + " + " + ad + ")" : v.ram_per_alarm) +
+      " = " + (v.ram_static + Number(n) * v.ram_per_alarm);
+  }
+  function groupCell(board, adapter, s, parts) {
+    var td = el("td"), cb = (D.cycles || {})[board], k = (s.cache === "on" ? 0 : D.ns.length) + D.ns.map(String).indexOf(s.n);
+    if (!cb) { td.textContent = "–"; return td; }
+    var ops = adapter === BASE ? cb.reference : cb.rows[adapter] ? cb.rows[adapter].ops : null, any = false;
+    parts.forEach(function (p) {
+      if (ops && ops[p]) { var d = el("div", LABEL[p] + ": " + ops[p][k]); d.className = "op"; td.appendChild(d); any = true; }
+    });
+    if (!any) td.textContent = cb.not_timed[adapter] !== undefined ? "not timed" : "–";
+    return td;
+  }
+  function groupRow(first, board, c, s, sc) {
+    var tr = el("tr");
+    tr.appendChild(el("td", first));
+    if (sc) tr.appendChild(sc);
+    var z = bytes(board, c.adapter);
+    tr.appendChild(el("td", z ? z.flash : "–"));
+    var rt = el("td", ramText(z, s.n));
+    rt.className = "nw";
+    tr.appendChild(rt);
+    WEIGHTS.slice(2).forEach(function (m) { tr.appendChild(groupCell(board, c.adapter, s, m.parts)); });
+    shortCells(tr, board, c.adapter);
+    var td = el("td"), cb = (D.cycles || {})[board], rec = cb && cb.rows[c.adapter] ? cb.rows[c.adapter].record : null;
+    if (rec) {
+      var a = el("a", "record");
+      a.href = REPO + rec;
+      td.appendChild(a);
+    }
+    tr.appendChild(td);
+    return tr;
+  }
+  // N and the cache are said once, in the line above the table (the note)
+  var GROUP_HEAD = ["Start (cycles)", "Stop (cycles)", "Expiry and poll (cycles)"];
+  function groupHead(s) {
+    return ["Flash (bytes)", "RAM at N = " + s.n + " (bytes)"].concat(GROUP_HEAD, S_HEAD, [""]);
+  }
   function costHead(s) {
     return ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)"].concat(D.ns.map(function (n) {
       return opName(s.op) + ": N = " + n + ", cache " + s.cache + " (cycles)";
-    })).concat([""]);
+    })).concat(S_HEAD, [""]);
   }
   // A row's value of each part of a weight as a range [lower end, upper end], null where it has none: flash and RAM
   // exact (RAM at the form's N: static + N x per alarm, with our adapter's own storage per alarm, as the cells show
@@ -19248,12 +20100,12 @@ filters and the records.</p>
   function row(first, cell, z) {
     var tr = el("tr");
     tr.appendChild(el("td", first));
-    ["S1", "S2"].forEach(function (k) { tr.appendChild(verdict(cell ? cell[k] : null)); });
-    tr.appendChild(el("td", cell ? cell.wait : "–"));
-    tr.appendChild(el("td", cell ? cell.coverage : "–"));
     tr.appendChild(el("td", z ? z.flash : "–"));
     tr.appendChild(el("td", z ? z.ram_static : "–"));
     tr.appendChild(el("td", z ? z.ram_per_alarm : "–"));
+    tr.appendChild(el("td", cell ? cell.wait : "–"));
+    tr.appendChild(el("td", cell ? cell.coverage : "–"));
+    ["S1", "S2"].forEach(function (k) { tr.appendChild(verdict(cell ? cell[k] : null)); });   // last, as on compare-pools
     var td = el("td");
     if (cell && cell.record) {
       var a = el("a", "record");
@@ -19263,23 +20115,33 @@ filters and the records.</p>
     tr.appendChild(td);
     return tr;
   }
-  var HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops",
-              "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt",
-              "Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)", ""];
+  var S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"];
+  var HEAD = ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
+              "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"].concat(S_HEAD, [""]);
+  // the sweep's verdicts in short (the data's short form: the verdict and the few words it needs), for the
+  // one-context views; never part of a score
+  function shortCells(tr, board, adapter) {
+    var cell = (D.cells[board] || {})[adapter];
+    ["S1", "S2"].forEach(function (k) {
+      var td = verdict(cell ? { text: cell[k].short, tone: cell[k].tone, badge: cell[k].short_badge } : null);
+      td.className = "short";
+      tr.appendChild(td);
+    });
+  }
   // where the bytes of the boards shown come from: the sizes records, or a preview from the host build
   function cyclesSrc(shown) {
     var z = shown.map(function (b) { return (D.cycles || {})[b]; }).filter(function (x) { return x; });
     if (!z.length) return " Cycles: not measured yet.";
     return z.some(function (x) { return x.preview; }) ?
       " Cycles: preview, from records made before the series' records are committed." :
-      " Cycles from the records under records/timers (the one-context series): the range over the eight placements, first pass.";
+      " Cycles from the records under records/timers (the series of cycles per call): the range over the eight placements, first pass.";
   }
   function bytesSrc(shown) {
     var z = shown.map(function (b) { return (D.sizes || {})[b]; }).filter(function (x) { return x; });
     if (!z.length) return " Bytes: not measured yet.";
     return z.some(function (x) { return x.preview; }) ?
-      " Bytes: preview, from the host build of the one-context images, before their records exist." :
-      " Bytes from the records under records/timers/sizes (the one-context series).";
+      " Bytes: preview, from the host build of the per-call images, before their records exist." :
+      " Bytes from the records under records/timers/sizes (the series of cycles per call).";
   }
   function sweep(bd) {
     return bd.n_max === 100 ? "1, 10 and 100 pending alarms" : bd.n_max === 1 ? "1 pending alarm only" : "up to " + bd.n_max + " pending alarms";
@@ -19287,12 +20149,15 @@ filters and the records.</p>
   function draw() {
     var s = state();
     KEYS.concat(COST_KEYS).forEach(function (k) { $("tm-" + k).value = s[k]; });
-    var cost = s.view === "cost";
+    var cost = !!s.view, groups = s.view === "cost";   // cost: either view of the one-context series
+    // a choice is shown only where it does something: the configuration with every board, the operation in its view
+    $("tm-config-l").hidden = s.board !== ALL;
+    $("tm-op-l").hidden = s.view !== "op";
     history.replaceState(null, "", frag(s));
-    var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr"), n = 0, note = "", shown = [];
+    var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr"), n = 0, note = "", more = "", shown = [];
     htr.appendChild(el("th", s.board === ALL ? "Board" : "Configuration"));
     if (scored(s)) htr.appendChild(el("th", "Score (your weights)"));
-    (cost ? costHead(s) : HEAD).forEach(function (h) { htr.appendChild(el("th", h)); });
+    (groups ? groupHead(s) : cost ? costHead(s) : HEAD).forEach(function (h) { htr.appendChild(el("th", h)); });
     thead.appendChild(htr);
     if (s.board === ALL) {
       var c = D.configs.filter(function (x) { return x.adapter === s.config; })[0];
@@ -19301,15 +20166,16 @@ filters and the records.</p>
           var cell = (D.cells[bd.name] || {})[c.adapter];
           if (!keep(s, c, cell) || (cost && !inCost(bd.name, c.adapter))) return;
           n++;
-          tbody.appendChild(cost ? costRow(bd.name, bd.name, c, s) :
+          tbody.appendChild(groups ? groupRow(bd.name, bd.name, c, s) : cost ? costRow(bd.name, bd.name, c, s) :
                             row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell, bytes(bd.name, c.adapter)));
           shown.push(bd.name);
         });
-        note = c.name + " on every board." + (cost ? " " + RANGE_NOTE + D.boards.map(function (bd) {
+        note = c.name + " on every board.";
+        more = cost ? RANGE_NOTE + D.boards.map(function (bd) {
           return ((D.cycles || {})[bd.name] || {not_timed: {}}).not_timed[c.adapter];
         }).filter(function (w, i, a) { return w !== undefined && a.indexOf(w) === i; }).map(function (w) {
           return " Not timed: " + w + ".";
-        }).join("") : "");
+        }).join("") : "";
       }
     } else {
       var bd = D.boards.filter(function (x) { return x.name === s.board; })[0], xs = [];
@@ -19337,31 +20203,39 @@ filters and the records.</p>
             sc.appendChild(ov);
           }
         }
-        tbody.appendChild(cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc) :
+        tbody.appendChild(groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc) :
+                          cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s) :
                           row(c.name, x.cell, bytes(s.board, c.adapter)));
       });
       shown.push(s.board);
       if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +
         (bd.preview ? " Preview: these rows are from the smoke runs, not the series." : "");
       var cb = (D.cycles || {})[s.board];
-      if (cost) note = (cb ? cb.desc + " at " + cb.mhz + " MHz. " : bd ? bd.desc + ". " : "") +
-        RANGE_NOTE + (cb ? Object.keys(cb.not_timed).map(function (a) {
+      if (cost) {
+        note = cb ? cb.desc + " at " + cb.mhz + " MHz." : bd ? bd.desc + "." : "";
+        more = RANGE_NOTE + (cb ? Object.keys(cb.not_timed).map(function (a) {
           return " Not timed: " + cb.not_timed[a] + ".";
         }).join("") : "");
+      }
     }
+    // above the table only N, the cache, the board and its clock; the range rule and what is not timed are in the
+    // fold "How to read this page" (#cmp-note-more)
+    if (groups) note = "N = " + s.n + " pending alarm" + (s.n === "1" ? "" : "s") + ", the cache " + s.cache + "." + (note ? " " + note : "");
     if (weighted(s) && !scored(s)) note += (note ? " " : "") + NO_SCORE;
     table.textContent = "";
     table.appendChild(thead);
     table.appendChild(tbody);
     $("cmp-note").textContent = note;
+    $("cmp-note-more").textContent = more;
+    $("cmp-note-more-p").hidden = !more;
     $("cmp-count").textContent = D.boards.length ? n + " row" + (n === 1 ? "" : "s") + (cost && s.board !== ALL ?
       ", " + (scored(s) ? "ordered by the score of your weights, its highest end first; a score marked “overlaps above” " +
               "is not told apart from the row above by this series" :
               "in the order of the configuration list; this is not a ranking") + "." : "") :
       "The series has no records yet.";
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
-    $("tm-wnote").textContent = cost && s.board !== ALL ? "" :
-      "The score needs the view “bytes and cycles in one context” and one board.";
+    $("tm-wnote").textContent = groups && s.board !== ALL ? "" :
+      "The score needs the view “bytes and cycles per call” and one board.";
     $("cmp-src").textContent = cost ? bytesSrc(shown).slice(1) + cyclesSrc(shown) :
       "Rows from the records under records/timers-isr (" + D.series + ")." + bytesSrc(shown);
   }
@@ -19390,7 +20264,24 @@ filters and the records.</p>
   window.addEventListener("hashchange", draw);
   draw();
 })();
-</script></main>
+</script></main><script>(function () {
+  function show() {
+    var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
+    for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
+    if (t) t.scrollIntoView();
+  }
+  window.addEventListener("hashchange", show); show();
+  var all = document.querySelectorAll("main details"), h = document.querySelector("main h1");
+  if (all.length < 2 || !h) return;
+  var p = document.createElement("p"); p.className = "foldall";
+  [["open all", true], ["close all", false]].forEach(function (x, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
+    b.addEventListener("click", function () { all.forEach(function (d) { d.open = x[1]; }); });
+    if (i) p.appendChild(document.createTextNode(" · ")); p.appendChild(b);
+  });
+  h.parentNode.insertBefore(p, h.nextSibling);
+})();</script>
+
 <footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
 <script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

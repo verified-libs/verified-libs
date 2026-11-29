@@ -35,6 +35,9 @@ border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-c
 form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
 form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
 table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
+form.cmp [hidden]{display:none}
+.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 7px}.tw.wide td:first-child{max-width:11rem}
 table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
 .sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
@@ -1199,7 +1202,7 @@ board it names, not a general ranking.</p>
 </details>
 <!-- /table:timers -->
 
-<p><strong>Flash and RAM, in one context.</strong> The bytes a configuration adds to the board's own images, at <code>-O2</code>, against a
+<p><strong>Flash and RAM.</strong> The bytes a configuration adds to the board's own images, at <code>-O2</code>, against a
 null image built the same way whose timer calls do nothing:</p>
 <ul>
 <li><em>flash:</em> the library's code and constants, and our adapter, port and shim for it; for the Rust rows also what
@@ -1823,7 +1826,7 @@ null image built the same way whose timer calls do nothing:</p>
 </details>
 <!-- /table:timers-sizes -->
 
-<p><strong>Cycles, in one context.</strong> The cycles of one call where nothing interrupts it, on each board: start, stop, the
+<p><strong>Cycles per call.</strong> The cycles of one call where nothing interrupts it, on each board: start, stop, the
 expiry and the poll, each at 1, 10 and 100 pending alarms, the cache on and off. A configuration has only its own
 operations: a poll only where its expiry runs in the main loop, a tick with nothing due only for a periodic tick.
 A timed call includes the library's calls into the test's time source, which stands where a board's timer driver
@@ -1831,7 +1834,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <!-- table:timers-cycles -->
 
 <details id="nrf5340-dk-cycles">
-<summary><strong>nRF5340 DK</strong>: cycles in one context</summary>
+<summary><strong>nRF5340 DK</strong>: cycles per call</summary>
 <p>nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.</p>
 <p><strong>start: the new alarm due first</strong> (<code>start_first</code>)</p>
 <div class="tw"><table>
@@ -2716,7 +2719,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <p>Not timed: our reference with interrupts off, which is ours, not a library: its cost here is the reference's plus a save and restore of the interrupt mask, and the interrupt sweep tests it on the boards.</p>
 </details>
 <details id="raspberry-pi-pico-2-h-cycles">
-<summary><strong>Raspberry Pi Pico 2 H</strong>: cycles in one context</summary>
+<summary><strong>Raspberry Pi Pico 2 H</strong>: cycles per call</summary>
 <p>Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.</p>
 <p><strong>start: the new alarm due first</strong> (<code>start_first</code>)</p>
 <div class="tw"><table>
@@ -3601,7 +3604,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <p>Not timed: our reference with interrupts off, which is ours, not a library: its cost here is the reference's plus a save and restore of the interrupt mask, and the interrupt sweep tests it on the boards.</p>
 </details>
 <details id="nucleo-g474re-cycles">
-<summary><strong>NUCLEO-G474RE</strong>: cycles in one context</summary>
+<summary><strong>NUCLEO-G474RE</strong>: cycles per call</summary>
 <p>NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.</p>
 <p><strong>start: the new alarm due first</strong> (<code>start_first</code>)</p>
 <div class="tw"><table>
@@ -4486,7 +4489,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <p>Not timed: our reference with interrupts off, which is ours, not a library: its cost here is the reference's plus a save and restore of the interrupt mask, and the interrupt sweep tests it on the boards.</p>
 </details>
 <details id="nucleo-h723zg-cycles">
-<summary><strong>NUCLEO-H723ZG</strong>: cycles in one context</summary>
+<summary><strong>NUCLEO-H723ZG</strong>: cycles per call</summary>
 <p>NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.</p>
 <p><strong>start: the new alarm due first</strong> (<code>start_first</code>)</p>
 <div class="tw"><table>
@@ -5371,7 +5374,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <p>Not timed: our reference with interrupts off, which is ours, not a library: its cost here is the reference's plus a save and restore of the interrupt mask, and the interrupt sweep tests it on the boards.</p>
 </details>
 <details id="nucleo-g0b1re-cycles">
-<summary><strong>NUCLEO-G0B1RE</strong>: cycles in one context</summary>
+<summary><strong>NUCLEO-G0B1RE</strong>: cycles per call</summary>
 <p>NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.</p>
 <p><strong>start: the new alarm due first</strong> (<code>start_first</code>)</p>
 <div class="tw"><table>
@@ -6256,7 +6259,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <p>Not timed: our reference with interrupts off, which is ours, not a library: its cost here is the reference's plus a save and restore of the interrupt mask, and the interrupt sweep tests it on the boards.</p>
 </details>
 <details id="sam-d20-xplained-pro-cycles">
-<summary><strong>SAM D20 Xplained Pro</strong>: cycles in one context</summary>
+<summary><strong>SAM D20 Xplained Pro</strong>: cycles per call</summary>
 <p>SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles per call: the range of the means over the eight placements, first pass, the counter-read overhead subtracted. Two rows differ only where their ranges do not overlap.</p>
 <p><strong>start: the new alarm due first</strong> (<code>start_first</code>)</p>
 <div class="tw"><table>
