@@ -73,6 +73,13 @@ The Rust libraries are built for the host with the toolchain image's cargo
 builds do not set it).
 
 ## Results (2026-11-15, libraries as pinned in libs.lock, pxq 1.5.0)
+The full run was made again on 2026-11-30 at the pinned versions (pxq 1.7.0,
+lwrb v3.4.0; `site/data/contract.json`): every verdict is the same and pxq's
+counts are unchanged; lwrb's trial count changed with its v3.4.0 (405 151 to
+147 161, pass both times), because a single byte now goes through its shorter
+`lwrb_write_byte`/`lwrb_read_byte` and the check interrupts at every
+instruction of a call. The text below is of the first runs.
+
 One interrupt per call, every library: the 29 configurations that document
 interrupt safety pass, among them pxq in SPSC, MPSC, SPMC, MPMC and MPSC
 with its new producer reservations (reserve/commit, 1.5.0). The control and

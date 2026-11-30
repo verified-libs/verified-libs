@@ -57,14 +57,15 @@ LIB_3 = build/w2_tinyusb.o build/tinyusb_fifo.o
 LIB_4 = build/w2_ece.o build/ece_ring_buffer.o
 LIB_5 = build/w2_nuttx_circbuf.o build/nuttx_circbuf.o
 LIB_6 = $(RUST_OBJS)
-LIB_7 = $(LIB_1)
+LIB_7 = build/adapter_pxq_ca.o
+LIB_8 = $(LIB_1)
 ifeq ($(ONLY),)
-OBJS = $(HARNESS) $(sort $(LIB_0) $(LIB_1) $(LIB_2) $(LIB_3) $(LIB_4) $(LIB_5)) $(RUST_OBJS)
+OBJS = $(HARNESS) $(sort $(LIB_0) $(LIB_1) $(LIB_2) $(LIB_3) $(LIB_4) $(LIB_5) $(LIB_7)) $(RUST_OBJS)
 LINK_RUST = $(RUST_LINK)
 ELF = build/fw.elf
 else
 ifeq ($(LIB_$(ONLY)),)
-$(error ONLY=$(ONLY) is not a DMA library index (0..7))
+$(error ONLY=$(ONLY) is not a DMA library index (0..8))
 endif
 LO   = build/lib$(ONLY)
 ELF  = $(LO)/fw.elf
@@ -95,6 +96,8 @@ build/lib%/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.
 build/startup.o: $(COMMON)/startup.c | build
 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
 build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp $(BENCH)/bench.h | build
+	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
+build/adapter_pxq_ca.o: adapter_pxq_ca.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 build/adapter_lwrb.o: $(BENCH)/adapter_lwrb.c $(BENCH)/bench.h | build
 	$(CC_LIB) $(CFLAGS) -c $< -o $@

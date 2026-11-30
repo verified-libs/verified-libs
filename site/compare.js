@@ -25,6 +25,13 @@
     if (cls) e.className = cls;
     return e;
   }
+  // The line under a library whose stress columns were measured on an earlier commit (mcp-server/vlquery.py, stress_tested).
+  function stressTested(l) {
+    var c = l.stress_tested_commits.join(", ");
+    if (l.stress_tested_version) return "Stress columns (ISR and two interrupts): measured on v" + l.stress_tested_version +
+      " (" + c + "), not on " + l.version + " (" + l.commit + ")";
+    return "ISR stress column: campaign tested an earlier commit (" + c + "), not " + l.commit;
+  }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
   function dec1(n) { return n.toFixed(1); }
   // A speed cell: the value and, where the placement experiment moved it at the
@@ -197,8 +204,11 @@
         var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
         oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); name.appendChild(own);
       }
-      if (l.stress_tested_commits) name.appendChild(el("div", "ISR stress column: campaign tested an earlier commit (" +
-        l.stress_tested_commits.join(", ") + "), not " + l.commit, "tag warn"));
+      if (l.stress_tested_commits) name.appendChild(el("div", stressTested(l), "tag warn"));
+      if (l.contract_tested_version) name.appendChild(el("div", "One-core contract column: checked on v" +
+        l.contract_tested_version + ", not on " + l.version, "tag warn"));
+      if (l.size_tested_version) name.appendChild(el("div", "Code / RAM column: measured on v" +
+        l.size_tested_version + ", not on " + l.version, "tag warn"));
       if (l.boards_only) name.appendChild(el("div", "tested on " + l.boards_only.map(function (id) {
         return D.boards.filter(function (x) { return x.id === id; }).map(function (x) { return x.name; })[0] || id; }).join(", ") +
         " only: " + l.boards_only_why, "tag"));

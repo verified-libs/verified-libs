@@ -70,15 +70,15 @@
 
 /* DMA library index (Makefile LIB_<n>, ONLY=n); selection index 96 + n. */
 extern const rb_adapter adapter_pxq, adapter_lwrb, adapter_zephyr, adapter_tinyusb, adapter_ece,
-    adapter_nuttx_circbuf, adapter_bbqueue;
+    adapter_nuttx_circbuf, adapter_bbqueue, adapter_pxq_ca;
 #ifdef ONLY_LIB
 extern const rb_adapter adapter_pxq __attribute__((weak)), adapter_lwrb __attribute__((weak)),
     adapter_zephyr __attribute__((weak)), adapter_tinyusb __attribute__((weak)),
     adapter_ece __attribute__((weak)), adapter_nuttx_circbuf __attribute__((weak)),
-    adapter_bbqueue __attribute__((weak));
+    adapter_bbqueue __attribute__((weak)), adapter_pxq_ca __attribute__((weak));
 #endif
-#define NLIBS 8u
-#define CONTROL 7u                 /* lwrb, commit before the transfer */
+#define NLIBS 9u
+#define CONTROL 8u                 /* lwrb, commit before the transfer */
 
 struct libres {
     uint32_t transferred, errors, first_error_at, first_error_got, first_error_want;
@@ -325,7 +325,8 @@ int main(void)
     results.code_in_sram = (&_eramtext != &_sramtext);
 
     const rb_adapter *const libs[NLIBS] = { &adapter_pxq, &adapter_lwrb, &adapter_zephyr, &adapter_tinyusb,
-                                            &adapter_ece, &adapter_nuttx_circbuf, &adapter_bbqueue, &adapter_lwrb };
+                                            &adapter_ece, &adapter_nuttx_circbuf, &adapter_bbqueue, &adapter_pxq_ca,
+                                            &adapter_lwrb };
     for (uint32_t l = 0; l < NLIBS; l++) {
         volatile struct libres *r = &results.lib[l];
         r->transferred = r->errors = r->first_error_at = r->first_error_got = r->first_error_want = 0;

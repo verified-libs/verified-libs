@@ -44,8 +44,19 @@
 # the old interleaved order.
 set -uo pipefail
 cd "$(dirname "$0")"
-# campaigns run every library (run.sh LIBS is for quick checks only)
-[ -z "${LIBS:-}" ] || { echo "overnight.sh: LIBS is set ($LIBS); campaigns run all libraries" >&2; exit 2; }
+# Library filter (DECISIONS 2026-11-29): without LIBS a campaign runs every
+# library, as before. LIBS (run.sh's: indices into decode.py's LIBS,
+# comma-separated; run.sh adds the negative control) runs only those, for a
+# changed library stressed alone over the rotation entries the last full
+# campaign reached on the board: the same settings and FLAGS_ROTATION, and
+# MAX_RUNS = that campaign's number of runs (retries "r" not counted), so the
+# same entries come in the same order. It needs PER_LIB=1 (run.sh: LIBS only
+# over the serial port). The filter is written to OUTDIR/libs.txt; run.sh
+# gets LIBS from the environment and marks its records "partial".
+if [ -n "${LIBS:-}" ]; then
+    [[ "$LIBS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "overnight.sh: LIBS=$LIBS is not a list of library indices" >&2; exit 2; }
+    [ "${PER_LIB:-0}" = 1 ] || { echo "overnight.sh: LIBS needs PER_LIB=1" >&2; exit 2; }
+fi
 BOARD=${BOARD:-nrf5340dk}
 BP=../../lab/tools/boardpower.sh
 MAX_FAILS=${MAX_FAILS:-3}
@@ -53,6 +64,7 @@ HOURS=${1:-8}
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 export OUTDIR=$HOME/lab-runs/overnight-$STAMP${OUTDIR_TAG:+-$OUTDIR_TAG}
 mkdir -p "$OUTDIR"
+[ -z "${LIBS:-}" ] || echo "$LIBS" > "$OUTDIR/libs.txt"
 LOG=$OUTDIR/campaign.log
 exec >>"$LOG" 2>&1
 END=$(( $(date +%s) + HOURS * 3600 ))
@@ -123,7 +135,7 @@ one_run() {
         "$transfers" "$ms" "$is" "$rc" "${rec:--}" "$pc" "$opt" "$lto" "$comp" >> "$OUTDIR/runs.tsv"
 }
 
-echo "campaign $STAMP: $HOURS h, until $(date -d @$END), board $BOARD (firmware $FW_BOARD, probe $PROBE), flags: ${FLAGS[*]}${NO_CACHE_OFF:+, NO_CACHE_OFF=$NO_CACHE_OFF}, PER_LIB=${PER_LIB:-0}"
+echo "campaign $STAMP: $HOURS h, until $(date -d @$END), board $BOARD (firmware $FW_BOARD, probe $PROBE), flags: ${FLAGS[*]}${NO_CACHE_OFF:+, NO_CACHE_OFF=$NO_CACHE_OFF}, PER_LIB=${PER_LIB:-0}${LIBS:+, LIBS=$LIBS}"
 printf 'run\tstart_utc\tmode\tprescaler\tcache\tcode\ttransfers\tmain_seed\tisr_seed\texit\trecord\tpower_cycled\topt\tlto\tcompiler\n' > "$OUTDIR/runs.tsv"
 # Boards without a code-in-SRAM image (no LD_SRAM in board.mk, e.g. the
 # SAM D20 with 32 KB RAM) run those entries from flash instead.

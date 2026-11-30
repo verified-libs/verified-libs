@@ -58,7 +58,10 @@ for recorded host fixes.
 
 A host fix (records/host-fixes.json, method.html#log-2026-11-23-host-fixes) is a recorded
 change of one of the files in HOST_FIXABLE: the runner of benchmark version
-2 and the two tools that make and check its records. They build no image.
+2 and the two tools that make and check its records, and the ISR stress
+campaign script overnight.sh (its library filter, DECISIONS 2026-11-29: it
+picks the runs and passes them to run.sh, which builds and judges). They
+build no image.
 Records of a commit whose image side is that of HEAD, and whose host side
 differs from HEAD's only by recorded fixes of those files, pass as records
 of the same sources. A fix that touches how the numbers are read from the
@@ -355,7 +358,11 @@ HOST_FIXES = "records/host-fixes.json"
 # The host-side files a recorded fix may change without a new series: they
 # run images and write, collect and check records, and build nothing.
 HOST_FIXABLE = ("firmware/nrf5340-rb-bench/run-one.py", "firmware/nrf5340-rb-bench/onerecords.py",
-                "firmware/nrf5340-rb-bench/oneverify.sh") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE + TIMERS_HOST_FIXABLE
+                "firmware/nrf5340-rb-bench/oneverify.sh",
+                "firmware/nrf5340-rb-stress/overnight.sh",
+                # the DMA test's run script and decoder: no benchmark image or record is built, run or judged by them
+                # (records/host-fixes.json, 2026-11-29: pxq's CacheAligned as the DMA test's library 7)
+                "firmware/rb-dma-stress/run.sh", "firmware/rb-dma-stress/decode.py") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE + TIMERS_HOST_FIXABLE
 # Benchmark version 2 (records/bench-v2): the host-side files its images are
 # built by. A change in one of them is held like a change in a source file:
 # the record stands if the tree still builds its images, byte for byte, at

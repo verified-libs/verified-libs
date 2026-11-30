@@ -13,7 +13,8 @@ import sys
 
 MAGIC = 0x564C4431
 NAMES = ["pxq RingBuffer_PackedState", "lwrb", "Zephyr ring_buf", "TinyUSB tu_fifo", "ECE ring_buffer",
-         "NuttX circbuf", "bbqueue (Rust)", "control: lwrb with the commit before the DMA writes"]
+         "NuttX circbuf", "bbqueue (Rust)",
+         "pxq RingBuffer_PackedState CacheAligned<SPSC<>>", "control: lwrb with the commit before the DMA writes"]
 BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)", 2: "NUCLEO-G0B1RE", 3: "NUCLEO-G474RE",
           4: "NUCLEO-H723ZG", 5: "SAM D20 Xplained Pro", 6: "Raspberry Pi Pico 2 H"}
 HDR = ["magic", "version", "done", "transfers", "nlibs", "board_id", "clock_hz", "prescaler",

@@ -396,14 +396,29 @@ def board_of(D, st):
 
 # --- The texts of the page -------------------------------------------------------
 
+def stress_tested(lib):
+    """The line under a library whose stress columns were measured on an earlier commit, as the page words it
+    (compare.js, stressTested)."""
+    c = ", ".join(lib["stress_tested_commits"])
+    if lib.get("stress_tested_version"):
+        return ("Stress columns (ISR and two interrupts): measured on v" + lib["stress_tested_version"] + " (" + c +
+                "), not on " + js_str(lib.get("version")) + " (" + js_str(lib["commit"]) + ")")
+    return "ISR stress column: campaign tested an earlier commit (" + c + "), not " + js_str(lib["commit"])
+
+
 def tags(D, st, r):
     """The lines under a library's name, as the page words them."""
     lib, mode, out = r["lib"], mp_mode(st), []
     if lib.get("own"):
         out.append(OWN_TEXT)
     if lib.get("stress_tested_commits"):
-        out.append("ISR stress column: campaign tested an earlier commit (" +
-                   ", ".join(lib["stress_tested_commits"]) + "), not " + js_str(lib["commit"]))
+        out.append(stress_tested(lib))
+    if lib.get("contract_tested_version"):
+        out.append("One-core contract column: checked on v" + lib["contract_tested_version"] + ", not on " +
+                   js_str(lib.get("version")))
+    if lib.get("size_tested_version"):
+        out.append("Code / RAM column: measured on v" + lib["size_tested_version"] + ", not on " +
+                   js_str(lib.get("version")))
     if lib.get("boards_only"):
         names = [next((b["name"] for b in D["boards"] if b["id"] == i), i) for i in lib["boards_only"]]
         out.append("tested on " + ", ".join(names) + " only: " + js_str(lib.get("boards_only_why")))

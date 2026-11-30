@@ -235,7 +235,9 @@ retries cover that. With 3 retries per operation the runs did not finish in
 (The one-core contract of the libraries below is checked instead by
 [`../contract`](../contract/README.md) since 2026-11-15: every instruction
 point, every start state of a small buffer, linearisability.)
-- **pxq RingBuffer_PackedState** uses `volatile` instead of C/C++ atomics.
+- **pxq RingBuffer_PackedState** up to 1.5.0 uses `volatile` instead of C/C++
+  atomics (from 1.6.0 that is so on Cortex-M0/M0+/M23 only; on Thumb-2 and on
+  hosts its shared indices are relaxed atomics, by pxq's change log).
   Its stated contract is ISR ↔ main loop on one Cortex-M core. Under the
   C/C++ memory model any concurrent non-atomic access is a data race, so
   GenMC would flag it regardless of whether it is correct for that
@@ -245,5 +247,5 @@ point, every start state of a small buffer, linearisability.)
 - `lwrb_peek`; larger bounds than above, such as several wraps or larger capacities.
 - The libraries without atomics (Contiki, RIOT tsrb, AndersKaloer,
   Embedded Artistry, ece-mohammad, wizard97, ETL queue_spsc_isr):
-  like pxq they rely on one core (volatile or interrupt locks) and need the
-  contract model.
+  like pxq up to 1.5.0 (and pxq on Cortex-M0/M0+/M23) they rely on one core
+  (volatile or interrupt locks) and need the contract model.

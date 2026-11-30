@@ -101,6 +101,7 @@ case_ "nothing changed"                                ""                       
 case_ "a file of the CRC kind (kinds/crc/ref_crc.c)"   kinds/crc/ref_crc.c                         yes no  no
 case_ "a proof of the CRC kind (kinds/crc/proof/)"     "$(git ls-files kinds/crc/proof | grep -m1 '\.c$')" no no no
 case_ "a ring-buffer file (firmware/, not common)"     firmware/nrf5340-rb-bench/main.c            no  yes no
+case_ "the DMA test's decoder (rb-dma-stress/decode.py)" firmware/rb-dma-stress/decode.py         no  yes no
 case_ "the board support (firmware/common)"            firmware/common/benchboot.c                 yes yes yes yes yes
 case_ "a version 2 program the kinds import"           firmware/nrf5340-rb-bench/onebundle.py      yes yes yes yes yes
 case_ "pools: the reference (kinds/pools/adapter_ref.c)" kinds/pools/adapter_ref.c                 no  no  yes
@@ -136,6 +137,25 @@ case_ "timers cost: the slots (slots.txt)"             kinds/timers/slots.txt   
 case_ "timers cost: what is counted apart (apart.txt)" kinds/timers/bench/apart.txt                no  no  no  no  no  yes
 case_ "timers cost: its no-board test"                 kinds/timers/bench/test_costrunner.py       no  no  no  no  no  no
 case_ "timers cost: its job script (enqueue-cost.sh)"  kinds/timers/bench/enqueue-cost.sh          no  no  no  no  no  no
+
+# a recorded host fix taken away: without the DMA test's entries in records/host-fixes.json (no test source changes,
+# so the ledger still holds) the ring-buffer records of the commits before that change stop; with them nothing stops
+# ("nothing changed" above)
+git reset -q --hard "$base"
+python3 -I - <<'PY'
+import json
+p = "records/host-fixes.json"
+d = json.load(open(p))
+d["fixes"] = [e for e in d["fixes"] if not e["file"].startswith("firmware/rb-dma-stress/")]
+json.dump(d, open(p, "w"), indent=1, ensure_ascii=False)
+PY
+git commit -q -am "test: the DMA test's host fixes taken away"
+out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+if [ "$rc" = 1 ] && grep -q "whose test sources (firmware" <<<"$out" && grep -q "the scripts and judges at that commit are not those of HEAD" <<<"$out"; then
+    echo "ok   the DMA test's host fixes taken away: ring-buffer records stopped: yes"
+else
+    echo "FAIL the DMA test's host fixes taken away: ring-buffer records stopped: no (want yes), rc $rc"; sed 's/^/     /' <<<"$out"; fails=$((fails + 1))
+fi
 
 # an archived series whose records have left the tree (method version 3: replaced at their paths by the
 # records measured again) is kept in the public history its entry names: nothing stops; a series only partly

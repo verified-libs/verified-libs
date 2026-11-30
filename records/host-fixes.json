@@ -144,6 +144,42 @@
    "what": "The check of a record of the timers one-context series (cycles, timers-bench/1, and sizes, timers-sizes/1), written after the series' commit: it rebuilds a board's images with that commit's costbuild.sh (or this tree's, VL_TREE=1) and compares every image, the fixed part, the boot stub, the null image, the sizes, the toolchain and the pins.",
    "numbers": "It measures nothing and changes no record: it only says whether a record's images are the ones a tree builds.",
    "control": "2026-11-29: on the NUCLEO-H723ZG's records of the series (made outside the repository), rebuilt from ed41f38: adapter_lwip, adapter_rtic and the sizes record MATCH; a copy with one image checksum changed and a copy with one size changed by 4 bytes DIFFERS, naming the placement and the configuration."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/overnight.sh",
+   "from": "c3d9919f2aeee26fd2ce5d975325af56ff2da331",
+   "to": "d324b1c0e21e6a4c34d364511e87868bff263da5",
+   "date": "2026-11-29",
+   "what": "The ISR stress campaign script takes a library filter (DECISIONS 2026-11-29): LIBS, run.sh's list of library indices (run.sh adds the negative control), with PER_LIB=1; it is written to the campaign's libs.txt and named in the first line of campaign.log. A changed library is then stressed alone over the rotation entries the last full campaign reached on the board: the same settings, and MAX_RUNS that campaign's number of runs. Before, the script refused LIBS.",
+   "numbers": "The script builds and judges nothing: it picks the rotation entry, the flags and the seeds of each run and calls run.sh, which builds the images (its build key covers the firmware's sources, not this script), runs and judges them. Without LIBS it calls run.sh with the same arguments and environment, in the same order, and writes the same campaign.log and runs.tsv as before; with LIBS only the libraries run differ, the entries, their order and every setting stay.",
+   "control": "2026-11-29, on the host, no board: the script before and after, each with a stand-in for run.sh, boardpower.sh and summarize.py, on all six boards (their settings as publication-rerun.sh: PER_LIB=1, the Pico 2 with NO_CACHE_OFF=1 and ROTATION_SMP=1), with FLAGS_ROTATION -O2 and with -O2 -Os+lto, 68 runs each (four passes of the 17 entries): campaign.log, runs.tsv and every run.sh call (arguments and environment; seeds and times aside) the same, 24 of 24. With LIBS=0 on the NUCLEO-H723ZG and the Pico 2: the same 68 calls in the same order, each with LIBS=0. LIBS without PER_LIB=1, or not a list of indices, is refused (exit 2) before anything runs."
+  },
+  {
+   "file": "firmware/rb-dma-stress/decode.py",
+   "from": "450daa6dd6a4c4da4f4f8f449b8b08670552e7b0",
+   "to": "8af75a5fc49b65915c1243954d6807dcde723086",
+   "date": "2026-11-29",
+   "what": "The DMA test's decoder takes nine libraries: pxq's Topology::CacheAligned<SPSC<>> (from v1.7.0) is library 7, beside its default layout, and the negative control moves from 7 to 8 (method.html#log-2026-11-29-dma-cache). Before, it took eight and refuses a block of nine (and the reverse).",
+   "numbers": "The script builds and judges no benchmark image and no benchmark record: no record under records/ is built, run or judged by it. It builds, runs and decodes only the DMA test (firmware/rb-dma-stress), whose results are in the DMA report.",
+   "control": "2026-11-30, on the host, no board: the 17 saved records of the DMA test (~/lab-runs/dma-*, 2026-11-17 and 2026-11-18, the NUCLEO-G474RE and NUCLEO-H723ZG, with and without cache maintenance; the raw blocks were not kept) were turned back into result blocks of the 8-library layout. decode.py before gave each record back exactly, 17 of 17. The same blocks with an empty slot 7 for the new library ('not in this run'), in the 9-library layout, decoded with decode.py after: the same record, table and verdict line, and the same exit code (0 for 8 runs, 1 for 9), 17 of 17. So libraries 0 to 6 and the control give the same counts. The check: lab/drafts/2026-11-30-dma-decode-check.py."
+  },
+  {
+   "file": "firmware/rb-dma-stress/run.sh",
+   "from": "2dfa0d06c84eb9cb1358921173b0254163b8251e",
+   "to": "5d234ccb4148dabe45f35f395b661aab52cc18a3",
+   "date": "2026-11-29",
+   "what": "The DMA test's run script takes nine libraries (NL=9, and the result block's length follows; the default list 0-8). pxq's CacheAligned<SPSC<>> is library 7 and the negative control is 8. The bundle's selection indices follow (96 to 104).",
+   "numbers": "The script builds and judges no benchmark image and no benchmark record: no record under records/ is built, run or judged by it. It builds, runs and decodes only the DMA test (firmware/rb-dma-stress), whose results are in the DMA report.",
+   "control": "2026-11-30, on the host, no board: the 17 saved records of the DMA test (~/lab-runs/dma-*, 2026-11-17 and 2026-11-18, the NUCLEO-G474RE and NUCLEO-H723ZG, with and without cache maintenance; the raw blocks were not kept) were turned back into result blocks of the 8-library layout. decode.py before gave each record back exactly, 17 of 17. The same blocks with an empty slot 7 for the new library ('not in this run'), in the 9-library layout, decoded with decode.py after: the same record, table and verdict line, and the same exit code (0 for 8 runs, 1 for 9), 17 of 17. So libraries 0 to 6 and the control give the same counts. The check: lab/drafts/2026-11-30-dma-decode-check.py. The script only passes the library count and list to the bundle, the UART host and decode.py."
+  },
+  {
+   "file": "firmware/rb-dma-stress/run.sh",
+   "from": "5d234ccb4148dabe45f35f395b661aab52cc18a3",
+   "to": "65a89925634ccea4fc1d60c66cfb5afa2ac8aa82",
+   "date": "2026-11-30",
+   "what": "A comment only: the bundle's selection indices are 96..104 (they were already, from NL=9).",
+   "numbers": "The script builds and judges no benchmark image and no benchmark record: no record under records/ is built, run or judged by it. It builds, runs and decodes only the DMA test (firmware/rb-dma-stress), whose results are in the DMA report.",
+   "control": "The change is one comment line; the commands are byte for byte the same (git diff 5d234cc 65a8992)."
   }
  ]
 }

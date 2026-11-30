@@ -57,8 +57,8 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | moodycamel ReaderWriterQueue (C++) | `8b217669` | 51 / 66 · 61.2 | 39 / 47 · 46.0 | 53 / 64 · 62.5 | 48 / 49 · 44.4 | 77 / 81 · 88.6 | 77 / 82 · 82.2 |
 | NuttX circbuf (C) | nuttx-13.1.0 · `2b5c0de5` | 142 / 127 · 3.0 | 108 / 96 · 2.5 | 123 / 110 · 2.8 | 91 / 87 · 2.7 | 229 / 223 · 11.8 | 231 / 218 · 11.9 |
 | polycratia spscring (C++) | `9d2445a5` | 19 / 24 · 8.6 | 19 / 22 · 8.4 | 24 / 28 · 9.6 | 32 / 29 · 5.1 | 39 / 46 · 11.8 | 39 / 49 · 11.9 |
-| pxq RingBuffer_PackedState (C++) ⚠ | 1.5.0 · `eec68a93` | 17 / 20 · 3.0 | 17 / 18 · 2.5 | 20 / 21 · 3.0 | 17 / 16 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
-| pxq Topology::None, single-context (C++) ⚠ | 1.5.0 · `eec68a93` | 25 / 21 · 3.0 | 20 / 19 · 2.5 | 19 / 20 · 3.0 | 18 / 18 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
+| pxq RingBuffer_PackedState (C++) ⚠ | 1.7.0 · `6cd6a76f` | 17 / 20 · 3.0 | 17 / 18 · 2.5 | 20 / 21 · 3.0 | 16 / 16 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
+| pxq Topology::None, single-context (C++) ⚠ | 1.7.0 · `6cd6a76f` | 25 / 21 · 3.0 | 20 / 19 · 2.5 | 19 / 20 · 3.0 | 18 / 18 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
 | QuantumLeaps LFRB (C) | `0d6354a1` | 51 / 44 · 53.6 | 39 / 35 · 43.8 | 46 / 46 · 53.4 | 47 / 42 · 42.3 | 69 / 61 · 79.9 | 70 / 63 · 75.5 |
 | rigtorp SPSCQueue (C++) | `59a6a938` | 35 / 43 · 41.2 | 27 / 37 · 33.9 | 35 / 49 · 45.5 | 31 / 39 · 29.0 | 52 / 83 · 73.2 | 55 / 82 · 69.7 |
 | RIOT tsrb (C) | `9c9a6abe` | 51 / 48 · 17.7 | 38 / 37 · 17.4 | 52 / 51 · 19.6 | 49 / 42 · 11.2 | 65 / 64 · 30.1 | 65 / 65 · 25.1 |
@@ -73,13 +73,13 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 
 ¹ Not interrupt-safe by its own documentation or maintainers; measured for comparison only.
 
-Records: one per board and configuration in [`records/bench-v2/`](records/README.md), made at commit `4032f809fd8d`, `d06180e914ab`.
+Records: one per board and configuration in [`records/bench-v2/`](records/README.md), made at commit `4032f809fd8d`, `62ea8ce7a80e`, `d06180e914ab`.
 
 The method version and the clock of each board's records ([method version 3](site/content/method.md#method-version-3), 2026-11-26):
 
 - nRF5340 DK: Method version 3, at 64 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series ["version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"](https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/nrf5340) (public commit `be1da88`).
-- Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.
-- NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.
+- Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++).
+- NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++).
 - NUCLEO-H723ZG: Method version 3, at 520 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series ["version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"](https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/stm32h723) (public commit `be1da88`).
 - NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.
 - SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.
@@ -200,7 +200,7 @@ covered by the one-core contract check.
 <details id="one-core-contract-check" markdown="1">
 <summary><strong>One-core contract check</strong>: 38 configurations, 35 pass, 3 fail (the variants their own projects do not call interrupt-safe)</summary>
 
-2026-11-16 (commit `7ed89e4`): each library's own code, compiled for the
+2026-11-30 (commit `088f825`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
 loop's call from every start state of a small buffer, and at every pair
 of instructions (two interrupts in one call) from the start states at the
@@ -208,11 +208,12 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO.
 Method: [contract check](verify/contract/README.md).
 
-38 configurations, 7,039,483 trials: **35 pass, 3 fail.** The three that
+38 configurations, 6,781,493 trials: **35 pass, 3 fail.** The three that
 fail are the variants their own projects do not call interrupt-safe
 (wizard97 as shipped, Arduino `RingBufferN` as shipped, RT-Thread
 `rt_ringbuffer` without a lock). The 35 include pxq ⚠ in all four
-topologies and with reserve/commit, and the Rust libraries. Per
+topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
+and the Rust libraries. Per
 configuration: the contract-check column of the
 [comparison](site/content/compare.html).
 
@@ -221,10 +222,12 @@ configuration: the contract-check column of the
 <details id="notes-per-library" markdown="1">
 <summary><strong>Notes per library</strong> [N1] to [N7]</summary>
 
-- **[N1]** pxq uses `volatile` for its documented contract (ISR ↔ main loop on one
-  core). Under the C11 model that is a data race by definition, so it is
-  checked against its contract (the one-core contract check), not with the
-  plain C11 check.
+- **[N1]** pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main
+  loop on one core). Under the C11 model that is a data race by definition, so
+  it is checked against its contract (the one-core contract check), not with
+  the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on
+  Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on
+  Cortex-M0/M0+/M23 only (pxq's change log).
 - **[N2]** AndersKaloer uses plain variables; this build happens to keep a safe store
   order, which the language does not guarantee. Its queue function overwrites
   when full; the adapter checks for space first.
@@ -262,7 +265,12 @@ configuration: the contract-check column of the
   [the validation report](reports/2026-11-17-mp-per-library-validation.md)).
   On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA
   can only use it in non-cacheable memory
-  ([DMA report](reports/2026-11-17-dma-producer.md)).
+  ([DMA report](reports/2026-11-17-dma-producer.md)). That holds for the
+  configurations of the tables (pxq's default layout). From 1.7.0 pxq
+  documents a layout for DMA in cacheable memory, `Topology::CacheAligned`:
+  with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's
+  dated note). The two-core runs and the two-interrupt rows were measured
+  on v1.5.0.
 
 </details>
 
@@ -280,6 +288,10 @@ and the records show the re-run with lwrb v3.4.0, the first campaign
 below. The publication re-run after it is the same method with lwrb
 v3.3.0; the campaigns after that used the method before, at earlier
 commits.
+
+pxq ⚠ is pinned at v1.7.0 since 2026-11-29; its rows in every campaign
+below, and in the two-interrupt stress, were measured on v1.5.0
+(`eec68a93`). Its speed rows are of 1.7.0.
 
 ### Re-run with lwrb v3.4.0 (2026-11-21/22)
 lwrb moved to v3.4.0, which adds functions for one byte, and every test
@@ -451,8 +463,8 @@ runs of 850 and no errors either
 
 | Library, mode | MPSC | SPMC |
 |---|---|---|
-| pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` (1.5.0) [N7] | **0** errors | **0** errors |
-| pxq ⚠ `Topology::MPSC`, reserve/commit (1.5.0) | **0** errors | – |
+| pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` (measured on v1.5.0) [N7] | **0** errors | **0** errors |
+| pxq ⚠ `Topology::MPSC`, reserve/commit (measured on v1.5.0) | **0** errors | – |
 | RIOT tsrb | **0** errors | **0** errors |
 | wizard97 RingBufCPP + PRIMASK macros | **0** errors | **0** errors |
 | DNedic lockfree `mpmc::Queue` (not on the Cortex-M0+ boards: it cannot be built there) | **0** errors | **0** errors |

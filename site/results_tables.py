@@ -92,8 +92,8 @@ def table():
         d = os.path.join(ROOT, "records/bench-v2", gen_libdata.FW[bid])
         for name in sorted(os.listdir(d)):
             r = json.load(open(os.path.join(d, name)))
-            m = method.setdefault(bid, {"v": set(), "clock": set(), "commits": set(), "name": r["board"]})
-            m["v"].add(series_info.method_version(r["schema"])); m["clock"].add(r["clock_hz"]); m["commits"].add(r["bench_commit"])
+            m = method.setdefault(bid, {"v": {}, "clock": set(), "commits": set(), "name": r["board"]})
+            m["v"][r["name"]] = series_info.method_version(r["schema"]); m["clock"].add(r["clock_hz"]); m["commits"].add(r["bench_commit"])
             if MODES.search(r["adapter"]) or SKIP.search(r["name"]):
                 continue
             commits.add(r["bench_commit"])
@@ -125,12 +125,16 @@ def table():
     out.append("")
     for bid in ORDER:
         m = method[bid]
-        if len(m["v"]) != 1 or len(m["clock"]) != 1:
-            sys.exit(f"records/bench-v2/{gen_libdata.FW[bid]}: records of more than one method version or clock")
         prefix = f"bench-v2/{gen_libdata.FW[bid]}/"
+        low, unchanged = min(m["v"].values()), series_info.unchanged_under_3(prefix)
+        newer = sorted((n for n, v in m["v"].items() if v > low), key=str.lower)
+        # one method version per board, but for configurations measured again under method version 3 after a
+        # library update on a board method version 3 changed nothing on (site/gen_libdata.py, bench_v2)
+        if len(m["clock"]) != 1 or (newer and not (low == 2 and unchanged)):
+            sys.exit(f"records/bench-v2/{gen_libdata.FW[bid]}: records of more than one method version or clock")
         out.append(f"- {m['name']}: " + series_info.method_text(
-            min(m["v"]), min(m["clock"]), series_info.archived_for(prefix, sorted(m["commits"])),
-            series_info.unchanged_under_3(prefix), link=True))
+            low, min(m["clock"]), series_info.archived_for(prefix, sorted(m["commits"])),
+            unchanged, link=True, newer=newer))
     return "\n".join(out)
 
 

@@ -8,7 +8,8 @@ Sources:
 - speed: the newest benchmark record per board matching GLOB (default
   ~/lab-runs/*-rb-bench-flash-*.json; code in flash, cache or flash
   accelerator on, the record's own compiler flags), mean cycles per call;
-- ISR stress: the campaign directories given (default: the newest
+- ISR stress: the campaign directories given (default: those listed in
+  site/data/stress-campaigns.txt, under ~/lab-runs; with --newest: the newest
   ~/lab-runs/overnight-<stamp>-<board> per board, together with the nights
   before it as long as the stress test is unchanged: same SAME_TEST_PATHS
   at the campaigns' commits, see same_test), valid
@@ -210,10 +211,13 @@ def bench_v2(d):
                    "clock_mhz": round(rec["clock_hz"] / 1e6), "method_version": series_info.method_version(rec["schema"])}
             # One series per board; after a change of a library its records are measured again at a
             # later commit (lab/tools/bench2-changed.py), so the commits are listed, the oldest first.
-            if info and any(info[k] != one[k] for k in one if k != "commit"):
+            # A board whose records stand under method version 2 (method version 3 changed nothing there) may
+            # hold records of method version 3 too: configurations measured again after a library update.
+            if info and any(info[k] != one[k] for k in one if k not in ("commit", "method_version")):
                 sys.exit(f"{f}: not of the same series as the other records of {fw} ({one})")
             commits = (info["commits"] if info else []) + [(min(times), one["commit"])]
-            info = dict(one, time=min(times + ([info["time"]] if info else [])), commits=commits)
+            versions = (info["versions"] if info else {}) | {rec["name"]: one["method_version"]}
+            info = dict(one, time=min(times + ([info["time"]] if info else [])), commits=commits, versions=versions)
         if info:
             seen = []
             for _, c in sorted(info.pop("commits")):
@@ -224,8 +228,16 @@ def bench_v2(d):
             # the comparison page and the results page put under the board's numbers
             prefix = f"bench-v2/{fw}/"
             info["archived"] = series_info.archived_for(prefix, seen)
+            versions = info.pop("versions")
+            info["method_version"] = min(versions.values())
+            newer = sorted((n for n, v in versions.items() if v > info["method_version"]), key=str.lower)
+            unchanged = series_info.unchanged_under_3(prefix)
+            if newer and not (info["method_version"] == 2 and unchanged):
+                sys.exit(f"records/bench-v2/{fw}: records of method versions 2 and 3 on a board method version 3 changed")
             info["method_text"] = series_info.method_text(info["method_version"], info["clock_mhz"] * 1e6, info["archived"],
-                                                          series_info.unchanged_under_3(prefix))
+                                                          unchanged, newer=newer)
+            if newer:
+                info["method_3_records"] = newer
         if speeds:
             out[b] = (speeds, info)
     return out
@@ -355,8 +367,18 @@ def main():
     ap.add_argument("--contract", default=os.path.join(HERE, "data/contract.json"),
                     help="the one-core contract check (verify/contract/summary.py --json)")
     ap.add_argument("--out", default=os.path.join(HERE, "data/libs.json"))
+    ap.add_argument("--newest", action="store_true",
+                    help="find the stress campaigns by date (the newest per board and the nights before it at the same "
+                         "test) instead of reading site/data/stress-campaigns.txt")
     ap.add_argument("campaigns", nargs="*")
     a = ap.parse_args()
+    if not a.campaigns and not a.newest:
+        listed = os.path.join(HERE, "data/stress-campaigns.txt")
+        a.campaigns = [os.path.join(os.path.expanduser("~/lab-runs"), x.strip()) for x in open(listed)
+                       if x.strip() and not x.startswith("#")]
+        for d in a.campaigns:
+            if not os.path.isdir(d):
+                sys.exit(f"{d}: listed in site/data/stress-campaigns.txt, not found")
     meta = json.load(open(os.path.join(HERE, "data/libs-meta.json")))
     lock = lock_entries()
     placement, pl_rust, pl_mp = (json.load(open(f)) if os.path.exists(f) else {}
@@ -536,8 +558,15 @@ def main():
                 sys.exit(f"{n}: libs-meta.json names finding {k}, which is not in PUBLISH_FINDINGS of site.conf")
             findings[k]["configurations"].append(name)
         stress_other = [c[:8] for c in tested] if d["stress"] and tested else None
+        # the release those commits are, from libs-meta.json ("stress_version"), where it is given
         out.append({"name": name, "record_name": n, "lang": lang.group(1) if lang else "?",
                     "stress_tested_commits": stress_other,
+                    "stress_tested_version": m.get("stress_version") if stress_other else None,
+                    # the contract check and the code size of an earlier release, until they are made again
+                    # after a library update (libs-meta.json: "contract_version", "size_version")
+                    "contract_tested_version": m.get("contract_version") if contract.get(n) and m.get("contract_version")
+                    not in (None, m.get("version")) else None,
+                    "size_tested_version": m.get("size_version") if m.get("size_version") not in (None, m.get("version")) else None,
                     "license": m["license"], "version": m.get("version"), "commit": commit[:15] if commit.startswith("sha256:") else commit[:8], "url": url,
                     "own": bool(m.get("own")), "genmc": m.get("genmc"), "mp": mp, "contract": contract.get(n),
                     "zero_copy": n in ZERO_COPY or any(v["dma_w"] for v in d["speed"].values()), "two_cores_documented": n in MULTICORE_DOCUMENTED,

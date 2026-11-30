@@ -8,14 +8,14 @@
 #   PROBE (vid:pid:serial, also used to find the serial port), UART_TTY,
 #   DMA_PARAMS (TRANSFERS=, PRESCALER=, MAIN_SEED=, DMA_SEED=: the run
 #   parameters, sent in the "go" line), LIBS (DMA library indices, default
-#   0-7), LIB_LIMIT (seconds per library, default 1800), OPT, LTO, CODE,
+#   0-8), LIB_LIMIT (seconds per library, default 1800), OPT, LTO, CODE,
 #   OUTDIR (default ~/lab-runs), REBUILD=1,
 #   DMA_CACHE (0 default, 1, 2: main.c; boards with a data cache), records
 #   then -cache<n> and "dma_cache",
 #   DMA_SNAP (an address: diagnostic build, main.c DIAG_SNAP; records then
 #   -snap and "diag_snap").
 # One image per library in a bundle (../common/bundle.py, selection indices
-# 96..103); flashed only where an image changed (--preverify).
+# 96..104); flashed only where an image changed (--preverify).
 set -euo pipefail
 cd "$(dirname "$0")"
 export LC_ALL=C
@@ -29,7 +29,7 @@ esac
 PR="--chip $CHIP${PROBE:+ --probe $PROBE}"
 CODE=${CODE:-flash}; OPT=${OPT:--O2}; LTO=${LTO:-0}
 OUTDIR=${OUTDIR:-$HOME/lab-runs}
-NL=8; NWORDS=$((12 + NL * 12))
+NL=9; NWORDS=$((12 + NL * 12))
 LIBS=${LIBS:-$(seq -s, 0 $((NL - 1)))}
 P_TR=300000; P_PRE=1; P_MAIN=0x12345678; P_DMA=0xCAFEBABE
 for tok in ${DMA_PARAMS:-}; do

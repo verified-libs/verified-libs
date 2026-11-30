@@ -278,6 +278,33 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-11-29-pxq"></span>**2026-11-29, pxq 1.7.0.**
+    - pxq is pinned at v1.7.0. Its benchmark configurations whose images
+      changed were measured again on the boards where they changed (the
+      NUCLEO-G474RE, nRF5340 DK, NUCLEO-H723ZG and Pico 2).
+    - Its other rows, and every row on the Cortex-M0+ boards, rest on the
+      images they were measured from, which this tree still builds.
+    - On the NUCLEO-G474RE and the Pico 2 the records measured again are of
+      method version 3, with the board's option registers; the board's other
+      records stand under method version 2.
+    - pxq's stress rows (ISR and two interrupts) were measured on v1.5.0 and
+      say so.
+    - The contract results were made again on 2026-11-30 at the pinned
+      versions, and pxq's code size measured at 1.7.0 (SPSC 4 bytes more
+      flash on the four boards above); lwrb's trial count changed with its
+      v3.4.0 (405,151 to 147,161, pass both times).
+    - The ISR campaign script takes a list of libraries. Without the list it
+      runs as before, call for call, and it builds no image; it is listed as
+      a host fix in `records/host-fixes.json`, with its control.
+    - The DMA test's run script and decoder take pxq's `CacheAligned` as a
+      ninth library; they build and judge no benchmark image, the earlier DMA
+      runs decode to the same counts, and both are listed as host fixes in
+      `records/host-fixes.json`, with that control.
+- <span id="log-2026-11-29-dma-cache"></span>**2026-11-29, Cached DMA with pxq's `CacheAligned`.**
+  The H723's DMA test with cache maintenance now also runs pxq's
+  `Topology::CacheAligned<SPSC<>>`, the layout pxq documents for DMA in
+  cacheable memory from v1.7.0, beside its default layout
+  ([DMA report](../../reports/2026-11-17-dma-producer.md#pxq-170-cachealigned)).
 - <span id="log-2026-11-28-scope"></span>**2026-11-28, What this repository publishes.**
   From 2026-11-28 the repository publishes what is needed to trace and
   repeat a number. The project's decision log and plans are kept in the
