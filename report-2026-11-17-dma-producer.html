@@ -214,6 +214,11 @@ non-cacheable memory; the other five can also be used with cache
 maintenance if their data array is line-aligned (as here). An earlier run
 of this variant (2f44bcd) had the test's own state in the libraries' first
 cache line and showed errors in Zephyr too; it is superseded.</p>
+<p><em>2026-11-29:</em> "neither promises a layout for cached DMA" is out of date for
+pxq from v1.7.0, which documents one (<code>Topology::CacheAligned</code>); it still
+holds for bbqueue. The run above stays as measured, with pxq 1.5.0's only
+layout; the run with <code>CacheAligned</code> is
+<a href="#pxq-170-cachealigned">below</a>.</p>
 <p>Without any maintenance (<code>DMA_CACHE=1</code>) every library fails, as expected:
 that run only shows that something is needed.</p>
 <h3 id="repeated-with-three-seed-pairs-and-the-queues-state-at-the-stall-2026-11-18">Repeated with three seed pairs, and the queue's state at the stall (2026-11-18)</h3>
@@ -320,6 +325,62 @@ for the three seed pairs), which is what a consumer gets when its release
 of the first N bytes is dropped and it reads from the start again.</p>
 <p>Records: <code>~/lab-runs/dma-h723-20261118/</code> (six records and <code>run.log</code> with
 the snapshots). One flash write on the H723 (the snapshot bundle).</p>
+<p><span id="pxq-170-cachealigned"></span></p>
+<h3 id="pxq-170-its-default-layout-and-cachealigned-2026-11-29">pxq 1.7.0: its default layout and <code>CacheAligned</code> (2026-11-29)</h3>
+<p>From v1.7.0 pxq's README has a part "DMA on a core with a data cache": with
+<code>Topology::CacheAligned&lt;...&gt;</code> the indices get a cache line of their own, the
+slots start on a new line and the object is a whole number of lines, so
+that invalidating a DMA-written area can no longer drop an index write held
+in the cache. It costs RAM only and is not for two cores. Its default
+layout makes no such promise.</p>
+<p>The same variant (<code>DMA_CACHE=2</code>, 100000 bytes, prescaler 1, the three seed
+pairs of 2026-11-18) with pxq pinned at v1.7.0 (<code>6cd6a76fe8d6</code>), firmware
+commit 62ea8ce, on the NUCLEO-H723ZG. pxq's default layout and
+<code>CacheAligned&lt;SPSC&lt;&gt;&gt;</code> are two libraries of one bundle, with the control;
+the <code>CacheAligned</code> object is 160 bytes at 0x24000000 (a 32-byte line for the
+indices, then the 128 slots), the default layout's 132 bytes (4 + 128).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Seeds (main, DMA)</th>
+<th>pxq ⚠ default layout: errors / lost+extra</th>
+<th>pxq ⚠ <code>CacheAligned&lt;SPSC&lt;&gt;&gt;</code></th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x12345678, 0xCAFEBABE</td>
+<td>1615 / 28247 (observed)</td>
+<td>0 / 0 (pass)</td>
+<td>14080, caught</td>
+</tr>
+<tr>
+<td>0x9E3779B9, 0x7F4A7C15</td>
+<td>1603 / 27917 (observed)</td>
+<td>0 / 0 (pass)</td>
+<td>14137, caught</td>
+</tr>
+<tr>
+<td>0x2545F491, 0x6C078965</td>
+<td>1585 / 28291 (observed)</td>
+<td>0 / 0 (pass)</td>
+<td>14057, caught</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>CacheAligned</code></strong>, the layout pxq documents for this use: 0 errors and
+    0 lost or extra bytes with every seed pair, the control caught in every
+    run. Reads during transfers in every library and run.</li>
+<li><strong>The default layout</strong> with a cached DMA area is a use outside what pxq
+    documents: what it shows is observed, not a failure. It gives errors as
+    pxq 1.5.0 did above, for the same reason (the indices in the first cache
+    line of the object), and the first wrong byte is again a 0 where byte N
+    was expected (N = 11, 2, 1).</li>
+</ul>
+<p>Records: <code>~/lab-runs/pxq170/stm32h723/dma/</code> (lib-lab1, three records). One
+flash write on the H723 (the DMA bundle).</p>
 <h2 id="not-covered-yet">Not covered yet</h2>
 <ul>
 <li>The other boards' DMA layers.</li>
