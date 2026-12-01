@@ -24,7 +24,12 @@ python3 -I bench/pbrecords.py $flag --sizes "build/p1/$board/sizes-p1.json" --ex
     --out "$T/rec" "$D" | tee "$T/check.txt"
 grep -qE "^[0-9]+ records $what from $want runs, 0 runs with a problem" "$T/check.txt" \
     || { echo "FAIL: not $want $mode runs without a problem"; exit 1; }
-for f in "$T"/rec/"$board"/pb_*.json; do
+# every record pbrecords.py wrote: the shown ones in rec/<board>/, a held configuration's in rec/held/<board>/ (since the
+# held configurations were set apart); as many as it counted, so that no record goes unchecked
+n=$(grep -oE "^[0-9]+ records $what" "$T/check.txt" | awk '{print $1}')
+recs=$( { find "$T/rec/$board" "$T/rec/held/$board" -maxdepth 1 -name 'pb_*.json' 2>/dev/null || true; } | sort)   # either may be missing
+[ "$(grep -c . <<<"$recs")" = "$n" ] || { echo "FAIL: $n records counted, $(grep -c . <<<"$recs") found under rec/$board and rec/held/$board"; exit 1; }
+for f in $recs; do
     jq -e --arg m "$mode" '.mode == $m and .schema == "protobuf-bench/1" and (.option_registers | length) > 0
            and .sizes.flash_bytes > 0 and (.images | length) > 0
            and ([.images[] | .cycles | length] | min) > 0' "$f" >/dev/null \

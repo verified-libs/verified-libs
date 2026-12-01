@@ -221,7 +221,6 @@ not to read past its input.
 
 ## Not covered yet
 
-- The SAM D20 Xplained Pro.
 - No first-series library claims protobuf's conformance suite, so it is not run.
 
 ## Change log
@@ -229,6 +228,10 @@ not to read past its input.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-01-samd20"></span>**2026-12-01, The SAM D20 Xplained Pro.**
+    - The first series on a sixth board, the SAM D20 Xplained Pro (Cortex-M0+,
+      48 MHz), with the same method and the same configurations; its cache is
+      the NVM controller's, as in the other kinds.
 - <span id="log-2026-11-30-first-series"></span>**2026-11-30, The first series.**
     - The kind's first series on five boards (the NUCLEO-G474RE, NUCLEO-G0B1RE,
       NUCLEO-H723ZG, nRF5340 DK and Raspberry Pi Pico 2), under method version 3.

@@ -2,7 +2,7 @@
 
 The results of one of the kinds of library ([all kinds](kinds.md)).
 
-Libraries that encode and decode Protocol Buffers messages without a heap, on five boards: the flash and RAM each
+Libraries that encode and decode Protocol Buffers messages without a heap, on six boards: the flash and RAM each
 takes, the stack of each call, and the cycles of an encode and of a decode followed by a read of every field, for five
 messages a device would use. On each board every call's result is checked, the cases of the host tests are run again
 and must give the host's verdicts, guard words around every buffer must stay whole, and a decoder must not read past its
@@ -131,6 +131,19 @@ NUCLEO-G0B1RE, Cortex-M0+, at 64 MHz, built at -O2 (C, C++), opt-level 2 (Rust),
 | nanopb 0.4.9.3 (C) | Zlib | 9498 | library 7516, generated 570, ours 1412 | 808 | [record](../../records/protobuf/stm32g0b1/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18869 | library 7004, our crate with its generated code 8041, ours 136, Rust core 3688 | 376 | [record](../../records/protobuf/stm32g0b1/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | BSD-3-Clause | 10128 | ours 10128 | 640 | [record](../../records/protobuf/stm32g0b1/pb_micropb_cpp.json) |
+
+</details>
+
+<details id="sam-d20-xplained-pro-bytes" markdown="1">
+<summary><strong>SAM D20 Xplained Pro</strong>: flash and RAM<strong></strong></summary>
+
+SAM D20 Xplained Pro, Cortex-M0+, at 48 MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; the bytes are the configuration's own in its image, against a null image whose codec does nothing.
+
+| Configuration | Licence | Flash (bytes) | Of which | Static RAM (bytes) |  |
+|---|---|---|---|---|---|
+| nanopb 0.4.9.3 (C) | Zlib | 9498 | library 7516, generated 570, ours 1412 | 808 | [record](../../records/protobuf/samd20/pb_nanopb.json) |
+| pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18869 | library 7004, our crate with its generated code 8041, ours 136, Rust core 3688 | 376 | [record](../../records/protobuf/samd20/pb_pbview.json) |
+| MicroPB 0.5.2 (C++23) | BSD-3-Clause | 10128 | ours 10128 | 640 | [record](../../records/protobuf/samd20/pb_micropb_cpp.json) |
 
 </details>
 
@@ -298,6 +311,40 @@ Cache off:
 | pbview b03fbf6 (Rust) | 1358–1360 / 16603–16637 | 4010–4054 / 14293–14369 | 1804–1822 / 6775–6795 | 784–792 / 2207–2209 | 3836–3864 / 12057–12093 | – | – |
 | MicroPB 0.5.2 (C++23) | 4314–4332 / 9995–10047 | 11098–11194 / 18295–18377 | 6078–6092 / 7667–7687 | 1081–1115 / 2678–2692 | 9401–9439 / 17039–17059 | – | – |
 | our reference (C), timed in the same images | 1271 / 4004 | 2772 / 5082 | 823 / 3447 | 490 / 2395 | 1865 / 6840 | 436 / 2751 | 775 / 3035 |
+
+The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
+
+| Configuration | M1 Reading | M2 Config | M3 Nested | M4 Choice (oneof) | M5 Table (map) | M1b Reading, proto2 | M2b Config, proto2 |
+|---|---|---|---|---|---|---|---|
+| nanopb 0.4.9.3 (C) | 344 / 408 | 592 / 696 | 840 / 984 | 336 / 400 | 592 / 696 | 344 / 504 | 336 / 408 |
+| pbview b03fbf6 (Rust) | 204 / 264 | 280 / 272 | 224 / 344 | 224 / 272 | 224 / 268 | – | – |
+| MicroPB 0.5.2 (C++23) | 304 / 352 | 552 / 696 | 624 / 736 | 304 / 352 | 552 / 1184 | – | – |
+| our reference (C) | 104 / 208 | 112 / 256 | 100 / 256 | 100 / 256 | 100 / 256 | 76 / 204 | 112 / 256 |
+
+</details>
+
+<details id="sam-d20-xplained-pro-cycles" markdown="1">
+<summary><strong>SAM D20 Xplained Pro</strong>: cycles and stack per call<strong></strong></summary>
+
+SAM D20 Xplained Pro, Cortex-M0+, at 48 MHz, code in flash. Each cell: encode / decode, then read every field once, in cycles per call: the range of the means over the eight placements, first pass. Two rows differ only where their ranges do not overlap. A message a library does not claim is "–". ⚑: the two passes' means of one placement differ by more than 1 % (both are given).
+
+Cache on:
+
+| Configuration | M1 Reading | M2 Config | M3 Nested | M4 Choice (oneof) | M5 Table (map) | M1b Reading, proto2 | M2b Config, proto2 |
+|---|---|---|---|---|---|---|---|
+| nanopb 0.4.9.3 (C) | 7248–7380 / 10291–10420 | 15818–16016 / 17194–17346 | 11608–11721 / 8954–9046 | 1975–1997 / 3027–3043 | 18889–19125 / 17109–17273 | 3703–3756 / 7976–8037 | 4045–4096 / 5822–5854 |
+| pbview b03fbf6 (Rust) | 1167–1169 / 14229–14246 | 3320–3334 / 12094–12138 | 1516–1531 / 5742–5753 | 623–626 / 1756–1765 | 3195–3215 / 10191–10216 | – | – |
+| MicroPB 0.5.2 (C++23) | 3592–3606 / 8025–8086 | 9072–9131 / 14696–14722 | 5042–5049 / 6215–6251 | 853–868 / 2083–2086 | 7758–7770 / 13706–13816 | – | – |
+| our reference (C), timed in the same images | 956 / 3084 | 2142 / 3960 | 641 / 2688 | 382 / 1804 | 1481 / 5409 | 352 / 2138 | 639 / 2394 |
+
+Cache off:
+
+| Configuration | M1 Reading | M2 Config | M3 Nested | M4 Choice (oneof) | M5 Table (map) | M1b Reading, proto2 | M2b Config, proto2 |
+|---|---|---|---|---|---|---|---|
+| nanopb 0.4.9.3 (C) | 8157 / 11691 | 17918 / 19598 | 13020 / 10149 | 2254 / 3499 | 21392 / 19525 | 4134 / 9032 | 4540 / 6636 |
+| pbview b03fbf6 (Rust) | 1303 / 16130 | 3847 / 13867 | 1723 / 6547 | 737 / 2083 | 3679 / 11643 | – | – |
+| MicroPB 0.5.2 (C++23) | 4041 / 9316 | 10365 / 16888 | 5709 / 7142 | 987 / 2441 | 8799 / 15969 | – | – |
+| our reference (C), timed in the same images | 1189 / 3803 | 2657 / 4812 | 760 / 3270 | 460 / 2239 | 1755 / 6495 | 412 / 2611 | 735 / 2862 |
 
 The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
 
@@ -525,6 +572,19 @@ within its documentation, or our control not caught. The text says the same.
 
 </details>
 
+<details id="sam-d20-xplained-pro-checks" markdown="1">
+<summary><strong>SAM D20 Xplained Pro</strong>: the checks on the board<strong></strong></summary>
+
+| Configuration | The host tests on the board | Guard words | Read check |  |
+|---|---|---|---|---|
+| nanopb 0.4.9.3 (C) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/samd20/pb_nanopb.json) |
+| pbview b03fbf6 (Rust) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/samd20/pb_pbview.json) |
+| MicroPB 0.5.2 (C++23) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/samd20/pb_micropb_cpp.json) |
+| control 1: the length check removed (caught by the read check) | – | – | <span class="v-ok">caught</span>: the read check saw the marker (a read past the input) | [record](../../records/protobuf/samd20/pb_ctl1.json) |
+| control 2: a fifth Point written past Config's storage (caught by the guards) | – | – | <span class="v-ok">caught</span>: 2 guard words broken in the capacity set | [record](../../records/protobuf/samd20/pb_ctl2.json) |
+
+</details>
+
 The encoded size of each message's timed value set, in bytes (the same on every board):
 
 | Configuration | M1 Reading | M2 Config | M3 Nested | M4 Choice (oneof) | M5 Table (map) | M1b Reading, proto2 | M2b Config, proto2 |
@@ -535,6 +595,3 @@ The encoded size of each message's timed value set, in bytes (the same on every 
 
 <!-- /table:protobuf-checks -->
 
-## Not measured yet
-
-- The SAM D20 Xplained Pro.

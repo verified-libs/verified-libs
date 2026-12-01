@@ -75,7 +75,7 @@ The kinds are in the order they were added.
   host tests' cases, guard words around every buffer and a read check,
   with two broken controls that must be caught.
 - **Libraries:** 3, and a reference of ours (not a library).
-- **Boards:** 5.
+- **Boards:** 6.
 - **Results:** [results page](results-protobuf.md)
 - **Method:** [method page](method-protobuf.md)
 - **Comparison page:** [Compare](compare-protobuf.html)
