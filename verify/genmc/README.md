@@ -231,14 +231,108 @@ retries cover that. With 3 retries per operation the runs did not finish in
 
 `run.sh` with this section: all 130 checks as expected (2026-11-12).
 
+## pxq RingBuffer_PackedState 1.7.0, two cores ([`pxq_genmc.h`](pxq_genmc.h))
+pxq `6cd6a76`, the pin in `libs.lock`. Its README ("RTOS tasks and threads")
+counts two host threads as two cores: `Topology::CrossCore<...>`, with a lock
+that excludes the other core on each side that is guarded. That is what is
+modelled here, in the shapes and bounds of the checks above: SPSC push/pop
+([`spsc_cxx.cpp`](spsc_cxx.cpp)), the block and zero-copy calls
+([`block_cxx.cpp`](block_cxx.cpp): `push_n`/`pop_n`,
+`get_contiguous_push_area`/`commit_push` and the pop side, `peek` + `skip`),
+and the locking topologies ([`mpmc_cxx.cpp`](mpmc_cxx.cpp): MPSC, SPMC,
+MPMC, and MPSC with two producer reservations, `reserve(1)`, the slot filled
+outside the lock, `commit`). The lock is the test's own, an exchange spin
+lock with acquire and release.
+
+**What this covers: the atomics build only** (`RB_ATOMIC_INDEX 1`, the
+library's default on hosts and on Thumb-2 cores, M3/M4/M7/M33/M55/M85): there
+the shared indices are atomics, and in the host build of `CrossCore` the
+index loads are acquire and the stores release. On Cortex-M0/M0+/M23 the
+default is the volatile build (`RB_ATOMIC_INDEX 0`), which is outside the
+C/C++ memory model; it is not checked here and stays under the contract check
+([`../contract`](../contract/README.md)).
+
+**The default one-load state read is not explored, only the library's
+two-load thread-analysis mode** (`RB_THREAD_SANITIZER=1`, below).
+
+Settings of the library used here, both its own:
+- `RB_THREAD_SANITIZER=1`, its mode for thread analysis tools: the state word
+  is read as two 16-bit atomic loads instead of one 32-bit load over both
+  fields. GenMC refuses that mixed-size load ("Mixed-size accesses detected"),
+  so the code as built by default cannot be explored; pxq's header notes
+  that such a load is not described by the language standard.
+- `RB_COPY_LOOP_MAX=255`: `push_n`/`pop_n` copy with the element loop, never
+  `memcpy` (GenMC cannot follow `memcpy` with a run-time length; at 3
+  elements hosts use the loop anyway).
+
+**GenMC and signal fences.** pxq orders element accesses against the
+indices with `atomic_signal_fence`, which in C/C++ orders a thread only
+against a signal handler in the same thread. GenMC v0.20.0 takes it as a
+thread fence: [`signal_fence.c`](signal_fence.c), message passing with
+relaxed atomics and signal fences only, passes, and fails (race) without
+them. So every passing check below runs a second time on a copy of the
+header with its two signal fences removed ("without signal fences"), which is
+what they mean between two threads; the results and execution counts are the
+same. The library's one-core topology across two threads (`SPSC<>`) and its
+`Dmb::Off` switch order only by signal fences; on that copy both fail with a
+race, as the standard has it. As is, GenMC passes them (7 118 executions):
+that is the fence reading above, not a result about pxq. pxq's README does
+not offer `SPSC<>` for two threads or cores (`CrossCore` is its documented
+form there), and `Dmb::Off` is for cores whose accesses stay in order: these
+two are controls of the check, not results about the library.
+
+Controls, as for the other libraries: copies of the header with every
+release, or every acquire, made relaxed; a lock that does not lock; the
+probes show full and empty (and partial blocks) were reached. For MPMC both
+sides take the one lock, which orders every access; there the library's
+release/acquire cannot be missed, so it has no release/acquire controls and
+no second run (with the controls, they passed: 86 994 and 236 034 executions).
+
+| Run (2026-12-01), pxq 1.7.0 `6cd6a76` | Result | Executions | Without signal fences | release → relaxed | acquire → relaxed | Lock that does not lock | Probes |
+|---|---|---|---|---|---|---|---|
+| `CrossCore<SPSC<>>` push/pop | **pass** | 7 118 | pass, 7 118 | fail: race | fail: race | – | – |
+| `push_n`/`pop_n`, N = 7, 6 calls | **pass** | 13 448 | pass, 13 448 | fail: race | fail: race | – | full, partial write, empty, partial read reached |
+| zero-copy areas, N = 7, 6 calls | **pass** | 8 988 | pass, 8 988 | fail: race | fail: race | – | all four reached |
+| `peek` + `skip(1)` | **pass** | 10 294 | pass, 10 294 | fail: race | fail: race | – | – |
+| MPSC, 2 producers + 1 consumer, K = 2 | **pass** | 86 994 | pass, 86 994 | fail: race | fail: race | fail: unordered writes | full / empty reached |
+| SPMC, 1 producer + 2 consumers, K = 4 | **pass** | 236 034 | pass, 236 034 | fail: race | fail: race | fail (assertion) | full / empty reached |
+| MPMC, 2 producers + 1 consumer, K = 2 | **pass** | 86 994 | – | – | – | fail: unordered writes | full / empty reached |
+| MPMC, 1 producer + 2 consumers, K = 4 | **pass** | 236 034 | – | – | – | fail (assertion) | full / empty reached |
+| MPSC with 2 reservations, 2 producers + 1 consumer, K = 2, Size 4 | **pass** | 102 942 | pass, 102 942 | fail: race | fail: race | fail: unordered writes | full / empty and two reservations open reached |
+
+The one-core controls on the copy without signal fences: `SPSC<>` across two
+threads and `CrossCore<SPSC<>, Dmb::Off>` both fail with a race (controls of
+the check: pxq does not offer either for two threads). "Unordered
+writes": the two producers write the same location with nothing ordering
+them; GenMC reports it and, under its in-place revisiting, treats it as an
+error.
+
+`run.sh` with this section: all 194 checks as expected (2026-12-01, about 35
+minutes; the pxq section 58 of them).
+
+Test-only adaptations, none of which changes the code under test:
+- `_GLIBCXX_ATOMIC` is defined before the include: pxq includes `<atomic>`
+  without using it (its comment: kept for code that relied on it), and in
+  C++20 libstdc++'s `<atomic>` does not compile against GenMC's `pthread.h`.
+- The test files' macro `N` is set aside around the include (the header
+  uses `N` as a template parameter name).
+- The queue is `constinit` static, as the README asks of a `CrossCore`
+  object.
+- Zero-copy: `commit_push`/`commit_pop` only when the area was not empty.
+  Committing 0 is allowed, but each such call adds two loads and a store per
+  try, and the check did not finish in 30 minutes.
+- Capacity: SPSC and blocks Size 4 (3 slots, as lwrb); MPSC, SPMC and MPMC
+  Size 2 (1 slot, as ETL above); reservations Size 4, so both producers can
+  hold one at a time (a probe shows it was reached).
+
 ## Not covered yet
 (The one-core contract of the libraries below is checked instead by
 [`../contract`](../contract/README.md) since 2026-11-15: every instruction
 point, every start state of a small buffer, linearisability.)
-- **pxq RingBuffer_PackedState** up to 1.5.0 uses `volatile` instead of C/C++
-  atomics (from 1.6.0 that is so on Cortex-M0/M0+/M23 only; on Thumb-2 and on
-  hosts its shared indices are relaxed atomics, by pxq's change log).
-  Its stated contract is ISR ↔ main loop on one Cortex-M core. Under the
+- **pxq RingBuffer_PackedState** in its volatile build: up to 1.5.0 always,
+  from 1.6.0 on Cortex-M0/M0+/M23 by default (`RB_ATOMIC_INDEX 0`). Its
+  atomics build (hosts and Thumb-2) is checked above, as two cores. The
+  stated contract of the one-core topologies is ISR ↔ main loop on one core. Under the
   C/C++ memory model any concurrent non-atomic access is a data race, so
   GenMC would flag it regardless of whether it is correct for that
   contract. Checking it fairly needs a model of the contract (preemption on

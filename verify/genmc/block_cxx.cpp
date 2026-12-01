@@ -13,6 +13,12 @@
  *   ETL_FRONT        consumer: front(value) (checked peek), then pop()
  *   ETL_FRONT_REF    consumer: !empty(), then the reference front() (unchecked,
  *                    in place), then pop()
+ *   PXQ_N            pxq push_n / pop_n
+ *   PXQ_ZC           pxq zero-copy: get_contiguous_push_area, write in place,
+ *                    commit_push; get_contiguous_pop_area, read in place,
+ *                    commit_pop
+ *   PXQ_PEEK         pxq consumer: peek(value), then skip(1)
+ *   (pxq: Topology::CrossCore<SPSC<>>, settings in pxq_genmc.h)
  */
 #include <assert.h>
 #include <pthread.h>
@@ -32,7 +38,7 @@
 /* Single-element consumers need one call per byte. run.sh rejects a pass
  * with 0 complete executions (bound too tight, nothing checked). */
 #ifndef MAXCALLS
-#if defined(LIB_JNK0LE_PEEK) || defined(LIB_ETL_FRONT) || defined(LIB_ETL_FRONT_REF)
+#if defined(LIB_JNK0LE_PEEK) || defined(LIB_ETL_FRONT) || defined(LIB_ETL_FRONT_REF) || defined(LIB_PXQ_PEEK)
 #define MAXCALLS (N + 1)
 #else
 #define MAXCALLS 4
@@ -124,8 +130,40 @@ static size_t q_read(uint8_t *dst, size_t n)
     if (k > n) k = n;
     return (k && q->Read(dst, k)) ? k : 0;
 }
+#elif defined(LIB_PXQ_N) || defined(LIB_PXQ_ZC) || defined(LIB_PXQ_PEEK)
+/* pxq RingBuffer_PackedState, Size CAP (CAP - 1 = 3 usable slots) */
+#include "pxq_genmc.h"
+constinit static RingBuffer_PackedState<uint8_t, CAP, PxqTopo> q;
+static void q_init() {}
+#if defined(LIB_PXQ_N)
+static size_t q_write(const uint8_t *src, size_t n) { return q.push_n(src, n); }
+static size_t q_read(uint8_t *dst, size_t n) { return q.pop_n(dst, n); }
+#elif defined(LIB_PXQ_ZC)
+static size_t q_write(const uint8_t *src, size_t n)
+{
+    auto a = q.get_contiguous_push_area(n);
+    for (size_t i = 0; i < a.count; i++) a.ptr[i] = src[i];
+    if (a.count) q.commit_push(a.count);
+    return a.count;
+}
+static size_t q_read(uint8_t *dst, size_t n)
+{
+    auto a = q.get_contiguous_pop_area(n);
+    for (size_t i = 0; i < a.count; i++) dst[i] = a.ptr[i];
+    if (a.count) q.commit_pop(a.count);
+    return a.count;
+}
 #else
-#error "define LIB_JNK0LE_BUFF, LIB_JNK0LE_PEEK, LIB_POLYCRATIA_N, LIB_ETL_FRONT, LIB_ETL_FRONT_REF or LIB_LOCKFREE_BULK"
+static size_t q_write(const uint8_t *src, size_t) { return q.push(src[0]) ? 1 : 0; }
+static size_t q_read(uint8_t *dst, size_t)
+{
+    if (!q.peek(dst[0])) return 0;
+    q.skip(1);
+    return 1;
+}
+#endif
+#else
+#error "define LIB_JNK0LE_BUFF, LIB_JNK0LE_PEEK, LIB_POLYCRATIA_N, LIB_ETL_FRONT, LIB_ETL_FRONT_REF, LIB_LOCKFREE_BULK, LIB_PXQ_N, LIB_PXQ_ZC or LIB_PXQ_PEEK"
 #endif
 
 #include "block_probe.h"

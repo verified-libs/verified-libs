@@ -199,7 +199,10 @@ Libraries that promise lock-free concurrency with C11 or C++ atomics are
 checked with GenMC under the RC11 memory model, for all interleavings of a
 producer and a consumer thread. Every pass comes with mutants (a release or
 acquire weakened to relaxed) that must fail, and with reachability probes
-that show the full and empty states were explored.
+that show the full and empty states were explored. pxq is checked as two
+cores, in its atomics build (Thumb-2, hosts) and in its thread-analysis read
+mode; the volatile build on M0/M0+/M23 stays under the one-core contract
+check ([change log](#log-2026-12-01-genmc-pxq)).
 
 ## One-core contract check
 
@@ -278,6 +281,16 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-01-genmc-pxq"></span>**2026-12-01, pxq in the model
+  check.** pxq 1.7.0 is model-checked with GenMC in its atomics build
+  (Thumb-2, hosts), as two cores (`Topology::CrossCore`, the form its
+  documentation gives for two threads): SPSC, the block and zero-copy calls,
+  MPSC, SPMC, MPMC and reservations pass, with controls that fail. It runs in
+  the library's thread-analysis read mode (two 16-bit loads), because GenMC
+  cannot explore the default one-load read. GenMC takes a signal fence as a
+  thread fence, so each pass is repeated on a copy without them, with the
+  same result. The volatile build on M0/M0+/M23 stays under the one-core
+  contract check. No number changes; the GenMC column has a pxq entry.
 - <span id="log-2026-11-29-pxq"></span>**2026-11-29, pxq 1.7.0.**
     - pxq is pinned at v1.7.0. Its benchmark configurations whose images
       changed were measured again on the boards where they changed (the

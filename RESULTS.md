@@ -172,10 +172,10 @@ code size and placement ranges.
 </details>
 
 <details id="model-checking-genmc-c11-memory-model" markdown="1">
-<summary><strong>Model checking</strong> (GenMC, C11 memory model): 10 libraries pass; pxq is checked by the one-core contract check instead</summary>
+<summary><strong>Model checking</strong> (GenMC, C11 memory model): 11 libraries pass, pxq in its atomics build only</summary>
 
-2026-11-08, single-byte push/pop between two threads; "+ block": the block
-and zero-copy APIs pass too.
+2026-11-08 (pxq 2026-12-01), single-byte push/pop between two threads;
+"+ block": the block and zero-copy APIs pass too.
 
 | Library | Result |
 |---|---|
@@ -189,7 +189,7 @@ and zero-copy APIs pass too.
 | QuantumLeaps LFRB | **pass (7118)** |
 | rigtorp SPSCQueue | **pass (5096)** |
 | rt-spsc | **pass (6132)** |
-| pxq RingBuffer_PackedState ⚠ | not applicable [N1]; see the contract check below |
+| pxq RingBuffer_PackedState ⚠ | **pass (7118) + block** [N1]: atomics build (Thumb-2, hosts), in its thread-analysis read mode; the volatile build on M0/M0+/M23 stays under the one-core contract check below. As two cores (`CrossCore`); its MPSC, SPMC, MPMC and reservations pass too |
 
 Libraries without atomics (they rely on a single-core contract, such as
 masking interrupts) cannot be judged by the plain C11 check; they are
@@ -227,7 +227,11 @@ configuration: the contract-check column of the
   it is checked against its contract (the one-core contract check), not with
   the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on
   Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on
-  Cortex-M0/M0+/M23 only (pxq's change log).
+  Cortex-M0/M0+/M23 only (pxq's change log). Since 2026-12-01 the atomics
+  build of 1.7.0 is model-checked with GenMC as two cores, in the library's
+  thread-analysis read mode (two 16-bit loads; GenMC cannot explore the
+  default one-load read); the volatile build stays under the one-core
+  contract check ([GenMC](verify/genmc/README.md)).
 - **[N2]** AndersKaloer uses plain variables; this build happens to keep a safe store
   order, which the language does not guarantee. Its queue function overwrites
   when full; the adapter checks for space first.
@@ -421,10 +425,10 @@ library configurations' block numbers move by more than 5 %:
   NuttX circbuf and bbqueue have such an API. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
-  its documentation asks for showed 0 errors in the ISR stress test. The ten
-  atomics-based libraries checked with GenMC pass under the C11 memory model
-  (diffstorm after its fix), so they are also correct between two cores
-  within the test's bounds.
+  its documentation asks for showed 0 errors in the ISR stress test. The
+  eleven atomics-based libraries checked with GenMC pass under the C11 memory
+  model (diffstorm after its fix; pxq in its atomics build only), so they are
+  also correct between two cores within the test's bounds.
   The diffstorm defects were found by GenMC and a targeted reproducer, not
   by SPSC stress testing, and reported to the maintainer on 2026-11-08.
 

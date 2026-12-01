@@ -23,6 +23,13 @@
  * -DLIB_LOCKFREE_MPMC: DNedic lockfree::mpmc::Queue (lock-free: CAS on the
  * counters, a sequence count per slot). Controls: release -> relaxed and
  * acquire -> relaxed copies of its queue_impl.hpp (run.sh); they must fail.
+ *
+ * -DLIB_PXQ_MP: pxq RingBuffer_PackedState, Size CAP (CAP - 1 usable slots),
+ * as two cores (CrossCore) with a lock that excludes the other thread; the
+ * topology with -DPXQ_MPSC, -DPXQ_SPMC, -DPXQ_MPMC or -DPXQ_RESERVE (producers
+ * push through reserve(1) + commit()), see pxq_genmc.h. Controls: a lock that
+ * does not lock (-DPXQ_NOLOCK), and release -> relaxed / acquire -> relaxed
+ * copies of the library (run.sh); they must fail.
  */
 #include <assert.h>
 #include <pthread.h>
@@ -75,8 +82,34 @@ static Q *q;
 static void q_init() { q = new (q_mem) Q(); }
 static bool q_push_lib(uint8_t v) { return q->Push(v); }
 static bool q_pop_lib(uint8_t *v) { return q->Pop(*v); }
+#elif defined(LIB_PXQ_MP)
+#include "pxq_genmc.h"
+constinit static RingBuffer_PackedState<uint8_t, CAP, PxqTopo> q_obj;
+static void q_init() {}
+#if defined(PXQ_RESERVE)
+#ifdef PROBE_TWO_OPEN
+static int open_res;   /* reservations open now (test only) */
+#endif
+static bool q_push_lib(uint8_t v)
+{
+    auto r = q_obj.reserve(1);
+    if (!r.count) return false;
+#ifdef PROBE_TWO_OPEN
+    assert(__atomic_add_fetch(&open_res, 1, __ATOMIC_RELAXED) < 2);   /* fails if reached */
+#endif
+    r.ptr[0] = v;          /* filled outside the lock, as the README shows */
+#ifdef PROBE_TWO_OPEN
+    __atomic_sub_fetch(&open_res, 1, __ATOMIC_RELAXED);
+#endif
+    q_obj.commit(r);
+    return true;
+}
 #else
-#error "define LIB_ETL_MPMC or LIB_LOCKFREE_MPMC"
+static bool q_push_lib(uint8_t v) { return q_obj.push(v); }
+#endif
+static bool q_pop_lib(uint8_t *v) { return q_obj.pop(*v); }
+#else
+#error "define LIB_ETL_MPMC, LIB_LOCKFREE_MPMC or LIB_PXQ_MP"
 #endif
 
 static bool q_push(uint8_t v)

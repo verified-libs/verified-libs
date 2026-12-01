@@ -120,8 +120,17 @@ alignas(lockfree::spsc::RingBuf<uint8_t, CAP>) static unsigned char q_mem[sizeof
 static void q_init() { q = new (q_mem) lockfree::spsc::RingBuf<uint8_t, CAP>(); }
 static bool q_push(uint8_t v) { return q->Write(&v, 1); }
 static bool q_pop(uint8_t *v) { return q->Read(v, 1); }
+#elif defined(LIB_PXQ)
+/* pxq RingBuffer_PackedState: Size CAP, so CAP - 1 = 3 usable slots (as lwrb);
+ * topology and settings in pxq_genmc.h. constinit: CrossCore needs an object
+ * without start-up code, as the README asks. */
+#include "pxq_genmc.h"
+constinit static RingBuffer_PackedState<uint8_t, CAP, PxqTopo> q;
+static void q_init() {}
+static bool q_push(uint8_t v) { return q.push(v); }
+static bool q_pop(uint8_t *v) { return q.pop(*v); }
 #else
-#error "define one of LIB_JNK0LE, LIB_RIGTORP, LIB_ETL, LIB_POLYCRATIA, LIB_RTSPSC, LIB_LOCKFREE"
+#error "define one of LIB_JNK0LE, LIB_RIGTORP, LIB_ETL, LIB_POLYCRATIA, LIB_RTSPSC, LIB_LOCKFREE, LIB_PXQ"
 #endif
 
 static void *producer(void *)
