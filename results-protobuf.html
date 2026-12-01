@@ -1,0 +1,2157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Results for Protocol Buffers encoders and decoders without a heap on five microcontroller boards: flash, RAM and stack, the cycles of encode and of decode per message, cache on and off, and the checks on the board, each with its record.">
+<link rel="canonical" href="https://verified-libs.org/results-protobuf.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Results: Protocol Buffers encoders and decoders - verified-libs">
+<meta property="og:description" content="Results for Protocol Buffers encoders and decoders without a heap on five microcontroller boards: flash, RAM and stack, the cycles of encode and of decode per message, cache on and off, and the checks on the board, each with its record.">
+<meta property="og:url" content="https://verified-libs.org/results-protobuf.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Results: Protocol Buffers encoders and decoders - verified-libs</title><style>
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e;--ok-bg:#1d7a3a;--ok-fg:#fff;--note-bg:#f0b020;--note-fg:#1d1d1b;--bad-bg:#b3261e;--bad-fg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f;--ok-bg:#45b86a;--ok-fg:#0e0e0d;--note-bg:#f2b84b;--note-fg:#0e0e0d;--bad-bg:#f06b60;--bad-fg:#0e0e0d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
+nav{display:flex;gap:20px;align-items:baseline;padding:14px 16px;flex-wrap:wrap}
+nav .brand{font-weight:650;margin-right:auto;color:var(--fg)}nav a{color:var(--mute);text-decoration:none}
+nav a.on,nav a:hover{color:var(--acc)}main{padding:24px 16px 64px}
+h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:4px}
+a{color:var(--acc)}code{background:var(--code);padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);padding:12px;overflow-x:auto;border-radius:6px}pre code{padding:0}
+.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;white-space:nowrap}footer{max-width:1060px;margin:0 auto;padding:24px 16px;color:var(--mute);
+font-size:.85rem;border-top:1px solid var(--line)}
+form.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:1rem 0}
+form.cmp fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0;min-width:0}
+form.cmp legend{font-weight:600;padding:0 4px}form.cmp label{display:block;margin:4px 0}
+form.cmp label.w{display:grid;grid-template-columns:minmax(0,11rem) minmax(60px,1fr) 2ch;gap:8px;align-items:center}
+form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code);border:1px solid var(--line);
+border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
+form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
+form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
+table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
+form.cmp [hidden]{display:none}
+.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 6px}.tw.wide td:first-child{max-width:11rem}.tw.wide table.cmp th{min-width:3rem}table.cmp td.cap{max-width:7rem}table.cmp td.doc{max-width:10rem}
+table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
+.sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.sortb:hover,.sortb:focus-visible{color:var(--acc)}.sub{color:var(--mute);font-size:.82rem;font-weight:400}
+.tag{color:var(--mute);font-size:.82rem}.tag a{color:inherit}.warn{color:var(--bad)}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
+.v-ok,.v-note,.v-bad{display:inline-block;padding:0 6px;border-radius:9px;font-weight:650;font-size:.88em;line-height:1.5;white-space:nowrap}
+.v-ok{background:var(--ok-bg);color:var(--ok-fg)}.v-note{background:var(--note-bg);color:var(--note-fg)}.v-bad{background:var(--bad-bg);color:var(--bad-fg)}
+tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:600}
+main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
+main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
+main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
+div.kindch>span[id]{position:absolute}
+div.kindch label{font-size:1.25rem;font-weight:650}
+div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;background:var(--code);
+border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
+div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
+div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
+.onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
+</style></head>
+<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html#protobuf" data-nav="kinds" class=on>Results</a><a href="compare-protobuf.html" data-nav="compare">Compare</a><a href="method-protobuf.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></nav></header>
+<main><h1 id="results-protocol-buffers-encoders-and-decoders">Results: Protocol Buffers encoders and decoders</h1>
+<p>The results of one of the kinds of library (<a href="kinds.html">all kinds</a>).</p>
+<p>Libraries that encode and decode Protocol Buffers messages without a heap, on five boards: the flash and RAM each
+takes, the stack of each call, and the cycles of an encode and of a decode followed by a read of every field, for five
+messages a device would use. On each board every call's result is checked, the cases of the host tests are run again
+and must give the host's verdicts, guard words around every buffer must stay whole, and a decoder must not read past its
+input. Every number comes from a record. The same rows by board, message and cache, with your own weights:</p>
+<p><strong><a href="compare-protobuf.html">Compare them →</a></strong></p>
+<p>There is no ranking of ours. Each part below opens with a click.</p>
+<details id="what-was-tested">
+<summary><strong>What was tested</strong>: the messages, the operations, the checks</summary>
+<p>Five messages, the same <code>.proto</code> files for every library
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/schema/vl.proto"><code>kinds/protobuf/schema</code></a>), with the same sizes for all: strings and bytes 32,
+repeated scalars 16, repeated messages 4, map entries 8.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 Reading</td>
+<td>scalars of every wire type: <code>int32</code> (negative), <code>sint32</code>, <code>uint64</code>, <code>fixed32</code>, <code>float</code>, <code>double</code>, <code>bool</code>, an enum</td>
+</tr>
+<tr>
+<td>M2 Config</td>
+<td>a string and bytes, a repeated packed scalar, a repeated message</td>
+</tr>
+<tr>
+<td>M3 Nested</td>
+<td>a message three levels deep</td>
+</tr>
+<tr>
+<td>M4 Choice</td>
+<td>a <code>oneof</code> of a scalar, a string and a message</td>
+</tr>
+<tr>
+<td>M5 Table</td>
+<td>a <code>map&lt;uint32, string&gt;</code></td>
+</tr>
+<tr>
+<td>M1b, M2b</td>
+<td>M1 and M2 in proto2 (required fields, defaults), for the libraries that claim proto2</td>
+</tr>
+</tbody>
+</table></div>
+<p>A library runs only the messages its documentation claims, and is never compared on one it does not claim.</p>
+<p>Two operations, each timed 256 times per message, the cache off and on, at eight placements of the code, two passes:
+<strong>encode</strong>, from the library's own form already filled; and <strong>decode, then read every field once</strong>, one timed call, as
+a view or lazy library does its work when its fields are read. Our reference, a plain C codec with every length
+checked, is timed in the same images.</p>
+<p>On every board, in the same images: every timed call's result checked; the host tests' cases run again
+(130 cases: valid messages, what every parser must accept, malformed input, input past a capacity), which must give
+the host's verdict for each case; guard words around every buffer and message structure, checked after every call;
+and a read check, an input whose last length runs past its end into a marker. Two controls, each a build of our
+reference with one fault, must be caught. How: <a href="method-protobuf.html">method</a>.</p>
+</details>
+<details id="the-libraries">
+<summary><strong>The libraries</strong>: versions, licences, what they claim</summary>
+<!-- table:protobuf-libs -->
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Language</th>
+<th>Licence</th>
+<th>Name and version, commit</th>
+<th>Messages it claims</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/nanopb/nanopb">nanopb</a></td>
+<td>C</td>
+<td>Zlib</td>
+<td>nanopb 0.4.9.3 (C), <code>93550bb52a62</code></td>
+<td>M1 to M5, proto2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/fughilli/pbview">pbview</a></td>
+<td>Rust</td>
+<td>Apache-2.0 OR MIT</td>
+<td>pbview b03fbf6 (Rust), <code>b03fbf6615e8</code></td>
+<td>M1 to M5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/P-i-N/micropb">MicroPB</a></td>
+<td>C++</td>
+<td>BSD-3-Clause</td>
+<td>MicroPB 0.5.2 (C++23), <code>865a035673c0</code></td>
+<td>M1 to M5</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:protobuf-libs -->
+<p>The commits are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/libs.lock"><code>kinds/protobuf/libs.lock</code></a>; our adapters, the options for the
+set's sizes and how each generator is run are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/README.md"><code>kinds/protobuf</code></a>.</p>
+</details>
+<h2 id="flash-and-ram">Flash and RAM</h2>
+<p>The bytes a configuration adds to the board's image, read from that image: flash with the library, its generated
+code, ours (the adapter, and for a header-only C++ library its templates as instantiated there, one number), the Rust
+core and the toolchain's libraries apart where the objects allow it; static RAM with the message structures.</p>
+<!-- table:protobuf-sizes -->
+
+<details id="nrf5340-dk-bytes">
+<summary><strong>nRF5340 DK</strong>: flash and RAM<strong></strong></summary>
+<p>nRF5340 DK, application (Cortex-M33), at 64 MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; the bytes are the configuration's own in its image, against a null image whose codec does nothing.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Licence</th>
+<th>Flash (bytes)</th>
+<th>Of which</th>
+<th>Static RAM (bytes)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>Zlib</td>
+<td>8990</td>
+<td>library 7056, generated 570, ours 1364</td>
+<td>808</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>Apache-2.0 OR MIT</td>
+<td>18753</td>
+<td>library 6922, our crate with its generated code 8241, ours 148, Rust core 3442</td>
+<td>376</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>BSD-3-Clause</td>
+<td>9336</td>
+<td>ours 9336</td>
+<td>640</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_micropb_cpp.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="raspberry-pi-pico-2-h-bytes">
+<summary><strong>Raspberry Pi Pico 2 H</strong>: flash and RAM<strong></strong></summary>
+<p>Raspberry Pi Pico 2 H, RP2350 core 0 (Cortex-M33), at 150 MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; the bytes are the configuration's own in its image, against a null image whose codec does nothing.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Licence</th>
+<th>Flash (bytes)</th>
+<th>Of which</th>
+<th>Static RAM (bytes)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>Zlib</td>
+<td>8990</td>
+<td>library 7056, generated 570, ours 1364</td>
+<td>808</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>Apache-2.0 OR MIT</td>
+<td>18753</td>
+<td>library 6922, our crate with its generated code 8241, ours 148, Rust core 3442</td>
+<td>376</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>BSD-3-Clause</td>
+<td>9336</td>
+<td>ours 9336</td>
+<td>640</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_micropb_cpp.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g474re-bytes">
+<summary><strong>NUCLEO-G474RE</strong>: flash and RAM<strong></strong></summary>
+<p>NUCLEO-G474RE, Cortex-M4F, at 170 MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; the bytes are the configuration's own in its image, against a null image whose codec does nothing.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Licence</th>
+<th>Flash (bytes)</th>
+<th>Of which</th>
+<th>Static RAM (bytes)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>Zlib</td>
+<td>8990</td>
+<td>library 7056, generated 570, ours 1364</td>
+<td>808</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>Apache-2.0 OR MIT</td>
+<td>18725</td>
+<td>library 6922, our crate with its generated code 8241, ours 148, Rust core 3414</td>
+<td>376</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>BSD-3-Clause</td>
+<td>9272</td>
+<td>ours 9272</td>
+<td>640</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_micropb_cpp.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-h723zg-bytes">
+<summary><strong>NUCLEO-H723ZG</strong>: flash and RAM<strong></strong></summary>
+<p>NUCLEO-H723ZG, Cortex-M7, at 520 MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; the bytes are the configuration's own in its image, against a null image whose codec does nothing.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Licence</th>
+<th>Flash (bytes)</th>
+<th>Of which</th>
+<th>Static RAM (bytes)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>Zlib</td>
+<td>8846</td>
+<td>library 6920, generated 570, ours 1356</td>
+<td>808</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>Apache-2.0 OR MIT</td>
+<td>18791</td>
+<td>library 6798, our crate with its generated code 8435, ours 144, Rust core 3414</td>
+<td>376</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>BSD-3-Clause</td>
+<td>9056</td>
+<td>ours 9056</td>
+<td>640</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_micropb_cpp.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g0b1re-bytes">
+<summary><strong>NUCLEO-G0B1RE</strong>: flash and RAM<strong></strong></summary>
+<p>NUCLEO-G0B1RE, Cortex-M0+, at 64 MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; the bytes are the configuration's own in its image, against a null image whose codec does nothing.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Licence</th>
+<th>Flash (bytes)</th>
+<th>Of which</th>
+<th>Static RAM (bytes)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>Zlib</td>
+<td>9498</td>
+<td>library 7516, generated 570, ours 1412</td>
+<td>808</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>Apache-2.0 OR MIT</td>
+<td>18869</td>
+<td>library 7004, our crate with its generated code 8041, ours 136, Rust core 3688</td>
+<td>376</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>BSD-3-Clause</td>
+<td>10128</td>
+<td>ours 10128</td>
+<td>640</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_micropb_cpp.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<!-- /table:protobuf-sizes -->
+
+<h2 id="cycles-and-stack-per-call">Cycles and stack per call</h2>
+<!-- table:protobuf-cycles -->
+
+<details id="nrf5340-dk-cycles">
+<summary><strong>nRF5340 DK</strong>: cycles and stack per call<strong></strong></summary>
+<p>nRF5340 DK, application (Cortex-M33), at 64 MHz, code in flash. Each cell: encode / decode, then read every field once, in cycles per call: the range of the means over the eight placements, first pass. Two rows differ only where their ranges do not overlap. A message a library does not claim is "–". ⚑: the two passes' means of one placement differ by more than 1 % (both are given).</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>5931–5966 / 8487–8578</td>
+<td>13230–13343 / 13593–13753</td>
+<td>9936–10043 / 7405–7485</td>
+<td>1700–1724 / 2472–2527</td>
+<td>16168–16383 / 14067–14181</td>
+<td>3171–3225 / 6638–6719</td>
+<td>3504–3528 / 4776–4822</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1087–1103 / 13143–13163</td>
+<td>3015–3066 / 10908–10938</td>
+<td>1263–1283 / 5426–5464</td>
+<td>469–475 / 1627–1642</td>
+<td>2674–2699 / 9929–9957</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>2035–2038 / 4547–4559</td>
+<td>5167–5172 / 8893–8909</td>
+<td>3470–3482 / 4001–4015</td>
+<td>702–705 / 1452–1460</td>
+<td>5502–5519 / 9758–9816</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>576 / 1493</td>
+<td>1968 / 2222</td>
+<td>493 / 1437</td>
+<td>388 / 1036</td>
+<td>1304 / 2804</td>
+<td>251 / 1009</td>
+<td>546 / 1459</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>11069–11774 / 16016–16732</td>
+<td>24315–25433 / 25766–27276</td>
+<td>18032–18857 / 13813–14510</td>
+<td>3160–3219 / 4686–4909</td>
+<td>29225–30676 / 25859–26816</td>
+<td>5634–5887 / 12085–12676</td>
+<td>6367–6581 / 8849–9281</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1733–1766 / 20622–20991</td>
+<td>5145–5316 / 17155–17709</td>
+<td>2307–2353 / 8493–8710</td>
+<td>990–1012 / 2901–2945</td>
+<td>5039–5160 / 15559–15944</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>3687–3778 / 10181–10862</td>
+<td>10318–10596 / 19404–20094</td>
+<td>6399–6563 / 8314–8607</td>
+<td>1549–1623 / 3153–3300</td>
+<td>10362–10542 / 18670–19255</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>1570 / 3559</td>
+<td>3757 / 4968</td>
+<td>1073 / 3049</td>
+<td>702 / 2121</td>
+<td>2580 / 5989</td>
+<td>600 / 2321</td>
+<td>993 / 2914</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>208 / 296</td>
+<td>408 / 448</td>
+<td>496 / 640</td>
+<td>208 / 296</td>
+<td>408 / 448</td>
+<td>208 / 352</td>
+<td>232 / 344</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>148 / 228</td>
+<td>188 / 284</td>
+<td>132 / 356</td>
+<td>132 / 284</td>
+<td>132 / 228</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>196 / 308</td>
+<td>404 / 628</td>
+<td>524 / 660</td>
+<td>252 / 308</td>
+<td>460 / 956</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C)</td>
+<td>44 / 140</td>
+<td>76 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>20 / 140</td>
+<td>76 / 160</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="raspberry-pi-pico-2-h-cycles">
+<summary><strong>Raspberry Pi Pico 2 H</strong>: cycles and stack per call<strong></strong></summary>
+<p>Raspberry Pi Pico 2 H, RP2350 core 0 (Cortex-M33), at 150 MHz, code in flash. Each cell: encode / decode, then read every field once, in cycles per call: the range of the means over the eight placements, first pass. Two rows differ only where their ranges do not overlap. A message a library does not claim is "–". ⚑: the two passes' means of one placement differ by more than 1 % (both are given).</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>3760–3775 / 5336–5366</td>
+<td>8210–8215 / 8609–8620</td>
+<td>6008–6012 / 4559–4563</td>
+<td>1032–1040 / 1557–1563</td>
+<td>9899–9934 / 8596–8634</td>
+<td>1905–2908 / 4066–6218</td>
+<td>2796–4139 ⚑ (placement 0: pass 1 2921.4, pass 2 2959.9) / 3826–5495 ⚑ (placement 16: pass 1 4936.8, pass 2 4886.2)</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>663–666 / 7652–7659</td>
+<td>2250–2315 / 6578–6593</td>
+<td>800–804 / 3196–3201</td>
+<td>328–330 / 1069–1070</td>
+<td>1673–1679 / 5755–5760</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>1290–1292 / 3367–3386</td>
+<td>3381–3391 / 6117–6131</td>
+<td>2115–2119 / 2747–2766</td>
+<td>456–464 / 1037–1306</td>
+<td>3382–3389 / 6306–6537</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>549 / 1357–1360</td>
+<td>1431–1432 / 1884–1891</td>
+<td>402–406 / 1199–1203</td>
+<td>260–261 / 829–832</td>
+<td>981 / 2290–2293</td>
+<td>208–213 / 919–922</td>
+<td>353–355 / 1107–1109</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>104958–105019 / 148799–149065</td>
+<td>224510–224747 / 238215–238446</td>
+<td>165890–166194 / 127220–127435</td>
+<td>28981–29123 / 44599–44737</td>
+<td>268457–268822 / 233998–234595</td>
+<td>51684–51826 / 110126–110333</td>
+<td>57865–57996 / 81478–81692</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>14054–14127 / 164009–164165</td>
+<td>43132–43544 / 137808–137946</td>
+<td>19940–20146 / 67329–67469</td>
+<td>9126–9194 / 25155–25295</td>
+<td>44314–44602 / 123329–123539</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>33771–33841 / 109582–110286</td>
+<td>98815–99627 / 193959–195051</td>
+<td>59584–60636 / 83887–84579</td>
+<td>15328–15960 / 32095–32266</td>
+<td>95581–97314 / 177002–177613</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>15737 / 36214</td>
+<td>35312 / 47847</td>
+<td>10389 / 28569</td>
+<td>6575 / 19832</td>
+<td>25148 / 55756</td>
+<td>5924 / 23384</td>
+<td>9193 / 26326</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>208 / 296</td>
+<td>408 / 448</td>
+<td>496 / 640</td>
+<td>208 / 296</td>
+<td>408 / 448</td>
+<td>208 / 352</td>
+<td>232 / 344</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>148 / 228</td>
+<td>188 / 284</td>
+<td>132 / 356</td>
+<td>132 / 284</td>
+<td>132 / 228</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>196 / 308</td>
+<td>404 / 628</td>
+<td>524 / 660</td>
+<td>252 / 308</td>
+<td>460 / 956</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C)</td>
+<td>44 / 140</td>
+<td>76 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>20 / 140</td>
+<td>76 / 160</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g474re-cycles">
+<summary><strong>NUCLEO-G474RE</strong>: cycles and stack per call<strong></strong></summary>
+<p>NUCLEO-G474RE, Cortex-M4F, at 170 MHz, code in flash. Each cell: encode / decode, then read every field once, in cycles per call: the range of the means over the eight placements, first pass. Two rows differ only where their ranges do not overlap. A message a library does not claim is "–". ⚑: the two passes' means of one placement differ by more than 1 % (both are given).</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>7259–7380 / 8799–9037</td>
+<td>14342–14558 / 14048–14185</td>
+<td>11232–11434 / 7689–7857</td>
+<td>1734–1800 / 2634–2679</td>
+<td>18202–18699 / 14965–15186</td>
+<td>3398–3438 / 7162–7352</td>
+<td>3392–3493 / 4876–4988</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1202–1212 / 10784–10819</td>
+<td>2812–2910 / 9520–9555</td>
+<td>1447–1521 / 5158–5212</td>
+<td>657–659 / 1937–1951</td>
+<td>3068–3178 / 8899–9013</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>1870–1904 / 4702–5120</td>
+<td>4805–4954 / 10200–10370</td>
+<td>3515–3767 / 4973–5339</td>
+<td>763–793 / 1893–1905</td>
+<td>5838–6001 / 11352–11574</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>883 / 2009</td>
+<td>2023 / 2715</td>
+<td>712 / 1955</td>
+<td>352 / 1255</td>
+<td>1436 / 3811</td>
+<td>362 / 1431</td>
+<td>571 / 1685</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>9168–9431 / 13246–13312</td>
+<td>19986–20096 / 21459–21484</td>
+<td>14539–14743 / 11195–11312</td>
+<td>2459–2569 / 3775–3840</td>
+<td>23788–24463 / 21046–21127</td>
+<td>4569–4608 / 10008–10028</td>
+<td>5056–5110 / 7219–7253</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1375–1379 / 16918–16924</td>
+<td>4089–4182 / 14180–14488</td>
+<td>1879–1882 / 6919–6996</td>
+<td>839–841 / 2448–2456</td>
+<td>4132–4178 / 12605–12690</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>2994–3111 / 8862–9120</td>
+<td>8299–8449 / 15577–15631</td>
+<td>4939–5211 / 7011–7061</td>
+<td>1134–1163 / 2461–2490</td>
+<td>7976–8182 / 15698–15816</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>1486 / 3609</td>
+<td>3206 / 4619</td>
+<td>945 / 2954</td>
+<td>562 / 2051</td>
+<td>2297 / 5667</td>
+<td>527 / 2404</td>
+<td>806 / 2692</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>208 / 296</td>
+<td>408 / 456</td>
+<td>496 / 648</td>
+<td>208 / 296</td>
+<td>408 / 456</td>
+<td>208 / 360</td>
+<td>232 / 352</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>148 / 228</td>
+<td>188 / 284</td>
+<td>132 / 356</td>
+<td>132 / 284</td>
+<td>132 / 228</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>196 / 300</td>
+<td>404 / 620</td>
+<td>524 / 652</td>
+<td>252 / 300</td>
+<td>460 / 964</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C)</td>
+<td>44 / 140</td>
+<td>76 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>20 / 140</td>
+<td>76 / 160</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-h723zg-cycles">
+<summary><strong>NUCLEO-H723ZG</strong>: cycles and stack per call<strong></strong></summary>
+<p>NUCLEO-H723ZG, Cortex-M7, at 520 MHz, code in flash. Each cell: encode / decode, then read every field once, in cycles per call: the range of the means over the eight placements, first pass. Two rows differ only where their ranges do not overlap. A message a library does not claim is "–". ⚑: the two passes' means of one placement differ by more than 1 % (both are given).</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>3549–3710 / 4315–4371</td>
+<td>7184–7245 / 7157–7273</td>
+<td>5747–5796 / 3964–4011</td>
+<td>949–974 / 1410–1422</td>
+<td>9574–9640 / 8052–8114</td>
+<td>1652–1661 / 3574–3580</td>
+<td>1739–1770 / 2565–2596</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>635–639 / 6230–6262</td>
+<td>1568–1582 / 5445–5472</td>
+<td>704–707 / 2931–2940</td>
+<td>339–341 / 1038–1043</td>
+<td>1481–1484 / 5043–5055</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>1034–1058 / 2279–2295</td>
+<td>2583–2604 / 4892–4904</td>
+<td>1822–1831 / 2340–2355</td>
+<td>406–416 / 995–1000</td>
+<td>2949–2994 / 5789–5797</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>461 / 1110</td>
+<td>1111 / 1589</td>
+<td>363 / 1025</td>
+<td>164 / 646</td>
+<td>613 / 2036</td>
+<td>130 / 738</td>
+<td>277 / 872</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>13288–14084 / 15916–16954</td>
+<td>27342–28528 / 27010–28598</td>
+<td>21441–21758 / 14685–15397</td>
+<td>3387–3646 / 4880–5248</td>
+<td>34509–36150 / 28775–30125</td>
+<td>6090–6450 / 12680–13250</td>
+<td>6782–7045 / 9238–9668</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1782–1948 / 19538–20902</td>
+<td>5243–5425 / 16520–17456</td>
+<td>2372–2484 / 8548–8976</td>
+<td>1091–1236 / 2946–3104</td>
+<td>5198–5495 / 15473–16248</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>3902–4254 / 9824–10944</td>
+<td>11221–12260 / 19078–20072</td>
+<td>7103–7590 / 8836–9230</td>
+<td>1725–1889 / 3524–3718</td>
+<td>11730–12386 / 19720–21196</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>1965 / 4172</td>
+<td>3816 / 5000</td>
+<td>1352 / 3288</td>
+<td>603 / 2086</td>
+<td>2591 / 6301</td>
+<td>585 / 2585</td>
+<td>989 / 2896</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>208 / 296</td>
+<td>408 / 456</td>
+<td>496 / 648</td>
+<td>208 / 296</td>
+<td>408 / 456</td>
+<td>208 / 360</td>
+<td>232 / 352</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>148 / 228</td>
+<td>188 / 284</td>
+<td>132 / 348</td>
+<td>132 / 276</td>
+<td>132 / 228</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>188 / 260</td>
+<td>396 / 580</td>
+<td>516 / 656</td>
+<td>244 / 304</td>
+<td>452 / 968</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C)</td>
+<td>44 / 140</td>
+<td>76 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>68 / 160</td>
+<td>20 / 140</td>
+<td>76 / 160</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g0b1re-cycles">
+<summary><strong>NUCLEO-G0B1RE</strong>: cycles and stack per call<strong></strong></summary>
+<p>NUCLEO-G0B1RE, Cortex-M0+, at 64 MHz, code in flash. Each cell: encode / decode, then read every field once, in cycles per call: the range of the means over the eight placements, first pass. Two rows differ only where their ranges do not overlap. A message a library does not claim is "–". ⚑: the two passes' means of one placement differ by more than 1 % (both are given).</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>7288–7386 / 10012–10084</td>
+<td>15942–15974 / 16802–16852</td>
+<td>11664–11723 / 8778–8816</td>
+<td>1960–1996 / 2994–3007</td>
+<td>18927–19073 / 16747–16788</td>
+<td>3697–3748 / 7698–7741</td>
+<td>4073–4093 / 5671–5676</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1106–1107 / 13182–13323</td>
+<td>3221–3238 / 11367–11456</td>
+<td>1476–1488 / 5417–5471</td>
+<td>621–625 / 1731–1734</td>
+<td>3069–3078 / 9568–9671</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>3602–3662 / 8186–8288</td>
+<td>9268–9309 / 15007–15022</td>
+<td>5066–5137 / 6235–6289</td>
+<td>878–913 / 2114–2117</td>
+<td>7762–7874 / 13617–13688</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>1019 / 3111</td>
+<td>2138 / 3840</td>
+<td>683 / 2671</td>
+<td>383 / 1840</td>
+<td>1479 / 5254</td>
+<td>348 / 2110</td>
+<td>620 / 2379</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>8667–8909 / 12342–12454</td>
+<td>19003–19365 / 20669–20815</td>
+<td>13874–14158 / 10742–10836</td>
+<td>2410–2472 / 3796</td>
+<td>22731–23169 / 20637–20735</td>
+<td>4374–4502 / 9506–9574</td>
+<td>4790–4892 / 7023–7053</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1358–1360 / 16603–16637</td>
+<td>4010–4054 / 14293–14369</td>
+<td>1804–1822 / 6775–6795</td>
+<td>784–792 / 2207–2209</td>
+<td>3836–3864 / 12057–12093</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>4314–4332 / 9995–10047</td>
+<td>11098–11194 / 18295–18377</td>
+<td>6078–6092 / 7667–7687</td>
+<td>1081–1115 / 2678–2692</td>
+<td>9401–9439 / 17039–17059</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>1271 / 4004</td>
+<td>2772 / 5082</td>
+<td>823 / 3447</td>
+<td>490 / 2395</td>
+<td>1865 / 6840</td>
+<td>436 / 2751</td>
+<td>775 / 3035</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>344 / 408</td>
+<td>592 / 696</td>
+<td>840 / 984</td>
+<td>336 / 400</td>
+<td>592 / 696</td>
+<td>344 / 504</td>
+<td>336 / 408</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>204 / 264</td>
+<td>280 / 272</td>
+<td>224 / 344</td>
+<td>224 / 272</td>
+<td>224 / 268</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>304 / 352</td>
+<td>552 / 696</td>
+<td>624 / 736</td>
+<td>304 / 352</td>
+<td>552 / 1184</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C)</td>
+<td>104 / 208</td>
+<td>112 / 256</td>
+<td>100 / 256</td>
+<td>100 / 256</td>
+<td>100 / 256</td>
+<td>76 / 204</td>
+<td>112 / 256</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<!-- /table:protobuf-cycles -->
+
+<h2 id="the-host-tests">The host tests</h2>
+<p>Before the boards, each library ran the 130 cases on a PC (x86-64), built with AddressSanitizer and
+UndefinedBehaviorSanitizer: valid messages, what every parser must accept, malformed input and input past a
+capacity. The reference is Google's protobuf for Python (7.36.1, upb). A case whose result is not the reference's is in
+the class the library's own documentation gives it:
+<span class="v-ok">passed</span> where the library does what it documents (also where its documented rule differs
+from the reference's), <span class="v-bad">FAIL</span> where it does not, <span class="v-note">observed</span> where its
+documentation promises nothing on the point in the build tested: something to know, not a failure; and not applicable where the point does
+not exist in the library. A cell's colour is its first verdict, the worst; the counts are never coloured. The decode of
+every message a library claims was then fuzzed with libFuzzer under both sanitizers. The read check is the board's
+harness run on the host, under both sanitizers. How:
+<a href="method-protobuf.html#the-host-tests">method</a>.</p>
+<!-- table:protobuf-host -->
+
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>The host tests' cases</th>
+<th>Read check, on the host</th>
+<th>Fuzzing</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td><span class="v-note">observed</span>: 3 cases; passed: 127 cases</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td>7 messages, 8407 s in all (782,741,490 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td><span class="v-note">observed</span>: 2 cases; passed: 117 cases (1 by a rule of its own documentation); not applicable: 6 cases; not claimed: 5 cases</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td>5 messages, 6005 s in all (2,559,446,036 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td><span class="v-note">observed</span>: 2 cases; passed: 123 cases; not claimed: 5 cases</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td>5 messages, 6005 s in all (1,127,330,901 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_micropb_cpp.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+<details id="nanopb-0-4-9-3-c-host">
+<summary><strong>nanopb 0.4.9.3 (C)</strong>: every set, every difference, the fuzzing<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Cases</th>
+<th>Verdicts</th>
+<th>Refused / accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>valid messages</td>
+<td>34</td>
+<td><span class="v-ok">passed</span>: 34 cases</td>
+<td>–</td>
+</tr>
+<tr>
+<td>what every parser must accept</td>
+<td>20</td>
+<td><span class="v-note">observed</span>: 1 case; passed: 19 cases</td>
+<td>–</td>
+</tr>
+<tr>
+<td>malformed input</td>
+<td>70</td>
+<td><span class="v-note">observed</span>: 2 cases; passed: 68 cases</td>
+<td>68 / 2</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>6</td>
+<td><span class="v-ok">passed</span>: 6 cases</td>
+<td>6 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every case where the result is not the reference's (3):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Case</th>
+<th>Message</th>
+<th>Result</th>
+<th>The library's documentation</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>what every parser must accept</td>
+<td>a map key twice: the last wins</td>
+<td>M5 Table (map)</td>
+<td>the value read back is the first one (61), not the last (62)</td>
+<td>nothing stated</td>
+<td><span class="v-note">observed</span></td>
+</tr>
+<tr>
+<td>malformed input</td>
+<td>invalid UTF-8 in a proto3 string</td>
+<td>M2 Config</td>
+<td>accepted</td>
+<td>checked only with PB_VALIDATE_UTF8 (not set in our build)</td>
+<td><span class="v-note">observed</span></td>
+</tr>
+<tr>
+<td>malformed input</td>
+<td>a lone surrogate in a proto3 string (UTF-8 of U+D800)</td>
+<td>M2 Config</td>
+<td>accepted</td>
+<td>checked only with PB_VALIDATE_UTF8 (not set in our build)</td>
+<td><span class="v-note">observed</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Encoding: the same bytes as the reference's in 31 of 34 encodings (not judged: its documentation does not promise the same bytes). AddressSanitizer and UndefinedBehaviorSanitizer: clean. Built with Ubuntu clang version 21.1.8 (6ubuntu1), cases run at commit <code>43ea4f0</code>.</p>
+<p>Fuzzing (commit <code>15131ae</code>), each message's decode:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Seconds</th>
+<th>Inputs</th>
+<th>Corpus files</th>
+<th>Coverage (libFuzzer's points)</th>
+<th>Exit</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 Reading</td>
+<td>1201</td>
+<td>111,212,216</td>
+<td>316</td>
+<td>172</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M2 Config</td>
+<td>1201</td>
+<td>135,462,754</td>
+<td>285</td>
+<td>213</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M3 Nested</td>
+<td>1201</td>
+<td>53,939,307</td>
+<td>240</td>
+<td>182</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M4 Choice (oneof)</td>
+<td>1201</td>
+<td>54,059,489</td>
+<td>269</td>
+<td>184</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M5 Table (map)</td>
+<td>1201</td>
+<td>180,269,807</td>
+<td>175</td>
+<td>183</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M1b Reading, proto2</td>
+<td>1201</td>
+<td>51,774,364</td>
+<td>246</td>
+<td>176</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M2b Config, proto2</td>
+<td>1201</td>
+<td>196,023,553</td>
+<td>247</td>
+<td>196</td>
+<td>0</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="pbview-b03fbf6-rust-host">
+<summary><strong>pbview b03fbf6 (Rust)</strong>: every set, every difference, the fuzzing<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Cases</th>
+<th>Verdicts</th>
+<th>Refused / accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>valid messages</td>
+<td>34</td>
+<td><span class="v-ok">passed</span>: 29 cases; not claimed: 5 cases</td>
+<td>–</td>
+</tr>
+<tr>
+<td>what every parser must accept</td>
+<td>20</td>
+<td><span class="v-note">observed</span>: 1 case; passed: 19 cases (1 by a rule of its own documentation)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>malformed input</td>
+<td>70</td>
+<td><span class="v-note">observed</span>: 1 case; passed: 69 cases</td>
+<td>69 / 1</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>6</td>
+<td>not applicable: 6 cases</td>
+<td>0 / 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every case where the result is not the reference's (9):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Case</th>
+<th>Message</th>
+<th>Result</th>
+<th>The library's documentation</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>what every parser must accept</td>
+<td>an embedded message twice: merged</td>
+<td>M3 Nested</td>
+<td>the last occurrence kept, not merged (its documented rule)</td>
+<td>Deliberate deviation: a singular <em>message</em> field that occurs more than once is ... (last wins, its own rule)</td>
+<td><span class="v-ok">passed</span></td>
+</tr>
+<tr>
+<td>what every parser must accept</td>
+<td>a map key twice: the last wins</td>
+<td>M5 Table (map)</td>
+<td>the value read back is the first one (61), not the last (62)</td>
+<td>last occurrence wins for singular scalars; packed and unpacked repeated encodings (and mixtures) are both accepted; unknown fields are skipped</td>
+<td><span class="v-note">observed</span></td>
+</tr>
+<tr>
+<td>malformed input</td>
+<td>field number 2^29 (above the largest)</td>
+<td>M1 Reading</td>
+<td>accepted</td>
+<td>Error::BadTag: "Field number 0, or a group / reserved wire type"; nothing on numbers above the largest</td>
+<td><span class="v-note">observed</span></td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>a string past its capacity (33 bytes)</td>
+<td>M2 Config</td>
+<td>accepted (no capacities: strings, bytes and repeated fields are views of the input)</td>
+<td>no capacities</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>bytes past their capacity (33)</td>
+<td>M2 Config</td>
+<td>accepted (no capacities: strings, bytes and repeated fields are views of the input)</td>
+<td>no capacities</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>17 levels (capacity 16)</td>
+<td>M2 Config</td>
+<td>accepted (no capacities: strings, bytes and repeated fields are views of the input)</td>
+<td>no capacities</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>5 points (capacity 4)</td>
+<td>M2 Config</td>
+<td>accepted (no capacities: strings, bytes and repeated fields are views of the input)</td>
+<td>no capacities</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>9 map entries (capacity 8)</td>
+<td>M5 Table (map)</td>
+<td>accepted (no capacities: strings, bytes and repeated fields are views of the input)</td>
+<td>no capacities</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>a nested tag past its capacity (33 bytes)</td>
+<td>M3 Nested</td>
+<td>accepted (no capacities: strings, bytes and repeated fields are views of the input)</td>
+<td>no capacities</td>
+<td>not applicable</td>
+</tr>
+</tbody>
+</table></div>
+<p>Encoding: the same bytes as the reference's in 28 of 29 encodings (not judged: its documentation does not promise the same bytes). AddressSanitizer and UndefinedBehaviorSanitizer: clean. Built with Ubuntu clang version 21.1.8 (6ubuntu1), cases run at commit <code>43ea4f0</code>.</p>
+<p>Fuzzing (commit <code>15131ae</code>), each message's decode:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Seconds</th>
+<th>Inputs</th>
+<th>Corpus files</th>
+<th>Coverage (libFuzzer's points)</th>
+<th>Exit</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 Reading</td>
+<td>1201</td>
+<td>554,354,696</td>
+<td>438</td>
+<td>134</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M2 Config</td>
+<td>1201</td>
+<td>386,664,733</td>
+<td>455</td>
+<td>154</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M3 Nested</td>
+<td>1201</td>
+<td>417,156,793</td>
+<td>370</td>
+<td>133</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M4 Choice (oneof)</td>
+<td>1201</td>
+<td>616,406,544</td>
+<td>334</td>
+<td>117</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M5 Table (map)</td>
+<td>1201</td>
+<td>584,863,270</td>
+<td>303</td>
+<td>122</td>
+<td>0</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="micropb-0-5-2-c-23-host">
+<summary><strong>MicroPB 0.5.2 (C++23)</strong>: every set, every difference, the fuzzing<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Cases</th>
+<th>Verdicts</th>
+<th>Refused / accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>valid messages</td>
+<td>34</td>
+<td><span class="v-ok">passed</span>: 29 cases; not claimed: 5 cases</td>
+<td>–</td>
+</tr>
+<tr>
+<td>what every parser must accept</td>
+<td>20</td>
+<td><span class="v-ok">passed</span>: 20 cases</td>
+<td>–</td>
+</tr>
+<tr>
+<td>malformed input</td>
+<td>70</td>
+<td><span class="v-note">observed</span>: 2 cases; passed: 68 cases</td>
+<td>68 / 2</td>
+</tr>
+<tr>
+<td>input past a capacity</td>
+<td>6</td>
+<td><span class="v-ok">passed</span>: 6 cases</td>
+<td>6 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every case where the result is not the reference's (2):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Case</th>
+<th>Message</th>
+<th>Result</th>
+<th>The library's documentation</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>malformed input</td>
+<td>invalid UTF-8 in a proto3 string</td>
+<td>M2 Config</td>
+<td>accepted</td>
+<td>nothing stated</td>
+<td><span class="v-note">observed</span></td>
+</tr>
+<tr>
+<td>malformed input</td>
+<td>a lone surrogate in a proto3 string (UTF-8 of U+D800)</td>
+<td>M2 Config</td>
+<td>accepted</td>
+<td>nothing stated</td>
+<td><span class="v-note">observed</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Encoding: the same bytes as the reference's in 29 of 29 encodings (not judged: its documentation does not promise the same bytes). AddressSanitizer and UndefinedBehaviorSanitizer: clean. Built with Ubuntu clang version 21.1.8 (6ubuntu1), cases run at commit <code>43ea4f0</code>.</p>
+<p>Fuzzing (commit <code>15131ae</code>), each message's decode:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Seconds</th>
+<th>Inputs</th>
+<th>Corpus files</th>
+<th>Coverage (libFuzzer's points)</th>
+<th>Exit</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 Reading</td>
+<td>1201</td>
+<td>211,166,770</td>
+<td>222</td>
+<td>82</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M2 Config</td>
+<td>1201</td>
+<td>207,996,580</td>
+<td>165</td>
+<td>136</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M3 Nested</td>
+<td>1201</td>
+<td>283,063,013</td>
+<td>131</td>
+<td>112</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M4 Choice (oneof)</td>
+<td>1201</td>
+<td>174,349,825</td>
+<td>163</td>
+<td>113</td>
+<td>0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>M5 Table (map)</td>
+<td>1201</td>
+<td>250,754,713</td>
+<td>134</td>
+<td>117</td>
+<td>0</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<p>The controls, builds of our reference with one fault, on the host (their names say what catches them on the boards; controls 3 and 4 run on the host only):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>On the host</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>control 1: the length check removed (caught by the read check)</td>
+<td><span class="v-ok">caught</span>: by the sanitizers, in the malformed set (at "config truncated to 2 of 19 bytes")</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_ctl1.json">record</a></td>
+</tr>
+<tr>
+<td>control 2: a fifth Point written past Config's storage (caught by the guards)</td>
+<td><span class="v-ok">caught</span>: by the sanitizers, in the capacity set (at "5 points (capacity 4)")</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_ctl2.json">record</a></td>
+</tr>
+<tr>
+<td>control 3: a varint of 11 bytes accepted (caught by the malformed set)</td>
+<td><span class="v-ok">caught</span>: by the malformed set (1 case)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_ctl3.json">record</a></td>
+</tr>
+<tr>
+<td>control 4: a sign error in a decoded field (caught by the valid set)</td>
+<td><span class="v-ok">caught</span>: by the valid set (2 cases); the accept set (1 case)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_ctl4.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Our reference codec (C) on the host: every case as the reference's; AddressSanitizer and UndefinedBehaviorSanitizer: clean (<a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_ref.json">record</a>).</p>
+<!-- /table:protobuf-host -->
+
+<h2 id="the-checks-on-the-boards">The checks on the boards</h2>
+<p>A record exists only where every check of its runs held: each timed call's result right, the host's verdict for every
+case, and the controls caught. Colours: <span class="v-ok">passed</span> <span class="v-ok">caught</span> passed
+within its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation:
+something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure
+within its documentation, or our control not caught. The text says the same.</p>
+<!-- table:protobuf-checks -->
+
+<details id="nrf5340-dk-checks">
+<summary><strong>nRF5340 DK</strong>: the checks on the board<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>The host tests on the board</th>
+<th>Guard words</th>
+<th>Read check</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_micropb_cpp.json">record</a></td>
+</tr>
+<tr>
+<td>control 1: the length check removed (caught by the read check)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: the read check saw the marker (a read past the input)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_ctl1.json">record</a></td>
+</tr>
+<tr>
+<td>control 2: a fifth Point written past Config's storage (caught by the guards)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: 2 guard words broken in the capacity set</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_ctl2.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="raspberry-pi-pico-2-h-checks">
+<summary><strong>Raspberry Pi Pico 2 H</strong>: the checks on the board<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>The host tests on the board</th>
+<th>Guard words</th>
+<th>Read check</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_micropb_cpp.json">record</a></td>
+</tr>
+<tr>
+<td>control 1: the length check removed (caught by the read check)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: the read check saw the marker (a read past the input)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_ctl1.json">record</a></td>
+</tr>
+<tr>
+<td>control 2: a fifth Point written past Config's storage (caught by the guards)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: 2 guard words broken in the capacity set</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_ctl2.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g474re-checks">
+<summary><strong>NUCLEO-G474RE</strong>: the checks on the board<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>The host tests on the board</th>
+<th>Guard words</th>
+<th>Read check</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_micropb_cpp.json">record</a></td>
+</tr>
+<tr>
+<td>control 1: the length check removed (caught by the read check)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: the read check saw the marker (a read past the input)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_ctl1.json">record</a></td>
+</tr>
+<tr>
+<td>control 2: a fifth Point written past Config's storage (caught by the guards)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: 2 guard words broken in the capacity set</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_ctl2.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-h723zg-checks">
+<summary><strong>NUCLEO-H723ZG</strong>: the checks on the board<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>The host tests on the board</th>
+<th>Guard words</th>
+<th>Read check</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_micropb_cpp.json">record</a></td>
+</tr>
+<tr>
+<td>control 1: the length check removed (caught by the read check)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: the read check saw the marker (a read past the input)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_ctl1.json">record</a></td>
+</tr>
+<tr>
+<td>control 2: a fifth Point written past Config's storage (caught by the guards)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: 2 guard words broken in the capacity set</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_ctl2.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="nucleo-g0b1re-checks">
+<summary><strong>NUCLEO-G0B1RE</strong>: the checks on the board<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>The host tests on the board</th>
+<th>Guard words</th>
+<th>Read check</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_micropb_cpp.json">record</a></td>
+</tr>
+<tr>
+<td>control 1: the length check removed (caught by the read check)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: the read check saw the marker (a read past the input)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_ctl1.json">record</a></td>
+</tr>
+<tr>
+<td>control 2: a fifth Point written past Config's storage (caught by the guards)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: 2 guard words broken in the capacity set</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_ctl2.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<p>The encoded size of each message's timed value set, in bytes (the same on every board):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>32</td>
+<td>63</td>
+<td>21</td>
+<td>11</td>
+<td>49</td>
+<td>12</td>
+<td>14</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>32</td>
+<td>63</td>
+<td>21</td>
+<td>11</td>
+<td>49</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>32</td>
+<td>63</td>
+<td>21</td>
+<td>11</td>
+<td>49</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:protobuf-checks -->
+
+<h2 id="not-measured-yet">Not measured yet</h2>
+<ul>
+<li>The SAM D20 Xplained Pro.</li>
+</ul></main><script>(function () {
+  function show() {
+    var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
+    for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
+    if (t) t.scrollIntoView();
+  }
+  window.addEventListener("hashchange", show); show();
+  var all = document.querySelectorAll("main details"), h = document.querySelector("main h1");
+  if (all.length < 2 || !h) return;
+  var p = document.createElement("p"); p.className = "foldall";
+  [["open all", true], ["close all", false]].forEach(function (x, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
+    b.addEventListener("click", function () { all.forEach(function (d) { d.open = x[1]; }); });
+    if (i) p.appendChild(document.createTextNode(" · ")); p.appendChild(b);
+  });
+  h.parentNode.insertBefore(p, h.nextSibling);
+})();</script>
+
+<footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

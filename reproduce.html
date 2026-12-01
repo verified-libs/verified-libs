@@ -420,6 +420,25 @@ or the longest wait of an interrupt, which depend on the board and the run.</p>
 <li>Flash: at most two writes, the bundle (28 to 31 units of 4 KB) and our boot stub, each only if it is not on
     the board already.</li>
 </ul>
+<h2 id="the-protocol-buffers-records">The Protocol Buffers records</h2>
+<p>The records of the Protocol Buffers kind (<code>records/protobuf/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and
+configuration; <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>) are rebuilt with the kind's own tool. It needs the toolchain
+image <code>verified-libs/toolchain:2026-11-29</code> (the image of 2026-11-13 with one layer: protoc, the Python protobuf
+packages, the fuzzer and sanitizer runtime; its recipe is <code>toolchain/protobuf/Containerfile</code>), and it fetches the
+libraries at their pins: the C, C++ and pbview sources of <code>kinds/protobuf/libs.lock</code>, the generators' Python packages
+of <code>kinds/protobuf/pywheels.lock</code> (each checked by its sha256) and the Rust crates of <code>kinds/protobuf/rust/Cargo.lock</code>.</p>
+<p><strong>Rebuild, without a board.</strong></p>
+<pre><code class="language-sh">bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/*.json
+</code></pre>
+<p>For each record it builds the board's images from the sources of the record's commit, in the toolchain image the
+record names, and compares: the toolchain, the libraries' pins, the generated code (its sha256: the generated code is
+never committed, it is made again at every build), the board's inputs, the fixed part and the boot stub must be the
+record's, and each of its eight images must be a rebuilt one (the bytes in flash, <code>image_sha256</code>, decide). The sizes
+in the record must be the rebuilt ones. It prints <code>MATCH</code> or <code>DIFFERS</code> per record. In a tree without git history it
+takes the sources from the tree if the record's commit is in <code>EXPORTED_FROM</code> or in <code>SAME_SOURCES_PROTOBUF</code>.</p>
+<p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of
+yours; the images are those of <code>kinds/protobuf/bench/pbbuild.sh</code>, run by <code>kinds/protobuf/bench/run-pb.py</code> as our
+series ran them (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/bench/README.md">the bench's README</a>).</p>
 <h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
 <p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:
 a base image pinned by digest, Ubuntu packages from a dated snapshot, GenMC
