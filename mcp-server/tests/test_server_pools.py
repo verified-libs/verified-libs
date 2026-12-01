@@ -53,22 +53,24 @@ class PoolsUnpublished(unittest.TestCase):
 
     def test_about_names_the_pools_tools(self):
         about = server.call_tool(self.D, self.prov, "about", {})["project"]
-        self.assertIn("Four kinds", about)
+        self.assertIn("Five kinds", about)
         for t in ("list_pool_configurations", "compare_pools", "method-pools.html", "compare_crc"):
             self.assertIn(t, about)
 
     def test_other_tools_unchanged(self):
-        """The tool list is the other tools' definitions, unchanged, then the two pools tools (the timers tools,
-        which come after them, are left out of both lists here: test_server_timers.py checks them)."""
-        keep, keep_t = pt.tool_defs, server.tt.tool_defs
+        """The tool list is the other tools' definitions, unchanged, then the two pools tools (the timers and
+        Protocol Buffers tools, which come after them, are left out of both lists here: test_server_timers.py and
+        test_server_protobuf.py check them)."""
+        keep, keep_t, keep_b = pt.tool_defs, server.tt.tool_defs, server.pbt.tool_defs
         try:
             server.tt.tool_defs = lambda: []
+            server.pbt.tool_defs = lambda: []
             pt.tool_defs = lambda: []
             without = server.tool_list(self.D)
             pt.tool_defs = keep
             with_pools = server.tool_list(self.D)
         finally:
-            pt.tool_defs, server.tt.tool_defs = keep, keep_t
+            pt.tool_defs, server.tt.tool_defs, server.pbt.tool_defs = keep, keep_t, keep_b
         self.assertEqual(with_pools[:len(without)], without)
         self.assertEqual(len(with_pools), len(without) + 2)
 

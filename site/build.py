@@ -32,6 +32,7 @@ import kinds_page   # noqa: E402
 import crc_data   # noqa: E402
 import pools_data   # noqa: E402
 import timers_data   # noqa: E402
+import protobuf_data   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -197,7 +198,8 @@ FOLD_SCRIPT = """<script>(function () {
 KINDS = [("Ring buffers", "ring-buffers", "compare.html", "results.html", "method.html"),
          ("CRC calculation", "crc", "compare-crc.html", "results-crc.html", "method-crc.html"),
          ("Memory pools", "pools", "compare-pools.html", "results-pools.html", "method-pools.html"),
-         ("Software timers", "timers", "compare-timers.html", "results-timers.html", "method-timers.html")]
+         ("Software timers", "timers", "compare-timers.html", "results-timers.html", "method-timers.html"),
+         ("Protocol Buffers", "protobuf", "compare-protobuf.html", "results-protobuf.html", "method-protobuf.html")]
 COMPARE_KINDS = [(c, n) for n, _, c, _, _ in KINDS]
 METHOD_KINDS = [(m, n) for n, _, _, _, m in KINDS]
 OVERVIEW_ALL = ("all", "All kinds")
@@ -321,18 +323,21 @@ def page(slug, title, body, nav_on, desc="", listed=True):
 
 # The front page's heading is the project's name; its browser title says more.
 # The project is a registry of more than one kind of library; ring buffers
-# CRC calculation, fixed-block memory pools and software timers are the kinds so far. Name the project first.
-INDEX_TITLE = "verified-libs: libraries tested on real hardware: embedded ring buffers, CRC, memory pools and timers"
+# CRC calculation, fixed-block memory pools, software timers and Protocol Buffers codecs are the kinds so far. Name
+# the project first.
+INDEX_TITLE = ("verified-libs: libraries tested on real hardware: embedded ring buffers, CRC, memory pools, timers "
+               "and Protocol Buffers")
 INDEX_DESC = ("An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. "
-              "Four kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC "
+              "Five kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC "
               "in software and, on the boards that have one, the board's CRC unit beside them), fixed-block memory "
-              "pools and software timers, for microcontrollers on six boards, every number with its record and source.")
+              "pools, software timers and Protocol Buffers encoders and decoders, for microcontrollers on six boards, "
+              "every number with its record and source.")
 # What a search engine shows under the page's title. Pages not named here
 # (reports, findings) get their first paragraph (describe).
 DESCRIPTIONS = {
     "index.html": INDEX_DESC,
     "kinds.html": "The kinds of library tested so far, embedded ring buffers, CRC calculation, fixed-block "
-                  "memory pools and software timers: "
+                  "memory pools, software timers and Protocol Buffers encoders and decoders: "
                   "what is measured, how many libraries and boards, and where the results, method and records are.",
     "method.html": "How the ring buffer libraries are tested: cycle-counted benchmarks on six microcontroller boards, "
                    "interrupt stress tests with a known-bad control, model checks and contract checks.",
@@ -357,6 +362,12 @@ DESCRIPTIONS = {
     "method-timers.html": "How the software timers are checked: one-shot alarms on virtual time, every point of the "
                           "contract classed from the library's own documentation, host tests with an interrupt at every "
                           "instruction, and an interrupt at every cycle of a call on the boards.",
+    "results-protobuf.html": "Results for Protocol Buffers encoders and decoders without a heap on five "
+                             "microcontroller boards: flash, RAM and stack, the cycles of encode and of decode per "
+                             "message, cache on and off, and the checks on the board, each with its record.",
+    "method-protobuf.html": "How the Protocol Buffers encoders and decoders are measured: five messages, one image per "
+                            "configuration and placement, soft float in every language, stack painting, guard words "
+                            "and a read check on the boards, and two controls that must be caught.",
     "reproduce.html": "How to rebuild the firmware bit for bit and repeat the measurements: every number comes from a "
                       "record that names the commit, the toolchain, the flags and the pinned library versions.",
     "repeats.html": "Repeats of the tests by people outside the project, and how to send in your own.",
@@ -364,7 +375,7 @@ DESCRIPTIONS = {
 
 SITE_PAGES = {"reports.html", "findings.html"}   # pages with no markdown source
 SITE_FILES = {"data/libs.json": "data/libs.json", "data/crc.json": "data/crc.json", "data/pools.json": "data/pools.json",
-              "data/timers.json": "data/timers.json"}   # served as they are: output path -> file under site/
+              "data/timers.json": "data/timers.json", "data/protobuf.json": "data/protobuf.json"}   # served as they are: output path -> file under site/
 MISSING = []   # (page source, link target): links to files that are not in the tree
 
 
@@ -485,7 +496,11 @@ def main():
                "site/content/results-pools.md": "results-pools.html", "site/content/method-pools.md": "method-pools.html",
                # the software-timers kind
                "site/content/compare-timers.html": "compare-timers.html",
-               "site/content/results-timers.md": "results-timers.html", "site/content/method-timers.md": "method-timers.html"}
+               "site/content/results-timers.md": "results-timers.html", "site/content/method-timers.md": "method-timers.html",
+               # the Protocol Buffers kind
+               "site/content/compare-protobuf.html": "compare-protobuf.html",
+               "site/content/results-protobuf.md": "results-protobuf.html",
+               "site/content/method-protobuf.md": "method-protobuf.html"}
     for r in reports:
         pagemap[f"reports/{r}"] = "report-" + r[:-3] + ".html"
     for f in findings:
@@ -522,6 +537,15 @@ def main():
         sys.exit("build refused: site/data/timers.json is not up to date (python3 -I site/timers_data.py --write)")
     if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE), tm_dir, tz_dir, tc_dir))) != 1:
         sys.exit(f"build refused: {timers_data.t.PAGE} is not up to date (python3 -I site/timers_tables.py --write {timers_data.t.PAGE})")
+    # The Protocol Buffers kind's data (site/data/protobuf.json) and the tables of its results and method pages
+    # (site/protobuf_data.py), from records/protobuf, without the configurations held in site/data/protobuf-held.txt.
+    # VL_PROTOBUF_SHOW_HELD=1 keeps them, for an internal preview only: never without --preview.
+    if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1" and not preview:
+        sys.exit("build refused: VL_PROTOBUF_SHOW_HELD=1 is for an internal preview only (--preview)")
+    if open(os.path.join(SITE, "data/protobuf.json")).read() != protobuf_data.text():
+        sys.exit("build refused: site/data/protobuf.json is not up to date (python3 -I site/protobuf_data.py --write)")
+    if (len(set(protobuf_data.page_text())) != 1 or len(set(protobuf_data.method_text())) != 1):
+        sys.exit("build refused: the Protocol Buffers pages are not up to date (python3 -I site/protobuf_data.py --page --write)")
     pages = {}
     for src, dst in pagemap.items():
         if src.endswith(".html"):   # the comparison page is built below; in pagemap only as a link target
@@ -531,6 +555,7 @@ def main():
                   "results-crc.html": "kinds", "method-crc.html": "method",
                   "results-pools.html": "kinds", "method-pools.html": "method",
                   "results-timers.html": "kinds", "method-timers.html": "method",
+                  "results-protobuf.html": "kinds", "method-protobuf.html": "method",
                   "reproduce.html": "reproduce", "repeats.html": "repeats"}.get(
             dst, "reports" if dst.startswith("report-") else "findings")
         title = INDEX_TITLE if dst == "index.html" else title_of(text, dst)
@@ -597,6 +622,16 @@ def main():
         "library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; "
         "no ranking.")
 
+    # The Protocol Buffers kind's comparison: site/content/compare-protobuf.html with its data
+    # (site/data/protobuf.json) and site/compare-protobuf.js, all inline, as for the other kinds.
+    pbdata = open(os.path.join(SITE, "data/protobuf.json")).read().replace("</", "<\\/")
+    pages["compare-protobuf.html"] = page("compare-protobuf", "Compare Protocol Buffers encoders and decoders", (
+        with_chooser("compare-protobuf.html", open(os.path.join(SITE, "content/compare-protobuf.html")).read())
+        + f'<script type="application/json" id="protobufdata">{pbdata}</script>'
+        + f'<script>{open(os.path.join(SITE, "compare-protobuf.js")).read()}</script>'), "compare",
+        "Compare Protocol Buffers encoders and decoders for microcontrollers by board and message: flash, RAM, stack, "
+        "the cycles of encode and of decode, the licence and the checks on the board; no ranking.")
+
     # What the server shows for an address that does not exist (GitHub Pages serves 404.html).
     pages["404.html"] = page("404", "Page not found", (
         '<h1>Page not found</h1><p>There is no page at this address. The <a href="index.html">front page</a>, '
@@ -638,6 +673,10 @@ def main():
     if isr_syn:
         banner = ('<div style="background:#b3261e;color:#fff;padding:10px 16px;font-weight:600">'
                   'PREVIEW - SYNTHETIC results of the pools concurrency series (made up), not for publication</div>')
+        pages = {n: b.replace("<header>", banner + "<header>", 1) for n, b in pages.items()}
+    if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1":   # only with --preview (refused above otherwise)
+        banner = ('<div style="background:#b3261e;color:#fff;padding:10px 16px;font-weight:600">'
+                  'INTERNAL PREVIEW — held libraries shown (Protocol Buffers), not for publication</div>')
         pages = {n: b.replace("<header>", banner + "<header>", 1) for n, b in pages.items()}
     for name, body in {**pages, **files}.items():
         os.makedirs(os.path.dirname(os.path.join(out, name)), exist_ok=True)

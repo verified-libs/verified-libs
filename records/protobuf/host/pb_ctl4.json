@@ -1,0 +1,85 @@
+{
+ "schema": "protobuf-host/1",
+ "kind": "protobuf",
+ "adapter": "pb_ctl4",
+ "name": "control 4: a sign error in a decoded field (caught by the valid set)",
+ "lang": "control",
+ "licence": "MIT",
+ "commit": "43ea4f0",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "sets": {
+  "valid": {
+   "cases": 34,
+   "not_claimed": 0,
+   "as_reference": 32,
+   "differs": [
+    {
+     "case": "reading temp=-2147483648 delta=-2147483648 uptime=18446744073709551615 serial=4294967295 gain=bfc00000 offset=7e37e43c8800759c ok=1 mode=2",
+     "msg": "reading",
+     "result": "FAIL: decode, round_trip",
+     "what": "FAIL: decode, round_trip",
+     "claim": "-",
+     "verdict": "caught",
+     "claim_text": null
+    },
+    {
+     "case": "reading temp=2147483647 delta=2147483647 uptime=1 serial=1 gain=7f800000 offset=8000000000000000 ok=1 mode=1",
+     "msg": "reading",
+     "result": "FAIL: decode, round_trip",
+     "what": "FAIL: decode, round_trip",
+     "claim": "-",
+     "verdict": "caught",
+     "claim_text": null
+    }
+   ]
+  },
+  "accept": {
+   "cases": 20,
+   "not_claimed": 0,
+   "as_reference": 19,
+   "differs": [
+    {
+     "case": "fields out of order",
+     "msg": "reading",
+     "result": "differs",
+     "what": "differs",
+     "claim": "-",
+     "verdict": "caught",
+     "claim_text": null
+    }
+   ]
+  },
+  "malformed": {
+   "cases": 70,
+   "not_claimed": 0,
+   "as_reference": 70,
+   "differs": [],
+   "refused": 70,
+   "accepted": 0
+  },
+  "capacity": {
+   "cases": 6,
+   "not_claimed": 0,
+   "as_reference": 6,
+   "differs": [],
+   "refused": 6,
+   "accepted": 0
+  }
+ },
+ "stopped": [],
+ "caught": true,
+ "caught_by": [
+  "the valid set (2 cases)",
+  "the accept set (1 case)"
+ ],
+ "wire_identical": {
+  "same_bytes": 31,
+  "of": 34,
+  "judged": false
+ },
+ "readcheck": null,
+ "sanitizers": {
+  "asan_ubsan": "clean"
+ }
+}

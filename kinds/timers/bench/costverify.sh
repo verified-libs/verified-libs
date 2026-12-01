@@ -65,7 +65,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     elif git -C "$REPO" cat-file -e "$commit^{commit}" 2>/dev/null; then
         git -C "$REPO" archive "$commit" | tar -x -C "$tree"
     elif { [ -f "$REPO/EXPORTED_FROM" ] && [ "$(cut -c1-12 "$REPO/EXPORTED_FROM")" = "${commit:0:12}" ]; } \
-         || { [ -f "$REPO/SAME_SOURCES_TIMERS_ISR" ] && grep -qx "${commit:0:12}" "$REPO/SAME_SOURCES_TIMERS"; }; then
+         || { [ -f "$REPO/SAME_SOURCES_TIMERS" ] && grep -qx "${commit:0:12}" "$REPO/SAME_SOURCES_TIMERS"; }; then
         cp -a "$REPO/." "$tree/"
     else
         fail "commit $commit is not in $REPO"; rm -rf "${tree:?}"; continue

@@ -320,6 +320,38 @@ TIMERS_BUILT_BY = tuple("kinds/timers/" + n for n in (
     "bench/apart.txt")) + TIMERS_ISR_BUILT_BY
 TIMERS_HOST_FIXABLE = tuple("kinds/timers/bench/" + n for n in (
     "run-cost.py", "costrecords.py", "costdecode.py", "costverify.sh"))
+# The Protocol Buffers kind (records/protobuf/<board>/<adapter>.json; lab/plans/2026-11-29-protobuf-kind.md): its
+# images are built from the kind's own directory (the adapters, our reference, the harness bench/pbmain.c, the Rust
+# crates of rust/, the generators' scripts of gen/ and the board's inputs bench/vectors.py makes) by bench/onepb.py,
+# which takes the board class, link map reader and image helpers from the pools kind's onepool.py; its runner imports
+# the pools kind's run-pools.py (and through it version 2's run-one.py).
+PROTOBUF_RECORDS = "records/protobuf/"
+PROTOBUF_TEST_SOURCES = ["kinds/protobuf"] + ["kinds/pools/bench/" + n for n in ("onepool.py", "run-pools.py")] + [
+    "firmware/common"] + ["firmware/nrf5340-rb-bench/" + n for n in (
+    "onebundle.py", "oneslots.py", "run-one.py", "decode.py")] + TEST_SOURCES[1:]
+# In kinds/protobuf but neither built into an image nor used to build, run or record one: step A's host tests
+# (host/), the host run of the harness that checks step A's verdicts (bench/hostrun.py and the files only it
+# builds), the check of the board's inputs, the no-board tests, the job and smoke scripts, claims.tsv (what the
+# libraries document, which the pages show and no image or run uses).
+PROTOBUF_NOT_SOURCES = tuple("kinds/protobuf/" + n for n in (
+    "host/", "bench/hostrun.py", "bench/host_board.h", "bench/host_run_shim.c", "bench/vectors_check.c",
+    "bench/test_pbrunner.py", "bench/test_vfpcheck.py", "bench/enqueue-pb.sh", "bench/smoke-pb.sh", "claims.tsv",
+    # the held configurations' parts of the same: their fuzzing, claims, the host run's file names, and the export's
+    # own lists (the names its test looks for, the GPL-3.0 headers)
+    "held/fuzz.sh", "held/claims.tsv", "held/hostrun.json", "held/gpl-headers.txt",
+    "held/differences.tsv", "held/licences.json"))   # the host records' classes and licences (host/hostrecords.py)
+# The held configurations (kinds/protobuf/held/, left out of the export by path; lab/plans/2026-11-29-protobuf-kind.md,
+# section 12) count as the kind's sources here, so a change in them is held as any other; their tables, recipes and
+# generators only build images ("built by": an entry ending in "/" is a directory).
+PROTOBUF_BUILT_BY = tuple("kinds/protobuf/" + n for n in (
+    ".gitignore", "bench/onepb.py", "bench/pbslots.py", "bench/pbbuild.sh", "bench/vectors.py", "configs.txt",
+    "slots.txt", "fetch.sh", "fetch-py.sh", "libs.lock", "pywheels.lock", "schema/", "options/", "gen/",
+    "held/configs.txt", "held/slots.txt", "held/libs.lock", "held/recipes.py", "held/gen.sh", "held/gen/",
+    "held/options/")) + POOLS_BUILT_BY
+PROTOBUF_HOST_FIXABLE = tuple("kinds/protobuf/" + n for n in (
+    "bench/run-pb.py", "bench/pbrecords.py", "bench/pbdecode.py", "bench/protoverify.sh",
+    # step A's verdicts the records are judged by: a fix may move them between files, never change one
+    "bench/expected-sets.json", "held/expected-sets.json"))
 # The kinds with test sources of their own: kind -> what holds its records (the ring buffers are the rest
 # of records/). "name" is the kind as the output says it, "same" the file of the export that lists the
 # records' commits with HEAD's test sources (the kind's verify script reads it).
@@ -341,7 +373,51 @@ KINDS = {
     "timers": {"records": TIMERS_RECORDS, "sources": TIMERS_TEST_SOURCES, "not": TIMERS_NOT_SOURCES,
                "built_by": TIMERS_BUILT_BY, "name": "timers", "same": "SAME_SOURCES_TIMERS",
                "verify": "kinds/timers/bench/costverify.sh"},
+    "protobuf": {"records": PROTOBUF_RECORDS, "sources": PROTOBUF_TEST_SOURCES, "not": PROTOBUF_NOT_SOURCES,
+                 "built_by": PROTOBUF_BUILT_BY, "name": "Protocol Buffers", "same": "SAME_SOURCES_PROTOBUF",
+                 "verify": "kinds/protobuf/bench/protoverify.sh",
+                 # the host records (step A's host tests, protobuf-host/1): no image, no board, nothing to rebuild
+                 "not_records": ("records/protobuf/host/",)},
 }
+# The GPL-3.0-only files (lab/plans/2026-11-29-protobuf-kind.md, section 12): every exported file that includes one of
+# the headers of GPL_HEADERS (read from git HEAD: a file of the held configurations, so the list itself is never
+# exported) carries "SPDX-License-Identifier: GPL-3.0-only" in its first lines; every exported file that carries it is
+# named in the GPL section of GPL_NOTES, and every file named there is exported with it. Anything else stops the export.
+GPL_HEADERS = "kinds/protobuf/held/gpl-headers.txt"
+HELD_NAMES = "site/held-names.txt"
+GPL_NOTES = "kinds/protobuf/LICENSE-NOTES.md"
+C_SUFFIXES = (".c", ".h", ".cpp", ".hpp", ".cc", ".hh", ".cxx", ".hxx")
+GPL_LINE = re.compile(r"^\s*(?://|#|/\*|\*|--)?\s*SPDX-License-Identifier:\s*GPL-3\.0-only\b")
+
+
+def gpl_headers():
+    """[(path prefix or "*", header file name)] of GPL_HEADERS at HEAD; [] if there is none."""
+    r = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{GPL_HEADERS}"], capture_output=True, text=True)
+    return [tuple(ln.split(None, 1)) for ln in r.stdout.splitlines() if ln.strip() and not ln.startswith("#")] \
+        if r.returncode == 0 else []
+
+
+def includes_gpl_header(path, text, headers):
+    """True if a C or C++ file includes a header of GPL_HEADERS that applies under its path."""
+    if not path.endswith(C_SUFFIXES):
+        return False
+    names = [h for p, h in headers if p == "*" or path.startswith(p)]
+    if not names:
+        return False
+    inc = re.compile(r'^\s*#\s*include\s*[<"](?:[^">]*/)?(' + "|".join(re.escape(n) for n in names) + r')[">]', re.M)
+    return bool(inc.search(text))
+
+
+def gpl_marked(text):
+    return any(GPL_LINE.match(line) for line in text.splitlines()[:5])
+
+
+def gpl_named(notes):
+    """The files the GPL section of LICENSE-NOTES.md names (backticked paths, relative to kinds/protobuf)."""
+    m = re.search(r"\*\*Under GPL-3\.0-only\*\*(.*?)\*\*Under MIT", notes, re.S)
+    return {"kinds/protobuf/" + n for n in re.findall(r"`([^`\s]+\.[A-Za-z0-9]+)`", m.group(1))} if m else set()
+
+
 RECORD_COMMIT = re.compile(r'"(?:source_commit|bench_commit)":\s*"([0-9a-f]{12,40})"|"commits":\s*\[([^\]]*)\]')
 
 
@@ -362,7 +438,7 @@ HOST_FIXABLE = ("firmware/nrf5340-rb-bench/run-one.py", "firmware/nrf5340-rb-ben
                 "firmware/nrf5340-rb-stress/overnight.sh",
                 # the DMA test's run script and decoder: no benchmark image or record is built, run or judged by them
                 # (records/host-fixes.json, 2026-11-29: pxq's CacheAligned as the DMA test's library 7)
-                "firmware/rb-dma-stress/run.sh", "firmware/rb-dma-stress/decode.py") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE + TIMERS_HOST_FIXABLE
+                "firmware/rb-dma-stress/run.sh", "firmware/rb-dma-stress/decode.py") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE + TIMERS_HOST_FIXABLE + PROTOBUF_HOST_FIXABLE
 # Benchmark version 2 (records/bench-v2): the host-side files its images are
 # built by. A change in one of them is held like a change in a source file:
 # the record stands if the tree still builds its images, byte for byte, at
@@ -431,6 +507,7 @@ def timers_images_digest(rec):
 
 
 KINDS["timers"]["digest"] = timers_images_digest
+KINDS["protobuf"]["digest"] = crc_images_digest   # a cycle record's images, fixed part, boot stub, toolchain, layout
 
 
 def kind_digest(rec, kind):
@@ -476,7 +553,8 @@ def same_host_side(commit):
 def kind_side(path, kind):
     """The side of a test source of a kind: "image", "built by" (its
     built_by list), None (documentation) or "host"."""
-    if path in KINDS[kind]["built_by"]:
+    bb = KINDS[kind]["built_by"]
+    if path in bb or any(b.endswith("/") and path.startswith(b) for b in bb):
         return "built by"
     return side(path)
 
@@ -725,10 +803,17 @@ def main():
     # session names: whole words, case-insensitive (site/session-names.txt, one per line)
     session = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(re.escape(w) for w in lines_of("site/session-names.txt"))
                          + r")(?![A-Za-z0-9_])", re.I)
+    # the held configurations' names (site/held-names.txt: extended regular expressions, case-insensitive): none in a
+    # file or a file name that would be exported
+    held_pats = lines_of(HELD_NAMES) if os.path.exists(os.path.join(ROOT, HELD_NAMES)) else []
+    held_re = re.compile("|".join(f"(?:{p})" for p in held_pats), re.I) if held_pats else None
+    held_hits = []   # (file, line or 0 for the file name, the text)
     named = []   # (file, line or 0 for the file name, the word)
     files = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "--name-only", "-z", "HEAD"], capture_output=True, check=True,
                            text=True).stdout.split("\0")
     bad, kept, left_out = [], 0, 0
+    lic, gpl_files, gpl_listed = [], set(), set()   # the licence check (GPL_HEADERS)
+    gpl_h = gpl_headers()
     lists, n_internal, stubs, bad_stubs = internal_paths(), 0, [], []
     md, exported = {}, set()   # exported markdown: path -> text (for the link check); every exported path
     rec_commits = {}   # commit named by a record under records/ -> the records' (file name, fw_sha256)
@@ -768,8 +853,22 @@ def main():
         if names:
             named += [(f, i, w) for i, w in names]
             continue
+        if held_re:
+            hh = [(0, m.group(0)) for m in held_re.finditer(f)] + [
+                (i, m.group(0)) for i, line in enumerate((text or "").splitlines(), 1) for m in held_re.finditer(line)]
+            if hh:
+                held_hits += [(f, i, w) for i, w in hh[:3]]
+                continue
         kept += 1
-        kind = next((k for k, v in KINDS.items() if f.startswith(v["records"])), None)
+        if text is not None:
+            if includes_gpl_header(f, text, gpl_h) and not gpl_marked(text):
+                lic.append(f"{f}: includes a GPL-3.0-only header ({GPL_HEADERS}) without the line "
+                           "SPDX-License-Identifier: GPL-3.0-only")
+            if gpl_marked(text):
+                gpl_files.add(dest)
+            if f == GPL_NOTES:
+                gpl_listed = gpl_named(text)
+        kind = next((k for k, v in KINDS.items() if f.startswith(v["records"]) and not f.startswith(v.get("not_records", ()))), None)
         if text is not None and kind and f.endswith(".json"):
             rec = json.loads(text)
             c = rec.get("bench_commit") or "unknown"
@@ -797,6 +896,9 @@ def main():
                 fh.write(data)
             mode = os.stat(os.path.join(ROOT, f)).st_mode if os.path.exists(os.path.join(ROOT, f)) else 0o644
             os.chmod(dst, mode & 0o777)
+    lic += [f"{f}: GPL-3.0-only, but not named in {GPL_NOTES}" for f in sorted(gpl_files - gpl_listed)]
+    lic += [f"{f}: named in {GPL_NOTES}, but not exported with the line SPDX-License-Identifier: GPL-3.0-only"
+            for f in sorted(gpl_listed - gpl_files)]
     same = sorted(c for c in rec_commits if same_sources(c))
     fixed = sorted(c for c in set(rec_commits) - set(same) if host_fixed(c))
     n_fixed = sum(len(rec_commits[c]) for c in fixed)
@@ -888,7 +990,8 @@ def main():
     broken = broken_links(md, exported | {"EXPORTED_FROM", "SAME_SOURCES"} | {kv["same"] for kv in KINDS.values()})
     print(f"{kept} files clean, {left_out} left out by path, {n_internal} internal ({len(stubs)} stubs in their place), "
           f"{len(broken)} links to paths not in the export, {len(bad)} with embargoed words, "
-          f"{len({f for f, _, _ in named})} with session names, "
+          f"{len({f for f, _, _ in named})} with session names, {len({f for f, _, _ in held_hits})} with held names, "
+          f"{len(lic)} licence problems, "
           f"{n_other} records that cannot be rebuilt from this tree"
           + (f" ({rebuilt} of other commits whose image this tree builds)" if rebuilt else "")
           + (f", {n_fixed} records made before a recorded host fix" if n_fixed else "")
@@ -917,12 +1020,16 @@ def main():
                 whys.setdefault(why, []).append(name)
             for why, names in whys.items():
                 print(f"    {len(names)}: {why}: {', '.join(names[:8])}{' ...' if len(names) > 8 else ''}")
+    for f, i, w in held_hits:
+        print(f"  HELD NAME: {f}:{i}: {w}" if i else f"  HELD NAME: {f} (its name): {w}")
+    for x in lic:
+        print(f"  LICENCE: {x}")
     for f in bad_stubs:
         print(f"  STUB: {f}: stands for {f[len(STUBS):]}, which is not an internal path ({INTERNAL_LIST})")
     for f, t in broken:
         full = os.path.normpath(os.path.join(os.path.dirname(f), t.split("#")[0]))
         print(f"  LINK: {f}: {t}: " + ("an internal path without a stub" if is_internal(full, lists) else "not in the export"))
-    if bad or named or other or any(k_other.values()) or bad_stubs or broken:
+    if bad or named or other or any(k_other.values()) or bad_stubs or broken or lic or held_hits:
         if out:
             print(f"export refused; {out} is incomplete, delete it")
         sys.exit(1)

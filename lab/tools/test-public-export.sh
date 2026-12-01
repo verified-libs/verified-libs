@@ -34,10 +34,18 @@
 # mirror off with no library at hand: every rebuild of the ledger fails at its
 # fetch, and the held records must stop as "could not fetch", never as
 # records HEAD builds another image of.
+# The full run needs NRF5_SDK (the nRF5 SDK's zip, nrf5-sdk.lock) while the tree has nRF5340 bench-v2 records; without
+# it the test stops at once (exit 2).
 # Nothing of this repository is changed; the clone is deleted at the end.
 set -uo pipefail
 export LC_ALL=C
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+# the full run makes ledgers that rebuild the nRF5340's version 2 records, which need the nRF5 SDK: without it they
+# all end "not checked" and the ledger cases fail after an hour (2026-11-30), so refuse at once
+if [ "${1:-}" != --quick ] && [ -z "${NRF5_SDK:-}" ] && [ -n "$(git -C "$REPO" ls-files records/bench-v2/nrf5340 | head -1)" ]; then
+    echo "NRF5_SDK is not set and the tree has nRF5340 bench-v2 records: set NRF5_SDK=path/to/the/zip (nrf5-sdk.lock), or run --quick" >&2
+    exit 2
+fi
 T=$(mktemp -d "${TMPDIR:-/tmp}/vl-export-test.XXXXXX")
 trap 'rm -rf "${T:?}"' EXIT
 git clone -q "$REPO" "$T/r" && cd "$T/r" || exit 2
@@ -60,19 +68,25 @@ printf '{\n "schema": "timers-isr/1",\n "adapter": "adapter_test",\n "bench_comm
 mkdir -p records/timers/stm32g474
 printf '{\n "schema": "timers-bench/1",\n "adapter": "adapter_test",\n "bench_commit": "%s",\n "images": []\n}\n' "$src" \
     > records/timers/stm32g474/adapter_test.json
-git add records/crc records/pools records/timers-isr records/timers && git commit -q -m "test: a made-up CRC record, pools record and timers records"
+# and one of the Protocol Buffers kind (protobuf-bench/1, records/protobuf/<board>/, the fields its digest reads)
+mkdir -p records/protobuf/stm32g474
+printf '{\n "schema": "protobuf-bench/1",\n "adapter": "pb_test",\n "bench_commit": "%s",\n "fixed_sha256": "%s",\n "boot_image_sha256": "%s",\n "toolchain_image": "verified-libs/toolchain:2026-11-29",\n "layout": "fixed, placement, adapter, far, library",\n "images": []\n}\n' \
+    "$src" "$(printf 3%.0s {1..64})" "$(printf 4%.0s {1..64})" > records/protobuf/stm32g474/pb_test.json
+git add records/crc records/pools records/timers-isr records/timers records/protobuf && git commit -q -m "test: a made-up CRC record, pools record, timers records and Protocol Buffers record"
 base=$(git rev-parse HEAD)
 
 fails=0
 # case NAME FILE EXPECT_CRC_STOPPED EXPECT_RB_STOPPED EXPECT_POOLS_STOPPED [EXPECT_POOLS_ISR_STOPPED [EXPECT_TIMERS_STOPPED
-#       [EXPECT_TIMERS_COST_STOPPED]]]
+#       [EXPECT_TIMERS_COST_STOPPED [EXPECT_PROTOBUF_STOPPED]]]]
 # The pools concurrency kind's test sources hold the pools kind's (POOLS_ISR_TEST_SOURCES), so its records
 # (records/pools-isr, of a commit whose sources differ from HEAD's, held by the host fixes) stop wherever the
 # pools records do; the sixth column is given where it differs. The timers concurrency series' records
 # (records/timers-isr, the made-up one) stop only where the seventh column says so (default no); the timers
 # one-context series' (records/timers) where the eighth says so (default: as the seventh, the same kind directory).
+# The Protocol Buffers kind's (records/protobuf: the made-up one, and the tree's, held by the recorded host fixes) stop
+# where the ninth says so (default no).
 case_() {
-    local name=$1 file=$2 crc=$3 rb=$4 pools=$5 isr=${6:-$5} tim=${7:-no} cost=${8:-${7:-no}} out rc got_crc=no got_rb=no got_pools=no got_isr=no got_tim=no got_cost=no
+    local name=$1 file=$2 crc=$3 rb=$4 pools=$5 isr=${6:-$5} tim=${7:-no} cost=${8:-${7:-no}} pb=${9:-no} out rc got_pb=no got_crc=no got_rb=no got_pools=no got_isr=no got_tim=no got_cost=no
     git reset -q --hard "$base"
     if [ -n "$file" ]; then
         printf '\n/* test change */\n' >> "$file"
@@ -85,14 +99,15 @@ case_() {
     grep -q "under records/pools-isr/ name commit" <<<"$out" && got_isr=yes
     grep -q "under records/timers-isr/ name commit" <<<"$out" && got_tim=yes
     grep -q "under records/timers/ name commit" <<<"$out" && got_cost=yes
+    grep -q "under records/protobuf/ name commit" <<<"$out" && got_pb=yes
     # without records of that kind in the tree, none can stop
     [ -n "$(git ls-files records/pools-isr | head -1)" ] || isr=no
     local want_rc=0
-    { [ "$crc" = yes ] || [ "$rb" = yes ] || [ "$pools" = yes ] || [ "$isr" = yes ] || [ "$tim" = yes ] || [ "$cost" = yes ]; } && want_rc=1
-    if [ "$got_crc" = "$crc" ] && [ "$got_rb" = "$rb" ] && [ "$got_pools" = "$pools" ] && [ "$got_isr" = "$isr" ] && [ "$got_tim" = "$tim" ] && [ "$got_cost" = "$cost" ] && [ "$rc" = "$want_rc" ]; then
-        echo "ok   $name: CRC records stopped: $got_crc, ring-buffer records stopped: $got_rb, pools records stopped: $got_pools, pools concurrency records stopped: $got_isr, timers records stopped: $got_tim, timers cost records stopped: $got_cost"
+    { [ "$crc" = yes ] || [ "$rb" = yes ] || [ "$pools" = yes ] || [ "$isr" = yes ] || [ "$tim" = yes ] || [ "$cost" = yes ] || [ "$pb" = yes ]; } && want_rc=1
+    if [ "$got_crc" = "$crc" ] && [ "$got_rb" = "$rb" ] && [ "$got_pools" = "$pools" ] && [ "$got_isr" = "$isr" ] && [ "$got_tim" = "$tim" ] && [ "$got_cost" = "$cost" ] && [ "$got_pb" = "$pb" ] && [ "$rc" = "$want_rc" ]; then
+        echo "ok   $name: CRC records stopped: $got_crc, ring-buffer records stopped: $got_rb, pools records stopped: $got_pools, pools concurrency records stopped: $got_isr, timers records stopped: $got_tim, timers cost records stopped: $got_cost, protobuf records stopped: $got_pb"
     else
-        echo "FAIL $name: CRC records stopped: $got_crc (want $crc), ring-buffer records stopped: $got_rb (want $rb), pools records stopped: $got_pools (want $pools), pools concurrency records stopped: $got_isr (want $isr), timers records stopped: $got_tim (want $tim), timers cost records stopped: $got_cost (want $cost), rc $rc"
+        echo "FAIL $name: CRC records stopped: $got_crc (want $crc), ring-buffer records stopped: $got_rb (want $rb), pools records stopped: $got_pools (want $pools), pools concurrency records stopped: $got_isr (want $isr), timers records stopped: $got_tim (want $tim), timers cost records stopped: $got_cost (want $cost), protobuf records stopped: $got_pb (want $pb), rc $rc"
         sed 's/^/     /' <<<"$out"
         fails=$((fails + 1))
     fi
@@ -102,11 +117,11 @@ case_ "a file of the CRC kind (kinds/crc/ref_crc.c)"   kinds/crc/ref_crc.c      
 case_ "a proof of the CRC kind (kinds/crc/proof/)"     "$(git ls-files kinds/crc/proof | grep -m1 '\.c$')" no no no
 case_ "a ring-buffer file (firmware/, not common)"     firmware/nrf5340-rb-bench/main.c            no  yes no
 case_ "the DMA test's decoder (rb-dma-stress/decode.py)" firmware/rb-dma-stress/decode.py         no  yes no
-case_ "the board support (firmware/common)"            firmware/common/benchboot.c                 yes yes yes yes yes
-case_ "a version 2 program the kinds import"           firmware/nrf5340-rb-bench/onebundle.py      yes yes yes yes yes
+case_ "the board support (firmware/common)"            firmware/common/benchboot.c                 yes yes yes yes yes yes yes
+case_ "a version 2 program the kinds import"           firmware/nrf5340-rb-bench/onebundle.py      yes yes yes yes yes yes yes
 case_ "pools: the reference (kinds/pools/adapter_ref.c)" kinds/pools/adapter_ref.c                 no  no  yes
 case_ "pools: the bench program (bench/main.c)"        kinds/pools/bench/main.c                    no  no  yes
-case_ "pools: the runner (bench/run-pools.py)"         kinds/pools/bench/run-pools.py              no  no  yes yes yes
+case_ "pools: the runner (bench/run-pools.py)"         kinds/pools/bench/run-pools.py              no  no  yes yes yes yes yes
 case_ "pools: the slots (slots.txt)"                   kinds/pools/slots.txt                       no  no  yes
 case_ "pools: the host test (test_pool.c)"             kinds/pools/test_pool.c                     no  no  no
 case_ "pools: a proof (kinds/pools/proof/)"            "$(git ls-files kinds/pools/proof | grep -m1 '\.c$')" no no no
@@ -137,6 +152,51 @@ case_ "timers cost: the slots (slots.txt)"             kinds/timers/slots.txt   
 case_ "timers cost: what is counted apart (apart.txt)" kinds/timers/bench/apart.txt                no  no  no  no  no  yes
 case_ "timers cost: its no-board test"                 kinds/timers/bench/test_costrunner.py       no  no  no  no  no  no
 case_ "timers cost: its job script (enqueue-cost.sh)"  kinds/timers/bench/enqueue-cost.sh          no  no  no  no  no  no
+case_ "protobuf: an adapter (adapter_nanopb.c)"        kinds/protobuf/adapter_nanopb.c             no  no  no  no  no  no  yes
+case_ "protobuf: the harness (bench/pbmain.c)"         kinds/protobuf/bench/pbmain.c               no  no  no  no  no  no  yes
+case_ "protobuf: the runner (bench/run-pb.py)"         kinds/protobuf/bench/run-pb.py              no  no  no  no  no  no  yes
+case_ "protobuf: the record writer (bench/pbrecords.py)" kinds/protobuf/bench/pbrecords.py         no  no  no  no  no  no  yes
+case_ "protobuf: the slots (slots.txt)"                kinds/protobuf/slots.txt                    no  no  no  no  no  no  yes
+case_ "protobuf: the pins (libs.lock)"                 kinds/protobuf/libs.lock                    no  no  no  no  no  no  yes
+case_ "protobuf: a generator's script (gen/run_nanopb.py)" kinds/protobuf/gen/run_nanopb.py        no  no  no  no  no  no  yes
+case_ "protobuf: the Rust crates (rust/Cargo.toml)"    kinds/protobuf/rust/Cargo.toml              no  no  no  no  no  no  yes
+case_ "protobuf: step A's host test (host/harness.c)"  kinds/protobuf/host/harness.c               no  no  no  no  no  no  no
+case_ "protobuf: the host run of the harness (bench/hostrun.py)" kinds/protobuf/bench/hostrun.py   no  no  no  no  no  no  no
+case_ "protobuf: the claims file (claims.tsv)"         kinds/protobuf/claims.tsv                   no  no  no  no  no  no  no
+case_ "protobuf: its job script (bench/enqueue-pb.sh)" kinds/protobuf/bench/enqueue-pb.sh          no  no  no  no  no  no  no
+case_ "protobuf: its no-board test (test_pbrunner.py)" kinds/protobuf/bench/test_pbrunner.py       no  no  no  no  no  no  no
+case_ "protobuf: a held configuration's file (held/)"   "$(git ls-files kinds/protobuf/held | grep -m1 '\.cpp$')" no no no no no no yes
+case_ "protobuf: the board class it imports (pools' onepool.py)" kinds/pools/bench/onepool.py      no  no  yes yes yes yes yes
+
+# the GPL-3.0-only files (public-export.py GPL_HEADERS, read from the held configurations' list at HEAD): a file that
+# includes such a header without the SPDX line, or a file with the line that kinds/protobuf/LICENSE-NOTES.md does not
+# name, stops the export, which names the file; the same in a path left out (the held directory, lab/drafts) does not.
+# The header names are read from the list, so this file names none.
+# (a header whose own name holds a held name would stop the export by the held-name check first: one that holds none)
+gh=$(grep -v '^#' kinds/protobuf/held/gpl-headers.txt | awk '$1 == "*" {print $2}' |
+     grep -viE -f <(grep -v '^#' site/held-names.txt | sed '/^$/d') | head -n 1)
+gk=$(grep -v '^#' kinds/protobuf/held/gpl-headers.txt | awk '$1 == "kinds/protobuf/" {print $2; exit}')
+lcase() {   # NAME FILE WANT_STOPPED EDIT (sed script, or "+TEXT" to append a line)
+    local name=$1 file=$2 want=$3 edit=$4 out rc got=no
+    git reset -q --hard "$base"
+    mkdir -p "$(dirname "$file")"
+    case $edit in +*) printf '%s\n' "${edit:1}" >> "$file" ;; *) sed -i "$edit" "$file" ;; esac
+    git add "$file"; git commit -q -m "test: $name"
+    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    grep -q "LICENCE: $file:" <<<"$out" && got=yes
+    if [ "$got" = "$want" ] && { [ "$want" = no ] || [ "$rc" = 1 ]; }; then
+        echo "ok   $name: stopped: $got"
+    else
+        echo "FAIL $name: stopped: $got (want $want), rc $rc"; grep -E "LICENCE|licence" <<<"$out" | sed 's/^/     /'; fails=$((fails + 1))
+    fi
+}
+lcase "licence: a file with the GPL line that LICENSE-NOTES.md does not name" kinds/protobuf/adapter_nanopb.c yes \
+    '1i // SPDX-License-Identifier: GPL-3.0-only'
+lcase "licence: a GPL header included without the line (ref_codec.c)" kinds/protobuf/ref_codec.c yes "+#include \"$gh\""
+lcase "licence: a generated GPL header included without the line (bench/pbmain.c)" kinds/protobuf/bench/pbmain.c yes \
+    "+#include \"$gk\""
+lcase "licence: the same in the held directory (left out)" kinds/protobuf/held/test-include.cpp no "+#include \"$gh\""
+lcase "licence: the same in a path left out (lab/drafts)" lab/drafts/test-include.cpp no "+#include \"$gh\""
 
 # a recorded host fix taken away: without the DMA test's entries in records/host-fixes.json (no test source changes,
 # so the ledger still holds) the ring-buffer records of the commits before that change stop; with them nothing stops
@@ -242,6 +302,17 @@ if [ -f "$T/out/SAME_SOURCES_POOLS" ] && [ "$(cat "$T/out/SAME_SOURCES_POOLS")" 
     echo "ok   the export lists the pools records' commits in SAME_SOURCES_POOLS ($(echo $want_pools))"
 else
     echo "FAIL SAME_SOURCES_POOLS is '$(echo $(cat "$T/out/SAME_SOURCES_POOLS" 2>/dev/null))', want '$(echo $want_pools)'"; fails=$((fails + 1))
+fi
+# as for CRC: the exported records' commits (not the held ones, the host records or the ledgers) but those the ledger holds
+all_pb=$(find records/protobuf -path records/protobuf/held -prune -o -path records/protobuf/host -prune -o \
+         -name '*.json' ! -name rebuilt.json -print | xargs jq -r '.bench_commit[0:12]' | sort -u)
+held_pb=$( { [ -f records/rebuilt.json ] && jq -r '.records | keys[] | select(startswith("protobuf/"))' records/rebuilt.json; } |
+          while read -r k; do [ -f "records/$k" ] && jq -r '.bench_commit[0:12]' "records/$k"; done | sort -u)
+want_pb=$(comm -23 <(echo "$all_pb") <(echo "$held_pb") | sed '/^$/d')
+if [ -f "$T/out/SAME_SOURCES_PROTOBUF" ] && [ "$(cat "$T/out/SAME_SOURCES_PROTOBUF")" = "$want_pb" ]; then
+    echo "ok   the export lists the Protocol Buffers records' commits in SAME_SOURCES_PROTOBUF ($(echo $want_pb))"
+else
+    echo "FAIL SAME_SOURCES_PROTOBUF is '$(echo $(cat "$T/out/SAME_SOURCES_PROTOBUF" 2>/dev/null))', want '$(echo $want_pb)'"; fails=$((fails + 1))
 fi
 # The internal paths (site/internal-paths.txt) and their stubs (lab/public-stubs/PATH, exported at PATH): in the
 # clone's export no path is under lab/public-stubs/, every stub is at the path it stands for, byte for byte, and
@@ -553,7 +624,7 @@ for n in sys.stdin.read().split():
         base3=$(git rev-parse HEAD)
         # a fetch that fails: no mirror, no library at hand, no transport but file: every rebuild fails at its
         # fetch; the held records stop, each with "could not fetch", none as "HEAD builds another image"
-        ( export GIT_CONFIG_COUNT=0 VL_CRC_LIBS_FROM=$T/none VL_POOLS_LIBS_FROM=$T/none VL_TIMERS_LIBS_FROM=$T/none; unset VL_LIB_MIRROR VL_LIBS_FROM
+        ( export GIT_CONFIG_COUNT=0 VL_CRC_LIBS_FROM=$T/none VL_POOLS_LIBS_FROM=$T/none VL_TIMERS_LIBS_FROM=$T/none VL_PROTOBUF_LIBS_FROM=$T/none; unset VL_LIB_MIRROR VL_LIBS_FROM
           run2 python3 lab/tools/image-ledger.py > "$T/ledger-nofetch.log" 2>&1 )
         git add records/rebuilt.json && git commit -q -m "test: a ledger whose fetches failed"
         out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
@@ -627,6 +698,68 @@ EOF
             echo "FAIL the cache, a planted entry: $line; $n: $(jq -r --arg n "$n" '.records[$n].result' "$T/poison.json")"; fails=$((fails + 1))
         fi
     fi
+fi
+# a held configuration's name (site/held-names.txt, read from it so that this file names none) in an exported file
+# stops the export, which names the file and the line: in the record ledger, in a site source file, in a file name;
+# MicroPB (C++), a shown library whose name a held one shares, does not
+hname=$(grep -v '^#' site/held-names.txt | sed '/^$/d' | head -n 1)
+hcase() {   # NAME FILE WANT_STOPPED TEXT [json: TEXT goes into the JSON file as the first record's note]
+    local name=$1 file=$2 want=$3 text=$4 how=${5:-} out rc got=no want_rc=0
+    git reset -q --hard "$base"
+    mkdir -p "$(dirname "$file")"
+    if [ "$how" = json ]; then
+        jq --arg t "$text" '.records[(.records | keys[0])].note = $t' "$file" > "$file.new" && mv "$file.new" "$file"
+    else
+        printf '\n%s\n' "$text" >> "$file"
+    fi
+    git add "$file"; git commit -q -m "test: $name"
+    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    grep -q "HELD NAME: $file" <<<"$out" && got=yes
+    [ "$want" = yes ] && want_rc=1
+    if [ "$got" = "$want" ] && [ "$rc" = "$want_rc" ]; then
+        echo "ok   $name: stopped: $got"
+    else
+        echo "FAIL $name: stopped: $got (want $want), rc $rc"; grep -E "HELD NAME|held names" <<<"$out" | head -n 5 | sed 's/^/     /'; fails=$((fails + 1))
+    fi
+}
+hcase "held name: in the record ledger (records/rebuilt.json)" records/rebuilt.json yes "$hname" json
+hcase "held name: in a site source file (site/build.py)" site/build.py yes "# $hname"
+hcase "held name: in a file's name" "kinds/protobuf/notes-$hname.md" yes "notes"
+hcase "held name: MicroPB (C++), a shown library (README.md)" README.md no "MicroPB (C++), pb_micropb_cpp, micropb_cpp"
+hcase "held name: in a path left out (lab/drafts)" lab/drafts/test-held-name.md no "$hname"
+# The Protocol Buffers kind's held configurations (kinds/protobuf/held, records/protobuf/held; the reviewer's ruling
+# (a), 2026-11-30): the export of the tree holds no held path and no file that names a held configuration
+# (site/held-names.txt); and, in the full run, the shown configurations' records rebuild from
+# the exported tree alone (protoverify.sh, VL_TREE=1, the libraries copied without the held ones), image for image.
+git reset -q --hard "$base"
+rm -rf "$T/out-pb"
+if python3 lab/tools/public-export.py "$T/out-pb" > /dev/null 2>&1; then
+    hp=$(cd "$T/out-pb" && find kinds/protobuf/held records/protobuf/held 2>/dev/null | head -3)
+    hn=$(cd "$T/out-pb" && grep -rliE -f <(grep -v '^#' "$T/r/site/held-names.txt" | sed '/^$/d') . | head -5)
+    if [ -z "$hp" ] && [ -z "$hn" ]; then
+        echo "ok   the export holds no held configuration's path or name (site/held-names.txt)"
+    else
+        echo "FAIL the export holds held paths (${hp:-none}) or names in: ${hn:-none}"; fails=$((fails + 1))
+    fi
+    if [ "${1:-}" != --quick ]; then
+        libs_from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs}
+        mkdir -p "$T/pblibs"
+        for d in "$libs_from"/*; do
+            grep -qE "^$(basename "$d")[[:space:]]" "$T/r/kinds/protobuf/held/libs.lock" || cp -a "$d" "$T/pblibs/"
+        done
+        recs=$(cd "$T/out-pb" && ls records/protobuf/*/pb_*.json | grep -v -e '/pb_test.json$' -e '^records/protobuf/host/')
+        out=$(cd "$T/out-pb" && VL_REPO="$T/out-pb" VL_TREE=1 VL_PROTOBUF_LIBS_FROM="$T/pblibs" \
+              bash kinds/protobuf/bench/protoverify.sh $recs 2>&1); rc=$?
+        n=$(grep -c ': MATCH ' <<<"$out"); want=$(wc -w <<<"$recs")
+        if [ "$rc" = 0 ] && [ "$n" = "$want" ]; then
+            echo "ok   the shown Protocol Buffers records rebuild from the exported tree alone: $n of $want MATCH"
+        else
+            echo "FAIL the shown Protocol Buffers records from the exported tree: $n of $want MATCH, rc $rc"
+            grep -v ': MATCH ' <<<"$out" | head -n 12 | sed 's/^/     /'; fails=$((fails + 1))
+        fi
+    fi
+else
+    echo "FAIL the export of the tree was refused (held configurations case)"; fails=$((fails + 1))
 fi
 [ "$fails" = 0 ] && echo "every case as expected" || echo "$fails cases not as expected"
 [ "$fails" = 0 ]

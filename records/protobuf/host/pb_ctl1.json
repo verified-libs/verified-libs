@@ -1,0 +1,65 @@
+{
+ "schema": "protobuf-host/1",
+ "kind": "protobuf",
+ "adapter": "pb_ctl1",
+ "name": "control 1: the length check removed (caught by the read check)",
+ "lang": "control",
+ "licence": "MIT",
+ "commit": "43ea4f0",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "libs_pinned": [],
+ "gen_dirs": [],
+ "gen_sha256": null,
+ "sets": {
+  "valid": {
+   "cases": 34,
+   "not_claimed": 0,
+   "as_reference": 34,
+   "differs": []
+  },
+  "accept": {
+   "cases": 20,
+   "not_claimed": 0,
+   "as_reference": 20,
+   "differs": []
+  },
+  "malformed": {
+   "cases": 35,
+   "not_claimed": 0,
+   "as_reference": 35,
+   "differs": [],
+   "refused": 35,
+   "accepted": 0
+  },
+  "capacity": {
+   "cases": 6,
+   "not_claimed": 0,
+   "as_reference": 6,
+   "differs": [],
+   "refused": 6,
+   "accepted": 0
+  }
+ },
+ "stopped": [
+  {
+   "part": "malformed",
+   "exit": 1,
+   "at_case": "config truncated to 2 of 19 bytes",
+   "report": "==34==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x711452fe0212 at pc 0x599d079589df bp 0x7ffd87081d70 sp 0x7ffd87081d60"
+  }
+ ],
+ "caught": true,
+ "caught_by": [
+  "the sanitizers, in the malformed set (at \"config truncated to 2 of 19 bytes\")"
+ ],
+ "wire_identical": {
+  "same_bytes": 31,
+  "of": 34,
+  "judged": false
+ },
+ "readcheck": null,
+ "sanitizers": {
+  "asan_ubsan": "stopped (below)"
+ }
+}

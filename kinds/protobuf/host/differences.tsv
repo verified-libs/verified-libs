@@ -1,0 +1,15 @@
+# Step A's host results that differ from our reference, per configuration, with the point of claims.tsv each falls
+# under, its verdict and a short description (host/hostrecords.py writes them into records/protobuf/host/; a held
+# configuration's are in ../held/differences.tsv). The verdicts are the reviewer's of 2026-11-29 and 2026-11-30
+# (pass: as the library documents it; fail: against what it documents; observed: it documents nothing on the point;
+# n/a: the point does not apply). Cases are named as host/cases.py names them; "*" is every case of the set.
+# Tab-separated: adapter, set, case, point, verdict, what.
+pb_nanopb	accept	a map key twice: the last wins	A1	observed	the value read back is the first one (61), not the last (62)
+pb_nanopb	malformed	invalid UTF-8 in a proto3 string	U1	observed	accepted
+pb_nanopb	malformed	a lone surrogate in a proto3 string (UTF-8 of U+D800)	U1	observed	accepted
+pb_micropb_cpp	malformed	invalid UTF-8 in a proto3 string	U1	observed	accepted
+pb_micropb_cpp	malformed	a lone surrogate in a proto3 string (UTF-8 of U+D800)	U1	observed	accepted
+pb_pbview	accept	an embedded message twice: merged	A2	pass	the last occurrence kept, not merged (its documented rule)
+pb_pbview	accept	a map key twice: the last wins	A1	observed	the value read back is the first one (61), not the last (62)
+pb_pbview	malformed	field number 2^29 (above the largest)	M3	observed	accepted
+pb_pbview	capacity	*	C1	n/a	accepted (no capacities: strings, bytes and repeated fields are views of the input)

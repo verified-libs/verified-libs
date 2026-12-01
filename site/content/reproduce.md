@@ -399,6 +399,32 @@ or the longest wait of an interrupt, which depend on the board and the run.
 - Flash: at most two writes, the bundle (28 to 31 units of 4 KB) and our boot stub, each only if it is not on
   the board already.
 
+## The Protocol Buffers records
+
+The records of the Protocol Buffers kind (`records/protobuf/<board>/<adapter>.json`, one per board and
+configuration; [`records/`](../../records/README.md)) are rebuilt with the kind's own tool. It needs the toolchain
+image `verified-libs/toolchain:2026-11-29` (the image of 2026-11-13 with one layer: protoc, the Python protobuf
+packages, the fuzzer and sanitizer runtime; its recipe is `toolchain/protobuf/Containerfile`), and it fetches the
+libraries at their pins: the C, C++ and pbview sources of `kinds/protobuf/libs.lock`, the generators' Python packages
+of `kinds/protobuf/pywheels.lock` (each checked by its sha256) and the Rust crates of `kinds/protobuf/rust/Cargo.lock`.
+
+**Rebuild, without a board.**
+
+```sh
+bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/*.json
+```
+
+For each record it builds the board's images from the sources of the record's commit, in the toolchain image the
+record names, and compares: the toolchain, the libraries' pins, the generated code (its sha256: the generated code is
+never committed, it is made again at every build), the board's inputs, the fixed part and the boot stub must be the
+record's, and each of its eight images must be a rebuilt one (the bytes in flash, `image_sha256`, decide). The sizes
+in the record must be the rebuilt ones. It prints `MATCH` or `DIFFERS` per record. In a tree without git history it
+takes the sources from the tree if the record's commit is in `EXPORTED_FROM` or in `SAME_SOURCES_PROTOBUF`.
+
+**Run it on your own board.** There is no script for this kind yet that writes and runs the images on a board of
+yours; the images are those of `kinds/protobuf/bench/pbbuild.sh`, run by `kinds/protobuf/bench/run-pb.py` as our
+series ran them ([the bench's README](../../kinds/protobuf/bench/README.md)).
+
 ## 3. Rebuild the toolchain image
 
 The image is built from [`toolchain/Containerfile`](../../toolchain/README.md):

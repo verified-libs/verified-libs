@@ -38,9 +38,9 @@ function flat(n) {
 
 function run(src, data, fragment) {
   // the ring buffers' page reads #libdata, the CRC page (compare-crc.js) #crcdata, the pools page #poolsdata,
-  // the timers page #timersdata
+  // the timers page #timersdata, the Protocol Buffers page #protobufdata
   const byId = { libdata: { textContent: data }, crcdata: { textContent: data }, poolsdata: { textContent: data },
-                 timersdata: { textContent: data } };
+                 timersdata: { textContent: data }, protobufdata: { textContent: data } };
   const document = {
     getElementById: function (id) { return byId[id] || (byId[id] = new Node("#" + id)); },
     createElement: function (tag) { return new Node(tag); },

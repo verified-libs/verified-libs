@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """MCP server for the verified-libs comparisons: embedded ring buffers, CRC
-calculation, fixed-block memory pools and software timers.
+calculation, fixed-block memory pools, software timers and Protocol Buffers
+encoders and decoders.
 
 Gives an AI agent the comparisons a person gets on
 https://verified-libs.org/compare.html (ring buffers),
 https://verified-libs.org/compare-crc.html (CRC) and
 https://verified-libs.org/compare-pools.html (memory pools) and
-https://verified-libs.org/compare-timers.html (software timers): the same data
-(site/data/libs.json, site/data/crc.json, site/data/pools.json and
-site/data/timers.json of this checkout), the same filters and the same order,
-computed by vlquery.py, crcquery.py, poolsquery.py and timersquery.py, ports
-of the pages' own scripts that are tested against them. The pools tools are in
-poolstools.py, the timers tools in timerstools.py.
+https://verified-libs.org/compare-timers.html (software timers) and
+https://verified-libs.org/compare-protobuf.html (Protocol Buffers): the same data
+(site/data/libs.json, site/data/crc.json, site/data/pools.json,
+site/data/timers.json and site/data/protobuf.json of this checkout), the same
+filters and the same order, computed by vlquery.py, crcquery.py, poolsquery.py,
+timersquery.py and protobufquery.py, ports of the pages' own scripts that are
+tested against them. The pools tools are in poolstools.py, the timers tools in
+timerstools.py, the Protocol Buffers tools in protobuftools.py.
 
 Transport: stdio (one JSON-RPC 2.0 message per line), as the Model Context
-Protocol defines it. Read-only: the server reads the four JSON files at start,
+Protocol defines it. Read-only: the server reads the five JSON files at start,
 and opens no network connection and no other file.
 
     python3 mcp-server/server.py                    serve on stdin/stdout
@@ -22,6 +25,7 @@ and opens no network connection and no other file.
     python3 mcp-server/server.py --crc-data FILE    another crc.json
     python3 mcp-server/server.py --pools-data FILE  another pools.json
     python3 mcp-server/server.py --timers-data FILE another timers.json
+    python3 mcp-server/server.py --protobuf-data FILE another protobuf.json
     python3 mcp-server/server.py --call TOOL [JSON] one tool call, result on stdout (no MCP client needed)
     python3 mcp-server/server.py --tools            the tool list as JSON
 
@@ -34,11 +38,12 @@ import traceback
 
 import crcquery as cq
 import poolstools as pt
+import protobuftools as pbt
 import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.13.0"
+SERVER_VERSION = "0.14.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -79,7 +84,10 @@ INSTRUCTIONS = (
     "it in its classes: never call a library used outside its documentation failing.\n"
     "Software timers (many one-shot alarms on one hardware timer): list_timer_configurations and compare_timers. Each "
     "cell is in the class the library's own documentation gives it; there is no score and no ranking; never call a "
-    "library used outside its documentation failing; the time is virtual, so nothing says how accurate a timer is.")
+    "library used outside its documentation failing; the time is virtual, so nothing says how accurate a timer is.\n"
+    "Protocol Buffers encoders and decoders without a heap: list_protobuf_configurations and compare_protobuf, one board "
+    "and one message at a time; a library is compared only on the messages it claims; give the licence with any "
+    "recommendation; no ranking without the caller's weights.")
 
 REQUIRE = {   # tool word -> the page's filter
     "zero_stress_errors": ("clean", "0 errors in the ISR stress test on every board tested"),
@@ -285,7 +293,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                 },
             },
         },
-    ] + pt.tool_defs() + tt.tool_defs()
+    ] + pt.tool_defs() + tt.tool_defs() + pbt.tool_defs()
     for t in tools:
         if version < "2025-06-18":
             del t["title"]
@@ -657,15 +665,16 @@ def tool_about(D, prov, args):
     return {
         "project": "verified-libs (" + SITE + "): an open registry of specialist libraries, measured on real hardware, "
                    "stress-tested with a negative control that must be caught, and model-checked where the library promises "
-                   "lock-free concurrency. Everything can be reproduced from the repository. Four kinds of library so "
+                   "lock-free concurrency. Everything can be reproduced from the repository. Five kinds of library so "
                    "far: embedded ring buffers (interrupt or DMA to main loop on Cortex-M; the tools *_ring_buffer*), "
                    "CRC calculation (the tools list_crc_configurations and compare_crc), fixed-block memory pools "
                    "(the tools list_pool_configurations and compare_pools; cycles measured in one context, use from "
                    "interrupts tested in a series of its own) and software timers (the tools list_timer_configurations "
                    "and compare_timers; an interrupt at every cycle of a start or a stop, each point classed from the "
-                   "library's own documentation). The rest of this answer is about the ring buffers; for CRC see " + SITE +
+                   "library's own documentation) and Protocol Buffers encoders and decoders (the tools "
+                   "list_protobuf_configurations and compare_protobuf). The rest of this answer is about the ring buffers; for CRC see " + SITE +
                    "/method-crc.html, for the memory pools " + SITE + "/method-pools.html, for the software timers "
-                   + SITE + "/method-timers.html.",
+                   + SITE + "/method-timers.html, for Protocol Buffers " + SITE + "/method-protobuf.html.",
         "compared": f"{len(D['libs'])} configurations of ring buffer libraries in {', '.join(langs)}, on {len(D['boards'])} boards. "
                     "A configuration is a library set up one way; some libraries have two or more.",
         "tests": {
@@ -891,11 +900,26 @@ def tool_compare_timers(D, prov, args):
         raise ToolError(str(e))
 
 
+def tool_list_protobuf(D, prov, args):
+    try:
+        return pbt.tool_list_protobuf(args, _check_args)
+    except pbt.ToolError as e:
+        raise ToolError(str(e))
+
+
+def tool_compare_protobuf(D, prov, args):
+    try:
+        return pbt.tool_compare_protobuf(args, _check_args, _choice)
+    except pbt.ToolError as e:
+        raise ToolError(str(e))
+
+
 TOOLS = {"about": tool_about, "list_ring_buffers": tool_list_libs,
          "compare_ring_buffers": tool_compare, "get_ring_buffer": tool_get, "list_findings": tool_findings,
          "list_crc_configurations": tool_list_crc, "compare_crc": tool_compare_crc,
          "list_pool_configurations": tool_list_pools, "compare_pools": tool_compare_pools,
-         "list_timer_configurations": tool_list_timers, "compare_timers": tool_compare_timers}
+         "list_timer_configurations": tool_list_timers, "compare_timers": tool_compare_timers,
+         "list_protobuf_configurations": tool_list_protobuf, "compare_protobuf": tool_compare_protobuf}
 
 
 def call_tool(D, prov, name, args):
@@ -1014,7 +1038,7 @@ def serve(session, fin, fout):
 
 
 def main(argv):
-    data_path, crc_path, pools_path, timers_path, call, show_tools = None, None, None, None, None, False
+    data_path, crc_path, pools_path, timers_path, pb_path, call, show_tools = None, None, None, None, None, None, False
     args = list(argv)
     while args:
         a = args.pop(0)
@@ -1026,6 +1050,8 @@ def main(argv):
             pools_path = args.pop(0)
         elif a == "--timers-data" and args:
             timers_path = args.pop(0)
+        elif a == "--protobuf-data" and args:
+            pb_path = args.pop(0)
         elif a == "--call" and args:
             call = (args.pop(0), args.pop(0) if args and not args[0].startswith("--") else "{}")
         elif a == "--tools":
@@ -1038,6 +1064,7 @@ def main(argv):
         C, cprov = crc_data(crc_path)
         P, pprov = pt.pools_data(pools_path)
         T, tprov = tt.timers_data(timers_path)
+        B, bprov = pbt.protobuf_data(pb_path)
     except (OSError, ValueError) as e:
         print(f"verified-libs MCP server: cannot read the data: {e}", file=sys.stderr)
         return 1
@@ -1059,7 +1086,8 @@ def main(argv):
           f"data sha256 {prov['sha256'][:12]}; CRC {len(C['configurations'])} configurations, {len(C['boards'])} boards, "
           f"data sha256 {cprov['sha256'][:12]}; pools {len(P['configurations'])} configurations, {len(P['boards'])} boards, "
           f"data sha256 {pprov['sha256'][:12]}; timers {len(T['configs'])} configurations, {len(T['boards'])} boards, "
-          f"data sha256 {tprov['sha256'][:12]}; waiting for an MCP client on stdin", file=sys.stderr)
+          f"data sha256 {tprov['sha256'][:12]}; Protocol Buffers {len(B['configs'])} configurations, {len(B['boards'])} "
+          f"boards, data sha256 {bprov['sha256'][:12]}; waiting for an MCP client on stdin", file=sys.stderr)
     try:
         serve(Session(D, prov), sys.stdin.buffer, sys.stdout.buffer)
     except (BrokenPipeError, KeyboardInterrupt):

@@ -180,6 +180,78 @@
    "what": "A comment only: the bundle's selection indices are 96..104 (they were already, from NL=9).",
    "numbers": "The script builds and judges no benchmark image and no benchmark record: no record under records/ is built, run or judged by it. It builds, runs and decodes only the DMA test (firmware/rb-dma-stress), whose results are in the DMA report.",
    "control": "The change is one comment line; the commands are byte for byte the same (git diff 5d234cc 65a8992)."
+  },
+  {
+   "file": "kinds/protobuf/bench/run-pb.py",
+   "from": "9f4c26ae56ae1e590a6b6863c94a50cfc8bc4a8d",
+   "to": "8ecd5ef3a6f6c589d2476e3b2c51ab79c61dc3bd",
+   "date": "2026-11-30",
+   "what": "After the selection words, the runner clears two words of the result header (done and clock_hz) instead of one, as run-one.py, run-pools.py and run-cost.py do. The STM32H7 can lose the last RAM words written before a reset (firmware/common/select.h): with one word, the NUCLEO-H723ZG's images read the run number 0 and every run was refused (\"not this start\"), so no run file was written.",
+   "numbers": "None. The runner writes no number: it selects an image, starts it and reads the result block the image wrote. A run file is written only when the block's image address and run number are the ones asked for. So the fix only lets the H723's runs be taken, and changes no number in them. The images and bundles are the same bytes at both commits.",
+   "control": "2026-11-30: bench/test_pbrunner.py (no board, the G474's bundles 304, 309 and 310, real result blocks of the host run) is all as expected at both commits. The H723's bundles built at both commits have the same sha256, 152 to 155. The G474's runs with the one-word clear read their run numbers back right (GS304, GF304: 30 runs)."
+  },
+  {
+   "file": "kinds/protobuf/bench/pbrecords.py",
+   "from": "d746216e32be278067f36d3c4aa6d8159343a0a2",
+   "to": "821a63700f5bf423e470c2b308970b0d7cda668e",
+   "date": "2026-11-30",
+   "what": "The record writer: (1) copies the fixed part's and the boot stub's sha256 from the run files into each record (the export's digest and protoverify.sh read them there), and refuses a run whose build fields differ from the record's other runs; (2) writes \"pass_agreement\" into every series record: the limit (1 % or 0.05 cycles; on the Pico 2 with the cache on a mean outside is judged by its fastest call) and the keys outside. On the Pico 2 with the cache on, a key whose means and fastest calls are both outside is listed there and flagged, not counted as a problem (the reviewer, 2026-11-30); on every other board and cache state it is a problem as before; (3) its summary line ends \", <n> keys outside, flagged\" when there are such keys.",
+   "numbers": "None. Cycles, stack depths, the four sets' bits, the read check and the guards are copied from the run files as before, and every run is judged as before. The 36 records of the G474, G0B1, nRF5340 and H723 made with both versions are the same but for the new fields (fixed_sha256, boot_image_sha256, pass_agreement with nothing outside). The Pico 2's nine records exist only from this version; its two flagged keys keep both passes' means, as every key does.",
+   "control": "2026-11-30: bench/test_pbrunner.py all as expected (a planted disagreement on the G474 is still a problem; four cases of the agreement by board and cache state: Pico 2 cache on with the fastest calls agreeing, Pico 2 cache on flagged, Pico 2 cache off a problem, G474 cache on a problem). The four boards' records compared field by field as above."
+  },
+  {
+   "file": "kinds/protobuf/bench/protoverify.sh",
+   "from": "none",
+   "to": "1b0f8b62887a0b76863511a189c2f55c92f5543b",
+   "date": "2026-11-30",
+   "what": "The kind's check of a record, written after its series (as costverify.sh for the timers kind): it rebuilds a record's images from its commit in the toolchain image and compares the images, the fixed part, the boot stub, the generated code, the board's inputs, the libraries' pins and the sizes with the record.",
+   "numbers": "None: it runs nothing on a board and writes no record; it only says MATCH or DIFFERS.",
+   "control": "Run on the kind's records before the ledger is made (image-ledger.py rebuilds them with it)."
+  },
+  {
+   "file": "kinds/timers/bench/costverify.sh",
+   "from": "c1b1093567c36a41904b8a7d42ef6883d0122937",
+   "to": "46aa4b69416b5a3c61b44d5e2450ca64a6a32aa2",
+   "date": "2026-11-30",
+   "what": "In a tree without history, the check of a record looked for its commit in SAME_SOURCES_TIMERS only if SAME_SOURCES_TIMERS_ISR existed (the other series' file); it now tests the file it reads, as every other kind's check does.",
+   "numbers": "None: it builds and compares; it writes no number.",
+   "control": "Its result changes only in a tree that has SAME_SOURCES_TIMERS without SAME_SOURCES_TIMERS_ISR. Every export so far writes both, because both timers series have records; in the repository the line is not reached (git has the commit)."
+  },
+  {
+   "file": "kinds/protobuf/bench/pbrecords.py",
+   "from": "821a63700f5bf423e470c2b308970b0d7cda668e",
+   "to": "b54ea5ba305b17476afb3c759aba9c1a94b192c6",
+   "date": "2026-11-30",
+   "what": "What a record says it was built from is its configuration's own: its pins (of libs.lock, and its Rust crate's closure in its workspace's Cargo.lock), its generated code (gen_dirs, gen_sha256, or the crate's rust_generated) and the host reference's modules (gen_py_sha256), from the build whose sizes are given (configs-p1.json), which must have built every run's image to the same flash bytes with the same generated code, pins and toolchain (rebuilt_at names its commit). It no longer copies the whole build's list (\"build\"). A held configuration's verdicts are read from held/expected-sets.json, and its records are written under held/.",
+   "numbers": "None. Cycles, stack depths, the sets' bits, the read check, the guards and the pass agreement are copied and judged as before. The 45 records made with both versions from the same run files have the same images, cycles and verdicts; only the provenance fields differ (2026-11-30).",
+   "control": "2026-11-30: the five boards' images built at ed281b5 are the runs' images, byte for byte (116 image runs per board); every record made again from the same runs, all fields but the provenance the same; bench/test_pbrunner.py as expected."
+  },
+  {
+   "file": "kinds/protobuf/bench/protoverify.sh",
+   "from": "1b0f8b62887a0b76863511a189c2f55c92f5543b",
+   "to": "b75d4c1774556a936ded794d53024c77a9aceafc",
+   "date": "2026-11-30",
+   "what": "The check of a record compares what is the configuration's own (its pins, each in the tree's libs.lock fetch or Cargo.lock, its generated code and the host reference's modules) instead of the whole build's, so that a tree without the held configurations verifies the shown ones built alone; a record of the earlier form is still compared as before. The board of a record is taken from its directory when the record has no build field. A size's image whose ELF file differs while its flash bytes are the same is noted, not a difference (as for the images).",
+   "numbers": "None: it builds and compares; it writes no number.",
+   "control": "2026-11-30: every record checked at its commit (MATCH), and the shown ones from an exported tree without the held code (the export test)."
+  },
+  {
+   "file": "kinds/protobuf/bench/expected-sets.json",
+   "from": "52ad6e22420875bf7b90eaf6958aef7f023a6fe5",
+   "to": "5a359a75974d3a67a951132a42a9f29cac37446a",
+   "date": "2026-11-30",
+   "what": "Step A's verdicts split: the held configurations' entries moved to held/expected-sets.json (left out of the export); the others are unchanged, and pbrecords.py reads both.",
+   "numbers": "None: no verdict changed; every configuration is judged by the same bits as before.",
+   "control": "The union of the two files is the file before, entry for entry (2026-11-30)."
+  },
+  {
+   "file": "kinds/protobuf/held/expected-sets.json",
+   "from": "none",
+   "to": "cff84de565aa4d05212e12d2b4443e09a35ecf19",
+   "date": "2026-11-30",
+   "what": "The held configurations' part of step A's verdicts, moved here from bench/expected-sets.json.",
+   "numbers": "None: no verdict changed.",
+   "control": "The union of the two files is the file before, entry for entry (2026-11-30)."
   }
  ]
 }

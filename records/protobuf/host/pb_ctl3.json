@@ -1,0 +1,65 @@
+{
+ "schema": "protobuf-host/1",
+ "kind": "protobuf",
+ "adapter": "pb_ctl3",
+ "name": "control 3: a varint of 11 bytes accepted (caught by the malformed set)",
+ "lang": "control",
+ "licence": "MIT",
+ "commit": "43ea4f0",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "sets": {
+  "valid": {
+   "cases": 34,
+   "not_claimed": 0,
+   "as_reference": 34,
+   "differs": []
+  },
+  "accept": {
+   "cases": 20,
+   "not_claimed": 0,
+   "as_reference": 20,
+   "differs": []
+  },
+  "malformed": {
+   "cases": 70,
+   "not_claimed": 0,
+   "as_reference": 69,
+   "differs": [
+    {
+     "case": "an 11-byte varint",
+     "msg": "reading",
+     "result": "accepted",
+     "what": "accepted",
+     "claim": "-",
+     "verdict": "caught",
+     "claim_text": null
+    }
+   ],
+   "refused": 69,
+   "accepted": 1
+  },
+  "capacity": {
+   "cases": 6,
+   "not_claimed": 0,
+   "as_reference": 6,
+   "differs": [],
+   "refused": 6,
+   "accepted": 0
+  }
+ },
+ "stopped": [],
+ "caught": true,
+ "caught_by": [
+  "the malformed set (1 case)"
+ ],
+ "wire_identical": {
+  "same_bytes": 31,
+  "of": 34,
+  "judged": false
+ },
+ "readcheck": null,
+ "sanitizers": {
+  "asan_ubsan": "clean"
+ }
+}

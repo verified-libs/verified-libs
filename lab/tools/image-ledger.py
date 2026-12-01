@@ -97,7 +97,8 @@ spec.loader.exec_module(lm)
 KIND_LIBS = {"crc": ("VL_CRC_LIBS_FROM", "~/vl-next/kind-crc"), "pools": ("VL_POOLS_LIBS_FROM", "~/vl-next/kind-pools"),
              "pools-isr": ("VL_POOLS_LIBS_FROM", "~/vl-next/kind-pools"),
              "timers-isr": ("VL_TIMERS_LIBS_FROM", "~/vl-scratch/kind-timers-libs"),
-             "timers": ("VL_TIMERS_LIBS_FROM", "~/vl-scratch/kind-timers-libs")}
+             "timers": ("VL_TIMERS_LIBS_FROM", "~/vl-scratch/kind-timers-libs"),
+             "protobuf": ("VL_PROTOBUF_LIBS_FROM", "~/vl-scratch/kind-protobuf-libs")}
 KIND_VERIFY = {k: (v["verify"], *KIND_LIBS[k]) for k, v in pe.KINDS.items() if v.get("verify")}
 # a fetch of the libraries that failed, in the note of a record "not checked" (git's own words, and the verify scripts')
 FETCH_FAULT = re.compile(r"could not be fetched|could not fetch|fatal: early EOF|fetch-pack|could not read from remote|"
@@ -292,7 +293,7 @@ def main():
         for kind, kv in pe.KINDS.items():
             no_check, no_digest = [], []
             for f in git("ls-tree", "-r", "--name-only", "HEAD", "--", kv["records"].rstrip("/")).split("\n"):
-                if not f.endswith(".json"):
+                if not f.endswith(".json") or f.startswith(kv.get("not_records", ())) or os.path.basename(f) == "rebuilt.json":
                     continue
                 text = git("show", f"HEAD:{f}")
                 rec = json.loads(text)
@@ -411,12 +412,30 @@ def main():
             if r["result"] == "not checked" and FETCH_FAULT.search(r.get("note", "")) \
                     and not r["note"].startswith("could not fetch the libraries"):
                 r["note"] = "could not fetch the libraries: " + r["note"]
-        led = {"about": "Rebuilds of the records of other commits from this tree's test sources "
-                        "(lab/tools/image-ledger.py, DECISIONS 2026-11-22). match: the tree builds, byte for byte, "
-                        "the image the record was measured from.",
-               "commit": head, "sources": pe.source_ids("HEAD")[0],
-               **{f"sources_{k}": pe.source_ids("HEAD", k)[0] for k in pe.KINDS},
-               "records": {n: records[n] for n in sorted(records)}}
+        # a record under a path the export leaves out (site/embargo-paths.txt, a held configuration's) is not named in
+        # the exported ledger: its entry goes to a ledger on that path (<path>/rebuilt.json, the same form), so the check
+        # is kept and a release only moves the entries (the reviewer, 2026-11-30)
+        left = [p.rstrip("/") + "/" for p in pe.lines_of("site/embargo-paths.txt") if p.startswith("records/")]
+        held = {}
+        for n in list(records):
+            p = next((p for p in left if ("records/" + n).startswith(p)), None)
+            if p:
+                held.setdefault(p, {})[n] = records.pop(n)
+        head_fields = {"about": "Rebuilds of the records of other commits from this tree's test sources "
+                                "(lab/tools/image-ledger.py, DECISIONS 2026-11-22). match: the tree builds, byte for byte, "
+                                "the image the record was measured from.",
+                       "commit": head, "sources": pe.source_ids("HEAD")[0],
+                       **{f"sources_{k}": pe.source_ids("HEAD", k)[0] for k in pe.KINDS}}
+        led = dict(head_fields, records={n: records[n] for n in sorted(records)})
+        for p, recs in sorted(held.items()):
+            hp = os.path.join(ROOT, p, "rebuilt.json")
+            with open(hp, "w") as fh:
+                json.dump(dict(head_fields, about=head_fields["about"] + " The records of a path the export leaves out "
+                               "(site/embargo-paths.txt); records/rebuilt.json holds the rest.",
+                               records={n: recs[n] for n in sorted(recs)}), fh, indent=1)
+                fh.write("\n")
+            print(f"{hp}: {len(recs)} records of a path the export leaves out")
+            records.update(recs)   # counted below with the rest
         if cache:
             led["cache_used"] = {"dir": cache.dir, "hits_and_rebuilt": stats,
                                  "note": "made with --test-cache for a test; never to be committed to the project"}

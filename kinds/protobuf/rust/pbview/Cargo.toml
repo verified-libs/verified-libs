@@ -1,0 +1,18 @@
+[package]
+name = "vl_pbview"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["rlib", "staticlib"]   # the host test links the staticlib with feature "host" (std's panic handler);
+                                     # step B adds the bench's (its panic handler, the Cortex-M targets)
+
+[dependencies]
+pbview = { path = "/libs/pbview/pbview" }
+
+[build-dependencies]
+pbview-gen = { path = "/libs/pbview/pbview-gen" }
+
+[features]
+host = []

@@ -1,6 +1,6 @@
 # Results
 
-Four kinds of library are tested so far. Each has its own results, method
+Five kinds of library are tested so far. Each has its own results, method
 and records; the numbers of one kind are not compared with another's.
 The kinds are in the order they were added.
 
@@ -65,6 +65,22 @@ The kinds are in the order they were added.
 - **Comparison page:** [Compare](compare-timers.html)
 - **Records:** [`records/timers-isr`](../../records/README.md)
 - **How to repeat:** [Reproduce, "The timers records"](reproduce.md#the-timers-records)
+
+## Protocol Buffers encoders and decoders
+
+- **What is measured:** for five messages a device would use, the flash,
+  RAM and stack of libraries that encode and decode Protocol Buffers
+  without a heap, and the cycles of an encode and of a decode followed by
+  a read of every field, with the cache off and on; on the boards, the
+  host tests' cases, guard words around every buffer and a read check,
+  with two broken controls that must be caught.
+- **Libraries:** 3, and a reference of ours (not a library).
+- **Boards:** 5.
+- **Results:** [results page](results-protobuf.md)
+- **Method:** [method page](method-protobuf.md)
+- **Comparison page:** [Compare](compare-protobuf.html)
+- **Records:** [`records/protobuf`](../../records/README.md)
+- **How to repeat:** [Reproduce, "The Protocol Buffers records"](reproduce.md#the-protocol-buffers-records)
 
 The counts are written from the data by
 [`site/kinds_page.py`](../kinds_page.py); the site is not built if this

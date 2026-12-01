@@ -70,6 +70,22 @@ Checked 2026-11-16: the stress (one image and per-library bundle), benchmark
 (SET=spsc) and multi-producer firmwares build with both on Cortex-M0+, M4,
 M7 and M33.
 
+## `2026-11-29`: the Protocol Buffers kind's host tools
+[`protobuf/Containerfile`](protobuf/Containerfile) builds `verified-libs/toolchain:2026-11-29` on top of `2026-11-13`,
+nothing else changed:
+- `libclang-rt-21-dev`, from the base image's own snapshot: libFuzzer and clang's sanitizer runtimes;
+- Python wheels pinned by sha256 and unzipped into `/opt/py`: protobuf 7.36.1 (upb), grpcio-tools 1.84.0, grpcio 1.84.0,
+  setuptools 80.9.0, typing-extensions 4.16.0;
+- `/usr/local/bin/protoc`: grpcio-tools' protoc 35.1.
+
+`toolchain.json` gains `protoc`, `python_protobuf`, `python_protobuf_impl`, `grpcio_tools` and `libclang_rt_21_dev`.
+```sh
+# DIR: the five wheels, from PyPI (their names and sha256 are in the Containerfile)
+podman build -t verified-libs/toolchain:2026-11-29 -f protobuf/Containerfile DIR
+```
+Built and checked 2026-11-29: a libFuzzer target with ASan and UBSan runs, the Python packages import under
+`python3 -I`, and the compilers report the 2026-11-13 versions.
+
 ## Build
 ```sh
 podman build -t verified-libs/toolchain:2026-11-05 -f Containerfile .

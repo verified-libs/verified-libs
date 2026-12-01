@@ -27,6 +27,11 @@ One block per kind, the same fields in the same order, no ranking. The counts:
     not counted. With no records the block says the first series is not
     published yet.
 
+  - Protocol Buffers: site/data/protobuf.json (site/protobuf_data.py, from
+    records/protobuf, the held configurations left out): configurations =
+    "configs", libraries = the same (one configuration each), boards = the
+    boards with records; our reference and the controls are not counted.
+
 Usage: python3 -I site/kinds_page.py [--write | --check]
   (no argument: print the page; --write: write site/content/kinds.md;
   --check: exit 1 if it is not up to date)
@@ -136,11 +141,39 @@ def timers_block(t):
 """
 
 
+def protobuf_counts():
+    d = json.load(open(os.path.join(ROOT, "site/data/protobuf.json")))
+    return {"libraries": len(d["configs"]), "boards": len(d["boards"])}
+
+
+def protobuf_block(p):
+    if not p["boards"]:
+        counts = ("- **Status:** the first board series is not published yet; the pages below fill from its\n"
+                  "  records when it is.\n")
+    else:
+        counts = (f"- **Libraries:** {p['libraries']}, and a reference of ours (not a library).\n"
+                  f"- **Boards:** {p['boards']}.\n")
+    return f"""## Protocol Buffers encoders and decoders
+
+- **What is measured:** for five messages a device would use, the flash,
+  RAM and stack of libraries that encode and decode Protocol Buffers
+  without a heap, and the cycles of an encode and of a decode followed by
+  a read of every field, with the cache off and on; on the boards, the
+  host tests' cases, guard words around every buffer and a read check,
+  with two broken controls that must be caught.
+{counts}- **Results:** [results page](results-protobuf.md)
+- **Method:** [method page](method-protobuf.md)
+- **Comparison page:** [Compare](compare-protobuf.html)
+- **Records:** [`records/protobuf`](../../records/README.md)
+- **How to repeat:** [Reproduce, "The Protocol Buffers records"](reproduce.md#the-protocol-buffers-records)
+"""
+
+
 def markdown():
-    rb, crc, pools, timers = ring_counts(), crc_counts(), pools_counts(), timers_counts()
+    rb, crc, pools, timers, pb = ring_counts(), crc_counts(), pools_counts(), timers_counts(), protobuf_counts()
     return f"""# Results
 
-Four kinds of library are tested so far. Each has its own results, method
+Five kinds of library are tested so far. Each has its own results, method
 and records; the numbers of one kind are not compared with another's.
 The kinds are in the order they were added.
 
@@ -175,6 +208,7 @@ The kinds are in the order they were added.
 
 {pools_block(pools)}
 {timers_block(timers)}
+{protobuf_block(pb)}
 The counts are written from the data by
 [`site/kinds_page.py`](../kinds_page.py); the site is not built if this
 page and the data disagree.

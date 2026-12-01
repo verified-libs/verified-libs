@@ -1,0 +1,44 @@
+// The message set of the Protocol Buffers kind (lab/plans/2026-11-29-protobuf-kind.md, section 3): the same file for
+// every library; the static sizes are each library's options (../options/<library>), the same for all: strings 32
+// bytes, bytes 32, repeated scalars 16, repeated messages 4, map entries 8.
+syntax = "proto3";
+package vl;
+
+enum Mode { MODE_IDLE = 0; MODE_RUN = 1; MODE_FAULT = 2; }
+
+// M1: scalars of every wire type
+message Reading {
+  int32 temp = 1;        // varint, negative values (10 bytes on the wire)
+  sint32 delta = 2;      // zigzag
+  uint64 uptime = 3;     // varint, 64 bits
+  fixed32 serial = 4;    // 32-bit
+  float gain = 5;        // 32-bit
+  double offset = 6;     // 64-bit
+  bool ok = 7;
+  Mode mode = 8;
+}
+
+// M2: strings, bytes, a repeated packed scalar and a repeated message
+message Point { int32 x = 1; int32 y = 2; }
+message Config {
+  string name = 1;          // at most 32 bytes
+  bytes key = 2;            // at most 32 bytes
+  repeated uint32 levels = 3;   // packed, at most 16
+  repeated Point points = 4;    // at most 4
+}
+
+// M3: a message three levels deep
+message Inner { uint32 id = 1; string tag = 2; }
+message Middle { Inner inner = 1; uint32 count = 2; }
+message Nested { Middle middle = 1; int64 stamp = 2; }
+
+// M4: a oneof of a scalar, a string and a message
+message Choice {
+  oneof value {
+    uint32 number = 1;
+    string text = 2;
+    Point point = 3;
+  }
+}
+
+// M5, the map, is in vl_table.proto: a library that does not support maps compiles this file only.
