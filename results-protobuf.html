@@ -62,7 +62,7 @@ div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
 <body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html#protobuf" data-nav="kinds" class=on>Results</a><a href="compare-protobuf.html" data-nav="compare">Compare</a><a href="method-protobuf.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></nav></header>
 <main><h1 id="results-protocol-buffers-encoders-and-decoders">Results: Protocol Buffers encoders and decoders</h1>
 <p>The results of one of the kinds of library (<a href="kinds.html">all kinds</a>).</p>
-<p>Libraries that encode and decode Protocol Buffers messages without a heap, on five boards: the flash and RAM each
+<p>Libraries that encode and decode Protocol Buffers messages without a heap, on six boards: the flash and RAM each
 takes, the stack of each call, and the cycles of an encode and of a decode followed by a read of every field, for five
 messages a device would use. On each board every call's result is checked, the cases of the host tests are run again
 and must give the host's verdicts, guard words around every buffer must stay whole, and a decoder must not read past its
@@ -372,6 +372,48 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 <td>ours 10128</td>
 <td>640</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_micropb_cpp.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="sam-d20-xplained-pro-bytes">
+<summary><strong>SAM D20 Xplained Pro</strong>: flash and RAM<strong></strong></summary>
+<p>SAM D20 Xplained Pro, Cortex-M0+, at 48 MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; the bytes are the configuration's own in its image, against a null image whose codec does nothing.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Licence</th>
+<th>Flash (bytes)</th>
+<th>Of which</th>
+<th>Static RAM (bytes)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>Zlib</td>
+<td>9498</td>
+<td>library 7516, generated 570, ours 1412</td>
+<td>808</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>Apache-2.0 OR MIT</td>
+<td>18869</td>
+<td>library 7004, our crate with its generated code 8041, ours 136, Rust core 3688</td>
+<td>376</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>BSD-3-Clause</td>
+<td>10128</td>
+<td>ours 10128</td>
+<td>640</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_micropb_cpp.json">record</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -1195,6 +1237,181 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 <td>1865 / 6840</td>
 <td>436 / 2751</td>
 <td>775 / 3035</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>344 / 408</td>
+<td>592 / 696</td>
+<td>840 / 984</td>
+<td>336 / 400</td>
+<td>592 / 696</td>
+<td>344 / 504</td>
+<td>336 / 408</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>204 / 264</td>
+<td>280 / 272</td>
+<td>224 / 344</td>
+<td>224 / 272</td>
+<td>224 / 268</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>304 / 352</td>
+<td>552 / 696</td>
+<td>624 / 736</td>
+<td>304 / 352</td>
+<td>552 / 1184</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C)</td>
+<td>104 / 208</td>
+<td>112 / 256</td>
+<td>100 / 256</td>
+<td>100 / 256</td>
+<td>100 / 256</td>
+<td>76 / 204</td>
+<td>112 / 256</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details id="sam-d20-xplained-pro-cycles">
+<summary><strong>SAM D20 Xplained Pro</strong>: cycles and stack per call<strong></strong></summary>
+<p>SAM D20 Xplained Pro, Cortex-M0+, at 48 MHz, code in flash. Each cell: encode / decode, then read every field once, in cycles per call: the range of the means over the eight placements, first pass. Two rows differ only where their ranges do not overlap. A message a library does not claim is "–". ⚑: the two passes' means of one placement differ by more than 1 % (both are given).</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>7248–7380 / 10291–10420</td>
+<td>15818–16016 / 17194–17346</td>
+<td>11608–11721 / 8954–9046</td>
+<td>1975–1997 / 3027–3043</td>
+<td>18889–19125 / 17109–17273</td>
+<td>3703–3756 / 7976–8037</td>
+<td>4045–4096 / 5822–5854</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1167–1169 / 14229–14246</td>
+<td>3320–3334 / 12094–12138</td>
+<td>1516–1531 / 5742–5753</td>
+<td>623–626 / 1756–1765</td>
+<td>3195–3215 / 10191–10216</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>3592–3606 / 8025–8086</td>
+<td>9072–9131 / 14696–14722</td>
+<td>5042–5049 / 6215–6251</td>
+<td>853–868 / 2083–2086</td>
+<td>7758–7770 / 13706–13816</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>956 / 3084</td>
+<td>2142 / 3960</td>
+<td>641 / 2688</td>
+<td>382 / 1804</td>
+<td>1481 / 5409</td>
+<td>352 / 2138</td>
+<td>639 / 2394</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>M1 Reading</th>
+<th>M2 Config</th>
+<th>M3 Nested</th>
+<th>M4 Choice (oneof)</th>
+<th>M5 Table (map)</th>
+<th>M1b Reading, proto2</th>
+<th>M2b Config, proto2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>8157 / 11691</td>
+<td>17918 / 19598</td>
+<td>13020 / 10149</td>
+<td>2254 / 3499</td>
+<td>21392 / 19525</td>
+<td>4134 / 9032</td>
+<td>4540 / 6636</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>1303 / 16130</td>
+<td>3847 / 13867</td>
+<td>1723 / 6547</td>
+<td>737 / 2083</td>
+<td>3679 / 11643</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>4041 / 9316</td>
+<td>10365 / 16888</td>
+<td>5709 / 7142</td>
+<td>987 / 2441</td>
+<td>8799 / 15969</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>our reference (C), timed in the same images</td>
+<td>1189 / 3803</td>
+<td>2657 / 4812</td>
+<td>760 / 3270</td>
+<td>460 / 2239</td>
+<td>1755 / 6495</td>
+<td>412 / 2611</td>
+<td>735 / 2862</td>
 </tr>
 </tbody>
 </table></div>
@@ -2082,6 +2299,57 @@ within its documentation, or our control not caught. The text says the same.</p>
 </tbody>
 </table></div>
 </details>
+<details id="sam-d20-xplained-pro-checks">
+<summary><strong>SAM D20 Xplained Pro</strong>: the checks on the board<strong></strong></summary>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>The host tests on the board</th>
+<th>Guard words</th>
+<th>Read check</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_nanopb.json">record</a></td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_pbview.json">record</a></td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>the same verdicts as on the host, case for case (130 cases)</td>
+<td><span class="v-ok">passed</span>: no guard word broken</td>
+<td><span class="v-ok">passed</span>: refused</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_micropb_cpp.json">record</a></td>
+</tr>
+<tr>
+<td>control 1: the length check removed (caught by the read check)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: the read check saw the marker (a read past the input)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_ctl1.json">record</a></td>
+</tr>
+<tr>
+<td>control 2: a fifth Point written past Config's storage (caught by the guards)</td>
+<td>–</td>
+<td>–</td>
+<td><span class="v-ok">caught</span>: 2 guard words broken in the capacity set</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_ctl2.json">record</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
 <p>The encoded size of each message's timed value set, in bytes (the same on every board):</p>
 <div class="tw"><table>
 <thead>
@@ -2129,12 +2397,7 @@ within its documentation, or our control not caught. The text says the same.</p>
 </tr>
 </tbody>
 </table></div>
-<!-- /table:protobuf-checks -->
-
-<h2 id="not-measured-yet">Not measured yet</h2>
-<ul>
-<li>The SAM D20 Xplained Pro.</li>
-</ul></main><script>(function () {
+<!-- /table:protobuf-checks --></main><script>(function () {
   function show() {
     var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
     for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
