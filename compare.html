@@ -11123,7 +11123,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "genmc": null,
+   "genmc": "pass (7118) + block; atomics build (not M0/M0+/M23)",
    "mp": {
     "modes": [
      "MPSC",
@@ -12017,8 +12017,13 @@ in the repository gives this table as tools: the same rows in the same order, an
    "notes": [
     {
      "id": "N1",
-     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it is checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log).",
-     "links": []
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it is checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build stays under the one-core contract check (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
     },
     {
      "id": "N7",
