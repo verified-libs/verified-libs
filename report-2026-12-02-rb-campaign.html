@@ -154,7 +154,7 @@ conditions:</p>
     state file before a switch, with no runner change (<code>rb-night.sh</code> phase <code>mp-resume</code>, eef19b3). The 40 s watch stays.</li>
 <li>The first whole write is verified before run 0, since the cut download left the flash state unknown.</li>
 <li>The stop and its cause go into these notes.</li>
-<li>The Pico 2's write cap was raised to 15, and later to 16 for the two-core campaign below.</li>
+<li>The Pico 2's write cap was raised to 15, and later to 16 for one more run that is not part of this report.</li>
 <li>STOPPED is cleared with the reason logged.</li>
 </ol>
 <p><strong>The verified write</strong> (22:12 UTC, by hand): the whole bundle downloaded in 31.8 s, and the verify read-back was
@@ -165,43 +165,6 @@ ran (22:14 to 22:37, 16 runs, ok), and so did the campaign (92 runs).</p>
 library not error-free, a run that failed on the board) watched it from 22:15:12, 50 s after the start, before any
 bundle switch, until the driver ended at 03:40. It never had to stop anything. 8b31891 fixes the driver: the watch
 runs in every phase but the smoke.</p>
-<h2 id="the-pico-2s-two-core-configuration-library-41">The Pico 2's two-core configuration (library 41)</h2>
-<p>After the Pico 2's campaign, one more configuration ran on it from the branch that adds it: pxq RingBuffer-Cortex
-1.7.0 in its documented two-core form (<code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code>, one context on each core), in its
-own image so that no other library's image changes. Every write took the whole-bundle path.</p>
-<ul>
-<li><strong>Smoke</strong> (03:40 to 03:59 UTC): 34 runs, every entry of the rotation once and shrunk. Every library was
-    error-free in each run. The control was not caught in 8 runs, the same 8 runs as in the ISR smoke.</li>
-<li><strong>Campaign</strong> (04:00 to 04:29 UTC): 34 runs. Every library was error-free in each run, and the control was caught
-    in every one.</li>
-</ul>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Configuration</th>
-<th>Two-core modes</th>
-<th>One-core (ISR) modes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>pxq, two-core form (library 41)</td>
-<td>43,478,137 values, 0 errors</td>
-<td>31,934,725 values, 0 errors</td>
-</tr>
-<tr>
-<td>pxq, plain SPSC (library 0)</td>
-<td>0 errors</td>
-<td>0 errors</td>
-</tr>
-<tr>
-<td>Control</td>
-<td>945,540 errors</td>
-<td>110,772 errors</td>
-</tr>
-</tbody>
-</table></div>
-<p>Its records come with that configuration's own change; they are not part of this tree's records.</p>
 <h2 id="flash-writes">Flash writes</h2>
 <p>Bundle changes per board, counted from the records' bundle checksums since 2026-12-01 05:00 UTC
 (the smoke included):</p>
