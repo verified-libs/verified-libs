@@ -92,7 +92,7 @@ Two defects, documented in
 (`91ae20b`); the maintainer agreed to earlier publication on 2026-11-09.**
 
 ## Atomics-based SPSC libraries ([`spsc_c.c`](spsc_c.c), [`spsc_cxx.cpp`](spsc_cxx.cpp))
-The eight other libraries of the benchmark that use atomics (C11/C++11, or
+The seven other libraries of the benchmark shown here that use atomics (C11/C++11, or
 GCC `__atomic` builtins in micoring's SPSC mode), in
 the same shape as the lwrb check: producer pushes bytes 1..5 one at a
 time, consumer pops 5 and asserts order and value, capacity 4, one retry
@@ -102,13 +102,12 @@ checked as C++ (GenMC compiles C++ with clang).
 Each library has two negative controls made from copies of its source:
 every `memory_order_release` / `__ATOMIC_RELEASE` becomes relaxed (the
 producer publishes without release), or every acquire becomes relaxed (the
-consumer reads the index without acquire). Both must fail. For jnk0le the
-library's own `fake_tso = true` switch (relaxed index accesses, documented
-for single-core use) is an extra control and must fail too.
+consumer reads the index without acquire). Both must fail. Where a library
+has its own switch to relaxed index accesses, documented for single-core
+use, that switch is an extra control and must fail too.
 
 | Library (pinned) | Result | Executions | release → relaxed | acquire → relaxed |
 |---|---|---|---|---|
-| jnk0le Ringbuffer `9efa07ff` | **pass** | 6132 | fail: race | fail: race |
 | rigtorp SPSCQueue `59a6a938` | **pass** | 5096 | fail: read of an unwritten slot | fail: read of an unwritten slot |
 | ETL queue_spsc_atomic 20.49.0 | **pass** | 6132 | fail: race | fail: race |
 | polycratia spscring `9d2445a5` | **pass** | 6132 | fail: race | fail: race |
@@ -117,11 +116,11 @@ for single-core use) is an extra control and must fail too.
 | QuantumLeaps LFRB `0d6354a1` | **pass** | 7118 | fail: race | fail: race |
 | micoring `a6f91ee2`, SPSC mode | **pass** | 6132 | fail: race | fail: race |
 
-jnk0le with `fake_tso = true`: fail (race), as expected for a mode meant
+Such a single-core switch: fail (race), as expected for a mode meant
 for one core. Results 2026-11-07, `run.sh` exit 0 (every outcome as
 expected).
 
-Reading: within these bounds, all eight are correct SPSC queues under the
+Reading: within these bounds, all seven are correct SPSC queues under the
 C11 memory model, i.e. also between two cores, and each check is shown to
 be able to fail on exactly the ordering it relies on.
 
@@ -150,7 +149,7 @@ bytes and asserts order and value. A call may move fewer bytes than asked (full,
 linear block ends at the wrap), and the rest goes in a later call. Capacity is 4. Each thread
 makes at most a bounded number of calls, and executions that need more are pruned.
 
-Bounds: N = 7 bytes and 6 calls per thread for lwrb, jnk0le and polycratia. For the others, N = 5 and 4 calls,
+Bounds: N = 7 bytes and 6 calls per thread for lwrb and polycratia. For the others, N = 5 and 4 calls,
 or N + 1 calls for single-element consumers: micoring `push_many` takes over 10 minutes at N = 7, because each element is
 a separate atomic push.
 
@@ -167,8 +166,6 @@ every execution is pruned and nothing is checked.
 |---|---|---|---|---|---|
 | lwrb `lwrb_write`/`lwrb_read`, several bytes per call | **pass** | 730 | fail: race | fail: race | full, partial w, empty, partial r, wrap split |
 | lwrb zero-copy: `get_linear_block_*` + in-place copy + `lwrb_advance`/`lwrb_skip` | **pass** | 8988 | fail: race | fail: race | full, partial w, empty, partial r, block ends at wrap |
-| jnk0le `writeBuff`/`readBuff` | **pass** | 11547 | fail: race | fail: race | full, partial w, empty, partial r |
-| jnk0le `peek()` (read in place) + `remove()` | **pass** | 16063 | fail: race | fail: race | – |
 | polycratia `try_push_n`/`try_pop_n` | **pass** | 1124 | fail: race | fail: race | full, partial w, empty, partial r |
 | micoring `mring_push_many`/`mring_pop_many` (SPSC mode) | **pass** | 5133 | fail: race | fail: race | full, partial w, empty, partial r |
 | micoring `mring_peek` + `mring_pop(NULL)` | **pass** | 10820 | fail: race | fail: race | – |

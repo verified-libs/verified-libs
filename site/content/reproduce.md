@@ -144,7 +144,7 @@ and the toolchain image.
 cd firmware/nrf5340-rb-bench
 BUNDLE=0 bash onebuild.sh table stm32g474            # the images of bundle 0 (fetches the pinned libraries, once)
 python3 run-one.py stm32g474 $HOME/my-runs/g474 --bundle 0 --flash --passes 1 \
-    --adapter adapter_lwrb,adapter_jnk0le            # one flash write, 16 runs, about 2 minutes
+    --adapter adapter_lwrb,adapter_etl_isr           # one flash write, 16 runs, about 2 minutes
 python3 onerecords.py --out $HOME/my-records $HOME/my-runs/g474
 cd ../..
 lab/tools/compare-records.py records/bench-v2/stm32g474 $HOME/my-records/stm32g474

@@ -55,6 +55,8 @@ def main():
             return 2
     recs = {}   # board -> {adapter: record}
     for f in sorted(glob.glob(os.path.join(ROOT, pe.V2_RECORDS, "*", "*.json"))):
+        if os.path.basename(os.path.dirname(f)) == "held":   # held/rebuilt.json: the held records' ledger (2026-12-02)
+            continue
         recs.setdefault(os.path.basename(os.path.dirname(f)), {})[os.path.basename(f)[:-5]] = json.load(open(f))
     led = json.load(open(path)) if os.path.exists(path) else None
     if led is not None and led.get("sources") != pe.source_ids("HEAD")[0]:

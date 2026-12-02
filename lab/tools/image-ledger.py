@@ -123,7 +123,10 @@ def parse_images(prefix, field):
     the kind's directory, the first part of PREFIX"""
     def parse(lines, mine):
         def named(part):
-            return next((n for n in (prefix + part + ".json", prefix.split("/")[0] + "/" + part + ".json") if n in mine), None)
+            # a held configuration's record (records/bench-v2/held/<board>/<file>, 2026-12-02) is named by its last two
+            # parts like the others; it is taken under held/ when no record of that name is in the board's directory
+            return next((n for n in (prefix + part + ".json", prefix.split("/")[0] + "/" + part + ".json",
+                                     prefix + "held/" + part + ".json") if n in mine), None)
         got, last = {}, None
         for line in lines:
             m = re.match(r"^(\S+): (MATCH|DIFFERS)  (.*)$", line)
@@ -278,7 +281,7 @@ def main():
                     fh.write(text)
         todo2 = {}   # bench-v2/<board>/<file> -> checksum over the record's images
         for f in git("ls-tree", "-r", "--name-only", "HEAD", "--", pe.V2_RECORDS.rstrip("/")).split("\n"):
-            if not f.endswith(".json"):
+            if not f.endswith(".json") or os.path.basename(f) == "rebuilt.json":   # held/rebuilt.json: a ledger, not a record
                 continue
             text = git("show", f"HEAD:{f}")
             rec = json.loads(text)

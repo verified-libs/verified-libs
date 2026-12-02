@@ -281,6 +281,9 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-02-not-shown"></span>**2026-12-02, One library is not shown at
+  present.** Its rows are out of the tables, the comparison and the counts.
+  No other number changes.
 - <span id="log-2026-12-01-genmc-pxq"></span>**2026-12-01, pxq in the model
   check.** pxq 1.7.0 is model-checked with GenMC in its atomics build
   (Thumb-2, hosts), as two cores (`Topology::CrossCore`, the form its

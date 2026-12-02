@@ -12,7 +12,7 @@ placement range are not told apart (the ranges are on the comparison page).
 Each part below opens with a click.
 
 <details id="speed-on-six-boards" markdown="1">
-<summary><strong>Speed on six boards</strong>: 39 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 38 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 
 Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
@@ -48,7 +48,6 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | ETL queue_spsc_locked (C++) | 20.49.0 · `7d604f2e` | 80 / 80 · 51.7 | 63 / 61 · 50.9 | 79 / 80 · 61.5 | 74 / 71 · 60.4 | 115 / 110 · 92.5 | 108 / 104 · 89.1 |
 | FreeRTOS stream buffer (C) | `89592801` | 307 / 257 · 5.4 | 209 / 172 · 4.0 | 325 / 273 · 6.5 | 224 / 172 · 4.6 | 373 / 325 · 13.2 | 359 / 322 · 13.0 |
 | heapless spsc::Queue (Rust) | 0.9.1 · `19188229` | 31 / 37 · 39.7 | 23 / 27 · 31.4 | 35 / 37 · 43.0 | 34 / 29 · 27.9 | 61 / 63 · 73.0 | 66 / 68 · 76.0 |
-| jnk0le Ringbuffer (C++) | `9efa07ff` | 17 / 19 · 9.5 | 17 / 17 · 9.4 | 23 / 26 · 9.5 | 30 / 30 · 6.5 | 36 / 42 · 11.8 | 36 / 42 · 11.8 |
 | kostyk348 lf_spsc (C) | `38649b8f` | 79 / 73 · 84.5 | 59 / 55 · 65.3 | 72 / 67 · 79.4 | 55 / 50 · 51.7 | 160 / 156 · 214.6 | 164 / 162 · 227.6 |
 | lwrb (C) | v3.4.0 · `b8534fd1` | 55 / 58 · 4.5 | 40 / 42 · 3.5 | 54 / 57 · 5.0 | 47 / 43 · 4.0 | 65 / 67 · 13.6 | 65 / 69 · 13.7 |
 | Mbed CE CircularBuffer (C++) | `a4c70564` | 69 / 58 · 8.4 | 66 / 53 · 7.5 | 79 / 69 · 8.9 | 61 / 58 · 4.8 | 120 / 103 · 12.2 | 121 / 108 · 12.3 |
@@ -172,7 +171,7 @@ code size and placement ranges.
 </details>
 
 <details id="model-checking-genmc-c11-memory-model" markdown="1">
-<summary><strong>Model checking</strong> (GenMC, C11 memory model): 11 libraries pass, pxq in its atomics build only</summary>
+<summary><strong>Model checking</strong> (GenMC, C11 memory model): 10 libraries pass, pxq in its atomics build only</summary>
 
 2026-11-08 (pxq 2026-12-01), single-byte push/pop between two threads;
 "+ block": the block and zero-copy APIs pass too.
@@ -181,7 +180,6 @@ code size and placement ranges.
 |---|---|
 | diffstorm cb (`11e05d60`, v1.3) | **pass (636)** [N3] |
 | ETL queue_spsc_atomic | **pass (6132) + block** |
-| jnk0le Ringbuffer | **pass (6132) + block** |
 | kostyk348 lf_spsc | **pass (6132)** |
 | lwrb | **pass (7118) + block** |
 | micoring (SPSC mode) | **pass (6132) + block** |
@@ -198,7 +196,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: 38 configurations, 35 pass, 3 fail (the variants their own projects do not call interrupt-safe)</summary>
+<summary><strong>One-core contract check</strong>: 37 configurations, 34 pass, 3 fail (the variants their own projects do not call interrupt-safe)</summary>
 
 2026-11-30 (commit `088f825`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
@@ -208,10 +206,10 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO.
 Method: [contract check](verify/contract/README.md).
 
-38 configurations, 6,781,493 trials: **35 pass, 3 fail.** The three that
+37 configurations, 6,691,305 trials: **34 pass, 3 fail.** The three that
 fail are the variants their own projects do not call interrupt-safe
 (wizard97 as shipped, Arduino `RingBufferN` as shipped, RT-Thread
-`rt_ringbuffer` without a lock). The 35 include pxq ⚠ in all four
+`rt_ringbuffer` without a lock). The 34 include pxq ⚠ in all four
 topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
 and the Rust libraries. Per
 configuration: the contract-check column of the
@@ -355,7 +353,7 @@ The second night on all six boards added three things to the stress test.
   caught in both.
 - **Wave 4**: NuttX circbuf, Arduino RingBufferN as shipped (its maintainers
   call it not interrupt-safe; reported, not counted) and Arduino
-  SafeRingBufferN: 28 libraries and variants in all.
+  SafeRingBufferN: 27 libraries and variants in all.
 
 422 valid runs of 427: **no errors in any real library on any board**. The
 errors are where they are expected: the two variants their own projects call
@@ -410,7 +408,7 @@ library configurations' block numbers move by more than 5 %:
 <details id="what-the-numbers-say" markdown="1">
 <summary><strong>What the numbers say</strong>: single bytes, blocks, zero-copy, correctness</summary>
 
-- **Single bytes:** on every board pxq, jnk0le, polycratia and rt-spsc are
+- **Single bytes:** on every board pxq, polycratia and rt-spsc are
   among the fastest (17–24 cycles on the nRF5340); the general stream APIs
   (FreeRTOS stream buffer, embassy-sync Pipe, bbqueue) are the
   slowest (about 155–300 there), because one byte goes through several
@@ -426,7 +424,7 @@ library configurations' block numbers move by more than 5 %:
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The
-  eleven atomics-based libraries checked with GenMC pass under the C11 memory
+  ten atomics-based libraries checked with GenMC pass under the C11 memory
   model (diffstorm after its fix; pxq in its atomics build only), so they are
   also correct between two cores within the test's bounds.
   The diffstorm defects were found by GenMC and a targeted reproducer, not
@@ -446,7 +444,7 @@ libraries' own documentation (2026-11-07):
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
-| lwrb, jnk0le, QP LFRB, ece-mohammad, micoring, diffstorm, rigtorp, polycratia, rt-spsc | yes | no; several say explicitly that two producers corrupt them |
+| lwrb, QP LFRB, ece-mohammad, micoring, diffstorm, rigtorp, polycratia, rt-spsc | yes | no; several say explicitly that two producers corrupt them |
 | AndersKaloer, Contiki-NG, Embedded Artistry | no explicit statement | – |
 
 Stress with several producers or consumers on one core
@@ -473,7 +471,7 @@ runs of 850 and no errors either
 | wizard97 RingBufCPP + PRIMASK macros | **0** errors | **0** errors |
 | DNedic lockfree `mpmc::Queue` (not on the Cortex-M0+ boards: it cannot be built there) | **0** errors | **0** errors |
 | heapless `mpmc::Queue` (Rust) | **0** errors | **0** errors |
-| control: jnk0le (SPSC) used with two producers / consumers | caught in 322 of 324 runs | |
+| control: an SPSC library used with two producers / consumers | caught in 322 of 324 runs | |
 
 The control was caught in every run with aimed interrupts (156 of 156) and
 in 166 of 168 with random ones at the two faster rates; the two where it
