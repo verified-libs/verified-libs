@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The campaign of the plan lab/plans/2026-12-01-rb-campaign-plan.md: on all six boards one full pass of the ISR stress test&#x27;s 17-entry rotation (the Pico 2 ...">
+<link rel="canonical" href="https://verified-libs.org/report-2026-12-02-rb-campaign.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ring buffers: the full ISR and two-interrupt campaign at 3fd09d8 (night 2026-12-01/02) - verified-libs">
+<meta property="og:description" content="The campaign of the plan lab/plans/2026-12-01-rb-campaign-plan.md: on all six boards one full pass of the ISR stress test&#x27;s 17-entry rotation (the Pico 2 ...">
+<meta property="og:url" content="https://verified-libs.org/report-2026-12-02-rb-campaign.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Ring buffers: the full ISR and two-interrupt campaign at 3fd09d8 (night 2026-12-01/02) - verified-libs</title><style>
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e;--ok-bg:#1d7a3a;--ok-fg:#fff;--note-bg:#f0b020;--note-fg:#1d1d1b;--bad-bg:#b3261e;--bad-fg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f;--ok-bg:#45b86a;--ok-fg:#0e0e0d;--note-bg:#f2b84b;--note-fg:#0e0e0d;--bad-bg:#f06b60;--bad-fg:#0e0e0d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
+nav{display:flex;gap:20px;align-items:baseline;padding:14px 16px;flex-wrap:wrap}
+nav .brand{font-weight:650;margin-right:auto;color:var(--fg)}nav a{color:var(--mute);text-decoration:none}
+nav a.on,nav a:hover{color:var(--acc)}main{padding:24px 16px 64px}
+h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:4px}
+a{color:var(--acc)}code{background:var(--code);padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);padding:12px;overflow-x:auto;border-radius:6px}pre code{padding:0}
+.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;white-space:nowrap}footer{max-width:1060px;margin:0 auto;padding:24px 16px;color:var(--mute);
+font-size:.85rem;border-top:1px solid var(--line)}
+form.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:1rem 0}
+form.cmp fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0;min-width:0}
+form.cmp legend{font-weight:600;padding:0 4px}form.cmp label{display:block;margin:4px 0}
+form.cmp label.w{display:grid;grid-template-columns:minmax(0,11rem) minmax(60px,1fr) 2ch;gap:8px;align-items:center}
+form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code);border:1px solid var(--line);
+border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
+form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
+form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
+table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
+form.cmp [hidden]{display:none}
+.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 6px}.tw.wide td:first-child{max-width:11rem}.tw.wide table.cmp th{min-width:3rem}table.cmp td.cap{max-width:7rem}table.cmp td.doc{max-width:10rem}
+table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
+.sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.sortb:hover,.sortb:focus-visible{color:var(--acc)}.sub{color:var(--mute);font-size:.82rem;font-weight:400}
+.tag{color:var(--mute);font-size:.82rem}.tag a{color:inherit}.warn{color:var(--bad)}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
+.v-ok,.v-note,.v-bad{display:inline-block;padding:0 6px;border-radius:9px;font-weight:650;font-size:.88em;line-height:1.5;white-space:nowrap}
+.v-ok{background:var(--ok-bg);color:var(--ok-fg)}.v-note{background:var(--note-bg);color:var(--note-fg)}.v-bad{background:var(--bad-bg);color:var(--bad-fg)}
+tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:600}
+main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
+main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
+main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
+div.kindch>span[id]{position:absolute}
+div.kindch label{font-size:1.25rem;font-weight:650}
+div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;background:var(--code);
+border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
+div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
+div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
+.onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
+</style></head>
+<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports" class=on>Reports</a></nav></header>
+<main><h1 id="ring-buffers-the-full-isr-and-two-interrupt-campaign-at-3fd09d8-night-2026-12-0102">Ring buffers: the full ISR and two-interrupt campaign at 3fd09d8 (night 2026-12-01/02)</h1>
+<p>The campaign of the plan <code>lab/plans/2026-12-01-rb-campaign-plan.md</code>: on all six boards one full pass of the ISR
+stress test's 17-entry rotation (the Pico 2: 34, its two-core entries included; the SAM D20 in three parts), then the
+two-interrupt test (MPSC / SPMC) for five hours, every board from its own copy of the tree at <code>3fd09d8</code>, driven by
+<code>lab/tools/rb-night.sh</code>. The smoke of every step ran the morning before (2026-12-01, 05:05 to 07:01 UTC).</p>
+<h2 id="result">Result</h2>
+<ul>
+<li><strong>ISR stress test:</strong> on every board every run finished, and in every run every library was error-free in the modes
+    it claims (17 runs per board, 34 on the Pico 2; the SAM D20's three parts 17 runs each). The negative control was
+    caught in every run. The libraries with errors are the ones that were already known to fail: wizard97 and Arduino
+    RingBufferN as shipped, RT-Thread rt_ringbuffer without a lock (block modes), and on the Pico 2's two-core modes the
+    libraries that do not claim two cores.</li>
+<li><strong>Two-interrupt test:</strong> no errors in any library in its documented mode across all valid runs, on every board; the
+    control (an SPSC library used with two producers / consumers) was caught in every valid run.</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>ISR pass (UTC)</th>
+<th>Two-interrupt campaign</th>
+<th>Runs</th>
+<th>Valid</th>
+<th>Not error-free</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NUCLEO-H723ZG</td>
+<td>18:01 to 19:07</td>
+<td>19:27 to 00:27</td>
+<td>196</td>
+<td>196</td>
+<td>0</td>
+</tr>
+<tr>
+<td>NUCLEO-G474RE</td>
+<td>18:01 to 20:55</td>
+<td>21:16 to 02:19</td>
+<td>83</td>
+<td>83</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Pico 2</td>
+<td>18:01 to 22:08</td>
+<td>22:37 to 03:40</td>
+<td>92</td>
+<td>92</td>
+<td>0</td>
+</tr>
+<tr>
+<td>NUCLEO-G0B1RE</td>
+<td>18:01 to 01:32</td>
+<td>01:52 to 06:55</td>
+<td>43</td>
+<td>43</td>
+<td>0</td>
+</tr>
+<tr>
+<td>nRF5340 DK</td>
+<td>18:01 to 03:51</td>
+<td>04:23 to 09:46</td>
+<td>25</td>
+<td>23</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SAM D20 Xplained Pro</td>
+<td>18:01 to 05:21 (three parts)</td>
+<td>05:30 to 10:33</td>
+<td>27</td>
+<td>27</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The nRF5340's two runs that are not valid are runs whose control was not caught (summarize.py's rule): they count
+for no library.</p>
+<h2 id="the-pico-2s-stop-at-2209-utc">The Pico 2's stop at 22:09 UTC</h2>
+<p>At the switch from the ISR test's bundle to the two-interrupt test's combined SRAM bundle, one write (probe-rs
+download) took 42 s. The driver stops a board on any write over 40 s (the Pico 2's hub port cuts power after about
+65 s, so a long write is stopped before that), and it did: STOPPED at 22:09:44, the two-interrupt smoke not run.</p>
+<p>The cause: the runner's partial path (<code>uart_host.py</code>): at a switch to a bundle whose images partly match those in
+flash, it writes the changed images with <code>--restore-unwritten</code>, which reads back and rewrites the rest of each
+erased sector. With 40 ISR slots the same and 8 two-interrupt slots new, that took longer than a whole write.</p>
+<p>The ISR campaign's records (ended 22:08, before the stop) stand.</p>
+<p><strong>Ruling (A)</strong> (the reviewer, 2026-12-01, 22:10): the two-interrupt smoke and campaign again that night, with these
+conditions:</p>
+<ol>
+<li>On the Pico 2 every bundle switch from then on takes the whole-bundle path. The driver removes the probe's
+    state file before a switch, with no runner change (<code>rb-night.sh</code> phase <code>mp-resume</code>, eef19b3). The 40 s watch stays.</li>
+<li>The first whole write is verified before run 0, since the cut download left the flash state unknown.</li>
+<li>The stop and its cause go into these notes.</li>
+<li>The Pico 2's write cap was raised to 15, and later to 16 for the two-core campaign below.</li>
+<li>STOPPED is cleared with the reason logged.</li>
+</ol>
+<p><strong>The verified write</strong> (22:12 UTC, by hand): the whole bundle downloaded in 31.8 s, and the verify read-back was
+correct in 55 s in all. For comparison, a download that only pre-verifies takes 11.3 s. The two-interrupt smoke then
+ran (22:14 to 22:37, 16 runs, ok), and so did the campaign (92 runs).</p>
+<p><strong>The watch during <code>mp-resume</code>:</strong> the driver at eef19b3 watched the two-interrupt steps in phase <code>night</code> only, so the
+<code>mp-resume</code> run of 22:14 started without its watcher. A stand-in watcher with the same rules (a write over 40 s, a
+library not error-free, a run that failed on the board) watched it from 22:15:12, 50 s after the start, before any
+bundle switch, until the driver ended at 03:40. It never had to stop anything. 8b31891 fixes the driver: the watch
+runs in every phase but the smoke.</p>
+<h2 id="the-pico-2s-two-core-configuration-library-41">The Pico 2's two-core configuration (library 41)</h2>
+<p>After the Pico 2's campaign, one more configuration ran on it from the branch that adds it: pxq RingBuffer-Cortex
+1.7.0 in its documented two-core form (<code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code>, one context on each core), in its
+own image so that no other library's image changes. Every write took the whole-bundle path.</p>
+<ul>
+<li><strong>Smoke</strong> (03:40 to 03:59 UTC): 34 runs, every entry of the rotation once and shrunk. Every library was
+    error-free in each run. The control was not caught in 8 runs, the same 8 runs as in the ISR smoke.</li>
+<li><strong>Campaign</strong> (04:00 to 04:29 UTC): 34 runs. Every library was error-free in each run, and the control was caught
+    in every one.</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Two-core modes</th>
+<th>One-core (ISR) modes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pxq, two-core form (library 41)</td>
+<td>43,478,137 values, 0 errors</td>
+<td>31,934,725 values, 0 errors</td>
+</tr>
+<tr>
+<td>pxq, plain SPSC (library 0)</td>
+<td>0 errors</td>
+<td>0 errors</td>
+</tr>
+<tr>
+<td>Control</td>
+<td>945,540 errors</td>
+<td>110,772 errors</td>
+</tr>
+</tbody>
+</table></div>
+<p>Its records come with that configuration's own change; they are not part of this tree's records.</p>
+<h2 id="flash-writes">Flash writes</h2>
+<p>Bundle changes per board, counted from the records' bundle checksums since 2026-12-01 05:00 UTC
+(the smoke included):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Stress bundle changes</th>
+<th>Cap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NUCLEO-H723ZG</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>NUCLEO-G474RE</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>NUCLEO-G0B1RE</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>nRF5340 DK</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>SAM D20 Xplained Pro</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Pico 2</td>
+<td>13</td>
+<td>16, with 2 benchmark writes and the cut one</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the Pico 2 that is 13 stress writes, 2 benchmark writes and the cut write: 16 of its 16. No board went over its cap.</p>
+<h2 id="records">Records</h2>
+<ul>
+<li><code>records/stress/2026-12-02/</code>: 76 raw records. Per board, they are the first passing run of each ISR mode (the SAM
+    D20: of each part) and of each two-interrupt mode and aim. They are kept as the boards wrote them. These are
+    multi-library records, so they name every library of the image.</li>
+<li><code>records/campaign/2026-12-02/</code>: one summary per board of its ISR campaign (<code>reference.py make</code>; the SAM D20's three
+    parts joined). These are made with <code>site/data/hold.txt</code>, so a configuration held from the shown data is left out.</li>
+<li>The published records directly in <code>records/stress</code> and <code>records/campaign</code> (the archived series "version 1") are
+    unchanged.</li>
+<li>Made by <code>site/collect_records.py --sub 2026-12-02</code> from the campaign directories named in <code>rb-night.sh</code>'s per-board
+    logs.</li>
+</ul></main>
+<footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
