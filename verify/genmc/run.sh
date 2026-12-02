@@ -120,6 +120,8 @@ podman run --rm -v "$PWD/../..":/work:Z -w /work "$IMG" bash -c "
     label=\$1; def=\$2; file=\$3; shift 3
     flags=\"\"; case \$file in *.cpp) flags=\$CXX;; esac
     [ \$def = POLYCRATIA ] && flags=\"-std=c++17 -Iverify/genmc/shims\"   # needs exceptions
+    # rigtorp from cd49c7c uses C++20 (requires-clauses); its earlier pin builds the same as C++20
+    [ \$def = RIGTORP ] && flags=\"-std=c++20 -fno-exceptions -Iverify/genmc/shims\"
     low=\$(echo \$def | tr A-Z a-z)
     check \"\$label\"                        pass \$file \$flags -DLIB_\$def \"\$@\" || ok=1
     check \"control: \$low release -> relaxed\" fail \$file \$flags -DLIB_\$def -I\$M/\$low-rel \"\$@\" || ok=1

@@ -116,6 +116,15 @@ use, that switch is an extra control and must fail too.
 | QuantumLeaps LFRB `0d6354a1` | **pass** | 7118 | fail: race | fail: race |
 | micoring `a6f91ee2`, SPSC mode | **pass** | 6132 | fail: race | fail: race |
 
+At the pins of the ring-buffer campaign of 2026-12 (2026-12-01, the same
+checks): rigtorp SPSCQueue `cd49c7c` (its header restructured: private
+cache lines, a cached copy of the other side's index) **pass**, 1136
+executions, release → relaxed and acquire → relaxed both fail (a read of
+an unwritten slot); polycratia spscring `2cf940c` (`split()` added, the
+code used here unchanged) **pass**, 6132, block calls **pass**, 1124, all
+four probes reached, the mutants fail. QuantumLeaps LFRB `eff2f10`: its
+`src/` is byte for byte that of `0d6354a1`, so the result above stands.
+
 Such a single-core switch: fail (race), as expected for a mode meant
 for one core. Results 2026-11-07, `run.sh` exit 0 (every outcome as
 expected).
@@ -131,6 +140,12 @@ Test-only adaptations, none of which changes the code under test:
   new in static storage (as in the firmware adapters). A static object with
   a destructor needs `__dso_handle`, and rigtorp's over-aligned object needs
   the aligned `operator new`; GenMC provides neither.
+- C++20 (rigtorp from `cd49c7c`): libstdc++'s `<atomic>` then brings in the
+  code of `std::atomic::wait`/`notify`, which needs the POSIX thread layer.
+  [`shims/bits/atomic_wait.h`](shims/bits/atomic_wait.h) replaces it with
+  declarations only; no queue here waits or notifies (one that did would
+  not link). With it, rigtorp `59a6a938` built as C++20 gives the same
+  5096 executions as C++17, and pxq its 7118.
 - [`shims/`](shims/) comes first on the C++ include path. GenMC replaces
   `<pthread.h>` and `<stdio.h>` with minimal versions of its own, which
   libstdc++ does not expect: `bits/gthr-default.h` selects libstdc++'s
@@ -246,8 +261,10 @@ library's default on hosts and on Thumb-2 cores, M3/M4/M7/M33/M55/M85): there
 the shared indices are atomics, and in the host build of `CrossCore` the
 index loads are acquire and the stores release. On Cortex-M0/M0+/M23 the
 default is the volatile build (`RB_ATOMIC_INDEX 0`), which is outside the
-C/C++ memory model; it is not checked here and stays under the contract check
-([`../contract`](../contract/README.md)).
+C/C++ memory model; it is not checked here. The contract check
+([`../contract`](../contract/README.md)) builds pxq for the lab host, which
+from 1.6.0 is the atomics build by default; at 1.7.0 it also runs the
+volatile build (`RB_ATOMIC_INDEX=0`), and both pass (2026-12-01).
 
 **The default one-load state read is not explored, only the library's
 two-load thread-analysis mode** (`RB_THREAD_SANITIZER=1`, below).
@@ -329,6 +346,8 @@ point, every start state of a small buffer, linearisability.)
 - **pxq RingBuffer_PackedState** in its volatile build: up to 1.5.0 always,
   from 1.6.0 on Cortex-M0/M0+/M23 by default (`RB_ATOMIC_INDEX 0`). Its
   atomics build (hosts and Thumb-2) is checked above, as two cores. The
+  contract check runs both builds at 1.7.0 (the volatile one with
+  `RB_ATOMIC_INDEX=0`; a host is not a Thumb-1 core): both pass. The
   stated contract of the one-core topologies is ISR ↔ main loop on one core. Under the
   C/C++ memory model any concurrent non-atomic access is a data race, so
   GenMC would flag it regardless of whether it is correct for that

@@ -5,7 +5,9 @@
 # ../../firmware/nrf5340-rb-bench/libs.lock (fetch-libs.sh).
 # Usage: bash run.sh [ADAPTER ...]   e.g. bash run.sh "pxq SPSC"
 # Environment: RB_SLOTS (default 8: slots of the buffers checked; every
-#   start position and fill level is tried, so keep it small)
+#   start position and fill level is tried, so keep it small); CONTRACT_DEFS
+#   (default empty): extra -D options for every library build, e.g.
+#   -DRB_ATOMIC_INDEX=0 for pxq's volatile build (its Cortex-M0/M0+/M23 code)
 set -euo pipefail
 cd "$(dirname "$0")"
 [ "$(uname -m)" = x86_64 ] || { echo "needs x86-64 (trap flag)" >&2; exit 2; }
@@ -21,8 +23,8 @@ H=build/host/nrf5340-rb-bench
 # mutants.c and broken.c as on the boards, PRIMASK likewise
 python3 hostify.py $S build/host/nrf5340-rb-stress >> build/hostify.txt
 rm -f build/*.o
-make -s -f Makefile.host RB_SLOTS=$SL libs
-F="-O2 -g -mno-red-zone -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -I$H -I$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState -include host_irq.h"
+make -s -f Makefile.host RB_SLOTS=$SL CONTRACT_DEFS="${CONTRACT_DEFS:-}" libs
+F="-O2 -g -mno-red-zone ${CONTRACT_DEFS:-} -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -I$H -I$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState -include host_irq.h"
 gcc $F -std=c11 -c build/host/nrf5340-rb-stress/mutants.c -o build/mutants.o
 gcc $F -std=c11 -c build/host/nrf5340-rb-stress/broken.c -o build/broken.o
 g++ $F -std=c++20 -c pxq_host.cpp -o build/pxq_host.o
@@ -35,5 +37,5 @@ podman run --rm -v "$PWD/../..":/work:Z -w /work/firmware/rust-adapters verified
            --target x86_64-unknown-linux-gnu --target-dir /work/verify/contract/build/rust"
 gcc $F -std=c11 -c ../../firmware/rust-adapters/adapters_rust.c -o build/adapters_rust.o
 g++ -o build/contract build/*.o build/rust/x86_64-unknown-linux-gnu/release/libvl_rust_adapters.a
-echo "RB_SLOTS=$SL; pxq $(git -C $H/build/libs/pxq-ringbuffer-cortex log --oneline -1 | cut -c1-60)"
+echo "RB_SLOTS=$SL${CONTRACT_DEFS:+; $CONTRACT_DEFS}; pxq $(git -C $H/build/libs/pxq-ringbuffer-cortex log --oneline -1 | cut -c1-60)"
 build/contract "$@"

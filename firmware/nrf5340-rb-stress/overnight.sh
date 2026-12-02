@@ -144,7 +144,11 @@ eff_code() { if [ "$1" = sram ] && ! grep -q '^LD_SRAM' "../common/$FW_BOARD/boa
 ORDER=()
 if [ "${WEAR_ORDER:-1}" = 1 ]; then
     for fx in "${!FLAGS[@]}"; do
-        for c in flash sram ccm itcm; do
+        # GROUP_ORDER=reverse (a smoke only, default off, 2026-12-01): the code-location groups backwards, so
+        # that a smoke ends on the flash bundle the campaign starts with (one write fewer). The campaign's
+        # own order is unchanged.
+        locs="flash sram ccm itcm"; [ "${GROUP_ORDER:-}" = reverse ] && locs="itcm ccm sram flash"
+        for c in $locs; do
             for ei in "${!ROTATION[@]}"; do
                 read -r _ _ _ ec _ <<<"${ROTATION[$ei]}"
                 [ "$(eff_code "$ec")" = "$c" ] && ORDER+=("$fx $ei")
@@ -155,6 +159,15 @@ else
     for i in $(seq 0 $(( ${#ROTATION[@]} * ${#FLAGS[@]} - 1 ))); do
         ORDER+=("$((i % ${#FLAGS[@]})) $((i % ${#ROTATION[@]}))")
     done
+fi
+# DRY_LIST=1: write the run order (run, flag set, mode, code) to OUTDIR/order.tsv and stop; no board, no build
+if [ "${DRY_LIST:-0}" = 1 ]; then
+    for n in $(seq 0 $(( ${MAX_RUNS:-${#ORDER[@]}} - 1 ))); do
+        read -r fx ei <<<"${ORDER[$((n % ${#ORDER[@]}))]}"
+        read -r mode _ _ code _ <<<"${ROTATION[$ei]}"
+        printf '%s\t%s\t%s\t%s\n' "$n" "${FLAGS[$fx]}" "$mode" "$(eff_code "$code")" >> "$OUTDIR/order.tsv"
+    done
+    exit 0
 fi
 n=0; fails=0; stop=""
 while [ "$(date +%s)" -lt "$END" ] && [ $n -lt ${MAX_RUNS:-1000000} ]; do

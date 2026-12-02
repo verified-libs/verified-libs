@@ -252,6 +252,105 @@
    "what": "The held configurations' part of step A's verdicts, moved here from bench/expected-sets.json.",
    "numbers": "None: no verdict changed.",
    "control": "The union of the two files is the file before, entry for entry (2026-11-30)."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/run.sh",
+   "from": "31124cd77dfe3e1de9c2f0b2cfa3f9a949076ff5",
+   "to": "804f9cec9826bbfd4ee4bf4d50e9334d00764a00",
+   "date": "2026-12-01",
+   "what": "LIBS_BUNDLE=1 (with LIBS) builds the stress bundle of LIBS's libraries and the control only, so that a part of the SAM D20's campaign fits in one flash write; CAMPAIGN_PART names the part in the record (per_lib.part). Without them it builds and runs as before (the same build key).",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/decode.py",
+   "from": "5dc55ffb30915bb2e30a93df239127a5585124d0",
+   "to": "5185a1ebecc710579101cecf5a2c6439d197a384",
+   "date": "2026-12-01",
+   "what": "A record of a campaign in parts gets \"part\" from the run's meta data; nothing else changes.",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/summarize.py",
+   "from": "0030bbefae34f94314320ea0c02237ed5c9092fc",
+   "to": "6e50dbb28b426edd2162a1db5b6d23baec87a4c2",
+   "date": "2026-12-01",
+   "what": "analyse() does not count a library a run left out (not_run); join_parts() joins a campaign in parts (all parts 1/N..N/N, one commit, the same rotation entries, every library in exactly one part) or refuses it. For whole campaigns the output is the same (site/gen_libdata.py's libs.json identical but for the new pins, 2026-12-01).",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/reference.py",
+   "from": "d2237155da9363ef57435d14d602105d3f3c2221",
+   "to": "2a27855f5efa04d648fb9e00cc919e33b9918003",
+   "date": "2026-12-01",
+   "what": "make() joins a campaign in parts (summarize.join_parts) and counts a mode's runs as one part's; for whole campaigns as before.",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/rb-mp-stress/campaign.sh",
+   "from": "7fe65ddce265dd664cadf0f39164702500988ad6",
+   "to": "7180c8a3ac85649c0bb50a1bcaeae95a23c2e088",
+   "date": "2026-12-01",
+   "what": "HALF_RUNS (the code location switches after n runs, for a smoke), GROUP_ORDER=reverse (SRAM first, for a smoke; default off) and DRY_LIST=1 (the order, no board). Without them the campaign runs as before.",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/test_group_order.sh",
+   "from": "none",
+   "to": "7f007a7c7a420706cad873d9eda06e480a6ec2ee",
+   "date": "2026-12-01",
+   "what": "A new test: dry listings of overnight.sh's and campaign.sh's order, default and GROUP_ORDER=reverse.",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/test_parts.py",
+   "from": "none",
+   "to": "7c525cbf4e57ba42a1a20b8671a097b5c0065b80",
+   "date": "2026-12-01",
+   "what": "A new test: old campaigns split into three parts give the whole campaigns' numbers through summarize.py and reference.py; five refusals of the join.",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/overnight.sh",
+   "from": "d324b1c0e21e6a4c34d364511e87868bff263da5",
+   "to": "ea242eea66fe1e65fae57ee3a2b127f769d7443b",
+   "date": "2026-12-01",
+   "what": "GROUP_ORDER=reverse (the code-location groups backwards, for a smoke; default off) and DRY_LIST=1 (the order, no board). Without them the campaign runs as before (the dry listing's default order: test_group_order.sh).",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/nrf5340-rb-stress/run.sh",
+   "from": "804f9cec9826bbfd4ee4bf4d50e9334d00764a00",
+   "to": "4fd6b4bef294bb0cf80c57e232865a8c68be4742",
+   "date": "2026-12-01",
+   "what": "The record's core text for the NUCLEO-H723ZG: \"Cortex-M7, 520 MHz (VOS0, 3 wait states; ...)\" instead of \"64 MHz (reset clock)\": since method version 3 the H723's images run at 520 MHz (common/stm32h723/board.h, BOARD_CLOCK_FAST 1); the correction the 2026-11-26 decision left for the next stress series. A text in the record only.",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/rb-mp-stress/run.sh",
+   "from": "915831a1816df69c5e376d394bf3509dd627dee7",
+   "to": "c09c7b4cbd3bda1852f1cfbeb186c214883cece5",
+   "date": "2026-12-01",
+   "what": "The record's core text for the NUCLEO-H723ZG: \"Cortex-M7, 520 MHz (VOS0, 3 wait states; ...)\" instead of \"64 MHz (reset clock)\": since method version 3 the H723's images run at 520 MHz (common/stm32h723/board.h, BOARD_CLOCK_FAST 1); the correction the 2026-11-26 decision left for the next stress series. A text in the record only.",
+   "numbers": "It builds, runs and judges the ISR or two-interrupt stress test only: no benchmark image or record of version 2 is built, run or judged by it. It counts towards benchmark records only (DECISIONS 2026-12-01); every stress and campaign record is made again at the tree of the campaign of 2026-12-01.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "firmware/rb-dma-stress/run.sh",
+   "from": "65a89925634ccea4fc1d60c66cfb5afa2ac8aa82",
+   "to": "7a06a3c862f5de3e8ba6c12bf24c0f22cd4b384f",
+   "date": "2026-12-01",
+   "what": "The record's core text for the NUCLEO-H723ZG: \"Cortex-M7, 520 MHz (VOS0, 3 wait states; ...)\" instead of \"64 MHz (reset clock)\": since method version 3 the H723's images run at 520 MHz (common/stm32h723/board.h, BOARD_CLOCK_FAST 1); the correction the 2026-11-26 decision left for the next stress series. A text in the record only.",
+   "numbers": "It builds, runs and judges the DMA test only (a report; no record): no benchmark image or record is built, run or judged by it.",
+   "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
   }
  ]
 }

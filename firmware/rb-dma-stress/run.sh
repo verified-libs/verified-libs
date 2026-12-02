@@ -23,7 +23,7 @@ IMG=verified-libs/toolchain:2026-11-13
 BOARD=${BOARD:-stm32g474}
 case $BOARD in
     stm32g474) CHIP=STM32G474RE; BOARD_DESC="NUCLEO-G474RE"; CORE="Cortex-M4F, 170 MHz" ;;
-    stm32h723) CHIP=STM32H723ZG; BOARD_DESC="NUCLEO-H723ZG"; CORE="Cortex-M7, 64 MHz (reset clock); DMA area in AXI SRAM, not cached" ;;
+    stm32h723) CHIP=STM32H723ZG; BOARD_DESC="NUCLEO-H723ZG"; CORE="Cortex-M7, 520 MHz (VOS0, 3 wait states; board.h BOARD_CLOCK_FAST, method version 3); DMA area in AXI SRAM, not cached" ;;
     *) echo "rb-dma-stress: no DMA layer for BOARD $BOARD yet" >&2; exit 3 ;;
 esac
 PR="--chip $CHIP${PROBE:+ --probe $PROBE}"

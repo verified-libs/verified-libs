@@ -68,7 +68,8 @@ def analyse(d):
             continue
         valid.append(r)
         for lib in rec["libs"]:
-            if lib["name"] == CONTROL or lib.get("n/a") or lib["name"] in MUTANTS:
+            # not_run: a library a run left out (LIBS; a campaign in parts runs each library in one part only)
+            if lib["name"] == CONTROL or lib.get("n/a") or lib["name"] in MUTANTS or lib.get("not_run"):
                 continue
             # SMP runs (RP2350, other side on core 1) are kept apart; there
             # only MULTICORE_DOCUMENTED libraries are in their documented mode.
@@ -97,6 +98,66 @@ def analyse(d):
             if errs:
                 a["runs_with_errors"].append(r["run"])
     return runs, records, valid, invalid, unfinished, agg
+
+
+def join_parts(dirs):
+    """A campaign run in parts (overnight.sh LIBS with LIBS_BUNDLE=1 and CAMPAIGN_PART "k/N"; the SAM D20 since
+    2026-12-01, whose flash holds a third of the libraries' images at a time): None if no record of dirs names a part.
+    Otherwise N, after checking that the parts make one campaign, and exiting if not: every part 1/N..N/N present
+    once, each directory of one part only, one source commit, the same rotation entries in every part (runs.tsv:
+    mode, prescaler, cache, code, transfers; retries aside), and every library run in exactly one part (the control,
+    the mutants and libraries not applicable in every part)."""
+    parts, plain = {}, []
+    for d in dirs:
+        runs, records, valid, _, _, _ = analyse(d)
+        ps = {rec.get("part") for rec in records.values()}
+        if ps <= {None}:
+            plain.append(d)
+            continue
+        if None in ps or len(ps) != 1:
+            sys.exit(f"{d}: records of more than one part, or with and without one: {sorted(map(str, ps))}")
+        p = ps.pop()
+        if p in parts:
+            sys.exit(f"part {p} twice: {parts[p]['dir']} and {d}")
+        ran, names = set(), set()
+        for rec in records.values():
+            for lib in rec["libs"]:
+                names.add(lib["name"])
+                if not lib.get("not_run") and lib["name"] != CONTROL and lib["name"] not in MUTANTS:
+                    ran.add(lib["name"])
+        parts[p] = {"dir": d, "ran": ran, "names": names,
+                    "entries": sorted((r["mode"], r["prescaler"], r["cache"], r["code"], r["transfers"])
+                                      for r in runs if not r["run"].endswith("r")),
+                    "commits": {rec.get("source_commit") for rec in records.values()}}
+    if not parts:
+        return None
+    if plain:
+        sys.exit(f"a campaign in parts ({', '.join(sorted(parts))}) and whole campaigns of the same board: {plain}")
+    ns = {p.split("/")[-1] for p in parts}
+    if len(ns) != 1 or not all(p.split("/")[0].isdigit() for p in parts):
+        sys.exit(f"parts not of one count: {sorted(parts)}")
+    n = int(ns.pop())
+    want = [f"{k}/{n}" for k in range(1, n + 1)]
+    if sorted(parts, key=lambda p: int(p.split("/")[0])) != want:
+        sys.exit(f"the parts present are {sorted(parts)}, not all of {want}")
+    commits = set().union(*(v["commits"] for v in parts.values()))
+    if len(commits) != 1:
+        sys.exit(f"the parts were made at more than one commit: {sorted(map(str, commits))}")
+    first = parts[want[0]]["entries"]
+    for p in want[1:]:
+        if parts[p]["entries"] != first:
+            sys.exit(f"part {p} ran other rotation entries than part {want[0]}")
+    names = set().union(*(v["names"] for v in parts.values())) - {CONTROL} - set(MUTANTS)
+    seen = {}
+    for p in want:
+        for lib in parts[p]["ran"]:
+            if lib in seen:
+                sys.exit(f"{lib} ran in part {seen[lib]} and in part {p}")
+            seen[lib] = p
+    missing = names - set(seen)
+    if missing:
+        sys.exit(f"libraries run in no part: {sorted(missing)}")
+    return n
 
 
 def mutant_table(rows, records, valid):

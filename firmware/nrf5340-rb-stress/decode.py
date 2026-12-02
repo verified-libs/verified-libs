@@ -427,6 +427,10 @@ def main():
     record["did_not_finish"] = [lib["name"] for lib in libs if lib.get("did_not_finish")]
     record["not_run"] = [lib["name"] for lib in libs if lib.get("not_run")]
     record["partial"] = bool(record["not_run"])
+    # a campaign run in parts (overnight.sh with LIBS and CAMPAIGN_PART, the SAM D20 since 2026-12-01): which part
+    part = (meta.get("per_lib") or {}).get("part")
+    if part:
+        record["part"] = part
     if record["partial"]:
         print(f"note: partial run (LIBS): {len(libs) - len(record['not_run'])} of {len(libs)} libraries run; "
               "the others are not run, not passed")

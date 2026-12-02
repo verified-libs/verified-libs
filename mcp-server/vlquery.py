@@ -34,10 +34,11 @@ TOPOS = ["SPSC", "MPSC", "SPMC", "MPMC"]
 LANGS = ["C", "C++", "Rust"]
 # The sort keys the page's columns offer.
 SORT_KEYS = ["name", "score", "license", "lang", "push", "pop", "block", "dma", "size", "stress"]
-GROUP = {"clean": 0, "untested": 1, "errors": 2}
+GROUP = {"clean": 0, "untested": 1, "observed": 2, "errors": 3}
 GROUP_TEXT = {
     "clean": "0 errors in the ISR stress test, on every board tested",
     "untested": "Not in the ISR stress campaign shown here",
+    "observed": "Documentation without a statement on concurrency: the ISR stress results are observed, no verdict",
     "errors": "Errors in the ISR stress test, on this or another board (listed after the rows above, whatever the order)",
 }
 COLS = [("name", "Library"), ("license", "License"), ("lang", "Lang."), ("push", "1 byte push"), ("pop", "1 byte pop"),
@@ -223,7 +224,10 @@ def view_url(st):
 # --- The comparison ------------------------------------------------------------
 
 def stress_state(lib):
-    """Stress result over all boards: "clean", "errors" or "untested"."""
+    """Stress result over all boards: "clean", "errors" or "untested"; "observed" where the library's
+    documentation makes no statement on concurrency (no verdict)."""
+    if lib.get("no_concurrency_claim"):
+        return "observed"
     runs = sum(s["runs"] for s in lib["stress"].values())
     errs = sum(s["errors"] for s in lib["stress"].values())
     return "errors" if errs else "clean" if runs else "untested"
@@ -424,6 +428,8 @@ def tags(D, st, r):
         out.append("tested on " + ", ".join(names) + " only: " + js_str(lib.get("boards_only_why")))
     if lib.get("unsafe_by_own_docs"):
         out.append("not ISR-safe in this configuration by its own documentation")
+    if lib.get("no_concurrency_claim"):
+        out.append("its documentation makes no statement on concurrency: results observed")
     if lib.get("single_context"):
         out.append("single-context variant (no ISR safety claimed)")
     mp = lib.get("mp")
@@ -458,7 +464,7 @@ def page_cells(D, st, r):
         if r["missing"]:
             c.append("no " + ", no ".join(r["missing"]))
         cells.append(c)
-    cells.append([lib["license"]])
+    cells.append([lib["license"]] + ([lib["license_note"]] if lib.get("license_note") else []))
     cells.append([lib["lang"]])
     rg = s.get("range") or {}
     cells.append(_speed_cell(r["push"], rg.get("push"), num))
@@ -477,6 +483,9 @@ def page_cells(D, st, r):
     sb = lib["stress"].get(st["board"])
     if not sb:
         c = ["not tested"]
+    elif lib.get("no_concurrency_claim"):
+        c = ["observed: " + (num(sb["errors"]) + " errors in " + js_str(sb["runs_with_errors"]) + " of " + js_str(sb["runs"])
+                             + " runs" if sb["errors"] else "0 errors in " + js_str(sb["runs"]) + " runs")]
     elif sb["errors"]:
         c = [num(sb["errors"]) + " in " + js_str(sb["runs_with_errors"]) + " of " + js_str(sb["runs"]) + " runs"]
     else:
@@ -489,6 +498,10 @@ def page_cells(D, st, r):
     sm = lib["smp"].get("pico2")
     if not sm:
         c = ["–"]
+    elif not lib.get("two_cores_documented") and lib.get("two_cores_docs"):
+        c = ["observed: " + (num(sm["errors"]) + " errors in " + js_str(sm["runs_with_errors"]) + " of " + js_str(sm["runs"])
+                             + " runs" if sm["errors"] else "0 errors in " + js_str(sm["runs"]) + " runs"),
+             "its documentation: one core" if lib["two_cores_docs"] == "restricted" else "two cores not in its documentation"]
     elif not lib.get("two_cores_documented"):
         c = ["single-core design"]
     elif sm["errors"]:
@@ -500,7 +513,9 @@ def page_cells(D, st, r):
     cells.append(c)
     cells.append([lib.get("genmc") or "–"])
     ct = contract_of(lib, st)
-    if ct:
+    if ct and lib.get("no_concurrency_claim"):
+        c = ["observed: " + ("passes" if ct["verdict"] == "pass" else "fails"), num(ct["trials"]) + " trials"]
+    elif ct:
         c = [ct["verdict"], num(ct["trials"]) + " trials"]
         rc = lib["contract"].get("MPSC reserve/commit") if mp_mode(st) == "MPSC" else None
         if rc:
@@ -560,7 +575,10 @@ def _source_tail(D, b, t):
     if b.get("size"):
         t += ". Code and RAM: " + b["size"]["record"]
     t += ". ISR stress: "
-    t += (js_str(b["stress"]["valid_runs"]) + " valid runs, campaign " + b["stress"]["campaign"]) if b.get("stress") else "no campaign"
+    st = b.get("stress")
+    t += (js_str(st["valid_runs"]) + " valid runs"
+          + (" in " + js_str(st["parts"]) + " parts, each library in one" if st.get("parts") else "")
+          + ", campaign " + st["campaign"]) if st else "no campaign"
     t += "."
     c = D.get("contract")
     if c:

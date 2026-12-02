@@ -163,8 +163,10 @@ show, the random modes sometimes miss
 
 Multi-producer and multi-consumer libraries are tested with two interrupts
 at different priorities. On the RP2350 the other side can also run on the
-second core (SMP), where only libraries built for several cores are in
-their documented mode.
+second core (SMP). There the libraries built on C11 or C++ atomics run;
+a result there is a verdict only where the library's own documentation
+names threads or cores, and is shown as observed otherwise
+([change log](#log-2026-12-01-two-cores)).
 
 In the multi-producer test the control is a single-producer buffer used by
 two producers or two consumers. Random interrupts catch it less often at
@@ -201,8 +203,9 @@ producer and a consumer thread. Every pass comes with mutants (a release or
 acquire weakened to relaxed) that must fail, and with reachability probes
 that show the full and empty states were explored. pxq is checked as two
 cores, in its atomics build (Thumb-2, hosts) and in its thread-analysis read
-mode; the volatile build on M0/M0+/M23 stays under the one-core contract
-check ([change log](#log-2026-12-01-genmc-pxq)).
+mode; its volatile build on M0/M0+/M23 is not model-checked, and the
+one-core contract check runs both builds
+([change log](#log-2026-12-01-genmc-pxq)).
 
 ## One-core contract check
 
@@ -241,23 +244,27 @@ useful. This is how we handle it, and where it is not even:
 - **Marked.** ⚠ next to every pxq row in the comparison and in the
   tables of the results, and `"own": true` in the data files. Not every
   older report carries the mark.
-- **The same tests, in every mode it documents.** pxq runs every test
-  the others run, in each of its modes (SPSC, MPSC, SPMC, MPMC, producer
-  reservations). That is why it has four rows in the multi-producer
-  test: more rows, not better treatment. Its weaknesses are measured
-  the same way: its modes with several producers or consumers mask
-  interrupts, which does nothing against a second core, so on the two
-  cores of the Pico 2 they give errors (they do not promise to work
-  there, and the results say so); and on the Cortex-M7 its indices share
-  a cache line with its data, so a DMA can only use it in non-cacheable
-  memory.
+- **The same tests, in its one-core modes.** pxq runs every test the
+  others run, in each of its one-core modes (SPSC, MPSC, SPMC, MPMC,
+  producer reservations). That is why it has four rows in the
+  multi-producer test: more rows, not better treatment. Its two-core form,
+  `Topology::CrossCore<...>` (since 1.7.0), is model-checked but not yet
+  tested on the boards; a run on the Pico 2's two cores is planned. Its
+  weaknesses are measured the same way: its one-core modes with several
+  producers or consumers mask interrupts, which does nothing against a
+  second core, so on the two cores of the Pico 2 they give errors (they
+  do not promise to work there, and the results say so); and on the
+  Cortex-M7 its default layout puts the indices in a cache line with its
+  data, so a DMA can only use it in non-cacheable memory (its
+  `Topology::CacheAligned`, since 1.7.0, is for that case and passed the
+  H723's cached DMA test).
 - **No test is changed to suit it.** Every change to the method is
   recorded in the [change log](#change-log), with how it affects the
   numbers, and in the reports, which are published with the results; anyone can check whether one favours
   pxq.
 - **pxq has changed during the project, and the others have not had
-  that chance yet.** It went from 1.3.2 to 1.4.0 and 1.5.0 while these
-  tests ran, partly because of what they showed. Every result names the
+  that chance yet.** It went from 1.3.2 to 1.4.0, 1.5.0, 1.6.0 and 1.7.0
+  while these tests ran, partly because of what they showed. Every result names the
   version it was measured with. Every other maintainer gets the same
   offer: a new version is tested the same way (diffstorm/cb was, after
   its fix), and each library's adapter, the small piece of code written
@@ -281,9 +288,70 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-02-rb-campaign"></span>**2026-12-02, ring buffers at
+  updated pins.** Five libraries are pinned at newer versions:
+  QuantumLeaps LFRB 4.0.2 (its `src/` unchanged since 4.0.0), rigtorp
+  SPSCQueue v2.0.1, polycratia spscring at its head `2cf940c7` (no
+  release), heapless 0.9.4 and bbqueue 0.7.0.
+    - The benchmark configurations of rigtorp, polycratia and heapless were
+      measured again on the six boards (18 records, two passes). The images
+      of QuantumLeaps LFRB and bbqueue are built byte for byte the same at
+      the new pins, so their records stand, as do all others.
+    - GenMC at the new pins: rigtorp passes with 1136 executions (5096 at
+      its earlier pin; its header now keeps a cached copy of the other
+      side's index), polycratia with 6132 as before; QuantumLeaps LFRB's
+      result stands, since its `src/` is unchanged.
+    - The ISR and two-interrupt stress results shown are those of the
+      campaign of 2026-12-01/02 at these pins and pxq 1.7.0: one pass of the
+      ISR rotation per board (two on the Pico 2, the second on its two
+      cores; the SAM D20 in three parts) and five hours of the two-interrupt
+      test. Before, they were those of the re-run with lwrb v3.4.0
+      (2026-11-21/22), whose records stay where they are; the new records
+      are in `records/stress/2026-12-02/` and
+      `records/campaign/2026-12-02/`. Run counts per board change with it;
+      no library has errors in a mode it claims.
 - <span id="log-2026-12-02-not-shown"></span>**2026-12-02, One library is not shown at
   present.** Its rows are out of the tables, the comparison and the counts.
   No other number changes.
+- <span id="log-2026-12-01-two-cores"></span>**2026-12-01, what a library's
+  documentation claims.** Two marks now follow what each library's own
+  documentation says, with the place it says it
+  (`site/data/libs-meta.json`), and nothing is inferred from how a library
+  is built. No measured number changes.
+    - *Two cores.* The mark "documented for two cores" used to follow the
+      build: every configuration built on C11 or C++ atomics counted. Now
+      it is *stated* only where the documentation names cores, CPUs, SMP or
+      threads that run in parallel (OS threads, "at the same time", memory
+      ordering between threads); *restricted* where it names one core or an
+      interrupt boundary; *not stated* otherwise, also where "threads" or
+      "tasks" means preemption on one core. Only *stated* gives a verdict in
+      the Pico 2's two-core column and keeps a configuration under "two
+      cores" in the comparison (13 rows before, 10 now); the others' runs
+      are shown as observed. Moved out: QuantumLeaps LFRB (restricted),
+      micoring SPSC mode and rt-spsc (not stated). Shown
+      as observed instead of "single-core design": ece-mohammad, Embedded
+      Artistry cbuf threadsafe, RIOT tsrb, FreeRTOS stream buffer and Zephyr
+      ring_buf without CONFIG_SMP (not stated).
+    - *No statement on concurrency.* A library whose documentation says
+      nothing on concurrency is a class of its own: its stress and contract
+      results are shown as observed, not verdicts, in a group of their own
+      in the comparison. AndersKaloer moves there (its 0 errors and its
+      contract pass no longer count among the verdicts), and so does
+      RT-Thread `rt_ringbuffer` without a lock, which was counted among the
+      variants not called interrupt-safe by their own projects (it has no
+      such statement either). The contract summary reads 33 pass, 2 fail
+      of 35 with a verdict, and 2 observed, instead of 34 pass, 3 fail.
+    - *Licence.* Where the file we build names a licence other than the
+      repository's LICENSE file, the file's is shown, with a note:
+      Arduino SafeRingBufferN, LGPL-2.1-or-later (the repository's LICENSE
+      is MIT); ece-mohammad, MIT (its licence file is LICENCE.md).
+    - *Model checking shown in full.* DNedic lockfree `spsc::RingBuf` and
+      Zephyr ring_buf with CONFIG_SMP have passed GenMC since 2026-11-12
+      (their block and zero-copy calls too), but the GenMC column and the
+      results page did not show it; they do now (12 libraries instead of
+      10; the comparison's "model-checked" filter keeps two more rows), and
+      DNedic's `mpmc::Queue`, model-checked the same day, is no longer
+      listed as not covered.
 - <span id="log-2026-12-01-genmc-pxq"></span>**2026-12-01, pxq in the model
   check.** pxq 1.7.0 is model-checked with GenMC in its atomics build
   (Thumb-2, hosts), as two cores (`Topology::CrossCore`, the form its
@@ -292,8 +360,11 @@ useful. This is how we handle it, and where it is not even:
   the library's thread-analysis read mode (two 16-bit loads), because GenMC
   cannot explore the default one-load read. GenMC takes a signal fence as a
   thread fence, so each pass is repeated on a copy without them, with the
-  same result. The volatile build on M0/M0+/M23 stays under the one-core
-  contract check. No number changes; the GenMC column has a pxq entry.
+  same result. The volatile build on M0/M0+/M23 is not model-checked. The
+  contract check builds pxq for the lab host, where the default is the
+  atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0
+  in both builds (the volatile one with `RB_ATOMIC_INDEX=0`): pass, the same
+  trial counts. No number changes; the GenMC column has a pxq entry.
 - <span id="log-2026-11-29-pxq"></span>**2026-11-29, pxq 1.7.0.**
     - pxq is pinned at v1.7.0. Its benchmark configurations whose images
       changed were measured again on the boards where they changed (the

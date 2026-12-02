@@ -37,8 +37,9 @@ and the contract check found. There is no ranking unless you set weights. All nu
 <p>Pick a board, filter on hard requirements, and set weights for the speeds you care about.
 There is no ranking of ours: without weights the table is alphabetical, and any ranking is the
 result of your weights, which are stored in the address so the view can be linked.
-Correctness is not a weight: in every order the table is in three groups, first the configurations
-with 0 errors in the ISR stress test, then those not tested, then those with errors, whatever
+Correctness is not a weight: in every order the table is in four groups, first the configurations
+with 0 errors in the ISR stress test, then those not tested, then those whose documentation makes no
+statement on concurrency (their results observed, no verdict), then those with errors, whatever
 their speed. The variants meant for a single context (no interrupt on the other side) are hidden
 until you clear that box.
 All numbers and how they were measured: <a href="results.html">Results</a> and <a href="method.html">Method</a>.</p>
@@ -61,8 +62,10 @@ the cost of the mode's protection without contention, not throughput under conte
 calls are not timed in these modes, and a mode that does not exist on a board's core (a class
 that needs compare-and-swap, on Cortex-M0+) shows no numbers there. The ISR stress columns are
 the SPSC test in every view. "One core" hides nothing: every library here is used on one core. "Two cores"
-keeps the configurations whose documentation covers two cores running at the same time; with
-MPSC, SPMC or MPMC it asks the same of that mode.</p>
+keeps the configurations whose own documentation names threads or cores running at the same time; with
+MPSC, SPMC or MPMC it asks the same of that mode. The Pico 2 column gives a verdict only for those.
+A configuration built on atomics whose documentation is silent on it, or names one core, also runs on
+the two cores; its result there is marked "observed".</p>
 </details>
 <details id="rust-libraries"><summary><strong>Rust libraries</strong></summary>
 <p>The Rust libraries are compiled with rustc (same optimisation level, the core's soft-float

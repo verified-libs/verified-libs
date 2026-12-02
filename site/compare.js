@@ -69,8 +69,10 @@
     history.replaceState(null, "", "#" + parts.join("&"));
   }
 
-  // Stress result over all boards: "clean", "errors" or "untested".
+  // Stress result over all boards: "clean", "errors" or "untested"; "observed" where the library's
+  // documentation makes no statement on concurrency (no verdict).
   function stressState(lib) {
+    if (lib.no_concurrency_claim) return "observed";
     var runs = 0, errs = 0;
     Object.keys(lib.stress).forEach(function (b) { runs += lib.stress[b].runs; errs += lib.stress[b].errors; });
     return errs ? "errors" : runs ? "clean" : "untested";
@@ -145,7 +147,7 @@
     });
   }
 
-  var GROUP = { clean: 0, untested: 1, errors: 2 };
+  var GROUP = { clean: 0, untested: 1, observed: 2, errors: 3 };
   function sortRows(rs) {
     var k = st.sort, d = st.dir;
     rs.sort(function (a, b) {
@@ -193,7 +195,8 @@
       var l = r.lib, tr = el("tr");
       if (prev !== r.state) {
         var sep = el("tr", null, "sep"), td = el("td", r.state === "errors" ? "Errors in the ISR stress test, on this or another board (listed after the rows above, whatever the order)"
-          : r.state === "clean" ? "0 errors in the ISR stress test, on every board tested" : "Not in the ISR stress campaign shown here");
+          : r.state === "clean" ? "0 errors in the ISR stress test, on every board tested"
+          : r.state === "observed" ? "Documentation without a statement on concurrency: the ISR stress results are observed, no verdict" : "Not in the ISR stress campaign shown here");
         td.colSpan = COLS.length + 1; sep.appendChild(td); tb.appendChild(sep);
       }
       prev = r.state;
@@ -213,6 +216,7 @@
         return D.boards.filter(function (x) { return x.id === id; }).map(function (x) { return x.name; })[0] || id; }).join(", ") +
         " only: " + l.boards_only_why, "tag"));
       if (l.unsafe_by_own_docs) name.appendChild(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
+      if (l.no_concurrency_claim) name.appendChild(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
       if (l.single_context) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
       if (l.mp) name.appendChild(el("div", "also " + l.mp.modes.join(", ") + ": " + l.mp.via +
         (l.mp.cores < 2 ? "; one core" : "; also two cores") +
@@ -225,7 +229,9 @@
         if (r.missing.length) s.appendChild(el("div", "no " + r.missing.join(", no "), "sub"));
         tr.appendChild(s);
       }
-      tr.appendChild(el("td", l.license));
+      var lc = el("td", l.license);
+      if (l.license_note) lc.appendChild(el("div", l.license_note, "sub"));
+      tr.appendChild(lc);
       tr.appendChild(el("td", l.lang));
       var rg = r.s.range || {};
       tr.appendChild(speedCell(r.push, rg.push, num));
@@ -240,6 +246,8 @@
       tr.appendChild(zc);
       var sb = l.stress[st.board], sc;
       if (!sb) sc = el("td", "not tested", "mute");
+      else if (l.no_concurrency_claim) sc = el("td", "observed: " + (sb.errors ? num(sb.errors) + " errors in " +
+        sb.runs_with_errors + " of " + sb.runs + " runs" : "0 errors in " + sb.runs + " runs"), "mute");
       else if (sb.errors) sc = el("td", num(sb.errors) + " in " + sb.runs_with_errors + " of " + sb.runs + " runs", "bad");
       else {
         sc = el("td"); sc.appendChild(el("strong", "0")); sc.appendChild(document.createTextNode(" in " + sb.runs + " runs"));
@@ -251,6 +259,12 @@
       tr.appendChild(sc);
       var sm = l.smp.pico2, tc;
       if (!sm) tc = el("td", "–", "mute");
+      else if (!l.two_cores_documented && l.two_cores_docs) {   // built on atomics, two cores not stated: observed, no verdict
+        tc = el("td", "observed: " + (sm.errors ? num(sm.errors) + " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs"
+          : "0 errors in " + sm.runs + " runs"), "mute");
+        tc.appendChild(el("div", l.two_cores_docs === "restricted" ? "its documentation: one core" :
+          "two cores not in its documentation", "sub"));
+      }
       else if (!l.two_cores_documented) tc = el("td", "single-core design", "mute");
       else if (sm.errors) tc = el("td", num(sm.errors) + " in " + sm.runs_with_errors + " of " + sm.runs + " runs", "bad");
       else { tc = el("td"); tc.appendChild(el("strong", "0")); tc.appendChild(document.createTextNode(" in " + sm.runs + " runs")); }
@@ -260,7 +274,10 @@
       tr.appendChild(tc);
       tr.appendChild(el("td", l.genmc || "–", l.genmc ? "" : "mute"));
       var ct = contractOf(l), cc;
-      if (ct) {
+      if (ct && l.no_concurrency_claim) {
+        cc = el("td", "observed: " + (ct.verdict === "pass" ? "passes" : "fails"), "mute");
+        cc.appendChild(el("div", num(ct.trials) + " trials", "sub"));
+      } else if (ct) {
         cc = el("td");   // the verdict in a badge of its colour (site/verdicts.py), the text unchanged
         cc.appendChild(el("span", ct.verdict, ct.verdict === "pass" ? "v-ok" : "v-bad"));
         cc.appendChild(el("div", num(ct.trials) + " trials", "sub"));
@@ -293,7 +310,7 @@
         " placements (moved by " + b.bench.placement.shifts[0] + " to " + b.bench.placement.shifts[b.bench.placement.shifts.length - 1] + " bytes)" : "") +
       (b.size ? ". Code and RAM: " + b.size.record : "")) +
       ". ISR stress: " +
-      (b.stress ? b.stress.valid_runs + " valid runs, campaign " + b.stress.campaign : "no campaign") + "." +
+      (b.stress ? b.stress.valid_runs + " valid runs" + (b.stress.parts ? " in " + b.stress.parts + " parts, each library in one" : "") + ", campaign " + b.stress.campaign : "no campaign") + "." +
       (D.contract ? " One-core contract check (same for every board): run of " + D.contract.date + " at commit " + D.contract.commit +
         ", up to " + D.contract.interrupts_per_call + " interrupts per call, " + num(D.contract.trials) + " trials." : "");
   }

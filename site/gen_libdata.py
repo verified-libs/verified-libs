@@ -61,7 +61,7 @@ sys.path.insert(0, STRESS)
 from decode import MULTICORE_DOCUMENTED, MUTANTS, UNSAFE_BY_OWN_DOCS, ZERO_COPY   # noqa: E402
 sys.path.insert(0, HERE)
 import series_info   # noqa: E402
-from summarize import CONTROL, analyse                                            # noqa: E402
+from summarize import CONTROL, analyse, join_parts                                # noqa: E402
 from summarize_all import BOARD_ORDER, board_of                      # noqa: E402
 sys.path.insert(0, HERE)
 from embargo_strip import strip_embargo                              # noqa: E402
@@ -262,6 +262,28 @@ def nrf5_lock():
     return "https://www.nordicsemi.com/Products/Development-software/nRF5-SDK", "sha256:" + f["sha256"]
 
 
+# Two cores, by what each library's own documentation says (libs-meta.json "two_cores": "stated" - it names
+# threads or cores; "restricted" - it names one core or an ISR boundary only; "not stated" - built on atomics,
+# its documentation silent). Only "stated" counts as documented; the frozen firmware list MULTICORE_DOCUMENTED
+# (decode.py: built on C11/C++ atomics) is the set that runs in the Pico 2's two-core mode, and every entry of it
+# must be classified here (method change log, 2026-12-01).
+_META = json.load(open(os.path.join(HERE, "data/libs-meta.json")))
+
+
+def two_cores_docs(n):
+    t = (_META.get(n) or {}).get("two_cores")
+    if n in MULTICORE_DOCUMENTED and not t:
+        sys.exit(f"{n}: runs in two-core mode but has no \"two_cores\" class in site/data/libs-meta.json")
+    if t and t["docs"] not in ("stated", "restricted", "not stated"):
+        sys.exit(f"{n}: two_cores.docs must be stated, restricted or not stated")
+    return t
+
+
+def two_cores_stated(n):
+    t = two_cores_docs(n)
+    return bool(t) and t["docs"] == "stated"
+
+
 def not_counted(records, valid):
     """{summarize.py's key: runs} of the valid runs in which the library was
     starved in a direction or did not finish, and had no errors."""
@@ -281,7 +303,7 @@ def not_counted(records, valid):
             if rec.get("sweep") is not None:
                 tags.append("sweep")
             if rec.get("smp", False):
-                tags.append("SMP" if n in MULTICORE_DOCUMENTED else "SMP, single-core design")
+                tags.append("SMP" if n in MULTICORE_DOCUMENTED else "SMP, single-core design")   # summarize.py's key
             key = n + (f" [{', '.join(tags)}]" if tags else "")
             out[key] = out.get(key, 0) + 1
     return out
@@ -501,6 +523,11 @@ def main():
             names = [os.path.basename(os.path.normpath(d)) for d in dirs[b]]
             binfo["stress"] = {"campaign": " + ".join(names), "campaigns": names, "valid_runs": nvalid,
                                "commit": ", ".join(sorted(commits))}
+            # a campaign in parts (the SAM D20 since 2026-12-01): all parts present or no page data at all;
+            # valid_runs is then the sum over the parts, each run holding one part's libraries
+            parts = join_parts(dirs[b])
+            if parts:
+                binfo["stress"]["parts"] = parts
             for key, v in ((k, v) for agg in aggs for k, v in agg.items()):
                 m = re.match(r"^(.*?)(?: \[(.*)\])?$", key)
                 n, tags = m.group(1), (m.group(2) or "")
@@ -567,11 +594,17 @@ def main():
                     "contract_tested_version": m.get("contract_version") if contract.get(n) and m.get("contract_version")
                     not in (None, m.get("version")) else None,
                     "size_tested_version": m.get("size_version") if m.get("size_version") not in (None, m.get("version")) else None,
-                    "license": m["license"], "version": m.get("version"), "commit": commit[:15] if commit.startswith("sha256:") else commit[:8], "url": url,
+                    "license": m["license"], "license_note": m.get("license_note"), "version": m.get("version"), "commit": commit[:15] if commit.startswith("sha256:") else commit[:8], "url": url,
                     "own": bool(m.get("own")), "genmc": m.get("genmc"), "mp": mp, "contract": contract.get(n),
-                    "zero_copy": n in ZERO_COPY or any(v["dma_w"] for v in d["speed"].values()), "two_cores_documented": n in MULTICORE_DOCUMENTED,
+                    "zero_copy": n in ZERO_COPY or any(v["dma_w"] for v in d["speed"].values()), "two_cores_documented": two_cores_stated(n),
+                    "two_cores_docs": (two_cores_docs(n) or {}).get("docs") if not two_cores_stated(n) else None,
+                    "two_cores_where": (two_cores_docs(n) or {}).get("where"),
                     "boards_only": m.get("boards_only"), "boards_only_why": m.get("boards_only_why"),
-                    "unsafe_by_own_docs": n in UNSAFE_BY_OWN_DOCS, "single_context": "single-context" in n,
+                    # a documentation without any statement on concurrency (libs-meta concurrency_claim): results
+                    # observed, no verdict; this replaces decode.py's "not ISR-safe by its docs" for such a library
+                    "no_concurrency_claim": bool(m.get("concurrency_claim")),
+                    "concurrency_claim_where": (m.get("concurrency_claim") or {}).get("where"),
+                    "unsafe_by_own_docs": n in UNSAFE_BY_OWN_DOCS and not m.get("concurrency_claim"), "single_context": "single-context" in n,
                     "notes": [notes[k] for k in m.get("notes", [])], "findings": list(m.get("findings", [])),
                     "size": {}, **d})
         if two:

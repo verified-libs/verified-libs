@@ -4,7 +4,7 @@
 BENCH    = build/host/nrf5340-rb-bench
 CC_LIB   = gcc
 CXX_LIB  = g++
-HOSTF    = -O2 -g -mno-red-zone -DRB_SLOTS=$(RB_SLOTS) -DBENCH_NO_ALIGN -I. -I$(BENCH) -include host_irq.h
+HOSTF    = -O2 -g -mno-red-zone $(CONTRACT_DEFS) -DRB_SLOTS=$(RB_SLOTS) -DBENCH_NO_ALIGN -I. -I$(BENCH) -include host_irq.h
 CFLAGS   = $(HOSTF) -std=c11 -I$(BENCH)/build/libs/lwrb/lwrb/src/include
 CXXFLAGS = $(HOSTF) -std=c++20 -fno-exceptions -fno-rtti -I$(BENCH)/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState
 include $(BENCH)/libs.mk

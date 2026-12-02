@@ -217,6 +217,34 @@ else
     echo "FAIL the DMA test's host fixes taken away: ring-buffer records stopped: no (want yes), rc $rc"; sed 's/^/     /' <<<"$out"; fails=$((fails + 1))
 fi
 
+# a fix that counts towards benchmark records only (BENCH_ONLY_FIXABLE, DECISIONS 2026-12-01) never holds a stress
+# record: summarize.py changed with a recorded host fix, and a made-up stress record of the commit before the change.
+# The stress record stops as one whose scripts and judges are not HEAD's; the benchmark records' host side stands
+# through the same fix (they stop only for want of a ledger of the new sources, which the change makes old)
+git reset -q --hard "$base"
+p0=$(git rev-parse HEAD)
+f=firmware/nrf5340-rb-stress/summarize.py
+from=$(git rev-parse "HEAD:$f"); printf '\n# test change\n' >> "$f"; to=$(git hash-object "$f")
+python3 -I - "$f" "$from" "$to" <<'PY2'
+import json, sys
+p = "records/host-fixes.json"
+d = json.load(open(p))
+d["fixes"].append({"file": sys.argv[1], "from": sys.argv[2], "to": sys.argv[3], "date": "2026-12-01", "what": "test",
+                   "numbers": "test", "control": "test"})
+json.dump(d, open(p, "w"), indent=1, ensure_ascii=False)
+PY2
+git commit -q -am "test: summarize.py changed, with a recorded host fix"
+mkdir -p records/stress
+printf '{"source_commit": "%s", "board": "test", "libs": []}\n' "${p0:0:12}" > records/stress/test-rb-stress-single-0.json
+git add records/stress && git commit -q -m "test: a made-up stress record of the commit before"
+out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+held=$(grep -E '^ +[0-9]+: the scripts and judges' <<<"$out" || true)
+if [ "$rc" = 1 ] && grep -q "test-rb-stress-single-0.json" <<<"$held" && ! grep -q "bench-v2/" <<<"$held"; then
+    echo "ok   a stress record of an earlier commit, summarize.py fixed: the stress record stopped, the benchmark records' host side stands"
+else
+    echo "FAIL a stress record of an earlier commit, summarize.py fixed: rc $rc"; sed 's/^/     /' <<<"$out" | cut -c1-300; fails=$((fails + 1))
+fi
+
 # an archived series whose records have left the tree (method version 3: replaced at their paths by the
 # records measured again) is kept in the public history its entry names: nothing stops; a series only partly
 # gone still stops the export (the records are not the ones archived)
@@ -236,7 +264,10 @@ acase() {   # NAME WANT_STOPPED PATH...
 # (version 1's series: its 215 records are still in the tree, under records/bench, stress and campaign; the
 # series "before method version 3" left it when the records measured again replaced them)
 one_archived=$(git ls-files records/bench | grep -m1 '\.json$')
-acase "archive: version 1's records all left the tree" no records/bench records/stress records/campaign
+# version 1's records: records/bench and the files directly in records/stress and records/campaign (a later
+# campaign's records are in subdirectories, collect_records.py --sub, 2026-12-02: they stay)
+v1_records=$(git ls-files records/bench; git ls-files records/stress records/campaign | awk -F/ 'NF == 3')
+acase "archive: version 1's records all left the tree" no $v1_records
 acase "archive: only version 1's stress records left (a series partly gone)" yes records/stress
 acase "archive: one record of version 1 left the tree" yes "$one_archived"
 

@@ -121,9 +121,10 @@ What follows from that:
   so is the score of the caller's weights; a score that overlaps the one
   above it is marked as not told apart. With weights the score is the page's:
   `100 × Σ(weight × fastest / value) / Σ weights`, speed only.
-- **Correctness is not a weight.** Every answer is in three groups: 0 errors
-  in the ISR stress test on every board tested, not tested, errors. No weight
-  moves a library from one group to another.
+- **Correctness is not a weight.** Every answer is in four groups: 0 errors
+  in the ISR stress test on every board tested, not tested, observed (the
+  library's documentation makes no statement on concurrency, so no
+  verdict), errors. No weight moves a library from one group to another.
 - **The owner's library is labelled.** pxq RingBuffer_PackedState is written
   by the project owner. Every row has `written_by_project_owner`, an answer
   that shows it carries a conflict-of-interest note, and the server's

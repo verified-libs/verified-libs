@@ -31,13 +31,13 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 <!-- table:speed -->
 | Library | Version · commit | nRF5340 M33 | Pico 2 M33 | G474 M4 | H723 M7 | G0B1 M0+ | SAM D20 M0+ |
 |---|---|---|---|---|---|---|---|
-| AndersKaloer Ring-Buffer (C) | `8de8fff5` | 57 / 40 · 16.7 | 44 / 31 · 16.4 | 57 / 41 · 20.1 | 33 / 27 · 9.3 | 73 / 50 · 27.3 | 72 / 48 · 24.4 |
+| *AndersKaloer Ring-Buffer (C)* ² | `8de8fff5` | 57 / 40 · 16.7 | 44 / 31 · 16.4 | 57 / 41 · 20.1 | 33 / 27 · 9.3 | 73 / 50 · 27.3 | 72 / 48 · 24.4 |
 | *Arduino RingBufferN as shipped (C++)* ¹ | `cd91833d` | 37 / 46 · 48.1 | 33 / 36 · 40.8 | 42 / 39 · 48.4 | 30 / 27 · 26.8 | 81 / 91 · 100.9 | 77 / 86 · 89.0 |
 | Arduino SafeRingBufferN (C++) | `424e86ef` | 52 / 54 · 59.6 | 44 / 44 · 50.3 | 56 / 48 · 60.4 | 53 / 51 · 50.3 | 99 / 113 · 120.9 | 98 / 112 · 115.5 |
-| bbqueue (Rust) | 0.6.1 · `979abde4` | 175 / 157 · 5.9 | 121 / 105 · 4.3 | 161 / 139 · 6.9 | 155 / 123 · 5.9 | 270 / 229 · 15.2 | 284 / 240 · 15.4 |
+| bbqueue (Rust) | 0.7.0 · `f212a93f` | 175 / 157 · 5.9 | 121 / 105 · 4.3 | 161 / 139 · 6.9 | 155 / 123 · 5.9 | 270 / 229 · 15.2 | 284 / 240 · 15.4 |
 | Contiki-NG ringbuf (C) | `a3c71199` | 40 / 42 · 46.6 | 33 / 32 · 38.8 | 45 / 42 · 51.9 | 33 / 27 · 28.8 | 61 / 53 · 71.9 | 60 / 51 · 64.0 |
 | diffstorm cb (C) | v1.3 · `11e05d60` | 79 / 74 · 82.1 | 56 / 56 · 62.3 | 72 / 69 · 77.9 | 53 / 67 · 57.8 | 122 / 131 · 141.4 | 114 / 128 · 131.5 |
-| DNedic lockfree spsc::RingBuf (C++) | `ae6c4df1` | 128 / 129 · 3.5 | 83 / 83 · 2.8 | 98 / 88 · 3.5 | 69 / 67 · 3.1 | 165 / 157 · 12.4 | 167 / 159 · 12.4 |
+| DNedic lockfree spsc::RingBuf (C++) | 3.0.1 · `ae6c4df1` | 128 / 129 · 3.5 | 83 / 83 · 2.8 | 98 / 88 · 3.5 | 69 / 67 · 3.1 | 165 / 157 · 12.4 | 167 / 159 · 12.4 |
 | ece-mohammad RingBuffer (C) | `94083a63` | 93 / 90 · 3.7 | 66 / 64 · 2.9 | 81 / 80 · 3.9 | 54 / 52 · 3.1 | 111 / 109 · 12.4 | 111 / 109 · 12.4 |
 | embassy-sync Pipe (Rust) | embassy-sync 0.8.0 · `84444a19` | 221 / 217 · 6.1 | 197 / 190 · 5.4 | 190 / 174 · 6.4 | 120 / 111 · 4.4 | 271 / 252 · 13.6 | 290 / 266 · 13.9 |
 | EmbeddedArtistry cbuf basic, single-context (C) | `9733be2e` | 38 / 37 · 44.1 | 35 / 32 · 39.8 | 40 / 36 · 43.9 | 28 / 26 · 24.8 | 87 / 80 · 98.4 | 84 / 76 · 91.0 |
@@ -47,23 +47,23 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | ETL queue_spsc_isr (C++) | 20.49.0 · `7d604f2e` | 33 / 38 · 27.6 | 34 / 32 · 27.2 | 40 / 45 · 31.9 | 39 / 40 · 28.4 | 73 / 68 · 53.6 | 73 / 68 · 53.2 |
 | ETL queue_spsc_locked (C++) | 20.49.0 · `7d604f2e` | 80 / 80 · 51.7 | 63 / 61 · 50.9 | 79 / 80 · 61.5 | 74 / 71 · 60.4 | 115 / 110 · 92.5 | 108 / 104 · 89.1 |
 | FreeRTOS stream buffer (C) | `89592801` | 307 / 257 · 5.4 | 209 / 172 · 4.0 | 325 / 273 · 6.5 | 224 / 172 · 4.6 | 373 / 325 · 13.2 | 359 / 322 · 13.0 |
-| heapless spsc::Queue (Rust) | 0.9.1 · `19188229` | 31 / 37 · 39.7 | 23 / 27 · 31.4 | 35 / 37 · 43.0 | 34 / 29 · 27.9 | 61 / 63 · 73.0 | 66 / 68 · 76.0 |
+| heapless spsc::Queue (Rust) | 0.9.4 · `e1b4a3f3` | 32 / 36 · 39.7 | 24 / 26 · 31.4 | 36 / 36 · 43.0 | 35 / 29 · 28.4 | 62 / 64 · 74.0 | 67 / 69 · 77.0 |
 | kostyk348 lf_spsc (C) | `38649b8f` | 79 / 73 · 84.5 | 59 / 55 · 65.3 | 72 / 67 · 79.4 | 55 / 50 · 51.7 | 160 / 156 · 214.6 | 164 / 162 · 227.6 |
 | lwrb (C) | v3.4.0 · `b8534fd1` | 55 / 58 · 4.5 | 40 / 42 · 3.5 | 54 / 57 · 5.0 | 47 / 43 · 4.0 | 65 / 67 · 13.6 | 65 / 69 · 13.7 |
 | Mbed CE CircularBuffer (C++) | `a4c70564` | 69 / 58 · 8.4 | 66 / 53 · 7.5 | 79 / 69 · 8.9 | 61 / 58 · 4.8 | 120 / 103 · 12.2 | 121 / 108 · 12.3 |
-| micoring default, single-context (C) | `a6f91ee2` | 96 / 98 · 77.0 | 60 / 60 · 50.7 | 78 / 75 · 66.5 | 43 / 48 · 36.8 | 103 / 99 · 91.8 | 102 / 99 · 91.1 |
-| micoring SPSC mode (C) | `a6f91ee2` | 118 / 123 · 118.4 | 74 / 77 · 75.7 | 98 / 97 · 96.9 | 78 / 71 · 60.0 | 127 / 132 · 128.7 | 128 / 132 · 131.4 |
-| moodycamel ReaderWriterQueue (C++) | `8b217669` | 51 / 66 · 61.2 | 39 / 47 · 46.0 | 53 / 64 · 62.5 | 48 / 49 · 44.4 | 77 / 81 · 88.6 | 77 / 82 · 82.2 |
+| micoring default, single-context (C) | v1.0.0 · `a6f91ee2` | 96 / 98 · 77.0 | 60 / 60 · 50.7 | 78 / 75 · 66.5 | 43 / 48 · 36.8 | 103 / 99 · 91.8 | 102 / 99 · 91.1 |
+| micoring SPSC mode (C) | v1.0.0 · `a6f91ee2` | 118 / 123 · 118.4 | 74 / 77 · 75.7 | 98 / 97 · 96.9 | 78 / 71 · 60.0 | 127 / 132 · 128.7 | 128 / 132 · 131.4 |
+| moodycamel ReaderWriterQueue (C++) | v1.0.7 · `8b217669` | 51 / 66 · 61.2 | 39 / 47 · 46.0 | 53 / 64 · 62.5 | 48 / 49 · 44.4 | 77 / 81 · 88.6 | 77 / 82 · 82.2 |
 | NuttX circbuf (C) | nuttx-13.1.0 · `2b5c0de5` | 142 / 127 · 3.0 | 108 / 96 · 2.5 | 123 / 110 · 2.8 | 91 / 87 · 2.7 | 229 / 223 · 11.8 | 231 / 218 · 11.9 |
-| polycratia spscring (C++) | `9d2445a5` | 19 / 24 · 8.6 | 19 / 22 · 8.4 | 24 / 28 · 9.6 | 32 / 29 · 5.1 | 39 / 46 · 11.8 | 39 / 49 · 11.9 |
+| polycratia spscring (C++) | `2cf940c7` | 19 / 24 · 8.6 | 19 / 22 · 8.4 | 24 / 28 · 9.6 | 32 / 29 · 5.1 | 39 / 46 · 11.8 | 39 / 49 · 11.9 |
 | pxq RingBuffer_PackedState (C++) ⚠ | 1.7.0 · `6cd6a76f` | 17 / 20 · 3.0 | 17 / 18 · 2.5 | 20 / 21 · 3.0 | 16 / 16 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
 | pxq Topology::None, single-context (C++) ⚠ | 1.7.0 · `6cd6a76f` | 25 / 21 · 3.0 | 20 / 19 · 2.5 | 19 / 20 · 3.0 | 18 / 18 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
-| QuantumLeaps LFRB (C) | `0d6354a1` | 51 / 44 · 53.6 | 39 / 35 · 43.8 | 46 / 46 · 53.4 | 47 / 42 · 42.3 | 69 / 61 · 79.9 | 70 / 63 · 75.5 |
-| rigtorp SPSCQueue (C++) | `59a6a938` | 35 / 43 · 41.2 | 27 / 37 · 33.9 | 35 / 49 · 45.5 | 31 / 39 · 29.0 | 52 / 83 · 73.2 | 55 / 82 · 69.7 |
+| QuantumLeaps LFRB (C) | 4.0.2, src unchanged since 4.0.0 · `eff2f103` | 51 / 44 · 53.6 | 39 / 35 · 43.8 | 46 / 46 · 53.4 | 47 / 42 · 42.3 | 69 / 61 · 79.9 | 70 / 63 · 75.5 |
+| rigtorp SPSCQueue (C++) | v2.0.1 · `cd49c7cb` | 34 / 44 · 40.7 | 26 / 38 · 33.4 | 39 / 50 · 47.0 | 34 / 39 · 29.2 | 53 / 85 · 74.7 | 55 / 84 · 70.2 |
 | RIOT tsrb (C) | `9c9a6abe` | 51 / 48 · 17.7 | 38 / 37 · 17.4 | 52 / 51 · 19.6 | 49 / 42 · 11.2 | 65 / 64 · 30.1 | 65 / 65 · 25.1 |
 | rt-spsc (C++) | `5454de55` | 20 / 19 · 26.1 | 21 / 17 · 25.8 | 26 / 24 · 31.9 | 30 / 31 · 28.8 | 45 / 44 · 59.4 | 47 / 46 · 54.5 |
 | RT-Thread rt_ringbuffer + interrupt lock (C) | `99428a1e` | 76 / 54 · 3.4 | 58 / 43 · 2.9 | 73 / 54 · 3.5 | 54 / 47 · 3.1 | 100 / 78 · 12.2 | 96 / 83 · 12.1 |
-| *RT-Thread rt_ringbuffer, no lock (C)* ¹ | `99428a1e` | 57 / 36 · 3.1 | 48 / 33 · 2.7 | 57 / 39 · 3.2 | 39 / 33 · 2.9 | 94 / 70 · 12.1 | 88 / 74 · 12.0 |
+| *RT-Thread rt_ringbuffer, no lock (C)* ² | `99428a1e` | 57 / 36 · 3.1 | 48 / 33 · 2.7 | 57 / 39 · 3.2 | 39 / 33 · 2.9 | 94 / 70 · 12.1 | 88 / 74 · 12.0 |
 | TinyUSB tu_fifo (C) | 0.21.0 · `dae3f9a3` | 106 / 108 · 4.0 | 82 / 85 · 3.1 | 101 / 100 · 4.0 | 63 / 65 · 3.1 | 138 / 131 · 12.4 | 138 / 134 · 12.5 |
 | wizard97 + PRIMASK macros (C++) | `5cd8410c` | 37 / 27 · 38.6 | 30 / 26 · 34.3 | 40 / 32 · 43.9 | 48 / 44 · 43.8 | 57 / 61 · 73.9 | 61 / 65 · 71.0 |
 | *wizard97 as shipped (C++)* ¹ | `5cd8410c` | 22 / 22 · 28.6 | 18 / 20 · 26.3 | 29 / 25 · 33.4 | 19 / 18 · 16.4 | 41 / 41 · 55.9 | 43 / 40 · 50.5 |
@@ -71,17 +71,19 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | Zephyr ring_buf, CONFIG_SMP (C) | v4.5.0 · `41d10b59` | 88 / 90 · 3.4 | 72 / 73 · 2.9 | 86 / 83 · 3.4 | 61 / 58 · 3.0 | 129 / 117 · 11.1 | 131 / 123 · 11.2 |
 
 ¹ Not interrupt-safe by its own documentation or maintainers; measured for comparison only.
+² Its documentation makes no statement on concurrency; the stress and contract results are
+observed, not verdicts.
 
-Records: one per board and configuration in [`records/bench-v2/`](records/README.md), made at commit `4032f809fd8d`, `62ea8ce7a80e`, `d06180e914ab`.
+Records: one per board and configuration in [`records/bench-v2/`](records/README.md), made at commit `4032f809fd8d`, `62ea8ce7a80e`, `90fa299ae7f6`, `d06180e914ab`.
 
 The method version and the clock of each board's records ([method version 3](site/content/method.md#method-version-3), 2026-11-26):
 
 - nRF5340 DK: Method version 3, at 64 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series ["version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"](https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/nrf5340) (public commit `be1da88`).
-- Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++).
-- NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++).
+- Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).
+- NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).
 - NUCLEO-H723ZG: Method version 3, at 520 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series ["version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"](https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/stm32h723) (public commit `be1da88`).
-- NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.
-- SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.
+- NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), rigtorp SPSCQueue (C++).
+- SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), rigtorp SPSCQueue (C++).
 <!-- /table:speed -->
 
 </details>
@@ -149,7 +151,7 @@ The method version and the clock of each board's records ([method version 3](sit
 > maintainers first (principle 5) and stay unpublished for 90 days from
 > sending.
 
-Updated 2026-11-22. Six boards: nRF5340 DK (application core), Raspberry Pi
+Updated 2026-12-02. Six boards: nRF5340 DK (application core), Raspberry Pi
 Pico 2 (RP2350), NUCLEO-G474RE, NUCLEO-H723ZG, NUCLEO-G0B1RE and SAM D20
 Xplained Pro ([method](site/content/method.md)). Compiler:
 arm-none-eabi-gcc 14.2.1, `-O2 -DNDEBUG`, newlib-nano; the Rust libraries
@@ -171,23 +173,25 @@ code size and placement ranges.
 </details>
 
 <details id="model-checking-genmc-c11-memory-model" markdown="1">
-<summary><strong>Model checking</strong> (GenMC, C11 memory model): 10 libraries pass, pxq in its atomics build only</summary>
+<summary><strong>Model checking</strong> (GenMC, C11 memory model): 12 libraries pass, pxq in its atomics build only</summary>
 
-2026-11-08 (pxq 2026-12-01), single-byte push/pop between two threads;
+2026-11-08 (DNedic lockfree and Zephyr 2026-11-12; pxq, and rigtorp and polycratia at their present pins, 2026-12-01), single-byte push/pop between two threads;
 "+ block": the block and zero-copy APIs pass too.
 
 | Library | Result |
 |---|---|
 | diffstorm cb (`11e05d60`, v1.3) | **pass (636)** [N3] |
+| DNedic lockfree spsc::RingBuf (3.0.1) | **pass (7118) + block** |
 | ETL queue_spsc_atomic | **pass (6132) + block** |
 | kostyk348 lf_spsc | **pass (6132)** |
 | lwrb | **pass (7118) + block** |
 | micoring (SPSC mode) | **pass (6132) + block** |
 | polycratia spscring | **pass (6132) + block** |
 | QuantumLeaps LFRB | **pass (7118)** |
-| rigtorp SPSCQueue | **pass (5096)** |
+| rigtorp SPSCQueue | **pass (1136)** |
 | rt-spsc | **pass (6132)** |
-| pxq RingBuffer_PackedState ⚠ | **pass (7118) + block** [N1]: atomics build (Thumb-2, hosts), in its thread-analysis read mode; the volatile build on M0/M0+/M23 stays under the one-core contract check below. As two cores (`CrossCore`); its MPSC, SPMC, MPMC and reservations pass too |
+| Zephyr ring_buf, CONFIG_SMP (v4.5.0) | **pass (34927) + block** (put/get of several bytes, and the zero-copy claim/finish calls) |
+| pxq RingBuffer_PackedState ⚠ | **pass (7118) + block** [N1]: atomics build (Thumb-2, hosts), in its thread-analysis read mode; the volatile build on M0/M0+/M23 is not model-checked, it passes the one-core contract check below (N1). As two cores (`CrossCore`); its MPSC, SPMC, MPMC and reservations pass too |
 
 Libraries without atomics (they rely on a single-core contract, such as
 masking interrupts) cannot be judged by the plain C11 check; they are
@@ -196,7 +200,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: 37 configurations, 34 pass, 3 fail (the variants their own projects do not call interrupt-safe)</summary>
+<summary><strong>One-core contract check</strong>: 37 configurations; of the 35 with a verdict 33 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 
 2026-11-30 (commit `088f825`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
@@ -206,10 +210,14 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO.
 Method: [contract check](verify/contract/README.md).
 
-37 configurations, 6,691,305 trials: **34 pass, 3 fail.** The three that
-fail are the variants their own projects do not call interrupt-safe
-(wizard97 as shipped, Arduino `RingBufferN` as shipped, RT-Thread
-`rt_ringbuffer` without a lock). The 34 include pxq ⚠ in all four
+37 configurations, 6,691,305 trials. Of the 35 given a verdict, **33
+pass, 2 fail**: the two that fail are the variants their own projects do
+not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
+shipped). Two more have a documentation without any statement on
+concurrency, so their results are observed, not verdicts: AndersKaloer
+passes, RT-Thread `rt_ringbuffer` without a lock fails (until 2026-12-01
+this text counted the first among the passes and the second among the
+variants not called interrupt-safe). The 33 include pxq ⚠ in all four
 topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
 and the Rust libraries. Per
 configuration: the contract-check column of the
@@ -218,19 +226,27 @@ configuration: the contract-check column of the
 </details>
 
 <details id="notes-per-library" markdown="1">
-<summary><strong>Notes per library</strong> [N1] to [N7]</summary>
+<summary><strong>Notes per library</strong> [N1] to [N9]</summary>
 
 - **[N1]** pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main
   loop on one core). Under the C11 model that is a data race by definition, so
-  it is checked against its contract (the one-core contract check), not with
+  it was checked against its contract (the one-core contract check), not with
   the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on
   Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on
-  Cortex-M0/M0+/M23 only (pxq's change log). Since 2026-12-01 the atomics
-  build of 1.7.0 is model-checked with GenMC as two cores, in the library's
-  thread-analysis read mode (two 16-bit loads; GenMC cannot explore the
-  default one-load read); the volatile build stays under the one-core
-  contract check ([GenMC](verify/genmc/README.md)).
-- **[N2]** AndersKaloer uses plain variables; this build happens to keep a safe store
+  Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the
+  library for the lab host, where the default is the atomics build; on
+  2026-12-01 every pxq configuration was checked at 1.7.0 in both builds
+  (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23):
+  pass, with the same trial counts. On the two Cortex-M0+ boards the
+  volatile build is in the ISR stress test (at 1.7.0 since the campaign of
+  2026-12-01/02).
+  Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as
+  two cores, in the library's thread-analysis read mode (two 16-bit loads;
+  GenMC cannot explore the default one-load read); the volatile build is not
+  model-checked ([GenMC](verify/genmc/README.md)).
+- **[N2]** AndersKaloer makes no statement on concurrency (its README and
+  header only ask for a power-of-two size), so its results are observed, not
+  verdicts. It uses plain variables; this build happens to keep a safe store
   order, which the language does not guarantee. Its queue function overwrites
   when full; the adapter checks for space first.
 - **[N3]** diffstorm up to `547d0812` had two defects, found by GenMC and a host
@@ -260,40 +276,90 @@ configuration: the contract-check column of the
   [the 2026-11-08 report](reports/2026-11-08-pxq-1.4-night-run.md).
 - **[N6]** TinyUSB: 55 valid overnight runs (2026-11-08/09), 25.6 million bytes
   under 114 million interrupts; not in the first two campaigns.
-- **[N7]** pxq ⚠: its MPSC, SPMC and MPMC modes mask interrupts, so they are
-  for one core; with the producers or consumers on the Pico 2's two cores
-  they give errors, and reserve/commit starves (not counted: not a
-  documented use; see
+- **[N7]** pxq ⚠: the configurations tested here are its plain topologies
+  (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask
+  interrupts), which its documentation gives for one core. With the
+  producers or consumers of the locking ones on the Pico 2's two cores they
+  give errors, and reserve/commit starves (not counted: not a documented
+  use; see
   [the validation report](reports/2026-11-17-mp-per-library-validation.md)).
+  For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with
+  a lock that excludes the other core where a side is locked). It is not
+  yet tested on the boards here (a `CrossCore` configuration in the Pico 2
+  two-core test is planned); the model check runs it as two threads.
   On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA
   can only use it in non-cacheable memory
   ([DMA report](reports/2026-11-17-dma-producer.md)). That holds for the
   configurations of the tables (pxq's default layout). From 1.7.0 pxq
   documents a layout for DMA in cacheable memory, `Topology::CacheAligned`:
   with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's
-  dated note). The two-core runs and the two-interrupt rows were measured
-  on v1.5.0.
+  dated note). The two-core runs and the two-interrupt rows in the tables
+  are of 1.7.0 (the campaign of 2026-12-01/02).
+- **[N8]** pxq ⚠, blocks: the benchmark links every library with
+  newlib-nano, named on the linker's command line only
+  (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only
+  when that option is on the compiler's command line too, and that
+  `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build
+  does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its
+  `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's
+  `memcpy`, a byte loop behind a call, the same `memcpy` the other
+  libraries get; on the Cortex-M0+ boards it always uses its element loop.
+  pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366
+  cycles with the loop and 381 with `memcpy`, about 4 %. No number here is
+  changed; the build is listed for the next method version.
+- **[N9]** heapless `mpmc::Queue`, the type its MPSC, SPMC and MPMC rows
+  use: from v0.9.2 (2025-11-12) heapless marks it deprecated, "due to not
+  being truly lock-free": "If a thread is parked, or pre-empted for a long
+  time by an higher-priority task during an `enqueue` or `dequeue`
+  operation, it is possible that the queue ends-up in a state were no other
+  task can successfully enqueue or dequeue items from it until the
+  pre-empted task can finish its operation. In that case, `enqueue` and
+  `dequeue` will return an error" (`src/mpmc.rs`, heapless issue #583). In
+  the multi-producer stress test a refused push or pop is counted with the
+  full and empty events and tried again (`firmware/rb-mp-stress/main.c`);
+  the errors counted are values lost, repeated or out of order.
 
 </details>
 
 <details id="isr-stress-campaigns" markdown="1">
-<summary><strong>ISR stress campaigns</strong>: no errors in any real library in any valid run, six campaigns from 2026-11-11 to 2026-11-22</summary>
+<summary><strong>ISR stress campaigns</strong>: no errors in any real library in any valid run, seven campaigns from 2026-11-11 to 2026-12-02</summary>
 
 Every campaign so far: **no errors in any real library in any valid run**.
 The errors are where they are expected: the variants their own projects do
-not call interrupt-safe, and on the Pico 2 in two-core mode the single-core
-designs whose interrupt lock does nothing against the other core.
+not call interrupt-safe, RT-Thread `rt_ringbuffer` without a lock (its
+documentation makes no statement on concurrency; its RT-Thread serial
+driver locks around it), and on the Pico 2 in two-core mode the
+single-core designs whose interrupt lock does nothing against the other
+core. ("Real library" here: one given a verdict; AndersKaloer, whose
+documentation makes no statement either, had 0 errors and is observed.)
 
 Since 2026-11-15 the test runs each library from its own image after its
 own reset, with the run's parameters set at run time. The comparison page
-and the records show the re-run with lwrb v3.4.0, the first campaign
-below. The publication re-run after it is the same method with lwrb
-v3.3.0; the campaigns after that used the method before, at earlier
-commits.
+shows the campaign of 2026-12-01/02, the first below; its records are in
+[`records/stress/2026-12-02/`](records/stress/2026-12-02/) and
+[`records/campaign/2026-12-02/`](records/campaign/2026-12-02/). The records
+directly in `records/stress/` and `records/campaign/` are those of the
+re-run with lwrb v3.4.0, the second campaign below, and stay as they are.
+The publication re-run is the same method with lwrb v3.3.0; the campaigns
+after that used the method before, at earlier commits.
 
-pxq ⚠ is pinned at v1.7.0 since 2026-11-29; its rows in every campaign
-below, and in the two-interrupt stress, were measured on v1.5.0
-(`eec68a93`). Its speed rows are of 1.7.0.
+pxq ⚠ is pinned at v1.7.0 since 2026-11-29. The campaign of 2026-12-01/02
+tested 1.7.0, in the ISR and the two-interrupt stress test; in the
+campaigns before it pxq was v1.5.0 (`eec68a93`).
+
+### Campaign at the updated pins (night 2026-12-01/02)
+Every library at the pins of
+[`libs.lock`](firmware/nrf5340-rb-bench/libs.lock) at commit
+`3fd09d80f9c2`, among them QuantumLeaps LFRB 4.0.2, rigtorp SPSCQueue
+v2.0.1, polycratia spscring `2cf940c7`, heapless 0.9.4, bbqueue 0.7.0 and
+pxq 1.7.0. One full pass of the ISR stress test's rotation per board, gcc
+-O2: 17 runs on each board. On the Pico 2 the rotation ran twice (34 runs),
+the second pass with the two sides on its two cores. The SAM D20 ran in
+three parts of 17 runs each, every library in one part. All runs valid,
+**no errors in any real library**; the control was caught in every run.
+Two runs at the fastest interrupt rate on the SAM D20 starved one library
+(embassy-sync Pipe in one, the FreeRTOS stream buffer in the other); they
+are not counted for that library.
 
 ### Re-run with lwrb v3.4.0 (2026-11-21/22)
 lwrb moved to v3.4.0, which adds functions for one byte, and every test
@@ -408,12 +474,11 @@ library configurations' block numbers move by more than 5 %:
 <details id="what-the-numbers-say" markdown="1">
 <summary><strong>What the numbers say</strong>: single bytes, blocks, zero-copy, correctness</summary>
 
-- **Single bytes:** on every board pxq, polycratia and rt-spsc are
-  among the fastest (17–24 cycles on the nRF5340); the general stream APIs
-  (FreeRTOS stream buffer, embassy-sync Pipe, bbqueue) are the
-  slowest (about 155–300 there), because one byte goes through several
-  calls and `memcpy`. lwrb was among them up to v3.3.0 (218 / 215 there);
-  v3.4.0 has functions for one byte (55 / 58).
+- **Single bytes:** on the nRF5340 one push or pop takes 17 to 307 cycles,
+  depending on the library. The general stream APIs (FreeRTOS stream
+  buffer, embassy-sync Pipe, bbqueue) need about 155–310 there, because one
+  byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
+  up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
 - **Blocks:** the libraries that copy with `memcpy` (NuttX circbuf, Zephyr
   ring_buf, RT-Thread, DNedic lockfree, ece-mohammad, TinyUSB, lwrb, the
   FreeRTOS stream buffer, Mbed CE, the Rust stream buffers) need 2.5–6
@@ -424,7 +489,7 @@ library configurations' block numbers move by more than 5 %:
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The
-  ten atomics-based libraries checked with GenMC pass under the C11 memory
+  twelve atomics-based libraries checked with GenMC pass under the C11 memory
   model (diffstorm after its fix; pxq in its atomics build only), so they are
   also correct between two cores within the test's bounds.
   The diffstorm defects were found by GenMC and a targeted reproducer, not
@@ -440,7 +505,7 @@ libraries' own documentation (2026-11-07):
 
 | Library | SPSC | More than one producer or consumer |
 |---|---|---|
-| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core) |
+| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), not yet tested on the boards here [N7] |
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
@@ -450,14 +515,17 @@ libraries' own documentation (2026-11-07):
 Stress with several producers or consumers on one core
 ([`rb-mp-stress`](firmware/rb-mp-stress/)): two interrupts at different
 priorities, where B preempts A, are the two producers (MPSC) or the two
-consumers (SPMC), and the main loop is the other side. On 2026-11-22
-on all six boards (the re-run with lwrb v3.4.0, five hours per board), up
-to 1 million values per library and run, four interrupt rates; at the two
-slowest every run aims the interrupts at the push and pop and records
-where they landed. A run is valid when the control was caught in it: 322
-of 324 runs ([report](reports/2026-11-22-lwrb-v3.4.0-rerun.md), with the
-coverage per board). The publication re-run of 2026-11-19/20 gave the
-same counts with the same images
+consumers (SPMC), and the main loop is the other side. On 2026-12-01/02
+on all six boards (the campaign at the updated pins, five hours per
+board), up to 1 million values per library and run, four interrupt rates;
+at the two slowest every run aims the interrupts at the push and pop and
+records where they landed. A run is valid when the control was caught in
+it: 464 of 466 runs (H723 196, G474 83, Pico 2 92, G0B1 43, nRF5340 23 of
+25, SAM D20 27; [report](reports/2026-12-02-rb-campaign.md)). On
+2026-11-22 (the re-run with lwrb v3.4.0) it was 322 of 324 runs
+([report](reports/2026-11-22-lwrb-v3.4.0-rerun.md), with the coverage per
+board), and the publication re-run of 2026-11-19/20 gave the same counts
+with the same images
 ([report](reports/2026-11-20-publication-rerun.md)). The campaign before
 it, 13 hours per board with half the slow-rate runs aimed, had 750 valid
 runs of 850 and no errors either
@@ -465,19 +533,20 @@ runs of 850 and no errors either
 
 | Library, mode | MPSC | SPMC |
 |---|---|---|
-| pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` (measured on v1.5.0) [N7] | **0** errors | **0** errors |
-| pxq ⚠ `Topology::MPSC`, reserve/commit (measured on v1.5.0) | **0** errors | – |
+| pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` [N7] | **0** errors | **0** errors |
+| pxq ⚠ `Topology::MPSC`, reserve/commit | **0** errors | – |
 | RIOT tsrb | **0** errors | **0** errors |
 | wizard97 RingBufCPP + PRIMASK macros | **0** errors | **0** errors |
-| DNedic lockfree `mpmc::Queue` (not on the Cortex-M0+ boards: it cannot be built there) | **0** errors | **0** errors |
-| heapless `mpmc::Queue` (Rust) | **0** errors | **0** errors |
-| control: an SPSC library used with two producers / consumers | caught in 322 of 324 runs | |
+| DNedic lockfree `mpmc::Queue` (not on the Cortex-M0+ boards: it cannot be built there; GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, [GenMC](verify/genmc/README.md)) | **0** errors | **0** errors |
+| heapless `mpmc::Queue` (Rust) [N9] | **0** errors | **0** errors |
+| control: an SPSC library used with two producers / consumers | caught in 464 of 466 runs | |
 
-The control was caught in every run with aimed interrupts (156 of 156) and
-in 166 of 168 with random ones at the two faster rates; the two where it
+The control was caught in every run with aimed interrupts (224 of 224) and
+in 240 of 242 with random ones at the two faster rates; the two where it
 was not caught (nRF5340, MPSC, the slower of those two rates, code in
 flash) are not counted. The same two entries of the rotation missed it on
-2026-11-19/20, with other seeds. In the campaign of 2026-11-17/18 it was caught in 210 of 210
+2026-11-22 (156 of 156 aimed, 166 of 168 random) and on 2026-11-19/20,
+with other seeds. In the campaign of 2026-11-17/18 it was caught in 210 of 210
 aimed runs and 540 of 640 random ones; the 100 where it was not caught
 all had random interrupts at the slower rates, which is why those rates
 are aimed now.
@@ -529,8 +598,9 @@ Run once or on some of the boards; each report says what it covers.
   earlier campaigns had them).
 - DMA as the producer on the other four boards; vendor toolchains other
   than ST's.
-- Model checking of the lock-free multi-producer queues (DNedic and
-  heapless `mpmc`) between threads or cores.
+- Model checking of heapless `mpmc` (Rust; heapless no longer calls it
+  lock-free [N9]) between threads or cores. DNedic's `mpmc::Queue` is
+  model-checked (2026-11-12, above); until 2026-12-01 this list named it.
 - More ring-buffer libraries; a suggestion is welcome (see the
   [README](README.md#suggest-a-library)).
 - Repetitions outside the project, of every library (the owner's pxq, ⚠,

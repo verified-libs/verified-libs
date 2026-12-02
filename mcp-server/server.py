@@ -66,8 +66,9 @@ INSTRUCTIONS = (
     "1. Turn the user's hard requirements into filters (board or core, producers and consumers, one or two "
     "cores, language, licence, block or zero-copy API). Set weights only from what the user says matters. "
     "Without weights there is no ranking: the order is alphabetical, do not present it as one.\n"
-    "2. Correctness is not part of the score. Every answer is in three groups: 'clean' (0 errors in the "
-    "interrupt stress test on every board tested), 'untested', 'errors'. Say which group a library is in.\n"
+    "2. Correctness is not part of the score. Every answer is in four groups: 'clean' (0 errors in the "
+    "interrupt stress test on every board tested), 'untested', 'observed' (its documentation makes no statement on "
+    "concurrency, so its results are no verdict), 'errors'. Say which group a library is in.\n"
     "3. Name the board, the library version and the link to the same view on the site, so the user can check.\n"
     "4. One library, pxq, is written by the project owner (written_by_project_owner: true). Say so whenever "
     "you mention it.\n"
@@ -171,7 +172,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
             "title": "Compare ring buffers",
             "description": "The comparison table of verified-libs.org/compare.html for one board: filter on hard "
                            "requirements, optionally rank by weighted speed. Returns every configuration that meets "
-                           "the requirements, in three groups (0 stress errors, not tested, errors), with speeds in CPU "
+                           "the requirements, in four groups (0 stress errors, not tested, observed, errors), with speeds in CPU "
                            "cycles, code size, stress, model-checking and contract-check results, and the link to the "
                            "same view on the site. There is no ranking unless you give weights; the score is then "
                            "100 x sum(weight x fastest / value) / sum(weights), speed only. Ring buffers only; for "
@@ -320,13 +321,28 @@ def _cycles(s):
     return out or None
 
 
+def _two_cores_reading(lib):
+    """what a two-core result of a configuration that its documentation does not give for two cores means"""
+    d = lib.get("two_cores_docs")
+    if d == "restricted":
+        return ("observed, not a verdict: its documentation restricts it to one core or an interrupt boundary (" +
+                lib.get("two_cores_where", "") + ")")
+    if d == "not stated":
+        return ("observed, not a verdict: it is built on atomics, but its documentation does not name threads or cores (" +
+                lib.get("two_cores_where", "") + ")")
+    return ("single-core design: its documentation does not give this configuration for two cores, so errors there are "
+            "expected and not a defect")
+
+
 def _two_cores(lib):
     sm = lib["smp"].get("pico2")
     if not sm:
         return None
+    if not lib.get("two_cores_documented") and lib.get("two_cores_docs"):
+        return dict(sm, documented_for_two_cores=False, result=_two_cores_reading(lib))
     if not lib.get("two_cores_documented"):
-        return {"documented_for_two_cores": False, "result": "single-core design: it does not claim to work with its two "
-                "sides on two cores, so errors there are expected and not a defect"}
+        return {"documented_for_two_cores": False, "result": "single-core design: its documentation does not give this "
+                "configuration for two cores, so errors there are expected and not a defect"}
     return dict(sm, documented_for_two_cores=True)
 
 
@@ -504,8 +520,8 @@ def tool_compare(D, prov, args):
         }
     else:
         out["ranking"] = "none: no weights were given. The order inside each group is the sort column, not a recommendation."
-    out["groups"] = {g: sum(1 for r in rs if r["state"] == g) for g in ("clean", "untested", "errors")}
-    out["group_meaning"] = dict(q.GROUP_TEXT, order="always clean, then untested, then errors, whatever the sort")
+    out["groups"] = {g: sum(1 for r in rs if r["state"] == g) for g in ("clean", "untested", "observed", "errors")}
+    out["group_meaning"] = dict(q.GROUP_TEXT, order="always clean, then untested, then observed, then errors, whatever the sort")
     out["rows"] = [_row(D, st, r) for r in rs]
     if any(r["lib"].get("own") for r in rs):
         out["conflict_of_interest"] = OWNER_NOTE
@@ -546,8 +562,10 @@ def _detail(D, lib):
     o["properties"] = {
         "zero_copy_api": bool(lib.get("zero_copy")),
         "documented_for_two_cores": bool(lib.get("two_cores_documented")),
+        "two_cores_in_its_documentation": ("stated" if lib.get("two_cores_documented") else lib.get("two_cores_docs")),
         "single_context_variant": bool(lib.get("single_context")),
         "not_isr_safe_by_its_own_documentation": bool(lib.get("unsafe_by_own_docs")),
+        "no_concurrency_statement_in_its_documentation": bool(lib.get("no_concurrency_claim")),
     }
     notes = [t for t in _notes(D, st, r) if not t.startswith("also ")]   # the modes are under other_modes
     if notes:
@@ -564,8 +582,7 @@ def _detail(D, lib):
     if sm:
         o["two_cores_pico2"] = dict(sm, documented_for_two_cores=bool(lib.get("two_cores_documented")))
         if not lib.get("two_cores_documented"):
-            o["two_cores_pico2"]["reading"] = ("single-core design: it does not claim to work with its two sides on two "
-                                               "cores, so errors there are expected and not a defect")
+            o["two_cores_pico2"]["reading"] = _two_cores_reading(lib)
     else:
         o["two_cores_pico2"] = None
     o["genmc"] = lib.get("genmc")
@@ -659,7 +676,10 @@ def tool_about(D, prov, args):
         o["speed_record"] = b["bench"]["record"]
         o["compiler"] = b["bench"]["compiler"] + " " + b["bench"]["opt"]
         if b.get("stress"):
-            o["isr_stress"] = f"{b['stress']['valid_runs']} valid runs, campaign {b['stress']['campaign']}"
+            st = b["stress"]
+            o["isr_stress"] = (f"{st['valid_runs']} valid runs"
+                               + (f" in {st['parts']} parts, each library in one" if st.get("parts") else "")
+                               + f", campaign {st['campaign']}")
         boards.append(o)
     c = D.get("contract") or {}
     return {
@@ -683,8 +703,10 @@ def tool_about(D, prov, args):
                      "a number, the range is given. " + SITE + "/method.html#benchmark",
             "isr_stress": "One side in an interrupt, the other in the main loop, hours per board. A run counts only if "
                           "a deliberately broken buffer (the negative control) is caught in it. " + SITE + "/method.html#isr-stress-test",
-            "two_cores": "The same test with the two sides on the two cores of the Raspberry Pi Pico 2. A library that does not "
-                         "claim to work on two cores is shown as a single-core design, not as failing.",
+            "two_cores": "The same test with the two sides on the two cores of the Raspberry Pi Pico 2. A verdict only where the "
+                         "library's documentation names threads or cores; a configuration built on atomics whose "
+                         "documentation is silent or names one core shows its result as observed, and a single-core "
+                         "design is shown as such, not as failing.",
             "genmc": "Model checking with GenMC under the C11 memory model, for C and C++ libraries built on atomics. Not "
                      "applicable to Rust or to libraries that rely on one core. " + SITE + "/method.html#model-checking",
             "one_core_contract": "The library's calls run on the lab host with the interrupt's call made at every instruction of "
@@ -697,8 +719,9 @@ def tool_about(D, prov, args):
         },
         "how_to_read": [
             "There is no ranking by the project. A ranking exists only when the caller gives weights, and it is about speed only.",
-            "Correctness is not a weight: every table is in three groups, first the configurations with 0 errors in the ISR "
-            "stress test on every board tested, then those not tested, then those with errors.",
+            "Correctness is not a weight: every table is in four groups, first the configurations with 0 errors in the ISR "
+            "stress test on every board tested, then those not tested, then those whose documentation makes no statement "
+            "on concurrency (observed, no verdict), then those with errors.",
             "A configuration its own documentation calls not ISR-safe, or a single-context variant, is in the data so that "
             "its cost can be seen; errors with an interrupt are what its documentation says to expect.",
             "Lower cycles are faster. Differences inside the placement range mean nothing.",

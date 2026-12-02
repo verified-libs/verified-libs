@@ -117,6 +117,15 @@ n=0; fails=0; stop=""
 while [ "$(date +%s)" -lt "$END" ] && [ $n -lt ${MAX_RUNS:-1000000} ]; do
     read -r mode pre transfers <<<"${ROTATION[$((n % ${#ROTATION[@]}))]}"
     code=flash; [ "$(date +%s)" -ge "$HALF" ] && [ "$FW_BOARD" != samd20 ] && code=sram   # SAM D20: flash only
+    # HALF_RUNS=n (a smoke, 2026-12-01): the code location switches after n runs, not after half the hours.
+    # GROUP_ORDER=reverse (a smoke only, default off): SRAM first, then flash, so that the smoke ends on the flash
+    # bundle the campaign starts with (one flash write fewer). The campaign's own order is unchanged.
+    if [ -n "${HALF_RUNS:-}" ]; then code=flash; [ $n -ge "$HALF_RUNS" ] && [ "$FW_BOARD" != samd20 ] && code=sram; fi
+    if [ "${GROUP_ORDER:-}" = reverse ] && [ "$FW_BOARD" != samd20 ]; then
+        if [ $code = flash ]; then code=sram; else code=flash; fi
+    fi
+    # DRY_LIST=1: write the order (run, mode, prescaler, code) to OUTDIR/order.tsv; no board, no build
+    if [ "${DRY_LIST:-0}" = 1 ]; then printf '%s\t%s\t%s\t%s\n' "$n" "$mode" "$pre" "$code" >> "$OUTDIR/order.tsv"; n=$((n + 1)); continue; fi
     transfers=${TRANSFERS_OVERRIDE:-$transfers}
     ms=$(seed); sa=$(seed); sb=$(seed); cs=$(seed); cs=${cs%u}
     # aimed: every prescaler 3/4 run (AIM_SLOW=all, the default), or half of them, alternating per pass (AIM_SLOW=half)
@@ -135,6 +144,7 @@ while [ "$(date +%s)" -lt "$END" ] && [ $n -lt ${MAX_RUNS:-1000000} ]; do
     n=$((n + 1))
     [ "$fails" -lt "$MAX_FAILS" ] || { stop="$fails failed runs in a row"; break; }
 done
+[ "${DRY_LIST:-0}" = 1 ] && exit 0
 [ -z "$stop" ] || echo "CAMPAIGN STOPPED EARLY: $stop"
 echo "campaign done after $n runs: $(date -u)"
 [ "$COVERAGE" = 1 ] && timeout 3600 python3 cov_report.py $(awk -F'\t' 'NR > 1 && $11 != "-" && $11 !~ /-norec-/ {print $11}' "$OUTDIR/runs.tsv") \

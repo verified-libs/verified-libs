@@ -3,6 +3,7 @@
 a reader can check them (site/content/reproduce.md).
 
 Usage (on the lab host): site/collect_records.py [--runs DIR] [--stress DIR ...] [--mp-stress DIR ...]
+       site/collect_records.py --sub NAME --stress DIR ... [--mp-stress DIR ...]
 
 records/bench/: the benchmark, Rust, multi-producer and size record of each
   board that site/data/libs.json names, and the placement records that
@@ -20,6 +21,14 @@ records/campaign/: per board a summary of the night campaigns the page's
   per mode and library the valid runs and the runs with errors
   (firmware/nrf5340-rb-stress/reference.py make); repeat.sh compares a run
   on your own board with it.
+
+--sub NAME (a later campaign beside the published ones, 2026-12-02): records/bench
+  and the files directly in records/stress and records/campaign are left as
+  they are (an archived series stays whole, records/archived.json); the
+  stress records go to records/stress/NAME/ (made anew) and the summaries to
+  records/campaign/NAME/BOARD.json, one per board from that board's --stress
+  directories (a directory ends in -BOARD, the id in site/data/libs.json; a
+  campaign in parts: all its parts).
 
 Files in records/bench that are no longer named are removed. A record with
 a word from site/embargo.txt is refused.
@@ -74,11 +83,13 @@ def stress_records(d, pat):
 def main():
     args = sys.argv[1:]
     runs = os.path.expanduser("~/lab-runs")
-    stress, mpstress = [], []
+    stress, mpstress, sub = [], [], None
     while args:
         a = args.pop(0)
         if a == "--runs":
             runs = args.pop(0)
+        elif a == "--sub" and args and args[0] and "/" not in args[0] and not args[0].startswith((".", "-")):
+            sub = args.pop(0)
         elif a in ("--stress", "--mp-stress"):
             while args and not args[0].startswith("--"):
                 (stress if a == "--stress" else mpstress).append(args.pop(0))
@@ -86,6 +97,10 @@ def main():
             sys.exit(__doc__)
     words = embargo_words()
     libs = json.load(open(os.path.join(SITE, "data/libs.json")))
+    if sub:
+        if not stress:
+            sys.exit("--sub needs --stress")
+        return collect_sub(sub, libs, stress, mpstress, words)
     names = set()
     for b in libs["boards"]:
         for k in ("bench", "rust_bench", "mp_bench", "nordic_bench", "size"):
@@ -132,17 +147,47 @@ def main():
             os.remove(os.path.join(cdir, old))
     print(f"records/campaign: {len(want)} boards")
     if stress or mpstress:
-        sdir = os.path.join(ROOT, "records/stress")
-        shutil.rmtree(sdir, ignore_errors=True)
-        n = 0
-        for d, pat in [(d, "*-rb-stress-*.json") for d in stress] + [(d, "*-rb-mp-stress-*.json") for d in mpstress]:
-            for f in stress_records(d, pat):
-                r = json.load(open(f))
-                if "-extra-" in os.path.basename(f) or r.get("with_extra") or r.get("partial"):
-                    continue
-                copy(f, sdir, words)
-                n += 1
-        print(f"records/stress: {n} records")
+        copy_stress(os.path.join(ROOT, "records/stress"), stress, mpstress, words)
+
+
+def copy_stress(sdir, stress, mpstress, words):
+    shutil.rmtree(sdir, ignore_errors=True)
+    n = 0
+    for d, pat in [(d, "*-rb-stress-*.json") for d in stress] + [(d, "*-rb-mp-stress-*.json") for d in mpstress]:
+        for f in stress_records(d, pat):
+            r = json.load(open(f))
+            # a part of a campaign in parts (it names its part) is taken; any other partial run is not
+            if "-extra-" in os.path.basename(f) or r.get("with_extra") or (r.get("partial") and not r.get("part")):
+                continue
+            copy(f, sdir, words)
+            n += 1
+    print(f"{os.path.relpath(sdir, ROOT)}: {n} records")
+
+
+def collect_sub(sub, libs, stress, mpstress, words):
+    """--sub NAME: a later campaign's records and summaries beside the published ones (see the module text)."""
+    ids = sorted((b["id"] for b in libs["boards"]), key=len, reverse=True)
+    by_board = {}
+    for d in stress:
+        base = os.path.basename(os.path.normpath(d))
+        b = next((i for i in ids if base.endswith("-" + i)), None)
+        if b is None or not os.path.isdir(d):
+            sys.exit(f"{d}: not a directory ending in -BOARD (a board of site/data/libs.json)")
+        by_board.setdefault(b, []).append(d)
+    copy_stress(os.path.join(ROOT, "records/stress", sub), stress, mpstress, words)
+    cdir = os.path.join(ROOT, "records/campaign", sub)
+    shutil.rmtree(cdir, ignore_errors=True)
+    os.makedirs(cdir)
+    for b, dirs in sorted(by_board.items()):
+        out = os.path.join(cdir, b + ".json")
+        subprocess.run([sys.executable, os.path.join(ROOT, "firmware/nrf5340-rb-stress/reference.py"), "make",
+                        *dirs, "--out", out], check=True, stdout=subprocess.DEVNULL)
+        low = open(out).read().lower()
+        for w in words:
+            if w in low:
+                os.remove(out)
+                sys.exit(f"{out}: contains an embargoed word, removed")
+    print(f"records/campaign/{sub}: {len(by_board)} boards")
 
 
 if __name__ == "__main__":

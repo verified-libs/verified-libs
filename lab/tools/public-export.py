@@ -433,12 +433,22 @@ ARCHIVED = "records/archived.json"
 HOST_FIXES = "records/host-fixes.json"
 # The host-side files a recorded fix may change without a new series: they
 # run images and write, collect and check records, and build nothing.
+# Host files of the ISR and two-interrupt stress tests whose recorded fixes count towards benchmark records only
+# (DECISIONS 2026-12-01, superseding the exclusion of 2026-11-26): they build, run and judge no benchmark image or
+# record. A stress or campaign record (records/stress, records/campaign) is never held through such a fix: it is of
+# the tree it was made at, or of an archived series. The two tests of 2026-12-01 are added from "none" (ABSENT), which
+# the version 2 rule (v2_host_stands) reads for these files.
+BENCH_ONLY_FIXABLE = tuple("firmware/" + n for n in (
+    "nrf5340-rb-stress/run.sh", "nrf5340-rb-stress/decode.py", "nrf5340-rb-stress/summarize.py",
+    "nrf5340-rb-stress/reference.py", "rb-mp-stress/campaign.sh", "rb-mp-stress/run.sh",
+    "nrf5340-rb-stress/test_group_order.sh", "nrf5340-rb-stress/test_parts.py"))
+STRESS_RECORDS = ("stress/", "campaign/")   # under records/
 HOST_FIXABLE = ("firmware/nrf5340-rb-bench/run-one.py", "firmware/nrf5340-rb-bench/onerecords.py",
                 "firmware/nrf5340-rb-bench/oneverify.sh",
                 "firmware/nrf5340-rb-stress/overnight.sh",
                 # the DMA test's run script and decoder: no benchmark image or record is built, run or judged by them
                 # (records/host-fixes.json, 2026-11-29: pxq's CacheAligned as the DMA test's library 7)
-                "firmware/rb-dma-stress/run.sh", "firmware/rb-dma-stress/decode.py") + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE + TIMERS_HOST_FIXABLE + PROTOBUF_HOST_FIXABLE
+                "firmware/rb-dma-stress/run.sh", "firmware/rb-dma-stress/decode.py") + BENCH_ONLY_FIXABLE + CRC_HOST_FIXABLE + POOLS_HOST_FIXABLE + POOLS_ISR_HOST_FIXABLE + TIMERS_ISR_HOST_FIXABLE + TIMERS_HOST_FIXABLE + PROTOBUF_HOST_FIXABLE
 # Benchmark version 2 (records/bench-v2): the host-side files its images are
 # built by. A change in one of them is held like a change in a source file:
 # the record stands if the tree still builds its images, byte for byte, at
@@ -615,6 +625,15 @@ def host_fixed(commit):
     return True
 
 
+def stress_by_bench_fix(commit, files):
+    """True if commit has a stress or campaign record (files: its records' paths, records/...) and one of
+    BENCH_ONLY_FIXABLE differs from HEAD's there."""
+    if not any(f.startswith(tuple("records/" + p for p in STRESS_RECORDS)) for f, _ in files):
+        return False
+    a, b = blobs(commit), blobs("HEAD")
+    return any(a.get(p) != b.get(p) for p in BENCH_ONLY_FIXABLE)
+
+
 def v2_host_stands(commit):
     """True if a version 2 record of commit can stand on a rebuild of its
     images: every host-side file that differs from HEAD's is one the images
@@ -625,6 +644,10 @@ def v2_host_stands(commit):
     steps = host_fixes()
     for path in set(a) | set(b):
         if a.get(path) == b.get(path) or (a.get(path) or b[path])[0] == "image" or path in V2_BUILT_BY:
+            continue
+        # a stress test's host file the record's commit did not have, added by a recorded fix from "none"
+        # (BENCH_ONLY_FIXABLE; DECISIONS 2026-12-01)
+        if path not in a and path in b and path in BENCH_ONLY_FIXABLE and crc_fix_leads(a, b, path):
             continue
         if path not in a or path not in b:
             return False
@@ -900,7 +923,9 @@ def main():
     lic += [f"{f}: named in {GPL_NOTES}, but not exported with the line SPDX-License-Identifier: GPL-3.0-only"
             for f in sorted(gpl_listed - gpl_files)]
     same = sorted(c for c in rec_commits if same_sources(c))
-    fixed = sorted(c for c in set(rec_commits) - set(same) if host_fixed(c))
+    # a commit with stress or campaign records is not passed through a fix that counts towards benchmark records
+    # only (BENCH_ONLY_FIXABLE): its records then go the way of a commit with other test sources, and stop
+    fixed = sorted(c for c in set(rec_commits) - set(same) if host_fixed(c) and not stress_by_bench_fix(c, rec_files.get(c, [])))
     n_fixed = sum(len(rec_commits[c]) for c in fixed)
     same = sorted(same + fixed)
     led = ledger()

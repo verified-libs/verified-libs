@@ -49,7 +49,8 @@ bytes, as `BENCH_ALIGN` does for the C adapters. Release profile:
   (projects' repositories, at the tag of the version cargo would pick; const-init
   is on tangled.sh, the others on GitHub). Cargo resolves optional
   dependencies even when no feature enables them, so `stubs/` has
-  placeholders for the two it asks for (maitake-sync, loom); each fails to
-  compile if it is ever used.
+  a placeholder for the one it asks for (maitake-sync, at bbqueue 0.7.0's
+  0.3; loom went with critical-section 1.3.0); it fails to compile if it is
+  ever used.
 - **Frame pointer:** rustc keeps the frame pointer on these targets
   (`push {r7, lr}; mov r7, sp`), which gcc -O2 omits. Left as shipped.

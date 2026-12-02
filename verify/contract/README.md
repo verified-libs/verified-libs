@@ -75,10 +75,22 @@ builds do not set it).
 ## Results (2026-11-15, libraries as pinned in libs.lock, pxq 1.5.0)
 The full run was made again on 2026-11-30 at the pinned versions (pxq 1.7.0,
 lwrb v3.4.0; `site/data/contract.json`): every verdict is the same and pxq's
-counts are unchanged; lwrb's trial count changed with its v3.4.0 (405 151 to
+counts are unchanged (pxq is built for the host, so from 1.6.0 that is its
+atomics build, `RB_ATOMIC_INDEX` 1; at 1.5.0 it was the `volatile` code
+that Cortex-M0/M0+/M23 builds keep); lwrb's trial count changed with its v3.4.0 (405 151 to
 147 161, pass both times), because a single byte now goes through its shorter
 `lwrb_write_byte`/`lwrb_read_byte` and the check interrupts at every
 instruction of a call. The text below is of the first runs.
+
+pxq's volatile build (2026-12-01): a host build of pxq is its atomics build
+(from 1.6.0, `RB_ATOMIC_INDEX` 1 on every core but Thumb-1). Its volatile
+build, the code of Cortex-M0/M0+/M23, was checked at 1.7.0 with
+`CONTRACT_DEFS=-DRB_ATOMIC_INDEX=0` (the same steps as `run.sh`, in the
+toolchain image 2026-11-13, no network), two interrupts per call, beside a
+run of the default build. Both builds: pxq SPSC 106 838 trials, MPSC
+187 821, SPMC 197 777, MPMC 298 672, MPSC reserve/commit 517 739, all
+**pass**; the pxq code of the two builds differs (other machine code), the
+trial counts do not.
 
 One interrupt per call, every library: the 29 configurations that document
 interrupt safety pass, among them pxq in SPSC, MPSC, SPMC, MPMC and MPSC

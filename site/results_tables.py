@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "firmware/nrf5340-rb-stress"))
 from decode import UNSAFE_BY_OWN_DOCS   # noqa: E402
+META = json.load(open(os.path.join(HERE, "data/libs-meta.json")))
 sys.path.insert(0, HERE)
 import gen_libdata   # noqa: E402
 import series_info   # noqa: E402
@@ -110,13 +111,17 @@ def table():
     TABLE_ROWS.extend(rows)
     for n in sorted(rows, key=str.lower):
         label = n + (" ⚠" if n in own else "")
-        if n in UNSAFE_BY_OWN_DOCS:
+        if (META.get(n) or {}).get("concurrency_claim"):   # no statement on concurrency (libs-meta): observed
+            label = f"*{label}* ²"
+        elif n in UNSAFE_BY_OWN_DOCS:
             label = f"*{label}* ¹"
         if n not in ver:
             sys.exit(f"no pinned commit found for {n!r} (site/data/libs-meta.json, libs.lock)")
         out.append(f"| {label} | {ver[n]} | " + " | ".join(rows[n].get(b, "–") for b in ORDER) + " |")
     out.append("")
     out.append("¹ Not interrupt-safe by its own documentation or maintainers; measured for comparison only.")
+    out.append("² Its documentation makes no statement on concurrency; the stress and contract results are")
+    out.append("observed, not verdicts.")
     out.append("")
     out.append("Records: one per board and configuration in [`records/bench-v2/`](records/README.md), made at commit "
                + ", ".join(f"`{c}`" for c in sorted(commits)) + ".")

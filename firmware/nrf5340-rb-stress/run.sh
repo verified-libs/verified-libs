@@ -94,7 +94,7 @@ case $BOARD in
     nrf5340)   CHIP=nRF5340_xxAA_APPONLY; BOARD_DESC="nRF5340 DK"; CORE="application (Cortex-M33), 64 MHz" ;;
     stm32g0b1) CHIP=STM32G0B1RE; BOARD_DESC="NUCLEO-G0B1RE"; CORE="Cortex-M0+, 64 MHz" ;;
     stm32g474) CHIP=STM32G474RE; BOARD_DESC="NUCLEO-G474RE"; CORE="Cortex-M4F, 170 MHz" ;;
-    stm32h723) CHIP=STM32H723ZG; BOARD_DESC="NUCLEO-H723ZG"; CORE="Cortex-M7, 64 MHz (reset clock)" ;;
+    stm32h723) CHIP=STM32H723ZG; BOARD_DESC="NUCLEO-H723ZG"; CORE="Cortex-M7, 520 MHz (VOS0, 3 wait states; board.h BOARD_CLOCK_FAST, method version 3)" ;;
     rp2350)    CHIP=RP235x; BOARD_DESC="Raspberry Pi Pico 2 H"; CORE="RP2350 Cortex-M33, 150 MHz" ;;
     samd20)    CHIP=ATSAMD20J18A; BOARD_DESC="SAM D20 Xplained Pro"; CORE="Cortex-M0+, 48 MHz (DFLL48M closed loop on XOSC32K)" ;;
     *) echo "unknown BOARD $BOARD" >&2; exit 3 ;;
@@ -140,6 +140,10 @@ if [ "$PER_LIB" = 1 ]; then
     [ -n "$UART_TTY" ] && CONTROL=uart
 fi
 LIBS=${LIBS:-}
+# LIBS_BUNDLE=1 (with LIBS, 2026-12-01, the SAM D20's campaign in parts): the bundle holds only the libraries of LIBS
+# (and the control), so that a part fits in one flash write; CAMPAIGN_PART ("1/3") names the part in the record.
+LIBS_BUNDLE=${LIBS_BUNDLE:-0}
+[ "$LIBS_BUNDLE" = 0 ] || [ -n "$LIBS" ] || { echo "LIBS_BUNDLE=1 needs LIBS" >&2; exit 3; }
 if [ -n "$LIBS" ]; then
     [ "$CONTROL" = uart ] || { echo "LIBS needs PER_LIB=1 and the board's serial port" >&2; exit 3; }
     CTRL=$(python3 -c 'import decode; print(next(i for i, n in enumerate(decode.LIBS) if "broken" in n))')
@@ -223,6 +227,7 @@ key=$( { echo "$IMG|$MAKEARGS|$libs"
 # IMAGES=per_lib: the bundle (bundle.json, which holds every image's sha256)
 # takes fw.elf's place here.
 key=$(echo "$key $IMAGES" | sha256sum | cut -d' ' -f1)
+[ "$LIBS_BUNDLE" = 1 ] && key=$(echo "$key libs:$LIBS" | sha256sum | cut -d' ' -f1)   # a part's bundle has its own key
 OUTF=build/fw.elf; [ "$IMAGES" != one ] && OUTF=build/bundle.json
 SEL_OPT="--sel-symbol vl_select --sel-from-end 16"   # common/select.h: the last 16 bytes of RAM
 [ "$BOARD" = rp2350 ] && SEL_OPT="--sel-addr 0x400D800C"   # common/rp2350/board_uart.h BOARD_SELECT_ADDR
@@ -232,7 +237,8 @@ if [ "${REBUILD:-0}" != 1 ] && [ -f $OUTF ] \
 else
     rm -f build/build.key
     if [ "$IMAGES" = per_lib ]; then
-        cmd="python3 -I ../common/bundle.py --libs 0-$((NL - 1)) $SEL_OPT -- $MAKEARGS"
+        blibs="0-$((NL - 1))"; [ "$LIBS_BUNDLE" = 1 ] && blibs=$LIBS
+        cmd="python3 -I ../common/bundle.py --libs $blibs $SEL_OPT -- $MAKEARGS"
     elif [ "$IMAGES" = combined ]; then
         # this test's images as with per_lib (the same, at the same places),
         # then the MP stress test's (../rb-mp-stress, selection indices 64..71,
@@ -319,7 +325,9 @@ if [ "$PER_LIB" = 1 ] && [ "$CONTROL" = uart ]; then
     rread=debug_port; [ "$UART_DUMP" = 1 ] && rread=uart_dump
     notrun=$(for l in $(seq 0 $((NL - 1))); do [ -z "$LIBS" ] || [[ ",$LIBS," == *",$l,"* ]] || echo $l; done | jq -cs .)
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg rr "$rread" --argjson nr "$notrun" \
-        '{one_library_per_reset: true, control: "uart", results_read: $rr, limit_s: $limit, unfinished: $u, not_run: $nr}')
+        --arg part "${CAMPAIGN_PART:-}" --arg lb "$LIBS_BUNDLE" \
+        '{one_library_per_reset: true, control: "uart", results_read: $rr, limit_s: $limit, unfinished: $u, not_run: $nr}
+         + (if $part != "" then {part: $part} else {} end) + (if $lb == "1" then {bundle_of_libs: true} else {} end)')
 elif [ "$PER_LIB" = 1 ]; then
     unfinished=()
     rm -f build/words_*.txt

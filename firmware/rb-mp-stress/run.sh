@@ -45,7 +45,7 @@ case $BOARD in
     nrf5340)   CHIP=nRF5340_xxAA_APPONLY; BOARD_DESC="nRF5340 DK"; CORE="application (Cortex-M33), 64 MHz" ;;
     stm32g0b1) CHIP=STM32G0B1RE; BOARD_DESC="NUCLEO-G0B1RE"; CORE="Cortex-M0+, 64 MHz" ;;
     stm32g474) CHIP=STM32G474RE; BOARD_DESC="NUCLEO-G474RE"; CORE="Cortex-M4F, 170 MHz" ;;
-    stm32h723) CHIP=STM32H723ZG; BOARD_DESC="NUCLEO-H723ZG"; CORE="Cortex-M7, 64 MHz (reset clock)" ;;
+    stm32h723) CHIP=STM32H723ZG; BOARD_DESC="NUCLEO-H723ZG"; CORE="Cortex-M7, 520 MHz (VOS0, 3 wait states; board.h BOARD_CLOCK_FAST, method version 3)" ;;
     rp2350)    CHIP=RP235x; BOARD_DESC="Raspberry Pi Pico 2 H"; CORE="RP2350 Cortex-M33, 150 MHz" ;;
     samd20)    CHIP=ATSAMD20J18A; BOARD_DESC="SAM D20 Xplained Pro"; CORE="Cortex-M0+, 48 MHz (DFLL48M closed loop on XOSC32K)" ;;
     *) echo "rb-mp-stress: unknown BOARD $BOARD" >&2; exit 3 ;;

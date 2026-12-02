@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from decode import MULTICORE_DOCUMENTED, MUTANTS, UNSAFE_BY_OWN_DOCS   # noqa: E402
-from summarize import CONTROL, DIRS, analyse, control_caught            # noqa: E402
+from summarize import CONTROL, DIRS, analyse, control_caught, join_parts   # noqa: E402
 
 MODE_RE = re.compile(r"-rb-stress-(.+)-\d{8}T\d{6}Z\.json$")
 
@@ -76,6 +76,13 @@ def make(dirs, out):
                 a["errors"] += e
                 a["runs_with_errors"] += e > 0
                 a["did_not_finish"] += bool(lib.get("did_not_finish"))
+    # a campaign in parts (summarize.join_parts): each run holds a part's libraries only, so a mode's valid runs are
+    # those of one part, the most any library had (the per-library counts are over all parts already)
+    parts = join_parts(dirs)
+    if parts:
+        ref["parts"] = parts
+        for m in ref["modes"].values():
+            m["runs"] = max((a["runs"] for a in m["libs"].values()), default=0)
     for m in ref["modes"].values():
         m["transfers"] = sorted(m["transfers"])
     ref["commits"] = sorted(commits)
