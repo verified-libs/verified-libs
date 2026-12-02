@@ -46,7 +46,7 @@ conditions:
    state file before a switch, with no runner change (`rb-night.sh` phase `mp-resume`, eef19b3). The 40 s watch stays.
 2. The first whole write is verified before run 0, since the cut download left the flash state unknown.
 3. The stop and its cause go into these notes.
-4. The Pico 2's write cap was raised to 15, and later to 16 for the two-core campaign below.
+4. The Pico 2's write cap was raised to 15, and later to 16 for one more run that is not part of this report.
 5. STOPPED is cleared with the reason logged.
 
 **The verified write** (22:12 UTC, by hand): the whole bundle downloaded in 31.8 s, and the verify read-back was
@@ -58,25 +58,6 @@ ran (22:14 to 22:37, 16 runs, ok), and so did the campaign (92 runs).
 library not error-free, a run that failed on the board) watched it from 22:15:12, 50 s after the start, before any
 bundle switch, until the driver ended at 03:40. It never had to stop anything. 8b31891 fixes the driver: the watch
 runs in every phase but the smoke.
-
-## The Pico 2's two-core configuration (library 41)
-
-After the Pico 2's campaign, one more configuration ran on it from the branch that adds it: pxq RingBuffer-Cortex
-1.7.0 in its documented two-core form (`Topology::CrossCore<Topology::SPSC<>>`, one context on each core), in its
-own image so that no other library's image changes. Every write took the whole-bundle path.
-
-- **Smoke** (03:40 to 03:59 UTC): 34 runs, every entry of the rotation once and shrunk. Every library was
-  error-free in each run. The control was not caught in 8 runs, the same 8 runs as in the ISR smoke.
-- **Campaign** (04:00 to 04:29 UTC): 34 runs. Every library was error-free in each run, and the control was caught
-  in every one.
-
-| Configuration | Two-core modes | One-core (ISR) modes |
-|---|---|---|
-| pxq, two-core form (library 41) | 43,478,137 values, 0 errors | 31,934,725 values, 0 errors |
-| pxq, plain SPSC (library 0) | 0 errors | 0 errors |
-| Control | 945,540 errors | 110,772 errors |
-
-Its records come with that configuration's own change; they are not part of this tree's records.
 
 ## Flash writes
 
