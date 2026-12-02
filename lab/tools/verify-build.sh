@@ -153,6 +153,20 @@ verify_one() {
                 combined) ims=combined; elf=build/bundle.json ;; esac
             env=(CODE="$loc" STRESS_PARAMS="${sp# }" IMAGES="$ims"
                  PARAMS_AT_RUNTIME="$(jq -r 'if .params_at_runtime == true then 1 else 0 end' "$rec")"); arg=$mode
+            # a campaign in parts (per_lib.bundle_of_libs, 2026-12-01: the bundle holds only the part's libraries,
+            # so their places differ from the whole bundle's) and library 41's two-core image (per_lib.xcore,
+            # 2026-12-02): run.sh's LIBS (the libraries run: the record's images less not_run), LIBS_BUNDLE,
+            # CAMPAIGN_PART and XCORE as the run had them; PER_LIB and UART_TTY only so run.sh takes them (the
+            # build is done before the serial port is opened). Only when the record carries them.
+            local lb xc
+            lb=$(jq -r 'if .per_lib.bundle_of_libs == true then 1 else 0 end' "$rec")
+            xc=$(jq -r 'if .per_lib.xcore == true then 1 else 0 end' "$rec")
+            if [ "$lb" = 1 ] || [ "$xc" = 1 ]; then
+                env+=(PER_LIB=1 UART_TTY=/dev/null
+                      LIBS="$(jq -r '([.images.libs | keys[] | tonumber] - (.per_lib.not_run // [])) | sort | map(tostring) | join(",")' "$rec")")
+                [ "$lb" = 1 ] && env+=(LIBS_BUNDLE=1 CAMPAIGN_PART="$(jq -r '.per_lib.part // ""' "$rec")")
+                [ "$xc" = 1 ] && env+=(XCORE=1)
+            fi
             fwdir=firmware/nrf5340-rb-stress ;;
         mp)
             mode=${base#*-rb-mp-stress-}; mode=${mode%-*}

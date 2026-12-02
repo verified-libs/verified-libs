@@ -288,6 +288,14 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-02-rebuild-parts"></span>**2026-12-02, The rebuild
+  of a record run in parts.** `lab/tools/verify-build.sh` now builds a
+  record with the settings of its run when the record carries them: the
+  part of a campaign in parts (only that part's libraries in the bundle,
+  each at its place in it) and the two-core configuration. Before, it built
+  every record as one whole bundle, so a record whose libraries were placed
+  otherwise did not rebuild to its image. The 18 SAM D20 part records of
+  2026-12-02 rebuild with it, byte for byte. No number changes.
 - <span id="log-2026-12-02-rb-campaign"></span>**2026-12-02, ring buffers at
   updated pins.** Five libraries are pinned at newer versions:
   QuantumLeaps LFRB 4.0.2 (its `src/` unchanged since 4.0.0), rigtorp

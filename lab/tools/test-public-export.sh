@@ -788,6 +788,22 @@ if python3 lab/tools/public-export.py "$T/out-pb" > /dev/null 2>&1; then
             echo "FAIL the shown Protocol Buffers records from the exported tree: $n of $want MATCH, rc $rc"
             grep -v ': MATCH ' <<<"$out" | head -n 12 | sed 's/^/     /'; fails=$((fails + 1))
         fi
+        # a record of a campaign in parts (the SAM D20's, 2026-12-01/02: run.sh LIBS_BUNDLE, the part's libraries
+        # alone in the bundle, at places of their own) rebuilds from the exported tree as a reader would do it
+        # (verify-build.sh passes the part's settings from the record)
+        prec=$(cd "$T/out-pb" && ls records/stress/*/samd20-rb-stress-single-*.json 2>/dev/null \
+               | while read -r f; do [ "$(jq -r '.per_lib.bundle_of_libs // false' "$f")" = true ] && echo "$f"; done | head -n 1)
+        if [ -z "$prec" ]; then
+            echo "FAIL no SAM D20 record of a campaign in parts in the export"; fails=$((fails + 1))
+        else
+            out=$(cd "$T/out-pb" && VL_REPO="$T/out-pb" VL_TREE=1 timeout 1800 bash lab/tools/verify-build.sh "$prec" 2>&1); rc=$?
+            if [ "$rc" = 0 ] && grep -q ': MATCH ' <<<"$out"; then
+                echo "ok   a SAM D20 record of a campaign in parts ($(jq -r .per_lib.part "$T/out-pb/$prec")) rebuilds from the exported tree: MATCH"
+            else
+                echo "FAIL a SAM D20 record of a campaign in parts from the exported tree ($prec): rc $rc"
+                head -n 12 <<<"$out" | sed 's/^/     /'; fails=$((fails + 1))
+            fi
+        fi
     fi
 else
     echo "FAIL the export of the tree was refused (held configurations case)"; fails=$((fails + 1))
