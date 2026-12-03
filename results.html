@@ -69,7 +69,7 @@ placement range are not told apart (the ranges are on the comparison page).</p>
 <p><strong><a href="compare.html">Compare them on your board, with your own weights →</a></strong></p>
 <p>Each part below opens with a click.</p>
 <details id="speed-on-six-boards">
-<summary><strong>Speed on six boards</strong>: 38 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 37 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 <p>Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
 gcc -O2 (benchmark version 2, 2026-11-23; the commits, and each board's
@@ -167,16 +167,6 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 <td>69 / 67 · 3.1</td>
 <td>165 / 157 · 12.4</td>
 <td>167 / 159 · 12.4</td>
-</tr>
-<tr>
-<td>ece-mohammad RingBuffer (C)</td>
-<td><code>94083a63</code></td>
-<td>93 / 90 · 3.7</td>
-<td>66 / 64 · 2.9</td>
-<td>81 / 80 · 3.9</td>
-<td>54 / 52 · 3.1</td>
-<td>111 / 109 · 12.4</td>
-<td>111 / 109 · 12.4</td>
 </tr>
 <tr>
 <td>embassy-sync Pipe (Rust)</td>
@@ -663,7 +653,7 @@ masking interrupts) cannot be judged by the plain C11 check; they are
 covered by the one-core contract check.</p>
 </details>
 <details id="one-core-contract-check">
-<summary><strong>One-core contract check</strong>: 37 configurations; of the 35 with a verdict 33 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: 36 configurations; of the 34 with a verdict 32 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 <p>2026-11-30 (commit <code>088f825</code>; the first run 2026-11-16, <code>7ed89e4</code>): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
 loop's call from every start state of a small buffer, and at every pair
@@ -671,14 +661,14 @@ of instructions (two interrupts in one call) from the start states at the
 wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO.
 Method: <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/contract/README.md">contract check</a>.</p>
-<p>37 configurations, 6,691,305 trials. Of the 35 given a verdict, <strong>33
+<p>36 configurations, 6,540,136 trials. Of the 34 given a verdict, <strong>32
 pass, 2 fail</strong>: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino <code>RingBufferN</code> as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread <code>rt_ringbuffer</code> without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The 33 include pxq ⚠ in all four
+variants not called interrupt-safe). The 32 include pxq ⚠ in all four
 topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
 and the Rust libraries. Per
 configuration: the contract-check column of the
@@ -869,7 +859,7 @@ with the placement experiment for the Rust and multi-producer sets.</p>
     caught in both.</li>
 <li><strong>Wave 4</strong>: NuttX circbuf, Arduino RingBufferN as shipped (its maintainers
     call it not interrupt-safe; reported, not counted) and Arduino
-    SafeRingBufferN: 27 libraries and variants in all.</li>
+    SafeRingBufferN: 26 libraries and variants in all.</li>
 </ul>
 <p>422 valid runs of 427: <strong>no errors in any real library on any board</strong>. The
 errors are where they are expected: the two variants their own projects call
@@ -925,11 +915,11 @@ library configurations' block numbers move by more than 5 %:
     byte goes through several calls and <code>memcpy</code>. lwrb needed 218 / 215 there
     up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).</li>
 <li><strong>Blocks:</strong> the libraries that copy with <code>memcpy</code> (NuttX circbuf, Zephyr
-    ring_buf, RT-Thread, DNedic lockfree, ece-mohammad, TinyUSB, lwrb, the
+    ring_buf, RT-Thread, DNedic lockfree, TinyUSB, lwrb, the
     FreeRTOS stream buffer, Mbed CE, the Rust stream buffers) need 2.5–6
     cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
     M0+; the ones that copy element by element 6–130.</li>
-<li><strong>Zero-copy (DMA):</strong> pxq, lwrb, ece-mohammad, TinyUSB, Zephyr ring_buf,
+<li><strong>Zero-copy (DMA):</strong> pxq, lwrb, TinyUSB, Zephyr ring_buf,
     NuttX circbuf and bbqueue have such an API. Its cost is fixed per transfer,
     independent of the number of bytes.</li>
 <li><strong>Correctness:</strong> every library that is interrupt-safe in the configuration
@@ -975,7 +965,7 @@ libraries' own documentation (2026-11-07):</p>
 <td><code>queue_mpmc_mutex</code>, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: <strong>pass</strong>, and a no-lock control fails (<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/genmc/README.md">GenMC</a>)</td>
 </tr>
 <tr>
-<td>lwrb, QP LFRB, ece-mohammad, micoring, diffstorm, rigtorp, polycratia, rt-spsc</td>
+<td>lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc</td>
 <td>yes</td>
 <td>no; several say explicitly that two producers corrupt them</td>
 </tr>
