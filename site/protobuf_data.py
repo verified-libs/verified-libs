@@ -50,6 +50,7 @@ LIB = {
     "pb_nanopb": ("Zlib", "", "https://github.com/nanopb/nanopb"),
     "pb_pbview": ("Apache-2.0 OR MIT", "", "https://github.com/fughilli/pbview"),
     "pb_micropb_cpp": ("BSD-3-Clause", "", "https://github.com/P-i-N/micropb"),
+    "pb_roo_pb": ("MIT", "", "https://github.com/dejwk/roo_pb"),
 }
 # The class of the read check (a length past the input, plan section 7) by what the library documents about
 # malformed input (lab/plans/2026-11-29-protobuf-kind.md, section 4): within its documentation where it promises no

@@ -228,6 +228,23 @@ not to read past its input.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-03-roo-pb"></span>**2026-12-03, roo_pb 1.0.1.**
+    - roo_pb is shown at its 1.0.1 pin, which fixes the
+      [finding](../../verify/findings/roo-pb-float-zero/README.md) of 1.0.0
+      (a `float` or `double` of -0.0 was not written). Its verdicts are those
+      of 1.0.1, from step A's host tests at that pin, and its records are of
+      a series on the six boards at 1.0.1 (`records/protobuf/<board>/pb_roo_pb.json`).
+      Every other configuration's verdicts and numbers are unchanged.
+    - Our reference is timed in every image, so its ranges now take in
+      roo_pb's images too: on the Pico 2 and the NUCLEO-H723ZG with the cache
+      on, six of its cells widen by 1 to 5 cycles.
+    - roo_pb 1.0.0's records are kept beside the finding page
+      (`verify/findings/roo-pb-float-zero/records-1.0.0/`) and are no longer
+      under `records/`.
+    - The adapter's name string in the images of this series still reads
+      1.0.0; the library built is the 1.0.1 pin (`libs.lock`, the image
+      ledger), and the string is corrected with the configuration's next
+      series.
 - <span id="log-2026-12-01-samd20"></span>**2026-12-01, The SAM D20 Xplained Pro.**
     - The first series on a sixth board, the SAM D20 Xplained Pro (Cortex-M0+,
       48 MHz), with the same method and the same configurations; its cache is

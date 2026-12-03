@@ -9,12 +9,12 @@
 # The C and C++ side with clang 21 (libFuzzer and its sanitizers), as the plan says.
 # A held library's parts (lab/plans/2026-11-29-protobuf-kind.md, section 12) are in ../held/fuzz.sh, read here when it
 # is there: HELD_LIBS, held_msgs and held_build.
-# Usage: sh host/fuzz.sh [build|run|all] [LIB...]    (LIB: nanopb micropb_cpp pbview, and HELD_LIBS)
+# Usage: sh host/fuzz.sh [build|run|all] [LIB...]    (LIB: nanopb micropb_cpp pbview roo_pb, and HELD_LIBS)
 set -u
 HELD_LIBS=""
 [ -f /k/held/fuzz.sh ] && . /k/held/fuzz.sh
 MODE=${1:-all}; [ $# -gt 0 ] && shift
-LIBS=${*:-nanopb micropb_cpp pbview $HELD_LIBS}
+LIBS=${*:-nanopb micropb_cpp pbview roo_pb $HELD_LIBS}
 SECONDS_PER=${SECONDS_PER:-1200}
 D=/d; F=$D/fuzz; L=/libs
 R=${FUZZ_RUN:-$F}   # where a run's corpus, crashes, logs and summary go (FUZZ_RUN: a smoke apart)
@@ -24,7 +24,7 @@ OBJ="-O1 -g -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=un
 NAMES="reading config nested choice table reading2 config2"
 msgs() {   # the messages a library claims (codec.h bits, as its pb_codec says)
     case " $HELD_LIBS " in *" $1 "*) held_msgs $1; return ;; esac
-    case $1 in nanopb) echo "0 1 2 3 4 5 6" ;; *) echo "0 1 2 3 4" ;; esac
+    case $1 in nanopb|roo_pb) echo "0 1 2 3 4 5 6" ;; *) echo "0 1 2 3 4" ;; esac
 }
 codec() { case $1 in micropb_cpp) echo pb_micropb_cpp ;; *) echo pb_$1 ;; esac; }
 build_lib() {   # lib -> the objects of the library and its adapter, in $F/obj/<lib>/
@@ -39,6 +39,11 @@ build_lib() {   # lib -> the objects of the library and its adapter, in $F/obj/<
         clang++ -std=c++23 $OBJ -fno-exceptions -fno-rtti -I/k -I$D/micropb_cpp3/1 -I$L/micropb_cpp/src -c /k/adapter_micropb_cpp.cpp -o $o/adapter.o || return 1 ;;
     pbview)
         rust_lib $1 0x1fu /k/rust || return 1 ;;
+    roo_pb)
+        G=$D/g_roo/out; I="-I/k -I$G -I$L/roo_pb/src -I$L/roo_io/src -I$L/roo_logging/src -I$L/roo_backport/src -I$L/roo_time/src -I$L/roo_threads/src -I$L/roo_flags/src"
+        clang++ -std=c++17 $OBJ -fno-exceptions -fno-rtti $I -c /k/adapter_roo_pb.cpp -o $o/adapter.o || return 1
+        clang++ -std=c++17 $OBJ -fno-exceptions -fno-rtti $I -c $L/roo_pb/src/roo_pb/wire.cpp -o $o/wire.o || return 1
+        clang++ -std=c++17 $OBJ -fno-exceptions -fno-rtti $I -c $L/roo_io/src/roo_io/text/unicode.cpp -o $o/unicode.o || return 1 ;;
     *)
         held_build $1 || return 1 ;;
     esac

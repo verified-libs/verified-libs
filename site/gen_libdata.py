@@ -40,7 +40,9 @@ Sources:
   applied first), with their links as paths in the repository;
 - findings: the published findings (PUBLISH_FINDINGS of site/site.conf): the
   heading and the table at the top of verify/findings/<name>/README.md, and
-  the configurations that libs-meta.json names for them.
+  the configurations that libs-meta.json names for them; a finding of another
+  kind (OTHER_KIND_FINDINGS) names its kind and its configuration in that
+  kind's data file, with the commit shown there.
 
 The output is committed; site/build.py embeds it in compare.html and runs
 its embargo check over it like over every page. The negative control, the
@@ -350,8 +352,14 @@ def result_notes():
     return notes
 
 
+# A published finding of another kind: its configuration is in that kind's data file (the held ones left out), not in
+# libs-meta.json. Finding -> (the kind's name, its data file under site/, the configuration's adapter there).
+OTHER_KIND_FINDINGS = {"roo-pb-float-zero": ("Protocol Buffers", "data/protobuf.json", "pb_roo_pb")}
+
+
 def published_findings():
-    """Name -> the published finding: heading, the facts of the table at its top, path."""
+    """Name -> the published finding: heading, the facts of the table at its top, path; for a finding of another
+    kind (OTHER_KIND_FINDINGS) also the kind and its configuration in that kind's comparison, with its commit."""
     conf = _read(os.path.join(HERE, "site.conf"))
     m = re.search(r"^PUBLISH_FINDINGS=(.*)$", conf, re.M)
     out = {}
@@ -362,6 +370,13 @@ def published_findings():
         o = {"id": f, "title": re.sub(r"^Finding:\s*", "", title), "path": rel}
         for row in re.finditer(r"^\| ([^|\n]+?) \| (.+?) \|$", text.split("\n## ")[0], re.M):
             o[row.group(1).strip().lower().replace(" ", "_")] = plain(row.group(2), os.path.dirname(rel))[0]
+        if f in OTHER_KIND_FINDINGS:
+            kind, data, adapter = OTHER_KIND_FINDINGS[f]
+            cfgs = [c for c in json.load(open(os.path.join(HERE, data), encoding="utf-8"))["configs"] if c["adapter"] == adapter]
+            if not cfgs:
+                sys.exit(f"finding {f}: {adapter} is not in site/{data} (held, or no records)")
+            o["kind"] = kind
+            o["in_the_comparison"] = {c["name"]: "commit " + c["commit"] for c in cfgs}
         out[f] = o
     return out
 
@@ -549,7 +564,7 @@ def main():
     contract, contract_run = contract_by_record(a.contract, list(libs))
     notes, findings = result_notes(), published_findings()
     for f in findings.values():
-        f["configurations"] = []
+        f["configurations"] = list(f.get("in_the_comparison", {}))
     out = []
     for n, d in libs.items():
         if n in MUTANTS or n == CONTROL or n in hold:

@@ -217,6 +217,52 @@ else
     echo "FAIL the DMA test's host fixes taken away: ring-buffer records stopped: no (want yes), rc $rc"; sed 's/^/     /' <<<"$out"; fails=$((fails + 1))
 fi
 
+# a recorded host fix of a judge file (PROTOBUF_HOST_FIXABLE's expected-sets.json) may move verdicts between files, and
+# change them only for one configuration's own, at its library's new pin (the reviewer's ruling, 2026-12-03). For each
+# such entry whose two blobs both hold a configuration with other verdicts: that is one configuration, and
+# lab/tools/json-same-but.py, given its differing keys, finds the blobs equal apart from those (exit 0) and refuses when
+# told a key of another configuration instead (exit 1). An entry that adds the file or only moves verdicts is not judged
+git reset -q --hard "$base"
+jsb=$(python3 -I - <<'PY'
+import json, subprocess
+def blob(x):
+    return json.loads(subprocess.run(["git", "show", x], capture_output=True, check=True, text=True).stdout)
+def leaves(d, pre=""):
+    if isinstance(d, dict):
+        out = {}
+        for k, v in d.items():
+            out.update(leaves(v, f"{pre}{k}/"))
+        return out
+    return {pre.rstrip("/"): d}
+for e in json.load(open("records/host-fixes.json"))["fixes"]:
+    if not e["file"].endswith("/expected-sets.json") or e["from"] == "none":
+        continue
+    a, b = blob(e["from"]), blob(e["to"])
+    both = sorted(set(a.get("configs", {})) & set(b.get("configs", {})))
+    changed = [c for c in both if a["configs"][c] != b["configs"][c]]
+    if not changed:
+        continue                      # moved between files only
+    la, lb = leaves(a), leaves(b)
+    keys = sorted(k for k in set(la) | set(lb) if la.get(k) != lb.get(k))
+    other = next((k for k in sorted(la) for c in both if c not in changed and k.startswith(f"configs/{c}/")), "")
+    print(e["from"], e["to"], len(changed), other, *keys, sep="\t")
+PY
+)
+n=0; bad=0
+while IFS=$'\t' read -r from to nconf other keys; do
+    [ -n "$from" ] || continue
+    n=$((n + 1))
+    if [ "$nconf" != 1 ] || [ -z "$other" ] || ! python3 -I lab/tools/json-same-but.py "$from" "$to" $keys >/dev/null \
+        || python3 -I lab/tools/json-same-but.py "$from" "$to" "$other" >/dev/null 2>&1; then
+        bad=$((bad + 1))
+    fi
+done <<<"$jsb"
+if [ "$n" -ge 1 ] && [ "$bad" = 0 ]; then
+    echo "ok   the host fixes that change a judge file's verdicts (expected-sets.json): $n, each one configuration's own (json-same-but.py)"
+else
+    echo "FAIL the host fixes that change a judge file's verdicts (expected-sets.json): $n, $bad not one configuration's own"; fails=$((fails + 1))
+fi
+
 # a fix that counts towards benchmark records only (BENCH_ONLY_FIXABLE, DECISIONS 2026-12-01) never holds a stress
 # record: summarize.py changed with a recorded host fix, and a made-up stress record of the commit before the change.
 # The stress record stops as one whose scripts and judges are not HEAD's; the benchmark records' host side stands
@@ -740,7 +786,7 @@ fi
 # a held configuration's name (site/held-names.txt, read from it so that this file names none) in an exported file
 # stops the export, which names the file and the line: in the record ledger, in a site source file, in a file name;
 # MicroPB (C++), a shown library whose name a held one shares, does not
-hname=$(grep -v '^#' site/held-names.txt | sed '/^$/d' | head -n 1)
+hname=$(grep -v '^#' site/held-names.txt | grep -E '^[A-Za-z0-9_]+$' | head -n 1)   # a pattern that is a plain word: it matches itself
 hcase() {   # NAME FILE WANT_STOPPED TEXT [json: TEXT goes into the JSON file as the first record's note]
     local name=$1 file=$2 want=$3 text=$4 how=${5:-} out rc got=no want_rc=0
     git reset -q --hard "$base"

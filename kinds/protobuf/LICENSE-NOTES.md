@@ -11,7 +11,8 @@ section "Under GPL-3.0-only" here. There is none in this tree. The export checks
 and never copied into the repository:
 - nanopb: Zlib;
 - pbview: Apache-2.0 OR MIT;
-- MicroPB (C++): BSD-3-Clause.
+- MicroPB (C++): BSD-3-Clause;
+- roo_pb, roo_io, roo_logging, roo_backport, roo_time, roo_threads and roo_flags: MIT.
 
 The Python packages a generator needs (`pywheels.lock`) are:
 - Jinja2 and MarkupSafe: BSD-3-Clause;

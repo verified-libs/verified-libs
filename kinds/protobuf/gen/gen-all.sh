@@ -5,6 +5,8 @@
 #   OUT/py/          protoc's Python modules (the host reference: Python protobuf 7.36.1)
 #   OUT/nanopb/      nanopb's generator (gen/run_nanopb.py), options/nanopb.options
 #   OUT/micropb_cpp/ MicroPB (C++)'s plugin (gen/protoc-gen-micropb), options per .proto
+#   OUT/roo/out/     roo_pb's compiler (gen/run_roo_pbc.py), the schema and its sidecars (options/roo_pb) copied to
+#                    OUT/roo/src
 #   and, when ../held/gen.sh is there, the held configurations' generators (its outputs listed in OUT/held.dirs);
 #   OUT/gen.sha256   sha256 of every generated file, sorted by path (the records carry each configuration's part).
 # The Rust crates generate theirs in their build.rs (bench/onepb.py records the sha256 of each crate's output).
@@ -12,8 +14,8 @@
 set -eu
 out=${1:?usage: gen-all.sh OUT}
 K=/k
-rm -rf "$out/py" "$out/nanopb" "$out/micropb_cpp" "$out/held.dirs" "$out/gen.sha256"
-mkdir -p "$out/py" "$out/nanopb" "$out/micropb_cpp"
+rm -rf "$out/py" "$out/nanopb" "$out/micropb_cpp" "$out/roo" "$out/held.dirs" "$out/gen.sha256"
+mkdir -p "$out/py" "$out/nanopb" "$out/micropb_cpp" "$out/roo/src" "$out/roo/out"
 cd "$K/schema"
 protoc -I. --python_out="$out/py" vl.proto vl_table.proto vl2.proto
 for f in vl.proto vl_table.proto vl2.proto; do
@@ -21,11 +23,13 @@ for f in vl.proto vl_table.proto vl2.proto; do
 done
 protoc -I. --plugin=protoc-gen-micropb="$K/gen/protoc-gen-micropb" --micropb_out="$out/micropb_cpp" \
     --micropb_opt=options_dir="$K/options/micropb_cpp" vl.proto vl_table.proto
+cp "$K"/schema/*.proto "$K"/options/roo_pb/*.toml "$out/roo/src/"
+( cd "$out/roo" && python3 -I "$K/gen/run_roo_pbc.py" /libs/roo_pb -I src --out out vl.proto vl_table.proto vl2.proto )
 held=""
 if [ -f "$K/held/gen.sh" ]; then
     sh "$K/held/gen.sh" "$out"
     held=$(cat "$out/held.dirs")
 fi
 cd "$out"
-find py nanopb micropb_cpp $held -type f ! -name '*.pyc' -print | LC_ALL=C sort | xargs sha256sum > gen.sha256
+find py nanopb micropb_cpp roo/out $held -type f ! -name '*.pyc' -print | LC_ALL=C sort | xargs sha256sum > gen.sha256
 echo "gen-all: $(wc -l < gen.sha256) generated files, $out/gen.sha256"

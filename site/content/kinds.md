@@ -74,7 +74,7 @@ The kinds are in the order they were added.
   a read of every field, with the cache off and on; on the boards, the
   host tests' cases, guard words around every buffer and a read check,
   with two broken controls that must be caught.
-- **Libraries:** 3, and a reference of ours (not a library).
+- **Libraries:** 4, and a reference of ours (not a library).
 - **Boards:** 6.
 - **Results:** [results page](results-protobuf.md)
 - **Method:** [method page](method-protobuf.md)

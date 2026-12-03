@@ -83,9 +83,12 @@ def main():
     if crates:
         cmd = ["cargo", "build", "-q", "-j4", "--offline", "--locked", "--release", "--target",
                "x86_64-unknown-linux-gnu", "--target-dir", f"{OUT}/rust"]
+        ws = {}   # each crate from its own workspace (onepb.RUST_WS; a held crate's is held/rust), as onepb.py builds them
         for c in crates:
-            cmd += ["-p", c, "--features", f"{c}/host"]
-        sh(cmd, cwd=os.path.join(KIND, "rust"), env=dict(os.environ, CARGO_HOME=f"{OUT}/cargo-home"))
+            ws.setdefault(onepb.RUST_WS[c[len("vl_"):]], []).append(c)
+        for d, cs in sorted(ws.items()):
+            sh(cmd + [x for c in cs for x in ("-p", c, "--features", f"{c}/host")], cwd=d,
+               env=dict(os.environ, CARGO_HOME=f"{OUT}/cargo-home"))
         rust = {c: f"{OUT}/rust/x86_64-unknown-linux-gnu/release/lib{c}.a" for c in crates}
     bad, lines = 0, []
     exp = {"from": "step A's host results (host/cases.py --json), as the host run of the board harness gives them",

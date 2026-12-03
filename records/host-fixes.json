@@ -351,6 +351,33 @@
    "what": "The record's core text for the NUCLEO-H723ZG: \"Cortex-M7, 520 MHz (VOS0, 3 wait states; ...)\" instead of \"64 MHz (reset clock)\": since method version 3 the H723's images run at 520 MHz (common/stm32h723/board.h, BOARD_CLOCK_FAST 1); the correction the 2026-11-26 decision left for the next stress series. A text in the record only.",
    "numbers": "It builds, runs and judges the DMA test only (a report; no record): no benchmark image or record is built, run or judged by it.",
    "control": "The ledger from the tree with this file (image-ledger.py at 138fbc3, the pins of 90fa299 before this file's change, NRF5_SDK given; made again at the candidate): 684 records rebuilt, 666 match; the 18 that differ are the benchmark images of the three libraries whose pins changed (rigtorp, polycratia, heapless), not of this file. No benchmark image is built, run or judged by it."
+  },
+  {
+   "file": "kinds/protobuf/held/expected-sets.json",
+   "from": "cff84de565aa4d05212e12d2b4443e09a35ecf19",
+   "to": "2ee17509e1f1d0861de0fcc0a71fca76300eb0d7",
+   "date": "2026-12-03",
+   "what": "The step A verdicts the board runs are judged by, for roo_pb's configuration (pb_roo_pb), whose library moved from 1.0.0 to 1.0.1: bench/hostrun.py's output from step A's results at the new pin (7 of 7 configurations as step A). In its entry the valid set's encode cases 3, 5, 6 and 7 are no longer expected to differ, since 1.0.1 encodes them as the reference does (the finding verify/findings/roo-pb-float-zero, fixed in 1.0.1).",
+   "numbers": "No other configuration's verdicts changed, so every record of another configuration is judged as before; no cycle, size or stack number is read from this file. roo_pb 1.0.0's records are no longer under records/ (they are kept beside the finding page).",
+   "control": "lab/tools/json-same-but.py on the two blobs with configs/pb_roo_pb/valid_enc: equal apart from that key ([3, 5, 6, 7] to []); roo_pb 1.0.1's board series (six boards, 16 runs each) judged by it with 0 problems."
+  },
+  {
+   "file": "kinds/protobuf/bench/expected-sets.json",
+   "from": "5a359a75974d3a67a951132a42a9f29cac37446a",
+   "to": "0d6282cbea2f88949e0aac0d0a10eab75e4f8015",
+   "date": "2026-12-03",
+   "what": "roo_pb leaves the held configurations (2026-12-03): its step A verdicts, which the board runs are judged by, move into the shown configurations' file, as bench/hostrun.py writes it.",
+   "numbers": "No verdict changed: roo_pb's entry (pb_roo_pb) moved from the held file to the shown one, the others stayed where they were; every record is judged as before, and no cycle, size or stack number is read from these files.",
+   "control": "bench/hostrun.py's output (7 of 7 configurations as step A): the shown file is the earlier one with held/expected-sets.json's pb_roo_pb entry added, the held file the earlier one without it (compared as JSON)."
+  },
+  {
+   "file": "kinds/protobuf/held/expected-sets.json",
+   "from": "2ee17509e1f1d0861de0fcc0a71fca76300eb0d7",
+   "to": "ec5692fcdbf75cd57e2f55b0d525c44dfabb854e",
+   "date": "2026-12-03",
+   "what": "roo_pb leaves the held configurations (2026-12-03): its step A verdicts move out of the held configurations' file, as bench/hostrun.py writes it.",
+   "numbers": "No verdict changed: roo_pb's entry (pb_roo_pb) moved from the held file to the shown one, the others stayed where they were; every record is judged as before, and no cycle, size or stack number is read from these files.",
+   "control": "bench/hostrun.py's output (7 of 7 configurations as step A): the shown file is the earlier one with held/expected-sets.json's pb_roo_pb entry added, the held file the earlier one without it (compared as JSON)."
   }
  ]
 }

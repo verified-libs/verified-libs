@@ -350,7 +350,9 @@ PROTOBUF_BUILT_BY = tuple("kinds/protobuf/" + n for n in (
     "held/options/")) + POOLS_BUILT_BY
 PROTOBUF_HOST_FIXABLE = tuple("kinds/protobuf/" + n for n in (
     "bench/run-pb.py", "bench/pbrecords.py", "bench/pbdecode.py", "bench/protoverify.sh",
-    # step A's verdicts the records are judged by: a fix may move them between files, never change one
+    # step A's verdicts the records are judged by: a fix may move them between files, never change one, but for a
+    # configuration's own verdicts at its library's new pin, when no record of its earlier pin is left under records/
+    # (the reviewer's ruling, 2026-12-03; test-public-export.sh checks each such fix with lab/tools/json-same-but.py)
     "bench/expected-sets.json", "held/expected-sets.json"))
 # The kinds with test sources of their own: kind -> what holds its records (the ring buffers are the rest
 # of records/). "name" is the kind as the output says it, "same" the file of the export that lists the

@@ -12,7 +12,10 @@
 # Step D (each job only with the reviewer's OK): per bundle <B>S<N> as above (the bundle's one write, then its smoke),
 # then <B>F<N>, the full run of the bundle, zero-write: every image in series mode (all messages, 256 calls), passes 1
 # and 2, checked by smoke-pb.sh ... series in the same job. <B>: G NUCLEO-G474RE, B NUCLEO-G0B1RE, H NUCLEO-H723ZG,
-# N nRF5340 DK, P Pico 2, D SAM D20 (last, decided after the other five). The bundles are the slots' (pbslots.py):
+# N nRF5340 DK, P Pico 2, D SAM D20 (last, decided after the other five).
+# ADAPTER=<configuration> (2026-12-03, for a configuration's new version): a <B>S<N> or <B>F<N> job runs
+# that configuration's images of the bundle only (run-pb.py --adapter; the bundle is still written whole, once), into
+# <job>-<configuration>/, and checks as many runs as it has images there. The bundles are the slots' (pbslots.py):
 # G474 and G0B1 304 to 310, H723 and nRF5340 152 to 155, Pico 2 38 (written in parts), SAM D20 608 to 621.
 set -eu
 W=${W:-$HOME/vl-wt-protobuf-series}   # the series worktree (W= another one, for a board's jobs at another commit)
@@ -24,24 +27,26 @@ MAN() { echo "$W/kinds/protobuf/build/p1/$1/bundle$2.json"; }
 smoke() {   # JOB LAB BOARD BUNDLE WAIT TIMEOUT
     local j=$1 lab=$2 b=$3 n=$4 wait=$5 to=$6 m d runs
     m=$(MAN "$b" "$n"); [ -f "$m" ] || { echo "no bundle $n of $b built in $W"; exit 2; }
-    runs=$(jq '.images | length' "$m")
-    d="$OUT/$b/$j"
+    runs=$(jq --arg a "${ADAPTER:-}" '[.images[] | select($a == "" or .adapter == $a)] | length' "$m")
+    [ "$runs" -gt 0 ] || { echo "no image of ${ADAPTER:-any configuration} in bundle $n of $b"; exit 2; }
+    d="$OUT/$b/$j${ADAPTER:+-$ADAPTER}"
     $BQ add "$lab" --worktree "$W" --commit "$C" --cwd kinds/protobuf --timeout "$to" --writes 1 --ok "$OK" \
-        --note "protobuf smoke $j: bundle $n, $runs images" \
+        --note "protobuf smoke $j: bundle $n${ADAPTER:+ ($ADAPTER only)}, $runs images" \
         --expect "done: $runs runs, 0 without a file, [01] flash writes" --expect "smoke check: as expected" \
         --refuse "STOPPED" --refuse "NO RUN FILE" --refuse "FAIL" \
-        -- bash -c "mkdir -p '$d' && python3 -I ../../lab/tools/read-options.py $b '$d/options.json' && python3 -I bench/run-pb.py $b '$d' --bundle $n --smoke --flash --wait $wait && bash bench/smoke-pb.sh '$d' $runs"
+        -- bash -c "mkdir -p '$d' && python3 -I ../../lab/tools/read-options.py $b '$d/options.json' && python3 -I bench/run-pb.py $b '$d' --bundle $n${ADAPTER:+ --adapter $ADAPTER} --smoke --flash --wait $wait && bash bench/smoke-pb.sh '$d' $runs"
 }
 full() {    # JOB LAB BOARD BUNDLE WAIT TIMEOUT
     local j=$1 lab=$2 b=$3 n=$4 wait=$5 to=$6 m d runs
     m=$(MAN "$b" "$n"); [ -f "$m" ] || { echo "no bundle $n of $b built in $W"; exit 2; }
-    runs=$(( 2 * $(jq '.images | length' "$m") ))
-    d="$OUT/$b/$j"
+    runs=$(( 2 * $(jq --arg a "${ADAPTER:-}" '[.images[] | select($a == "" or .adapter == $a)] | length' "$m") ))
+    [ "$runs" -gt 0 ] || { echo "no image of ${ADAPTER:-any configuration} in bundle $n of $b"; exit 2; }
+    d="$OUT/$b/$j${ADAPTER:+-$ADAPTER}"
     $BQ add "$lab" --worktree "$W" --commit "$C" --cwd kinds/protobuf --timeout "$to" --writes 0 --ok "$OK" \
-        --note "protobuf full $j: bundle $n, $runs runs" \
+        --note "protobuf full $j: bundle $n${ADAPTER:+ ($ADAPTER only)}, $runs runs" \
         --expect "done: $runs runs, 0 without a file, 0 flash writes" --expect "series check: as expected" \
         --refuse "STOPPED" --refuse "NO RUN FILE" --refuse "FAIL" --refuse "FLASH WRITE" \
-        -- bash -c "mkdir -p '$d' && python3 -I ../../lab/tools/read-options.py $b '$d/options.json' && python3 -I bench/run-pb.py $b '$d' --bundle $n --passes 2 --wait $wait && bash bench/smoke-pb.sh '$d' $runs series"
+        -- bash -c "mkdir -p '$d' && python3 -I ../../lab/tools/read-options.py $b '$d/options.json' && python3 -I bench/run-pb.py $b '$d' --bundle $n${ADAPTER:+ --adapter $ADAPTER} --passes 2 --wait $wait && bash bench/smoke-pb.sh '$d' $runs series"
 }
 board_of() {   # the job's letter -> lab name, board, smoke wait, full wait, smoke timeout, full timeout
     case $1 in

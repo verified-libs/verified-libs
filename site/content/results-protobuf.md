@@ -53,6 +53,7 @@ reference with one fault, must be caught. How: [method](method-protobuf.md).
 | [nanopb](https://github.com/nanopb/nanopb) | C | Zlib | nanopb 0.4.9.3 (C), `93550bb52a62` | M1 to M5, proto2 |
 | [pbview](https://github.com/fughilli/pbview) | Rust | Apache-2.0 OR MIT | pbview b03fbf6 (Rust), `b03fbf6615e8` | M1 to M5 |
 | [MicroPB](https://github.com/P-i-N/micropb) | C++ | BSD-3-Clause | MicroPB 0.5.2 (C++23), `865a035673c0` | M1 to M5 |
+| [roo_pb](https://github.com/dejwk/roo_pb) | C++ | MIT | roo_pb 1.0.1 (C++17), `7b28c3a6c048` | M1 to M5, proto2 |
 
 <!-- /table:protobuf-libs -->
 
@@ -79,6 +80,7 @@ nRF5340 DK, application (Cortex-M33), at 64 MHz, built at -O2 (C, C++), opt-leve
 | nanopb 0.4.9.3 (C) | Zlib | 8990 | library 7056, generated 570, ours 1364 | 808 | [record](../../records/protobuf/nrf5340/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18753 | library 6922, our crate with its generated code 8241, ours 148, Rust core 3442 | 376 | [record](../../records/protobuf/nrf5340/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | BSD-3-Clause | 9336 | ours 9336 | 640 | [record](../../records/protobuf/nrf5340/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | MIT | 10716 | library 1712, ours 8496, toolchain's libraries 508 | 824 | [record](../../records/protobuf/nrf5340/pb_roo_pb.json) |
 
 </details>
 
@@ -92,6 +94,7 @@ Raspberry Pi Pico 2 H, RP2350 core 0 (Cortex-M33), at 150 MHz, built at -O2 (C, 
 | nanopb 0.4.9.3 (C) | Zlib | 8990 | library 7056, generated 570, ours 1364 | 808 | [record](../../records/protobuf/rp2350/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18753 | library 6922, our crate with its generated code 8241, ours 148, Rust core 3442 | 376 | [record](../../records/protobuf/rp2350/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | BSD-3-Clause | 9336 | ours 9336 | 640 | [record](../../records/protobuf/rp2350/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | MIT | 10716 | library 1712, ours 8496, toolchain's libraries 508 | 824 | [record](../../records/protobuf/rp2350/pb_roo_pb.json) |
 
 </details>
 
@@ -105,6 +108,7 @@ NUCLEO-G474RE, Cortex-M4F, at 170 MHz, built at -O2 (C, C++), opt-level 2 (Rust)
 | nanopb 0.4.9.3 (C) | Zlib | 8990 | library 7056, generated 570, ours 1364 | 808 | [record](../../records/protobuf/stm32g474/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18725 | library 6922, our crate with its generated code 8241, ours 148, Rust core 3414 | 376 | [record](../../records/protobuf/stm32g474/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | BSD-3-Clause | 9272 | ours 9272 | 640 | [record](../../records/protobuf/stm32g474/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | MIT | 10660 | library 1684, ours 8468, toolchain's libraries 508 | 824 | [record](../../records/protobuf/stm32g474/pb_roo_pb.json) |
 
 </details>
 
@@ -118,6 +122,7 @@ NUCLEO-H723ZG, Cortex-M7, at 520 MHz, built at -O2 (C, C++), opt-level 2 (Rust),
 | nanopb 0.4.9.3 (C) | Zlib | 8846 | library 6920, generated 570, ours 1356 | 808 | [record](../../records/protobuf/stm32h723/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18791 | library 6798, our crate with its generated code 8435, ours 144, Rust core 3414 | 376 | [record](../../records/protobuf/stm32h723/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | BSD-3-Clause | 9056 | ours 9056 | 640 | [record](../../records/protobuf/stm32h723/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | MIT | 10716 | library 1724, ours 8484, toolchain's libraries 508 | 824 | [record](../../records/protobuf/stm32h723/pb_roo_pb.json) |
 
 </details>
 
@@ -131,6 +136,7 @@ NUCLEO-G0B1RE, Cortex-M0+, at 64 MHz, built at -O2 (C, C++), opt-level 2 (Rust),
 | nanopb 0.4.9.3 (C) | Zlib | 9498 | library 7516, generated 570, ours 1412 | 808 | [record](../../records/protobuf/stm32g0b1/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18869 | library 7004, our crate with its generated code 8041, ours 136, Rust core 3688 | 376 | [record](../../records/protobuf/stm32g0b1/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | BSD-3-Clause | 10128 | ours 10128 | 640 | [record](../../records/protobuf/stm32g0b1/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | MIT | 11956 | library 1900, ours 8864, toolchain's libraries 1192 | 824 | [record](../../records/protobuf/stm32g0b1/pb_roo_pb.json) |
 
 </details>
 
@@ -144,6 +150,7 @@ SAM D20 Xplained Pro, Cortex-M0+, at 48 MHz, built at -O2 (C, C++), opt-level 2 
 | nanopb 0.4.9.3 (C) | Zlib | 9498 | library 7516, generated 570, ours 1412 | 808 | [record](../../records/protobuf/samd20/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | Apache-2.0 OR MIT | 18869 | library 7004, our crate with its generated code 8041, ours 136, Rust core 3688 | 376 | [record](../../records/protobuf/samd20/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | BSD-3-Clause | 10128 | ours 10128 | 640 | [record](../../records/protobuf/samd20/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | MIT | 11956 | library 1900, ours 8864, toolchain's libraries 1192 | 824 | [record](../../records/protobuf/samd20/pb_roo_pb.json) |
 
 </details>
 
@@ -165,6 +172,7 @@ Cache on:
 | nanopb 0.4.9.3 (C) | 5931–5966 / 8487–8578 | 13230–13343 / 13593–13753 | 9936–10043 / 7405–7485 | 1700–1724 / 2472–2527 | 16168–16383 / 14067–14181 | 3171–3225 / 6638–6719 | 3504–3528 / 4776–4822 |
 | pbview b03fbf6 (Rust) | 1087–1103 / 13143–13163 | 3015–3066 / 10908–10938 | 1263–1283 / 5426–5464 | 469–475 / 1627–1642 | 2674–2699 / 9929–9957 | – | – |
 | MicroPB 0.5.2 (C++23) | 2035–2038 / 4547–4559 | 5167–5172 / 8893–8909 | 3470–3482 / 4001–4015 | 702–705 / 1452–1460 | 5502–5519 / 9758–9816 | – | – |
+| roo_pb 1.0.1 (C++17) | 2023–2062 / 3315–3319 | 3665–3670 / 6571–6604 | 1794–1812 / 3355–3370 | 829–852 / 1447–1453 | 3949–4043 / 8135–8179 | 1046–1068 / 2280–2285 | 1530–1552 / 2808–2836 |
 | our reference (C), timed in the same images | 576 / 1493 | 1968 / 2222 | 493 / 1437 | 388 / 1036 | 1304 / 2804 | 251 / 1009 | 546 / 1459 |
 
 Cache off:
@@ -174,6 +182,7 @@ Cache off:
 | nanopb 0.4.9.3 (C) | 11069–11774 / 16016–16732 | 24315–25433 / 25766–27276 | 18032–18857 / 13813–14510 | 3160–3219 / 4686–4909 | 29225–30676 / 25859–26816 | 5634–5887 / 12085–12676 | 6367–6581 / 8849–9281 |
 | pbview b03fbf6 (Rust) | 1733–1766 / 20622–20991 | 5145–5316 / 17155–17709 | 2307–2353 / 8493–8710 | 990–1012 / 2901–2945 | 5039–5160 / 15559–15944 | – | – |
 | MicroPB 0.5.2 (C++23) | 3687–3778 / 10181–10862 | 10318–10596 / 19404–20094 | 6399–6563 / 8314–8607 | 1549–1623 / 3153–3300 | 10362–10542 / 18670–19255 | – | – |
+| roo_pb 1.0.1 (C++17) | 3766–3930 / 5379–5604 | 7501–7618 / 10926–11377 | 3579–3631 / 5551–5761 | 1731–1840 / 2762–2888 | 7650–7954 / 13913–14159 | 1871–1968 / 3719–3834 | 2871–2967 / 4959–5008 |
 | our reference (C), timed in the same images | 1570 / 3559 | 3757 / 4968 | 1073 / 3049 | 702 / 2121 | 2580 / 5989 | 600 / 2321 | 993 / 2914 |
 
 The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
@@ -183,6 +192,7 @@ The stack of each call (bytes; encode / decode, then read), by stack painting, l
 | nanopb 0.4.9.3 (C) | 208 / 296 | 408 / 448 | 496 / 640 | 208 / 296 | 408 / 448 | 208 / 352 | 232 / 344 |
 | pbview b03fbf6 (Rust) | 148 / 228 | 188 / 284 | 132 / 356 | 132 / 284 | 132 / 228 | – | – |
 | MicroPB 0.5.2 (C++23) | 196 / 308 | 404 / 628 | 524 / 660 | 252 / 308 | 460 / 956 | – | – |
+| roo_pb 1.0.1 (C++17) | 88 / 268 | 128 / 380 | 128 / 276 | 88 / 348 | 128 / 396 | 92 / 268 | 88 / 348 |
 | our reference (C) | 44 / 140 | 76 / 160 | 68 / 160 | 68 / 160 | 68 / 160 | 20 / 140 | 76 / 160 |
 
 </details>
@@ -199,7 +209,8 @@ Cache on:
 | nanopb 0.4.9.3 (C) | 3760–3775 / 5336–5366 | 8210–8215 / 8609–8620 | 6008–6012 / 4559–4563 | 1032–1040 / 1557–1563 | 9899–9934 / 8596–8634 | 1905–2908 / 4066–6218 | 2796–4139 ⚑ (placement 0: pass 1 2921.4, pass 2 2959.9) / 3826–5495 ⚑ (placement 16: pass 1 4936.8, pass 2 4886.2) |
 | pbview b03fbf6 (Rust) | 663–666 / 7652–7659 | 2250–2315 / 6578–6593 | 800–804 / 3196–3201 | 328–330 / 1069–1070 | 1673–1679 / 5755–5760 | – | – |
 | MicroPB 0.5.2 (C++23) | 1290–1292 / 3367–3386 | 3381–3391 / 6117–6131 | 2115–2119 / 2747–2766 | 456–464 / 1037–1306 | 3382–3389 / 6306–6537 | – | – |
-| our reference (C), timed in the same images | 549 / 1357–1360 | 1431–1432 / 1884–1891 | 402–406 / 1199–1203 | 260–261 / 829–832 | 981 / 2290–2293 | 208–213 / 919–922 | 353–355 / 1107–1109 |
+| roo_pb 1.0.1 (C++17) | 1372–1380 / 2079–2080 | 2539–3176 / 4095–4101 | 1348–2246 / 2087–2095 | 982–1374 / 1008–1011 | 6348–8237 / 5060–5062 | 930–1632 / 1426–1427 | 1350–1596 / 1795–1797 |
+| our reference (C), timed in the same images | 549 / 1357–1361 | 1431–1432 / 1883–1891 | 402–407 / 1199–1203 | 260–261 / 829–832 | 981 / 2290–2293 | 208–213 / 919–922 | 353–356 / 1107–1110 |
 
 Cache off:
 
@@ -208,6 +219,7 @@ Cache off:
 | nanopb 0.4.9.3 (C) | 104958–105019 / 148799–149065 | 224510–224747 / 238215–238446 | 165890–166194 / 127220–127435 | 28981–29123 / 44599–44737 | 268457–268822 / 233998–234595 | 51684–51826 / 110126–110333 | 57865–57996 / 81478–81692 |
 | pbview b03fbf6 (Rust) | 14054–14127 / 164009–164165 | 43132–43544 / 137808–137946 | 19940–20146 / 67329–67469 | 9126–9194 / 25155–25295 | 44314–44602 / 123329–123539 | – | – |
 | MicroPB 0.5.2 (C++23) | 33771–33841 / 109582–110286 | 98815–99627 / 193959–195051 | 59584–60636 / 83887–84579 | 15328–15960 / 32095–32266 | 95581–97314 / 177002–177613 | – | – |
+| roo_pb 1.0.1 (C++17) | 34699–34774 / 45428–46060 | 68903–68975 / 92956–93862 | 32724–32862 / 46683–47175 | 16814–17018 / 25473–25615 | 70846–71188 / 118371–119483 | 17081–17151 / 31384–31806 | 26341–26545 / 42367–42649 |
 | our reference (C), timed in the same images | 15737 / 36214 | 35312 / 47847 | 10389 / 28569 | 6575 / 19832 | 25148 / 55756 | 5924 / 23384 | 9193 / 26326 |
 
 The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
@@ -217,6 +229,7 @@ The stack of each call (bytes; encode / decode, then read), by stack painting, l
 | nanopb 0.4.9.3 (C) | 208 / 296 | 408 / 448 | 496 / 640 | 208 / 296 | 408 / 448 | 208 / 352 | 232 / 344 |
 | pbview b03fbf6 (Rust) | 148 / 228 | 188 / 284 | 132 / 356 | 132 / 284 | 132 / 228 | – | – |
 | MicroPB 0.5.2 (C++23) | 196 / 308 | 404 / 628 | 524 / 660 | 252 / 308 | 460 / 956 | – | – |
+| roo_pb 1.0.1 (C++17) | 88 / 268 | 128 / 380 | 128 / 276 | 88 / 348 | 128 / 396 | 92 / 268 | 88 / 348 |
 | our reference (C) | 44 / 140 | 76 / 160 | 68 / 160 | 68 / 160 | 68 / 160 | 20 / 140 | 76 / 160 |
 
 </details>
@@ -233,6 +246,7 @@ Cache on:
 | nanopb 0.4.9.3 (C) | 7259–7380 / 8799–9037 | 14342–14558 / 14048–14185 | 11232–11434 / 7689–7857 | 1734–1800 / 2634–2679 | 18202–18699 / 14965–15186 | 3398–3438 / 7162–7352 | 3392–3493 / 4876–4988 |
 | pbview b03fbf6 (Rust) | 1202–1212 / 10784–10819 | 2812–2910 / 9520–9555 | 1447–1521 / 5158–5212 | 657–659 / 1937–1951 | 3068–3178 / 8899–9013 | – | – |
 | MicroPB 0.5.2 (C++23) | 1870–1904 / 4702–5120 | 4805–4954 / 10200–10370 | 3515–3767 / 4973–5339 | 763–793 / 1893–1905 | 5838–6001 / 11352–11574 | – | – |
+| roo_pb 1.0.1 (C++17) | 2057–2088 / 2930–2968 | 3524–3538 / 5857–5947 | 1772–1792 / 3231–3240 | 913–966 / 1637–1681 | 3518–3602 / 7850–7898 | 1043–1067 / 2091–2124 | 1581–1602 / 2820–2879 |
 | our reference (C), timed in the same images | 883 / 2009 | 2023 / 2715 | 712 / 1955 | 352 / 1255 | 1436 / 3811 | 362 / 1431 | 571 / 1685 |
 
 Cache off:
@@ -242,6 +256,7 @@ Cache off:
 | nanopb 0.4.9.3 (C) | 9168–9431 / 13246–13312 | 19986–20096 / 21459–21484 | 14539–14743 / 11195–11312 | 2459–2569 / 3775–3840 | 23788–24463 / 21046–21127 | 4569–4608 / 10008–10028 | 5056–5110 / 7219–7253 |
 | pbview b03fbf6 (Rust) | 1375–1379 / 16918–16924 | 4089–4182 / 14180–14488 | 1879–1882 / 6919–6996 | 839–841 / 2448–2456 | 4132–4178 / 12605–12690 | – | – |
 | MicroPB 0.5.2 (C++23) | 2994–3111 / 8862–9120 | 8299–8449 / 15577–15631 | 4939–5211 / 7011–7061 | 1134–1163 / 2461–2490 | 7976–8182 / 15698–15816 | – | – |
+| roo_pb 1.0.1 (C++17) | 3199–3306 / 4391–4404 | 6225–6341 / 8898–9008 | 2934–2983 / 4453–4511 | 1394–1421 / 2296–2312 | 6384–6423 / 11197–11441 | 1536–1584 / 3006–3007 | 2331–2399 / 3974–3996 |
 | our reference (C), timed in the same images | 1486 / 3609 | 3206 / 4619 | 945 / 2954 | 562 / 2051 | 2297 / 5667 | 527 / 2404 | 806 / 2692 |
 
 The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
@@ -251,6 +266,7 @@ The stack of each call (bytes; encode / decode, then read), by stack painting, l
 | nanopb 0.4.9.3 (C) | 208 / 296 | 408 / 456 | 496 / 648 | 208 / 296 | 408 / 456 | 208 / 360 | 232 / 352 |
 | pbview b03fbf6 (Rust) | 148 / 228 | 188 / 284 | 132 / 356 | 132 / 284 | 132 / 228 | – | – |
 | MicroPB 0.5.2 (C++23) | 196 / 300 | 404 / 620 | 524 / 652 | 252 / 300 | 460 / 964 | – | – |
+| roo_pb 1.0.1 (C++17) | 88 / 268 | 128 / 380 | 128 / 276 | 88 / 348 | 128 / 396 | 92 / 268 | 88 / 348 |
 | our reference (C) | 44 / 140 | 76 / 160 | 68 / 160 | 68 / 160 | 68 / 160 | 20 / 140 | 76 / 160 |
 
 </details>
@@ -267,7 +283,8 @@ Cache on:
 | nanopb 0.4.9.3 (C) | 3549–3710 / 4315–4371 | 7184–7245 / 7157–7273 | 5747–5796 / 3964–4011 | 949–974 / 1410–1422 | 9574–9640 / 8052–8114 | 1652–1661 / 3574–3580 | 1739–1770 / 2565–2596 |
 | pbview b03fbf6 (Rust) | 635–639 / 6230–6262 | 1568–1582 / 5445–5472 | 704–707 / 2931–2940 | 339–341 / 1038–1043 | 1481–1484 / 5043–5055 | – | – |
 | MicroPB 0.5.2 (C++23) | 1034–1058 / 2279–2295 | 2583–2604 / 4892–4904 | 1822–1831 / 2340–2355 | 406–416 / 995–1000 | 2949–2994 / 5789–5797 | – | – |
-| our reference (C), timed in the same images | 461 / 1110 | 1111 / 1589 | 363 / 1025 | 164 / 646 | 613 / 2036 | 130 / 738 | 277 / 872 |
+| roo_pb 1.0.1 (C++17) | 1175–1198 / 1692–1719 | 1946–1975 / 3492–3587 | 1018–1032 / 1770–1792 | 527–544 / 902–917 | 1963–2009 / 4458–4549 | 632–679 / 1156–1172 | 861–887 / 1583–1652 |
+| our reference (C), timed in the same images | 461 / 1110 | 1111 / 1589 | 363 / 1025 | 164 / 646 | 613 / 2036–2041 | 130 / 738 | 277 / 872 |
 
 Cache off:
 
@@ -276,6 +293,7 @@ Cache off:
 | nanopb 0.4.9.3 (C) | 13288–14084 / 15916–16954 | 27342–28528 / 27010–28598 | 21441–21758 / 14685–15397 | 3387–3646 / 4880–5248 | 34509–36150 / 28775–30125 | 6090–6450 / 12680–13250 | 6782–7045 / 9238–9668 |
 | pbview b03fbf6 (Rust) | 1782–1948 / 19538–20902 | 5243–5425 / 16520–17456 | 2372–2484 / 8548–8976 | 1091–1236 / 2946–3104 | 5198–5495 / 15473–16248 | – | – |
 | MicroPB 0.5.2 (C++23) | 3902–4254 / 9824–10944 | 11221–12260 / 19078–20072 | 7103–7590 / 8836–9230 | 1725–1889 / 3524–3718 | 11730–12386 / 19720–21196 | – | – |
+| roo_pb 1.0.1 (C++17) | 4344–4875 / 5441–6134 | 8378–9522 / 11454–12558 | 4142–4742 / 5678–6296 | 2210–2407 / 3034–3218 | 8642–9505 / 14962–16188 | 2325–2566 / 3780–4099 | 3426–3696 / 5318–5828 |
 | our reference (C), timed in the same images | 1965 / 4172 | 3816 / 5000 | 1352 / 3288 | 603 / 2086 | 2591 / 6301 | 585 / 2585 | 989 / 2896 |
 
 The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
@@ -285,6 +303,7 @@ The stack of each call (bytes; encode / decode, then read), by stack painting, l
 | nanopb 0.4.9.3 (C) | 208 / 296 | 408 / 456 | 496 / 648 | 208 / 296 | 408 / 456 | 208 / 360 | 232 / 352 |
 | pbview b03fbf6 (Rust) | 148 / 228 | 188 / 284 | 132 / 348 | 132 / 276 | 132 / 228 | – | – |
 | MicroPB 0.5.2 (C++23) | 188 / 260 | 396 / 580 | 516 / 656 | 244 / 304 | 452 / 968 | – | – |
+| roo_pb 1.0.1 (C++17) | 88 / 268 | 120 / 380 | 120 / 276 | 80 / 348 | 120 / 396 | 92 / 268 | 80 / 348 |
 | our reference (C) | 44 / 140 | 76 / 160 | 68 / 160 | 68 / 160 | 68 / 160 | 20 / 140 | 76 / 160 |
 
 </details>
@@ -301,6 +320,7 @@ Cache on:
 | nanopb 0.4.9.3 (C) | 7288–7386 / 10012–10084 | 15942–15974 / 16802–16852 | 11664–11723 / 8778–8816 | 1960–1996 / 2994–3007 | 18927–19073 / 16747–16788 | 3697–3748 / 7698–7741 | 4073–4093 / 5671–5676 |
 | pbview b03fbf6 (Rust) | 1106–1107 / 13182–13323 | 3221–3238 / 11367–11456 | 1476–1488 / 5417–5471 | 621–625 / 1731–1734 | 3069–3078 / 9568–9671 | – | – |
 | MicroPB 0.5.2 (C++23) | 3602–3662 / 8186–8288 | 9268–9309 / 15007–15022 | 5066–5137 / 6235–6289 | 878–913 / 2114–2117 | 7762–7874 / 13617–13688 | – | – |
+| roo_pb 1.0.1 (C++17) | 2508–2600 / 3612–3683 | 4455–4668 / 7430–7556 | 2110–2208 / 3599–3644 | 991–1043 / 1747–1774 | 4523–4794 / 8847–8873 | 1175–1228 / 2433–2471 | 1677–1755 / 3095–3137 |
 | our reference (C), timed in the same images | 1019 / 3111 | 2138 / 3840 | 683 / 2671 | 383 / 1840 | 1479 / 5254 | 348 / 2110 | 620 / 2379 |
 
 Cache off:
@@ -310,6 +330,7 @@ Cache off:
 | nanopb 0.4.9.3 (C) | 8667–8909 / 12342–12454 | 19003–19365 / 20669–20815 | 13874–14158 / 10742–10836 | 2410–2472 / 3796 | 22731–23169 / 20637–20735 | 4374–4502 / 9506–9574 | 4790–4892 / 7023–7053 |
 | pbview b03fbf6 (Rust) | 1358–1360 / 16603–16637 | 4010–4054 / 14293–14369 | 1804–1822 / 6775–6795 | 784–792 / 2207–2209 | 3836–3864 / 12057–12093 | – | – |
 | MicroPB 0.5.2 (C++23) | 4314–4332 / 9995–10047 | 11098–11194 / 18295–18377 | 6078–6092 / 7667–7687 | 1081–1115 / 2678–2692 | 9401–9439 / 17039–17059 | – | – |
+| roo_pb 1.0.1 (C++17) | 3013–3059 / 4488–4582 | 5704–5828 / 9318–9494 | 2583–2651 / 4430–4508 | 1264–1270 / 2237–2257 | 5652–5770 / 10907–11077 | 1398–1426 / 3024–3082 | 2033–2071 / 3839–3889 |
 | our reference (C), timed in the same images | 1271 / 4004 | 2772 / 5082 | 823 / 3447 | 490 / 2395 | 1865 / 6840 | 436 / 2751 | 775 / 3035 |
 
 The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
@@ -319,6 +340,7 @@ The stack of each call (bytes; encode / decode, then read), by stack painting, l
 | nanopb 0.4.9.3 (C) | 344 / 408 | 592 / 696 | 840 / 984 | 336 / 400 | 592 / 696 | 344 / 504 | 336 / 408 |
 | pbview b03fbf6 (Rust) | 204 / 264 | 280 / 272 | 224 / 344 | 224 / 272 | 224 / 268 | – | – |
 | MicroPB 0.5.2 (C++23) | 304 / 352 | 552 / 696 | 624 / 736 | 304 / 352 | 552 / 1184 | – | – |
+| roo_pb 1.0.1 (C++17) | 132 / 300 | 168 / 428 | 160 / 292 | 120 / 364 | 168 / 420 | 120 / 308 | 120 / 372 |
 | our reference (C) | 104 / 208 | 112 / 256 | 100 / 256 | 100 / 256 | 100 / 256 | 76 / 204 | 112 / 256 |
 
 </details>
@@ -335,6 +357,7 @@ Cache on:
 | nanopb 0.4.9.3 (C) | 7248–7380 / 10291–10420 | 15818–16016 / 17194–17346 | 11608–11721 / 8954–9046 | 1975–1997 / 3027–3043 | 18889–19125 / 17109–17273 | 3703–3756 / 7976–8037 | 4045–4096 / 5822–5854 |
 | pbview b03fbf6 (Rust) | 1167–1169 / 14229–14246 | 3320–3334 / 12094–12138 | 1516–1531 / 5742–5753 | 623–626 / 1756–1765 | 3195–3215 / 10191–10216 | – | – |
 | MicroPB 0.5.2 (C++23) | 3592–3606 / 8025–8086 | 9072–9131 / 14696–14722 | 5042–5049 / 6215–6251 | 853–868 / 2083–2086 | 7758–7770 / 13706–13816 | – | – |
+| roo_pb 1.0.1 (C++17) | 2474–2493 / 3727–3764 | 4382–4456 / 7657–7752 | 2059–2077 / 3689–3733 | 958–962 / 1740–1750 | 4443–4476 / 9018–9115 | 1160–1176 / 2521–2547 | 1646–1668 / 3180–3219 |
 | our reference (C), timed in the same images | 956 / 3084 | 2142 / 3960 | 641 / 2688 | 382 / 1804 | 1481 / 5409 | 352 / 2138 | 639 / 2394 |
 
 Cache off:
@@ -344,6 +367,7 @@ Cache off:
 | nanopb 0.4.9.3 (C) | 8157 / 11691 | 17918 / 19598 | 13020 / 10149 | 2254 / 3499 | 21392 / 19525 | 4134 / 9032 | 4540 / 6636 |
 | pbview b03fbf6 (Rust) | 1303 / 16130 | 3847 / 13867 | 1723 / 6547 | 737 / 2083 | 3679 / 11643 | – | – |
 | MicroPB 0.5.2 (C++23) | 4041 / 9316 | 10365 / 16888 | 5709 / 7142 | 987 / 2441 | 8799 / 15969 | – | – |
+| roo_pb 1.0.1 (C++17) | 2828 / 4314 | 5296 / 8936 | 2405 / 4238 | 1151 / 2075 | 5240 / 10428 | 1314 / 2892 | 1898 / 3664 |
 | our reference (C), timed in the same images | 1189 / 3803 | 2657 / 4812 | 760 / 3270 | 460 / 2239 | 1755 / 6495 | 412 / 2611 | 735 / 2862 |
 
 The stack of each call (bytes; encode / decode, then read), by stack painting, less the null codec's depth for the same call:
@@ -353,6 +377,7 @@ The stack of each call (bytes; encode / decode, then read), by stack painting, l
 | nanopb 0.4.9.3 (C) | 344 / 408 | 592 / 696 | 840 / 984 | 336 / 400 | 592 / 696 | 344 / 504 | 336 / 408 |
 | pbview b03fbf6 (Rust) | 204 / 264 | 280 / 272 | 224 / 344 | 224 / 272 | 224 / 268 | – | – |
 | MicroPB 0.5.2 (C++23) | 304 / 352 | 552 / 696 | 624 / 736 | 304 / 352 | 552 / 1184 | – | – |
+| roo_pb 1.0.1 (C++17) | 132 / 300 | 168 / 428 | 160 / 292 | 120 / 364 | 168 / 420 | 120 / 308 | 120 / 372 |
 | our reference (C) | 104 / 208 | 112 / 256 | 100 / 256 | 100 / 256 | 100 / 256 | 76 / 204 | 112 / 256 |
 
 </details>
@@ -380,6 +405,7 @@ harness run on the host, under both sanitizers. How:
 | nanopb 0.4.9.3 (C) | <span class="v-note">observed</span>: 3 cases; passed: 127 cases | <span class="v-ok">passed</span>: refused | 7 messages, 8407 s in all (782,741,490 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings | [record](../../records/protobuf/host/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | <span class="v-note">observed</span>: 2 cases; passed: 117 cases (1 by a rule of its own documentation); not applicable: 6 cases; not claimed: 5 cases | <span class="v-ok">passed</span>: refused | 5 messages, 6005 s in all (2,559,446,036 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings | [record](../../records/protobuf/host/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | <span class="v-note">observed</span>: 2 cases; passed: 123 cases; not claimed: 5 cases | <span class="v-ok">passed</span>: refused | 5 messages, 6005 s in all (1,127,330,901 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings | [record](../../records/protobuf/host/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | <span class="v-ok">passed</span>: 130 cases | refused | 7 messages, 8407 s in all (1,953,339,329 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings | [record](../../records/protobuf/host/pb_roo_pb.json) |
 
 <details id="nanopb-0-4-9-3-c-host" markdown="1">
 <summary><strong>nanopb 0.4.9.3 (C)</strong>: every set, every difference, the fuzzing<strong></strong></summary>
@@ -484,6 +510,36 @@ Fuzzing (commit `15131ae`), each message's decode:
 
 </details>
 
+<details id="roo-pb-1-0-1-c-17-host" markdown="1">
+<summary><strong>roo_pb 1.0.1 (C++17)</strong>: every set, every difference, the fuzzing<strong></strong></summary>
+
+| Set | Cases | Verdicts | Refused / accepted |
+|---|---|---|---|
+| valid messages | 34 | <span class="v-ok">passed</span>: 34 cases | – |
+| what every parser must accept | 20 | <span class="v-ok">passed</span>: 20 cases | – |
+| malformed input | 70 | <span class="v-ok">passed</span>: 70 cases | 70 / 0 |
+| input past a capacity | 6 | <span class="v-ok">passed</span>: 6 cases | 6 / 0 |
+
+Every case where the result is not the reference's (0):
+
+none.
+
+Encoding: the same bytes as the reference's in 31 of 34 encodings (not judged: its documentation does not promise the same bytes). AddressSanitizer and UndefinedBehaviorSanitizer: clean. Built with Ubuntu clang version 21.1.8 (6ubuntu1), cases run at commit `d4b86fc`.
+
+Fuzzing (commit `5c39db1`), each message's decode:
+
+| Message | Seconds | Inputs | Corpus files | Coverage (libFuzzer's points) | Exit | Findings |
+|---|---|---|---|---|---|---|
+| M1 Reading | 1201 | 335,050,568 | 367 | 148 | 0 | none |
+| M2 Config | 1201 | 298,032,084 | 339 | 248 | 0 | none |
+| M3 Nested | 1201 | 186,132,910 | 355 | 207 | 0 | none |
+| M4 Choice (oneof) | 1201 | 215,665,462 | 348 | 202 | 0 | none |
+| M5 Table (map) | 1201 | 264,479,221 | 280 | 204 | 0 | none |
+| M1b Reading, proto2 | 1201 | 347,165,091 | 225 | 124 | 0 | none |
+| M2b Config, proto2 | 1201 | 306,813,993 | 303 | 199 | 0 | none |
+
+</details>
+
 The controls, builds of our reference with one fault, on the host (their names say what catches them on the boards; controls 3 and 4 run on the host only):
 
 | Control | On the host |  |
@@ -515,6 +571,7 @@ within its documentation, or our control not caught. The text says the same.
 | nanopb 0.4.9.3 (C) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/nrf5340/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/nrf5340/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/nrf5340/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | refused | [record](../../records/protobuf/nrf5340/pb_roo_pb.json) |
 | control 1: the length check removed (caught by the read check) | – | – | <span class="v-ok">caught</span>: the read check saw the marker (a read past the input) | [record](../../records/protobuf/nrf5340/pb_ctl1.json) |
 | control 2: a fifth Point written past Config's storage (caught by the guards) | – | – | <span class="v-ok">caught</span>: 2 guard words broken in the capacity set | [record](../../records/protobuf/nrf5340/pb_ctl2.json) |
 
@@ -528,6 +585,7 @@ within its documentation, or our control not caught. The text says the same.
 | nanopb 0.4.9.3 (C) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/rp2350/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/rp2350/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/rp2350/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | refused | [record](../../records/protobuf/rp2350/pb_roo_pb.json) |
 | control 1: the length check removed (caught by the read check) | – | – | <span class="v-ok">caught</span>: the read check saw the marker (a read past the input) | [record](../../records/protobuf/rp2350/pb_ctl1.json) |
 | control 2: a fifth Point written past Config's storage (caught by the guards) | – | – | <span class="v-ok">caught</span>: 2 guard words broken in the capacity set | [record](../../records/protobuf/rp2350/pb_ctl2.json) |
 
@@ -541,6 +599,7 @@ within its documentation, or our control not caught. The text says the same.
 | nanopb 0.4.9.3 (C) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32g474/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32g474/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32g474/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | refused | [record](../../records/protobuf/stm32g474/pb_roo_pb.json) |
 | control 1: the length check removed (caught by the read check) | – | – | <span class="v-ok">caught</span>: the read check saw the marker (a read past the input) | [record](../../records/protobuf/stm32g474/pb_ctl1.json) |
 | control 2: a fifth Point written past Config's storage (caught by the guards) | – | – | <span class="v-ok">caught</span>: 2 guard words broken in the capacity set | [record](../../records/protobuf/stm32g474/pb_ctl2.json) |
 
@@ -554,6 +613,7 @@ within its documentation, or our control not caught. The text says the same.
 | nanopb 0.4.9.3 (C) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32h723/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32h723/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32h723/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | refused | [record](../../records/protobuf/stm32h723/pb_roo_pb.json) |
 | control 1: the length check removed (caught by the read check) | – | – | <span class="v-ok">caught</span>: the read check saw the marker (a read past the input) | [record](../../records/protobuf/stm32h723/pb_ctl1.json) |
 | control 2: a fifth Point written past Config's storage (caught by the guards) | – | – | <span class="v-ok">caught</span>: 2 guard words broken in the capacity set | [record](../../records/protobuf/stm32h723/pb_ctl2.json) |
 
@@ -567,6 +627,7 @@ within its documentation, or our control not caught. The text says the same.
 | nanopb 0.4.9.3 (C) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32g0b1/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32g0b1/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/stm32g0b1/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | refused | [record](../../records/protobuf/stm32g0b1/pb_roo_pb.json) |
 | control 1: the length check removed (caught by the read check) | – | – | <span class="v-ok">caught</span>: the read check saw the marker (a read past the input) | [record](../../records/protobuf/stm32g0b1/pb_ctl1.json) |
 | control 2: a fifth Point written past Config's storage (caught by the guards) | – | – | <span class="v-ok">caught</span>: 2 guard words broken in the capacity set | [record](../../records/protobuf/stm32g0b1/pb_ctl2.json) |
 
@@ -580,6 +641,7 @@ within its documentation, or our control not caught. The text says the same.
 | nanopb 0.4.9.3 (C) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/samd20/pb_nanopb.json) |
 | pbview b03fbf6 (Rust) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/samd20/pb_pbview.json) |
 | MicroPB 0.5.2 (C++23) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | <span class="v-ok">passed</span>: refused | [record](../../records/protobuf/samd20/pb_micropb_cpp.json) |
+| roo_pb 1.0.1 (C++17) | the same verdicts as on the host, case for case (130 cases) | <span class="v-ok">passed</span>: no guard word broken | refused | [record](../../records/protobuf/samd20/pb_roo_pb.json) |
 | control 1: the length check removed (caught by the read check) | – | – | <span class="v-ok">caught</span>: the read check saw the marker (a read past the input) | [record](../../records/protobuf/samd20/pb_ctl1.json) |
 | control 2: a fifth Point written past Config's storage (caught by the guards) | – | – | <span class="v-ok">caught</span>: 2 guard words broken in the capacity set | [record](../../records/protobuf/samd20/pb_ctl2.json) |
 
@@ -592,6 +654,7 @@ The encoded size of each message's timed value set, in bytes (the same on every 
 | nanopb 0.4.9.3 (C) | 32 | 63 | 21 | 11 | 49 | 12 | 14 |
 | pbview b03fbf6 (Rust) | 32 | 63 | 21 | 11 | 49 | – | – |
 | MicroPB 0.5.2 (C++23) | 32 | 63 | 21 | 11 | 49 | – | – |
+| roo_pb 1.0.1 (C++17) | 32 | 63 | 21 | 11 | 49 | 12 | 14 |
 
 <!-- /table:protobuf-checks -->
 

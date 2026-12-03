@@ -384,10 +384,11 @@ def _more(lib):
 
 
 def _finding(D, f):
-    o = {k: v for k, v in f.items() if k not in ("id", "path", "configurations")}
+    o = {k: v for k, v in f.items() if k not in ("id", "path", "configurations", "in_the_comparison")}
     o["version_in_the_comparison"] = {
         lib["name"]: " ".join(x for x in (lib.get("version"), "commit " + lib["commit"]) if x)
         for lib in D["libs"] if lib["name"] in f["configurations"]}
+    o["version_in_the_comparison"].update(f.get("in_the_comparison", {}))   # a finding of another kind (its "kind")
     o["report"] = _url(f["path"], D)
     return o
 

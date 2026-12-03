@@ -76,7 +76,7 @@ RUST_SUPPORTED = {"pbview": "0x1fu"}   # as host/fuzz.sh and the step A tests (a
 HELD = os.path.join(KIND, "held")
 RUST_WS = {"pbview": os.path.join(KIND, "rust")}   # crate -> its workspace
 # per configuration: the directories of the generated code it compiles (gen/gen-all.sh's OUT), for its own gen_sha256
-GEN_DIRS = {"pb_nanopb": ["nanopb"], "pb_micropb_cpp": ["micropb_cpp"]}
+GEN_DIRS = {"pb_nanopb": ["nanopb"], "pb_micropb_cpp": ["micropb_cpp"], "pb_roo_pb": ["roo/out"]}
 # Soft float everywhere, as the C side's -mfloat-abi=soft: no image uses the FPU, and no board's start-up enables it.
 # rustc's target-cpu turns the FPU on for code generation on the eabi targets ("support is enabled by default with this
 # target-cpu"; "disable support using the -fpregs target-feature (eabi only)", rustc's platform pages for
@@ -107,6 +107,8 @@ def recipes():
     is c or c++NN; the object name's prefix says where it goes in an image and how its bytes are classed."""
     L, G = LIBS, GEN
     nanopb = [f"-I{G}/nanopb", f"-I{L}/nanopb"]
+    roo = [f"-I{G}/roo/out"] + [f"-I{L}/{d}/src" for d in ("roo_pb", "roo_io", "roo_logging", "roo_backport",
+                                                           "roo_time", "roo_threads", "roo_flags")]
     out = {
         "pb_nanopb": ([("c", f"{KIND}/adapter_nanopb.c", "adapter_nanopb", nanopb),
                        ("c", f"{G}/nanopb/vl.pb.c", "gen_nanopb_vl", nanopb),
@@ -117,6 +119,9 @@ def recipes():
                        ("c", f"{L}/nanopb/pb_encode.c", "lib_nanopb_encode", nanopb)], None),
         "pb_micropb_cpp": ([("c++23", f"{KIND}/adapter_micropb_cpp.cpp", "adapter_micropb_cpp",
                              [f"-I{G}/micropb_cpp", f"-I{L}/micropb_cpp/src"])], None),
+        "pb_roo_pb": ([("c++17", f"{KIND}/adapter_roo_pb.cpp", "adapter_roo_pb", roo),
+                       ("c++17", f"{L}/roo_pb/src/roo_pb/wire.cpp", "lib_roo_wire", roo),
+                       ("c++17", f"{L}/roo_io/src/roo_io/text/unicode.cpp", "lib_roo_unicode", roo)], None),
         "pb_ctl1": ([("c", f"{KIND}/ref_codec.c", "adapter_ctl1", ["-DREF_BROKEN=1", "-DREF_CODEC=pb_ctl1"])], None),
         "pb_ctl2": ([("c", f"{KIND}/ref_codec.c", "adapter_ctl2", ["-DREF_BROKEN=2", "-DREF_CODEC=pb_ctl2"])], None),
     }
