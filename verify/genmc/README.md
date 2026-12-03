@@ -356,6 +356,6 @@ point, every start state of a small buffer, linearisability.)
   designed; the same applies to lwrb with `LWRB_DISABLE_ATOMIC`.
 - `lwrb_peek`; larger bounds than above, such as several wraps or larger capacities.
 - The libraries without atomics (Contiki, RIOT tsrb, AndersKaloer,
-  Embedded Artistry, ece-mohammad, wizard97, ETL queue_spsc_isr):
+  Embedded Artistry, wizard97, ETL queue_spsc_isr):
   like pxq up to 1.5.0 (and pxq on Cortex-M0/M0+/M23) they rely on one core
   (volatile or interrupt locks) and need the contract model.

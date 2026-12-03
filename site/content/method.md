@@ -318,6 +318,9 @@ useful. This is how we handle it, and where it is not even:
       are in `records/stress/2026-12-02/` and
       `records/campaign/2026-12-02/`. Run counts per board change with it;
       no library has errors in a mode it claims.
+- <span id="log-2026-12-03-not-shown"></span>**2026-12-03, One more library is not
+  shown at present.** Its rows are out of the tables, the comparison and the
+  counts. No other number changes.
 - <span id="log-2026-12-02-not-shown"></span>**2026-12-02, One library is not shown at
   present.** Its rows are out of the tables, the comparison and the counts.
   No other number changes.
@@ -337,7 +340,7 @@ useful. This is how we handle it, and where it is not even:
       cores" in the comparison (13 rows before, 10 now); the others' runs
       are shown as observed. Moved out: QuantumLeaps LFRB (restricted),
       micoring SPSC mode and rt-spsc (not stated). Shown
-      as observed instead of "single-core design": ece-mohammad, Embedded
+      as observed instead of "single-core design": Embedded
       Artistry cbuf threadsafe, RIOT tsrb, FreeRTOS stream buffer and Zephyr
       ring_buf without CONFIG_SMP (not stated).
     - *No statement on concurrency.* A library whose documentation says
@@ -352,7 +355,7 @@ useful. This is how we handle it, and where it is not even:
     - *Licence.* Where the file we build names a licence other than the
       repository's LICENSE file, the file's is shown, with a note:
       Arduino SafeRingBufferN, LGPL-2.1-or-later (the repository's LICENSE
-      is MIT); ece-mohammad, MIT (its licence file is LICENCE.md).
+      is MIT).
     - *Model checking shown in full.* DNedic lockfree `spsc::RingBuf` and
       Zephyr ring_buf with CONFIG_SMP have passed GenMC since 2026-11-12
       (their block and zero-copy calls too), but the GenMC column and the

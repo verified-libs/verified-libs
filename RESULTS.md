@@ -12,7 +12,7 @@ placement range are not told apart (the ranges are on the comparison page).
 Each part below opens with a click.
 
 <details id="speed-on-six-boards" markdown="1">
-<summary><strong>Speed on six boards</strong>: 38 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 37 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 
 Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
@@ -38,7 +38,6 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | Contiki-NG ringbuf (C) | `a3c71199` | 40 / 42 · 46.6 | 33 / 32 · 38.8 | 45 / 42 · 51.9 | 33 / 27 · 28.8 | 61 / 53 · 71.9 | 60 / 51 · 64.0 |
 | diffstorm cb (C) | v1.3 · `11e05d60` | 79 / 74 · 82.1 | 56 / 56 · 62.3 | 72 / 69 · 77.9 | 53 / 67 · 57.8 | 122 / 131 · 141.4 | 114 / 128 · 131.5 |
 | DNedic lockfree spsc::RingBuf (C++) | 3.0.1 · `ae6c4df1` | 128 / 129 · 3.5 | 83 / 83 · 2.8 | 98 / 88 · 3.5 | 69 / 67 · 3.1 | 165 / 157 · 12.4 | 167 / 159 · 12.4 |
-| ece-mohammad RingBuffer (C) | `94083a63` | 93 / 90 · 3.7 | 66 / 64 · 2.9 | 81 / 80 · 3.9 | 54 / 52 · 3.1 | 111 / 109 · 12.4 | 111 / 109 · 12.4 |
 | embassy-sync Pipe (Rust) | embassy-sync 0.8.0 · `84444a19` | 221 / 217 · 6.1 | 197 / 190 · 5.4 | 190 / 174 · 6.4 | 120 / 111 · 4.4 | 271 / 252 · 13.6 | 290 / 266 · 13.9 |
 | EmbeddedArtistry cbuf basic, single-context (C) | `9733be2e` | 38 / 37 · 44.1 | 35 / 32 · 39.8 | 40 / 36 · 43.9 | 28 / 26 · 24.8 | 87 / 80 · 98.4 | 84 / 76 · 91.0 |
 | EmbeddedArtistry cbuf threadsafe (C) | `9733be2e` | 54 / 44 · 54.6 | 41 / 34 · 43.8 | 56 / 46 · 58.4 | 37 / 33 · 31.8 | 74 / 60 · 81.9 | 75 / 59 · 75.0 |
@@ -200,7 +199,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: 37 configurations; of the 35 with a verdict 33 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: 36 configurations; of the 34 with a verdict 32 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 
 2026-11-30 (commit `088f825`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
@@ -210,14 +209,14 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO.
 Method: [contract check](verify/contract/README.md).
 
-37 configurations, 6,691,305 trials. Of the 35 given a verdict, **33
+36 configurations, 6,540,136 trials. Of the 34 given a verdict, **32
 pass, 2 fail**: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread `rt_ringbuffer` without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The 33 include pxq ⚠ in all four
+variants not called interrupt-safe). The 32 include pxq ⚠ in all four
 topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
 and the Rust libraries. Per
 configuration: the contract-check column of the
@@ -419,7 +418,7 @@ The second night on all six boards added three things to the stress test.
   caught in both.
 - **Wave 4**: NuttX circbuf, Arduino RingBufferN as shipped (its maintainers
   call it not interrupt-safe; reported, not counted) and Arduino
-  SafeRingBufferN: 27 libraries and variants in all.
+  SafeRingBufferN: 26 libraries and variants in all.
 
 422 valid runs of 427: **no errors in any real library on any board**. The
 errors are where they are expected: the two variants their own projects call
@@ -480,11 +479,11 @@ library configurations' block numbers move by more than 5 %:
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
 - **Blocks:** the libraries that copy with `memcpy` (NuttX circbuf, Zephyr
-  ring_buf, RT-Thread, DNedic lockfree, ece-mohammad, TinyUSB, lwrb, the
+  ring_buf, RT-Thread, DNedic lockfree, TinyUSB, lwrb, the
   FreeRTOS stream buffer, Mbed CE, the Rust stream buffers) need 2.5–6
   cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
   M0+; the ones that copy element by element 6–130.
-- **Zero-copy (DMA):** pxq, lwrb, ece-mohammad, TinyUSB, Zephyr ring_buf,
+- **Zero-copy (DMA):** pxq, lwrb, TinyUSB, Zephyr ring_buf,
   NuttX circbuf and bbqueue have such an API. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
@@ -509,7 +508,7 @@ libraries' own documentation (2026-11-07):
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
-| lwrb, QP LFRB, ece-mohammad, micoring, diffstorm, rigtorp, polycratia, rt-spsc | yes | no; several say explicitly that two producers corrupt them |
+| lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc | yes | no; several say explicitly that two producers corrupt them |
 | AndersKaloer, Contiki-NG, Embedded Artistry | no explicit statement | – |
 
 Stress with several producers or consumers on one core

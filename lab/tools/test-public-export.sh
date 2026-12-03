@@ -312,6 +312,13 @@ ew2=$(grep -v '^#' site/embargo.txt | sed '/^$/d' | tail -n 2 | head -n 1)
 ecase "embargo: the list's last word in a public file (README.md)" README.md "$ew1" yes
 ecase "embargo: the list's word before it in a timers file (kinds/timers/README.md)" kinds/timers/README.md "$ew2" yes
 ecase "embargo: the same in a path left out (lab/drafts)" "$(git ls-files lab/drafts | grep -m1 '\.md$')" "$ew1" no
+# the wrap check's held path (site/embargo-paths.txt): in the tree once the wrap check's files are merged; until then
+# the case is skipped, and says so
+if [ -n "$(git ls-files verify/wrap/held)" ]; then
+    ecase "embargo: the same in the wrap check's held path (verify/wrap/held)" "$(git ls-files verify/wrap/held | grep -m1 '\.c$')" "$ew1" no
+else
+    echo "skip embargo: the same in the wrap check's held path (verify/wrap/held is not in this tree)"
+fi
 
 # the export writes the CRC records' commits to SAME_SOURCES_CRC: exactly the
 # commits (12 digits, sorted) the records under records/crc of the clone name,
