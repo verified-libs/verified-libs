@@ -318,6 +318,9 @@ useful. This is how we handle it, and where it is not even:
       are in `records/stress/2026-12-02/` and
       `records/campaign/2026-12-02/`. Run counts per board change with it;
       no library has errors in a mode it claims.
+- <span id="log-2026-12-03-not-shown-2"></span>**2026-12-03, A further library is not
+  shown at present.** Its rows are out of the tables, the comparison and the
+  counts. No other number changes.
 - <span id="log-2026-12-03-not-shown"></span>**2026-12-03, One more library is not
   shown at present.** Its rows are out of the tables, the comparison and the
   counts. No other number changes.

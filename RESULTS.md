@@ -12,7 +12,7 @@ placement range are not told apart (the ranges are on the comparison page).
 Each part below opens with a click.
 
 <details id="speed-on-six-boards" markdown="1">
-<summary><strong>Speed on six boards</strong>: 37 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 36 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 
 Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
@@ -63,7 +63,6 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | rt-spsc (C++) | `5454de55` | 20 / 19 · 26.1 | 21 / 17 · 25.8 | 26 / 24 · 31.9 | 30 / 31 · 28.8 | 45 / 44 · 59.4 | 47 / 46 · 54.5 |
 | RT-Thread rt_ringbuffer + interrupt lock (C) | `99428a1e` | 76 / 54 · 3.4 | 58 / 43 · 2.9 | 73 / 54 · 3.5 | 54 / 47 · 3.1 | 100 / 78 · 12.2 | 96 / 83 · 12.1 |
 | *RT-Thread rt_ringbuffer, no lock (C)* ² | `99428a1e` | 57 / 36 · 3.1 | 48 / 33 · 2.7 | 57 / 39 · 3.2 | 39 / 33 · 2.9 | 94 / 70 · 12.1 | 88 / 74 · 12.0 |
-| TinyUSB tu_fifo (C) | 0.21.0 · `dae3f9a3` | 106 / 108 · 4.0 | 82 / 85 · 3.1 | 101 / 100 · 4.0 | 63 / 65 · 3.1 | 138 / 131 · 12.4 | 138 / 134 · 12.5 |
 | wizard97 + PRIMASK macros (C++) | `5cd8410c` | 37 / 27 · 38.6 | 30 / 26 · 34.3 | 40 / 32 · 43.9 | 48 / 44 · 43.8 | 57 / 61 · 73.9 | 61 / 65 · 71.0 |
 | *wizard97 as shipped (C++)* ¹ | `5cd8410c` | 22 / 22 · 28.6 | 18 / 20 · 26.3 | 29 / 25 · 33.4 | 19 / 18 · 16.4 | 41 / 41 · 55.9 | 43 / 40 · 50.5 |
 | Zephyr ring_buf (C) | v4.5.0 · `41d10b59` | 76 / 71 · 3.1 | 64 / 62 · 2.7 | 79 / 74 · 3.1 | 42 / 40 · 2.9 | 115 / 105 · 10.5 | 115 / 107 · 10.5 |
@@ -199,7 +198,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: 36 configurations; of the 34 with a verdict 32 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: 35 configurations; of the 33 with a verdict 31 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 
 2026-11-30 (commit `088f825`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
@@ -209,14 +208,14 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO.
 Method: [contract check](verify/contract/README.md).
 
-36 configurations, 6,540,136 trials. Of the 34 given a verdict, **32
+35 configurations, 6,333,279 trials. Of the 33 given a verdict, **31
 pass, 2 fail**: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread `rt_ringbuffer` without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The 32 include pxq ⚠ in all four
+variants not called interrupt-safe). The 31 include pxq ⚠ in all four
 topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
 and the Rust libraries. Per
 configuration: the contract-check column of the
@@ -225,7 +224,7 @@ configuration: the contract-check column of the
 </details>
 
 <details id="notes-per-library" markdown="1">
-<summary><strong>Notes per library</strong> [N1] to [N9]</summary>
+<summary><strong>Notes per library</strong> [N1] to [N9] ([N6] is not in use)</summary>
 
 - **[N1]** pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main
   loop on one core). Under the C11 model that is a data race by definition, so
@@ -273,8 +272,6 @@ configuration: the contract-check column of the
   from 16 bytes up (64 bytes, flash -O2: 1.3.2 575 / 575, 1.4.0 465 / 402,
   1.4.1 566 / 564 cycles). See
   [the 2026-11-08 report](reports/2026-11-08-pxq-1.4-night-run.md).
-- **[N6]** TinyUSB: 55 valid overnight runs (2026-11-08/09), 25.6 million bytes
-  under 114 million interrupts; not in the first two campaigns.
 - **[N7]** pxq ⚠: the configurations tested here are its plain topologies
   (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask
   interrupts), which its documentation gives for one core. With the
@@ -418,7 +415,7 @@ The second night on all six boards added three things to the stress test.
   caught in both.
 - **Wave 4**: NuttX circbuf, Arduino RingBufferN as shipped (its maintainers
   call it not interrupt-safe; reported, not counted) and Arduino
-  SafeRingBufferN: 26 libraries and variants in all.
+  SafeRingBufferN: 25 libraries and variants in all.
 
 422 valid runs of 427: **no errors in any real library on any board**. The
 errors are where they are expected: the two variants their own projects call
@@ -479,11 +476,11 @@ library configurations' block numbers move by more than 5 %:
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
 - **Blocks:** the libraries that copy with `memcpy` (NuttX circbuf, Zephyr
-  ring_buf, RT-Thread, DNedic lockfree, TinyUSB, lwrb, the
+  ring_buf, RT-Thread, DNedic lockfree, lwrb, the
   FreeRTOS stream buffer, Mbed CE, the Rust stream buffers) need 2.5–6
   cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
   M0+; the ones that copy element by element 6–130.
-- **Zero-copy (DMA):** pxq, lwrb, TinyUSB, Zephyr ring_buf,
+- **Zero-copy (DMA):** pxq, lwrb, Zephyr ring_buf,
   NuttX circbuf and bbqueue have such an API. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
