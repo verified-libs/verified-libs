@@ -919,6 +919,23 @@ in the repository gives this table as tools: the same rows in the same order, an
    "configurations": [
     "diffstorm cb"
    ]
+  },
+  {
+   "id": "roo-pb-float-zero",
+   "title": "roo_pb, a float or double field of -0.0 was not written (fixed upstream)",
+   "path": "verify/findings/roo-pb-float-zero/README.md",
+   "library": "roo_pb, MIT",
+   "affected": "1.0.0 (`364fe659`)",
+   "fixed_in": "1.0.1 (`7b28c3a6`, 2026-12-01), by commit 1a8bf42",
+   "what": "a proto3 `float` or `double` field without explicit presence, set to -0.0, was left out of the encoded message, so it was read back as +0.0",
+   "found_by": "the host tests of the Protocol Buffers kind (method), judged against Python protobuf",
+   "kind": "Protocol Buffers",
+   "in_the_comparison": {
+    "roo_pb 1.0.1 (C++17)": "commit 7b28c3a6c048"
+   },
+   "configurations": [
+    "roo_pb 1.0.1 (C++17)"
+   ]
   }
  ],
  "libs": [

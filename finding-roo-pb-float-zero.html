@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Thanks to the maintainer for the fix and the release within a day.">
+<link rel="canonical" href="https://verified-libs.org/finding-roo-pb-float-zero.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Finding: roo_pb, a float or double field of -0.0 was not written (fixed upstream) - verified-libs">
+<meta property="og:description" content="Thanks to the maintainer for the fix and the release within a day.">
+<meta property="og:url" content="https://verified-libs.org/finding-roo-pb-float-zero.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Finding: roo_pb, a float or double field of -0.0 was not written (fixed upstream) - verified-libs</title><style>
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e;--ok-bg:#1d7a3a;--ok-fg:#fff;--note-bg:#f0b020;--note-fg:#1d1d1b;--bad-bg:#b3261e;--bad-fg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f;--ok-bg:#45b86a;--ok-fg:#0e0e0d;--note-bg:#f2b84b;--note-fg:#0e0e0d;--bad-bg:#f06b60;--bad-fg:#0e0e0d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
+nav{display:flex;gap:20px;align-items:baseline;padding:14px 16px;flex-wrap:wrap}
+nav .brand{font-weight:650;margin-right:auto;color:var(--fg)}nav a{color:var(--mute);text-decoration:none}
+nav a.on,nav a:hover{color:var(--acc)}main{padding:24px 16px 64px}
+h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:4px}
+a{color:var(--acc)}code{background:var(--code);padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);padding:12px;overflow-x:auto;border-radius:6px}pre code{padding:0}
+.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;white-space:nowrap}footer{max-width:1060px;margin:0 auto;padding:24px 16px;color:var(--mute);
+font-size:.85rem;border-top:1px solid var(--line)}
+form.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:1rem 0}
+form.cmp fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0;min-width:0}
+form.cmp legend{font-weight:600;padding:0 4px}form.cmp label{display:block;margin:4px 0}
+form.cmp label.w{display:grid;grid-template-columns:minmax(0,11rem) minmax(60px,1fr) 2ch;gap:8px;align-items:center}
+form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code);border:1px solid var(--line);
+border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
+form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
+form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
+table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
+form.cmp [hidden]{display:none}
+.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 6px}.tw.wide td:first-child{max-width:11rem}.tw.wide table.cmp th{min-width:3rem}table.cmp td.cap{max-width:7rem}table.cmp td.doc{max-width:10rem}
+table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
+.sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.sortb:hover,.sortb:focus-visible{color:var(--acc)}.sub{color:var(--mute);font-size:.82rem;font-weight:400}
+.tag{color:var(--mute);font-size:.82rem}.tag a{color:inherit}.warn{color:var(--bad)}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
+.v-ok,.v-note,.v-bad{display:inline-block;padding:0 6px;border-radius:9px;font-weight:650;font-size:.88em;line-height:1.5;white-space:nowrap}
+.v-ok{background:var(--ok-bg);color:var(--ok-fg)}.v-note{background:var(--note-bg);color:var(--note-fg)}.v-bad{background:var(--bad-bg);color:var(--bad-fg)}
+tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:600}
+main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
+main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
+main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
+div.kindch>span[id]{position:absolute}
+div.kindch label{font-size:1.25rem;font-weight:650}
+div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;background:var(--code);
+border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
+div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
+div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
+.onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
+</style></head>
+<body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings" class=on>Findings</a><a href="reports.html" data-nav="reports">Reports</a></nav></header>
+<main><h1 id="finding-roo_pb-a-float-or-double-field-of-00-was-not-written-fixed-upstream">Finding: roo_pb, a float or double field of -0.0 was not written (fixed upstream)</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Library</td>
+<td><a href="https://github.com/dejwk/roo_pb">roo_pb</a>, MIT</td>
+</tr>
+<tr>
+<td>Affected</td>
+<td>1.0.0 (<code>364fe659</code>)</td>
+</tr>
+<tr>
+<td>Fixed in</td>
+<td><a href="https://github.com/dejwk/roo_pb/releases/tag/1.0.1">1.0.1</a> (<code>7b28c3a6</code>, 2026-12-01), by commit <a href="https://github.com/dejwk/roo_pb/commit/1a8bf42861fb331da8eda4daabcf665818a7817f"><code>1a8bf42</code></a></td>
+</tr>
+<tr>
+<td>What</td>
+<td>a proto3 <code>float</code> or <code>double</code> field without explicit presence, set to -0.0, was left out of the encoded message, so it was read back as +0.0</td>
+</tr>
+<tr>
+<td>Found by</td>
+<td>the host tests of the Protocol Buffers kind (<a href="method-protobuf.html">method</a>), judged against Python protobuf</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="timeline">Timeline</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11-29</td>
+<td>Found by the host tests at 1.0.0.</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>Reported to the maintainer by email; 90-day notice period.</td>
+</tr>
+<tr>
+<td>2026-12-01</td>
+<td>The maintainer released 1.0.1 with the fix.</td>
+</tr>
+<tr>
+<td>2026-12-02</td>
+<td>Checked here at 1.0.1: every valid case now gives the reference's values.</td>
+</tr>
+<tr>
+<td>2026-12-03</td>
+<td>Measured at 1.0.1 on the six boards and shown in the <a href="results-protobuf.html">Protocol Buffers results</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thanks to the maintainer for the fix and the release within a day.</p>
+<h2 id="what-the-format-asks">What the format asks</h2>
+<p>Protobuf's proto3 language guide: "If a float or double value is set to +0
+it will not be serialized, but -0 is considered distinct and will be
+serialized." (<a href="https://protobuf.dev/programming-guides/proto3/">proto3 guide</a>,
+read 2026-11-29.)</p>
+<h2 id="what-100-did">What 1.0.0 did</h2>
+<p>The code that roo_pb's compiler generates writes a proto3 <code>float</code> or
+<code>double</code> field without explicit presence only if its value is not equal to</p>
+<ol>
+<li>-0.0 compares equal to 0, so it was not written, and a decoder read the
+field's default, +0.0. Explicit-presence fields (<code>optional</code>, proto2) were
+not affected.</li>
+</ol>
+<p>1.0.1 changes only the compiler (<code>compiler/roo_pbc/generate.py</code>): the
+generated condition is now <code>x != 0 || std::signbit(x)</code>, and the generated
+header includes <code>&lt;cmath&gt;</code>. The library's runtime sources are unchanged.</p>
+<h2 id="our-host-results-before-and-after">Our host results, before and after</h2>
+<p>The kind's host tests (<code>kinds/protobuf/host/cases.py</code>, 34 valid cases of
+the test messages), with roo_pb's own compiler run on the same schema, in
+the toolchain image, built with <code>-O2</code> and with AddressSanitizer +
+UndefinedBehaviorSanitizer:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>valid cases as the reference</th>
+<th>the same bytes as the reference</th>
+<th>other sets (accept 20, malformed 70, capacity 6)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0.0 (<code>364fe659</code>)</td>
+<td>30 of 34: the four cases with a -0.0 <code>float</code>, <code>double</code> or both were read back as +0.0</td>
+<td>27 of 34</td>
+<td>as the reference</td>
+</tr>
+<tr>
+<td>1.0.1 (<code>7b28c3a6</code>)</td>
+<td>34 of 34</td>
+<td>31 of 34</td>
+<td>as the reference (unchanged)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sanitizers reported nothing in either version. Of the generated files,
+only <code>vl.pb.h</code> changed (two conditions and the include).</p>
+<h2 id="on-the-boards-before-and-after">On the boards, before and after</h2>
+<p>Each board record lists the valid cases that the library did not encode
+as the reference does (<code>valid_enc</code>, judged by step A's verdicts). In roo_pb 1.0.0's records (five boards, the
+SAM D20 had not joined yet) they are cases 3, 5, 6 and 7, the four with a
+-0.0 <code>float</code>, <code>double</code> or both; in 1.0.1's (six boards) there are none.</p>
+<ul>
+<li>1.0.0's records, kept as the evidence of the finding:
+    <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/findings/roo-pb-float-zero/records-1.0.0/README.md"><code>records-1.0.0/</code></a>.</li>
+<li>1.0.1's first smoke runs on the six boards (2026-12-03, 13 runs; their
+    bundles' manifests are kept and follow later):
+    <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/findings/roo-pb-float-zero/smoke-1.0.1/README.md"><code>smoke-1.0.1/</code></a>.</li>
+<li>1.0.1's records: <code>records/protobuf/&lt;board&gt;/pb_roo_pb.json</code> and
+    <code>records/protobuf/host/pb_roo_pb.json</code>.</li>
+</ul></main>
+<footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
