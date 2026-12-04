@@ -19,6 +19,8 @@
 # G474 and G0B1 304 to 310, H723 and nRF5340 152 to 155, Pico 2 38 (written in parts), SAM D20 608 to 621.
 set -eu
 W=${W:-$HOME/vl-wt-protobuf-series}   # the series worktree (W= another one, for a board's jobs at another commit)
+# the lab's pre-flight gate (2026-12-04): run only where lab/tools/preflight-gate.sh is, so a tree without it (the public one) runs as before
+G="$(cd "$(dirname "$0")/../../.." && pwd)/lab/tools/preflight-gate.sh"; [ ! -f "$G" ] || bash "$G" "$W" "$(basename "$0")" ${NO_PREFLIGHT:+--no-preflight "$NO_PREFLIGHT"} || exit 3
 C="${C:?set C to the series commit (40 hex digits)}"
 BQ="python3 -I $HOME/vl-wt-kind-pools/lab/tools/boardqueue.py"
 OUT=$HOME/vl-wt-protobuf-runs

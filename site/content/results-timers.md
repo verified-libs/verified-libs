@@ -2,7 +2,7 @@
 
 The results of one of the kinds of library ([all kinds](kinds.md)).
 
-Whether ten software-timer libraries keep their promises when an interrupt comes at every cycle of a start or a
+Whether eight software-timer libraries keep their promises when an interrupt comes at every cycle of a start or a
 stop, on six boards; every row comes from a record. A point a library documents is judged; a point it says nothing
 about is only observed and reported, never called failing. And the flash and RAM each configuration takes on each
 board, read from its built images. The same rows by board and configuration:
@@ -63,8 +63,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz; the sweep at 1, 10 and 100 
 | MultiTimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 1522 of 151130 trials: an alarm never fired](../../records/timers-isr/400/nrf5340/adapter_multitimer.json) (outside its documentation) | – | 76 of 139 |
 | lwIP timeouts, NO_SYS (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 3194 of 300990 trials: an alarm never fired](../../records/timers-isr/400/nrf5340/adapter_lwip.json) (outside its documentation) | 97 / 37 | 83 of 180 |
 | RIOT ztimer (C) | [<span class="v-ok">passed</span>, 74450 trials](../../records/timers-isr/400/nrf5340/adapter_riot_ztimer.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 445926 trials](../../records/timers-isr/400/nrf5340/adapter_riot_ztimer.json) (outside its documentation) | 3556 / 1297 | 32 of 338 |
-| Zephyr k_timer, timeout queue DLIST (C) | [<span class="v-ok">passed</span>, 71376 trials](../../records/timers-isr/400/nrf5340/adapter_zephyr.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 435756 trials](../../records/timers-isr/400/nrf5340/adapter_zephyr.json) (outside its documentation) | 3952 / 1968 | 35 of 666 |
-| Zephyr k_timer, timeout queue MINHEAP (C) | [<span class="v-ok">passed</span>, 67376 trials](../../records/timers-isr/400/nrf5340/adapter_zephyr_minheap.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 414604 trials](../../records/timers-isr/400/nrf5340/adapter_zephyr_minheap.json) (outside its documentation) | 2210 / 946 | 35 of 695 |
 | NuttX watchdog timers (C) | [<span class="v-ok">passed</span>, 22023 trials](../../records/timers-isr/400/nrf5340/adapter_nuttx.json) (within its documentation) | [<span class="v-ok">passed</span>, 134280 trials](../../records/timers-isr/400/nrf5340/adapter_nuttx.json) (within its documentation) | 2953 / 1054 | 46 of 228 |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | [<span class="v-ok">passed</span>, 28812 trials](../../records/timers-isr/400/nrf5340/adapter_threadx.json) (within its documentation) | [<span class="v-ok">passed</span>, 170370 trials](../../records/timers-isr/400/nrf5340/adapter_threadx.json) (within its documentation) | 226 / 73 | 25 of 381 |
 | Contiki-NG ctimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 25102 of 812770 trials: an alarm never fired](../../records/timers-isr/400/nrf5340/adapter_contiki.json) (outside its documentation) | – | 138 of 700 |
@@ -90,8 +88,6 @@ On this board the sweep is at 1 pending alarm only: with the cache off its code 
 | MultiTimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 8678 of 150108 trials: an alarm never fired](../../records/timers-isr/400/rp2350/adapter_multitimer.json) (outside its documentation) | – | 74 of 139 |
 | lwIP timeouts, NO_SYS (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 11768 of 441636 trials: an alarm never fired](../../records/timers-isr/400/rp2350/adapter_lwip.json) (outside its documentation) | 1124 / 25 | 80 of 180 |
 | RIOT ztimer (C) | [<span class="v-ok">passed</span>, 131212 trials](../../records/timers-isr/400/rp2350/adapter_riot_ztimer.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 787824 trials](../../records/timers-isr/400/rp2350/adapter_riot_ztimer.json) (outside its documentation) | 8743 / 232 | 30 of 338 |
-| Zephyr k_timer, timeout queue DLIST (C) | [<span class="v-ok">passed</span>, 163466 trials](../../records/timers-isr/400/rp2350/adapter_zephyr.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 1054356 trials](../../records/timers-isr/400/rp2350/adapter_zephyr.json) (outside its documentation) | 13392 / 359 | 35 of 666 |
-| Zephyr k_timer, timeout queue MINHEAP (C) | [<span class="v-ok">passed</span>, 173536 trials](../../records/timers-isr/400/rp2350/adapter_zephyr_minheap.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 1126470 trials](../../records/timers-isr/400/rp2350/adapter_zephyr_minheap.json) (outside its documentation) | 14914 / 401 | 35 of 695 |
 | NuttX watchdog timers (C) | [<span class="v-ok">passed</span>, 43481 trials](../../records/timers-isr/400/rp2350/adapter_nuttx.json) (within its documentation) | [<span class="v-ok">passed</span>, 284532 trials](../../records/timers-isr/400/rp2350/adapter_nuttx.json) (within its documentation) | 5846 / 148 | 46 of 228 |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | [<span class="v-ok">passed</span>, 76178 trials](../../records/timers-isr/400/rp2350/adapter_threadx.json) (within its documentation) | [<span class="v-ok">passed</span>, 459720 trials](../../records/timers-isr/400/rp2350/adapter_threadx.json) (within its documentation) | 2219 / 162 | 25 of 381 |
 | Contiki-NG ctimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 25110 of 436392 trials: an alarm never fired](../../records/timers-isr/400/rp2350/adapter_contiki.json) (outside its documentation) | – | 123 of 700 |
@@ -115,8 +111,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz; the sweep at 1, 10 and 100
 | MultiTimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 1436 of 144840 trials: an alarm never fired](../../records/timers-isr/400/stm32g474/adapter_multitimer.json) (outside its documentation) | – | 71 of 134 |
 | lwIP timeouts, NO_SYS (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 3420 of 288444 trials: an alarm never fired](../../records/timers-isr/400/stm32g474/adapter_lwip.json) (outside its documentation) | 69 / 44 | 87 of 181 |
 | RIOT ztimer (C) | [<span class="v-ok">passed</span>, 74360 trials](../../records/timers-isr/400/stm32g474/adapter_riot_ztimer.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 441216 trials](../../records/timers-isr/400/stm32g474/adapter_riot_ztimer.json) (outside its documentation) | 3080 / 1652 | 31 of 338 |
-| Zephyr k_timer, timeout queue DLIST (C) | [<span class="v-ok">passed</span>, 69714 trials](../../records/timers-isr/400/stm32g474/adapter_zephyr.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 426324 trials](../../records/timers-isr/400/stm32g474/adapter_zephyr.json) (outside its documentation) | 3912 / 2268 | 35 of 668 |
-| Zephyr k_timer, timeout queue MINHEAP (C) | [<span class="v-ok">passed</span>, 64720 trials](../../records/timers-isr/400/stm32g474/adapter_zephyr_minheap.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 396648 trials](../../records/timers-isr/400/stm32g474/adapter_zephyr_minheap.json) (outside its documentation) | 1909 / 1227 | 35 of 696 |
 | NuttX watchdog timers (C) | [<span class="v-ok">passed</span>, 21524 trials](../../records/timers-isr/400/stm32g474/adapter_nuttx.json) (within its documentation) | [<span class="v-ok">passed</span>, 128622 trials](../../records/timers-isr/400/stm32g474/adapter_nuttx.json) (within its documentation) | 2631 / 1301 | 46 of 228 |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | [<span class="v-ok">passed</span>, 28406 trials](../../records/timers-isr/400/stm32g474/adapter_threadx.json) (within its documentation) | [<span class="v-ok">passed</span>, 157776 trials](../../records/timers-isr/400/stm32g474/adapter_threadx.json) (within its documentation) | 197 / 122 | 25 of 381 |
 | Contiki-NG ctimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 26242 of 727404 trials: an alarm never fired](../../records/timers-isr/400/stm32g474/adapter_contiki.json) (outside its documentation) | – | 144 of 697 |
@@ -140,8 +134,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz; the sweep at 1, 10 and 100 
 | MultiTimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 1540 of 137700 trials: an alarm never fired](../../records/timers-isr/400/stm32h723/adapter_multitimer.json) (outside its documentation) | – | 61 of 139 |
 | lwIP timeouts, NO_SYS (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 4860 of 264632 trials: an alarm never fired](../../records/timers-isr/400/stm32h723/adapter_lwip.json) (outside its documentation) | 110 / 41 | 68 of 179 |
 | RIOT ztimer (C) | [<span class="v-ok">passed</span>, 63922 trials](../../records/timers-isr/400/stm32h723/adapter_riot_ztimer.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 380892 trials](../../records/timers-isr/400/stm32h723/adapter_riot_ztimer.json) (outside its documentation) | 1434 / 683 | 24 of 325 |
-| Zephyr k_timer, timeout queue DLIST (C) | [<span class="v-ok">passed</span>, 75306 trials](../../records/timers-isr/400/stm32h723/adapter_zephyr.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 440532 trials](../../records/timers-isr/400/stm32h723/adapter_zephyr.json) (outside its documentation) | 4210 / 1100 | 27 of 630 |
-| Zephyr k_timer, timeout queue MINHEAP (C) | [<span class="v-ok">passed</span>, 74622 trials](../../records/timers-isr/400/stm32h723/adapter_zephyr_minheap.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 444996 trials](../../records/timers-isr/400/stm32h723/adapter_zephyr_minheap.json) (outside its documentation) | 2496 / 683 | 27 of 705 |
 | NuttX watchdog timers (C) | [<span class="v-ok">passed</span>, 18275 trials](../../records/timers-isr/400/stm32h723/adapter_nuttx.json) (within its documentation) | [<span class="v-ok">passed</span>, 112296 trials](../../records/timers-isr/400/stm32h723/adapter_nuttx.json) (within its documentation) | 744 / 652 | 40 of 230 |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | [<span class="v-ok">passed</span>, 33288 trials](../../records/timers-isr/400/stm32h723/adapter_threadx.json) (within its documentation) | [<span class="v-ok">passed</span>, 197208 trials](../../records/timers-isr/400/stm32h723/adapter_threadx.json) (within its documentation) | 298 / 76 | 19 of 384 |
 | Contiki-NG ctimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 11998 of 356040 trials: an alarm never fired](../../records/timers-isr/400/stm32h723/adapter_contiki.json) (outside its documentation) | – | 110 of 689 |
@@ -165,8 +157,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz; the sweep at 1, 10 and 100 
 | MultiTimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 1038 of 149424 trials: an alarm never fired](../../records/timers-isr/400/stm32g0b1/adapter_multitimer.json) (outside its documentation) | – | 94 of 167 |
 | lwIP timeouts, NO_SYS (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 3370 of 280404 trials: an alarm never fired](../../records/timers-isr/400/stm32g0b1/adapter_lwip.json) (outside its documentation) | 67 / 60 | 105 of 220 |
 | RIOT ztimer (C) | [<span class="v-ok">passed</span>, 69338 trials](../../records/timers-isr/400/stm32g0b1/adapter_riot_ztimer.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 414540 trials](../../records/timers-isr/400/stm32g0b1/adapter_riot_ztimer.json) (outside its documentation) | 2351 / 1674 | 35 of 350 |
-| Zephyr k_timer, timeout queue DLIST (C) | [<span class="v-ok">passed</span>, 74342 trials](../../records/timers-isr/400/stm32g0b1/adapter_zephyr.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 453144 trials](../../records/timers-isr/400/stm32g0b1/adapter_zephyr.json) (outside its documentation) | 4340 / 3569 | 49 of 930 |
-| Zephyr k_timer, timeout queue MINHEAP (C) | [<span class="v-ok">passed</span>, 65586 trials](../../records/timers-isr/400/stm32g0b1/adapter_zephyr_minheap.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 403980 trials](../../records/timers-isr/400/stm32g0b1/adapter_zephyr_minheap.json) (outside its documentation) | 1935 / 1605 | 48 of 1006 |
 | NuttX watchdog timers (C) | [<span class="v-ok">passed</span>, 22594 trials](../../records/timers-isr/400/stm32g0b1/adapter_nuttx.json) (within its documentation) | [<span class="v-ok">passed</span>, 138048 trials](../../records/timers-isr/400/stm32g0b1/adapter_nuttx.json) (within its documentation) | 2913 / 1896 | 62 of 305 |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | [<span class="v-ok">passed</span>, 26282 trials](../../records/timers-isr/400/stm32g0b1/adapter_threadx.json) (within its documentation) | [<span class="v-ok">passed</span>, 156252 trials](../../records/timers-isr/400/stm32g0b1/adapter_threadx.json) (within its documentation) | 157 / 131 | 31 of 489 |
 | Contiki-NG ctimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 20330 of 670788 trials: an alarm never fired](../../records/timers-isr/400/stm32g0b1/adapter_contiki.json) (outside its documentation) | – | 162 of 807 |
@@ -190,8 +180,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz; the sweep at 1, 10 an
 | MultiTimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 1077 of 142680 trials: an alarm never fired](../../records/timers-isr/400/samd20/adapter_multitimer.json) (outside its documentation) | – | 94 of 167 |
 | lwIP timeouts, NO_SYS (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 3462 of 261348 trials: an alarm never fired](../../records/timers-isr/400/samd20/adapter_lwip.json) (outside its documentation) | 60 / 53 | 105 of 220 |
 | RIOT ztimer (C) | [<span class="v-ok">passed</span>, 64208 trials](../../records/timers-isr/400/samd20/adapter_riot_ztimer.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 383868 trials](../../records/timers-isr/400/samd20/adapter_riot_ztimer.json) (outside its documentation) | 2285 / 1643 | 35 of 350 |
-| Zephyr k_timer, timeout queue DLIST (C) | [<span class="v-ok">passed</span>, 67572 trials](../../records/timers-isr/400/samd20/adapter_zephyr.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 411648 trials](../../records/timers-isr/400/samd20/adapter_zephyr.json) (outside its documentation) | 4092 / 3244 | 49 of 930 |
-| Zephyr k_timer, timeout queue MINHEAP (C) | [<span class="v-ok">passed</span>, 60420 trials](../../records/timers-isr/400/samd20/adapter_zephyr_minheap.json) (within its documentation) | [<span class="v-ok">nothing observed</span> in 371928 trials](../../records/timers-isr/400/samd20/adapter_zephyr_minheap.json) (outside its documentation) | 1780 / 1550 | 48 of 1006 |
 | NuttX watchdog timers (C) | [<span class="v-ok">passed</span>, 20949 trials](../../records/timers-isr/400/samd20/adapter_nuttx.json) (within its documentation) | [<span class="v-ok">passed</span>, 127854 trials](../../records/timers-isr/400/samd20/adapter_nuttx.json) (within its documentation) | 2704 / 1899 | 62 of 305 |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | [<span class="v-ok">passed</span>, 23694 trials](../../records/timers-isr/400/samd20/adapter_threadx.json) (within its documentation) | [<span class="v-ok">passed</span>, 140880 trials](../../records/timers-isr/400/samd20/adapter_threadx.json) (within its documentation) | 135 / 119 | 31 of 489 |
 | Contiki-NG ctimer (C) | – (its expiry runs in the main loop) | [<span class="v-note">observed</span> in 20338 of 632364 trials: an alarm never fired](../../records/timers-isr/400/samd20/adapter_contiki.json) (outside its documentation) | – | 162 of 807 |
@@ -230,18 +218,6 @@ Each point of the contract is judged where the library documents it, and otherwi
 | RIOT ztimer (C) | stop's answer | ztimer_remove: true "The timer was removed", false "The timer fired previously or is not set" | sys/include/ztimer.h:482-485 at 78acd33 | judged |
 | RIOT ztimer (C) | S1 | "the callback will be called in interrupt context" | sys/include/ztimer.h:46-48 at 78acd33 | within its documentation |
 | RIOT ztimer (C) | S2 | nothing about calling ztimer_set or ztimer_remove from an interrupt | sys/include/ztimer.h at 78acd33 (no statement) | outside its documentation |
-| Zephyr k_timer, timeout queue DLIST (C) | C2 | k_timer_start: "The timer begins counting down using the specified duration and period values" | include/zephyr/kernel.h:1999-2000 at 41d10b5 | judged |
-| Zephyr k_timer, timeout queue DLIST (C) | C2a | no bound on how late stated for k_timer | include/zephyr/kernel.h at 41d10b5 (no statement) | observed |
-| Zephyr k_timer, timeout queue DLIST (C) | C3 | nothing stated | include/zephyr/kernel.h at 41d10b5 (no statement) | observed |
-| Zephyr k_timer, timeout queue DLIST (C) | stop's answer | the stop function is invoked "if the timer is stopped while running" | include/zephyr/kernel.h:1990 at 41d10b5 | judged |
-| Zephyr k_timer, timeout queue DLIST (C) | S1 | "A timer's expiry function is executed by the system clock interrupt handler" | include/zephyr/kernel.h:1908 at 41d10b5 | within its documentation |
-| Zephyr k_timer, timeout queue DLIST (C) | S2 | k_timer_stop is @isr_ok, k_timer_start is not; S2 has both | include/zephyr/kernel.h:2028 at 41d10b5 | outside its documentation |
-| Zephyr k_timer, timeout queue MINHEAP (C) | C2 | k_timer_start: "The timer begins counting down using the specified duration and period values" | include/zephyr/kernel.h:1999-2000 at 41d10b5 | judged |
-| Zephyr k_timer, timeout queue MINHEAP (C) | C2a | no bound on how late stated for k_timer | include/zephyr/kernel.h at 41d10b5 (no statement) | observed |
-| Zephyr k_timer, timeout queue MINHEAP (C) | C3 | nothing stated | include/zephyr/kernel.h at 41d10b5 (no statement) | observed |
-| Zephyr k_timer, timeout queue MINHEAP (C) | stop's answer | the stop function is invoked "if the timer is stopped while running" | include/zephyr/kernel.h:1990 at 41d10b5 | judged |
-| Zephyr k_timer, timeout queue MINHEAP (C) | S1 | "A timer's expiry function is executed by the system clock interrupt handler" | include/zephyr/kernel.h:1908 at 41d10b5 | within its documentation |
-| Zephyr k_timer, timeout queue MINHEAP (C) | S2 | k_timer_stop is @isr_ok, k_timer_start is not; S2 has both | include/zephyr/kernel.h:2028 at 41d10b5 | outside its documentation |
 | NuttX watchdog timers (C) | C2 | wd_start: called "after the specified number of ticks has elapsed" | include/nuttx/wdog.h:151-153 at 2b5c0de | judged |
 | NuttX watchdog timers (C) | C2a | no bound on how late stated | include/nuttx/wdog.h at 2b5c0de (no statement) | observed |
 | NuttX watchdog timers (C) | C3 | nothing stated in the interface (wd_insert, internal: "sorted in increasing order of expiration absolute time") | include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172 | observed |
@@ -303,8 +279,6 @@ nRF5340 DK, built for `cortex-m33` at `-O2`; RAM per alarm from 128 alarm object
 | MultiTimer (C) | 376 | 8 | 24 | – |
 | lwIP timeouts, NO_SYS (C) | 512 | 25 | 16 | – |
 | RIOT ztimer (C) | 844 | 24 | 16 | 12 code |
-| Zephyr k_timer, timeout queue DLIST (C) | 1928 | 32 | 56 + 4 (our adapter) | named, not linked |
-| Zephyr k_timer, timeout queue MINHEAP (C) | 2072 | 40 | 52 + 4 (our adapter) | named, not linked |
 | NuttX watchdog timers (C) | 652 | 17 | 24 | – |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | 1056 | 172 | 44 | named, not linked |
 | Contiki-NG ctimer (C) | 1804 | 441 | 32 | – |
@@ -325,8 +299,6 @@ Raspberry Pi Pico 2 H, built for `cortex-m33` at `-O2`; RAM per alarm from 128 a
 | MultiTimer (C) | 376 | 8 | 24 | – |
 | lwIP timeouts, NO_SYS (C) | 512 | 25 | 16 | – |
 | RIOT ztimer (C) | 844 | 24 | 16 | 12 code |
-| Zephyr k_timer, timeout queue DLIST (C) | 1928 | 32 | 56 + 4 (our adapter) | named, not linked |
-| Zephyr k_timer, timeout queue MINHEAP (C) | 2072 | 40 | 52 + 4 (our adapter) | named, not linked |
 | NuttX watchdog timers (C) | 652 | 17 | 24 | – |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | 1056 | 172 | 44 | named, not linked |
 | Contiki-NG ctimer (C) | 1804 | 441 | 32 | – |
@@ -347,8 +319,6 @@ NUCLEO-G474RE, built for `cortex-m4` at `-O2`; RAM per alarm from 128 alarm obje
 | MultiTimer (C) | 368 | 8 | 24 | – |
 | lwIP timeouts, NO_SYS (C) | 516 | 25 | 16 | – |
 | RIOT ztimer (C) | 844 | 24 | 16 | 12 code |
-| Zephyr k_timer, timeout queue DLIST (C) | 1924 | 32 | 56 + 4 (our adapter) | named, not linked |
-| Zephyr k_timer, timeout queue MINHEAP (C) | 2068 | 40 | 52 + 4 (our adapter) | named, not linked |
 | NuttX watchdog timers (C) | 656 | 17 | 24 | – |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | 1056 | 172 | 44 | named, not linked |
 | Contiki-NG ctimer (C) | 1800 | 441 | 32 | – |
@@ -369,8 +339,6 @@ NUCLEO-H723ZG, built for `cortex-m7` at `-O2`; RAM per alarm from 128 alarm obje
 | MultiTimer (C) | 376 | 8 | 24 | – |
 | lwIP timeouts, NO_SYS (C) | 512 | 25 | 16 | – |
 | RIOT ztimer (C) | 812 | 24 | 16 | 12 code |
-| Zephyr k_timer, timeout queue DLIST (C) | 1824 | 32 | 56 + 4 (our adapter) | named, not linked |
-| Zephyr k_timer, timeout queue MINHEAP (C) | 2092 | 40 | 52 + 4 (our adapter) | named, not linked |
 | NuttX watchdog timers (C) | 664 | 17 | 24 | – |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | 1060 | 172 | 44 | named, not linked |
 | Contiki-NG ctimer (C) | 1784 | 441 | 32 | – |
@@ -391,8 +359,6 @@ NUCLEO-G0B1RE, built for `cortex-m0plus` at `-O2`; RAM per alarm from 128 alarm 
 | MultiTimer (C) | 392 | 8 | 24 | – |
 | lwIP timeouts, NO_SYS (C) | 568 | 25 | 16 | – |
 | RIOT ztimer (C) | 804 | 24 | 16 | 12 code |
-| Zephyr k_timer, timeout queue DLIST (C) | 2140 | 32 | 56 + 4 (our adapter) | named, not linked |
-| Zephyr k_timer, timeout queue MINHEAP (C) | 2304 | 40 | 52 + 4 (our adapter) | named, not linked |
 | NuttX watchdog timers (C) | 720 | 17 | 24 | – |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | 1188 | 172 | 44 | named, not linked |
 | Contiki-NG ctimer (C) | 1876 | 441 | 32 | – |
@@ -413,8 +379,6 @@ SAM D20 Xplained Pro, built for `cortex-m0plus` at `-O2`; RAM per alarm from 128
 | MultiTimer (C) | 392 | 8 | 24 | – |
 | lwIP timeouts, NO_SYS (C) | 568 | 25 | 16 | – |
 | RIOT ztimer (C) | 804 | 24 | 16 | 12 code |
-| Zephyr k_timer, timeout queue DLIST (C) | 2140 | 32 | 56 + 4 (our adapter) | named, not linked |
-| Zephyr k_timer, timeout queue MINHEAP (C) | 2304 | 40 | 52 + 4 (our adapter) | named, not linked |
 | NuttX watchdog timers (C) | 720 | 17 | 24 | – |
 | ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) | 1188 | 172 | 44 | named, not linked |
 | Contiki-NG ctimer (C) | 1876 | 441 | 32 | – |
@@ -447,8 +411,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/nrf5340/adapter_multitimer.json) | 145 | 208 | 838 | 313–333 | 380–504 | 1010–2214 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/nrf5340/adapter_lwip.json) | 172–173 | 172–173 | 172–173 | 387–417 | 387–417 | 387–417 |
 | [RIOT ztimer (C)](../../records/timers/nrf5340/adapter_riot_ztimer.json) | 402–406 | 402–406 | 402–406 | 895–927 | 895–927 | 895–927 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/nrf5340/adapter_zephyr.json) | 541–546 | 541–545 | 541–545 | 1284–1316 | 1284–1316 | 1284–1316 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/nrf5340/adapter_zephyr_minheap.json) | 585–587 | 679–681 | 820–822 | 1396–1424 | 1614–1629 | 1929–1962 |
 | [NuttX watchdog timers (C)](../../records/timers/nrf5340/adapter_nuttx.json) | 311 | 311 | 311 | 715–725 | 715–725 | 715–725 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/nrf5340/adapter_threadx.json) | 193–194 | 193–194 | 193–194 | 491–519 | 491–519 | 491–519 |
 | [Contiki-NG ctimer (C)](../../records/timers/nrf5340/adapter_contiki.json) | 200–201 | 425–426 | 2675–2676 | 498–514 | 1054–1138 | 6454–7528 |
@@ -463,8 +425,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/nrf5340/adapter_multitimer.json) | 145 | 268 | 1438 | 313–333 | 530–664 | 2510–3814 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/nrf5340/adapter_lwip.json) | 172–173 | 222–223 | 672–673 | 387–417 | 487–537 | 1387–1617 |
 | [RIOT ztimer (C)](../../records/timers/nrf5340/adapter_riot_ztimer.json) | 402–406 | 452–456 | 902–906 | 895–927 | 1005–1067 | 1995–2327 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/nrf5340/adapter_zephyr.json) | 541–546 | 421–425 | 1186–1190 | 1284–1316 | 954–1011 | 2439–2926 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/nrf5340/adapter_zephyr_minheap.json) | 585–587 | 345–346 | 345–346 | 1396–1424 | 796–820 | 796–820 |
 | [NuttX watchdog timers (C)](../../records/timers/nrf5340/adapter_nuttx.json) | 311 | 226 | 676 | 715–725 | 493–529 | 1483–1879 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/nrf5340/adapter_threadx.json) | 193–194 | 193–194 | 193–194 | 491–519 | 468–501 | 468–501 |
 | [Contiki-NG ctimer (C)](../../records/timers/nrf5340/adapter_contiki.json) | 200–201 | 425–426 | 2675–2676 | 498–514 | 1054–1138 | 6454–7528 |
@@ -479,8 +439,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/nrf5340/adapter_multitimer.json) | 151 | 322 | 2032 | 333–361 | 677–820 | 4007–5410 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/nrf5340/adapter_lwip.json) | 179–180 | 269–270 | 1169–1170 | 407–438 | 587–654 | 2387–2814 |
 | [RIOT ztimer (C)](../../records/timers/nrf5340/adapter_riot_ztimer.json) | 400–405 | 490–495 | 1390–1395 | 894–927 | 1092–1179 | 3072–3699 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/nrf5340/adapter_zephyr.json) | 337–340 | 490–493 | 2020–2023 | 764–794 | 1073–1172 | 4043–5021 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/nrf5340/adapter_zephyr_minheap.json) | 345–346 | 345–346 | 345–346 | 796–820 | 796–820 | 796–820 |
 | [NuttX watchdog timers (C)](../../records/timers/nrf5340/adapter_nuttx.json) | 183 | 273 | 1173 | 399–412 | 602–676 | 2582–3376 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/nrf5340/adapter_threadx.json) | 193–194 | 193–194 | 193–194 | 491–519 | 468–501 | 468–501 |
 | [Contiki-NG ctimer (C)](../../records/timers/nrf5340/adapter_contiki.json) | 200–201 | 425–426 | 2675–2676 | 498–514 | 1054–1138 | 6454–7528 |
@@ -495,8 +453,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/nrf5340/adapter_multitimer.json) | 26 | 26 | 26 | 82–96 | 82–96 | 82–96 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/nrf5340/adapter_lwip.json) | 117 | 117 | 117 | 278–311 | 278–311 | 278–311 |
 | [RIOT ztimer (C)](../../records/timers/nrf5340/adapter_riot_ztimer.json) | 272–277 | 395–398 | 395–398 | 656–673 | 875–894 | 875–894 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/nrf5340/adapter_zephyr.json) | 433–444 | 455–468 | 455–468 | 1077–1128 | 1119–1167 | 1119–1167 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/nrf5340/adapter_zephyr_minheap.json) | 492–494 | 793–797 | 1054–1058 | 1181–1222 | 1849–1900 | 2419–2482 |
 | [NuttX watchdog timers (C)](../../records/timers/nrf5340/adapter_nuttx.json) | 153 | 233–234 | 233–234 | 396–435 | 561–598 | 561–598 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/nrf5340/adapter_threadx.json) | 112–113 | 112–113 | 112–113 | 276–282 | 276–282 | 276–282 |
 | [Contiki-NG ctimer (C)](../../records/timers/nrf5340/adapter_contiki.json) | 81–83 | 278–282 | 1988–1992 | 225–234 | 567–744 | 3177–5334 |
@@ -510,8 +466,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/nrf5340/adapter_multitimer.json) | 26 | 60 | 375 | 82–96 | 116–191 | 431–1046 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/nrf5340/adapter_lwip.json) | 117 | 175 | 715 | 278–311 | 394–417 | 1429–1767 |
 | [RIOT ztimer (C)](../../records/timers/nrf5340/adapter_riot_ztimer.json) | 272–277 | 430–434 | 745–749 | 656–673 | 975–999 | 1830–1944 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/nrf5340/adapter_zephyr.json) | 433–444 | 228–239 | 228–239 | 1077–1128 | 520–553 | 520–553 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/nrf5340/adapter_zephyr_minheap.json) | 492–494 | 334–336 | 334–336 | 1181–1222 | 737–773 | 737–773 |
 | [NuttX watchdog timers (C)](../../records/timers/nrf5340/adapter_nuttx.json) | 153 | 91–92 | 91–92 | 396–435 | 204–233 | 204–233 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/nrf5340/adapter_threadx.json) | 112–113 | 113–114 | 113–114 | 276–282 | 254–274 | 254–274 |
 | [Contiki-NG ctimer (C)](../../records/timers/nrf5340/adapter_contiki.json) | 81–83 | 274–279 | 1984–1989 | 225–234 | 620–719 | 3860–5309 |
@@ -525,8 +479,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/nrf5340/adapter_multitimer.json) | 26 | 88 | 718 | 82–96 | 144–267 | 774–1977 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/nrf5340/adapter_lwip.json) | 117 | 223 | 1303 | 278–311 | 486–537 | 2556–3237 |
 | [RIOT ztimer (C)](../../records/timers/nrf5340/adapter_riot_ztimer.json) | 272–277 | 475–481 | 1105–1111 | 656–673 | 1139–1160 | 2857–3050 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/nrf5340/adapter_zephyr.json) | 433–444 | 220–231 | 220–231 | 1077–1128 | 515–547 | 515–547 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/nrf5340/adapter_zephyr_minheap.json) | 492–494 | 278–279 | 278–279 | 1181–1222 | 620–653 | 620–653 |
 | [NuttX watchdog timers (C)](../../records/timers/nrf5340/adapter_nuttx.json) | 153 | 91–92 | 91–92 | 396–435 | 204–233 | 204–233 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/nrf5340/adapter_threadx.json) | 112–113 | 113–114 | 113–114 | 276–282 | 254–274 | 254–274 |
 | [Contiki-NG ctimer (C)](../../records/timers/nrf5340/adapter_contiki.json) | 81–83 | 281–284 | 1991–1994 | 225–234 | 688–744 | 4558–5334 |
@@ -545,8 +497,6 @@ nRF5340 DK, application core (Cortex-M33) at 64 MHz, code in flash. Cycles per c
 | Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | N = 1, cache off | N = 10, cache off | N = 100, cache off |
 |---|---:|---:|---:|---:|---:|---:|
 | [RIOT ztimer (C)](../../records/timers/nrf5340/adapter_riot_ztimer.json) | 232–235 | 389–391 | 389–391 | 571–584 | 906–924 | 906–924 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/nrf5340/adapter_zephyr.json) | 372–377 | 372–377 | 372–377 | 858–863 | 858–863 | 858–863 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/nrf5340/adapter_zephyr_minheap.json) | 398–407 | 398–408 | 398–408 | 919–927 | 919–927 | 919–927 |
 | [NuttX watchdog timers (C)](../../records/timers/nrf5340/adapter_nuttx.json) | 266–269 | 266–269 | 266–269 | 597–634 | 597–634 | 597–634 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/nrf5340/adapter_threadx.json) | 284–286 | 284–286 | 284–286 | 752–764 | 752–764 | 752–764 |
 | [Contiki-NG ctimer (C)](../../records/timers/nrf5340/adapter_contiki.json) | 14–15 | 14–15 | 14–15 | 53–61 | 53–61 | 53–61 |
@@ -586,8 +536,6 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. C
 | [MultiTimer (C)](../../records/timers/rp2350/adapter_multitimer.json) | 99–101 | 162–163 | 792–793 | 3262–3263 | 4864–4865 | 20884–20885 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/rp2350/adapter_lwip.json) | 122–123 | 122 | 122 | 4656–4658 | 4656–4658 | 4656–4658 |
 | [RIOT ztimer (C)](../../records/timers/rp2350/adapter_riot_ztimer.json) | 280–286 | 274–275 | 274–275 | 9926–10069 | 9926–10069 | 9926–10069 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/rp2350/adapter_zephyr.json) | 389–390 | 387 | 387 | 13904–13933 | 13904–13933 | 13904–13933 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/rp2350/adapter_zephyr_minheap.json) | 433–434 | 507 | 624 | 15307–15379 | 17487–17559 | 20757–20829 |
 | [NuttX watchdog timers (C)](../../records/timers/rp2350/adapter_nuttx.json) | 222–223 | 220–221 | 220–221 | 7917–8055 | 7917–8055 | 7917–8055 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/rp2350/adapter_threadx.json) | 150–151 | 150–151 | 150–151 | 5613–5752 | 5613–5752 | 5613–5752 |
 | [Contiki-NG ctimer (C)](../../records/timers/rp2350/adapter_contiki.json) | 150 | 373–374 | 2623–2624 | 5560–5701 | 11338–11479 | 69118–69259 |
@@ -602,8 +550,6 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. C
 | [MultiTimer (C)](../../records/timers/rp2350/adapter_multitimer.json) | 99–100 | 222–223 | 1392–1393 | 3262–3263 | 6159–6160 | 33834–33835 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/rp2350/adapter_lwip.json) | 122 | 172 | 622 | 4656–4658 | 5681–5683 | 14906–14908 |
 | [RIOT ztimer (C)](../../records/timers/rp2350/adapter_riot_ztimer.json) | 274–275 | 324–325 | 774–775 | 9926–10069 | 11086–11229 | 21526–21669 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/rp2350/adapter_zephyr.json) | 387 | 320 | 1085 | 13904–13933 | 9791–9793 | 25091–25093 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/rp2350/adapter_zephyr_minheap.json) | 429 | 249 | 249 | 15307–15379 | 8438–8441 | 8438–8441 |
 | [NuttX watchdog timers (C)](../../records/timers/rp2350/adapter_nuttx.json) | 220–221 | 172–173 | 622–623 | 7917–8055 | 5156–5294 | 16811–16949 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/rp2350/adapter_threadx.json) | 150–151 | 150–151 | 150–151 | 5613–5752 | 5392–5531 | 5392–5531 |
 | [Contiki-NG ctimer (C)](../../records/timers/rp2350/adapter_contiki.json) | 148–149 | 373–374 | 2623–2624 | 5560–5701 | 11338–11479 | 69118–69259 |
@@ -618,8 +564,6 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. C
 | [MultiTimer (C)](../../records/timers/rp2350/adapter_multitimer.json) | 105–106 | 276–277 | 1986–1987 | 3564–3565 | 7497–7498 | 46827–46828 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/rp2350/adapter_lwip.json) | 129 | 219 | 1119 | 4861–4863 | 6706–6708 | 25156–25158 |
 | [RIOT ztimer (C)](../../records/timers/rp2350/adapter_riot_ztimer.json) | 274–275 | 364–365 | 1264–1265 | 9860–10068 | 11948–12156 | 32828–33036 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/rp2350/adapter_zephyr.json) | 236 | 389 | 1919 | 8021–8023 | 11081–11083 | 41681–41683 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/rp2350/adapter_zephyr_minheap.json) | 249 | 249 | 249 | 8438–8441 | 8438–8441 | 8438–8441 |
 | [NuttX watchdog timers (C)](../../records/timers/rp2350/adapter_nuttx.json) | 129–130 | 219–220 | 1119–1120 | 4163–4301 | 6494–6632 | 29804–29942 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/rp2350/adapter_threadx.json) | 150–151 | 150–151 | 150–151 | 5613–5752 | 5392–5531 | 5392–5531 |
 | [Contiki-NG ctimer (C)](../../records/timers/rp2350/adapter_contiki.json) | 148–149 | 373–374 | 2623–2624 | 5560–5701 | 11338–11479 | 69118–69259 |
@@ -634,8 +578,6 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. C
 | [MultiTimer (C)](../../records/timers/rp2350/adapter_multitimer.json) | 22 | 20 | 20 | 1027–1029 | 1027–1029 | 1027–1029 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/rp2350/adapter_lwip.json) | 87 | 84–85 | 84–85 | 3458–3531 | 3458–3531 | 3458–3531 |
 | [RIOT ztimer (C)](../../records/timers/rp2350/adapter_riot_ztimer.json) | 206–214 | 272–273 | 272 | 7445–7446 | 9727–9795 | 9727–9795 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/rp2350/adapter_zephyr.json) | 324–326 | 338–339 | 336 | 12530–12667 | 12854–12991 | 12854–12991 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/rp2350/adapter_zephyr_minheap.json) | 356–357 | 598 | 814 | 13385–13584 | 20039–20237 | 25835–26033 |
 | [NuttX watchdog timers (C)](../../records/timers/rp2350/adapter_nuttx.json) | 118–119 | 168 | 167 | 4892–4964 | 6562–6634 | 6562–6634 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/rp2350/adapter_threadx.json) | 91 | 86 | 86 | 3044–3046 | 3044–3046 | 3044–3046 |
 | [Contiki-NG ctimer (C)](../../records/timers/rp2350/adapter_contiki.json) | 69–71 | 249–250 | 1958–1959 | 2626–2828 | 7315–7521 | 46645–46851 |
@@ -649,8 +591,6 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. C
 | [MultiTimer (C)](../../records/timers/rp2350/adapter_multitimer.json) | 20 | 54 | 369 | 1027–1029 | 1917–1919 | 9927–9929 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/rp2350/adapter_lwip.json) | 84–85 | 142–143 | 682–683 | 3458–3531 | 4370–4443 | 14810–14883 |
 | [RIOT ztimer (C)](../../records/timers/rp2350/adapter_riot_ztimer.json) | 197 | 307–308 | 622 | 7445–7446 | 10752–10820 | 19977–20045 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/rp2350/adapter_zephyr.json) | 313 | 166 | 166 | 12530–12667 | 5855–5993 | 5855–5993 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/rp2350/adapter_zephyr_minheap.json) | 349 | 234–235 | 233 | 13385–13584 | 7660–7861 | 7660–7861 |
 | [NuttX watchdog timers (C)](../../records/timers/rp2350/adapter_nuttx.json) | 113 | 62 | 62 | 4892–4964 | 2303–2373 | 2303–2373 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/rp2350/adapter_threadx.json) | 86 | 87 | 87 | 3044–3046 | 2904–2906 | 2904–2906 |
 | [Contiki-NG ctimer (C)](../../records/timers/rp2350/adapter_contiki.json) | 63–64 | 245–246 | 1955–1956 | 2626–2828 | 7202–7408 | 47747–47953 |
@@ -664,8 +604,6 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. C
 | [MultiTimer (C)](../../records/timers/rp2350/adapter_multitimer.json) | 20 | 82 | 712 | 1027–1029 | 2629–2631 | 18649–18651 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/rp2350/adapter_lwip.json) | 84–85 | 190–191 | 1270–1271 | 3458–3531 | 5298–5371 | 26178–26251 |
 | [RIOT ztimer (C)](../../records/timers/rp2350/adapter_riot_ztimer.json) | 197 | 352 | 982 | 7445–7446 | 12424–12492 | 30874–30942 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/rp2350/adapter_zephyr.json) | 313 | 158 | 158 | 12530–12667 | 5844–5982 | 5844–5982 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/rp2350/adapter_zephyr_minheap.json) | 349 | 188 | 188 | 13385–13584 | 6559–6692 | 6559–6692 |
 | [NuttX watchdog timers (C)](../../records/timers/rp2350/adapter_nuttx.json) | 113 | 62 | 62 | 4892–4964 | 2303–2373 | 2303–2373 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/rp2350/adapter_threadx.json) | 86 | 87 | 87 | 3044–3046 | 2904–2906 | 2904–2906 |
 | [Contiki-NG ctimer (C)](../../records/timers/rp2350/adapter_contiki.json) | 63–64 | 250–251 | 1960–1961 | 2626–2828 | 7558–7764 | 49318–49524 |
@@ -684,8 +622,6 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz, code in flash. C
 | Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | N = 1, cache off | N = 10, cache off | N = 100, cache off |
 |---|---:|---:|---:|---:|---:|---:|
 | [RIOT ztimer (C)](../../records/timers/rp2350/adapter_riot_ztimer.json) | 165 | 276 | 276 | 6689–6831 | 10277–10348 | 10277–10348 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/rp2350/adapter_zephyr.json) | 258–259 | 258–259 | 258–259 | 9594–9879 | 9594–9879 | 9594–9879 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/rp2350/adapter_zephyr_minheap.json) | 281–282 | 280–282 | 280–282 | 10251–10455 | 10251–10455 | 10251–10455 |
 | [NuttX watchdog timers (C)](../../records/timers/rp2350/adapter_nuttx.json) | 178–179 | 178–179 | 178–179 | 6798–6937 | 6798–6937 | 6798–6937 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/rp2350/adapter_threadx.json) | 214–218 | 214–218 | 214–218 | 8600–8957 | 8600–8957 | 8600–8957 |
 | [Contiki-NG ctimer (C)](../../records/timers/rp2350/adapter_contiki.json) | 13 | 13 | 13 | 715 | 715 | 715 |
@@ -725,8 +661,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per 
 | [MultiTimer (C)](../../records/timers/stm32g474/adapter_multitimer.json) | 154–166 | 212–220 | 842–850 | 227–234 | 351–371 | 1521–1811 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g474/adapter_lwip.json) | 186–188 | 185–186 | 185–186 | 314–315 | 314–315 | 314–315 |
 | [RIOT ztimer (C)](../../records/timers/stm32g474/adapter_riot_ztimer.json) | 497–524 | 489–518 | 489–518 | 693–699 | 693–699 | 693–699 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g474/adapter_zephyr.json) | 683–697 | 605–709 | 605–709 | 988 | 988 | 988 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g474/adapter_zephyr_minheap.json) | 747–783 | 838–889 | 991–1042 | 1081–1096 | 1273–1308 | 1561–1626 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g474/adapter_nuttx.json) | 358–371 | 348–365 | 348–365 | 554–561 | 554–561 | 554–561 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g474/adapter_threadx.json) | 201–205 | 201–205 | 201–205 | 402–412 | 402–412 | 402–412 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g474/adapter_contiki.json) | 274–297 | 523–553 | 3043–3073 | 360–371 | 866–918 | 5816–6498 |
@@ -741,8 +675,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per 
 | [MultiTimer (C)](../../records/timers/stm32g474/adapter_multitimer.json) | 154–166 | 272–280 | 1442–1450 | 227–234 | 466–481 | 2671–2911 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g474/adapter_lwip.json) | 186–188 | 235–236 | 685–686 | 314–315 | 400–424 | 1165–1414 |
 | [RIOT ztimer (C)](../../records/timers/stm32g474/adapter_riot_ztimer.json) | 497–524 | 550–579 | 1090–1119 | 693–699 | 809–818 | 1799–1943 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g474/adapter_zephyr.json) | 683–697 | 414–522 | 1269–1377 | 988 | 753–781 | 2148–2311 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g474/adapter_zephyr_minheap.json) | 747–783 | 392–437 | 392–437 | 1081–1096 | 627 | 627 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g474/adapter_nuttx.json) | 358–371 | 250–259 | 790–799 | 554–561 | 421–435 | 1501–1560 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g474/adapter_threadx.json) | 201–205 | 199–203 | 199–203 | 402–412 | 387–396 | 387–396 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g474/adapter_contiki.json) | 274–297 | 523–553 | 3043–3073 | 360–371 | 866–918 | 5816–6498 |
@@ -757,8 +689,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per 
 | [MultiTimer (C)](../../records/timers/stm32g474/adapter_multitimer.json) | 163–174 | 327–335 | 2037–2045 | 248–255 | 579–590 | 3819–4010 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g474/adapter_lwip.json) | 193–196 | 282–283 | 1182–1183 | 331–336 | 484–534 | 2014–2514 |
 | [RIOT ztimer (C)](../../records/timers/stm32g474/adapter_riot_ztimer.json) | 492–523 | 592–625 | 1672–1705 | 699 | 897–924 | 2877–3174 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g474/adapter_zephyr.json) | 390–411 | 485–582 | 2195–2292 | 595–603 | 874–909 | 3664–3969 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g474/adapter_zephyr_minheap.json) | 411–439 | 392–437 | 392–437 | 627 | 627 | 627 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g474/adapter_nuttx.json) | 208–214 | 306–315 | 1386–1395 | 322–333 | 538–558 | 2698–2808 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g474/adapter_threadx.json) | 201–205 | 199–203 | 199–203 | 402–412 | 387–396 | 387–396 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g474/adapter_contiki.json) | 274–297 | 523–553 | 3043–3073 | 360–371 | 866–918 | 5816–6498 |
@@ -773,8 +703,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per 
 | [MultiTimer (C)](../../records/timers/stm32g474/adapter_multitimer.json) | 47–51 | 48–51 | 48–51 | 60–65 | 60–65 | 60–65 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g474/adapter_lwip.json) | 162–175 | 162–175 | 162–175 | 216–239 | 216–239 | 216–239 |
 | [RIOT ztimer (C)](../../records/timers/stm32g474/adapter_riot_ztimer.json) | 397–416 | 494–510 | 494–510 | 519–532 | 672–689 | 672–689 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g474/adapter_zephyr.json) | 626–646 | 665–672 | 665–672 | 824–830 | 867–873 | 867–873 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g474/adapter_zephyr_minheap.json) | 660–687 | 1043–1085 | 1334–1376 | 889–912 | 1529–1547 | 2093–2099 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g474/adapter_nuttx.json) | 237–251 | 361–386 | 361–386 | 298–313 | 427–436 | 427–436 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g474/adapter_threadx.json) | 148–165 | 148–162 | 148–162 | 204–215 | 204–215 | 204–215 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g474/adapter_contiki.json) | 156 | 384–414 | 2274–2304 | 173–190 | 591–595 | 4191–4375 |
@@ -788,8 +716,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per 
 | [MultiTimer (C)](../../records/timers/stm32g474/adapter_multitimer.json) | 47–51 | 81–91 | 396–406 | 60–65 | 130–140 | 715–860 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g474/adapter_lwip.json) | 162–175 | 234–239 | 909–914 | 216–239 | 320–339 | 1355–1419 |
 | [RIOT ztimer (C)](../../records/timers/stm32g474/adapter_riot_ztimer.json) | 397–416 | 541–562 | 946–967 | 519–532 | 757–799 | 1522–1789 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g474/adapter_zephyr.json) | 626–646 | 291–308 | 291–308 | 824–830 | 409–412 | 409–412 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g474/adapter_zephyr_minheap.json) | 660–687 | 428–456 | 428–456 | 889–912 | 574–596 | 574–596 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g474/adapter_nuttx.json) | 237–251 | 144–146 | 144–146 | 298–313 | 161–163 | 161–163 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g474/adapter_threadx.json) | 148–165 | 155 | 155 | 204–215 | 199–206 | 199–206 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g474/adapter_contiki.json) | 156 | 382–407 | 2317–2342 | 173–190 | 585–594 | 4275–4554 |
@@ -803,8 +729,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per 
 | [MultiTimer (C)](../../records/timers/stm32g474/adapter_multitimer.json) | 47–51 | 109–119 | 739–749 | 60–65 | 182–204 | 1352–1644 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g474/adapter_lwip.json) | 162–175 | 294–299 | 1644–1649 | 216–239 | 412–435 | 2482–2595 |
 | [RIOT ztimer (C)](../../records/timers/stm32g474/adapter_riot_ztimer.json) | 397–416 | 615–631 | 1425–1441 | 519–532 | 897–947 | 2427–2927 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g474/adapter_zephyr.json) | 626–646 | 285–307 | 285–307 | 824–830 | 396–404 | 396–404 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g474/adapter_zephyr_minheap.json) | 660–687 | 336–371 | 336–371 | 889–912 | 462–482 | 462–482 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g474/adapter_nuttx.json) | 237–251 | 144–146 | 144–146 | 298–313 | 161–163 | 161–163 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g474/adapter_threadx.json) | 148–165 | 155 | 155 | 204–215 | 199–206 | 199–206 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g474/adapter_contiki.json) | 156 | 388–418 | 2368–2398 | 173–190 | 614–632 | 4394–4772 |
@@ -823,8 +747,6 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz, code in flash. Cycles per 
 | Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | N = 1, cache off | N = 10, cache off | N = 100, cache off |
 |---|---:|---:|---:|---:|---:|---:|
 | [RIOT ztimer (C)](../../records/timers/stm32g474/adapter_riot_ztimer.json) | 389–395 | 552–574 | 552–574 | 430–437 | 688–700 | 688–700 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g474/adapter_zephyr.json) | 504–511 | 504–511 | 504–511 | 627–636 | 627–636 | 627–636 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g474/adapter_zephyr_minheap.json) | 563–571 | 569–571 | 569–571 | 706–721 | 706–721 | 706–721 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g474/adapter_nuttx.json) | 352–396 | 362–388 | 362–388 | 444–451 | 444–451 | 444–451 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g474/adapter_threadx.json) | 386–400 | 386–400 | 386–400 | 557–559 | 557–559 | 557–559 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g474/adapter_contiki.json) | 23–26 | 23–26 | 23–26 | 34–43 | 34–43 | 34–43 |
@@ -864,8 +786,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32h723/adapter_multitimer.json) | 93–94 | 103 | 373 | 371–440 | 320–610 | 590–3310 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32h723/adapter_lwip.json) | 125–126 | 121–128 | 121–128 | 512–588 | 498–576 | 498–576 |
 | [RIOT ztimer (C)](../../records/timers/stm32h723/adapter_riot_ztimer.json) | 276–278 | 243–253 | 243–253 | 1174–1266 | 1084–1182 | 1084–1182 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32h723/adapter_zephyr.json) | 356–360 | 353–354 | 353–354 | 1548–1644 | 1540–1638 | 1540–1638 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32h723/adapter_zephyr_minheap.json) | 405–409 | 457–468 | 535–546 | 1668–1744 | 1814–1990 | 2078–2338 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32h723/adapter_nuttx.json) | 177–178 | 172–173 | 172–173 | 750–812 | 726–778 | 726–778 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32h723/adapter_threadx.json) | 152–153 | 157 | 157 | 618–704 | 652–724 | 652–724 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32h723/adapter_contiki.json) | 128–130 | 226–237 | 1261–1272 | 546–602 | 628–1122 | 1662–7062 |
@@ -880,8 +800,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32h723/adapter_multitimer.json) | 93–94 | 128 | 623 | 371–440 | 358–636 | 854–3560 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32h723/adapter_lwip.json) | 125–126 | 146–161 | 371–611 | 512–588 | 552–706 | 778–2098 |
 | [RIOT ztimer (C)](../../records/timers/stm32h723/adapter_riot_ztimer.json) | 276–278 | 262–272 | 487–497 | 1174–1266 | 1110–1334 | 1334–2774 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32h723/adapter_zephyr.json) | 356–360 | 258–264 | 663–669 | 1548–1644 | 1068–1170 | 2440–2790 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32h723/adapter_zephyr_minheap.json) | 405–409 | 221–226 | 221–226 | 1668–1744 | 934–996 | 934–996 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32h723/adapter_nuttx.json) | 177–178 | 132 | 402 | 750–812 | 404–552 | 674–1970 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32h723/adapter_threadx.json) | 152–153 | 153–154 | 153–154 | 618–704 | 612–690 | 612–690 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32h723/adapter_contiki.json) | 128–130 | 226–237 | 1261–1272 | 546–602 | 628–1122 | 1662–7062 |
@@ -896,8 +814,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32h723/adapter_multitimer.json) | 99 | 150 | 870 | 397–450 | 380–658 | 1100–3808 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32h723/adapter_lwip.json) | 130–132 | 168–213 | 618–1113 | 538–598 | 574–832 | 1024–3696 |
 | [RIOT ztimer (C)](../../records/timers/stm32h723/adapter_riot_ztimer.json) | 267–268 | 278–293 | 728–743 | 1166–1262 | 1122–1426 | 1572–4306 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32h723/adapter_zephyr.json) | 214–233 | 291–297 | 1101–1107 | 890–1000 | 1166–1258 | 3904–4498 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32h723/adapter_zephyr_minheap.json) | 244–249 | 221–226 | 221–226 | 984–1050 | 934–996 | 934–996 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32h723/adapter_nuttx.json) | 126–127 | 159 | 699 | 426–482 | 432–686 | 972–3566 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32h723/adapter_threadx.json) | 152–153 | 153–154 | 153–154 | 618–704 | 612–690 | 612–690 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32h723/adapter_contiki.json) | 128–130 | 226–237 | 1261–1272 | 546–602 | 628–1122 | 1662–7062 |
@@ -912,8 +828,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32h723/adapter_multitimer.json) | 32 | 32 | 32 | 104–146 | 104–146 | 104–146 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32h723/adapter_lwip.json) | 116–118 | 118–120 | 118–120 | 424–518 | 451–518 | 451–518 |
 | [RIOT ztimer (C)](../../records/timers/stm32h723/adapter_riot_ztimer.json) | 241–245 | 251–261 | 251–261 | 956–1092 | 1096–1184 | 1096–1184 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32h723/adapter_zephyr.json) | 341–345 | 335–346 | 335–346 | 1436–1574 | 1425–1542 | 1425–1542 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32h723/adapter_zephyr_minheap.json) | 374–377 | 585–590 | 738–746 | 1596–1664 | 2162–2324 | 2654–2926 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32h723/adapter_nuttx.json) | 145–146 | 179–182 | 179–182 | 648–724 | 787–883 | 787–883 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32h723/adapter_threadx.json) | 111 | 111 | 111 | 388–448 | 388–448 | 388–448 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32h723/adapter_contiki.json) | 86–90 | 214–217 | 1114–1117 | 304–352 | 602–934 | 1502–6334 |
@@ -927,8 +841,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32h723/adapter_multitimer.json) | 32 | 58 | 193 | 104–146 | 156–276 | 292–1626 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32h723/adapter_lwip.json) | 116–118 | 158 | 473 | 424–518 | 509–632 | 823–2035 |
 | [RIOT ztimer (C)](../../records/timers/stm32h723/adapter_riot_ztimer.json) | 241–245 | 291–292 | 471–472 | 956–1092 | 1110–1306 | 1290–2746 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32h723/adapter_zephyr.json) | 341–345 | 196–202 | 196–202 | 1436–1574 | 776–839 | 776–839 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32h723/adapter_zephyr_minheap.json) | 374–377 | 276–279 | 276–279 | 1596–1664 | 986–1100 | 984–1100 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32h723/adapter_nuttx.json) | 145–146 | 80–81 | 80–81 | 648–724 | 292–350 | 292–350 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32h723/adapter_threadx.json) | 111 | 97 | 97 | 388–448 | 350–380 | 350–380 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32h723/adapter_contiki.json) | 86–90 | 209–211 | 1092–1094 | 304–352 | 598–878 | 1474–5380 |
@@ -942,8 +854,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32h723/adapter_multitimer.json) | 32 | 70 | 340 | 104–146 | 168–396 | 438–3096 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32h723/adapter_lwip.json) | 116–118 | 186 | 816 | 424–518 | 537–752 | 1167–3603 |
 | [RIOT ztimer (C)](../../records/timers/stm32h723/adapter_riot_ztimer.json) | 241–245 | 342–344 | 702–704 | 956–1092 | 1268–1558 | 1628–4404 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32h723/adapter_zephyr.json) | 341–345 | 197–203 | 197–203 | 1436–1574 | 776–844 | 776–844 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32h723/adapter_zephyr_minheap.json) | 374–377 | 230–232 | 230–232 | 1596–1664 | 878–960 | 878–960 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32h723/adapter_nuttx.json) | 145–146 | 80–81 | 80–81 | 648–724 | 292–350 | 292–350 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32h723/adapter_threadx.json) | 111 | 97 | 97 | 388–448 | 350–380 | 350–380 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32h723/adapter_contiki.json) | 86–90 | 206–208 | 1061–1063 | 304–352 | 564–992 | 1420–6752 |
@@ -962,8 +872,6 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz, code in flash. Cycles per c
 | Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | N = 1, cache off | N = 10, cache off | N = 100, cache off |
 |---|---:|---:|---:|---:|---:|---:|
 | [RIOT ztimer (C)](../../records/timers/stm32h723/adapter_riot_ztimer.json) | 185–190 | 246–258 | 246–258 | 814–906 | 1080–1144 | 1080–1144 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32h723/adapter_zephyr.json) | 224–232 | 224–240 | 224–240 | 930–1024 | 948–1032 | 948–1032 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32h723/adapter_zephyr_minheap.json) | 258–259 | 261–274 | 261–274 | 1082–1104 | 1080–1142 | 1080–1142 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32h723/adapter_nuttx.json) | 179–180 | 179–182 | 179–182 | 784–840 | 791–839 | 791–839 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32h723/adapter_threadx.json) | 272–274 | 272–274 | 272–274 | 1042–1144 | 1042–1144 | 1042–1144 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32h723/adapter_contiki.json) | 19 | 19 | 19 | 78–90 | 78–90 | 78–90 |
@@ -1003,8 +911,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32g0b1/adapter_multitimer.json) | 178–185 | 250–257 | 970–977 | 215–225 | 333–341 | 1413–1601 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g0b1/adapter_lwip.json) | 250–256 | 250–256 | 250–256 | 285–289 | 285–289 | 285–289 |
 | [RIOT ztimer (C)](../../records/timers/stm32g0b1/adapter_riot_ztimer.json) | 568–582 | 568–582 | 568–582 | 660–666 | 660–666 | 660–666 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g0b1/adapter_zephyr.json) | 773–776 | 773–776 | 773–776 | 903–907 | 903–907 | 903–907 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g0b1/adapter_zephyr_minheap.json) | 877–901 | 1051–1069 | 1312–1321 | 1044–1048 | 1248–1252 | 1548–1564 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g0b1/adapter_nuttx.json) | 481–499 | 481–499 | 481–499 | 570–574 | 570–574 | 570–574 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g0b1/adapter_threadx.json) | 291–297 | 293–297 | 293–297 | 332–334 | 332–334 | 332–334 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g0b1/adapter_contiki.json) | 291–298 | 552–559 | 3162–3169 | 337–343 | 742–748 | 4792–4798 |
@@ -1019,8 +925,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32g0b1/adapter_multitimer.json) | 178–185 | 327–332 | 1722–1727 | 215–225 | 446–448 | 2563–2651 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g0b1/adapter_lwip.json) | 250–256 | 300–306 | 750–756 | 285–289 | 365–369 | 1085–1089 |
 | [RIOT ztimer (C)](../../records/timers/stm32g0b1/adapter_riot_ztimer.json) | 568–582 | 628–642 | 1168–1182 | 660–666 | 750–766 | 1560–1666 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g0b1/adapter_zephyr.json) | 773–776 | 601–610 | 2041–2095 | 903–907 | 708–720 | 2463–2565 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g0b1/adapter_zephyr_minheap.json) | 877–901 | 481–493 | 481–493 | 1044–1048 | 584–590 | 584–590 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g0b1/adapter_nuttx.json) | 481–499 | 340–368 | 1150–1268 | 570–574 | 440–456 | 1700–1806 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g0b1/adapter_threadx.json) | 291–297 | 299–304 | 299–304 | 332–334 | 343 | 343 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g0b1/adapter_contiki.json) | 291–298 | 552–559 | 3162–3169 | 337–343 | 742–748 | 4792–4798 |
@@ -1035,8 +939,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32g0b1/adapter_multitimer.json) | 187–192 | 394–399 | 2464–2469 | 228–238 | 543–553 | 3693–3703 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g0b1/adapter_lwip.json) | 257–263 | 347–353 | 1247–1253 | 298–302 | 442–446 | 1882–1886 |
 | [RIOT ztimer (C)](../../records/timers/stm32g0b1/adapter_riot_ztimer.json) | 561–576 | 669–684 | 1749–1764 | 656–664 | 818–844 | 2438–2644 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g0b1/adapter_zephyr.json) | 437–446 | 728–743 | 3608–3713 | 519–523 | 870–892 | 4380–4582 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g0b1/adapter_zephyr_minheap.json) | 481–493 | 481–493 | 481–493 | 584–590 | 584–590 | 584–590 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g0b1/adapter_nuttx.json) | 254–268 | 416–451 | 2036–2251 | 307–315 | 559–585 | 3079–3285 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g0b1/adapter_threadx.json) | 291–297 | 299–304 | 299–304 | 332–334 | 343 | 343 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g0b1/adapter_contiki.json) | 291–298 | 552–559 | 3162–3169 | 337–343 | 742–748 | 4792–4798 |
@@ -1051,8 +953,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32g0b1/adapter_multitimer.json) | 46–48 | 46–48 | 46–48 | 55–57 | 55–57 | 55–57 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g0b1/adapter_lwip.json) | 194–198 | 194–198 | 194–198 | 221–229 | 221–229 | 221–229 |
 | [RIOT ztimer (C)](../../records/timers/stm32g0b1/adapter_riot_ztimer.json) | 414–420 | 569–583 | 569–583 | 475–479 | 667–669 | 667–669 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g0b1/adapter_zephyr.json) | 666–674 | 696–710 | 696–710 | 766–780 | 814–828 | 814–828 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g0b1/adapter_zephyr_minheap.json) | 737–743 | 1271–1276 | 1745–1759 | 842–850 | 1512–1518 | 2109–2115 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g0b1/adapter_nuttx.json) | 226–233 | 356–359 | 356–359 | 260–268 | 414–424 | 414–424 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g0b1/adapter_threadx.json) | 153–160 | 153–160 | 153–160 | 175–185 | 175–185 | 175–185 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g0b1/adapter_contiki.json) | 137–140 | 380–389 | 2360–2369 | 152–154 | 502–506 | 3562–3566 |
@@ -1066,8 +966,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32g0b1/adapter_multitimer.json) | 46–48 | 86–88 | 446–448 | 55–57 | 115–127 | 655–757 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g0b1/adapter_lwip.json) | 194–198 | 264–269 | 939–944 | 221–229 | 331–335 | 1366–1370 |
 | [RIOT ztimer (C)](../../records/timers/stm32g0b1/adapter_riot_ztimer.json) | 414–420 | 612–627 | 1017–1032 | 475–479 | 742–744 | 1417–1419 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g0b1/adapter_zephyr.json) | 666–674 | 327–335 | 327–335 | 766–780 | 388–392 | 388–392 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g0b1/adapter_zephyr_minheap.json) | 737–743 | 449–456 | 449–456 | 842–850 | 530–532 | 530–532 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g0b1/adapter_nuttx.json) | 226–233 | 119–121 | 119–121 | 260–268 | 134–140 | 134–140 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g0b1/adapter_threadx.json) | 153–160 | 154–155 | 154–155 | 175–185 | 178–184 | 178–184 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g0b1/adapter_contiki.json) | 137–140 | 376–384 | 2401–2409 | 152–154 | 494–508 | 3509–3703 |
@@ -1081,8 +979,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per c
 | [MultiTimer (C)](../../records/timers/stm32g0b1/adapter_multitimer.json) | 46–48 | 118–120 | 838–840 | 55–57 | 163–183 | 1243–1443 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/stm32g0b1/adapter_lwip.json) | 194–198 | 324–329 | 1674–1679 | 221–229 | 423–427 | 2493–2497 |
 | [RIOT ztimer (C)](../../records/timers/stm32g0b1/adapter_riot_ztimer.json) | 414–420 | 672–686 | 1482–1496 | 475–479 | 830–836 | 2180–2186 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g0b1/adapter_zephyr.json) | 666–674 | 315–323 | 315–323 | 766–780 | 369–375 | 369–375 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g0b1/adapter_zephyr_minheap.json) | 737–743 | 356–363 | 356–363 | 842–850 | 415 | 415 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g0b1/adapter_nuttx.json) | 226–233 | 119–121 | 119–121 | 260–268 | 134–140 | 134–140 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g0b1/adapter_threadx.json) | 153–160 | 154–155 | 154–155 | 175–185 | 178–184 | 178–184 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g0b1/adapter_contiki.json) | 137–140 | 385–393 | 2455–2463 | 152–154 | 492–524 | 3462–3854 |
@@ -1101,8 +997,6 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz, code in flash. Cycles per c
 | Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | N = 1, cache off | N = 10, cache off | N = 100, cache off |
 |---|---:|---:|---:|---:|---:|---:|
 | [RIOT ztimer (C)](../../records/timers/stm32g0b1/adapter_riot_ztimer.json) | 366–377 | 570–580 | 570–580 | 409–421 | 659–661 | 659–661 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/stm32g0b1/adapter_zephyr.json) | 592–602 | 592–602 | 592–602 | 714–716 | 714–716 | 714–716 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/stm32g0b1/adapter_zephyr_minheap.json) | 698–707 | 698–707 | 698–707 | 835–845 | 835–845 | 835–845 |
 | [NuttX watchdog timers (C)](../../records/timers/stm32g0b1/adapter_nuttx.json) | 413–426 | 413–426 | 413–426 | 482–484 | 482–484 | 482–484 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/stm32g0b1/adapter_threadx.json) | 481–489 | 481–489 | 481–489 | 564–580 | 564–580 | 564–580 |
 | [Contiki-NG ctimer (C)](../../records/timers/stm32g0b1/adapter_contiki.json) | 28–30 | 28–30 | 28–30 | 30–32 | 30–32 | 30–32 |
@@ -1142,8 +1036,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles
 | [MultiTimer (C)](../../records/timers/samd20/adapter_multitimer.json) | 174–176 | 246–248 | 966–968 | 196 | 304 | 1384 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/samd20/adapter_lwip.json) | 229–234 | 229–234 | 229–234 | 253 | 253 | 253 |
 | [RIOT ztimer (C)](../../records/timers/samd20/adapter_riot_ztimer.json) | 530–535 | 530–535 | 530–535 | 580 | 580 | 580 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/samd20/adapter_zephyr.json) | 722–726 | 722–726 | 722–726 | 797 | 797 | 797 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/samd20/adapter_zephyr_minheap.json) | 840–845 | 1008–1013 | 1257–1265 | 931 | 1125 | 1416 |
 | [NuttX watchdog timers (C)](../../records/timers/samd20/adapter_nuttx.json) | 458–462 | 458–462 | 458–462 | 503 | 503 | 503 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/samd20/adapter_threadx.json) | 258–267 | 258–267 | 258–267 | 293 | 293 | 293 |
 | [Contiki-NG ctimer (C)](../../records/timers/samd20/adapter_contiki.json) | 263–273 | 526–534 | 3136–3144 | 296 | 683 | 4553 |
@@ -1158,8 +1050,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles
 | [MultiTimer (C)](../../records/timers/samd20/adapter_multitimer.json) | 174–176 | 322–323 | 1717–1718 | 196 | 409 | 2434 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/samd20/adapter_lwip.json) | 229–234 | 280–285 | 730–735 | 253 | 328 | 1003 |
 | [RIOT ztimer (C)](../../records/timers/samd20/adapter_riot_ztimer.json) | 530–535 | 590–595 | 1130–1135 | 580 | 670 | 1480 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/samd20/adapter_zephyr.json) | 722–726 | 555–566 | 1770–1871 | 797 | 645 | 2310 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/samd20/adapter_zephyr_minheap.json) | 840–845 | 473–478 | 473–478 | 931 | 532 | 532 |
 | [NuttX watchdog timers (C)](../../records/timers/samd20/adapter_nuttx.json) | 458–462 | 336–340 | 1146–1150 | 503 | 403 | 1573 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/samd20/adapter_threadx.json) | 258–267 | 269–274 | 269–274 | 293 | 302 | 302 |
 | [Contiki-NG ctimer (C)](../../records/timers/samd20/adapter_contiki.json) | 263–273 | 526–534 | 3136–3144 | 296 | 678 | 4503 |
@@ -1174,8 +1064,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles
 | [MultiTimer (C)](../../records/timers/samd20/adapter_multitimer.json) | 182–183 | 389–390 | 2459–2460 | 207 | 504 | 3474 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/samd20/adapter_lwip.json) | 237–242 | 327–332 | 1227–1232 | 264 | 399 | 1749 |
 | [RIOT ztimer (C)](../../records/timers/samd20/adapter_riot_ztimer.json) | 526–531 | 634–639 | 1714–1719 | 579 | 741 | 2361 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/samd20/adapter_zephyr.json) | 420–424 | 664–684 | 3094–3294 | 466 | 799 | 4129 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/samd20/adapter_zephyr_minheap.json) | 473–478 | 473–478 | 473–478 | 532 | 532 | 532 |
 | [NuttX watchdog timers (C)](../../records/timers/samd20/adapter_nuttx.json) | 251–255 | 413–417 | 2033–2037 | 281 | 515 | 2855 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/samd20/adapter_threadx.json) | 258–267 | 269–274 | 269–274 | 293 | 302 | 302 |
 | [Contiki-NG ctimer (C)](../../records/timers/samd20/adapter_contiki.json) | 263–273 | 526–534 | 3136–3144 | 295 | 673 | 4453 |
@@ -1190,8 +1078,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles
 | [MultiTimer (C)](../../records/timers/samd20/adapter_multitimer.json) | 46 | 46 | 46 | 49 | 49 | 49 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/samd20/adapter_lwip.json) | 181–183 | 181–183 | 181–183 | 197 | 197 | 197 |
 | [RIOT ztimer (C)](../../records/timers/samd20/adapter_riot_ztimer.json) | 378–380 | 533–537 | 533–537 | 413 | 585 | 585 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/samd20/adapter_zephyr.json) | 598–615 | 640–654 | 640–654 | 669 | 715 | 715 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/samd20/adapter_zephyr_minheap.json) | 661–671 | 1203–1208 | 1682–1685 | 733 | 1365 | 1929 |
 | [NuttX watchdog timers (C)](../../records/timers/samd20/adapter_nuttx.json) | 204–209 | 331–338 | 331–338 | 222 | 363 | 363 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/samd20/adapter_threadx.json) | 145–151 | 145–151 | 145–151 | 158 | 158 | 158 |
 | [Contiki-NG ctimer (C)](../../records/timers/samd20/adapter_contiki.json) | 120–123 | 362–364 | 2342–2344 | 131 | 456 | 3336 |
@@ -1205,8 +1091,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles
 | [MultiTimer (C)](../../records/timers/samd20/adapter_multitimer.json) | 46 | 86 | 446 | 49 | 109 | 649 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/samd20/adapter_lwip.json) | 181–183 | 253–255 | 928–930 | 197 | 302 | 1292 |
 | [RIOT ztimer (C)](../../records/timers/samd20/adapter_riot_ztimer.json) | 378–380 | 579–583 | 984–988 | 413 | 655 | 1285 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/samd20/adapter_zephyr.json) | 598–615 | 307–317 | 307–317 | 669 | 348 | 348 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/samd20/adapter_zephyr_minheap.json) | 661–671 | 424–428 | 424–428 | 733 | 477 | 477 |
 | [NuttX watchdog timers (C)](../../records/timers/samd20/adapter_nuttx.json) | 204–209 | 110–116 | 110–116 | 222 | 121 | 121 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/samd20/adapter_threadx.json) | 145–151 | 149–151 | 149–151 | 158 | 161 | 161 |
 | [Contiki-NG ctimer (C)](../../records/timers/samd20/adapter_contiki.json) | 120–123 | 363–364 | 2388–2389 | 131 | 455 | 3380 |
@@ -1220,8 +1104,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles
 | [MultiTimer (C)](../../records/timers/samd20/adapter_multitimer.json) | 46 | 118 | 838 | 49 | 157 | 1237 |
 | [lwIP timeouts, NO_SYS (C)](../../records/timers/samd20/adapter_lwip.json) | 181–183 | 313–315 | 1663–1665 | 197 | 390 | 2370 |
 | [RIOT ztimer (C)](../../records/timers/samd20/adapter_riot_ztimer.json) | 378–380 | 636–640 | 1446–1450 | 413 | 736 | 1996 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/samd20/adapter_zephyr.json) | 598–615 | 290–301 | 290–301 | 669 | 329 | 329 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/samd20/adapter_zephyr_minheap.json) | 661–671 | 330–334 | 330–334 | 733 | 369 | 369 |
 | [NuttX watchdog timers (C)](../../records/timers/samd20/adapter_nuttx.json) | 204–209 | 110–116 | 110–116 | 222 | 121 | 121 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/samd20/adapter_threadx.json) | 145–151 | 149–151 | 149–151 | 158 | 161 | 161 |
 | [Contiki-NG ctimer (C)](../../records/timers/samd20/adapter_contiki.json) | 120–123 | 367–369 | 2437–2439 | 131 | 462 | 3432 |
@@ -1240,8 +1122,6 @@ SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz, code in flash. Cycles
 | Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | N = 1, cache off | N = 10, cache off | N = 100, cache off |
 |---|---:|---:|---:|---:|---:|---:|
 | [RIOT ztimer (C)](../../records/timers/samd20/adapter_riot_ztimer.json) | 327–332 | 527–529 | 527–529 | 352 | 573 | 573 |
-| [Zephyr k_timer, timeout queue DLIST (C)](../../records/timers/samd20/adapter_zephyr.json) | 569–577 | 569–577 | 569–577 | 634 | 634 | 634 |
-| [Zephyr k_timer, timeout queue MINHEAP (C)](../../records/timers/samd20/adapter_zephyr_minheap.json) | 672–680 | 672–680 | 672–680 | 749 | 749 | 749 |
 | [NuttX watchdog timers (C)](../../records/timers/samd20/adapter_nuttx.json) | 381–388 | 381–388 | 381–388 | 419 | 419 | 419 |
 | [ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)](../../records/timers/samd20/adapter_threadx.json) | 457–470 | 457–470 | 457–470 | 505 | 505 | 505 |
 | [Contiki-NG ctimer (C)](../../records/timers/samd20/adapter_contiki.json) | 24 | 24 | 24 | 26 | 26 | 26 |
@@ -1276,13 +1156,13 @@ Not timed: our reference with interrupts off, which is ours, not a library: its 
 
 On the host every library also ran the scenario test (random sequences of start, stop and time passing, with
 AddressSanitizer and UndefinedBehaviorSanitizer) and the concurrency check with an interrupt at every instruction.
-All ten pass every judged point there. What was observed of the points they do not document is in
+All eight pass every judged point there. What was observed of the points they do not document is in
 [`kinds/timers/README.md`](../../kinds/timers/README.md) ("The points not documented"), among it:
-- how late an alarm fires where no bound is documented: Zephyr up to 2 ticks after its due time, NuttX and
-  rtic-time up to 1, the others by the end of the first service at or after it;
+- how late an alarm fires where no bound is documented: NuttX and rtic-time up to 1 tick after its due time, the
+  others by the end of the first service at or after it;
 - the order of alarms that expire together, where none is documented: Contiki-NG newest-set first, the others in
   the order of their due times;
 - in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP and Contiki-NG lose
-  alarms in some trials; RIOT, Zephyr, embassy-time and rtic-time showed nothing.
+  alarms in some trials; RIOT, embassy-time and rtic-time showed nothing.
 
 </details>

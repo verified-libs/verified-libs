@@ -58,7 +58,7 @@ The kinds are in the order they were added.
   where it promises nothing; every point is classed from the library's
   own documentation. Virtual time: nothing here says how accurate a timer
   is.
-- **Libraries:** 9, in 10 configurations, and rows of ours (not libraries).
+- **Libraries:** 8, in 8 configurations, and rows of ours (not libraries).
 - **Boards:** 6.
 - **Results:** [results page](results-timers.md)
 - **Method:** [method page](method-timers.md)

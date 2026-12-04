@@ -105,7 +105,7 @@ def data(rdir=None, sdir=None, cdir=None):
             "configs": [{"adapter": a, "name": n, "ours": a in dict(t.OURS), "masks": a in t.MASKS} for a, n in t.LIBS + t.OURS],
             "cells": cells,
             "claims": [{"adapter": a, "point": p, "documented": d, "source": s, "class": c}
-                       for a, p, d, s, c in t.claims() if a in t.NAMES],
+                       for a, p, d, s, c in t.claims() if a in dict(t.LIBS + t.OURS)],
             "sizes": sizes(sdir),
             "ops": [{"op": o, "name": n} for o, n in t.OPS], "ns": t.CYCLE_NS, "ref_name": t.COST_REF_NAME,
             "cycles": cycles(cdir, sdir)}

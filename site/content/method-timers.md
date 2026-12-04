@@ -66,8 +66,7 @@ What that gives, at the pinned versions:
 - **C3:** no library states an order across due times, so it is observed for all.
   ThreadX documents that timers expiring at the same time run in the order they
   were activated, and that is judged.
-- **stop's answer:** judged for RIOT (`ztimer_remove`) and Zephyr (the stop
-  function); observed for NuttX, whose documentation says only "Zero (OK) is
+- **stop's answer:** judged for RIOT (`ztimer_remove`); observed for NuttX, whose documentation says only "Zero (OK) is
   returned on success". The others give no answer. embassy-time's queue has no
   way to remove an alarm, so it has no stop, and C4 does not apply to it.
 
@@ -90,12 +89,11 @@ compiled unchanged:
   With 1, 10 and 100 alarms pending, main's call and the interrupt's at the
   first, the middle and the last place.
 
-All ten libraries pass every judged point on the host. What was observed of the
+All eight libraries pass every judged point on the host. What was observed of the
 points they do not document is in the README's table "The points not
 documented", among it:
-- Zephyr's alarms fire up to 2 ticks after their due time (its code adds one
-  tick to a relative timeout), NuttX's up to 1 tick, rtic-time's up to 1 tick
-  (its `delay` adds one on purpose);
+- NuttX's alarms fire up to 1 tick after their due time, rtic-time's up to
+  1 tick (its `delay` adds one on purpose);
 - Contiki-NG fires timers that expire together newest-set first, not in the
   order of their due times;
 - in S2, where the library documents nothing about calls from an interrupt,
@@ -122,7 +120,7 @@ the same calls, the same services afterwards, the same verdict.
   pointer does not fault on a Cortex-M (address 0 is the vector table), so a
   broken list faults a step or two later than on the host.
 - **Each library's class per scenario** is the host check's (from its
-  documentation): S1 is within the documentation of RIOT, Zephyr, NuttX,
+  documentation): S1 is within the documentation of RIOT, NuttX,
   ThreadX, embassy-time (its driver's queue "protected by an appropriate mutex")
   and rtic-time; S2 is within the documentation of NuttX and ThreadX only. The
   expiry of MultiTimer, lwIP and Contiki-NG runs in the main loop, so they have
@@ -163,13 +161,13 @@ run on the boards (the results and comparison pages call it the cost per call).
       and `compiler_builtins`;
     - *static RAM:* `.data` and `.bss`, less the alarm objects;
     - *RAM per alarm:* the library's alarm objects divided by their number in the
-      image, with any storage per alarm the library keeps elsewhere (Zephyr
-      MINHEAP's heap slots); our adapter's own storage per alarm is given apart.
+      image, with any storage per alarm the library keeps elsewhere; our
+      adapter's own storage per alarm is given apart.
 - **Not counted:** the harness, the timing code, the reference beside the
   configuration, the start-up code, the C library functions the null image
   already has, and the placement padding.
 - **Counted apart, not in flash:** the kernel functions and variables a library
-  names and the test stands in for (in RIOT, Zephyr and ThreadX): a real system
+  names and the test stands in for (in RIOT and ThreadX): a real system
   has the kernel. A stub the linker leaves out is listed in the record as not
   linked.
 
@@ -204,7 +202,7 @@ include the library's calls into the test's time source: `vt_now`, `vt_set_alarm
 `vt_pend` and `vt_cancel` in [`kinds/timers/trial.h`](../../kinds/timers/trial.h).
 That code is the same in the fixed part of every image and stands where a board's
 timer driver would be. So a library that sets a compare pays for that call (our
-reference, Zephyr, RIOT, NuttX, embassy-time and rtic-time), and a library that
+reference, RIOT, NuttX, embassy-time and rtic-time), and a library that
 only polls does not (MultiTimer and lwIP). The time is still virtual: nothing here
 says how accurate a timer is.
 
@@ -226,8 +224,6 @@ so the runner's default there is 1200 s (`MAX_WAIT_BOARD` in
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | 2.2.1 (`77dcd25`) | in the main loop | 32 bits |
 | RIOT `ztimer` | LGPL-2.1 | 2026.10 (`78acd33`) | in the timer interrupt | 32 bits |
-| Zephyr `k_timer`, DLIST | Apache-2.0 | v4.5.0 (`41d10b5`) | in the system clock interrupt | 32-bit counter of our driver |
-| Zephyr `k_timer`, MINHEAP | Apache-2.0 | v4.5.0 (`41d10b5`) | the same | the same |
 | NuttX watchdog | Apache-2.0 | 13.1.0 (`2b5c0de`) | in the timer interrupt | 64 bits |
 | ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603 (`93387b0`) | in the periodic tick interrupt | 32 bits |
 | Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
@@ -236,8 +232,8 @@ so the runner's default there is 1200 s (`MAX_WAIT_BOARD` in
 
 Every library is compiled unchanged. What is ours is named on its row in the
 README: the ports and drivers on the test's time and interrupts off, the
-configuration headers of Zephyr and NuttX (built alone, not with their own build
-systems), the time driver of embassy-time (as embassy-time-driver documents one)
+configuration header of NuttX (built alone, not with its own build
+system), the time driver of embassy-time (as embassy-time-driver documents one)
 and the backend of rtic-time.
 
 ## What is not measured
@@ -257,6 +253,9 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-04-not-shown"></span>**2026-12-04, One library is not shown at
+  present.** Its rows are out of the tables, the comparison and the counts.
+  No other number changes.
 - <span id="log-2026-11-29-cost"></span>**2026-11-29, One context: the bytes and the cycles.**
     - A second series, of the cost where nothing interrupts: the flash and RAM
       each configuration adds to the board's own images, against a null image,

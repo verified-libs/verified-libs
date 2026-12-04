@@ -12,7 +12,7 @@ placement range are not told apart (the ranges are on the comparison page).
 Each part below opens with a click.
 
 <details id="speed-on-six-boards" markdown="1">
-<summary><strong>Speed on six boards</strong>: 36 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: <!-- v:speed-configurations -->36<!-- /v --> configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 
 Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
@@ -198,7 +198,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: 35 configurations; of the 33 with a verdict 31 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->35<!-- /v --> configurations; of the <!-- v:contract-verdict -->33<!-- /v --> with a verdict <!-- v:contract-pass -->31<!-- /v --> pass, <!-- v:contract-fail -->2<!-- /v --> fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 
 2026-11-30 (commit `088f825`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
@@ -208,14 +208,14 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO.
 Method: [contract check](verify/contract/README.md).
 
-35 configurations, 6,333,279 trials. Of the 33 given a verdict, **31
-pass, 2 fail**: the two that fail are the variants their own projects do
+<!-- v:contract-configurations -->35<!-- /v --> configurations, <!-- v:contract-trials -->6,333,279<!-- /v --> trials. Of the <!-- v:contract-verdict -->33<!-- /v --> given a verdict, **<!-- v:contract-pass -->31<!-- /v -->
+pass, <!-- v:contract-fail -->2<!-- /v --> fail**: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread `rt_ringbuffer` without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The 31 include pxq ⚠ in all four
+variants not called interrupt-safe). The <!-- v:contract-pass -->31<!-- /v --> include pxq ⚠ in all four
 topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
 and the Rust libraries. Per
 configuration: the contract-check column of the
@@ -425,7 +425,7 @@ The second night on all six boards added three things to the stress test.
   caught in both.
 - **Wave 4**: NuttX circbuf, Arduino RingBufferN as shipped (its maintainers
   call it not interrupt-safe; reported, not counted) and Arduino
-  SafeRingBufferN: 25 libraries and variants in all.
+  SafeRingBufferN: <!-- v:wave4-total -->25<!-- /v --> libraries and variants in all.
 
 422 valid runs of 427: **no errors in any real library on any board**. The
 errors are where they are expected: the two variants their own projects call
@@ -485,13 +485,13 @@ library configurations' block numbers move by more than 5 %:
   buffer, embassy-sync Pipe, bbqueue) need about 155–310 there, because one
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
-- **Blocks:** the libraries that copy with `memcpy` (NuttX circbuf, Zephyr
+- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->NuttX circbuf, Zephyr
   ring_buf, RT-Thread, DNedic lockfree, lwrb, the
-  FreeRTOS stream buffer, Mbed CE, the Rust stream buffers) need 2.5–6
+  FreeRTOS stream buffer, Mbed CE, the Rust stream buffers<!-- /v -->) need 2.5–6
   cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
   M0+; the ones that copy element by element 6–130.
-- **Zero-copy (DMA):** pxq, lwrb, Zephyr ring_buf,
-  NuttX circbuf and bbqueue have such an API. Its cost is fixed per transfer,
+- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, Zephyr ring_buf,
+  NuttX circbuf and bbqueue<!-- /v --> have such an API. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The
@@ -515,7 +515,7 @@ libraries' own documentation (2026-11-07):
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
-| lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc | yes | no; several say explicitly that two producers corrupt them |
+| <!-- v:spsc-only -->lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
 | AndersKaloer, Contiki-NG, Embedded Artistry | no explicit statement | – |
 
 Stress with several producers or consumers on one core

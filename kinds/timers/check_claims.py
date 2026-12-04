@@ -25,9 +25,10 @@ contract = open(os.path.join(HERE, "contract.c")).read()
 S = {a: (s1, s2) for a, s1, s2 in re.findall(r"\{ &(adapter_\w+), (\w+), (\w+) \}", contract)}
 CLS = {"WITHIN": "within its documentation", "OUTSIDE": "outside its documentation", "NA": "not applicable"}
 
-rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(HERE, "claims.tsv")) if l.strip() and not l.startswith("#")]
+rows = [l.rstrip("\n").split("\t") for f in ("claims.tsv", "held/claims.tsv") if os.path.exists(os.path.join(HERE, f))
+        for l in open(os.path.join(HERE, f)) if l.strip() and not l.startswith("#")]   # the held rows beside, when there
 seen = set()
-for adapter, point, documented, source, cls in rows[1:]:
+for adapter, point, documented, source, cls in (r for r in rows if r[0] != "adapter"):   # each file's column header aside
     if adapter not in ADAPTERS:
         fails.append(f"{adapter}: not an adapter of the tests")
         continue

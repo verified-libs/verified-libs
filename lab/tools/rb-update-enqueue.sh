@@ -9,6 +9,8 @@
 # Output ~/lab-runs/rbupd/<board>/b<N>[-smoke]/.
 set -eu
 W=${W:-$HOME/vl-wt-rb-series}
+# the lab's pre-flight gate (2026-12-04): run only where lab/tools/preflight-gate.sh is, so a tree without it (the public one) runs as before
+G="$(dirname "$0")/preflight-gate.sh"; [ ! -f "$G" ] || bash "$G" "$W" "$(basename "$0")" ${NO_PREFLIGHT:+--no-preflight "$NO_PREFLIGHT"} || exit 3
 C=$(git -C "$W" rev-parse HEAD)
 [ -z "$(git -C "$W" status --porcelain)" ] || { echo "$W is not clean"; exit 2; }
 BQ="python3 -I $HOME/vl-wt-kind-pools/lab/tools/boardqueue.py"

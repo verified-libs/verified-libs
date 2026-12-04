@@ -66,6 +66,39 @@ def expected(res, n):
     return out
 
 
+def config_pins(kind_dir):
+    """{configuration: {"libs": {library: commit}, "cargo_lock": sha256 or None}} at this tree: each configuration's
+    libraries' pins (configs.txt's third column; libs.lock, held/libs.lock) and, for a Rust one, its workspace's
+    Cargo.lock (rust/, held/rust/); the controls have none. lab/tools/preflight.py (check 4b) computes the same."""
+    import hashlib
+    locks = {}
+    for f in ("libs.lock", "held/libs.lock"):
+        p = os.path.join(kind_dir, f)
+        if os.path.exists(p):
+            for ln in open(p):
+                fl = ln.split("#")[0].split()
+                if len(fl) >= 3:
+                    locks[fl[0]] = fl[2]
+    out = {}
+    for f, ws in (("configs.txt", "rust"), ("held/configs.txt", "held/rust")):
+        p = os.path.join(kind_dir, f)
+        if not os.path.exists(p):
+            continue
+        for ln in open(p):
+            fl = ln.split("#")[0].split(None, 3)
+            if len(fl) < 3 or fl[1] == "control":
+                continue
+            libs = {} if fl[2] == "-" else {x: locks.get(x) for x in fl[2].split(",")}
+            cl = None
+            if fl[1] == "rust":
+                cp = os.path.join(kind_dir, ws, "Cargo.lock")
+                if fl[0] == "pb_pbview" or not os.path.exists(cp):
+                    cp = os.path.join(kind_dir, "rust", "Cargo.lock")
+                cl = hashlib.sha256(open(cp, "rb").read()).hexdigest() if os.path.exists(cp) else None
+            out[fl[0]] = {"libs": libs, "cargo_lock": cl}
+    return out
+
+
 def main():
     os.makedirs(f"{OUT}/obj", exist_ok=True)
     sh(["python3", "-I", f"{HERE}/vectors.py", os.path.join(GEN, "py"), f"{OUT}/vectors.c"])
@@ -153,6 +186,16 @@ def main():
     if held:
         with open(f"{OUT}/held-expected-sets.json", "w") as fh:
             json.dump({"configs": {k: v for k, v in exp["configs"].items() if k in held}}, fh, indent=1)
+    # the pins its verdicts were made at, beside each file (committed as bench/expected-sets.pins.json and
+    # held/expected-sets.pins.json; not test sources: lab/tools/preflight.py check 4b compares them with the tree's)
+    pins = config_pins(KIND)
+    with open(f"{OUT}/expected-sets.pins.json", "w") as fh:
+        json.dump({k: v for k, v in sorted(pins.items()) if k in exp["configs"] and k not in held}, fh, indent=1)
+        fh.write("\n")
+    if held:
+        with open(f"{OUT}/held-expected-sets.pins.json", "w") as fh:
+            json.dump({k: v for k, v in sorted(pins.items()) if k in exp["configs"] and k in held}, fh, indent=1)
+            fh.write("\n")
     print(f"hostrun: {len(rec) - bad} of {len(rec)} configurations as step A")
     sys.exit(1 if bad else 0)
 

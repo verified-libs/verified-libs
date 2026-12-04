@@ -216,10 +216,14 @@ def compare_sizes(sdir, label):
             continue
         check(zb["preview"] == (not inside), f"{label}{f}: preview {zb['preview']} as its directory")
         check((zb["record"] is None) == (not inside), f"{label}{f}: a record link only for a record")
-        want_rows = dict(r["rows"], adapter_ref=r["reference"])
-        check(set(zb["rows"]) == set(want_rows), f"{label}{f}: the rows of the data are the record's")
+        # a sizes record holds every configuration's row; the shown ones only are in the data and on the page
+        want_rows = {a: z for a, z in dict(r["rows"], adapter_ref=r["reference"]).items() if a in t.SIZE_ROWS}
+        check(set(zb["rows"]) == set(want_rows), f"{label}{f}: the rows of the data are the record's shown ones")
         fold = sizes_part[sizes_part.index(f'<details id="{t.slug(b)}-bytes"'):]
         fold = fold[:fold.index("</details>")]
+        for a, name in t.ALL_LIBS:
+            if a not in t.SIZE_ROWS:
+                check(f"| {name} |" not in fold, f"{label}{f} {a}: a configuration not shown has no row")
         check(("*PREVIEW" in fold) == (not inside), f"{label}{f}: the page says preview where it is one")
         for a, z in want_rows.items():
             want = size_texts(z)

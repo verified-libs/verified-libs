@@ -1,0 +1,26 @@
+# verified-libs toolchain 2026-12-02: the 2026-11-29 image plus 32-bit x86 host builds (i386), for tests that need a
+# 32-bit size_t and pointer on the host (a 2^32 index wrap in reach, 64-bit atomics on a 32-bit target). Nothing of the
+# 2026-11-29 image changes: the compilers, Rust and the Cortex-M tools are the same bytes.
+#   - gcc-multilib, g++-multilib (Ubuntu, from the base image's own snapshot): gcc/g++ -m32, with what they pull in
+#     (gcc-15-multilib, g++-15-multilib, libc6-dev-i386, lib32gcc-15-dev, lib32stdc++-15-dev, lib32asan8, lib32ubsan1),
+#     so -m32 builds run with ASan and UBSan as well
+#   - Rust: the i686-unknown-linux-gnu standard library for the image's rustc 1.99.1 (rustup checks it against the
+#     channel's manifest); cargo --target i686-unknown-linux-gnu links with the image's cc (gcc -m32)
+# No build context is needed:
+#   podman build -t verified-libs/toolchain:2026-12-02 -f Containerfile EMPTY_DIR
+FROM localhost/verified-libs/toolchain:2026-11-29
+
+ARG UBUNTU_SNAPSHOT=20261105T000000Z
+ARG RUST_STABLE=1.99.1
+
+RUN apt-get -o APT::Snapshot="${UBUNTU_SNAPSHOT}" update \
+ && apt-get -o APT::Snapshot="${UBUNTU_SNAPSHOT}" install -y --no-install-recommends gcc-multilib g++-multilib \
+ && rm -rf /var/lib/apt/lists/* \
+ && rustup target add --toolchain "${RUST_STABLE}" i686-unknown-linux-gnu \
+ && chmod -R a+rwX /opt/rustup /opt/cargo \
+ && SYSROOT="$(rustc +${RUST_STABLE} --print sysroot)" \
+ && jq --arg ml "$(dpkg-query -W -f '${Version}' gcc-multilib)" \
+       --arg t "$(ls "$SYSROOT/lib/rustlib" | grep -E '^(thumb|i686)' | tr '\n' ' ')" \
+       '. + {gcc_multilib: $ml, rust_targets: $t, added_2026_12_02: "gcc-multilib, g++-multilib (i386: gcc/g++ -m32, lib32asan8, lib32ubsan1); rust-std i686-unknown-linux-gnu"}' \
+      /etc/verified-libs/toolchain.json > /tmp/t.json && mv /tmp/t.json /etc/verified-libs/toolchain.json \
+ && cat /etc/verified-libs/toolchain.json

@@ -13,6 +13,8 @@
 # boards, N = 1 only on the Pico 2; a rate run on each of the five first: xR).
 set -eu
 W=$HOME/vl-wt-timers-series
+# the lab's pre-flight gate (2026-12-04): run only where lab/tools/preflight-gate.sh is, so a tree without it (the public one) runs as before
+G="$(cd "$(dirname "$0")/../../.." && pwd)/lab/tools/preflight-gate.sh"; [ ! -f "$G" ] || bash "$G" "$W" "$(basename "$0")" ${NO_PREFLIGHT:+--no-preflight "$NO_PREFLIGHT"} || exit 3
 C="${C:?set C to the series commit (40 hex digits)}"
 BQ="python3 -I $HOME/vl-wt-kind-pools/lab/tools/boardqueue.py"
 OUT=$HOME/vl-wt-timers-runs

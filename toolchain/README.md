@@ -86,6 +86,21 @@ podman build -t verified-libs/toolchain:2026-11-29 -f protobuf/Containerfile DIR
 Built and checked 2026-11-29: a libFuzzer target with ASan and UBSan runs, the Python packages import under
 `python3 -I`, and the compilers report the 2026-11-13 versions.
 
+## `2026-12-02`: 32-bit x86 host builds
+[`i386/Containerfile`](i386/Containerfile) builds `verified-libs/toolchain:2026-12-02` on top of `2026-11-29`,
+nothing else changed:
+- `gcc-multilib`, `g++-multilib`, from the base image's own snapshot: `gcc`/`g++ -m32`, with the i386 C library, libstdc++
+  and the ASan and UBSan runtimes (`lib32asan8`, `lib32ubsan1`);
+- the Rust standard library for `i686-unknown-linux-gnu`, for the image's rustc 1.99.1 (`rustup target add`).
+
+`toolchain.json` gains `gcc_multilib` and `added_2026_12_02`; `rust_targets` lists the i686 target too.
+```sh
+podman build -t verified-libs/toolchain:2026-12-02 -f i386/Containerfile EMPTY_DIR
+```
+Built and checked 2026-12-02 (image 0749955703f2): with `--network none`, a C++ program built with `g++ -m32 -O2
+-fsanitize=address,undefined` runs with a 4-byte `size_t` and a 64-bit atomic, and `cargo run --offline --target
+i686-unknown-linux-gnu` runs; the compilers report the 2026-11-13 versions.
+
 ## Build
 ```sh
 podman build -t verified-libs/toolchain:2026-11-05 -f Containerfile .

@@ -53,7 +53,7 @@ SIZE_BOARD = {"nrf5340": "nRF5340 DK", "rp2350": "Raspberry Pi Pico 2 H", "stm32
               "stm32h723": "NUCLEO-H723ZG", "stm32g0b1": "NUCLEO-G0B1RE", "samd20": "SAM D20 Xplained Pro"}
 
 # the configurations in the page's order (the bundle's), with the names of kinds/timers/README.md
-LIBS = [("adapter_multitimer", "MultiTimer (C)"), ("adapter_lwip", "lwIP timeouts, NO_SYS (C)"),
+ALL_LIBS = [("adapter_multitimer", "MultiTimer (C)"), ("adapter_lwip", "lwIP timeouts, NO_SYS (C)"),
         ("adapter_riot_ztimer", "RIOT ztimer (C)"), ("adapter_zephyr", "Zephyr k_timer, timeout queue DLIST (C)"),
         ("adapter_zephyr_minheap", "Zephyr k_timer, timeout queue MINHEAP (C)"),
         ("adapter_nuttx", "NuttX watchdog timers (C)"), ("adapter_threadx", "ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)"),
@@ -62,10 +62,26 @@ LIBS = [("adapter_multitimer", "MultiTimer (C)"), ("adapter_lwip", "lwIP timeout
 OURS = [("adapter_ref_primask", "reference sorted list, interrupts off (ours; not a library)"),
         ("adapter_ref", "reference sorted list, no lock (our control)"),
         ("adapter_broken_unmask", "broken: interrupts on one store early (our control)")]
-NAMES = dict(LIBS + OURS)
+
+
+
+def _with_records():
+    """the configurations that have a record of the concurrency or the one-context series in the tree"""
+    found = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(ROOT, "records/timers-isr", "*", "*", "adapter_*.json"))}
+    found |= {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(ROOT, "records/timers", "*", "adapter_*.json"))}
+    return found
+
+
+# the configurations shown: those with records in the tree (a configuration held from publication has its records
+# under a held path, records/timers*/held/, which the export leaves out: 2026-12-04, so it is shown in neither tree);
+# before any record exists, all of them
+_SHOWN = _with_records()
+LIBS = [x for x in ALL_LIBS if x[0] in _SHOWN] if _SHOWN else list(ALL_LIBS)
+NAMES = dict(ALL_LIBS + OURS)
 # the rows of the bytes tables: the configurations with images, then the reference without a lock, which is in the
 # fixed part of every image (the record's "reference", shown under adapter_ref's name in its sizes role)
 SIZE_ROWS = [a for a, _ in LIBS] + ["adapter_ref_primask", "adapter_ref"]
+ALL_SIZE_ROWS = [a for a, _ in ALL_LIBS] + ["adapter_ref_primask", "adapter_ref"]   # a sizes record holds all of them
 SIZE_REF_NAME = "reference sorted list, no lock (ours; the baseline in every image)"
 CYCLES = os.path.join(ROOT, "records/timers")
 CYCLES_SCHEMA = "timers-bench/1"
@@ -119,8 +135,8 @@ def load_sizes(sdir=None):
             sys.exit(f"{f}: not of schema {SIZES_SCHEMA}")
         if r["board"] not in SIZE_BOARD:
             sys.exit(f"{f}: board {r['board']!r} is not one of the page's")
-        missing = [a for a in SIZE_ROWS[:-1] if a not in r["rows"]]
-        extra = [a for a in r["rows"] if a not in SIZE_ROWS[:-1]]
+        missing = [a for a in ALL_SIZE_ROWS[:-1] if a not in r["rows"]]
+        extra = [a for a in r["rows"] if a not in ALL_SIZE_ROWS[:-1]]
         if missing or extra or "reference" not in r:
             sys.exit(f"{f}: rows not those of the series (missing {missing}, not listed {extra})")
         out.append((f, r))
@@ -410,7 +426,7 @@ def claims_fold(rows):
              "| Configuration | Point | What it documents | Source | Class |", "|---|---|---|---|---|"]
     order = [a for a, _ in LIBS]
     for a, point, doc, src, cls in sorted(rows, key=lambda x: (order.index(x[0]) if x[0] in order else 99,)):
-        if a not in NAMES:
+        if a not in NAMES or (a in dict(ALL_LIBS) and a not in dict(LIBS)):   # a configuration not shown: none
             continue
         esc = lambda s: s.replace("|", "\\|")
         lines.append(f"| {NAMES[a]} | {point} | {esc(doc)} | {esc(src)} | {cls} |")

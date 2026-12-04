@@ -1,14 +1,15 @@
 # roo_pb 1.0.0's records
 
 The records of roo_pb 1.0.0 (pin `364fe659e5c491c46a9e1a9416a5967472cf3073`), kept unchanged as the evidence of the
-finding on the page above: the host record of step A (`host/`) and the board records (`<board>/`). roo_pb 1.0.1 fixes
-the finding; its own records are under `records/protobuf/`.
+finding on the page above: the host record of step A (`host/`) and the board records of six boards (`<board>/`).
+roo_pb 1.0.1 fixes the finding; its own records are under `records/protobuf/`.
 
 | Record | Built at (our commit) | Toolchain image |
 |---|---|---|
 | `host/pb_roo_pb.json` | `43ea4f0` | `verified-libs/toolchain:2026-11-29` |
 | `nrf5340/`, `rp2350/`, `stm32g0b1/`, `stm32g474/` | `29c5f29` (images rebuilt to the same bytes at `ed281b5`) | `verified-libs/toolchain:2026-11-29` |
 | `stm32h723/` | `c3e1708` (images rebuilt to the same bytes at `ed281b5`) | `verified-libs/toolchain:2026-11-29` |
+| `samd20/` | `190111d` (its bundle 609 run again there, the reviewer's ruling (b) of 2026-12-01) | `verified-libs/toolchain:2026-11-29` |
 
 These records are not rebuilt by the record ledger (`lab/tools/image-ledger.py`, `records/rebuilt.json`): the
 sources of this tree pin roo_pb 1.0.1, so their images are not this tree's. Their five entries left `records/protobuf/held/rebuilt.json`

@@ -72,7 +72,16 @@ printf '{\n "schema": "timers-bench/1",\n "adapter": "adapter_test",\n "bench_co
 mkdir -p records/protobuf/stm32g474
 printf '{\n "schema": "protobuf-bench/1",\n "adapter": "pb_test",\n "bench_commit": "%s",\n "fixed_sha256": "%s",\n "boot_image_sha256": "%s",\n "toolchain_image": "verified-libs/toolchain:2026-11-29",\n "layout": "fixed, placement, adapter, far, library",\n "images": []\n}\n' \
     "$src" "$(printf 3%.0s {1..64})" "$(printf 4%.0s {1..64})" > records/protobuf/stm32g474/pb_test.json
-git add records/crc records/pools records/timers-isr records/timers records/protobuf && git commit -q -m "test: a made-up CRC record, pools record, timers records and Protocol Buffers record"
+# made-up held names and embargoed words for the cases below (the reviewer, 2026-12-04): the cases never read today's
+# lists, which change with every hold, so a hold can neither hide a case nor make one fail
+# (a made-up held unit in units/status.tsv, the hold lists written from it by lab/tools/units.py)
+# (the words are put together here, so that this file, which is exported, holds none of them as it stands)
+mh="vlheld""testlib"; mh2="pb_vlheld""test"; me1="vlembargo""testone"; me2="vlembargo""testtwo"
+printf 'test/%s\t-\t-\t\theld\t2099-01-01\ta test\t%s;%s\t%s;%s\ta made-up unit of the export test\n' \
+    "$mh" "$mh" "$mh2" "$me1" "$me2" >> units/status.tsv
+printf '%s\n' "# test: made-up embargoed words" "$me1" "$me2" >> site/embargo.txt
+python3 -I lab/tools/units.py write > /dev/null || { echo "units.py write failed"; exit 2; }
+git add records/crc records/pools records/timers-isr records/timers records/protobuf units site/held-names.txt site/embargo.txt site/data/hold.txt site/data/protobuf-held.txt && git commit -q -m "test: a made-up CRC record, pools record, timers records and Protocol Buffers record; made-up held names and embargoed words"
 base=$(git rev-parse HEAD)
 
 fails=0
@@ -357,9 +366,9 @@ scase() {   # NAME FILE WANT_STOPPED
 scase "session name: in a public file (README.md)" README.md yes
 scase "session name: in a path left out (lab/drafts)" "$(git ls-files lab/drafts | grep -m1 '\.md$')" no
 
-# the embargoed words (site/embargo.txt, which is never exported): the last two words of the list, put into a public
-# file, stop the export, which names the file; the same in a path left out (lab/drafts) does not. The words are read
-# from the list, so this file names none.
+# the embargoed words (site/embargo.txt, which is never exported): two made-up words the clone's list holds (above), put
+# into a public file, stop the export, which names the file; the same in a path left out (lab/drafts) does not. They
+# are no real embargoed words, so this file names none.
 ecase() {   # NAME FILE WORD WANT_STOPPED
     local name=$1 file=$2 word=$3 want=$4 out rc got=no want_rc=0
     git reset -q --hard "$base"
@@ -374,8 +383,7 @@ ecase() {   # NAME FILE WORD WANT_STOPPED
         echo "FAIL $name: stopped: $got (want $want), rc $rc"; sed 's/^/     /' <<<"$out"; fails=$((fails + 1))
     fi
 }
-ew1=$(grep -v '^#' site/embargo.txt | sed '/^$/d' | tail -n 1)
-ew2=$(grep -v '^#' site/embargo.txt | sed '/^$/d' | tail -n 2 | head -n 1)
+ew1=$me2; ew2=$me1   # the made-up words (above), the list's last two
 ecase "embargo: the list's last word in a public file (README.md)" README.md "$ew1" yes
 ecase "embargo: the list's word before it in a timers file (kinds/timers/README.md)" kinds/timers/README.md "$ew2" yes
 ecase "embargo: the same in a path left out (lab/drafts)" "$(git ls-files lab/drafts | grep -m1 '\.md$')" "$ew1" no
@@ -804,10 +812,10 @@ EOF
         fi
     fi
 fi
-# a held configuration's name (site/held-names.txt, read from it so that this file names none) in an exported file
+# a held configuration's name (a made-up one the clone's site/held-names.txt holds, above) in an exported file
 # stops the export, which names the file and the line: in the record ledger, in a site source file, in a file name;
 # MicroPB (C++), a shown library whose name a held one shares, does not
-hname=$(grep -v '^#' site/held-names.txt | grep -E '^[A-Za-z0-9_]+$' | head -n 1)   # a pattern that is a plain word: it matches itself
+hname=$mh   # the made-up held name (above)
 hcase() {   # NAME FILE WANT_STOPPED TEXT [json: TEXT goes into the JSON file as the first record's note]
     local name=$1 file=$2 want=$3 text=$4 how=${5:-} out rc got=no want_rc=0
     git reset -q --hard "$base"
@@ -845,6 +853,25 @@ if python3 lab/tools/public-export.py "$T/out-pb" > /dev/null 2>&1; then
         echo "ok   the export holds no held configuration's path or name (site/held-names.txt)"
     else
         echo "FAIL the export holds held paths (${hp:-none}) or names in: ${hn:-none}"; fails=$((fails + 1))
+    fi
+# the units (units/status.tsv, internal) give the hold lists, and RESULTS.md's counts and name lists follow them
+# (lab/tools/units.py check, lab/tools/prose_counts.py --check; the reviewer, 2026-12-04)
+    uo=$(git reset -q --hard "$base" && python3 -I lab/tools/units.py check 2>&1 && python3 -I lab/tools/prose_counts.py --check 2>&1); ur=$?
+    if [ "$ur" = 0 ]; then echo "ok   the units and the prose counts are as units/status.tsv and the data give them"
+    else echo "FAIL the units or the prose counts:"; sed 's/^/     /' <<<"$uo" | tail -n 5; fails=$((fails + 1)); fi
+    # the lab's pre-flight gate (the reviewer, 2026-12-04) is lab-only: the exported tree has no gate, and its enqueue
+    # scripts start without one (they stop later, at their own first missing setting, never at the gate)
+    gp=$(cd "$T/out-pb" && ls lab/tools/preflight.py lab/tools/preflight-gate.sh lab/tools/fulltest.sh 2>/dev/null | head -3)
+    gout=""
+    for e in kinds/protobuf/bench/enqueue-pb.sh kinds/timers/bench/enqueue-cost.sh kinds/timers/bench/enqueue.sh lab/tools/rb-update-enqueue.sh; do
+        [ -f "$T/out-pb/$e" ] || continue
+        o=$(cd "$T/out-pb" && env -u C -u OK HOME="$T/gate-home" timeout 60 bash "$e" 2>&1); r=$?
+        if [ "$r" = 3 ] || grep -q "preflight gate" <<<"$o"; then gout="$gout $e"; fi
+    done
+    if [ -z "$gp" ] && [ -z "$gout" ] && grep -q '\[ ! -f "\$G" \] ||' "$T/out-pb/lab/tools/rb-night.sh"; then
+        echo "ok   the exported tree has no pre-flight gate, and its enqueue scripts start without one"
+    else
+        echo "FAIL the pre-flight gate in the exported tree: files ${gp:-none}, scripts stopped by it:${gout:- none}"; fails=$((fails + 1))
     fi
     if [ "${1:-}" != --quick ]; then
         libs_from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs}

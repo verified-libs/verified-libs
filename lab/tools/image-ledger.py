@@ -125,8 +125,11 @@ def parse_images(prefix, field):
         def named(part):
             # a held configuration's record (records/bench-v2/held/<board>/<file>, 2026-12-02) is named by its last two
             # parts like the others; it is taken under held/ when no record of that name is in the board's directory
+            # (and a deeper one, by its last three parts, under the kind's held/: timers-isr/held/400/<board>/<file>,
+            # 2026-12-04)
             return next((n for n in (prefix + part + ".json", prefix.split("/")[0] + "/" + part + ".json",
-                                     prefix + "held/" + part + ".json") if n in mine), None)
+                                     prefix + "held/" + part + ".json", prefix.split("/")[0] + "/held/" + part + ".json")
+                         if n in mine), None)
         got, last = {}, None
         for line in lines:
             m = re.match(r"^(\S+): (MATCH|DIFFERS)  (.*)$", line)

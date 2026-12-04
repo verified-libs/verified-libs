@@ -284,7 +284,9 @@ TIMERS_ISR_TEST_SOURCES = ["kinds/timers"] + ["kinds/pools/bench/" + n for n in 
 # bench/timerscompare.py), and their no-board test (bench/test_repeat.py).
 TIMERS_ISR_NOT_BASE = tuple("kinds/timers/" + n for n in (
     "test_timers.c", "run.sh", "check_claims.py", "claims.tsv", "bench/test_runner.py", "bench/xprobe.sh",
-    "bench/enqueue.sh", "bench/smoke-check.sh", "repeat.sh", "bench/timerscompare.py", "bench/test_repeat.py"))
+    "bench/enqueue.sh", "bench/smoke-check.sh", "repeat.sh", "bench/timerscompare.py", "bench/test_repeat.py",
+    # a held configuration's rows of claims.tsv (2026-12-04, Zephyr k_timer), as claims.tsv itself
+    "held/claims.tsv"))
 # the one-context series' own files (records/timers, below): none is built into a concurrency image or used to
 # build, run or record one, so they are not that series' sources
 TIMERS_COST_FILES = tuple("kinds/timers/" + n for n in (
@@ -339,7 +341,9 @@ PROTOBUF_NOT_SOURCES = tuple("kinds/protobuf/" + n for n in (
     # the held configurations' parts of the same: their fuzzing, claims, the host run's file names, and the export's
     # own lists (the names its test looks for, the GPL-3.0 headers)
     "held/fuzz.sh", "held/claims.tsv", "held/hostrun.json", "held/gpl-headers.txt",
-    "held/differences.tsv", "held/licences.json"))   # the host records' classes and licences (host/hostrecords.py)
+    "held/differences.tsv", "held/licences.json",   # the host records' classes and licences (host/hostrecords.py)
+    # the pins hostrun.py made the verdicts at (lab/tools/preflight.py check 4b; the reviewer, 2026-12-04)
+    "bench/expected-sets.pins.json", "held/expected-sets.pins.json"))
 # The held configurations (kinds/protobuf/held/, left out of the export by path; lab/plans/2026-11-29-protobuf-kind.md,
 # section 12) count as the kind's sources here, so a change in them is held as any other; their tables, recipes and
 # generators only build images ("built by": an entry ending in "/" is a directory).

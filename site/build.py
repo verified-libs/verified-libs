@@ -442,8 +442,14 @@ def nest_lists(md_text):
     return "\n".join(out)
 
 
+# the value markers of the prose counts (<!-- v:NAME -->...<!-- /v -->, 2026-12-04): taken out before parsing, so the
+# page is built as if they were not there
+VALUE_MARK = re.compile(r"<!-- /?v(?::[a-z0-9-]+)? -->")
+
+
 def render(md_text, src_rel, c, pagemap):
     """Markdown to HTML; rewrite links: known pages -> .html, repo files -> REPO_URL."""
+    md_text = VALUE_MARK.sub("", md_text)
     base = os.path.dirname(src_rel)
 
     def fix(m):

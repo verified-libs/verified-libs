@@ -35,8 +35,6 @@ interrupt at every cycle of a start or a stop). Decided by the owner on
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop (`multiTimerYield`) | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | STABLE-2_2_1_RELEASE, `77dcd25` (the pools kind's pin) | in the main loop (`sys_check_timeouts`) | 32 bits (`sys_now`) |
 | RIOT `ztimer` core | LGPL-2.1 | 2026.10, `78acd33` | in the timer interrupt (`ztimer_handler`) | 32 bits (no `MODULE_ZTIMER_EXTEND`) |
-| Zephyr `k_timer`, timeout queue DLIST (the default) | Apache-2.0 | v4.5.0, `41d10b5` (the pools kind's pin) | in the system clock interrupt (`sys_clock_announce`) | 32-bit counter of our driver; Zephyr's ticks 64-bit |
-| Zephyr `k_timer`, timeout queue MINHEAP ("[EXPERIMENTAL]", `TIMEOUT_HEAP_MAX_ENTRIES` 128) | Apache-2.0 | the same | the same | the same |
 | NuttX watchdog timers (`wd_start`, `wd_cancel`), tickless with an alarm | Apache-2.0 | nuttx-13.1.0, `2b5c0de` | in the timer interrupt (`wd_timer`) | 64 bits (`clock_t` is `int64_t`): no wrap tested |
 | ThreadX application timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | v6.5.2.202603_rel, `93387b0` (the pools kind's pin) | in the periodic timer interrupt (`_tx_timer_interrupt`) | 32 bits (ticks) |
 | Contiki-NG `ctimer` | BSD-3-Clause | release/v5.2, `4ccd1a3` (the pools kind's pin) | in the main loop (`ctimer_process`, run by `process_run`) | 32 bits (`clock_time_t`, our configuration) |
@@ -147,46 +145,6 @@ corrected in the check, not in the library:
    arms.
 
 The controls are caught as before, after each correction.
-
-## Zephyr added (2026-11-28): built alone, and one more correction of the check
-
-**How Zephyr is built alone** (`adapter_zephyr.c`, `zgen.sh`, `shims/zephyr`):
-- the configuration header is ours (`vl_autoconf.h`), with `kernel/Kconfig`'s
-  defaults where the code reads an option;
-- the generated headers are made by Zephyr's own scripts (`parse_syscalls.py`,
-  `gen_syscalls.py`, `gen_kobject_list.py`, the last with stand-ins for two
-  Python imports it does not use on this path);
-- on the host it uses the POSIX architecture's headers, with our interrupt
-  lock;
-- the system clock driver is ours, on the test's time source;
-- there are no threads: a k_timer's wait queue is empty, and the other
-  scheduler names stop the program if reached.
-
-The two kernel files are compiled unchanged inside the adapter, one object per
-backend. Each object's names but its adapter are made local, so the backends
-link into one test.
-
-**The results.** DLIST and MINHEAP pass:
-- the scenario test, 768 sequences each, plain and with ASan and UBSan;
-- S1, within their documentation ("A timer's expiry function is executed by
-  the system clock interrupt handler").
-
-Their S2 is outside (k_timer_start is not `@isr_ok`), and nothing was
-observed. Zephyr's code adds one tick: a relative timeout of n ticks expires
-on the announcement of tick n + 1 when started between ticks (timeout.c).
-`kernel.h` states no bound on lateness, so C2a is observed (see the results
-below).
-
-**Corrections, both ours:**
-- **The scenario test let time jump past a programmed compare** and then took
-  one interrupt for the whole jump. A real timer interrupts when its compare is
-  reached, and Zephyr's driver contract asks for the announcement by the
-  requested time. Time now passes in both tests with the interrupt taken at
-  each compare on the way (`advance_to`). The earlier results stand as they
-  were, and the controls are caught as before.
-- **Zephyr's stop answer used one flag shared by all stops**, so a stop in the
-  interrupt inside main's stop cleared it. It is now a count per timer of the
-  stop function's calls.
 
 ## NuttX added (2026-11-28)
 
@@ -349,8 +307,6 @@ service that began at or after its due time ended without it.
 | MultiTimer | every alarm fired by the end of the first service at or after its due time | in order | |
 | lwIP | the same | in order | |
 | RIOT `ztimer` | judged: one tick (documented); pass | in order | C2: one tick early allowed; none fired early |
-| Zephyr DLIST | 864,161 alarms fired later, in a service that began at most 2 ticks after the due time | in order | |
-| Zephyr MINHEAP | 864,167, at most 2 ticks | in order | |
 | NuttX | 244,399, at most 1 tick | in order | stop's answer: 0 of 767,551 answers not as pending |
 | ThreadX | every alarm fired by the end of the first service (tick) at or after its due time | across due times: in order; at the same time: judged, pass | C2: one tick early allowed; none fired early |
 | Contiki-NG | every alarm by the end of the first service at or after its due time | out of order: 609,022 fires | |

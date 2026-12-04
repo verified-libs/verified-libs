@@ -53,8 +53,8 @@ only `vl.pb.h` changed (two conditions and the include).
 
 ## On the boards, before and after
 Each board record lists the valid cases that the library did not encode
-as the reference does (`valid_enc`, judged by step A's verdicts). In roo_pb 1.0.0's records (five boards, the
-SAM D20 had not joined yet) they are cases 3, 5, 6 and 7, the four with a
+as the reference does (`valid_enc`, judged by step A's verdicts). In roo_pb 1.0.0's records (six boards) they
+are cases 3, 5, 6 and 7 on every board, the four with a
 -0.0 `float`, `double` or both; in 1.0.1's (six boards) there are none.
 
 - 1.0.0's records, kept as the evidence of the finding:

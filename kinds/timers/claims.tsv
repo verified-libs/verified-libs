@@ -26,18 +26,6 @@ adapter_riot_ztimer	C3	nothing stated	sys/include/ztimer.h at 78acd33 (no statem
 adapter_riot_ztimer	stop's answer	ztimer_remove: true "The timer was removed", false "The timer fired previously or is not set"	sys/include/ztimer.h:482-485 at 78acd33	judged
 adapter_riot_ztimer	S1	"the callback will be called in interrupt context"	sys/include/ztimer.h:46-48 at 78acd33	within its documentation
 adapter_riot_ztimer	S2	nothing about calling ztimer_set or ztimer_remove from an interrupt	sys/include/ztimer.h at 78acd33 (no statement)	outside its documentation
-adapter_zephyr	C2	k_timer_start: "The timer begins counting down using the specified duration and period values"	include/zephyr/kernel.h:1999-2000 at 41d10b5	judged
-adapter_zephyr	C2a	no bound on how late stated for k_timer	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
-adapter_zephyr	C3	nothing stated	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
-adapter_zephyr	stop's answer	the stop function is invoked "if the timer is stopped while running"	include/zephyr/kernel.h:1990 at 41d10b5	judged
-adapter_zephyr	S1	"A timer's expiry function is executed by the system clock interrupt handler"	include/zephyr/kernel.h:1908 at 41d10b5	within its documentation
-adapter_zephyr	S2	k_timer_stop is @isr_ok, k_timer_start is not; S2 has both	include/zephyr/kernel.h:2028 at 41d10b5	outside its documentation
-adapter_zephyr_minheap	C2	k_timer_start: "The timer begins counting down using the specified duration and period values"	include/zephyr/kernel.h:1999-2000 at 41d10b5	judged
-adapter_zephyr_minheap	C2a	no bound on how late stated for k_timer	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
-adapter_zephyr_minheap	C3	nothing stated	include/zephyr/kernel.h at 41d10b5 (no statement)	observed
-adapter_zephyr_minheap	stop's answer	the stop function is invoked "if the timer is stopped while running"	include/zephyr/kernel.h:1990 at 41d10b5	judged
-adapter_zephyr_minheap	S1	"A timer's expiry function is executed by the system clock interrupt handler"	include/zephyr/kernel.h:1908 at 41d10b5	within its documentation
-adapter_zephyr_minheap	S2	k_timer_stop is @isr_ok, k_timer_start is not; S2 has both	include/zephyr/kernel.h:2028 at 41d10b5	outside its documentation
 adapter_nuttx	C2	wd_start: called "after the specified number of ticks has elapsed"	include/nuttx/wdog.h:151-153 at 2b5c0de	judged
 adapter_nuttx	C2a	no bound on how late stated	include/nuttx/wdog.h at 2b5c0de (no statement)	observed
 adapter_nuttx	C3	nothing stated in the interface (wd_insert, internal: "sorted in increasing order of expiration absolute time")	include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172	observed

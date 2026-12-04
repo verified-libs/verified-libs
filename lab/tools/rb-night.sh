@@ -29,6 +29,8 @@
 #   its libraries fetched). Logs: ~/lab-runs/rbnight/<board>.log, <board>.<step>.ok / .FAILED, <board>.STOPPED.
 set -uo pipefail
 phase=${1:?smoke or night}; SRC=$(cd "${2:?source tree}" && pwd); shift 2
+# the lab's pre-flight gate (2026-12-04): run only where lab/tools/preflight-gate.sh is, so a tree without it (the public one) runs as before
+G="$(dirname "$0")/preflight-gate.sh"; [ ! -f "$G" ] || bash "$G" "$SRC" "rb-night.sh $phase" ${NO_PREFLIGHT:+--no-preflight "$NO_PREFLIGHT"} || exit 3
 BOARDS=("$@"); [ ${#BOARDS[@]} -gt 0 ] || { echo "no board"; exit 2; }
 LOGD=$HOME/lab-runs/rbnight
 case $phase in xsmoke|xnight) LOGD=$HOME/lab-runs/rbxcore ;; esac
