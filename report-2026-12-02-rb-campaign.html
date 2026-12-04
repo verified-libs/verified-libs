@@ -154,7 +154,8 @@ conditions:</p>
     state file before a switch, with no runner change (<code>rb-night.sh</code> phase <code>mp-resume</code>, eef19b3). The 40 s watch stays.</li>
 <li>The first whole write is verified before run 0, since the cut download left the flash state unknown.</li>
 <li>The stop and its cause go into these notes.</li>
-<li>The Pico 2's write cap was raised to 15, and later to 16 for one more run that is not part of this report.</li>
+<li>The Pico 2's write cap was raised to 15, later to 16 for the first run of the two-core configuration below,
+    to 20 for its second run and to 24 for its third.</li>
 <li>STOPPED is cleared with the reason logged.</li>
 </ol>
 <p><strong>The verified write</strong> (22:12 UTC, by hand): the whole bundle downloaded in 31.8 s, and the verify read-back was
@@ -165,6 +166,58 @@ ran (22:14 to 22:37, 16 runs, ok), and so did the campaign (92 runs).</p>
 library not error-free, a run that failed on the board) watched it from 22:15:12, 50 s after the start, before any
 bundle switch, until the driver ended at 03:40. It never had to stop anything. 8b31891 fixes the driver: the watch
 runs in every phase but the smoke.</p>
+<h2 id="the-pico-2s-two-core-configuration-library-41">The Pico 2's two-core configuration (library 41)</h2>
+<p>After the Pico 2's campaign, one more configuration ran on it from the branch that adds it: pxq RingBuffer-Cortex
+1.7.0 in its documented two-core form (<code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code>, one context on each core), in its
+own image so that no other library's image changes. Every write took the whole-bundle path.</p>
+<p>It first ran at a53e6ae (03:40 to 04:29 UTC). Every library was error-free there too, but that build's other
+images differed from this tree's in their debug line numbers, so its records did not rebuild to it. It ran again at
+e093749 (2026-12-02, 23:21 to 00:07 UTC; every library error-free, the control caught in every campaign run), with the
+two-core additions in the stress test's shared scripts and harness. Those went into copies of their own
+(<code>*_xcore.*</code> in <code>firmware/nrf5340-rb-stress</code>: <code>run_xcore.sh</code>, <code>main_xcore.c</code>, <code>Makefile_xcore</code> and others; the
+shared files are as on main again), so the tree that made e093749's records is no longer the one they would be
+checked against; they are kept in <code>2026-12-02-rb-campaign-two-core-e093749/</code> beside this report. The configuration
+ran a third time at 3bf74e7, the tree with those copies. Libraries 0 to 39 are byte for byte the images of 3fd09d8
+in both bundles; library 41 is built from <code>main_xcore.c</code>, so its image is its own, not e093749's. The numbers below
+are this run's:</p>
+<ul>
+<li><strong>Smoke</strong> (2026-12-03, 23:40 to 23:59 UTC): 34 runs, every entry of the rotation once and shrunk. Every library
+    was error-free in each run. The control was not caught in 8 runs, the same 8 runs as in e093749's smoke and the ISR
+    smoke.</li>
+<li><strong>Campaign</strong> (2026-12-04, 00:01 to 00:29 UTC): 34 runs. Every library was error-free in each run, and the control
+    was caught in every one.</li>
+<li><strong>Writes:</strong> 4 whole writes (smoke: SRAM, then flash; campaign: flash, then SRAM), each under 40 s, with no retry.</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Two-core modes</th>
+<th>One-core (ISR) modes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pxq, two-core form (library 41)</td>
+<td>43,532,524 values, 0 errors</td>
+<td>31,954,888 values, 0 errors</td>
+</tr>
+<tr>
+<td>pxq, plain SPSC (library 0)</td>
+<td>0 errors</td>
+<td>0 errors</td>
+</tr>
+<tr>
+<td>Control</td>
+<td>945,602 errors</td>
+<td>111,010 errors</td>
+</tr>
+</tbody>
+</table></div>
+<p>Its records: <code>records/stress/2026-12-03-two-core/</code> (10 raw records, the first passing run of each mode; the image
+holds libraries 0, 35 (the control) and 41) and <code>records/campaign/2026-12-03-two-core/pico2.json</code> (its summary), made
+by <code>site/collect_records.py --sub 2026-12-03-two-core --libs-run</code> from the campaign directory
+<code>overnight-20261204T000116Z-pico2</code>.</p>
 <h2 id="flash-writes">Flash writes</h2>
 <p>Bundle changes per board, counted from the records' bundle checksums since 2026-12-01 05:00 UTC
 (the smoke included):</p>
@@ -209,7 +262,8 @@ runs in every phase but the smoke.</p>
 </tr>
 </tbody>
 </table></div>
-<p>On the Pico 2 that is 13 stress writes, 2 benchmark writes and the cut write: 16 of its 16. No board went over its cap.</p>
+<p>On the Pico 2 that is 13 stress writes, 2 benchmark writes and the cut write: 16 of its 16. The two-core
+configuration's second and third runs added 4 whole writes each: 24 of its 24. No board went over its cap.</p>
 <h2 id="records">Records</h2>
 <ul>
 <li><code>records/stress/2026-12-02/</code>: 76 raw records. Per board, they are the first passing run of each ISR mode (the SAM
