@@ -931,7 +931,9 @@ library configurations' block numbers move by more than 5 %:
 <details id="concurrency-modes-what-each-library-promises">
 <summary><strong>Concurrency modes</strong>: what each library promises for more than one producer or consumer, and the stress results</summary>
 <p>All results above are for one producer and one consumer (SPSC). From the
-libraries' own documentation (2026-11-07):</p>
+libraries' own documentation, read at their pins (2026-12-04; what each
+reading means: <a href="method.html#capabilities">method</a>; the places,
+file and line, in <a href="https://github.com/verified-libs/verified-libs/blob/main/site/data/capabilities.json"><code>site/data/capabilities.json</code></a>):</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -959,17 +961,57 @@ libraries' own documentation (2026-11-07):</p>
 <tr>
 <td>ETL</td>
 <td><code>queue_spsc_atomic</code>, <code>queue_spsc_isr</code>, <code>queue_spsc_locked</code></td>
-<td><code>queue_mpmc_mutex</code>, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: <strong>pass</strong>, and a no-lock control fails (<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/genmc/README.md">GenMC</a>)</td>
+<td>another configuration: <code>queue_mpmc_mutex</code>, for threads (a spin lock, so not for interrupts), not measured. GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: <strong>pass</strong>, and a no-lock control fails (<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/genmc/README.md">GenMC</a>)</td>
 </tr>
 <tr>
-<td>lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc</td>
+<td>FreeRTOS stream buffer</td>
+<td>yes</td>
+<td>no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel"</td>
+</tr>
+<tr>
+<td>Zephyr ring_buf</td>
+<td>yes</td>
+<td>no; its documentation: only with the application's own lock (a mutex around the calls)</td>
+</tr>
+<tr>
+<td>DNedic lockfree, heapless</td>
+<td>yes</td>
+<td>another class or type, <code>mpmc::Queue</code>: in the table below</td>
+</tr>
+<tr>
+<td>lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue</td>
 <td>yes</td>
 <td>no; several say explicitly that two producers corrupt them</td>
 </tr>
 <tr>
-<td>AndersKaloer, Contiki-NG, Embedded Artistry</td>
-<td>no explicit statement</td>
-<td>–</td>
+<td>Embedded Artistry</td>
+<td>threadsafe: yes; basic: not stated</td>
+<td>threadsafe: no (one producer and one consumer); basic: not stated</td>
+</tr>
+<tr>
+<td>Contiki-NG ringbuf</td>
+<td>put and get "safe to call ... from an interrupt"</td>
+<td>not stated</td>
+</tr>
+<tr>
+<td>Mbed CE CircularBuffer</td>
+<td>"Interrupt safe" (every call in a critical section)</td>
+<td>not stated</td>
+</tr>
+<tr>
+<td>Arduino</td>
+<td>RingBufferN as shipped: not for an interrupt and a task (ArduinoCore-API #195); SafeRingBufferN: its calls inside <code>synchronized</code></td>
+<td>not stated</td>
+</tr>
+<tr>
+<td>embassy-sync Pipe</td>
+<td>executors and interrupts (<code>CriticalSectionRawMutex</code>)</td>
+<td>not stated</td>
+</tr>
+<tr>
+<td>AndersKaloer, RT-Thread, Nordic nrf_ringbuf</td>
+<td>not stated</td>
+<td>not stated</td>
 </tr>
 </tbody>
 </table></div>

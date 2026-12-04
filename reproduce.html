@@ -268,8 +268,8 @@ without git history it takes the sources from the tree if the record's
 commit is in <code>EXPORTED_FROM</code> or in <code>SAME_SOURCES_CRC</code> (the commits whose
 CRC test sources the export found to be those of the tree). A record of
 another commit may still be published if this tree builds its images byte
-for byte: <code>records/rebuilt.json</code> says so for each such record (the entries
-named <code>crc/...</code>). Check that claim with <code>VL_TREE=1</code> in front of the
+for byte: the ledger says so for each such record (its files under
+<code>records/ledger/crc/</code>, the entries named <code>crc/...</code>). Check that claim with <code>VL_TREE=1</code> in front of the
 command, which builds from the tree at hand instead of from the record's
 commit. Time: in our check of the 120 records (2026-11-25, on 6 CPUs)
 16 s per board of 20 records, with the libraries already at hand. Without
@@ -287,7 +287,7 @@ method version 3 (the <a href="https://github.com/verified-libs/verified-libs/bl
     series on the NUCLEO-G474RE, SAM D20 and the NUCLEO-G0B1RE's tables in
     RAM) and <code>40f1958</code> (the second series on the Pico 2 and the
     NUCLEO-G0B1RE's CRC unit) are of earlier commits, and
-    <code>records/rebuilt.json</code> lists them. Check them with <code>VL_TREE=1</code> in front
+    the ledger (<code>records/ledger/crc/</code>) lists them. Check them with <code>VL_TREE=1</code> in front
     of the command:</li>
 </ul>
 <pre><code class="language-sh">VL_TREE=1 bash kinds/crc/bench/crcverify.sh records/crc/samd20/*.json
@@ -298,7 +298,7 @@ method version 3 (the <a href="https://github.com/verified-libs/verified-libs/bl
     board's CRC unit is built only for the boards that have one
     (<code>kinds/crc/boards.txt</code>).</li>
 <li>Time, in our check with the libraries at hand: all 168 records of
-    <code>rebuilt.json</code> in 222 s (2026-11-25).</li>
+    the ledger (then <code>records/rebuilt.json</code>) in 222 s (2026-11-25).</li>
 </ul>
 <p><strong>Run it on your own board.</strong></p>
 <pre><code class="language-sh">kinds/crc/repeat.sh --check          # the tools, the image and the board
