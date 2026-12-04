@@ -488,16 +488,35 @@ def isr_images_digest(rec):
     return hashlib.sha256("\n".join(lines).encode()).hexdigest()
 
 
+# The two-core copies (the reviewer's rulings, 2026-12-03): the RP2350's library 41 (pxq's two-core form) is built
+# and run with files of its own under firmware/, named *_xcore*: copies of the stress test's host scripts
+# (run_xcore.sh, decode_xcore.py, merge_words_xcore.py, overnight_xcore.sh, uart_host_xcore.py), of its harness and
+# Makefile (main_xcore.c, Makefile_xcore: library 41's image alone), its adapter (adapter_pxq_xcore.cpp), its test
+# (test_xcore.sh) and the copies' differences from their originals (xcore-diffs/, which test_xcore.sh checks). They
+# build, run, judge and record no other record, so side() does not count them (None, as documentation); a record of
+# a two-core run (per_lib.xcore) is held to them apart: its commit's files must be HEAD's (xcore_ids()).
+XCORE_HOST = re.compile(r"^firmware/(?:.*_xcore(?:\.[^/]+)?|.*/test_xcore\.sh|.*/xcore-diffs/[^/]+)$")
+
+
 def side(path):
     """Which side of the test a file under TEST_SOURCES is on: "image"
-    (compiled or linked into an image), None (documentation), or "host"
-    (what the images are built, run and judged with: scripts, judges, the
-    board table, and every file of a kind not known here)."""
-    if path.endswith(".md"):
+    (compiled or linked into an image), None (documentation, and the
+    two-core form's own files, XCORE_HOST), or "host" (what the images are built, run
+    and judged with: scripts, judges, the board table, and every file of a
+    kind not known here)."""
+    if path.endswith(".md") or XCORE_HOST.match(path):
         return None
     if path.endswith(IMAGE_SUFFIXES) or os.path.basename(path) == "Makefile":
         return "image"
     return "host"
+
+
+def xcore_ids(commit):
+    """The two-core copies at commit (XCORE_HOST: path and blob, sorted); None if the commit is unknown."""
+    r = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "-z", commit, "--", "firmware"], capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout:
+        return None
+    return sorted(e for e in r.stdout.split("\0") if e and XCORE_HOST.match(e.split("\t", 1)[1]))
 
 
 KINDS["crc"]["digest"] = KINDS["pools"]["digest"] = crc_images_digest
@@ -843,6 +862,7 @@ def main():
     md, exported = {}, set()   # exported markdown: path -> text (for the link check); every exported path
     rec_commits = {}   # commit named by a record under records/ -> the records' (file name, fw_sha256)
     rec_files = {}     # the same commit -> the records' (path, checksum of the file)
+    xcore_commits = set()   # commits named by a record of a two-core run (per_lib.xcore; XCORE_HOST)
     k_commits = {k: {} for k in KINDS}   # kind -> commit named by a record under its records -> (name, digest)
     k_files = {k: {} for k in KINDS}     # kind -> the same commit -> (file, its SHA-256), for an archived series
     for f in filter(None, files):
@@ -905,6 +925,8 @@ def main():
             for one, many in RECORD_COMMIT.findall(text):
                 found.update([one[:12]] if one else re.findall(r"[0-9a-f]{12,40}", many))
             sha = re.search(r'"fw_sha256":\s*"([0-9a-f]{64})"', text)
+            if re.search(r'"xcore":\s*true', text):
+                xcore_commits.update(c[:12] for c in found)
             name, sha = os.path.basename(f), sha.group(1) if sha else None
             if f.startswith(V2_RECORDS):   # one record per board and configuration: named by its path, held by its images
                 name, sha = f[len("records/"):], v2_images_digest(json.loads(text))
@@ -930,6 +952,9 @@ def main():
     fixed = sorted(c for c in set(rec_commits) - set(same) if host_fixed(c) and not stress_by_bench_fix(c, rec_files.get(c, [])))
     n_fixed = sum(len(rec_commits[c]) for c in fixed)
     same = sorted(same + fixed)
+    # a commit with records of a two-core run stands only with HEAD's two-core copies (XCORE_HOST)
+    x_bad = {c for c in xcore_commits if xcore_ids(c) is None or xcore_ids(c) != xcore_ids("HEAD")}
+    same = [c for c in same if c not in x_bad]
     led = ledger()
     if digest_of:
         pre = tuple(sys.argv[3:])
@@ -955,7 +980,9 @@ def main():
         for name, sha in rest:
             e = led.get(name)
             v2 = name.startswith(V2_RECORDS[len("records/"):])
-            if not (v2_host_stands(c) if v2 else same_host_side(c)):
+            if c in x_bad:
+                why = "the two-core copies (*_xcore, XCORE_HOST) at that commit are not those of HEAD"
+            elif not (v2_host_stands(c) if v2 else same_host_side(c)):
                 why = "the scripts and judges at that commit are not those of HEAD (or the commit is unknown)"
             elif sha is None:
                 why = "it has no image checksum, so it is made again when the sources change"

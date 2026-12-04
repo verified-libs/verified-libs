@@ -272,7 +272,7 @@ configuration: the contract-check column of the
   from 16 bytes up (64 bytes, flash -O2: 1.3.2 575 / 575, 1.4.0 465 / 402,
   1.4.1 566 / 564 cycles). See
   [the 2026-11-08 report](reports/2026-11-08-pxq-1.4-night-run.md).
-- **[N7]** pxq ⚠: the configurations tested here are its plain topologies
+- **[N7]** pxq ⚠: the configurations in the tables are its plain topologies
   (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask
   interrupts), which its documentation gives for one core. With the
   producers or consumers of the locking ones on the Pico 2's two cores they
@@ -280,9 +280,14 @@ configuration: the contract-check column of the
   use; see
   [the validation report](reports/2026-11-17-mp-per-library-validation.md)).
   For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with
-  a lock that excludes the other core where a side is locked). It is not
-  yet tested on the boards here (a `CrossCore` configuration in the Pico 2
-  two-core test is planned); the model check runs it as two threads.
+  a lock that excludes the other core where a side is locked). Its
+  `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the
+  ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0
+  errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in
+  the one-core modes; the control was caught in every run
+  ([report](reports/2026-12-02-rb-campaign.md), records in
+  [`records/stress/2026-12-03-two-core/`](records/stress/2026-12-03-two-core/)).
+  The model check runs it as two threads.
   On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA
   can only use it in non-cacheable memory
   ([DMA report](reports/2026-11-17-dma-producer.md)). That holds for the
@@ -356,6 +361,11 @@ three parts of 17 runs each, every library in one part. All runs valid,
 Two runs at the fastest interrupt rate on the SAM D20 starved one library
 (embassy-sync Pipe in one, the FreeRTOS stream buffer in the other); they
 are not counted for that library.
+
+After it, pxq's two-core form (`Topology::CrossCore<Topology::SPSC<>>`,
+1.7.0) ran the same rotation, both passes, on the Pico 2 from its own image, 34
+runs: 0 errors in the two-core and the one-core modes, the control caught
+in every run ([N7]).
 
 ### Re-run with lwrb v3.4.0 (2026-11-21/22)
 lwrb moved to v3.4.0, which adds functions for one byte, and every test
@@ -501,7 +511,7 @@ libraries' own documentation (2026-11-07):
 
 | Library | SPSC | More than one producer or consumer |
 |---|---|---|
-| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), not yet tested on the boards here [N7] |
+| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7] |
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |

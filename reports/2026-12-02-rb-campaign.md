@@ -46,7 +46,8 @@ conditions:
    state file before a switch, with no runner change (`rb-night.sh` phase `mp-resume`, eef19b3). The 40 s watch stays.
 2. The first whole write is verified before run 0, since the cut download left the flash state unknown.
 3. The stop and its cause go into these notes.
-4. The Pico 2's write cap was raised to 15, and later to 16 for one more run that is not part of this report.
+4. The Pico 2's write cap was raised to 15, later to 16 for the first run of the two-core configuration below,
+   to 20 for its second run and to 24 for its third.
 5. STOPPED is cleared with the reason logged.
 
 **The verified write** (22:12 UTC, by hand): the whole bundle downloaded in 31.8 s, and the verify read-back was
@@ -58,6 +59,41 @@ ran (22:14 to 22:37, 16 runs, ok), and so did the campaign (92 runs).
 library not error-free, a run that failed on the board) watched it from 22:15:12, 50 s after the start, before any
 bundle switch, until the driver ended at 03:40. It never had to stop anything. 8b31891 fixes the driver: the watch
 runs in every phase but the smoke.
+
+## The Pico 2's two-core configuration (library 41)
+
+After the Pico 2's campaign, one more configuration ran on it from the branch that adds it: pxq RingBuffer-Cortex
+1.7.0 in its documented two-core form (`Topology::CrossCore<Topology::SPSC<>>`, one context on each core), in its
+own image so that no other library's image changes. Every write took the whole-bundle path.
+
+It first ran at a53e6ae (03:40 to 04:29 UTC). Every library was error-free there too, but that build's other
+images differed from this tree's in their debug line numbers, so its records did not rebuild to it. It ran again at
+e093749 (2026-12-02, 23:21 to 00:07 UTC; every library error-free, the control caught in every campaign run), with the
+two-core additions in the stress test's shared scripts and harness. Those went into copies of their own
+(`*_xcore.*` in `firmware/nrf5340-rb-stress`: `run_xcore.sh`, `main_xcore.c`, `Makefile_xcore` and others; the
+shared files are as on main again), so the tree that made e093749's records is no longer the one they would be
+checked against; they are kept in `2026-12-02-rb-campaign-two-core-e093749/` beside this report. The configuration
+ran a third time at 3bf74e7, the tree with those copies. Libraries 0 to 39 are byte for byte the images of 3fd09d8
+in both bundles; library 41 is built from `main_xcore.c`, so its image is its own, not e093749's. The numbers below
+are this run's:
+
+- **Smoke** (2026-12-03, 23:40 to 23:59 UTC): 34 runs, every entry of the rotation once and shrunk. Every library
+  was error-free in each run. The control was not caught in 8 runs, the same 8 runs as in e093749's smoke and the ISR
+  smoke.
+- **Campaign** (2026-12-04, 00:01 to 00:29 UTC): 34 runs. Every library was error-free in each run, and the control
+  was caught in every one.
+- **Writes:** 4 whole writes (smoke: SRAM, then flash; campaign: flash, then SRAM), each under 40 s, with no retry.
+
+| Configuration | Two-core modes | One-core (ISR) modes |
+|---|---|---|
+| pxq, two-core form (library 41) | 43,532,524 values, 0 errors | 31,954,888 values, 0 errors |
+| pxq, plain SPSC (library 0) | 0 errors | 0 errors |
+| Control | 945,602 errors | 111,010 errors |
+
+Its records: `records/stress/2026-12-03-two-core/` (10 raw records, the first passing run of each mode; the image
+holds libraries 0, 35 (the control) and 41) and `records/campaign/2026-12-03-two-core/pico2.json` (its summary), made
+by `site/collect_records.py --sub 2026-12-03-two-core --libs-run` from the campaign directory
+`overnight-20261204T000116Z-pico2`.
 
 ## Flash writes
 
@@ -73,7 +109,8 @@ Bundle changes per board, counted from the records' bundle checksums since 2026-
 | SAM D20 Xplained Pro | 6 | 6 |
 | Pico 2 | 13 | 16, with 2 benchmark writes and the cut one |
 
-On the Pico 2 that is 13 stress writes, 2 benchmark writes and the cut write: 16 of its 16. No board went over its cap.
+On the Pico 2 that is 13 stress writes, 2 benchmark writes and the cut write: 16 of its 16. The two-core
+configuration's second and third runs added 4 whole writes each: 24 of its 24. No board went over its cap.
 
 ## Records
 

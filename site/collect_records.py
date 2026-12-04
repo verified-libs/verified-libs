@@ -3,7 +3,7 @@
 a reader can check them (site/content/reproduce.md).
 
 Usage (on the lab host): site/collect_records.py [--runs DIR] [--stress DIR ...] [--mp-stress DIR ...]
-       site/collect_records.py --sub NAME --stress DIR ... [--mp-stress DIR ...]
+       site/collect_records.py --sub NAME [--libs-run] --stress DIR ... [--mp-stress DIR ...]
 
 records/bench/: the benchmark, Rust, multi-producer and size record of each
   board that site/data/libs.json names, and the placement records that
@@ -28,7 +28,10 @@ records/campaign/: per board a summary of the night campaigns the page's
   stress records go to records/stress/NAME/ (made anew) and the summaries to
   records/campaign/NAME/BOARD.json, one per board from that board's --stress
   directories (a directory ends in -BOARD, the id in site/data/libs.json; a
-  campaign in parts: all its parts).
+  campaign in parts: all its parts). --libs-run: the runs of a campaign
+  of named libraries (run.sh LIBS, marked "partial", no part) are taken too
+  (the Pico 2's two-core configuration, library 41, 2026-12-02: its own
+  image with libraries 0, 35 and 41).
 
 Files in records/bench that are no longer named are removed. A record with
 a word from site/embargo.txt is refused.
@@ -83,13 +86,15 @@ def stress_records(d, pat):
 def main():
     args = sys.argv[1:]
     runs = os.path.expanduser("~/lab-runs")
-    stress, mpstress, sub = [], [], None
+    stress, mpstress, sub, libs_run = [], [], None, False
     while args:
         a = args.pop(0)
         if a == "--runs":
             runs = args.pop(0)
         elif a == "--sub" and args and args[0] and "/" not in args[0] and not args[0].startswith((".", "-")):
             sub = args.pop(0)
+        elif a == "--libs-run":
+            libs_run = True
         elif a in ("--stress", "--mp-stress"):
             while args and not args[0].startswith("--"):
                 (stress if a == "--stress" else mpstress).append(args.pop(0))
@@ -100,7 +105,7 @@ def main():
     if sub:
         if not stress:
             sys.exit("--sub needs --stress")
-        return collect_sub(sub, libs, stress, mpstress, words)
+        return collect_sub(sub, libs, stress, mpstress, words, libs_run)
     names = set()
     for b in libs["boards"]:
         for k in ("bench", "rust_bench", "mp_bench", "nordic_bench", "size"):
@@ -150,21 +155,22 @@ def main():
         copy_stress(os.path.join(ROOT, "records/stress"), stress, mpstress, words)
 
 
-def copy_stress(sdir, stress, mpstress, words):
+def copy_stress(sdir, stress, mpstress, words, libs_run=False):
     shutil.rmtree(sdir, ignore_errors=True)
     n = 0
     for d, pat in [(d, "*-rb-stress-*.json") for d in stress] + [(d, "*-rb-mp-stress-*.json") for d in mpstress]:
         for f in stress_records(d, pat):
             r = json.load(open(f))
             # a part of a campaign in parts (it names its part) is taken; any other partial run is not
-            if "-extra-" in os.path.basename(f) or r.get("with_extra") or (r.get("partial") and not r.get("part")):
+            if "-extra-" in os.path.basename(f) or r.get("with_extra") or (r.get("partial") and not r.get("part")
+                                                                            and not libs_run):
                 continue
             copy(f, sdir, words)
             n += 1
     print(f"{os.path.relpath(sdir, ROOT)}: {n} records")
 
 
-def collect_sub(sub, libs, stress, mpstress, words):
+def collect_sub(sub, libs, stress, mpstress, words, libs_run=False):
     """--sub NAME: a later campaign's records and summaries beside the published ones (see the module text)."""
     ids = sorted((b["id"] for b in libs["boards"]), key=len, reverse=True)
     by_board = {}
@@ -174,7 +180,7 @@ def collect_sub(sub, libs, stress, mpstress, words):
         if b is None or not os.path.isdir(d):
             sys.exit(f"{d}: not a directory ending in -BOARD (a board of site/data/libs.json)")
         by_board.setdefault(b, []).append(d)
-    copy_stress(os.path.join(ROOT, "records/stress", sub), stress, mpstress, words)
+    copy_stress(os.path.join(ROOT, "records/stress", sub), stress, mpstress, words, libs_run)
     cdir = os.path.join(ROOT, "records/campaign", sub)
     shutil.rmtree(cdir, ignore_errors=True)
     os.makedirs(cdir)

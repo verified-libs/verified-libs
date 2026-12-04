@@ -248,8 +248,9 @@ useful. This is how we handle it, and where it is not even:
   others run, in each of its one-core modes (SPSC, MPSC, SPMC, MPMC,
   producer reservations). That is why it has four rows in the
   multi-producer test: more rows, not better treatment. Its two-core form,
-  `Topology::CrossCore<...>` (since 1.7.0), is model-checked but not yet
-  tested on the boards; a run on the Pico 2's two cores is planned. Its
+  `Topology::CrossCore<...>` (since 1.7.0), is model-checked, and its
+  `CrossCore<SPSC<>>` form ran the ISR stress test on the Pico 2's two
+  cores on 2026-12-04 with 0 errors (results, N7). Its
   weaknesses are measured the same way: its one-core modes with several
   producers or consumers mask interrupts, which does nothing against a
   second core, so on the two cores of the Pico 2 they give errors (they
@@ -288,6 +289,15 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-04-xcore"></span>**2026-12-04, pxq's two-core form
+  on the boards.** pxq's `Topology::CrossCore<Topology::SPSC<>>` (1.7.0),
+  one side on each of the Pico 2's cores, ran the ISR stress test's
+  rotation, both passes, from its own image (2026-12-04, 34 runs, 0
+  errors, the control caught in every run). Its rows are new: note N7 and
+  pxq's cell in the concurrency table give its numbers, and its records are
+  in `records/stress/2026-12-03-two-core/` and
+  `records/campaign/2026-12-03-two-core/`. The images of the other
+  libraries are unchanged. No other number changes.
 - <span id="log-2026-12-02-rebuild-parts"></span>**2026-12-02, The rebuild
   of a record run in parts.** `lab/tools/verify-build.sh` now builds a
   record with the settings of its run when the record carries them: the

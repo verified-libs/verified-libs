@@ -291,6 +291,27 @@ else
     echo "FAIL a stress record of an earlier commit, summarize.py fixed: rc $rc"; sed 's/^/     /' <<<"$out" | cut -c1-300; fails=$((fails + 1))
 fi
 
+# the two-core copies (XCORE_HOST, the reviewer's ruling 2026-12-03): a made-up record of a two-core run (per_lib.xcore)
+# of the commit before stands while the copies are the same; after a change to a copy (run_xcore.sh) it stops as one
+# whose two-core copies are not HEAD's, and no other record stops for that change
+git reset -q --hard "$base"
+p0=$(git rev-parse HEAD)
+mkdir -p records/stress
+printf '{"source_commit": "%s", "board": "test", "libs": [], "per_lib": {"one_library_per_reset": true, "xcore": true}}\n' "${p0:0:12}" \
+    > records/stress/test-rb-stress-smp-0.json
+git add records/stress && git commit -q -m "test: a made-up two-core record of the commit before"
+out1=$(python3 lab/tools/public-export.py --check 2>&1); rc1=$?
+printf '\n# test change\n' >> firmware/nrf5340-rb-stress/run_xcore.sh
+git commit -q -am "test: a two-core copy changed"
+out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+xs=$(grep -E '^ +[0-9]+: the two-core copies' <<<"$out" || true)
+if [ "$rc1" = 0 ] && [ "$rc" = 1 ] && grep -q "test-rb-stress-smp-0.json" <<<"$xs" && grep -q "^ *1: the two-core copies" <<<"$xs" \
+    && ! grep -qE '^ +[0-9]+: the scripts and judges' <<<"$out"; then
+    echo "ok   a two-core copy changed: the two-core record of the commit before stopped, no other record"
+else
+    echo "FAIL a two-core copy changed: rc before $rc1, after $rc"; sed 's/^/     /' <<<"$out" | cut -c1-300; fails=$((fails + 1))
+fi
+
 # an archived series whose records have left the tree (method version 3: replaced at their paths by the
 # records measured again) is kept in the public history its entry names: nothing stops; a series only partly
 # gone still stops the export (the records are not the ones archived)

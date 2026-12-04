@@ -13,6 +13,11 @@
 # ROTATION_SMP=1). A board whose queue (~/vl-queue) has a job waiting or running is not started.
 # A check passes when every run of the directory has exit 0 and a record, the campaign did not stop early, and the
 # number of runs is the one asked for.
+# xsmoke / xnight (2026-12-02, the reviewer's ruling (a)): pxq's two-core form, library 41 (run.sh XCORE=1), on the
+#   Pico 2 alone, after its night (pico2.done in ~/lab-runs/rbnight): LIBS=0,35,41, two passes (ROTATION_SMP=1),
+#   both grouped by code location (GROUP_PASSES=1: one bundle change per step); xsmoke shrunk and reversed (SRAM,
+#   then flash: 2 writes), xnight flash then SRAM (1 write). Its own copy (~/vl-night/pico2-xcore) and log directory
+#   (~/lab-runs/rbxcore); the Pico 2's watcher as in the night (both steps).
 # mp-resume (the Pico 2 alone; the reviewer's ruling (A), 2026-12-01): after the stop of 22:09 UTC (a write over
 #   40 s at the switch to the combined bundle: uart_host.py's partial path, the stub and each changed image with
 #   --restore-unwritten), the two-interrupt smoke and campaign again, in the board's copy as it is (no new copy). On
@@ -20,12 +25,14 @@
 #   (~/.cache/verified-libs/flash, uart_host.py) is removed, so its first download is the whole bundle (within a
 #   step every switch changes all slots: whole anyway). The 40 s watch stays. Needs the STOPPED cleared (by hand,
 #   with the reason in the log).
-# Usage: bash lab/tools/rb-night.sh smoke|night|mp-resume SRC_TREE BOARD...    (SRC_TREE: a clean worktree at the series commit,
+# Usage: bash lab/tools/rb-night.sh smoke|night|mp-resume|xsmoke|xnight SRC_TREE BOARD...    (SRC_TREE: a clean worktree at the series commit,
 #   its libraries fetched). Logs: ~/lab-runs/rbnight/<board>.log, <board>.<step>.ok / .FAILED, <board>.STOPPED.
 set -uo pipefail
 phase=${1:?smoke or night}; SRC=$(cd "${2:?source tree}" && pwd); shift 2
 BOARDS=("$@"); [ ${#BOARDS[@]} -gt 0 ] || { echo "no board"; exit 2; }
-LOGD=$HOME/lab-runs/rbnight; mkdir -p "$LOGD"
+LOGD=$HOME/lab-runs/rbnight
+case $phase in xsmoke|xnight) LOGD=$HOME/lab-runs/rbxcore ;; esac
+mkdir -p "$LOGD"
 PARTS=("$(seq -s, 0 12)" "$(seq -s, 13 26)" "$(seq -s, 27 34),$(seq -s, 36 39)")   # the SAM D20's (control 35 added)
 
 say() { echo "$(date -u +%FT%TZ) $b: $*" >> "$LOGD/$b.log"; }
@@ -119,7 +126,7 @@ isr() {   # STEP HOURS [env...]: one overnight.sh run in the board's copy; print
     local extra=(); [ "$b" = pico2 ] && extra=(NO_CACHE_OFF=1 ROTATION_SMP=1)
     start_gap
     ( cd "$dst/firmware/nrf5340-rb-stress" && exec env BOARD="$b" OUTDIR_TAG="$b" FLAGS_ROTATION=-O2 PER_LIB=1 "${extra[@]}" "$@" \
-        timeout -k 60 $((h * 3600 + 3600)) bash overnight.sh "$h" ) > /dev/null 2>&1 &
+        timeout -k 60 $((h * 3600 + 3600)) bash "${OVN:-overnight.sh}" "$h" ) > /dev/null 2>&1 &
     local pid=$!
     if [ "$phase" != smoke ]; then watch "$pid" 'newest "overnight-*Z-$b"' >&2; else wait "$pid"; fi
     sleep 2
@@ -151,10 +158,26 @@ mp() {   # HOURS [env...]: one campaign.sh run; prints its directory
 }
 
 one() {   # the board's steps, in its copy
-    dst=$HOME/vl-night/$b
+    dst=$HOME/vl-night/$b${DSTN:-}
     say "$phase at $(cat "$dst/COMMIT")"
     local np; np=$(passes)
     local smoke=(MAX_RUNS=$np TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=1 GROUP_ORDER=reverse) d k
+    local x=(XCORE=1 LIBS=0,35,41 GROUP_PASSES=1)
+    local OVN=overnight.sh   # xsmoke/xnight: the two-core copy (2026-12-03); overnight.sh, run.sh, decode.py as on main
+    case $phase in xsmoke|xnight) OVN=overnight_xcore.sh ;; esac
+    if [ "$phase" = xsmoke ]; then
+        whole_next
+        d=$(isr isr-smoke 3 "${smoke[@]}" "${x[@]}"); check "$d" "$np" xcore-smoke || return 1
+        [ ! -e "$LOGD/$b.STOPPED" ] || return 1
+        say "done"; touch "$LOGD/$b.xsmoke.done"; return 0
+    fi
+    if [ "$phase" = xnight ]; then
+        whole_next
+        d=$(isr isr 4 MAX_RUNS="$np" "${x[@]}")
+        [ ! -e "$LOGD/$b.STOPPED" ] || return 1
+        check "$d" "$np" xcore || return 1
+        say "done"; touch "$LOGD/$b.xnight.done"; return 0
+    fi
     if [ "$phase" = mp-resume ]; then
         mp_steps; return $?
     fi
@@ -200,7 +223,12 @@ mp_steps() {   # the two-interrupt smoke, then its campaign (night, mp-resume)
 
 case $phase in smoke|night) ;;
     mp-resume) [ "${BOARDS[*]}" = pico2 ] || { echo "mp-resume: the Pico 2 alone"; exit 2; } ;;
-    *) echo "phase: smoke, night or mp-resume"; exit 2 ;; esac
+    xsmoke|xnight)
+        [ "${BOARDS[*]}" = pico2 ] || { echo "$phase: the Pico 2 alone"; exit 2; }
+        [ -e "$HOME/lab-runs/rbnight/pico2.done" ] || { echo "$phase: the Pico 2's night has not ended (no ~/lab-runs/rbnight/pico2.done)"; exit 2; }
+        [ ! -e "$HOME/lab-runs/rbnight/pico2.STOPPED" ] || { echo "$phase: the Pico 2's night stopped"; exit 2; }
+        [ "$phase" = xsmoke ] || [ -e "$LOGD/pico2.xsmoke.done" ] || { echo "xnight: no passed xsmoke ($LOGD/pico2.xsmoke.done)"; exit 2; } ;;
+    *) echo "phase: smoke, night, mp-resume, xsmoke or xnight"; exit 2 ;; esac
 [ -z "$(git -C "$SRC" status --porcelain)" ] || { echo "$SRC is not clean"; exit 2; }
 commit=$(bash "$SRC/lab/tools/source-commit.sh" "$SRC")
 for b in "${BOARDS[@]}"; do
@@ -209,8 +237,9 @@ for b in "${BOARDS[@]}"; do
     case "$q" in *"worker none; waiting 0,"*) ;; *) echo "$b: its queue is not empty or a worker runs: $q"; exit 2 ;; esac
     [ ! -e "$LOGD/$b.STOPPED" ] || { echo "$b: STOPPED ($LOGD/$b.STOPPED)"; exit 2; }
 done
+DSTN=""; case $phase in xsmoke|xnight) DSTN=-xcore ;; esac
 for b in "${BOARDS[@]}"; do
-    dst=$HOME/vl-night/$b
+    dst=$HOME/vl-night/$b$DSTN
     mkdir -p "$dst"
     if [ "$phase" = mp-resume ]; then
         [ "$(cat "$dst/COMMIT")" = "$commit" ] || { echo "$b: its copy is at $(cat "$dst/COMMIT"), not $commit"; exit 2; }
@@ -222,7 +251,7 @@ for b in "${BOARDS[@]}"; do
     echo "$commit" > "$dst/COMMIT"
     fi
     echo "$b: $phase at $commit -> $dst, log $LOGD/$b.log"
-    ( export b phase LOGD SMOKE_PARTS; export -f say check newest start_gap passes watch whole_next isr mp mp_steps one; export PARTS_S="${PARTS[*]}"
-      nohup setsid bash -c 'PARTS=($PARTS_S); dst=$HOME/vl-night/$b; one' > "$LOGD/$b.$phase.out" 2>&1 & )
+    ( export b phase LOGD SMOKE_PARTS DSTN; export -f say check newest start_gap passes watch whole_next isr mp mp_steps one; export PARTS_S="${PARTS[*]}"
+      nohup setsid bash -c 'PARTS=($PARTS_S); dst=$HOME/vl-night/$b$DSTN; one' > "$LOGD/$b.$phase.out" 2>&1 & )
     sleep 3   # distinct start seconds (campaign directories are named by the second)
 done
