@@ -42,7 +42,14 @@ Sources:
   heading and the table at the top of verify/findings/<name>/README.md, and
   the configurations that libs-meta.json names for them; a finding of another
   kind (OTHER_KIND_FINDINGS) names its kind and its configuration in that
-  kind's data file, with the commit shown there.
+  kind's data file, with the commit shown there;
+- capabilities and also_offers: site/data/capabilities.json (by hand, from
+  each library's documentation at its pin): two readings per configuration
+  (two cores; more than one producer or consumer), each "this configuration",
+  "another configuration" (which, where), "with the application's lock" (no:
+  only with the application's own lock), "no", "not stated" or "not read",
+  and what else it offers, not measured; a reading's result from the committed
+  campaign record it names.
 
 The output is committed; site/build.py embeds it in compare.html and runs
 its embargo check over it like over every page. The negative control, the
@@ -284,6 +291,46 @@ def two_cores_docs(n):
 def two_cores_stated(n):
     t = two_cores_docs(n)
     return bool(t) and t["docs"] == "stated"
+
+
+# What each shown configuration's documentation offers (site/data/capabilities.json, read at the pins; the rule:
+# site/content/method.md#capabilities): two readings per configuration, two_cores and several, and what else it
+# offers, not measured (also_offers). A reading's "result" is computed here from the committed campaign record it
+# names (the runs and errors of the library in the modes given), never written by hand.
+CAPS = json.load(open(os.path.join(HERE, "data/capabilities.json")))["configurations"]
+CAP_VALUES = ("this configuration", "another configuration", "with the application's lock", "no", "not stated", "not read")
+
+
+def capability(n, shown_names, mp):
+    c = CAPS.get(n)
+    if c is None:
+        sys.exit(f"{n}: no entry in site/data/capabilities.json")
+    out = {}
+    for k in ("two_cores", "several"):
+        r = dict(c[k])
+        if r["value"] not in CAP_VALUES:
+            sys.exit(f"{n}: capabilities {k}: value {r['value']!r}")
+        if r["value"] == "another configuration" and r.get("row") and r["row"] not in shown_names:
+            sys.exit(f"{n}: capabilities {k}: row {r['row']} is not a shown configuration")
+        res = r.get("result")
+        if res:
+            camp = json.load(open(os.path.join(ROOT, res["campaign"])))
+            libs_ = [camp["modes"][m]["libs"][res["library"]] for m in res["modes"]]
+            r["result"] = {"runs": sum(x["runs"] for x in libs_), "errors": sum(x["errors"] for x in libs_),
+                           "runs_with_errors": sum(x["runs_with_errors"] for x in libs_),
+                           "did_not_finish": sum(x["did_not_finish"] for x in libs_),
+                           "board": camp["board"], "records": res["records"], "note": res.get("note")}
+        out[k] = r
+    # the readings and the older fields must agree
+    t = two_cores_docs(n)
+    want = {"stated": "this configuration", "restricted": "no"}.get((t or {}).get("docs"))
+    if want and out["two_cores"]["value"] != want:
+        sys.exit(f"{n}: libs-meta two_cores {t['docs']} but capabilities two_cores {out['two_cores']['value']}")
+    if out["two_cores"]["value"] == "this configuration" and not two_cores_stated(n):
+        sys.exit(f"{n}: capabilities two_cores 'this configuration' but libs-meta does not say stated")
+    if bool(mp) != (out["several"]["value"] == "this configuration" or bool(out["several"].get("modes"))):
+        sys.exit(f"{n}: the producer/consumer modes (libs-meta mp) and capabilities several disagree")
+    return out, list(c.get("also_offers", [])), c["library"]
 
 
 def not_counted(records, valid):
@@ -566,6 +613,7 @@ def main():
     for f in findings.values():
         f["configurations"] = list(f.get("in_the_comparison", {}))
     out = []
+    shown = {n for n in libs if n not in MUTANTS and n != CONTROL and n not in hold}
     for n, d in libs.items():
         if n in MUTANTS or n == CONTROL or n in hold:
             continue
@@ -622,6 +670,7 @@ def main():
                     "unsafe_by_own_docs": n in UNSAFE_BY_OWN_DOCS and not m.get("concurrency_claim"), "single_context": "single-context" in n,
                     "notes": [notes[k] for k in m.get("notes", [])], "findings": list(m.get("findings", [])),
                     "size": {}, **d})
+        out[-1]["capabilities"], out[-1]["also_offers"], out[-1]["library"] = capability(n, shown, mp)
         if two:
             out[-1]["speed2"] = {b: sp[n] for b, (sp, _) in two.items() if n in sp and b in d["speed"]}
     out.sort(key=lambda x: x["name"].lower())

@@ -65,7 +65,14 @@ the SPSC test in every view. "One core" hides nothing: every library here is use
 keeps the configurations whose own documentation names threads or cores running at the same time; with
 MPSC, SPMC or MPMC it asks the same of that mode. The Pico 2 column gives a verdict only for those.
 A configuration built on atomics whose documentation is silent on it, or names one core, also runs on
-the two cores; its result there is marked "observed".</p>
+the two cores; its result there is marked "observed". Where a library's documentation gives two cores, or
+more than one producer or consumer, for another configuration than the row (another topology, lock, class
+or build option), the cell and the line under the name say "another configuration" and name it, with its
+test result where it was tested and "not measured" where it was not; a plain "no" only where the
+documentation says no, and "not stated" where it says nothing. The same reading is made for every library
+(<a href="method.html#capabilities">how</a>). The line "also offers, not measured" lists what else its
+documentation offers: other classes, blocking or async calls, overwrite, element types beyond bytes and
+build options that change the cost.</p>
 </details>
 <details id="rust-libraries"><summary><strong>Rust libraries</strong></summary>
 <p>The Rust libraries are compiled with rustc (same optimisation level, the core's soft-float

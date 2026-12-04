@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild the published records of other commits from this tree and write
-down which images the tree still builds: records/rebuilt.json.
+down which images the tree still builds: the ledger files, records/ledger/<kind>/<unit>.json (lab/tools/ledgerfiles.py).
 
 Usage: lab/tools/image-ledger.py [--all] [--out FILE] [--plan] [--test-cache]
 
@@ -51,7 +51,7 @@ for it is not rebuilt either.
         export takes without one, but for archived series, which
         the tree is not meant to build (a check of the whole tree; about
         20 seconds per record, half a minute per board for version 2)
---out   write there instead of records/rebuilt.json
+--out   write every entry into that one file instead of the ledger files per unit
 --test-cache  for lab/tools/test-public-export.sh only: take rebuild results
         from the cache VL_LEDGER_CACHE=DIR and keep new ones there (class
         Cache: the key covers everything a rebuild reads). Without the flag a
@@ -88,6 +88,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 spec = importlib.util.spec_from_file_location("public_export", os.path.join(HERE, "public-export.py"))
 pe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pe)
+sys.path.insert(0, HERE)
+import ledgerfiles   # noqa: E402  (the ledger's files per unit)
 spec = importlib.util.spec_from_file_location("lib_mirror", os.path.join(HERE, "lib-mirror.py"))
 lm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lm)
@@ -244,7 +246,7 @@ def main():
     if test_cache and not os.environ.get("VL_LEDGER_CACHE"):
         sys.exit("--test-cache without VL_LEDGER_CACHE=DIR")
     cache = Cache(os.environ["VL_LEDGER_CACHE"]) if test_cache else None
-    out = os.path.join(ROOT, pe.LEDGER)
+    out = None   # the ledger files per unit (lab/tools/ledgerfiles.py); --out FILE: one file with every entry
     if args[:1] == ["--out"] and len(args) == 2:
         out = os.path.abspath(args[1])
     elif args:
@@ -284,7 +286,7 @@ def main():
                     fh.write(text)
         todo2 = {}   # bench-v2/<board>/<file> -> checksum over the record's images
         for f in git("ls-tree", "-r", "--name-only", "HEAD", "--", pe.V2_RECORDS.rstrip("/")).split("\n"):
-            if not f.endswith(".json") or os.path.basename(f) == "rebuilt.json":   # held/rebuilt.json: a ledger, not a record
+            if not f.endswith(".json") or os.path.basename(f) == "rebuilt.json" or "/ledger/" in f:   # a ledger, not a record
                 continue
             text = git("show", f"HEAD:{f}")
             rec = json.loads(text)
@@ -299,7 +301,7 @@ def main():
         for kind, kv in pe.KINDS.items():
             no_check, no_digest = [], []
             for f in git("ls-tree", "-r", "--name-only", "HEAD", "--", kv["records"].rstrip("/")).split("\n"):
-                if not f.endswith(".json") or f.startswith(kv.get("not_records", ())) or os.path.basename(f) == "rebuilt.json":
+                if not f.endswith(".json") or f.startswith(kv.get("not_records", ())) or os.path.basename(f) == "rebuilt.json" or "/ledger/" in f:
                     continue
                 text = git("show", f"HEAD:{f}")
                 rec = json.loads(text)
@@ -418,37 +420,24 @@ def main():
             if r["result"] == "not checked" and FETCH_FAULT.search(r.get("note", "")) \
                     and not r["note"].startswith("could not fetch the libraries"):
                 r["note"] = "could not fetch the libraries: " + r["note"]
-        # a record under a path the export leaves out (site/embargo-paths.txt, a held configuration's) is not named in
-        # the exported ledger: its entry goes to a ledger on that path (<path>/rebuilt.json, the same form), so the check
-        # is kept and a release only moves the entries (the reviewer, 2026-11-30)
-        left = [p.rstrip("/") + "/" for p in pe.lines_of("site/embargo-paths.txt") if p.startswith("records/")]
-        held = {}
-        for n in list(records):
-            p = next((p for p in left if ("records/" + n).startswith(p)), None)
-            if p:
-                held.setdefault(p, {})[n] = records.pop(n)
         head_fields = {"about": "Rebuilds of the records of other commits from this tree's test sources "
                                 "(lab/tools/image-ledger.py, DECISIONS 2026-11-22). match: the tree builds, byte for byte, "
                                 "the image the record was measured from.",
                        "commit": head, "sources": pe.source_ids("HEAD")[0],
                        **{f"sources_{k}": pe.source_ids("HEAD", k)[0] for k in pe.KINDS}}
-        led = dict(head_fields, records={n: records[n] for n in sorted(records)})
-        for p, recs in sorted(held.items()):
-            hp = os.path.join(ROOT, p, "rebuilt.json")
-            with open(hp, "w") as fh:
-                json.dump(dict(head_fields, about=head_fields["about"] + " The records of a path the export leaves out "
-                               "(site/embargo-paths.txt); records/rebuilt.json holds the rest.",
-                               records={n: recs[n] for n in sorted(recs)}), fh, indent=1)
-                fh.write("\n")
-            print(f"{hp}: {len(recs)} records of a path the export leaves out")
-            records.update(recs)   # counted below with the rest
         if cache:
-            led["cache_used"] = {"dir": cache.dir, "hits_and_rebuilt": stats,
-                                 "note": "made with --test-cache for a test; never to be committed to the project"}
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        with open(out, "w") as fh:
-            json.dump(led, fh, indent=1)
-            fh.write("\n")
+            head_fields["cache_used"] = {"dir": cache.dir, "hits_and_rebuilt": stats,
+                                         "note": "made with --test-cache for a test; never to be committed to the project"}
+        if out:
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(out, "w") as fh:
+                json.dump(dict(head_fields, records={n: records[n] for n in sorted(records)}), fh, indent=1)
+                fh.write("\n")
+        else:
+            # one file per unit (records/ledger/<kind>/<unit>.json; a held unit's under its kind's held path, which the
+            # export leaves out, so a hold or a release moves the file; step 3.2, the reviewer 2026-12-04)
+            written = ledgerfiles.write(records, head_fields)
+            out = f"{len(written)} ledger files (records/ledger, records/*/held/ledger)"
         count = {}
         for r in records.values():
             count[r["result"]] = count.get(r["result"], 0) + 1

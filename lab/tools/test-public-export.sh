@@ -52,6 +52,17 @@ git clone -q "$REPO" "$T/r" && cd "$T/r" || exit 2
 git checkout -q "$(git -C "$REPO" rev-parse HEAD)"
 git config user.name test && git config user.email test@invalid
 src=$(git rev-parse HEAD)
+# the ledger as one JSON: the head of its files and the entries of them all (led_json all) or of the shown ones
+# (led_json shown); its files per unit since 2026-12-04 (lab/tools/ledgerfiles.py)
+led_json() { python3 -I - "$1" <<'PY'
+import json, sys
+sys.path.insert(0, "lab/tools")
+import ledgerfiles
+files = ledgerfiles.read(None, held=sys.argv[1] == "all")
+head = {k: v for k, v in files[0][1].items() if k != "records"} if files else {}
+print(json.dumps(dict(head, records=ledgerfiles.union(None, held=sys.argv[1] == "all"))))
+PY
+}
 
 mkdir -p records/crc/stm32g474
 printf '{\n "schema": "crc-bench/1",\n "adapter": "adapter_test",\n "bench_commit": "%s",\n "images": []\n}\n' "$src" \
@@ -80,8 +91,14 @@ mh="vlheld""testlib"; mh2="pb_vlheld""test"; me1="vlembargo""testone"; me2="vlem
 printf 'test/%s\t-\t-\t\theld\t2099-01-01\ta test\t%s;%s\t%s;%s\ta made-up unit of the export test\n' \
     "$mh" "$mh" "$mh2" "$me1" "$me2" >> units/status.tsv
 printf '%s\n' "# test: made-up embargoed words" "$me1" "$me2" >> site/embargo.txt
+# and the made-up records' units (one per kind), with the ledger's map of them (lab/tools/ledgerfiles.py)
+printf 'test/crc-test\tcrc\t-\tadapter_test\tshown\t-\t-\t-\t-\ta made-up unit of the export test\n' >> units/status.tsv
+printf 'test/pools-test\tpools\t-\tadapter_test\tshown\t-\t-\t-\t-\ta made-up unit of the export test\n' >> units/status.tsv
+printf 'test/timers-test\ttimers\t-\tadapter_test\tshown\t-\t-\t-\t-\ta made-up unit of the export test\n' >> units/status.tsv
+printf 'test/pb-test\tprotobuf\t-\tpb_test\tshown\t-\t-\t-\t-\ta made-up unit of the export test\n' >> units/status.tsv
 python3 -I lab/tools/units.py write > /dev/null || { echo "units.py write failed"; exit 2; }
-git add records/crc records/pools records/timers-isr records/timers records/protobuf units site/held-names.txt site/embargo.txt site/data/hold.txt site/data/protobuf-held.txt && git commit -q -m "test: a made-up CRC record, pools record, timers records and Protocol Buffers record; made-up held names and embargoed words"
+python3 -I lab/tools/units.py ledger-map > /dev/null || { echo "units.py ledger-map failed"; exit 2; }
+git add records/crc records/pools records/timers-isr records/timers records/protobuf records/ledger units site/held-names.txt site/embargo.txt site/data/hold.txt site/data/protobuf-held.txt && git commit -q -m "test: a made-up CRC record, pools record, timers records and Protocol Buffers record; made-up held names and embargoed words"
 base=$(git rev-parse HEAD)
 
 fails=0
@@ -398,11 +415,11 @@ fi
 # the export writes the CRC records' commits to SAME_SOURCES_CRC: exactly the
 # commits (12 digits, sorted) the records under records/crc of the clone name,
 # the made-up record's and the tree's real ones, but those whose records the
-# clone's ledger (records/rebuilt.json, entries crc/...) holds: those are not
+# clone's ledger (records/ledger, entries crc/...) holds: those are not
 # of the tree's test sources, the ledger stands for them
 git reset -q --hard "$base"
 all_same=$(find records/crc -name '*.json' -exec jq -r '.bench_commit[0:12]' {} + | sort -u)
-held=$( { [ -f records/rebuilt.json ] && jq -r '.records | keys[] | select(startswith("crc/"))' records/rebuilt.json; } |
+held=$( led_json shown | jq -r '.records | keys[] | select(startswith("crc/"))' |
         while read -r k; do [ -f "records/$k" ] && jq -r '.bench_commit[0:12]' "records/$k"; done | sort -u)
 want_same=$(comm -23 <(echo "$all_same") <(echo "$held") | sed '/^$/d')
 if python3 lab/tools/public-export.py "$T/out" >/dev/null && [ "$(cat "$T/out/SAME_SOURCES_CRC")" = "$want_same" ]; then
@@ -419,7 +436,7 @@ fi
 # as for CRC: the exported records' commits (not the held ones, the host records or the ledgers) but those the ledger holds
 all_pb=$(find records/protobuf -path records/protobuf/held -prune -o -path records/protobuf/host -prune -o \
          -name '*.json' ! -name rebuilt.json -print | xargs jq -r '.bench_commit[0:12]' | sort -u)
-held_pb=$( { [ -f records/rebuilt.json ] && jq -r '.records | keys[] | select(startswith("protobuf/"))' records/rebuilt.json; } |
+held_pb=$( led_json shown | jq -r '.records | keys[] | select(startswith("protobuf/"))' |
           while read -r k; do [ -f "records/$k" ] && jq -r '.bench_commit[0:12]' "records/$k"; done | sort -u)
 want_pb=$(comm -23 <(echo "$all_pb") <(echo "$held_pb") | sed '/^$/d')
 if [ -f "$T/out/SAME_SOURCES_PROTOBUF" ] && [ "$(cat "$T/out/SAME_SOURCES_PROTOBUF")" = "$want_pb" ]; then
@@ -547,7 +564,7 @@ git reset -q --hard "$base"
 # made with it (cache_used). publish.sh runs with --dry-run only and to a public repository that does not exist.
 out=$(VL_LEDGER_CACHE=$T/c python3 lab/tools/image-ledger.py --plan 2>&1); rc=$?
 out2=$(VL_LEDGER_CACHE=$T/c PUBLIC=$T/none bash lab/tools/publish.sh --dry-run 2>&1); rc2=$?
-jq '. + {cache_used: {note: "test"}}' records/rebuilt.json > "$T/led.json" && cp "$T/led.json" records/rebuilt.json
+jq '. + {cache_used: {note: "test"}}' records/ledger/shared.json > "$T/led.json" && cp "$T/led.json" records/ledger/shared.json
 git commit -q -am "test: a ledger made with the cache"
 out3=$(PUBLIC=$T/none bash lab/tools/publish.sh --dry-run 2>&1); rc3=$?
 out4=$(python3 lab/tools/public-export.py "$T/out-cached" 2>&1); rc4=$?
@@ -612,7 +629,7 @@ if [ "${1:-}" != --quick ]; then
         lcase() {
             local name=$1 out rc groups bad=0 c n total=0
             # not the ledger's entries of records an archived series covers: the export holds those by the archive
-            groups=$(jq -r '.records | keys[] | select(startswith("crc/"))' records/rebuilt.json |
+            groups=$(led_json shown | jq -r '.records | keys[] | select(startswith("crc/"))' |
                 while read -r e; do [ -f "records/$e" ] && echo "$e"; done | not_archived |
                 while read -r e; do jq -r '.bench_commit[0:12]' "records/$e"; done |
                 grep -v "^${src:0:12}$" | sort | uniq -c)
@@ -622,7 +639,7 @@ if [ "${1:-}" != --quick ]; then
                 [ -n "$c" ] || continue
                 total=$((total + n))
                 grep -q "RECORDS: $n under records/crc/ name commit $c" <<<"$out" || bad=1
-                grep -q "^ *$n: no rebuild from the sources of HEAD in records/rebuilt.json" <<<"$out" || bad=1
+                grep -q "^ *$n: no rebuild from the sources of HEAD in records/ledger" <<<"$out" || bad=1
             done <<<"$groups"
             [ "$(grep -c 'RECORDS: .* under records/crc/' <<<"$out")" = "$(grep -c . <<<"$groups")" ] || bad=1
             grep -q "^    .*: .*adapter_etl_crc32_t256\|^    .*: .*adapter_zlib_crc32" <<<"$out" && bad=1
@@ -633,7 +650,7 @@ if [ "${1:-}" != --quick ]; then
                 sed 's/^/     /' <<<"$out"; fails=$((fails + 1))
             fi
         }
-        ledger_() {   # records/rebuilt.json made from the tree, committed; what came from the cache, and the time
+        ledger_() {   # the ledger's files made from the tree, committed; what came from the cache, and the time
             local t0=$SECONDS
             VL_LEDGER_CACHE=$LCACHE run2 python3 lab/tools/image-ledger.py --test-cache > "$T/ledger.log" 2>&1 || {
                 # the lines that say why, not the log's last lines (a later MATCH)
@@ -641,7 +658,7 @@ if [ "${1:-}" != --quick ]; then
                 echo "     image-ledger.py: ${why:-$(tail -n 3 "$T/ledger.log")}" | cut -c1-400; }
             echo "     ledger made in $((SECONDS - t0)) s; $(grep -h '^cache (' "$T/ledger.log" | sed 's/^cache ([^)]*): //')"
             grep -h '^([a-z0-9 -]*: [0-9]* records, ' "$T/ledger.log" | sed 's/^/       /'
-            git add records/rebuilt.json && git commit -q -m "test: ledger"
+            git add -A records/ledger $(ls -d records/*/held/ledger 2>/dev/null) && git commit -q -m "test: ledger"
         }
         change() { printf '\n/* test change */\n' >> "$1"; git commit -q -am "test: $1"; }
         # not_archived: of the record paths (under records/) on stdin, those no archive entry of the record's
@@ -739,11 +756,11 @@ for n in sys.stdin.read().split():
         # fetch; the held records stop, each with "could not fetch", none as "HEAD builds another image"
         ( export GIT_CONFIG_COUNT=0 VL_CRC_LIBS_FROM=$T/none VL_POOLS_LIBS_FROM=$T/none VL_TIMERS_LIBS_FROM=$T/none VL_PROTOBUF_LIBS_FROM=$T/none; unset VL_LIB_MIRROR VL_LIBS_FROM
           run2 python3 lab/tools/image-ledger.py > "$T/ledger-nofetch.log" 2>&1 )
-        git add records/rebuilt.json && git commit -q -m "test: a ledger whose fetches failed"
+        git add -A records/ledger $(ls -d records/*/held/ledger 2>/dev/null) && git commit -q -m "test: a ledger whose fetches failed"
         out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
         why=$(grep -E '^ +[0-9]+: ' <<<"$out")
-        n_led=$(jq '.records | length' records/rebuilt.json)
-        n_nf=$(jq '[.records[] | select(.result == "not checked" and (.note | startswith("could not fetch the libraries")))] | length' records/rebuilt.json)
+        n_led=$(led_json shown | jq '.records | length')
+        n_nf=$(led_json shown | jq '[.records[] | select(.result == "not checked" and (.note | startswith("could not fetch the libraries")))] | length')
         if [ "$rc" = 1 ] && [ -n "$why" ] && ! grep -qv "could not fetch the libraries" <<<"$why" && [ "$n_nf" = "$n_led" ] && [ "$n_led" -gt 0 ]; then
             echo "ok   a fetch that fails: all $n_led ledger entries \"could not fetch\", the export stops them as such, none \"builds another image\""
         else
@@ -765,11 +782,11 @@ for n in sys.stdin.read().split():
         # the cache itself: made again from the same tree, warm (every result from the cache) and without the
         # cache, the ledger is the one committed, byte for byte but for the note that a cache was used and the
         # commit it names: ledger_ committed the ledger, so it names the commit before HEAD, a new one names
-        # HEAD; the two commits differ in records/rebuilt.json only (the sources_* checksums are compared)
-        [ "$(git diff --name-only HEAD~1 HEAD)" = records/rebuilt.json ] && [ "$(jq -r .commit records/rebuilt.json)" = "$(git rev-parse HEAD~1)" ] \
+        # HEAD; the two commits differ in the ledger's files only (the sources_* checksums are compared)
+        [ -z "$(git diff --name-only HEAD~1 HEAD | grep -vE '^records/(ledger/|[^/]+/held/ledger/)')" ] && [ "$(jq -r .commit records/ledger/shared.json)" = "$(git rev-parse HEAD~1)" ] \
             || { echo "FAIL the cache: HEAD is not the commit of the ledger alone"; fails=$((fails + 1)); }
         same_led() { [ "$(jq -r .commit "$1")" = "$(git rev-parse HEAD)" ] &&
-                     diff <(jq -S 'del(.cache_used, .commit)' "$1") <(jq -S 'del(.cache_used, .commit)' records/rebuilt.json) > /dev/null; }
+                     diff <(jq -S 'del(.cache_used, .commit)' "$1") <(led_json all | jq -S 'del(.cache_used, .commit)') > /dev/null; }
         VL_LEDGER_CACHE=$LCACHE run2 python3 lab/tools/image-ledger.py --test-cache --out "$T/warm.json" > "$T/warm.log" 2>&1
         line=$(grep -h '^cache (' "$T/warm.log" | sed 's/^cache ([^)]*): //')
         if same_led "$T/warm.json" && ! grep -qv ' 0 to rebuild$' <<<"$(tr ';' '\n' <<<"$line" | sed 's/^ //')"; then
@@ -783,7 +800,7 @@ for n in sys.stdin.read().split():
             echo "ok   the cache, off: the ledger made without it ($((SECONDS - t0)) s) is the committed one"
         else
             echo "FAIL the cache, off: the ledger made without it is not the committed one"; diff <(jq -S 'del(.cache_used, .commit)' "$T/off.json") \
-                <(jq -S 'del(.cache_used, .commit)' records/rebuilt.json) | head -n 8 | sed 's/^/     /'; fails=$((fails + 1))
+                <(led_json all | jq -S 'del(.cache_used, .commit)') | head -n 8 | sed 's/^/     /'; fails=$((fails + 1))
         fi
         # a planted entry: under the key of a pools concurrency record at HEAD, the entry of that record at the
         # tree before the change of main.c (another key) with the verdict of before ("match"); it must not be used (the record
@@ -800,7 +817,7 @@ EOF
         }
         k_now=$(keyof); here=$(git rev-parse HEAD); git checkout -q "$base3"; k_before=$(keyof); git checkout -q "$here"
         n=${r#records/}; mkdir -p "$LCACHE/${k_now:0:2}"
-        jq --arg k "$k_before" --arg n "$n" '{key: $k, entry: (.records[$n] + {result: "match"} | del(.note))}' records/rebuilt.json \
+        led_json all | jq --arg k "$k_before" --arg n "$n" '{key: $k, entry: (.records[$n] + {result: "match"} | del(.note))}' \
             > "$LCACHE/${k_now:0:2}/$k_now.json"
         VL_LEDGER_CACHE=$LCACHE run2 python3 lab/tools/image-ledger.py --test-cache --out "$T/poison.json" > "$T/poison.log" 2>&1
         line=$(grep -h '^cache (' "$T/poison.log" | sed 's/^cache ([^)]*): //')
@@ -835,7 +852,7 @@ hcase() {   # NAME FILE WANT_STOPPED TEXT [json: TEXT goes into the JSON file as
         echo "FAIL $name: stopped: $got (want $want), rc $rc"; grep -E "HELD NAME|held names" <<<"$out" | head -n 5 | sed 's/^/     /'; fails=$((fails + 1))
     fi
 }
-hcase "held name: in the record ledger (records/rebuilt.json)" records/rebuilt.json yes "$hname" json
+hcase "held name: in the record ledger (records/ledger/shared.json)" records/ledger/shared.json yes "$hname" json
 hcase "held name: in a site source file (site/build.py)" site/build.py yes "# $hname"
 hcase "held name: in a file's name" "kinds/protobuf/notes-$hname.md" yes "notes"
 hcase "held name: MicroPB (C++), a shown library (README.md)" README.md no "MicroPB (C++), pb_micropb_cpp, micropb_cpp"
@@ -854,6 +871,28 @@ if python3 lab/tools/public-export.py "$T/out-pb" > /dev/null 2>&1; then
     else
         echo "FAIL the export holds held paths (${hp:-none}) or names in: ${hn:-none}"; fails=$((fails + 1))
     fi
+# the ledger's files per unit (lab/tools/ledgerfiles.py; step 3.2, 2026-12-04): every entry is in the file its map
+# gives it (records/ledger/units.tsv and the held twins), and every record the ledger would rebuild (image-ledger.py
+# --plan) has exactly one entry
+lo=$(git reset -q --hard "$base" && python3 -I - <<'PY'
+import json, subprocess, sys
+sys.path.insert(0, "lab/tools")
+import ledgerfiles as lf
+m, bad, seen = lf.maps(), [], {}
+for f, d in lf.read(None):
+    for n in d["records"]:
+        if lf.file_of(n, m) != f:
+            bad.append(f"{n} in {f}, its file {lf.file_of(n, m)}")
+        seen[n] = seen.get(n, 0) + 1
+plan = [l.split()[2] for l in subprocess.run([sys.executable, "-I", "lab/tools/image-ledger.py", "--plan"], capture_output=True,
+        text=True).stdout.splitlines() if l.startswith("would rebuild ") and len(l.split()) > 2 and l.split()[2].endswith(".json")]
+bad += [f"{n}: no entry" for n in plan if n not in seen] + [f"{n}: {c} entries" for n, c in seen.items() if c > 1]
+print(f"{len(seen)} entries in {len(lf.read(None))} files, {len(plan)} records to rebuild; " + ("; ".join(bad[:5]) or "all in place"))
+sys.exit(1 if bad else 0)
+PY
+); lr=$?
+if [ "$lr" = 0 ]; then echo "ok   the ledger's files: $lo"
+else echo "FAIL the ledger's files: $lo"; fails=$((fails + 1)); fi
 # the units (units/status.tsv, internal) give the hold lists, and RESULTS.md's counts and name lists follow them
 # (lab/tools/units.py check, lab/tools/prose_counts.py --check; the reviewer, 2026-12-04)
     uo=$(git reset -q --hard "$base" && python3 -I lab/tools/units.py check 2>&1 && python3 -I lab/tools/prose_counts.py --check 2>&1); ur=$?

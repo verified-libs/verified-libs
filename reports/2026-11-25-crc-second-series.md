@@ -52,7 +52,7 @@ rebuilt from its commit and matched (`kinds/crc/bench/crcverify.sh`).
     compared by SHA-256: only the 24 hardware images of the NUCLEO-G0B1RE
     differ).
   - They are taken by the export through the ledger
-    [`records/rebuilt.json`](../records/rebuilt.json), with the 120 records
+    `records/rebuilt.json` (since 2026-12-04 [`records/ledger/`](../records/ledger/)), with the 120 records
     of the first series.
 - **Flash writes:** 23 and one erase, against 21 counted. The two more are
   the two reruns.

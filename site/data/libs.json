@@ -910,6 +910,18 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md, ringbuffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "README.md, ringbuffer.h"
+    }
+   },
+   "also_offers": [],
+   "library": "AndersKaloer Ring-Buffer",
    "speed2": {
     "nrf5340dk": {
      "push": 57.021,
@@ -1272,6 +1284,18 @@
      "runs_with_errors": 13
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "api/RingBuffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "api/RingBuffer.h"
+    }
+   },
+   "also_offers": [],
+   "library": "Arduino RingBufferN",
    "speed2": {
     "nrf5340dk": {
      "push": 37.031,
@@ -1634,6 +1658,18 @@
      "runs_with_errors": 13
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "cores/arduino/SafeRingBuffer.h:29-66"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "cores/arduino/SafeRingBuffer.h:29-66"
+    }
+   },
+   "also_offers": [],
+   "library": "Arduino SafeRingBufferN",
    "speed2": {
     "nrf5340dk": {
      "push": 52.032,
@@ -2044,6 +2080,37 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:17"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:7"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "heap storage, async, reference-counted variants (16 in all)",
+     "kind": "another configuration",
+     "where": "README.md:100-108",
+     "tested": "none"
+    },
+    {
+     "what": "framed grants",
+     "kind": "other calls",
+     "where": "bbqueue/src/prod_cons/framed.rs",
+     "tested": "none"
+    },
+    {
+     "what": "disable-cache-padding",
+     "kind": "cost option",
+     "where": "bbqueue/Cargo.toml:51-53",
+     "tested": "none"
+    }
+   ],
+   "library": "bbqueue",
    "speed2": {
     "nrf5340dk": {
      "push": 175.064,
@@ -2454,6 +2521,18 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "os/lib/ringbuf.h:44-51, :104, :117"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "os/lib/ringbuf.h:44-51"
+    }
+   },
+   "also_offers": [],
+   "library": "Contiki-NG ringbuf",
    "speed2": {
     "nrf5340dk": {
      "push": 40.021,
@@ -2829,6 +2908,43 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:202-206"
+    },
+    "several": {
+     "value": "no",
+     "where": "API_REFERENCE.md:756-760"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "overwrite mode (cb_set_overwrite)",
+     "kind": "overwrite",
+     "where": "README.md:34, :216",
+     "tested": "wrap check"
+    },
+    {
+     "what": "CB_USE_MEMORY_BARRIERS 0 (single-core systems)",
+     "kind": "cost option",
+     "where": "API_REFERENCE.md:710-714, :774",
+     "tested": "none"
+    },
+    {
+     "what": "a C99 build (no C11 atomics)",
+     "kind": "cost option",
+     "where": "src/cb.h:56-62",
+     "tested": "wrap check"
+    },
+    {
+     "what": "CB_ITEM_TYPE (element types beyond bytes)",
+     "kind": "element types",
+     "where": "src/cb.h:73-76",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "diffstorm cb",
    "speed2": {
     "nrf5340dk": {
      "push": 79.043,
@@ -3704,6 +3820,39 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "lockfree/spsc/ring_buf.hpp:72-141"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "mpmc::Queue (another class)",
+     "where": "lockfree/mpmc/queue.hpp",
+     "modes": true
+    }
+   },
+   "also_offers": [
+    {
+     "what": "spsc::Queue, spsc::BipartiteBuf, spsc::PriorityQueue, mpmc::PriorityQueue",
+     "kind": "other class",
+     "where": "lockfree/spsc/, lockfree/mpmc/",
+     "tested": "none"
+    },
+    {
+     "what": "LOCKFREE_CACHE_COHERENT true (cache-line aligned indices)",
+     "kind": "cost option",
+     "where": "lockfree/spsc/ring_buf.hpp:44-47, :193-196",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes (trivial)",
+     "kind": "element types",
+     "where": "lockfree/spsc/ring_buf.hpp:63",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "DNedic lockfree",
    "speed2": {
     "nrf5340dk": {
      "push": 128.079,
@@ -4067,6 +4216,38 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "src/blocking_mutex/raw.rs:35-41, :100-102",
+     "text": "cores not named: CriticalSectionRawMutex is “safe to share between different executors and interrupts” (:35-41); cores appear only where ThreadModeRawMutex “is not sufficient” on multi-core systems (:100-102)"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "src/pipe.rs:233-239"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "ThreadModeRawMutex (single-core systems) and NoopRawMutex (one executor)",
+     "kind": "another configuration",
+     "where": "src/blocking_mutex/raw.rs:64-70, :96-103",
+     "tested": "none"
+    },
+    {
+     "what": "async write and read",
+     "kind": "blocking or async",
+     "where": "src/pipe.rs:233-239",
+     "tested": "none"
+    },
+    {
+     "what": "in-place read (try_fill_buf, consume)",
+     "kind": "other calls",
+     "where": "src/pipe.rs:122-127",
+     "tested": "none"
+    }
+   ],
+   "library": "embassy-sync Pipe",
    "speed2": {
     "nrf5340dk": {
      "push": 221.084,
@@ -4387,6 +4568,31 @@
    },
    "stress": {},
    "smp": {},
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "circular_buffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "circular_buffer.h"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "circular_buffer_no_modulo.c (a third implementation)",
+     "kind": "another configuration",
+     "where": "circular_buffer.h:13-15",
+     "tested": "wrap check"
+    },
+    {
+     "what": "circular_buffer_put overwrites when full",
+     "kind": "overwrite",
+     "where": "circular_buffer.h:28-33",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "EmbeddedArtistry circular_buffer",
    "speed2": {
     "nrf5340dk": {
      "push": 38.041,
@@ -4749,6 +4955,31 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "circular_buffer_no_modulo_threadsafe.c:8"
+    },
+    "several": {
+     "value": "no",
+     "where": "circular_buffer_no_modulo_threadsafe.c:8"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "circular_buffer_no_modulo.c (a third implementation)",
+     "kind": "another configuration",
+     "where": "circular_buffer.h:13-15",
+     "tested": "wrap check"
+    },
+    {
+     "what": "circular_buffer_put overwrites when full",
+     "kind": "overwrite",
+     "where": "circular_buffer.h:28-33",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "EmbeddedArtistry circular_buffer",
    "speed2": {
     "nrf5340dk": {
      "push": 54.012,
@@ -5069,6 +5300,53 @@
    },
    "stress": {},
    "smp": {},
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "queue_lockable (the user's lock)",
+     "kind": "other class",
+     "where": "include/etl/queue_lockable.h:876",
+     "tested": "none"
+    },
+    {
+     "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+     "kind": "other class",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+     "tested": "none"
+    },
+    {
+     "what": "circular_buffer (overwrite)",
+     "kind": "overwrite",
+     "where": "include/etl/circular_buffer.h:1198",
+     "tested": "none"
+    },
+    {
+     "what": "memory models SMALL to HUGE (the counter type)",
+     "kind": "cost option",
+     "where": "include/etl/memory_model.h:43-74",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "include/etl/queue_spsc_atomic.h:534",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "ETL",
    "speed2": {
     "nrf5340dk": {
      "push": 25.022,
@@ -5431,6 +5709,51 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "include/etl/queue_spsc_atomic.h:59-70"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "queue_lockable (the user's lock)",
+     "kind": "other class",
+     "where": "include/etl/queue_lockable.h:876",
+     "tested": "none"
+    },
+    {
+     "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+     "kind": "other class",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+     "tested": "none"
+    },
+    {
+     "what": "circular_buffer (overwrite)",
+     "kind": "overwrite",
+     "where": "include/etl/circular_buffer.h:1198",
+     "tested": "none"
+    },
+    {
+     "what": "memory models SMALL to HUGE (the counter type)",
+     "kind": "cost option",
+     "where": "include/etl/memory_model.h:43-74",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "include/etl/queue_spsc_atomic.h:534",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "ETL",
    "speed2": {
     "nrf5340dk": {
      "push": 24.026,
@@ -5793,6 +6116,53 @@
      "runs_with_errors": 13
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "queue_lockable (the user's lock)",
+     "kind": "other class",
+     "where": "include/etl/queue_lockable.h:876",
+     "tested": "none"
+    },
+    {
+     "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+     "kind": "other class",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+     "tested": "none"
+    },
+    {
+     "what": "circular_buffer (overwrite)",
+     "kind": "overwrite",
+     "where": "include/etl/circular_buffer.h:1198",
+     "tested": "none"
+    },
+    {
+     "what": "memory models SMALL to HUGE (the counter type)",
+     "kind": "cost option",
+     "where": "include/etl/memory_model.h:43-74",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "include/etl/queue_spsc_atomic.h:534",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "ETL",
    "speed2": {
     "nrf5340dk": {
      "push": 33.025,
@@ -6155,6 +6525,53 @@
      "runs_with_errors": 13
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "queue_lockable (the user's lock)",
+     "kind": "other class",
+     "where": "include/etl/queue_lockable.h:876",
+     "tested": "none"
+    },
+    {
+     "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+     "kind": "other class",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+     "tested": "none"
+    },
+    {
+     "what": "circular_buffer (overwrite)",
+     "kind": "overwrite",
+     "where": "include/etl/circular_buffer.h:1198",
+     "tested": "none"
+    },
+    {
+     "what": "memory models SMALL to HUGE (the counter type)",
+     "kind": "cost option",
+     "where": "include/etl/memory_model.h:43-74",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "include/etl/queue_spsc_atomic.h:534",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "ETL",
    "speed2": {
     "nrf5340dk": {
      "push": 80.025,
@@ -6518,6 +6935,46 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "an SMP kernel",
+     "where": "include/stream_buffer.h:31-32, :41-47",
+     "quote": "“particularly suited for interrupt to task and core to core communication” (:31-32); serialization “in single core or SMP kernel” by “a critical section and … a block time of 0” (:45-47)"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "each write or read inside a critical section, block time 0",
+     "where": "include/stream_buffer.h:41-47"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "blocking send and receive with a timeout",
+     "kind": "blocking or async",
+     "where": "include/stream_buffer.h:194-206",
+     "tested": "none"
+    },
+    {
+     "what": "message buffers",
+     "kind": "other class",
+     "where": "include/message_buffer.h",
+     "tested": "none"
+    },
+    {
+     "what": "batching buffers",
+     "kind": "other class",
+     "where": "include/stream_buffer.h:278-288",
+     "tested": "none"
+    },
+    {
+     "what": "send- and receive-completed callbacks",
+     "kind": "other calls",
+     "where": "include/stream_buffer.h:123-129",
+     "tested": "none"
+    }
+   ],
+   "library": "FreeRTOS stream buffer",
    "speed2": {
     "nrf5340dk": {
      "push": 307.152,
@@ -7759,6 +8216,33 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "src/spsc.rs:27"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "mpmc::Queue (another type)",
+     "where": "src/mpmc.rs",
+     "modes": true
+    }
+   },
+   "also_offers": [
+    {
+     "what": "HistoryBuf (overwrite)",
+     "kind": "overwrite",
+     "where": "src/lib.rs:155",
+     "tested": "none"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "src/spsc.rs",
+     "tested": "none"
+    }
+   ],
+   "library": "heapless",
    "speed2": {
     "nrf5340dk": {
      "push": 32.015,
@@ -8169,6 +8653,38 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "docs/user-manual/events.rst:35"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "a lock around the writes or the reads",
+     "where": "docs/user-manual/thread-safety.rst:37-48"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "LWRB_DISABLE_ATOMIC (plain variables)",
+     "kind": "cost option",
+     "where": "lwrb/src/include/lwrb/lwrb.h:41-72",
+     "tested": "wrap check"
+    },
+    {
+     "what": "event callbacks",
+     "kind": "other calls",
+     "where": "docs/user-manual/events.rst",
+     "tested": "none"
+    },
+    {
+     "what": "all-or-nothing reads and writes (lwrb_read_ex, lwrb_write_ex)",
+     "kind": "other calls",
+     "where": "lwrb/src/lwrb/lwrb.c:209, :302",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "lwrb",
    "speed2": {
     "nrf5340dk": {
      "push": 55.015,
@@ -8579,6 +9095,37 @@
      "runs_with_errors": 7
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "platform/include/platform/CircularBuffer.h:65"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "push overwrites when full",
+     "kind": "overwrite",
+     "where": "platform/include/platform/CircularBuffer.h:89-108",
+     "tested": "wrap check"
+    },
+    {
+     "what": "CounterType (unsigned char to unsigned long long)",
+     "kind": "cost option",
+     "where": "platform/include/platform/CircularBuffer.h:73-82",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "platform/include/platform/CircularBuffer.h:68",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "Mbed CE CircularBuffer",
    "speed2": {
     "nrf5340dk": {
      "push": 69.044,
@@ -8899,6 +9446,37 @@
    },
    "stress": {},
    "smp": {},
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:43-47"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "README.md:43-47"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
+     "kind": "cost option",
+     "where": "README.md:43-47",
+     "tested": "none"
+    },
+    {
+     "what": "mring_push_overwrite (single-context mode)",
+     "kind": "overwrite",
+     "where": "README.md:47",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element sizes beyond a byte",
+     "kind": "element types",
+     "where": "include/mring.h:45-50",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "micoring",
    "speed2": {
     "nrf5340dk": {
      "push": 96.038,
@@ -9261,6 +9839,37 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:8-9"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:8-9"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
+     "kind": "cost option",
+     "where": "README.md:43-47",
+     "tested": "none"
+    },
+    {
+     "what": "mring_push_overwrite (single-context mode)",
+     "kind": "overwrite",
+     "where": "README.md:47",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element sizes beyond a byte",
+     "kind": "element types",
+     "where": "include/mring.h:45-50",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "micoring",
    "speed2": {
     "nrf5340dk": {
      "push": 118.043,
@@ -9623,6 +10232,43 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:2, :9"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "BlockingReaderWriterQueue and BlockingReaderWriterCircularBuffer",
+     "kind": "blocking or async",
+     "where": "README.md:24, :62-77, :100-104",
+     "tested": "none"
+    },
+    {
+     "what": "several blocks (capacity at least the size asked for)",
+     "kind": "another configuration",
+     "where": "readerwriterqueue.h:118-124",
+     "tested": "wrap check"
+    },
+    {
+     "what": "enqueue that allocates a block when full",
+     "kind": "other calls",
+     "where": "readerwriterqueue.h",
+     "tested": "none"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "readerwriterqueue.h:75",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "moodycamel ReaderWriterQueue",
    "speed2": {
     "nrf5340dk": {
      "push": 51.072,
@@ -9795,6 +10441,18 @@
    },
    "stress": {},
    "smp": {},
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "components/libraries/ringbuf/nrf_ringbuf.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "components/libraries/ringbuf/nrf_ringbuf.h:62-63"
+    }
+   },
+   "also_offers": [],
+   "library": "Nordic nrf_ringbuf",
    "speed2": {
     "nrf5340dk": {
      "push": 182.116,
@@ -10060,6 +10718,37 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:28-32"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:205"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "heap_ring (capacity at run time)",
+     "kind": "another configuration",
+     "where": "include/spscring/spscring.hpp:458-463",
+     "tested": "wrap check"
+    },
+    {
+     "what": "SPSCRING_CACHE_LINE",
+     "kind": "cost option",
+     "where": "README.md:173-176",
+     "tested": "none"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "include/spscring/spscring.hpp:146-149",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "polycratia spscring",
    "speed2": {
     "nrf5340dk": {
      "push": 19.019,
@@ -11385,6 +12074,56 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "Topology::CrossCore<Topology::SPSC<>>",
+     "where": "README.md:55, :126-133",
+     "tested": "the ISR stress test's two-core modes on the Pico 2, the wrap check and GenMC (two threads)",
+     "result": {
+      "runs": 13,
+      "errors": 0,
+      "runs_with_errors": 0,
+      "did_not_finish": 0,
+      "board": "Raspberry Pi Pico 2 H",
+      "records": "records/stress/2026-12-03-two-core/",
+      "note": "N7"
+     }
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "Topology::MPSC, SPMC, MPMC",
+     "where": "README.md:38-44, :53",
+     "modes": true
+    }
+   },
+   "also_offers": [
+    {
+     "what": "Topology::CrossCore<Topology::MPSC<...>>: several producers on one core and a consumer on the other (OneCoreLock), or producers on both cores with a lock that excludes the other core",
+     "kind": "another configuration",
+     "where": "README.md:165-173",
+     "tested": "none"
+    },
+    {
+     "what": "Topology::CacheAligned<...>: DMA in cacheable memory",
+     "kind": "cost option",
+     "where": "README.md:214-242",
+     "tested": "wrap check; the H723 cached DMA test (dated note)"
+    },
+    {
+     "what": "RB_ATOMIC_INDEX 0 (volatile instead of atomics)",
+     "kind": "cost option",
+     "where": "README.md:75",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "README.md:288",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "pxq",
    "speed2": {
     "nrf5340dk": {
      "push": 17.019,
@@ -11801,6 +12540,56 @@
    },
    "stress": {},
    "smp": {},
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "Topology::CrossCore<Topology::SPSC<>>",
+     "where": "README.md:55, :126-133",
+     "tested": "the ISR stress test's two-core modes on the Pico 2, the wrap check and GenMC (two threads)",
+     "result": {
+      "runs": 13,
+      "errors": 0,
+      "runs_with_errors": 0,
+      "did_not_finish": 0,
+      "board": "Raspberry Pi Pico 2 H",
+      "records": "records/stress/2026-12-03-two-core/",
+      "note": "N7"
+     }
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "Topology::MPSC, SPMC, MPMC",
+     "where": "README.md:38-44, :53",
+     "row": "pxq RingBuffer_PackedState (C++)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "Topology::CrossCore<Topology::MPSC<...>>: several producers on one core and a consumer on the other (OneCoreLock), or producers on both cores with a lock that excludes the other core",
+     "kind": "another configuration",
+     "where": "README.md:165-173",
+     "tested": "none"
+    },
+    {
+     "what": "Topology::CacheAligned<...>: DMA in cacheable memory",
+     "kind": "cost option",
+     "where": "README.md:214-242",
+     "tested": "wrap check; the H723 cached DMA test (dated note)"
+    },
+    {
+     "what": "RB_ATOMIC_INDEX 0 (volatile instead of atomics)",
+     "kind": "cost option",
+     "where": "README.md:75",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "README.md:288",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "pxq",
    "speed2": {
     "nrf5340dk": {
      "push": 25.015,
@@ -12211,6 +13000,31 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "no",
+     "where": "README.md:26, :16-17"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:35"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "RingBufCtr (the counter type)",
+     "kind": "cost option",
+     "where": "src/ring_buf.h:41-55",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes, by typedef",
+     "kind": "element types",
+     "where": "src/ring_buf.h:57-66",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "QuantumLeaps LFRB",
    "speed2": {
     "nrf5340dk": {
      "push": 51.016,
@@ -12573,6 +13387,37 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:61-62"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:3, :61"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "blocking push",
+     "kind": "blocking or async",
+     "where": "README.md:247-249",
+     "tested": "none"
+    },
+    {
+     "what": "in-place consumer front() and pop()",
+     "kind": "other calls",
+     "where": "README.md:247-249",
+     "tested": "none"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "README.md:12",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "rigtorp SPSCQueue",
    "speed2": {
     "nrf5340dk": {
      "push": 34.093,
@@ -13796,6 +14641,18 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "sys/include/tsrb.h:9-17"
+    },
+    "several": {
+     "value": "this configuration",
+     "where": "sys/tsrb/tsrb.c:21-73 (every call masks interrupts; one core)"
+    }
+   },
+   "also_offers": [],
+   "library": "RIOT tsrb",
    "speed2": {
     "nrf5340dk": {
      "push": 51.018,
@@ -14158,6 +15015,25 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:3-4"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:219"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "element types beyond bytes (trivially copyable)",
+     "kind": "element types",
+     "where": "include/rtq/spsc_queue.hpp:47-49",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "rt-spsc",
    "speed2": {
     "nrf5340dk": {
      "push": 20.027,
@@ -14520,6 +15396,25 @@
      "runs_with_errors": 7
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "rt_ringbuffer_put_force and putchar_force overwrite",
+     "kind": "overwrite",
+     "where": "components/drivers/ipc/ringbuffer.c:108-114",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "RT-Thread rt_ringbuffer",
    "speed2": {
     "nrf5340dk": {
      "push": 76.066,
@@ -14882,6 +15777,25 @@
      "runs_with_errors": 7
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "rt_ringbuffer_put_force and putchar_force overwrite",
+     "kind": "overwrite",
+     "where": "components/drivers/ipc/ringbuffer.c:108-114",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "RT-Thread rt_ringbuffer",
    "speed2": {
     "nrf5340dk": {
      "push": 57.066,
@@ -16111,6 +17025,31 @@
      "runs_with_errors": 13
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:21"
+    },
+    "several": {
+     "value": "this configuration",
+     "where": "README.md:21 (every method masks interrupts; one core)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "add(obj, true) overwrites the oldest",
+     "kind": "overwrite",
+     "where": "README.md:59-66",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "README.md:47-50",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "wizard97 RingBufCPP",
    "speed2": {
     "nrf5340dk": {
      "push": 37.023,
@@ -16479,6 +17418,33 @@
      "runs_with_errors": 13
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:21"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "RB_ATOMIC_START and RB_ATOMIC_END implemented",
+     "where": "README.md:21",
+     "row": "wizard97 + PRIMASK macros (C++)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "add(obj, true) overwrites the oldest",
+     "kind": "overwrite",
+     "where": "README.md:59-66",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "README.md:47-50",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "wizard97 RingBufCPP",
    "speed2": {
     "nrf5340dk": {
      "push": 22.019,
@@ -16889,6 +17855,34 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "CONFIG_SMP",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:138-144",
+     "row": "Zephyr ring_buf, CONFIG_SMP (C)"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "a mutex around the calls",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:121-124"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "CONFIG_RING_BUFFER_LARGE (wider indices, larger buffers)",
+     "kind": "cost option",
+     "where": "include/zephyr/sys/ring_buffer.h:38-51",
+     "tested": "wrap check"
+    },
+    {
+     "what": "the item API (deprecated)",
+     "kind": "other calls",
+     "where": "include/zephyr/sys/ring_buffer.h:550, :564",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "Zephyr ring_buf",
    "speed2": {
     "nrf5340dk": {
      "push": 76.047,
@@ -17347,6 +18341,32 @@
      "runs_with_errors": 0
     }
    },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:138-144"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "a mutex around the calls",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:121-124"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "CONFIG_RING_BUFFER_LARGE (wider indices, larger buffers)",
+     "kind": "cost option",
+     "where": "include/zephyr/sys/ring_buffer.h:38-51",
+     "tested": "wrap check"
+    },
+    {
+     "what": "the item API (deprecated)",
+     "kind": "other calls",
+     "where": "include/zephyr/sys/ring_buffer.h:550, :564",
+     "tested": "wrap check"
+    }
+   ],
+   "library": "Zephyr ring_buf",
    "speed2": {
     "nrf5340dk": {
      "push": 87.55,

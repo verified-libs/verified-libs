@@ -225,8 +225,8 @@ without git history it takes the sources from the tree if the record's
 commit is in `EXPORTED_FROM` or in `SAME_SOURCES_CRC` (the commits whose
 CRC test sources the export found to be those of the tree). A record of
 another commit may still be published if this tree builds its images byte
-for byte: `records/rebuilt.json` says so for each such record (the entries
-named `crc/...`). Check that claim with `VL_TREE=1` in front of the
+for byte: the ledger says so for each such record (its files under
+`records/ledger/crc/`, the entries named `crc/...`). Check that claim with `VL_TREE=1` in front of the
 command, which builds from the tree at hand instead of from the record's
 commit. Time: in our check of the 120 records (2026-11-25, on 6 CPUs)
 16 s per board of 20 records, with the libraries already at hand. Without
@@ -244,7 +244,7 @@ method version 3 (the [records' README](../../records/README.md)):
   series on the NUCLEO-G474RE, SAM D20 and the NUCLEO-G0B1RE's tables in
   RAM) and `40f1958` (the second series on the Pico 2 and the
   NUCLEO-G0B1RE's CRC unit) are of earlier commits, and
-  `records/rebuilt.json` lists them. Check them with `VL_TREE=1` in front
+  the ledger (`records/ledger/crc/`) lists them. Check them with `VL_TREE=1` in front
   of the command:
 
 ```sh
@@ -256,7 +256,7 @@ VL_TREE=1 bash kinds/crc/bench/crcverify.sh records/crc/samd20/*.json
   board's CRC unit is built only for the boards that have one
   (`kinds/crc/boards.txt`).
 - Time, in our check with the libraries at hand: all 168 records of
-  `rebuilt.json` in 222 s (2026-11-25).
+  the ledger (then `records/rebuilt.json`) in 222 s (2026-11-25).
 
 **Run it on your own board.**
 

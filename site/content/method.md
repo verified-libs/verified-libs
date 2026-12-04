@@ -224,6 +224,32 @@ ideal FIFO gives). The negative control and the four mutants must fail in
 every run. The check does not see what a compiler for the target makes of
 the code (the interrupt sweep on the boards does) or two cores.
 
+## Capabilities
+
+What a configuration can be used for is read from its library's own
+documentation at its pin, with the same two questions for every library:
+can a producer and a consumer run on two cores, and can there be more than
+one producer or consumer? Each answer is *this configuration* (documented
+for the row that is measured), *another configuration* (a configuration the
+library ships, another topology, class, kernel or build option, which is
+named, with its own row, its test result, or "not measured"), *only with
+the application's own lock* (a no: the documentation leaves it to the
+application to lock around the calls), *no* (the documentation says no),
+*not stated* (it says nothing) or *not read*. A form a library offers in
+another configuration is never shown as a plain "no". The answers, with
+file and line, are in `site/data/capabilities.json`.
+
+- **A row of its own,** measured and tested like the others, is for a
+  configuration that changes what the library promises (which contexts or
+  cores, how many producers or consumers) or what the user pays by a
+  documented build or template choice (the lock, the topology, atomics on
+  or off). Until it has one, its cells say "another configuration", named,
+  and "not measured".
+- **Also offers, not measured:** another class or type of the library with
+  another shape, blocking or async calls, overwrite, element types beyond
+  bytes, and build options for the counter type or the cache line, each
+  with its place and what of it is tested (often the wrap check).
+
 ## Campaigns
 
 Overnight campaigns repeat the stress test with new random seeds, interrupt
@@ -289,6 +315,20 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-04-capabilities"></span>**2026-12-04, what each
+  library offers, read the same way for all.** Two readings per
+  configuration, two cores and more than one producer or consumer, from each
+  library's documentation at its pin, with "another configuration" as an
+  answer of its own ([above](#capabilities)). The comparison's two-core cell
+  said "single-core design" for every configuration without a two-core
+  statement; it now says "not stated in its documentation", "no" where the
+  documentation says no, or names the other configuration: ETL's
+  `queue_spsc_atomic` and Zephyr's `CONFIG_SMP` (rows of their own),
+  FreeRTOS's SMP kernel (with its documentation's words), and pxq's
+  `Topology::CrossCore<Topology::SPSC<>>` (its two-core result, "speed not
+  measured"). A line under each name lists what else the library offers,
+  not measured, and the results page's concurrency table follows the same
+  readings. No number changes.
 - <span id="log-2026-12-04-xcore"></span>**2026-12-04, pxq's two-core form
   on the boards.** pxq's `Topology::CrossCore<Topology::SPSC<>>` (1.7.0),
   one side on each of the Pico 2's cores, ran the ISR stress test's

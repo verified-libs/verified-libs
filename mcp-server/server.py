@@ -43,7 +43,7 @@ import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.14.0"
+SERVER_VERSION = "0.15.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -221,7 +221,11 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
             "title": "One ring buffer on every board",
             "description": "Everything measured for one configuration: speeds and code size on each board, in each "
                            "documented mode, the stress results per board, model checking and the contract check, and "
-                           "what the results page says about it in words: its notes and any published finding. "
+                           "what the results page says about it in words: its notes and any published finding; "
+                           "what its documentation offers for two cores and for more than one producer or consumer "
+                           "(in this configuration, in another configuration, which is named, only with the application's own lock, no, "
+                           "or not stated, "
+                           "with file and line), and what else it offers that is not measured. "
                            f"The name is matched without case; a part of it is enough (up to {MAX_DETAIL} matches are returned).",
             "inputSchema": {
                 "type": "object", "additionalProperties": False, "required": ["name"],
@@ -330,19 +334,51 @@ def _two_cores_reading(lib):
     if d == "not stated":
         return ("observed, not a verdict: it is built on atomics, but its documentation does not name threads or cores (" +
                 lib.get("two_cores_where", "") + ")")
-    return ("single-core design: its documentation does not give this configuration for two cores, so errors there are "
-            "expected and not a defect")
+    return ("not stated in its documentation for two cores: its runs there are not a result, and errors there would "
+            "not be a defect")
+
+
+def _reading(r):
+    """A reading of site/data/capabilities.json as an answer: what the documentation offers, and where."""
+    if not r:
+        return None
+    o = {"value": r["value"], "where": r["where"]}
+    if r["value"] == "with the application's lock":   # not a form of the library
+        o["means"] = "no: its documentation gives it only with the application's own lock around the calls"
+        o["the_application_s_lock"] = r["config"]
+        return o
+    for k in ("config", "row", "quote", "text", "tested"):
+        if r.get(k):
+            o[{"config": "configuration", "row": "measured_as_row"}.get(k, k)] = r[k]
+    if r.get("modes"):
+        o["measured_in"] = "the producer/consumer modes of this row (other_modes)"
+    if r.get("result"):
+        o["result"] = dict(r["result"], speed="not measured")
+    if r["value"] == "another configuration" and not r.get("row") and not r.get("modes") and not r.get("result"):
+        o["measured"] = False
+    return o
+
+
+def _capabilities(lib):
+    c = lib.get("capabilities") or {}
+    return {"two_cores": _reading(c.get("two_cores")),
+            "more_than_one_producer_or_consumer": _reading(c.get("several"))}
 
 
 def _two_cores(lib):
     sm = lib["smp"].get("pico2")
+    r = (lib.get("capabilities") or {}).get("two_cores") or {}
+    if not lib.get("two_cores_documented") and r.get("value") == "another configuration":
+        o = {"documented_for_two_cores": False, "another_configuration": _reading(r)}
+        if sm and lib.get("two_cores_docs"):
+            o["this_configuration_observed"] = dict(sm, result=_two_cores_reading(lib))
+        return o
     if not sm:
         return None
     if not lib.get("two_cores_documented") and lib.get("two_cores_docs"):
         return dict(sm, documented_for_two_cores=False, result=_two_cores_reading(lib))
     if not lib.get("two_cores_documented"):
-        return {"documented_for_two_cores": False, "result": "single-core design: its documentation does not give this "
-                "configuration for two cores, so errors there are expected and not a defect"}
+        return {"documented_for_two_cores": False, "result": _two_cores_reading(lib)}
     return dict(sm, documented_for_two_cores=True)
 
 
@@ -579,6 +615,8 @@ def _detail(D, lib):
         o["notes_from_the_results_page"] = said
     o["isr_stress_group"] = q.stress_state(lib)
     o["isr_stress_per_board"] = lib["stress"] or None
+    o["capabilities"] = _capabilities(lib)
+    o["also_offers_not_measured"] = lib.get("also_offers") or []
     sm = lib["smp"].get("pico2")
     if sm:
         o["two_cores_pico2"] = dict(sm, documented_for_two_cores=bool(lib.get("two_cores_documented")))

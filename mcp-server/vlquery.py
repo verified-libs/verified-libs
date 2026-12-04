@@ -410,6 +410,49 @@ def stress_tested(lib):
     return "ISR stress column: campaign tested an earlier commit (" + c + "), not " + js_str(lib["commit"])
 
 
+def other_conf(r):
+    """A form documented for another configuration (site/data/capabilities.json), as the page names it."""
+    return ("another configuration (" + r["config"] + ")" +
+            (", a row of its own" if r.get("row") else ", in the producer/consumer modes" if r.get("modes") else ""))
+
+
+def app_lock(r):
+    """Not a form of the library: its documentation gives it only with the application's own lock."""
+    return "no; its documentation: only with the application's own lock (" + r["config"] + ", " + r["where"] + ")"
+
+
+def also_offers(lib):
+    """The line "also offers, not measured" under a library's name, or None."""
+    a = lib.get("also_offers") or []
+    return ("also offers, not measured: " + "; ".join(x["what"] for x in a)) if a else None
+
+
+def _errs(x):
+    return (num(x["errors"]) + " errors in " + js_str(x["runs_with_errors"]) + " of " + js_str(x["runs"]) + " runs"
+            if x["errors"] else "0 errors in " + js_str(x["runs"]) + " runs")
+
+
+def two_cores_cell(lib, sm):
+    """The Pico 2 two-core cell of a configuration not documented for two cores itself."""
+    r = (lib.get("capabilities") or {}).get("two_cores") or {}
+    res = r.get("result")
+    if r.get("value") == "another configuration":
+        c = [other_conf(r) + (": " + _errs(res) if res else ("" if r.get("row") else ", not measured"))]
+        if res:   # the page's line: a text, the records' link, the note (three nodes)
+            c += ["speed not measured; records: ", res["records"]] + ([" [" + res["note"] + "]"] if res.get("note") else [])
+        if r.get("quote"):
+            c.append("its documentation: " + r["quote"])
+        if sm and lib.get("two_cores_docs"):
+            c.append("this configuration, observed: " + _errs(sm))
+        return c
+    if not sm:
+        return ["–"]
+    if lib.get("two_cores_docs"):
+        return ["observed: " + _errs(sm), "its documentation: one core" if lib["two_cores_docs"] == "restricted" else
+                (r.get("text") or "two cores not in its documentation")]
+    return ["no: its documentation names one core" if r.get("value") == "no" else "not stated in its documentation"]
+
+
 def tags(D, st, r):
     """The lines under a library's name, as the page words them."""
     lib, mode, out = r["lib"], mp_mode(st), []
@@ -432,6 +475,14 @@ def tags(D, st, r):
         out.append("its documentation makes no statement on concurrency: results observed")
     if lib.get("single_context"):
         out.append("single-context variant (no ISR safety claimed)")
+    sr = (lib.get("capabilities") or {}).get("several") or {}
+    if not lib.get("mp") and sr.get("value") == "another configuration":
+        out.append("more than one producer or consumer: " + other_conf(sr) + ("" if sr.get("row") else ", not measured"))
+    elif sr.get("value") == "with the application's lock":
+        out.append("more than one producer or consumer: " + app_lock(sr))
+    ao = also_offers(lib)
+    if ao:
+        out.append(ao)
     mp = lib.get("mp")
     if mp:
         if mode:
@@ -496,14 +547,10 @@ def page_cells(D, st, r):
         c.append(_runs(sb["not_counted"]) + " not counted: starved by the interrupt load")
     cells.append(c)
     sm = lib["smp"].get("pico2")
-    if not sm:
+    if not lib.get("two_cores_documented"):
+        c = two_cores_cell(lib, sm)
+    elif not sm:
         c = ["–"]
-    elif not lib.get("two_cores_documented") and lib.get("two_cores_docs"):
-        c = ["observed: " + (num(sm["errors"]) + " errors in " + js_str(sm["runs_with_errors"]) + " of " + js_str(sm["runs"])
-                             + " runs" if sm["errors"] else "0 errors in " + js_str(sm["runs"]) + " runs"),
-             "its documentation: one core" if lib["two_cores_docs"] == "restricted" else "two cores not in its documentation"]
-    elif not lib.get("two_cores_documented"):
-        c = ["single-core design"]
     elif sm["errors"]:
         c = [num(sm["errors"]) + " in " + js_str(sm["runs_with_errors"]) + " of " + js_str(sm["runs"]) + " runs"]
     else:
@@ -531,9 +578,28 @@ def header(st):
     return [label + ((" ▲" if st["dir"] > 0 else " ▼") if key and st["sort"] == key else "") for key, label in cols]
 
 
+def other_configurations(D, st):
+    """The configurations a two-core or producer/consumer-mode view leaves out although their documentation gives that
+    in another configuration (no row of its own, not in the modes): "library (configuration)", each once."""
+    want = "two_cores" if st["cores"] == "2" else "several" if st["topo"] and st["topo"] != "SPSC" else None
+    out = []
+    if want:
+        for lib in D["libs"]:
+            r = (lib.get("capabilities") or {}).get(want) or {}
+            if r.get("value") != "another configuration" or r.get("row") or r.get("modes"):
+                continue
+            k = (lib.get("library") or lib["name"]) + " (" + r["config"] + ")"
+            if k not in out:
+                out.append(k)
+    return want, out
+
+
 def count_text(D, st, n):
     mode, w = mp_mode(st), weighted(st)
+    want, other = other_configurations(D, st)
     return (f"{n} of {len(D['libs'])} configurations shown" +
+            (("; documented " + ("for two cores" if want == "two_cores" else "for more than one producer or consumer") +
+              " in another configuration, not in this view: " + ", ".join(other)) if other else "") +
             ("" if w else "; no weights set, so there is no ranking: the order is the column you sort by") +
             ((". Speeds" + (" and scores" if w else "") + " are those of each library's " + mode +
               " mode, timed without contention (one caller at a time), and compared among these libraries only; "

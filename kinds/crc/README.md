@@ -831,7 +831,7 @@ placement 0): code is every function of the adapter, RAM its static state
 | NUCLEO-H723ZG | 40f1958 (rerun) | 16 + 288 | 1 | 0 | 18 |
 
 - All 101 records rebuild byte for byte ([`bench/crcverify.sh`](bench/crcverify.sh)).
-- Those of 04a2197 are in the ledger ([`records/rebuilt.json`](../../records/rebuilt.json))
+- Those of 04a2197 are in the ledger ([`records/ledger/crc/`](../../records/ledger/crc/))
   with the first series'.
 - The two reruns, the erase of the nRF5340 and the checks of the boards
   that came back from other use are in the report.

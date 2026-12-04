@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("libdata").textContent);
+  var REPO = (document.getElementById("libdata").dataset || {}).repo || "";   // site.conf's REPO_URL (site/build.py)
   var METRICS = [
     { id: "push", label: "1-byte push", get: function (s) { return s.push; } },
     { id: "pop", label: "1-byte pop", get: function (s) { return s.pop; } },
@@ -25,6 +26,44 @@
     if (cls) e.className = cls;
     return e;
   }
+  // The readings of what a configuration's documentation offers (site/data/capabilities.json, method.html#capabilities):
+  // a form in another configuration is named as such, never as a plain "no".
+  function otherConf(r) {
+    return "another configuration (" + r.config + ")" + (r.row ? ", a row of its own" : r.modes ? ", in the producer/consumer modes" : "");
+  }
+  function twoCoresCell(l, sm) {
+    var r = (l.capabilities || {}).two_cores || {}, tc, res = r.result;
+    if (r.value === "another configuration") {
+      tc = el("td", otherConf(r) + (res ? ": " + (res.errors ? num(res.errors) + " errors in " + res.runs_with_errors + " of " +
+        res.runs + " runs" : "0 errors in " + res.runs + " runs") : (r.row ? "" : ", not measured")), "mute");
+      if (res) {
+        var rl = el("div", null, "sub"), ra = el("a", res.records);
+        ra.href = REPO + "/" + res.records; rl.appendChild(document.createTextNode("speed not measured; records: "));
+        rl.appendChild(ra); if (res.note) rl.appendChild(document.createTextNode(" [" + res.note + "]")); tc.appendChild(rl);
+      }
+      if (r.quote) tc.appendChild(el("div", "its documentation: " + r.quote, "sub"));
+      if (sm && l.two_cores_docs) tc.appendChild(el("div", "this configuration, observed: " + (sm.errors ? num(sm.errors) +
+        " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs" : "0 errors in " + sm.runs + " runs"), "sub"));
+      return tc;
+    }
+    if (!sm) return el("td", "–", "mute");
+    if (l.two_cores_docs) {   // built on atomics, two cores not stated or restricted: observed, no verdict
+      tc = el("td", "observed: " + (sm.errors ? num(sm.errors) + " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs"
+        : "0 errors in " + sm.runs + " runs"), "mute");
+      tc.appendChild(el("div", l.two_cores_docs === "restricted" ? "its documentation: one core" :
+        r.text || "two cores not in its documentation", "sub"));
+      return tc;
+    }
+    return el("td", r.value === "no" ? "no: its documentation names one core" : "not stated in its documentation", "mute");
+  }
+  // Not a form of the library: its documentation gives it only with the application's own lock around the calls.
+  function appLock(r) { return "no; its documentation: only with the application's own lock (" + r.config + ", " + r.where + ")"; }
+  // What else a configuration's library offers, not measured (also_offers): the line under its name.
+  function alsoOffers(l) {
+    var a = l.also_offers || [];
+    return a.length ? "also offers, not measured: " + a.map(function (x) { return x.what; }).join("; ") : null;
+  }
+
   // The line under a library whose stress columns were measured on an earlier commit (mcp-server/vlquery.py, stress_tested).
   function stressTested(l) {
     var c = l.stress_tested_commits.join(", ");
@@ -218,6 +257,13 @@
       if (l.unsafe_by_own_docs) name.appendChild(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
       if (l.no_concurrency_claim) name.appendChild(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
       if (l.single_context) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
+      var sr = (l.capabilities || {}).several || {};
+      if (!l.mp && sr.value === "another configuration") name.appendChild(el("div", "more than one producer or consumer: " +
+        otherConf(sr) + (sr.row ? "" : ", not measured"), "tag"));
+      else if (sr.value === "with the application's lock") name.appendChild(el("div", "more than one producer or consumer: " +
+        appLock(sr), "tag"));
+      var ao = alsoOffers(l);
+      if (ao) name.appendChild(el("div", ao, "sub"));
       if (l.mp) name.appendChild(el("div", "also " + l.mp.modes.join(", ") + ": " + l.mp.via +
         (l.mp.cores < 2 ? "; one core" : "; also two cores") +
         (mpMode() ? (r.nomode ? "; not available on this board's core" : "; speeds shown are for " + mpMode() +
@@ -258,14 +304,8 @@
       sc.classList.add("r");
       tr.appendChild(sc);
       var sm = l.smp.pico2, tc;
-      if (!sm) tc = el("td", "–", "mute");
-      else if (!l.two_cores_documented && l.two_cores_docs) {   // built on atomics, two cores not stated: observed, no verdict
-        tc = el("td", "observed: " + (sm.errors ? num(sm.errors) + " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs"
-          : "0 errors in " + sm.runs + " runs"), "mute");
-        tc.appendChild(el("div", l.two_cores_docs === "restricted" ? "its documentation: one core" :
-          "two cores not in its documentation", "sub"));
-      }
-      else if (!l.two_cores_documented) tc = el("td", "single-core design", "mute");
+      if (!l.two_cores_documented) tc = twoCoresCell(l, sm);
+      else if (!sm) tc = el("td", "–", "mute");
       else if (sm.errors) tc = el("td", num(sm.errors) + " in " + sm.runs_with_errors + " of " + sm.runs + " runs", "bad");
       else { tc = el("td"); tc.appendChild(el("strong", "0")); tc.appendChild(document.createTextNode(" in " + sm.runs + " runs")); }
       if (sm && l.two_cores_documented && sm.not_counted) tc.appendChild(el("div", sm.not_counted +
@@ -287,7 +327,18 @@
       tr.appendChild(cc);
       tb.appendChild(tr);
     });
+    // A view of two cores or of a producer/consumer mode leaves out the configurations whose documentation gives that in
+    // another configuration: named after the count, so the view does not read as "no" for them.
+    var want = st.cores === "2" ? "two_cores" : (st.topo && st.topo !== "SPSC") ? "several" : null, seen = {}, other = [];
+    if (want) D.libs.forEach(function (l) {
+      var r = (l.capabilities || {})[want] || {}, k;
+      if (r.value !== "another configuration" || r.row || r.modes) return;
+      k = (l.library || l.name) + " (" + r.config + ")";
+      if (!seen[k]) { seen[k] = 1; other.push(k); }
+    });
     $("cmp-count").textContent = rs.length + " of " + D.libs.length + " configurations shown" +
+      (other.length ? "; documented " + (want === "two_cores" ? "for two cores" : "for more than one producer or consumer") +
+       " in another configuration, not in this view: " + other.join(", ") : "") +
       (w ? "" : "; no weights set, so there is no ranking: the order is the column you sort by") +
       (mpMode() ? ". Speeds" + (w ? " and scores" : "") + " are those of each library's " + mpMode() + " mode, timed without contention " +
         "(one caller at a time), and compared among these libraries only; the ISR stress columns are still the SPSC test" : "");

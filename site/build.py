@@ -591,7 +591,7 @@ def main():
     data = open(os.path.join(SITE, "data/libs.json")).read().replace("</", "<\\/")
     pages["compare.html"] = page("compare", "Compare embedded ring buffers", (
         with_chooser("compare.html", open(os.path.join(SITE, "content/compare.html")).read())
-        + f'<script type="application/json" id="libdata">{data}</script>'
+        + f'<script type="application/json" id="libdata" data-repo="{conf()["REPO_URL"]}">{data}</script>'
         + f'<script>{open(os.path.join(SITE, "compare.js")).read()}</script>'), "compare",
         "Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, "
         "with filters and your own weights.")

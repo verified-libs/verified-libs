@@ -12,7 +12,7 @@ placement range are not told apart (the ranges are on the comparison page).
 Each part below opens with a click.
 
 <details id="speed-on-six-boards" markdown="1">
-<summary><strong>Speed on six boards</strong>: <!-- v:speed-configurations -->36<!-- /v --> configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 36 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 
 Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
@@ -507,16 +507,26 @@ library configurations' block numbers move by more than 5 %:
 <summary><strong>Concurrency modes</strong>: what each library promises for more than one producer or consumer, and the stress results</summary>
 
 All results above are for one producer and one consumer (SPSC). From the
-libraries' own documentation (2026-11-07):
+libraries' own documentation, read at their pins (2026-12-04; what each
+reading means: [method](site/content/method.md#capabilities); the places,
+file and line, in [`site/data/capabilities.json`](site/data/capabilities.json)):
 
 | Library | SPSC | More than one producer or consumer |
 |---|---|---|
 | pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7] |
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
-| ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts). GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
-| <!-- v:spsc-only -->lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
-| AndersKaloer, Contiki-NG, Embedded Artistry | no explicit statement | – |
+| ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | another configuration: `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts), not measured. GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
+| FreeRTOS stream buffer | yes | no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel" |
+| Zephyr ring_buf | yes | no; its documentation: only with the application's own lock (a mutex around the calls) |
+| DNedic lockfree, heapless | yes | another class or type, `mpmc::Queue`: in the table below |
+| <!-- v:spsc-only -->lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
+| Embedded Artistry | threadsafe: yes; basic: not stated | threadsafe: no (one producer and one consumer); basic: not stated |
+| Contiki-NG ringbuf | put and get "safe to call ... from an interrupt" | not stated |
+| Mbed CE CircularBuffer | "Interrupt safe" (every call in a critical section) | not stated |
+| Arduino | RingBufferN as shipped: not for an interrupt and a task (ArduinoCore-API #195); SafeRingBufferN: its calls inside `synchronized` | not stated |
+| embassy-sync Pipe | executors and interrupts (`CriticalSectionRawMutex`) | not stated |
+| AndersKaloer, RT-Thread, Nordic nrf_ringbuf | not stated | not stated |
 
 Stress with several producers or consumers on one core
 ([`rb-mp-stress`](firmware/rb-mp-stress/)): two interrupts at different

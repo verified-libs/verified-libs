@@ -37,7 +37,7 @@ A record of a commit with other test sources may be shown if the tree
 still builds, byte for byte, the image it was measured from, and runs and
 judges it the same way (method.html#log-2026-11-22-same-image). The export takes that from
 two things: the host side of the test sources (side() below) is the same at
-the record's commit and at HEAD, and records/rebuilt.json
+the record's commit and at HEAD, and the ledger (records/ledger)
 (lab/tools/image-ledger.py: a rebuild of the record from this tree's
 sources) says the image matches. Any other record cannot be checked
 against the tree, and the export is refused. A stress record of which only
@@ -98,7 +98,7 @@ host fixes) to SAME_SOURCES_CRC, as SAME_SOURCES for the ring buffers
 
 A CRC record of a commit with other CRC test sources is held as a record
 of benchmark version 2 is (method.html#log-2026-11-22-same-image, the same-image rule for
-the CRC kind): the ledger (records/rebuilt.json, entry crc/<board>/<file>)
+the CRC kind): the ledger (records/ledger, entry crc/<board>/<file>)
 must be of the record as it is (one checksum over its eight images, their
 addresses, the fixed part, the boot stub, the toolchain image and the
 layout) and say that kinds/crc/bench/crcverify.sh with VL_TREE=1 builds all
@@ -434,7 +434,7 @@ def git_id(rev_path):
 
 # Compiled or linked into an image: a change shows in the image's checksum.
 IMAGE_SUFFIXES = (".c", ".h", ".cpp", ".hpp", ".ld", ".mk", ".rs", ".toml", ".lock", ".S", ".s")
-LEDGER = "records/rebuilt.json"
+LEDGER = "records/ledger"   # the ledger: its files per unit (lab/tools/ledgerfiles.py; records/rebuilt.json until 2026-12-04)
 ARCHIVED = "records/archived.json"
 HOST_FIXES = "records/host-fixes.json"
 # The host-side files a recorded fix may change without a new series: they
@@ -729,21 +729,21 @@ def crc_host_stands(commit, kind="crc"):
 
 
 def ledger(kind=None):
-    """Record name -> entry of records/rebuilt.json at HEAD, if the ledger
-    was made from the test sources of HEAD; else {}. The ring buffers'
-    entries are held by the checksum of their sources ("sources"), a kind's
-    of KINDS (named <kind>/...) by that of the kind's ("sources_<kind>")."""
-    r = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{LEDGER}"], capture_output=True, text=True)
-    if r.returncode != 0:
-        return {}
-    led = json.loads(r.stdout)
-    if kind:
-        if led.get("sources_" + kind) != source_ids("HEAD", kind)[0]:
-            return {}
-        return {n: e for n, e in led.get("records", {}).items() if n.startswith(kind + "/")}
-    if led.get("sources") != source_ids("HEAD")[0]:
-        return {}
-    return {n: e for n, e in led.get("records", {}).items() if not n.startswith(tuple(k + "/" for k in KINDS))}
+    """Record name -> entry of the ledger at HEAD (its files under records/ledger, lab/tools/ledgerfiles.py; a tree of
+    the earlier layout: records/rebuilt.json), each file's entries taken if the file was made from the test sources of
+    HEAD. The ring buffers' entries are held by the checksum of their sources ("sources"), a kind's of KINDS (named
+    <kind>/...) by that of the kind's ("sources_<kind>")."""
+    sys.path.insert(0, os.path.join(ROOT, "lab/tools"))
+    import ledgerfiles
+    out = {}
+    for _, led in ledgerfiles.read("HEAD", root=ROOT, held=False):
+        recs = led.get("records", {})
+        if kind:
+            if led.get("sources_" + kind) == source_ids("HEAD", kind)[0]:
+                out.update({n: e for n, e in recs.items() if n.startswith(kind + "/")})
+        elif led.get("sources") == source_ids("HEAD")[0]:
+            out.update({n: e for n, e in recs.items() if not n.startswith(tuple(k + "/" for k in KINDS))})
+    return out
 
 
 def archived():
@@ -843,9 +843,12 @@ def main():
     if out and os.path.exists(out):
         sys.exit(f"{out} exists")
     if out:   # the export test's cache of rebuild results (image-ledger.py --test-cache) is never exported
-        r = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{LEDGER}"], capture_output=True, text=True)
-        if r.returncode == 0 and "cache_used" in json.loads(r.stdout):
-            sys.exit(f"{LEDGER} at HEAD was made with the export test's cache (cache_used): no export; make it again without it")
+        sys.path.insert(0, os.path.join(ROOT, "lab/tools"))
+        import ledgerfiles
+        cached = [f for f, led in ledgerfiles.read("HEAD", root=ROOT) if "cache_used" in led]
+        if cached:
+            sys.exit(f"the ledger at HEAD was made with the export test's cache (cache_used, {cached[0]}): no export; "
+                     "make it again without it")
     words = [w.lower() for w in lines_of("site/embargo.txt")]
     skip = [p.rstrip("/") for p in lines_of("site/embargo-paths.txt")]
     # session names: whole words, case-insensitive (site/session-names.txt, one per line)

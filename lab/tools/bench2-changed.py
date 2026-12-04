@@ -5,7 +5,7 @@ the tree no longer build, and what has to be run again for them?
 Usage: lab/tools/bench2-changed.py [--rebuild] [LEDGER]
 
   LEDGER     a file written by lab/tools/image-ledger.py (default:
-             records/rebuilt.json of this tree)
+             the ledger of this tree, records/ledger)
   --rebuild  make the ledger first, from what is committed at HEAD, into
              LEDGER (default then: a temporary file). About half a minute
              per board, in the toolchain image; no board is touched.
@@ -46,7 +46,7 @@ def main():
     args = [a for a in args if a != "--rebuild"]
     if len(args) > 1 or any(a.startswith("-") for a in args):
         sys.exit(__doc__)
-    path = args[0] if args else os.path.join(ROOT, pe.LEDGER)
+    path = args[0] if args else None   # default: the ledger's files (lab/tools/ledgerfiles.py)
     if rebuild:
         if not args:
             path = os.path.join(tempfile.mkdtemp(prefix="vl-changed."), "rebuilt.json")
@@ -55,10 +55,17 @@ def main():
             return 2
     recs = {}   # board -> {adapter: record}
     for f in sorted(glob.glob(os.path.join(ROOT, pe.V2_RECORDS, "*", "*.json"))):
-        if os.path.basename(os.path.dirname(f)) == "held":   # held/rebuilt.json: the held records' ledger (2026-12-02)
+        if os.path.basename(os.path.dirname(f)) == "held":   # held/rebuilt.json (until 2026-12-04): a ledger
             continue
         recs.setdefault(os.path.basename(os.path.dirname(f)), {})[os.path.basename(f)[:-5]] = json.load(open(f))
-    led = json.load(open(path)) if os.path.exists(path) else None
+    if path is None:   # the ledger's files of this tree: their entries, and the sources they were made from
+        sys.path.insert(0, HERE)
+        import ledgerfiles
+        files = ledgerfiles.read(None, root=ROOT, held=False)
+        led = dict({k: v for k, v in files[0][1].items() if k != "records"}, records=ledgerfiles.union(None, ROOT, held=False)) if files else None
+        path = "the ledger (records/ledger)"
+    else:
+        led = json.load(open(path)) if os.path.exists(path) else None
     if led is not None and led.get("sources") != pe.source_ids("HEAD")[0]:
         print(f"{path} was made from other test sources than those of HEAD: make it again (--rebuild, or lab/tools/image-ledger.py)")
         return 2

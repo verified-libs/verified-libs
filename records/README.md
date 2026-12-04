@@ -4,6 +4,11 @@ The JSON records behind the [comparison page](../site/content/compare.html),
 copied from the lab host by [`site/collect_records.py`](../site/collect_records.py).
 How to check them: [Reproduce our results](../site/content/reproduce.md).
 
+The ledger (`lab/tools/image-ledger.py`) says for each record of an earlier commit whether this tree still builds its
+images byte for byte (`match`). Its entries are in [`ledger/`](ledger/), one file per library and kind of record
+(`ledger/<kind>/<library>.json`, and `ledger/shared.json` for our own rows, the controls and records of more than one
+library); [`ledger/units.tsv`](ledger/units.tsv) names the file of each record by its kind and its file name.
+
 - `bench-v2/<board>/`: the speed benchmark the pages show (version 2): one
   record per configuration, holding its eight images (one per placement)
   and every run of each, with the baseline of the run.
@@ -101,7 +106,7 @@ series, six boards, two passes each, and of method version 3 on two boards:
 Every record was rebuilt byte for byte from its commit. The records of
 `4032f80` have this tree's CRC test sources; those of `6301058`, `04a2197`
 and `40f1958` also rebuild from this tree's sources, and
-[`rebuilt.json`](rebuilt.json) says so (`lab/tools/image-ledger.py`). Fields:
+the ledger ([`ledger/crc/`](ledger/crc/)) says so (`lab/tools/image-ledger.py`). Fields:
 
 | Field | What it holds |
 |---|---|
