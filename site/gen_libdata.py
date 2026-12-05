@@ -301,12 +301,17 @@ CAPS = json.load(open(os.path.join(HERE, "data/capabilities.json")))["configurat
 CAP_VALUES = ("this configuration", "another configuration", "with the application's lock", "no", "not stated", "not read")
 
 
-def capability(n, shown_names, mp):
+READINGS = ("two_cores", "several", "overwrite", "blocking", "element_types", "zero_copy")
+
+
+def capability(n, shown_names, mp, zero_copy=False):
     c = CAPS.get(n)
     if c is None:
         sys.exit(f"{n}: no entry in site/data/capabilities.json")
     out = {}
-    for k in ("two_cores", "several"):
+    for k in READINGS:
+        if k not in c:
+            sys.exit(f"{n}: capabilities {k}: no reading in site/data/capabilities.json")
         r = dict(c[k])
         if r["value"] not in CAP_VALUES:
             sys.exit(f"{n}: capabilities {k}: value {r['value']!r}")
@@ -328,6 +333,12 @@ def capability(n, shown_names, mp):
         sys.exit(f"{n}: libs-meta two_cores {t['docs']} but capabilities two_cores {out['two_cores']['value']}")
     if out["two_cores"]["value"] == "this configuration" and not two_cores_stated(n):
         sys.exit(f"{n}: capabilities two_cores 'this configuration' but libs-meta does not say stated")
+    # zero-copy is timed where the stress test's DMA mode ran (libs.json zero_copy), and only there
+    zc = out["zero_copy"]
+    if bool(zero_copy) != bool(zc.get("timed")) or (zero_copy and zc["value"] != "this configuration"):
+        sys.exit(f"{n}: libs.json zero_copy {zero_copy} but capabilities zero_copy {zc['value']}, timed {zc.get('timed')}")
+    if any(out[k].get("timed") for k in ("overwrite", "blocking", "element_types")):
+        sys.exit(f"{n}: a reading is marked timed that no benchmark times")
     if bool(mp) != (out["several"]["value"] == "this configuration" or bool(out["several"].get("modes"))):
         sys.exit(f"{n}: the producer/consumer modes (libs-meta mp) and capabilities several disagree")
     return out, list(c.get("also_offers", [])), c["library"]
@@ -670,7 +681,7 @@ def main():
                     "unsafe_by_own_docs": n in UNSAFE_BY_OWN_DOCS and not m.get("concurrency_claim"), "single_context": "single-context" in n,
                     "notes": [notes[k] for k in m.get("notes", [])], "findings": list(m.get("findings", [])),
                     "size": {}, **d})
-        out[-1]["capabilities"], out[-1]["also_offers"], out[-1]["library"] = capability(n, shown, mp)
+        out[-1]["capabilities"], out[-1]["also_offers"], out[-1]["library"] = capability(n, shown, mp, out[-1]["zero_copy"])
         if two:
             out[-1]["speed2"] = {b: sp[n] for b, (sp, _) in two.items() if n in sp and b in d["speed"]}
     out.sort(key=lambda x: x["name"].lower())

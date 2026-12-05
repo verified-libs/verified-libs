@@ -43,7 +43,7 @@ import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.15.0"
+SERVER_VERSION = "0.16.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -222,8 +222,9 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
             "description": "Everything measured for one configuration: speeds and code size on each board, in each "
                            "documented mode, the stress results per board, model checking and the contract check, and "
                            "what the results page says about it in words: its notes and any published finding; "
-                           "what its documentation offers for two cores and for more than one producer or consumer "
-                           "(in this configuration, in another configuration, which is named, only with the application's own lock, no, "
+                           "what its documentation offers for two cores, more than one producer or consumer, overwrite "
+                           "when full, blocking or async calls, element types beyond bytes and zero-copy (in this "
+                           "configuration, in another configuration, which is named, only with the application's own lock, no, "
                            "or not stated, "
                            "with file and line), and what else it offers that is not measured. "
                            f"The name is matched without case; a part of it is enough (up to {MAX_DETAIL} matches are returned).",
@@ -231,6 +232,16 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                 "type": "object", "additionalProperties": False, "required": ["name"],
                 "properties": {"name": {"type": "string", "description": "A name from list_ring_buffers, or a part of one, e.g. 'lwrb' or 'ETL'."}},
             },
+        },
+        {
+            "name": "ring_buffer_capabilities",
+            "title": "What each ring buffer library documents",
+            "description": "The capability matrix: for every ring buffer library, what its own documentation offers "
+                           "for two cores, several producers or consumers, overwrite when full, blocking or async "
+                           "calls, element types beyond bytes and zero-copy (DMA), and whether that is tested and "
+                           "timed here, tested only, documented but not measured, only with the application's own "
+                           "lock, no, or not stated. No ranking. For the file and line of each reading: get_ring_buffer.",
+            "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "list_findings",
@@ -343,6 +354,9 @@ def _reading(r):
     if not r:
         return None
     o = {"value": r["value"], "where": r["where"]}
+    if r["value"] == "no" and r.get("by") == "calls":   # our reading of its calls, not a sentence of its documentation
+        o["means"] = "our reading of its calls: " + r["text"]
+        return o
     if r["value"] == "with the application's lock":   # not a form of the library
         o["means"] = "no: its documentation gives it only with the application's own lock around the calls"
         o["the_application_s_lock"] = r["config"]
@@ -352,6 +366,8 @@ def _reading(r):
             o[{"config": "configuration", "row": "measured_as_row"}.get(k, k)] = r[k]
     if r.get("modes"):
         o["measured_in"] = "the producer/consumer modes of this row (other_modes)"
+    if r.get("timed"):
+        o["timed"] = True
     if r.get("result"):
         o["result"] = dict(r["result"], speed="not measured")
     if r["value"] == "another configuration" and not r.get("row") and not r.get("modes") and not r.get("result"):
@@ -362,7 +378,42 @@ def _reading(r):
 def _capabilities(lib):
     c = lib.get("capabilities") or {}
     return {"two_cores": _reading(c.get("two_cores")),
-            "more_than_one_producer_or_consumer": _reading(c.get("several"))}
+            "more_than_one_producer_or_consumer": _reading(c.get("several")),
+            "overwrite_when_full": _reading(c.get("overwrite")),
+            "blocking_or_async_calls": _reading(c.get("blocking")),
+            "element_types_beyond_bytes": _reading(c.get("element_types")),
+            "zero_copy": _reading(c.get("zero_copy"))}
+
+
+CAP_NAMES = {"two_cores": "two_cores", "several": "more_than_one_producer_or_consumer", "overwrite": "overwrite_when_full",
+             "blocking": "blocking_or_async_calls", "element_types": "element_types_beyond_bytes", "zero_copy": "zero_copy"}
+
+
+def tool_capabilities(D, prov, args):
+    _check_args(args, [])
+    libs = []
+    for name, confs, cells in q.cap_matrix(D):
+        o = {"library": name, "configurations": [l["name"] for l in confs], "page": SITE + "/" + q.cap_slug(name),
+             "written_by_project_owner": any(l.get("own") for l in confs)}
+        for k, _, _ in q.CAP_COLS:
+            key, words, frm = cells[k]
+            o[CAP_NAMES[k]] = dict({"reading": words}, **({"from": frm} if len(confs) > 1 else {}))
+        libs.append(o)
+    return {
+        "what": "The capability matrix of " + SITE + "/capabilities.html: for each ring buffer library, what its own "
+                "documentation offers, read at the version tested, and how much of it was tested or timed here. One "
+                "entry per library, in name order; there is no ranking. A library with more than one configuration "
+                "shows the furthest any of them goes ('from' names that configuration); get_ring_buffer has every "
+                "configuration's readings with file and line.",
+        "questions": {CAP_NAMES[k]: t for k, _, t in q.CAP_COLS},
+        "readings": [q.CAP_MEANING[k] for k in q.CAP_ORDER] + [
+            "a 'no' that is our reading of the calls, not a sentence of the documentation, says what the calls do "
+            "(e.g. 'its calls take bytes only', 'its calls return at once')"],
+        "libraries": libs,
+        "method": SITE + "/method.html#capabilities",
+        "conflict_of_interest": OWNER_NOTE,
+        "data": prov,
+    }
 
 
 def _two_cores(lib):
@@ -977,7 +1028,8 @@ def tool_compare_protobuf(D, prov, args):
 
 
 TOOLS = {"about": tool_about, "list_ring_buffers": tool_list_libs,
-         "compare_ring_buffers": tool_compare, "get_ring_buffer": tool_get, "list_findings": tool_findings,
+         "compare_ring_buffers": tool_compare, "get_ring_buffer": tool_get, "ring_buffer_capabilities": tool_capabilities,
+         "list_findings": tool_findings,
          "list_crc_configurations": tool_list_crc, "compare_crc": tool_compare_crc,
          "list_pool_configurations": tool_list_pools, "compare_pools": tool_compare_pools,
          "list_timer_configurations": tool_list_timers, "compare_timers": tool_compare_timers,

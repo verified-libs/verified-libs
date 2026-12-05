@@ -1,5 +1,5 @@
 {
- "_comment": "What each shown ring-buffer configuration's own documentation offers, read at its pin (2026-12-04; the rule: site/content/method.md#capabilities). Two readings per configuration: two_cores (a producer and a consumer on two cores) and several (more than one producer or consumer). value: 'this configuration' (documented for this row), 'another configuration' (documented for a configuration the library ships other than this row, a topology, class, kernel or build option: config, where, and a row of its own, the producer/consumer modes, or what tested it), 'with the application's lock' (no: its documentation gives it only with the application's own lock around the calls, which config names), 'no' (its documentation says no), 'not stated' (it says nothing), 'not read'. where: file:line in the library at its pin. also_offers: what else it documents (another configuration, another class, other calls, overwrite, blocking or async, element types, cost options), with what we test of each; not measured. library: the library's name, the same for its configurations. More capabilities (one context, interrupt and main, two threads, each producer/consumer mode, overwrite, zero-copy, blocking calls, element types) take the same form under keys of their own. site/gen_libdata.py writes the readings into libs.json.",
+ "_comment": "What each shown ring-buffer configuration's own documentation offers, read at its pin (2026-12-04; the rule: site/content/method.md#capabilities). Six readings per configuration: two_cores (a producer and a consumer on two cores), several (more than one producer or consumer), overwrite (a write on a full buffer replaces the oldest data), blocking (a call that waits for space or data, or an async call), element_types (elements other than bytes) and zero_copy (an area of the buffer handed out to write or read in place, as for DMA). value: 'this configuration' (documented for this row), 'another configuration' (documented for a configuration the library ships other than this row, a topology, class, kernel or build option: config, where, and a row of its own, the producer/consumer modes, or what tested it), 'with the application's lock' (no: its documentation gives it only with the application's own lock around the calls, which config names), 'no' (its documentation says no), 'not stated' (it says nothing), 'not read'. where: file:line in the library at its pin. also_offers: what else it documents (another configuration, another class, other calls, overwrite, blocking or async, element types, cost options), with what we test of each; not measured. library: the library's name, the same for its configurations. More capabilities (one context, interrupt and main, two threads, each producer/consumer mode) take the same form under keys of their own. tested: what tests it here; timed: true where it is timed too (zero_copy: the stress test's DMA mode). site/gen_libdata.py writes the readings into libs.json.",
  "configurations": {
   "pxq RingBuffer_PackedState (C++)": {
    "two_cores": {
@@ -25,6 +25,27 @@
     "config": "Topology::MPSC, SPMC, MPMC",
     "where": "README.md:38-44, :53",
     "modes": true
+   },
+   "overwrite": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:288",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "README.md:57, :175-196",
+    "text": "get_contiguous_push_area / get_contiguous_pop_area",
+    "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+    "timed": true
    },
    "library": "pxq",
    "also_offers": [
@@ -79,6 +100,27 @@
     "where": "README.md:38-44, :53",
     "row": "pxq RingBuffer_PackedState (C++)"
    },
+   "overwrite": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:288",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "README.md:57, :175-196",
+    "text": "get_contiguous_push_area / get_contiguous_pop_area",
+    "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+    "timed": true
+   },
    "library": "pxq",
    "also_offers": [
     {
@@ -117,6 +159,30 @@
     "config": "a lock around the writes or the reads",
     "where": "docs/user-manual/thread-safety.rst:37-48"
    },
+   "overwrite": {
+    "value": "not stated",
+    "where": "lwrb/src/include/lwrb/lwrb.h:170-172; lwrb/src/lwrb/lwrb_ex.c:36-38",
+    "text": "lwrb_overwrite exists in its development mode LWRB_DEV only"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "lwrb/src/lwrb/lwrb.c:184-186",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "lwrb/src/lwrb/lwrb.c:183",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "docs/user-manual/hw-dma-usage.rst:6-14, :22-56; lwrb/src/include/lwrb/lwrb.h:156-157, :166-167",
+    "text": "the linear-block calls",
+    "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+    "timed": true
+   },
    "library": "lwrb",
    "also_offers": [
     {
@@ -148,6 +214,29 @@
     "value": "not stated",
     "where": "README.md, ringbuffer.h"
    },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "ringbuffer.c:17-19",
+    "text": "ring_buffer_queue on a full buffer: “Is going to overwrite the oldest byte” (a comment in its source)",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "ringbuffer.h:86-92",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "ringbuffer.h:72-85",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "ringbuffer.h",
+    "text": "its calls copy bytes in and out"
+   },
    "library": "AndersKaloer Ring-Buffer",
    "also_offers": []
   },
@@ -163,6 +252,26 @@
     "config": "queue_mpmc_mutex",
     "where": "include/etl/queue_mpmc_mutex.h:743",
     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+   },
+   "overwrite": {
+    "value": "another configuration",
+    "where": "include/etl/circular_buffer.h:951-953, :1194",
+    "config": "etl::circular_buffer (another class)"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "include/etl/queue_spsc_atomic.h:206-209"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "include/etl/queue_spsc_atomic.h:184",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "another configuration",
+    "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+    "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
    },
    "library": "ETL",
    "also_offers": [
@@ -211,6 +320,26 @@
     "where": "include/etl/queue_mpmc_mutex.h:743",
     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
    },
+   "overwrite": {
+    "value": "another configuration",
+    "where": "include/etl/circular_buffer.h:951-953, :1194",
+    "config": "etl::circular_buffer (another class)"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "include/etl/queue_spsc_atomic.h:206-209"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "include/etl/queue_spsc_atomic.h:184",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "another configuration",
+    "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+    "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+   },
    "library": "ETL",
    "also_offers": [
     {
@@ -258,6 +387,26 @@
     "where": "include/etl/queue_mpmc_mutex.h:743",
     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
    },
+   "overwrite": {
+    "value": "another configuration",
+    "where": "include/etl/circular_buffer.h:951-953, :1194",
+    "config": "etl::circular_buffer (another class)"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "include/etl/queue_spsc_atomic.h:206-209"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "include/etl/queue_spsc_atomic.h:184",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "another configuration",
+    "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+    "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+   },
    "library": "ETL",
    "also_offers": [
     {
@@ -303,6 +452,26 @@
     "where": "include/etl/queue_mpmc_mutex.h:743",
     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
    },
+   "overwrite": {
+    "value": "another configuration",
+    "where": "include/etl/circular_buffer.h:951-953, :1194",
+    "config": "etl::circular_buffer (another class)"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "include/etl/queue_spsc_atomic.h:206-209"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "include/etl/queue_spsc_atomic.h:184",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "another configuration",
+    "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+    "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+   },
    "library": "ETL",
    "also_offers": [
     {
@@ -346,6 +515,27 @@
     "value": "no",
     "where": "README.md:35"
    },
+   "overwrite": {
+    "value": "no",
+    "where": "README.md:81",
+    "text": "“put: on a full buffer returns false and keeps the contents”"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "README.md:81",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "src/ring_buf.h:57-66; README.md:48",
+    "text": "RingBufElement typedef",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "src/ring_buf.h:81-95"
+   },
    "library": "QuantumLeaps LFRB",
    "also_offers": [
     {
@@ -370,6 +560,29 @@
    "several": {
     "value": "no",
     "where": "circular_buffer_no_modulo_threadsafe.c:8"
+   },
+   "overwrite": {
+    "value": "another configuration",
+    "where": "circular_buffer.h:28-33",
+    "config": "circular_buffer.c or circular_buffer_no_modulo.c (circular_buf_put; not in the threadsafe version)",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "circular_buffer.h:35-44",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "circular_buffer.h:17, :33, :39",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "circular_buffer.h:73-74",
+    "text": "block calls are a TODO"
    },
    "library": "EmbeddedArtistry circular_buffer",
    "also_offers": [
@@ -396,6 +609,29 @@
     "value": "not stated",
     "where": "circular_buffer.h"
    },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "circular_buffer.h:28-33",
+    "text": "circular_buf_put: “Old data is overwritten”",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "circular_buffer.h:35-44",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "circular_buffer.h:17, :33, :39",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "circular_buffer.h:73-74",
+    "text": "block calls are a TODO"
+   },
    "library": "EmbeddedArtistry circular_buffer",
    "also_offers": [
     {
@@ -420,6 +656,27 @@
    "several": {
     "value": "no",
     "where": "README.md:8-9"
+   },
+   "overwrite": {
+    "value": "another configuration",
+    "where": "README.md:47",
+    "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:34-39; include/mring.h:45-50",
+    "text": "an element size at init",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "no",
+    "where": "README.md:11, :17",
+    "text": "“does not provide pointer-borrow APIs”"
    },
    "library": "micoring",
    "also_offers": [
@@ -452,6 +709,27 @@
     "value": "not stated",
     "where": "README.md:43-47"
    },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "README.md:47",
+    "text": "mring_push_overwrite",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:34-39; include/mring.h:45-50",
+    "text": "an element size at init",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "no",
+    "where": "README.md:11, :17",
+    "text": "“does not provide pointer-borrow APIs”"
+   },
    "library": "micoring",
    "also_offers": [
     {
@@ -482,6 +760,28 @@
    "several": {
     "value": "no",
     "where": "API_REFERENCE.md:756-760"
+   },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "README.md:34, :216; src/cb.h:29",
+    "text": "cb_set_overwrite",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "this configuration",
+    "where": "API_REFERENCE.md:423-438; src/cb.h:31-32, :176-179",
+    "text": "cb_insert_timeout and cb_remove_timeout wait up to a timeout"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "src/cb.h:15, :73-76",
+    "text": "CB_ITEM_TYPE",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "src/cb.h:19-31",
+    "text": "its calls copy items in and out"
    },
    "library": "diffstorm cb",
    "also_offers": [
@@ -520,6 +820,28 @@
     "value": "this configuration",
     "where": "sys/tsrb/tsrb.c:21-73 (every call masks interrupts; one core)"
    },
+   "overwrite": {
+    "value": "no",
+    "where": "sys/include/tsrb.h:180-187",
+    "by": "calls",
+    "text": "its calls refuse a write on a full buffer"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "sys/include/tsrb.h:139-142, :180-187",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "sys/include/tsrb.h:36, :139-161",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "sys/include/tsrb.h"
+   },
    "library": "RIOT tsrb",
    "also_offers": []
   },
@@ -532,6 +854,28 @@
     "value": "not stated",
     "where": "os/lib/ringbuf.h:44-51"
    },
+   "overwrite": {
+    "value": "no",
+    "where": "os/lib/ringbuf.h:101",
+    "by": "calls",
+    "text": "its calls refuse a write on a full buffer"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "os/lib/ringbuf.h:101, :114-121",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "os/lib/ringbuf.h:47-48, :100",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "os/lib/ringbuf.h:108-135"
+   },
    "library": "Contiki-NG ringbuf",
    "also_offers": []
   },
@@ -543,6 +887,27 @@
    "several": {
     "value": "no",
     "where": "README.md:3, :61"
+   },
+   "overwrite": {
+    "value": "no",
+    "where": "README.md:72-82",
+    "text": "push and emplace spin while full; try_push returns false"
+   },
+   "blocking": {
+    "value": "this configuration",
+    "where": "README.md:72-78",
+    "text": "push and emplace “Spin while full”"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:12-15",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "README.md:14-15",
+    "text": "its zero-copy consumption is one item in place (front()/pop(), try_consume()), no contiguous area"
    },
    "library": "rigtorp SPSCQueue",
    "also_offers": [
@@ -577,6 +942,29 @@
     "where": "README.md:21",
     "row": "wizard97 + PRIMASK macros (C++)"
    },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "README.md:59-67",
+    "text": "add(obj, true)",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "README.md:67",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:45-50",
+    "text": "RingBufCPP<Type, MaxElements>",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "README.md:75",
+    "text": "peek() gives one element in place"
+   },
    "library": "wizard97 RingBufCPP",
    "also_offers": [
     {
@@ -602,6 +990,29 @@
     "value": "this configuration",
     "where": "README.md:21 (every method masks interrupts; one core)"
    },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "README.md:59-67",
+    "text": "add(obj, true)",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "README.md:67",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:45-50",
+    "text": "RingBufCPP<Type, MaxElements>",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "README.md:75",
+    "text": "peek() gives one element in place"
+   },
    "library": "wizard97 RingBufCPP",
    "also_offers": [
     {
@@ -626,6 +1037,25 @@
    "several": {
     "value": "no",
     "where": "README.md:205"
+   },
+   "overwrite": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "README.md:223",
+    "text": "a blocking wrapper is listed as “Not yet”"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "include/spscring/spscring.hpp:146-149; README.md:128-133",
+    "text": "ring<T, N>",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "README.md"
    },
    "library": "polycratia spscring",
    "also_offers": [
@@ -658,6 +1088,27 @@
     "value": "no",
     "where": "README.md:219"
    },
+   "overwrite": {
+    "value": "no",
+    "where": "README.md:155; include/rtq/spsc_queue.hpp:56",
+    "text": "“refusing to overwrite when full”"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "include/rtq/spsc_queue.hpp:56, :77",
+    "text": "“never blocks”"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "include/rtq/spsc_queue.hpp:47-49",
+    "text": "trivially copyable T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "another configuration",
+    "where": "README.md:180-196",
+    "config": "rtq::MessagePool with a queue of pointers (another class: a frame filled in place)"
+   },
    "library": "rt-spsc",
    "also_offers": [
     {
@@ -679,6 +1130,28 @@
     "value": "with the application's lock",
     "config": "a mutex around the calls",
     "where": "doc/kernel/data_structures/ring_buffers.rst:121-124"
+   },
+   "overwrite": {
+    "value": "no",
+    "where": "doc/kernel/data_structures/ring_buffers.rst:45-52",
+    "text": "ring_buf_put copies “as many as will fit”"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "doc/kernel/data_structures/ring_buffers.rst"
+   },
+   "element_types": {
+    "value": "another configuration",
+    "where": "doc/kernel/data_structures/ring_buffers.rst:269-271",
+    "config": "CONFIG_RING_BUFFER: the fixed-size item API (deprecated)",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "doc/kernel/data_structures/ring_buffers.rst:54-66",
+    "text": "ring_buf_put_ptr/commit and get_ptr/consume, “e.g. via DMA”",
+    "tested": "the ISR stress test's zero-copy (DMA) mode, timed",
+    "timed": true
    },
    "library": "Zephyr ring_buf",
    "also_offers": [
@@ -706,6 +1179,28 @@
     "config": "a mutex around the calls",
     "where": "doc/kernel/data_structures/ring_buffers.rst:121-124"
    },
+   "overwrite": {
+    "value": "no",
+    "where": "doc/kernel/data_structures/ring_buffers.rst:45-52",
+    "text": "ring_buf_put copies “as many as will fit”"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "doc/kernel/data_structures/ring_buffers.rst"
+   },
+   "element_types": {
+    "value": "another configuration",
+    "where": "doc/kernel/data_structures/ring_buffers.rst:269-271",
+    "config": "CONFIG_RING_BUFFER: the fixed-size item API (deprecated)",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "doc/kernel/data_structures/ring_buffers.rst:54-66",
+    "text": "ring_buf_put_ptr/commit and get_ptr/consume, “e.g. via DMA”",
+    "tested": "the ISR stress test's zero-copy (DMA) mode, timed",
+    "timed": true
+   },
    "library": "Zephyr ring_buf",
    "also_offers": [
     {
@@ -732,6 +1227,26 @@
     "config": "mpmc::Queue (another class)",
     "where": "lockfree/mpmc/queue.hpp",
     "modes": true
+   },
+   "overwrite": {
+    "value": "not stated",
+    "where": "lockfree/spsc/ring_buf.hpp:70-121"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "README.md:69",
+    "text": "“spsc data structures are also waitfree”"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "lockfree/spsc/ring_buf.hpp:62-63; README.md:47",
+    "text": "any trivial type T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "another configuration",
+    "where": "docs/spsc/bipartite_buf.md:5",
+    "config": "spsc::BipartiteBuf (another class)"
    },
    "library": "DNedic lockfree",
    "also_offers": [
@@ -766,6 +1281,26 @@
     "value": "with the application's lock",
     "config": "each write or read inside a critical section, block time 0",
     "where": "include/stream_buffer.h:41-47"
+   },
+   "overwrite": {
+    "value": "not stated",
+    "where": "include/stream_buffer.h:501-545"
+   },
+   "blocking": {
+    "value": "this configuration",
+    "where": "include/stream_buffer.h:540-545",
+    "text": "xTicksToWait: the task waits in the Blocked state for space or data"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "include/stream_buffer.h:28-31, :507",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "no",
+    "where": "include/stream_buffer.h:507",
+    "text": "“The bytes are copied into the stream buffer”"
    },
    "library": "FreeRTOS stream buffer",
    "also_offers": [
@@ -804,6 +1339,27 @@
     "value": "not stated",
     "where": "api/RingBuffer.h"
    },
+   "overwrite": {
+    "value": "no",
+    "where": "api/RingBuffer.h:73-76",
+    "text": "store_char on a full buffer: “we don't write the character”"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "api/RingBuffer.h:73-76",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "api/RingBuffer.h:40, :47",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "api/RingBuffer.h:46-53"
+   },
    "library": "Arduino RingBufferN",
    "also_offers": []
   },
@@ -816,6 +1372,27 @@
     "value": "not stated",
     "where": "cores/arduino/SafeRingBuffer.h:29-66"
    },
+   "overwrite": {
+    "value": "no",
+    "where": "cores/arduino/SafeRingBuffer.h:29-36 (RingBufferN: ArduinoCore-API api/RingBuffer.h:73-76)",
+    "text": "store_char on a full buffer: “we don't write the character”"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "cores/arduino/SafeRingBuffer.h:29-36 (RingBufferN: ArduinoCore-API api/RingBuffer.h:73-76)",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "cores/arduino/SafeRingBuffer.h:29-36 (RingBufferN: ArduinoCore-API api/RingBuffer.h:47)",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "cores/arduino/SafeRingBuffer.h:29-36"
+   },
    "library": "Arduino SafeRingBufferN",
    "also_offers": []
   },
@@ -827,6 +1404,30 @@
    "several": {
     "value": "not stated",
     "where": "components/drivers/include/ipc/ringbuffer.h"
+   },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "components/drivers/ipc/ringbuffer.c:108, :338",
+    "text": "rt_ringbuffer_put_force and putchar_force",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "components/drivers/ipc/ringbuffer.c:305-310",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "components/drivers/include/ipc/ringbuffer.h:69-76",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "components/drivers/ipc/ringbuffer.c:222-231, :267-274",
+    "text": "rt_ringbuffer_get_direct and peek: a pointer into the buffer (the read side only)",
+    "tested": "wrap check"
    },
    "library": "RT-Thread rt_ringbuffer",
    "also_offers": [
@@ -847,6 +1448,30 @@
     "value": "not stated",
     "where": "components/drivers/include/ipc/ringbuffer.h"
    },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "components/drivers/ipc/ringbuffer.c:108, :338",
+    "text": "rt_ringbuffer_put_force and putchar_force",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "components/drivers/ipc/ringbuffer.c:305-310",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "components/drivers/include/ipc/ringbuffer.h:69-76",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "components/drivers/ipc/ringbuffer.c:222-231, :267-274",
+    "text": "rt_ringbuffer_get_direct and peek: a pointer into the buffer (the read side only)",
+    "tested": "wrap check"
+   },
    "library": "RT-Thread rt_ringbuffer",
    "also_offers": [
     {
@@ -865,6 +1490,28 @@
    "several": {
     "value": "not stated",
     "where": "platform/include/platform/CircularBuffer.h:65"
+   },
+   "overwrite": {
+    "value": "this configuration",
+    "where": "platform/include/platform/CircularBuffer.h:89, :110, :158",
+    "text": "push “overwrites the buffer if it's full”",
+    "tested": "wrap check"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "platform/include/platform/CircularBuffer.h:167-172",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "platform/include/platform/CircularBuffer.h:63-68",
+    "text": "template parameter T",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "platform/include/platform/CircularBuffer.h"
    },
    "library": "Mbed CE CircularBuffer",
    "also_offers": [
@@ -896,6 +1543,27 @@
    "several": {
     "value": "no",
     "where": "README.md:2, :9"
+   },
+   "overwrite": {
+    "value": "no",
+    "where": "README.md:44-45",
+    "text": "a full queue grows (enqueue) or refuses (try_enqueue)"
+   },
+   "blocking": {
+    "value": "another configuration",
+    "where": "README.md:24, :62-77",
+    "config": "BlockingReaderWriterQueue (another class)"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "README.md:18",
+    "text": "any type",
+    "tested": "wrap check"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "README.md:53-54",
+    "text": "peek() gives the front item in place, one item"
    },
    "library": "moodycamel ReaderWriterQueue",
    "also_offers": [
@@ -936,6 +1604,26 @@
     "where": "src/mpmc.rs",
     "modes": true
    },
+   "overwrite": {
+    "value": "another configuration",
+    "where": "src/history_buf.rs:1-4, :386",
+    "config": "HistoryBuf (another type)"
+   },
+   "blocking": {
+    "value": "no",
+    "where": "src/spsc.rs:16-19",
+    "by": "calls",
+    "text": "its calls return at once"
+   },
+   "element_types": {
+    "value": "this configuration",
+    "where": "src/spsc.rs:30-43",
+    "text": "Queue<T, N>"
+   },
+   "zero_copy": {
+    "value": "not stated",
+    "where": "src/spsc.rs"
+   },
    "library": "heapless",
    "also_offers": [
     {
@@ -960,6 +1648,28 @@
    "several": {
     "value": "no",
     "where": "README.md:7"
+   },
+   "overwrite": {
+    "value": "not stated",
+    "where": "README.md"
+   },
+   "blocking": {
+    "value": "another configuration",
+    "where": "README.md:100-108; bbqueue/src/prod_cons/stream.rs:136-195",
+    "config": "an async notifier (async/await variants: wait_grant_exact, wait_read)"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "README.md:102",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "README.md:14-19",
+    "text": "grants of contiguous memory “filled (or emptied) by a DMA engine”",
+    "tested": "the ISR stress test's zero-copy (DMA) mode, timed",
+    "timed": true
    },
    "library": "bbqueue",
    "also_offers": [
@@ -990,8 +1700,29 @@
     "text": "cores not named: CriticalSectionRawMutex is “safe to share between different executors and interrupts” (:35-41); cores appear only where ThreadModeRawMutex “is not sufficient” on multi-core systems (:100-102)"
    },
    "several": {
-    "value": "not stated",
-    "where": "src/pipe.rs:233-239"
+    "value": "another configuration",
+    "config": "channel::Channel (another class: “an MPMC channel”)",
+    "where": "src/channel.rs:1-4"
+   },
+   "overwrite": {
+    "value": "no",
+    "where": "src/pipe.rs:237, :396",
+    "text": "when full, write waits and try_write returns Full"
+   },
+   "blocking": {
+    "value": "this configuration",
+    "where": "src/pipe.rs:237, :379, :416",
+    "text": "async write and read wait for space and data"
+   },
+   "element_types": {
+    "value": "another configuration",
+    "where": "src/channel.rs:1-4, :818",
+    "config": "channel::Channel<M, T, N> (another class)"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "src/pipe.rs:113-128",
+    "text": "the reader's fill_buf/try_fill_buf and consume read in place (the read side only)"
    },
    "library": "embassy-sync Pipe",
    "also_offers": [
@@ -1023,6 +1754,27 @@
    "several": {
     "value": "not stated",
     "where": "components/libraries/ringbuf/nrf_ringbuf.h:62-63"
+   },
+   "overwrite": {
+    "value": "not stated",
+    "where": "components/libraries/ringbuf/nrf_ringbuf.h"
+   },
+   "blocking": {
+    "value": "not stated",
+    "where": "components/libraries/ringbuf/nrf_ringbuf.h"
+   },
+   "element_types": {
+    "value": "no",
+    "where": "components/libraries/ringbuf/nrf_ringbuf.h:132, :145",
+    "by": "calls",
+    "text": "its calls take bytes only"
+   },
+   "zero_copy": {
+    "value": "this configuration",
+    "where": "components/libraries/ringbuf/nrf_ringbuf.h:105-136, :160-185",
+    "text": "nrf_ringbuf_alloc/put and get/free",
+    "tested": "the ISR stress test's zero-copy (DMA) mode, timed",
+    "timed": true
    },
    "library": "Nordic nrf_ringbuf",
    "also_offers": []

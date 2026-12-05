@@ -509,7 +509,9 @@ library configurations' block numbers move by more than 5 %:
 All results above are for one producer and one consumer (SPSC). From the
 libraries' own documentation, read at their pins (2026-12-04; what each
 reading means: [method](site/content/method.md#capabilities); the places,
-file and line, in [`site/data/capabilities.json`](site/data/capabilities.json)):
+file and line, in [`site/data/capabilities.json`](site/data/capabilities.json); library by library,
+with overwrite, blocking calls, element types and zero-copy too: the
+[capability matrix](https://verified-libs.org/capabilities.html)):
 
 | Library | SPSC | More than one producer or consumer |
 |---|---|---|
@@ -525,7 +527,7 @@ file and line, in [`site/data/capabilities.json`](site/data/capabilities.json)):
 | Contiki-NG ringbuf | put and get "safe to call ... from an interrupt" | not stated |
 | Mbed CE CircularBuffer | "Interrupt safe" (every call in a critical section) | not stated |
 | Arduino | RingBufferN as shipped: not for an interrupt and a task (ArduinoCore-API #195); SafeRingBufferN: its calls inside `synchronized` | not stated |
-| embassy-sync Pipe | executors and interrupts (`CriticalSectionRawMutex`) | not stated |
+| embassy-sync Pipe | executors and interrupts (`CriticalSectionRawMutex`) | another class: `channel::Channel`, "an MPMC channel", not measured |
 | AndersKaloer, RT-Thread, Nordic nrf_ringbuf | not stated | not stated |
 
 Stress with several producers or consumers on one core

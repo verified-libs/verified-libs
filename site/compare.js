@@ -257,18 +257,30 @@
       if (l.unsafe_by_own_docs) name.appendChild(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
       if (l.no_concurrency_claim) name.appendChild(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
       if (l.single_context) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
-      var sr = (l.capabilities || {}).several || {};
-      if (!l.mp && sr.value === "another configuration") name.appendChild(el("div", "more than one producer or consumer: " +
+      // What the library documents beyond this row goes in a closed fold ("more"), so the name stays short; the
+      // version, the owner's mark and the lines on this row's own numbers stay visible. A chosen producer/consumer
+      // mode's line stays visible too: it says what the speeds shown are.
+      var fold = [], sr = (l.capabilities || {}).several || {};
+      if (!l.mp && sr.value === "another configuration") fold.push(el("div", "more than one producer or consumer: " +
         otherConf(sr) + (sr.row ? "" : ", not measured"), "tag"));
-      else if (sr.value === "with the application's lock") name.appendChild(el("div", "more than one producer or consumer: " +
+      else if (sr.value === "with the application's lock") fold.push(el("div", "more than one producer or consumer: " +
         appLock(sr), "tag"));
       var ao = alsoOffers(l);
-      if (ao) name.appendChild(el("div", ao, "sub"));
-      if (l.mp) name.appendChild(el("div", "also " + l.mp.modes.join(", ") + ": " + l.mp.via +
-        (l.mp.cores < 2 ? "; one core" : "; also two cores") +
-        (mpMode() ? (r.nomode ? "; not available on this board's core" : "; speeds shown are for " + mpMode() +
-                     (l.mp.other_code ? "" : " (the same code as SPSC)"))
-                  : (l.mp.other_code ? "; speeds shown are for SPSC, choose a mode above for its speeds" : "")), "tag"));
+      if (ao) fold.push(el("div", ao, "sub"));
+      if (l.mp) {
+        var mpl = el("div", "also " + l.mp.modes.join(", ") + ": " + l.mp.via +
+          (l.mp.cores < 2 ? "; one core" : "; also two cores") +
+          (mpMode() ? (r.nomode ? "; not available on this board's core" : "; speeds shown are for " + mpMode() +
+                       (l.mp.other_code ? "" : " (the same code as SPSC)"))
+                    : (l.mp.other_code ? "; speeds shown are for SPSC, choose a mode above for its speeds" : "")), "tag");
+        if (mpMode()) name.appendChild(mpl); else fold.unshift(mpl);
+      }
+      if (fold.length) {
+        var det = el("details", null, "libmore");
+        det.appendChild(el("summary", "more"));
+        fold.forEach(function (d) { det.appendChild(d); });
+        name.appendChild(det);
+      }
       tr.appendChild(name);
       if (w) {
         var s = el("td", r.score.toFixed(0), "n score");
@@ -310,7 +322,7 @@
       else { tc = el("td"); tc.appendChild(el("strong", "0")); tc.appendChild(document.createTextNode(" in " + sm.runs + " runs")); }
       if (sm && l.two_cores_documented && sm.not_counted) tc.appendChild(el("div", sm.not_counted +
         (sm.not_counted > 1 ? " runs" : " run") + " not counted: starved", "sub"));
-      tc.classList.add("r");
+      tc.classList.add("tc");   // wraps: a documentation quote under it can be long
       tr.appendChild(tc);
       tr.appendChild(el("td", l.genmc || "–", l.genmc ? "" : "mute"));
       var ct = contractOf(l), cc;

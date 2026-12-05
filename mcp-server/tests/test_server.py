@@ -184,6 +184,10 @@ class Answers(unittest.TestCase):
             self.assertEqual(len(cfg), 1)
             self.assertTrue(cfg[0]["written_by_project_owner"])
             self.assertIn(server.COI_URL, cfg[0]["conflict_of_interest"])
+        caps = self.tool("ring_buffer_capabilities")
+        own_libs = {l["library"] for l in self.D["libs"] if l.get("own")}
+        self.assertEqual({l["library"] for l in caps["libraries"] if l["written_by_project_owner"]}, own_libs)
+        self.assertIn("conflict_of_interest", caps)
         other = self.tool("get_ring_buffer", {"name": "lwrb"})["configurations"][0]
         self.assertFalse(other["written_by_project_owner"])
         self.assertNotIn("conflict_of_interest", other)
@@ -244,6 +248,27 @@ class Answers(unittest.TestCase):
                 seen += 1
         self.assertTrue(seen)
         self.assertEqual([{k: v for k, v in f.items() if k != "configurations"} for f in self.D["findings"]], list(findings.values()))
+
+    def test_capability_matrix_is_the_page(self):
+        """ring_buffer_capabilities says, cell by cell, what site/capability_pages.py puts on capabilities.html."""
+        sys.path.insert(0, os.path.join(ROOT, "site"))
+        import capability_pages as cp
+        ans = self.tool("ring_buffer_capabilities")
+        groups = cp.groups(self.D["libs"])
+        self.assertEqual([g for g, _ in groups], [l["library"] for l in ans["libraries"]])
+        self.assertEqual([k for k, _, _ in cp.READ_COLS], [k for k, _, _ in q.CAP_COLS])
+        cells = 0
+        for (name, confs), got in zip(groups, ans["libraries"]):
+            self.assertEqual(got["page"], server.SITE + "/" + cp.slug(name))
+            for k, _, _ in cp.READ_COLS:
+                best = min(confs, key=lambda l: cp.ORDER.index(cp.reading_key(l["capabilities"][k], k)))["capabilities"][k]
+                self.assertEqual(got[server.CAP_NAMES[k]]["reading"], cp.words(best, k)[1], f"{name} {k}")
+                cells += 1
+        self.assertEqual(cells, len(groups) * 6)
+        # get_ring_buffer has all six readings of every configuration
+        for lib in self.D["libs"]:
+            c = server._capabilities(lib)
+            self.assertTrue(all(c[v] for v in server.CAP_NAMES.values()), lib["name"])
 
     def test_command_line_call(self):
         p = subprocess.run([sys.executable, SERVER, "--call", "compare_ring_buffers", '{"board": "pico2"}'],

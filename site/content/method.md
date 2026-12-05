@@ -227,9 +227,13 @@ the code (the interrupt sweep on the boards does) or two cores.
 ## Capabilities
 
 What a configuration can be used for is read from its library's own
-documentation at its pin, with the same two questions for every library:
-can a producer and a consumer run on two cores, and can there be more than
-one producer or consumer? Each answer is *this configuration* (documented
+documentation at its pin, with the same six questions for every library:
+can a producer and a consumer run on two cores; can there be more than one
+producer or consumer; does a write on a full buffer replace the oldest data
+(overwrite); are there calls that wait for space or data, or async calls
+(blocking); can the elements be other than bytes; and does it hand out an
+area of the buffer to write or read in place, as for DMA (zero-copy)? Each
+answer is *this configuration* (documented
 for the row that is measured), *another configuration* (a configuration the
 library ships, another topology, class, kernel or build option, which is
 named, with its own row, its test result, or "not measured"), *only with
@@ -237,7 +241,17 @@ the application's own lock* (a no: the documentation leaves it to the
 application to lock around the calls), *no* (the documentation says no),
 *not stated* (it says nothing) or *not read*. A form a library offers in
 another configuration is never shown as a plain "no". The answers, with
-file and line, are in `site/data/capabilities.json`.
+file and line, are in `site/data/capabilities.json`, and the
+[capability matrix](capabilities.html) shows them library by library. A
+"no" is the documentation's own where it says so; where it is our reading
+of the calls, it says that instead: "its calls return at once" (a
+documented call that returns on a full or empty buffer, for blocking) or
+"its calls take bytes only" (for element types). A switch the library
+marks as development, test or experimental is not a form it ships: its
+answer is "not stated", with the switch named.
+Each answer also says what tested it here (the stress test, GenMC, the wrap
+check) and whether a benchmark times it; for zero-copy, the stress test's
+DMA mode runs and is timed for the configurations that offer it.
 
 - **A row of its own,** measured and tested like the others, is for a
   configuration that changes what the library promises (which contexts or

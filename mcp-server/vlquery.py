@@ -651,3 +651,65 @@ def _source_tail(D, b, t):
         t += (" One-core contract check (same for every board): run of " + c["date"] + " at commit " + c["commit"] +
               ", up to " + js_str(c["interrupts_per_call"]) + " interrupts per call, " + num(c["trials"]) + " trials.")
     return t
+
+
+# --- The capability matrix (capabilities.html, site/capability_pages.py) ------------------------------------------
+# The same readings and the same symbols as the page; tests/test_server.py compares every cell with
+# site/capability_pages.py itself.
+CAP_COLS = [("two_cores", "two cores", "a producer and a consumer on two cores"),
+            ("several", "several producers or consumers", "MPSC, SPMC or MPMC"),
+            ("overwrite", "overwrite when full", "a write on a full buffer replaces the oldest data"),
+            ("blocking", "blocking or async calls", "a call that waits for space or data, or an async call"),
+            ("element_types", "element types beyond bytes", "elements other than bytes"),
+            ("zero_copy", "zero-copy (DMA)", "an area of the buffer handed out to write or read in place, as for DMA")]
+CAP_MEANING = {
+    "timed": "documented; tested and timed here",
+    "tested": "documented; tested here, not timed",
+    "docs": "documented; not measured",
+    "applock": "only with the application's own lock around the calls",
+    "no": "its documentation says no",
+    "not stated": "its documentation says nothing",
+    "not read": "not read yet",
+}
+CAP_ORDER = ["timed", "tested", "docs", "applock", "no", "not stated", "not read"]
+CAP_ROW_TIMED = ("two_cores", "several")
+
+
+def cap_key(r, k):
+    """The symbol of one configuration's reading k: as capability_pages.reading_key."""
+    v = r.get("value", "not read")
+    if v in ("this configuration", "another configuration"):
+        if r.get("timed") or (k in CAP_ROW_TIMED and (v == "this configuration" or r.get("row") or r.get("modes"))):
+            return "timed"
+        if r.get("result") or (r.get("tested") and r.get("tested") != "none"):
+            return "tested"
+        return "docs"
+    return {"with the application's lock": "applock", "no": "no", "not stated": "not stated"}.get(v, "not read")
+
+
+def cap_words(r, k):
+    """What a cell says: as capability_pages.words (a "no" that is our reading of the calls says so)."""
+    if r.get("value") == "no":
+        return r["text"] if r.get("by") == "calls" else CAP_MEANING["no"]
+    return CAP_MEANING[cap_key(r, k)]
+
+
+def cap_slug(library):
+    return "lib-" + re.sub(r"[^a-z0-9]+", "-", library.lower()).strip("-") + ".html"
+
+
+def cap_matrix(D):
+    """[(library, [configurations], {key: (symbol key, words, configuration it comes from)})], in name order."""
+    groups = {}
+    for lib in D["libs"]:
+        groups.setdefault(lib["library"], []).append(lib)
+    out = []
+    for name in sorted(groups, key=str.lower):
+        confs = groups[name]
+        cells = {}
+        for k, _, _ in CAP_COLS:
+            best = min(confs, key=lambda l: CAP_ORDER.index(cap_key(l["capabilities"][k], k)))
+            r = best["capabilities"][k]
+            cells[k] = (cap_key(r, k), cap_words(r, k), best["name"])
+        out.append((name, confs, cells))
+    return out
