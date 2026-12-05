@@ -11,8 +11,8 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Results - verified-libs</title><style>
-:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e;--ok-bg:#1d7a3a;--ok-fg:#fff;--note-bg:#f0b020;--note-fg:#1d1d1b;--bad-bg:#b3261e;--bad-fg:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f;--ok-bg:#45b86a;--ok-fg:#0e0e0d;--note-bg:#f2b84b;--note-fg:#0e0e0d;--bad-bg:#f06b60;--bad-fg:#0e0e0d}}
+:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e;--ok:#1d7a3a;--ok-bg:#1d7a3a;--ok-fg:#fff;--note-bg:#f0b020;--note-fg:#1d1d1b;--bad-bg:#b3261e;--bad-fg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f;--ok:#45b86a;--ok-bg:#45b86a;--ok-fg:#0e0e0d;--note-bg:#f2b84b;--note-fg:#0e0e0d;--bad-bg:#f06b60;--bad-fg:#0e0e0d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
@@ -34,7 +34,7 @@ form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code
 border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
 form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
 form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
-table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}
+table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}table.cmp td.tc{min-width:9rem;max-width:18rem}
 table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
 form.cmp [hidden]{display:none}
 .tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 6px}.tw.wide td:first-child{max-width:11rem}.tw.wide table.cmp th{min-width:3rem}table.cmp td.cap{max-width:7rem}table.cmp td.doc{max-width:10rem}
@@ -49,6 +49,7 @@ tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:
 main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
 main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
 main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+details.libmore{border:0;margin:2px 0 0;padding:0}details.libmore>summary{color:var(--mute);font-size:.82rem;cursor:pointer}details.libmore[open]>summary{border:0;margin:0}
 p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
 div.kindch>span[id]{position:absolute}
@@ -57,6 +58,8 @@ div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;b
 border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
 div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
 div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
+table.capm td.capc{text-align:center;font-size:1.15rem;min-width:5rem}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ul.caplegend{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 16px}.capsym{display:inline-block;min-width:1.4em;text-align:center;font-size:1.1rem}ul.caplegend .capsym{min-width:2.2em}.capsym.s-ok{color:var(--ok)}.capsym.s-no{color:var(--mute)}
 .onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
 </style></head>
 <body><header><nav><a class="brand" href="index.html">verified-libs</a><a href="kinds.html" data-nav="kinds" class=on>Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></nav></header>
