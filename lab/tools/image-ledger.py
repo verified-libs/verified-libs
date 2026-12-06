@@ -2,7 +2,7 @@
 """Rebuild the published records of other commits from this tree and write
 down which images the tree still builds: the ledger files, records/ledger/<kind>/<unit>.json (lab/tools/ledgerfiles.py).
 
-Usage: lab/tools/image-ledger.py [--all] [--out FILE] [--plan] [--test-cache]
+Usage: lab/tools/image-ledger.py [--all] [--out FILE] [--plan] [--test-cache] [--changed REF]
 
 A record under records/ may be shown although its commit has other test
 sources than the tree, if the tree builds the image it was measured from
@@ -57,6 +57,11 @@ for it is not rebuilt either.
         Cache: the key covers everything a rebuild reads). Without the flag a
         set VL_LEDGER_CACHE is refused; a ledger made with it says so
         ("cache_used"), and the export and our publishing script refuse it.
+--changed REF  the content track's rebuild (lab/tools/track.py; the reviewer, 2026-12-06): only the records new or
+        changed against REF (track.py records: a record removed or moved unchanged, unit.py hold, needs none), of
+        those the ones the export needs a rebuild of; their entries go into the ledger files beside the ones there.
+        Refused when a ledger file was made from other test sources than HEAD's (its entries would be carried to
+        sources they were not checked against): then the whole ledger is made again, without --changed.
 --plan  only say what would be rebuilt, each record with the checksum
         its ledger entry would hold; nothing is built or written (seconds:
         the quick export test runs it)
@@ -239,6 +244,17 @@ def main():
     args = sys.argv[1:]
     every, plan, test_cache = "--all" in args, "--plan" in args, "--test-cache" in args
     args = [a for a in args if a not in ("--all", "--plan", "--test-cache")]
+    changed = None   # --changed REF: the ledger names of the records new or changed against REF (track.py records)
+    if "--changed" in args:
+        i = args.index("--changed")
+        if i + 1 >= len(args) or every or test_cache:
+            sys.exit("--changed REF (not with --all or --test-cache)")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "track.py"), "records", "--main", args[i + 1]],
+                           cwd=ROOT, capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"--changed: track.py records rc {r.returncode}: {r.stderr.strip()}")
+        changed = set(l for l in r.stdout.splitlines() if l)
+        del args[i:i + 2]
     # the cache is for the export test's clones only: never without the test's own flag, never the flag alone
     if os.environ.get("VL_LEDGER_CACHE") and not test_cache:
         sys.exit("VL_LEDGER_CACHE is set: refused (the cache is for lab/tools/test-public-export.sh's clones only, "
@@ -328,6 +344,12 @@ def main():
             if no_digest:
                 print(f"{len(no_digest)} {kv['name']} records not rebuilt: without the fields of the kind's image "
                       f"checksum (the export stops them): {', '.join(no_digest[:8])}", flush=True)
+        if changed is not None:
+            print(f"--changed: {len(changed)} records new or changed; of the records the export needs a rebuild of, "
+                  f"{sum(1 for t in (todo, todo2, todo3) for n in t if n in changed)} are among them", flush=True)
+            for t in (todo, todo2, todo3):
+                for n in [n for n in t if n not in changed]:
+                    del t[n]
         if plan:
             for n, d in sorted({**todo, **todo2, **todo3}.items()):
                 print(f"would rebuild {n} {d}")
@@ -336,7 +358,7 @@ def main():
             return 0
         if not todo and not todo2 and not todo3:
             print("nothing to rebuild: every record with an image checksum is one the export takes as it is (the sources of HEAD, a recorded host fix, or an archived series)")
-            if os.path.exists(out):
+            if out and os.path.exists(out):
                 print(f"({out} exists; the export takes it only if it was made from these sources)")
             return 0
         env = dict(os.environ, VL_TREE="1", VL_REPO=ROOT, TMPDIR=work)
@@ -428,6 +450,19 @@ def main():
         if cache:
             head_fields["cache_used"] = {"dir": cache.dir, "hits_and_rebuilt": stats,
                                          "note": "made with --test-cache for a test; never to be committed to the project"}
+        if changed is not None:
+            if out:
+                sys.exit("--changed writes the ledger files, not --out")
+            # the entries already there are kept only if their file was made from HEAD's test sources (else the new
+            # head would carry them to sources they were not checked against)
+            kept = {}
+            for f, led in ledgerfiles.read(None, root=ROOT, held=True):
+                other = [k for k in head_fields if k.startswith("sources") and led.get(k) != head_fields[k]]
+                if other:
+                    sys.exit(f"--changed refused: {f} was made from other test sources than HEAD's ({', '.join(other)}); "
+                             f"make the whole ledger again (image-ledger.py without --changed)")
+                kept.update(led.get("records", {}))
+            records = {**kept, **records}
         if out:
             os.makedirs(os.path.dirname(out), exist_ok=True)
             with open(out, "w") as fh:
