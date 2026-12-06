@@ -1,9 +1,11 @@
 # Method: how the embedded ring buffers are measured and tested
 
-The method of one of the four kinds of library so far ([all kinds](kinds.md));
-the other kinds': [CRC calculation](method-crc.md),
-[fixed-block memory pools](method-pools.md) and
-[software timers](method-timers.md).
+<!-- written by site/kinds_page.py: opening -->
+The method of one of the five kinds of library so far ([all kinds](kinds.md));
+the other kinds': [CRC calculation](method-crc.md), [fixed-block memory
+pools](method-pools.md), [software timers](method-timers.md) and [Protocol
+Buffers encoders and decoders](method-protobuf.md).
+<!-- end of opening -->
 
 ## Hardware
 

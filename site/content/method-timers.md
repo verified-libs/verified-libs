@@ -1,8 +1,11 @@
 # Method: how software timers are checked
 
-The method of one of the kinds of library ([all kinds](kinds.md)). The others':
-[embedded ring buffers](method.md), [CRC calculation](method-crc.md) and
-[fixed-block memory pools](method-pools.md).
+<!-- written by site/kinds_page.py: opening -->
+The method of one of the five kinds of library so far ([all kinds](kinds.md));
+the other kinds': [embedded ring buffers](method.md), [CRC
+calculation](method-crc.md), [fixed-block memory pools](method-pools.md) and
+[Protocol Buffers encoders and decoders](method-protobuf.md).
+<!-- end of opening -->
 
 The results are on the [results page](results-timers.md) and the
 [comparison page](compare-timers.html). The details, the host tests' output and

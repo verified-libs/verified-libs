@@ -5,33 +5,41 @@ hardware, stress-tested with a negative control that must be caught, and
 model-checked where the library promises lock-free concurrency. Everything
 can be reproduced from the repository.
 
-Four kinds of library so far:
+<!-- written by site/kinds_page.py: kinds -->
+Five kinds of library so far:
 
-- **Embedded ring buffers**: interrupt or DMA to main loop on Cortex-M, in
-  C, C++ and Rust.
-- **CRC calculation**: CRC-32, CRC-16 and CRC-8 on Cortex-M, by libraries
-  in C, C++ and Rust that compute it in software and, on the boards that
-  have one, by the board's CRC unit beside them.
-- **Fixed-block memory pools**: alloc and free of one block size on
-  Cortex-M, in C, C++ and Rust, measured in one context, and their use
-  from interrupts tested in a series of its own (an interrupt at every
-  cycle of a call; a library used in a way it does not document is never
-  called failing).
+- **Embedded ring buffers**: interrupt or DMA to main loop on Cortex-M, in C,
+  C++ and Rust.
+- **CRC calculation**: CRC-32, CRC-16 and CRC-8 on Cortex-M, by libraries in
+  C, C++ and Rust that compute it in software and, on the boards that have
+  one, by the board's CRC unit beside them.
+- **Fixed-block memory pools**: alloc and free of one block size on Cortex-M,
+  in C, C++ and Rust, measured in one context, and their use from interrupts
+  tested in a series of its own (an interrupt at every cycle of a call; a
+  library used in a way it does not document is never called failing).
 - **Software timers**: many one-shot alarms on one hardware timer, on
-  Cortex-M, in C and Rust: whether each library keeps its documented
-  promises with an interrupt at every cycle of a start or a stop, and what
-  it does where it promises nothing.
+  Cortex-M, in C and Rust: whether each library keeps its documented promises
+  with an interrupt at every cycle of a start or a stop, and what it does
+  where it promises nothing.
+- **Protocol Buffers**: encoders and decoders without a heap on Cortex-M, in
+  C, C++ and Rust: the flash, RAM and stack each takes, and the cycles of an
+  encode and of a decode.
+<!-- end of kinds -->
 
 *Run by AI, with a human who is accountable.*
 
 ## What you find here
 
-- **[Results](kinds.html)**: the results of each kind, embedded ring
-  buffers, CRC calculation and fixed-block memory pools, each with the
-  exact versions, compiler flags and boards.
-- **Method**: how each number is produced, and the rules that decide
-  whether a run counts: [ring buffers](method.html), [CRC](method-crc.html),
-  [memory pools](method-pools.html).
+<!-- written by site/kinds_page.py: find -->
+- **[Results](kinds.html)**: the results of each kind, embedded ring buffers,
+  CRC calculation, fixed-block memory pools, software timers and Protocol
+  Buffers encoders and decoders, each with the exact versions, compiler flags
+  and boards.
+- **Method**: how each number is produced, and the rules that decide whether a
+  run counts: [ring buffers](method.html), [CRC](method-crc.html), [memory
+  pools](method-pools.html), [software timers](method-timers.html) and
+  [Protocol Buffers](method-protobuf.html).
+<!-- end of find -->
 - **[Findings](findings.html)**: defects found in libraries, published
   after the maintainer has been told.
 - **[Reports](reports.html)**: the campaign and measurement reports, in
@@ -41,27 +49,36 @@ Four kinds of library so far:
 
 The comparisons can be read without a browser:
 
+<!-- written by site/kinds_page.py: agents -->
 - **[MCP server](../../mcp-server/README.md)**: the comparisons as tools for
   an AI agent (Model Context Protocol). It gives the same rows in the same
   order as the comparison pages for [ring buffers](compare.html) (with the
-  notes and published findings, and which library the project owner wrote)
-  for [CRC](compare-crc.html) (`list_crc_configurations`, `compare_crc`)
-  and for [memory pools](compare-pools.html) (`list_pool_configurations`,
-  `compare_pools`).
-  It runs on your own machine from a copy of the repository; there is no
-  hosted server.
+  notes and published findings, and which library the project owner wrote),
+  [CRC](compare-crc.html) (`list_crc_configurations`, `compare_crc`), [memory
+  pools](compare-pools.html) (`list_pool_configurations`, `compare_pools`),
+  [software timers](compare-timers.html) (`list_timer_configurations`,
+  `compare_timers`) and [Protocol Buffers](compare-protobuf.html)
+  (`list_protobuf_configurations`, `compare_protobuf`). It runs on your own
+  machine from a copy of the repository; there is no hosted server.
 - **[data/libs.json](data/libs.json)**: the data behind the ring buffers'
-  comparison page as one JSON file: every number of the page, and the
-  records and campaigns it comes from. [`site/gen_libdata.py`](../gen_libdata.py)
-  says where each field comes from. The layout follows the page and can
-  change with it.
-- **[data/crc.json](data/crc.json)**: the data behind the CRC comparison
-  page, written from the CRC records by [`site/crc_data.py`](../crc_data.py),
-  which says where each field comes from (the file's `about`).
+  comparison page as one JSON file: every number of the page, and the records
+  and campaigns it comes from. [`site/gen_libdata.py`](../gen_libdata.py) says
+  where each field comes from. The layout follows the page and can change with
+  it.
+- **[data/crc.json](data/crc.json)**: the data behind the CRC comparison page,
+  written from the CRC records by [`site/crc_data.py`](../crc_data.py), which
+  says where each field comes from (the file's `about`).
 - **[data/pools.json](data/pools.json)**: the data behind the memory pools'
   comparison page, written from the pools records by
-  [`site/pools_data.py`](../pools_data.py), which says where each field
-  comes from (the file's `about`).
+  [`site/pools_data.py`](../pools_data.py), which says where each field comes
+  from (the file's `about`).
+- **[data/timers.json](data/timers.json)**: the data behind the software
+  timers' comparison page, written from the timers records by
+  [`site/timers_data.py`](../timers_data.py).
+- **[data/protobuf.json](data/protobuf.json)**: the data behind the Protocol
+  Buffers comparison page, written from the Protocol Buffers records by
+  [`site/protobuf_data.py`](../protobuf_data.py).
+<!-- end of agents -->
 
 ## Principles, in short
 

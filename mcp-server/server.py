@@ -43,7 +43,7 @@ import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.16.0"
+SERVER_VERSION = "0.16.1"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -448,7 +448,7 @@ def _notes(D, st, r):
     """The page's lines under a library's name. The owner mark is a field of its own; the page's
     'choose a mode above' is here the topology argument."""
     return [t.replace("choose a mode above for its speeds", "pass that mode as 'topology' for its speeds")
-            for t in q.tags(D, st, r) if t != q.OWN_TEXT]
+            for t in q.tags(D, st, r) if t not in (q.OWN_TEXT, "more")]   # "more": the page's fold, not a line
 
 
 def _url(path, D):

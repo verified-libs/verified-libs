@@ -187,7 +187,7 @@ FOLD_SCRIPT = """<script>(function () {
 
 
 # The kinds of library and their pages: the one list a new kind is added to (name, its key in the overview's
-# address, comparison, results and method page). It gives:
+# address, comparison, results and method page; in site/kinds_page.py, with what the pages say of each kind). It gives:
 #   - the kind chooser at the top of every comparison page and every method page: one labelled select in larger
 #     type, the page's own kind chosen; choosing another goes to that kind's page of the same set. Without script
 #     the select stays hidden and the same pages are a plain list of links, the page's own kind not a link. On a
@@ -202,11 +202,7 @@ FOLD_SCRIPT = """<script>(function () {
 #   - the menu of a kind's own pages (comparison, results, method): "Results" goes to the overview with that kind
 #     chosen, "Compare" and "Method" to that kind's pages; on the other pages the menu is NAV as it is.
 # Nothing is stored in the browser.
-KINDS = [("Ring buffers", "ring-buffers", "compare.html", "results.html", "method.html"),
-         ("CRC calculation", "crc", "compare-crc.html", "results-crc.html", "method-crc.html"),
-         ("Memory pools", "pools", "compare-pools.html", "results-pools.html", "method-pools.html"),
-         ("Software timers", "timers", "compare-timers.html", "results-timers.html", "method-timers.html"),
-         ("Protocol Buffers", "protobuf", "compare-protobuf.html", "results-protobuf.html", "method-protobuf.html")]
+KINDS = kinds_page.KINDS   # the list itself is in site/kinds_page.py, beside what the pages say of each kind
 COMPARE_KINDS = [(c, n) for n, _, c, _, _ in KINDS]
 METHOD_KINDS = [(m, n) for n, _, _, _, m in KINDS]
 OVERVIEW_ALL = ("all", "All kinds")
@@ -329,23 +325,21 @@ def page(slug, title, body, nav_on, desc="", listed=True):
 
 
 # The front page's heading is the project's name; its browser title says more.
-# The project is a registry of more than one kind of library; ring buffers
-# CRC calculation, fixed-block memory pools, software timers and Protocol Buffers codecs are the kinds so far. Name
-# the project first.
-INDEX_TITLE = ("verified-libs: libraries tested on real hardware: embedded ring buffers, CRC, memory pools, timers "
-               "and Protocol Buffers")
+# The project is a registry of more than one kind of library; the kinds come from site/kinds_page.py. Name the
+# project first.
+_T = kinds_page.TEXT
+INDEX_TITLE = ("verified-libs: libraries tested on real hardware: "
+               + kinds_page.listed([_T[k]["title"] for _, k, _, _, _ in KINDS]))
 INDEX_DESC = ("An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. "
-              "Five kinds so far: embedded ring buffer (FIFO) libraries, CRC calculation (libraries that compute a CRC "
-              "in software and, on the boards that have one, the board's CRC unit beside them), fixed-block memory "
-              "pools, software timers and Protocol Buffers encoders and decoders, for microcontrollers on six boards, "
-              "every number with its record and source.")
+              f"{kinds_page.count_word().capitalize()} kinds so far: "
+              + kinds_page.listed([_T[k]["search"] for _, k, _, _, _ in KINDS])
+              + ", for microcontrollers on six boards, every number with its record and source.")
 # What a search engine shows under the page's title. Pages not named here
 # (reports, findings) get their first paragraph (describe).
 DESCRIPTIONS = {
     "index.html": INDEX_DESC,
-    "kinds.html": "The kinds of library tested so far, embedded ring buffers, CRC calculation, fixed-block "
-                  "memory pools, software timers and Protocol Buffers encoders and decoders: "
-                  "what is measured, how many libraries and boards, and where the results, method and records are.",
+    "kinds.html": ("The kinds of library tested so far, " + kinds_page.listed([_T[k]["phrase"] for _, k, _, _, _ in KINDS])
+                   + ": what is measured, how many libraries and boards, and where the results, method and records are."),
     "method.html": "How the ring buffer libraries are tested: cycle-counted benchmarks on six microcontroller boards, "
                    "interrupt stress tests with a known-bad control, model checks and contract checks.",
     "results.html": "Results for embedded ring buffer libraries on six microcontroller boards: cycles per push and pop, "
@@ -456,7 +450,7 @@ VALUE_MARK = re.compile(r"<!-- /?v(?::[a-z0-9-]+)? -->")
 
 def render(md_text, src_rel, c, pagemap):
     """Markdown to HTML; rewrite links: known pages -> .html, repo files -> REPO_URL."""
-    md_text = VALUE_MARK.sub("", md_text)
+    md_text = kinds_page.BLOCK.sub(lambda b: b.group(3), VALUE_MARK.sub("", md_text))
     base = os.path.dirname(src_rel)
 
     def fix(m):
@@ -523,6 +517,10 @@ def main():
     # by site/kinds_page.py; a page whose counts differ from the data is not built.
     if open(os.path.join(SITE, "content/kinds.md")).read() != kinds_page.markdown():
         sys.exit("build refused: site/content/kinds.md is not up to date (python3 -I site/kinds_page.py --write)")
+    # What the hand-written pages say about the kinds (the front page, README.md, the method pages' opening lines)
+    # is written from the same list; no page counts the kinds by hand (site/kinds_page.py, problems()).
+    for p in kinds_page.problems():
+        sys.exit("build refused: " + p)
     # The CRC kind's data (site/data/crc.json) is written from records/crc by site/crc_data.py.
     if open(os.path.join(SITE, "data/crc.json")).read() != crc_data.text():
         sys.exit("build refused: site/data/crc.json is not up to date (python3 -I site/crc_data.py --write)")
@@ -657,7 +655,7 @@ def main():
         pages[name] = page(name, title, body, "compare", desc)
     # The wrap check's page (site/wrap_pages.py), from verify/wrap/results: shown libraries only.
     title, body, desc = wrap_pages.page(ROOT, shown, conf()["REPO_URL"])
-    pages["wrap.html"] = page("wrap.html", title, body, "results", desc)
+    pages["wrap.html"] = page("wrap.html", title, body, "kinds", desc)   # "Results" in the menu (NAV's "kinds")
 
     # What the server shows for an address that does not exist (GitHub Pages serves 404.html).
     pages["404.html"] = page("404", "Page not found", (

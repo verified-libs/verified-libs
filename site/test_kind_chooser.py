@@ -223,8 +223,10 @@ def results_check(t):
               f"{r}: the paragraph after the heading links to all kinds and to no other results page ({x.first_p})")
 
 
-# the entry marked as current on a page, as before the menu followed the kind
-ON = {"Results": lambda f: f == "kinds.html" or f.startswith("results"), "Compare": lambda f: f.startswith("compare"),
+# the entry marked as current on a page, as before the menu followed the kind; the ring buffers' capability matrix
+# and its library pages (site/capability_pages.py) are part of the comparison, the wrap check's page of the results
+ON = {"Results": lambda f: f == "kinds.html" or f.startswith("results") or f == "wrap.html",
+      "Compare": lambda f: f.startswith("compare") or f == "capabilities.html" or f.startswith("lib-"),
       "Method": lambda f: f.startswith("method"), "Reproduce": lambda f: f == "reproduce.html",
       "Repeats": lambda f: f == "repeats.html", "Findings": lambda f: f.startswith("finding"),
       "Reports": lambda f: f.startswith("report")}

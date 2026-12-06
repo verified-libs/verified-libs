@@ -2,18 +2,34 @@
 
 An open registry of specialist libraries, verified on real hardware:
 measured, stress-tested and model-checked, every number with its record and
-source. Two kinds of library so far, both for microcontrollers on six
-boards:
+source.
+
+<!-- written by site/kinds_page.py: kinds -->
+Five kinds of library so far, all for microcontrollers on six boards:
 
 - embedded ring buffer (FIFO) libraries: speed, code size, interrupt stress
   tests and model checks ([results](https://verified-libs.org/results.html) ·
-  [method](https://verified-libs.org/method.html) ·
-  [compare the libraries](https://verified-libs.org/compare.html));
-- CRC calculation, by libraries that compute a CRC in software and, on
-  the boards that have one, the board's CRC unit beside them: cycles per
-  call and per byte
-  ([results](https://verified-libs.org/results-crc.html) ·
-  [method](https://verified-libs.org/method-crc.html)).
+  [method](https://verified-libs.org/method.html) · [compare the
+  libraries](https://verified-libs.org/compare.html));
+- CRC calculation, by libraries that compute a CRC in software and, on the
+  boards that have one, the board's CRC unit beside them: cycles per call and
+  per byte ([results](https://verified-libs.org/results-crc.html) ·
+  [method](https://verified-libs.org/method-crc.html) · [compare the
+  libraries](https://verified-libs.org/compare-crc.html));
+- fixed-block memory pools: cycles per alloc and free, bytes, and their use
+  from interrupts ([results](https://verified-libs.org/results-pools.html) ·
+  [method](https://verified-libs.org/method-pools.html) · [compare the
+  libraries](https://verified-libs.org/compare-pools.html));
+- software timers: whether each library keeps its documented promises with an
+  interrupt at every cycle of a start or a stop, and its bytes and cycles
+  ([results](https://verified-libs.org/results-timers.html) ·
+  [method](https://verified-libs.org/method-timers.html) · [compare the
+  libraries](https://verified-libs.org/compare-timers.html));
+- Protocol Buffers encoders and decoders without a heap: bytes, stack and
+  cycles ([results](https://verified-libs.org/results-protobuf.html) ·
+  [method](https://verified-libs.org/method-protobuf.html) · [compare the
+  libraries](https://verified-libs.org/compare-protobuf.html)).
+<!-- end of kinds -->
 
 **Website: [verified-libs.org](https://verified-libs.org)** ·
 [all results](https://verified-libs.org/kinds.html)

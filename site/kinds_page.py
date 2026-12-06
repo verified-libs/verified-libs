@@ -33,14 +33,198 @@ One block per kind, the same fields in the same order, no ranking. The counts:
     boards with records; our reference and the controls are not counted.
 
 Usage: python3 -I site/kinds_page.py [--write | --check]
-  (no argument: print the page; --write: write site/content/kinds.md;
-  --check: exit 1 if it is not up to date)
+  (no argument: print the page; --write: write site/content/kinds.md and
+  the kinds blocks of the hand-written pages (below); --check: exit 1 if one
+  is not up to date, or on another of problems())
 """
 import glob
 import json
 import os
+import re
+import textwrap
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The kinds of library and their pages: the one list a new kind is added to (name, its key in the overview's
+# address, comparison, results and method page). site/build.py takes it (its KINDS, and what each part of the site
+# makes of it, is described there); this program writes what the hand-written pages say about the kinds from it.
+KINDS = [("Ring buffers", "ring-buffers", "compare.html", "results.html", "method.html"),
+         ("CRC calculation", "crc", "compare-crc.html", "results-crc.html", "method-crc.html"),
+         ("Memory pools", "pools", "compare-pools.html", "results-pools.html", "method-pools.html"),
+         ("Software timers", "timers", "compare-timers.html", "results-timers.html", "method-timers.html"),
+         ("Protocol Buffers", "protobuf", "compare-protobuf.html", "results-protobuf.html", "method-protobuf.html")]
+WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+
+# What the pages say about each kind, by its key in KINDS: a kind of KINDS without its entry here builds no page.
+#   link:   a link's text (the front page's method links, the MCP line)
+#   phrase: the kind in a list of kinds (the front page, the method pages, descriptions)
+#   title:  the kind in the front page's browser title
+#   search: the kind in the front page's description for search engines
+#   front:  its item in the front page's list of kinds
+#   readme: its item in the repository's README.md (after the kind's name; the links follow)
+#   mcp:    what the MCP line says of its comparison
+#   data:   its item in the front page's list of data files
+TEXT = {
+    "ring-buffers": {
+        "link": "ring buffers", "phrase": "embedded ring buffers", "title": "embedded ring buffers",
+        "search": "embedded ring buffer (FIFO) libraries",
+        "front": "**Embedded ring buffers**: interrupt or DMA to main loop on Cortex-M, in C, C++ and Rust.",
+        "readme": "embedded ring buffer (FIFO) libraries: speed, code size, interrupt stress tests and model checks",
+        "mcp": "(with the notes and published findings, and which library the project owner wrote)",
+        "data": ("**[data/libs.json](data/libs.json)**: the data behind the ring buffers' comparison page as one JSON "
+                 "file: every number of the page, and the records and campaigns it comes from. "
+                 "[`site/gen_libdata.py`](../gen_libdata.py) says where each field comes from. The layout follows "
+                 "the page and can change with it."),
+    },
+    "crc": {
+        "link": "CRC", "phrase": "CRC calculation", "title": "CRC",
+        "search": ("CRC calculation (libraries that compute a CRC in software and, on the boards that have one, the "
+                   "board's CRC unit beside them)"),
+        "front": ("**CRC calculation**: CRC-32, CRC-16 and CRC-8 on Cortex-M, by libraries in C, C++ and Rust that "
+                  "compute it in software and, on the boards that have one, by the board's CRC unit beside them."),
+        "readme": ("CRC calculation, by libraries that compute a CRC in software and, on the boards that have one, "
+                   "the board's CRC unit beside them: cycles per call and per byte"),
+        "mcp": "(`list_crc_configurations`, `compare_crc`)",
+        "data": ("**[data/crc.json](data/crc.json)**: the data behind the CRC comparison page, written from the CRC "
+                 "records by [`site/crc_data.py`](../crc_data.py), which says where each field comes from (the "
+                 "file's `about`)."),
+    },
+    "pools": {
+        "link": "memory pools", "phrase": "fixed-block memory pools", "title": "memory pools",
+        "search": "fixed-block memory pools",
+        "front": ("**Fixed-block memory pools**: alloc and free of one block size on Cortex-M, in C, C++ and Rust, "
+                  "measured in one context, and their use from interrupts tested in a series of its own (an "
+                  "interrupt at every cycle of a call; a library used in a way it does not document is never called "
+                  "failing)."),
+        "readme": "fixed-block memory pools: cycles per alloc and free, bytes, and their use from interrupts",
+        "mcp": "(`list_pool_configurations`, `compare_pools`)",
+        "data": ("**[data/pools.json](data/pools.json)**: the data behind the memory pools' comparison page, written "
+                 "from the pools records by [`site/pools_data.py`](../pools_data.py), which says where each field "
+                 "comes from (the file's `about`)."),
+    },
+    "timers": {
+        "link": "software timers", "phrase": "software timers", "title": "timers",
+        "search": "software timers",
+        "front": ("**Software timers**: many one-shot alarms on one hardware timer, on Cortex-M, in C and Rust: "
+                  "whether each library keeps its documented promises with an interrupt at every cycle of a start "
+                  "or a stop, and what it does where it promises nothing."),
+        "readme": ("software timers: whether each library keeps its documented promises with an interrupt at every "
+                   "cycle of a start or a stop, and its bytes and cycles"),
+        "mcp": "(`list_timer_configurations`, `compare_timers`)",
+        "data": ("**[data/timers.json](data/timers.json)**: the data behind the software timers' comparison page, "
+                 "written from the timers records by [`site/timers_data.py`](../timers_data.py)."),
+    },
+    "protobuf": {
+        "link": "Protocol Buffers", "phrase": "Protocol Buffers encoders and decoders", "title": "Protocol Buffers",
+        "search": "Protocol Buffers encoders and decoders",
+        "front": ("**Protocol Buffers**: encoders and decoders without a heap on Cortex-M, in C, C++ and Rust: the "
+                  "flash, RAM and stack each takes, and the cycles of an encode and of a decode."),
+        "readme": "Protocol Buffers encoders and decoders without a heap: bytes, stack and cycles",
+        "mcp": "(`list_protobuf_configurations`, `compare_protobuf`)",
+        "data": ("**[data/protobuf.json](data/protobuf.json)**: the data behind the Protocol Buffers comparison "
+                 "page, written from the Protocol Buffers records by [`site/protobuf_data.py`](../protobuf_data.py)."),
+    },
+}
+assert [k for _, k, _, _, _ in KINDS] == list(TEXT), "kinds_page.TEXT: one entry per kind of KINDS, in its order"
+
+
+def count_word():
+    return WORDS[len(KINDS)]
+
+
+def listed(items):
+    """a, b and c"""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+# The hand-written pages' text about the kinds, written by this program between two markers (the markers stay;
+# site/build.py drops them from the page): the front page's list of kinds, its "What you find here", its MCP line and
+# data files, the repository's README.md, and the opening line of each method page. --write writes them; site/build.py
+# refuses to build if one is not what this program writes, if a page or site/build.py counts the kinds by hand ("four
+# kinds of library"), or if a paragraph of the front page outside these blocks names two kinds or more.
+BLOCK = re.compile(r"(<!-- written by site/kinds_page\.py: ([a-z-]+) -->\n)(.*?)(<!-- end of \2 -->)", re.S)
+COUNTED = re.compile(r"\b(?:%s|\d+)\s+kinds\s+(?:of\s+librar\w*|so\s+far|are\s+tested)" % "|".join(WORDS[1:]), re.I)
+SCANNED = ["README.md", "RESULTS.md", "site/build.py"]   # and every page source in site/content
+
+
+def wrap(text, first="", rest=""):
+    return textwrap.fill(text, width=78, initial_indent=first, subsequent_indent=rest,
+                         break_long_words=False, break_on_hyphens=False) + "\n"
+
+
+def md(page):
+    """a site page's Markdown source by its .html name"""
+    return page[:-5] + ".md"
+
+
+def blocks(path):
+    """the blocks of one file, by name"""
+    n = count_word()
+    if path == "site/content/index.md":
+        return {
+            "kinds": f"{n.capitalize()} kinds of library so far:\n\n"
+                     + "".join(wrap(TEXT[k]["front"], "- ", "  ") for _, k, _, _, _ in KINDS),
+            "find": wrap("**[Results](kinds.html)**: the results of each kind, "
+                         + listed([TEXT[k]["phrase"] for _, k, _, _, _ in KINDS])
+                         + ", each with the exact versions, compiler flags and boards.", "- ", "  ")
+                    + wrap("**Method**: how each number is produced, and the rules that decide whether a run "
+                           "counts: " + listed([f"[{TEXT[k]['link']}]({m})" for _, k, _, _, m in KINDS]) + ".",
+                           "- ", "  "),
+            "agents": wrap("**[MCP server](../../mcp-server/README.md)**: the comparisons as tools for an AI agent "
+                           "(Model Context Protocol). It gives the same rows in the same order as the comparison "
+                           "pages for " + listed([f"[{TEXT[k]['link']}]({c}) {TEXT[k]['mcp']}"
+                                                  for _, k, c, _, _ in KINDS])
+                           + ". It runs on your own machine from a copy of the repository; there is no hosted "
+                           "server.", "- ", "  ")
+                      + "".join(wrap(TEXT[k]["data"], "- ", "  ") for _, k, _, _, _ in KINDS),
+        }
+    if path == "README.md":
+        site = "https://verified-libs.org/"
+        items = [wrap(f"{TEXT[k]['readme']} ([results]({site}{r}) · [method]({site}{m}) · "
+                      f"[compare the libraries]({site}{c})){'.' if i == len(KINDS) - 1 else ';'}", "- ", "  ")
+                 for i, (_, k, c, r, m) in enumerate(KINDS)]
+        return {"kinds": wrap(f"{n.capitalize()} kinds of library so far, {'both' if len(KINDS) == 2 else 'all'} "
+                              "for microcontrollers on six boards:") + "\n" + "".join(items)}
+    for _, k, _, _, m in KINDS:
+        if path == "site/content/" + md(m):
+            others = [f"[{TEXT[o]['phrase']}]({md(om)})" for _, o, _, _, om in KINDS if o != k]
+            return {"opening": wrap(f"The method of one of the {n} kinds of library so far ([all kinds](kinds.md)); "
+                                    f"the other kinds': {listed(others)}.")}
+    return {}
+
+
+def written():
+    """the files with blocks: path -> (its text now, its text as this program writes it)"""
+    out = {}
+    for path in ["site/content/index.md", "README.md"] + ["site/content/" + md(m) for _, _, _, _, m in KINDS]:
+        text = open(os.path.join(ROOT, path)).read()
+        want = blocks(path)
+        names = [b.group(2) for b in BLOCK.finditer(text)]
+        assert sorted(names) == sorted(want), f"{path}: its blocks are {names}, this program writes {sorted(want)}"
+        out[path] = (text, BLOCK.sub(lambda b: b.group(1) + want[b.group(2)] + b.group(4), text))
+    return out
+
+
+def problems():
+    """what keeps the site from being built: a block not up to date, a count of the kinds by hand, a paragraph of
+    the front page that names two kinds or more by hand"""
+    out = [f"{p}: its kinds blocks are not up to date (python3 -I site/kinds_page.py --write)"
+           for p, (now, want) in written().items() if now != want]
+    pages = sorted(os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, "site/content/*")))
+    for p in pages + SCANNED:
+        if p == "site/content/kinds.md":   # written by this program from count_word()
+            continue
+        text = BLOCK.sub("", open(os.path.join(ROOT, p)).read())
+        for m in COUNTED.finditer(text):
+            out.append(f"{p}: line {text.count(chr(10), 0, m.start()) + 1}: \"{m.group(0)}\" counts the kinds by "
+                       "hand (a block of site/kinds_page.py, or no count)")
+    front = BLOCK.sub("", open(os.path.join(ROOT, "site/content/index.md")).read())
+    for para in re.split(r"\n\s*\n", front):
+        named = [k for _, k, _, _, _ in KINDS
+                 if any(re.search(re.escape(TEXT[k][f]), para, re.I) for f in ("phrase", "title"))]
+        if len(named) >= 2:
+            out.append(f"site/content/index.md: a paragraph names the kinds {named} by hand: \"{para[:60]}...\"")
+    return out
 
 
 def ring_counts():
@@ -173,7 +357,7 @@ def markdown():
     rb, crc, pools, timers, pb = ring_counts(), crc_counts(), pools_counts(), timers_counts(), protobuf_counts()
     return f"""# Results
 
-Five kinds of library are tested so far. Each has its own results, method
+{count_word().capitalize()} kinds of library are tested so far. Each has its own results, method
 and records; the numbers of one kind are not compared with another's.
 The kinds are in the order they were added.
 
@@ -220,9 +404,16 @@ if __name__ == "__main__":
     page = os.path.join(ROOT, "site/content/kinds.md")
     if sys.argv[1:] == ["--write"]:
         open(page, "w").write(markdown())
+        for path, (now, want) in written().items():
+            if now != want:
+                open(os.path.join(ROOT, path), "w").write(want)
+                print(f"{path}: written")
     elif sys.argv[1:] == ["--check"]:
         ok = os.path.exists(page) and open(page).read() == markdown()
         print(f"site/content/kinds.md: {'up to date' if ok else 'not up to date (--write)'}")
-        sys.exit(0 if ok else 1)
+        bad = problems()
+        for b in bad:
+            print(b)
+        sys.exit(0 if ok and not bad else 1)
     else:
         print(markdown(), end="")

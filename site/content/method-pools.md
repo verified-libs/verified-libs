@@ -1,8 +1,11 @@
 # Method: how fixed-block memory pools are measured and checked
 
-The method of one of the four kinds of library so far ([all kinds](kinds.md));
-the other kinds': [embedded ring buffers](method.md),
-[CRC calculation](method-crc.md) and [software timers](method-timers.md).
+<!-- written by site/kinds_page.py: opening -->
+The method of one of the five kinds of library so far ([all kinds](kinds.md));
+the other kinds': [embedded ring buffers](method.md), [CRC
+calculation](method-crc.md), [software timers](method-timers.md) and [Protocol
+Buffers encoders and decoders](method-protobuf.md).
+<!-- end of opening -->
 
 The numbers are on the [results page](results-pools.md) and the
 [comparison page](compare-pools.html). The details, the host checks' output

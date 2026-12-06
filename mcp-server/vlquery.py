@@ -475,14 +475,17 @@ def tags(D, st, r):
         out.append("its documentation makes no statement on concurrency: results observed")
     if lib.get("single_context"):
         out.append("single-context variant (no ISR safety claimed)")
+    # What the library documents beyond this row goes in a closed fold ("more", its summary the first text); a chosen
+    # producer/consumer mode's line stays visible, before the fold (compare.js)
+    fold = []
     sr = (lib.get("capabilities") or {}).get("several") or {}
     if not lib.get("mp") and sr.get("value") == "another configuration":
-        out.append("more than one producer or consumer: " + other_conf(sr) + ("" if sr.get("row") else ", not measured"))
+        fold.append("more than one producer or consumer: " + other_conf(sr) + ("" if sr.get("row") else ", not measured"))
     elif sr.get("value") == "with the application's lock":
-        out.append("more than one producer or consumer: " + app_lock(sr))
+        fold.append("more than one producer or consumer: " + app_lock(sr))
     ao = also_offers(lib)
     if ao:
-        out.append(ao)
+        fold.append(ao)
     mp = lib.get("mp")
     if mp:
         if mode:
@@ -490,8 +493,14 @@ def tags(D, st, r):
                     "; speeds shown are for " + mode + ("" if mp.get("other_code") else " (the same code as SPSC)"))
         else:
             tail = "; speeds shown are for SPSC, choose a mode above for its speeds" if mp.get("other_code") else ""
-        out.append("also " + ", ".join(mp["modes"]) + ": " + mp["via"] +
-                   ("; one core" if mp["cores"] < 2 else "; also two cores") + tail)
+        mpl = ("also " + ", ".join(mp["modes"]) + ": " + mp["via"] +
+               ("; one core" if mp["cores"] < 2 else "; also two cores") + tail)
+        if mode:
+            out.append(mpl)
+        else:
+            fold.insert(0, mpl)
+    if fold:
+        out += ["more"] + fold
     return out
 
 

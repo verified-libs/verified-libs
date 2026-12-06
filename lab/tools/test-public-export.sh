@@ -623,6 +623,30 @@ else
     echo "FAIL the site from the export: build rc $s_rc, reports.html $n_list lines for $n_pub reports, internal reports seen:${seen:- none}"
     tail -n 3 <<<"$s_out" | sed 's/^/     /'; fails=$((fails + 1))
 fi
+# the site's own tests (site/test_*.py that take a built site, and the kinds text's cases) on that site and that
+# export, as exported, and the MCP server's (its port of site/compare.js against the page under gjs, and its tools):
+# they ran by hand only, and test_kind_chooser.py and the parity test stood red on main unseen (2026-12-06)
+for st in test_kind_chooser.py test_lists.py test_kinds_text.py; do
+    [ -f "$T/out-src/site/$st" ] || { echo "FAIL the site's own tests: site/$st is not in the export"; fails=$((fails + 1)); continue; }
+    a=("$T/site"); [ "$st" = test_kinds_text.py ] && a=()
+    st_out=$(cd "$T/out-src" && python3 -I "site/$st" "${a[@]}" 2>&1); st_rc=$?
+    if [ "$s_rc" = 0 ] && [ "$st_rc" = 0 ]; then
+        echo "ok   the site's own tests: site/$st, $(grep -c '^ok' <<<"$st_out") ok"
+    else
+        echo "FAIL the site's own tests: site/$st rc $st_rc (the site's build rc $s_rc)"
+        grep -v '^ok' <<<"$st_out" | head -n 5 | sed 's/^/     /'; fails=$((fails + 1))
+    fi
+done
+for mt in "$T/out-src"/mcp-server/tests/test_parity*.py "$T/out-src"/mcp-server/tests/test_server*.py; do
+    [ -f "$mt" ] || { echo "FAIL the MCP server's tests: none in the export"; fails=$((fails + 1)); break; }
+    mt_out=$(cd "$T/out-src" && python3 -I "$mt" 2>&1); mt_rc=$?
+    if [ "$mt_rc" = 0 ]; then
+        echo "ok   the MCP server's tests: mcp-server/tests/$(basename "$mt"), rc 0"
+    else
+        echo "FAIL the MCP server's tests: mcp-server/tests/$(basename "$mt") rc $mt_rc"
+        grep -E '^(FAIL|ERROR):' <<<"$mt_out" | head -n 5 | sed 's/^/     /'; fails=$((fails + 1))
+    fi
+done
 #@unit links
 # a link of an exported markdown file to an internal path without a stub, or to a path the export lacks, stops the
 # export; a link to a stubbed path does not; a stub that stands for a public path is refused

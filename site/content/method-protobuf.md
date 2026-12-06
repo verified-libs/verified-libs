@@ -1,8 +1,11 @@
 # Method: how Protocol Buffers encoders and decoders are measured
 
-The method of one of the kinds of library ([all kinds](kinds.md)). The others':
-[embedded ring buffers](method.md), [CRC calculation](method-crc.md),
-[fixed-block memory pools](method-pools.md) and [software timers](method-timers.md).
+<!-- written by site/kinds_page.py: opening -->
+The method of one of the five kinds of library so far ([all kinds](kinds.md));
+the other kinds': [embedded ring buffers](method.md), [CRC
+calculation](method-crc.md), [fixed-block memory pools](method-pools.md) and
+[software timers](method-timers.md).
+<!-- end of opening -->
 
 The results are on the [results page](results-protobuf.md) and the
 [comparison page](compare-protobuf.html). The code, the options of each library
