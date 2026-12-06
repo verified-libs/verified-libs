@@ -309,6 +309,106 @@ is one the calls give one after the other (and, for single bytes, what an
 ideal FIFO gives). The negative control and the four mutants must fail in
 every run. The check does not see what a compiler for the target makes of
 the code (the interrupt sweep on the boards does) or two cores.</p>
+<h2 id="wrap-check">Wrap check</h2>
+<p>A ring buffer keeps its place with indices or counters that wrap: at the end
+of the storage, or at the end of their type (2<sup>8</sup>, 2<sup>16</sup>,
+2<sup>32</sup>). The speed benchmark and the stress tests run for minutes and
+cross few of these wraps. The <a href="wrap.html">wrap check</a>
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/wrap.cpp"><code>verify/wrap</code></a>) drives every configuration a
+library documents, in one context on the lab host, across all of them, and
+compares every call and every byte with a model FIFO of the capacity the
+documentation gives. A byte lost, repeated or out of place shows, and so does a
+push that succeeds on a full buffer or fails with room left.</p>
+<ul>
+<li><strong>The configurations</strong> are the ones the documentation permits: its element
+    types, sizes from the smallest to the largest it allows, and the build
+    options that change the index or the lock. Each is listed with the
+    documentation's words, file and line, in
+    <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/configs.tsv"><code>verify/wrap/configs.tsv</code></a>. The benchmark's
+    own adapters are checked as well, at the benchmark's size.</li>
+<li><strong>What is crossed:</strong><ul>
+<li>indices of 8 or 16 bits: every start value;</li>
+<li>indices reduced modulo the storage: every slot position, for several laps;</li>
+<li>wider counters: bands of start positions just below and above each wrap.
+    Between the bands, blocks of varying size are pumped through, every byte
+    checked, past 2<sup>16</sup> and 2<sup>32</sup> bytes.</li>
+<li>A 64-bit counter on a 64-bit host cannot be wrapped in a run. Its wrap
+    is not reached, and a row never says otherwise.</li>
+</ul>
+</li>
+<li><strong>The fill levels:</strong> each crossing of a counter's wrap is made at four fill
+    levels: empty, one element, one short of full, and full.</li>
+<li><strong>At each start position:</strong><ul>
+<li>pop from empty;</li>
+<li>fill one by one, and push into full, single and as a block;</li>
+<li>drain one by one;</li>
+<li>blocks of the capacity, and of capacity less one then two, so that a
+    block call crosses the end of the storage;</li>
+<li>zero-length calls and block counts near <code>SIZE_MAX</code>, which must be clamped
+    or refused as documented.</li>
+</ul>
+</li>
+<li><strong>Where the library has them,</strong> the same checks cover its documented
+    further calls (peek, skip, fill level, free space, clear), the overwrite
+    mode and zero-copy areas.<ul>
+<li><strong>The overwrite mode</strong> is driven from full through twice its capacity
+    and more without a read. After each overwrite the fill level and the
+    contents must be those of a FIFO that drops its oldest element.</li>
+<li><strong>Element types other than bytes</strong> must come back whole. A type that
+    counts its objects must balance after every lap. An over-aligned type
+    must keep its alignment.</li>
+</ul>
+</li>
+<li><strong>x86_64 and i386.</strong> Every set runs twice:<ul>
+<li>on x86_64;</li>
+<li>on i386 with <code>-m32</code>, so that <code>size_t</code>, <code>unsigned long</code> and Rust's <code>usize</code>
+    are 32 bits, as on the boards.</li>
+<li>A counter of that type wraps at 2<sup>32</sup> on a board, and only the
+    i386 run reaches that wrap.</li>
+</ul>
+</li>
+<li><strong>The controls gate.</strong> Every run includes small FIFOs of the harness's own:<ul>
+<li>a reference that must pass, and one that holds 15 to 20 elements depending
+    on where the reader is;</li>
+<li>planted defects that must be caught where they must be:<ul>
+<li>a counter reduced with <code>%</code> by a size that is not a power of two (wrong
+    at the 2<sup>32</sup> wrap, at each fill level);</li>
+<li>a block write that does not split at the end of the storage;</li>
+<li>full reported one element early;</li>
+<li>an overwrite that loses track after twice the capacity;</li>
+<li>a varying-capacity FIFO that loses an element.</li>
+</ul>
+</li>
+<li>The Rust set has its own reference and two of these defects behind the
+    same Rust interface as the libraries.</li>
+<li>A run whose controls are not all caught is not a result.</li>
+</ul>
+</li>
+<li><strong>The sanitizer run</strong> is a kind of its own: the same configurations, built
+    with AddressSanitizer and UndefinedBehaviorSanitizer on x86_64.<ul>
+<li>Its verdict is "no sanitizer report", not "pass".</li>
+<li>Its own control, a write one past its storage, must be stopped by a
+    sanitizer report.</li>
+<li>It runs in the fast form, which stops after the 16-bit crossings. It
+    therefore leaves the 2<sup>32</sup> crossings, and the controls planted
+    there, to the plain x86_64 and i386 runs, and it names them as left out.</li>
+<li>The Rust libraries are not in it: the sanitizers do not instrument Rust
+    code built with a stable compiler.</li>
+</ul>
+</li>
+<li><strong>Results:</strong> one file per set and build, machine-written from the run's
+    log, in <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/results"><code>verify/wrap/results</code></a>. The
+    <a href="wrap.html">wrap check page</a> shows them per library.</li>
+<li><strong>Not run:</strong> Nordic's <code>nrf_ringbuf</code>. Its licence (clause 4 of
+    <code>nrf_ringbuf.h</code>) says it "must only be used with a Nordic Semiconductor ASA
+    integrated circuit", so it is not run on the lab host.</li>
+<li><strong>What the check does not see:</strong><ul>
+<li>interrupts and a second core (the stress tests and the contract check
+    do);</li>
+<li>a compiler for the target (it runs on the host, at <code>-O2</code>).</li>
+</ul>
+</li>
+</ul>
 <h2 id="capabilities">Capabilities</h2>
 <p>What a configuration can be used for is read from its library's own
 documentation at its pin, with the same six questions for every library:
@@ -409,7 +509,17 @@ useful. This is how we handle it, and where it is not even:</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 <ul>
-<li><span id="log-2026-12-04-capabilities"></span><strong>2026-12-04, what each
+<li>
+<p><span id="log-2026-12-05-wrap"></span><strong>2026-12-05, the wrap check.</strong> Every
+    configuration each shown ring-buffer library documents, driven on the lab
+    host across its index and counter wraps at four fill levels, every byte
+    checked against a model FIFO, on x86_64 and on i386 (a 32-bit <code>size_t</code> as
+    on the boards), with a controls gate in every run and a sanitizer run of
+    its own (<a href="#wrap-check">above</a>, <a href="wrap.html">results</a>). It adds a check; no
+    number of the other tests changes.</p>
+</li>
+<li>
+<p><span id="log-2026-12-04-capabilities"></span><strong>2026-12-04, what each
     library offers, read the same way for all.</strong> Two readings per
     configuration, two cores and more than one producer or consumer, from each
     library's documentation at its pin, with "another configuration" as an
@@ -422,7 +532,8 @@ useful. This is how we handle it, and where it is not even:</p>
     <code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code> (its two-core result, "speed not
     measured"). A line under each name lists what else the library offers,
     not measured, and the results page's concurrency table follows the same
-    readings. No number changes.</li>
+    readings. No number changes.</p>
+</li>
 <li><span id="log-2026-12-04-xcore"></span><strong>2026-12-04, pxq's two-core form
     on the boards.</strong> pxq's <code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code> (1.7.0),
     one side on each of the Pico 2's cores, ran the ISR stress test's
