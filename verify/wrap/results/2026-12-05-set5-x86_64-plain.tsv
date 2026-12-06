@@ -1,0 +1,89 @@
+# wrap check results, machine-written by verify/wrap/results.py from set5-x86_64-plain.log
+library	configuration	cap	sweep	levels	crossings	starts	calls	bytes	verdict	set	arch	flags	image	commit	gate
+control	reference FIFO (capacity 15)	15	every slot position	4	12	152	4481985067	17180917775	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	wrap_mod	100	bands around the wraps	3	11	408	681639038	12884901889	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	mod_255 (level one)	255	bands around the wraps	2	10	1028	192446078	8589934593	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	mod_6 (level C-1)	6	bands around the wraps	3	11	48	8589934984	12884901889	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	mod_641 (level full)	641	bands around the wraps	4	12	2572	160262878	17179869185	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	cross_end	15	every slot position	0	0	1	52	62	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	one_free	15	every slot position	0	0	1	35	38	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	ow_twice (overwrites)	15	every slot position	0	0	1	105	122	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	vary_ref (capacity 15 to 20)	15	every slot position	4	12	152	4331330203	17180917775	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	vary_lose (capacity 15 to 20)	15	every slot position	0	0	1	48	50	caught	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer benchmark adapter, xStreamBufferCreateStatic(128 - 1)	126	every slot position	4	12	784	773760777	17180917886	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	RingBufferN benchmark adapter (as shipped), N 128 - 1	127	every slot position	4	12	790	742504179	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	SafeRingBufferN benchmark adapter, N 128 - 1	127	every slot position	4	12	790	742504179	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer benchmark adapter (no lock), size 128	128	every slot position	4	12	796	735837036	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer benchmark adapter (interrupt lock), size 128	128	every slot position	4	12	796	735837036	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer benchmark adapter, BufferSize 128 - 1	127	every slot position	4	12	790	742501793	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue benchmark adapter, size 128 - 1	127	every slot position	4	12	790	742504179	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreateStatic(2)	1	every slot position	1	3	68	8592034069	4296016009	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreateStatic(3)	2	every slot position	2	6	48	11454646017	8590983170	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreateStatic(129)	128	every slot position	4	12	796	735848032	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreateStatic(1001)	1000	every slot position	4	12	6028	113345343	17180918760	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreateStatic(65537)	65536	spread slot positions	4	12	6397	841321737	17180983296	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreateStatic(129), the FromISR calls	128	every slot position	4	12	796	735848032	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreate(1)	1	every slot position	1	3	68	8592034069	4296016009	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreate(2)	2	every slot position	2	6	48	11454646017	8590983170	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreate(128)	128	every slot position	4	12	796	735848032	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreate(1000)	1000	every slot position	4	12	6028	113345343	17180918760	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+FreeRTOS	stream buffer, xStreamBufferCreate(128), the FromISR calls	128	every slot position	4	12	796	735848032	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	RingBufferN<1> as shipped	1	every slot position	1	3	68	8592034069	4296016009	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	RingBufferN<2> as shipped	2	every slot position	2	6	48	11454646017	8590983170	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	RingBufferN<3> as shipped	3	every slot position	3	9	56	12885952527	12885950467	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	RingBufferN<128> as shipped	128	every slot position	4	12	796	735848032	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	RingBufferN<1000> as shipped	1000	every slot position	4	12	6028	113345343	17180918760	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	RingBufferN<65536> as shipped	65536	spread slot positions	4	12	6397	841321737	17180983296	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	SafeRingBufferN<1>	1	every slot position	1	3	68	8592034069	4296016009	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	SafeRingBufferN<2>	2	every slot position	2	6	48	11454646017	8590983170	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	SafeRingBufferN<3>	3	every slot position	3	9	56	12885952527	12885950467	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	SafeRingBufferN<128>	128	every slot position	4	12	796	735848032	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	SafeRingBufferN<1000>	1000	every slot position	4	12	6028	113345343	17180918760	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Arduino	SafeRingBufferN<65536>	65536	spread slot positions	4	12	6397	841321737	17180983296	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 8, as shipped	8	every slot position	4	12	96	9817677723	17180917768	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 9, as shipped	8	every slot position	4	12	96	9817677723	17180917768	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 16, as shipped	16	every slot position	4	12	160	5726931606	21475885072	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 128, as shipped	128	every slot position	4	12	796	920469879	21475885184	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 1000, as shipped	1000	every slot position	4	12	6028	180919680	21475886056	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 1007, as shipped	1000	every slot position	4	12	6028	180919680	21475886056	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 65536, as shipped	65536	spread slot positions	4	12	6397	2538005152	17180983296	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 8 + interrupt lock	8	every slot position	4	12	96	9817677723	17180917768	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 16 + interrupt lock	16	every slot position	4	12	160	5726931606	21475885072	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 128 + interrupt lock	128	every slot position	4	12	796	920469879	21475885184	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 1000 + interrupt lock	1000	every slot position	4	12	6028	180919680	21475886056	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+RT-Thread	rt_ringbuffer, size 65536 + interrupt lock	65536	spread slot positions	4	12	6397	2538005152	17180983296	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 1, uint8_t>	1	every slot position	1	3	60	8592033899	4296016025	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 2, uint8_t>	2	every slot position	2	6	48	17181269606	12885950466	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 127, uint8_t>	127	every slot position	4	12	790	928573863	21475885183	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 255, uint8_t>	255	every slot position	4	12	1558	482661595	21475885311	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 1, uint16_t>	1	every slot position	1	3	60	8592033899	4296016025	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 255, uint16_t>	255	every slot position	4	12	1558	482661595	21475885311	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 1000, uint16_t>	1000	every slot position	4	12	6028	168748430	21475886056	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 65535, uint16_t>	65535	spread slot positions	4	12	6397	2112464633	21475950591	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 1, uint32_t>	1	every slot position	1	3	60	8592033899	4296016025	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 2, uint32_t>	2	every slot position	2	6	48	17181269606	12885950466	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 128, uint32_t>	128	every slot position	4	12	796	920250726	21475885184	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 1000, uint32_t>	1000	every slot position	4	12	6028	168748430	21475886056	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 65536, uint32_t>	65536	spread slot positions	4	12	6397	2112502218	21475950592	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint8_t, 128, unsigned long long>	128	every slot position	4	12	796	920250726	21475885184	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<uint32_t, 127, uint32_t>	127	every slot position	4	12	790	928573863	21475885183	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<S12, 127, uint32_t>	127	every slot position	4	12	790	928573863	21475885183	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+Mbed	CE CircularBuffer<S12, 127, uint8_t>	127	every slot position	4	12	790	928573863	21475885183	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 512>(1)	1	every slot position	1	3	68	8592033907	4296016009	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 512>(2)	3	every slot position	3	9	56	12885952417	12885950467	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 512>(127)	127	every slot position	4	12	790	742511603	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 512>(128)	255	every slot position	4	12	1558	384713265	17180918015	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 512>(1000)	1023	every slot position	4	12	6166	111778933	17180918783	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 2>(1)	1	every slot position	1	3	68	8592033907	4296016009	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 2>(2)	3	every slot position	3	9	56	12885952417	12885950467	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 2>(3)	3	every slot position	3	9	56	12885952417	12885950467	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint32_t, 512>(127)	127	every slot position	4	12	790	742511603	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<S12, 512>(127)	127	every slot position	4	12	790	742511603	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<Counted, 512>(127)	127	every slot position	4	12	790	742511603	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 2>(5), several blocks	5	every slot position	4	12	72	11453947533	17180917765	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 2>(127), several blocks	127	every slot position	4	12	790	742509217	17180917887	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 16>(128), several blocks	128	every slot position	4	12	796	727332004	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 64>(1000), several blocks	1000	every slot position	4	12	6028	113248710	17180918760	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint8_t, 512>(4096), several blocks	4096	every slot position	4	12	20502	193249198	17180921856	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<uint32_t, 16>(128), several blocks	128	every slot position	4	12	796	727332004	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+moodycamel	ReaderWriterQueue<Counted, 16>(128), several blocks	128	every slot position	4	12	796	727332004	17180917888	pass	5	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met

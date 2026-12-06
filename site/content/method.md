@@ -224,6 +224,91 @@ ideal FIFO gives). The negative control and the four mutants must fail in
 every run. The check does not see what a compiler for the target makes of
 the code (the interrupt sweep on the boards does) or two cores.
 
+## Wrap check
+
+A ring buffer keeps its place with indices or counters that wrap: at the end
+of the storage, or at the end of their type (2<sup>8</sup>, 2<sup>16</sup>,
+2<sup>32</sup>). The speed benchmark and the stress tests run for minutes and
+cross few of these wraps. The [wrap check](wrap.html)
+([`verify/wrap`](../../verify/wrap/wrap.cpp)) drives every configuration a
+library documents, in one context on the lab host, across all of them, and
+compares every call and every byte with a model FIFO of the capacity the
+documentation gives. A byte lost, repeated or out of place shows, and so does a
+push that succeeds on a full buffer or fails with room left.
+
+- **The configurations** are the ones the documentation permits: its element
+  types, sizes from the smallest to the largest it allows, and the build
+  options that change the index or the lock. Each is listed with the
+  documentation's words, file and line, in
+  [`verify/wrap/configs.tsv`](../../verify/wrap/configs.tsv). The benchmark's
+  own adapters are checked as well, at the benchmark's size.
+- **What is crossed:**
+  - indices of 8 or 16 bits: every start value;
+  - indices reduced modulo the storage: every slot position, for several laps;
+  - wider counters: bands of start positions just below and above each wrap.
+    Between the bands, blocks of varying size are pumped through, every byte
+    checked, past 2<sup>16</sup> and 2<sup>32</sup> bytes.
+  - A 64-bit counter on a 64-bit host cannot be wrapped in a run. Its wrap
+    is not reached, and a row never says otherwise.
+- **The fill levels:** each crossing of a counter's wrap is made at four fill
+  levels: empty, one element, one short of full, and full.
+- **At each start position:**
+  - pop from empty;
+  - fill one by one, and push into full, single and as a block;
+  - drain one by one;
+  - blocks of the capacity, and of capacity less one then two, so that a
+    block call crosses the end of the storage;
+  - zero-length calls and block counts near `SIZE_MAX`, which must be clamped
+    or refused as documented.
+- **Where the library has them,** the same checks cover its documented
+  further calls (peek, skip, fill level, free space, clear), the overwrite
+  mode and zero-copy areas.
+  - **The overwrite mode** is driven from full through twice its capacity
+    and more without a read. After each overwrite the fill level and the
+    contents must be those of a FIFO that drops its oldest element.
+  - **Element types other than bytes** must come back whole. A type that
+    counts its objects must balance after every lap. An over-aligned type
+    must keep its alignment.
+- **x86_64 and i386.** Every set runs twice:
+  - on x86_64;
+  - on i386 with `-m32`, so that `size_t`, `unsigned long` and Rust's `usize`
+    are 32 bits, as on the boards.
+  - A counter of that type wraps at 2<sup>32</sup> on a board, and only the
+    i386 run reaches that wrap.
+- **The controls gate.** Every run includes small FIFOs of the harness's own:
+  - a reference that must pass, and one that holds 15 to 20 elements depending
+    on where the reader is;
+  - planted defects that must be caught where they must be:
+    - a counter reduced with `%` by a size that is not a power of two (wrong
+      at the 2<sup>32</sup> wrap, at each fill level);
+    - a block write that does not split at the end of the storage;
+    - full reported one element early;
+    - an overwrite that loses track after twice the capacity;
+    - a varying-capacity FIFO that loses an element.
+  - The Rust set has its own reference and two of these defects behind the
+    same Rust interface as the libraries.
+  - A run whose controls are not all caught is not a result.
+- **The sanitizer run** is a kind of its own: the same configurations, built
+  with AddressSanitizer and UndefinedBehaviorSanitizer on x86_64.
+  - Its verdict is "no sanitizer report", not "pass".
+  - Its own control, a write one past its storage, must be stopped by a
+    sanitizer report.
+  - It runs in the fast form, which stops after the 16-bit crossings. It
+    therefore leaves the 2<sup>32</sup> crossings, and the controls planted
+    there, to the plain x86_64 and i386 runs, and it names them as left out.
+  - The Rust libraries are not in it: the sanitizers do not instrument Rust
+    code built with a stable compiler.
+- **Results:** one file per set and build, machine-written from the run's
+  log, in [`verify/wrap/results`](../../verify/wrap/results). The
+  [wrap check page](wrap.html) shows them per library.
+- **Not run:** Nordic's `nrf_ringbuf`. Its licence (clause 4 of
+  `nrf_ringbuf.h`) says it "must only be used with a Nordic Semiconductor ASA
+  integrated circuit", so it is not run on the lab host.
+- **What the check does not see:**
+  - interrupts and a second core (the stress tests and the contract check
+    do);
+  - a compiler for the target (it runs on the host, at `-O2`).
+
 ## Capabilities
 
 What a configuration can be used for is read from its library's own
@@ -328,6 +413,14 @@ useful. This is how we handle it, and where it is not even:
 
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
+
+- <span id="log-2026-12-05-wrap"></span>**2026-12-05, the wrap check.** Every
+  configuration each shown ring-buffer library documents, driven on the lab
+  host across its index and counter wraps at four fill levels, every byte
+  checked against a model FIFO, on x86_64 and on i386 (a 32-bit `size_t` as
+  on the boards), with a controls gate in every run and a sanitizer run of
+  its own ([above](#wrap-check), [results](wrap.html)). It adds a check; no
+  number of the other tests changes.
 
 - <span id="log-2026-12-04-capabilities"></span>**2026-12-04, what each
   library offers, read the same way for all.** Two readings per

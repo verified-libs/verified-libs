@@ -34,6 +34,8 @@ import pools_data   # noqa: E402
 import timers_data   # noqa: E402
 import protobuf_data   # noqa: E402
 import capability_pages   # noqa: E402
+import wrap_pages   # noqa: E402
+import findings_overview   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -378,7 +380,7 @@ DESCRIPTIONS = {
     "repeats.html": "Repeats of the tests by people outside the project, and how to send in your own.",
 }
 
-SITE_PAGES = {"reports.html", "findings.html", "capabilities.html"}   # pages with no markdown source
+SITE_PAGES = {"reports.html", "findings.html", "capabilities.html", "wrap.html"}   # pages with no markdown source
 SITE_FILES = {"data/libs.json": "data/libs.json", "data/crc.json": "data/crc.json", "data/pools.json": "data/pools.json",
               "data/timers.json": "data/timers.json", "data/protobuf.json": "data/protobuf.json"}   # served as they are: output path -> file under site/
 MISSING = []   # (page source, link target): links to files that are not in the tree
@@ -587,7 +589,10 @@ def main():
     pages["findings.html"] = page("findings", "Findings", (
         "<h1>Findings</h1><p>Defects found by the tests. Each was reported to the maintainer first; "
         "details are published after 90 days or when the maintainer agrees. Findings still under that "
-        "notice period are not listed.</p>" + (f"<ul>{fin}</ul>" if fin else "<p>None published yet.</p>")),
+        "notice period are not listed.</p>"
+        # the overview from the findings register's public file alone (site/findings_overview.py)
+        + findings_overview.table(ROOT, set(findings), conf()["REPO_URL"])
+        + (f"<h2>The finding pages</h2><ul>{fin}</ul>" if fin else "<p>None published yet.</p>")),
         "findings", "Defects found by the tests, published after the maintainer was told and the notice period is over.")
 
     # Interactive comparison: static controls, the data of site/data/libs.json
@@ -645,9 +650,14 @@ def main():
 
     # The ring-buffer kind's capability matrix and one page per library (site/capability_pages.py), from the same
     # data as the comparison: a held configuration is not in libs.json, so it has neither a row nor a page.
-    for name, (title, body, desc) in capability_pages.pages(json.load(open(os.path.join(SITE, "data/libs.json"))), conf()["REPO_URL"],
-                                                            findings).items():
+    libdata = json.load(open(os.path.join(SITE, "data/libs.json")))
+    shown = {l["library"] for l in libdata["libs"]}
+    wrap, _ = wrap_pages.summary(ROOT, shown)
+    for name, (title, body, desc) in capability_pages.pages(libdata, conf()["REPO_URL"], findings, wrap).items():
         pages[name] = page(name, title, body, "compare", desc)
+    # The wrap check's page (site/wrap_pages.py), from verify/wrap/results: shown libraries only.
+    title, body, desc = wrap_pages.page(ROOT, shown, conf()["REPO_URL"])
+    pages["wrap.html"] = page("wrap.html", title, body, "results", desc)
 
     # What the server shows for an address that does not exist (GitHub Pages serves 404.html).
     pages["404.html"] = page("404", "Page not found", (

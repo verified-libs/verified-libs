@@ -7,6 +7,15 @@
 # case and the export check must stop exactly the records it should.
 #   bash lab/tools/test-public-export.sh      exit 0: every case as expected
 #   bash lab/tools/test-public-export.sh --quick   without the CRC ledger cases
+#   bash lab/tools/test-public-export.sh [--quick] --fast   the fast check (the reviewer, 2026-12-04): every
+#       public-export.py --check of the cases with the export's per-file cache (VL_EXPORT_CACHE, in the clone's
+#       directory: public-export.py, above main()), and the ledger cases with a ledger cache kept across runs
+#       (VL_TEST_LEDGER_CACHE, default ~/vl-scratch/ledger-cache) and without the case "the cache, off"; plus the
+#       cases of the cache itself (a rule list changed: no cached finding survives; what the check reads is HEAD's).
+#       Without --fast (the slow run, the last check before a publication with new numbers) nothing of it is used,
+#       and the ledger cache is the clone's own. VL_FAST_PROOF=1 (with --fast): every check is also made without the
+#       cache, and the two outputs and exit codes must be the same (the proof run); VL_EXPORT_CACHE_VERIFY=1 checks
+#       every cached finding against the file's own. At the end: the ledger entries taken from the cache and rebuilt.
 # The CRC ledger cases (method.html#log-2026-11-22-same-image, the same-image rule for the CRC
 # kind) build the NUCLEO-G0B1RE's CRC images in the clone in the toolchain
 # image (podman), at nice 10 on four CPUs (0-3): once for two made-up records
@@ -39,15 +48,41 @@
 # Nothing of this repository is changed; the clone is deleted at the end.
 set -uo pipefail
 export LC_ALL=C
+_vars0=$(compgen -v)   # the shell's own variables: the parallel units (EXPORT_TEST_JOBS, below) get the others
+SELF=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+QUICK=0 FAST=0
+for a in "$@"; do
+    case $a in --quick) QUICK=1 ;; --fast) FAST=1 ;; *) sed -n '2,20p' "$0" >&2; exit 2 ;; esac
+done
+unset VL_EXPORT_CACHE   # set below for --fast only
+# the slow run checks the prefilter on every check: a file it leaves out is searched too (public-export.py
+# prefilter(); the reviewer, 2026-12-05)
+if [ "$FAST" != 1 ]; then export VL_EXPORT_PREFILTER_VERIFY=1; else unset VL_EXPORT_PREFILTER_VERIFY; fi
 # the full run makes ledgers that rebuild the nRF5340's version 2 records, which need the nRF5 SDK: without it they
 # all end "not checked" and the ledger cases fail after an hour (2026-11-30), so refuse at once
-if [ "${1:-}" != --quick ] && [ -z "${NRF5_SDK:-}" ] && [ -n "$(git -C "$REPO" ls-files records/bench-v2/nrf5340 | head -1)" ]; then
+if [ "$QUICK" != 1 ] && [ -z "${NRF5_SDK:-}" ] && [ -n "$(git -C "$REPO" ls-files records/bench-v2/nrf5340 | head -1)" ]; then
     echo "NRF5_SDK is not set and the tree has nRF5340 bench-v2 records: set NRF5_SDK=path/to/the/zip (nrf5-sdk.lock), or run --quick" >&2
     exit 2
 fi
 T=$(mktemp -d "${TMPDIR:-/tmp}/vl-export-test.XXXXXX")
 trap 'rm -rf "${T:?}"' EXIT
+[ "$FAST" = 1 ] && export VL_EXPORT_CACHE=$T/export-cache
+# public-export.py --check, with the cache when --fast; VL_FAST_PROOF=1: the same check without the cache too, the
+# outputs and exit codes compared (a difference is written to $T/proof-diff and fails the run at its end)
+pe_check() {
+    local o r o2 r2
+    o=$(python3 lab/tools/public-export.py --check 2>&1); r=$?
+    if [ "$FAST" = 1 ] && [ "${VL_FAST_PROOF:-0}" = 1 ]; then
+        o2=$(VL_EXPORT_CACHE= python3 lab/tools/public-export.py --check 2>&1); r2=$?
+        echo x >> "$T/proof-n"
+        if [ "$o" != "$o2" ] || [ "$r" != "$r2" ]; then
+            { echo "at $(git log -1 --format=%s): rc $r (cache) / $r2 (none)"; diff <(echo "$o") <(echo "$o2") | head -n 12; } >> "$T/proof-diff"
+        fi
+    fi
+    printf '%s\n' "$o"
+    return "$r"
+}
 git clone -q "$REPO" "$T/r" && cd "$T/r" || exit 2
 git checkout -q "$(git -C "$REPO" rev-parse HEAD)"
 git config user.name test && git config user.email test@invalid
@@ -118,7 +153,7 @@ case_() {
         printf '\n/* test change */\n' >> "$file"
         git commit -q -am "test: $name"
     fi
-    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    out=$(pe_check); rc=$?
     grep -q "under records/crc/ name commit" <<<"$out" && got_crc=yes
     grep -q "whose test sources (firmware" <<<"$out" && got_rb=yes
     grep -q "under records/pools/ name commit" <<<"$out" && got_pools=yes
@@ -138,6 +173,96 @@ case_() {
         fails=$((fails + 1))
     fi
 }
+# The full run's rebuilds take their libraries from a local mirror only (see the head of this file): it is filled
+# and checked before the first case (before the ledger cases until 2026-12-05; the parallel units need it first)
+if [ "$QUICK" != 1 ]; then
+    MIRROR=${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}
+    python3 -I lab/tools/lib-mirror.py fill "$MIRROR" > "$T/mirror.log" 2>&1 ||
+        { echo "FAIL could not fetch the libraries into the mirror $MIRROR (no case run):"; grep -v ': in the mirror$' "$T/mirror.log" | sed 's/^/     /'; exit 1; }
+    # the mirror as the rebuilds use it, bounded (lab/tools/test-lib-mirror.sh): every pin from it, no fetch nested
+    # in another (2026-11-27: lazy fetches nested some 520 deep from the mirror and the host ran out of memory)
+    TMPDIR=$T bash lab/tools/test-lib-mirror.sh "$MIRROR" > "$T/mirror-test.log" 2>&1 ||
+        { echo "FAIL the library mirror is not safe to use (lab/tools/test-lib-mirror.sh; no case run):"; sed 's/^/     /' "$T/mirror-test.log"; exit 1; }
+    eval "$(python3 -I lab/tools/lib-mirror.py env "$MIRROR")"
+fi
+# the ledger cases' cache (below), named here for the end's count
+if [ "$FAST" = 1 ]; then LCACHE=${VL_TEST_LEDGER_CACHE:-$HOME/vl-scratch/ledger-cache}; else LCACHE=$T/ledger-cache; fi
+
+# Parallel units (step 3 of the fast check; the owner, 2026-12-05). EXPORT_TEST_JOBS=N (default 1): the cases from
+# here on run as units, the parts between the lines "#@unit NAME", N at a time. Each unit runs in a clone of its own
+# of the clone made above, at the same commit (so each case sees the same commits as in one run), with the variables
+# and functions made above and a directory of its own as T (its export cache, its ledger cache in the slow run, its
+# outputs). Their output is printed unit by unit in their order, as one run prints it; the end (after "#@end") counts
+# the cases of them all. EXPORT_TEST_JOBS=1: the units run here one after another, as they always did (the "#@"
+# lines are comments).
+JOBS=${EXPORT_TEST_JOBS:-1}
+if [ "$JOBS" -gt 1 ]; then
+    U=$T/units; mkdir -p "$U"
+    { declare -p $(comm -13 <(sort <<<"$_vars0") <(compgen -v | sort) |
+                   grep -vxE '_vars0|BASH[A-Z_]*|FUNCNAME|PIPESTATUS|LINENO|RANDOM|SRANDOM|SECONDS|EPOCH[A-Z]*|_|OLDPWD|PWD|COLUMNS|LINES|HISTCMD|COMP_[A-Z]*')
+      declare -f; } > "$U/env.sh"
+    n_units=$(python3 -I - "$SELF" "$U" <<'UNITS'
+import sys
+src, u = sys.argv[1:3]
+lines = open(src).read().split("\n")
+starts = [i for i, l in enumerate(lines) if l.startswith("#@unit ")]
+end = [i for i, l in enumerate(lines) if l == "#@end"]
+if len(end) != 1 or not starts or starts[-1] > end[0]:
+    sys.exit("the units: no '#@end' after the '#@unit' lines")
+bounds = starts + end
+for k in range(len(starts)):
+    with open(f"{u}/u{k:03d}.body", "w") as fh:
+        fh.write("\n".join(lines[bounds[k]:bounds[k + 1]]) + "\n")
+with open(f"{u}/end.body", "w") as fh:
+    fh.write("\n".join(lines[end[0]:]) + "\n")
+print(len(starts))
+UNITS
+) || exit 2
+    run_unit() {   # K: the unit in a clone and a directory of its own; its output in $U/uK.out, then its rc in $U/uK.rc
+        local k=$1 tu=$U/u$1
+        mkdir -p "$tu"
+        # (--no-checkout and the advice off: a clone of a detached HEAD prints git's advice on it even with -q)
+        if git -c advice.detachedHead=false clone -q --local --no-checkout "$T/r" "$tu/r" && git -C "$tu/r" checkout -q "$base" &&
+           git -C "$tu/r" config user.name test && git -C "$tu/r" config user.email test@invalid; then
+            { echo 'set -uo pipefail'; echo 'export LC_ALL=C'; echo "source '$U/env.sh'"
+              echo "T='$tu'; cd \"\$T/r\" || exit 2"
+              echo '[ "$FAST" = 1 ] && export VL_EXPORT_CACHE=$T/export-cache'
+              echo 'fails=0'; cat "$U/u$k.body"; echo 'echo "$fails" > "$T/fails"'; } > "$U/u$k.sh"
+            local t0; t0=$(date +%s)
+            bash "$U/u$k.sh" > "$U/u$k.out" 2>&1; echo "$?" > "$U/u$k.rc.tmp"
+            # EXPORT_TEST_UNIT_TIMES=FILE: each unit's start, end and name appended (for measuring; the output is unchanged)
+            [ -n "${EXPORT_TEST_UNIT_TIMES:-}" ] && printf '%s\t%s\t%s\n' "$t0" "$(date +%s)" "$(sed -n '1s/^#@unit //p' "$U/u$k.body")" >> "$EXPORT_TEST_UNIT_TIMES"
+        else
+            echo "FAIL unit $k: its clone could not be made" > "$U/u$k.out"; echo 2 > "$U/u$k.rc.tmp"
+        fi
+        rm -rf "${tu:?}/r"   # the clone; the unit's other files stay for the end
+        mv "$U/u$k.rc.tmp" "$U/u$k.rc"
+    }
+    ( for k in $(seq -f %03g 0 $((n_units - 1))); do
+          while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
+          run_unit "$k" &
+      done; wait ) &
+    fails=0
+    for k in $(seq -f %03g 0 $((n_units - 1))); do
+        while [ ! -f "$U/u$k.rc" ]; do sleep 2; done
+        cat "$U/u$k.out"
+        if [ -f "$U/u$k/fails" ]; then
+            fails=$((fails + $(cat "$U/u$k/fails")))
+        else
+            echo "FAIL unit $(sed -n '1s/^#@unit //p' "$U/u$k.body"): ended (rc $(cat "$U/u$k.rc")) before its count"
+            fails=$((fails + 1))
+        fi
+    done
+    wait
+    # what the end reads: the units' counts, proofs and cache logs together
+    cat "$U"/u*/led-counts > "$T/led-counts" 2>/dev/null
+    cat "$U"/u*/proof-n > "$T/proof-n" 2>/dev/null
+    cat "$U"/u*/proof-diff > "$T/proof-diff" 2>/dev/null
+    if [ "$FAST" = 1 ]; then mkdir -p "$T/export-cache"; cat "$U"/u*/export-cache/runs.log > "$T/export-cache/runs.log" 2>/dev/null; fi
+    source "$U/end.body"
+    exit $?
+fi
+#@unit cases: ring buffers and CRC
 case_ "nothing changed"                                ""                                          no  no  no
 case_ "a file of the CRC kind (kinds/crc/ref_crc.c)"   kinds/crc/ref_crc.c                         yes no  no
 case_ "a proof of the CRC kind (kinds/crc/proof/)"     "$(git ls-files kinds/crc/proof | grep -m1 '\.c$')" no no no
@@ -145,6 +270,7 @@ case_ "a ring-buffer file (firmware/, not common)"     firmware/nrf5340-rb-bench
 case_ "the DMA test's decoder (rb-dma-stress/decode.py)" firmware/rb-dma-stress/decode.py         no  yes no
 case_ "the board support (firmware/common)"            firmware/common/benchboot.c                 yes yes yes yes yes yes yes
 case_ "a version 2 program the kinds import"           firmware/nrf5340-rb-bench/onebundle.py      yes yes yes yes yes yes yes
+#@unit cases: pools
 case_ "pools: the reference (kinds/pools/adapter_ref.c)" kinds/pools/adapter_ref.c                 no  no  yes
 case_ "pools: the bench program (bench/main.c)"        kinds/pools/bench/main.c                    no  no  yes
 case_ "pools: the runner (bench/run-pools.py)"         kinds/pools/bench/run-pools.py              no  no  yes yes yes yes yes
@@ -161,6 +287,7 @@ case_ "pools: control, an adapter (adapter_lwip.c)"    kinds/pools/adapter_lwip.
 case_ "pools concurrency: its image (pools-isr/main.c)" kinds/pools-isr/main.c                     no  no  no  yes
 case_ "pools concurrency: its host check (contract.c)"  kinds/pools-isr/contract.c                  no  no  no
 case_ "pools concurrency: the runner timers import (run-isr.py)" kinds/pools-isr/run-isr.py         no  no  no  yes yes no
+#@unit cases: timers
 case_ "timers: an adapter (kinds/timers/adapter_ref.c)" kinds/timers/adapter_ref.c                 no  no  no  no  yes
 case_ "timers: the harness (bench/main.c)"             kinds/timers/bench/main.c                   no  no  no  no  yes
 case_ "timers: the classes built in (contract.c)"      kinds/timers/contract.c                     no  no  no  no  yes
@@ -178,6 +305,7 @@ case_ "timers cost: the slots (slots.txt)"             kinds/timers/slots.txt   
 case_ "timers cost: what is counted apart (apart.txt)" kinds/timers/bench/apart.txt                no  no  no  no  no  yes
 case_ "timers cost: its no-board test"                 kinds/timers/bench/test_costrunner.py       no  no  no  no  no  no
 case_ "timers cost: its job script (enqueue-cost.sh)"  kinds/timers/bench/enqueue-cost.sh          no  no  no  no  no  no
+#@unit cases: protobuf
 case_ "protobuf: an adapter (adapter_nanopb.c)"        kinds/protobuf/adapter_nanopb.c             no  no  no  no  no  no  yes
 case_ "protobuf: the harness (bench/pbmain.c)"         kinds/protobuf/bench/pbmain.c               no  no  no  no  no  no  yes
 case_ "protobuf: the runner (bench/run-pb.py)"         kinds/protobuf/bench/run-pb.py              no  no  no  no  no  no  yes
@@ -194,6 +322,7 @@ case_ "protobuf: its no-board test (test_pbrunner.py)" kinds/protobuf/bench/test
 case_ "protobuf: a held configuration's file (held/)"   "$(git ls-files kinds/protobuf/held | grep -m1 '\.cpp$')" no no no no no no yes
 case_ "protobuf: the board class it imports (pools' onepool.py)" kinds/pools/bench/onepool.py      no  no  yes yes yes yes yes
 
+#@unit licence
 # the GPL-3.0-only files (public-export.py GPL_HEADERS, read from the held configurations' list at HEAD): a file that
 # includes such a header without the SPDX line, or a file with the line that kinds/protobuf/LICENSE-NOTES.md does not
 # name, stops the export, which names the file; the same in a path left out (the held directory, lab/drafts) does not.
@@ -208,7 +337,7 @@ lcase() {   # NAME FILE WANT_STOPPED EDIT (sed script, or "+TEXT" to append a li
     mkdir -p "$(dirname "$file")"
     case $edit in +*) printf '%s\n' "${edit:1}" >> "$file" ;; *) sed -i "$edit" "$file" ;; esac
     git add "$file"; git commit -q -m "test: $name"
-    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    out=$(pe_check); rc=$?
     grep -q "LICENCE: $file:" <<<"$out" && got=yes
     if [ "$got" = "$want" ] && { [ "$want" = no ] || [ "$rc" = 1 ]; }; then
         echo "ok   $name: stopped: $got"
@@ -224,6 +353,7 @@ lcase "licence: a generated GPL header included without the line (bench/pbmain.c
 lcase "licence: the same in the held directory (left out)" kinds/protobuf/held/test-include.cpp no "+#include \"$gh\""
 lcase "licence: the same in a path left out (lab/drafts)" lab/drafts/test-include.cpp no "+#include \"$gh\""
 
+#@unit host fixes: the DMA test
 # a recorded host fix taken away: without the DMA test's entries in records/host-fixes.json (no test source changes,
 # so the ledger still holds) the ring-buffer records of the commits before that change stop; with them nothing stops
 # ("nothing changed" above)
@@ -236,13 +366,14 @@ d["fixes"] = [e for e in d["fixes"] if not e["file"].startswith("firmware/rb-dma
 json.dump(d, open(p, "w"), indent=1, ensure_ascii=False)
 PY
 git commit -q -am "test: the DMA test's host fixes taken away"
-out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+out=$(pe_check); rc=$?
 if [ "$rc" = 1 ] && grep -q "whose test sources (firmware" <<<"$out" && grep -q "the scripts and judges at that commit are not those of HEAD" <<<"$out"; then
     echo "ok   the DMA test's host fixes taken away: ring-buffer records stopped: yes"
 else
     echo "FAIL the DMA test's host fixes taken away: ring-buffer records stopped: no (want yes), rc $rc"; sed 's/^/     /' <<<"$out"; fails=$((fails + 1))
 fi
 
+#@unit host fixes: a judge file
 # a recorded host fix of a judge file (PROTOBUF_HOST_FIXABLE's expected-sets.json) may move verdicts between files, and
 # change them only for one configuration's own, at its library's new pin (the reviewer's ruling, 2026-12-03). For each
 # such entry whose two blobs both hold a configuration with other verdicts: that is one configuration, and
@@ -289,6 +420,7 @@ else
     echo "FAIL the host fixes that change a judge file's verdicts (expected-sets.json): $n, $bad not one configuration's own"; fails=$((fails + 1))
 fi
 
+#@unit host fixes: benchmark records only
 # a fix that counts towards benchmark records only (BENCH_ONLY_FIXABLE, DECISIONS 2026-12-01) never holds a stress
 # record: summarize.py changed with a recorded host fix, and a made-up stress record of the commit before the change.
 # The stress record stops as one whose scripts and judges are not HEAD's; the benchmark records' host side stands
@@ -309,7 +441,7 @@ git commit -q -am "test: summarize.py changed, with a recorded host fix"
 mkdir -p records/stress
 printf '{"source_commit": "%s", "board": "test", "libs": []}\n' "${p0:0:12}" > records/stress/test-rb-stress-single-0.json
 git add records/stress && git commit -q -m "test: a made-up stress record of the commit before"
-out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+out=$(pe_check); rc=$?
 held=$(grep -E '^ +[0-9]+: the scripts and judges' <<<"$out" || true)
 if [ "$rc" = 1 ] && grep -q "test-rb-stress-single-0.json" <<<"$held" && ! grep -q "bench-v2/" <<<"$held"; then
     echo "ok   a stress record of an earlier commit, summarize.py fixed: the stress record stopped, the benchmark records' host side stands"
@@ -317,6 +449,7 @@ else
     echo "FAIL a stress record of an earlier commit, summarize.py fixed: rc $rc"; sed 's/^/     /' <<<"$out" | cut -c1-300; fails=$((fails + 1))
 fi
 
+#@unit two-core copies
 # the two-core copies (XCORE_HOST, the reviewer's ruling 2026-12-03): a made-up record of a two-core run (per_lib.xcore)
 # of the commit before stands while the copies are the same; after a change to a copy (run_xcore.sh) it stops as one
 # whose two-core copies are not HEAD's, and no other record stops for that change
@@ -326,10 +459,10 @@ mkdir -p records/stress
 printf '{"source_commit": "%s", "board": "test", "libs": [], "per_lib": {"one_library_per_reset": true, "xcore": true}}\n' "${p0:0:12}" \
     > records/stress/test-rb-stress-smp-0.json
 git add records/stress && git commit -q -m "test: a made-up two-core record of the commit before"
-out1=$(python3 lab/tools/public-export.py --check 2>&1); rc1=$?
+out1=$(pe_check); rc1=$?
 printf '\n# test change\n' >> firmware/nrf5340-rb-stress/run_xcore.sh
 git commit -q -am "test: a two-core copy changed"
-out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+out=$(pe_check); rc=$?
 xs=$(grep -E '^ +[0-9]+: the two-core copies' <<<"$out" || true)
 if [ "$rc1" = 0 ] && [ "$rc" = 1 ] && grep -q "test-rb-stress-smp-0.json" <<<"$xs" && grep -q "^ *1: the two-core copies" <<<"$xs" \
     && ! grep -qE '^ +[0-9]+: the scripts and judges' <<<"$out"; then
@@ -338,13 +471,14 @@ else
     echo "FAIL a two-core copy changed: rc before $rc1, after $rc"; sed 's/^/     /' <<<"$out" | cut -c1-300; fails=$((fails + 1))
 fi
 
+#@unit archive
 # an archived series whose records have left the tree (method version 3: replaced at their paths by the
 # records measured again) is kept in the public history its entry names: nothing stops; a series only partly
 # gone still stops the export (the records are not the ones archived)
 acase() {   # NAME WANT_STOPPED PATH...
     local name=$1 want=$2 out rc got=no; shift 2
     git reset -q --hard "$base"; git rm -q -r "$@"; git commit -q -m "test: $name"
-    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    out=$(pe_check); rc=$?
     grep -q "the records are not the ones archived" <<<"$out" && got=yes
     local want_rc=0
     [ "$want" = yes ] && want_rc=1
@@ -355,7 +489,11 @@ acase() {   # NAME WANT_STOPPED PATH...
     fi
 }
 # (version 1's series: its 215 records are still in the tree, under records/bench, stress and campaign; the
-# series "before method version 3" left it when the records measured again replaced them)
+# series "before method version 3" left it when the records measured again replaced them). The lists are read at
+# $base: read at the commit the case before left (until 2026-12-05), they held that case's made-up record
+# records/stress/test-rb-stress-smp-0.json, the first case's git rm stopped on it (it is not at $base) and that case
+# removed nothing (its unit run alone, EXPORT_TEST_JOBS=4, showed it)
+git reset -q --hard "$base"
 one_archived=$(git ls-files records/bench | grep -m1 '\.json$')
 # version 1's records: records/bench and the files directly in records/stress and records/campaign (a later
 # campaign's records are in subdirectories, collect_records.py --sub, 2026-12-02: they stay)
@@ -364,6 +502,7 @@ acase "archive: version 1's records all left the tree" no $v1_records
 acase "archive: only version 1's stress records left (a series partly gone)" yes records/stress
 acase "archive: one record of version 1 left the tree" yes "$one_archived"
 
+#@unit session names
 # session names (site/session-names.txt): one put into a public file stops the export, which names the file
 # and the line; the same in a path left out (lab/drafts) does not
 scase() {   # NAME FILE WANT_STOPPED
@@ -371,7 +510,7 @@ scase() {   # NAME FILE WANT_STOPPED
     git reset -q --hard "$base"
     printf '\nwritten by %s\n' "$(grep -v '^#' site/session-names.txt | sed -n 1p)" >> "$file"
     git commit -q -am "test: $name"
-    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    out=$(pe_check); rc=$?
     grep -q "SESSION NAME: $file:$(wc -l < "$file"):" <<<"$out" && got=yes
     [ "$want" = yes ] && want_rc=1
     if [ "$got" = "$want" ] && [ "$rc" = "$want_rc" ] && grep -q "$([ "$want" = yes ] && echo 1 || echo 0) with session names" <<<"$out"; then
@@ -383,6 +522,7 @@ scase() {   # NAME FILE WANT_STOPPED
 scase "session name: in a public file (README.md)" README.md yes
 scase "session name: in a path left out (lab/drafts)" "$(git ls-files lab/drafts | grep -m1 '\.md$')" no
 
+#@unit embargoed words
 # the embargoed words (site/embargo.txt, which is never exported): two made-up words the clone's list holds (above), put
 # into a public file, stop the export, which names the file; the same in a path left out (lab/drafts) does not. They
 # are no real embargoed words, so this file names none.
@@ -391,7 +531,7 @@ ecase() {   # NAME FILE WORD WANT_STOPPED
     git reset -q --hard "$base"
     printf '\nsee %s\n' "$word" >> "$file"
     git commit -q -am "test: $name"
-    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    out=$(pe_check); rc=$?
     grep -q "EMBARGO: $file:" <<<"$out" && got=yes
     [ "$want" = yes ] && want_rc=1
     if [ "$got" = "$want" ] && [ "$rc" = "$want_rc" ]; then
@@ -412,6 +552,7 @@ else
     echo "skip embargo: the same in the wrap check's held path (verify/wrap/held is not in this tree)"
 fi
 
+#@unit the export: SAME_SOURCES and stubs
 # the export writes the CRC records' commits to SAME_SOURCES_CRC: exactly the
 # commits (12 digits, sorted) the records under records/crc of the clone name,
 # the made-up record's and the tree's real ones, but those whose records the
@@ -466,6 +607,7 @@ else
     echo "FAIL the internal paths: $n_int exported, lab/public-stubs/ $([ -e "$T/out/lab/public-stubs" ] && echo exported || echo not exported), stubs not byte-equal:${bad_s:- none} ($n_stubs stubs)"
     fails=$((fails + 1))
 fi
+#@unit the site from the export
 # the site built from an export of the tree at hand (as the publication builds it; the tree before the made-up
 # records, which have no site data): no page, no line of reports.html, no sitemap entry and no link for a report
 # on the internal list; reports.html lists each exported report once
@@ -481,13 +623,14 @@ else
     echo "FAIL the site from the export: build rc $s_rc, reports.html $n_list lines for $n_pub reports, internal reports seen:${seen:- none}"
     tail -n 3 <<<"$s_out" | sed 's/^/     /'; fails=$((fails + 1))
 fi
+#@unit links
 # a link of an exported markdown file to an internal path without a stub, or to a path the export lacks, stops the
 # export; a link to a stubbed path does not; a stub that stands for a public path is refused
 lkcase() {   # NAME WANT_STOPPED PATTERN FILE TEXT
     local name=$1 want=$2 pat=$3 file=$4 text=$5 out rc got=no want_rc=0
     git reset -q --hard "$base"
     mkdir -p "$(dirname "$file")"; printf '\n%s\n' "$text" >> "$file"; git add "$file"; git commit -q -m "test: $name"
-    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    out=$(pe_check); rc=$?
     grep -qF -- "$pat" <<<"$out" && got=yes
     [ "$want" = yes ] && want_rc=1
     if [ "$got" = "$want" ] && [ "$rc" = "$want_rc" ]; then
@@ -505,6 +648,7 @@ lkcase "a link to a stubbed path (README.md, DECISIONS.md)" no "LINK:" README.md
 lkcase "a stub for a public path (lab/public-stubs/README.md)" yes "STUB: lab/public-stubs/README.md" \
     lab/public-stubs/README.md "a stub where a public file is"
 git reset -q --hard "$base"
+#@unit the reports' foot lines
 # The reports of the forward commit of 2026-11-28 (the one that added their foot line): each report it changed
 # differs only where a line named a document no longer published, and by the foot line itself
 FOOT='2026-11-28: links to documents that are no longer published were removed or now point to the change log.'
@@ -540,6 +684,7 @@ else
     echo "FAIL the reports of the forward commit ${fc:0:12}: ${n_rep:-0} changed, ${n_bad:-?} with another change ($which), $footed with the foot line"
     fails=$((fails + 1))
 fi
+#@unit the ledger's plan
 # The ledger's plan (image-ledger.py --plan: what it would rebuild and the checksum each entry would hold,
 # nothing built): a file that only builds the pools kind's images changed, so every real pools record and
 # every pools concurrency record is one to hold. Each must have its kind's checksum (2026-11-27: the ledger
@@ -559,6 +704,7 @@ else
     sed 's/^/     /' <<<"$out" | grep -v '^     would rebuild' | tail -n 12; fails=$((fails + 1))
 fi
 git reset -q --hard "$base"
+#@unit the ledger cache refused
 # The cache of rebuild results is for this test's clones only (image-ledger.py --test-cache): without the flag a
 # set VL_LEDGER_CACHE is refused; publish.sh refuses it too, and so do publish.sh and the export a committed ledger
 # made with it (cache_used). publish.sh runs with --dry-run only and to a public repository that does not exist.
@@ -577,24 +723,124 @@ else
     printf '%s\n' "$out" "$out2" "$out3" "$out4" | tail -n 8 | sed 's/^/     /'; fails=$((fails + 1))
 fi
 git reset -q --hard "$base"
+#@unit the fast check
+# The fast check's own cases (--fast only; the reviewer, 2026-12-04): the export's per-file cache must not keep a
+# finding past a change of anything it depends on. A base of their own: README.md with a made-up word on a line of its
+# own, a line with a made-up embargoed word in embargo markup, and a link to a made-up public file; a C file of the
+# CRC kind's proofs (no test source) that includes a made-up header. On it the cache is made (a check, ok), then one
+# input is changed and committed: the check must stop on the unchanged file, and the cache's log must say that no
+# finding was taken from it ("0 taken"): no cached ok survives. (The words are put together here, so that this file,
+# which is exported, holds none of them.)
+if [ "$FAST" = 1 ]; then
+    git reset -q --hard "$base"
+    rw="vlrule""testword"; rh="vlrule""_testhdr.h"; rt="vlrule""-target.md"
+    pc=$(git ls-files kinds/crc/proof | grep -m1 '\.c$')
+    printf '\nsee %s\nsecret %s <!-- embargo-line -->\nsee [the target](%s)\n' "$rw" "$me1" "$rt" >> README.md
+    printf '# a made-up public file of the export test\n' > "$rt"
+    printf '\n#include "%s"\n' "$rh" >> "$pc"
+    git add -A README.md "$rt" "$pc" && git commit -q -m "test: the base of the fast check's cases"
+    rbase=$(git rev-parse HEAD)
+    last_run() { tail -n 1 "$VL_EXPORT_CACHE/runs.log"; }
+    # fcase NAME WANT_PATTERN WANT_RC CHANGE...: on the base, the cache made; then CHANGE (committed), the check
+    # must give WANT_RC and WANT_PATTERN, and the cache's log no finding taken. FC_PATH=N: a change of a list that acts
+    # on paths only (not in RULES): the check must stop all the same, with the findings of every file but the list
+    # itself from the cache (N made: 0 for site/embargo-paths.txt, which is never exported; 1 for
+    # site/internal-paths.txt, an exported file whose text changed)
+    fcase() {
+        local name=$1 pat=$2 want_rc=$3 out rc run want_log=': 0 taken' said="no cached finding taken"; shift 3
+        [ -n "${FC_PATH:-}" ] && want_log=", $FC_PATH made, 0 refused" said="every other file's findings from the cache"
+        git reset -q --hard "$rbase"
+        out=$(pe_check); rc=$?
+        [ "$rc" = 0 ] || { echo "FAIL $name: the base does not pass, rc $rc"; sed 's/^/     /' <<<"$out" | tail -n 4; fails=$((fails + 1)); return; }
+        "$@" || { echo "FAIL $name: the change failed"; fails=$((fails + 1)); return; }
+        git add -A && git commit -q -m "test: $name"
+        out=$(pe_check); rc=$?; run=$(last_run)
+        if [ "$rc" = "$want_rc" ] && grep -q -- "$pat" <<<"$out" && grep -q -- "$want_log" <<<"$run"; then
+            echo "ok   fast check: $name: rc $rc, $said"
+        else
+            echo "FAIL fast check: $name: rc $rc (want $want_rc), '$pat' $(grep -q -- "$pat" <<<"$out" && echo found || echo 'not found'), cache: $run"
+            sed 's/^/     /' <<<"$out" | tail -n 4; fails=$((fails + 1))
+        fi
+    }
+    fcase "a word added to the embargo list (site/embargo.txt)" "EMBARGO: README.md:" 1 \
+        sh -c "printf '%s\n' '$rw' >> site/embargo.txt"
+    fcase "a name added to the session names (site/session-names.txt)" "SESSION NAME: README.md:" 1 \
+        sh -c "printf '%s\n' '$rw' >> site/session-names.txt"
+    fcase "a pattern added to the held names (site/held-names.txt)" "HELD NAME: README.md:" 1 \
+        sh -c "printf '%s\n' '$rw' >> site/held-names.txt"
+    FC_PATH=0 fcase "a path made embargoed (site/embargo-paths.txt)" "LINK: README.md: $rt: not in the export" 1 \
+        sh -c "printf '%s\n' '$rt' >> site/embargo-paths.txt"
+    FC_PATH=1 fcase "a path made internal (site/internal-paths.txt)" "LINK: README.md: $rt: an internal path without a stub" 1 \
+        sh -c "printf '%s\n' '$rt' >> site/internal-paths.txt"
+    fcase "the embargo markup no longer stripped (site/embargo_strip.py)" "EMBARGO: README.md:" 1 \
+        sed -i 's/^    text = _BLOCK.sub("", text)$/    return text/' site/embargo_strip.py
+    fcase "a header added to the GPL headers' list (kinds/protobuf/held/gpl-headers.txt)" "LICENCE: $pc: includes a GPL-3.0-only header" 1 \
+        sh -c "printf '* %s\n' '$rh' >> kinds/protobuf/held/gpl-headers.txt"
+    fcase "the check itself changed (lab/tools/public-export.py)" "files clean" 0 \
+        sh -c "printf '\n# a test change\n' >> lab/tools/public-export.py"
+    # an environment variable VL_* (RULES): the same check with one more set, nothing taken
+    git reset -q --hard "$rbase"; pe_check > /dev/null
+    out=$(VL_RULETEST=1 python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    if [ "$rc" = 0 ] && grep -q ': 0 taken' <<<"$(last_run)"; then
+        echo "ok   fast check: an environment variable VL_* set: rc 0, no cached finding taken"
+    else
+        echo "FAIL fast check: an environment variable VL_* set: rc $rc, cache: $(last_run)"; fails=$((fails + 1))
+    fi
+    # what the check reads is the file at HEAD: an embargoed word written into README.md but not committed, then
+    # staged, reads as before (the cached findings of HEAD's file, which is unchanged); committed, the check stops
+    git reset -q --hard "$rbase"; pe_check > /dev/null
+    printf '\nsee %s\n' "$me1" >> README.md
+    out1=$(pe_check); rc1=$?; run1=$(last_run)
+    git add README.md
+    out2=$(pe_check); rc2=$?; run2_=$(last_run)
+    git commit -q -m "test: an embargoed word in README.md"
+    out3=$(pe_check); rc3=$?; run3=$(last_run)
+    if [ "$rc1" = 0 ] && [ "$rc2" = 0 ] && grep -q ', 0 made' <<<"$run1" && grep -q ', 0 made' <<<"$run2_" \
+       && [ "$rc3" = 1 ] && grep -q "EMBARGO: README.md:" <<<"$out3" && grep -q ', 1 made' <<<"$run3"; then
+        echo "ok   fast check: a change not committed (in the working tree, then staged) is not read; committed, its file is read again and stops the export"
+    else
+        echo "FAIL fast check: what is read: rc $rc1/$rc2/$rc3; cache: $run1 / $run2_ / $run3"; fails=$((fails + 1))
+    fi
+    # a planted entry: under the key of README.md as it is now (with the word), the findings of README.md before
+    # (clean), with their own key: refused, and the check stops as it must
+    python3 -I - "$VL_EXPORT_CACHE/files.json" <<'PY'
+import hashlib, importlib.util, json, subprocess, sys
+s = importlib.util.spec_from_file_location("pe", "lab/tools/public-export.py"); pe = importlib.util.module_from_spec(s); s.loader.exec_module(pe)
+rules = pe.fast_rules(pe.gpl_headers())
+def key(rev):
+    raw = subprocess.run(["git", "show", f"{rev}:README.md"], capture_output=True, check=True).stdout
+    return hashlib.sha256(json.dumps([rules, "README.md", hashlib.sha256(raw).hexdigest()]).encode()).hexdigest()
+d = json.load(open(sys.argv[1])); mine = d["by_rules"][rules]
+mine[key("HEAD")] = mine[key("HEAD~1")]
+json.dump(d, open(sys.argv[1], "w"))
+PY
+    out=$(pe_check); rc=$?
+    if [ "$rc" = 1 ] && grep -q "EMBARGO: README.md:" <<<"$out" && grep -q ', 1 refused' <<<"$(last_run)"; then
+        echo "ok   fast check: a planted entry (a clean file's findings under the key of the changed one): refused, the check stops"
+    else
+        echo "FAIL fast check: a planted entry: rc $rc, cache: $(last_run)"; fails=$((fails + 1))
+    fi
+    git reset -q --hard "$base"
+fi
+
+#@unit the ledger cases
 # The same-image rule for CRC records (method.html#log-2026-11-22-same-image): two made-up
 # records of a real build of this commit, on a base of their own.
-if [ "${1:-}" != --quick ]; then
+if [ "$QUICK" != 1 ]; then
     B=stm32g0b1
     run2() { nice -n 10 taskset -c 0-3 "$@"; }
     # the ledgers of the clone take rebuild results from a cache (image-ledger.py --test-cache, class Cache: the
     # key covers everything a rebuild reads): each make rebuilds what the case changed. VL_TEST_LEDGER_CACHE=DIR
     # keeps it across runs (a warm run); by default it is the clone's and goes with it. The fetch case runs
     # without it, and the last cases check it (warm, off, a planted entry).
-    LCACHE=${VL_TEST_LEDGER_CACHE:-$T/ledger-cache}
-    MIRROR=${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}
-    python3 -I lab/tools/lib-mirror.py fill "$MIRROR" > "$T/mirror.log" 2>&1 ||
-        { echo "FAIL could not fetch the libraries into the mirror $MIRROR (no case run):"; grep -v ': in the mirror$' "$T/mirror.log" | sed 's/^/     /'; exit 1; }
-    # the mirror as the rebuilds use it, bounded (lab/tools/test-lib-mirror.sh): every pin from it, no fetch nested
-    # in another (2026-11-27: lazy fetches nested some 520 deep from the mirror and the host ran out of memory)
-    TMPDIR=$T bash lab/tools/test-lib-mirror.sh "$MIRROR" > "$T/mirror-test.log" 2>&1 ||
-        { echo "FAIL the library mirror is not safe to use (lab/tools/test-lib-mirror.sh; no case run):"; sed 's/^/     /' "$T/mirror-test.log"; exit 1; }
-    eval "$(python3 -I lab/tools/lib-mirror.py env "$MIRROR")"
+    # --fast: the cache is kept across runs (VL_TEST_LEDGER_CACHE, default ~/vl-scratch/ledger-cache), so a rebuild a
+    # run made before is not made again; the slow run reads none but its own (the clone's), and proves the cache
+    # with the case "the cache, off"
+    if [ "$FAST" = 1 ]; then LCACHE=${VL_TEST_LEDGER_CACHE:-$HOME/vl-scratch/ledger-cache}; else LCACHE=$T/ledger-cache; fi
+    mkdir -p "$LCACHE"
+    # the ledger entries of this run taken from the cache and rebuilt (each "cache (...):" line of image-ledger.py)
+    led_count() { grep -h '^cache (' "$@" 2>/dev/null | grep -oE '[0-9]+ (from the cache|to rebuild)' >> "$T/led-counts"; }
+    # (the library mirror: filled and checked before the first case, above the units)
     git reset -q --hard "$src"
     export VL_CRC_LIBS_FROM=$T/libs
     cp -a "${VL_CRC_LIBS_FROM_HOST:-$HOME/vl-next/kind-crc}" "$T/libs" 2>/dev/null || mkdir -p "$T/libs"
@@ -609,7 +855,7 @@ if [ "${1:-}" != --quick ]; then
         # ccase NAME WANT_ETL WANT_ZLIB [TEXT]: the check after the changes committed so far
         ccase() {
             local name=$1 we=$2 wz=$3 want=${4:-} out rc ge=no gz=no
-            out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+            out=$(pe_check); rc=$?
             grep -q "^    .*: .*adapter_etl_crc32_t256" <<<"$out" && ge=yes
             grep -q "^    .*: .*adapter_zlib_crc32" <<<"$out" && gz=yes
             local want_rc=0
@@ -633,7 +879,7 @@ if [ "${1:-}" != --quick ]; then
                 while read -r e; do [ -f "records/$e" ] && echo "$e"; done | not_archived |
                 while read -r e; do jq -r '.bench_commit[0:12]' "records/$e"; done |
                 grep -v "^${src:0:12}$" | sort | uniq -c)
-            out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+            out=$(pe_check); rc=$?
             [ "$rc" = 1 ] || bad=1
             while read -r n c; do
                 [ -n "$c" ] || continue
@@ -657,6 +903,7 @@ if [ "${1:-}" != --quick ]; then
                 why=$(grep -E ': (DIFFERS|build failed|could not|not a record|commit .* cannot|toolchain image .* not present)|^could not fetch|lacks' "$T/ledger.log" | head -n 5)
                 echo "     image-ledger.py: ${why:-$(tail -n 3 "$T/ledger.log")}" | cut -c1-400; }
             echo "     ledger made in $((SECONDS - t0)) s; $(grep -h '^cache (' "$T/ledger.log" | sed 's/^cache ([^)]*): //')"
+            led_count "$T/ledger.log"
             grep -h '^([a-z0-9 -]*: [0-9]* records, ' "$T/ledger.log" | sed 's/^/       /'
             git add -A records/ledger $(ls -d records/*/held/ledger 2>/dev/null) && git commit -q -m "test: ledger"
         }
@@ -721,7 +968,7 @@ for n in sys.stdin.read().split():
         # so "<n>: WHY" must be there for the number of records of each commit ($isr_each)
         pcase() {
             local name=$1 want=$2 want_i=$3 text=$4 text_i=${5:-} out rc got=no got_i=no want_rc=0
-            out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+            out=$(pe_check); rc=$?
             grep -q "under records/pools/ name commit" <<<"$out" && got=yes
             grep -q "under records/pools-isr/ name commit" <<<"$out" && got_i=yes
             { [ "$want" = yes ] || [ "$want_i" = yes ]; } && want_rc=1
@@ -757,7 +1004,7 @@ for n in sys.stdin.read().split():
         ( export GIT_CONFIG_COUNT=0 VL_CRC_LIBS_FROM=$T/none VL_POOLS_LIBS_FROM=$T/none VL_TIMERS_LIBS_FROM=$T/none VL_PROTOBUF_LIBS_FROM=$T/none; unset VL_LIB_MIRROR VL_LIBS_FROM
           run2 python3 lab/tools/image-ledger.py > "$T/ledger-nofetch.log" 2>&1 )
         git add -A records/ledger $(ls -d records/*/held/ledger 2>/dev/null) && git commit -q -m "test: a ledger whose fetches failed"
-        out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+        out=$(pe_check); rc=$?
         why=$(grep -E '^ +[0-9]+: ' <<<"$out")
         n_led=$(led_json shown | jq '.records | length')
         n_nf=$(led_json shown | jq '[.records[] | select(.result == "not checked" and (.note | startswith("could not fetch the libraries")))] | length')
@@ -788,19 +1035,23 @@ for n in sys.stdin.read().split():
         same_led() { [ "$(jq -r .commit "$1")" = "$(git rev-parse HEAD)" ] &&
                      diff <(jq -S 'del(.cache_used, .commit)' "$1") <(led_json all | jq -S 'del(.cache_used, .commit)') > /dev/null; }
         VL_LEDGER_CACHE=$LCACHE run2 python3 lab/tools/image-ledger.py --test-cache --out "$T/warm.json" > "$T/warm.log" 2>&1
-        line=$(grep -h '^cache (' "$T/warm.log" | sed 's/^cache ([^)]*): //')
+        line=$(grep -h '^cache (' "$T/warm.log" | sed 's/^cache ([^)]*): //'); led_count "$T/warm.log"
         if same_led "$T/warm.json" && ! grep -qv ' 0 to rebuild$' <<<"$(tr ';' '\n' <<<"$line" | sed 's/^ //')"; then
             echo "ok   the cache, warm: every result from it ($line), the ledger the committed one"
         else
             echo "FAIL the cache, warm: $line; the same ledger: $(same_led "$T/warm.json" && echo yes || echo no)"; fails=$((fails + 1))
         fi
         t0=$SECONDS
+        if [ "$FAST" = 1 ]; then
+            echo "skip the cache, off: left out with --fast (the slow run makes the ledger without the cache and compares)"
+        else
         run2 python3 lab/tools/image-ledger.py --out "$T/off.json" > "$T/off.log" 2>&1
         if same_led "$T/off.json" && ! grep -q '^cache (' "$T/off.log" && ! jq -e .cache_used "$T/off.json" > /dev/null; then
             echo "ok   the cache, off: the ledger made without it ($((SECONDS - t0)) s) is the committed one"
         else
             echo "FAIL the cache, off: the ledger made without it is not the committed one"; diff <(jq -S 'del(.cache_used, .commit)' "$T/off.json") \
                 <(led_json all | jq -S 'del(.cache_used, .commit)') | head -n 8 | sed 's/^/     /'; fails=$((fails + 1))
+        fi
         fi
         # a planted entry: under the key of a pools concurrency record at HEAD, the entry of that record at the
         # tree before the change of main.c (another key) with the verdict of before ("match"); it must not be used (the record
@@ -820,7 +1071,7 @@ EOF
         led_json all | jq --arg k "$k_before" --arg n "$n" '{key: $k, entry: (.records[$n] + {result: "match"} | del(.note))}' \
             > "$LCACHE/${k_now:0:2}/$k_now.json"
         VL_LEDGER_CACHE=$LCACHE run2 python3 lab/tools/image-ledger.py --test-cache --out "$T/poison.json" > "$T/poison.log" 2>&1
-        line=$(grep -h '^cache (' "$T/poison.log" | sed 's/^cache ([^)]*): //')
+        line=$(grep -h '^cache (' "$T/poison.log" | sed 's/^cache ([^)]*): //'); led_count "$T/poison.log"
         if [ "$k_now" != "$k_before" ] && same_led "$T/poison.json" && [ "$(jq -r --arg n "$n" '.records[$n].result' "$T/poison.json")" = differs ] \
            && grep -q '1 entries refused' <<<"$line" && grep -q "pools-isr $((n_isr - 1)) from the cache, 1 to rebuild" <<<"$line"; then
             echo "ok   the cache, a planted entry under another tree's key ($n, \"match\"): refused, the record rebuilt: differs ($line)"
@@ -829,6 +1080,7 @@ EOF
         fi
     fi
 fi
+#@unit held names
 # a held configuration's name (a made-up one the clone's site/held-names.txt holds, above) in an exported file
 # stops the export, which names the file and the line: in the record ledger, in a site source file, in a file name;
 # MicroPB (C++), a shown library whose name a held one shares, does not
@@ -843,7 +1095,7 @@ hcase() {   # NAME FILE WANT_STOPPED TEXT [json: TEXT goes into the JSON file as
         printf '\n%s\n' "$text" >> "$file"
     fi
     git add "$file"; git commit -q -m "test: $name"
-    out=$(python3 lab/tools/public-export.py --check 2>&1); rc=$?
+    out=$(pe_check); rc=$?
     grep -q "HELD NAME: $file" <<<"$out" && got=yes
     [ "$want" = yes ] && want_rc=1
     if [ "$got" = "$want" ] && [ "$rc" = "$want_rc" ]; then
@@ -857,6 +1109,41 @@ hcase "held name: in a site source file (site/build.py)" site/build.py yes "# $h
 hcase "held name: in a file's name" "kinds/protobuf/notes-$hname.md" yes "notes"
 hcase "held name: MicroPB (C++), a shown library (README.md)" README.md no "MicroPB (C++), pb_micropb_cpp, micropb_cpp"
 hcase "held name: in a path left out (lab/drafts)" lab/drafts/test-held-name.md no "$hname"
+#@unit the prefilter
+# The prefilter (public-export.py prefilter(); step 2 of the fast check, 2026-12-05): a finding of the line-by-line
+# search is never lost because grep did not name the file. Each case puts a made-up embargoed word, session name or
+# held name into a public file in a form that grep and Python read differently (capitals, a byte outside ASCII, a line
+# that only Python splits, markup that the export unwraps, a held pattern with anchors or a bracket expression, a list
+# word outside ASCII, which turns the prefilter off); the check must stop and name the file, run with
+# VL_EXPORT_PREFILTER_VERIFY=1 (a finding in a file the prefilter left out would stop it with "prefilter:").
+# (The words are put together here, so that this file, which is exported, holds none of them.)
+pfcase() {   # NAME FILE PATTERN TEXT (printf %b) [LIST LINE: the line added to the list file first]
+    local name=$1 file=$2 pat=$3 text=$4 list=${5:-} line=${6:-} out rc
+    git reset -q --hard "$base"
+    [ -n "$list" ] && printf '%s\n' "$line" >> "$list"
+    mkdir -p "$(dirname "$file")"; printf '\n%b\n' "$text" >> "$file"
+    git add "$file" ${list:+"$list"}; git commit -q -m "test: $name"
+    out=$(VL_EXPORT_PREFILTER_VERIFY=1 pe_check); rc=$?
+    if [ "$rc" = 1 ] && grep -qF -- "$pat" <<<"$out" && ! grep -q "prefilter:" <<<"$out"; then
+        echo "ok   prefilter: $name: stopped"
+    else
+        echo "FAIL prefilter: $name: rc $rc, '$pat' $(grep -qF -- "$pat" <<<"$out" && echo found || echo 'not found')"
+        grep -E "prefilter:|EMBARGO|SESSION|HELD" <<<"$out" | head -n 4 | sed 's/^/     /'; fails=$((fails + 1))
+    fi
+}
+sn=$(grep -v '^#' site/session-names.txt | sed -n 1p)
+pfcase "an embargoed word in capitals (README.md)" README.md "EMBARGO: README.md:" "see ${me1^^}"
+pfcase "an embargoed word in a file with a byte outside ASCII (README.md)" README.md "EMBARGO: README.md:" "\xc3\xa6 $me2"
+pfcase "a session name in mixed case after a form feed (README.md)" README.md "SESSION NAME: README.md:" "x\x0cby ${sn^}"
+pfcase "a held name in markup the export unwraps (README.md)" README.md "HELD NAME: README.md:" \
+    "<!-- public-only\nnotes on $mh\n-->"
+pfcase "a held pattern with anchors, on a line ending in CR (site/build.py)" site/build.py "HELD NAME: site/build.py:" \
+    "VLPF""_Anchor\r" site/held-names.txt "^vlpf""[-_]anchor\$"
+pfcase "a held pattern with a bracket expression of letters, in capitals (site/build.py)" site/build.py \
+    "HELD NAME: site/build.py:" "# VLPFBR""BKET" site/held-names.txt "vlpfbr""[a-c]ket"
+pfcase "an embargoed word outside ASCII: no prefilter (README.md)" README.md "EMBARGO: README.md:" \
+    "see vlpf\xc3\xb8word" site/embargo.txt "$(printf 'vlpf\xc3\xb8word')"
+#@unit the export of the tree: held configurations, ledger files, units, gate, rebuilds
 # The Protocol Buffers kind's held configurations (kinds/protobuf/held, records/protobuf/held; the reviewer's ruling
 # (a), 2026-11-30): the export of the tree holds no held path and no file that names a held configuration
 # (site/held-names.txt); and, in the full run, the shown configurations' records rebuild from
@@ -912,7 +1199,7 @@ else echo "FAIL the ledger's files: $lo"; fails=$((fails + 1)); fi
     else
         echo "FAIL the pre-flight gate in the exported tree: files ${gp:-none}, scripts stopped by it:${gout:- none}"; fails=$((fails + 1))
     fi
-    if [ "${1:-}" != --quick ]; then
+    if [ "$QUICK" != 1 ]; then
         libs_from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs}
         mkdir -p "$T/pblibs"
         for d in "$libs_from"/*; do
@@ -948,5 +1235,18 @@ else echo "FAIL the ledger's files: $lo"; fails=$((fails + 1)); fi
 else
     echo "FAIL the export of the tree was refused (held configurations case)"; fails=$((fails + 1))
 fi
+#@end
+if [ -s "$T/led-counts" ]; then
+    echo "     ledger cache ($([ "$FAST" = 1 ] && echo "kept across runs, $LCACHE" || echo "this run's own")): $(awk '/from the cache/ {a += $1} /to rebuild/ {b += $1} END {print a + 0 " entries taken from it, " b + 0 " rebuilt"}' "$T/led-counts")"
+fi
+if [ "$FAST" = 1 ] && [ "${VL_FAST_PROOF:-0}" = 1 ]; then
+    if [ -s "$T/proof-diff" ]; then
+        echo "FAIL the proof: of $(wc -l < "$T/proof-n") checks, these differ with the cache and without it:"; sed 's/^/     /' "$T/proof-diff"
+        fails=$((fails + 1))
+    else
+        echo "ok   the proof: $(wc -l < "$T/proof-n" 2>/dev/null || echo 0) checks, each the same with the cache and without it (output and exit code)"
+    fi
+fi
+[ "$FAST" = 1 ] && [ -f "$T/export-cache/runs.log" ] && echo "     export cache: $(awk '{t += $4; m += $(NF-3); r += $(NF-1)} END {print NR " checks, " t + 0 " findings taken, " m + 0 " made, " r + 0 " refused"}' "$T/export-cache/runs.log")"
 [ "$fails" = 0 ] && echo "every case as expected" || echo "$fails cases not as expected"
 [ "$fails" = 0 ]

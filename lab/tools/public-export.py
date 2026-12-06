@@ -212,6 +212,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "site"))
@@ -833,6 +834,328 @@ def broken_links(md, exported):
     return out
 
 
+# The fast check (lab/tools/test-public-export.sh --fast; the reviewer's go, 2026-12-04): with VL_EXPORT_CACHE=DIR,
+# `--check` alone (never an export to OUT_DIR, never --archive-digest) keeps each file's own findings in DIR and takes
+# them from there while neither the file nor anything they depend on changed. The findings are made by one scan,
+# with the cache and without it (Scanner, fast_scan; the cache only decides whether it runs). What is cached per file:
+# the embargoed words found, the session names, the held names, the GPL marks, and for a record what the check reads
+# from it (its commits, its checksums). What is never cached, and runs every time: which files are left out, internal
+# or stubs (path and lists only), and every check across files (the links, the licence lists, the records' commits
+# against HEAD's test sources, the ledger, the archive, the counts).
+# The key of a file's entry: the SHA-256 of the bytes this check reads for it, which are the file as committed at
+# HEAD (git cat-file; the check never reads a file's content from the working tree or the index, so an uncommitted or
+# staged change is read by neither the check nor the key), its path, and RULES.
+# RULES (fast_rules, in one place): everything else a file's findings depend on:
+FAST_RULE_FILES = ["site/embargo.txt", "site/session-names.txt", HELD_NAMES, "site/embargo_strip.py",
+                   "lab/tools/public-export.py"]
+#   - the files above, as the check reads them (from the working tree: lines_of, the import of embargo_strip, this
+#     script itself, whose lists KINDS, TEST_SOURCES and the rest decide what a record is and what is read from it);
+#   - the GPL headers' list at HEAD (gpl_headers(), GPL_HEADERS);
+#   - the Python version (sys.version: re, str.lower and json are its own);
+#   - every environment variable VL_* but the cache's own (FAST_OWN_ENV): none changes a scan today, and one that
+#     does later is covered.
+# Not in RULES (step 4 of the fast check, 2026-12-05): site/embargo-paths.txt and INTERNAL_LIST. They decide which
+# paths are left out, internal or stubs, which is read from the path and the lists on every run and never cached; a
+# file's own findings do not depend on them (the history since 2026-11-28: 25 of the 39 changes of RULES were theirs).
+# A change of any of them changes RULES, so no entry of before is found. An entry holds its key; one that does not
+# (put under another key) is not used, and counted. VL_EXPORT_CACHE_VERIFY=1: every entry taken from the cache is
+# also made again from the file (its whole scan, without the prefilter) and compared; a difference stops the check
+# with the path. Within one run the checks across files are memoized, with the cache and without it (memoize: the
+# same values, computed once). DIR/runs.log gets a line per run (entries taken, made, refused).
+# VL_EXPORT_PREFILTER_VERIFY (prefilter()) only adds a check that stops, so it is the cache's own too.
+FAST_OWN_ENV = ("VL_EXPORT_CACHE", "VL_EXPORT_CACHE_VERIFY", "VL_EXPORT_PREFILTER_VERIFY")
+
+
+def fast_rules(gpl_h):
+    parts = []
+    for p in FAST_RULE_FILES:
+        fp = os.path.join(ROOT, p)
+        parts.append([p, hashlib.sha256(open(fp, "rb").read()).hexdigest() if os.path.exists(fp) else None])
+    parts.append(["gpl headers at HEAD", [list(h) for h in gpl_h]])
+    parts.append(["python", sys.version])
+    parts.append(["env", sorted([k, v] for k, v in os.environ.items() if k.startswith("VL_") and k not in FAST_OWN_ENV)])
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+
+
+def fast_scan(f, raw, words, session, held_re, gpl_h, may_hit=True):
+    """A file's own findings (the same order of checks: a file with embargoed words is not looked at further, one
+    with session names not for held names, and only a clean file for the rest). The one scan of a file, with the
+    cache and without it (Scanner). may_hit=False: the prefilter found none of the three lists in its bytes, so only
+    its path is searched for them (prefilter())."""
+    data = raw
+    try:
+        text = data.decode()
+    except UnicodeDecodeError:
+        text = None
+    if text is not None and f.endswith(".md"):
+        text = strip_embargo(text)
+        data = text.encode()
+    body = (text or "") if may_hit else ""
+    hay = (f + "\n" + body).lower()
+    v = {"hits": sorted({w for w in words if w in hay}), "names": [], "held": []}
+    if v["hits"]:
+        return v
+    v["names"] = [[0, m.group(1)] for m in session.finditer(f)] + [
+        [i, m.group(1)] for i, line in enumerate(body.splitlines(), 1) for m in session.finditer(line)]
+    if v["names"]:
+        return v
+    if held_re:
+        hh = [[0, m.group(0)] for m in held_re.finditer(f)] + [
+            [i, m.group(0)] for i, line in enumerate(body.splitlines(), 1) for m in held_re.finditer(line)]
+        v["held"] = hh[:3]
+        if hh:
+            return v
+    v["text"] = text is not None
+    if text is None:
+        return v
+    v["gpl_inc"] = includes_gpl_header(f, text, gpl_h)
+    v["gpl_marked"] = gpl_marked(text)
+    v["gpl_named"] = sorted(gpl_named(text)) if f == GPL_NOTES else None
+    v["md"] = text if f.endswith(".md") else None
+    kind = next((k for k, kv in KINDS.items() if f.startswith(kv["records"]) and not f.startswith(kv.get("not_records", ()))), None)
+    if kind and f.endswith(".json"):
+        rec = json.loads(text)
+        c = rec.get("bench_commit") or "unknown"
+        v["krec"] = [kind, c[:12], kind_digest(rec, kind), hashlib.sha256(data).hexdigest()]
+    elif f.startswith("records/") and f.endswith(".json"):
+        found = set()
+        for one, many in RECORD_COMMIT.findall(text):
+            found.update([one[:12]] if one else re.findall(r"[0-9a-f]{12,40}", many))
+        sha = re.search(r'"fw_sha256":\s*"([0-9a-f]{64})"', text)
+        name, sha = os.path.basename(f), sha.group(1) if sha else None
+        if f.startswith(V2_RECORDS):
+            name, sha = f[len("records/"):], v2_images_digest(json.loads(text))
+        v["rec"] = {"found": sorted(found), "xcore": bool(re.search(r'"xcore":\s*true', text)), "name": name,
+                    "sha": sha, "file_sha": hashlib.sha256(data).hexdigest()}
+    return v
+
+
+def read_head(files):
+    """path -> bytes of every file at HEAD, by one git cat-file --batch (the bytes `git show HEAD:path` gives); None
+    for an entry that is no file (a submodule): the check stops if it reads one (Scanner.bytes)"""
+    out = subprocess.run(["git", "-C", ROOT, "cat-file", "--batch"], input="".join(f"HEAD:{f}\n" for f in files).encode(),
+                         capture_output=True, check=True).stdout
+    raw, i = {}, 0
+    for f in files:
+        nl = out.index(b"\n", i)
+        head = out[i:nl].split()
+        if len(head) != 3 or head[1] != b"blob":
+            raw[f] = None
+            i = nl + 1 + (int(head[2]) + 1 if len(head) == 3 and head[2].isdigit() else 0)
+            continue
+        n = int(head[2])
+        raw[f] = out[nl + 1:nl + 1 + n]
+        i = nl + 1 + n + 1
+    return raw
+
+
+# The prefilter (the reviewer's proposal, 2026-12-04; step 2 of the fast check, 2026-12-05): two `git grep -l` runs
+# over HEAD (the bytes the check reads) name the files in which an embargoed word, a session name or a held name can
+# stand; only those are searched line by line (fast_scan), every other file only by its path. It must name every
+# file in which the exact search finds one (a superset), and does so by these rules:
+#   - the embargoed words and the session names as fixed strings, the held names as POSIX extended expressions
+#     (held_ere: the same expression where both read it alike, its anchors dropped and its letters in a bracket
+#     expression in both cases, so it matches at least where the exact one does; any other syntax: no prefilter),
+#     case-insensitive, LC_ALL=C;
+#   - a list with a word or pattern outside ASCII or an empty one: no prefilter;
+#   - a file with a byte outside ASCII or a NUL byte is always searched (the C locale folds ASCII only, and Python's
+#     .lower() and re.I fold a few other letters to ASCII ones);
+#   - every line the exact search reads is part of a line grep reads (embargo_strip.py removes or unwraps whole lines
+#     and splitlines() splits at more characters than grep), and a fixed string or an expression without anchors
+#     that matches within part of a line matches within the line.
+# VL_EXPORT_PREFILTER=0: no prefilter (every file searched). VL_EXPORT_PREFILTER_VERIFY=1: every file the prefilter
+# leaves out is searched too, and a finding there stops the check with the path.
+def held_ere(p):
+    """A pattern of site/held-names.txt (Python) as a POSIX ERE that matches at least where it does on ASCII text,
+    case-insensitively; None if it uses anything outside the subset both read alike."""
+    if not p or not p.isascii() or any(c < " " or c == "\x7f" for c in p):
+        return None
+    out, i, n, atom = [], 0, len(p), False
+    while i < n:
+        c = p[i]
+        if c == "\\":
+            if i + 1 >= n or p[i + 1] not in ".[](){}*+?|^$\\":
+                return None
+            out.append(p[i:i + 2])
+            i, atom = i + 2, True
+        elif c == "[":
+            j, neg = i + 1, ""
+            if j < n and p[j] == "^":
+                j, neg = j + 1, "^"
+            k = p.find("]", j)
+            body = p[j:k] if k > j else ""
+            if not body or "\\" in body or "[" in body:
+                return None
+            items, m = [], 0
+            while m < len(body):
+                if m + 2 < len(body) and body[m + 1] == "-":
+                    a, b = body[m], body[m + 2]
+                    letters = any(chr(x).isalpha() for x in range(ord(a), ord(b) + 1))
+                    if a > b or (letters and not ((a.islower() and b.islower()) or (a.isupper() and b.isupper()))):
+                        return None
+                    items.append(f"{a}-{b}" + (f"{a.swapcase()}-{b.swapcase()}" if letters else ""))
+                    m += 3
+                else:
+                    ch = body[m]
+                    if ch == "-" and 0 < m < len(body) - 1:   # a literal "-" first or last only
+                        return None
+                    items.append(ch + (ch.swapcase() if ch.isalpha() else ""))
+                    m += 1
+            out.append("[" + neg + "".join(items) + "]")
+            i, atom = k + 1, True
+        elif c == "(":
+            if i + 1 < n and p[i + 1] in "?)|":
+                return None
+            out.append(c)
+            i, atom = i + 1, False
+        elif c == ")":
+            if out and out[-1] == "|":
+                return None
+            out.append(c)
+            i, atom = i + 1, True
+        elif c == "|":
+            if not out or out[-1] in ("(", "|") or i + 1 >= n:
+                return None
+            out.append(c)
+            i, atom = i + 1, False
+        elif c in "*+?":
+            if not atom:
+                return None
+            out.append(c)
+            i, atom = i + 1, False
+        elif c == "{":
+            m = re.match(r"\{(\d+)(,\d*)?\}", p[i:])
+            if not m or not atom:
+                return None
+            out.append(m.group(0))
+            i, atom = i + len(m.group(0)), False
+        elif c == "}":
+            return None
+        elif c in "^$":   # an anchor matches an empty string at a place: .? matches one anywhere
+            out.append(".?")
+            i, atom = i + 1, False
+        else:
+            out.append(c)
+            i, atom = i + 1, True
+    return "".join(out)
+
+
+def prefilter(raw, words, session_words, held_pats):
+    """The files of raw (path -> bytes) that the exact search must read (above); None: all of them."""
+    if os.environ.get("VL_EXPORT_PREFILTER") == "0":
+        return None
+    fixed = list(words) + [w.lower() for w in session_words]
+    ere = [held_ere(p) for p in held_pats]
+    if any(not w or not w.isascii() or "\n" in w for w in fixed) or None in ere:
+        return None
+    cands = {f for f, b in raw.items() if b is not None and (not b.isascii() or b"\0" in b)}
+    import tempfile
+    for flag, pats in (("-F", fixed), ("-E", ere)):
+        if not pats:
+            continue
+        with tempfile.NamedTemporaryFile("w", suffix=".pat") as fh:
+            fh.write("".join(x + "\n" for x in pats))
+            fh.flush()
+            r = subprocess.run(["git", "-C", ROOT, "-c", "grep.fullName=false", "grep", "--no-color", "-z", "-l", "-i",
+                                flag, "-f", fh.name, "HEAD", "--"], capture_output=True, env={**os.environ, "LC_ALL": "C"})
+        if r.returncode not in (0, 1):
+            return None
+        cands.update(x.decode()[len("HEAD:"):] for x in r.stdout.split(b"\0") if x)
+    return cands
+
+
+class Scanner:
+    """The one scan of the files of HEAD (fast_scan), with the cache (FastScan) and without it: their bytes read once
+    (read_head), the prefilter's candidates, findings as stored (JSON: lists, not tuples)."""
+
+    def __init__(self, files, words, session_words, session, held_pats, held_re, gpl_h):
+        self.raw = read_head(files)
+        self.args = (words, session, held_re, gpl_h)
+        self.lists = (words, session_words, held_pats)
+        self.cands, self.done = None, False
+        self.verify = os.environ.get("VL_EXPORT_PREFILTER_VERIFY") == "1"
+        self.searched = self.skipped = 0
+
+    def bytes(self, f):
+        raw = self.raw.get(f)
+        if raw is None:
+            sys.exit(f"HEAD:{f} is not a file")
+        return raw
+
+    def scan(self, f, full=False):
+        if not self.done:   # once, at the first file scanned (a check whose files all come from the cache needs none)
+            self.cands, self.done = prefilter(self.raw, *self.lists), True
+        raw = self.bytes(f)
+        may_hit = full or self.cands is None or f in self.cands
+        v = json.loads(json.dumps(fast_scan(f, raw, *self.args, may_hit=may_hit)))
+        if not may_hit and self.verify and json.loads(json.dumps(fast_scan(f, raw, *self.args))) != v:
+            sys.exit(f"prefilter: {f}: the whole search finds what the prefilter missed (VL_EXPORT_PREFILTER_VERIFY)")
+        self.searched += may_hit
+        self.skipped += not may_hit
+        return v
+
+
+class FastScan:
+    """The per-file cache of the fast check (above): DIR/files.json, {"by_rules": {RULES: {key: {"key": key, "v":
+    findings}}}, "order": [RULES, ...]}, the entries of the four latest RULES kept."""
+
+    def __init__(self, d, scanner, gpl_h):
+        self.dir, self.scanner = os.path.abspath(d), scanner
+        os.makedirs(self.dir, exist_ok=True)
+        self.path = os.path.join(self.dir, "files.json")
+        try:
+            self.store = json.load(open(self.path))
+        except (OSError, ValueError):
+            self.store = {}
+        if not isinstance(self.store, dict):
+            self.store = {}
+        self.rules = fast_rules(gpl_h)
+        by = self.store.get("by_rules") if isinstance(self.store.get("by_rules"), dict) else {}
+        order = [r for r in self.store.get("order", []) if r != self.rules and r in by][-3:] + [self.rules]
+        self.store = {"order": order, "by_rules": {r: by.get(r, {}) for r in order}}
+        self.mine = self.store["by_rules"][self.rules]
+        self.verify = os.environ.get("VL_EXPORT_CACHE_VERIFY") == "1"
+        self.taken = self.made = self.refused = self.verified = 0
+
+    def value(self, f):
+        raw = self.scanner.bytes(f)
+        key = hashlib.sha256(json.dumps([self.rules, f, hashlib.sha256(raw).hexdigest()]).encode()).hexdigest()
+        e = self.mine.get(key)
+        if e is not None and (not isinstance(e, dict) or e.get("key") != key or "v" not in e):
+            self.refused += 1
+            e = None
+        if e is not None:
+            self.taken += 1
+            if self.verify:   # made again without the prefilter: the file's whole scan
+                fresh = self.scanner.scan(f, full=True)
+                if fresh != e["v"]:
+                    sys.exit(f"export cache: {f}: the cached findings differ from the file's own (VL_EXPORT_CACHE_VERIFY)")
+                self.verified += 1
+            return e["v"]
+        v = self.scanner.scan(f)
+        self.mine[key] = {"key": key, "v": v}
+        self.made += 1
+        return v
+
+    def save(self):
+        if self.made or self.refused:
+            tmp = f"{self.path}.{os.getpid()}"
+            with open(tmp, "w") as fh:
+                json.dump(self.store, fh)
+            os.replace(tmp, self.path)
+        with open(os.path.join(self.dir, "runs.log"), "a") as fh:
+            fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} rules {self.rules[:12]}: {self.taken} taken"
+                     f"{f' ({self.verified} verified)' if self.verify else ''}, {self.made} made, {self.refused} refused\n")
+
+
+def memoize():
+    """the checks across files that are functions of (commit, kind) at one HEAD: each computed once in a run, with
+    the cache and without it"""
+    import functools
+    for n in ("blobs", "host_fixes", "xcore_ids", "host_fixed", "v2_host_stands", "crc_host_fixed", "crc_host_stands"):
+        globals()[n] = functools.lru_cache(maxsize=None)(globals()[n])
+
+
 def main():
     check_only = sys.argv[1:] == ["--check"]
     digest_of = sys.argv[2][:12] if len(sys.argv) >= 3 and sys.argv[1] == "--archive-digest" else None
@@ -852,7 +1175,8 @@ def main():
     words = [w.lower() for w in lines_of("site/embargo.txt")]
     skip = [p.rstrip("/") for p in lines_of("site/embargo-paths.txt")]
     # session names: whole words, case-insensitive (site/session-names.txt, one per line)
-    session = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(re.escape(w) for w in lines_of("site/session-names.txt"))
+    session_words = lines_of("site/session-names.txt")
+    session = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(re.escape(w) for w in session_words)
                          + r")(?![A-Za-z0-9_])", re.I)
     # the held configurations' names (site/held-names.txt: extended regular expressions, case-insensitive): none in a
     # file or a file name that would be exported
@@ -872,6 +1196,11 @@ def main():
     xcore_commits = set()   # commits named by a record of a two-core run (per_lib.xcore; XCORE_HOST)
     k_commits = {k: {} for k in KINDS}   # kind -> commit named by a record under its records -> (name, digest)
     k_files = {k: {} for k in KINDS}     # kind -> the same commit -> (file, its SHA-256), for an archived series
+    memoize()
+    scanner = Scanner([f for f in files if f], words, session_words, session, held_pats, held_re, gpl_h)
+    fast = None
+    if os.environ.get("VL_EXPORT_CACHE") and check_only and not digest_of:   # the fast check (above main())
+        fast = FastScan(os.environ["VL_EXPORT_CACHE"], scanner, gpl_h)
     for f in filter(None, files):
         if any(f == p or f.startswith(p + "/") for p in skip):
             left_out += 1
@@ -886,70 +1215,49 @@ def main():
         elif is_internal(f, lists):
             n_internal += 1
             continue
-        data = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{f}"], capture_output=True,
-                              check=True).stdout
-        try:
-            text = data.decode()
-        except UnicodeDecodeError:
-            text = None
-        if text is not None and f.endswith(".md"):
-            text = strip_embargo(text)
-            data = text.encode()
-        hay = (f + "\n" + (text or "")).lower()
-        hits = sorted({w for w in words if w in hay})
-        if hits:
-            bad.append((f, hits))
+        v = fast.value(f) if fast else scanner.scan(f)   # the file's own findings (fast_scan)
+        if v["hits"]:
+            bad.append((f, v["hits"]))
             continue
-        names = [(0, m.group(1)) for m in session.finditer(f)] + [
-            (i, m.group(1)) for i, line in enumerate((text or "").splitlines(), 1) for m in session.finditer(line)]
-        if names:
-            named += [(f, i, w) for i, w in names]
+        if v["names"]:
+            named += [(f, i, w) for i, w in v["names"]]
             continue
-        if held_re:
-            hh = [(0, m.group(0)) for m in held_re.finditer(f)] + [
-                (i, m.group(0)) for i, line in enumerate((text or "").splitlines(), 1) for m in held_re.finditer(line)]
-            if hh:
-                held_hits += [(f, i, w) for i, w in hh[:3]]
-                continue
+        if held_re and v["held"]:
+            held_hits += [(f, i, w) for i, w in v["held"]]
+            continue
         kept += 1
-        if text is not None:
-            if includes_gpl_header(f, text, gpl_h) and not gpl_marked(text):
+        if v["text"]:
+            if v["gpl_inc"] and not v["gpl_marked"]:
                 lic.append(f"{f}: includes a GPL-3.0-only header ({GPL_HEADERS}) without the line "
                            "SPDX-License-Identifier: GPL-3.0-only")
-            if gpl_marked(text):
+            if v["gpl_marked"]:
                 gpl_files.add(dest)
             if f == GPL_NOTES:
-                gpl_listed = gpl_named(text)
-        kind = next((k for k, v in KINDS.items() if f.startswith(v["records"]) and not f.startswith(v.get("not_records", ()))), None)
-        if text is not None and kind and f.endswith(".json"):
-            rec = json.loads(text)
-            c = rec.get("bench_commit") or "unknown"
-            digest = kind_digest(rec, kind)
-            k_commits[kind].setdefault(c[:12], []).append((f[len("records/"):], digest))
-            k_files[kind].setdefault(c[:12], []).append((f, hashlib.sha256(data).hexdigest()))
-        elif text is not None and f.startswith("records/") and f.endswith(".json"):
-            found = set()
-            for one, many in RECORD_COMMIT.findall(text):
-                found.update([one[:12]] if one else re.findall(r"[0-9a-f]{12,40}", many))
-            sha = re.search(r'"fw_sha256":\s*"([0-9a-f]{64})"', text)
-            if re.search(r'"xcore":\s*true', text):
-                xcore_commits.update(c[:12] for c in found)
-            name, sha = os.path.basename(f), sha.group(1) if sha else None
-            if f.startswith(V2_RECORDS):   # one record per board and configuration: named by its path, held by its images
-                name, sha = f[len("records/"):], v2_images_digest(json.loads(text))
-            for c in found:
-                rec_commits.setdefault(c[:12], []).append((name, sha))
-                rec_files.setdefault(c[:12], []).append((f, hashlib.sha256(data).hexdigest()))
+                gpl_listed = set(v["gpl_named"])
+            if "krec" in v:
+                kind, c12, digest, fsha = v["krec"]
+                k_commits[kind].setdefault(c12, []).append((f[len("records/"):], digest))
+                k_files[kind].setdefault(c12, []).append((f, fsha))
+            elif "rec" in v:   # a record under records/ of no kind (version 2: named by its path, held by its images)
+                r = v["rec"]
+                if r["xcore"]:
+                    xcore_commits.update(c[:12] for c in r["found"])
+                for c in r["found"]:
+                    rec_commits.setdefault(c[:12], []).append((r["name"], r["sha"]))
+                    rec_files.setdefault(c[:12], []).append((f, r["file_sha"]))
         exported.add(dest)
-        if text is not None and dest.endswith(".md"):
-            md[dest] = text
+        md_text = v["md"] if v["text"] and f.endswith(".md") else None   # the markdown as exported (embargo_strip)
+        if md_text is not None and dest.endswith(".md"):
+            md[dest] = md_text
         if out:
             dst = os.path.join(out, dest)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with open(dst, "wb") as fh:
-                fh.write(data)
+                fh.write(md_text.encode() if md_text is not None else scanner.bytes(f))
             mode = os.stat(os.path.join(ROOT, f)).st_mode if os.path.exists(os.path.join(ROOT, f)) else 0o644
             os.chmod(dst, mode & 0o777)
+    if fast:
+        fast.save()
     lic += [f"{f}: GPL-3.0-only, but not named in {GPL_NOTES}" for f in sorted(gpl_files - gpl_listed)]
     lic += [f"{f}: named in {GPL_NOTES}, but not exported with the line SPDX-License-Identifier: GPL-3.0-only"
             for f in sorted(gpl_listed - gpl_files)]

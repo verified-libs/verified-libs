@@ -1,0 +1,38 @@
+# wrap check results, machine-written by verify/wrap/results.py from set6-x86_64-plain.log
+library	configuration	cap	sweep	levels	crossings	starts	calls	bytes	verdict	set	arch	flags	image	commit	gate
+control	reference FIFO (capacity 15)	15	every slot position	4	12	152	4481985067	17180917775	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	wrap_mod	100	bands around the wraps	3	11	408	681639038	12884901889	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	mod_255 (level one)	255	bands around the wraps	2	10	1028	192446078	8589934593	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	mod_6 (level C-1)	6	bands around the wraps	3	11	48	8589934984	12884901889	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	mod_641 (level full)	641	bands around the wraps	4	12	2572	160262878	17179869185	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	cross_end	15	every slot position	0	0	1	52	62	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	one_free	15	every slot position	0	0	1	35	38	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	ow_twice (overwrites)	15	every slot position	0	0	1	105	122	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	vary_ref (capacity 15 to 20)	15	every slot position	4	12	152	4331330203	17180917775	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	vary_lose (capacity 15 to 20)	15	every slot position	0	0	1	48	50	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	Rust reference FIFO (capacity 15)	15	every slot position	4	12	152	4481984663	17180917775	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	Rust cross_end	15	every slot position	0	0	1	51	62	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+control	Rust one_free	15	every slot position	0	0	1	34	30	caught	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<u8, 2>	1	every slot position	1	3	68	8592033917	4296016009	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<u8, 3>	2	every slot position	2	6	48	11454645873	8590983170	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<u8, 128>	127	every slot position	4	12	790	742510321	17180917887	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<u8, 1000>	999	every slot position	4	12	6022	113665995	17180918759	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<u32, 3>	2	every slot position	2	6	48	11454645873	8590983170	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<u32, 128>	127	every slot position	4	12	790	742510321	17180917887	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<u32, 1000>	999	every slot position	4	12	6022	113665995	17180918759	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<a 12-byte struct, 3>	2	every slot position	2	6	48	11454645873	8590983170	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<a 12-byte struct, 128>	127	every slot position	4	12	790	742510321	17180917887	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<a 12-byte struct, 1000>	999	every slot position	4	12	6022	113665995	17180918759	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<a type that counts its objects, 3>	2	every slot position	2	6	48	11454645873	8590983170	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<a type that counts its objects, 128>	127	every slot position	4	12	790	742510321	17180917887	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+heapless	spsc::Queue<a type that counts its objects, 1000>	999	every slot position	4	12	6022	113665995	17180918759	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+bbqueue	Churrasco<2> (stream)	1	every slot position	1	3	68	8592033321	4296016009	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+bbqueue	Churrasco<3> (stream)	2	every slot position	2	6	48	11454645313	8590983170	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+bbqueue	Churrasco<127> (stream, the benchmark's)	126	every slot position	4	12	784	773758409	17180917886	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+bbqueue	Churrasco<128> (stream)	127	every slot position	4	12	790	742501793	17180917887	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+bbqueue	Churrasco<1000> (stream)	999	every slot position	4	12	6022	113601659	17180918759	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+embassy-sync	Pipe<CriticalSectionRawMutex, 1>	1	every slot position	1	3	68	8592033917	4296016009	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+embassy-sync	Pipe<CriticalSectionRawMutex, 2>	2	every slot position	2	6	48	11454645873	8590983170	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+embassy-sync	Pipe<CriticalSectionRawMutex, 127> (the benchmark's)	127	every slot position	4	12	790	742510321	17180917887	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+embassy-sync	Pipe<CriticalSectionRawMutex, 128>	128	every slot position	4	12	796	735845628	17180917888	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met
+embassy-sync	Pipe<CriticalSectionRawMutex, 1000>	1000	every slot position	4	12	6028	113327243	17180918760	pass	6	x86_64	-O2	localhost/verified-libs/toolchain:2026-11-29 (6f0b913435ef)	3243700	met

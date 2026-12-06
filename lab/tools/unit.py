@@ -3,6 +3,8 @@
 
 Usage: python3 -I lab/tools/unit.py hold UNIT --until DATE --pointer TEXT [--note TEXT] [--no-generators]
        python3 -I lab/tools/unit.py unhold UNIT [--note TEXT] [--contract-run FILE] [--no-generators]
+       python3 -I lab/tools/unit.py release FINDING [--maintainer-ok DATE]
+         (a finding from the findings register's held twin to its public file, after an unhold: release() below)
 UNIT is a unit of units/status.tsv (e.g. rb/ece-ringbuffer, timers/zephyr-k_timer, protobuf/roo_pb). It changes the
 working tree only; nothing is committed. What it does, in this order:
   1. units/status.tsv: the unit's line held (until, pointer to its finding: no finding words, the note) or shown;
@@ -198,8 +200,136 @@ def caps_move(configs, to_held):
                                                          "back to site/data/capabilities.json")
 
 
+REG_PUBLIC, REG_TWIN = "verify/findings/register.tsv", "lab/held/findings-register.tsv"
+RELEASE_BY_HAND = ["the finding page's status paragraph (verify/findings/<id>/README.md): released, the date and why "
+                   "(the date passed, or the maintainer's agreement)",
+                   "the comment lines left above the removed lines of site/embargo-paths.txt and site/embargo.txt",
+                   "a library held whole (no unit): its names in site/held-names.txt, its held paths",
+                   "the anchor line in lab/held/finding-anchors.tsv (kept while the defect is open upstream)",
+                   "the change-log entry; the overview on findings.html is generated from the register"]
+
+
+def register():
+    """lab/tools/findings-register.py as a module (its file name has a hyphen)"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("findings_register", os.path.join(ROOT, "lab/tools/findings-register.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def release(fid, rest):
+    """Move finding FID from the held twin of the findings register to its public file (the reviewer's design,
+    2026-12-05). Refuses, and changes nothing, unless the twin has the row, the public file does not, the row's
+    unit (if it has one) is shown in units/status.tsv, the embargo date has passed or --maintainer-ok DATE names the
+    maintainer's agreement, and the row's reported, channel, state, state_date and what are filled. Then: the row to
+    the public file with embargo_until '-'; a finding with a folder under verify/findings: its lines out of
+    site/embargo-paths.txt, its id into PUBLISH_FINDINGS (site/site.conf), its page cell set; the unit's embargoed
+    words out of site/embargo.txt and its embargo column '-'. The register's check and units.py check must pass
+    after it, or every file is put back as it was."""
+    import datetime
+    ok = None
+    while rest:
+        k = rest.pop(0)
+        if k == "--maintainer-ok" and rest:
+            ok = rest.pop(0)
+        else:
+            sys.exit(__doc__)
+    reg = register()
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    paths = [REG_TWIN, REG_PUBLIC, "site/embargo-paths.txt", "site/embargo.txt", "site/site.conf", "units/status.tsv"]
+    before = {p: open(os.path.join(ROOT, p), encoding="utf-8").read() for p in paths}
+    tl = before[REG_TWIN].split("\n")
+    i = next((n for n, ln in enumerate(tl) if not ln.startswith("#") and ln.split("\t")[0] == fid), None)
+    if i is None:
+        sys.exit(f"release: no finding {fid} in {REG_TWIN}")
+    if any(ln.split("\t")[0] == fid for ln in before[REG_PUBLIC].split("\n") if not ln.startswith("#")):
+        sys.exit(f"release: {fid} is in {REG_PUBLIC} already")
+    row = dict(zip(reg.COLS, tl[i].split("\t")))
+    unit = row["unit"]
+    st = None
+    if unit != "-":
+        st = next((ln.split("\t") for ln in before["units/status.tsv"].split("\n")
+                   if not ln.startswith("#") and ln.split("\t")[0] == unit), None)
+        if st is None:
+            sys.exit(f"release: {fid}: its unit {unit} is not in units/status.tsv")
+        if st[4] != "shown":
+            sys.exit(f"release: {fid}: its unit {unit} is '{st[4]}' in units/status.tsv: unhold it first "
+                     f"(lab/tools/unit.py unhold {unit})")
+    if ok is not None:
+        if not reg.DATE.match(ok) or ok > today:
+            sys.exit(f"release: --maintainer-ok {ok!r} is not a date up to today ({today})")
+    elif not reg.DATE.match(row["embargo_until"]) or row["embargo_until"] > today:
+        sys.exit(f"release: {fid}: its embargo runs until {row['embargo_until'] or '(empty)'}; before that only with "
+                 f"--maintainer-ok DATE (the maintainer's agreement)")
+    empty = [k for k in ("reported", "channel", "state", "state_date", "what") if row[k] in ("", "-")]
+    if empty:
+        sys.exit(f"release: {fid}: fill {', '.join(empty)} in {REG_TWIN} first")
+    folder = f"verify/findings/{fid}"
+    has_page = os.path.isfile(os.path.join(ROOT, folder, "README.md"))
+    try:
+        row["embargo_until"] = "-"
+        if has_page:
+            row["page"] = folder + "/README.md"
+        del tl[i]
+        open(os.path.join(ROOT, REG_TWIN), "w", encoding="utf-8").write("\n".join(tl))
+        pub = before[REG_PUBLIC]
+        pub = (pub if pub.endswith("\n") else pub + "\n") + "\t".join(row[k] for k in reg.COLS) + "\n"
+        open(os.path.join(ROOT, REG_PUBLIC), "w", encoding="utf-8").write(pub)
+        print(f"register: {fid} moved from {REG_TWIN} to {REG_PUBLIC}")
+        if has_page:
+            ep = before["site/embargo-paths.txt"].split("\n")
+            keep = [ln for ln in ep if not (ln.strip() == folder or ln.strip().startswith(folder + "/"))]
+            open(os.path.join(ROOT, "site/embargo-paths.txt"), "w", encoding="utf-8").write("\n".join(keep))
+            print(f"site/embargo-paths.txt: {len(ep) - len(keep)} lines of {folder} removed")
+            conf = before["site/site.conf"].split("\n")
+            for n, ln in enumerate(conf):
+                if ln.startswith("PUBLISH_FINDINGS="):
+                    fs = [f for f in ln.split("=", 1)[1].split(",") if f.strip()]
+                    conf[n] = "PUBLISH_FINDINGS=" + ",".join(fs + [fid])
+                    break
+            else:
+                raise SystemExit("release: no PUBLISH_FINDINGS line in site/site.conf")
+            open(os.path.join(ROOT, "site/site.conf"), "w", encoding="utf-8").write("\n".join(conf))
+            print(f"site/site.conf: {fid} added to PUBLISH_FINDINGS")
+        if st is not None and st[8] not in ("", "-"):
+            # a word another unit still owns stays (the Protocol Buffers units share theirs)
+            others = {w.strip().lower() for ln in before["units/status.tsv"].split("\n") if not ln.startswith("#")
+                      and len(ln.split("\t")) > 8 and ln.split("\t")[0] != unit for w in ln.split("\t")[8].split(";")}
+            words = {w.strip().lower() for w in st[8].split(";") if w.strip()} - others
+            el = before["site/embargo.txt"].split("\n")
+            keep = [ln for ln in el if ln.startswith("#") or ln.strip().lower() not in words]
+            open(os.path.join(ROOT, "site/embargo.txt"), "w", encoding="utf-8").write("\n".join(keep))
+            sl = before["units/status.tsv"].split("\n")
+            for n, ln in enumerate(sl):
+                f = ln.split("\t")
+                if not ln.startswith("#") and f[0] == unit:
+                    f[8] = "-"
+                    sl[n] = "\t".join(f)
+            open(os.path.join(ROOT, "units/status.tsv"), "w", encoding="utf-8").write("\n".join(sl))
+            print(f"site/embargo.txt: {len(el) - len(keep)} words of {unit} removed; its embargo column '-'")
+        bad = reg.check(ROOT)
+        if bad:
+            raise SystemExit("release: the register's check fails after the move:\n  " + "\n  ".join(bad))
+        r = subprocess.run([sys.executable, "-I", "lab/tools/units.py", "check"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit("release: units.py check fails after the move:\n" + (r.stdout + r.stderr)[-2000:])
+    except BaseException:
+        for p, text in before.items():
+            open(os.path.join(ROOT, p), "w", encoding="utf-8").write(text)
+        print("release: every file put back as it was", file=sys.stderr)
+        raise
+    print("findings register: ok; units.py check: ok")
+    print("left by hand:")
+    for n in RELEASE_BY_HAND:
+        print(f"  - {n}")
+    print("then: pre-flight (lab/tools/preflight.py), a commit, the full test")
+
+
 def main():
     a = sys.argv[1:]
+    if len(a) >= 2 and a[0] == "release":
+        return release(a[1], a[2:])
     if len(a) < 2 or a[0] not in ("hold", "unhold"):
         sys.exit(__doc__)
     what, unit, rest = a[0], a[1], a[2:]

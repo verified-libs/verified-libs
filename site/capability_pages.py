@@ -110,7 +110,7 @@ documentation's words, the file and line, and the records.</p>
 configuration. Every column is read for every configuration by one rule
 (<a href="method.html#capabilities">Method: capabilities</a>): "documented" counts a form the library ships, in this
 configuration or another one (another topology, class, type or build option); "tested" names the test here (the stress
-test, GenMC, the wrap check); "timed" means a benchmark row times it.</p>
+test, GenMC, <a href="wrap.html">the wrap check</a>); "timed" means a benchmark row times it.</p>
 <div class="tw"><table class="cmp capm"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>"""
 
 
@@ -164,7 +164,16 @@ def measured(l, boards):
     return out
 
 
-def library_page(name, confs, boards, repo, published=()):
+def wrap_line(name, wrap):
+    """The wrap check's line for a library (site/wrap_pages.py), with its link, or None."""
+    if not wrap or name not in wrap:
+        return None
+    import wrap_pages
+    return (f'<p><a href="wrap.html#{wrap_pages.slug(name)}">The wrap check</a>: '
+            f'{e(wrap_pages.line(wrap[name], name in wrap_pages.RUST))}</p>')
+
+
+def library_page(name, confs, boards, repo, published=(), wrap=None):
     l0 = confs[0]
     pin = ", ".join(sorted({((("v" if l["version"][0].isdigit() else "") + l["version"] + " ") if l.get("version") else "") + f"({l['commit']})" for l in confs}))
     body = [f"<h1>{e(name)}</h1>",
@@ -191,6 +200,9 @@ def library_page(name, confs, boards, repo, published=()):
     else:
         body.append("<p>Nothing more listed from its documentation.</p>")
     body.append("<h2>What we measured</h2>")
+    w = wrap_line(name, wrap)
+    if w:
+        body.append(w)
     for l in confs:
         m = measured(l, boards)
         body.append(f"<h3>{e(l['name'])}</h3>" + ("<ul>" + "".join(f"<li>{e(x)}</li>" for x in m) + "</ul>" if m else "<p>Nothing measured.</p>"))
@@ -209,7 +221,7 @@ def library_page(name, confs, boards, repo, published=()):
     return f"{name}: what it documents and what was tested", "".join(body), desc
 
 
-def pages(data, repo, published=()):
+def pages(data, repo, published=(), wrap=None):
     """{file name: (title, body, description)}: the matrix and one page per library."""
     libs = data["libs"]
     out = {"capabilities.html": ("Ring buffer libraries: what each documents, and what was tested", matrix(libs),
@@ -217,5 +229,5 @@ def pages(data, repo, published=()):
                                  "blocking calls, element types and zero-copy, as each library's documentation offers them "
                                  "and as far as they were tested here; no ranking.")}
     for name, confs in groups(libs):
-        out[slug(name)] = library_page(name, confs, data["boards"], repo, published)
+        out[slug(name)] = library_page(name, confs, data["boards"], repo, published, wrap)
     return out
