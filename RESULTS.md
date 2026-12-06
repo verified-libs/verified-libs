@@ -12,7 +12,7 @@ placement range are not told apart (the ranges are on the comparison page).
 Each part below opens with a click.
 
 <details id="speed-on-six-boards" markdown="1">
-<summary><strong>Speed on six boards</strong>: 36 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 35 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 
 Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
@@ -53,7 +53,6 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | micoring default, single-context (C) | v1.0.0 · `a6f91ee2` | 96 / 98 · 77.0 | 60 / 60 · 50.7 | 78 / 75 · 66.5 | 43 / 48 · 36.8 | 103 / 99 · 91.8 | 102 / 99 · 91.1 |
 | micoring SPSC mode (C) | v1.0.0 · `a6f91ee2` | 118 / 123 · 118.4 | 74 / 77 · 75.7 | 98 / 97 · 96.9 | 78 / 71 · 60.0 | 127 / 132 · 128.7 | 128 / 132 · 131.4 |
 | moodycamel ReaderWriterQueue (C++) | v1.0.7 · `8b217669` | 51 / 66 · 61.2 | 39 / 47 · 46.0 | 53 / 64 · 62.5 | 48 / 49 · 44.4 | 77 / 81 · 88.6 | 77 / 82 · 82.2 |
-| NuttX circbuf (C) | nuttx-13.1.0 · `2b5c0de5` | 142 / 127 · 3.0 | 108 / 96 · 2.5 | 123 / 110 · 2.8 | 91 / 87 · 2.7 | 229 / 223 · 11.8 | 231 / 218 · 11.9 |
 | polycratia spscring (C++) | `2cf940c7` | 19 / 24 · 8.6 | 19 / 22 · 8.4 | 24 / 28 · 9.6 | 32 / 29 · 5.1 | 39 / 46 · 11.8 | 39 / 49 · 11.9 |
 | pxq RingBuffer_PackedState (C++) ⚠ | 1.7.0 · `6cd6a76f` | 17 / 20 · 3.0 | 17 / 18 · 2.5 | 20 / 21 · 3.0 | 16 / 16 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
 | pxq Topology::None, single-context (C++) ⚠ | 1.7.0 · `6cd6a76f` | 25 / 21 · 3.0 | 20 / 19 · 2.5 | 19 / 20 · 3.0 | 18 / 18 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
@@ -389,8 +388,8 @@ on the G474, 13 on the H723, 8 on the SAM D20 and 42 on the Pico 2 (13 of
 them with the two sides on its two cores; this line said 15 until
 2026-11-22, a counting error). The sweep caught every mutant
 in every sweep run. Three runs at the fastest interrupt rate starved a
-slow library on the SAM D20 or the G0B1 (FreeRTOS stream buffer,
-embassy-sync Pipe, NuttX circbuf); such a run is reported and not counted
+slow library on the SAM D20 or the G0B1 (among them the FreeRTOS stream
+buffer and embassy-sync Pipe); such a run is reported and not counted
 for that library. The five hours did not reach the zero-copy entries of
 the rotation on the nRF5340, the G0B1 and the SAM D20, so the zero-copy
 API has stress runs at this commit on the G474, the H723 and the Pico 2
@@ -423,9 +422,9 @@ The second night on all six boards added three things to the stress test.
   random block runs in one direction. Two mutants cannot fail in the
   main→interrupt direction on one core; on the Pico 2's two cores they are
   caught in both.
-- **Wave 4**: NuttX circbuf, Arduino RingBufferN as shipped (its maintainers
+- **Wave 4**: Arduino RingBufferN as shipped (its maintainers
   call it not interrupt-safe; reported, not counted) and Arduino
-  SafeRingBufferN: <!-- v:wave4-total -->25<!-- /v --> libraries and variants in all.
+  SafeRingBufferN: <!-- v:wave4-total -->24<!-- /v --> libraries and variants in all.
 
 422 valid runs of 427: **no errors in any real library on any board**. The
 errors are where they are expected: the two variants their own projects call
@@ -485,13 +484,12 @@ library configurations' block numbers move by more than 5 %:
   buffer, embassy-sync Pipe, bbqueue) need about 155–310 there, because one
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
-- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->NuttX circbuf, Zephyr
+- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->Zephyr
   ring_buf, RT-Thread, DNedic lockfree, lwrb, the
   FreeRTOS stream buffer, Mbed CE, the Rust stream buffers<!-- /v -->) need 2.5–6
   cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
   M0+; the ones that copy element by element 6–130.
-- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, Zephyr ring_buf,
-  NuttX circbuf and bbqueue<!-- /v --> have such an API. Its cost is fixed per transfer,
+- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, Zephyr ring_buf and bbqueue<!-- /v --> have such an API. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The

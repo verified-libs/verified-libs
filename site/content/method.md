@@ -414,6 +414,9 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-05-not-shown"></span>**2026-12-05, Another library is not
+  shown at present.** Its rows are out of the tables and the counts. No
+  other number changes.
 - <span id="log-2026-12-05-wrap"></span>**2026-12-05, the wrap check.** Every
   configuration each shown ring-buffer library documents, driven on the lab
   host across its index and counter wraps at four fill levels, every byte
