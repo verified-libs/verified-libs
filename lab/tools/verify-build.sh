@@ -64,7 +64,7 @@ worst=0
 note() { [ "$1" -gt "$worst" ] && worst=$1; }
 
 verify_one() {
-    local rec=$1 base kind board mode commit img tree fwdir elf want got code
+    local rec=$1 base kind board mode commit img tree fwdir elf want got code runsh=run.sh
     base=$(basename "$rec" .json)
     case "$base" in
         *-rb-mp-stress-*) kind=mp ;;
@@ -165,7 +165,10 @@ verify_one() {
                 env+=(PER_LIB=1 UART_TTY=/dev/null
                       LIBS="$(jq -r '([.images.libs | keys[] | tonumber] - (.per_lib.not_run // [])) | sort | map(tostring) | join(",")' "$rec")")
                 [ "$lb" = 1 ] && env+=(LIBS_BUNDLE=1 CAMPAIGN_PART="$(jq -r '.per_lib.part // ""' "$rec")")
-                [ "$xc" = 1 ] && env+=(XCORE=1)
+                # a two-core record is made by the two-core copy of run.sh (run_xcore.sh, the reviewer's ruling of
+                # 2026-12-03: library 41 and XCORE=1 are in that copy alone, run.sh stays at 40 libraries); until
+                # 2026-12-06 this called run.sh, which stops at "LIBS: 41 is not a library index" (exit 3)
+                [ "$xc" = 1 ] && { env+=(XCORE=1); runsh=run_xcore.sh; }
             fi
             fwdir=firmware/nrf5340-rb-stress ;;
         mp)
@@ -190,10 +193,10 @@ verify_one() {
 
     # run.sh builds, then fails at its first probe-rs call (exit 97 from the stub).
     ( cd "$tree/$fwdir" && PATH="$STUB:$PATH" BOARD="$board" OPT="$opt" LTO="$lto" COMPILER="$comp" \
-        OUTDIR="$tree/out" env "${env[@]}" bash run.sh "$arg" ) > "$tree/verify.log" 2>&1
+        OUTDIR="$tree/out" env "${env[@]}" bash "$runsh" "$arg" ) > "$tree/verify.log" 2>&1
     code=$?
     if [ ! -f "$tree/$fwdir/$elf" ]; then
-        echo "$base: build failed (run.sh exit $code), log: $tree/verify.log"
+        echo "$base: build failed ($runsh exit $code), log: $tree/verify.log"
         return 2
     fi
     got=$(sha256sum "$tree/$fwdir/$elf" | cut -d' ' -f1)

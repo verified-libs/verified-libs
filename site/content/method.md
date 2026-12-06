@@ -414,6 +414,15 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-06-xcore-rebuild"></span>**2026-12-06, The rebuild
+  of the two-core records.** From 2026-12-04 until this change, the ten
+  stress records of pxq's two-core form on the Pico 2
+  (`records/stress/2026-12-03-two-core/`) could not be rebuilt by the
+  public instructions: `lab/tools/verify-build.sh` handed them to
+  `run.sh`, which stops at their library 41, instead of to the two-core
+  copy `run_xcore.sh` they were made with. It now uses `run_xcore.sh` for
+  them, and all ten rebuild, byte for byte, to the images they were
+  measured from. No number changes.
 - <span id="log-2026-12-05-not-shown"></span>**2026-12-05, Another library is not
   shown at present.** Its rows are out of the tables and the counts. No
   other number changes.

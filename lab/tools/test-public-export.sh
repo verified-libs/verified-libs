@@ -1231,6 +1231,22 @@ else echo "FAIL the ledger's files: $lo"; fails=$((fails + 1)); fi
                 head -n 12 <<<"$out" | sed 's/^/     /'; fails=$((fails + 1))
             fi
         fi
+        # a two-core record (the Pico 2's pxq CrossCore, per_lib.xcore: library 41 in its own image, built by the
+        # two-core copy run_xcore.sh) rebuilds from the exported tree as a reader would do it; until 2026-12-06
+        # verify-build.sh called run.sh for it, which stops at "LIBS: 41 is not a library index" (exit 3)
+        xrec=$(cd "$T/out-pb" && ls records/stress/*/rp2350-rb-stress-single-*.json 2>/dev/null \
+               | while read -r f; do [ "$(jq -r '.per_lib.xcore // false' "$f")" = true ] && echo "$f"; done | head -n 1)
+        if [ -z "$xrec" ]; then
+            echo "FAIL no two-core record of the Pico 2 in the export"; fails=$((fails + 1))
+        else
+            out=$(cd "$T/out-pb" && VL_REPO="$T/out-pb" VL_TREE=1 timeout 1800 bash lab/tools/verify-build.sh "$xrec" 2>&1); rc=$?
+            if [ "$rc" = 0 ] && grep -q ': MATCH ' <<<"$out"; then
+                echo "ok   a two-core record of the Pico 2 (per_lib.xcore, run_xcore.sh) rebuilds from the exported tree: MATCH"
+            else
+                echo "FAIL a two-core record of the Pico 2 from the exported tree ($xrec): rc $rc"
+                head -n 12 <<<"$out" | sed 's/^/     /'; fails=$((fails + 1))
+            fi
+        fi
     fi
 else
     echo "FAIL the export of the tree was refused (held configurations case)"; fails=$((fails + 1))
