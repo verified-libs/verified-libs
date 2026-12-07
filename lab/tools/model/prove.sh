@@ -34,7 +34,8 @@ cd "$W/tree" || exit 2
 worst=0
 for series in "$@"; do
     s=${script[$series]}
-    recs=$(find "records/$series" -name '*.json' | sort)
+    # records only: a file with an image checksum (a ledger file under records/ is not one)
+    recs=$(find "records/$series" -name '*.json' | sort | while read -r f; do python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if any(k in d for k in ('image_sha256','images_sha256','images','rows')) else 1)" "$f" && echo "$f"; done)
     for g in $(for r in $recs; do dirname "$(dirname "$r")"; done | sort -u); do
         mine=$(for r in $recs; do [ "$(dirname "$(dirname "$r")")" = "$g" ] && echo "$r"; done)
         log="$W/verify-${g//\//_}.log"
