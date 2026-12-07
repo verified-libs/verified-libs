@@ -227,7 +227,7 @@
 002610	        f'-DCMSIS_device_header="{dev}.h"',
 002620	    ]
 002630	    # the flags of the version 2 benchmark (firmware/nrf5340-rb-bench/Makefile COMMONF)
-002640	    common = board.arch.split() + [OPT, "-g", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
+002640	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 002650	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections"] + inc
 002660	    cflags = common + ["-ffreestanding", "-std=c11"]
 002670	    # C++ without -ffreestanding, as the bench builds its C++ adapters
