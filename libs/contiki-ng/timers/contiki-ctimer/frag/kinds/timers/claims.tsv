@@ -1,0 +1,6 @@
+000410	adapter_contiki	C2	timer_expired: (clock_time() - start) >= interval; ctimer "calls a specified C function when a ctimer expires"	os/sys/ctimer.h:49-50 at 4ccd1a3	judged
+000420	adapter_contiki	C2a	no bound on how late stated	os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)	observed
+000430	adapter_contiki	C3	nothing stated (etimer_process posts expired timers in its list's order, the last set first: os/sys/etimer.c:170-171)	os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)	observed
+000440	adapter_contiki	stop's answer	ctimer_stop returns nothing	os/sys/ctimer.h at 4ccd1a3	not applicable (no answer)
+000450	adapter_contiki	S1	the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts"	os/sys/etimer.h:221-230 at 4ccd1a3	not applicable
+000460	adapter_contiki	S2	"It is not safe to manipulate callback timers within an interrupt context"	os/sys/ctimer.h:52 at 4ccd1a3	outside its documentation
