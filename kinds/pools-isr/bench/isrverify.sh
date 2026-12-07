@@ -20,9 +20,12 @@
 # copied from VL_LIBS_FROM and checked out again; a library with changed
 # files is refused). Per record, its one image is compared:
 #   - the bytes in flash (image_sha256) decide;
-#   - the address of the image, the boot stub, the bundle (its number and
-#     checksum: every image of the board, as it was on the board), the
-#     toolchain and the libraries' pins must be the record's too;
+#   - the address of the image, the boot stub and the toolchain must be the
+#     record's too, and every pin this tree builds with must be one of the
+#     record's (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh);
+#   - the bundle (its number and checksum: every image of the board, as it
+#     was on the board, other libraries' too) and the record's pins that are
+#     not in this tree are reported if they differ, not deciding;
 #   - the ELF file (fw_sha256) is reported if it differs: its debug
 #     information can change without a changed byte in flash.
 # Environment:
@@ -90,6 +93,9 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     rm -rf "${kind:?}/build"   # a tree without history may carry a build: never compare with that, only with this one
     libs=$tree/libs
     if [ -n "${VL_LIBS_FROM:-}" ] && [ -d "$VL_LIBS_FROM" ]; then cp -a "$VL_LIBS_FROM" "$libs"; fi
+    # tools-v1.1: a copied library that this tree does not pin is taken out, so the build reads pinned libraries only
+    # (a record's own pin missing from the tree stops its check: the build cannot find its library)
+    for d in "$libs"/*/; do [ -d "$d" ] || continue; n=$(basename "$d"); grep -qE "^$n[[:space:]]" "$tree/kinds/pools/libs.lock" || rm -rf "${d:?}"; done
     # fetch.sh checks out every pinned commit; a copied library with changed files is refused here
     dirty=""
     if LIBS=$libs bash "$tree/kinds/pools/fetch.sh" > "$tree/libs.txt" 2>&1; then
@@ -126,16 +132,22 @@ else:
         elif im["image_sha256"] != rec["image_sha256"]:
             bad.append(f"flash bytes differ (record {rec['image_sha256'][:16]}, rebuilt {im['image_sha256'][:16]})")
         elif im["sha256"] != rec.get("fw_sha256"):
-            note = "; ELF file differs (flash bytes the same)"
+            note += "; ELF file differs (flash bytes the same)"
     if man.get("bundle") != rec["bundle"] or man["bundle_sha256"] != rec["bundle_sha256"]:
-        bad.append(f"the bundle differs (record {rec['bundle']} {rec['bundle_sha256'][:16]}, "
-                   f"rebuilt {man.get('bundle')} {man['bundle_sha256'][:16]})")
+        # reported, not deciding (tools-v1.1): the bundle is every image of the board, other libraries' too
+        note += (f"; the bundle differs (record {rec['bundle']} {rec['bundle_sha256'][:16]}, "
+                 f"rebuilt {man.get('bundle')} {man['bundle_sha256'][:16]}), reported")
     if man["boot_image_sha256"] != rec["boot_image_sha256"]:
         bad.append("the boot stub differs")
 if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
-if bj["libs_pinned"] != rec["libs_pinned"]:
-    bad.append("the libraries' pins are not the record's")
+# the pins (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh): every pin this tree built with must be one
+# of the record's, same commit; the record's other pins (other libraries of its bundle) are reported, not deciding
+have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
+if have - want:
+    bad.append(f"pins of this tree that are not the record's: {', '.join(sorted(have - want)[:4])}")
+elif want - have:
+    note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
 if bad:
     print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
