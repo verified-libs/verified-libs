@@ -1,0 +1,6 @@
+000470	adapter_embassy	C2	next_expiration wakes the timers whose time is at or before now (timer.at <= now)	embassy-time-queue-utils/src/queue_generic.rs:90 at 58979ca	judged
+000480	adapter_embassy	C2a	next_expiration "Dequeues expired timers and returns the next alarm time"; no bound on how late	embassy-time-queue-utils/src/queue_generic.rs:83 at 58979ca	observed
+000490	adapter_embassy	C3	nothing stated (expired timers are woken in the order of the queue's vector, with swap_remove)	embassy-time-queue-utils/src/queue_generic.rs at 58979ca (no statement)	observed
+000500	adapter_embassy	stop's answer	no stop: the queue has no way to remove a waker; C4 does not apply	embassy-time-queue-utils/src/queue_generic.rs at 58979ca	not applicable (no stop)
+000510	adapter_embassy	S1	the driver's queue "protected by an appropriate mutex (e.g. critical_section::Mutex)"; schedule_wake and the alarm in it	embassy-time-driver/src/lib.rs:42-85 at 58979ca	within its documentation
+000520	adapter_embassy	S2	nothing about calling schedule_wake from an interrupt	embassy-time-driver/src/lib.rs at 58979ca (no statement)	outside its documentation
