@@ -2,7 +2,8 @@
 # check-lib.sh REPO BRANCH [BRANCH...]: check a library branch alone (LAYOUT.md, gate 3).
 #   A clean clone of REPO's BRANCH only (with the other BRANCHes it needs, e.g. a held helper, fetched beside it); its
 #   tree put together (join.py: the tools in the branch, its libs/ and theirs); each of BRANCH's records rebuilt from
-#   that tree (VL_TREE=1) by its series' verify script and compared as that script does.
+#   that tree (VL_TREE=1) by its series' verify script and compared as that script does; then readinv.py on those
+#   builds (no image reads another library's file: a cross read or an unplaced read fails the check).
 # Output, in WORK (default a new directory under ${TMPDIR:-/tmp}): verify-*.log, results.tsv (record, MATCH|DIFFERS|
 #   not checked, the verify line), and one summary line on stdout. Exit 0 when every record with an image checksum
 #   is MATCH, 1 when one is not, 2 when the check could not run.
@@ -61,7 +62,7 @@ for g in $groups; do
         *) from=${VL_LIBS_FROM:-} ;;
     esac
     [ -d "$from" ] || from=""
-    VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
+    VL_KEEP=1 VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
     for r in $mine; do
         name="$(basename "$(dirname "$r")")/$(basename "$r" .json)"
         line=$(grep -m1 -E "^(\S*/)?$name: (MATCH|DIFFERS)" "$log" || true)
@@ -72,7 +73,17 @@ for g in $groups; do
         esac
     done
 done
+# ownership by reads on this check's own builds (the owner, 2026-12-07: a library's roll is the test of the tools for
+# it): no image of the branch reads another library's file; a cross read or a read no part owns fails the check
+own=("tools=$W/parts/tools" "$br=$W/parts/branch"); for x in "$@"; do own+=("$x=$W/parts/x-${x//\//_}"); done
+kept=$(grep -h -o -E '(kept: |build kept in )\S+' "$W"/verify-*.log 2>/dev/null | awk '{print $NF}' | sort -u)
+if [ -n "$kept" ]; then
+    python3 -I -B "$W/parts/tools/lab/tools/model/readinv.py" $kept -- "${own[@]}" > "$W/readinv.txt" 2>&1 || worst=1
+    [ "${CHECK_KEEP:-0}" = 1 ] || for k in $kept; do rm -rf "${k:?}"; done
+else
+    echo "readinv: no build kept" > "$W/readinv.txt"
+fi
 m=$(grep -c $'\tMATCH\t' "$W/results.tsv"); k=$(grep -c $'\tnot checked\tno image checksum' "$W/results.tsv")
-echo "check $br: $m of $((n - k)) MATCH ($k without an image checksum), wall $((SECONDS - t0)) s (work $W)" >> "$W/summary.txt"
+echo "check $br: $m of $((n - k)) MATCH ($k without an image checksum); $(tail -n 1 "$W/readinv.txt"); wall $((SECONDS - t0)) s (work $W)" >> "$W/summary.txt"
 cat "$W/summary.txt"
 exit $worst
