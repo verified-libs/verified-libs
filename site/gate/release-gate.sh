@@ -21,7 +21,8 @@
 # history.py: what pushing the branches publishes beyond the tree; --public REV, default d88de5b, what is public
 # already), word-grep (publish.sh's grep of the embargoed words and held names, no allow rows), lists (site/gate/
 # lists.py: the old pre-flight's 1b, no rule list weakened since --lists-base REV, default bbfebf3, unless
-# lab/held/lists-reviewed.tsv has it). A step whose input is missing fails.
+# lab/held/lists-reviewed.tsv has it), repeat (the tools tag's message holds test_ground.sh's pass line: the repeat by
+# the ledger from a public clone; no build). A step whose input is missing fails.
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
 # Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
 set -u
@@ -149,6 +150,17 @@ licence() {   # the header list is held (the held helper branch), never in a rel
 branch_history() {
     [ -n "$REPO" ] && [ -n "$HELD" ] || { echo "no --repo/--held-branches: the branches' history was not checked"; return 2; }
     python3 -I site/gate/history.py "$REPO" "$LAB" "$HELD" --public "$PUBLIC" ${COMMIT:+--tip "$COMMIT"}; }
+repeat_case() {   # the repeat case (a public clone, a record whose measured-with commit is not in it): the tools tag's
+    # own run of lab/tools/model/test_ground.sh, read from the tag's message, all its cases passed; no build here (the
+    # reviewer's ruling, 2026-12-07: nothing test_ground reads changes between the tag and the release)
+    [ -n "$REPO" ] || { echo "no --repo: the tools tag's message cannot be read"; return 2; }
+    local tag c
+    read -r tag c < <(awk '$1=="tools"{print $2, $3}' RELEASE)
+    [ "$(git -C "$REPO" rev-parse "$tag^{commit}" 2>/dev/null | cut -c1-${#c})" = "$c" ] || { echo "$tag is not $c"; return 1; }
+    [ "$(git -C "$REPO" cat-file -t "$tag" 2>/dev/null)" = tag ] || { echo "$tag is not an annotated tag"; return 1; }
+    local line; line=$(git -C "$REPO" tag -l --format='%(contents)' "$tag" | grep -E ': ok: test_ground: ([0-9]+) of \1 ')
+    [ -n "$line" ] || { echo "$tag's message has no passing test_ground line"; return 1; }
+    echo "$tag: $line"; }
 lists() {
     [ -n "$REPO" ] || { echo "no --repo: the rule lists were not compared with $LISTS_BASE's"; return 2; }
     python3 -I site/gate/lists.py "$REPO" "$LISTS_BASE" "$LAB" "$LAB/lab/held/lists-reviewed.tsv"; }
@@ -158,6 +170,7 @@ site_tests() { local t; for t in site/test_*.py; do echo "== $t"; python3 -I "$t
 echo "release gate of $TREE ($(date -u +%FT%TZ))"
 step release-file release_file
 step lists lists
+step repeat repeat_case
 if [ $LEDGERS = 1 ]; then step ledgers ledgers; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
 if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
 else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi
