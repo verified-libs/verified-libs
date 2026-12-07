@@ -7,7 +7,9 @@
 #   - a branch PUSHABLE (lab/model/pushable.txt) does not name is refused (exit 3): held material is never released;
 #   - join.py puts the tree together; each unit's ledger.tsv goes to records/ledger/libs/<lib>/<kind>/<unit>.tsv;
 #   - OUT/tree/RELEASE names what went in: "tools <tag> <commit>", "site <commit>", "archive <name> <commit>",
-#     "lib <branch> <commit> <tools tag it passed on>";
+#     "lib <lib> <commit> <tools tag it passed on>" (<lib>: the name under libs/);
+#   - each released library's own files that are not tree files (libs/<lib>/<kind>/<unit>/unit.tsv, page/, ledger.tsv)
+#     are copied to the tree's libs/<lib>/ as they are: the pages read them;
 #   - the commit: git commit-tree of OUT/tree with every one of those commits and BRANCH_REF's last release as
 #     parents; BRANCH_REF (e.g. refs/heads/release) is set to it. The output lock is the release gate's (site), not here.
 set -u
@@ -44,9 +46,14 @@ for b in "${libs[@]}"; do
     d=$(g describe --tags --abbrev=0 --match 'tools-v*' "$ref")
     x "${b//\//_}" "$ref" libs; dirs+=("$out/parts/${b//\//_}"); parents+=(-p "$ref")
     manifest="$manifest
-lib $b ${ref:0:12} $d"; n=$((n+1))
+lib $(g ls-tree --name-only "$ref" libs/ | sed 's|^libs/||' | head -n 1) ${ref:0:12} $d"; n=$((n+1))
 done
 python3 -I -B "$out/parts/tools/lab/tools/model/join.py" "$out/tree" "${dirs[@]}" > "$out/join.log" || { echo "release: join failed"; exit 2; }
+# the libraries' own files under libs/ (not files/ or frag/, which join.py put at their tree paths)
+for p in "$out"/parts/lib_*; do
+    (cd "$p" && find libs -type f ! -path '*/files/*' ! -path '*/frag/*') | while read -r f; do
+        mkdir -p "$out/tree/$(dirname "$f")"; cp "$p/$f" "$out/tree/$f"; done
+done
 for led in $(cd "$out/parts" && find . -path '*/libs/*/ledger.tsv' | sed 's|^\./||'); do
     rel=${led#*/libs/}; dst="$out/tree/records/ledger/libs/${rel%/ledger.tsv}.tsv"
     mkdir -p "$(dirname "$dst")"; cp "$out/parts/$led" "$dst"
