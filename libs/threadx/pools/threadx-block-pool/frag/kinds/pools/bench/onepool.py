@@ -1,0 +1,8 @@
+000560	    "adapter_threadx.c",
+000570	    "tx_kernel_stubs.c",
+000780	    f"{LIBS}/threadx/common/src/tx_block_allocate.c",
+000790	    f"{LIBS}/threadx/common/src/tx_block_release.c",
+000800	    f"{LIBS}/threadx/common/src/tx_block_pool_create.c",
+000810	    f"{LIBS}/threadx/common/src/tx_block_pool_delete.c",
+002430	        f"-I{LIBS}/threadx/common/inc",
+002440	        f"-I{LIBS}/threadx/ports/{txp}/gnu/inc",
