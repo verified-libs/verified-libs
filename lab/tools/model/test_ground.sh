@@ -29,6 +29,11 @@ case_() {   # NAME EXPECTED_RC GREP... -- CMD...
     for p in "${pats[@]}"; do grep -qE -- "$p" <<<"$out" || good=0; done
     if [ $good = 1 ]; then ok=$((ok+1)); echo "ok   $name"; else echo "FAIL $name (rc $rc)"; tail -n 8 <<<"$out" | sed 's/^/     /'; fi
 }
+# the libraries' copies a series' script may take, as prove.sh and check-lib.sh give them (no download)
+from() { local f; case $1 in crc) f=${VL_CRC_LIBS_FROM:-} ;; pools|pools-isr) f=${VL_POOLS_LIBS_FROM:-} ;;
+    timers|timers-isr) f=${VL_TIMERS_LIBS_FROM:-} ;; protobuf) f=${VL_PROTOBUF_LIBS_FROM:-} ;; *) f=${VL_LIBS_FROM:-} ;; esac
+    [ -d "$f" ] && echo "VL_LIBS_FROM=$f VL_TIMERS_LIBS_FROM=$f VL_PROTOBUF_LIBS_FROM=$f" || echo "-u VL_LIBS_FROM"; }
+unset WORK   # check-lib.sh's work directory: its own, new one
 declare -A S=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc/bench/crcverify.sh
   [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
   [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
@@ -39,20 +44,20 @@ for s in bench-v2 crc pools pools-isr timers-isr timers protobuf; do
         'index($1, s) == 1 && $6 == "MATCH" && (p != "protobuf" || $5 != t) {print $1; exit}')
     [ -n "$r" ] || { n=$((n+1)); echo "FAIL $s: no record with a ledger line"; continue; }
     g="ground: ledger: MATCH at"; [ "$s" = protobuf ] && g="ground: proof of $tag: MATCH for this record; the library stands on"
-    case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE VL_REPO="$T/rel" bash "$T/rel/${S[$s]}" "$T/rel/$r"
+    case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE $(from "$s") VL_REPO="$T/rel" bash "$T/rel/${S[$s]}" "$T/rel/$r"
 done
 # 8: a library branch's clone, these tools merged in (as roll.sh does), a record by its path under libs/
 git clone -q --single-branch --branch "$lib" "$repo" "$T/lib" && git -C "$T/lib" fetch -q "$H" HEAD --tags \
   && git -C "$T/lib" -c user.name=t -c user.email=t@t merge -q --no-edit FETCH_HEAD >/dev/null
 r=$(cd "$T/lib" && find libs -path '*/files/records/crc/*' -name '*.json' | sort | head -1)
-case_ "library clone: $r" 0 "joined into" "ground: ledger: MATCH at" ": MATCH " -- env -u VL_TREE -u VL_REPO bash -c "cd '$T/lib' && bash kinds/crc/bench/crcverify.sh '$r'"
+case_ "library clone: $r" 0 "joined into" "ground: ledger: MATCH at" ": MATCH " -- env -u VL_TREE -u VL_REPO $(from crc) bash -c "cd '$T/lib' && bash kinds/crc/bench/crcverify.sh '$r'"
 # 11 (before 9 changes the tree): tools with no proof file (from tools-v1.3 a tag rests on static checks and tests): a
 # record of a library on an older tag gets its ledger ground, this tree is tried (MATCH), and the printed command, the
 # library's own check at its commit, works there (run in a clone of REPO)
 r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v t="$tag" '$6 == "MATCH" && $5 != t {print $1; exit}')
 sed -i 's/^tools [^ ]* /tools tools-v0.0-test /' "$T/rel/RELEASE"
 case_ "no proof file: $r" 0 "ground: ledger: MATCH at [0-9a-f]+ \(tools-v[0-9.]+\); this tree's tools are tools-v0.0-test, which the library has not taken" ": MATCH " \
-    -- env -u VL_TREE VL_REPO="$T/rel" bash "$T/rel/kinds/protobuf/bench/protoverify.sh" "$T/rel/$r"
+    -- env -u VL_TREE $(from protobuf) VL_REPO="$T/rel" bash "$T/rel/kinds/protobuf/bench/protoverify.sh" "$T/rel/$r"
 cmd=$(cd "$T/rel" && python3 -I lab/tools/ground.py check . "$r" | grep -o 'git -C .*')
 git clone -q --no-checkout "$repo" "$T/repo" && mkdir -p "$T/work"
 cmd=${cmd//<a clone of the repository>/$T/repo}
