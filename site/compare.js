@@ -29,7 +29,8 @@
   // The readings of what a configuration's documentation offers (site/data/capabilities.json, method.html#capabilities):
   // a form in another configuration is named as such, never as a plain "no".
   function otherConf(r) {
-    return "another configuration (" + r.config + ")" + (r.row ? ", a row of its own" : r.modes ? ", in the producer/consumer modes" : "");
+    return "another configuration (" + r.config + ")" + (r.row ? ", a row of its own" : r.modes ? ", in the producer/consumer modes" :
+      r.form ? ", timed as a configuration of its own: choose two cores above" : "");
   }
   function twoCoresCell(l, sm) {
     var r = (l.capabilities || {}).two_cores || {}, tc, res = r.result;
@@ -38,7 +39,7 @@
         res.runs + " runs" : "0 errors in " + res.runs + " runs") : (r.row ? "" : ", not measured")), "mute");
       if (res) {
         var rl = el("div", null, "sub"), ra = el("a", res.records);
-        ra.href = REPO + "/" + res.records; rl.appendChild(document.createTextNode("speed not measured; records: "));
+        ra.href = REPO + "/" + res.records; rl.appendChild(document.createTextNode((r.form ? "the stress test's" : "speed not measured;") + " records: "));
         rl.appendChild(ra); if (res.note) rl.appendChild(document.createTextNode(" [" + res.note + "]")); tc.appendChild(rl);
       }
       if (r.quote) tc.appendChild(el("div", "its documentation: " + r.quote, "sub"));
@@ -122,12 +123,19 @@
   // (null where the mode does not exist on the board's core), otherwise the SPSC ones.
   function mpMode() { return st.topo && st.topo !== "SPSC" ? st.topo : ""; }
   // The one-core contract check of the chosen producer/consumer mode (verify/contract).
-  function contractOf(l) { return l.contract ? l.contract[mpMode() || "SPSC"] : null; }
+  function contractOf(l) {
+    if (formOf(l)) return l.two_cores_form.contract || null;
+    return l.contract ? l.contract[mpMode() || "SPSC"] : null;
+  }
+  // A library whose form for two cores is a configuration of its own, timed (libs.json two_cores_form): in the view
+  // of two cores its row shows that form's numbers.
+  function formOf(l) { return st.cores === "2" && !mpMode() && !l.two_cores_documented && l.two_cores_form ? l.two_cores_form : null; }
   function two() {
     return D.boards.some(function (b) { return b.id === st.board && !!b.bench2; });
   }
   function speedOf(l) {
     var mode = mpMode(), key = two() ? "speed2" : "speed";
+    if (formOf(l)) return (formOf(l)[key] || {})[st.board] || null;
     if (!mode) return (l[key] || {})[st.board] || null;
     if (!l.mp || l.mp.modes.indexOf(mode) < 0) return null;
     return ((l.mp[key] || {})[st.board] || {})[mode] || null;
@@ -136,6 +144,7 @@
   // Flash and RAM the configuration adds on the chosen board (of the chosen mode), or null.
   function sizeOf(l) {
     var mode = mpMode();
+    if (formOf(l)) return (formOf(l).size || {})[st.board] || null;
     if (!mode) return (l.size || {})[st.board] || null;
     if (!l.mp || !l.mp.size || l.mp.modes.indexOf(mode) < 0) return null;
     return (l.mp.size[st.board] || {})[mode] || null;
@@ -159,7 +168,7 @@
       if (st.f.zc && (mpMode() ? !s.dma_w : !l.zero_copy)) return false;   // zero-copy is not timed in the MP modes
       if (st.topo === "SPSC" || !st.topo) {
         if (st.topo && l.single_context) return false;
-        if (st.cores === "2" && !l.two_cores_documented) return false;
+        if (st.cores === "2" && !l.two_cores_documented && !l.two_cores_form) return false;
       } else {
         if (!l.mp || l.mp.modes.indexOf(st.topo) < 0) return false;
         if (st.cores === "2" && l.mp.cores < 2) return false;
@@ -257,6 +266,9 @@
       if (l.unsafe_by_own_docs) name.appendChild(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
       if (l.no_concurrency_claim) name.appendChild(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
       if (l.single_context) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
+      if (formOf(l)) name.appendChild(el("div", "two cores: its form " + l.two_cores_form.config +
+        ", a configuration of its own; the speeds shown are that form's", "tag"));
+      if (l.not_available && l.not_available[st.board]) name.appendChild(el("div", l.not_available[st.board], "tag"));
       // What the library documents beyond this row goes in a closed fold ("more"), so the name stays short; the
       // version, the owner's mark and the lines on this row's own numbers stay visible. A chosen producer/consumer
       // mode's line stays visible too: it says what the speeds shown are.
@@ -302,8 +314,9 @@
       var zc = el("td", r.z ? num(r.z.flash) + " / " + num(r.z.ram) : "–", "n");
       if (r.z && r.z.heap) zc.appendChild(el("div", "+ heap", "sub"));
       tr.appendChild(zc);
-      var sb = l.stress[st.board], sc;
-      if (!sb) sc = el("td", "not tested", "mute");
+      var sb = l.stress[st.board], sc, nic = l.no_interrupt_checks;
+      if (nic) { sc = el("td", "not applicable", "mute"); sc.appendChild(el("div", nic.why + " (" + nic.where + ")", "sub")); }
+      else if (!sb) sc = el("td", "not tested", "mute");
       else if (l.no_concurrency_claim) sc = el("td", "observed: " + (sb.errors ? num(sb.errors) + " errors in " +
         sb.runs_with_errors + " of " + sb.runs + " runs" : "0 errors in " + sb.runs + " runs"), "mute");
       else if (sb.errors) sc = el("td", num(sb.errors) + " in " + sb.runs_with_errors + " of " + sb.runs + " runs", "bad");
@@ -335,7 +348,8 @@
         cc.appendChild(el("div", num(ct.trials) + " trials", "sub"));
         var rc = mpMode() === "MPSC" && l.contract["MPSC reserve/commit"];
         if (rc) cc.appendChild(el("div", "reserve/commit: " + rc.verdict + ", " + num(rc.trials) + " trials", "sub"));
-      } else cc = el("td", l.single_context ? "not claimed" : "–", "mute");
+      } else if (l.no_interrupt_checks) cc = el("td", "not applicable: its lock is not for an interrupt", "mute");
+      else cc = el("td", l.single_context ? "not claimed" : "–", "mute");
       tr.appendChild(cc);
       tb.appendChild(tr);
     });
@@ -344,7 +358,7 @@
     var want = st.cores === "2" ? "two_cores" : (st.topo && st.topo !== "SPSC") ? "several" : null, seen = {}, other = [];
     if (want) D.libs.forEach(function (l) {
       var r = (l.capabilities || {})[want] || {}, k;
-      if (r.value !== "another configuration" || r.row || r.modes) return;
+      if (r.value !== "another configuration" || r.row || r.modes || (r.form && want === "two_cores")) return;
       k = (l.library || l.name) + " (" + r.config + ")";
       if (!seen[k]) { seen[k] = 1; other.push(k); }
     });

@@ -87,7 +87,7 @@ def table():
     TABLE_ROWS.clear()
     data = json.load(open(os.path.join(HERE, "data/libs.json")))
     ver = versions()
-    own = {l["record_name"] for l in data["libs"] if l.get("own")}
+    own = {l["record_name"] for l in data["libs"] if l.get("own")} | {n for n, m in META.items() if isinstance(m, dict) and m.get("own")}
     rows, commits, method = {}, set(), {}
     for bid in ORDER:
         d = os.path.join(ROOT, "records/bench-v2", gen_libdata.FW[bid])

@@ -150,7 +150,13 @@ case_() {
     local name=$1 file=$2 crc=$3 rb=$4 pools=$5 isr=${6:-$5} tim=${7:-no} cost=${8:-${7:-no}} pb=${9:-no} out rc got_pb=no got_crc=no got_rb=no got_pools=no got_isr=no got_tim=no got_cost=no
     git reset -q --hard "$base"
     if [ -n "$file" ]; then
-        printf '\n/* test change */\n' >> "$file"
+        # FILE, or "CMD:<command>" (bash -c; it adds a new file itself): a line appended to FILE is the change. A
+        # line appended to a list file of lab/tools/append-safe.txt is carried forward (B2), so a case that wants
+        # such a file's change to stop the kind puts the line in instead (CMD:sed -i '1a ...')
+        case "$file" in
+            CMD:*) bash -c "${file#CMD:}" ;;
+            *) printf '\n/* test change */\n' >> "$file" ;;
+        esac
         git commit -q -am "test: $name"
     fi
     out=$(pe_check); rc=$?
@@ -274,7 +280,7 @@ case_ "a version 2 program the kinds import"           firmware/nrf5340-rb-bench
 case_ "pools: the reference (kinds/pools/adapter_ref.c)" kinds/pools/adapter_ref.c                 no  no  yes
 case_ "pools: the bench program (bench/main.c)"        kinds/pools/bench/main.c                    no  no  yes
 case_ "pools: the runner (bench/run-pools.py)"         kinds/pools/bench/run-pools.py              no  no  yes yes yes yes yes
-case_ "pools: the slots (slots.txt)"                   kinds/pools/slots.txt                       no  no  yes
+case_ "pools: the slots (slots.txt, a line put in)"     "CMD:sed -i '1a /* test change */' kinds/pools/slots.txt" no  no  yes
 case_ "pools: the host test (test_pool.c)"             kinds/pools/test_pool.c                     no  no  no
 case_ "pools: a proof (kinds/pools/proof/)"            "$(git ls-files kinds/pools/proof | grep -m1 '\.c$')" no no no
 case_ "pools: a host-only shim (shims/host/)"          kinds/pools/shims/host/ARMCM_host.h         no  no  no
@@ -293,7 +299,7 @@ case_ "timers: the harness (bench/main.c)"             kinds/timers/bench/main.c
 case_ "timers: the classes built in (contract.c)"      kinds/timers/contract.c                     no  no  no  no  yes
 case_ "timers: the Rust library (rust/src/lib.rs)"     kinds/timers/rust/src/lib.rs                no  no  no  no  yes
 case_ "timers: the runner (bench/run-timers.py)"       kinds/timers/bench/run-timers.py            no  no  no  no  yes
-case_ "timers: the pins (libs.lock)"                   kinds/timers/libs.lock                      no  no  no  no  yes
+case_ "timers: the pins (libs.lock, a line put in)"     "CMD:sed -i '1a /* test change */' kinds/timers/libs.lock" no  no  no  no  yes
 case_ "timers: the host test (test_timers.c)"          kinds/timers/test_timers.c                  no  no  no  no  no
 case_ "timers: the claims file (claims.tsv)"           kinds/timers/claims.tsv                     no  no  no  no  no
 case_ "timers: the job script (bench/enqueue.sh)"      kinds/timers/bench/enqueue.sh               no  no  no  no  no
@@ -301,7 +307,7 @@ case_ "timers: the repeat from outside (repeat.sh)"     kinds/timers/repeat.sh  
 case_ "timers: its compare step (timerscompare.py)"    kinds/timers/bench/timerscompare.py         no  no  no  no  no
 case_ "timers cost: its image (bench/onemain.c)"       kinds/timers/bench/onemain.c                no  no  no  no  no  yes
 case_ "timers cost: the runner (bench/run-cost.py)"    kinds/timers/bench/run-cost.py              no  no  no  no  no  yes
-case_ "timers cost: the slots (slots.txt)"             kinds/timers/slots.txt                      no  no  no  no  no  yes
+case_ "timers cost: the slots (slots.txt, a line put in)" "CMD:sed -i '1a /* test change */' kinds/timers/slots.txt" no  no  no  no  no  yes
 case_ "timers cost: what is counted apart (apart.txt)" kinds/timers/bench/apart.txt                no  no  no  no  no  yes
 case_ "timers cost: its no-board test"                 kinds/timers/bench/test_costrunner.py       no  no  no  no  no  no
 case_ "timers cost: its job script (enqueue-cost.sh)"  kinds/timers/bench/enqueue-cost.sh          no  no  no  no  no  no
@@ -310,8 +316,8 @@ case_ "protobuf: an adapter (adapter_nanopb.c)"        kinds/protobuf/adapter_na
 case_ "protobuf: the harness (bench/pbmain.c)"         kinds/protobuf/bench/pbmain.c               no  no  no  no  no  no  yes
 case_ "protobuf: the runner (bench/run-pb.py)"         kinds/protobuf/bench/run-pb.py              no  no  no  no  no  no  yes
 case_ "protobuf: the record writer (bench/pbrecords.py)" kinds/protobuf/bench/pbrecords.py         no  no  no  no  no  no  yes
-case_ "protobuf: the slots (slots.txt)"                kinds/protobuf/slots.txt                    no  no  no  no  no  no  yes
-case_ "protobuf: the pins (libs.lock)"                 kinds/protobuf/libs.lock                    no  no  no  no  no  no  yes
+case_ "protobuf: the slots (slots.txt, a line put in)"  "CMD:sed -i '1a /* test change */' kinds/protobuf/slots.txt" no  no  no  no  no  no  yes
+case_ "protobuf: the pins (libs.lock, a line put in)"  "CMD:sed -i '1a /* test change */' kinds/protobuf/libs.lock" no  no  no  no  no  no  yes
 case_ "protobuf: a generator's script (gen/run_nanopb.py)" kinds/protobuf/gen/run_nanopb.py        no  no  no  no  no  no  yes
 case_ "protobuf: the Rust crates (rust/Cargo.toml)"    kinds/protobuf/rust/Cargo.toml              no  no  no  no  no  no  yes
 case_ "protobuf: step A's host test (host/harness.c)"  kinds/protobuf/host/harness.c               no  no  no  no  no  no  no
@@ -321,6 +327,108 @@ case_ "protobuf: its job script (bench/enqueue-pb.sh)" kinds/protobuf/bench/enqu
 case_ "protobuf: its no-board test (test_pbrunner.py)" kinds/protobuf/bench/test_pbrunner.py       no  no  no  no  no  no  no
 case_ "protobuf: a held configuration's file (held/)"   "$(git ls-files kinds/protobuf/held | grep -m1 '\.cpp$')" no no no no no no yes
 case_ "protobuf: the board class it imports (pools' onepool.py)" kinds/pools/bench/onepool.py      no  no  yes yes yes yes yes
+
+#@unit carry-forward
+# Carry-forward ((B2); the reviewer's ruling, 2026-12-06; public-export.py carried()): a ledger file made at an
+# earlier commit holds when every test source since then is the same, a new file, or a list file of
+# lab/tools/append-safe.txt with lines appended, each a comment or with a key (its first field) the old text has not.
+# An append to a compiled source voids it (the cases above: ref_crc.c, adapter_ref.c, ...), and so does a list file
+# with a line changed, removed, or a key appended again, or a ledger whose head names a commit it was not made at.
+ckey=$(grep -v '^#' kinds/crc/configs.txt | awk 'NF {print $1; exit}')
+case_ "carry: a line with a new key appended to kinds/crc/configs.txt" \
+    "CMD:printf 'adapter_vlcarry   c   a made-up configuration\n' >> kinds/crc/configs.txt" no no no
+case_ "carry: a comment appended to kinds/pools/slots.txt" "CMD:printf '# a test comment\n' >> kinds/pools/slots.txt" no no no
+case_ "carry: lines with new keys appended to version 2's configs.txt and slots.txt" \
+    "CMD:printf 'adapter_vlcarry   c   a made-up configuration\n' >> firmware/nrf5340-rb-bench/configs.txt && printf 'adapter_vlcarry 0 99 4096 4096\n' >> firmware/nrf5340-rb-bench/slots.txt" \
+    no no no
+case_ "carry: a new file (kinds/crc/adapter_vlcarry.c)" \
+    "CMD:printf '/* a made-up adapter */\n' > kinds/crc/adapter_vlcarry.c && git add kinds/crc/adapter_vlcarry.c" no no no
+case_ "carry: an append to a compiled source voids (kinds/crc/ref_crc.c)" kinds/crc/ref_crc.c yes no no
+case_ "carry: a line of a list file changed voids (kinds/crc/configs.txt)" \
+    "CMD:sed -i '0,/^$ckey /s//$ckey  /' kinds/crc/configs.txt" yes no no
+case_ "carry: a line of a list file removed voids (kinds/crc/configs.txt)" \
+    "CMD:sed -i '0,/^$ckey /{/^$ckey /d}' kinds/crc/configs.txt" yes no no
+case_ "carry: a key appended again voids (kinds/crc/configs.txt)" \
+    "CMD:printf '$ckey   c   the same key again\n' >> kinds/crc/configs.txt" yes no no
+case_ "carry: an append to a Makefile voids (version 2's Makefile)" firmware/nrf5340-rb-bench/Makefile no yes no
+case_ "carry: a ledger head naming a commit it was not made at voids" \
+    "CMD:for f in \$(git ls-files records/ledger/crc); do jq '.commit = \"0000000000000000000000000000000000000000\"' \$f > \$f.n && mv \$f.n \$f; done && printf 'adapter_vlcarry   c   a made-up configuration\n' >> kinds/crc/configs.txt" \
+    yes no no
+# the host side of a stress record ((B2), the reviewer's ruling (c), 2026-12-06: public-export.py same_host_side()): a
+# made-up stress record of the commit before (no image checksum, so it stops either way) is held to its host side
+# after a change that neither carries nor counts as a host fix (an append to version 2's Makefile): a new key appended
+# to version 2's configs.txt leaves its host side standing (it stops for its missing checksum), a line put in does not
+# (it stops for its scripts and judges)
+for how in appended put; do
+    git reset -q --hard "$base"; p0=$(git rev-parse HEAD)
+    mkdir -p records/stress
+    printf '{"source_commit": "%s", "board": "test", "libs": []}\n' "${p0:0:12}" > records/stress/test-rb-stress-single-0.json
+    git add records/stress && git commit -q -m "test: a made-up stress record of the commit before"
+    printf '\n/* test change */\n' >> firmware/nrf5340-rb-bench/Makefile
+    if [ "$how" = appended ]; then
+        printf 'adapter_vlcarry   c   a made-up configuration\n' >> firmware/nrf5340-rb-bench/configs.txt; want="has no image checksum"
+    else
+        sed -i '1a # a test line put in' firmware/nrf5340-rb-bench/configs.txt; want="the scripts and judges"
+    fi
+    git commit -q -am "test: version 2's Makefile changed, a line $how in its configs.txt"
+    out=$(pe_check); rc=$?
+    why=$(awk -v c="name commit ${p0:0:12}," 'f {print; exit} index($0, c) {f = 1}' <<<"$out")
+    if [ "$rc" = 1 ] && grep -q "test-rb-stress-single-0.json" <<<"$why" && grep -q "$want" <<<"$why"; then
+        echo "ok   carry: a stress record's host side, a line $how in version 2's configs.txt: '$want'"
+    else
+        echo "FAIL carry: a stress record's host side, a line $how in version 2's configs.txt: rc $rc, want '$want':"
+        sed 's/^/     /' <<<"${why:-$out}" | cut -c1-300 | head -n 8; fails=$((fails + 1))
+    fi
+done
+# a campaign summary (records/campaign: no image field at all; the reviewer's ruling (A), 2026-12-06) of the commit
+# before, after a change that voids the host fixes and the carry (an append to version 2's Makefile): it stands only
+# when its commit has a record with an image checksum and every such record stands on a matching ledger entry (a ledger
+# file made here by hand: one entry, its head the sources of HEAD). Stops: the checksum record's entry differs; the
+# commit has no checksum record; a record of the summary's shape but with an image field (not a summary). The
+# checksum record "not checked": for a library fetch that failed, the summary stops with "could not fetch the
+# libraries"; for another failure (a build that failed), with the reason of "differs"
+hsrc() { python3 -I -c "import importlib.util; s = importlib.util.spec_from_file_location('pe', 'lab/tools/public-export.py')
+pe = importlib.util.module_from_spec(s); s.loader.exec_module(pe); print(pe.source_ids('HEAD')[0])"; }
+sha_a=$(printf a%.0s {1..64}); sha_b=$(printf b%.0s {1..64})
+for how in stands differs no-checksum-record not-a-summary fetch-failed build-failed; do
+    git reset -q --hard "$base"; p0=$(git rev-parse HEAD)
+    mkdir -p records/stress records/campaign/test
+    [ "$how" = no-checksum-record ] ||
+        printf '{"source_commit": "%s", "board": "test", "libs": [], "fw_sha256": "%s"}\n' "${p0:0:12}" "$sha_a" \
+            > records/stress/test-rb-stress-single-1.json
+    extra=; [ "$how" = not-a-summary ] && extra=', "image_sha256": "'$sha_a'"'
+    printf '{"board": "test", "campaigns": ["test"], "commits": ["%s"], "modes": {}%s}\n' "${p0:0:12}" "$extra" \
+        > records/campaign/test/test-board.json
+    git add records && git commit -q -m "test: a made-up campaign summary ($how)"
+    printf '\n/* test change */\n' >> firmware/nrf5340-rb-bench/Makefile
+    git commit -q -am "test: version 2's Makefile changed"
+    lf=$(git ls-files 'records/ledger/bench-v2/*.json' | head -n 1)
+    esha=$sha_a; [ "$how" = differs ] && esha=$sha_b
+    entry='{"fw_sha256": $s, "result": "match"}'
+    case $how in
+        fetch-failed) entry='{"fw_sha256": $s, "result": "not checked", "note": "could not fetch the libraries: build failed (run.sh exit 128), log: <tmp>/verify.log: fatal: transport '"'https'"' not allowed"}' ;;
+        build-failed) entry='{"fw_sha256": $s, "result": "not checked", "note": "build failed (run.sh exit 2), log: <tmp>/verify.log: make: *** [all] Error 1"}' ;;
+    esac
+    jq --arg s "$esha" --arg src "$(hsrc)" '.sources = $src | .records["test-rb-stress-single-1.json"] = '"$entry" \
+        "$lf" > "$lf.n" && mv "$lf.n" "$lf"
+    git commit -q -am "test: a ledger entry for the made-up record"
+    out=$(pe_check); rc=$?
+    why=$(awk -v c="name commit ${p0:0:12}," 'index($0, c) {f = 1; next} /RECORDS:/ {f = 0} f' <<<"$out")
+    case $how in
+        stands) ok=$(! grep -q "test-board.json" <<<"$why" && grep -q ", 1 campaign summaries of such commits" <<<"$out" && echo y) ;;
+        differs) ok=$(grep -q "test-board.json" <<<"$why" && grep -q "do not all stand on the rebuild ledger" <<<"$why" && echo y) ;;
+        fetch-failed) ok=$(grep "test-board.json" <<<"$why" | grep -q "could not fetch the libraries, so a campaign summary" && echo y) ;;
+        build-failed) ok=$(grep "test-board.json" <<<"$why" | grep -q "do not all stand on the rebuild ledger" && echo y) ;;
+        no-checksum-record) ok=$(grep -q "test-board.json" <<<"$why" && grep -q "none of whose records holds an image checksum" <<<"$why" && echo y) ;;
+        not-a-summary) ok=$(grep -q "test-board.json" <<<"$why" && grep -q "it has no image checksum, so it is made again" <<<"$why" && echo y) ;;
+    esac
+    if [ "$ok" = y ] && [ "$rc" = 1 ]; then
+        echo "ok   carry: a campaign summary of the commit before, $how"
+    else
+        echo "FAIL carry: a campaign summary of the commit before, $how: rc $rc:"
+        sed 's/^/     /' <<<"${why:-$out}" | cut -c1-300 | head -n 8; grep -o ', [0-9]* campaign summaries[^,]*' <<<"$out"; fails=$((fails + 1))
+    fi
+done
 
 #@unit licence
 # the GPL-3.0-only files (public-export.py GPL_HEADERS, read from the held configurations' list at HEAD): a file that
@@ -716,7 +824,8 @@ fi
 # KeyError, in the full test only); a kind without a check of a record would be said as such and not planned
 # (the made-up pools record has no images, so the plan names it as not rebuilt: that is expected).
 git reset -q --hard "$base"
-printf '\n# test change\n' >> kinds/pools/configs.txt; git commit -q -am "test: kinds/pools/configs.txt (the plan)"
+# (a line put in, not appended: an appended line of a list file is carried forward, B2)
+sed -i '1a # test change' kinds/pools/configs.txt; git commit -q -am "test: kinds/pools/configs.txt (the plan)"
 n_p=$(find records/pools -name '*.json' -exec jq -r 'select(.bench_commit != "'"$src"'") | input_filename' {} + | wc -l)
 n_i=$(find records/pools-isr -name '*.json' 2>/dev/null | wc -l)
 out=$(python3 lab/tools/image-ledger.py --plan 2>&1); rc=$?
@@ -745,6 +854,86 @@ if [ "$rc" = 1 ] && grep -q "VL_LEDGER_CACHE is set: refused" <<<"$out" && [ "$r
 else
     echo "FAIL the ledger's cache outside the test: image-ledger.py rc $rc, publish.sh rc $rc2 / $rc3, export rc $rc4"
     printf '%s\n' "$out" "$out2" "$out3" "$out4" | tail -n 8 | sed 's/^/     /'; fails=$((fails + 1))
+fi
+git reset -q --hard "$base"
+#@unit the ring buffers' build keys
+# One build per build key (image-ledger.py fw_served(), fw_spread(); the reviewer's ruling, 2026-12-06), nothing
+# built: the field list was read from verify-build.sh, run.sh and run_xcore.sh as their stored hashes hold them (a
+# change to one of them fails here until the list is confirmed again); records alike but for a runtime mode share
+# one build and a field more gives a build of its own; an entry served by another record's build compares that
+# build with its OWN checksum (a wrong key gives "differs", never "match") and names the record built; with
+# verify-build.sh or run.sh changed, each record is built on its own or by its mode as it is; with --no-build-keys (the
+# night run) each on its own.
+git reset -q --hard "$base"
+mkdir -p "$T/keys"
+out=$(python3 -I - "$T/keys" <<'PY' 2>&1
+import hashlib, importlib.util, json, os, subprocess, sys
+spec = importlib.util.spec_from_file_location("image_ledger", os.path.join("lab", "tools", "image-ledger.py"))
+il = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(il)
+work, bad = sys.argv[1], []
+vb = os.path.join("lab", "tools", "verify-build.sh")
+if hashlib.sha256(open(vb, "rb").read()).hexdigest() != il.VB_SHA256:
+    bad.append("verify-build.sh is not the file VB_FIELDS was read from: confirm the list, then set VB_SHA256 anew")
+if not il.run_scripts_known():
+    bad.append("run.sh or run_xcore.sh is not the file the runtime modes were read from: confirm, then set RUN_SHA256 anew")
+rec = json.loads(subprocess.run(["git", "show", "HEAD:records/stress/2026-12-02/nrf5340-rb-stress-block-20261201T191345Z.json"],
+                                capture_output=True, text=True, check=True).stdout)
+def put(name, **ch):
+    with open(os.path.join(work, name), "w") as fh:
+        json.dump(dict(rec, **ch), fh)
+    return name
+a = put("nrf5340-rb-stress-block-20990101T000000Z.json")
+b = put("nrf5340-rb-stress-dma-20990101T000001Z.json")                 # another runtime mode: the same build
+c = put("nrf5340-rb-stress-block-20990101T000002Z.json", opt="-O3")    # a field more: a build of its own
+d = put("nrf5340-rb-stress-smp-20990101T000003Z.json")                 # a two-core mode: a build of its own
+e = put("nrf5340-rb-stress-block-20990101T000004Z.json", params_at_runtime=False)
+f = put("nrf5340-rb-stress-dma-20990101T000005Z.json", params_at_runtime=False)   # modes compiled in: one each
+fw = rec["fw_sha256"]
+mine = {n: fw for n in (a, b, c, d, e, f)}
+s = il.fw_served(mine, work, vb)
+want = {a: a, b: a, c: c, d: d, e: e, f: f}
+if s != want:
+    bad.append(f"the builds: {s}, want {want}")
+got = {a: {"fw_sha256": fw, "result": "match", "rebuilt_sha256": fw, "toolchain_image": "t"}}
+il.fw_spread(got, {a: a, b: a}, mine)
+if got.get(b) != {"fw_sha256": fw, "result": "match", "rebuilt_sha256": fw, "toolchain_image": "t", "built_with": a}:
+    bad.append(f"the entry served: {got.get(b)}")
+other = "0" * 64   # a key that put a record of another image under a's build
+got = {a: {"fw_sha256": fw, "result": "match", "rebuilt_sha256": fw, "toolchain_image": "t"}}
+il.fw_spread(got, {a: a, c: a}, {a: fw, c: other})
+if got[c].get("result") != "differs" or got[c].get("built_with") != a or got[c].get("fw_sha256") != other:
+    bad.append(f"a wrong key's entry: {got[c]}")
+got = {a: {"fw_sha256": fw, "result": "not checked", "note": "could not fetch"}}
+il.fw_spread(got, {a: a, b: a}, mine)
+if got[b] != {"fw_sha256": fw, "result": "not checked", "note": "could not fetch", "built_with": a}:
+    bad.append(f"a build not checked, the entry served: {got[b]}")
+vb2 = os.path.join(work, "verify-build.sh")
+open(vb2, "w").write(open(vb).read() + "\n# changed\n")
+if set(il.fw_served(mine, work, vb2).values()) != set(mine):
+    bad.append("verify-build.sh changed: records shared a build")
+if il.ledger_served(mine, work, vb, False) != {n: n for n in mine} or il.ledger_served(mine, work, vb, True) != want:
+    bad.append("--no-build-keys (the night run): records shared a build, or the keys were not used without it")
+print("\n".join(bad) if bad else "ok")
+PY
+)
+printf '\n# test change\n' >> firmware/nrf5340-rb-stress/run.sh; git commit -q -am "test: run.sh"
+out2=$(python3 -I - "$T/keys" <<'PY' 2>&1
+import importlib.util, json, os, sys
+spec = importlib.util.spec_from_file_location("image_ledger", os.path.join("lab", "tools", "image-ledger.py"))
+il = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(il)
+work = sys.argv[1]
+mine = {n: "x" for n in os.listdir(work) if n.endswith(".json")}
+s = il.fw_served(mine, work, os.path.join("lab", "tools", "verify-build.sh"))
+print("ok" if s["nrf5340-rb-stress-dma-20990101T000001Z.json"] == "nrf5340-rb-stress-dma-20990101T000001Z.json" else f"shared: {s}")
+PY
+)
+if [ "$(tail -n 1 <<<"$out")" = ok ] && grep -q "every record built on its own" <<<"$out" &&
+   [ "$(tail -n 1 <<<"$out2")" = ok ] && grep -q "the stress records' modes count as they are" <<<"$out2"; then
+    echo "ok   the ring buffers' build keys: two runtime modes share a build, a field more, a two-core mode or compiled-in modes each its own; an entry served compares its own checksum (a wrong key: differs) and names the record built; verify-build.sh or run.sh changed, or --no-build-keys: no shared build"
+else
+    echo "FAIL the ring buffers' build keys:"; printf '%s\n' "$out" "$out2" | sed 's/^/     /'; fails=$((fails + 1))
 fi
 git reset -q --hard "$base"
 #@unit the fast check
@@ -954,6 +1143,28 @@ for n in sys.stdin.read().split():
         n_crc=$( (cd records && find crc -name '*.json') | not_archived | wc -l)
         ccase "CRC: the same change, the ledger says every image is the same" no no \
             "0 CRC records ($n_crc more of other commits whose images this tree builds)"
+        # image-ledger.py --changed (the two tracks, B1 and B2): after a change that is carried forward (a new key
+        # appended to kinds/crc/configs.txt), a CRC record changed (a byte that is no checksum): only its unit's ledger
+        # file is written, made again whole from HEAD's sources; every other ledger file stays as it was, byte for
+        # byte; the export takes every record
+        s1=$(git rev-parse HEAD)
+        printf 'adapter_vlcarry   c   a made-up configuration\n' >> kinds/crc/configs.txt
+        rn=$(jq -r '.records | keys[]' $(git ls-files 'records/ledger/crc/*.json') | head -n 1)
+        printf ' ' >> "records/$rn"
+        git commit -q -am "test: a carried change and a changed record"
+        VL_LEDGER_CACHE=$LCACHE run2 python3 lab/tools/image-ledger.py --test-cache --changed "$s1" > "$T/changed.log" 2>&1; crc_rc=$?
+        written=$(git status --porcelain records/ledger | awk '{print $2}')
+        git add -A records/ledger && git commit -q -m "test: the ledger, --changed"
+        out=$(pe_check); rc=$?
+        if [ "$crc_rc" = 0 ] && grep -q "1 records new or changed; .* 1 are among them" "$T/changed.log" &&
+           grep -q "1 ledger files written (1 of them made again whole)" "$T/changed.log" && [ "$(wc -w <<<"$written")" = 1 ] &&
+           grep -q "\"$rn\"" $written && [ "$rc" = 0 ]; then
+            echo "ok   CRC: image-ledger.py --changed after a carried change: one file made again whole ($written), the others as they were, the export takes them"
+        else
+            echo "FAIL CRC: image-ledger.py --changed after a carried change: rc $crc_rc, written: ${written:-none}, export rc $rc"
+            sed 's/^/     /' "$T/changed.log" | tail -n 6; sed 's/^/     /' <<<"$out" | tail -n 4; fails=$((fails + 1))
+        fi
+        git reset -q --hard "$s1"   # the cases below go on from the ledger made above
         change kinds/crc/ref_crc.h
         ccase "CRC: a ledger made from another tree is not taken" yes yes "no rebuild from the sources of HEAD"
         git reset -q --hard "$base2"
@@ -1017,7 +1228,8 @@ for n in sys.stdin.read().split():
         n_pools=$(git ls-files records/pools | grep -c '\.json$')
         n_isr=$(git ls-files records/pools-isr | grep -c '\.json$')
         isr_each=$(git ls-files records/pools-isr | grep '\.json$' | xargs jq -r .bench_commit | sort | uniq -c | awk '{print $1}')
-        printf '\n# test change\n' >> kinds/pools/configs.txt; git commit -q -am "test: kinds/pools/configs.txt"
+        # (a line put in, not appended: an appended line of a list file is carried forward, B2)
+        sed -i '1a # test change' kinds/pools/configs.txt; git commit -q -am "test: kinds/pools/configs.txt"
         pcase "pools: configs.txt changed, no ledger" yes yes "$n_pools: no rebuild from the sources of HEAD" "each: no rebuild from the sources of HEAD"
         ledger_
         pcase "pools: configs.txt changed, the ledger made again" no no "0 pools records ($n_pools more of other commits" \

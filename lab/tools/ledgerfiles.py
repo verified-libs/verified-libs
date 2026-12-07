@@ -62,9 +62,10 @@ def file_of(name, m):
     return f"{DIR}/{kind}/{unit}.json" if hd is None else f"{hd}/ledger/{unit}.json"
 
 
-def write(records, head, root=ROOT):
+def write(records, head, root=ROOT, only=None):
     """write every entry into its unit's file (each file: the head and its entries, sorted); return the files written.
-    An entry the map does not know stops it (no entry goes anywhere by default)."""
+    An entry the map does not know stops it (no entry goes anywhere by default). only (a set of files): write those
+    alone and remove none (image-ledger.py --changed); an entry of another file stops it."""
     m = maps(root)
     files, unknown = {}, []
     for n, e in records.items():
@@ -76,11 +77,16 @@ def write(records, head, root=ROOT):
     if unknown:
         raise SystemExit("records/ledger/units.tsv names no unit for: " + ", ".join(sorted(unknown)[:12]) +
                          (" …" if len(unknown) > 12 else "") + " (lab/tools/units.py ledger-map)")
-    old = [os.path.relpath(p, root) for p in glob.glob(os.path.join(root, DIR, "**", "*.json"), recursive=True)] + \
-          [os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "records/*/held/ledger/*.json"))]
-    for f in old:
-        if f not in files:
-            os.remove(os.path.join(root, f))   # a unit with no entry any more
+    if only is not None:
+        stray = sorted(f for f in files if f not in only)
+        if stray:
+            raise SystemExit("ledgerfiles.write: entries of files not to be written: " + ", ".join(stray[:8]))
+    else:
+        old = [os.path.relpath(p, root) for p in glob.glob(os.path.join(root, DIR, "**", "*.json"), recursive=True)] + \
+              [os.path.relpath(p, root) for p in glob.glob(os.path.join(root, "records/*/held/ledger/*.json"))]
+        for f in old:
+            if f not in files:
+                os.remove(os.path.join(root, f))   # a unit with no entry any more
     for f, recs in sorted(files.items()):
         h = dict(head)
         if os.path.basename(f) == "shared.json":

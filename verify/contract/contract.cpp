@@ -22,8 +22,10 @@
  * - the result (return values, bytes popped, what is left in the buffer,
  *   drained) must be the result of one of the orders in which the calls
  *   could have run one after the other (main's call before, between or
- *   after the interrupt's calls), and for single-byte calls also that of an
- *   ideal FIFO of the buffer's capacity (so a sequential bug fails too).
+ *   after the interrupt's calls), and also that of an ideal FIFO of the
+ *   buffer's capacity in one of those orders, block and zero-copy calls
+ *   included (so a sequential bug fails too: bytes lost, wrong, duplicated
+ *   or reordered, in a single-byte call or in a block).
  *
  * What it does not check: what a compiler for the target makes of the code
  * (the hardware interrupt sweep in ../../firmware/nrf5340-rb-stress does),
@@ -49,6 +51,10 @@ extern const rb_adapter adapter_pxq_h_mpsc, adapter_pxq_h_spmc, adapter_pxq_h_mp
 extern const rb_adapter adapter_broken;
 extern const rb_adapter adapter_mut_count_nolock, adapter_mut_count_poplock, adapter_mut_full_nowrap,
                         adapter_mut_drain_reread;
+extern const rb_adapter adapter_mut_popn_nocopy;   /* mutant_block.c */
+/* the own rows of 2026-12-05 (the benchmark's adapters_own/): ETL queue_mpmc_mutex is not here, its lock
+ * (etl::mutex, a spin lock) is for threads and cores, not an interrupt */
+extern const rb_adapter adapter_pxq_xcore, adapter_etl_lockable;
 }
 
 enum Kind { PUSH, POP, PUSHN, POPN, DMAW, DMAR };
@@ -231,30 +237,80 @@ static std::vector<Outcome> sequential(uint32_t pos, uint32_t fill, const Op &mo
         }
     return outs;
 }
-/* The same on an ideal FIFO of capacity cap (single-byte calls only). */
-static std::vector<Outcome> ideal(uint32_t fill, const Op &mop)
+/* How many bytes a block call of the library under test may move, against
+ * an ideal FIFO (Target::block): FIT, as many as fit or are there (bench.h's
+ * loop over single calls; the default); ALL_OR_NONE, all or nothing, by the
+ * library's own documentation; UP_TO, any count from 1 to FIT's (0 only when
+ * FIT's is 0), the bytes still the FIFO's: for a call documented to move
+ * fewer, or whose count its documentation does not state. A zero-copy grant
+ * is one contiguous area, so DMAW and DMAR are UP_TO for every library. */
+enum Block { FIT, ALL_OR_NONE, UP_TO };
+static Block block_mode;
+/* Is outcome o one an ideal FIFO of capacity cap gives, starting with bytes
+ * 1..fill, for one of the orders sequential() allows (main's call before,
+ * between or after the interrupts' calls; for a block of main's with one
+ * interrupt, also every split with the interrupt's call between the parts)?
+ * An UP_TO call's count is the one the call returned (o), if it is allowed. */
+static bool ideal_ok(const Outcome &o, uint32_t fill, const Op &mop)
 {
-    std::vector<Outcome> outs;
-    auto apply = [](std::vector<uint8_t> &q, const Op &op) {
-        Res r;
-        if (op.k == PUSH) { if (q.size() < cap) { q.push_back(op.v); r.ret = 1; } }
-        else if (!q.empty()) { r.ret = 1; r.add(q.front()); q.erase(q.begin()); }
-        return r;
+    /* one call on q; want: the count the call returned (UP_TO); first: this
+     * is the first part of the call (the progress rule); false: no ideal
+     * outcome with this count */
+    auto apply = [](std::vector<uint8_t> &q, const Op &op, uint32_t want, bool first, Res &r) {
+        bool wr = op.k == PUSH || op.k == PUSHN || op.k == DMAW;
+        uint32_t n = op.k <= POP ? 1 : op.n;
+        uint32_t there = wr ? cap - (uint32_t)q.size() : (uint32_t)q.size();
+        uint32_t fit = n < there ? n : there, k = fit;
+        Block m = op.k <= POP ? FIT : op.k >= DMAW ? UP_TO : block_mode;
+        if (m == ALL_OR_NONE) k = n <= there ? n : 0;
+        else if (m == UP_TO) {
+            if (want > fit || (first && fit > 0 && want == 0)) return false;
+            k = want;
+        }
+        r.ret += k;
+        for (uint32_t i = 0; i < k; i++) {
+            if (wr) q.push_back((uint8_t)(op.v + i));
+            else { r.add(q.front()); q.erase(q.begin()); }
+        }
+        return true;
     };
-    for (int m = 0; m <= nisr; m++) {
+    auto start = [&]() {
         std::vector<uint8_t> q;
         for (uint32_t i = 0; i < fill; i++) q.push_back((uint8_t)(1 + i));
-        Outcome o;
-        o.isr.resize(nisr);
-        for (int i = 0; i < nisr; i++) {
-            if (i == m) o.main = apply(q, mop);
-            o.isr[i] = apply(q, isr_ops[i]);
+        return q;
+    };
+    for (int m = 0; m <= nisr; m++) {
+        std::vector<uint8_t> q = start();
+        Outcome x;
+        x.isr.resize(nisr);
+        bool ok = true;
+        for (int i = 0; i <= nisr && ok; i++) {
+            if (i == m) ok = apply(q, mop, o.main.ret, true, x.main);
+            if (i < nisr && ok) ok = apply(q, isr_ops[i], o.isr[i].ret, true, x.isr[i]);
         }
-        if (m == nisr) o.main = apply(q, mop);
-        o.left = q;
-        outs.push_back(o);
+        x.left = q;
+        if (ok && x == o) return true;
     }
-    return outs;
+    if ((mop.k == PUSHN || mop.k == POPN) && nisr == 1)
+        for (uint32_t j = 1; j < mop.n; j++) {
+            std::vector<uint8_t> q = start();
+            Outcome x;
+            x.isr.resize(1);
+            Op a = mop, b = mop;
+            a.n = j;
+            b.n = mop.n - j;
+            b.v = (uint8_t)(mop.v + j);
+            /* ALL_OR_NONE decides at the start of the call, for the whole of it */
+            uint32_t there = mop.k == PUSHN ? cap - (uint32_t)q.size() : (uint32_t)q.size();
+            if (block_mode == ALL_OR_NONE && mop.n > there) continue;   /* moves nothing: the unsplit order */
+            uint32_t ka = o.main.ret < j ? o.main.ret : j;
+            if (!apply(q, a, ka, true, x.main)) continue;
+            if (!apply(q, isr_ops[0], o.isr[0].ret, true, x.isr[0])) continue;
+            if (x.main.ret == j && !apply(q, b, o.main.ret - j, false, x.main)) continue;
+            x.left = q;
+            if (x == o) return true;
+        }
+    return false;
 }
 
 struct Scenario { const char *name; Op main; std::vector<Op> isr; };
@@ -266,8 +322,6 @@ static void check(const Scenario &sc, bool double_points)
 {
     nisr = (int)sc.isr.size();
     for (int i = 0; i < nisr; i++) isr_ops[i] = sc.isr[i];
-    bool single_byte = sc.main.k <= POP && !no_ideal;
-    for (int i = 0; i < nisr; i++) single_byte = single_byte && sc.isr[i].k <= POP;
     /* Two interrupts in one call: every pair of points is quadratic in the
      * call's length, so only the states where the races of ring buffers sit:
      * start position 0 and the last slot (the wrap), fill empty, 1, full - 1
@@ -280,7 +334,6 @@ static void check(const Scenario &sc, bool double_points)
         for (uint32_t fill = 0; fill <= cap; fill++) {
             if (!wanted(pos, fill)) continue;
             auto seq = sequential(pos, fill, sc.main);
-            auto idl = single_byte ? ideal(fill, sc.main) : std::vector<Outcome>();
             /* steps of main's call without an interrupt */
             setup(pos, fill);
             npoints = 0;
@@ -300,8 +353,7 @@ static void check(const Scenario &sc, bool double_points)
                 trials++;
                 bool ok = false;
                 for (auto &s : seq) ok = ok || o == s;
-                bool ok_ideal = !single_byte;
-                for (auto &s : idl) ok_ideal = ok_ideal || o == s;
+                bool ok_ideal = no_ideal || ideal_ok(o, fill, sc.main);
                 if (!ok || !ok_ideal) {
                     if (failures++ == 0) {
                         char buf[200];
@@ -338,8 +390,13 @@ static void check(const Scenario &sc, bool double_points)
 /* expect: 1 pass, 0 fail, -1 none (unsafe by its own documentation: reported only) */
 /* no_ideal: a push may be refused while there is room (bbqueue: a grant
  * must be contiguous), so the ideal-FIFO comparison does not apply; the
- * library's own sequential results (linearisability) still do. */
-struct Target { const char *name; const rb_adapter *a; const char *kind; int expect; bool no_ideal = false; };
+ * library's own sequential results (linearisability) still do.
+ * block, why: how many bytes its block calls may move (Block above), other
+ * than FIT only with where the library's documentation says so, or "count
+ * not documented" (then the count is observed, not a verdict); printed with
+ * the result. */
+struct Target { const char *name; const rb_adapter *a; const char *kind; int expect; bool no_ideal = false;
+                Block block = FIT; const char *why = nullptr; };
 static const Target targets[] = {
     { "pxq SPSC", &adapter_pxq, "spsc", 1 },
     { "lwrb", &adapter_lwrb, "spsc", 1 },
@@ -380,12 +437,16 @@ static const Target targets[] = {
     { "pxq MPSC", &adapter_pxq_h_mpsc, "mpsc", 1 },
     { "pxq SPMC", &adapter_pxq_h_spmc, "spmc", 1 },
     { "pxq MPMC", &adapter_pxq_h_mpmc, "mpmc", 1 },
-    { "pxq MPSC reserve/commit", &adapter_pxq_h_mpscr, "mpsc", 1 },
+    { "pxq MPSC reserve/commit", &adapter_pxq_h_mpscr, "mpsc", 1, false, UP_TO,
+      "pxq README.md:328 (and :255): reserve(max) reserves up to max contiguous slots (stops at the array end)" },
+    { "pxq Topology::CrossCore", &adapter_pxq_xcore, "spsc", 1 },   /* its one-core use: an interrupt and main */
+    { "ETL queue_lockable + PRIMASK lock", &adapter_etl_lockable, "spsc", 1 },   /* one producer, one consumer: queue_lockable.h:270 */
     { "control: broken", &adapter_broken, "spsc", 0 },
     { "mutant: count_nolock", &adapter_mut_count_nolock, "spsc", 0 },
     { "mutant: count_poplock", &adapter_mut_count_poplock, "spsc", 0 },
     { "mutant: full_nowrap", &adapter_mut_full_nowrap, "spsc", 0 },
     { "mutant: drain_reread", &adapter_mut_drain_reread, "spsc", 0 },
+    { "mutant: pop_n_nocopy", &adapter_mut_popn_nocopy, "spsc", 0 },
 };
 
 static std::vector<Scenario> scenarios(const std::string &kind)
@@ -437,6 +498,7 @@ int main(int argc, char **argv)
         }
         ad = t.a;
         no_ideal = t.no_ideal;
+        block_mode = t.block;
         ad->reset();
         cap = 0;
         while (cap < RB_SLOTS * 2 && ad->push(1, 0)) cap++;
@@ -450,6 +512,8 @@ int main(int argc, char **argv)
         printf("%-42s capacity %3u  %9ld trials  %s%s%s\n", t.name, cap, trials,
                pass ? "pass" : "FAIL", t.expect < 0 ? "  (not ISR-safe by its own documentation)" : as_expected ? "" : "  <-- NOT AS EXPECTED",
                pass ? "" : ("\n    first: " + first_failure).c_str());
+        if (t.block != FIT)
+            printf("    block calls: %s (%s)\n", t.block == UP_TO ? "up to" : "all or none", t.why ? t.why : "no reason given");
         fflush(stdout);
     }
     return bad ? 1 : 0;
