@@ -37,4 +37,9 @@ python3 -I -B $H/split.py $W/src $W/own3.tsv $W/out3 >/dev/null 2>&1 && bad "lin
 mkdir -p $W/arch/a && printf 'frozen\n' > $W/arch/a/old.txt && printf 'x\n' > $W/arch/README && printf 'a/old.txt\n' > $W/arch/ARCHIVE-OWNS
 python3 -I -B $H/join.py $W/arj $W/out/tools $W/arch >/dev/null && [ -e $W/arj/a/old.txt ] && [ "$(cat $W/arj/README)" = "tools only" ] \
   && ok "an archive gives only the paths it owns" || bad "archive"
+mkdir -p $W/out/lib/x/libs/x/k/x/page && printf 'u\n' > $W/out/lib/x/libs/x/k/x/unit.tsv && printf '{}\n' > $W/out/lib/x/libs/x/k/x/page/meta.json
+python3 -I -B $H/join.py $W/own $W/out/tools $W/out/lib/x $W/out/lib/y >/dev/null && [ ! -e $W/own/libs ] \
+  && ok "a library's own files (unit.tsv, page/) are not tree files: no libs/ in the joined tree" || bad "libs/ in the joined tree"
+mkdir -p $W/out/lib/x/libs/x/k/x/files/libs/z && printf 'bad\n' > $W/out/lib/x/libs/x/k/x/files/libs/z/f
+python3 -I -B $H/join.py $W/own2 $W/out/tools $W/out/lib/x >/dev/null 2>&1 && bad "a tree path under libs/ taken" || ok "a tree path under libs/ refused"
 exit $fail

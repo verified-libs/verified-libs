@@ -43,6 +43,8 @@ def main(out, dirs):
                 elif len(parts) > 5 and parts[4] in ('files', 'frag'): i = 4        # libs/<lib>/<kind>/<unit>/...
             if i is not None:
                 path = '/'.join(parts[i + 1:])
+                if path.split('/')[0] == 'libs':
+                    sys.exit(f'{rel}: a tree path under libs/ (the libraries\' own directory) is never a tree file')
                 (whole if parts[i] == 'files' else keyed).setdefault(path, []).append(os.path.join(d, rel))
             elif rel.endswith('.tools'):
                 keyed.setdefault(rel[:-len('.tools')], []).append(os.path.join(d, rel))
