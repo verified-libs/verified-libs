@@ -1,0 +1,2 @@
+000160	extern const crc_adapter adapter_crcany_crc32_bit, adapter_crcany_crc32_byte, adapter_crcany_crc32_word;
+000170	extern const crc_adapter adapter_crcany_crc16_byte, adapter_crcany_crc8_byte;
