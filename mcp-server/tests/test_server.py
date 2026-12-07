@@ -204,6 +204,19 @@ class Answers(unittest.TestCase):
                            ("list_findings", {})):
             self.assertEqual(len(self.tool(name, args)["data"]["sha256"]), 64)
 
+    def test_answers_name_their_release(self):
+        """In a release tree the answers name its tools version and site commit (RELEASE); in a tree without RELEASE
+        they carry no "release" key (0.17.0; "exported_from_commit" is read only where EXPORTED_FROM is)."""
+        rel = os.path.join(ROOT, "RELEASE")
+        want = None
+        if os.path.isfile(rel):
+            lines = [l.split() for l in open(rel) if l.strip()]
+            want = {"tools": next(l[1] for l in lines if l[0] == "tools"), "site": next(l[1] for l in lines if l[0] == "site")}
+        for name, args in (("about", {}), ("get_ring_buffer", {"name": "lwrb"})):
+            self.assertEqual(self.tool(name, args)["data"].get("release"), want)
+            self.assertEqual("exported_from_commit" in self.tool(name, args)["data"],
+                             os.path.isfile(os.path.join(ROOT, "EXPORTED_FROM")))
+
     def test_notes_and_findings(self):
         """What the results page says in words reaches the agent, with links that lead somewhere."""
         D = self.D

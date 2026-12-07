@@ -62,7 +62,17 @@ def load(path=None):
     if data.get("schema") != "pools-data/1":
         raise ValueError(f"{path}: not the pools data of site/pools_data.py (schema pools-data/1)")
     prov = {"file": os.path.basename(path), "sha256": hashlib.sha256(raw).hexdigest()}
-    marker = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(path)))), "EXPORTED_FROM")
+    # The tree's provenance: a release tree (the branch model) names its tools version and site commit in RELEASE;
+    # a tree exported before it named its commit in EXPORTED_FROM (lab/tools/public-export.py), still read for one
+    # version beside the new key (0.17.0: "release"; "exported_from_commit" only where EXPORTED_FROM is).
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(path))))
+    rel = os.path.join(root, "RELEASE")
+    if os.path.isfile(rel):
+        with open(rel) as fh:
+            lines = [l.split() for l in fh if l.strip()]
+        prov["release"] = {"tools": next((l[1] for l in lines if l[0] == "tools" and len(l) > 1), None),
+                           "site": next((l[1] for l in lines if l[0] == "site" and len(l) > 1), None)}
+    marker = os.path.join(root, "EXPORTED_FROM")
     if os.path.isfile(marker):
         with open(marker) as fh:
             prov["exported_from_commit"] = fh.read().strip()[:40]
