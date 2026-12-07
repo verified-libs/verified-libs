@@ -7,9 +7,9 @@
 # pin or generated code) and readinv.py on the kept builds (no image reads another library's file); the proof fails when
 # either finds one; and refscan.py on every tools script (no script names a file that no released branch holds,
 # unless it is on the reviewed list lab/tools/model/refscan-allow.tsv); and hostside.py: every host-side file
-# (host-side.txt) changed since the previous tag has a reviewed row in proofs/TAG-host-side.tsv, else no tag. A record of a branch that the list PUSHABLE (lab: lab/model/pushable.txt, one branch per line) does not name
-# goes to PRIVATE_OUT instead (lab), so that a public proof names no held unit. Exit 0 when every record is MATCH; the
-# tag is then set on TOOLS_REF's commit with that file.
+# (host-side.txt) changed since the previous tag has a reviewed row in proofs/TAG-host-side.tsv, else exit 1. A record of a branch that the list PUSHABLE (lab: lab/model/pushable.txt, one branch per line) does not name
+# goes to PRIVATE_OUT instead (lab), so that a public proof names no held unit. Exit 0 when every record is MATCH. Run on
+# demand (LAYOUT.md, the owner, 2026-12-07 evening): a tag rests on tag.sh, not on this rebuild.
 # Environment: WORK (default a new directory under ${TMPDIR:-/tmp}), VL_LIB_MIRROR and the verify scripts' own.
 set -u
 [ $# -ge 7 ] || { sed -n '2,11p' "$0" >&2; exit 2; }

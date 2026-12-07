@@ -96,16 +96,21 @@ tools tag  flash bytes MATCH  ELF same|differs  wall s  date`. A DIFFERS check i
   library branch. The output lock runs on the release tree.
 
 ## Rules
-- A tools change is FREE (no owner's word) when every existing image still rebuilds byte-identical AND each check
-  compares at least what it compared before (error text, one owner per line, restructuring). It is a new tools
-  version. STILL THE OWNER'S WORD (through the reviewer): a change of what a check decides on, or one that moves an
-  image or a number; in doubt whether a check got weaker, it is his. Published record files never change a byte.
-- The proof stored with a tools version: `lab/tools/model/proofs/tools-vX.Y.tsv` on tools, written by
-  `lab/tools/model/prove.py` in the version's own commit. It rebuilds every record of every library (the joined
-  tree: tools at the new commit + each library's last passed commit) and writes one line per record: record,
-  image checksum, result (MATCH only, or the version is not tagged), ELF same|differs, the library commit, the
-  previous version's line for it; its header names the tools commit, the previous tag and the wall time.
-  The tag is set only by prove.py, after all lines say MATCH.
+- A tools version is tagged on its static checks and tests, without rebuilding the records (the owner, 2026-12-07
+  evening): linescan.py, refscan.py and hostside.py (every host-side file changed since the previous tag has a
+  reviewed row in `lab/tools/model/proofs/tools-vX.Y-host-side.tsv`), the model tools' own tests, and, where a check
+  or build script changed, that script's test on real builds per family. `lab/tools/model/tag.sh` runs them and sets
+  the tag only when every one passes; the tag's message holds the results.
+- A library tests a tools version when it takes it: its roll (a real merge of the tag) is its check alone
+  (check-lib.sh) with readinv.py on that roll's own builds (a cross read fails the roll); its ledger lines are the
+  stored proof. A fault in the tools found at a roll is fixed in the tools, as a new version. A DIFFERS at a roll is
+  never fixed by changing the record: it is a tools fault to fix, or a re-measurement, the owner's word.
+- A rebuild of every record (`lab/tools/model/prove.sh`, writing `proofs/tools-vX.Y.tsv`) is an option run on
+  demand, e.g. before bringing every library up to a version; tools-v1.0 to v1.2 have one, and their proof files
+  stay as they are.
+- STILL THE OWNER'S WORD (through the reviewer): a change of what a check decides on, or one that moves an image or
+  a number (which shows at the roll); in doubt whether a check got weaker, it is his. Published record files never
+  change a byte.
 - No existing record file changes a byte (libs_pinned stays). Commit messages on pushable branches carry no held or
   embargoed words; a hold is one commit "unit leaves this branch", nothing more.
 - Cross-library host checks (the kinds' host tests, contract.c, cross.sh, verify/wrap, verify/contract, verify/genmc)
