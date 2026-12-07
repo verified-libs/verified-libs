@@ -59,8 +59,8 @@ def unchanged_under_3(records_prefix, path=None):
 def method_text(version, clock_hz, archived, unchanged=False, link=False, newer=()):
     """The sentence per board: the method version, the clock, and what came before. link: markdown, each archived
     series linked at its public commit. newer: on a board whose records stand under method version 2 (unchanged),
-    the names of the configurations measured again since (after a library update), whose records are of method
-    version 3."""
+    the names of the configurations measured since (again after a library update, or for the first time: a
+    configuration added later), whose records are of method version 3."""
     mhz = f"{clock_hz / 1e6:.0f} MHz"
     if version == 3:
         t = f"Method version 3, at {mhz}, with the board's option registers in every record."
@@ -68,8 +68,8 @@ def method_text(version, clock_hz, archived, unchanged=False, link=False, newer=
         t = (f"Method version 2, at {mhz}. Method version 3 changed nothing on this board: its images are built "
              f"byte for byte the same, so these records stand.")
         if newer:
-            t += (" The records of the configurations measured again after a library update are of method version 3,"
-                  " with the board's option registers: " + ", ".join(newer) + ".")
+            t += (" The records of the configurations measured since, again after a library update or for the first"
+                  " time, are of method version 3, with the board's option registers: " + ", ".join(newer) + ".")
     else:
         t = f"Method version 2, at {mhz}."
     if archived:

@@ -89,6 +89,7 @@ CONTRACT_AS = {
     "pxq MPMC": ("pxq RingBuffer_PackedState (C++)", ["MPMC"]),
     "pxq MPSC reserve/commit": ("pxq RingBuffer_PackedState (C++)", ["MPSC reserve/commit"]),
     "heapless mpmc::Queue (Rust)": ("heapless spsc::Queue (Rust)", ["MPSC", "SPMC", "MPMC"]),   # the MPMC check covers two producers and two consumers
+    "pxq Topology::CrossCore": ("pxq RingBuffer_PackedState (C++)", ["CrossCore"]),   # its two-core form, used on one core
 }
 
 
@@ -317,6 +318,8 @@ def capability(n, shown_names, mp, zero_copy=False):
             sys.exit(f"{n}: capabilities {k}: value {r['value']!r}")
         if r["value"] == "another configuration" and r.get("row") and r["row"] not in shown_names:
             sys.exit(f"{n}: capabilities {k}: row {r['row']} is not a shown configuration")
+        if r.get("form") and (k != "two_cores" or r["form"] != ((_META.get(n) or {}).get("two_cores_form") or {}).get("speed_from")):
+            sys.exit(f"{n}: capabilities {k}: form {r['form']} is not the two_cores_form of site/data/libs-meta.json")
         res = r.get("result")
         if res:
             camp = json.load(open(os.path.join(ROOT, res["campaign"])))
@@ -619,6 +622,17 @@ def main():
 
     hold_file = os.path.join(HERE, "data/hold.txt")   # configurations not shown for now (not in the public tree)
     hold = {l.strip() for l in open(hold_file) if l.strip() and not l.startswith("#")} if os.path.exists(hold_file) else set()
+    # Every configuration of benchmark version 2 is a row, a mode of a row (libs-meta "mp" speed_from, or its two-core
+    # form, "two_cores_form") or held. A configuration with version 2 records only (no version 1 record: added after
+    # version 1, the own rows of 2026-12-06) is a row of its own with version 2's speed alone, if libs-meta.json has
+    # it; anything else stops the run (the reviewer, 2026-12-06).
+    modes = {v for m in meta.values() if isinstance(m, dict) for v in
+             list((m.get("mp") or {}).get("speed_from", {}).values()) + [(m.get("two_cores_form") or {}).get("speed_from")]}
+    for n in sorted({n for sp, _ in two.values() for n in sp} - set(libs) - modes - hold):
+        if n not in meta:
+            sys.exit(f"{n}: a configuration of benchmark version 2 that is no row, no mode of a row and not held "
+                     "(site/data/libs-meta.json)")
+        libs[n] = {"speed": {}, "stress": {}, "smp": {}}
     contract, contract_run = contract_by_record(a.contract, list(libs))
     notes, findings = result_notes(), published_findings()
     for f in findings.values():
@@ -646,6 +660,14 @@ def main():
                                 for b in boards}
             mp["other_code"] = bool(src)
             mp.pop("speed_from", None)
+        # the library's form for two cores as a configuration of its own, timed in version 2 only (pxq's
+        # Topology::CrossCore): its speed beside the row's, the configuration named
+        tcf = dict(m["two_cores_form"]) if m.get("two_cores_form") else None
+        if tcf:
+            src = tcf.pop("speed_from")
+            tcf["speed2"] = {b: sp[src] for b, (sp, _) in two.items() if src in sp}
+            tcf["size"] = {b["id"]: sizes.get(b["id"], {}).get(src) for b in boards if sizes.get(b["id"], {}).get(src)}
+            tcf["contract"] = (contract.get(n) or {}).get("CrossCore")
         # The stress campaign may have tested another commit of the library
         # than the one pinned now (a library update after the campaign):
         # named on the page, so the stress column is not read as this version's.
@@ -669,7 +691,9 @@ def main():
                     not in (None, m.get("version")) else None,
                     "size_tested_version": m.get("size_version") if m.get("size_version") not in (None, m.get("version")) else None,
                     "license": m["license"], "license_note": m.get("license_note"), "version": m.get("version"), "commit": commit[:15] if commit.startswith("sha256:") else commit[:8], "url": url,
-                    "own": bool(m.get("own")), "genmc": m.get("genmc"), "mp": mp, "contract": contract.get(n),
+                    "own": bool(m.get("own")), "genmc": m.get("genmc"), "mp": mp, "two_cores_form": tcf,
+                    "version2_only": not d["speed"], "not_available": m.get("not_available"),
+                    "no_interrupt_checks": m.get("no_interrupt_checks"), "contract": contract.get(n),
                     "zero_copy": n in ZERO_COPY or any(v["dma_w"] for v in d["speed"].values()), "two_cores_documented": two_cores_stated(n),
                     "two_cores_docs": (two_cores_docs(n) or {}).get("docs") if not two_cores_stated(n) else None,
                     "two_cores_where": (two_cores_docs(n) or {}).get("where"),
@@ -683,7 +707,7 @@ def main():
                     "size": {}, **d})
         out[-1]["capabilities"], out[-1]["also_offers"], out[-1]["library"] = capability(n, shown, mp, out[-1]["zero_copy"])
         if two:
-            out[-1]["speed2"] = {b: sp[n] for b, (sp, _) in two.items() if n in sp and b in d["speed"]}
+            out[-1]["speed2"] = {b: sp[n] for b, (sp, _) in two.items() if n in sp and (b in d["speed"] or not d["speed"])}
     out.sort(key=lambda x: x["name"].lower())
     for f in findings.values():
         if not f["configurations"]:

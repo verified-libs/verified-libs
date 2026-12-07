@@ -237,7 +237,16 @@ def mp_mode(st):
     return st["topo"] if st["topo"] and st["topo"] != "SPSC" else ""
 
 
+def form_of(lib, st):
+    """A library whose form for two cores is a configuration of its own, timed (libs.json two_cores_form): in the view
+    of two cores its row shows that form's numbers."""
+    return (lib["two_cores_form"] if st["cores"] == "2" and not mp_mode(st) and not lib.get("two_cores_documented")
+            and lib.get("two_cores_form") else None)
+
+
 def contract_of(lib, st):
+    if form_of(lib, st):
+        return form_of(lib, st).get("contract") or None
     c = lib.get("contract")
     return c.get(mp_mode(st) or "SPSC") if c else None
 
@@ -252,6 +261,8 @@ def two(st):
 def speed_of(lib, st):
     """The speeds that apply to the chosen use: those of the mode, or the SPSC ones."""
     mode, key = mp_mode(st), "speed2" if two(st) else "speed"
+    if form_of(lib, st):
+        return (form_of(lib, st).get(key) or {}).get(st["board"]) or None
     if not mode:
         return (lib.get(key) or {}).get(st["board"]) or None
     mp = lib.get("mp")
@@ -262,6 +273,8 @@ def speed_of(lib, st):
 
 def size_of(lib, st):
     mode = mp_mode(st)
+    if form_of(lib, st):
+        return (form_of(lib, st).get("size") or {}).get(st["board"]) or None
     if not mode:
         return (lib.get("size") or {}).get(st["board"]) or None
     mp = lib.get("mp")
@@ -306,7 +319,7 @@ def _keep(lib, st):
     if st["topo"] == "SPSC" or not st["topo"]:
         if st["topo"] and lib.get("single_context"):
             return False
-        if st["cores"] == "2" and not lib.get("two_cores_documented"):
+        if st["cores"] == "2" and not lib.get("two_cores_documented") and not lib.get("two_cores_form"):
             return False
     else:
         if not lib.get("mp") or st["topo"] not in lib["mp"]["modes"]:
@@ -413,7 +426,8 @@ def stress_tested(lib):
 def other_conf(r):
     """A form documented for another configuration (site/data/capabilities.json), as the page names it."""
     return ("another configuration (" + r["config"] + ")" +
-            (", a row of its own" if r.get("row") else ", in the producer/consumer modes" if r.get("modes") else ""))
+            (", a row of its own" if r.get("row") else ", in the producer/consumer modes" if r.get("modes") else
+             ", timed as a configuration of its own: choose two cores above" if r.get("form") else ""))
 
 
 def app_lock(r):
@@ -439,7 +453,8 @@ def two_cores_cell(lib, sm):
     if r.get("value") == "another configuration":
         c = [other_conf(r) + (": " + _errs(res) if res else ("" if r.get("row") else ", not measured"))]
         if res:   # the page's line: a text, the records' link, the note (three nodes)
-            c += ["speed not measured; records: ", res["records"]] + ([" [" + res["note"] + "]"] if res.get("note") else [])
+            c += [("the stress test's" if r.get("form") else "speed not measured;") + " records: ", res["records"]] + \
+                ([" [" + res["note"] + "]"] if res.get("note") else [])
         if r.get("quote"):
             c.append("its documentation: " + r["quote"])
         if sm and lib.get("two_cores_docs"):
@@ -475,6 +490,11 @@ def tags(D, st, r):
         out.append("its documentation makes no statement on concurrency: results observed")
     if lib.get("single_context"):
         out.append("single-context variant (no ISR safety claimed)")
+    if form_of(lib, st):
+        out.append("two cores: its form " + lib["two_cores_form"]["config"] +
+                   ", a configuration of its own; the speeds shown are that form's")
+    if (lib.get("not_available") or {}).get(st["board"]):
+        out.append(lib["not_available"][st["board"]])
     # What the library documents beyond this row goes in a closed fold ("more", its summary the first text); a chosen
     # producer/consumer mode's line stays visible, before the fold (compare.js)
     fold = []
@@ -540,8 +560,10 @@ def page_cells(D, st, r):
     if z and z.get("heap"):
         c.append("+ heap")
     cells.append(c)
-    sb = lib["stress"].get(st["board"])
-    if not sb:
+    sb, nic = lib["stress"].get(st["board"]), lib.get("no_interrupt_checks")
+    if nic:
+        c = ["not applicable", nic["why"] + " (" + nic["where"] + ")"]
+    elif not sb:
         c = ["not tested"]
     elif lib.get("no_concurrency_claim"):
         c = ["observed: " + (num(sb["errors"]) + " errors in " + js_str(sb["runs_with_errors"]) + " of " + js_str(sb["runs"])
@@ -576,6 +598,8 @@ def page_cells(D, st, r):
         rc = lib["contract"].get("MPSC reserve/commit") if mp_mode(st) == "MPSC" else None
         if rc:
             c.append("reserve/commit: " + rc["verdict"] + ", " + num(rc["trials"]) + " trials")
+    elif lib.get("no_interrupt_checks"):
+        c = ["not applicable: its lock is not for an interrupt"]
     else:
         c = ["not claimed" if lib.get("single_context") else "–"]
     cells.append(c)
@@ -595,7 +619,8 @@ def other_configurations(D, st):
     if want:
         for lib in D["libs"]:
             r = (lib.get("capabilities") or {}).get(want) or {}
-            if r.get("value") != "another configuration" or r.get("row") or r.get("modes"):
+            if r.get("value") != "another configuration" or r.get("row") or r.get("modes") or \
+                    (r.get("form") and want == "two_cores"):
                 continue
             k = (lib.get("library") or lib["name"]) + " (" + r["config"] + ")"
             if k not in out:
@@ -688,7 +713,7 @@ def cap_key(r, k):
     """The symbol of one configuration's reading k: as capability_pages.reading_key."""
     v = r.get("value", "not read")
     if v in ("this configuration", "another configuration"):
-        if r.get("timed") or (k in CAP_ROW_TIMED and (v == "this configuration" or r.get("row") or r.get("modes"))):
+        if r.get("timed") or (k in CAP_ROW_TIMED and (v == "this configuration" or r.get("row") or r.get("modes") or r.get("form"))):
             return "timed"
         if r.get("result") or (r.get("tested") and r.get("tested") != "none"):
             return "tested"
