@@ -1,0 +1,80 @@
+#!/bin/bash
+# release.sh REPO OUT PUSHABLE BRANCH_REF [LIB_BRANCH...]: assemble a release (LAYOUT.md) into OUT/tree and commit it.
+#   - tools: the newest tools-v* tag (a version with its proof); site: its tip; the archives: the paths each lists in
+#     its ARCHIVE-OWNS; each LIB_BRANCH (default: every lib/* branch PUSHABLE names) at its last passed check: the newest
+#     first-parent commit whose message says "rebuilds identical at" its own parent, i.e. a ledger commit of roll.sh; a
+#     branch without one is left out and said so;
+#   - a branch PUSHABLE (lab/model/pushable.txt) does not name is refused (exit 3): held material is never released;
+#   - when the newest tag moves lines to a library (lab/tools/model/moves/<tag>.txt), the release waits (exit 4) until
+#     that library has rolled to the tag; join.py's identical duplicates of a move under way are printed;
+#   - join.py puts the tree together; each unit's ledger.tsv goes to records/ledger/libs/<lib>/<kind>/<unit>.tsv;
+#   - OUT/tree/RELEASE names what went in: "tools <tag> <commit>", "site <commit>", "archive <name> <commit>",
+#     "lib <lib> <commit> <tools tag it passed on>" (<lib>: the name under libs/);
+#   - each released library's own files that are not tree files (libs/<lib>/<kind>/<unit>/unit.tsv, page/, ledger.tsv)
+#     are copied to the tree's libs/<lib>/ as they are: the pages read them;
+#   - the commit: git commit-tree of OUT/tree with every one of those commits and BRANCH_REF's last release as
+#     parents; BRANCH_REF (e.g. refs/heads/release) is set to it. The output lock is the release gate's (site), not here.
+set -u
+[ $# -ge 4 ] || { sed -n '2,13p' "$0" >&2; exit 2; }
+repo=$1; out=$2; pushable=$3; bref=$4; shift 4
+[ ! -e "$out" ] || { echo "release: $out exists" >&2; exit 2; }
+HERE=$(cd "$(dirname "$0")" && pwd); t0=$SECONDS
+g() { git -C "$repo" "$@"; }
+libs=("$@"); [ ${#libs[@]} -gt 0 ] || mapfile -t libs < <(grep '^lib/' "$pushable")
+for b in "${libs[@]}"; do grep -qx "$b" "$pushable" || { echo "release: $b is not pushable; never in a release" >&2; exit 3; }; done
+tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); tc=$(g rev-parse "$tag^{commit}")
+mkdir -p "$out/parts"
+x() { mkdir -p "$out/parts/$1"; g archive "$2" ${3:-} | tar -x -C "$out/parts/$1"; }
+x tools "$tc"; x site refs/heads/site
+parents=(-p "$tc" -p "$(g rev-parse refs/heads/site)")
+manifest="tools $tag ${tc:0:12}
+site $(g rev-parse --short=12 refs/heads/site)"
+dirs=("$out/parts/tools" "$out/parts/site")
+for a in $(g for-each-ref --format='%(refname:short)' refs/heads/archive); do
+    grep -qx "$a" "$pushable" || continue
+    x "${a//\//_}" "refs/heads/$a"; dirs+=("$out/parts/${a//\//_}"); parents+=(-p "$(g rev-parse "refs/heads/$a")")
+    manifest="$manifest
+archive ${a#archive/} $(g rev-parse --short=12 "refs/heads/$a")"
+done
+# a library's last passed check: a ledger commit whose message names its own parent as "rebuilds identical at"
+releasable() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | while IFS=$'\t' read -r hp s; do
+    set -- $hp; case $s in *": ledger: each record rebuilds identical at "*)
+        [ "$(cut -c1-12 <<<"${s#*identical at }")" = "${2:0:12}" ] && { echo "$1"; break; } ;; esac; done; }
+# the newest tag's owner moves to a library: that library must have rolled to the tag first (moves/<tag>.txt)
+mv="$out/parts/tools/lab/tools/model/moves/$tag.txt"
+if [ -f "$mv" ]; then
+    for b in $(grep -v '^#' "$mv" | cut -f1); do
+        r=$(releasable "$b")
+        [ -n "$r" ] && g merge-base --is-ancestor "$tc" "$r" \
+            || { echo "release: waits: $b has not rolled to $tag, and $tag moves lines to it ($(grep "^$b	" "$mv" | cut -f2))"; exit 4; }
+    done
+fi
+n=0
+for b in "${libs[@]}"; do
+    ref=$(releasable "$b")
+    [ -n "$ref" ] || { echo "release: $b has no passed check; left out"; continue; }
+    [ "$ref" = "$(g rev-parse "refs/heads/$b")" ] || echo "release: $b at its last passed check ${ref:0:12}, not its tip"
+    d=$(g describe --tags --abbrev=0 --match 'tools-v*' "$ref")
+    x "${b//\//_}" "$ref" libs; dirs+=("$out/parts/${b//\//_}"); parents+=(-p "$ref")
+    manifest="$manifest
+lib $(g ls-tree --name-only "$ref" libs/ | sed 's|^libs/||' | head -n 1) ${ref:0:12} $d"; n=$((n+1))
+done
+python3 -I -B "$out/parts/tools/lab/tools/model/join.py" "$out/tree" "${dirs[@]}" > "$out/join.log" || { echo "release: join failed: $(tail -n 1 "$out/join.log")"; exit 2; }
+grep 'duplicate, identical' "$out/join.log" | sed 's/^join:/release:/'
+# the libraries' own files under libs/ (not files/ or frag/, which join.py put at their tree paths)
+for p in "$out"/parts/lib_*; do
+    (cd "$p" && find libs -type f ! -path '*/files/*' ! -path '*/frag/*') | while read -r f; do
+        mkdir -p "$out/tree/$(dirname "$f")"; cp "$p/$f" "$out/tree/$f"; done
+done
+for led in $(cd "$out/parts" && find . -path '*/libs/*/ledger.tsv' | sed 's|^\./||'); do
+    rel=${led#*/libs/}; dst="$out/tree/records/ledger/libs/${rel%/ledger.tsv}.tsv"
+    mkdir -p "$(dirname "$dst")"; cp "$out/parts/$led" "$dst"
+done
+printf '%s\n' "$manifest" > "$out/tree/RELEASE"
+prev=$(g rev-parse -q --verify "$bref" || true); [ -z "$prev" ] || parents+=(-p "$prev")
+ix=$(mktemp "$out/ix.XXXXXX"); rm -f "$ix"
+GIT_INDEX_FILE=$ix g --work-tree="$out/tree" add -A -f . >/dev/null
+t=$(GIT_INDEX_FILE=$ix g write-tree); rm -f "$ix"
+c=$(g commit-tree "$t" "${parents[@]}" -m "release: $tag, $n libraries (RELEASE names each commit)")
+g update-ref "$bref" "$c"
+echo "release: ${c:0:12} at $bref, $tag, $n libraries, $(cd "$out/tree" && find . -type f | wc -l) files, $((SECONDS - t0)) s (tree $out/tree)"
