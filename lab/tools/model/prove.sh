@@ -3,7 +3,9 @@
 # and every library, held and helper branch's last commit in REPO (their libs/ only), each record of the SERIES given
 # (records/<series>, e.g. pools-isr timers-isr timers) rebuilt from it by its verify script (VL_TREE=1); the lines go
 # to lab/tools/model/proofs/TAG.tsv of the current directory (a worktree of tools), each with PREV_PROOF's line for the
-# record. A record of a branch that the list PUSHABLE (lab: lab/model/pushable.txt, one branch per line) does not name
+# record. Ownership is proven with it (LAYOUT.md): linescan.py on the parts (no line of one owner names another's file,
+# pin or generated code) and readinv.py on the kept builds (no image reads another library's file); the proof fails when
+# either finds one. A record of a branch that the list PUSHABLE (lab: lab/model/pushable.txt, one branch per line) does not name
 # goes to PRIVATE_OUT instead (lab), so that a public proof names no held unit. Exit 0 when every record is MATCH; the
 # tag is then set on TOOLS_REF's commit with that file.
 # Environment: WORK (default a new directory under ${TMPDIR:-/tmp}), VL_LIB_MIRROR and the verify scripts' own.
@@ -13,9 +15,9 @@ repo=$1; ref=$2; tag=$3; prev=$4; pushable=$5; private=$6; shift 6
 W=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/prove.XXXXXX")} || exit 2
 mkdir -p "$W/parts/tools"; t0=$SECONDS
 git -C "$repo" archive "$ref" | tar -x -C "$W/parts/tools" || exit 2
-dirs=("$W/parts/tools"); libs=""
+dirs=("$W/parts/tools"); libs=""; owners=("tools=$W/parts/tools")
 for b in $(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/lib refs/heads/held+*); do
-    d="$W/parts/${b//\//_}"; mkdir -p "$d"; git -C "$repo" archive "$b" libs | tar -x -C "$d"; dirs+=("$d")
+    d="$W/parts/${b//\//_}"; mkdir -p "$d"; git -C "$repo" archive "$b" libs | tar -x -C "$d"; dirs+=("$d"); owners+=("$b=$d")
     grep -qx "$b" "$pushable" || (cd "$d" && find libs -path '*/files/records/*' -name '*.json' | sed -E 's#^libs/[^/]+/(common|[^/]+/[^/]+)/files/##') >> "$W/private-records.txt"
     libs="$libs $b@$(git -C "$repo" rev-parse --short=12 "$b")"
 done
@@ -47,7 +49,7 @@ for series in "$@"; do
             *) from=${VL_LIBS_FROM:-} ;;
         esac
         [ -d "$from" ] || from=""
-        VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
+        VL_KEEP=1 VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
         for r in $mine; do
             name="$(basename "$(dirname "$r")")/$(basename "$r" .json)"
             line=$(grep -m1 -E "^(\S*/)?$name: (MATCH|DIFFERS)" "$log" || true)
@@ -59,6 +61,13 @@ for series in "$@"; do
         done
     done
 done
+# ownership, by names and by reads
+cd "$W" || exit 2
+python3 -I -B "$W/parts/tools/lab/tools/model/linescan.py" "${owners[@]}" > "$W/linescan.txt" 2>&1 || worst=1
+kept=$(grep -h -o -E '(kept: |build kept in )\S+' "$W"/verify-*.log | awk '{print $NF}' | sort -u)
+python3 -I -B "$W/parts/tools/lab/tools/model/readinv.py" $kept -- "${owners[@]}" > "$W/readinv.txt" 2>&1 || worst=1
+echo "# ownership: $(tail -n 1 "$W/linescan.txt"); $(tail -n 1 "$W/readinv.txt")" >> "$out"
+[ "${PROVE_KEEP:-0}" = 1 ] || for k in $kept; do rm -rf "${k:?}"; done
 n=$(cat "$out" "$priv" | grep -vc '^#'); m=$(cat "$out" "$priv" | grep -c $'\tMATCH\t')
 sed -i "2s|\$| ; wall $((SECONDS - t0)) s|" "$out"
 echo "# libraries:$libs" >> "$priv"
