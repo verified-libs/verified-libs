@@ -6,10 +6,12 @@
 #   8    a public-style clone of LIB_BRANCH from REPO (one branch), these tools merged in as a roll would: one of its
 #        records by its path under libs/: joined, ground "ledger", MATCH;
 #   9    the release tree without the record's ledger line and proof line: it stops (exit 2, "not known to rebuild");
-#   10   a tools checkout: refused (exit 2).
+#   10   a tools checkout: refused (exit 2);
+#   11   tools with no proof file: a library on an older tag gets its ledger ground and this tree is tried (MATCH), and
+#        the command printed, the library's own check at its commit (check-lib.sh), works there.
 # The verify scripts' own environment (VL_*_LIBS_FROM, the library mirror) is passed through. Builds in podman.
 H=$(cd "$(dirname "$0")/../../.." && pwd)
-[ $# = 3 ] || { sed -n '2,11p' "$0"; exit 2; }
+[ $# = 3 ] || { sed -n '2,13p' "$0"; exit 2; }
 rel=$(cd "$1" && pwd); repo=$2; lib=$3
 T=$(mktemp -d "${TMPDIR:-/tmp}/test-ground.XXXXXX"); trap 'rm -rf "${T:?}"' EXIT
 tag=$(awk '$1 == "tools" {print $2}' "$rel/RELEASE")
@@ -44,6 +46,18 @@ git clone -q --single-branch --branch "$lib" "$repo" "$T/lib" && git -C "$T/lib"
   && git -C "$T/lib" -c user.name=t -c user.email=t@t merge -q --no-edit FETCH_HEAD >/dev/null
 r=$(cd "$T/lib" && find libs -path '*/files/records/crc/*' -name '*.json' | sort | head -1)
 case_ "library clone: $r" 0 "joined into" "ground: ledger: MATCH at" ": MATCH " -- env -u VL_TREE -u VL_REPO bash -c "cd '$T/lib' && bash kinds/crc/bench/crcverify.sh '$r'"
+# 11 (before 9 changes the tree): tools with no proof file (from tools-v1.3 a tag rests on static checks and tests): a
+# record of a library on an older tag gets its ledger ground, this tree is tried (MATCH), and the printed command, the
+# library's own check at its commit, works there (run in a clone of REPO)
+r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v t="$tag" '$6 == "MATCH" && $5 != t {print $1; exit}')
+sed -i 's/^tools [^ ]* /tools tools-v0.0-test /' "$T/rel/RELEASE"
+case_ "no proof file: $r" 0 "ground: ledger: MATCH at [0-9a-f]+ \(tools-v[0-9.]+\); this tree's tools are tools-v0.0-test, which the library has not taken" ": MATCH " \
+    -- env -u VL_TREE VL_REPO="$T/rel" bash "$T/rel/kinds/protobuf/bench/protoverify.sh" "$T/rel/$r"
+cmd=$(cd "$T/rel" && python3 -I lab/tools/ground.py check . "$r" | grep -o 'git -C .*')
+git clone -q --no-checkout "$repo" "$T/repo" && mkdir -p "$T/work"
+cmd=${cmd//<a clone of the repository>/$T/repo}
+case_ "the printed command at the library's commit" 0 "MATCH" -- env -u VL_TREE -u VL_REPO bash -c "cd '$T/work' && $cmd"
+sed -i "s/^tools tools-v0.0-test /tools $tag /" "$T/rel/RELEASE"
 # 9: no ledger line and no proof line
 r=records/crc/stm32g474/$(basename "$(ls "$T/rel"/records/crc/stm32g474/*.json | head -1)")
 grep -rl -F "$r" "$T/rel/records/ledger/libs" | xargs sed -i "\\#^$r	#d"

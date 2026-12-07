@@ -9,6 +9,9 @@ where a tree without the record's commit has no other (the export's files EXPORT
       <lib>/<kind>/<unit>.tsv as in a release, and OUT/TOOLS naming the tools tag the library stands on.
   ground.py check TREE REC...   one line per record, tab-separated:
       ground  REC  ledger: MATCH at <lib commit> (<tag>)            the record's last ledger line is MATCH on the tree's tools
+      ground  REC  ledger: MATCH at <lib commit> (<tag>); ...        a library on an older tag, the tree's tools have no
+                                                                    proof file: the ledger line, and the command that
+                                                                    checks the record at the library's commit
       ground  REC  proof of <tag>: MATCH for this record[; ...]     else the tree's tools' proof has a MATCH line for it
                                                                     (and, when the library stands on another tag, the
                                                                     library's commit in RELEASE that rebuilds it exactly)
@@ -81,10 +84,11 @@ def check(tree, recs):
             w = l.rstrip('\n').split('\t')
             if len(w) >= 6 and not l.startswith('#'):
                 led[w[0]] = (w, lib)
-    proof = {}
+    proof, has_proof = {}, False
     if tag:
         p = os.path.join(tree, 'lab', 'tools', 'model', 'proofs', f'{tag}.tsv')
         if os.path.isfile(p):
+            has_proof = True
             for l in open(p):
                 w = l.rstrip('\n').split('\t')
                 if len(w) >= 2 and not l.startswith('#'):
@@ -106,6 +110,17 @@ def check(tree, recs):
         line, lib = led.get(key, (None, None))
         if line and line[5] == 'MATCH' and tag and line[4] == tag:
             print(f'ground\t{r}\tledger: MATCH at {line[3]} ({line[4]})')
+        elif line and line[5] == 'MATCH' and tag and not has_proof:
+            # tools without a proof file (from tools-v1.3 a version is tagged on its static checks and tests; a library
+            # tests them when it takes them): the ledger's line stands for the library's own commit, and this tree is
+            # tried; the command that checks the record exactly is the library's own check at that commit
+            c = rel_lib.get(lib, (line[3],))[0]
+            top = subprocess.run(['git', '-C', tree, 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip()
+            repo = top or '<a clone of the repository>'
+            wt = os.path.join(os.path.dirname(top) if top else '..', f'vl-lib-{lib}')
+            print(f'ground\t{r}\tledger: MATCH at {line[3]} ({line[4]}); this tree\'s tools are {tag}, which the library has '
+                  f'not taken: the record\'s own check, at the library\'s commit: git -C {repo} worktree add -b vl-lib-{lib} '
+                  f'{wt} {c} && bash {wt}/lab/tools/model/check-lib.sh {repo} vl-lib-{lib}')
         elif proof.get(key) == 'MATCH':
             more = ''
             if line and line[4] != tag:
