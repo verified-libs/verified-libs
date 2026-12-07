@@ -33,27 +33,35 @@ step() {   # step NAME CMD...: run, time, log (--only a,b: only those steps; for
     else printf 'FAIL %-26s %7.1f s  rc %s: %s\n' "$name" "$secs" "$rc" "$(tail -1 "$OUT/logs/$name.log" | cut -c1-160)"; fails=$((fails + 1)); fi
 }
 note() { printf 'note %-26s %s\n' "$1" "$2"; }
-release_file() {
+release_file() {   # LAYOUT.md: tools <tag> <commit> / site <commit> / lib <lib> <commit> <tag> / archive <name> <commit>
     [ -f RELEASE ] || { echo "no RELEASE"; return 1; }
-    grep -qE '^tools [^ ]+ [0-9a-f]{7,40}$' RELEASE || { echo "no tools line"; return 1; }
-    local bad=$(grep -vE '^(tools [^ ]+ [0-9a-f]{7,40}|lib [^ ]+ [0-9a-f]{7,40} [^ ]+|archive [^ ]+ [0-9a-f]{7,40})$' RELEASE)
+    [ "$(grep -cE '^tools [^ ]+ [0-9a-f]{7,40}$' RELEASE)" = 1 ] || { echo "not one tools line"; return 1; }
+    [ "$(grep -cE '^site [0-9a-f]{7,40}$' RELEASE)" = 1 ] || { echo "not one site line"; return 1; }
+    local bad=$(grep -vE '^(tools [^ ]+ [0-9a-f]{7,40}|site [0-9a-f]{7,40}|lib [^ /]+ [0-9a-f]{7,40} [^ ]+|archive [^ ]+ [0-9a-f]{7,40})$' RELEASE)
     [ -z "$bad" ] || { echo "lines not of the form: $bad"; return 1; }
     echo "$(grep -c '^lib ' RELEASE) libraries, tools $(awk '$1=="tools"{print $2}' RELEASE)"
 }
-ledgers() {   # every library of RELEASE passed its own check at the tools tag RELEASE names
-    local n=0 bad=0
+ledgers() {   # every unit of every RELEASE library passed its own check at the tools tag RELEASE names: one ledger per
+    # unit (LAYOUT.md: libs/<lib>/<kind>/<unit>/ledger.tsv, copied by the release to records/ledger/libs/<lib>/<kind>/<unit>.tsv)
+    local n=0 bad=0 lib tag u f
     while read -r _ lib _ tag; do
-        local f=records/ledger/libs/$lib.tsv
-        if [ ! -f "$f" ]; then echo "$lib: no ledger $f"; bad=$((bad + 1)); continue; fi
-        # columns: record, image checksum, measured with, rebuilds identical at, tools tag, flash, ELF, wall s, date
-        local wrong=$(awk -F'\t' -v t="$tag" '!/^#/ && NF && ($6 != "MATCH" || $5 != t)' "$f" | wc -l)
-        [ "$wrong" = 0 ] || { echo "$lib: $wrong ledger lines not MATCH at $tag"; bad=$((bad + 1)); }
-        n=$((n + 1))
+        local units=$(cd libs/"$lib" 2>/dev/null && ls -d */*/unit.tsv 2>/dev/null | sed 's|/unit.tsv$||')
+        [ -n "$units" ] || { echo "$lib: no unit (libs/$lib/<kind>/<unit>/unit.tsv) in the tree"; bad=$((bad + 1)); continue; }
+        for u in $units; do
+            f=records/ledger/libs/$lib/$u.tsv
+            if [ ! -f "$f" ]; then echo "$lib: no ledger $f"; bad=$((bad + 1)); continue; fi
+            # columns: record, image checksum, measured with, rebuilds identical at, tools tag, flash, ELF, wall s, date
+            local lines=$(awk -F'\t' '!/^#/ && NF' "$f" | wc -l)
+            local wrong=$(awk -F'\t' -v t="$tag" '!/^#/ && NF && ($6 != "MATCH" || $5 != t)' "$f" | wc -l)
+            [ "$lines" -gt 0 ] || { echo "$lib: $f has no line"; bad=$((bad + 1)); }
+            [ "$wrong" = 0 ] || { echo "$lib: $wrong ledger lines of $u not MATCH at $tag"; bad=$((bad + 1)); }
+            n=$((n + 1))
+        done
     done < <(grep '^lib ' RELEASE)
-    echo "$n ledgers"; [ $bad = 0 ]
+    echo "$n unit ledgers"; [ $bad = 0 ]
 }
 parents() {   # the release commit's parents are RELEASE's commits (and the release before); no held branch in it
-    local want=$(awk '$1=="tools"||$1=="lib"||$1=="archive"{print ($1=="archive"?$3:$3)}' RELEASE | sort -u)
+    local want=$(awk '$1=="tools"||$1=="lib"||$1=="archive"{print $3} $1=="site"{print $2}' RELEASE | sort -u)
     local p bad=0
     for p in $(git -C "$REPO" rev-parse "$COMMIT^@"); do
         if ! grep -q "^${p:0:7}" <<<"$(for w in $want; do git -C "$REPO" rev-parse "$w"; done)" \
