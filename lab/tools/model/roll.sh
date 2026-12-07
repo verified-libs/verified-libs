@@ -11,8 +11,19 @@ repo=$1; wt=$2; tag=$3; shift 3
 HERE=$(cd "$(dirname "$0")" && pwd)
 br=$(git -C "$wt" symbolic-ref --short HEAD) || exit 2
 before=$(git -C "$wt" rev-parse HEAD); t0=$SECONDS
+# an owner move of the tag (LAYOUT.md): CARRY (a directory laid over the worktree: the lines and files the library
+# takes over) and CARRY_RM (a file of paths it gives up) go into the merge commit itself, so the branch goes in one step
+# from the old tools with the old owners to the new tools with the new ones
 if [ "$tag" != - ]; then
-    git -C "$wt" merge -q --no-edit -m "$br: $tag merged in" "$tag" || { git -C "$wt" merge --abort; echo "roll $br: the merge of $tag failed"; exit 2; }
+    if [ -n "${CARRY:-}${CARRY_RM:-}" ]; then
+        git -C "$wt" merge -q --no-commit --no-ff "$tag" || { git -C "$wt" merge --abort; echo "roll $br: the merge of $tag failed"; exit 2; }
+        [ -z "${CARRY:-}" ] || cp -a "$CARRY/." "$wt/"
+        [ -z "${CARRY_RM:-}" ] || while read -r f; do [ -n "$f" ] && git -C "$wt" rm -q "$f"; done < "$CARRY_RM"
+        git -C "$wt" add -A libs
+        git -C "$wt" commit -qm "$br: $tag merged in, with its owner moves" || { echo "roll $br: the merge commit failed"; exit 2; }
+    else
+        git -C "$wt" merge -q --no-edit -m "$br: $tag merged in" "$tag" || { git -C "$wt" merge --abort; echo "roll $br: the merge of $tag failed"; exit 2; }
+    fi
 fi
 use=$tag; [ "$use" != - ] || use=$(git -C "$wt" describe --tags --abbrev=0 --match 'tools-v*' HEAD 2>/dev/null || echo tools-untagged)
 export WORK=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/roll.XXXXXX")}
