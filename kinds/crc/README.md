@@ -596,7 +596,8 @@ before step 7's change cannot be mistaken for one after it.
 board support and the boot stub), the four programs of version 2 the kind
 imports (`onebundle.py`, `oneslots.py`, `run-one.py`, `decode.py`), and the
 same three lab files. It is exported if those are the same at its commit
-and at HEAD (`.md` files aside), or, since 2026-11-24, if the rebuild
+and at HEAD (`.md` files aside) or the same but for additions that cannot
+change an image (`lab/tools/append-safe.txt`, since 2026-12-06), or, since 2026-11-24, if the rebuild
 ledger says this tree still builds its images
 ([change log](../../site/content/method.md#log-2026-11-22-same-image);
 `lab/tools/image-ledger.py`). The export writes the records' commits to `SAME_SOURCES_CRC`,

@@ -31,9 +31,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-STORED = {"path": "held/runs/088f825-20261130/full-double.txt",
-          "sha256": "3a68883ffd31a92fd57a30d1feaf50bf8dc74dad5ec388734126561169d741c1",
-          "commit": "088f825", "date": "2026-11-30", "single": False}
+STORED = {"path": "held/runs/e075234-20261206/full-double.txt",
+          "sha256": "c1fbde9f14cee8e51ab2fd53bcdd2fba0737f69f03f18ae989aed55cd5d83501",
+          "commit": "e075234", "date": "2026-12-06", "single": False}
 LINE = re.compile(r"^(?P<name>\S.*?)\s+capacity\s+(?P<cap>\d+)\s+(?P<trials>\d+) trials\s+(?P<v>pass|FAIL)\b")
 
 

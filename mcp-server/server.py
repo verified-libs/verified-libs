@@ -43,7 +43,7 @@ import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.16.1"
+SERVER_VERSION = "0.17.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -368,8 +368,11 @@ def _reading(r):
         o["measured_in"] = "the producer/consumer modes of this row (other_modes)"
     if r.get("timed"):
         o["timed"] = True
+    if r.get("form"):
+        o["timed_as"] = ("a configuration of its own (" + r["form"] + ", benchmark version 2): compare_ring_buffers with "
+                         "cores '2' shows its numbers in this library's row")
     if r.get("result"):
-        o["result"] = dict(r["result"], speed="not measured")
+        o["result"] = dict(r["result"], speed="see timed_as" if r.get("form") else "not measured")
     if r["value"] == "another configuration" and not r.get("row") and not r.get("modes") and not r.get("result"):
         o["measured"] = False
     return o
@@ -435,6 +438,8 @@ def _two_cores(lib):
 
 def _contract(lib, st):
     ct = q.contract_of(lib, st)
+    if not ct and lib.get("no_interrupt_checks"):
+        return dict(lib["no_interrupt_checks"], result="not applicable")
     if not ct:
         return "not claimed (single-context variant)" if lib.get("single_context") else None
     out = dict(ct)
@@ -502,7 +507,12 @@ def _row(D, st, r):
             o["score_counts_zero_for"] = r["missing"]
     o["cycles"] = _cycles(r["s"])
     o["code_bytes"] = r["z"]
-    o["isr_stress_this_board"] = lib["stress"].get(st["board"])
+    o["isr_stress_this_board"] = (dict(lib["no_interrupt_checks"], result="not applicable") if lib.get("no_interrupt_checks")
+                                  else lib["stress"].get(st["board"]))
+    if (lib.get("not_available") or {}).get(st["board"]):
+        o["not_available_on_this_board"] = lib["not_available"][st["board"]]
+    if q.form_of(lib, st):
+        o["numbers_of"] = lib["two_cores_form"]["config"] + " (this library's form for two cores, a configuration of its own)"
     o["two_cores_pico2"] = _two_cores(lib)
     o["genmc"] = lib.get("genmc")
     o["one_core_contract"] = _contract(lib, st)

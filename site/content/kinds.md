@@ -9,7 +9,7 @@ The kinds are in the order they were added.
 - **What is measured:** cycles per push and pop and per block, code size, an
   interrupt stress test in which a deliberately broken buffer must be
   caught, and model checks where a library promises lock-free concurrency.
-- **Libraries:** 26 (counted by repository), in 35 configurations.
+- **Libraries:** 26 (counted by repository), in 37 configurations.
 - **Boards:** 6.
 - **Results:** [results page](../../RESULTS.md)
 - **Method:** [method page](method.md)
