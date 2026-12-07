@@ -49,10 +49,11 @@
   lab/held/lists-reviewed.tsv has it).
 
 ## Publishing a release (site/gate/publish.sh; built as a dry run, the first real use is the owner's go at the switch)
-- It takes the release gate's full pass of the release (its log, tree and site), runs the history step again, and
-  pushes in one atomic push, never forced: every pushable branch at its tip, main and the tag release-N at the release
-  commit, and one gh-pages commit (the gate's site, CNAME, .nojekyll) on top of the public one. --dry-run pushes into
-  a stand-in it makes on this host; --go release-N --public URL only on the owner's word.
+- It takes the release gate's full pass of the release (its log, tree and site), runs the history step again on what
+  it pushes, and pushes in one atomic push, never forced: each branch RELEASE names at the commit it names (not at its
+  tip: what goes public is what the gate saw), main and the tag release-N at the release commit, and one gh-pages
+  commit (the gate's site, CNAME, .nojekyll) on top of the public one. --dry-run pushes into a stand-in it makes on
+  this host; --go release-N --public URL only on the owner's word.
 
 ## Open
 - Contract results per unit: each released unit's lines of the stored run as a fragment on its library branch, so that

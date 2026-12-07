@@ -1,7 +1,9 @@
 #!/bin/bash
 # Publish a release of the branch model (the reviewer's ruling, 2026-12-07: built as a dry run; the first real use is
 # the owner's go at the switch). It pushes, in one atomic push and never forced:
-#   - every pushable branch (LAB's lab/model/pushable.txt) at its tip;
+#   - each branch RELEASE names (tools, site, each library, the archives) at the commit RELEASE names, not at its tip
+#     (a later commit goes out with the release that names it), each a pushable branch of LAB's lab/model/pushable.txt;
+#     the release branch at the release commit;
 #   - main at the release commit (it descends from the public main, d88de5b, so main moves forward);
 #   - the tag release-N at the release commit;
 #   - gh-pages: one commit on top of the public gh-pages with the site the release gate built (its OUT/site), CNAME
@@ -13,7 +15,7 @@
 #   the release gate's run on this release: its log (every step of release-gate.sh "ok", "0 step(s) failed"), its tree
 #   (its RELEASE must be the release commit's) and its OUT (the built site); LAB and the held branches as the gate's.
 # Before anything is pushed: the gate's run must be a full pass of this release; the history step runs again
-# (site/gate/history.py: the branches may have moved since the gate); every ref the public repository has must be an
+# (site/gate/history.py, on what is pushed: the release commit's history); every ref the public repository has must be an
 # ancestor of what is pushed to it (no forced push, no + refspec, no --force anywhere); nothing is pushed if a step
 # fails. --go needs the release's own tag name as its argument and an explicit --public: there is no default address.
 # The commits it makes carry the project's name and address (GIT_NAME, GIT_EMAIL), not a person's.
@@ -54,7 +56,7 @@ tag=$(git -C "$REPO" tag --points-at "$commit" -l 'release-*' | head -n 1)
 echo "1 gate: a full pass of $tag ($c12), $okn steps"
 
 # 2. the history again, on the branches as they are now
-python3 -I "$HERE/history.py" "$REPO" "$LAB" "$HELD" --public "$BASE" --base "$BASE" --tip "$commit" \
+python3 -I "$HERE/history.py" "$REPO" "$LAB" "$HELD" --public "$BASE" --base "$BASE" --tip "$commit" --no-branches \
     --private "${PRIVATE_HISTORY:-bbfebf3}" --model-base "${MODEL_BASE:-bbfebf3}" > "$WORK/history.log" 2>&1 \
     || { tail -n 5 "$WORK/history.log"; echo "history refused: $WORK/history.log"; exit 1; }
 echo "2 history: $(tail -n 1 "$WORK/history.log")"
@@ -106,10 +108,20 @@ add() {   # NEW REF
     specs+=("$new:$ref")
 }
 echo "5 refs:"
-while read -r b; do
-    [ -n "$b" ] || continue
-    if t=$(git -C "$W" rev-parse -q --verify "refs/local/heads/$b"); then add "$t" "refs/heads/$b"; else echo "   $b: no such branch"; bad=1; fi
-done < <(grep -v '^#' "$LAB/lab/model/pushable.txt" | awk 'NF{print $1}')
+# each branch at the commit RELEASE names, not at its tip: what goes public is exactly what the gate saw; a later
+# commit goes out with the release that names it (the reviewer's ruling, 2026-12-07)
+pushable=$(grep -v '^#' "$LAB/lab/model/pushable.txt" | awk 'NF{print $1}')
+while read -r kind a b _; do
+    case $kind in tools) br=tools; c=$b;; site) br=site; c=$a;; lib) br=lib/$a; c=$b;; archive) br=archive/$a; c=$b;;
+        *) echo "   RELEASE line '$kind $a': unknown"; bad=1; continue;; esac
+    grep -qx -- "$br" <<<"$pushable" || { echo "   $br: in RELEASE, not a pushable branch: refused"; bad=1; continue; }
+    full=$(git -C "$W" rev-parse -q --verify "$c^{commit}") || { echo "   $br: $c is no commit"; bad=1; continue; }
+    git -C "$W" rev-parse -q --verify "refs/local/heads/$br" > /dev/null && git -C "$W" merge-base --is-ancestor "$full" "refs/local/heads/$br" \
+        || { echo "   $br: ${full:0:12} is not on the branch: refused"; bad=1; continue; }
+    git -C "$W" merge-base --is-ancestor "$full" "$commit" || { echo "   $br: ${full:0:12} is not in the release: refused"; bad=1; continue; }
+    add "$full" "refs/heads/$br"
+done < <(git -C "$W" show "$commit:RELEASE")
+grep -qx release <<<"$pushable" && add "$commit" refs/heads/release
 add "$commit" refs/heads/main
 add "$commit" "refs/tags/$tag"
 add "$pcommit" refs/heads/gh-pages

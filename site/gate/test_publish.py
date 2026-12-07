@@ -27,7 +27,7 @@ def commit(repo, files, msg):
     return git(repo, "rev-parse", "HEAD")
 
 
-def setup(w, release_text="tools t1 0000000\nsite 0000000\n"):
+def setup(w, extra_release=""):
     repo = os.path.join(w, "repo")
     os.makedirs(repo)
     git(repo, "init", "-q", "-b", "base")
@@ -40,6 +40,7 @@ def setup(w, release_text="tools t1 0000000\nsite 0000000\n"):
     git(repo, "checkout", "-q", "-b", "site", base)
     site = commit(repo, {"site/b.md": "b\n"}, "site: b")
     git(repo, "checkout", "-q", "tools")
+    release_text = f"tools t1 {tools[:12]}\nsite {site[:12]}\n" + extra_release.format(tools=tools[:12], site=site[:12])
     write(repo, {"RELEASE": release_text})
     git(repo, "add", "RELEASE")
     tree = git(repo, "write-tree")
@@ -51,7 +52,7 @@ def setup(w, release_text="tools t1 0000000\nsite 0000000\n"):
     lab = os.path.join(w, "lab")
     write(lab, {"units/status.tsv": "# u\tk\tx\tc\ts\tx\tx\tn\tw\nrb/q\tring buffers\t-\tQlib ring\theld\t-\t-\tqlib\tsecretword\n",
                 "site/embargo.txt": "embargoed-thing\n", "site/held-names.txt": "q[l]ib-x\n", "site/session-names.txt": "Alpha\n",
-                "lab/model/pushable.txt": "tools\nsite\nrelease\n"})
+                "lab/model/pushable.txt": "tools\nsite\nrelease\nlib/one\n"})
     held = os.path.join(w, "held.txt")
     open(held, "w").write("private\n")
     gtree = os.path.join(w, "gate", "tree")
@@ -60,7 +61,7 @@ def setup(w, release_text="tools t1 0000000\nsite 0000000\n"):
     write(gout, {"site/index.html": "<p>site</p>\n"})
     glog = os.path.join(w, "gate", "gate.txt")
     open(glog, "w").write("release gate of x\n" + "".join(f"ok   {s:26} 0.0 s\n" for s in STEPS) + "0 step(s) failed; 1.0 s in all\n")
-    return dict(repo=repo, base=base, private=private, rel=rel, lab=lab, held=held, gtree=gtree, gout=gout, glog=glog)
+    return dict(repo=repo, base=base, private=private, rel=rel, tools=tools, site=site, lab=lab, held=held, gtree=gtree, gout=gout, glog=glog)
 
 
 def run(label, want, w, s, mode, extra=(), env=None, grep=None):
@@ -140,7 +141,31 @@ def held_word_later(w, s):
 case("the gate's log with a failed step", 1, ["--dry-run"], change=gate_fail)
 case("the gate's log of a partial run", 1, ["--dry-run"], change=gate_partial, grep=r"not a full run")
 case("the gate's tree of another release", 1, ["--dry-run"], change=other_release, grep=r"RELEASE differs")
-case("a branch moved after the gate, with an embargoed word", 1, ["--dry-run"], change=held_word_later, grep=r"history refused")
+def at_release_not_tip(w, s, out):
+    global bad
+    if "nothing left this host" not in out:
+        return
+    st = os.path.join(re.search(r"work: (\S+)", out).group(1), "public-standin.git")
+    later = git(s["repo"], "rev-parse", "refs/heads/site")
+    good = git(st, "rev-parse", "refs/heads/site") == s["site"] and \
+        subprocess.run(["git", "-C", st, "cat-file", "-e", later], capture_output=True).returncode != 0
+    print(f"{'ok  ' if good else 'FAIL'}   site pushed at RELEASE's commit; the later commit not in the stand-in")
+    bad += not good
+
+
+case("a branch moved after the gate (an embargoed word in the later commit)", 0, ["--dry-run"], change=held_word_later,
+     grep=r"nothing left this host", check=at_release_not_tip)
+
+
+def case_rel(label, want, extra_release, grep):
+    global bad
+    with tempfile.TemporaryDirectory() as w:
+        s = setup(w, extra_release)
+        run(label, want, w, s, ["--dry-run"], grep=grep)
+
+
+case_rel("RELEASE names a branch that is not pushable", 1, "lib held-one {tools}\n", r"not a pushable branch: refused")
+case_rel("RELEASE names a commit that is not on its branch", 1, "lib one {tools} t1\n", r"is not on the branch: refused")
 
 
 def go_case():

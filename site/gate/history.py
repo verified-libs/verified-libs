@@ -13,10 +13,11 @@ them becomes public). Gate 2's checks 2c and 2f, run at each release over every 
 The patterns are 2f's (lab/site-split/scan_public.py: units/status.tsv's held configurations, held names and
 embargoed words, site/embargo.txt) with site/held-names.txt, and site/session-names.txt as whole words; all read from
 LAB. A hit names the commit, the path and the pattern's list and number, never the pattern.
-Usage: history.py REPO LAB HELD_BRANCHES [--public REV ...] [--private REV ...] [--base REV] [--tip REV ...] [--model-base REV]
+Usage: history.py REPO LAB HELD_BRANCHES [--public REV ...] [--private REV ...] [--base REV] [--tip REV ...] [--model-base REV] [--no-branches]
   REPO: the repository; LAB: the lab's checkout (lab/model/pushable.txt names the pushable branches); HELD_BRANCHES:
   the file of held branch names (as the parents step); --public: what is public already (default d88de5b; at a later
-  release add the previous release); --tip: more commits to check with the branches (the release commit).
+  release add the previous release); --tip: more commits to check with the branches (the release commit); --no-branches: the --tip commits only (what a
+  publication pushes: site/gate/publish.sh).
 exit 1 on a hit, 2 on a missing list
 """
 import os, re, subprocess, sys
@@ -70,6 +71,8 @@ def main():
     repo, lab, heldf = a[:3]
     opts = {"--public": [], "--private": [], "--base": [], "--tip": [], "--model-base": []}
     rest = a[3:]
+    no_branches = "--no-branches" in rest
+    rest = [x for x in rest if x != "--no-branches"]
     while rest:
         k = rest.pop(0)
         if k not in opts or not rest:
@@ -79,9 +82,11 @@ def main():
     private = opts["--private"] or ["bbfebf3"]
     base = (opts["--base"] or ["d88de5b"])[-1]
     pushable = [b for b in lines(os.path.join(lab, "lab/model/pushable.txt"))]
-    tips = [f"refs/heads/{b}" for b in pushable
+    tips = ([] if no_branches else [f"refs/heads/{b}" for b in pushable
             if subprocess.run(["git", "-C", repo, "rev-parse", "-q", "--verify", f"refs/heads/{b}"],
-                              capture_output=True).returncode == 0] + opts["--tip"]
+                              capture_output=True).returncode == 0]) + opts["--tip"]
+    if not tips:
+        sys.exit("history: nothing to check (--no-branches and no --tip)")
     held = [b for b in lines(heldf)]
     pats = patterns(lab)
     bad = []
