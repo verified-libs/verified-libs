@@ -1,0 +1,6 @@
+000530	adapter_rtic	C2	delay: "Delay for at least some duration of time" (one tick added)	rtic-time/src/timer_queue.rs:176-186 at fdb6fdb	judged
+000540	adapter_rtic	C2a	no bound on how late stated (delay waits "one period longer", by its comment)	rtic-time/src/timer_queue.rs:176-186 at fdb6fdb	observed
+000550	adapter_rtic	C3	nothing stated about the order of the wakes ("The internal priority queue")	rtic-time/src/timer_queue.rs:48-50 at fdb6fdb	observed
+000560	adapter_rtic	stop's answer	a stop is the drop of the future: no answer ("The links are deallocated on `drop`")	rtic-time/src/timer_queue.rs:55-57 at fdb6fdb	not applicable (no answer)
+000570	adapter_rtic	S1	on_monotonic_interrupt: "Call this in the interrupt handler of the hardware timer"; the queue "uses global critical sections"	rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb	within its documentation
+000580	adapter_rtic	S2	nothing about awaiting or dropping a delay in an interrupt	rtic-time/src/timer_queue.rs at fdb6fdb (no statement)	outside its documentation
