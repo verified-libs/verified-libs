@@ -14,6 +14,7 @@
 # Every one must pass; then the annotated tag TAG is set on TOOLS_REF with the results as its message. Exit 0 tagged,
 # 1 a check or test failed (no tag), 2 could not run. Environment: WORK (default a new directory under ${TMPDIR:-/tmp}).
 set -u
+export LC_ALL=C   # sort and comm in one byte order (the lists of paths below)
 [ $# -ge 5 ] || { sed -n '2,17p' "$0" >&2; exit 2; }
 repo=$1; ref=$2; tag=$3; prevtag=$4; pushable=$5; shift 5
 [ "${1:-}" = -- ] && shift

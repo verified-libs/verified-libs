@@ -12,6 +12,7 @@
 # demand (LAYOUT.md, the owner, 2026-12-07 evening): a tag rests on tag.sh, not on this rebuild.
 # Environment: WORK (default a new directory under ${TMPDIR:-/tmp}), VL_LIB_MIRROR and the verify scripts' own.
 set -u
+export LC_ALL=C   # sort and comm in one byte order (the lists of paths below)
 [ $# -ge 7 ] || { sed -n '2,11p' "$0" >&2; exit 2; }
 repo=$1; ref=$2; tag=$3; prev=$4; pushable=$5; private=$6; shift 6
 W=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/prove.XXXXXX")} || exit 2
