@@ -1,0 +1,6 @@
+000230	adapter_riot_ztimer	C2	"ztimer *should* wait \"at least\" the specified timeout"; "expect +-1 clock tick systemic inaccuracy": up to one tick early	sys/include/ztimer.h:232-235 at 78acd33	judged (one tick early allowed)
+000240	adapter_riot_ztimer	C2a	the same: up to one tick late	sys/include/ztimer.h:234-235 at 78acd33	judged (one tick)
+000250	adapter_riot_ztimer	C3	nothing stated	sys/include/ztimer.h at 78acd33 (no statement)	observed
+000260	adapter_riot_ztimer	stop's answer	ztimer_remove: true "The timer was removed", false "The timer fired previously or is not set"	sys/include/ztimer.h:482-485 at 78acd33	judged
+000270	adapter_riot_ztimer	S1	"the callback will be called in interrupt context"	sys/include/ztimer.h:46-48 at 78acd33	within its documentation
+000280	adapter_riot_ztimer	S2	nothing about calling ztimer_set or ztimer_remove from an interrupt	sys/include/ztimer.h at 78acd33 (no statement)	outside its documentation
