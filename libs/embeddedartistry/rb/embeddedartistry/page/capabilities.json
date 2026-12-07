@@ -1,0 +1,111 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000120",
+   "EmbeddedArtistry cbuf threadsafe (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "circular_buffer_no_modulo_threadsafe.c:8"
+    },
+    "several": {
+     "value": "no",
+     "where": "circular_buffer_no_modulo_threadsafe.c:8"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "circular_buffer.h:28-33",
+     "config": "circular_buffer.c or circular_buffer_no_modulo.c (circular_buf_put; not in the threadsafe version)",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "circular_buffer.h:35-44",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "circular_buffer.h:17, :33, :39",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "circular_buffer.h:73-74",
+     "text": "block calls are a TODO"
+    },
+    "library": "EmbeddedArtistry circular_buffer",
+    "also_offers": [
+     {
+      "what": "circular_buffer_no_modulo.c (a third implementation)",
+      "kind": "another configuration",
+      "where": "circular_buffer.h:13-15",
+      "tested": "wrap check"
+     },
+     {
+      "what": "circular_buffer_put overwrites when full",
+      "kind": "overwrite",
+      "where": "circular_buffer.h:28-33",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000130",
+   "EmbeddedArtistry cbuf basic, single-context (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "circular_buffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "circular_buffer.h"
+    },
+    "overwrite": {
+     "value": "this configuration",
+     "where": "circular_buffer.h:28-33",
+     "text": "circular_buf_put: “Old data is overwritten”",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "circular_buffer.h:35-44",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "circular_buffer.h:17, :33, :39",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "circular_buffer.h:73-74",
+     "text": "block calls are a TODO"
+    },
+    "library": "EmbeddedArtistry circular_buffer",
+    "also_offers": [
+     {
+      "what": "circular_buffer_no_modulo.c (a third implementation)",
+      "kind": "another configuration",
+      "where": "circular_buffer.h:13-15",
+      "tested": "wrap check"
+     },
+     {
+      "what": "circular_buffer_put overwrites when full",
+      "kind": "overwrite",
+      "where": "circular_buffer.h:28-33",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}
