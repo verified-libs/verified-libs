@@ -1,0 +1,1 @@
+000230	extern const crc_adapter adapter_rust_crc32_table1;
