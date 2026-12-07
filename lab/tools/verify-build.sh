@@ -111,6 +111,10 @@ verify_one() {
             echo "$base: commit $commit is of an archived series (records/archived.json): this needs the history of the public repository, where it is commit ${pub:0:12}"
             rm -rf "${tree:?}"; return 2
         fi
+    elif [ -f "$REPO/RELEASE" ] && a=$(awk '$1 == "archive" && $2 == "v1" {print $3}' "$REPO/RELEASE") && [ -n "$a" ]; then
+        # a release: version 1's records and the stress records have no ledger; their sources are archive v1's
+        echo "$base: commit $commit is not in $REPO; this record is archive v1's, whose frozen tree is its source: git -C $REPO worktree add ../vl-archive-v1 $a && cd ../vl-archive-v1 && VL_TREE=1 bash lab/tools/verify-build.sh ${rec#"$REPO"/}"
+        rm -rf "${tree:?}"; return 2
     else
         echo "$base: commit $commit is not in $REPO"; rm -rf "${tree:?}"; return 2
     fi
