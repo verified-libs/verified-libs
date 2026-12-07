@@ -417,6 +417,23 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-XX-branches"></span>**2026-12-XX, One branch per
+  library.** The repository is now kept as one branch per library, a branch
+  for the tools, one for the site and archives of the published series; each
+  release joins them (`LAYOUT.md`; the file `RELEASE` names each part). Every
+  row of the results pages names the tools version its library last passed
+  its check on. Whether the published tree builds a record's images is now
+  read from the record's ledger, which each check writes when it builds the
+  record again, or from the proof of the tools version, which builds every
+  record with those tools; no longer from the lists `EXPORTED_FROM` and
+  `SAME_SOURCES` that the export wrote. The rule for additions
+  ([2026-12-06](#log-2026-12-06-additions)) is no longer needed, as each record
+  is built again at each tools version. The stress tests' records and the
+  records of version 1 are checked in the archive of version 1
+  ([Reproduce](reproduce.md)). The export's own tools left the published
+  tree; they are kept as they were in that archive. Every path that left the
+  published tree or changed, and why, is listed in
+  `site/gate/public-tree-changes.tsv`. No number changes.
 - <span id="log-2026-12-06-contract-blocks"></span>**2026-12-06, The
   contract check judges blocks too.** Until this change the
   [contract check](#one-core-contract-check) compared a result with an
