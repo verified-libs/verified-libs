@@ -241,7 +241,7 @@
 002590	def flags(board):
 002600	    inc = [f"-I{HERE}", f"-I{KIND}", f"-I{board.common}", f"-I{op.FW}/common"]
 002610	    # the flags of the version 2 benchmark (firmware/nrf5340-rb-bench/Makefile COMMONF), as the pools kind's
-002620	    common = board.arch.split() + [OPT, "-g", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
+002620	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 002630	                                   "-Wno-unused-function", "-Wno-unused-parameter", "-DNDEBUG", "-DVL_BOARD", "-ffunction-sections",
 002640	                                   "-fdata-sections"] + inc
 002650	    cflags = common + ["-ffreestanding", "-std=c11"]
