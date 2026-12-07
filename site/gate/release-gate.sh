@@ -7,14 +7,16 @@
 # units/ for the prose counts; lab/tools/output-lock.py and prose_counts.py). --repo/--commit/--held-branches: the
 # release commit's parents are checked against RELEASE and no held branch's tip is in its history (without them that
 # step says so and is not run). --no-ledgers: a tree without the libraries' ledgers (a stand-in): that step says so.
+# --contract-same-as REV (with --repo): the contract step also proves site/data/contract.json byte-identical to REV's
+# (once, on the first full release: bbfebf3, the pages before the model).
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
 # Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
 set -u
 TREE=$(realpath "${1:?TREE}"); OUT=${2:?OUT}; shift 2
-LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY=
+LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY= SAME=
 while [ $# -gt 0 ]; do case $1 in
     --lab) LAB=$(realpath "$2"); shift 2;; --repo) REPO=$2; shift 2;; --commit) COMMIT=$2; shift 2;;
-    --held-branches) HELD=$2; shift 2;; --no-ledgers) LEDGERS=0; shift;; --only) ONLY=",$2,"; shift 2;;
+    --held-branches) HELD=$2; shift 2;; --contract-same-as) SAME=$2; shift 2;; --no-ledgers) LEDGERS=0; shift;; --only) ONLY=",$2,"; shift 2;;
     *) echo "unknown option $1"; exit 2;; esac; done
 [ -n "$LAB" ] || { echo "--lab is needed (the lists of the output lock)"; exit 2; }
 # the output lock names a hit <DIR's name>/<path> and its allow rows are written for tree/... and site/...
@@ -101,8 +103,19 @@ if hashlib.sha256(open(src, "rb").read()).hexdigest() != s["sha256"]:
     sys.exit(f"{src}: not the stored run (its checksum differs from STORED)")
 cmd = [sys.executable, "-I", "verify/contract/summary.py", src, "--commit", s["commit"], "--date", s["date"],
        "--json", "site/data/contract.json"] + (["--single"] if s["single"] else [])
-sys.exit(subprocess.run(cmd).returncode)
+rc = subprocess.run(cmd).returncode
+if rc == 0:   # which run the file came from, beside it in the release tree (the reviewer's condition, 2026-12-07)
+    open("site/data/contract-run.tsv", "w", encoding="utf-8").write(
+        "# the stored run site/data/contract.json was made from (verify/contract/summary.py STORED): path under\n"
+        "# verify/contract, sha256, commit, date; written by site/gate/release-gate.sh\n"
+        f"{s['path']}\t{s['sha256']}\t{s['commit']}\t{s['date']}\n")
+sys.exit(rc)
 PY
+    if [ -n "$SAME" ]; then   # once, on the full release: the file as the pages had it before the model (bbfebf3)
+        if git -C "$REPO" show "$SAME:site/data/contract.json" | cmp -s - site/data/contract.json; then
+            echo "site/data/contract.json is byte-identical to $SAME's"
+        else echo "site/data/contract.json differs from $SAME's"; return 1; fi
+    fi
 }
 prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --write \
           && VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }
