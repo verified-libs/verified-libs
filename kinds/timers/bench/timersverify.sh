@@ -95,6 +95,9 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     rm -rf "${kind:?}/build"   # a tree without history may carry a build: never compare with that, only with this one
     libs=$tree/libs
     if [ -n "${VL_TIMERS_LIBS_FROM:-}" ] && [ -d "$VL_TIMERS_LIBS_FROM" ]; then cp -a "$VL_TIMERS_LIBS_FROM" "$libs"; fi
+    # tools-v1.1: a copied library that this tree does not pin is taken out, so the build reads pinned libraries only
+    # (a record's own pin missing from the tree stops its check: the build cannot find its library)
+    for d in "$libs"/*/; do [ -d "$d" ] || continue; n=$(basename "$d"); grep -qE "^$n[[:space:]]" "$tree/kinds/timers/libs.lock" || rm -rf "${d:?}"; done
     # fetch.sh checks out every pinned commit; a copied library with changed files is refused here
     dirty=""
     if LIBS=$libs bash "$kind/fetch.sh" > "$tree/libs.txt" 2>&1; then

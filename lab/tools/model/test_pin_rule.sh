@@ -24,7 +24,14 @@ for series in pools-isr timers-isr timers; do
     rec=$(cd "$W/tree" && find "records/$series" -path "*/$board/*.json" ! -path '*/held/*' | head -n 1)
     [ -n "$rec" ] || { bad "$series: no record of $br on $board"; continue; }
     d=$(dirname "$rec"); mod="$d/zz_$(basename "$rec")"
-    python3 -I -c "import json,sys; r=json.load(open(sys.argv[1])); r['image_sha256']='0'*64; json.dump(r,open(sys.argv[2],'w'))" "$W/tree/$rec" "$W/tree/$mod"
+    python3 -I - "$W/tree/$rec" "$W/tree/$mod" <<'PY'
+import json, sys
+def z(o):
+    if isinstance(o, dict): return {k: ('0' * 64 if k == 'image_sha256' else z(v)) for k, v in o.items()}
+    if isinstance(o, list): return [z(v) for v in o]
+    return o
+json.dump(z(json.load(open(sys.argv[1]))), open(sys.argv[2], 'w'))
+PY
     lf=${FROM[$series]}; [ -d "$lf" ] || lf=""
     out=$(cd "$W/tree" && VL_LIBS_FROM=$lf VL_TIMERS_LIBS_FROM=$lf VL_TREE=1 VL_REPO="$W/tree" bash "${S[$series]}" "$rec" "$mod" 2>&1)
     name="$(basename "$d")/$(basename "$rec" .json)"
@@ -34,7 +41,8 @@ for series in pools-isr timers-isr timers; do
         *) want="the bundle differs" ;;
     esac
     [[ $line == *": MATCH"* && $line == *"$want"* ]] && ok "$series: alone, MATCH with \"$want\" reported" || bad "$series case 1: $line"
-    grep -q -E "zz_$(basename "$rec" .json): DIFFERS" <<<"$out" && ok "$series: other flash bytes, DIFFERS" || bad "$series case 2"
+    # the copy's line: by its file name, or (costverify names a record by its adapter) a second line of the same name
+    grep -q -E "(zz_$(basename "$rec" .json)|(^|/)$name): DIFFERS" <<<"$out" && ok "$series: other flash bytes, DIFFERS" || bad "$series case 2"
     rm -f "$W/tree/$mod"
     # case 3: the library's own pin line gone from the tree's lock file (the pin of the record that this tree has)
     rm -rf "$W/tree3"; mktree "$W/tree3"
