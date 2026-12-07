@@ -5,6 +5,8 @@
 #     first-parent commit whose message says "rebuilds identical at" its own parent, i.e. a ledger commit of roll.sh; a
 #     branch without one is left out and said so;
 #   - a branch PUSHABLE (lab/model/pushable.txt) does not name is refused (exit 3): held material is never released;
+#   - when the newest tag moves lines to a library (lab/tools/model/moves/<tag>.txt), the release waits (exit 4) until
+#     that library has rolled to the tag; join.py's identical duplicates of a move under way are printed;
 #   - join.py puts the tree together; each unit's ledger.tsv goes to records/ledger/libs/<lib>/<kind>/<unit>.tsv;
 #   - OUT/tree/RELEASE names what went in: "tools <tag> <commit>", "site <commit>", "archive <name> <commit>",
 #     "lib <lib> <commit> <tools tag it passed on>" (<lib>: the name under libs/);
@@ -38,6 +40,15 @@ done
 releasable() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | while IFS=$'\t' read -r hp s; do
     set -- $hp; case $s in *": ledger: each record rebuilds identical at "*)
         [ "$(cut -c1-12 <<<"${s#*identical at }")" = "${2:0:12}" ] && { echo "$1"; break; } ;; esac; done; }
+# the newest tag's owner moves to a library: that library must have rolled to the tag first (moves/<tag>.txt)
+mv="$out/parts/tools/lab/tools/model/moves/$tag.txt"
+if [ -f "$mv" ]; then
+    for b in $(grep -v '^#' "$mv" | cut -f1); do
+        r=$(releasable "$b")
+        [ -n "$r" ] && g merge-base --is-ancestor "$tc" "$r" \
+            || { echo "release: waits: $b has not rolled to $tag, and $tag moves lines to it ($(grep "^$b	" "$mv" | cut -f2))"; exit 4; }
+    done
+fi
 n=0
 for b in "${libs[@]}"; do
     ref=$(releasable "$b")
@@ -48,7 +59,8 @@ for b in "${libs[@]}"; do
     manifest="$manifest
 lib $(g ls-tree --name-only "$ref" libs/ | sed 's|^libs/||' | head -n 1) ${ref:0:12} $d"; n=$((n+1))
 done
-python3 -I -B "$out/parts/tools/lab/tools/model/join.py" "$out/tree" "${dirs[@]}" > "$out/join.log" || { echo "release: join failed"; exit 2; }
+python3 -I -B "$out/parts/tools/lab/tools/model/join.py" "$out/tree" "${dirs[@]}" > "$out/join.log" || { echo "release: join failed: $(tail -n 1 "$out/join.log")"; exit 2; }
+grep 'duplicate, identical' "$out/join.log" | sed 's/^join:/release:/'
 # the libraries' own files under libs/ (not files/ or frag/, which join.py put at their tree paths)
 for p in "$out"/parts/lib_*; do
     (cd "$p" && find libs -type f ! -path '*/files/*' ! -path '*/frag/*') | while read -r f; do
