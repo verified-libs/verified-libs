@@ -1,0 +1,1 @@
+000220	extern const crc_adapter adapter_crcpp_ccittfalse_table;
