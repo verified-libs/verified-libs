@@ -51,7 +51,16 @@ for g in $groups; do
     [ -n "$mine" ] || continue
     [ -n "$s" ] || { for r in $mine; do printf '%s\tnot checked\tno verify script for the series %s\n' "$r" "$series" >> "$W/results.tsv"; done; worst=1; continue; }
     log="$W/verify-${g//\//_}.log"
-    VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
+    # the libraries' copies a series' script may take (as lab/tools/image-ledger.py gave them), when there
+    case $series in
+        crc) from=${VL_CRC_LIBS_FROM:-$HOME/vl-next/kind-crc} ;;
+        pools|pools-isr) from=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} ;;
+        timers|timers-isr) from=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs} ;;
+        protobuf) from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs} ;;
+        *) from=${VL_LIBS_FROM:-} ;;
+    esac
+    [ -d "$from" ] || from=""
+    VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
     for r in $mine; do
         name="$(basename "$(dirname "$r")")/$(basename "$r" .json)"
         line=$(grep -m1 -E "^(\S*/)?$name: (MATCH|DIFFERS)" "$log" || true)
