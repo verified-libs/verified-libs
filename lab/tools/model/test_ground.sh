@@ -9,12 +9,18 @@
 #   10   a tools checkout: refused (exit 2);
 #   11   tools with no proof file: a library on an older tag gets its ledger ground and this tree is tried (MATCH), and
 #        the command printed, the library's own check at its commit (check-lib.sh), works there.
-# The verify scripts' own environment (VL_*_LIBS_FROM, the library mirror) is passed through. Builds in podman.
+# The release's tools may have a proof file (v1.0-v1.2) or not (v1.3 on); the expectations follow. Run from a checkout
+# of tools (case 10 refuses it). The verify scripts' own environment (VL_*_LIBS_FROM, the library mirror) is passed
+# through. Builds in podman.
 H=$(cd "$(dirname "$0")/../../.." && pwd)
 [ $# = 3 ] || { sed -n '2,13p' "$0"; exit 2; }
 rel=$(cd "$1" && pwd); repo=$2; lib=$3
 T=$(mktemp -d "${TMPDIR:-/tmp}/test-ground.XXXXXX"); trap 'rm -rf "${T:?}"' EXIT
 tag=$(awk '$1 == "tools" {print $2}' "$rel/RELEASE")
+# the release's tools with or without a proof file (tools-v1.3 on: none, a tag rests on tag.sh): the ground of a library
+# on an older tag is the proof's line, or its ledger line with its own check's command
+NOPROOF="ground: ledger: MATCH at [0-9a-f]+ \(tools-v[0-9.]+\); this tree's tools are TAG, which the library has not taken"
+[ -f "$rel/lab/tools/model/proofs/$tag.tsv" ] && hasproof=1 || hasproof=0
 cp -a "$rel" "$T/rel"
 for f in $(git -C "$H" diff --name-only "$tag" HEAD -- . ':!*.tools' ':!libs'); do
     if [ -f "$H/$f" ]; then mkdir -p "$(dirname "$T/rel/$f")"; cp "$H/$f" "$T/rel/$f"; else rm -f "$T/rel/$f"; fi
@@ -43,7 +49,8 @@ for s in bench-v2 crc pools pools-isr timers-isr timers protobuf; do
     r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v s="records/$s/" -v t="$tag" -v p="$s" \
         'index($1, s) == 1 && $6 == "MATCH" && (p != "protobuf" || $5 != t) {print $1; exit}')
     [ -n "$r" ] || { n=$((n+1)); echo "FAIL $s: no record with a ledger line"; continue; }
-    g="ground: ledger: MATCH at"; [ "$s" = protobuf ] && g="ground: proof of $tag: MATCH for this record; the library stands on"
+    g="ground: ledger: MATCH at"
+    if [ "$s" = protobuf ]; then [ $hasproof = 1 ] && g="ground: proof of $tag: MATCH for this record; the library stands on" || g=${NOPROOF//TAG/$tag}; fi
     case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE $(from "$s") VL_REPO="$T/rel" bash "$T/rel/${S[$s]}" "$T/rel/$r"
 done
 # 8: a library branch's clone, these tools merged in (as roll.sh does), a record by its path under libs/
@@ -54,19 +61,19 @@ case_ "library clone: $r" 0 "joined into" "ground: ledger: MATCH at" ": MATCH " 
 # 11 (before 9 changes the tree): tools with no proof file (from tools-v1.3 a tag rests on static checks and tests): a
 # record of a library on an older tag gets its ledger ground, this tree is tried (MATCH), and the printed command, the
 # library's own check at its commit, works there (run in a clone of REPO)
-r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v t="$tag" '$6 == "MATCH" && $5 != t {print $1; exit}')
-sed -i 's/^tools [^ ]* /tools tools-v0.0-test /' "$T/rel/RELEASE"
-case_ "no proof file: $r" 0 "ground: ledger: MATCH at [0-9a-f]+ \(tools-v[0-9.]+\); this tree's tools are tools-v0.0-test, which the library has not taken" ": MATCH " \
+r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v t="$tag" 'index($1, "records/protobuf/") == 1 && $6 == "MATCH" && $5 != t {print $1; exit}')
+t11=$tag; [ $hasproof = 1 ] && { t11=tools-v0.0-test; sed -i "s/^tools [^ ]* /tools $t11 /" "$T/rel/RELEASE"; }
+case_ "no proof file: $r" 0 "${NOPROOF//TAG/$t11}" ": MATCH " \
     -- env -u VL_TREE $(from protobuf) VL_REPO="$T/rel" bash "$T/rel/kinds/protobuf/bench/protoverify.sh" "$T/rel/$r"
 cmd=$(cd "$T/rel" && python3 -I lab/tools/ground.py check . "$r" | grep -o 'git -C .*')
 git clone -q --no-checkout "$repo" "$T/repo" && mkdir -p "$T/work"
 cmd=${cmd//<a clone of the repository>/$T/repo}
 case_ "the printed command at the library's commit" 0 "MATCH" -- env -u VL_TREE -u VL_REPO bash -c "cd '$T/work' && $cmd"
-sed -i "s/^tools tools-v0.0-test /tools $tag /" "$T/rel/RELEASE"
+sed -i "s/^tools $t11 /tools $tag /" "$T/rel/RELEASE"
 # 9: no ledger line and no proof line
 r=records/crc/stm32g474/$(basename "$(ls "$T/rel"/records/crc/stm32g474/*.json | head -1)")
 grep -rl -F "$r" "$T/rel/records/ledger/libs" | xargs sed -i "\\#^$r	#d"
-sed -i "\\#^$r	#d" "$T/rel/lab/tools/model/proofs/$tag.tsv"
+[ $hasproof = 0 ] || sed -i "\\#^$r	#d" "$T/rel/lab/tools/model/proofs/$tag.tsv"
 case_ "no ground: $r" 2 "not known to rebuild" -- env -u VL_TREE VL_REPO="$T/rel" bash "$T/rel/kinds/crc/bench/crcverify.sh" "$T/rel/$r"
 # 10: a tools checkout is refused
 case_ "tools checkout refused" 2 "a tools checkout" -- env -u VL_TREE VL_REPO="$H" bash "$H/kinds/crc/bench/crcverify.sh" "$H/LAYOUT.md"
