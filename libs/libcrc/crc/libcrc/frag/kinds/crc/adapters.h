@@ -1,0 +1,1 @@
+000190	extern const crc_adapter adapter_libcrc_crc32, adapter_libcrc_ccitt_ffff;
