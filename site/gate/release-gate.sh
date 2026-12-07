@@ -84,11 +84,25 @@ generators() {
         echo "== $g"; python3 -I $g || { echo "FAILED: $g"; return 1; }
     done
 }
-contract() {
-    if python3 -I -c "import sys; sys.path.insert(0, 'verify/contract'); import summary, os; \
-sys.exit(0 if os.path.exists(os.path.join('verify/contract', summary.STORED['path'])) else 3)" 2>/dev/null; then
-        (cd verify/contract && python3 -I summary.py --stored --check)
-    else echo "the stored run is not in the tree (it names held configurations): contract.json as the tree has it"; fi
+contract() {   # site/data/contract.json from the stored run by the allow list (verify/contract/summary.py): the run names
+    # held configurations, so it is kept on lab and never in the tree; its checksum must be STORED's. Without it in the
+    # tree or on lab: contract.json as the tree has it (a note, as before)
+    local rel lab
+    rel=$(python3 -I -c "import sys; sys.path.insert(0, 'verify/contract'); import summary; print(summary.STORED['path'])") || return 1
+    if [ -f "verify/contract/$rel" ]; then (cd verify/contract && python3 -I summary.py --stored --check); return; fi
+    lab=$LAB/verify/contract/$rel
+    if [ ! -f "$lab" ]; then echo "the stored run is neither in the tree nor on lab: contract.json as the tree has it"; return 0; fi
+    python3 -I - "$lab" <<'PY' || return 1
+import hashlib, subprocess, sys
+sys.path.insert(0, "verify/contract")
+import summary
+s, src = summary.STORED, sys.argv[1]
+if hashlib.sha256(open(src, "rb").read()).hexdigest() != s["sha256"]:
+    sys.exit(f"{src}: not the stored run (its checksum differs from STORED)")
+cmd = [sys.executable, "-I", "verify/contract/summary.py", src, "--commit", s["commit"], "--date", s["date"],
+       "--json", "site/data/contract.json"] + (["--single"] if s["single"] else [])
+sys.exit(subprocess.run(cmd).returncode)
+PY
 }
 prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --write \
           && VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }
@@ -101,8 +115,8 @@ if [ $LEDGERS = 1 ]; then step ledgers ledgers; else note ledgers "not run: --no
 if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
 else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi
 step join-pages python3 -I site/gate/join_pages.py
-step generators generators
 step contract contract
+step generators generators
 step prose-counts prose
 step page-build python3 -I site/build.py "$OUT/site"
 step mcp-tests mcp_tests
