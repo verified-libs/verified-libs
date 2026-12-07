@@ -1,0 +1,5 @@
+000580	    "adapter_cmsis_rtx.c",
+000770	    f"{LIBS}/cmsis-rtx/Source/rtx_mempool.c",
+002510	        f"-I{LIBS}/cmsis-rtx/Include",
+002520	        f"-I{LIBS}/cmsis-rtx/Source",
+002530	        f"-I{LIBS}/cmsis-rtx/Config",
