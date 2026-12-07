@@ -9,14 +9,20 @@
 # step says so and is not run). --no-ledgers: a tree without the libraries' ledgers (a stand-in): that step says so.
 # --contract-same-as REV (with --repo): the contract step also proves site/data/contract.json byte-identical to REV's
 # (once, on the first full release: bbfebf3, the pages before the model).
+# --previous PREV_TREE [--public-changes LIST]: the public-tree step compares the release tree, as the steps before it
+# made it, with the previous public tree (site/gate/public_tree.py; the first release: the export of bbfebf3, then the
+# previous release's tree). The reviewed list of the paths dropped or changed: the tree's site/gate/public-tree-changes.tsv
+# (public) and LIST (default LAB/lab/held/public-tree-changes.tsv: the rows about held libraries' paths). Without
+# --previous that step fails: no release passes unseen.
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
 # Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
 set -u
 TREE=$(realpath "${1:?TREE}"); OUT=${2:?OUT}; shift 2
-LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY= SAME=
+LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY= SAME= PREV= CHANGES=
 while [ $# -gt 0 ]; do case $1 in
     --lab) LAB=$(realpath "$2"); shift 2;; --repo) REPO=$2; shift 2;; --commit) COMMIT=$2; shift 2;;
-    --held-branches) HELD=$2; shift 2;; --contract-same-as) SAME=$2; shift 2;; --no-ledgers) LEDGERS=0; shift;; --only) ONLY=",$2,"; shift 2;;
+    --held-branches) HELD=$2; shift 2;; --contract-same-as) SAME=$2; shift 2;; --no-ledgers) LEDGERS=0; shift;;
+    --previous) PREV=$(realpath "$2"); shift 2;; --public-changes) CHANGES=$(realpath "$2"); shift 2;; --only) ONLY=",$2,"; shift 2;;
     *) echo "unknown option $1"; exit 2;; esac; done
 [ -n "$LAB" ] || { echo "--lab is needed (the lists of the output lock)"; exit 2; }
 # the output lock names a hit <DIR's name>/<path> and its allow rows are written for tree/... and site/...
@@ -119,6 +125,10 @@ PY
 }
 prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --write \
           && VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }
+public_tree() {   # the reviewer's rule (2026-12-07): nothing public disappears or changes at a release unseen
+    [ -n "$PREV" ] || { echo "no --previous: the release tree was not compared with the previous public tree"; return 1; }
+    python3 -I site/gate/public_tree.py "$PREV" "$TREE" site/gate/public-tree-changes.tsv \
+        "${CHANGES:-$LAB/lab/held/public-tree-changes.tsv}"; }
 mcp_tests() { local t; for t in mcp-server/tests/test_parity*.py mcp-server/tests/test_server*.py; do
     echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
 site_tests() { local t; for t in site/test_*.py; do echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
@@ -131,6 +141,8 @@ step join-pages python3 -I site/gate/join_pages.py
 step contract contract
 step generators generators
 step prose-counts prose
+step public-tree public_tree
+step repo-links python3 -I site/gate/repo_links.py "$TREE"
 step page-build python3 -I site/build.py "$OUT/site"
 step mcp-tests mcp_tests
 step site-tests site_tests

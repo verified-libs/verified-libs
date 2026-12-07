@@ -4,6 +4,10 @@
 - The pages' generators, templates and texts (site/), the MCP server (mcp-server/), the reports and RESULTS.md, each
   in its public text only. An embargoed part of a text is kept on lab, never here, and comes back by a commit when its
   hold ends.
+- The published files that only the reports and pages name, at the paths they had in the public tree (the reviewer's
+  ruling, 2026-12-07): the stubs of internal paths (DECISIONS.md, lab/plans/*, pilot/pools/README.md), the reports'
+  analysis scripts (lab/analysis/, lab/tools/: bench2-*, crc-*, test-crc/pools-repeat-export.sh, findings-register.py,
+  upstream-check.py) and pilot/pools' two files, byte for byte as the public tree had them.
 - site/frag/: the site's own part of each joined file (its comment, its other keys; the findings register's head).
 - site/data/: inputs that are no library's: stress-campaigns.txt (the campaigns the pages read), the placement files,
   and contract.json (kept until the release makes it, below). Every other file of site/data is made in the release
@@ -28,6 +32,14 @@
   pages had before the model (--contract-same-as).
 - The generators' files (libs.json, crc.json, pools.json, timers.json, protobuf.json, the results pages' tables), each
   row with its tools version from RELEASE and each table with its measure id (site/measure.py).
+
+## The release gate's view of the previous public tree
+- site/gate/public_tree.py (step public-tree): every path of the previous public tree is in the release with the same
+  bytes, or is on the reviewed list: site/gate/public-tree-changes.tsv (public: what left the tree or changed, and
+  why) and lab/held/public-tree-changes.tsv on lab (the rows about held libraries' paths). The list is made for one
+  pair of trees; a row that is not a difference is an error.
+- site/gate/repo_links.py (step repo-links): every link to a repository path (markdown, html, the public main's
+  github links, the data's record paths) names a path of the release tree.
 
 ## Open
 - Contract results per unit: each released unit's lines of the stored run as a fragment on its library branch, so that
