@@ -1,0 +1,6 @@
+000290	adapter_nuttx	C2	wd_start: called "after the specified number of ticks has elapsed"	include/nuttx/wdog.h:151-153 at 2b5c0de	judged
+000300	adapter_nuttx	C2a	no bound on how late stated	include/nuttx/wdog.h at 2b5c0de (no statement)	observed
+000310	adapter_nuttx	C3	nothing stated in the interface (wd_insert, internal: "sorted in increasing order of expiration absolute time")	include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172	observed
+000320	adapter_nuttx	stop's answer	wd_cancel: "Zero (OK) is returned on success"; not what it returns for an idle watchdog	sched/wdog/wd_cancel.c:56 at 2b5c0de	observed
+000330	adapter_nuttx	S1	the function "will be called from the interrupt level"	include/nuttx/wdog.h:152-153 at 2b5c0de	within its documentation
+000340	adapter_nuttx	S2	"Watchdog timers may be started from the interrupt level"; "may be canceled from the interrupt level"	include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 2b5c0de	within its documentation
