@@ -257,3 +257,16 @@ clean:
 	rm -rf build/*.o build/flash build/sram build/ccm build/itcm build/size build/one build/.board build/rust
 
 .PHONY: all clean
+
+# Own rows of 2026-12-05 (lab/plans/2026-12-04-capability-inventory.md, rule 1;
+# appended with the owner's yes, nothing above changed): the configurations'
+# objects go into the images' archive behind all others, so no other image
+# takes a byte from them.
+ifneq ($(ONE),)
+OWN_OBJS = build/own_pxq_xcore.o build/own_etl_mp.o
+build/one/objs.a: $(OWN_OBJS)
+endif
+build/own_pxq_xcore.o: adapters_own/adapter_pxq_crosscore.cpp bench.h | build
+	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
+build/own_etl_mp.o: adapters_own/adapter_etl_mp.cpp bench.h | build
+	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@

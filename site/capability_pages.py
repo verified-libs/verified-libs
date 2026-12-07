@@ -52,7 +52,7 @@ def reading_key(r, k):
     """The symbol of one configuration's reading k (capabilities.json's value and what tested it)."""
     v = r.get("value", "not read")
     if v in ("this configuration", "another configuration"):
-        if r.get("timed") or (k in ROW_TIMED and (v == "this configuration" or r.get("row") or r.get("modes"))):
+        if r.get("timed") or (k in ROW_TIMED and (v == "this configuration" or r.get("row") or r.get("modes") or r.get("form"))):
             return "timed"
         if r.get("result") or (r.get("tested") and r.get("tested") != "none"):
             return "tested"
@@ -124,6 +124,8 @@ def reading_html(r, k, repo):
         parts.append(f"its row here: {e(r['row'])}")
     if r.get("modes"):
         parts.append("tested and timed in the producer/consumer modes")
+    if r.get("form"):
+        parts.append("timed as a configuration of its own (benchmark version 2), shown in the comparison's two-core view")
     if r.get("tested") and r["tested"] != "none":
         parts.append(f"tested: {e(r['tested'])}")
     res = r.get("result")
@@ -131,7 +133,7 @@ def reading_html(r, k, repo):
         errs = (f"{res['errors']} errors in {res['runs_with_errors']} of {res['runs']} runs" if res.get("errors")
                 else f"0 errors in {res['runs']} runs")
         rec = f' (<a href="{e(repo + "/" + res["records"])}">records</a>)' if res.get("records") else ""
-        parts.append(f"result: {errs}{rec}, not timed")
+        parts.append(f"result: {errs}{rec}" + ("" if r.get("form") else ", not timed"))
     if r.get("quote"):
         parts.append(f"its documentation: “{e(r['quote'])}”")
     if r.get("text") and r.get("by") != "calls":   # a calls-based "no" has its words in the line above
@@ -146,7 +148,21 @@ def measured(l, boards):
     if l.get("size"):
         out.append(f"code size on {len(l['size'])} of {len(boards)} boards")
     if l.get("speed2") or l.get("speed"):
-        out.append("timed (push, pop, block)" + ("; the zero-copy (DMA) mode" if l.get("zero_copy") else ""))
+        sp = l.get("speed2") or l.get("speed")
+        out.append("timed (push, pop, block)" + ("; the zero-copy (DMA) mode" if l.get("zero_copy") else "") +
+                   (f", on {len(sp)} of {len(boards)} boards" if len(sp) < len(boards) else "") +
+                   (", benchmark version 2 only" if l.get("version2_only") else ""))
+    names = {b["id"]: b["name"] for b in boards}
+    for b, why in (l.get("not_available") or {}).items():
+        out.append(f"{names.get(b, b)}: {why}")
+    if l.get("two_cores_form"):
+        f = l["two_cores_form"]
+        out.append(f"its form for two cores, {f['config']}, timed as a configuration of its own on {len(f['speed2'])} "
+                   "boards (benchmark version 2)" + (f"; one-core contract check: {f['contract']['verdict']}"
+                                                     if f.get("contract") else ""))
+    if l.get("no_interrupt_checks"):
+        n = l["no_interrupt_checks"]
+        out.append(f"the ISR stress test and the one-core contract check: not applicable, {n['why']} ({n['where']})")
     st = l.get("stress") or {}
     if st:
         runs, errs = sum(v["runs"] for v in st.values()), sum(v["errors"] for v in st.values())

@@ -12,7 +12,7 @@ placement range are not told apart (the ranges are on the comparison page).
 Each part below opens with a click.
 
 <details id="speed-on-six-boards" markdown="1">
-<summary><strong>Speed on six boards</strong>: 35 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 38 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 2.5 to 227.6 cycles per byte (code in flash, cache on)</summary>
 
 Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
@@ -42,6 +42,8 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | EmbeddedArtistry cbuf basic, single-context (C) | `9733be2e` | 38 / 37 · 44.1 | 35 / 32 · 39.8 | 40 / 36 · 43.9 | 28 / 26 · 24.8 | 87 / 80 · 98.4 | 84 / 76 · 91.0 |
 | EmbeddedArtistry cbuf threadsafe (C) | `9733be2e` | 54 / 44 · 54.6 | 41 / 34 · 43.8 | 56 / 46 · 58.4 | 37 / 33 · 31.8 | 74 / 60 · 81.9 | 75 / 59 · 75.0 |
 | ETL etl::queue, single-context (C++) | 20.49.0 · `7d604f2e` | 25 / 29 · 33.6 | 26 / 28 · 33.3 | 32 / 34 · 38.9 | 22 / 21 · 19.3 | 46 / 47 · 61.4 | 47 / 48 · 54.5 |
+| ETL queue_lockable + PRIMASK lock (C++) | 20.49.0 · `7d604f2e` | 73 / 74 · 41.0 | 53 / 51 · 39.5 | 69 / 69 · 47.6 | 50 / 47 · 37.1 | 100 / 99 · 73.6 | 101 / 100 · 74.6 |
+| ETL queue_mpmc_mutex (C++) | 20.49.0 · `7d604f2e` | 52 / 55 · 37.2 | 44 / 46 · 36.8 | 52 / 57 · 40.5 | 45 / 43 · 38.5 | – | – |
 | ETL queue_spsc_atomic (C++) | 20.49.0 · `7d604f2e` | 24 / 31 · 22.6 | 25 / 26 · 22.3 | 30 / 27 · 23.9 | 33 / 32 · 26.1 | 54 / 51 · 40.0 | 57 / 53 · 37.6 |
 | ETL queue_spsc_isr (C++) | 20.49.0 · `7d604f2e` | 33 / 38 · 27.6 | 34 / 32 · 27.2 | 40 / 45 · 31.9 | 39 / 40 · 28.4 | 73 / 68 · 53.6 | 73 / 68 · 53.2 |
 | ETL queue_spsc_locked (C++) | 20.49.0 · `7d604f2e` | 80 / 80 · 51.7 | 63 / 61 · 50.9 | 79 / 80 · 61.5 | 74 / 71 · 60.4 | 115 / 110 · 92.5 | 108 / 104 · 89.1 |
@@ -55,6 +57,7 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | moodycamel ReaderWriterQueue (C++) | v1.0.7 · `8b217669` | 51 / 66 · 61.2 | 39 / 47 · 46.0 | 53 / 64 · 62.5 | 48 / 49 · 44.4 | 77 / 81 · 88.6 | 77 / 82 · 82.2 |
 | polycratia spscring (C++) | `2cf940c7` | 19 / 24 · 8.6 | 19 / 22 · 8.4 | 24 / 28 · 9.6 | 32 / 29 · 5.1 | 39 / 46 · 11.8 | 39 / 49 · 11.9 |
 | pxq RingBuffer_PackedState (C++) ⚠ | 1.7.0 · `6cd6a76f` | 17 / 20 · 3.0 | 17 / 18 · 2.5 | 20 / 21 · 3.0 | 16 / 16 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
+| pxq Topology::CrossCore (C++) ⚠ | 1.7.0 · `6cd6a76f` | 17 / 21 · 3.1 | 17 / 19 · 2.5 | 21 / 22 · 3.4 | 25 / 25 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
 | pxq Topology::None, single-context (C++) ⚠ | 1.7.0 · `6cd6a76f` | 25 / 21 · 3.0 | 20 / 19 · 2.5 | 19 / 20 · 3.0 | 18 / 18 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
 | QuantumLeaps LFRB (C) | 4.0.2, src unchanged since 4.0.0 · `eff2f103` | 51 / 44 · 53.6 | 39 / 35 · 43.8 | 46 / 46 · 53.4 | 47 / 42 · 42.3 | 69 / 61 · 79.9 | 70 / 63 · 75.5 |
 | rigtorp SPSCQueue (C++) | v2.0.1 · `cd49c7cb` | 34 / 44 · 40.7 | 26 / 38 · 33.4 | 39 / 50 · 47.0 | 34 / 39 · 29.2 | 53 / 85 · 74.7 | 55 / 84 · 70.2 |
@@ -71,16 +74,16 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 ² Its documentation makes no statement on concurrency; the stress and contract results are
 observed, not verdicts.
 
-Records: one per board and configuration in [`records/bench-v2/`](records/README.md), made at commit `4032f809fd8d`, `62ea8ce7a80e`, `90fa299ae7f6`, `d06180e914ab`.
+Records: one per board and configuration in [`records/bench-v2/`](records/README.md), made at commit `4032f809fd8d`, `62ea8ce7a80e`, `90fa299ae7f6`, `b578a70b435e`, `d06180e914ab`.
 
 The method version and the clock of each board's records ([method version 3](site/content/method.md#method-version-3), 2026-11-26):
 
 - nRF5340 DK: Method version 3, at 64 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series ["version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"](https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/nrf5340) (public commit `be1da88`).
-- Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).
-- NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).
+- Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).
+- NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).
 - NUCLEO-H723ZG: Method version 3, at 520 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series ["version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"](https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/stm32h723) (public commit `be1da88`).
-- NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), rigtorp SPSCQueue (C++).
-- SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), rigtorp SPSCQueue (C++).
+- NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq Topology::CrossCore (C++), rigtorp SPSCQueue (C++).
+- SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq Topology::CrossCore (C++), rigtorp SPSCQueue (C++).
 <!-- /table:speed -->
 
 </details>
@@ -197,26 +200,28 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->35<!-- /v --> configurations; of the <!-- v:contract-verdict -->33<!-- /v --> with a verdict <!-- v:contract-pass -->31<!-- /v --> pass, <!-- v:contract-fail -->2<!-- /v --> fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->37<!-- /v --> configurations; of the <!-- v:contract-verdict -->35<!-- /v --> with a verdict <!-- v:contract-pass -->33<!-- /v --> pass, <!-- v:contract-fail -->2<!-- /v --> fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 
-2026-11-30 (commit `088f825`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
+2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
 loop's call from every start state of a small buffer, and at every pair
 of instructions (two interrupts in one call) from the start states at the
 wrap; interrupt masking is modelled. The result of each trial is compared
-with an ideal FIFO.
+with an ideal FIFO, for single bytes, blocks and zero-copy calls alike
+(since 2026-12-06).
 Method: [contract check](verify/contract/README.md).
 
-<!-- v:contract-configurations -->35<!-- /v --> configurations, <!-- v:contract-trials -->6,333,279<!-- /v --> trials. Of the <!-- v:contract-verdict -->33<!-- /v --> given a verdict, **<!-- v:contract-pass -->31<!-- /v -->
+<!-- v:contract-configurations -->37<!-- /v --> configurations, <!-- v:contract-trials -->6,648,265<!-- /v --> trials. Of the <!-- v:contract-verdict -->35<!-- /v --> given a verdict, **<!-- v:contract-pass -->33<!-- /v -->
 pass, <!-- v:contract-fail -->2<!-- /v --> fail**: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread `rt_ringbuffer` without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The <!-- v:contract-pass -->31<!-- /v --> include pxq ⚠ in all four
-topologies and with reserve/commit (checked again at 1.7.0 on 2026-11-30),
-and the Rust libraries. Per
+variants not called interrupt-safe). The <!-- v:contract-pass -->33<!-- /v --> include pxq ⚠ in all four
+topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
+(checked again at 1.7.0 on 2026-12-06), ETL `queue_lockable` with an
+interrupt lock, and the Rust libraries. Per
 configuration: the contract-check column of the
 [comparison](site/content/compare.html).
 
@@ -286,7 +291,10 @@ configuration: the contract-check column of the
   the one-core modes; the control was caught in every run
   ([report](reports/2026-12-02-rb-campaign.md), records in
   [`records/stress/2026-12-03-two-core/`](records/stress/2026-12-03-two-core/)).
-  The model check runs it as two threads.
+  The model check runs it as two threads. Its speed is timed in benchmark
+  version 2 as a configuration of its own, `pxq Topology::CrossCore` (one
+  caller at a time; the speed table above, and the comparison's two-core
+  view).
   On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA
   can only use it in non-cacheable memory
   ([DMA report](reports/2026-11-17-dma-producer.md)). That holds for the
@@ -513,10 +521,10 @@ with overwrite, blocking calls, element types and zero-copy too: the
 
 | Library | SPSC | More than one producer or consumer |
 |---|---|---|
-| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7] |
+| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7], timed in benchmark version 2 as a configuration of its own (the speed table above) |
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
-| ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked` | another configuration: `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts), not measured. GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
+| ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked`, `queue_lockable` (the user's lock; here interrupts off) | another configuration: `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts), a row of its own, timed in benchmark version 2 (one caller at a time) except on the Cortex-M0+, where its spin lock does not build. GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
 | FreeRTOS stream buffer | yes | no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel" |
 | Zephyr ring_buf | yes | no; its documentation: only with the application's own lock (a mutex around the calls) |
 | DNedic lockfree, heapless | yes | another class or type, `mpmc::Queue`: in the table below |

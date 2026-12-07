@@ -49,9 +49,16 @@ version 3 are such series; the results pages link them under each board.
 A tree without git history (the public repository, a release archive)
 carries its commit in the file `EXPORTED_FROM`. The records are committed
 after the commit they were made at, so they name an earlier one: the file
-`SAME_SOURCES` lists those commits, checked at the export to have the same
-`firmware/` directory, byte for byte, as the tree you have. Records of the
-commits in the two files can be checked from the tree. For records of other
+`SAME_SOURCES` lists those commits: their `firmware/` directory is, byte for
+byte, that of the tree you have, or differs from it only by new files and by
+lines added at the end of the tables of configurations, slots and library
+pins (`lab/tools/append-safe.txt` lists them). Such additions cannot change an
+existing image. The records that are new or changed are built again from the
+published tree and compared, byte for byte, as soon as possible, and every image
+of every record in turn. The kinds' lists
+(`SAME_SOURCES_CRC`, `SAME_SOURCES_POOLS`, ...) mean the same for each kind's
+own test sources. Records of the commits in the two files can be checked from
+the tree. For records of other
 commits you need the git history.
 
 What cannot be checked this way: a record whose commit is `unknown` or ends
@@ -223,7 +230,8 @@ the record's commit and compares, per image, the bytes in flash
 toolchain and the layout of the image: `MATCH` or `DIFFERS`. In a tree
 without git history it takes the sources from the tree if the record's
 commit is in `EXPORTED_FROM` or in `SAME_SOURCES_CRC` (the commits whose
-CRC test sources the export found to be those of the tree). A record of
+CRC test sources the export found to be those of the tree, or those with only
+the additions described above). A record of
 another commit may still be published if this tree builds its images byte
 for byte: the ledger says so for each such record (its files under
 `records/ledger/crc/`, the entries named `crc/...`). Check that claim with `VL_TREE=1` in front of the

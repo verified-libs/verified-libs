@@ -1,0 +1,37 @@
+# The append-safe list files (carry-forward, (B2); the reviewer's ruling, 2026-12-06): public-export.py carried() takes a
+# ledger file made at an earlier commit when every test source since then is the same, a new file, or one of these
+# with lines appended, each appended line either a comment ("#"), empty, or one whose first field (the key: an
+# adapter, a library) no line of the old text has. Anything else (any other file changed, a line changed or removed,
+# a key appended again) voids the kind's ledger as before. Itself a tool path (lab/tools/tool-paths.txt).
+# Why an appended line cannot change an existing image (checked 2026-12-06 in each reader):
+#  configs.txt: one line per configuration; an image is built and linked for its own configuration only
+#    (onebundle.py, onecrc.py, onepool.py, onetimer.py, onepb.py: make ONE=<adapter> or link_one per job); the archive
+#    an image links is built from lists in the build scripts and Makefiles, not from configs.txt; a key listed twice
+#    stops the build ("an adapter is listed twice").
+#  slots.txt: one line per image (adapter, placement, segment, offset, bytes); an image's address and length come
+#    from its own line; a slot that overlaps another or an image listed twice stops the build.
+#  libs.lock: one pin per library; an image builds with the libraries of its own configuration; a library appended
+#    under a new name is fetched and compiled only for a configuration that names it (and a build list that adds its
+#    sources, which is not on this list).
+# Not on the list (an appended line can change existing images): the Makefiles (a rule or a member added to an
+# archive an image links can pull a weak or COMDAT definition into it), every compiled source and header, the Rust
+# crates' lib.rs (one codegen unit), the build scripts, the linker scripts, generated.lock and pywheels.lock (the
+# generators of compiled code).
+firmware/nrf5340-rb-bench/configs.txt
+firmware/nrf5340-rb-bench/slots.txt
+firmware/nrf5340-rb-bench/libs.lock
+kinds/crc/configs.txt
+kinds/crc/slots.txt
+kinds/crc/libs.lock
+kinds/pools/configs.txt
+kinds/pools/slots.txt
+kinds/pools/libs.lock
+kinds/timers/configs.txt
+kinds/timers/slots.txt
+kinds/timers/libs.lock
+kinds/protobuf/configs.txt
+kinds/protobuf/slots.txt
+kinds/protobuf/libs.lock
+kinds/protobuf/held/configs.txt
+kinds/protobuf/held/slots.txt
+kinds/protobuf/held/libs.lock

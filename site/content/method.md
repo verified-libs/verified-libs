@@ -221,9 +221,10 @@ at every instruction, and in a second pass at every pair of instructions,
 from every start position and fill level of an eight-slot buffer. Interrupt
 masking becomes a flag, so an interrupt inside a masked section is taken
 right after it, as on a Cortex-M. A configuration passes if every result
-is one the calls give one after the other (and, for single bytes, what an
-ideal FIFO gives). The negative control and the four mutants must fail in
-every run. The check does not see what a compiler for the target makes of
+is one the calls give one after the other and also what an ideal FIFO
+gives, for single bytes, blocks and zero-copy calls alike
+([change log](#log-2026-12-06-contract-blocks)). The negative control and
+five mutants must fail in every run. The check does not see what a compiler for the target makes of
 the code (the interrupt sweep on the boards does) or two cores.
 
 ## Wrap check
@@ -416,6 +417,59 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-06-contract-blocks"></span>**2026-12-06, The
+  contract check judges blocks too.** Until this change the
+  [contract check](#one-core-contract-check) compared a result with an
+  ideal FIFO only for single-byte calls. A block call (`push_n`, `pop_n`)
+  or a zero-copy call (reserve and commit) was compared only with the
+  results of the calls made one after the other, so an error in the bytes
+  a block call moves could pass. Now every
+  call's bytes are compared with an ideal FIFO, in every order and split
+  of the calls that one after the other allows. A block call moves as
+  many bytes as fit, unless the library's own documentation says
+  otherwise; then its row in `verify/contract/contract.cpp` cites the
+  statement and the run prints it under the result. One configuration has
+  such a row: pxq's MPSC reserve/commit, whose `reserve(max)` reserves up
+  to `max` contiguous slots and stops at the array end (pxq `README.md`,
+  lines 255 and 328). It takes the count the call returns, at most what
+  fits; a first part may return 0 only when nothing fits. A zero-copy
+  grant is one contiguous area, so it is taken the same way for every
+  library. A sixth configuration that must fail, the mutant
+  `pop_n_nocopy`, a block read that copies nothing, fails now; it passed
+  the old comparison. The check is now also compiled and run in the project's
+  toolchain image instead of on the lab host. The stored run (2026-12-06,
+  commit `e075234`, two interrupts in one call) gives every configuration
+  the verdict of the run of 2026-11-30. Two trial counts change with the
+  build in the image (the comparison itself changes none): rigtorp `SPSCQueue`
+  (106,246 to 107,068) and heapless `spsc::Queue` (88,906 to 93,754). The
+  two new rows below are in the run.
+- <span id="log-2026-12-06-new-rows"></span>**2026-12-06, Three more
+  configurations.** ETL's `queue_mpmc_mutex`, ETL's `queue_lockable` (one
+  producer and one consumer, as ETL documents it, so a row beside
+  `queue_spsc_locked`; its lock here: interrupts off around each call) and
+  pxq's `Topology::CrossCore` have rows in the benchmark now, measured as every other configuration:
+  one image per configuration at eight placements, two passes, on the six
+  boards. `queue_mpmc_mutex` takes ETL's own lock, a spin lock on GCC's
+  `__sync` functions; the Cortex-M0+ (NUCLEO-G0B1RE, SAM D20) has no
+  instruction for it, so it shows as not available there. That lock is for
+  threads and cores, not for an interrupt, so the interrupt checks (the
+  stress test, the host contract check) do not apply to it.
+  `queue_lockable` and `Topology::CrossCore` passed the host contract check.
+  Every other configuration's images are unchanged, byte for byte. No
+  other number changes.
+- <span id="log-2026-12-06-additions"></span>**2026-12-06, Additions that
+  cannot change an image.** A record stands without a rebuild if the test
+  sources of its commit differ from the published tree's only by new files
+  and by lines added at the end of the tables of configurations, slots and
+  library pins, each line a new configuration, image or library
+  (`lab/tools/append-safe.txt`); a line changed or removed, or a change to
+  any source, script or Makefile, needs the rebuild as before. The records
+  that are new or changed are built again from the published tree and
+  compared, byte for byte, as soon as possible, and every image of every
+  record in turn. Such records' commits are in `SAME_SOURCES` and
+  the kinds' lists ([Reproduce](reproduce.md)). A campaign summary, which
+  counts a night's runs and holds no image, stands when every record of its
+  commit that holds an image does. No number changes.
 - <span id="log-2026-12-06-xcore-rebuild"></span>**2026-12-06, The rebuild
   of the two-core records.** From 2026-12-04 until this change, the ten
   stress records of pxq's two-core form on the Pico 2

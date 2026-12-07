@@ -29,7 +29,8 @@ The records under records/ name the commit they were made at. They are
 committed after that commit, so it is never the exported one. The export
 therefore writes two files: EXPORTED_FROM (the exported commit) and
 SAME_SOURCES (the records' commits whose test sources, TEST_SOURCES below,
-are those of the exported commit; documentation aside). verify-build.sh
+are those of the exported commit; documentation aside; or those but for
+safe additions: carry_ok(), lab/tools/append-safe.txt). verify-build.sh
 and repeat.sh rebuild a record from the exported tree if its commit is in
 one of the two.
 
@@ -40,7 +41,10 @@ two things: the host side of the test sources (side() below) is the same at
 the record's commit and at HEAD, and the ledger (records/ledger)
 (lab/tools/image-ledger.py: a rebuild of the record from this tree's
 sources) says the image matches. Any other record cannot be checked
-against the tree, and the export is refused. A stress record of which only
+against the tree, and the export is refused; but for a campaign summary
+(records/campaign: the runs of a campaign counted, no image of its own),
+which stands when its commit has records that hold an image and every one
+of them stands so (is_summary(); the reviewer's ruling (A), 2026-12-06). A stress record of which only
 some libraries' images match is refused too, until the page data says per
 library which record it rests on.
 
@@ -93,7 +97,8 @@ change elsewhere under firmware/ does not touch them, and a change in
 kinds/crc does not touch the ring-buffer records; a change under
 firmware/common counts for both. The export writes the CRC records'
 commits whose test sources are those of HEAD (or those but for recorded
-host fixes) to SAME_SOURCES_CRC, as SAME_SOURCES for the ring buffers
+host fixes, or those but for safe additions: carry_ok(),
+lab/tools/append-safe.txt) to SAME_SOURCES_CRC, as SAME_SOURCES for the ring buffers
 (kinds/crc/bench/crcverify.sh reads it).
 
 A CRC record of a commit with other CRC test sources is held as a record
@@ -581,9 +586,46 @@ def same_sources(commit):
     return a is not None and a == source_ids("HEAD")[0]
 
 
+# A campaign summary (records/campaign/...: per board, the runs of a night's campaign counted per mode and library)
+# holds no image: its only fields are these, and no image field is anywhere in it. It stands on its commit's records
+# that do hold images (the reviewer's ruling (A), 2026-12-06): see summary_stands() in main().
+SUMMARY_KEYS = {"board", "campaigns", "commits", "modes", "parts"}
+SUMMARY_NEEDS = {"board", "campaigns", "commits", "modes"}
+IMAGE_FIELD = re.compile(r'"(?:fw_sha256|image_sha256|images|images_sha256|image_base|elf_sha256|boot_image_sha256)"\s*:')
+
+
+def is_summary(path):
+    """True if the record at path (at HEAD) has the shape of a campaign summary: an object whose keys are of
+    SUMMARY_KEYS, with every one of SUMMARY_NEEDS, and no image field anywhere (IMAGE_FIELD). A record that should
+    hold an image checksum and lacks one is not of this shape."""
+    r = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{path}"], capture_output=True, text=True)
+    if r.returncode != 0 or IMAGE_FIELD.search(r.stdout):
+        return False
+    try:
+        rec = json.loads(r.stdout)
+    except ValueError:
+        return False
+    return isinstance(rec, dict) and SUMMARY_NEEDS <= set(rec) <= SUMMARY_KEYS
+
+
 def same_host_side(commit):
+    """True if the host side of the test sources is the same at commit and at HEAD, or the same but for safe
+    additions (B2; the reviewer's ruling (c), 2026-12-06): host files HEAD has that commit has not, and list files of
+    lab/tools/append-safe.txt with safe lines appended (safe_addition()). A stress or campaign record stands on it
+    (and on the ledger's rebuild of its images); version 2's lists (configs.txt, slots.txt) are host files to it."""
     a = source_ids(commit)[1]
-    return a is not None and a == source_ids("HEAD")[1]
+    if a is None:
+        return False
+    if a == source_ids("HEAD")[1]:
+        return True
+    ba, bb = blobs(commit), blobs("HEAD")
+    for path in set(ba) | set(bb):
+        if ba.get(path) == bb.get(path) or (ba.get(path) or bb[path])[0] != "host":
+            continue
+        if path not in ba or (path in bb and safe_addition(ba, bb, path)):
+            continue
+        return False
+    return True
 
 
 def kind_side(path, kind):
@@ -631,16 +673,27 @@ def host_fixes():
     return steps
 
 
+def safe_addition(a, b, path):
+    """path (in both blobs() maps a, at a commit, and b, at HEAD) is a list file of lab/tools/append-safe.txt with only
+    safe lines appended (appended_safely(); carry_ok(), (B2))"""
+    if path not in append_safe() or a[path][0] != b[path][0]:
+        return False
+    old, new = blob_bytes(a[path][1]), blob_bytes(b[path][1])
+    return old is not None and new is not None and appended_safely(old, new)
+
+
 def host_fixed(commit):
     """True if the test sources at commit are those of HEAD but for
     recorded host fixes: same image side, the same files, and every
-    differing host file leads to HEAD's by the steps of host-fixes.json."""
+    differing host file leads to HEAD's by the steps of host-fixes.json.
+    Safe additions besides (B2): files HEAD has that commit has not, and
+    list files with safe lines appended (safe_addition())."""
     a, b = blobs(commit), blobs("HEAD")
-    if not a or set(a) != set(b):
+    if not a or set(a) - set(b):
         return False
     steps = host_fixes()
     for path in a:
-        if a[path] == b[path]:
+        if a[path] == b[path] or safe_addition(a, b, path):
             continue
         at, seen = a[path][1], set()
         while at != b[path][1] and at in steps.get(path, {}) and at not in seen:
@@ -709,7 +762,10 @@ def crc_host_fixed(commit, kind="crc"):
     a, b = blobs(commit, kind), blobs("HEAD", kind)
     if not a or set(a) - set(b):
         return False
-    return all(a.get(p) == b[p] or (b[p][0] == "host" and (p not in a or a[p][0] == "host") and crc_fix_leads(a, b, p))
+    # safe additions besides (B2): a file HEAD has that commit has not, a list file with safe lines appended
+    return all(a.get(p) == b[p] or (p in a and safe_addition(a, b, p))
+               or (b[p][0] == "host" and (p not in a or a[p][0] == "host") and crc_fix_leads(a, b, p))
+               or p not in a
                for p in b)
 
 
@@ -729,20 +785,106 @@ def crc_host_stands(commit, kind="crc"):
     return True
 
 
+_blob_text = {}
+
+
+def blob_bytes(blob):
+    if blob not in _blob_text:
+        r = subprocess.run(["git", "-C", ROOT, "cat-file", "blob", blob], capture_output=True)
+        _blob_text[blob] = r.stdout if r.returncode == 0 else None
+    return _blob_text[blob]
+
+
+_carry = {}
+APPEND_SAFE = "lab/tools/append-safe.txt"
+_append_safe = []
+
+
+def append_safe():
+    """the list files of lab/tools/append-safe.txt at HEAD (none if it is not there)"""
+    if not _append_safe:
+        r = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{APPEND_SAFE}"], capture_output=True, text=True)
+        _append_safe.append({l.strip() for l in (r.stdout.splitlines() if r.returncode == 0 else [])
+                             if l.strip() and not l.startswith("#")})
+    return _append_safe[0]
+
+
+def appended_safely(old, new):
+    """new is old with lines appended (old ends in a newline or is empty), each appended line a comment, empty, or one
+    whose first field no line of old has"""
+    if not new.startswith(old) or (old and not old.endswith(b"\n")):
+        return False
+    keys = {l.split()[0] for l in old.decode("utf-8", "replace").splitlines() if l.strip() and not l.lstrip().startswith("#")}
+    for l in new[len(old):].decode("utf-8", "replace").splitlines():
+        if l.strip() and not l.lstrip().startswith("#") and l.split()[0] in keys:
+            return False
+    return True
+
+
+def carry_ok(commit, kind=None):
+    """True if HEAD's test sources (of kind, or of the ring buffers and version 2) are those of commit but for safe
+    additions (carry-forward, (B2); the owner's decision of 2026-12-05, the reviewer's rulings of 2026-12-06): every test
+    source of commit (blobs(): every side but documentation) is at HEAD either the same, or, for a list file of
+    lab/tools/append-safe.txt alone (configs.txt, slots.txt, libs.lock), the old text with lines appended, each a comment
+    or one with a key (its first field) the old text has not (appended_safely()); a test source at HEAD that the commit
+    did not have (a new file) is taken. Anything else (a compiled source, a Makefile or a build script changed in any
+    way, appended to or not; a line changed or removed; a key appended again; a file removed, its side changed; the
+    commit unknown) is not a safe addition. Equal sources are one too. Such a commit's records stand as those of a
+    commit with HEAD's sources (its images are the tree's: SAME_SOURCES and the kinds' lists, which the verify scripts
+    and repeat.sh rebuild from the exported tree), and a ledger file made at it holds (carried()). The night run
+    rebuilds every image at origin/main and shows one that no longer holds (the delay the owner accepted for errors
+    that are not about embargo)."""
+    if (commit, kind) not in _carry:
+        a, b = blobs(commit, kind), blobs("HEAD", kind)
+        ok = bool(a)
+        for path, (sd, blob) in (a.items() if ok else ()):
+            if b.get(path) == (sd, blob):
+                continue
+            if path not in b or b[path][0] != sd:
+                ok = False
+                break
+            old, new = blob_bytes(blob), blob_bytes(b[path][1])
+            if path not in append_safe() or old is None or new is None or not appended_safely(old, new):
+                ok = False
+                break
+        _carry[(commit, kind)] = ok
+    return _carry[(commit, kind)]
+
+
+def carried(led, kind=None):
+    """True if a ledger file made at an earlier commit (its head's "commit") holds at HEAD although the test sources
+    differ: its head's checksum ("sources", or "sources_<kind>") is that of the commit it names, and HEAD's sources
+    are that commit's but for safe additions (carry_ok()). Otherwise the file's entries are void, as before (a rebuild
+    of the kind)."""
+    key = "sources_" + kind if kind else "sources"
+    c, have = led.get("commit"), led.get(key)
+    if not c or not have or source_ids(c, kind)[0] != have:
+        return False
+    return carry_ok(c, kind)
+
+
+def ledger_takes(led, kind=None):
+    """the entries of this ledger file (of kind, or of the ring buffers and version 2) hold at HEAD: made from HEAD's
+    test sources, or carried forward from the commit it was made at (carried())"""
+    key = "sources_" + kind if kind else "sources"
+    return led.get(key) == source_ids("HEAD", kind)[0] or carried(led, kind)
+
+
 def ledger(kind=None):
     """Record name -> entry of the ledger at HEAD (its files under records/ledger, lab/tools/ledgerfiles.py; a tree of
     the earlier layout: records/rebuilt.json), each file's entries taken if the file was made from the test sources of
-    HEAD. The ring buffers' entries are held by the checksum of their sources ("sources"), a kind's of KINDS (named
-    <kind>/...) by that of the kind's ("sources_<kind>")."""
+    HEAD, or is carried forward from the commit it was made at (ledger_takes(), carried(); (B2), 2026-12-06). The ring
+    buffers' entries are held by the checksum of their sources ("sources"), a kind's of KINDS (named <kind>/...) by
+    that of the kind's ("sources_<kind>")."""
     sys.path.insert(0, os.path.join(ROOT, "lab/tools"))
     import ledgerfiles
     out = {}
     for _, led in ledgerfiles.read("HEAD", root=ROOT, held=False):
         recs = led.get("records", {})
         if kind:
-            if led.get("sources_" + kind) == source_ids("HEAD", kind)[0]:
+            if ledger_takes(led, kind):
                 out.update({n: e for n, e in recs.items() if n.startswith(kind + "/")})
-        elif led.get("sources") == source_ids("HEAD")[0]:
+        elif ledger_takes(led):
             out.update({n: e for n, e in recs.items() if not n.startswith(tuple(k + "/" for k in KINDS))})
     return out
 
@@ -1261,7 +1403,8 @@ def main():
     lic += [f"{f}: GPL-3.0-only, but not named in {GPL_NOTES}" for f in sorted(gpl_files - gpl_listed)]
     lic += [f"{f}: named in {GPL_NOTES}, but not exported with the line SPDX-License-Identifier: GPL-3.0-only"
             for f in sorted(gpl_listed - gpl_files)]
-    same = sorted(c for c in rec_commits if same_sources(c))
+    # (same test sources, or the same but for safe additions: carry_ok(), (B2))
+    same = sorted(c for c in rec_commits if same_sources(c) or (source_ids(c)[0] is not None and carry_ok(c)))
     # a commit with stress or campaign records is not passed through a fix that counts towards benchmark records
     # only (BENCH_ONLY_FIXABLE): its records then go the way of a commit with other test sources, and stop
     fixed = sorted(c for c in set(rec_commits) - set(same) if host_fixed(c) and not stress_by_bench_fix(c, rec_files.get(c, [])))
@@ -1270,6 +1413,8 @@ def main():
     # a commit with records of a two-core run stands only with HEAD's two-core copies (XCORE_HOST)
     x_bad = {c for c in xcore_commits if xcore_ids(c) is None or xcore_ids(c) != xcore_ids("HEAD")}
     same = [c for c in same if c not in x_bad]
+    # records that stand by safe additions alone (carry_ok()), counted in the summary
+    n_added = sum(len(rec_commits[c]) for c in same if c not in fixed and not same_sources(c))
     led = ledger()
     if digest_of:
         pre = tuple(sys.argv[3:])
@@ -1279,6 +1424,7 @@ def main():
         return
     arch, n_arch = archived(), {}
     rebuilt, other = 0, {}   # other: commit -> [(record, why not)]
+    n_summary = 0   # campaign summaries that stand on their commit's rebuilt records
     for c in sorted(set(rec_commits) - set(same)):
         rest = rec_commits[c]
         for entry in arch.get(c, []):
@@ -1292,6 +1438,21 @@ def main():
             else:
                 other.setdefault(c, []).extend((name, why) for name, _ in mine)
             rest = [(n, s) for n, s in rest if not under(n, entry)]
+        def stands(name, sha):   # a record with an image checksum that stands on a matching ledger entry
+            e, v2 = led.get(name), name.startswith(V2_RECORDS[len("records/"):])
+            return e is not None and e.get("images_sha256" if v2 else "fw_sha256") == sha and e.get("result") == "match"
+        # a campaign summary of this commit stands only if the commit has at least one record with an image checksum
+        # and every one of them stands (the reviewer's ruling (A), 2026-12-06)
+        with_sha = [(n, s) for n, s in rest if s is not None]
+        all_stand = bool(with_sha) and all(stands(n, s) for n, s in with_sha)
+        # ... and when each of those that do not stand is "not checked" for a library fetch that failed (its own
+        # checksum on the ledger), the summary's reason says so; it stops all the same
+        def fetch_failed(name, sha):
+            e = led.get(name)
+            return e is not None and e.get("images_sha256" if name.startswith(V2_RECORDS[len("records/"):]) else "fw_sha256") == sha \
+                and e.get("result") == "not checked" and e.get("note", "").startswith("could not fetch the libraries")
+        fetch_only = not all_stand and bool(with_sha) and all(fetch_failed(n, s) for n, s in with_sha if not stands(n, s))
+        path_of = {n: f for (n, _), (f, _) in zip(rec_commits[c], rec_files[c])}
         for name, sha in rest:
             e = led.get(name)
             v2 = name.startswith(V2_RECORDS[len("records/"):])
@@ -1299,6 +1460,15 @@ def main():
                 why = "the two-core copies (*_xcore, XCORE_HOST) at that commit are not those of HEAD"
             elif not (v2_host_stands(c) if v2 else same_host_side(c)):
                 why = "the scripts and judges at that commit are not those of HEAD (or the commit is unknown)"
+            elif sha is None and is_summary(path_of.get(name, "")):
+                if all_stand:
+                    n_summary += 1
+                    continue
+                why = ("a campaign summary of a commit " + ("none of whose records holds an image checksum" if not with_sha
+                       else "whose records with an image checksum do not all stand on the rebuild ledger"))
+                if fetch_only:
+                    why = ("could not fetch the libraries, so a campaign summary of a commit whose records with an image "
+                           "checksum could not all be checked")
             elif sha is None:
                 why = "it has no image checksum, so it is made again when the sources change"
             elif e is None:
@@ -1314,10 +1484,12 @@ def main():
                 continue
             other.setdefault(c, []).append((name, why))
     k_same, k_rebuilt, k_other = {}, {}, {}   # kind -> commits; records rebuilt; commit -> [(record, why not)]
+    k_added = {}   # kind -> records that stand by safe additions alone (carry_ok())
     for kind, kv in KINDS.items():
         commits, kfiles = k_commits[kind], k_files[kind]
         same_k = sorted(c for c in commits if source_ids(c, kind)[0] is not None
-                        and source_ids(c, kind)[0] == source_ids("HEAD", kind)[0])
+                        and (source_ids(c, kind)[0] == source_ids("HEAD", kind)[0] or carry_ok(c, kind)))
+        k_added[kind] = sum(len(commits[c]) for c in same_k if source_ids(c, kind)[0] != source_ids("HEAD", kind)[0])
         fixed_k = sorted(c for c in set(commits) - set(same_k) if crc_host_fixed(c, kind))
         k_same[kind] = same_k = sorted(same_k + fixed_k)
         led_k, k_rebuilt[kind], other_k = ledger(kind), 0, {}
@@ -1363,10 +1535,15 @@ def main():
           f"{len(lic)} licence problems, "
           f"{n_other} records that cannot be rebuilt from this tree"
           + (f" ({rebuilt} of other commits whose image this tree builds)" if rebuilt else "")
+          + (f", {n_summary} campaign summaries of such commits (every record of theirs with an image stands)"
+             if n_summary else "")
           + (f", {n_fixed} records made before a recorded host fix" if n_fixed else "")
+          + (f", {n_added} records at sources with additions only" if n_added else "")
           + "".join(f", {n} records of the archived series \"{name}\"" for name, n in sorted(n_arch.items()))
           + "".join((f", {sum(len(k_commits[k][c]) for c in k_same[k])} {v['name']} records" if k_commits[k] else "")
-                    + (f" ({k_rebuilt[k]} more of other commits whose images this tree builds)" if k_rebuilt[k] else "")
+                    + (" (" + "; ".join(([f"{k_added[k]} of them at sources with additions only"] if k_added[k] else [])
+                                        + ([f"{k_rebuilt[k]} more of other commits whose images this tree builds"]
+                                           if k_rebuilt[k] else [])) + ")" if k_added[k] or k_rebuilt[k] else "")
                     for k, v in KINDS.items()))
     for f, hits in bad:
         print(f"  EMBARGO: {f}: {', '.join(hits)}")
@@ -1410,7 +1587,9 @@ def main():
         with open(os.path.join(out, "EXPORTED_FROM"), "w") as fh:
             fh.write(head + "\n")
         # The records' own commits: same test sources as HEAD, or the same
-        # but for recorded host fixes (checked above).
+        # but for recorded host fixes (checked above), or but for safe
+        # additions (carry_ok(), (B2)): the commits whose records this tree
+        # rebuilds as they are.
         with open(os.path.join(out, "SAME_SOURCES"), "w") as fh:
             fh.write("".join(c + "\n" for c in same))
         for kind, kv in KINDS.items():
