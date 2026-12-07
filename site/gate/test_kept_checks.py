@@ -71,6 +71,28 @@ session("a name in a binary file", 1, {"a.bin": b"\x00\x01 beta-two \xff"})
 session("the list empty", 2, {"a.md": "x\n"}, names="# none\n")
 
 
+def words(label, want, files, emb="Hidden-Word\n", names="q[l]ib\n"):
+    global bad
+    with tempfile.TemporaryDirectory() as w:
+        t, lab = os.path.join(w, "tree"), os.path.join(w, "lab")
+        write(t, files)
+        write(lab, {"site/embargo.txt": emb, "site/held-names.txt": names})
+        r = subprocess.run(["bash", os.path.join(HERE, "word_grep.sh"), lab, t], capture_output=True, text=True)
+        ok = r.returncode == want
+        print(f"{'ok  ' if ok else 'FAIL'} word grep: {label} (exit {r.returncode})")
+        if not ok:
+            print("     " + (r.stdout + r.stderr).strip().replace("\n", "\n     "))
+            bad += 1
+
+
+words("none", 0, {"a.md": "plain\n"})
+words("an embargoed word, any case", 1, {"a.md": "the HIDDEN-word here\n"})
+words("a held name", 1, {"x/b.c": "QLIB\n"})
+words("the embargo list empty", 2, {"a.md": "plain\n"}, emb="# none\n")
+words("the held names missing", 2, {"a.md": "plain\n"}, names="")
+words("a directory missing", 2, {})
+
+
 def git(repo, *a, env=None):
     return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, check=True,
                           env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",

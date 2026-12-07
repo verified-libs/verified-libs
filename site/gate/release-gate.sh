@@ -19,7 +19,8 @@
 # header list is held: --gpl-headers FILE, else read from --repo's held helper branch), site-links (site/check_links.py
 # on the built site), session-names (site/gate/session_names.py over the tree and the site), history (site/gate/
 # history.py: what pushing the branches publishes beyond the tree; --public REV, default d88de5b, what is public
-# already). A step whose input is missing fails.
+# already), word-grep (publish.sh's grep of the embargoed words and held names, no allow rows). A step whose input is
+# missing fails.
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
 # Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
 set -u
@@ -169,5 +170,6 @@ step history branch_history
 step mcp-tests mcp_tests
 step site-tests site_tests
 step output-lock python3 -I "$LAB/lab/tools/output-lock.py" "$TREE" "$OUT/site"
+step word-grep bash site/gate/word_grep.sh "$LAB" "$TREE" "$OUT/site"
 printf '%d step(s) failed; %.1f s in all\n' "$fails" "$(echo "$(date +%s.%N) - $t0" | bc)"
 [ $fails = 0 ]
