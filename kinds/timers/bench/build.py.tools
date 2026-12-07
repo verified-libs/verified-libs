@@ -102,7 +102,7 @@
 001140	    os.makedirs(out)
 001150	    os.makedirs(work)
 001160	    cls = classes()
-001170	    base_flags = board.arch.split() + [OPT, "-g", "-ffunction-sections", "-fdata-sections", "-I.", f"-I{HERE}",
+001170	    base_flags = board.arch.split() + [OPT, "-g", "-MD", "-ffunction-sections", "-fdata-sections", "-I.", f"-I{HERE}",
 001180	                                       f"-I{board.common}", f"-I{op.FW}/common"]
 001190	    # the objects every image links: the board's startup, the reference (the latency's calibration)
 001200	    jobs = [["arm-none-eabi-gcc"] + base_flags + ["-fno-tree-loop-distribute-patterns", "-c", f"{board.common}/startup.c",
