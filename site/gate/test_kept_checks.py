@@ -108,7 +108,7 @@ def commit(repo, files, msg):
     return git(repo, "rev-parse", "HEAD")
 
 
-def history(label, want, build):
+def history(label, want, build, base_is_private=False):
     """build(repo) makes the branches on top of a public base and a private history; returns (public, private)."""
     with tempfile.TemporaryDirectory() as w:
         repo, lab = os.path.join(w, "repo"), os.path.join(w, "lab")
@@ -121,14 +121,18 @@ def history(label, want, build):
         held = os.path.join(w, "held.txt")
         open(held, "w").write("lib/qlib\n")
         public, private = build(repo)
+        extra = ["--model-base", private] if base_is_private else ["--model-base", public]
+        if base_is_private and build is message_private_hash:
+            extra = ["--model-base", git(repo, "rev-parse", "private^")]   # the base: another private commit
         expect("history: " + label, want, [os.path.join(HERE, "history.py"), repo, lab, held,
-                                          "--public", public, "--private", private, "--base", public])
+                                          "--public", public, "--private", private, "--base", public] + extra)
 
 
 def base_and_private(repo):
     public = commit(repo, {"README.md": "public text; qlib was named here once\n"}, "public main")
     git(repo, "checkout", "-q", "--orphan", "private")
     git(repo, "rm", "-q", "-rf", ".")
+    commit(repo, {"lab/old.md": "older\n"}, "older private history")
     private = commit(repo, {"lab/plan.md": "private\n"}, "private history")
     git(repo, "checkout", "-q", "-b", "tools", public)
     return public, private
@@ -191,6 +195,12 @@ def message_private_hash(repo):
     return public, private
 
 
+def message_base(repo):
+    public, private = base_and_private(repo)
+    commit(repo, {"tools/a.md": "x\n"}, f"tools: as the model's base {private[:7]} had it")
+    return public, private
+
+
 def private_merged(repo):
     public, private = base_and_private(repo)
     commit(repo, {"tools/a.md": "x\n"}, "tools: a text")
@@ -244,6 +254,8 @@ history("an embargoed word in a message", 1, message_word)
 history("a session name in a message", 1, message_session)
 history("a message names a private commit", 1, message_private_hash)
 history("the private history merged into a branch", 1, private_merged)
+history("a message names the model's base, the one exception", 0, message_base, base_is_private=True)
+history("a message names another private commit, the base named", 1, message_private_hash, base_is_private=True)
 history("a held branch merged into a branch", 1, held_tip_merged)
 print(f"{bad} case(s) not as expected")
 sys.exit(1 if bad else 0)

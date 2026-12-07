@@ -8,11 +8,12 @@ them becomes public). Gate 2's checks 2c and 2f, run at each release over every 
     a line (a path) of the public base (--base, default d88de5b: what is public already) at the same path; no embargo
     marker either outside them (2f); the files are read once per blob and path;
   - no commit message has a held name, an embargoed word, a session name or an embargo marker, nor names a commit of
-    the private history (2d).
+    the private history (2d), but the model's base (--model-base, default bbfebf3: the one named exception, the
+    reviewer's ruling, 2026-12-07; LAYOUT.md names it, as the public history names the commit it was exported from).
 The patterns are 2f's (lab/site-split/scan_public.py: units/status.tsv's held configurations, held names and
 embargoed words, site/embargo.txt) with site/held-names.txt, and site/session-names.txt as whole words; all read from
 LAB. A hit names the commit, the path and the pattern's list and number, never the pattern.
-Usage: history.py REPO LAB HELD_BRANCHES [--public REV ...] [--private REV ...] [--base REV] [--tip REV ...]
+Usage: history.py REPO LAB HELD_BRANCHES [--public REV ...] [--private REV ...] [--base REV] [--tip REV ...] [--model-base REV]
   REPO: the repository; LAB: the lab's checkout (lab/model/pushable.txt names the pushable branches); HELD_BRANCHES:
   the file of held branch names (as the parents step); --public: what is public already (default d88de5b; at a later
   release add the previous release); --tip: more commits to check with the branches (the release commit).
@@ -67,7 +68,7 @@ def main():
     if len(a) < 3:
         sys.exit(__doc__)
     repo, lab, heldf = a[:3]
-    opts = {"--public": [], "--private": [], "--base": [], "--tip": []}
+    opts = {"--public": [], "--private": [], "--base": [], "--tip": [], "--model-base": []}
     rest = a[3:]
     while rest:
         k = rest.pop(0)
@@ -142,6 +143,7 @@ def main():
                 bad += [f"{c[:12]}: {path}: a line not in {base}: {lst} #{n}" for lst, n in hit]
     # 2d: the messages
     msgs = git(repo, "log", "--format=%x01%H%x02%B", *tips, "--not", *public).decode(errors="replace")
+    model_base = git(repo, "rev-parse", (opts["--model-base"] or ["bbfebf3"])[-1] + "^{commit}").decode().strip()
     privshort = {p[:7] for p in priv}
     for part in msgs.split("\x01")[1:]:
         c, _, body = part.partition("\x02")
@@ -152,7 +154,7 @@ def main():
         if MARK.search(b):
             bad.append(f"{c[:12]}: its message: an embargo marker")
         for h in set(re.findall(r"\b[0-9a-f]{7,40}\b", body)):
-            if h[:7] in privshort and any(p.startswith(h) for p in priv):
+            if h[:7] in privshort and any(p.startswith(h) for p in priv) and not model_base.startswith(h):
                 bad.append(f"{c[:12]}: its message names a private commit ({h[:7]})")
     for b in bad:
         print("FAIL " + b)
