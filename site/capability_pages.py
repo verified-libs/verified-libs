@@ -192,6 +192,11 @@ def wrap_line(name, wrap):
 def library_page(name, confs, boards, repo, published=(), wrap=None):
     l0 = confs[0]
     pin = ", ".join(sorted({((("v" if l["version"][0].isdigit() else "") + l["version"] + " ") if l.get("version") else "") + f"({l['commit']})" for l in confs}))
+    # the tools version its library's branch passed its own check on (RELEASE; libs.json "tools")
+    import tools_version
+    tools = ", ".join(sorted({tools_version.shown(l["tools"]) for l in confs if l.get("tools")}))
+    if tools:
+        pin += f", with {tools}"
     body = [f"<h1>{e(name)}</h1>",
             f'<p><a href="{e(l0["url"])}">{e(l0["url"])}</a> · {e(l0["lang"])} · {e(l0["license"])} · tested at {e(pin)}</p>',
             '<p class="sub">What its documentation offers and what we tested of it. No ranking: the '

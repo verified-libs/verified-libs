@@ -10,6 +10,11 @@ import os
 import urllib.parse
 from decimal import ROUND_HALF_UP, Decimal
 
+
+def tools_text(t):
+    """The tools tag as the page shows it: "tools v1.0" for tools-v1.0 (compare-protobuf.js toolsText)."""
+    return "tools " + t[len("tools-"):] if t.startswith("tools-") else t
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://verified-libs.org"
 REPO = "https://github.com/verified-libs/verified-libs/blob/main/"
@@ -196,7 +201,7 @@ def page_view(D, s):
     rs, nots = rows(D, s)
     body = []
     for c, row, score_, ov in rs:
-        name = c["name"] + (c["note"] or "")
+        name = c["name"] + (c["note"] or "") + (tools_text(c["tools"]) if c.get("tools") else "")
         lic = c["licence"] + (c["licence_note"] or "")
         g, r = row["checks"]["guards"], row["checks"]["read"]
         cells = [name] + ([score_text(score_) + ("overlaps above" if ov else "")] if sc else []) + [
@@ -221,6 +226,7 @@ def page_view(D, s):
         "note": (f"{b['name']}, {b['core']}, at {b['mhz']} MHz; {msg_name(D, s['msg'])}, the cache {s['cache']}."
                  if b else ""),
         "note_more": f"Not claimed by {', '.join(nots)}: not compared on this message." if nots else "",
-        "src": (f"Rows from the records under records/protobuf (commit {', '.join(b['commits'])}, toolchain image "
+        "src": (f"Rows from the records under records/protobuf (commit {', '.join(b['commits'])}"
+                + (f", measure {b['measure']}" if b.get("measure") else "") + ", toolchain image "
                 f"{b['toolchain_image']}).") if b else "",
     }

@@ -77,12 +77,16 @@ def main():
                         else:
                             if "⚑" in c["text"]:
                                 check(False, f"{name} {f} {key}: a mark without a flag")
-    paths = [l.strip() for l in open(os.path.join(HERE, "embargo-paths.txt")) if l.strip() and not l.startswith("#")]
-    held_files = [os.path.relpath(f, ROOT) for a, _ in held_rows()
-                  for f in glob.glob(os.path.join(ROOT, "records/protobuf/**", a + ".json"), recursive=True)]
-    check(held_files, "the held records found")
-    for p in held_files:
-        check(any(p == x or p.startswith(x.rstrip("/") + "/") for x in paths), f"{p} left out of the export")
+    ep = os.path.join(HERE, "embargo-paths.txt")
+    if os.path.exists(ep) and os.path.exists(pd.HELD):   # the lab's tree: its held records are left out of the export
+        paths = [l.strip() for l in open(ep) if l.strip() and not l.startswith("#")]
+        held_files = [os.path.relpath(f, ROOT) for a, _ in held_rows()
+                      for f in glob.glob(os.path.join(ROOT, "records/protobuf/**", a + ".json"), recursive=True)]
+        check(held_files, "the held records found")
+        for p in held_files:
+            check(any(p == x or p.startswith(x.rstrip("/") + "/") for x in paths), f"{p} left out of the export")
+    else:   # a release tree (the branch model): no held list and no held record in it; the output lock checks
+        print("note a tree without the lab's lists (a release tree): the held records' check is the lab's")
     print("all as expected" if not FAILED else f"{len(FAILED)} failed")
     sys.exit(1 if FAILED else 0)
 

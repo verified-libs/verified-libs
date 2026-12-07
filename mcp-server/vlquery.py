@@ -535,10 +535,24 @@ def _runs(n):
     return js_str(n) + (" runs" if n > 1 else " run")
 
 
+def tools_text(t):
+    """The tools tag as the page shows it: "tools v1.0" for tools-v1.0 (compare.js toolsText)."""
+    return "tools " + t[len("tools-"):] if t.startswith("tools-") else t
+
+
+def tools_cell(D, st, lib):
+    """Version 2's numbers: the library's tools version; version 1's: the archive (compare.js toolsOf)."""
+    if two(st):
+        return ", " + tools_text(lib["tools"]) if lib.get("tools") else ""
+    b = board_of(D, st)
+    return ", archive v1" if b and (b.get("bench") or {}).get("tools") else ""
+
+
 def page_cells(D, st, r):
     """The texts of one table row, cell by cell, exactly as compare.html shows them."""
     lib, s = r["lib"], r["s"]
-    cells = [[lib["name"], (lib["version"] + ", " if lib.get("version") else "") + js_str(lib["commit"])] + tags(D, st, r)]
+    cells = [[lib["name"], (lib["version"] + ", " if lib.get("version") else "") + js_str(lib["commit"])
+              + tools_cell(D, st, lib)] + tags(D, st, r)]
     if weighted(st):
         c = [to_fixed(r["score"], 0)]
         if r["missing"]:
@@ -649,7 +663,7 @@ def source_text(D, st):
         t = (b["name"] + " (" + b["core"] + ", " + js_str(b2["clock_mhz"]) + " MHz). " +
              (b2["method_text"] + " " if b2.get("method_text") else "") + "Speed: " +
              "benchmark version 2, each configuration in an image of its own (" + js_str(b2["records"]) + ", commit " +
-             b2["commit"] + ", " + js_str(b2["passes"]) + " passes), " + b2["compiler"] + " " + b2["opt"] + " (Rust: " + b2["rustc"] +
+             b2["commit"] + ", " + js_str(b2["passes"]) + " passes" + (", measure " + b2["measure"] if b2.get("measure") else "") + "), " + b2["compiler"] + " " + b2["opt"] + " (Rust: " + b2["rustc"] +
              ", same opt-level), code in flash" + (", library code that is not inlined at least " + js_str(b2["far_bytes"]) +
              " bytes from its caller" if b2.get("far_bytes") else "") + "; small numbers: lowest and highest mean " +
              "with the image at " + str(len(b2["placements"])) + " placements. No other library's code is in the image, " +
@@ -660,6 +674,7 @@ def source_text(D, st):
     else:
         speed = (bench["record"] + (" and, for the Rust libraries, " + rust["record"] if rust else "") +
                  ("; for Nordic's nrf_ringbuf, " + b["nordic_bench"]["record"] if b.get("nordic_bench") else ""))
+    speed += " (" + bench["tools"] + ")" if bench.get("tools") else ""   # version 1's records: the archive
     t = (b["name"] + " (" + b["core"] + ", " + js_str(b["clock_mhz"]) + " MHz). Speed: " + speed + ", " +
          bench["compiler"] + " " + bench["opt"] +
          (" (Rust: " + rust["rustc"].split(" (")[0] + ", same opt-level)" if rust and rust.get("rustc") else "") +
@@ -673,7 +688,7 @@ def source_text(D, st):
 
 def _source_tail(D, b, t):
     if b.get("size"):
-        t += ". Code and RAM: " + b["size"]["record"]
+        t += ". Code and RAM: " + b["size"]["record"] + (" (" + b["size"]["tools"] + ")" if b["size"].get("tools") else "")
     t += ". ISR stress: "
     st = b.get("stress")
     t += (js_str(st["valid_runs"]) + " valid runs"

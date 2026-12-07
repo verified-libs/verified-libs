@@ -64,6 +64,11 @@ def main():
                 for line, (rec, row) in zip(printed, pairs):
                     got = [x.strip() for x in line.strip("|").split("|")][1:]
                     c = cfg[row["adapter"]]
+                    # the Tools column, when the tree has a RELEASE (crc_tables.table): the row's tools version
+                    if any(l.startswith("| Configuration | Tools |") for l in out):
+                        tv = got.pop(0)
+                        if tv != crc_tables.tools_version.cell(ROOT, "crc", row["adapter"]):
+                            print(f"FAIL {b['id']} {row['adapter']}: Tools cell {tv!r}"); fails += 1
                     want = [c["class"], c["table"], str(row["flash_bytes"]), str(row["ram_bytes"]),
                             fmt_range(row["cycles"][cache]["0"]["16"], lambda v: f"{v:.0f}"),
                             fmt_range(row["per_byte"][cache]["0"], lambda v: f"{v:.1f}")]

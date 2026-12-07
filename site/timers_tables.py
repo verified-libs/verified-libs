@@ -39,6 +39,18 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import crc_tables   # noqa: E402  (the board order)
 import verdicts   # noqa: E402  (the colour of a verdict cell)
+import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
+
+
+def tc(adapter):
+    """A results table's Tools cell for a timers configuration ("" when the tree has no RELEASE: no column)."""
+    v = tools_version.cell(ROOT, "timers", adapter)
+    return "" if v is None else f" {v} |"
+
+
+def th():
+    """The Tools column's head and its separator part ("" without a RELEASE)."""
+    return ("", "") if tools_version.cell(ROOT, "timers", "adapter_ref") is None else (" Tools |", "---|")
 
 RECORDS = os.path.join(ROOT, "records/timers-isr")
 SCHEMA = "timers-isr/1"
@@ -175,12 +187,12 @@ def sizes_fold(f, r, page_dir):
     if preview:
         lines.append("*PREVIEW: these bytes are from the host build of the per-call images, before their "
                      "records exist.*\n")
-    lines += ["| Configuration | Flash (bytes) | RAM, static (bytes) | RAM per alarm (bytes) | Kernel stubs, counted apart (bytes) |",
-              "|---|---:|---:|---:|---:|"]
+    lines += [f"| Configuration |{th()[0]} Flash (bytes) | RAM, static (bytes) | RAM per alarm (bytes) | Kernel stubs, counted apart (bytes) |",
+              "|---|" + th()[1] + "---:|---:|---:|---:|"]
     for a in SIZE_ROWS:
         c = size_cells(size_row(r, a))
         name = SIZE_REF_NAME if a == "adapter_ref" else NAMES[a]
-        lines.append(f"| {name} | {c['flash']} | {c['ram_static']} | {c['ram_per_alarm']} | {c['stubs']} |")
+        lines.append(f"| {name} |{tc(a)} {c['flash']} | {c['ram_static']} | {c['ram_per_alarm']} | {c['stubs']} |")
     lines.append("")
     return fold(slug(board) + "-bytes", f"<strong>{board}</strong>: flash and RAM", lines)
 
@@ -256,16 +268,16 @@ def cycles_fold(board, recs, sizes_rec, page_dir):
         if not rows:
             continue
         lines += [f"**{text}** (`{op}`)\n",
-                  "| Configuration | N = 1, cache on | N = 10, cache on | N = 100, cache on | "
+                  f"| Configuration |{th()[0]} N = 1, cache on | N = 10, cache on | N = 100, cache on | "
                   "N = 1, cache off | N = 10, cache off | N = 100, cache off |",
-                  "|---|---:|---:|---:|---:|---:|---:|"]
+                  "|---|" + th()[1] + "---:|---:|---:|---:|---:|---:|"]
         for a in rows:
             f, r = by[a]
             name = NAMES[a] if cycles_preview(f, r) else f"[{NAMES[a]}]({os.path.relpath(f, page_dir)})"
-            lines.append(f"| {name} | " + " | ".join(cycle_cells(list(first_pass(r).values()), "results", op)) + " |")
+            lines.append(f"| {name} |{tc(a)} " + " | ".join(cycle_cells(list(first_pass(r).values()), "results", op)) + " |")
         ref = cycle_cells(ref_runs, "baseline", op)
         if any(c != "–" for c in ref):
-            lines.append(f"| {CYCLE_REF_NAME} | " + " | ".join(ref) + " |")
+            lines.append(f"| {CYCLE_REF_NAME} |{tc('adapter_ref')} " + " | ".join(ref) + " |")
         lines.append("")
     rows_meta = (sizes_rec or {}).get("rows", {})
     off = [a for a in CYCLE_ROWS if rows_meta.get(a, {}).get("on_boards") is False]
@@ -402,17 +414,17 @@ def board_fold(board, desc, recs, page_dir):
     if board == "Raspberry Pi Pico 2 H" and n_max == 1 and not smoke:
         lines.append("On this board the sweep is at 1 pending alarm only: with the cache off its code runs from the "
                      "QSPI flash, and the full sweep would take days ([method](method-timers.md)).\n")
-    lines += ["| Configuration | S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | "
+    lines += [f"| Configuration |{th()[0]} S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | "
               "Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |",
-              "|---|---|---|---:|---:|"]
+              "|---|" + th()[1] + "---|---|---:|---:|"]
     by = {r["adapter"]: (f, r) for f, r in recs}
     for a, name in LIBS + OURS:
         if a not in by:
-            lines.append(f"| {name} | – | – | – | – |")
+            lines.append(f"| {name} |{tc(a)} – | – | – | – |")
             continue
         f, r = by[a]
         rel = None if smoke else os.path.relpath(f, page_dir)
-        lines.append(f"| {name} | {verdicts.md(scen_cell(r, 'S1', rel), scen_tone(r, 'S1'))} | "
+        lines.append(f"| {name} |{tc(a)} {verdicts.md(scen_cell(r, 'S1', rel), scen_tone(r, 'S1'))} | "
                      f"{verdicts.md(scen_cell(r, 'S2', rel), scen_tone(r, 'S2'))} | {wait_cell(r)} | {cover_cell(r)} |")
     lines += ["", f"<p class=\"mute\">Colours: {verdicts.LEGEND}</p>", ""]
     return fold(slug(board), f"<strong>{board}</strong>: the interrupt sweep", lines)

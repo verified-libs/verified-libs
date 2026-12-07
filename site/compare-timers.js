@@ -41,6 +41,8 @@
   }
   var $ = function (id) { return document.getElementById(id); };
 
+  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
+  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   D.boards.forEach(function (b) { opt($("tm-board"), b.name, b.name + (b.preview ? " (preview)" : "")); });
@@ -128,6 +130,7 @@
       a.href = REPO + rec;
       td.appendChild(a);
     }
+    toolsSub(td, c);
     tr.appendChild(td);
     return tr;
   }
@@ -170,6 +173,7 @@
       a.href = REPO + rec;
       td.appendChild(a);
     }
+    toolsSub(td, c);
     tr.appendChild(td);
     return tr;
   }
@@ -242,7 +246,7 @@
     var cb = (D.cycles || {})[board];
     return !!(bytes(board, adapter) || (cb && (cb.rows[adapter] || cb.not_timed[adapter] !== undefined)));
   }
-  function row(first, cell, z) {
+  function row(first, cell, z, c) {
     var tr = el("tr");
     tr.appendChild(el("td", first));
     tr.appendChild(el("td", z ? z.flash : "–"));
@@ -257,9 +261,12 @@
       a.href = REPO + cell.record;
       td.appendChild(a);
     }
+    toolsSub(td, c);
     tr.appendChild(td);
     return tr;
   }
+  // the configuration's tools version, under its record (site/tools_version.py)
+  function toolsSub(td, c) { if (c && c.tools) td.appendChild(el("div", toolsText(c.tools))); }
   var S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"];
   var HEAD = ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
               "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"].concat(S_HEAD, [""]);
@@ -274,12 +281,18 @@
     });
   }
   // where the bytes of the boards shown come from: the sizes records, or a preview from the host build
+  // the measure ids of the boards shown (site/measure.py), one per board
+  function measures(z) {
+    var m = z.map(function (x) { return x.measure; }).filter(function (x) { return x; });
+    return m.length ? "; measure " + m.join(", ") : "";
+  }
   function cyclesSrc(shown) {
     var z = shown.map(function (b) { return (D.cycles || {})[b]; }).filter(function (x) { return x; });
     if (!z.length) return " Cycles: not measured yet.";
     return z.some(function (x) { return x.preview; }) ?
       " Cycles: preview, from records made before the series' records are committed." :
-      " Cycles from the records under records/timers (the series of cycles per call): the range over the eight placements, first pass.";
+      " Cycles from the records under records/timers (the series of cycles per call): the range over the eight placements, first pass" +
+      measures(z) + ".";
   }
   function bytesSrc(shown) {
     var z = shown.map(function (b) { return (D.sizes || {})[b]; }).filter(function (x) { return x; });
@@ -312,7 +325,7 @@
           if (!keep(s, c, cell) || (cost && !inCost(bd.name, c.adapter))) return;
           n++;
           tbody.appendChild(groups ? groupRow(bd.name, bd.name, c, s) : cost ? costRow(bd.name, bd.name, c, s) :
-                            row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell, bytes(bd.name, c.adapter)));
+                            row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell, bytes(bd.name, c.adapter), c));
           shown.push(bd.name);
         });
         note = c.name + " on every board.";
@@ -350,7 +363,7 @@
         }
         tbody.appendChild(groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc) :
                           cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s) :
-                          row(c.name, x.cell, bytes(s.board, c.adapter)));
+                          row(c.name, x.cell, bytes(s.board, c.adapter), c));
       });
       shown.push(s.board);
       if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +

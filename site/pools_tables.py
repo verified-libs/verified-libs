@@ -44,6 +44,18 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
+
+
+def tc(adapter):
+    """A results table's Tools cell for a pools configuration ("" when the tree has no RELEASE: no column)."""
+    v = tools_version.cell(ROOT, "pools", adapter)
+    return "" if v is None else f" {v} |"
+
+
+def th(head="Tools"):
+    """The Tools column's head and its separator part ("" without a RELEASE)."""
+    return ("", "") if tools_version.cell(ROOT, "pools", "adapter_ref") is None else (f" {head} |", "---|")
 import crc_tables   # noqa: E402  (the board order and the sentence above a board's cache-off numbers)
 
 RECORDS = os.path.join(ROOT, "records/pools")
@@ -252,21 +264,21 @@ def isr_fold(board, bdir, data, isr, isr_rel, cl):
              + ("" if any(b == bdir for b, _ in isr) else "\n*The series has not run on this board yet.*\n")
              + (f"\n{pools_isr.BOARD_NOTE[bdir]}\n" if bdir in pools_isr.BOARD_NOTE and any(b == bdir for b, _ in isr) else "")
              + (f"\n{pools_isr.VARIANT_NOTE}\n" if any(a in variants for _, a in isr) else ""),
-             f"| Configuration | {CLAIM_HEAD_ISR} | Observed in the concurrency series | Trials | "
+             f"| Configuration |{th()[0]} {CLAIM_HEAD_ISR} | Observed in the concurrency series | Trials | "
              "Instructions reached by an interrupt |",
-             "|---|---|---|---:|---:|"]
+             "|---|" + th()[1] + "---|---|---:|---:|"]
 
     def row(name, adapter):
         k = (bdir, adapter)
         if k not in isr:
-            return f"| {name} | {claim_cell(cl.get(adapter))} | – | – | – |"
+            return f"| {name} |{tc(adapter)} {claim_cell(cl.get(adapter))} | – | – | – |"
         f, r = isr[k]
         sm = pools_isr.summary(bdir, f, r)
         cov = sm["coverage"]
         # linked to its record; synthetic records (a preview) lie outside the tree: no link
         link = f"[{pools_isr.cell(sm)}]({isr_rel}/{pools_isr.sub_path(f)})" if isr_rel else pools_isr.cell(sm)
         link = pools_isr.verdicts.md(link, sm["tone"])
-        return (f"| {name} | {claim_cell(cl.get(adapter)) if adapter not in pools_isr.CONTROLS[1:] else '–'} | {link} | "
+        return (f"| {name} |{tc(adapter)} {claim_cell(cl.get(adapter)) if adapter not in pools_isr.CONTROLS[1:] else '–'} | {link} | "
                 f"{sm['trials']} | {'–' if not cov else f'{cov[0]} of {cov[1]}'} |")
     for name, r, _s, _rg in data:
         lines.append(row(name, r["adapter"]))
@@ -336,16 +348,16 @@ def page_block(recs, syn, rel, claims_path=None, isr=None, isr_syn=False, isr_re
         inner.append(f"Pattern `{SUMMARY}`: {dict(SCENARIOS)[SUMMARY]}. Cycles per call, and of the one call of init: "
                      "the range over the eight placements, first pass. Flash: code and constants; RAM: beyond the "
                      "blocks and their canaries.\n")
-        inner.append(f"| Configuration · pin | Lock as built | Flash bytes | RAM bytes | Init, cache on | Init, cache off | "
+        inner.append(f"| Configuration · pin |{th()[0]} Lock as built | Flash bytes | RAM bytes | Init, cache on | Init, cache off | "
                      f"alloc, cache on | free, cache on | alloc, cache off | free, cache off | {claim_head} |")
-        inner.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+        inner.append("|---|" + th()[1] + "---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
         for name, r, s, rg in data:
             fl, ram = sizes_of(r)
-            inner.append(f"| {name}{' · ' + s['pin'] if s.get('pin') else ''} | {s.get('lock', '–')} | {'?' if fl is None else fl} | "
+            inner.append(f"| {name}{' · ' + s['pin'] if s.get('pin') else ''} |{tc(r['adapter'])} {s.get('lock', '–')} | {'?' if fl is None else fl} | "
                          f"{'?' if ram is None else ram} | {range_text(rg['on']['init'])} | {range_text(rg['off']['init'])} | "
                          + " | ".join(range_text(rg[c][f'{SUMMARY}/{o}']) for c in ("on", "off") for o in OPS)
                          + f" | {claim_cell(cl.get(r['adapter']))} |")
-        inner.append(f"| {BASE_LABEL} | none | – | – | {range_text(base['on']['init'])} | {range_text(base['off']['init'])} | "
+        inner.append(f"| {BASE_LABEL} |{tc('adapter_ref')} none | – | – | {range_text(base['on']['init'])} | {range_text(base['off']['init'])} | "
                      + " | ".join(range_text(base[c][f'{SUMMARY}/{o}']) for c in ("on", "off") for o in OPS)
                      + f" | {claim_cell(cl.get('adapter_ref'))} |")
         inner.append("")
@@ -354,22 +366,23 @@ def page_block(recs, syn, rel, claims_path=None, isr=None, isr_syn=False, isr_re
         every = ["**Bytes and init.** Flash: the library's and the adapter's code and constants at `-O2`, measured in "
                  f"the board's images; RAM: beyond the 32 blocks of 32 bytes and the canaries. Init: cycles of {INIT_TEXT}, "
                  "the range over the eight placements, first pass.\n",
-                 f"| Configuration | Library | Pin | Lock as built | Flash bytes | RAM bytes | Init, cache on | Init, cache off | {claim_head} |",
-                 "|---|---|---|---|---:|---:|---:|---:|---|"]
+                 f"| Configuration |{th()[0]} Library | Pin | Lock as built | Flash bytes | RAM bytes | Init, cache on | Init, cache off | {claim_head} |",
+                 "|---|" + th()[1] + "---|---|---|---:|---:|---:|---:|---|"]
         for name, r, s, rg in data:
             fl, ram = sizes_of(r)
-            every.append(f"| {name} | {s.get('library') or '–'} | {s.get('pin') or '–'} | {s.get('lock', '–')} | "
+            every.append(f"| {name} |{tc(r['adapter'])} {s.get('library') or '–'} | {s.get('pin') or '–'} | {s.get('lock', '–')} | "
                          f"{'?' if fl is None else fl} | {'?' if ram is None else ram} | "
                          f"{range_text(rg['on']['init'])} | {range_text(rg['off']['init'])} | {claim_cell(cl.get(r['adapter']))} |")
-        every.append(f"| {BASE_LABEL} | – | – | none | – | – | "
+        every.append(f"| {BASE_LABEL} |{tc('adapter_ref')} – | – | none | – | – | "
                      f"{range_text(base['on']['init'])} | {range_text(base['off']['init'])} | {claim_cell(cl.get('adapter_ref'))} |")
         every.append("")
         for sc, text in SCENARIOS:
             every.append(f"**`{sc}`**: {text}. Cycles per call: the range over the eight placements, first pass.\n")
-            every.append("| Configuration | alloc, cache on | free, cache on | alloc, cache off | free, cache off |")
-            every.append("|---|---:|---:|---:|---:|")
+            every.append(f"| Configuration |{th()[0]} alloc, cache on | free, cache on | alloc, cache off | free, cache off |")
+            every.append("|---|" + th()[1] + "---:|---:|---:|---:|")
             for name, r, s, rg in data + [(BASE_LABEL, None, None, base)]:
-                every.append(f"| {name} | " + " | ".join(range_text(rg[c][f'{sc}/{o}']) for c in ("on", "off") for o in OPS) + " |")
+                every.append(f"| {name} |{tc(r['adapter'] if r else 'adapter_ref')} "
+                             + " | ".join(range_text(rg[c][f'{sc}/{o}']) for c in ("on", "off") for o in OPS) + " |")
             every.append("")
         if isr:
             inner += isr_fold(board, bdir, data, isr, isr_rel, cl)

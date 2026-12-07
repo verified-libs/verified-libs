@@ -231,7 +231,8 @@ def compare_sizes(sdir, label):
             check([got.get(k) for k in ("flash", "ram_static", "ram_per_alarm", "stubs")] == want,
                   f"{label}{f} {a}: the data's bytes {got} are the record's {want}")
             name = t.SIZE_REF_NAME if a == "adapter_ref" else t.NAMES[a]
-            check(f"| {name} | " + " | ".join(want) + " |" in fold, f"{label}{f} {a}: the page's row is the record's")
+            # (the Tools column, when the tree has a RELEASE, follows the name: timers_tables.tc)
+            check(f"| {name} |{t.tc(a)} " + " | ".join(want) + " |" in fold, f"{label}{f} {a}: the page's row is the record's")
             size_cells += 4
         check(fold.count("\n| ") - 1 == len(want_rows), f"{label}{f}: the page's table has the record's rows only")
     return d

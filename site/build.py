@@ -7,7 +7,7 @@ Usage: python3 site/build.py [--preview] [OUT_DIR]      (default: site/_build)
 affected page gets a red banner. Without it the build refuses.
 
 Pages: site/content/*.md, RESULTS.md, the reports in reports/, the
-findings listed in PUBLISH_FINDINGS (site.conf), and the interactive
+published findings (site/published.py), and the interactive
 comparison (content/compare.html + compare.js + data/libs.json, which
 site/gen_libdata.py writes from the records on the lab host). Links to repository files
 become links to REPO_URL; the build fails if such a file is not in the tree.
@@ -36,6 +36,7 @@ import protobuf_data   # noqa: E402
 import capability_pages   # noqa: E402
 import wrap_pages   # noqa: E402
 import findings_overview   # noqa: E402
+import published   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -53,8 +54,9 @@ def conf():
 
 def embargo_words():
     path = os.path.join(SITE, "embargo.txt")
-    if not os.path.exists(path) and os.path.exists(os.path.join(ROOT, "EXPORTED_FROM")):
-        return []   # an exported tree: the export has made this check
+    if not os.path.exists(path) and any(os.path.exists(os.path.join(ROOT, m)) for m in ("EXPORTED_FROM", "RELEASE")):
+        return []   # an exported tree, or a release tree (the branch model): the export, or the release gate's output
+                    # lock (site/gate/release-gate.sh), makes this check
     return [w.strip().lower() for w in open(path)
             if w.strip() and not w.startswith("#")]
 
@@ -487,7 +489,7 @@ def main():
     global SITE_URL, GOATCOUNTER
     SITE_URL = c.get("SITE_URL", "").rstrip("/")
     GOATCOUNTER = counter_code(c.get("GOATCOUNTER_CODE", ""))
-    findings = [f for f in c.get("PUBLISH_FINDINGS", "").split(",") if f.strip()]
+    findings = published.finding_ids(ROOT)   # the register's lines with a finding folder (site/published.py)
     reports = sorted(f for f in os.listdir(os.path.join(ROOT, "reports")) if f.endswith(".md"))
 
     # source (repo-relative) -> output file

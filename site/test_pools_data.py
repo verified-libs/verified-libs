@@ -37,8 +37,10 @@ def sections(block):
     """board -> {"" (the board's table) / "Bytes and init" / a pattern -> [cells of each data row]}, read from the
     fold-outs: a board's fold-out has the summary "<strong>Board</strong>, ...", its nested one every pattern,
     whose tables follow the bold labels "**Bytes and init.**" and "**`<pattern>`**"."""
-    out, cur, sub, depth = {}, None, "", 0
+    out, cur, sub, depth, tools_col = {}, None, "", 0, False
     for line in block.splitlines():
+        if line.startswith("| Configuration"):   # the Tools column, when the tree has a RELEASE: left out here
+            tools_col = cells(line)[1] == "Tools"
         if line.startswith("<details"):
             depth += 1
         elif line.startswith("</details>"):
@@ -54,7 +56,10 @@ def sections(block):
         elif cur and depth == 2 and line.startswith("**`"):
             sub = re.match(r"\*\*`(\w+)`\*\*", line).group(1); out[cur][sub] = []
         elif line.startswith("| ") and cur and depth >= 1 and not line.startswith("| Configuration") and not line.startswith("|---"):
-            out[cur][sub].append(cells(line))
+            c = cells(line)
+            if tools_col:
+                del c[1]
+            out[cur][sub].append(c)
     return out
 
 

@@ -22,6 +22,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import crc_tables   # noqa: E402
 import series_info   # noqa: E402
+import measure   # noqa: E402
+import tools_version   # noqa: E402
 
 OUT = os.path.join(ROOT, "site/data/crc.json")
 LENS = (1, 4, 16, 64, 256, 1024)
@@ -137,6 +139,17 @@ def build():
     baseline = []
     for (bid, crc), per in base.items():
         baseline.append(dict({"board": bid, "crc": crc}, **ranges(per)))
+    # the tools version of each configuration (RELEASE, site/tools_version.py) and each board's measure id
+    # (site/measure.py): one per board, so a table never holds two
+    rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
+    for c in configs:
+        c["tools"] = tools_version.tools_of(rel, lmap, "crc", c["adapter"])
+    for b in boards:
+        ids = sorted({measure.measure_id(r) for (d, _), (r, _) in recs.items() if d == b["records_dir"]})
+        if len(ids) != 1:
+            sys.exit(f"records/crc/{b['records_dir']}: records of {len(ids)} measure ids ({', '.join(ids)}): "
+                     "one table cannot hold them")
+        b["measure"] = ids[0]
     return {"schema": "crc-data/2",
             "about": ABOUT,
             "source": {"records": "records/crc", "commits": sorted({r["bench_commit"] for r, _ in recs.values()}),

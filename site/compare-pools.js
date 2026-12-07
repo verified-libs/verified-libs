@@ -53,6 +53,8 @@
   var st;
 
   function $(id) { return document.getElementById(id); }
+  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
+  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
   function el(tag, text, cls) {
     var e = document.createElement(tag);
     if (text != null) e.textContent = text;
@@ -255,6 +257,7 @@
       a.href = REPO + r.record;
       rec.appendChild(a);
       td.appendChild(rec);
+      if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));
       if (c.role === "ours") td.appendChild(el("div", OURS_LABEL, "sub"));
       if (isChosen) td.appendChild(el("div", "chosen", "sub"));
       tr.appendChild(td);
@@ -314,7 +317,8 @@
       st.cache === "off" && bd.note_cache_off ? bd.note_cache_off : ""]
       .filter(function (x) { return x; }).join(" ");
     $("cmp-src").textContent = bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). Records: " +
-      D.source.records + ", series at commit " + D.source.commits.join(", ") + ", toolchain " + D.source.toolchain_image.join(", ") +
+      D.source.records + ", series at commit " + D.source.commits.join(", ") + (bd.measure ? ", measure " + bd.measure : "") +
+      ", toolchain " + D.source.toolchain_image.join(", ") +
       ". Each number is the mean of the scenario's calls, the first included, in cycles less the counter-read overhead, " +
       "as min–max over the eight placements, first pass; init is one call.";
   }

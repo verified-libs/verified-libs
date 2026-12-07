@@ -51,6 +51,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import series_info   # noqa: E402  (the method version of a board's records, and the series archived before)
+import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
 # Footnotes, from the code they name (checked 2026-11-24 at 6301058).
 NOTES = {
     "adapter_crcany_crc32_byte": "crcany's generated crc32iso_hdlc.c defines `table_byte` as `table_word[0]` "
@@ -261,8 +262,9 @@ def table(board, crc, rows, core, cls, sizes, place, cache, variant, out=None, l
         emit(f"Cycles, cache {cache}, placement {place} of 8 (range over the eight placements in brackets), first pass.\n")
     else:
         emit(f"Cycles, cache {cache}: the range over the eight placements (min–max), first pass.\n")
-    emit("| Configuration | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |")
-    emit("|---|---|---|---:|---:|---:|---:|")
+    tcol = tools_version.cell(ROOT, "crc", rows[0]["adapter"]) is not None
+    emit("| Configuration | " + ("Tools | " if tcol else "") + "Class | Table | Flash bytes | RAM bytes | 16 B | per byte |")
+    emit("|---|" + ("---|" if tcol else "") + "---|---|---:|---:|---:|---:|")
     rows_of(rows_in_order(rows, cls), cls, sizes, core, place, cache, variant, emit, link)
     emit()
     if notes:
@@ -298,7 +300,9 @@ def rows_of(rows, cls, sizes, core, place, cache, variant, emit, link):
         else:
             c16, cb = span(b16, f0), span(cpb, f1)
         name = (f"[{r['name']}]({link(r)})" if link else r["name"]) + (f" ({HW_LABEL})" if is_hw(cls, r["adapter"]) else "")
-        emit(f"| {name}{mark} | {c} | {t} | {flash if flash is not None else '?'} | {ram if ram is not None else '?'} | "
+        tv = tools_version.cell(ROOT, "crc", r["adapter"])
+        emit(f"| {name}{mark} | " + (f"{tv} | " if tv is not None else "")
+             + f"{c} | {t} | {flash if flash is not None else '?'} | {ram if ram is not None else '?'} | "
              f"{c16} | {cb} |")
 
 

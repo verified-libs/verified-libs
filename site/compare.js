@@ -130,6 +130,9 @@
   // A library whose form for two cores is a configuration of its own, timed (libs.json two_cores_form): in the view
   // of two cores its row shows that form's numbers.
   function formOf(l) { return st.cores === "2" && !mpMode() && !l.two_cores_documented && l.two_cores_form ? l.two_cores_form : null; }
+  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
+  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+
   function two() {
     return D.boards.some(function (b) { return b.id === st.board && !!b.bench2; });
   }
@@ -239,6 +242,13 @@
     });
     t.appendChild(el("thead")).appendChild(hr);
     var tb = t.appendChild(el("tbody")), prev = null;
+    // which tools made the numbers shown: version 2's are the library's own (its tools version), version 1's are the
+    // archive's (its commit is in the line under the table)
+    var B = D.boards.filter(function (x) { return x.id === st.board; })[0];
+    function toolsOf(l) {
+      if (two()) return l.tools ? ", " + toolsText(l.tools) : "";
+      return B && B.bench && B.bench.tools ? ", archive v1" : "";
+    }
     rs.forEach(function (r) {
       var l = r.lib, tr = el("tr");
       if (prev !== r.state) {
@@ -250,7 +260,7 @@
       prev = r.state;
       var name = el("td"), a = el("a", l.name);
       a.href = l.url; name.appendChild(a);
-      name.appendChild(el("div", (l.version ? l.version + ", " : "") + l.commit, "sub"));
+      name.appendChild(el("div", (l.version ? l.version + ", " : "") + l.commit + toolsOf(l), "sub"));
       if (l.own) {
         var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
         oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); name.appendChild(own);
@@ -373,19 +383,20 @@
     $("cmp-src").textContent = b.name + " (" + b.core + ", " + (two() ? b.bench2.clock_mhz : b.clock_mhz) + " MHz). " +
       (two() && b.bench2.method_text ? b.bench2.method_text + " " : "") + "Speed: " +
       (two() ? "benchmark version 2, each configuration in an image of its own (" + b.bench2.records + ", commit " + b.bench2.commit +
-        ", " + b.bench2.passes + " passes), " + b.bench2.compiler + " " + b.bench2.opt + " (Rust: " + b.bench2.rustc +
+        ", " + b.bench2.passes + " passes" + (b.bench2.measure ? ", measure " + b.bench2.measure : "") + "), " + b.bench2.compiler + " " + b.bench2.opt + " (Rust: " + b.bench2.rustc +
         ", same opt-level), code in flash" + (b.bench2.far_bytes ? ", library code that is not inlined at least " + b.bench2.far_bytes +
         " bytes from its caller" : "") + "; small numbers: lowest and highest mean with the image at " +
         b.bench2.placements.length + " placements. No other library's code is in the image, so with a cache this is the best case" +
-        (b.size ? ". Code and RAM: " + b.size.record : "") :
+        (b.size ? ". Code and RAM: " + b.size.record + (b.size.tools ? " (" + b.size.tools + ")" : "") : "") :
       (mpMode() ? (b.mp_bench ? b.mp_bench.record : "no record of the modes on this board")
                  : b.bench.record + (b.rust_bench ? " and, for the Rust libraries, " + b.rust_bench.record : "") +
-                   (b.nordic_bench ? "; for Nordic's nrf_ringbuf, " + b.nordic_bench.record : "")) + ", " +
+                   (b.nordic_bench ? "; for Nordic's nrf_ringbuf, " + b.nordic_bench.record : "")) +
+      (b.bench.tools ? " (" + b.bench.tools + ")" : "") + ", " +
       b.bench.compiler + " " + b.bench.opt + (b.rust_bench && b.rust_bench.rustc ? " (Rust: " + b.rust_bench.rustc.split(" (")[0] + ", same opt-level)" : "") +
       ", code in flash" +
       (!mpMode() && b.bench.placement ? "; small numbers: lowest and highest mean with the library code at " + b.bench.placement.shifts.length +
         " placements (moved by " + b.bench.placement.shifts[0] + " to " + b.bench.placement.shifts[b.bench.placement.shifts.length - 1] + " bytes)" : "") +
-      (b.size ? ". Code and RAM: " + b.size.record : "")) +
+      (b.size ? ". Code and RAM: " + b.size.record + (b.size.tools ? " (" + b.size.tools + ")" : "") : "")) +
       ". ISR stress: " +
       (b.stress ? b.stress.valid_runs + " valid runs" + (b.stress.parts ? " in " + b.stress.parts + " parts, each library in one" : "") + ", campaign " + b.stress.campaign : "no campaign") + "." +
       (D.contract ? " One-core contract check (same for every board): run of " + D.contract.date + " at commit " + D.contract.commit +

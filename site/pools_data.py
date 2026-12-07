@@ -28,6 +28,8 @@ sys.path.insert(0, HERE)
 import crc_data      # noqa: E402  (the board ids of the site)
 import pools_isr     # noqa: E402
 import pools_tables as t   # noqa: E402
+import measure   # noqa: E402
+import tools_version   # noqa: E402
 
 OUT = os.path.join(ROOT, "site/data/pools.json")
 CLAIMS = t.CLAIMS   # the kind's own file: who, documented, source
@@ -117,6 +119,16 @@ def build(rdir=None, claims_path=None, isr_dir=None):
         if c["role"] == "ours":
             c["note"] = t.OURS_LABEL
         configs.append(c)
+    # the tools version of each configuration (RELEASE, site/tools_version.py) and each board's measure id
+    # (site/measure.py): one per board, so a table never holds two
+    rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
+    for c in configs:
+        c["tools"] = tools_version.tools_of(rel, lmap, "pools", c["adapter"])
+    for b in boards:
+        ids = sorted({measure.measure_id(r) for (d, _), (_, r) in by_dir.items() if d == b["records_dir"]})
+        if len(ids) != 1:
+            sys.exit(f"records/pools/{b['records_dir']}: records of {len(ids)} measure ids: one table cannot hold them")
+        b["measure"] = ids[0]
     rows, baseline = [], []
     for b in boards:
         base = {}

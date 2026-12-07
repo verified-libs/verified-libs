@@ -1,0 +1,104 @@
+#!/bin/bash
+# The release gate of the branch model (site branch): everything a release tree must pass that no library's own check
+# sees. Run on the lab host; nothing is pushed or published.
+#   release-gate.sh TREE OUT --lab LAB [--repo GIT --commit RELEASE_COMMIT --held-branches FILE] [--no-ledgers]
+# TREE: the release tree (RELEASE at its root); OUT: a new directory for the site and the logs; LAB: the lab's checkout
+# (its lists: site/embargo.txt, site/held-names.txt, lab/held/findings-register.tsv, lab/held/output-lock-allow.tsv;
+# units/ for the prose counts; lab/tools/output-lock.py and prose_counts.py). --repo/--commit/--held-branches: the
+# release commit's parents are checked against RELEASE and no held branch's tip is in its history (without them that
+# step says so and is not run). --no-ledgers: a tree without the libraries' ledgers (a stand-in): that step says so.
+# --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
+# Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
+set -u
+TREE=$(realpath "${1:?TREE}"); OUT=${2:?OUT}; shift 2
+LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY=
+while [ $# -gt 0 ]; do case $1 in
+    --lab) LAB=$(realpath "$2"); shift 2;; --repo) REPO=$2; shift 2;; --commit) COMMIT=$2; shift 2;;
+    --held-branches) HELD=$2; shift 2;; --no-ledgers) LEDGERS=0; shift;; --only) ONLY=",$2,"; shift 2;;
+    *) echo "unknown option $1"; exit 2;; esac; done
+[ -n "$LAB" ] || { echo "--lab is needed (the lists of the output lock)"; exit 2; }
+# the output lock names a hit <DIR's name>/<path> and its allow rows are written for tree/... and site/...
+[ "$(basename "$TREE")" = tree ] || { echo "the release tree's directory must be named tree (the output lock's allow rows)"; exit 2; }
+[ -e "$OUT" ] && { echo "$OUT exists"; exit 2; }
+mkdir -p "$OUT/logs"; OUT=$(realpath "$OUT")
+export HOME="$OUT/home" LC_ALL=C; mkdir -p "$HOME"     # nothing from a home directory (no ~/lab-runs)
+cd "$TREE" || exit 2
+fails=0; t0=$(date +%s.%N)
+step() {   # step NAME CMD...: run, time, log (--only a,b: only those steps; for the gate's own test)
+    local name=$1; shift; local s=$(date +%s.%N)
+    if [ -n "$ONLY" ] && [[ "$ONLY" != *",$name,"* ]]; then return 0; fi
+    "$@" > "$OUT/logs/$name.log" 2>&1; local rc=$?
+    local secs=$(echo "$(date +%s.%N) - $s" | bc)
+    if [ $rc = 0 ]; then printf 'ok   %-26s %7.1f s\n' "$name" "$secs"
+    else printf 'FAIL %-26s %7.1f s  rc %s: %s\n' "$name" "$secs" "$rc" "$(tail -1 "$OUT/logs/$name.log" | cut -c1-160)"; fails=$((fails + 1)); fi
+}
+note() { printf 'note %-26s %s\n' "$1" "$2"; }
+release_file() {
+    [ -f RELEASE ] || { echo "no RELEASE"; return 1; }
+    grep -qE '^tools [^ ]+ [0-9a-f]{7,40}$' RELEASE || { echo "no tools line"; return 1; }
+    local bad=$(grep -vE '^(tools [^ ]+ [0-9a-f]{7,40}|lib [^ ]+ [0-9a-f]{7,40} [^ ]+|archive [^ ]+ [0-9a-f]{7,40})$' RELEASE)
+    [ -z "$bad" ] || { echo "lines not of the form: $bad"; return 1; }
+    echo "$(grep -c '^lib ' RELEASE) libraries, tools $(awk '$1=="tools"{print $2}' RELEASE)"
+}
+ledgers() {   # every library of RELEASE passed its own check at the tools tag RELEASE names
+    local n=0 bad=0
+    while read -r _ lib _ tag; do
+        local f=records/ledger/libs/$lib.tsv
+        if [ ! -f "$f" ]; then echo "$lib: no ledger $f"; bad=$((bad + 1)); continue; fi
+        # columns: record, image checksum, measured with, rebuilds identical at, tools tag, flash, ELF, wall s, date
+        local wrong=$(awk -F'\t' -v t="$tag" '!/^#/ && NF && ($6 != "MATCH" || $5 != t)' "$f" | wc -l)
+        [ "$wrong" = 0 ] || { echo "$lib: $wrong ledger lines not MATCH at $tag"; bad=$((bad + 1)); }
+        n=$((n + 1))
+    done < <(grep '^lib ' RELEASE)
+    echo "$n ledgers"; [ $bad = 0 ]
+}
+parents() {   # the release commit's parents are RELEASE's commits (and the release before); no held branch in it
+    local want=$(awk '$1=="tools"||$1=="lib"||$1=="archive"{print ($1=="archive"?$3:$3)}' RELEASE | sort -u)
+    local p bad=0
+    for p in $(git -C "$REPO" rev-parse "$COMMIT^@"); do
+        if ! grep -q "^${p:0:7}" <<<"$(for w in $want; do git -C "$REPO" rev-parse "$w"; done)" \
+           && ! git -C "$REPO" cat-file -e "$p:RELEASE" 2>/dev/null; then
+            echo "parent $p is no commit of RELEASE and no earlier release"; bad=$((bad + 1)); fi
+    done
+    while read -r b; do
+        [ -n "$b" ] || continue
+        if git -C "$REPO" rev-parse -q --verify "$b" >/dev/null && git -C "$REPO" merge-base --is-ancestor "$b" "$COMMIT"; then
+            echo "held branch $b is in the release's history"; bad=$((bad + 1)); fi
+    done < "$HELD"
+    echo "parents checked"; [ $bad = 0 ]
+}
+generators() {
+    local g
+    for g in "site/crc_data.py --write" "site/crc_tables.py --write site/content/results-crc.md" "site/pools_data.py --write" \
+             "site/timers_data.py --write" "site/protobuf_data.py --write" "site/protobuf_data.py --page --write" \
+             "site/gen_libdata.py" "site/results_tables.py" "site/pools_tables.py --write site/content/results-pools.md" \
+             "site/timers_tables.py --write site/content/results-timers.md" "site/kinds_page.py --write"; do
+        echo "== $g"; python3 -I $g || { echo "FAILED: $g"; return 1; }
+    done
+}
+contract() {
+    if python3 -I -c "import sys; sys.path.insert(0, 'verify/contract'); import summary, os; \
+sys.exit(0 if os.path.exists(os.path.join('verify/contract', summary.STORED['path'])) else 3)" 2>/dev/null; then
+        (cd verify/contract && python3 -I summary.py --stored --check)
+    else echo "the stored run is not in the tree (it names held configurations): contract.json as the tree has it"; fi
+}
+prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --write \
+          && VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }
+mcp_tests() { local t; for t in mcp-server/tests/test_parity*.py mcp-server/tests/test_server*.py; do
+    echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
+site_tests() { local t; for t in site/test_*.py; do echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
+echo "release gate of $TREE ($(date -u +%FT%TZ))"
+step release-file release_file
+if [ $LEDGERS = 1 ]; then step ledgers ledgers; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
+if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
+else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi
+step join-pages python3 -I site/gate/join_pages.py
+step generators generators
+step contract contract
+step prose-counts prose
+step page-build python3 -I site/build.py "$OUT/site"
+step mcp-tests mcp_tests
+step site-tests site_tests
+step output-lock python3 -I "$LAB/lab/tools/output-lock.py" "$TREE" "$OUT/site"
+printf '%d step(s) failed; %.1f s in all\n' "$fails" "$(echo "$(date +%s.%N) - $t0" | bc)"
+[ $fails = 0 ]

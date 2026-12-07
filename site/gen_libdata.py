@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Collect the numbers of the interactive comparison page into site/data/libs.json.
 
-Usage (on the lab host, where the records are):
+Usage (reads the repository only):
   python3 site/gen_libdata.py [--bench GLOB] [CAMPAIGN_DIR ...]
 
 Sources:
 - speed: the newest benchmark record per board matching GLOB (default
-  ~/lab-runs/*-rb-bench-flash-*.json; code in flash, cache or flash
+  records/bench/*-rb-bench-flash-*.json; code in flash, cache or flash
   accelerator on, the record's own compiler flags), mean cycles per call;
 - ISR stress: the campaign directories given (default: those listed in
-  site/data/stress-campaigns.txt, under ~/lab-runs; with --newest: the newest
-  ~/lab-runs/overnight-<stamp>-<board> per board, together with the nights
+  site/data/stress-campaigns.txt, under records/stress-campaigns (each campaign's public part: its runs.tsv and
+  the records with the shown libraries only, lab/site-split/split_inputs.py); with --newest: the newest
+  records/stress-campaigns/overnight-<stamp>-<board> per board, together with the nights
   before it as long as the stress test is unchanged: same SAME_TEST_PATHS
   at the campaigns' commits, see same_test), valid
   runs only, by the rules of firmware/nrf5340-rb-stress/summarize.py; a run
@@ -38,7 +39,7 @@ Sources:
 - notes: the "Notes per library" of RESULTS.md that site/data/libs-meta.json
   names for a configuration, as text (the public text: embargo markup is
   applied first), with their links as paths in the repository;
-- findings: the published findings (PUBLISH_FINDINGS of site/site.conf): the
+- findings: the published findings (site/published.py: the register's lines with a finding folder): the
   heading and the table at the top of verify/findings/<name>/README.md, and
   the configurations that libs-meta.json names for them; a finding of another
   kind (OTHER_KIND_FINDINGS) names its kind and its configuration in that
@@ -66,10 +67,16 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 STRESS = os.path.join(ROOT, "firmware/nrf5340-rb-stress")
+# the stress campaigns' public parts; summarize.py's analyse() finds a run's record by the path runs.tsv names
+# (records/stress-campaigns/<campaign>/<record>, from the repository root), so they are read from the root
+CAMPAIGNS = "records/stress-campaigns"
 sys.path.insert(0, STRESS)
 from decode import MULTICORE_DOCUMENTED, MUTANTS, UNSAFE_BY_OWN_DOCS, ZERO_COPY   # noqa: E402
 sys.path.insert(0, HERE)
 import series_info   # noqa: E402
+import published   # noqa: E402
+import measure   # noqa: E402
+import tools_version   # noqa: E402
 from summarize import CONTROL, analyse, join_parts                                # noqa: E402
 from summarize_all import BOARD_ORDER, board_of                      # noqa: E402
 sys.path.insert(0, HERE)
@@ -80,17 +87,9 @@ FW = {"nrf5340dk": "nrf5340", "nucleo-g0b1re": "stm32g0b1", "nucleo-g474re": "st
       "nucleo-h723zg": "stm32h723", "sam-d20-xpro": "samd20", "pico2": "rp2350"}
 
 
-# verify/contract name -> (record name, modes) where it is not simply the record
-# name without its language suffix, in mode SPSC
-CONTRACT_AS = {
-    "pxq SPSC": ("pxq RingBuffer_PackedState (C++)", ["SPSC"]),
-    "pxq MPSC": ("pxq RingBuffer_PackedState (C++)", ["MPSC"]),
-    "pxq SPMC": ("pxq RingBuffer_PackedState (C++)", ["SPMC"]),
-    "pxq MPMC": ("pxq RingBuffer_PackedState (C++)", ["MPMC"]),
-    "pxq MPSC reserve/commit": ("pxq RingBuffer_PackedState (C++)", ["MPSC reserve/commit"]),
-    "heapless mpmc::Queue (Rust)": ("heapless spsc::Queue (Rust)", ["MPSC", "SPMC", "MPMC"]),   # the MPMC check covers two producers and two consumers
-    "pxq Topology::CrossCore": ("pxq RingBuffer_PackedState (C++)", ["CrossCore"]),   # its two-core form, used on one core
-}
+# verify/contract name -> (record name, modes) where it is not simply the record name without its language suffix,
+# in mode SPSC: the units' fragments (libs/<lib>/<kind>/<unit>/page/contract-as.json), joined by site/gate/join_pages.py
+CONTRACT_AS = {k: tuple(v) for k, v in json.load(open(os.path.join(HERE, "data/contract-as.json"), encoding="utf-8")).items()}
 
 
 def contract_by_record(path, names):
@@ -153,7 +152,7 @@ def campaign_dirs(given):
             out.setdefault(board_of(d), []).append(d)
         return {b: sorted(v, reverse=True) for b, v in out.items()}
     allc = {}
-    for d in sorted(glob.glob(os.path.expanduser("~/lab-runs/overnight-*Z-*"))):
+    for d in sorted(glob.glob(os.path.join(CAMPAIGNS, "overnight-*Z-*"))):
         if os.path.exists(os.path.join(d, "runs.tsv")):
             allc.setdefault(board_of(d), []).append(d)
     for b, ds in allc.items():
@@ -215,6 +214,8 @@ def bench_v2(d):
                    "placements": [im["place"] for im in rec["images"]], "toolchain_image": rec["toolchain_image"],
                    # -O2 is the Makefile's default, which onebuild.sh builds with; the compilers are the image's
                    "opt": "-O2", "far_bytes": rec.get("far_bytes"),
+                   # how the numbers were made (site/measure.py): one per board's column, or the series check stops
+                   "measure": measure.measure_id(rec),
                    "compiler": "arm-none-eabi-gcc " + rec["toolchain"]["arm_none_eabi_gcc"].split(") ")[1].split()[0],
                    "rustc": rec["toolchain"]["rustc"].split(" (")[0],
                    # the method version of the records and the clock they ran at (site/series_info.py)
@@ -415,16 +416,16 @@ def result_notes():
 
 # A published finding of another kind: its configuration is in that kind's data file (the held ones left out), not in
 # libs-meta.json. Finding -> (the kind's name, its data file under site/, the configuration's adapter there).
-OTHER_KIND_FINDINGS = {"roo-pb-float-zero": ("Protocol Buffers", "data/protobuf.json", "pb_roo_pb")}
+# (the units' fragments page/kind-findings.json, joined by site/gate/join_pages.py)
+OTHER_KIND_FINDINGS = {k: tuple(v) for k, v in
+                       json.load(open(os.path.join(HERE, "data/kind-findings.json"), encoding="utf-8")).items()}
 
 
 def published_findings():
     """Name -> the published finding: heading, the facts of the table at its top, path; for a finding of another
     kind (OTHER_KIND_FINDINGS) also the kind and its configuration in that kind's comparison, with its commit."""
-    conf = _read(os.path.join(HERE, "site.conf"))
-    m = re.search(r"^PUBLISH_FINDINGS=(.*)$", conf, re.M)
     out = {}
-    for f in [x.strip() for x in (m.group(1) if m else "").split(",") if x.strip()]:
+    for f in published.finding_ids(ROOT):
         rel = f"verify/findings/{f}/README.md"
         text = strip_embargo(_read(os.path.join(ROOT, rel)))
         title = re.search(r"^# (.+)$", text, re.M).group(1).strip()
@@ -444,12 +445,12 @@ def published_findings():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--bench", default=os.path.expanduser("~/lab-runs/*-rb-bench-flash-*.json"))
-    ap.add_argument("--mp-bench", default=os.path.expanduser("~/lab-runs/*-rb-bench-mp-flash-*.json"),
+    ap.add_argument("--bench", default=os.path.join(ROOT, "records/bench/*-rb-bench-flash-*.json"))
+    ap.add_argument("--mp-bench", default=os.path.join(ROOT, "records/bench/*-rb-bench-mp-flash-*.json"),
                     help="records of the SET=mp benchmark (modes for more than one producer or consumer)")
-    ap.add_argument("--rust-bench", default=os.path.expanduser("~/lab-runs/*-rb-bench-rust-flash-*.json"),
+    ap.add_argument("--rust-bench", default=os.path.join(ROOT, "records/bench/*-rb-bench-rust-flash-*.json"),
                     help="records of the SET=rust benchmark (the Rust libraries, a firmware of their own)")
-    ap.add_argument("--nordic-bench", default=os.path.expanduser("~/lab-runs/nrf5340-rb-bench-nordic-flash-*.json"),
+    ap.add_argument("--nordic-bench", default=os.path.join(ROOT, "records/bench/nrf5340-rb-bench-nordic-flash-*.json"),
                     help="records of the SET=nordic benchmark (Nordic's nrf_ringbuf, nRF5340 only, a firmware of its own)")
     ap.add_argument("--bench2", default=os.path.join(ROOT, "records/bench-v2"),
                     help="the records of benchmark version 2 (onerecords.py); shown next to version 1 where they exist")
@@ -460,7 +461,7 @@ def main():
                     help="the placement experiment of the SET=rust benchmark (same rule)")
     ap.add_argument("--placement-mp", default=os.path.join(HERE, "data/placement-mp.json"),
                     help="the placement experiment of the SET=mp benchmark (same rule)")
-    ap.add_argument("--size", default=os.path.expanduser("~/lab-runs/*-rb-size-2*.json"),
+    ap.add_argument("--size", default=os.path.join(ROOT, "records/size/*-rb-size-2*.json"),
                     help="records of firmware/nrf5340-rb-bench/size.sh (default flags): flash and RAM per configuration")
     ap.add_argument("--contract", default=os.path.join(HERE, "data/contract.json"),
                     help="the one-core contract check (verify/contract/summary.py --json)")
@@ -470,14 +471,21 @@ def main():
                          "test) instead of reading site/data/stress-campaigns.txt")
     ap.add_argument("campaigns", nargs="*")
     a = ap.parse_args()
+    # read from the repository root (CAMPAIGNS): paths given relative to where it was started are made absolute first
+    for k in ("bench", "mp_bench", "rust_bench", "nordic_bench", "bench2", "placement", "placement_rust",
+              "placement_mp", "size", "contract", "out"):
+        setattr(a, k, os.path.abspath(getattr(a, k)))
+    a.campaigns = [os.path.relpath(os.path.abspath(d), ROOT) for d in a.campaigns]
+    os.chdir(ROOT)
     if not a.campaigns and not a.newest:
         listed = os.path.join(HERE, "data/stress-campaigns.txt")
-        a.campaigns = [os.path.join(os.path.expanduser("~/lab-runs"), x.strip()) for x in open(listed)
+        a.campaigns = [os.path.join(CAMPAIGNS, x.strip()) for x in open(listed)
                        if x.strip() and not x.startswith("#")]
         for d in a.campaigns:
             if not os.path.isdir(d):
                 sys.exit(f"{d}: listed in site/data/stress-campaigns.txt, not found")
     meta = json.load(open(os.path.join(HERE, "data/libs-meta.json")))
+    rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
     lock = lock_entries()
     placement, pl_rust, pl_mp = (json.load(open(f)) if os.path.exists(f) else {}
                                  for f in (a.placement, a.placement_rust, a.placement_mp))
@@ -494,7 +502,7 @@ def main():
         r = json.load(open(recs[-1]))
         binfo = {"id": b, "name": r["board"], "core": r["core"], "clock_mhz": round(r["clock_hz"] / 1e6),
                  "bench": {"record": os.path.basename(recs[-1]), "time": r["time"], "commit": r.get("bench_commit"),
-                           "opt": r["opt"], "compiler": r["compiler_libs"]}}
+                           "opt": r["opt"], "compiler": r["compiler_libs"], "tools": rel["archive"].get("v1")}}
         for lib in r["libs"]:
             n, res = lib["name"], lib["results"]
             if n == "baseline":
@@ -576,7 +584,7 @@ def main():
         if srecs:
             sr = json.load(open(srecs[-1]))
             binfo["size"] = {"record": os.path.basename(srecs[-1]), "commit": sr.get("source_commit"),
-                             "opt": sr["opt"], "compiler": sr["compiler_libs"]}
+                             "opt": sr["opt"], "compiler": sr["compiler_libs"], "tools": rel["archive"].get("size")}
             sizes[b] = {e["name"]: {"flash": e["flash"], "ram": e["ram"], "heap": e["heap"]}
                         for e in sr["libs"] if e["available"]}
             for n, e in sizes[b].items():
@@ -620,14 +628,19 @@ def main():
             binfo["bench2"] = two[b][1]
         boards.append(binfo)
 
-    hold_file = os.path.join(HERE, "data/hold.txt")   # configurations not shown for now (not in the public tree)
-    hold = {l.strip() for l in open(hold_file) if l.strip() and not l.startswith("#")} if os.path.exists(hold_file) else set()
     # Every configuration of benchmark version 2 is a row, a mode of a row (libs-meta "mp" speed_from, or its two-core
     # form, "two_cores_form") or held. A configuration with version 2 records only (no version 1 record: added after
     # version 1, the own rows of 2026-12-06) is a row of its own with version 2's speed alone, if libs-meta.json has
     # it; anything else stops the run (the reviewer, 2026-12-06).
     modes = {v for m in meta.values() if isinstance(m, dict) for v in
              list((m.get("mp") or {}).get("speed_from", {}).values()) + [(m.get("two_cores_form") or {}).get("speed_from")]}
+    # The allow list (the reviewer's ruling, 2026-12-07): the rows are the configurations of the libraries in the
+    # tree, i.e. those with an entry in site/data/libs-meta.json (joined from the released units' fragments). Any
+    # other name in a record (a version 1 image holds every library of its time, held ones too) is no row and is
+    # read no further; no list of held names is needed.
+    hold = ({n for n in libs} | {n for sp, _ in two.values() for n in sp}) - set(meta) - modes - set(MUTANTS) - {CONTROL}
+    # a unit off the comparison page (its display fact, site/data/off-comparison.json from the fragments) has no row
+    hold |= set(json.load(open(os.path.join(HERE, "data/off-comparison.json"), encoding="utf-8")))
     for n in sorted({n for sp, _ in two.values() for n in sp} - set(libs) - modes - hold):
         if n not in meta:
             sys.exit(f"{n}: a configuration of benchmark version 2 that is no row, no mode of a row and not held "
@@ -678,7 +691,7 @@ def main():
                 sys.exit(f"{n}: libs-meta.json names note {k}, which RESULTS.md does not have")
         for k in m.get("findings", []):
             if k not in findings:   # libs-meta.json is public: it must not name a finding that is not
-                sys.exit(f"{n}: libs-meta.json names finding {k}, which is not in PUBLISH_FINDINGS of site.conf")
+                sys.exit(f"{n}: libs-meta.json names finding {k}, which is not a published finding (site/published.py)")
             findings[k]["configurations"].append(name)
         stress_other = [c[:8] for c in tested] if d["stress"] and tested else None
         # the release those commits are, from libs-meta.json ("stress_version"), where it is given
@@ -704,6 +717,8 @@ def main():
                     "concurrency_claim_where": (m.get("concurrency_claim") or {}).get("where"),
                     "unsafe_by_own_docs": n in UNSAFE_BY_OWN_DOCS and not m.get("concurrency_claim"), "single_context": "single-context" in n,
                     "notes": [notes[k] for k in m.get("notes", [])], "findings": list(m.get("findings", [])),
+                    # the tools version its library's branch passed its own check on (RELEASE, never typed)
+                    "tools": tools_version.tools_of(rel, lmap, "rb", n),
                     "size": {}, **d})
         out[-1]["capabilities"], out[-1]["also_offers"], out[-1]["library"] = capability(n, shown, mp, out[-1]["zero_copy"])
         if two:

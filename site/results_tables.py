@@ -29,6 +29,7 @@ from decode import UNSAFE_BY_OWN_DOCS   # noqa: E402
 META = json.load(open(os.path.join(HERE, "data/libs-meta.json")))
 sys.path.insert(0, HERE)
 import gen_libdata   # noqa: E402
+import tools_version   # noqa: E402
 import series_info   # noqa: E402
 
 SHORT = {"nrf5340dk": "nRF5340", "pico2": "Pico 2", "nucleo-g474re": "G474", "nucleo-h723zg": "H723",
@@ -106,8 +107,12 @@ def table():
                     SPAN.setdefault("block", []).append(sp["block"])
     core = {"nrf5340dk": "M33", "pico2": "M33", "nucleo-g474re": "M4", "nucleo-h723zg": "M7",
             "nucleo-g0b1re": "M0+", "sam-d20-xpro": "M0+"}
-    head = "| Library | Version · commit | " + " | ".join(f"{SHORT[b]} {core[b]}" for b in ORDER) + " |"
-    out = [head, "|---|---|" + "---|" * len(ORDER)]
+    # the tools version of each row (RELEASE, site/tools_version.py): a column when the tree has a RELEASE
+    rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
+    tcol = bool(rel["tools"])
+    head = ("| Library | Version · commit | " + ("Tools | " if tcol else "")
+            + " | ".join(f"{SHORT[b]} {core[b]}" for b in ORDER) + " |")
+    out = [head, "|---|---|" + ("---|" if tcol else "") + "---|" * len(ORDER)]
     TABLE_ROWS.extend(rows)
     for n in sorted(rows, key=str.lower):
         label = n + (" ⚠" if n in own else "")
@@ -117,7 +122,8 @@ def table():
             label = f"*{label}* ¹"
         if n not in ver:
             sys.exit(f"no pinned commit found for {n!r} (site/data/libs-meta.json, libs.lock)")
-        out.append(f"| {label} | {ver[n]} | " + " | ".join(rows[n].get(b, "–") for b in ORDER) + " |")
+        tv = (tools_version.shown(tools_version.tools_of(rel, lmap, "rb", n)) or "–") + " | " if tcol else ""
+        out.append(f"| {label} | {ver[n]} | {tv}" + " | ".join(rows[n].get(b, "–") for b in ORDER) + " |")
     out.append("")
     out.append("¹ Not interrupt-safe by its own documentation or maintainers; measured for comparison only.")
     out.append("² Its documentation makes no statement on concurrency; the stress and contract results are")

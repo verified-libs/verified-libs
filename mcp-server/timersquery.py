@@ -323,13 +323,19 @@ def full_note(T, st):
     return " ".join(parts)
 
 
+def tools_sub(c):
+    """The configuration's tools version under its record (compare-timers.js toolsSub)."""
+    return [q.tools_text(c["tools"])] if c.get("tools") else []
+
+
 def cycles_src(T, shown):
     z = [x for x in ((T.get("cycles") or {}).get(b) for b in shown) if x]
     if not z:
         return " Cycles: not measured yet."
     return (" Cycles: preview, from records made before the series' records are committed." if any(x["preview"] for x in z)
             else " Cycles from the records under records/timers (the series of cycles per call): the range over the eight "
-                 "placements, first pass.")
+                 "placements, first pass" + ("; measure " + ", ".join(x["measure"] for x in z if x.get("measure"))
+                                             if any(x.get("measure") for x in z) else "") + ".")
 
 
 LABEL = {"start_first": "first", "start_middle": "middle", "start_last": "last", "stop_first": "first",
@@ -397,19 +403,19 @@ def page_view(T, st):
                        + (["overlaps above"] if sc and j > 0 and overlap(rs[j - 1][4], sc) else [])]
             body.append([[first]] + sct + [[z["flash"] if z else "–"], [ram_text(z, st["n"])]]
                         + [group_cell(T, board, c["adapter"], st, parts) for _, _, parts in WEIGHTS[2:]]
-                        + short_cells(T, board, c["adapter"]) + [["record"] if rec else []])
+                        + short_cells(T, board, c["adapter"]) + [(["record"] if rec else []) + tools_sub(c)])
         elif cost:
             y = cyc(T, board, c["adapter"], st)
             cb = (T.get("cycles") or {}).get(board)
             rec = cb["rows"][c["adapter"]]["record"] if cb and c["adapter"] in cb["rows"] else None
             body.append([[first]] + zc
                         + [["–" if y is None else y if isinstance(y, str) else y[i]] for i in range(3)]
-                        + short_cells(T, board, c["adapter"]) + [["record"] if rec else []])
+                        + short_cells(T, board, c["adapter"]) + [(["record"] if rec else []) + tools_sub(c)])
         else:
             body.append([[first]] + zc + [[cell["wait"] if cell else "–"], [cell["coverage"] if cell else "–"],
                                           q.verdict_pieces("", cell["S1"] if cell else None),
                                           q.verdict_pieces("", cell["S2"] if cell else None)]
-                        + [["record"] if cell and cell.get("record") else []])
+                        + [(["record"] if cell and cell.get("record") else []) + tools_sub(c)])
         if st["board"] == ALL:
             shown.append(board)
     if st["board"] != ALL:

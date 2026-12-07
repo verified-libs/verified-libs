@@ -18,6 +18,8 @@
                  { id: "decode", label: "Cycles, decode then read", parts: ["decode"] }];
   var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
   var $ = function (id) { return document.getElementById(id); };
+  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
+  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   // a check's cell: its text, the verdict's words in a badge of its colour (site/verdicts.py), never the colour alone
@@ -129,6 +131,7 @@
     a.href = c.url;
     name.appendChild(a);
     if (c.note) { var nd = el("div", c.note); nd.className = "sub"; name.appendChild(nd); }
+    if (c.tools) { var tv = el("div", toolsText(c.tools)); tv.className = "sub"; name.appendChild(tv); }
     tr.appendChild(name);
     if (sc) tr.appendChild(sc);
     var lic = el("td", c.licence);
@@ -205,6 +208,7 @@
                 "in the order of the configuration list; this is not a ranking") + "." : "The series has no records yet.";
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     $("cmp-src").textContent = b ? "Rows from the records under records/protobuf (commit " + b.commits.join(", ") +
+      (b.measure ? ", measure " + b.measure : "") +
       ", toolchain image " + b.toolchain_image + ")." : "";
   }
   KEYS.forEach(function (k) {

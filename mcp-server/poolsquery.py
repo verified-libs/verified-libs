@@ -371,7 +371,8 @@ def page_view(P, st):
     rows, seps = [], []
     for j, x in enumerate(rs):
         c, r = x["c"], x["r"]
-        first = [c["name"], "record"] + ([OURS_LABEL] if is_ours(c) else []) + (["chosen"] if x is ch else [])
+        first = ([c["name"], "record"] + ([q.tools_text(c["tools"])] if c.get("tools") else [])
+                 + ([OURS_LABEL] if is_ours(c) else []) + (["chosen"] if x is ch else []))
         sc = []
         if wd:
             sc = [score_text(x["score"])]
@@ -403,7 +404,9 @@ def page_view(P, st):
                                 "No block is freed in this scenario." if st["scen"] == "empty" else "",
                                 bd["note_cache_off"] if st["cache"] == "off" and bd.get("note_cache_off") else "") if t)
     src = (f"{bd['name']} ({bd['core']}, {math.floor(bd['clock_hz'] / 1e6 + 0.5)} MHz). Records: {P['source']['records']}, "
-           f"series at commit {', '.join(P['source']['commits'])}, toolchain {', '.join(P['source']['toolchain_image'])}. "
+           f"series at commit {', '.join(P['source']['commits'])}"
+           + (f", measure {bd['measure']}" if bd.get("measure") else "")
+           + f", toolchain {', '.join(P['source']['toolchain_image'])}. "
            "Each number is the mean of the scenario's calls, the first included, in cycles less the counter-read overhead, "
            "as min–max over the eight placements, first pass; init is one call.")
     return {"header": header(st, isr), "rows": rows, "seps": seps, "count": count, "note": note, "src": src}

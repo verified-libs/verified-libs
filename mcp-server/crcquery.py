@@ -375,7 +375,8 @@ def page_view(C, st):
     rows, seps = [], []
     for j, x in enumerate(rs):
         c, r = x["c"], x["r"]
-        first = [c["name"], "record"] + ([HW_LABEL] if is_hardware(c) else []) + (["chosen"] if x is ch else [])
+        first = ([c["name"], "record"] + ([q.tools_text(c["tools"])] if c.get("tools") else [])
+                 + ([HW_LABEL] if is_hardware(c) else []) + (["chosen"] if x is ch else []))
         sc = []
         if wd:
             sc = [score_text(x["score"])]
@@ -402,7 +403,9 @@ def page_view(C, st):
                                 "" if has_unit(every) else no_unit_text(bd, st)) if t)
     src = (f"{bd['name']} ({bd['core']}, {math.floor(bd['clock_hz'] / 1e6 + 0.5)} MHz). "
            + (bd["method_text"] + " " if bd.get("method_text") else "") + f"Records: {C['source']['records']}, "
-           f"series at commit {', '.join(C['source']['commits'])}, toolchain {', '.join(C['source']['toolchain_image'])}. "
+           f"series at commit {', '.join(C['source']['commits'])}"
+           + (f", measure {bd['measure']}" if bd.get("measure") else "")
+           + f", toolchain {', '.join(C['source']['toolchain_image'])}. "
            "Each number is the mean of the scenario's 256 calls, the first included, as min–max over the eight placements, "
            "first pass; per byte from the means at 256 and 1024 bytes, at the chosen start.")
     return {"header": header(st), "rows": rows, "seps": seps, "count": count, "note": note, "src": src}

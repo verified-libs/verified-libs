@@ -22,6 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import timers_tables as t   # noqa: E402
+import measure   # noqa: E402
+import tools_version   # noqa: E402
 
 OUT = os.path.join(HERE, "data/timers.json")
 
@@ -64,7 +66,11 @@ def cycles(cdir=None, sdir=None):
         first = recs[0][1]
         ref_runs = [ru for _, r in recs for ru in t.first_pass(r).values()]
         meta = sizes_by.get(b, {}).get("rows", {})
-        out[b] = {"desc": first["board_decoded"], "mhz": round(first["clock_hz"] / 1e6),
+        # one measure id per board's cycles (site/measure.py), so the cost table never holds two
+        ids = sorted({measure.measure_id(r) for _, r in recs})
+        if len(ids) != 1:
+            sys.exit(f"records/timers/{b}: records of {len(ids)} measure ids: one table cannot hold them")
+        out[b] = {"desc": first["board_decoded"], "mhz": round(first["clock_hz"] / 1e6), "measure": ids[0],
                   "preview": any(t.cycles_preview(f, r) for f, r in recs),
                   "rows": {r["adapter"]: {"record": None if t.cycles_preview(f, r) else os.path.relpath(f, ROOT),
                                           "ops": {op: t.cycle_cells(list(t.first_pass(r).values()), "results", op)
@@ -75,6 +81,9 @@ def cycles(cdir=None, sdir=None):
                                 for c in [t.cycle_cells(ref_runs, "baseline", op)] if any(x != "–" for x in c)},
                   "not_timed": {a: t.NOT_ON_BOARDS.get(a, "") for a in t.CYCLE_ROWS if meta.get(a, {}).get("on_boards") is False}}
     return out
+
+
+REL, LMAP = tools_version.release(ROOT), tools_version.library_map(ROOT)
 
 
 def data(rdir=None, sdir=None, cdir=None):
@@ -102,7 +111,9 @@ def data(rdir=None, sdir=None, cdir=None):
     order = [b for b in t.crc_tables.PAGE_ORDER if b in boards] + sorted(b for b in boards if b not in t.crc_tables.PAGE_ORDER)
     return {"kind": "timers", "series": "the interrupt sweep (S1, S2), bundle 400",
             "boards": [boards[b] for b in order],
-            "configs": [{"adapter": a, "name": n, "ours": a in dict(t.OURS), "masks": a in t.MASKS} for a, n in t.LIBS + t.OURS],
+            # each configuration's tools version (RELEASE, site/tools_version.py)
+            "configs": [{"adapter": a, "name": n, "ours": a in dict(t.OURS), "masks": a in t.MASKS,
+                         "tools": tools_version.tools_of(REL, LMAP, "timers", a)} for a, n in t.LIBS + t.OURS],
             "cells": cells,
             "claims": [{"adapter": a, "point": p, "documented": d, "source": s, "class": c}
                        for a, p, d, s, c in t.claims() if a in dict(t.LIBS + t.OURS)],

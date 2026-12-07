@@ -11,8 +11,9 @@ cache off and on (the range of the means over the eight placements, first pass, 
 and the checks on the board: the host tests' verdicts case for case (a record exists only where they are the same),
 the guard words, the read check; and the two controls, each caught or not.
 
-Held configurations: a configuration named in site/data/protobuf-held.txt (not exported) is left out of everything
-written here: the data, the tables and the counts. VL_PROTOBUF_SHOW_HELD=1 keeps them, for an internal preview only
+Held configurations: only the configurations of the released units are written here (the allow list, held()): the
+data, the tables and the counts; a held one is no released unit's (site/data/protobuf-held.txt, not exported, is read
+by site/test_protobuf_data.py only, as a check that none of its names is in the data). VL_PROTOBUF_SHOW_HELD=1 keeps them, for an internal preview only
 (site/build.py refuses it without --preview).
 
 Usage: python3 -I site/protobuf_data.py [--records DIR] [--write|--check]      (default: print the data)
@@ -27,12 +28,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import verdicts   # noqa: E402
+import measure   # noqa: E402
+import tools_version   # noqa: E402
 
 RECORDS = os.path.join(ROOT, "records/protobuf")
 HOST_SCHEMA = "protobuf-host/1"
 OUT = os.path.join(HERE, "data/protobuf.json")
 PAGE = os.path.join(HERE, "content/results-protobuf.md")
-HELD = os.path.join(HERE, "data/protobuf-held.txt")
+HELD = os.path.join(HERE, "data/protobuf-held.txt")   # read by site/test_protobuf_data.py only (a lab check)
 CONFIGS = os.path.join(ROOT, "kinds/protobuf/configs.txt")
 HELD_CONFIGS = os.path.join(ROOT, "kinds/protobuf/held/configs.txt")
 
@@ -98,10 +101,13 @@ def pins():
 
 
 def held():
-    """the adapters held out of every page and data file, unless VL_PROTOBUF_SHOW_HELD=1"""
-    if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1" or not os.path.exists(HELD):
+    """the adapters left out of every page and data file: by the allow list (the reviewer's ruling, 2026-12-07), every
+    configuration that is no released unit's (site/data/row-library.json, joined from the released units' unit.json)
+    and no control; no list of held names is read. VL_PROTOBUF_SHOW_HELD=1 keeps every one (an internal preview)."""
+    if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1":
         return set()
-    return {l.split()[0] for l in open(HELD) if l.strip() and not l.startswith("#")}
+    allowed = set(tools_version.library_map(ROOT).get("protobuf", {}))
+    return {a for a, k, _, _ in config_lines() if k != "control" and a not in allowed}
 
 
 def config_lines():
@@ -344,6 +350,10 @@ def data(rdir=None):
         out["configs"].append({"adapter": a, "name": n, "lang": LANG[k], "licence": lic, "licence_note": note,
                                "url": url, "commit": pin.get(a), "note": NOTES.get(a, ""),
                                "host": host_row(a, *hrec[a]) if a in hrec else None})
+    # each configuration's tools version (RELEASE, site/tools_version.py)
+    rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
+    for c in out["configs"]:
+        c["tools"] = tools_version.tools_of(rel, lmap, "protobuf", c["adapter"])
     out["controls"] = [{"adapter": a, "name": n} for a, k, n in cfg if k == "control"]
     out["host_controls"] = [host_control(*hrec[a]) for a in sorted(hrec) if a.startswith("pb_ctl")]
     ref = hrec.get("pb_ref")
@@ -354,6 +364,11 @@ def data(rdir=None):
         if d not in recs:
             continue
         b = dict(board_info(recs[d]), name=name, rows={}, controls={})
+        # one measure id per board's table (site/measure.py); the controls are no row of it
+        ids = sorted({measure.measure_id(r) for a, (_, r) in recs[d].items() if a not in {c["adapter"] for c in out["controls"]}})
+        if len(ids) != 1:
+            sys.exit(f"records/protobuf/{d}: records of {len(ids)} measure ids: one table cannot hold them")
+        b["measure"] = ids[0]
         ref_runs = {}
         for a, (f, r) in recs[d].items():
             rel = os.path.relpath(f, ROOT)
@@ -424,12 +439,26 @@ def claimed(D, a):
     return t + (", proto2" if "reading2" in ms else "")
 
 
+def tv(adapter):
+    """A results table's Tools cell ([] when the tree has no RELEASE: no column; site/tools_version.py)."""
+    v = tools_version.cell(ROOT, "protobuf", adapter)
+    return [] if v is None else [v]
+
+
+def th():
+    return ["Tools"] if tools_version.cell(ROOT, "protobuf", "pb_ref") is not None else []
+
+
+def ts():
+    return "---|" if th() else ""
+
+
 def libs_block(D, page_dir):
-    lines = [md_row(["Library", "Language", "Licence", "Name and version, commit", "Messages it claims"]),
-             "|---|---|---|---|---|"]
+    lines = [md_row(["Library"] + th() + ["Language", "Licence", "Name and version, commit", "Messages it claims"]),
+             "|---|" + ts() + "---|---|---|---|"]
     for c in D["configs"]:
         lic = c["licence"] + (f" ({c['licence_note']})" if c["licence_note"] else "")
-        lines.append(md_row([f"[{c['name'].rsplit(' (', 1)[0].split(' ')[0]}]({c['url']})", c["lang"], lic,
+        lines.append(md_row([f"[{c['name'].rsplit(' (', 1)[0].split(' ')[0]}]({c['url']})"] + tv(c["adapter"]) + [c["lang"], lic,
                              c["name"] + (f", `{c['commit']}`" if c["commit"] else ""), claimed(D, c["adapter"])]))
     notes = [f"- {c['name']}: {c['note']}" for c in D["configs"] if c["note"]]
     return "\n".join(lines + ([""] + notes if notes else [])) + "\n"
@@ -442,14 +471,14 @@ def sizes_block(D, page_dir):
     for b in D["boards"]:
         lines = [f"{b['name']}, {b['core']}, at {b['mhz']} MHz, built at -O2 (C, C++), opt-level 2 (Rust), soft float; "
                  "the bytes are the configuration's own in its image, against a null image whose codec does nothing.",
-                 "", md_row(["Configuration", "Licence", "Flash (bytes)", "Of which", "Static RAM (bytes)", ""]),
-                 "|---|---|---|---|---|---|"]
+                 "", md_row(["Configuration"] + th() + ["Licence", "Flash (bytes)", "Of which", "Static RAM (bytes)", ""]),
+                 "|---|" + ts() + "---|---|---|---|---|"]
         for c in D["configs"]:
             row = b["rows"].get(c["adapter"])
             if not row:
                 continue
             z = row["sizes"]
-            lines.append(md_row([c["name"], c["licence"], z["flash"], z["flash_text"], z["ram_static"],
+            lines.append(md_row([c["name"]] + tv(c["adapter"]) + [c["licence"], z["flash"], z["flash_text"], z["ram_static"],
                                  link(row["record"], page_dir)]))
         out.append(fold(anchor(b["name"]) + "-bytes", f"{b['name']}</strong>: flash and RAM<strong>", "\n".join(lines)))
     return "\n".join(out)
@@ -465,29 +494,29 @@ def cycles_block(D, page_dir):
                  "Two rows differ only where their ranges do not overlap. A message a library does not claim is "
                  "\"–\". ⚑: the two passes' means of one placement differ by more than 1 % (both are given)."]
         for cache in ("on", "off"):
-            lines += ["", f"Cache {cache}:", "", md_row(["Configuration"] + [n for _, n in MSGS]),
-                      "|---|" + "---|" * len(MSGS)]
+            lines += ["", f"Cache {cache}:", "", md_row(["Configuration"] + th() + [n for _, n in MSGS]),
+                      "|---|" + ts() + "---|" * len(MSGS)]
             for c in D["configs"]:
                 row = b["rows"].get(c["adapter"])
                 if not row:
                     continue
                 cc = row["cycles"].get(cache, {})
-                lines.append(md_row([c["name"]] + [f"{cc[m]['encode']['text']} / {cc[m]['decode']['text']}"
+                lines.append(md_row([c["name"]] + tv(c["adapter"]) + [f"{cc[m]['encode']['text']} / {cc[m]['decode']['text']}"
                                                    if m in cc else "–" for m, _ in MSGS]))
             rc = b["reference"].get(cache, {})
-            lines.append(md_row([D["ref_name"] + ", timed in the same images"] +
+            lines.append(md_row([D["ref_name"] + ", timed in the same images"] + tv("pb_ref") +
                                 [f"{rc[m]['encode']['text']} / {rc[m]['decode']['text']}" if m in rc else "–"
                                  for m, _ in MSGS]))
         lines += ["", "The stack of each call (bytes; encode / decode, then read), by stack painting, less the null "
-                  "codec's depth for the same call:", "", md_row(["Configuration"] + [n for _, n in MSGS]),
-                  "|---|" + "---|" * len(MSGS)]
+                  "codec's depth for the same call:", "", md_row(["Configuration"] + th() + [n for _, n in MSGS]),
+                  "|---|" + ts() + "---|" * len(MSGS)]
         for c in D["configs"]:
             row = b["rows"].get(c["adapter"])
             if row:
-                lines.append(md_row([c["name"]] + [f"{row['stack'][m]['encode']} / {row['stack'][m]['decode']}"
+                lines.append(md_row([c["name"]] + tv(c["adapter"]) + [f"{row['stack'][m]['encode']} / {row['stack'][m]['decode']}"
                                                    if m in row["stack"] else "–" for m, _ in MSGS]))
         rs = b.get("reference_stack", {})
-        lines.append(md_row([D["ref_name"]] + [f"{rs[m]['encode']} / {rs[m]['decode']}" if m in rs else "–"
+        lines.append(md_row([D["ref_name"]] + tv("pb_ref") + [f"{rs[m]['encode']} / {rs[m]['decode']}" if m in rs else "–"
                                                for m, _ in MSGS]))
         out.append(fold(anchor(b["name"]) + "-cycles", f"{b['name']}</strong>: cycles and stack per call<strong>",
                         "\n".join(lines)))
@@ -499,18 +528,18 @@ def checks_block(D, page_dir):
         return "No records yet.\n"
     out = []
     for b in D["boards"]:
-        lines = [md_row(["Configuration", "The host tests on the board", "Guard words", "Read check", ""]),
-                 "|---|---|---|---|---|"]
+        lines = [md_row(["Configuration"] + th() + ["The host tests on the board", "Guard words", "Read check", ""]),
+                 "|---|" + ts() + "---|---|---|---|"]
         for c in D["configs"]:
             row = b["rows"].get(c["adapter"])
             if row:
                 k = row["checks"]
-                lines.append(md_row([c["name"], k["host"], verdicts.md(k["guards"]["text"], k["guards"]["tone"]),
+                lines.append(md_row([c["name"]] + tv(c["adapter"]) + [k["host"], verdicts.md(k["guards"]["text"], k["guards"]["tone"]),
                                      verdicts.md(k["read"]["text"], k["read"]["tone"]), link(row["record"], page_dir)]))
         for c in D["controls"]:
             k = b["controls"].get(c["adapter"])
             if k:
-                lines.append(md_row([c["name"], "–", "–", verdicts.md(k["text"], k["tone"]),
+                lines.append(md_row([c["name"]] + tv(c["adapter"]) + ["–", "–", verdicts.md(k["text"], k["tone"]),
                                      link(k["record"], page_dir)]))
         out.append(fold(anchor(b["name"]) + "-checks", f"{b['name']}</strong>: the checks on the board<strong>",
                         "\n".join(lines)))
@@ -530,11 +559,11 @@ def host_block(D, page_dir):
     shown = [c for c in D["configs"] if c.get("host")]
     if not shown:
         return "No host records yet.\n"
-    lines = [md_row(["Configuration", "The host tests' cases", "Read check, on the host", "Fuzzing", ""]),
-             "|---|---|---|---|---|"]
+    lines = [md_row(["Configuration"] + th() + ["The host tests' cases", "Read check, on the host", "Fuzzing", ""]),
+             "|---|" + ts() + "---|---|---|---|"]
     for c in shown:
         h = c["host"]
-        lines.append(md_row([c["name"], verdicts.md(h["summary"]["text"], h["summary"]["tone"]),
+        lines.append(md_row([c["name"]] + tv(c["adapter"]) + [verdicts.md(h["summary"]["text"], h["summary"]["tone"]),
                              verdicts.md(h["read"]["text"], h["read"]["tone"]), h["fuzz"]["text"],
                              link(h["record"], page_dir)]))
     out = ["\n".join(lines), ""]
