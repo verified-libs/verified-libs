@@ -119,7 +119,7 @@ def own_name(name, src):
 def objects(board, work, configs):
     """Everything an image links but main.o, once per board: startup.o, ref_timer.o (the reference), each
     configuration's objects (build.py configs(), renamed by own_name), adapter_null.o, the Rust library."""
-    base_flags = board.arch.split() + [OPT, "-g", "-ffunction-sections", "-fdata-sections", "-I.", f"-I{HERE}",
+    base_flags = board.arch.split() + [OPT, "-g", "-MD", "-ffunction-sections", "-fdata-sections", "-I.", f"-I{HERE}",
                                        f"-I{board.common}", f"-I{op.FW}/common"]
     of = {a: objs for a, objs, _r in tb.configs()}
     missing = [a for a, _k, _n in configs if a not in of]
