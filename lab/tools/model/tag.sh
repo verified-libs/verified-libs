@@ -58,7 +58,7 @@ done
 summary="$tag: $([ $worst = 0 ] && echo "tagged" || echo "NOT tagged"), $(git -C "$repo" rev-parse --short=12 "$ref"), wall $((SECONDS - t0)) s (work $W)"
 printf '%s\n' "${res[@]}" "$summary"
 if [ $worst = 0 ]; then
-    msg=$(printf '%s: tagged on its static checks and tests (lab/tools/model/tag.sh; no rebuild of the records: a library\ntests these tools when it takes them)\n\n' "$tag"; printf '%s\n' "${res[@]}" | sed -E "s# \(work [^)]*\)##; s#$W/##g")
+    msg=$(printf '%s: tagged on its static checks and tests (lab/tools/model/tag.sh; no rebuild of the records: a library\ntests these tools when it takes them)\n\n' "$tag"; printf '%s\n' "${res[@]}" | sed -E "s# \(work [^)]*\)##; s#$W/##g; s#${VL_HOSTSIDE_BASE_TREE:-/nonexistent}#${VL_HOSTSIDE_BASE_NAME:-a whole tree}#g; s#$HOME/#~/#g")
     git -C "$repo" tag -a "$tag" "$ref" -m "$msg" || exit 2
 fi
 exit $worst
