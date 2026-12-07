@@ -1,0 +1,8 @@
+000010	# The configurations of the Protocol Buffers kind on the boards (lab/plans/2026-11-29-protobuf-kind.md, sections 1
+000020	# and 7), in the plan's order; bench/onepb.py builds their images, bench/pbslots.py gives them slots. The kind: c, cxx
+000030	# or rust (the language of the library), control (a build of our reference with one fault: one image, at placement
+000040	# 0). How each is compiled is in bench/onepb.py (RECIPES).
+000050	#
+000060	# adapter (its pb_codec)  kind     name
+000110	pb_ctl1                   control  -            control 1: the length check removed (caught by the read check)
+000120	pb_ctl2                   control  -            control 2: a fifth Point written past Config's storage (caught by the guards)

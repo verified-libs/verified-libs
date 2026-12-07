@@ -1,0 +1,40 @@
+#!/bin/bash
+# Test of split.py and join.py on a small tree: split then join of every part gives the tree back byte for byte;
+# without one library, its files and lines are gone and the rest is in order; an added line's key sorts after the
+# line it follows; two owners of a line, a line without an owner, and a key twice are refused.
+set -u
+H=$(cd "$(dirname "$0")" && pwd)
+W=$(mktemp -d "${TMPDIR:-/tmp}/sj.XXXXXX") || exit 2; trap 'rm -rf "${W:?}"' EXIT
+fail=0; ok() { echo "ok   $1"; }; bad() { echo "FAIL $1"; fail=1; }
+mkdir -p $W/src/a/b && cd $W/src
+printf 'head\nLIB_X += x.o\nLIB_Y += y.o\n\tcmd y\ntail\n' > a/Makefile
+printf 'x code\n' > a/x.c; printf 'tools only\n' > README; ln -s README link
+printf '#!/bin/sh\necho y\n' > a/b/y.sh; chmod +x a/b/y.sh
+cat > $W/own.tsv <<'O'
+# test
+F	tools	-	README	-
+F	tools	-	link	-
+F	lib/x	k/x	a/x.c	-
+F	lib/y	common	a/b/y.sh	-
+L	tools	-	a/Makefile	1,5
+L	lib/x	k/x	a/Makefile	2
+L	lib/y	common	a/Makefile	3-4
+O
+python3 -I -B $H/split.py $W/src $W/own.tsv $W/out >/dev/null || bad "split"
+python3 -I -B $H/join.py $W/all $W/out/tools $W/out/lib/x $W/out/lib/y >/dev/null && diff -r --no-dereference $W/src $W/all >/dev/null \
+  && [ -x $W/all/a/b/y.sh ] && [ -L $W/all/link ] && ok "split + join of all = the tree (modes, links)" || bad "split + join of all"
+python3 -I -B $H/join.py $W/nox $W/out/tools $W/out/lib/y >/dev/null && [ ! -e $W/nox/a/x.c ] \
+  && [ "$(cat $W/nox/a/Makefile)" = "$(printf 'head\nLIB_Y += y.o\n\tcmd y\ntail')" ] && ok "without lib/x" || bad "without lib/x"
+printf '000020-x-01\tLIB_X += x2.o\n' >> $W/out/lib/x/libs/x/k/x/frag/a/Makefile
+python3 -I -B $H/join.py $W/add $W/out/tools $W/out/lib/x $W/out/lib/y >/dev/null \
+  && [ "$(sed -n 3p $W/add/a/Makefile)" = "LIB_X += x2.o" ] && ok "an added line sorts after the one it follows" || bad "added line"
+printf '000020\tagain\n' >> $W/out/lib/y/libs/y/common/frag/a/Makefile
+python3 -I -B $H/join.py $W/dup $W/out/tools $W/out/lib/x $W/out/lib/y >/dev/null 2>&1 && bad "key twice taken" || ok "key twice refused"
+sed 's/^L\tlib\/y\tcommon\ta\/Makefile\t3-4$/L\tlib\/y\tcommon\ta\/Makefile\t3/' $W/own.tsv > $W/own2.tsv
+python3 -I -B $H/split.py $W/src $W/own2.tsv $W/out2 >/dev/null 2>&1 && bad "line without owner taken" || ok "line without owner refused"
+sed 's/^L\tlib\/y\tcommon\ta\/Makefile\t3-4$/L\tlib\/y\tcommon\ta\/Makefile\t2-4/' $W/own.tsv > $W/own3.tsv
+python3 -I -B $H/split.py $W/src $W/own3.tsv $W/out3 >/dev/null 2>&1 && bad "line owned twice taken" || ok "line owned twice refused"
+mkdir -p $W/arch/a && printf 'frozen\n' > $W/arch/a/old.txt && printf 'x\n' > $W/arch/README && printf 'a/old.txt\n' > $W/arch/ARCHIVE-OWNS
+python3 -I -B $H/join.py $W/arj $W/out/tools $W/arch >/dev/null && [ -e $W/arj/a/old.txt ] && [ "$(cat $W/arj/README)" = "tools only" ] \
+  && ok "an archive gives only the paths it owns" || bad "archive"
+exit $fail

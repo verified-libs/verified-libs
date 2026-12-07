@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""ledger.py WT RESULTS COMMIT TAG WALL: append the ledger lines of a passed check (check-lib.sh's results.tsv) to the
+units' ledger.tsv files in WT (a worktree of the library branch): one line per record that is MATCH (LAYOUT.md):
+record, image checksum, measured with (the record's own commit), rebuilds identical at COMMIT, TAG, MATCH, ELF
+same|differs, WALL (the check's seconds), date. A record is the unit's whose libs/<lib>/<kind>/<unit>/files/ (or
+common/files/) holds it. Refuses when any record of RESULTS is not MATCH or "not checked: no image checksum"."""
+import datetime, glob, json, os, sys
+
+HEAD = "# record\timage checksum\tmeasured with\trebuilds identical at\ttools\tflash bytes\tELF file\twall s\tdate\n"
+
+
+def checksum(rec):
+    for k in ("image_sha256", "images_sha256"):
+        if k in rec:
+            return rec[k]
+    return "-"
+
+
+def measured(rec):
+    for k in ("bench_commit", "source_commit", "commit"):
+        if k in rec:
+            return rec[k]
+    return rec.get("build", {}).get("bench_commit", "-")
+
+
+def main(wt, results, commit, tag, wall):
+    rows = [l.rstrip("\n").split("\t", 2) for l in open(results) if l.strip()]
+    bad = [r for r in rows if r[1] != "MATCH" and not (r[1] == "not checked" and r[2] == "no image checksum")]
+    if bad:
+        sys.exit(f"not a passed check: {bad[0][0]} {bad[0][1]}")
+    where = {}
+    for f in glob.glob(os.path.join(wt, "libs", "*", "**", "files", "records", "**", "*.json"), recursive=True):
+        rel = os.path.relpath(f, wt).split("/files/", 1)
+        where[rel[1]] = os.path.join(wt, rel[0])
+    today = datetime.date.today().isoformat()
+    n = 0
+    for rec_path, result, line in rows:
+        if result != "MATCH":
+            continue
+        unit = where.get(rec_path)
+        if unit is None:
+            sys.exit(f"{rec_path}: not a record of this branch")
+        rec = json.load(open(os.path.join(wt, unit, "files", rec_path)))
+        elf = "differs" if "ELF file" in line and "differ" in line else "same"
+        led = os.path.join(unit, "ledger.tsv")
+        new = not os.path.exists(led)
+        with open(led, "a") as f:
+            if new:
+                f.write(HEAD)
+            f.write("\t".join([rec_path, checksum(rec), str(measured(rec))[:12], commit[:12], tag, "MATCH", elf, str(wall), today]) + "\n")
+        n += 1
+    print(f"ledger: {n} lines")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 6:
+        sys.exit(__doc__)
+    main(*sys.argv[1:])

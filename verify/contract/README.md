@@ -44,12 +44,23 @@ the contract itself is executed.
   drained) must be one that the calls give one after the other: main's call
   before, between or after the interrupt's calls (linearisable), where a
   block may become visible byte by byte (any split of main's block with the
-  interrupt's call between the parts). For single-byte calls the result
-  must also be an ideal FIFO's, so a sequential bug fails too (not for
-  bbqueue, whose push may be refused while there is room: a grant must be
-  contiguous).
+  interrupt's call between the parts). The result must also be an ideal
+  FIFO's (the buffer's capacity, the same orders and splits), block and
+  zero-copy calls included, so a sequential bug fails too: bytes lost,
+  wrong, duplicated or reordered (not for bbqueue, whose push may be
+  refused while there is room: a grant must be contiguous). A block call
+  moves as many bytes as fit or are there, unless the target's row says
+  otherwise with where the library's documentation says it ("all or none";
+  "up to": any count from 1, the bytes still the FIFO's; "count not
+  documented" makes it "up to" too, and the count is then observed, not a
+  verdict); the run prints each such row. A zero-copy grant is one
+  contiguous area, so it is "up to" for every library. Until 2026-12-06 the
+  ideal FIFO judged single-byte calls only.
 - **Controls:** the negative control (`broken.c`) and the four mutants
-  (`mutants.c`) of the stress test must fail; otherwise the run fails.
+  (`mutants.c`) of the stress test must fail, and so must
+  [`mutant_block.c`](mutant_block.c) (a block read that returns the count
+  but copies nothing: only the ideal FIFO's bytes catch it); otherwise the
+  run fails.
 
 What it does not check: what a compiler for the target makes of the code
 (that is the hardware interrupt sweep of
@@ -57,7 +68,8 @@ What it does not check: what a compiler for the target makes of the code
 on the real machine code of six cores), and more than one core.
 
 ## Run
-On lib-lab1 (x86-64 Linux, host g++; no board, no toolchain image):
+On lib-lab1 (x86-64 Linux; the build and the run in the toolchain image,
+`podman --network none`; no board):
 ```sh
 bash run.sh                       # every library; exit 0 if every verdict is as expected
 CONTRACT_DOUBLE=0 bash run.sh     # one interrupt per call only (about 2 minutes)

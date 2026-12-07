@@ -1,0 +1,185 @@
+000010	#!/usr/bin/env python3
+000020	"""Decode the result block of the pools concurrency image (main.c, struct
+000030	results) into a dict, and judge it by the plan's classes
+000040	(lab/plans/2026-11-27-pools-concurrency.md, section 2). No board: the words
+000050	come from a run (read over the debug port) or from a test.
+000060	
+000070	The layout is read from the sources, not repeated here: NPF from verdict.h's
+000080	enum fault and FAULT_TEXT, COV_WORDS and the field order from main.c's
+000090	struct cache_res and struct results (every field a uint32_t). test_decode.py
+000100	checks the computed size against the `results` symbol of each board's image.
+000110	
+000120	The verdict words follow the plan's classes: "pass" or "FAIL" only for the
+000130	rows within their documentation and ours; "caught" or "NOT CAUGHT" for the
+000140	controls; for a library outside its documentation only what was observed,
+000150	never a verdict word: it was used in a way it does not document.
+000160	
+000170	A run that stops making progress (run-isr.py: the trial counter stands
+000180	still, done never set) is judged too, with what the runner read over the
+000190	probe without a write (stop()): a fault in the core (the board layer's
+000200	fault handler loops, so the image never writes done) counts as one trial
+000210	with the host check's own fault text (PF_CRASH, verdict.h), so the host and
+000220	the board say the same; a stall without a fault as "a call did not return".
+000230	The verdict then says where the sweep stopped, and that the cache-on half
+000240	was not run if it stopped with the cache off (the image sweeps the cache on
+000250	only after the cache off).
+000260	
+000270	Usage: python3 -I decode.py WORDS-FILE ADAPTER   (a file of hex words, as a
+000280	debug-port read gives them)
+000290	"""
+000300	import json
+000310	import os
+000320	import re
+000330	import sys
+000340	
+000350	HERE = os.path.dirname(os.path.abspath(__file__))
+000360	# The class of each configuration by what its library documents (plan, section 2; kinds/pools/claims.tsv).
+000370	CLASS = {
+000380	    "adapter_ref": "control", "adapter_broken_isr_alloc": "control", "adapter_broken_isr_free": "control",
+000390	    "adapter_ref_primask": "ours",
+000530	}
+000540	
+000550	
+000560	def layout():
+000570	    """(fault texts, the fields of struct cache_res, of struct results) from verdict.h and main.c."""
+000580	    v = open(os.path.join(HERE, "verdict.h")).read()
+000590	    enum = re.search(r"enum fault \{(.*?)\};", v, re.S).group(1)
+000600	    codes = [c.strip() for c in enum.replace("\n", " ").split(",") if c.strip()]
+000610	    if codes[-1] != "NPF":
+000620	        sys.exit("verdict.h: enum fault does not end with NPF")
+000630	    texts = re.findall(r'^\s*"(.*?)",?\s*$', re.search(r"FAULT_TEXT\[NPF\] = \{(.*?)\};", v, re.S).group(1), re.M)
+000640	    if len(texts) != len(codes) - 1:
+000650	        sys.exit(f"verdict.h: {len(texts)} fault texts for {len(codes) - 1} codes")
+000660	    m = open(os.path.join(HERE, "main.c")).read()
+000670	    cov = int(re.search(r"#define COV_WORDS (\d+)u", m).group(1))
+000680	
+000690	    def fields(struct):
+000700	        body = re.search(r"struct " + struct + r" \{(.*?)\};", m, re.S).group(1)
+000710	        out = []
+000720	        for ln in body.splitlines():
+000730	            ln = ln.split("/*")[0].strip()
+000740	            if not ln:
+000750	                continue
+000760	            mm = re.match(r"(uint32_t|struct cache_res)\s+(.*);$", ln)
+000770	            if not mm:
+000780	                sys.exit(f"main.c struct {struct}: cannot read {ln!r}")
+000790	            for f in mm.group(2).split(","):
+000800	                f = f.strip()
+000810	                a = re.match(r"(\w+)\[(\w+)\]$", f)
+000820	                n = {"NPF": len(codes) - 1, "COV_WORDS": cov}.get(a.group(2), None) if a else 1
+000830	                if a and n is None:
+000840	                    n = int(a.group(2))
+000850	                out.append((a.group(1) if a else f, n, mm.group(1)))
+000860	        return out
+000870	    return texts, fields("cache_res"), fields("results")
+000880	
+000890	
+000900	def words_needed():
+000910	    _, cr, rs = layout()
+000920	    per = sum(n for _, n, _ in cr)
+000930	    return sum(n * (per if t == "struct cache_res" else 1) for _, n, t in rs)
+000940	
+000950	
+000960	def decode(words, adapter):
+000970	    texts, cr, rs = layout()
+000980	    per = sum(n for _, n, _ in cr)
+000990	    out, i = {}, 0
+001000	    for name, n, t in rs:
+001010	        if t == "struct cache_res":
+001020	            blocks = []
+001030	            for _ in range(n):
+001040	                c, j = {}, i
+001050	                for fn, fnn, _ in cr:
+001060	                    c[fn] = words[j] if fnn == 1 else list(words[j:j + fnn])
+001070	                    j += fnn
+001080	                c["faults"] = {texts[k]: v for k, v in enumerate(c["faults"]) if v}
+001090	                if c["first_fault"]:
+001100	                    cs = c["first_case"]
+001110	                    c["first"] = {"fault": texts[c["first_fault"]], "held": cs >> 16, "main": "alloc" if (cs >> 8 & 0xff) == 1 else "free",
+001120	                                  "interrupt": cs >> 4 & 0xf, "rotation": cs & 0xf, "d": c["first_d"]}
+001130	                blocks.append(c)
+001140	                i += per
+001150	            out[name] = blocks
+001160	        else:
+001170	            out[name] = words[i] if n == 1 else list(words[i:i + n])
+001180	            i += n
+001190	    if out["magic"] != 0x564C4931:
+001200	        raise ValueError(f"magic {out['magic']:#x}, not VLI1")
+001210	    out["adapter"] = adapter
+001220	    out["class"] = CLASS.get(adapter)
+001230	    out["cov_bitmap"] = out.pop("cov")
+001240	    out["coverage_bits"] = sum(bin(w).count("1") for w in out["cov_bitmap"])
+001250	    for k, c in enumerate(out["c"]):
+001260	        # the longest wait of an interrupt: the largest latency during main's call less the reference's smallest
+001270	        # in the same image (calibrate(), main.c)
+001280	        ok = c["lat_n"] and out["cal_lat_n"][k]
+001290	        c["irq_wait_cycles"] = max(0, c["lat_max"] - out["cal_lat_min"][k]) if ok else None
+001300	    return out
+001310	
+001320	
+001330	NO_RETURN = "a call did not return"
+001340	
+001350	
+001360	def stop(res, info):
+001370	    """Add a stopped run's last trial to its decoded block (done 0): INFO is run-isr.py's stall read
+001380	    ({"fault": bool, "where": ..., "desc": ..., "pc_symbol": ..., "phase", "fired", "fired_phase"}). The text
+001390	    of the fault is PF_CRASH's (FAULT_TEXT), or NO_RETURN for a stall without a fault."""
+001400	    texts = layout()[0]
+001410	    crash = texts[-1]
+001420	    if not crash.startswith("the program crashed"):
+001430	        raise ValueError("verdict.h: the last fault text is not PF_CRASH's")
+001440	    k = 1 if res["c"][1]["lat_min"] else 0          # sweep_one() sets lat_min first: the cache-on sweep had begun
+001450	    c = res["c"][k]
+001460	    swept = bool(c["lat_min"])
+001470	    text = crash if info["fault"] else NO_RETURN
+001480	    c["trials"] += 1
+001490	    ph = info.get("fired_phase") if info.get("fired") else info.get("phase")
+001500	    c[{0: "before", 1: "inside"}.get(ph, "after")] += 1
+001510	    c["faults"][text] = c["faults"].get(text, 0) + 1
+001520	    if not c["first_fault"] and "first" not in c:
+001530	        c["first"] = {"fault": text, "trial": c["trials"], "where": info["where"]}
+001540	    res["faults_total"] += 1
+001550	    res["stopped"] = dict(info, cache=["off", "on"][k], trial=c["trials"], in_sweep=swept, text=text)
+001560	    return res
+001570	
+001580	
+001590	def stop_note(rec):
+001600	    st = rec.get("stopped")
+001610	    if not st:
+001620	        return ""
+001630	    at = f" in {st['pc_symbol']}" if st.get("pc_symbol") else ""
+001640	    note = (f"; the sweep stopped at trial {st['trial']} with the cache {st['cache']}, in {st['where']} "
+001650	            f"({st['desc']}{at})")
+001660	    return note + ("; cache on not run: the image sweeps the cache on only after the cache off" if st["cache"] == "off"
+001670	                   else "; the cache-on sweep did not finish")
+001680	
+001690	
+001700	def judge(rec):
+001710	    """the verdict by the plan's classes: 'pass' / 'FAIL' (within its documentation, ours), 'caught' /
+001720	    'NOT CAUGHT' (a control), and for a library outside its documentation only what was observed"""
+001730	    seen = sum(sum(c["faults"].values()) for c in rec["c"])
+001740	    trials = sum(c["trials"] for c in rec["c"])
+001750	    inside = sum(c["inside"] for c in rec["c"])
+001760	    if (not rec["done"] and not rec.get("stopped")) or not (inside or rec.get("stopped")):
+001770	        return "incomplete"
+001780	    k = rec["class"]
+001790	    if k == "control":
+001800	        return "caught" if seen else "NOT CAUGHT"
+001810	    if k == "outside":
+001820	        return ((f"outside its documentation; observed in {seen} of {trials} trials: "
+001830	                 + "; ".join(sorted({t for c in rec["c"] for t in c["faults"]}))) if seen else
+001840	                f"outside its documentation; nothing observed in {trials} trials") + stop_note(rec)
+001850	    return "FAIL" if seen else "pass"
+001860	
+001870	
+001880	def main():
+001890	    if len(sys.argv) != 3:
+001900	        sys.exit(__doc__)
+001910	    words = [int(w, 16) for w in open(sys.argv[1]).read().split()]
+001920	    rec = decode(words, sys.argv[2])
+001930	    rec.pop("cov_bitmap")
+001940	    print(json.dumps(dict(rec, verdict=judge(rec)), indent=1))
+001950	
+001960	
+001970	if __name__ == "__main__":
+001980	    main()

@@ -1,0 +1,30 @@
+000010	/* The Rust pools (rust/src/lib.rs): heapless's pool and atomic-pool, through
+000020	 * the C interface of the static library rust/ builds. What each adapter does
+000030	 * around its library is in rust/src/lib.rs. heapless's pool needs LDREX/STREX
+000040	 * on Arm (its src/pool.rs: "not thumbv6m-none-eabi"), so it is not built for
+000050	 * the two Cortex-M0+ boards. */
+000060	#include "pool.h"
+000070	
+000080	#define RUST_ADAPTER(sym, pfx, label)                                                          \
+000090	    void pfx##_init(void);                                                                    \
+000100	    uintptr_t pfx##_alloc(uintptr_t a, uintptr_t b);                                          \
+000110	    uint32_t pfx##_free(uintptr_t a, uintptr_t b);                                            \
+000120	    void pfx##_region(uintptr_t *lo, uintptr_t *hi);                                          \
+000130	    uint32_t pfx##_align(void);                                                               \
+000140	    void pfx##_canaries(uint32_t **lo, uint32_t **hi);                                        \
+000150	    pool_adapter sym;                                                                         \
+000160	    /* C wrappers, so that the descriptor names functions of the adapter's own code (the      \
+000170	     * bench's check puts them before the far gap, as the CRC kind's Rust adapter does) */    \
+000180	    static uintptr_t pfx##_c_alloc(uintptr_t a, uintptr_t b) { return pfx##_alloc(a, b); }    \
+000190	    static uint32_t pfx##_c_free(uintptr_t a, uintptr_t b) { return pfx##_free(a, b); }       \
+000200	    static void pfx##_c_region(uintptr_t *lo, uintptr_t *hi) { pfx##_region(lo, hi); }        \
+000210	    static void pfx##_c_init(void)                                                            \
+000220	    {                                                                                         \
+000230	        pfx##_init();                                                                         \
+000240	        sym.align = pfx##_align();                 /* the Rust side's constants, once known */ \
+000250	        pfx##_canaries(&sym.canary_lo, &sym.canary_hi);                                        \
+000260	    }                                                                                         \
+000270	    pool_adapter sym = { label, pfx##_c_init, pfx##_c_alloc, pfx##_c_free, pfx##_c_region, 1, 0, 0 };
+000280	
+000290	#if !defined(__arm__) || (__ARM_ARCH >= 7)
+000310	#endif

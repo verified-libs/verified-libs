@@ -1,0 +1,156 @@
+000010	/*
+000020	 * GenMC model check: a C++ SPSC queue between two threads, same scheme as
+000030	 * lwrb_spsc.c. The producer pushes the bytes 1..N one at a time, the
+000040	 * consumer pops N bytes and asserts they arrive in order and intact. GenMC
+000050	 * explores every execution allowed by the C11/C++11 memory model (RC11), so
+000060	 * a missing acquire/release shows up as an assertion failure or as a data
+000070	 * race on the (non-atomic) buffer slots.
+000080	 *
+000090	 * The library is chosen with -DLIB_<NAME>. Capacity CAP is small (indices
+000100	 * wrap with N > CAP). Each push/pop may fail once (full/empty) and is
+000110	 * retried once; executions needing more retries are pruned with
+000120	 * __VERIFIER_assume. That bounds the search; full and empty are still
+000130	 * reached.
+000140	 */
+000150	#include <assert.h>
+000160	#include <pthread.h>
+000170	#include <stdint.h>
+000180	#include <genmc.h>
+000190	
+000200	#ifndef N
+000210	#define N 5
+000220	#endif
+000230	#define CAP 4
+000240	
+000250	#if 0   /* one block per library below, each "#elif" */
+000380	#elif defined(LIB_RIGTORP)
+000390	#include <new>
+000400	#include "rigtorp/SPSCQueue.h"
+000410	/* The queue object is over-aligned (alignas cache line); plain "new" would
+000420	 * call the aligned operator new, which GenMC does not provide. Placement new
+000430	 * into aligned static storage instead, as in the firmware adapter. The
+000440	 * queue's slot array is still allocated by the library itself. */
+000450	using Q = rigtorp::SPSCQueue<uint8_t>;
+000460	alignas(Q) static unsigned char q_mem[sizeof(Q)];
+000470	static Q *q;
+000480	static void q_init() { q = new (q_mem) Q(CAP); }
+000490	static bool q_push(uint8_t v) { return q->try_push(v); }
+000500	static bool q_pop(uint8_t *v)
+000510	{
+000520	    uint8_t *f = q->front();
+000530	    if (!f) return false;
+000540	    *v = *f;
+000550	    q->pop();
+000560	    return true;
+000570	}
+000580	
+000590	#elif defined(LIB_ETL)
+000600	/* ETL derives its traits from the STL here but expects <type_traits> to be
+000610	 * included already (the firmware build gets it through other headers). */
+000620	#include <type_traits>
+000630	#include <new>
+000640	#include "etl/queue_spsc_atomic.h"
+000650	/* Placement new: a static object with a destructor needs __dso_handle,
+000660	 * which GenMC does not provide (as in the firmware adapter). */
+000670	using Q = etl::queue_spsc_atomic<uint8_t, CAP>;
+000680	alignas(Q) static unsigned char q_mem[sizeof(Q)];
+000690	static Q *q;
+000700	static void q_init() { q = new (q_mem) Q(); }
+000710	static bool q_push(uint8_t v) { return q->push(v); }
+000720	static bool q_pop(uint8_t *v) { return q->pop(*v); }
+000730	
+000740	#elif defined(LIB_POLYCRATIA)
+000750	#include <new>
+000760	#include "spscring/spscring.hpp"
+000770	/* Placement new into static storage: a static object with a destructor
+000780	 * would need __cxa_atexit/__dso_handle, which GenMC does not provide (same
+000790	 * as in the firmware adapter). */
+000800	using R = spscring::ring<uint8_t, CAP>;
+000810	alignas(R) static unsigned char q_mem[sizeof(R)];
+000820	static R *q;
+000830	static void q_init() { q = new (q_mem) R(); }
+000840	static bool q_push(uint8_t v) { return q->try_push(v); }
+000850	static bool q_pop(uint8_t *v)
+000860	{
+000870	    auto r = q->try_pop();
+000880	    if (!r) return false;
+000890	    *v = *r;
+000900	    return true;
+000910	}
+000920	
+000930	#elif defined(LIB_RTSPSC)
+000940	#include "rtq/spsc_queue.hpp"
+000950	static rtq::SpscQueue<uint8_t, CAP> q;
+000960	static void q_init() {}
+000970	static bool q_push(uint8_t v) { return q.push(v); }
+000980	static bool q_pop(uint8_t *v) { return q.pop(*v); }
+000990	
+001000	#elif defined(LIB_LOCKFREE)
+001010	/* DNedic/lockfree 3.0.1, lockfree::spsc::RingBuf (as the benchmark adapter),
+001020	 * with the settings its README gives for embedded systems. */
+001030	#define LOCKFREE_CACHE_COHERENT false
+001040	#define LOCKFREE_CACHELINE_LENGTH 64
+001050	#include <new>
+001060	/* Write/Read copy with memcpy and a run-time length, which GenMC cannot
+001070	 * track: a byte loop with the same semantics (as for kostyk in spsc_c.c). */
+001080	#include <cstring>
+001090	static void *model_memcpy(void *dst, const void *src, size_t n)
+001100	{
+001110	    auto *d = static_cast<uint8_t *>(dst);
+001120	    auto *s = static_cast<const uint8_t *>(src);
+001130	    for (size_t i = 0; i < n; i++) d[i] = s[i];
+001140	    return dst;
+001150	}
+001160	#define memcpy model_memcpy
+001170	#include "lockfree/spsc/ring_buf.hpp"
+001180	#undef memcpy
+001190	static lockfree::spsc::RingBuf<uint8_t, CAP> *q;
+001200	alignas(lockfree::spsc::RingBuf<uint8_t, CAP>) static unsigned char q_mem[sizeof(lockfree::spsc::RingBuf<uint8_t, CAP>)];
+001210	static void q_init() { q = new (q_mem) lockfree::spsc::RingBuf<uint8_t, CAP>(); }
+001220	static bool q_push(uint8_t v) { return q->Write(&v, 1); }
+001230	static bool q_pop(uint8_t *v) { return q->Read(v, 1); }
+001240	#elif defined(LIB_PXQ)
+001250	/* pxq RingBuffer_PackedState: Size CAP, so CAP - 1 = 3 usable slots (as lwrb);
+001260	 * topology and settings in pxq_genmc.h. constinit: CrossCore needs an object
+001270	 * without start-up code, as the README asks. */
+001280	#include "pxq_genmc.h"
+001290	constinit static RingBuffer_PackedState<uint8_t, CAP, PxqTopo> q;
+001300	static void q_init() {}
+001310	static bool q_push(uint8_t v) { return q.push(v); }
+001320	static bool q_pop(uint8_t *v) { return q.pop(*v); }
+001330	#else
+001340	#error "define one library's LIB_ macro (run.sh)"
+001350	#endif
+001360	
+001370	static void *producer(void *)
+001380	{
+001390	    for (uint8_t v = 1; v <= N; v++) {
+001400	        bool ok = q_push(v);
+001410	        if (!ok) ok = q_push(v);
+001420	        __VERIFIER_assume(ok);
+001430	    }
+001440	    return nullptr;
+001450	}
+001460	
+001470	static void *consumer(void *)
+001480	{
+001490	    for (uint8_t expect = 1; expect <= N; expect++) {
+001500	        uint8_t v = 0;
+001510	        bool ok = q_pop(&v);
+001520	        if (!ok) ok = q_pop(&v);
+001530	        __VERIFIER_assume(ok);
+001540	        assert(v == expect);
+001550	    }
+001560	    return nullptr;
+001570	}
+001580	
+001590	int main()
+001600	{
+001610	    pthread_t p, c;
+001620	    q_init();
+001630	    pthread_create(&p, nullptr, producer, nullptr);
+001640	    pthread_create(&c, nullptr, consumer, nullptr);
+001650	    pthread_join(p, nullptr);
+001660	    pthread_join(c, nullptr);
+001670	    return 0;
+001680	}

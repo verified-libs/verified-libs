@@ -1,0 +1,39 @@
+000010	#!/usr/bin/env bash
+000020	# Build the CRC kind's benchmark images for one or more boards, in the
+000030	# toolchain image of version 2: one image per configuration and placement,
+000040	# and the bundles that are written to the boards (onecrc.py). No board is
+000050	# touched. As firmware/nrf5340-rb-bench/onebuild.sh, for this kind.
+000060	#   bash onebuild.sh table [BOARD...]   images and bundles from ../slots.txt
+000070	#   bash onebuild.sh sizes [BOARD...]   image sizes, for "crcslots.py assign"
+000080	# BOARD: nrf5340 stm32g0b1 stm32g474 stm32h723 samd20 rp2350 (default: all).
+000090	# Environment: BUNDLE=N[,N...] (table: only these bundles); LIBS (default
+000100	#   ~/vl-next/kind-crc, fetched by ../fetch.sh from ../libs.lock).
+000110	# Output: ../build/v2/<board>/ (see onecrc.py), with build.json: the
+000120	# toolchain image, the library pins and the commit of the sources.
+000130	set -euo pipefail
+000140	cd "$(dirname "$0")"
+000150	export LC_ALL=C
+000160	mode=${1:-}; shift || true
+000170	case "$mode" in table|sizes) ;; *) sed -n '2,13p' "$0" >&2; exit 2 ;; esac
+000180	boards=${*:-nrf5340 stm32g0b1 stm32g474 stm32h723 samd20 rp2350}
+000190	IMG=verified-libs/toolchain:2026-11-13
+000200	LIBS=${LIBS:-$HOME/vl-next/kind-crc}
+000210	
+000220	libs=$(LIBS="$LIBS" bash ../fetch.sh)
+000230	toolchain=$(podman run --rm "$IMG" cat /etc/verified-libs/toolchain.json)
+000240	commit=$(bash ../../../lab/tools/source-commit.sh .)
+000250	gen=""
+000270	for b in $boards; do
+000280	    [ -d "../../../firmware/common/$b" ] || { echo "unknown board $b" >&2; exit 2; }
+000290	    opt=""
+000300	    [ "$mode" != table ] || [ -z "${BUNDLE:-}" ] || opt="--bundle $BUNDLE"
+000310	    mkdir -p "../build/v2/$b"
+000320	    podman run --rm -v "$PWD/../../..":/work:Z -v "$LIBS":/libs:ro,Z -w /work/kinds/crc "$IMG" \
+000330	        sh -c "make --no-print-directory LIBS=/libs gen >/dev/null && LIBS=/libs python3 -I bench/onecrc.py $mode $b $opt" \
+000340	        2>"../build/v2/$b/make-$mode.log" \
+000350	        || { echo "$b: build failed, see build/v2/$b/make-$mode.log" >&2; tail -n 5 "../build/v2/$b/make-$mode.log" >&2; exit 1; }
+000360	    jq -n --arg board "$b" --arg bench_commit "$commit" --arg img "$IMG" --argjson toolchain "$toolchain" \
+000370	        --arg libs "$libs" --arg gen "$gen" \
+000380	        '{board: $board, kind: "crc", bench_commit: $bench_commit, toolchain_image: $img, toolchain: $toolchain,
+000390	          libs_pinned: ($libs | split("\n")), crcany_generated_lock_sha256: $gen}' > "../build/v2/$b/build.json"
+000400	done

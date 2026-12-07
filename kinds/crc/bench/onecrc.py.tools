@@ -1,0 +1,580 @@
+000010	#!/usr/bin/env python3
+000020	"""Build the CRC kind's benchmark images, one per configuration and
+000030	placement, each linked for its own slot in flash, and the bundles written
+000040	to a board, by the method of version 2 (firmware/nrf5340-rb-bench/
+000050	onebundle.py; lab/plans/2026-11-22-bench-image-per-library.md). The boot
+000060	stub, the bundle's ELF and its manifest are made by onebundle.py's own
+000070	functions, unchanged; the board support (firmware/common/<board>: board.h
+000080	with time_call, startup.c, the flash linker script) is used unchanged.
+000090	Runs inside the toolchain image with the repository at /work and the
+000100	libraries at LIBS (onebuild.sh does that). No board is touched.
+000110	
+000120	Usage: python3 -I onecrc.py sizes  BOARD [--out DIR]
+000130	       python3 -I onecrc.py table  BOARD [--bundle N[,N...]] [--out DIR]
+000140	       python3 -I onecrc.py layout BOARD FILE [--out DIR]
+000150	
+000160	sizes   every configuration of ../configs.txt once, at the largest placement:
+000170	        DIR/sizes.json, which crcslots.py assign reads.
+000180	table   the images of ../slots.txt and the bundles that hold them (a bundle
+000190	        holds as many 256 KB segments as the board's flash has room for).
+000200	layout  the images of a layout file, for experiments, one per line:
+000210	            <adapter> <placement bytes> <slot address> <slot bytes>
+000220	
+000230	Output in DIR (default ../build/v2/<board>): img/<adapter>-p<placement>/
+000240	fw.elf, fw.bin, nm.txt; boot.elf; bundle<N>.elf and bundle<N>.json (the
+000250	manifest of onebundle.py, with result_bytes added); fixed.txt.
+000260	
+000270	An image: the fixed part, the same code at the same offsets in every image
+000280	of the board (vector table, harness and time_call, the C library's memory
+000290	functions with memcpy on a 32-byte boundary, main, the reference: the
+000300	baseline, all three of its CRCs in every image, start-up code); then the
+000310	placement bytes (.bench_place); then the configuration's adapter code (every
+000320	adapter_*.o; a library of headers is compiled into its adapter and stays
+000330	there, as in version 2); then FAR bytes (.bench_shift); then everything
+000340	else: the library's code and all constant data, its table too. So the
+000350	placement moves the adapter and the library alike, and with them the loop of
+000360	a library of headers, which lies in the adapter; the distance between the
+000370	adapter and the library is FAR in every image, but for code that its compiler
+000380	aligns to more than 4 bytes: that lies on its own boundary, up to 4 bytes
+000390	off, and so in fewer positions (check() prints which). (In version 2's ring-buffer
+000400	images the placement bytes lie behind the adapter, with FAR, and the adapter
+000410	does not move.)
+000420	
+000430	The second series (DECISIONS 2026-11-25): a configuration of ../boards.txt
+000440	is built on the boards named there only (the boards' CRC hardware,
+000450	adapter_hw.c); a configuration of ../ramtables.txt is the code of another
+000460	configuration with the input sections of its table symbols renamed from
+000470	.rodata to .data in the image's copies of the objects that define them, so
+000480	that the board's start-up code copies the table to RAM; its image is checked
+000490	for every such symbol lying in RAM.
+000500	
+000510	Checked for every image: it fits its slot; the fixed part is the same as in
+000520	every other image of the board and holds memcpy (on a 32-byte boundary),
+000530	memmove, memset, memcmp, time_call, main and the reference; the selection
+000540	words are where the stub reads them; the adapter's code starts exactly the
+000550	placement behind the fixed part; the adapter's functions (the descriptor's
+000560	init and crc) lie before the gap and other code at least FAR bytes behind
+000570	it; everything behind the fixed part (code and constant data) lies at the
+000580	same offsets from the adapter's start as in the configuration's other
+000590	images, exactly in the adapter's code and within less than 8 bytes behind
+000600	the gap, so the placement moves all of it; the result
+000610	block lies at the start of RAM and has the size the host reads (run-crc.py).
+000620	"""
+000630	import json
+000640	import os
+000650	import re
+000660	import shutil
+000670	import subprocess
+000680	import sys
+000690	from concurrent.futures import ThreadPoolExecutor
+000700	
+000710	HERE = os.path.dirname(os.path.abspath(__file__))
+000720	KIND = os.path.dirname(HERE)
+000730	REPO = os.path.normpath(os.path.join(KIND, "../.."))
+000740	FW = os.path.join(REPO, "firmware")
+000750	sys.path.insert(0, os.path.join(FW, "nrf5340-rb-bench"))
+000760	import onebundle as ob  # noqa: E402  (image, symbols, stub, bundle, region, sha256, sh)
+000770	
+000780	LIBS = os.environ.get("LIBS", "/libs")
+000790	GEN = os.path.join(KIND, "build/gen/src")
+000800	UNIT, BOOT_LEN, SEG = ob.UNIT, ob.BOOT_LEN, ob.SEG
+000810	SIZES_PLACE = ob.SIZES_PLACE
+000820	FAR = 6144            # as version 2 (firmware/nrf5340-rb-bench/Makefile FAR)
+000830	OPT = "-O2"           # as version 2
+000840	ALIGN_SLACK = 8       # check(): code behind the gap lies less than this off the placement
+000850	LAYOUT = "fixed, placement, adapter, far, library"   # the order in an image, in the manifest and the run files
+000860	RESULT_WORDS = 9 + 6 + 2 + 2 * (2 * 6 * 2 * 5 + 1) + 4 + 2   # struct results in main.c
+000870	FIXED_NAMES = ("memcpy", "memmove", "memset", "memcmp", "time_call", "main", "ref_crc", "ref32_crc", "ref16_crc", "ref8_crc")
+000880	MEMSYMS = ("memcpy memmove memset memcmp __aeabi_memcpy __aeabi_memcpy4 __aeabi_memcpy8 __aeabi_memmove "
+000890	           "__aeabi_memmove4 __aeabi_memmove8 __aeabi_memset __aeabi_memset4 __aeabi_memset8 __aeabi_memclr "
+000900	           "__aeabi_memclr4 __aeabi_memclr8").split()   # firmware/common/rust.mk RUST_MEMSYMS
+000910	RUST_TARGET = {"cortex-m0plus": "thumbv6m-none-eabi", "cortex-m4": "thumbv7em-none-eabi",
+000920	               "cortex-m7": "thumbv7em-none-eabi", "cortex-m33": "thumbv8m.main-none-eabi"}
+000930	
+000940	OWN_C = [
+000990	    "adapter_rust.c",
+001000	    "adapter_hw.c",
+001010	]
+001020	OWN_CXX = [
+001060	]
+001070	LIB_C = [
+001140	    f"{GEN}/crc32iso_hdlc.c",
+001150	    f"{GEN}/crc16ibm_3740.c",
+001160	    f"{GEN}/crc8smbus.c",
+001170	]
+001180	LIB_CXX = [
+001200	]
+001210	
+001220	FIXED = (". = ALIGN(32); *libc_a-memcpy.o(.text*) *libc_a-memcpy-stub.o(.text*) *libc_a-memmove.o(.text*) "
+001230	         "*libc_a-memset.o(.text*) *libc_a-memcmp.o(.text*) *libc_a-aeabi_mem*.o(.text*) "
+001240	         "*main.o(.text*) *main.o(.rodata .rodata.[!s]*) *ref_crc.o(.text*) *ref_crc.o(.rodata .rodata.[!s]*) "
+001250	         "*startup.o(.text*) *startup.o(.rodata .rodata.[!s]*) _bench_fixed_end = .;")
+001260	# Not the strings (.rodata.str*): the linker merges equal strings of all objects into the first such
+001270	# section it places, so another configuration's names would land in the fixed part. They are only names.
+001280	NEAR = "KEEP(*(.bench_place)) _bench_near_start = .; *adapter_*.o(.text*) _bench_near_end = .;"
+001290	
+001300	
+001310	def read_boards():
+001320	    """boards.txt: {adapter: set of boards} for the configurations that exist on some boards only."""
+001330	    out = {}
+001340	    for n, ln in enumerate(open(os.path.join(KIND, "boards.txt")), 1):
+001350	        f = ln.split("#")[0].split()
+001360	        if f:
+001370	            if len(f) < 2 or f[0] in out:
+001380	                sys.exit(f"boards.txt:{n}: an adapter (once) and its boards expected")
+001390	            out[f[0]] = set(f[1:])
+001400	    return out
+001410	
+001420	
+001430	def read_ramtables():
+001440	    """ramtables.txt: {configuration: (the configuration whose code it is, [table symbols])}."""
+001450	    out = {}
+001460	    for n, ln in enumerate(open(os.path.join(KIND, "ramtables.txt")), 1):
+001470	        ln = ln.split("#", 1)[0] if ln.lstrip().startswith("#") else ln
+001480	        f = ln.split(None, 2)
+001490	        if not f:
+001500	            continue
+001510	        if len(f) != 3 or f[0] in out:
+001520	            sys.exit(f"ramtables.txt:{n}: configuration (once), the configuration of its code and the table symbols expected")
+001530	        out[f[0]] = (f[1], [x.strip() for x in f[2].split(" | ") if x.strip()])
+001540	    return out
+001550	
+001560	
+001570	def on_board(adapter, board, boards):
+001580	    return adapter not in boards or board in boards[adapter]
+001590	
+001600	
+001610	def read_configs():
+001620	    out = []
+001630	    for n, ln in enumerate(open(os.path.join(KIND, "configs.txt")), 1):
+001640	        f = ln.split("#")[0].split(None, 2)
+001650	        if not f:
+001660	            continue
+001670	        if len(f) != 3 or f[1] not in ("c", "cpp", "rust"):
+001680	            sys.exit(f"configs.txt:{n}: adapter, kind (c, cpp or rust) and name expected")
+001690	        out.append((f[0], f[1], f[2].strip()))
+001700	    if len({c[0] for c in out}) != len(out):
+001710	        sys.exit("configs.txt: an adapter is listed twice")
+001720	    return out
+001730	
+001740	
+001750	def read_slots():
+001760	    out = []
+001770	    for n, ln in enumerate(open(os.path.join(KIND, "slots.txt")), 1):
+001780	        f = ln.split("#")[0].split()
+001790	        if f:
+001800	            if len(f) != 5:
+001810	                sys.exit(f"slots.txt:{n}: five fields expected")
+001820	            out.append((f[0], int(f[1]), int(f[2]), int(f[3], 0), int(f[4], 0)))
+001830	    return out
+001840	
+001850	
+001860	def ram_archive(src, dst, names, work):
+001870	    """A copy of the archive src at dst in which every member that defines one of names (as
+001880	    arm-none-eabi-nm -C names it) has that symbol's input section renamed from .rodata.* to .data.*.
+001890	    Returns the names found."""
+001900	    found = set()
+001910	    tmp = f"{work}.x"
+001920	    shutil.rmtree(tmp, ignore_errors=True)
+001930	    os.makedirs(tmp)
+001940	    shutil.copyfile(src, dst)
+001950	    members = ob.sh(["arm-none-eabi-ar", "t", src]).split()
+001960	    if len(set(members)) != len(members):
+001970	        sys.exit(f"{src}: two members of one name")
+001980	    ob.sh(["arm-none-eabi-ar", "x", "--output", tmp, src])
+001990	    changed = []
+002000	    for m in members:
+002010	        obj = f"{tmp}/{m}"
+002020	        ren = {}
+002030	        for ln in ob.sh(["arm-none-eabi-objdump", "-t", "-C", obj]).splitlines():
+002040	            if "\t" not in ln:
+002050	                continue
+002060	            left, right = ln.split("\t", 1)
+002070	            sec, rest = left.split()[-1], right.split(None, 1)
+002080	            if len(rest) == 2 and rest[1] in names and sec != "*UND*":
+002090	                if not sec.startswith(".rodata."):
+002100	                    sys.exit(f"{src}({m}): {rest[1]} is in {sec}, not a section of its own under .rodata")
+002110	                ren[sec] = ".data." + sec[len(".rodata."):]
+002120	                found.add(rest[1])
+002130	        if ren:
+002140	            ob.sh(["arm-none-eabi-objcopy"] + [a for o, n in sorted(ren.items())
+002150	                                               for a in ("--rename-section", f"{o}={n},alloc,load,data,contents")] + [obj])
+002160	            changed.append(obj)
+002170	    if changed:
+002180	        ob.sh(["arm-none-eabi-ar", "r", dst] + changed)
+002190	    shutil.rmtree(tmp)
+002200	    return found
+002210	
+002220	
+002230	def ram_objects(board, objs, work, cfg, code, names, kind):
+002240	    """The archives a configuration with its table in RAM links: copies with the table sections renamed."""
+002250	    d = f"{work}/ram/{cfg}"
+002260	    os.makedirs(d, exist_ok=True)
+002270	    out = dict(objs)
+002280	    found = ram_archive(objs["lib"], f"{d}/objs.a", names, f"{d}/lib")
+002290	    if kind == "rust":
+002300	        out["rust"] = f"{d}/libvl_crc_rust.a"
+002310	        found |= ram_archive(objs["rust"], out["rust"], names, f"{d}/rust")
+002320	    out["lib"] = f"{d}/objs.a"
+002330	    missing = [n for n in names if n not in found]
+002340	    if missing:
+002350	        sys.exit(f"{board.name}: {cfg}: no object defines {', '.join(missing)} (ramtables.txt)")
+002360	    return out
+002370	
+002380	
+002390	def ref_of(adapter):
+002400	    """The reference of the configuration's CRC (as bench/build.sh)."""
+002410	    a = adapter[len("adapter_"):]
+002420	    if "crc32" in a or a.startswith("zlib_"):
+002430	        return "adapter_ref32"
+002440	    if "crc16" in a or "ccitt_ffff" in a or a.startswith("crcpp_"):
+002450	        return "adapter_ref16"
+002460	    return "adapter_ref8"
+002470	
+002480	
+002490	class Board:
+002500	    """What onebundle.py's stub() and bundle() read of a board, from the
+002510	    board support under firmware/common (board.mk, the flash linker script,
+002520	    board_uart.h), the same files the ring-buffer images use."""
+002530	
+002540	    def __init__(self, name):
+002550	        self.name = name
+002560	        self.common = os.path.join(FW, "common", name)
+002570	        mk = open(os.path.join(self.common, "board.mk")).read()
+002580	        self.arch = re.search(r"^ARCH\s*=\s*(.+)$", mk, re.M).group(1).strip()
+002590	        self.ld = os.path.join(self.common, re.search(r"^LD_FLASH\s*=\s*\$\(COMMON\)/(\S+)", mk, re.M).group(1))
+002600	        self.fbase, self.flen = ob.region(self.ld, "FLASH")
+002610	        self.rbase, self.rlen = ob.region(self.ld, "RAM")
+002620	        self.per_bundle = self.flen // SEG
+002630	        self.far = FAR
+002640	        m = re.search(r"^#define\s+BOARD_SELECT_ADDR\s+(0x[0-9A-Fa-f]+)",
+002650	                      open(os.path.join(self.common, "board_uart.h")).read(), re.M)
+002660	        self.sel_fixed = int(m.group(1), 16) if m else None
+002670	        self.cpu = re.search(r"-mcpu=(\S+)", self.arch).group(1)
+002680	
+002690	
+002700	def flags(board):
+002710	    inc = [
+002720	        f"-I{HERE}",
+002730	        f"-I{board.common}",
+002740	        f"-I{FW}/common",
+002750	        f"-I{KIND}",
+002760	        f"-I{GEN}",
+002850	    ]
+002860	    # the flags of the version 2 benchmark (firmware/nrf5340-rb-bench/Makefile COMMONF)
+002870	    common = board.arch.split() + [OPT, "-g", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
+002880	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections",
+002890	                                   "-DCRC_ONESHOT_ONLY"] + inc
+002900	    cflags = common + ["-ffreestanding", "-std=c11"]
+002910	    # C++ without -ffreestanding, as the bench builds its C++ adapters
+002920	    cxxflags = common + ["-std=c++20", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics"]
+002930	    return cflags, cxxflags
+002940	
+002950	
+002960	def objects(board, work):
+002970	    """Everything an image links but main.o, once per board: startup.o,
+002980	    ref_crc.o, the archive of adapters and libraries, the Rust library."""
+002990	    cflags, cxxflags = flags(board)
+003000	    o = f"{work}/o"
+003010	    os.makedirs(o, exist_ok=True)
+003020	    jobs = [(["arm-none-eabi-gcc"] + cflags + ["-fno-tree-loop-distribute-patterns", "-c",
+003030	              f"{board.common}/startup.c", "-o", f"{work}/startup.o"]),
+003040	            (["arm-none-eabi-gcc"] + cflags + ["-c", f"{KIND}/ref_crc.c", "-o", f"{work}/ref_crc.o"])]
+003050	    arch = []
+003060	    for f in OWN_C + LIB_C:
+003070	        src = f if f.startswith("/") else f"{KIND}/{f}"
+003080	        dst = f"{o}/{os.path.basename(f)[:-2]}.o" if f in OWN_C else f"{o}/lib_{os.path.basename(os.path.dirname(f))}_{os.path.basename(f)[:-2]}.o"
+003090	        jobs.append(["arm-none-eabi-gcc"] + cflags + (["-w"] if f in LIB_C else []) + ["-c", src, "-o", dst])
+003100	        arch.append(dst)
+003110	    for f in OWN_CXX + LIB_CXX:
+003120	        src = f if f.startswith("/") else f"{KIND}/{f}"
+003130	        dst = f"{o}/{os.path.basename(f)[:-4]}.o" if f in OWN_CXX else f"{o}/lib_{os.path.basename(f)[:-4]}.o"
+003140	        jobs.append(["arm-none-eabi-g++"] + cxxflags + (["-w"] if f in LIB_CXX else []) + ["-c", src, "-o", dst])
+003150	        arch.append(dst)
+003160	    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+003170	        list(pool.map(ob.sh, jobs))
+003180	    lib = f"{work}/objs.a"
+003190	    if os.path.exists(lib):
+003200	        os.remove(lib)
+003210	    ob.sh(["arm-none-eabi-ar", "rcs", lib] + arch)
+003220	    # the Rust configuration: the crate for the core's soft-float target, opt-level 2 (-O2), as common/rust.mk
+003230	    rt = RUST_TARGET[board.cpu]
+003240	    env = dict(os.environ, CARGO_PROFILE_RELEASE_OPT_LEVEL="2", RUSTFLAGS=f"-C target-cpu={board.cpu}")
+003250	    subprocess.run(["cargo", "build", "-q", "--offline", "--locked", "--release", "--target", rt,
+003260	                    "--target-dir", f"{work}/rust"], cwd=f"{KIND}/rust", env=env, check=True)
+003270	    return {"lib": lib, "rust": f"{work}/rust/{rt}/release/libvl_crc_rust.a"}
+003280	
+003290	
+003300	def link_one(board, objs, j, work):
+003310	    cflags, _ = flags(board)
+003320	    od = f"{work}/one/{j['adapter']}-p{j['place']}-{j['base']:#x}"
+003330	    os.makedirs(od, exist_ok=True)
+003340	    ld = open(board.ld).read()
+003350	    ld, n1 = re.subn(r"^(\s*FLASH\s+\(rx\)\s*:\s*)ORIGIN = [^,]+, LENGTH = \S+",
+003360	                     lambda m: f"{m.group(1)}ORIGIN = {j['base']:#x}, LENGTH = {j['slot_bytes']}", ld, flags=re.M)
+003370	    ld, n2 = re.subn(re.escape("*(.text.time_call) *(.text.bench_adapter*)"), f"*(.text.time_call) {FIXED} {NEAR}", ld)
+003380	    if n1 != 1 or n2 != 1:
+003390	        sys.exit(f"{board.ld}: no FLASH region or no place for the fixed part")
+003400	    with open(f"{od}/slot.ld", "w") as fh:
+003410	        fh.write(ld)
+003420	    ob.sh(["arm-none-eabi-gcc"] + cflags + [f"-DBENCH_CRC={j.get('code', j['adapter'])}", f"-DBENCH_REF={ref_of(j['adapter'])}",
+003430	           f"-DBENCH_PLACE={j['place']}", f"-DBENCH_SHIFT={FAR}", "-c", f"{HERE}/main.c", "-o", f"{od}/main.o"])
+003440	    us = [f"-Wl,-u,{s}" for s in MEMSYMS + ["adapter_ref32", "adapter_ref16", "adapter_ref8"]]
+003450	    ob.sh(["arm-none-eabi-g++"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs",
+003460	           "--specs=nosys.specs", "-Wl,--gc-sections", "-Wl,-n", "-T", f"{od}/slot.ld", f"-Wl,-Map={od}/fw.map"] + us +
+003470	          [f"{od}/main.o", f"{work}/startup.o", f"{work}/ref_crc.o", "-Wl,--start-group", objs["lib"], "-Wl,--end-group",
+003480	           "-Wl,-lc_nano"] + ([objs["rust"]] if j["kind"] == "rust" else []) + ["-o", f"{od}/fw.elf"])
+003490	    return f"{od}/fw.elf"
+003500	
+003510	
+003520	def words_of(elf, addr, count):
+003530	    """count little-endian words at addr from the loaded segments of an ELF."""
+003540	    import struct
+003550	    data = open(elf, "rb").read()
+003560	    phoff, = struct.unpack_from("<I", data, 28)
+003570	    phentsize, phnum = struct.unpack_from("<HH", data, 42)
+003580	    for k in range(phnum):
+003590	        ptype, off, vaddr, _paddr, filesz = struct.unpack_from("<5I", data, phoff + k * phentsize)
+003600	        if ptype == 1 and vaddr <= addr and addr + 4 * count <= vaddr + filesz:
+003610	            return struct.unpack_from(f"<{count}I", data, off + addr - vaddr)
+003620	    return None
+003630	
+003640	
+003650	def check(board, j, elf, syms, state):
+003660	    end = [a for a, _, _, n in syms if n == "_bench_fixed_end"]
+003670	    start = [a for a, _, _, n in syms if n == "_bench_near_start"]
+003680	    near = [a for a, _, _, n in syms if n == "_bench_near_end"]
+003690	    if len(end) != 1 or len(start) != 1 or len(near) != 1:
+003700	        sys.exit(f"{elf}: no end of the fixed part or no start or end of the adapter's code")
+003710	    if start[0] - end[0] != j["place"]:
+003720	        sys.exit(f"{elf}: the adapter's code starts {start[0] - end[0]} bytes behind the fixed part, not {j['place']}")
+003730	    part = [(a - j["base"], s, n) for a, s, t, n in syms if j["base"] <= a < end[0] and s is not None and t in "tTrRdD"]
+003740	    part.append((end[0] - j["base"], 0, "_bench_fixed_end"))
+003750	    where = {n: a for a, s, n in part}
+003760	    for n in FIXED_NAMES:
+003770	        if n not in where:
+003780	            sys.exit(f"{elf}: {n} is not in the fixed part")
+003790	    if where["memcpy"] % 32:
+003800	        sys.exit(f"{elf}: memcpy at offset {where['memcpy']:#x}, not on a 32-byte boundary")
+003810	    if state.get("fixed") is None:
+003820	        state["fixed"], state["first"] = part, j
+003830	    elif part != state["fixed"]:
+003840	        f = state["first"]
+003850	        sys.exit(f"{elf}: its fixed part differs from that of {f['adapter']} p{f['place']}: "
+003860	                 + ", ".join(f"{a:#x} {n}" for a, s, n in sorted(set(part) ^ set(state["fixed"]))[:6]))
+003870	    sel = [a for a, _, _, n in syms if n == "vl_select"]
+003880	    if board.sel_fixed is not None:
+003890	        if sel:
+003900	            sys.exit(f"{elf}: selection words in RAM, the board keeps them at {board.sel_fixed:#x}")
+003910	        state["sel"] = board.sel_fixed
+003920	    elif len(sel) != 1 or state.get("sel") not in (None, sel[0]):
+003930	        sys.exit(f"{elf}: selection words at {sel}, other images {state.get('sel')}")
+003940	    else:
+003950	        state["sel"] = sel[0]
+003960	    res = [(a, s) for a, s, _, n in syms if n == "results"]
+003970	    if res != [(board.rbase, 4 * RESULT_WORDS)]:
+003980	        sys.exit(f"{elf}: the result block {res}, expected {4 * RESULT_WORDS} bytes at {board.rbase:#x}")
+003990	    # the adapter's functions before the gap: the words of its descriptor (crc.h crc_adapter) that point
+004000	    # to a function (init and crc; the streaming calls are NULL in these images)
+004010	    code = j.get("code", j["adapter"])
+004020	    desc = [(a, s) for a, s, t, n in syms if n == code and s]
+004030	    if len(desc) != 1:
+004040	        sys.exit(f"{elf}: no descriptor {code}")
+004050	    w = words_of(elf, desc[0][0], desc[0][1] // 4)
+004060	    funcs_at = {a for a, s, t, n in syms if t in "tTwW"}
+004070	    if w is None:
+004080	        sys.exit(f"{elf}: the descriptor {code} is not in a loaded segment")
+004090	    fns = [x & ~1 for x in w if x & 1 and (x & ~1) in funcs_at]
+004100	    if not fns:
+004110	        sys.exit(f"{elf}: the descriptor {code} names no function")
+004120	    j["adapter_functions"] = len(fns)
+004130	    late = [f for f in fns if not start[0] <= f < near[0]]
+004140	    if late:
+004150	        sys.exit(f"{elf}: functions of the adapter not between the placement bytes and the gap: "
+004160	                 f"{', '.join(hex(f) for f in late)}")
+004170	    behind = [a for a, s, t, n in syms if t in "tTwW" and s and a >= near[0] and n != "bench_shift"]
+004180	    if behind and min(behind) - near[0] < FAR:
+004190	        sys.exit(f"{elf}: code {min(behind) - near[0]} bytes behind the adapter, less than {FAR}")
+004200	    # the placement moves everything behind the fixed part: the offsets from the adapter's start are those of
+004210	    # the configuration's other images, exactly in the adapter's code, and behind the gap within less than
+004220	    # ALIGN_SLACK bytes (code that its compiler aligns to 8 bytes cannot follow a placement of 4)
+004230	    top = j["base"] + j["slot_bytes"]
+004240	    moved = sorted((n, s, a - start[0], a < near[0]) for a, s, t, n in syms
+004250	                   if start[0] <= a < top and s and t in "tTwWrRdD" and n not in ("bench_place", "bench_shift"))
+004260	    first = state.setdefault("moved", {}).setdefault(j["adapter"], (moved, j["place"]))
+004270	    off = [(n, a, a0) for (n, s, a, nr), (n0, s0, a0, nr0) in zip(moved, first[0])
+004280	           if (n, s, nr) != (n0, s0, nr0) or abs(a - a0) >= (1 if nr else ALIGN_SLACK)]
+004290	    if len(moved) != len(first[0]) or off:
+004300	        sys.exit(f"{elf}: behind the fixed part not as at placement {first[1]} ({len(moved)} and {len(first[0])} "
+004310	                 "symbols): " + ", ".join(f"{n} {a:#x} {a0:#x}" for n, a, a0 in off[:6]))
+004320	    j["place_slack"] = max((abs(a - a0) for (_, _, a, _), (_, _, a0, _) in zip(moved, first[0])), default=0)
+004330	    j["far_code_bytes"] = (max(a + (s or 0) for a, s, t, n in syms if t in "tTwW" and a >= min(behind)) - min(behind)) if behind else 0
+004340	
+004350	
+004360	def ram_check(board, j, elf):
+004370	    """Every table symbol of a configuration of ramtables.txt lies in RAM, once."""
+004380	    names = j.get("ram_tables")
+004390	    if not names:
+004400	        return
+004410	    at = {}
+004420	    for ln in ob.sh(["arm-none-eabi-nm", "-n", "-S", "-C", elf]).splitlines():
+004430	        f = ln.split(None, 3)
+004440	        if len(f) == 4 and f[3] in names:
+004450	            at.setdefault(f[3], []).append(int(f[0], 16))
+004460	    for n in names:
+004470	        a = at.get(n, [])
+004480	        if len(a) != 1 or not board.rbase <= a[0] < board.rbase + board.rlen:
+004490	            sys.exit(f"{elf}: {n} at {[hex(x) for x in a]}, not once in RAM ({board.rbase:#x}, {board.rlen} bytes)")
+004500	    j["ram_tables_at"] = {n: f"{at[n][0]:#010x}" for n in names}
+004510	
+004520	
+004530	def build(board, jobs, out, work):
+004540	    objs = objects(board, work)
+004550	    ram = {}
+004560	    for j in jobs:
+004570	        if "code" in j and j["adapter"] not in ram:
+004580	            ram[j["adapter"]] = ram_objects(board, objs, work, j["adapter"], j["code"], j["ram_tables"], j["kind"])
+004590	    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+004600	        elfs = list(pool.map(lambda j: link_one(board, ram.get(j["adapter"], objs), j, work), jobs))
+004610	    state = {}
+004620	    for j, src in zip(jobs, elfs):
+004630	        d = f"{out}/img/{j['adapter']}-p{j['place']}"
+004640	        os.makedirs(d, exist_ok=True)
+004650	        elf = f"{d}/fw.elf"
+004660	        shutil.copyfile(src, elf)
+004670	        img = ob.image(elf, j["base"])
+004680	        if len(img) > j["slot_bytes"]:
+004690	            sys.exit(f"{elf}: {len(img)} bytes, its slot has {j['slot_bytes']}")
+004700	        syms = ob.symbols(elf)
+004710	        check(board, j, elf, syms, state)
+004720	        ram_check(board, j, elf)
+004730	        ob.sh(["sh", "-c", f"arm-none-eabi-nm -S --size-sort -C {elf} > {d}/nm.txt"])
+004740	        j.update(bytes=len(img), elf=elf, sha256=ob.sha256(open(elf, "rb").read()), image_sha256=ob.sha256(img))
+004750	    for a in sorted({j["adapter"] for j in jobs if j["place_slack"]}):
+004760	        at = sorted(j["place"] for j in jobs if j["adapter"] == a and j["place_slack"])
+004770	        print(f"{board.name}: {a}: its code behind the gap lies {max(j['place_slack'] for j in jobs if j['adapter'] == a)} "
+004780	              f"bytes off the placement at placements {at} (its alignment)", flush=True)
+004790	    with open(f"{out}/fixed.txt", "w") as fh:
+004800	        fh.write("".join(f"{a:#07x} {s:5d} {n}\n" for a, s, n in state["fixed"]))
+004810	    return {"select_addr": state["sel"], "fixed_bytes": state["fixed"][-1][0],
+004820	            "fixed_sha256": ob.sha256(open(f"{out}/fixed.txt", "rb").read())}
+004830	
+004840	
+004850	def main():
+004860	    args = sys.argv[1:]
+004870	    if len(args) < 2 or args[0] not in ("sizes", "table", "layout"):
+004880	        sys.exit(__doc__)
+004890	    mode, bname, args = args[0], args[1], args[2:]
+004900	    layout = args.pop(0) if mode == "layout" and args else None
+004910	    out, only = None, None
+004920	    while args:
+004930	        o = args.pop(0)
+004940	        if o == "--out" and args:
+004950	            out = args.pop(0)
+004960	        elif o == "--bundle" and args and mode == "table":
+004970	            only = [int(n) for n in args.pop(0).split(",")]
+004980	        else:
+004990	            sys.exit(__doc__)
+005000	    if mode == "layout" and layout is None:
+005010	        sys.exit(__doc__)
+005020	    if not os.path.isdir(os.path.join(FW, "common", bname)):
+005030	        sys.exit(f"unknown board {bname}")
+005060	    board = Board(bname)
+005070	    out = out or os.path.join(KIND, "build/v2", bname)
+005080	    work = os.path.join(KIND, "build/one", bname)
+005090	    shutil.rmtree(work, ignore_errors=True)
+005100	    os.makedirs(out, exist_ok=True)
+005110	    boards = read_boards()
+005120	    rams = read_ramtables()
+005130	    every = read_configs()
+005140	    for a in list(boards) + list(rams):
+005150	        if a not in {c[0] for c in every}:
+005160	            sys.exit(f"{a} (boards.txt or ramtables.txt) is not in configs.txt")
+005170	    for a, (code, _) in rams.items():
+005180	        if code not in {c[0] for c in every} or code in rams:
+005190	            sys.exit(f"ramtables.txt: {a}: {code} is not a configuration of its own in configs.txt")
+005200	    configs = [c for c in every if on_board(c[0], bname, boards)]
+005210	    kinds = {a: k for a, k, _ in configs}
+005220	    names = {a: n for a, _, n in configs}
+005230	
+005240	    def ram_fields(j):
+005250	        if j["adapter"] in rams:
+005260	            j["code"], j["ram_tables"] = rams[j["adapter"]]
+005270	        return j
+005280	
+005290	    if mode == "sizes":
+005300	        jobs = [ram_fields({"adapter": a, "kind": k, "name": n, "place": SIZES_PLACE, "base": board.fbase + BOOT_LEN,
+005310	                            "slot_bytes": min(board.flen, SEG) - BOOT_LEN}) for a, k, n in configs]
+005320	        info = build(board, jobs, f"{out}/sizes", work)
+005330	        with open(f"{out}/sizes.json", "w") as fh:
+005340	            json.dump({"board": bname, "flash_bytes": board.flen, "place": SIZES_PLACE, "far_bytes": FAR,
+005350	                       "fixed_bytes": info["fixed_bytes"], "bytes": {j["adapter"]: j["bytes"] for j in jobs}}, fh, indent=1)
+005360	            fh.write("\n")
+005370	        shutil.rmtree(f"{out}/sizes")
+005380	        big = max(jobs, key=lambda j: j["bytes"])
+005390	        print(f"{bname}: {len(jobs)} configurations, fixed part {info['fixed_bytes']} bytes, images "
+005400	              f"{min(j['bytes'] for j in jobs)} to {big['bytes']} bytes ({big['adapter']}), {out}/sizes.json")
+005410	        return
+005420	
+005430	    if mode == "layout":
+005440	        jobs = []
+005450	        for n, ln in enumerate(open(layout), 1):
+005460	            f = ln.split("#")[0].split()
+005470	            if f:
+005480	                if len(f) != 4:
+005490	                    sys.exit(f"{layout}:{n}: four fields expected")
+005500	                if f[0] not in kinds:
+005510	                    sys.exit(f"{layout}:{n}: {f[0]} is not in configs.txt")
+005520	                jobs.append(ram_fields({"adapter": f[0], "kind": kinds[f[0]], "name": names[f[0]], "place": int(f[1]),
+005530	                                        "base": int(f[2], 0), "slot_bytes": int(f[3], 0)}))
+005540	        groups = {"bundle": jobs}
+005550	    else:
+005560	        numbered = {}
+005570	        for a, place, seg, off, length in read_slots():
+005580	            if a not in {c[0] for c in every}:
+005590	                sys.exit(f"slots.txt: {a} is not in configs.txt")
+005600	            if a not in kinds:
+005610	                continue                       # a configuration of other boards (boards.txt)
+005620	            if off % UNIT or length % UNIT or off < BOOT_LEN or off + length > SEG:
+005630	                sys.exit(f"slots.txt: {a} p{place}: not a slot on {UNIT}-byte boundaries behind the first "
+005640	                         f"{BOOT_LEN} bytes of a segment")
+005650	            b = seg // board.per_bundle
+005660	            if only is None or b in only:
+005670	                numbered.setdefault(b, []).append(ram_fields(
+005680	                    {"adapter": a, "kind": kinds[a], "name": names[a], "place": place, "segment": seg, "offset": off,
+005690	                     "base": board.fbase + (seg % board.per_bundle) * SEG + off, "slot_bytes": length}))
+005700	        if not numbered:
+005710	            sys.exit("no images in the slots asked for (crcslots.py assign first)")
+005720	        if only and set(only) - set(numbered):
+005730	            sys.exit(f"no images in bundle {sorted(set(only) - set(numbered))}")
+005740	        groups = {f"bundle{b}": numbered[b] for b in sorted(numbered)}
+005750	
+005760	    alljobs = [j for g in groups.values() for j in g]
+005770	    if len({(j["adapter"], j["place"]) for j in alljobs}) != len(alljobs):
+005780	        sys.exit("an image (adapter and placement) is listed twice")
+005790	    for g in groups.values():
+005800	        end = board.fbase + BOOT_LEN
+005810	        for j in sorted(g, key=lambda j: j["base"]):
+005820	            if j["base"] % UNIT or j["slot_bytes"] % UNIT or j["base"] < end or j["base"] + j["slot_bytes"] > board.fbase + board.flen:
+005830	                sys.exit(f"{j['adapter']} p{j['place']} at {j['base']:#x}: not a free slot on a {UNIT}-byte boundary in flash")
+005840	            end = j["base"] + j["slot_bytes"]
+005850	    for f in os.listdir(out):
+005860	        if re.fullmatch(r"bundle\d*\.(elf|json)", f) and (only is None or f.split(".")[0] in groups):
+005870	            os.remove(f"{out}/{f}")
+005880	    if only is None and os.path.isdir(f"{out}/img"):
+005890	        keep = {f"{j['adapter']}-p{j['place']}" for j in alljobs}
+005900	        for d in os.listdir(f"{out}/img"):
+005910	            if d not in keep:
+005920	                shutil.rmtree(f"{out}/img/{d}")
+005930	
+005940	    info = build(board, alljobs, out, work)
+005950	    for name, jobs in groups.items():
+005960	        extra = {"kind": "crc", "far_bytes": FAR, "layout": LAYOUT, "result_bytes": 4 * RESULT_WORDS,
+005970	                 "results_addr": f"{board.rbase:#010x}"}
+005980	        if mode != "layout":
+005990	            extra.update(bundle=int(name[6:]), segment_bytes=SEG, segments_per_bundle=board.per_bundle)
+006000	        ob.bundle(board, jobs, info, out, name, extra)
+006010	
+006020	
+006030	if __name__ == "__main__":
+006040	    main()

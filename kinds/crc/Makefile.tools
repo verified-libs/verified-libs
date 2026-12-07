@@ -1,0 +1,131 @@
+000010	# The CRC kind (README.md). Runs inside the toolchain image (run.sh), with the
+000020	# libraries fetched by fetch.sh mounted at LIBS.
+000030	#   make refcheck   checks of the reference itself (ref_check.py)
+000040	#   make test       the host test (test_crc.c), built twice: plain (-O2) and
+000050	#                   with the address and undefined-behaviour sanitizers
+000060	#   make cross      every configuration for the four cores at -Os and -O2, and
+000070	#                   their sizes (cross.sh, sizes.py)
+000080	#   make bench      the benchmark image for one board (bench/build.sh; needs the
+000090	#                   repository at /work, as run.sh mounts it), not flashed
+000100	#   make proof      the CBMC proofs for CRC-32 (proof/run.sh)
+000110	#   make miri       the Rust adapter's own test under Miri (nightly, with the
+000120	#                   image's prebuilt Miri sysroot; toolchain/README.md)
+000130	LIBS ?= /libs
+000140	WARN := -Wall -Wextra
+000150	
+000160	# Generated code that a library needs before a build ("make gen"; bench/onebuild.sh).
+000170	GEN_OK :=
+000190	
+000200	# Include directories: ours, the libraries', and the two shims.
+000210	INC := -I.
+000220	INC += -I$(LIBS)/etl/include
+000230	INC += -I$(LIBS)/zlib
+000240	INC += -I$(LIBS)/libcrc/include
+000250	INC += -Ishims/zephyr -I$(LIBS)/zephyr/include
+000260	INC += -Ishims/acecrc -I$(LIBS)/acecrc/src
+000270	INC += -I$(LIBS)/crcpp/inc
+000280	INC += -Ibuild/gen/src
+000290	
+000300	# The libraries' own source files, each with an object name of its own.
+000310	LIBSRC_zlib_crc32      := $(LIBS)/zlib/crc32.c
+000320	LIBSRC_libcrc_crc32    := $(LIBS)/libcrc/src/crc32.c
+000330	LIBSRC_libcrc_crcccitt := $(LIBS)/libcrc/src/crcccitt.c
+000340	LIBSRC_zephyr_crc32    := $(LIBS)/zephyr/subsys/crc/crc32_sw.c
+000350	LIBSRC_zephyr_crc16    := $(LIBS)/zephyr/subsys/crc/crc16_sw.c
+000360	LIBSRC_zephyr_crc8     := $(LIBS)/zephyr/subsys/crc/crc8_sw.c
+000370	LIBSRC_crcany_crc32    := build/gen/src/crc32iso_hdlc.c
+000380	LIBSRC_crcany_crc16    := build/gen/src/crc16ibm_3740.c
+000390	LIBSRC_crcany_crc8     := build/gen/src/crc8smbus.c
+000400	LIBSRC_acecrc_crc8     := $(LIBS)/acecrc/src/ace_crc/crc8_byte.cpp
+000410	LIBOBJ :=
+000420	LIBOBJ += zlib_crc32
+000430	LIBOBJ += libcrc_crc32 libcrc_crcccitt
+000440	LIBOBJ += zephyr_crc32 zephyr_crc16 zephyr_crc8
+000450	LIBOBJ += crcany_crc32 crcany_crc16 crcany_crc8
+000460	LIBOBJ += acecrc_crc8
+000470	
+000480	OWN_C   := ref_crc.c adapters_broken.c
+000490	OWN_C   += adapter_zlib.c
+000500	OWN_C   += adapter_libcrc.c
+000510	OWN_C   += adapter_zephyr.c
+000520	OWN_C   += adapter_crcany.c
+000530	OWN_C   += adapter_rust.c
+000540	OWN_C   += test_crc.c
+000550	OWN_CXX :=
+000560	OWN_CXX += adapter_etl.cpp
+000570	OWN_CXX += adapter_acecrc.cpp
+000580	OWN_CXX += adapter_crcpp.cpp
+000590	HDRS    := crc.h adapters.h ref_crc.h $(GEN_OK)
+000600	
+000700	
+000710	# zlib's braided code takes 8-byte words on the host (x86-64) and 4-byte words
+000720	# on the boards: another loop and other tables. The host test links a second
+000730	# build of crc32.c with the boards' word size (the library's own Z_TESTW) under
+000740	# the library's own name prefix (Z_PREFIX), with its own adapter
+000750	# (adapter_zlib.c, ZLIB_W4). "make test" checks the size of its braid table:
+000760	# 4 tables of 256 entries of 4 bytes (the host's own build: 8 tables), as in
+000770	# the boards' images.
+000780	ZLIB_W4 := -DZ_TESTW=4 -DZ_PREFIX -DZLIB_W4
+000790	
+000800	# Host builds: V = host (plain) | asan (sanitizers).
+000810	FLAGS_host := -O2 -g
+000820	FLAGS_asan := -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
+000830	define host_variant
+000840	build/$(1)/%.o: %.c $(HDRS) | build/$(1)
+000850		gcc $(FLAGS_$(1)) $(WARN) $(INC) -c $$< -o $$@
+000860	build/$(1)/%.o: %.cpp $(HDRS) | build/$(1)
+000870		g++ -std=c++17 $(FLAGS_$(1)) $(WARN) $(INC) -c $$< -o $$@
+000880	build/$(1)/lib_%.o: $(GEN_OK) | build/$(1)
+000890		$$(if $$(filter %.cpp,$$(LIBSRC_$$*)),g++ -std=c++17,gcc) $(FLAGS_$(1)) -w $(INC) -c $$(LIBSRC_$$*) -o $$@
+000900	build/$(1)/lib_zlib_crc32_w4.o: $(GEN_OK) | build/$(1)
+000910		gcc $(FLAGS_$(1)) -w $(INC) $(ZLIB_W4) -c $(LIBSRC_zlib_crc32) -o $$@
+000920	build/$(1)/adapter_zlib_w4.o: adapter_zlib.c $(HDRS) | build/$(1)
+000930		gcc $(FLAGS_$(1)) $(WARN) $(INC) $(ZLIB_W4) -c $$< -o $$@
+000940	build/$(1)/test_crc: $(addprefix build/$(1)/,$(OWN_C:.c=.o) $(OWN_CXX:.cpp=.o)) \
+000950	                     $(addprefix build/$(1)/lib_,$(addsuffix .o,$(LIBOBJ))) build/rust/release/libvl_crc_rust.a \
+000960	                     build/$(1)/lib_zlib_crc32_w4.o build/$(1)/adapter_zlib_w4.o
+000970		g++ $(FLAGS_$(1)) -o $$@ $$^ -lpthread -ldl
+000980	endef
+000990	$(eval $(call host_variant,host))
+001000	$(eval $(call host_variant,asan))
+001010	
+001020	# The Rust configuration, for the host (x86_64) as a static library.
+001030	build/rust/release/libvl_crc_rust.a: rust/Cargo.toml rust/Cargo.lock rust/src/lib.rs
+001040		cd rust && cargo build -q --offline --locked --release --target-dir $(CURDIR)/build/rust
+001050	
+001060	test: build/host/test_crc build/asan/test_crc
+001070		@nm -S build/host/lib_zlib_crc32_w4.o | grep -q ' 0*1000 [rR] crc_braid_table$$' \
+001080		    || { echo "zlib with 4-byte words: crc_braid_table is not 4096 bytes"; exit 1; }
+001090		@nm -S build/host/lib_zlib_crc32.o | grep -q ' 0*2000 [rR] crc_braid_table$$' \
+001100		    || { echo "zlib as the host builds it: crc_braid_table is not 8192 bytes"; exit 1; }
+001110		@echo "== plain build (-O2)"
+001120		./build/host/test_crc
+001130		@echo "== with the address and undefined-behaviour sanitizers"
+001140		./build/asan/test_crc
+001150	
+001160	cross: build/gen/ok
+001170		LIBS=$(LIBS) bash cross.sh
+001180	
+001190	bench: build/gen/ok
+001200		LIBS=$(LIBS) bash bench/build.sh
+001210	
+001220	proof: build/gen/ok
+001230		LIBS=$(LIBS) bash proof/run.sh
+001240	
+001250	miri:
+001260		cd rust && MIRI_SYSROOT=/root/.cache/miri cargo +nightly-2026-11-05 miri test -q --offline --locked --target-dir $(CURDIR)/build/miri
+001270	
+001280	build/host/ref_check: ref_check.c ref_crc.c ref_crc.h crc.h | build/host
+001290		gcc -O2 -g $(WARN) -I. -o $@ ref_check.c ref_crc.c
+001300	build/host/ref_check_wrong%: ref_check.c ref_crc.c ref_crc.h crc.h | build/host
+001310		gcc -O2 -g $(WARN) -I. -DREF_WRONG=$* -o $@ ref_check.c ref_crc.c
+001320	refcheck: build/host/ref_check $(addprefix build/host/ref_check_wrong,1 2 3 4)
+001330		python3 -I ref_check.py
+001340	
+001350	gen: $(GEN_OK)
+001360	
+001370	build/host build/asan:
+001380		mkdir -p $@
+001390	clean:
+001400		rm -rf build
+001410	.PHONY: refcheck test cross bench proof miri clean gen

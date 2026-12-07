@@ -1,0 +1,29 @@
+000010	#!/bin/bash
+000020	# Fetch the libraries in libs.lock at their pinned commits into build/libs/.
+000030	# Entries with paths are fetched as a sparse, blob-filtered checkout of only
+000040	# those paths (for large repos such as RIOT and Contiki-NG).
+000050	set -euo pipefail
+000060	cd "$(dirname "$0")"
+000070	mkdir -p build/libs
+000080	grep -v '^#' libs.lock | while read -r name url commit paths; do
+000090	    [ -n "$name" ] || continue
+000100	    dir=build/libs/$name
+000110	    if [ ! -d "$dir/.git" ]; then
+000120	        if [ -n "$paths" ]; then
+000130	            git clone -q --filter=blob:none --no-checkout "$url" "$dir"
+000140	            # shellcheck disable=SC2086
+000150	            git -C "$dir" sparse-checkout set --no-cone $paths
+000160	        else
+000170	            git clone -q "$url" "$dir"
+000180	        fi
+000190	    fi
+000200	    # shellcheck disable=SC2086
+000210	    [ -n "$paths" ] && git -C "$dir" sparse-checkout set --no-cone $paths
+000220	    # fetch only when the pinned commit is not here yet (a fetch per library
+000230	    # on every run cost about 20 s, 2026-11-15)
+000240	    git -C "$dir" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$dir" fetch -q origin "$commit" 2>/dev/null || true
+000250	    git -C "$dir" -c advice.detachedHead=false checkout -q "$commit"
+000260	    [ "$(git -C "$dir" rev-parse HEAD)" = "$commit" ] || { echo "$name: wrong commit" >&2; exit 1; }
+000270	    echo "$name $(git -C "$dir" rev-parse --short=12 HEAD)"
+000280	done
+000290	

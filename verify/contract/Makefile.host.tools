@@ -1,0 +1,29 @@
+000010	# Host build of the benchmark's library objects for the contract check: the
+000020	# hostify.py copy of ../../firmware/nrf5340-rb-bench (PRIMASK -> host flag),
+000030	# its own libs.mk rules, host gcc/g++, host_irq.h included everywhere.
+000040	BENCH    = build/host/nrf5340-rb-bench
+000050	CC_LIB   = gcc
+000060	CXX_LIB  = g++
+000070	HOSTF    = -O2 -g -mno-red-zone $(CONTRACT_DEFS) -DRB_SLOTS=$(RB_SLOTS) -DBENCH_NO_ALIGN -I. -I$(BENCH) -include host_irq.h
+000080	CFLAGS   = $(HOSTF) -std=c11 -I$(BENCH)/build/libs/lwrb/lwrb/src/include
+000090	CXXFLAGS = $(HOSTF) -std=c++20 -fno-exceptions -fno-rtti -I$(BENCH)/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState
+000100	include $(BENCH)/libs.mk
+000110	LWRB   = $(BENCH)/build/libs/lwrb/lwrb/src
+000120	ANDERS = $(BENCH)/build/libs/anders-ringbuffer
+000130	build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp | build
+000140		$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
+000150	build/adapter_lwrb.o: $(BENCH)/adapter_lwrb.c | build
+000160		$(CC_LIB) $(CFLAGS) -c $< -o $@
+000170	build/lwrb.o: $(LWRB)/lwrb/lwrb.c | build
+000180		$(CC_LIB) $(CFLAGS) -c $< -o $@
+000190	build/adapter_anders.o: $(BENCH)/adapter_anders.c | build
+000200		$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
+000210	build/anders_ringbuffer.o: $(ANDERS)/ringbuffer.c | build
+000220		$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
+000250	build/adapter_etl.o: $(BENCH)/adapter_etl.cpp | build
+000260		$(CXX_LIB) $(CXXFLAGS) -I$(BENCH)/build/libs/etl/include -c $< -o $@
+000270	LIBOBJS = build/adapter_pxq.o build/adapter_lwrb.o build/lwrb.o build/adapter_anders.o build/anders_ringbuffer.o
+000290	LIBOBJS += build/adapter_etl.o $(filter-out build/bench_heap.o build/bench_heap_cpp.o,$(WAVE2_OBJS))
+000300	libs: $(LIBOBJS)
+000310	build:
+000320		mkdir -p build

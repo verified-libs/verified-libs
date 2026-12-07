@@ -18,7 +18,7 @@ mkdir -p build/b400
 for b in $boards; do
     [ -d "../../firmware/common/$b" ] || { echo "unknown board $b" >&2; exit 2; }
     podman run --rm -v "$PWD/../..":/work:Z -v "$LIBS":/libs:ro,Z -w /work/kinds/timers "$IMG" \
-        sh -c "make --no-print-directory LIBS=/libs build/zgen/ok build/nuttx_inc/arch >/dev/null && LIBS=/libs python3 -I bench/build.py $b" \
+        sh -c "make --no-print-directory LIBS=/libs gen >/dev/null && LIBS=/libs python3 -I bench/build.py $b" \
         > "build/b400/make-$b.log" 2>&1 \
         || { echo "$b: build failed, see build/b400/make-$b.log" >&2; tail -n 8 "build/b400/make-$b.log" >&2; exit 1; }
     tail -n 1 "build/b400/make-$b.log"

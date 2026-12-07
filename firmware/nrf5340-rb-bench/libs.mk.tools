@@ -1,0 +1,47 @@
+000010	# Wave-2 library adapters and sources, shared by nrf5340-rb-bench and
+000020	# nrf5340-rb-stress. The including Makefile sets BENCH (path to this folder),
+000030	# CFLAGS and CXXFLAGS, and has a "build" order-only target.
+000040	L    = $(BENCH)/build/libs
+000050	W2   = $(BENCH)/adapters_wave2
+000060	SHIM = $(BENCH)/shims
+000070	COMMON_DIR = $(BENCH)/../common/nrf5340
+000080	
+000090	# Header-only C++ libraries here use hosted headers (<atomic>, <optional>,
+000100	# <memory>), so no -ffreestanding for the wave-2 C++ adapters.
+000110	CXXW2 = $(filter-out -ffreestanding,$(CXXFLAGS))
+000120	
+000130	WAVE2_OBJS =
+000370	WAVE2_OBJS += build/bench_heap.o build/bench_heap_cpp.o
+000380	
+000390	# --- C libraries ---
+000450	
+000510	
+000590	
+000710	
+000740	
+000830	
+000890	
+000950	
+000960	# --- C++ libraries ---
+001130	
+001300	# DNedic/lockfree (header only, C++11). Its CMake defines the two settings;
+001310	# the README: "On embedded systems, LOCKFREE_CACHE_COHERENT should almost
+001320	# always be set as false" (no index padding). The line length is then unused.
+001330	LF_D = -DLOCKFREE_CACHE_COHERENT=false -DLOCKFREE_CACHELINE_LENGTH=64
+001390	
+001420	
+001430	# --- single-context variants (benchmark only; not part of WAVE2_OBJS) ---
+001440	SC   = $(BENCH)/adapters_sc
+001450	SC_OBJS =
+001520	# The library's own include dir only: its default (single-context) config.
+001590	
+001600	build/bench_heap.o: $(COMMON_DIR)/bench_heap.c | build
+001610		arm-none-eabi-gcc $(CFLAGS) -fno-builtin -c $< -o $@
+001620	build/bench_heap_cpp.o: $(COMMON_DIR)/bench_heap_cpp.cpp | build
+001630		arm-none-eabi-g++ $(CXXW2) -c $< -o $@
+001640	
+001720	# Arduino RingBufferN as shipped, and SafeRingBufferN (Renesas core; its
+001730	# sync.h includes <Arduino.h>: shims/arduino). Header-only C++.
+001740	ARD_I = -I$(SHIM)/arduino
+001940	# atomicops.h built through its FreeRTOS branch with declaration-only stubs.
+001970	

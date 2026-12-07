@@ -25,7 +25,7 @@ for b in $boards; do
     [ "$mode" != table ] || [ -z "${BUNDLE:-}" ] || opt="--bundle $BUNDLE"
     mkdir -p "build/c1/$b"
     podman run --rm -v "$PWD/../..":/work:Z -v "$LIBS":/libs:ro,Z -w /work/kinds/timers "$IMG" \
-        sh -c "make --no-print-directory LIBS=/libs build/zgen/ok build/nuttx_inc/arch >/dev/null && LIBS=/libs python3 -I bench/onetimer.py $mode $b $opt" \
+        sh -c "make --no-print-directory LIBS=/libs gen >/dev/null && LIBS=/libs python3 -I bench/onetimer.py $mode $b $opt" \
         > "build/c1/$b/make-$mode.log" 2>&1 \
         || { echo "$b: build failed, see build/c1/$b/make-$mode.log" >&2; tail -n 8 "build/c1/$b/make-$mode.log" >&2; exit 1; }
     tail -n 1 "build/c1/$b/make-$mode.log"
