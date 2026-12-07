@@ -19,17 +19,18 @@
 # header list is held: --gpl-headers FILE, else read from --repo's held helper branch), site-links (site/check_links.py
 # on the built site), session-names (site/gate/session_names.py over the tree and the site), history (site/gate/
 # history.py: what pushing the branches publishes beyond the tree; --public REV, default d88de5b, what is public
-# already), word-grep (publish.sh's grep of the embargoed words and held names, no allow rows). A step whose input is
-# missing fails.
+# already), word-grep (publish.sh's grep of the embargoed words and held names, no allow rows), lists (site/gate/
+# lists.py: the old pre-flight's 1b, no rule list weakened since --lists-base REV, default bbfebf3, unless
+# lab/held/lists-reviewed.tsv has it). A step whose input is missing fails.
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
 # Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
 set -u
 TREE=$(realpath "${1:?TREE}"); OUT=${2:?OUT}; shift 2
-LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY= SAME= PREV= CHANGES= GPL= PUBLIC=d88de5b
+LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY= SAME= PREV= CHANGES= GPL= PUBLIC=d88de5b LISTS_BASE=bbfebf3
 while [ $# -gt 0 ]; do case $1 in
     --lab) LAB=$(realpath "$2"); shift 2;; --repo) REPO=$2; shift 2;; --commit) COMMIT=$2; shift 2;;
     --held-branches) HELD=$2; shift 2;; --contract-same-as) SAME=$2; shift 2;; --no-ledgers) LEDGERS=0; shift;;
-    --previous) PREV=$(realpath "$2"); shift 2;; --gpl-headers) GPL=$(realpath "$2"); shift 2;; --public) PUBLIC=$2; shift 2;; --public-changes) CHANGES=$(realpath "$2"); shift 2;; --only) ONLY=",$2,"; shift 2;;
+    --previous) PREV=$(realpath "$2"); shift 2;; --gpl-headers) GPL=$(realpath "$2"); shift 2;; --public) PUBLIC=$2; shift 2;; --lists-base) LISTS_BASE=$2; shift 2;; --public-changes) CHANGES=$(realpath "$2"); shift 2;; --only) ONLY=",$2,"; shift 2;;
     *) echo "unknown option $1"; exit 2;; esac; done
 [ -n "$LAB" ] || { echo "--lab is needed (the lists of the output lock)"; exit 2; }
 # the output lock names a hit <DIR's name>/<path> and its allow rows are written for tree/... and site/...
@@ -148,11 +149,15 @@ licence() {   # the header list is held (the held helper branch), never in a rel
 branch_history() {
     [ -n "$REPO" ] && [ -n "$HELD" ] || { echo "no --repo/--held-branches: the branches' history was not checked"; return 2; }
     python3 -I site/gate/history.py "$REPO" "$LAB" "$HELD" --public "$PUBLIC" ${COMMIT:+--tip "$COMMIT"}; }
+lists() {
+    [ -n "$REPO" ] || { echo "no --repo: the rule lists were not compared with $LISTS_BASE's"; return 2; }
+    python3 -I site/gate/lists.py "$REPO" "$LISTS_BASE" "$LAB" "$LAB/lab/held/lists-reviewed.tsv"; }
 mcp_tests() { local t; for t in mcp-server/tests/test_parity*.py mcp-server/tests/test_server*.py; do
     echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
 site_tests() { local t; for t in site/test_*.py; do echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
 echo "release gate of $TREE ($(date -u +%FT%TZ))"
 step release-file release_file
+step lists lists
 if [ $LEDGERS = 1 ]; then step ledgers ledgers; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
 if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
 else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi

@@ -10,6 +10,8 @@ NOTES = "kinds/protobuf/LICENSE-NOTES.md"
 
 def write(root, files):
     for p, text in files.items():
+        if text is None:
+            continue
         os.makedirs(os.path.dirname(os.path.join(root, p)) or root, exist_ok=True)
         open(os.path.join(root, p), "wb" if isinstance(text, bytes) else "w").write(text)
 
@@ -203,6 +205,33 @@ def held_tip_merged(repo):
     git(repo, "checkout", "-q", "tools")
     git(repo, "merge", "-q", "-m", "tools: merge", "lib/qlib")
     return public, private
+
+
+def lists(label, want, change, reviewed):
+    with tempfile.TemporaryDirectory() as w:
+        repo, lab = os.path.join(w, "repo"), os.path.join(w, "lab")
+        os.makedirs(repo)
+        git(repo, "init", "-q", "-b", "lab")
+        files = {"site/embargo.txt": "word-a\nword-b\n", "site/held-names.txt": "name-a\n",
+                 "site/session-names.txt": "Alpha\n", "lab/held/output-lock-allow.tsv": "# glob\tentry\treason\nt/x\tword-a\tr\n"}
+        base = commit(repo, files, "lists")
+        write(lab, {**files, **change, "lab/held/lists-reviewed.tsv": "# list\tline\treason\n" + reviewed})
+        expect("lists: " + label, want, [os.path.join(HERE, "lists.py"), repo, base, lab,
+                                        os.path.join(lab, "lab/held/lists-reviewed.tsv")])
+
+
+lists("unchanged", 0, {}, "")
+lists("a word added to the embargo list", 0, {"site/embargo.txt": "word-a\nword-b\nword-c\n"}, "")
+lists("a word taken off, not reviewed", 1, {"site/embargo.txt": "word-a\n"}, "")
+lists("a word taken off, reviewed", 0, {"site/embargo.txt": "word-a\n"}, "site/embargo.txt\tthe hold ended\tword-b\n")
+lists("a session name taken off", 1, {"site/session-names.txt": ""}, "")
+lists("an allow row added, not reviewed", 1,
+      {"lab/held/output-lock-allow.tsv": "t/x\tword-a\tr\nt/y\tword-b\tr\n"}, "")
+lists("an allow row added, reviewed", 0, {"lab/held/output-lock-allow.tsv": "t/x\tword-a\tr\nt/y\tword-b\tr\n"},
+      "lab/held/output-lock-allow.tsv\tthe reviewer's word\tt/y\tword-b\tr\n")
+lists("an allow row taken off", 0, {"lab/held/output-lock-allow.tsv": "# none\n"}, "")
+lists("a reviewed row with no change", 1, {}, "site/embargo.txt\tr\tword-b\n")
+lists("a list missing on lab", 2, {"site/held-names.txt": None}, "")
 
 
 history("clean branches", 0, clean)

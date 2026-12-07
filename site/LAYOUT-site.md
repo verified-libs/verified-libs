@@ -44,7 +44,9 @@
 - The old chain's checks on the way to a publication, kept as gate steps (the reviewer's ruling, 2026-12-07):
   licence (site/gate/licence.py: the GPL-3.0-only files both ways, the held header list given to it), site-links
   (site/check_links.py on the built site), session-names (site/gate/session_names.py), history (site/gate/history.py:
-  what pushing the branches publishes beyond the tree, gate 2's 2c, 2d and 2f at each release).
+  what pushing the branches publishes beyond the tree, gate 2's 2c, 2d and 2f at each release), word-grep (publish.sh's
+  grep, no allow rows) and lists (site/gate/lists.py: no rule list weakened since the base unless
+  lab/held/lists-reviewed.tsv has it).
 
 ## Open
 - Contract results per unit: each released unit's lines of the stored run as a fragment on its library branch, so that
