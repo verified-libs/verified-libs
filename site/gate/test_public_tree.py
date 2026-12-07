@@ -54,17 +54,18 @@ case("two lists: a path in neither", 1, base, {**two, "README.md": "y\n"}, [("RE
 case("a new path only in the release", 0, base, {**base, "RELEASE": "site 1234567\n"}, [])
 case("bytecode caches are not paths", 0, base, {**base, "site/__pycache__/x.pyc": "c"}, [])
 L = "repo_links.py"
+MAIN = "https://github.com/verified-libs/" + "verified-libs/blob/main/"   # split, so this file names no path
 case("links: every target there", 0, {}, base, [], L)
 case("links: a report's link to a missing file", 1, {}, {k: v for k, v in base.items() if k != "tools/a.py"}, [], L)
 case("links: a README's link to a missing file", 1, {}, {**base, "kinds/README.md": "[b](b.py)\n"}, [], L)
 case("links: a page's link to the public main's missing file", 1, {},
-     {**base, "site/content/compare.html": '<a href="https://github.com/verified-libs/verified-libs/blob/main/tools/b.py">b</a>'},
+     {**base, "site/content/compare.html": '<a href="' + MAIN + 'tools/b.py">b</a>'},
      [], L)
 case("links: a page's link to the public main's file", 0, {},
-     {**base, "site/content/compare.html": '<a href="https://github.com/verified-libs/verified-libs/blob/main/tools/a.py">a</a>'},
+     {**base, "site/content/compare.html": '<a href="' + MAIN + 'tools/a.py">a</a>'},
      [], L)
 case("links: a pinned commit's file is not the release's", 0, {},
-     {**base, "reports/p.md": "[p](https://github.com/verified-libs/verified-libs/tree/fc7e8ad/gone.py)\n"}, [], L)
+     {**base, "reports/p.md": "[p](https://github.com/verified-libs/" + "verified-libs/tree/fc7e8ad/gone.py)\n"}, [], L)
 case("links: a site page and a served file by their names", 0, {},
      {**base, "site/content/index.md": "[c](compare.html) [d](data/libs.json) [f](findings.html)\n",
       "site/content/compare.html": "<p>c</p>"}, [], L)

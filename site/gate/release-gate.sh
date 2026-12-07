@@ -14,15 +14,21 @@
 # previous release's tree). The reviewed list of the paths dropped or changed: the tree's site/gate/public-tree-changes.tsv
 # (public) and LIST (default LAB/lab/held/public-tree-changes.tsv: the rows about held libraries' paths). Without
 # --previous that step fails: no release passes unseen.
+# The old chain's checks on the way to a publication, kept (the reviewer's ruling, 2026-12-07; the table:
+# ~/vl-scratch/review/old-checks-vs-gate.md): licence (site/gate/licence.py: the GPL-3.0-only files both ways; the
+# header list is held: --gpl-headers FILE, else read from --repo's held helper branch), site-links (site/check_links.py
+# on the built site), session-names (site/gate/session_names.py over the tree and the site), history (site/gate/
+# history.py: what pushing the branches publishes beyond the tree; --public REV, default d88de5b, what is public
+# already). A step whose input is missing fails.
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
 # Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
 set -u
 TREE=$(realpath "${1:?TREE}"); OUT=${2:?OUT}; shift 2
-LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY= SAME= PREV= CHANGES=
+LAB= REPO= COMMIT= HELD= LEDGERS=1 ONLY= SAME= PREV= CHANGES= GPL= PUBLIC=d88de5b
 while [ $# -gt 0 ]; do case $1 in
     --lab) LAB=$(realpath "$2"); shift 2;; --repo) REPO=$2; shift 2;; --commit) COMMIT=$2; shift 2;;
     --held-branches) HELD=$2; shift 2;; --contract-same-as) SAME=$2; shift 2;; --no-ledgers) LEDGERS=0; shift;;
-    --previous) PREV=$(realpath "$2"); shift 2;; --public-changes) CHANGES=$(realpath "$2"); shift 2;; --only) ONLY=",$2,"; shift 2;;
+    --previous) PREV=$(realpath "$2"); shift 2;; --gpl-headers) GPL=$(realpath "$2"); shift 2;; --public) PUBLIC=$2; shift 2;; --public-changes) CHANGES=$(realpath "$2"); shift 2;; --only) ONLY=",$2,"; shift 2;;
     *) echo "unknown option $1"; exit 2;; esac; done
 [ -n "$LAB" ] || { echo "--lab is needed (the lists of the output lock)"; exit 2; }
 # the output lock names a hit <DIR's name>/<path> and its allow rows are written for tree/... and site/...
@@ -129,6 +135,18 @@ public_tree() {   # the reviewer's rule (2026-12-07): nothing public disappears 
     [ -n "$PREV" ] || { echo "no --previous: the release tree was not compared with the previous public tree"; return 1; }
     python3 -I site/gate/public_tree.py "$PREV" "$TREE" site/gate/public-tree-changes.tsv \
         "${CHANGES:-$LAB/lab/held/public-tree-changes.tsv}"; }
+licence() {   # the header list is held (the held helper branch), never in a release
+    local h=$GPL
+    if [ -z "$h" ] && [ -n "$REPO" ]; then
+        h="$OUT/gpl-headers.txt"
+        git -C "$REPO" show "refs/heads/held+protobuf:libs/held+protobuf/-/files/kinds/protobuf/held/gpl-headers.txt" > "$h" \
+            || { echo "no --gpl-headers, and the held helper branch has no list"; return 2; }
+    fi
+    [ -n "$h" ] || { echo "no --gpl-headers and no --repo: the licence check cannot run"; return 2; }
+    python3 -I site/gate/licence.py "$TREE" "$h"; }
+branch_history() {
+    [ -n "$REPO" ] && [ -n "$HELD" ] || { echo "no --repo/--held-branches: the branches' history was not checked"; return 2; }
+    python3 -I site/gate/history.py "$REPO" "$LAB" "$HELD" --public "$PUBLIC" ${COMMIT:+--tip "$COMMIT"}; }
 mcp_tests() { local t; for t in mcp-server/tests/test_parity*.py mcp-server/tests/test_server*.py; do
     echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
 site_tests() { local t; for t in site/test_*.py; do echo "== $t"; python3 -I "$t" || { echo "FAILED: $t"; return 1; }; done; }
@@ -144,6 +162,10 @@ step prose-counts prose
 step public-tree public_tree
 step repo-links python3 -I site/gate/repo_links.py "$TREE"
 step page-build python3 -I site/build.py "$OUT/site"
+step site-links python3 -I site/check_links.py "$OUT/site" "$TREE"
+step licence licence
+step session-names python3 -I site/gate/session_names.py "$LAB/site/session-names.txt" "$TREE" "$OUT/site"
+step history branch_history
 step mcp-tests mcp_tests
 step site-tests site_tests
 step output-lock python3 -I "$LAB/lab/tools/output-lock.py" "$TREE" "$OUT/site"

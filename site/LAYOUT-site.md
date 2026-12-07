@@ -41,6 +41,11 @@
 - site/gate/repo_links.py (step repo-links): every link to a repository path (markdown, html, the public main's
   github links, the data's record paths) names a path of the release tree.
 
+- The old chain's checks on the way to a publication, kept as gate steps (the reviewer's ruling, 2026-12-07):
+  licence (site/gate/licence.py: the GPL-3.0-only files both ways, the held header list given to it), site-links
+  (site/check_links.py on the built site), session-names (site/gate/session_names.py), history (site/gate/history.py:
+  what pushing the branches publishes beyond the tree, gate 2's 2c, 2d and 2f at each release).
+
 ## Open
 - Contract results per unit: each released unit's lines of the stored run as a fragment on its library branch, so that
   site/data/contract.json can be rebuilt from public branches alone, without lab. Until then the run stays on lab and
