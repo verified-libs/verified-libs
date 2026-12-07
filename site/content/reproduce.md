@@ -52,24 +52,31 @@ record's ledger, `records/ledger/libs/<library>/<kind>/<unit>.tsv`: one line
 each time a check built the record again, with the image's checksum, the
 commit of the library's branch it was built at, the tools version and
 `MATCH` or `DIFFERS` ([change log](method.md#log-2026-12-XX-branches)). Before
-it builds, the script prints the ground it takes for each record:
+it builds, the script prints the ground it takes for each record, one of:
 
 ```
 <board>/<config>: ground: ledger: MATCH at <library commit> (tools-vX.Y)
 <board>/<config>: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib <library> at <commit> rebuilds it exactly
+<board>/<config>: ground: ledger: MATCH at <library commit> (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: <command>
 ```
 
 The first when the record's ledger line says `MATCH` at the tree's tools
-version (the `tools` line of the file `RELEASE` at the root of the tree); the
+version (the `tools` line of the file `RELEASE` at the root of the tree). The
 second when the library last passed its check on an older tools version and
 the proof of the tree's tools version (`lab/tools/model/proofs/<version>.tsv`,
-which built every record with those tools) says `MATCH` for it. With neither,
-the script stops for that record (`this tree is not known to rebuild it`) and
-names the library's commit to check it at. The bytes in flash, the address
-and the record's own pins decide, as before; the ledger only says which
-sources to take. Run the scripts from the top of a release tree, or of a
-library's branch with the record at its path under `libs/` (the script
-first joins the branch with its tools into a temporary tree).
+which built every record with those tools) says `MATCH` for it. The third
+when the library last passed its check on an older tools version and the
+tree's tools version has no such proof: the script still builds the record
+from the tree you have and compares it, and it prints the command that runs
+the library's own check at the library's commit (a worktree of that commit
+and `lab/tools/model/check-lib.sh`), which builds the record with the tools
+its ledger line names. With no ledger line saying `MATCH`, the script stops
+for that record (`this tree is not known to rebuild it`) and names the
+library's commit to check it at. The bytes in flash, the address and the
+record's own pins decide, as before; the ledger only says which sources to
+take. Run the scripts from the top of a release tree, or of a library's
+branch with the record at its path under `libs/` (the script first joins the
+branch with its tools into a temporary tree).
 
 **The stress tests' records and the records of version 1** are not built from
 a release tree: their sources are the frozen tree of the archive of version 1
