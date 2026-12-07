@@ -1,0 +1,1 @@
+000200	extern const crc_adapter adapter_zephyr_crc32_ieee, adapter_zephyr_crc16_itu_t, adapter_zephyr_crc8_ccitt;

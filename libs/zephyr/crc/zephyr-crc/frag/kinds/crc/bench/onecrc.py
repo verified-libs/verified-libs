@@ -1,0 +1,6 @@
+000970	    "adapter_zephyr.c",
+001110	    f"{LIBS}/zephyr/subsys/crc/crc32_sw.c",
+001120	    f"{LIBS}/zephyr/subsys/crc/crc16_sw.c",
+001130	    f"{LIBS}/zephyr/subsys/crc/crc8_sw.c",
+002800	        f"-I{KIND}/shims/zephyr",
+002810	        f"-I{LIBS}/zephyr/include",
