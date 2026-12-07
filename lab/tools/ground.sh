@@ -5,7 +5,8 @@
 #   ground_here                   in the loop over commits: when the tree names its tools (RELEASE, or TOOLS of a
 #                                 joined checkout), each record of $recs gets its ground printed, or stops with
 #                                 a line; $recs keeps the grounded ones. Returns 1 when the tree names no tools.
-#   ground_copy DIR               this tree's sources into DIR (what is committed at HEAD in a git clone)
+#   ground_copy DIR               this tree's sources into DIR (what is committed at HEAD in a git clone), without
+#                                 a release's libs/ (the libraries' own files; the scripts fetch the sources there)
 
 ground_enter() {
     local script=$1 f t x rc; shift
@@ -51,4 +52,7 @@ ground_copy() {
     else
         cp -a "$REPO/." "$1/"
     fi
+    # a release's libs/ holds the libraries' own files (unit.tsv, page/, ledger.tsv), never a build input; the verify
+    # scripts put the library sources at the tree's libs/
+    rm -rf "${1:?}/libs"
 }
