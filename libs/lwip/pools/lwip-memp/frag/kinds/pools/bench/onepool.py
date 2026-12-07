@@ -1,0 +1,7 @@
+000610	    "adapter_lwip.c",
+000700	    "shims/lwip/sys_arch.c": "adapter_lwip_port",
+000760	    f"{LIBS}/lwip/src/core/memp.c",
+002480	        f"-I{KIND}/shims/lwip",
+002490	        f"-I{LIBS}/lwip/src/include",
+002830	        ["arm-none-eabi-gcc"] + cflags + ["-c", f"{KIND}/shims/lwip/sys_arch.c", "-o", f"{o}/adapter_lwip_port.o"],
+002890	        f"{o}/adapter_lwip_port.o",
