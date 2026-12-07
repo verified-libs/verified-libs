@@ -5,6 +5,7 @@ generators import it, so the rules exist once; the reviewer's ruling on the site
 A wrong fragment is found in the library's own check, so one library cannot stop the release for the others.
 Checked per unit directory (libs/<lib>/<kind>/<unit>), on its page/ fragments only:
   - every fragment is vl-page-frag/1 of a known file, with 6-digit positions and no key twice;
+  - (a unit whose unit.tsv comparison is "-", held and in no release: the form above only)
   - a ring-buffer unit shown on the comparison (unit.json comparison "shown") has, for each of its configurations
     that has a libs-meta entry, a capabilities entry with the six readings, each value one of CAP_VALUES;
   - libs-meta two_cores.docs is stated | restricted | not stated, and a configuration that runs in two-core mode
@@ -64,8 +65,12 @@ def check_unit(d, multicore=frozenset(), known_rows=frozenset()):
     if os.path.exists(ut):
         f = next(l.rstrip("\n").split("\t") for l in open(ut, encoding="utf-8") if l.strip() and not l.startswith("#"))
         unit = {"unit": f[0], "configurations": [c.strip() for c in f[3].split(";") if c.strip() and c.strip() != "-"],
-                "comparison": "off" if f[4] == "off-comparison" else "shown"}
+                "comparison": {"off-comparison": "off", "-": "-"}.get(f[4], "shown")}
     meta, caps = frags.get("meta.json", {}), frags.get("capabilities.json", {})
+    if unit.get("comparison") == "-":
+        # a unit with no display fact (held: comparison "-" in its unit.tsv) is in no release; only the fragments' form
+        # is checked here, the rules below when its unit.tsv says shown or off-comparison
+        return errors, notes
     rows = set(unit.get("configurations", [])) | set(meta) | set(known_rows)
     # a mode of a row (meta mp speed_from, two_cores_form speed_from) is timed as the row's mode, not a row itself
     modes = {v for m in meta.values() if isinstance(m, dict) for v in

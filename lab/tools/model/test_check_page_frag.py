@@ -9,12 +9,15 @@ SRC = glob.glob("libs/*/rb/lwrb")[0]
 NAME = "lwrb (C)"
 
 
-def case(label, change, want, multicore=frozenset()):
+def case(label, change, want, multicore=frozenset(), comparison=None):
     with tempfile.TemporaryDirectory() as t:
         d = os.path.join(t, "u")
         shutil.copytree(SRC, d)
         if change:
             change(os.path.join(d, "page"))
+        if comparison:   # the split's unit.tsv beside page/, with this display fact
+            open(os.path.join(d, "unit.tsv"), "w", encoding="utf-8").write(
+                f"rb/lwrb\trb\thttps://github.com/MaJerle/lwrb\t{NAME}\t{comparison}\n")
         errors, _ = check_unit(d, multicore)
         ok = (not errors) if want is None else any(want in e for e in errors)
         print(("ok  " if ok else "FAIL") + f" {label}: {errors[:2] if errors else 'no error'}")
@@ -62,6 +65,13 @@ results = [
     case("no capabilities entry", edit("capabilities.json", lambda f: f.update(entries=[])),
          "no capabilities entry"),
     case("not a page fragment", edit("meta.json", lambda f: f.update(schema="x")), "not a page fragment"),
+    case("unit.tsv shown, no capabilities entry", edit("capabilities.json", lambda f: f.update(entries=[])),
+         "no capabilities entry", comparison="shown"),
+    case("unit.tsv held (\"-\"), no capabilities entry, two-core without a class",
+         lambda pg: (edit("capabilities.json", lambda f: f.update(entries=[]))(pg),
+                     edit("meta.json", lambda f: meta(f).pop("two_cores"))(pg)), None, multicore={NAME}, comparison="-"),
+    case("unit.tsv held (\"-\"), a key twice", edit("meta.json", lambda f: f["entries"].append(list(f["entries"][0]))),
+         "a key twice", comparison="-"),
 ]
 print(f"{sum(results)} of {len(results)} cases as expected")
 sys.exit(0 if all(results) else 1)
