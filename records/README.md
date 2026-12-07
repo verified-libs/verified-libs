@@ -4,10 +4,12 @@ The JSON records behind the [comparison page](../site/content/compare.html),
 copied from the lab host by [`site/collect_records.py`](../site/collect_records.py).
 How to check them: [Reproduce our results](../site/content/reproduce.md).
 
-The ledger (`lab/tools/image-ledger.py`) says for each record of an earlier commit whether this tree still builds its
-images byte for byte (`match`). Its entries are in [`ledger/`](ledger/), one file per library and kind of record
-(`ledger/<kind>/<library>.json`, and `ledger/shared.json` for our own rows, the controls and records of more than one
-library); [`ledger/units.tsv`](ledger/units.tsv) names the file of each record by its kind and its file name.
+Each record's ledger line says whether this tree still builds its images byte for byte:
+`ledger/libs/<library>/<kind>/<unit>.tsv`, one line per check (the record, the commit it was measured with, the
+library's commit that rebuilds it identically, the tools version, MATCH, whether the ELF file is the same, the wall time,
+the date), written each time a library takes a new tools version. The verify scripts print it as the record's ground
+(`lab/tools/ground.py`). The export's earlier ledger (`lab/tools/image-ledger.py`: `ledger/<kind>/<library>.json`,
+`ledger/shared.json`, [`ledger/units.tsv`](ledger/units.tsv)) is kept as it was, from the archive branch `archive/v1`.
 
 - `bench-v2/<board>/`: the speed benchmark the pages show (version 2): one
   record per configuration, holding its eight images (one per placement)
@@ -106,7 +108,8 @@ series, six boards, two passes each, and of method version 3 on two boards:
 Every record was rebuilt byte for byte from its commit. The records of
 `4032f80` have this tree's CRC test sources; those of `6301058`, `04a2197`
 and `40f1958` also rebuild from this tree's sources, and
-the ledger ([`ledger/crc/`](ledger/crc/)) says so (`lab/tools/image-ledger.py`). Fields:
+the export's ledger said so ([`ledger/crc/`](ledger/crc/), kept from `archive/v1`), and each record's ledger line
+says so now (`ledger/libs/<library>/crc/`). Fields:
 
 | Field | What it holds |
 |---|---|
@@ -143,8 +146,9 @@ and `baseline_errors` (calls whose result was not the reference's), and
 `count` of the 256 calls, in cycles, for the configuration and for the
 reference of its CRC in the same image.
 
-A CRC record has test sources of its own (`CRC_TEST_SOURCES` in
-[`lab/tools/public-export.py`](../lab/tools/public-export.py)); a change in
-`kinds/crc` does not touch the ring-buffer records, a change elsewhere
-under `firmware/` does not touch the CRC records, and a change under
-`firmware/common` counts for both.
+Until 2026-12 a CRC record had test sources of its own in the export
+(`CRC_TEST_SOURCES` in `lab/tools/public-export.py`, kept on `archive/v1`):
+a change in `kinds/crc` did not touch the ring-buffer records, a change
+elsewhere under `firmware/` did not touch the CRC records, and a change
+under `firmware/common` counted for both. In a release each record stands
+on its own ledger line.
