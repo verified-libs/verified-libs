@@ -13,8 +13,9 @@ default is the full run, up to two interrupts per call).
 Only a complete run is accepted (its "exit 0" line: every verdict as
 expected, controls and mutants failed). site/gen_libdata.py reads the JSON
 and keys it by the configuration names of the records; the page shows only
-the configurations it shows anyway. Configurations named in
-site/data/hold.txt are left out of the JSON.
+the configurations it shows anyway. Only the released units' configurations
+enter the JSON (an allow list: site/data/row-library.json and contract-as.json, less
+site/data/off-comparison.json).
 --stored reads the run site/data/contract.json is made from, kept in the tree (STORED below: its path under
 verify/contract, its checksum, commit, date and kind of run; it names held configurations, so it is not exported);
 --check then exits 1 if site/data/contract.json is not what it gives. A new run is stored the same way and STORED
@@ -72,15 +73,22 @@ def main():
     commit = opts.get("--commit") or subprocess.check_output(
         ["git", "-C", ROOT, "log", "-1", "--format=%h", "--", "verify/contract"], text=True).strip()
     date = opts.get("--date") or datetime.date.fromtimestamp(os.path.getmtime(src)).isoformat()
-    # configurations held back from the page (site/data/hold.txt, record names
-    # with the language suffix) never enter the file
-    hf = os.path.join(ROOT, "site/data/hold.txt")
-    hold = {re.sub(r" \((C\+\+|C|Rust)\)$", "", l.strip()) for l in open(hf)
-            if l.strip() and not l.startswith("#")} if os.path.exists(hf) else set()
+    # The allow list (the reviewer's ruling, 2026-12-07): only the configurations of the released ring-buffer units
+    # enter the file: a run's name is a released configuration's record name, with or without its language suffix,
+    # or a name of site/data/contract-as.json (both joined from the released units by site/gate/join_pages.py). Any
+    # other name (a held configuration in a run made before its hold) never enters it; no list of held names is read.
+    rl = os.path.join(ROOT, "site/data/row-library.json")
+    ca = os.path.join(ROOT, "site/data/contract-as.json")
+    rb = list(json.load(open(rl, encoding="utf-8")).get("rb", {})) if os.path.exists(rl) else []
+    oc = os.path.join(ROOT, "site/data/off-comparison.json")   # a unit off the comparison page: not in its data
+    off = set(json.load(open(oc, encoding="utf-8"))) if os.path.exists(oc) else set()
+    rb = [n for n in rb if n not in off]
+    allowed = ({n for n in rb} | {re.sub(r" \((C\+\+|C|Rust)\)$", "", n) for n in rb}
+               | (set(json.load(open(ca, encoding="utf-8"))) if os.path.exists(ca) else set()))
     configs = {}
     for line in text.splitlines():
         m = LINE.match(line)
-        if m and not m["name"].startswith(("control:", "mutant:")) and m["name"] not in hold:
+        if m and not m["name"].startswith(("control:", "mutant:")) and m["name"] in allowed:
             configs[m["name"]] = {"verdict": m["v"].lower(), "trials": int(m["trials"])}
     out = {"commit": commit, "date": date, "source": os.path.basename(src),
            "interrupts_per_call": 1 if single else 2, "configs": configs,
