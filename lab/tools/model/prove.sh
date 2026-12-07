@@ -39,7 +39,15 @@ for series in "$@"; do
     for g in $(for r in $recs; do dirname "$(dirname "$r")"; done | sort -u); do
         mine=$(for r in $recs; do [ "$(dirname "$(dirname "$r")")" = "$g" ] && echo "$r"; done)
         log="$W/verify-${g//\//_}.log"
-        VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
+        case $series in   # the libraries' copies a series' script may take, as check-lib.sh gives them
+            crc) from=${VL_CRC_LIBS_FROM:-$HOME/vl-next/kind-crc} ;;
+            pools|pools-isr) from=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} ;;
+            timers|timers-isr) from=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs} ;;
+            protobuf) from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs} ;;
+            *) from=${VL_LIBS_FROM:-} ;;
+        esac
+        [ -d "$from" ] || from=""
+        VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
         for r in $mine; do
             name="$(basename "$(dirname "$r")")/$(basename "$r" .json)"
             line=$(grep -m1 -E "^(\S*/)?$name: (MATCH|DIFFERS)" "$log" || true)
