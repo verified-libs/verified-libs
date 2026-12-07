@@ -52,6 +52,16 @@
 000620	    ("adapter_ref_primask", "c"),
 000640	]
 000650	SLOT = 16 * 1024
+000650-tools-01	
+000650-tools-02	
+000650-tools-03	def slots():
+000650-tools-04	    """The fixed slots (tools-v1.2; slots.txt): (adapter, board, bundle) -> the base of its image."""
+000650-tools-05	    t = {}
+000650-tools-06	    for line in open(os.path.join(HERE, "slots.txt")):
+000650-tools-07	        f = line.split()
+000650-tools-08	        if f and not line.startswith("#"):
+000650-tools-09	            t[(f[0], f[1], int(f[2]))] = int(f[3], 16)
+000650-tools-10	    return t
 000660	# numbers of their own: the first series' bundles are 12 to 204
 000670	BUNDLES = {300: CONFIGS, 301: CONFIGS_301}
 000680	OUT = {300: "v1", 301: "b301"}
@@ -103,9 +113,12 @@
 001170	            variant[a] = f"{work}/{a}_{os.path.basename(src).rsplit('.', 1)[0]}.o"
 001180	            sh(["arm-none-eabi-g++"] + cxxflags + ["-w"] + defs + ["-c", f"{op.LIBS}/{src}", "-o", variant[a]])
 001190	    jobs, sel = [], set()
-001200	    base = board.fbase + op.BOOT_LEN
+001200	    table = slots()
 001210	    for a, kind in configs_of(board, bundle):
 001220	        sym = VARIANTS[a][0] if a in VARIANTS else a
+001220-tools-01	        if (a, bname, bundle) not in table:
+001220-tools-02	            sys.exit(f"{a}: no slot on {bname} in bundle {bundle} (slots.txt)")
+001220-tools-03	        base = table[(a, bname, bundle)]
 001230	        if base + SLOT > board.fbase + board.flen:
 001240	            sys.exit(f"{bname}: the images do not fit in flash")
 001250	        d = f"{out}/img/{a}"
@@ -145,7 +158,6 @@
 001590	        jobs.append({"adapter": a, "kind": kind, "name": a, "place": 0, "base": base, "slot_bytes": SLOT, "elf": elf,
 001600	                     "bytes": len(img), "sha256": op.ob.sha256(open(elf, "rb").read()), "image_sha256": op.ob.sha256(img),
 001610	                     "class": decode.CLASS[a]})
-001620	        base += SLOT
 001630	    if len(sel) != 1 or None in sel:
 001640	        sys.exit(f"{bname}: the selection words are not at one place in every image ({sel})")
 001650	    info = {"select_addr": sel.pop(), "fixed_bytes": 0, "fixed_sha256": op.ob.sha256(b"")}
