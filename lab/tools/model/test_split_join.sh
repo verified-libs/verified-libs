@@ -37,4 +37,18 @@ python3 -I -B $H/split.py $W/src $W/own3.tsv $W/out3 >/dev/null 2>&1 && bad "lin
 mkdir -p $W/arch/a && printf 'frozen\n' > $W/arch/a/old.txt && printf 'x\n' > $W/arch/README && printf 'a/old.txt\n' > $W/arch/ARCHIVE-OWNS
 python3 -I -B $H/join.py $W/arj $W/out/tools $W/arch >/dev/null && [ -e $W/arj/a/old.txt ] && [ "$(cat $W/arj/README)" = "tools only" ] \
   && ok "an archive gives only the paths it owns" || bad "archive"
+mkdir -p $W/out/lib/x/libs/x/k/x/page && printf 'u\n' > $W/out/lib/x/libs/x/k/x/unit.tsv && printf '{}\n' > $W/out/lib/x/libs/x/k/x/page/meta.json
+python3 -I -B $H/join.py $W/own $W/out/tools $W/out/lib/x >/dev/null && [ ! -e $W/own/libs ] \
+  && ok "a library's own files (unit.tsv, page/) are not tree files: no libs/ in the joined tree" || bad "libs/ in the joined tree"
+mkdir -p $W/out/lib/x/libs/x/k/x/files/libs/z && printf 'bad\n' > $W/out/lib/x/libs/x/k/x/files/libs/z/f
+python3 -I -B $H/join.py $W/own2 $W/out/tools $W/out/lib/x >/dev/null 2>&1 && bad "a tree path under libs/ taken" || ok "a tree path under libs/ refused"
+# an owner move under way: an identical line once in tools and once in one library is taken once and printed; the same
+# identical line in two libraries, or a different line, stays an error
+rm -rf $W/mv && mkdir -p $W/mv && cp -a $W/out/tools $W/out/lib $W/mv/ && rm -rf $W/mv/lib/x/libs/x/k/x/files/libs
+grep -P '^000020\t' $W/mv/lib/x/libs/x/k/x/frag/a/Makefile >> $W/mv/tools/a/Makefile.tools
+sort -o $W/mv/tools/a/Makefile.tools $W/mv/tools/a/Makefile.tools
+python3 -I -B $H/join.py $W/mv1 $W/mv/tools $W/mv/lib/x > $W/mv1.log && grep -q 'duplicate, identical' $W/mv1.log \
+  && [ "$(grep -c 'LIB_X += x.o' $W/mv1/a/Makefile)" = 1 ] && ok "an identical line in tools and one library: once, printed" || bad "identical duplicate"
+grep -P '^000020\t' $W/mv/lib/x/libs/x/k/x/frag/a/Makefile > $W/mv/lib/y/libs/y/common/frag/a/Makefile
+python3 -I -B $H/join.py $W/mv2 $W/out/tools $W/mv/lib/x $W/mv/lib/y >/dev/null 2>&1 && bad "identical line in two libraries taken" || ok "an identical line in two libraries refused"
 exit $fail
