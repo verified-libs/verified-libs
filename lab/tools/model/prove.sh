@@ -6,7 +6,8 @@
 # record. Ownership is proven with it (LAYOUT.md): linescan.py on the parts (no line of one owner names another's file,
 # pin or generated code) and readinv.py on the kept builds (no image reads another library's file); the proof fails when
 # either finds one; and refscan.py on every tools script (no script names a file that no released branch holds,
-# unless it is on the reviewed list lab/tools/model/refscan-allow.tsv). A record of a branch that the list PUSHABLE (lab: lab/model/pushable.txt, one branch per line) does not name
+# unless it is on the reviewed list lab/tools/model/refscan-allow.tsv); and hostside.py: every host-side file
+# (host-side.txt) changed since the previous tag has a reviewed row in proofs/TAG-host-side.tsv, else no tag. A record of a branch that the list PUSHABLE (lab: lab/model/pushable.txt, one branch per line) does not name
 # goes to PRIVATE_OUT instead (lab), so that a public proof names no held unit. Exit 0 when every record is MATCH; the
 # tag is then set on TOOLS_REF's commit with that file.
 # Environment: WORK (default a new directory under ${TMPDIR:-/tmp}), VL_LIB_MIRROR and the verify scripts' own.
@@ -81,6 +82,13 @@ sort -u "$W/private-files.txt" | comm -23 "$W/tree-paths.txt" - > "$W/released.t
 python3 -I -B "$W/parts/tools/lab/tools/model/refscan.py" "$W/parts/tools" "$W/released.txt" "$W/unreleased.txt" \
     "$W/parts/tools/lab/tools/model/refscan-allow.tsv" > "$W/refscan.txt" 2>&1 || worst=1
 echo "# ownership: $(tail -n 1 "$W/linescan.txt"); $(tail -n 1 "$W/readinv.txt"); $(tail -n 1 "$W/refscan.txt")" >> "$out"
+# the host side (host-side.txt: runner, decoders, record writers and checks): every file of it changed since the
+# previous tag (VL_HOSTSIDE_BASE_TREE: since a whole tree instead, once) must have a row in proofs/TAG-host-side.tsv
+if [ -n "${VL_HOSTSIDE_BASE_TREE:-}" ]; then hargs=(--trees "$VL_HOSTSIDE_BASE_TREE" "$W/tree"); hsince=${VL_HOSTSIDE_BASE_NAME:-a tree}
+else hsince=$(basename "$prev" .tsv); hargs=(--git "$repo" "$hsince" "$ref"); fi
+python3 -I -B "$W/parts/tools/lab/tools/model/hostside.py" "$W/parts/tools/lab/tools/model/host-side.txt" \
+    "$W/parts/tools/lab/tools/model/proofs/$tag-host-side.tsv" "${hargs[@]}" > "$W/hostside.txt" 2>&1 || worst=1
+{ grep '^host side: ' "$W/hostside.txt" | sed 's/^/# /'; echo "# $(tail -n 1 "$W/hostside.txt" | sed "s| since [^,]*,| since $hsince,|")"; } >> "$out"
 [ "${PROVE_KEEP:-0}" = 1 ] || for k in $kept; do rm -rf "${k:?}"; done
 n=$(cat "$out" "$priv" | grep -vc '^#'); m=$(cat "$out" "$priv" | grep -c $'\tMATCH\t')
 sed -i "2s|\$| ; wall $((SECONDS - t0)) s|" "$out"
