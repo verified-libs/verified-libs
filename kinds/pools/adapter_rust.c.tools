@@ -27,4 +27,6 @@
 000270	    pool_adapter sym = { label, pfx##_c_init, pfx##_c_alloc, pfx##_c_free, pfx##_c_region, 1, 0, 0 };
 000280	
 000290	#if !defined(__arm__) || (__ARM_ARCH >= 7)
+000300	RUST_ADAPTER(adapter_heapless, vl_heapless, "heapless pool, BoxPool (Rust)")
 000310	#endif
+000320	RUST_ADAPTER(adapter_atomic_pool, vl_atomic_pool, "atomic-pool (Rust)")
