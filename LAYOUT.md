@@ -48,7 +48,8 @@
   helper grow from tools-v1.0 too and stay private. `lab` may keep private ancestry and is never merged into a
   pushable branch.
 - Commit messages on pushable branches carry no held words and no private hashes, except the "measured with" fact
-  in the ledger lines.
+  in the ledger lines, and bbfebf3, the model's base (the one named exception; the gate's history step and gate 2d
+  allow exactly that hash).
 - The one limit: for the records that exist today, public git shows their path only from the split on; "measured
   with" stays a private commit.
 
