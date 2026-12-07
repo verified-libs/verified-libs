@@ -1,0 +1,5 @@
+000500	    ("adapter_c_allocator", "c"),
+000630	    ("adapter_c_allocator_lock", "c"),
+000790	    "adapter_c_allocator_lock": ("adapter_c_allocator", "c-allocator/src/LockGuard.cpp",
+000800	                                         ["-UALLOC_LOCK_NONE", "-DALLOC_LOCK_CMSIS_RTOS2", "-D__PROGRAM_START=_start"],
+000810	                                         "lib_LockGuard.o"),
