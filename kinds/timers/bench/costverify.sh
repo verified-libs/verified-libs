@@ -14,7 +14,9 @@
 # name, with the libraries at the pins of kinds/timers/libs.lock (fetched, or copied from VL_TIMERS_LIBS_FROM and
 # checked out again; a library with changed files is refused). Then:
 #   - a cycle record: each of its images (placement, address, flash bytes: image_sha256 decides), the fixed part,
-#     the boot stub, the toolchain and the libraries' pins must be the rebuilt ones; the ELF file (fw_sha256) is
+#     the boot stub and the toolchain must be the rebuilt ones, and every pin this tree builds with must be one of
+#     the record's (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh; the record's other pins are
+#     reported, not deciding); the ELF file (fw_sha256) is
 #     reported if it differs (debug information can change without a changed byte in flash);
 #   - a sizes record: every configuration's images and numbers (bytes, the counted sections, what was counted
 #     apart), the reference's, the null image, the fixed part, the toolchain and the pins must be the rebuilt ones.
@@ -101,8 +103,13 @@ mans = [json.load(open(m)) for m in sorted(glob.glob(os.path.join(built, "bundle
 bad, note = [], ""
 if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
-if bj["libs_pinned"] != rec["libs_pinned"]:
-    bad.append("the libraries' pins are not the record's")
+# the pins (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh): every pin this tree built with must be one
+# of the record's, same commit; the record's other pins (other libraries of its bundle) are reported, not deciding
+have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
+if have - want:
+    bad.append(f"pins of this tree that are not the record's: {', '.join(sorted(have - want)[:4])}")
+elif want - have:
+    note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
 if s["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes",
@@ -125,7 +132,7 @@ if rec["schema"] == "timers-sizes/1":
         if key(c["images"]) != key(row["images"]):
             bad.append(f"{a}: its images' flash bytes or addresses differ")
         elif [i["sha256"] for i in c["images"]] != [i["sha256"] for i in row["images"]]:
-            note = "; ELF files differ (flash bytes the same)"
+            note += "" if "ELF" in note else "; ELF files differ (flash bytes the same)"
         if (any(c[k] != row[k] for k in NUM) or c["sections"] != row["sections"]
                 or c.get("apart_not_linked", []) != row["apart_not_linked"]):
             bad.append(f"{a}: its sizes differ")
@@ -145,7 +152,7 @@ else:
             bad.append(f"placement {im['place']}: flash bytes differ (record {im['image_sha256'][:16]}, "
                        f"rebuilt {r['image_sha256'][:16]})")
         elif r["sha256"] != im.get("fw_sha256"):
-            note = "; ELF file differs (flash bytes the same)"
+            note += "" if "ELF" in note else "; ELF file differs (flash bytes the same)"
     c = s["configurations"].get(rec["adapter"])
     if c is None or any(c[k] != rec["sizes"][k] for k in NUM):
         bad.append("the sizes copied into the record are not the rebuilt ones")
