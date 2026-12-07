@@ -16,13 +16,17 @@ mkdir -p "$W/lib"; git -C "$repo" archive "$br" libs | tar -x -C "$W/lib"
 mktree() { python3 -I -B "$T/lab/tools/model/join.py" "$1" "$T" "$W/lib" >/dev/null || exit 2; rm -rf "$1/.git"; }
 mktree "$W/tree"
 declare -A S=( [pools-isr]=kinds/pools-isr/bench/isrverify.sh [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh )
+# the libraries' copies a verify script may take (as lab/tools/image-ledger.py gives them): per kind
+declare -A FROM=( [pools-isr]=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} [timers-isr]=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs}
+  [timers]=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs} )
 declare -A LOCK=( [pools-isr]=kinds/pools/libs.lock [timers-isr]=kinds/timers/libs.lock [timers]=kinds/timers/libs.lock )
 for series in pools-isr timers-isr timers; do
     rec=$(cd "$W/tree" && find "records/$series" -path "*/$board/*.json" ! -path '*/held/*' | head -n 1)
     [ -n "$rec" ] || { bad "$series: no record of $br on $board"; continue; }
     d=$(dirname "$rec"); mod="$d/zz_$(basename "$rec")"
     python3 -I -c "import json,sys; r=json.load(open(sys.argv[1])); r['image_sha256']='0'*64; json.dump(r,open(sys.argv[2],'w'))" "$W/tree/$rec" "$W/tree/$mod"
-    out=$(cd "$W/tree" && VL_TREE=1 VL_REPO="$W/tree" bash "${S[$series]}" "$rec" "$mod" 2>&1)
+    lf=${FROM[$series]}; [ -d "$lf" ] || lf=""
+    out=$(cd "$W/tree" && VL_LIBS_FROM=$lf VL_TIMERS_LIBS_FROM=$lf VL_TREE=1 VL_REPO="$W/tree" bash "${S[$series]}" "$rec" "$mod" 2>&1)
     name="$(basename "$d")/$(basename "$rec" .json)"
     line=$(grep -m1 -E "(^|/)$name: " <<<"$out")
     case $series in
@@ -37,7 +41,7 @@ for series in pools-isr timers-isr timers; do
     own=$(cd "$W/lib" && find libs -path "*/frag/${LOCK[$series]}" -exec cut -f2- {} \; | awk '{print $1}' | head -n 1)
     [ -n "$own" ] || { bad "$series case 3: no own pin line"; continue; }
     grep -v -E "^$own[[:space:]]" "$W/tree/${LOCK[$series]}" > "$W/tree3/${LOCK[$series]}"
-    out3=$(cd "$W/tree3" && VL_TREE=1 VL_REPO="$W/tree3" bash "${S[$series]}" "$rec" 2>&1)
+    out3=$(cd "$W/tree3" && VL_LIBS_FROM=$lf VL_TIMERS_LIBS_FROM=$lf VL_TREE=1 VL_REPO="$W/tree3" bash "${S[$series]}" "$rec" 2>&1)
     grep -q -E "(^|/)$name: MATCH" <<<"$out3" && bad "$series case 3: MATCH without its own pin" || ok "$series: own pin $own gone, no MATCH"
 done
 [ "$fail" = 0 ] && rm -rf "${W:?}"
