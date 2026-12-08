@@ -65,6 +65,10 @@
   this host; --go release-N --public URL only on the owner's word.
 
 ## Open
+- The held-branch list the gate and publish.sh take (--held-branches, --held) is made today by the run script as every
+  local branch not in lab/model/pushable.txt; a local work branch under refs/heads (night/<lib>, 2026-12-08) then counts
+  as held and fails parents and history. It should be the lab's holds list itself (the held units' branches), not
+  "every local branch not pushable" (the reviewer, 2026-12-08); until then work branches stay outside refs/heads.
 - Contract results per unit: each released unit's lines of the stored run as a fragment on its library branch, so that
   site/data/contract.json can be rebuilt from public branches alone, without lab. Until then the run stays on lab and
   contract-run.tsv names it.
