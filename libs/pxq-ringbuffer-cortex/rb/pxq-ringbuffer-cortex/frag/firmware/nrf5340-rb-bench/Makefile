@@ -9,3 +9,6 @@
 002740	OWN_OBJS += build/own_pxq_xcore.o
 002780	build/own_pxq_xcore.o: adapters_own/adapter_pxq_crosscore.cpp bench.h | build
 002790		$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
+002750-pxq-ringbuffer-cortex-01	OWN_OBJS += build/own_pxq_xcore_mp.o
+002810-pxq-ringbuffer-cortex-01	build/own_pxq_xcore_mp.o: adapters_own/adapter_pxq_crosscore_mp.cpp bench.h | build
+002810-pxq-ringbuffer-cortex-02		$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
