@@ -1,0 +1,71 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000270",
+   "FreeRTOS stream buffer (C)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "an SMP kernel",
+     "where": "include/stream_buffer.h:31-32, :41-47",
+     "quote": "“particularly suited for interrupt to task and core to core communication” (:31-32)"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "each write or read inside a critical section, block time 0",
+     "where": "include/stream_buffer.h:41-47"
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "include/stream_buffer.h:501-545"
+    },
+    "blocking": {
+     "value": "this configuration",
+     "where": "include/stream_buffer.h:540-545",
+     "text": "xTicksToWait: the task waits in the Blocked state for space or data"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "include/stream_buffer.h:28-31, :507",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "no",
+     "where": "include/stream_buffer.h:507",
+     "text": "“The bytes are copied into the stream buffer”"
+    },
+    "library": "FreeRTOS stream buffer",
+    "also_offers": [
+     {
+      "what": "blocking send and receive with a timeout",
+      "kind": "blocking or async",
+      "where": "include/stream_buffer.h:194-206",
+      "tested": "none"
+     },
+     {
+      "what": "message buffers",
+      "kind": "other class",
+      "where": "include/message_buffer.h",
+      "tested": "none"
+     },
+     {
+      "what": "batching buffers",
+      "kind": "other class",
+      "where": "include/stream_buffer.h:278-288",
+      "tested": "none"
+     },
+     {
+      "what": "send- and receive-completed callbacks",
+      "kind": "other calls",
+      "where": "include/stream_buffer.h:123-129",
+      "tested": "none"
+     }
+    ]
+   }
+  ]
+ ]
+}

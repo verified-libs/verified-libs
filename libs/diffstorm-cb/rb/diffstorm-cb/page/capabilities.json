@@ -1,0 +1,70 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000160",
+   "diffstorm cb (C)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:202-206"
+    },
+    "several": {
+     "value": "no",
+     "where": "API_REFERENCE.md:756-760"
+    },
+    "overwrite": {
+     "value": "this configuration",
+     "where": "README.md:34, :216; src/cb.h:29",
+     "text": "cb_set_overwrite",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "this configuration",
+     "where": "API_REFERENCE.md:423-438; src/cb.h:31-32, :176-179",
+     "text": "cb_insert_timeout and cb_remove_timeout wait up to a timeout"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "src/cb.h:15, :73-76",
+     "text": "CB_ITEM_TYPE",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "src/cb.h:19-31",
+     "text": "its calls copy items in and out"
+    },
+    "library": "diffstorm cb",
+    "also_offers": [
+     {
+      "what": "overwrite mode (cb_set_overwrite)",
+      "kind": "overwrite",
+      "where": "README.md:34, :216",
+      "tested": "wrap check"
+     },
+     {
+      "what": "CB_USE_MEMORY_BARRIERS 0 (single-core systems)",
+      "kind": "cost option",
+      "where": "API_REFERENCE.md:710-714, :774",
+      "tested": "none"
+     },
+     {
+      "what": "a C99 build (no C11 atomics)",
+      "kind": "cost option",
+      "where": "src/cb.h:56-62",
+      "tested": "wrap check"
+     },
+     {
+      "what": "CB_ITEM_TYPE (element types beyond bytes)",
+      "kind": "element types",
+      "where": "src/cb.h:73-76",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}

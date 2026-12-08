@@ -1,0 +1,37 @@
+--- main.c
++++ main_xcore.c
+@@ -1,3 +1,8 @@
++/* The two-core copy of main.c (2026-12-03, the reviewer's ruling): main.c as of 3fd09d8 (its bytes on main since;
++ * blob 6e4a64376a48), with the additions for library 41, pxq's two-core form on the RP2350 (LIB_XCORE), that were
++ * in main.c itself at e093749 (without its #line directives, which kept main.c's other images unchanged). Only
++ * library 41's image is built from it (Makefile_xcore, ONLY=41); every other image, also in the two-core bundle,
++ * from main.c. Its difference from main.c is kept in xcore-diffs/ and checked by test_xcore.sh. */
+ /*
+  * nrf5340-rb-stress: ISR <-> main loop stress test of SPSC ring buffers on
+  * one Cortex-M33 core (the nRF5340 application core), i.e. exactly the use
+@@ -136,6 +141,16 @@
+ #define PHASE_LEN 4096u
+ #ifdef WITH_NORDIC   /* NORDIC=1, nRF5340 only: Nordic's nrf_ringbuf as library 40 */
+ #define NLIBS 41u
++#elif defined(ONLY_LIB) && defined(BOARD_HAS_CORE1)
++#if ONLY_LIB == 41u
++/* pxq's two-core form (Topology::CrossCore, adapter_pxq_xcore.cpp) as library 41, the RP2350 only (2026-12-02),
++ * in its own image only (built from this file; the other images from main.c, so none of them changes: the same-image
++ * rule); run_xcore.sh XCORE=1 reads this image's longer block. Library 40 (Nordic's) is not in it. */
++#define LIB_XCORE 1
++#define NLIBS 42u
++#else
++#define NLIBS 40u
++#endif
+ #else
+ #define NLIBS 40u
+ #endif
+@@ -203,6 +218,8 @@
+ #ifdef WITH_NORDIC
+ extern const rb_adapter adapter_nrf_ringbuf;
+ #define LIB_TABLE_NORDIC(X) X(adapter_nrf_ringbuf)
++#elif defined(LIB_XCORE)   /* the RP2350's image of library 41 (above): library 40 absent (null), 41 pxq CrossCore */
++#define LIB_TABLE_NORDIC(X) X(adapter_no_library_40) X(adapter_pxq_xcore)
+ #else
+ #define LIB_TABLE_NORDIC(X)
+ #endif
