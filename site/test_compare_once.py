@@ -11,7 +11,9 @@ etl::mutex as the modes' means (fold) and as the stress cell's reason, and its s
 Usage: python3 -I site/test_compare_once.py   exit 1 on a fact twice in a row; 0 with a note when the tree has no
 site/data/libs.json (the release gate runs it after the generators)
 The Pico 2 two-cores cell (the owner, 2026-12-08): the value first, each visible line at most 45 characters, no plain
-"no"; records, quotes and long readings in the cell's "more" (two_cores() mirrors compare.js's twoCoresCell)."""
+"no"; records, quotes and long readings in the cell's "more" (two_cores() mirrors compare.js's twoCoresCell). In a
+producer/consumer view (the reviewer, 2026-12-09) its first line is "<mode>: not measured on two cores", the sub line what
+the row's count is of ("SPSC: ..."), both at most 45 characters (two_cores_mode())."""
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,6 +72,23 @@ def two_cores(l):
     return ["its documentation: one core" if r.get("value") == "no" else "not in its documentation"], []
 
 
+def two_cores_mode(l, mode):
+    """The two-cores cell's visible lines in a producer/consumer view (compare.js twoCoresModeCell, the reviewer,
+    2026-12-09): the mode not measured on two cores, then what the row's count or reading is of, SPSC."""
+    sm = (l.get("smp") or {}).get("pico2")
+    r = (l.get("capabilities") or {}).get("two_cores") or {}
+    obs = "observed: " + runs(sm) if sm and l.get("two_cores_docs") else None
+    if l.get("two_cores_documented"):
+        t = runs(sm) if sm else None
+    elif r.get("value") == "another configuration":
+        t = "see " + re.sub(r"^.*::", "", re.sub(r"<.*$", "", r["config"])) if r.get("row") else obs or r["config"] + ": not measured"
+    elif not sm:
+        t = None
+    else:
+        t = obs if l.get("two_cores_docs") else "its documentation: one core" if r.get("value") == "no" else "not in its documentation"
+    return [mode + ": not measured on two cores"] + (["SPSC: " + t] if t else [])
+
+
 def parts(l):
     """The row's texts in compare.js's default view, each a separate place (the version line left out)."""
     p = [("name", l["name"])]
@@ -81,7 +100,7 @@ def parts(l):
     sr = cap.get("several") or {}
     if not l.get("mp") and sr.get("value") == "another configuration":
         p.append(("more", "more than one producer or consumer: " + other(sr)))
-    elif sr.get("value") == "with the application's lock":
+    elif not l.get("mp") and sr.get("value") == "with the application's lock":   # the mp line says it (2026-12-09)
         p.append(("more", "more than one producer or consumer: no; its documentation: only with the application's own lock ("
                   + sr["config"] + ", " + sr["where"] + ")"))
     if l.get("also_offers"):
@@ -117,6 +136,10 @@ check("R2 in compare.js: the modes' label left out when the line names them",
       "l.mp.modes.every(function (m) { return l.mp.via.indexOf(m) >= 0; })" in src)
 check("R3 in compare.js: the contract cell without the stress cell's reason",
       'cc = el("td", "not applicable", "mute")' in src and "its lock is not for an interrupt" not in src)
+check("compare.js: in a producer/consumer view the two-cores cell is twoCoresModeCell",
+      "if (mpMode()) tc = twoCoresModeCell(l, sm);" in src and 'mpMode() + ": not measured on two cores"' in src)
+check("compare.js: no application's-lock line in the fold when the mp line says it",
+      'else if (!l.mp && sr.value === "with the application\'s lock")' in src)
 p = os.path.join(ROOT, "site/data/libs.json")
 if not os.path.exists(p):
     print("note: no site/data/libs.json in this tree (made by site/gen_libdata.py): the rows were not read")
@@ -133,6 +156,11 @@ else:
         vis = two_cores(l)[0]
         check(f"{l['name']}: the two-cores cell reads at a glance ({' / '.join(vis)})",
               max(len(x) for x in vis) <= 45 and not re.match(r"no\b", vis[0]), "longer than 45 characters or a plain no")
+    for l in libs:
+        for mode in (l.get("mp") or {}).get("modes", []):
+            vis = two_cores_mode(l, mode)
+            check(f"{l['name']}, {mode} view: no two-core count of that mode ({' / '.join(vis)})",
+                  max(len(x) for x in vis) <= 45 and not re.search(r"^\d|^observed", vis[0]), "a count first, or longer than 45")
     for k in sorted({k for k, _ in ALLOWED}):
         check(f"ALLOWED row still on the page: {k}", any(l["name"] == k for l in libs))
 print(f"{bad} case(s) not as expected")

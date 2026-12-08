@@ -491,6 +491,33 @@ def two_cores_cell(lib, sm):
     return ["its documentation: one core" if r.get("value") == "no" else "not in its documentation"]
 
 
+def two_cores_spsc(lib, sm):
+    """What the row's two-core count or reading is of, SPSC, as a producer/consumer view's sub line names it (compare.js
+    twoCoresSpsc), or None."""
+    r = (lib.get("capabilities") or {}).get("two_cores") or {}
+    if lib.get("two_cores_documented"):
+        return _runs_text(sm) if sm else None
+    observed = "observed: " + _runs_text(sm) if sm and lib.get("two_cores_docs") else None
+    if r.get("value") == "another configuration":
+        return "see " + short_conf(r["config"]) if r.get("row") else observed or r["config"] + ": not measured"
+    if not sm:
+        return None
+    if lib.get("two_cores_docs"):
+        return observed
+    return "its documentation: one core" if r.get("value") == "no" else "not in its documentation"
+
+
+def two_cores_mode_cell(lib, sm, mode):
+    """The two-cores cell in a producer/consumer view (the reviewer, 2026-12-09): no two-core count of ours is of that
+    mode; the sub line names what the row's count or reading is of (compare.js twoCoresModeCell)."""
+    t = two_cores_spsc(lib, sm)
+    c = [mode + ": not measured on two cores"] + (["SPSC: " + t] if t else [])
+    tres = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result")
+    if sm and lib.get("two_cores_documented") and tres and tres.get("records"):
+        c += ["more", "the stress test's records: ", tres["records"]] + ([" [" + tres["note"] + "]"] if tres.get("note") else [])
+    return c
+
+
 def tags(D, st, r):
     """The lines under a library's name, as the page words them."""
     lib, mode, out = r["lib"], mp_mode(st), []
@@ -524,7 +551,7 @@ def tags(D, st, r):
     sr = (lib.get("capabilities") or {}).get("several") or {}
     if not lib.get("mp") and sr.get("value") == "another configuration":
         fold.append("more than one producer or consumer: " + other_conf(sr) + ("" if sr.get("row") else ", not measured"))
-    elif sr.get("value") == "with the application's lock":
+    elif not lib.get("mp") and sr.get("value") == "with the application's lock":
         fold.append("more than one producer or consumer: " + app_lock(sr))
     ao = also_offers(lib)
     if ao:
@@ -615,7 +642,9 @@ def page_cells(D, st, r):
         c.append(_runs(sb["not_counted"]) + " not counted: starved by the interrupt load")
     cells.append(c)
     sm = lib["smp"].get("pico2")
-    if not lib.get("two_cores_documented"):
+    if mp_mode(st):
+        c = two_cores_mode_cell(lib, sm, mp_mode(st))
+    elif not lib.get("two_cores_documented"):
         c = two_cores_cell(lib, sm)
     elif not sm:
         c = ["–"]
@@ -624,9 +653,9 @@ def page_cells(D, st, r):
     else:
         c = ["0", " in " + js_str(sm["runs"]) + " runs"]
     tres = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result")
-    if sm and lib.get("two_cores_documented") and tres and tres.get("records"):   # its records, in the cell's "more"
+    if not mp_mode(st) and sm and lib.get("two_cores_documented") and tres and tres.get("records"):   # its records, in the cell's "more"
         c += ["more", "the stress test's records: ", tres["records"]] + ([" [" + tres["note"] + "]"] if tres.get("note") else [])
-    if sm and lib.get("two_cores_documented") and sm.get("not_counted"):
+    if not mp_mode(st) and sm and lib.get("two_cores_documented") and sm.get("not_counted"):
         c.append(_runs(sm["not_counted"]) + " not counted: starved")
     cells.append(c)
     cells.append([lib.get("genmc") or "–"])

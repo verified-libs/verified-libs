@@ -75,6 +75,25 @@
     }
     return el("td", r.value === "no" ? "its documentation: one core" : "not in its documentation", "mute");
   }
+  // The two-cores cell in a producer/consumer view (the reviewer, 2026-12-09): no two-core count of ours is of that
+  // mode, so the first line says so; the sub line names what the row's count or reading is of, SPSC; the rest stays in
+  // the SPSC view. One rule for every row with modes.
+  function twoCoresSpsc(l, sm) {
+    var r = (l.capabilities || {}).two_cores || {};
+    if (l.two_cores_documented) return sm ? runsText(sm) : null;
+    var observed = sm && l.two_cores_docs ? "observed: " + runsText(sm) : null;
+    if (r.value === "another configuration") return r.row ? "see " + shortConf(r.config) : observed || r.config + ": not measured";
+    if (!sm) return null;
+    if (l.two_cores_docs) return observed;
+    return r.value === "no" ? "its documentation: one core" : "not in its documentation";
+  }
+  function twoCoresModeCell(l, sm) {
+    var tc = el("td", mpMode() + ": not measured on two cores", "mute"), t = twoCoresSpsc(l, sm);
+    if (t) tc.appendChild(el("div", "SPSC: " + t, "sub"));
+    var tres = ((l.capabilities || {}).two_cores || {}).result;
+    if (sm && l.two_cores_documented && tres && tres.records) moreIn(tc, [recordsLine(tres)]);
+    return tc;
+  }
 
   // Not a form of the library: its documentation gives it only with the application's own lock around the calls.
   function appLock(r) { return "no; its documentation: only with the application's own lock (" + r.config + ", " + r.where + ")"; }
@@ -305,7 +324,7 @@
       var fold = [], sr = (l.capabilities || {}).several || {};
       if (!l.mp && sr.value === "another configuration") fold.push(el("div", "more than one producer or consumer: " +
         otherConf(sr) + (sr.row ? "" : ", not measured"), "tag"));
-      else if (sr.value === "with the application's lock") fold.push(el("div", "more than one producer or consumer: " +
+      else if (!l.mp && sr.value === "with the application's lock") fold.push(el("div", "more than one producer or consumer: " +
         appLock(sr), "tag"));
       var ao = alsoOffers(l);
       if (ao) fold.push(el("div", ao, "sub"));
@@ -361,13 +380,14 @@
       sc.classList.add("r");
       tr.appendChild(sc);
       var sm = l.smp.pico2, tc;
-      if (!l.two_cores_documented) tc = twoCoresCell(l, sm);
+      if (mpMode()) tc = twoCoresModeCell(l, sm);
+      else if (!l.two_cores_documented) tc = twoCoresCell(l, sm);
       else if (!sm) tc = el("td", "–", "mute");
       else if (sm.errors) tc = el("td", num(sm.errors) + " in " + sm.runs_with_errors + " of " + sm.runs + " runs", "bad");
       else { tc = el("td"); tc.appendChild(el("strong", "0")); tc.appendChild(document.createTextNode(" in " + sm.runs + " runs")); }
       var tres = ((l.capabilities || {}).two_cores || {}).result;
-      if (sm && l.two_cores_documented && tres && tres.records) moreIn(tc, [recordsLine(tres)]);
-      if (sm && l.two_cores_documented && sm.not_counted) tc.appendChild(el("div", sm.not_counted +
+      if (!mpMode() && sm && l.two_cores_documented && tres && tres.records) moreIn(tc, [recordsLine(tres)]);
+      if (!mpMode() && sm && l.two_cores_documented && sm.not_counted) tc.appendChild(el("div", sm.not_counted +
         (sm.not_counted > 1 ? " runs" : " run") + " not counted: starved", "sub"));
       tc.classList.add("tc");   // wraps: a documentation quote under it can be long
       tr.appendChild(tc);
