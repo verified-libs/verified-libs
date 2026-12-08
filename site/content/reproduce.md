@@ -51,7 +51,7 @@ tells the scripts that the tree you have builds a record's images is the
 record's ledger, `records/ledger/libs/<library>/<kind>/<unit>.tsv`: one line
 each time a check built the record again, with the image's checksum, the
 commit of the library's branch it was built at, the tools version and
-`MATCH` or `DIFFERS` ([change log](method.md#log-2026-12-XX-branches)). Before
+`MATCH` or `DIFFERS` ([change log](method.md#log-2026-12-08-branches)). Before
 it builds, the script prints the ground it takes for each record, one of:
 
 ```
