@@ -100,7 +100,6 @@ and each level needs less trust in us than the one before.</p>
 <pre><code class="language-sh">podman build -t verified-libs/toolchain:2026-11-05 -f toolchain/Containerfile toolchain
 # records that name image 2026-11-13 (Rust and multi-producer sets, stress tests)
 # need the second image too: toolchain/README.md, &quot;2026-11-13&quot;
-lab/tools/verify-build.sh records/stress/stm32g474-rb-stress-*.json
 # the speed benchmark: one record per board and configuration, eight images each
 bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
 </code></pre>
@@ -124,13 +123,42 @@ the public repository with its history, check out the entry's
 <code>public_commit</code>, and run the same command there on the series' records.
 The nRF5340 DK's and the NUCLEO-H723ZG's records from before method
 version 3 are such series; the results pages link them under each board.</p>
-<p>A tree without git history (the public repository, a release archive)
-carries its commit in the file <code>EXPORTED_FROM</code>. The records are committed
-after the commit they were made at, so they name an earlier one: the file
-<code>SAME_SOURCES</code> lists those commits, checked at the export to have the same
-<code>firmware/</code> directory, byte for byte, as the tree you have. Records of the
-commits in the two files can be checked from the tree. For records of other
-commits you need the git history.</p>
+<p><strong>Which sources build a record.</strong> A record names the commit it was
+measured at, which is in our working repository, not in the public one. What
+tells the scripts that the tree you have builds a record's images is the
+record's ledger, <code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>: one line
+each time a check built the record again, with the image's checksum, the
+commit of the library's branch it was built at, the tools version and
+<code>MATCH</code> or <code>DIFFERS</code> (<a href="method.html#log-2026-12-08-branches">change log</a>). Before
+it builds, the script prints the ground it takes for each record, one of:</p>
+<pre><code>&lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y)
+&lt;board&gt;/&lt;config&gt;: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib &lt;library&gt; at &lt;commit&gt; rebuilds it exactly
+&lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: &lt;command&gt;
+</code></pre>
+<p>The first when the record's ledger line says <code>MATCH</code> at the tree's tools
+version (the <code>tools</code> line of the file <code>RELEASE</code> at the root of the tree). The
+second when the library last passed its check on an older tools version and
+the proof of the tree's tools version (<code>lab/tools/model/proofs/&lt;version&gt;.tsv</code>,
+which built every record with those tools) says <code>MATCH</code> for it. The third
+when the library last passed its check on an older tools version and the
+tree's tools version has no such proof: the script still builds the record
+from the tree you have and compares it, and it prints the command that runs
+the library's own check at the library's commit (a worktree of that commit
+and <code>lab/tools/model/check-lib.sh</code>), which builds the record with the tools
+its ledger line names. With no ledger line saying <code>MATCH</code>, the script stops
+for that record (<code>this tree is not known to rebuild it</code>) and names the
+library's commit to check it at. The bytes in flash, the address and the
+record's own pins decide, as before; the ledger only says which sources to
+take. Run the scripts from the top of a release tree, or of a library's
+branch with the record at its path under <code>libs/</code> (the script first joins the
+branch with its tools into a temporary tree).</p>
+<p><strong>The stress tests' records and the records of version 1</strong> are not built from
+a release tree: their sources are the frozen tree of the archive of version 1
+(the <code>archive v1</code> line of <code>RELEASE</code>). <code>verify-build.sh</code> and <code>repeat.sh</code> say so
+for such a record and print the command, which is run in that archive:</p>
+<pre><code class="language-sh">git -C &lt;repository&gt; worktree add ../vl-archive-v1 &lt;archive v1 commit&gt;
+cd ../vl-archive-v1 &amp;&amp; VL_TREE=1 bash lab/tools/verify-build.sh records/stress/stm32g474-rb-stress-*.json
+</code></pre>
 <p>What cannot be checked this way: a record whose commit is <code>unknown</code> or ends
 in <code>+dirty</code> (made from uncommitted changes). The comparison page uses no
 such record; the generator warns if one slips in. Records made with ST's
@@ -243,7 +271,8 @@ should show none in yours. <code>run.sh</code> exits 0 only if that holds, and
 disagree. A short run can miss a rare defect, so compare runs of similar
 length. Short reference runs of both stress tests, one per board and mode,
 are in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/stress/</code></a>, and <code>verify-build.sh</code>
-rebuilds their firmware like the benchmark's.</p>
+rebuilds their firmware like the benchmark's, in the archive of version 1
+(level 1).</p>
 <p>The comparison page's stress counts come from night campaigns of many runs.
 <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/campaign/</code></a> has them per board, mode and
 library (valid runs, runs with errors), and <code>reference.py</code> compares one run
@@ -266,15 +295,10 @@ libraries at their pins (<code>kinds/crc/libs.lock</code>).</p>
 <p>For each record it builds every image of the board from the sources of
 the record's commit and compares, per image, the bytes in flash
 (<code>image_sha256</code>), the address, the fixed part, the boot stub, the
-toolchain and the layout of the image: <code>MATCH</code> or <code>DIFFERS</code>. In a tree
-without git history it takes the sources from the tree if the record's
-commit is in <code>EXPORTED_FROM</code> or in <code>SAME_SOURCES_CRC</code> (the commits whose
-CRC test sources the export found to be those of the tree). A record of
-another commit may still be published if this tree builds its images byte
-for byte: the ledger says so for each such record (its files under
-<code>records/ledger/crc/</code>, the entries named <code>crc/...</code>). Check that claim with <code>VL_TREE=1</code> in front of the
-command, which builds from the tree at hand instead of from the record's
-commit. Time: in our check of the 120 records (2026-11-25, on 6 CPUs)
+toolchain and the layout of the image: <code>MATCH</code> or <code>DIFFERS</code>. It takes the sources from the tree you have by the record's ledger (level 1,
+"Which sources build a record"). The ledger of the time before the branch
+model (its files under <code>records/ledger/crc/</code>, the entries named <code>crc/...</code>)
+stays as it was. Time: in our check of the 120 records (2026-11-25, on 6 CPUs)
 16 s per board of 20 records, with the libraries already at hand. Without
 <code>VL_LIBS_FROM</code> the script first fetches the libraries at their pins
 (<code>kinds/crc/libs.lock</code>), once per board: from a tree exported from this
@@ -289,11 +313,10 @@ method version 3 (the <a href="https://github.com/verified-libs/verified-libs/bl
 <li>The records of <code>6301058</code> (the first series), <code>04a2197</code> (the second
     series on the NUCLEO-G474RE, SAM D20 and the NUCLEO-G0B1RE's tables in
     RAM) and <code>40f1958</code> (the second series on the Pico 2 and the
-    NUCLEO-G0B1RE's CRC unit) are of earlier commits, and
-    the ledger (<code>records/ledger/crc/</code>) lists them. Check them with <code>VL_TREE=1</code> in front
-    of the command:</li>
+    NUCLEO-G0B1RE's CRC unit) are of earlier commits; their ledger lines say
+    that the tree builds them, and the same command takes them from it:</li>
 </ul>
-<pre><code class="language-sh">VL_TREE=1 bash kinds/crc/bench/crcverify.sh records/crc/samd20/*.json
+<pre><code class="language-sh">bash kinds/crc/bench/crcverify.sh records/crc/samd20/*.json
 </code></pre>
 <ul>
 <li>The second series' configurations build like the first's; a table in
@@ -339,9 +362,8 @@ fetches the libraries at their pins (<code>kinds/pools/libs.lock</code>).</p>
 record's commit and compares, per image, the bytes in flash
 (<code>image_sha256</code>), the address, the fixed part, the boot stub, the
 toolchain, the layout of the image and the configuration's sizes: <code>MATCH</code>
-or <code>DIFFERS</code>. In a tree without git history it takes the sources from the
-tree if the record's commit is in <code>EXPORTED_FROM</code> or in
-<code>SAME_SOURCES_POOLS</code>.</p>
+or <code>DIFFERS</code>. It takes the sources from the tree you have by the record's
+ledger (level 1).</p>
 <p><strong>Run it on your own board.</strong></p>
 <pre><code class="language-sh">kinds/pools/repeat.sh --check          # the tools, the image and the board
 kinds/pools/repeat.sh                  # quick: up to three configurations of one bundle, two passes
@@ -389,8 +411,7 @@ the libraries at their pins (<code>kinds/timers/libs.lock</code>).</p>
 <p>For each record it builds the record's bundle for its board from the sources of the record's commit and
 compares the record's image: the bytes in flash (<code>image_sha256</code>) decide, and the image's address, the boot stub,
 the bundle's number and checksum, the toolchain and the libraries' pins must be the record's: <code>MATCH</code> or
-<code>DIFFERS</code>. In a tree without git history it takes the sources from the tree if the record's commit is in
-<code>EXPORTED_FROM</code> or in <code>SAME_SOURCES_TIMERS_ISR</code>.</p>
+<code>DIFFERS</code>. It takes the sources from the tree you have by the record's ledger (level 1).</p>
 <p><strong>Run it on your own board.</strong></p>
 <pre><code class="language-sh">kinds/timers/repeat.sh --check          # the tools, the image and the board
 kinds/timers/repeat.sh                  # quick: five images at 1 pending alarm, the cache off and on
@@ -437,8 +458,8 @@ of <code>kinds/protobuf/pywheels.lock</code> (each checked by its sha256) and th
 record names, and compares: the toolchain, the libraries' pins, the generated code (its sha256: the generated code is
 never committed, it is made again at every build), the board's inputs, the fixed part and the boot stub must be the
 record's, and each of its eight images must be a rebuilt one (the bytes in flash, <code>image_sha256</code>, decide). The sizes
-in the record must be the rebuilt ones. It prints <code>MATCH</code> or <code>DIFFERS</code> per record. In a tree without git history it
-takes the sources from the tree if the record's commit is in <code>EXPORTED_FROM</code> or in <code>SAME_SOURCES_PROTOBUF</code>.</p>
+in the record must be the rebuilt ones. It prints <code>MATCH</code> or <code>DIFFERS</code> per record. It
+takes the sources from the tree you have by the record's ledger (level 1).</p>
 <p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of
 yours; the images are those of <code>kinds/protobuf/bench/pbbuild.sh</code>, run by <code>kinds/protobuf/bench/run-pb.py</code> as our
 series ran them (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/bench/README.md">the bench's README</a>).</p>

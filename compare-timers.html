@@ -224,67 +224,78 @@ filters and the records.</p>
    "adapter": "adapter_multitimer",
    "name": "MultiTimer (C)",
    "ours": false,
-   "masks": false
+   "masks": false,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_lwip",
    "name": "lwIP timeouts, NO_SYS (C)",
    "ours": false,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_riot_ztimer",
    "name": "RIOT ztimer (C)",
    "ours": false,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_nuttx",
    "name": "NuttX watchdog timers (C)",
    "ours": false,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_threadx",
    "name": "ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)",
    "ours": false,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_contiki",
    "name": "Contiki-NG ctimer (C)",
    "ours": false,
-   "masks": false
+   "masks": false,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_embassy",
    "name": "embassy-time-queue-utils, generic queue (Rust)",
    "ours": false,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_rtic",
    "name": "rtic-time timer queue (Rust)",
    "ours": false,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.2"
   },
   {
    "adapter": "adapter_ref_primask",
    "name": "reference sorted list, interrupts off (ours; not a library)",
    "ours": true,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.3.1"
   },
   {
    "adapter": "adapter_ref",
    "name": "reference sorted list, no lock (our control)",
    "ours": true,
-   "masks": false
+   "masks": false,
+   "tools": "tools-v1.3.1"
   },
   {
    "adapter": "adapter_broken_unmask",
    "name": "broken: interrupts on one store early (our control)",
    "ours": true,
-   "masks": true
+   "masks": true,
+   "tools": "tools-v1.3.1"
   }
  ],
  "cells": {
@@ -3501,6 +3512,7 @@ filters and the records.</p>
   "nRF5340 DK": {
    "desc": "nRF5340 DK, application core (Cortex-M33)",
    "mhz": 64,
+   "measure": "m-45566f9f5611",
    "preview": false,
    "rows": {
     "adapter_multitimer": {
@@ -5631,6 +5643,7 @@ filters and the records.</p>
   "Raspberry Pi Pico 2 H": {
    "desc": "Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33)",
    "mhz": 150,
+   "measure": "m-955caf208c81",
    "preview": false,
    "rows": {
     "adapter_multitimer": {
@@ -7761,6 +7774,7 @@ filters and the records.</p>
   "SAM D20 Xplained Pro": {
    "desc": "SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+)",
    "mhz": 48,
+   "measure": "m-7ac37c9069b7",
    "preview": false,
    "rows": {
     "adapter_multitimer": {
@@ -9891,6 +9905,7 @@ filters and the records.</p>
   "NUCLEO-G0B1RE": {
    "desc": "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
    "mhz": 64,
+   "measure": "m-876cabc31964",
    "preview": false,
    "rows": {
     "adapter_multitimer": {
@@ -12021,6 +12036,7 @@ filters and the records.</p>
   "NUCLEO-G474RE": {
    "desc": "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
    "mhz": 170,
+   "measure": "m-edbe69601c19",
    "preview": false,
    "rows": {
     "adapter_multitimer": {
@@ -14151,6 +14167,7 @@ filters and the records.</p>
   "NUCLEO-H723ZG": {
    "desc": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
    "mhz": 520,
+   "measure": "m-b28735556f22",
    "preview": false,
    "rows": {
     "adapter_multitimer": {
@@ -16323,6 +16340,8 @@ filters and the records.</p>
   }
   var $ = function (id) { return document.getElementById(id); };
 
+  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
+  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   D.boards.forEach(function (b) { opt($("tm-board"), b.name, b.name + (b.preview ? " (preview)" : "")); });
@@ -16410,6 +16429,7 @@ filters and the records.</p>
       a.href = REPO + rec;
       td.appendChild(a);
     }
+    toolsSub(td, c);
     tr.appendChild(td);
     return tr;
   }
@@ -16452,6 +16472,7 @@ filters and the records.</p>
       a.href = REPO + rec;
       td.appendChild(a);
     }
+    toolsSub(td, c);
     tr.appendChild(td);
     return tr;
   }
@@ -16524,7 +16545,7 @@ filters and the records.</p>
     var cb = (D.cycles || {})[board];
     return !!(bytes(board, adapter) || (cb && (cb.rows[adapter] || cb.not_timed[adapter] !== undefined)));
   }
-  function row(first, cell, z) {
+  function row(first, cell, z, c) {
     var tr = el("tr");
     tr.appendChild(el("td", first));
     tr.appendChild(el("td", z ? z.flash : "–"));
@@ -16539,9 +16560,12 @@ filters and the records.</p>
       a.href = REPO + cell.record;
       td.appendChild(a);
     }
+    toolsSub(td, c);
     tr.appendChild(td);
     return tr;
   }
+  // the configuration's tools version, under its record (site/tools_version.py)
+  function toolsSub(td, c) { if (c && c.tools) td.appendChild(el("div", toolsText(c.tools))); }
   var S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"];
   var HEAD = ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
               "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"].concat(S_HEAD, [""]);
@@ -16556,12 +16580,18 @@ filters and the records.</p>
     });
   }
   // where the bytes of the boards shown come from: the sizes records, or a preview from the host build
+  // the measure ids of the boards shown (site/measure.py), one per board
+  function measures(z) {
+    var m = z.map(function (x) { return x.measure; }).filter(function (x) { return x; });
+    return m.length ? "; measure " + m.join(", ") : "";
+  }
   function cyclesSrc(shown) {
     var z = shown.map(function (b) { return (D.cycles || {})[b]; }).filter(function (x) { return x; });
     if (!z.length) return " Cycles: not measured yet.";
     return z.some(function (x) { return x.preview; }) ?
       " Cycles: preview, from records made before the series' records are committed." :
-      " Cycles from the records under records/timers (the series of cycles per call): the range over the eight placements, first pass.";
+      " Cycles from the records under records/timers (the series of cycles per call): the range over the eight placements, first pass" +
+      measures(z) + ".";
   }
   function bytesSrc(shown) {
     var z = shown.map(function (b) { return (D.sizes || {})[b]; }).filter(function (x) { return x; });
@@ -16594,7 +16624,7 @@ filters and the records.</p>
           if (!keep(s, c, cell) || (cost && !inCost(bd.name, c.adapter))) return;
           n++;
           tbody.appendChild(groups ? groupRow(bd.name, bd.name, c, s) : cost ? costRow(bd.name, bd.name, c, s) :
-                            row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell, bytes(bd.name, c.adapter)));
+                            row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell, bytes(bd.name, c.adapter), c));
           shown.push(bd.name);
         });
         note = c.name + " on every board.";
@@ -16632,7 +16662,7 @@ filters and the records.</p>
         }
         tbody.appendChild(groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc) :
                           cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s) :
-                          row(c.name, x.cell, bytes(s.board, c.adapter)));
+                          row(c.name, x.cell, bytes(s.board, c.adapter), c));
       });
       shown.push(s.board);
       if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +

@@ -11,6 +11,7 @@
     "commit": "a7a206190337",
     "opt": "-O2",
     "compiler": "arm-none-eabi-gcc",
+    "tools": "archive v1 7903a144e91b",
     "placement": {
      "shifts": [
       0,
@@ -65,7 +66,8 @@
     "record": "nrf5340-rb-size-20261130T061558Z.json",
     "commit": "088f82586826",
     "opt": "-O2",
-    "compiler": "gcc"
+    "compiler": "gcc",
+    "tools": "archive size 768eb43da4ff"
    },
    "stress": {
     "campaign": "overnight-20261201T180106Z-nrf5340dk",
@@ -77,7 +79,7 @@
    },
    "bench2": {
     "records": "records/bench-v2/nrf5340",
-    "commit": "4032f809fd8d, 62ea8ce7a80e, 90fa299ae7f6",
+    "commit": "4032f809fd8d, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e",
     "passes": 2,
     "placements": [
      0,
@@ -92,6 +94,7 @@
     "toolchain_image": "verified-libs/toolchain:2026-11-13",
     "opt": "-O2",
     "far_bytes": 6144,
+    "measure": "m-134b584ab31a",
     "compiler": "arm-none-eabi-gcc 14.2.1",
     "rustc": "rustc 1.99.1",
     "clock_mhz": 64,
@@ -119,6 +122,7 @@
     "commit": "a7a206190337",
     "opt": "-O2",
     "compiler": "arm-none-eabi-gcc",
+    "tools": "archive v1 7903a144e91b",
     "placement": {
      "shifts": [
       0,
@@ -169,7 +173,8 @@
     "record": "stm32g0b1-rb-size-20261130T061639Z.json",
     "commit": "088f82586826",
     "opt": "-O2",
-    "compiler": "gcc"
+    "compiler": "gcc",
+    "tools": "archive size 768eb43da4ff"
    },
    "stress": {
     "campaign": "overnight-20261201T180109Z-nucleo-g0b1re",
@@ -181,7 +186,7 @@
    },
    "bench2": {
     "records": "records/bench-v2/stm32g0b1",
-    "commit": "d06180e914ab, 90fa299ae7f6",
+    "commit": "d06180e914ab, 90fa299ae7f6, b578a70b435e",
     "passes": 2,
     "placements": [
      0,
@@ -196,16 +201,20 @@
     "toolchain_image": "verified-libs/toolchain:2026-11-13",
     "opt": "-O2",
     "far_bytes": 6144,
+    "measure": "m-3d459ac4c575",
     "compiler": "arm-none-eabi-gcc 14.2.1",
     "rustc": "rustc 1.99.1",
     "clock_mhz": 64,
     "method_version": 2,
     "time": "2026-11-23T18:25:28Z",
     "archived": [],
-    "method_text": "Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), rigtorp SPSCQueue (C++).",
+    "method_text": "Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq Topology::CrossCore (C++), rigtorp SPSCQueue (C++).",
     "method_3_records": [
+     "ETL queue_lockable + PRIMASK lock (C++)",
+     "ETL queue_mpmc_mutex (C++)",
      "heapless spsc::Queue (Rust)",
      "polycratia spscring (C++)",
+     "pxq Topology::CrossCore (C++)",
      "rigtorp SPSCQueue (C++)"
     ]
    }
@@ -221,6 +230,7 @@
     "commit": "a7a206190337",
     "opt": "-O2",
     "compiler": "arm-none-eabi-gcc",
+    "tools": "archive v1 7903a144e91b",
     "placement": {
      "shifts": [
       0,
@@ -271,7 +281,8 @@
     "record": "stm32g474-rb-size-20261130T061721Z.json",
     "commit": "088f82586826",
     "opt": "-O2",
-    "compiler": "gcc"
+    "compiler": "gcc",
+    "tools": "archive size 768eb43da4ff"
    },
    "stress": {
     "campaign": "overnight-20261201T180112Z-nucleo-g474re",
@@ -283,7 +294,7 @@
    },
    "bench2": {
     "records": "records/bench-v2/stm32g474",
-    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6",
+    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e",
     "passes": 2,
     "placements": [
      0,
@@ -298,17 +309,21 @@
     "toolchain_image": "verified-libs/toolchain:2026-11-13",
     "opt": "-O2",
     "far_bytes": 6144,
+    "measure": "m-ccfa5836661f",
     "compiler": "arm-none-eabi-gcc 14.2.1",
     "rustc": "rustc 1.99.1",
     "clock_mhz": 170,
     "method_version": 2,
     "time": "2026-11-23T18:25:57Z",
     "archived": [],
-    "method_text": "Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).",
+    "method_text": "Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).",
     "method_3_records": [
+     "ETL queue_lockable + PRIMASK lock (C++)",
+     "ETL queue_mpmc_mutex (C++)",
      "heapless spsc::Queue (Rust)",
      "polycratia spscring (C++)",
      "pxq RingBuffer_PackedState (C++)",
+     "pxq Topology::CrossCore (C++)",
      "pxq Topology::MPMC (C++)",
      "pxq Topology::MPSC (C++)",
      "pxq Topology::SPMC (C++)",
@@ -327,6 +342,7 @@
     "commit": "a7a206190337",
     "opt": "-O2",
     "compiler": "arm-none-eabi-gcc",
+    "tools": "archive v1 7903a144e91b",
     "placement": {
      "shifts": [
       0,
@@ -377,7 +393,8 @@
     "record": "stm32h723-rb-size-20261130T061803Z.json",
     "commit": "088f82586826",
     "opt": "-O2",
-    "compiler": "gcc"
+    "compiler": "gcc",
+    "tools": "archive size 768eb43da4ff"
    },
    "stress": {
     "campaign": "overnight-20261201T180116Z-nucleo-h723zg",
@@ -389,7 +406,7 @@
    },
    "bench2": {
     "records": "records/bench-v2/stm32h723",
-    "commit": "4032f809fd8d, 62ea8ce7a80e, 90fa299ae7f6",
+    "commit": "4032f809fd8d, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e",
     "passes": 2,
     "placements": [
      0,
@@ -404,6 +421,7 @@
     "toolchain_image": "verified-libs/toolchain:2026-11-13",
     "opt": "-O2",
     "far_bytes": 6144,
+    "measure": "m-245f4b4e3705",
     "compiler": "arm-none-eabi-gcc 14.2.1",
     "rustc": "rustc 1.99.1",
     "clock_mhz": 520,
@@ -431,6 +449,7 @@
     "commit": "a7a206190337",
     "opt": "-O2",
     "compiler": "arm-none-eabi-gcc",
+    "tools": "archive v1 7903a144e91b",
     "placement": {
      "shifts": [
       0,
@@ -481,7 +500,8 @@
     "record": "samd20-rb-size-20261130T061844Z.json",
     "commit": "088f82586826",
     "opt": "-O2",
-    "compiler": "gcc"
+    "compiler": "gcc",
+    "tools": "archive size 768eb43da4ff"
    },
    "stress": {
     "campaign": "overnight-20261202T020552Z-sam-d20-xpro + overnight-20261201T221443Z-sam-d20-xpro + overnight-20261201T180119Z-sam-d20-xpro",
@@ -496,7 +516,7 @@
    },
    "bench2": {
     "records": "records/bench-v2/samd20",
-    "commit": "d06180e914ab, 90fa299ae7f6",
+    "commit": "d06180e914ab, 90fa299ae7f6, b578a70b435e",
     "passes": 2,
     "placements": [
      0,
@@ -511,16 +531,20 @@
     "toolchain_image": "verified-libs/toolchain:2026-11-13",
     "opt": "-O2",
     "far_bytes": 6144,
+    "measure": "m-0c797c09a74e",
     "compiler": "arm-none-eabi-gcc 14.2.1",
     "rustc": "rustc 1.99.1",
     "clock_mhz": 48,
     "method_version": 2,
     "time": "2026-11-23T18:25:20Z",
     "archived": [],
-    "method_text": "Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), rigtorp SPSCQueue (C++).",
+    "method_text": "Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq Topology::CrossCore (C++), rigtorp SPSCQueue (C++).",
     "method_3_records": [
+     "ETL queue_lockable + PRIMASK lock (C++)",
+     "ETL queue_mpmc_mutex (C++)",
      "heapless spsc::Queue (Rust)",
      "polycratia spscring (C++)",
+     "pxq Topology::CrossCore (C++)",
      "rigtorp SPSCQueue (C++)"
     ]
    }
@@ -536,6 +560,7 @@
     "commit": "a7a206190337",
     "opt": "-O2",
     "compiler": "arm-none-eabi-gcc",
+    "tools": "archive v1 7903a144e91b",
     "placement": {
      "shifts": [
       0,
@@ -586,7 +611,8 @@
     "record": "rp2350-rb-size-20261130T061925Z.json",
     "commit": "088f82586826",
     "opt": "-O2",
-    "compiler": "gcc"
+    "compiler": "gcc",
+    "tools": "archive size 768eb43da4ff"
    },
    "stress": {
     "campaign": "overnight-20261201T180122Z-pico2",
@@ -598,7 +624,7 @@
    },
    "bench2": {
     "records": "records/bench-v2/rp2350",
-    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6",
+    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e",
     "passes": 2,
     "placements": [
      0,
@@ -613,17 +639,21 @@
     "toolchain_image": "verified-libs/toolchain:2026-11-13",
     "opt": "-O2",
     "far_bytes": 6144,
+    "measure": "m-3b70151c59a7",
     "compiler": "arm-none-eabi-gcc 14.2.1",
     "rustc": "rustc 1.99.1",
     "clock_mhz": 150,
     "method_version": 2,
     "time": "2026-11-23T19:41:27Z",
     "archived": [],
-    "method_text": "Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured again after a library update are of method version 3, with the board's option registers: heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).",
+    "method_text": "Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).",
     "method_3_records": [
+     "ETL queue_lockable + PRIMASK lock (C++)",
+     "ETL queue_mpmc_mutex (C++)",
      "heapless spsc::Queue (Rust)",
      "polycratia spscring (C++)",
      "pxq RingBuffer_PackedState (C++)",
+     "pxq Topology::CrossCore (C++)",
      "pxq Topology::MPMC (C++)",
      "pxq Topology::MPSC (C++)",
      "pxq Topology::SPMC (C++)",
@@ -633,9 +663,9 @@
   }
  ],
  "contract": {
-  "commit": "088f825",
-  "date": "2026-11-30",
-  "trials": 6333279,
+  "commit": "e075234",
+  "date": "2026-12-06",
+  "trials": 6648265,
   "interrupts_per_call": 2
  },
  "findings": [
@@ -687,6 +717,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -711,6 +745,7 @@
     }
    ],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 372,
@@ -1090,6 +1125,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "fail",
@@ -1108,6 +1147,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 304,
@@ -1485,6 +1525,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -1503,6 +1547,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 344,
@@ -1880,6 +1925,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -1898,6 +1947,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 7560,
@@ -2391,6 +2441,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -2409,6 +2463,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 228,
@@ -2787,6 +2842,10 @@
    "own": false,
    "genmc": "pass (636)",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -2818,6 +2877,7 @@
    "findings": [
     "diffstorm-cb-overwrite-padding"
    ],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 472,
@@ -3734,6 +3794,10 @@
     },
     "other_code": true
    },
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -3752,6 +3816,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 452,
@@ -4149,6 +4214,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -4167,6 +4236,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 6452,
@@ -4565,6 +4635,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": null,
    "zero_copy": false,
    "two_cores_documented": false,
@@ -4578,6 +4652,7 @@
    "single_context": true,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 312,
@@ -4933,6 +5008,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -4951,6 +5030,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 336,
@@ -5343,6 +5423,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": null,
    "zero_copy": false,
    "two_cores_documented": false,
@@ -5356,6 +5440,7 @@
    "single_context": true,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 236,
@@ -5529,7 +5614,8 @@
      "value": "another configuration",
      "config": "queue_mpmc_mutex",
      "where": "include/etl/queue_mpmc_mutex.h:743",
-     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
     },
     "overwrite": {
      "value": "another configuration",
@@ -5553,12 +5639,6 @@
     }
    },
    "also_offers": [
-    {
-     "what": "queue_lockable (the user's lock)",
-     "kind": "other class",
-     "where": "include/etl/queue_lockable.h:876",
-     "tested": "none"
-    },
     {
      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
      "kind": "other class",
@@ -5715,6 +5795,789 @@
    }
   },
   {
+   "name": "ETL queue_lockable + PRIMASK lock",
+   "record_name": "ETL queue_lockable + PRIMASK lock (C++)",
+   "lang": "C++",
+   "stress_tested_commits": null,
+   "stress_tested_version": null,
+   "contract_tested_version": null,
+   "size_tested_version": null,
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "genmc": null,
+   "mp": null,
+   "two_cores_form": null,
+   "version2_only": true,
+   "not_available": null,
+   "no_interrupt_checks": null,
+   "contract": {
+    "SPSC": {
+     "verdict": "pass",
+     "trials": 202478
+    }
+   },
+   "zero_copy": false,
+   "two_cores_documented": false,
+   "two_cores_docs": null,
+   "two_cores_where": null,
+   "boards_only": null,
+   "boards_only_why": null,
+   "no_concurrency_claim": false,
+   "concurrency_claim_where": null,
+   "unsafe_by_own_docs": false,
+   "single_context": false,
+   "notes": [],
+   "findings": [],
+   "tools": "tools-v1.2",
+   "size": {},
+   "speed": {},
+   "stress": {},
+   "smp": {},
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_lockable.h:270; include/etl/queue_mpmc_mutex.h:743",
+     "row": "ETL queue_mpmc_mutex (C++)",
+     "text": "“This queue supports concurrent access by one producer and one consumer.”"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_lockable.h:299-310"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_lockable.h:876",
+     "text": "template parameter T",
+     "tested": "none"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+     "kind": "other class",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+     "tested": "none"
+    },
+    {
+     "what": "circular_buffer (overwrite)",
+     "kind": "overwrite",
+     "where": "include/etl/circular_buffer.h:1198",
+     "tested": "none"
+    },
+    {
+     "what": "memory models SMALL to HUGE (the counter type)",
+     "kind": "cost option",
+     "where": "include/etl/memory_model.h:43-74; include/etl/queue_lockable.h:876",
+     "tested": "none"
+    },
+    {
+     "what": "the user's lock: lock() and unlock() to override, “a mutex, ISR control or something else” (here: interrupts off, the form of ETL's example)",
+     "kind": "another configuration",
+     "where": "include/etl/queue_lockable.h:221-224; docs/containers/queues & stacks/queue-lockable.md:8; docs/tutorials/locked-queues.md:70-100",
+     "tested": "none"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "include/etl/queue_lockable.h:876",
+     "tested": "none"
+    }
+   ],
+   "library": "ETL",
+   "speed2": {
+    "nrf5340dk": {
+     "push": 73.033,
+     "pop": 74.029,
+     "block": 41.01,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       73.033,
+       73.033
+      ],
+      "pop": [
+       74.029,
+       74.029
+      ],
+      "block": [
+       41.01,
+       41.01
+      ]
+     }
+    },
+    "nucleo-g0b1re": {
+     "push": 100.0,
+     "pop": 99.0,
+     "block": 73.58,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       100.0,
+       100.0
+      ],
+      "pop": [
+       99.0,
+       99.0
+      ],
+      "block": [
+       73.58,
+       73.58
+      ]
+     }
+    },
+    "nucleo-g474re": {
+     "push": 69.032,
+     "pop": 69.015,
+     "block": 47.61,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       69.032,
+       69.032
+      ],
+      "pop": [
+       69.015,
+       69.015
+      ],
+      "block": [
+       47.61,
+       47.61
+      ]
+     }
+    },
+    "nucleo-h723zg": {
+     "push": 50.074,
+     "pop": 47.052,
+     "block": 37.15,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       50.074,
+       50.074
+      ],
+      "pop": [
+       47.052,
+       47.053
+      ],
+      "block": [
+       37.15,
+       37.15
+      ]
+     }
+    },
+    "sam-d20-xpro": {
+     "push": 101.0,
+     "pop": 100.0,
+     "block": 74.56,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       101.0,
+       101.0
+      ],
+      "pop": [
+       100.0,
+       100.0
+      ],
+      "block": [
+       72.59,
+       74.57
+      ]
+     }
+    },
+    "pico2": {
+     "push": 53.091,
+     "pop": 51.001,
+     "block": 39.48,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       53.09,
+       53.093
+      ],
+      "pop": [
+       50.999,
+       51.005
+      ],
+      "block": [
+       39.48,
+       39.48
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "ETL queue_mpmc_mutex",
+   "record_name": "ETL queue_mpmc_mutex (C++)",
+   "lang": "C++",
+   "stress_tested_commits": null,
+   "stress_tested_version": null,
+   "contract_tested_version": null,
+   "size_tested_version": null,
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "genmc": "pass (5952, 39268): 2 producers + 1 consumer, 1 producer + 2 consumers",
+   "mp": {
+    "modes": [
+     "MPSC",
+     "SPMC",
+     "MPMC"
+    ],
+    "cores": 1,
+    "via": "etl::mutex around every call (a spin lock): for threads, not for an interrupt",
+    "speed": {
+     "nrf5340dk": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "nucleo-g0b1re": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "nucleo-g474re": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "nucleo-h723zg": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "sam-d20-xpro": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "pico2": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     }
+    },
+    "size": {
+     "nrf5340dk": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "nucleo-g0b1re": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "nucleo-g474re": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "nucleo-h723zg": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "sam-d20-xpro": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "pico2": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     }
+    },
+    "speed2": {
+     "nrf5340dk": {
+      "MPSC": {
+       "push": 52.024,
+       "pop": 55.021,
+       "block": 37.19,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         52.024,
+         52.024
+        ],
+        "pop": [
+         55.021,
+         55.021
+        ],
+        "block": [
+         37.19,
+         37.19
+        ]
+       }
+      },
+      "SPMC": {
+       "push": 52.024,
+       "pop": 55.021,
+       "block": 37.19,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         52.024,
+         52.024
+        ],
+        "pop": [
+         55.021,
+         55.021
+        ],
+        "block": [
+         37.19,
+         37.19
+        ]
+       }
+      },
+      "MPMC": {
+       "push": 52.024,
+       "pop": 55.021,
+       "block": 37.19,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         52.024,
+         52.024
+        ],
+        "pop": [
+         55.021,
+         55.021
+        ],
+        "block": [
+         37.19,
+         37.19
+        ]
+       }
+      }
+     },
+     "nucleo-g0b1re": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "nucleo-g474re": {
+      "MPSC": {
+       "push": 52.025,
+       "pop": 57.016,
+       "block": 40.45,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         52.025,
+         52.025
+        ],
+        "pop": [
+         57.016,
+         57.016
+        ],
+        "block": [
+         40.45,
+         40.45
+        ]
+       }
+      },
+      "SPMC": {
+       "push": 52.025,
+       "pop": 57.016,
+       "block": 40.45,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         52.025,
+         52.025
+        ],
+        "pop": [
+         57.016,
+         57.016
+        ],
+        "block": [
+         40.45,
+         40.45
+        ]
+       }
+      },
+      "MPMC": {
+       "push": 52.025,
+       "pop": 57.016,
+       "block": 40.45,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         52.025,
+         52.025
+        ],
+        "pop": [
+         57.016,
+         57.016
+        ],
+        "block": [
+         40.45,
+         40.45
+        ]
+       }
+      }
+     },
+     "nucleo-h723zg": {
+      "MPSC": {
+       "push": 45.063,
+       "pop": 43.041,
+       "block": 38.55,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         45.063,
+         45.063
+        ],
+        "pop": [
+         43.041,
+         43.041
+        ],
+        "block": [
+         38.55,
+         38.55
+        ]
+       }
+      },
+      "SPMC": {
+       "push": 45.063,
+       "pop": 43.041,
+       "block": 38.55,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         45.063,
+         45.063
+        ],
+        "pop": [
+         43.041,
+         43.041
+        ],
+        "block": [
+         38.55,
+         38.55
+        ]
+       }
+      },
+      "MPMC": {
+       "push": 45.063,
+       "pop": 43.041,
+       "block": 38.55,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         45.063,
+         45.063
+        ],
+        "pop": [
+         43.041,
+         43.041
+        ],
+        "block": [
+         38.55,
+         38.55
+        ]
+       }
+      }
+     },
+     "sam-d20-xpro": {
+      "MPSC": null,
+      "SPMC": null,
+      "MPMC": null
+     },
+     "pico2": {
+      "MPSC": {
+       "push": 43.781,
+       "pop": 45.777,
+       "block": 36.84,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         43.781,
+         43.781
+        ],
+        "pop": [
+         45.768,
+         45.777
+        ],
+        "block": [
+         36.84,
+         36.84
+        ]
+       }
+      },
+      "SPMC": {
+       "push": 43.781,
+       "pop": 45.777,
+       "block": 36.84,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         43.781,
+         43.781
+        ],
+        "pop": [
+         45.768,
+         45.777
+        ],
+        "block": [
+         36.84,
+         36.84
+        ]
+       }
+      },
+      "MPMC": {
+       "push": 43.781,
+       "pop": 45.777,
+       "block": 36.84,
+       "dma_w": null,
+       "dma_r": null,
+       "range": {
+        "push": [
+         43.781,
+         43.781
+        ],
+        "pop": [
+         45.768,
+         45.777
+        ],
+        "block": [
+         36.84,
+         36.84
+        ]
+       }
+      }
+     }
+    },
+    "other_code": false
+   },
+   "two_cores_form": null,
+   "version2_only": true,
+   "not_available": {
+    "nucleo-g0b1re": "not measured in this form: ETL's own lock with no RTOS named, etl::mutex, is a spin lock on GCC's __sync functions (include/etl/mutex.h:49-51, mutex/mutex_gcc_sync.h:52-57), which needs a read-modify-write instruction the Cortex-M0+ lacks (no LDREX/STREX; the toolchain has no libatomic). With an RTOS named (ETL_TARGET_OS_CMSIS_OS2, FREERTOS or THREADX, mutex.h:34-42) ETL takes that RTOS's mutex instead; that form is not measured here.",
+    "sam-d20-xpro": "not measured in this form: ETL's own lock with no RTOS named, etl::mutex, is a spin lock on GCC's __sync functions (include/etl/mutex.h:49-51, mutex/mutex_gcc_sync.h:52-57), which needs a read-modify-write instruction the Cortex-M0+ lacks (no LDREX/STREX; the toolchain has no libatomic). With an RTOS named (ETL_TARGET_OS_CMSIS_OS2, FREERTOS or THREADX, mutex.h:34-42) ETL takes that RTOS's mutex instead; that form is not measured here."
+   },
+   "no_interrupt_checks": {
+    "why": "its lock, etl::mutex, is a spin lock for threads and cores, not for an interrupt: an interrupt that finds it taken spins forever",
+    "where": "include/etl/mutex/mutex_gcc_sync.h:52-57"
+   },
+   "contract": null,
+   "zero_copy": false,
+   "two_cores_documented": false,
+   "two_cores_docs": null,
+   "two_cores_where": null,
+   "boards_only": null,
+   "boards_only_why": null,
+   "no_concurrency_claim": false,
+   "concurrency_claim_where": null,
+   "unsafe_by_own_docs": false,
+   "single_context": false,
+   "notes": [],
+   "findings": [],
+   "tools": "tools-v1.2",
+   "size": {},
+   "speed": {},
+   "stress": {},
+   "smp": {},
+   "capabilities": {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "this configuration",
+     "where": "docs/containers/queues & stacks/queue-mpmc-mutex.md:9",
+     "text": "“A fixed capacity multi-producer, multi-consumer queue for multi-threaded systems that uses etl::mutex to control access.”",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_mpmc_mutex.h:184-195"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "text": "template parameter T",
+     "tested": "none"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    }
+   },
+   "also_offers": [
+    {
+     "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+     "kind": "other class",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+     "tested": "none"
+    },
+    {
+     "what": "circular_buffer (overwrite)",
+     "kind": "overwrite",
+     "where": "include/etl/circular_buffer.h:1198",
+     "tested": "none"
+    },
+    {
+     "what": "memory models SMALL to HUGE (the counter type)",
+     "kind": "cost option",
+     "where": "include/etl/memory_model.h:43-74; include/etl/queue_mpmc_mutex.h:743",
+     "tested": "none"
+    },
+    {
+     "what": "the lock of an RTOS named to ETL (ETL_TARGET_OS_CMSIS_OS2, FREERTOS, THREADX) in place of its spin lock on GCC's __sync functions",
+     "kind": "another configuration",
+     "where": "include/etl/mutex.h:34-51",
+     "tested": "none"
+    },
+    {
+     "what": "element types beyond bytes",
+     "kind": "element types",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "none"
+    }
+   ],
+   "library": "ETL",
+   "speed2": {
+    "nrf5340dk": {
+     "push": 52.024,
+     "pop": 55.021,
+     "block": 37.19,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       52.024,
+       52.024
+      ],
+      "pop": [
+       55.021,
+       55.021
+      ],
+      "block": [
+       37.19,
+       37.19
+      ]
+     }
+    },
+    "nucleo-g474re": {
+     "push": 52.025,
+     "pop": 57.016,
+     "block": 40.45,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       52.025,
+       52.025
+      ],
+      "pop": [
+       57.016,
+       57.016
+      ],
+      "block": [
+       40.45,
+       40.45
+      ]
+     }
+    },
+    "nucleo-h723zg": {
+     "push": 45.063,
+     "pop": 43.041,
+     "block": 38.55,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       45.063,
+       45.063
+      ],
+      "pop": [
+       43.041,
+       43.041
+      ],
+      "block": [
+       38.55,
+       38.55
+      ]
+     }
+    },
+    "pico2": {
+     "push": 43.781,
+     "pop": 45.777,
+     "block": 36.84,
+     "dma_w": null,
+     "dma_r": null,
+     "range": {
+      "push": [
+       43.781,
+       43.781
+      ],
+      "pop": [
+       45.768,
+       45.777
+      ],
+      "block": [
+       36.84,
+       36.84
+      ]
+     }
+    }
+   }
+  },
+  {
    "name": "ETL queue_spsc_atomic",
    "record_name": "ETL queue_spsc_atomic (C++)",
    "lang": "C++",
@@ -5730,6 +6593,10 @@
    "own": false,
    "genmc": "pass (6132) + block",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -5748,6 +6615,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 340,
@@ -5956,7 +6824,8 @@
      "value": "another configuration",
      "config": "queue_mpmc_mutex",
      "where": "include/etl/queue_mpmc_mutex.h:743",
-     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
     },
     "overwrite": {
      "value": "another configuration",
@@ -5980,12 +6849,6 @@
     }
    },
    "also_offers": [
-    {
-     "what": "queue_lockable (the user's lock)",
-     "kind": "other class",
-     "where": "include/etl/queue_lockable.h:876",
-     "tested": "none"
-    },
     {
      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
      "kind": "other class",
@@ -6157,6 +7020,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -6175,6 +7042,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 516,
@@ -6385,7 +7253,8 @@
      "value": "another configuration",
      "config": "queue_mpmc_mutex",
      "where": "include/etl/queue_mpmc_mutex.h:743",
-     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
     },
     "overwrite": {
      "value": "another configuration",
@@ -6409,12 +7278,6 @@
     }
    },
    "also_offers": [
-    {
-     "what": "queue_lockable (the user's lock)",
-     "kind": "other class",
-     "where": "include/etl/queue_lockable.h:876",
-     "tested": "none"
-    },
     {
      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
      "kind": "other class",
@@ -6586,6 +7449,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -6604,6 +7471,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 704,
@@ -6814,7 +7682,8 @@
      "value": "another configuration",
      "config": "queue_mpmc_mutex",
      "where": "include/etl/queue_mpmc_mutex.h:743",
-     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
     },
     "overwrite": {
      "value": "another configuration",
@@ -6838,12 +7707,6 @@
     }
    },
    "also_offers": [
-    {
-     "what": "queue_lockable (the user's lock)",
-     "kind": "other class",
-     "where": "include/etl/queue_lockable.h:876",
-     "tested": "none"
-    },
     {
      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
      "kind": "other class",
@@ -7015,6 +7878,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -7033,6 +7900,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 1500,
@@ -8299,10 +9167,14 @@
     },
     "other_code": true
    },
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
-     "trials": 88906
+     "trials": 93754
     },
     "MPSC": {
      "verdict": "pass",
@@ -8335,6 +9207,7 @@
     }
    ],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 216,
@@ -8726,6 +9599,10 @@
    "own": false,
    "genmc": "pass (7118) + block",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -8744,6 +9621,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 1100,
@@ -9240,6 +10118,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -9258,6 +10140,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 1180,
@@ -9655,6 +10538,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": null,
    "zero_copy": false,
    "two_cores_documented": false,
@@ -9668,6 +10555,7 @@
    "single_context": true,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 564,
@@ -10027,6 +10915,10 @@
    "own": false,
    "genmc": "pass (6132) + block",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -10045,6 +10937,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 724,
@@ -10441,6 +11334,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -10459,6 +11356,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 532,
@@ -10861,6 +11759,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": null,
    "zero_copy": true,
    "two_cores_documented": false,
@@ -10876,6 +11778,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {},
    "speed": {
     "nrf5340dk": {
@@ -10969,6 +11872,10 @@
    "own": false,
    "genmc": "pass (6132) + block",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -10987,6 +11894,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 304,
@@ -12242,6 +13150,193 @@
     },
     "other_code": true
    },
+   "two_cores_form": {
+    "config": "Topology::CrossCore<Topology::SPSC<>>",
+    "speed2": {
+     "nrf5340dk": {
+      "push": 17.019,
+      "pop": 21.019,
+      "block": 3.06,
+      "dma_w": 84.5,
+      "dma_r": 71.0,
+      "range": {
+       "push": [
+        17.019,
+        17.019
+       ],
+       "pop": [
+        21.019,
+        21.019
+       ],
+       "block": [
+        3.04,
+        3.06
+       ],
+       "dma_w": [
+        84.5,
+        84.5
+       ],
+       "dma_r": [
+        71.0,
+        71.0
+       ]
+      }
+     },
+     "nucleo-g0b1re": {
+      "push": 35.0,
+      "pop": 38.0,
+      "block": 9.3,
+      "dma_w": 118.0,
+      "dma_r": 109.0,
+      "range": {
+       "push": [
+        35.0,
+        35.0
+       ],
+       "pop": [
+        38.0,
+        38.0
+       ],
+       "block": [
+        9.3,
+        9.3
+       ],
+       "dma_w": [
+        118.0,
+        118.0
+       ],
+       "dma_r": [
+        109.0,
+        109.0
+       ]
+      }
+     },
+     "nucleo-g474re": {
+      "push": 21.021,
+      "pop": 22.015,
+      "block": 3.38,
+      "dma_w": 92.508,
+      "dma_r": 82.008,
+      "range": {
+       "push": [
+        21.021,
+        21.021
+       ],
+       "pop": [
+        22.015,
+        22.015
+       ],
+       "block": [
+        3.02,
+        3.41
+       ],
+       "dma_w": [
+        92.508,
+        92.508
+       ],
+       "dma_r": [
+        82.008,
+        82.008
+       ]
+      }
+     },
+     "nucleo-h723zg": {
+      "push": 25.046,
+      "pop": 25.028,
+      "block": 2.88,
+      "dma_w": 66.5,
+      "dma_r": 66.5,
+      "range": {
+       "push": [
+        25.045,
+        25.046
+       ],
+       "pop": [
+        25.028,
+        25.029
+       ],
+       "block": [
+        2.88,
+        3.05
+       ],
+       "dma_w": [
+        66.5,
+        66.5
+       ],
+       "dma_r": [
+        66.5,
+        66.5
+       ]
+      }
+     },
+     "sam-d20-xpro": {
+      "push": 37.0,
+      "pop": 38.001,
+      "block": 9.3,
+      "dma_w": 121.0,
+      "dma_r": 111.5,
+      "range": {
+       "push": [
+        37.0,
+        37.0
+       ],
+       "pop": [
+        38.001,
+        39.0
+       ],
+       "block": [
+        9.29,
+        9.3
+       ],
+       "dma_w": [
+        121.0,
+        121.0
+       ],
+       "dma_r": [
+        111.5,
+        111.5
+       ]
+      }
+     },
+     "pico2": {
+      "push": 17.494,
+      "pop": 19.488,
+      "block": 2.54,
+      "dma_w": 66.5,
+      "dma_r": 60.5,
+      "range": {
+       "push": [
+        17.494,
+        17.494
+       ],
+       "pop": [
+        19.487,
+        19.492
+       ],
+       "block": [
+        2.54,
+        2.54
+       ],
+       "dma_w": [
+        66.5,
+        66.5
+       ],
+       "dma_r": [
+        60.5,
+        60.5
+       ]
+      }
+     }
+    },
+    "size": {},
+    "contract": {
+     "verdict": "pass",
+     "trials": 106838
+    }
+   },
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -12262,6 +13357,10 @@
     "MPSC reserve/commit": {
      "verdict": "pass",
      "trials": 517739
+    },
+    "CrossCore": {
+     "verdict": "pass",
+     "trials": 106838
     }
    },
    "zero_copy": true,
@@ -12287,7 +13386,7 @@
     },
     {
      "id": "N7",
-     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
      "links": [
       {
        "text": "the validation report",
@@ -12314,6 +13413,7 @@
     }
    ],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 580,
@@ -12565,6 +13665,7 @@
     "two_cores": {
      "value": "another configuration",
      "config": "Topology::CrossCore<Topology::SPSC<>>",
+     "form": "pxq Topology::CrossCore (C++)",
      "where": "README.md:55, :126-133",
      "tested": "the ISR stress test's two-core modes on the Pico 2, the wrap check and GenMC (two threads)",
      "result": {
@@ -12825,6 +13926,10 @@
    "own": true,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": null,
    "zero_copy": true,
    "two_cores_documented": false,
@@ -12838,6 +13943,7 @@
    "single_context": true,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 584,
@@ -13312,6 +14418,10 @@
    "own": false,
    "genmc": "pass (7118)",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -13330,6 +14440,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 256,
@@ -13720,10 +14831,14 @@
    "own": false,
    "genmc": "pass (1136)",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
-     "trials": 106246
+     "trials": 107068
     }
    },
    "zero_copy": false,
@@ -13738,6 +14853,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 400,
@@ -14995,6 +16111,10 @@
     },
     "other_code": false
    },
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -15013,6 +16133,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 356,
@@ -15391,6 +16512,10 @@
    "own": false,
    "genmc": "pass (6132)",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -15409,6 +16534,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 212,
@@ -15793,6 +16919,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -15811,6 +16941,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 680,
@@ -16198,6 +17329,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "fail",
@@ -16216,6 +17351,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 620,
@@ -17464,6 +18600,10 @@
     },
     "other_code": false
    },
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -17488,6 +18628,7 @@
     }
    ],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 320,
@@ -17880,6 +19021,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "fail",
@@ -17904,6 +19049,7 @@
     }
    ],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 200,
@@ -18298,6 +19444,10 @@
    "own": false,
    "genmc": null,
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -18316,6 +19466,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 800,
@@ -18806,6 +19957,10 @@
    "own": false,
    "genmc": "pass (34927) + block",
    "mp": null,
+   "two_cores_form": null,
+   "version2_only": false,
+   "not_available": null,
+   "no_interrupt_checks": null,
    "contract": {
     "SPSC": {
      "verdict": "pass",
@@ -18824,6 +19979,7 @@
    "single_context": false,
    "notes": [],
    "findings": [],
+   "tools": "tools-v1.2",
    "size": {
     "nrf5340dk": {
      "flash": 956,

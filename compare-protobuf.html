@@ -169,6 +169,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
     }
    },
    "core": "application (Cortex-M33)",
+   "measure": "m-d8ddced1217a",
    "mhz": 64,
    "name": "nRF5340 DK",
    "reference": {
@@ -1555,6 +1556,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
     }
    },
    "core": "RP2350 core 0 (Cortex-M33)",
+   "measure": "m-5e64328187f5",
    "mhz": 150,
    "name": "Raspberry Pi Pico 2 H",
    "reference": {
@@ -2959,6 +2961,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
     }
    },
    "core": "Cortex-M4F",
+   "measure": "m-080f1bf3bbed",
    "mhz": 170,
    "name": "NUCLEO-G474RE",
    "reference": {
@@ -4345,6 +4348,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
     }
    },
    "core": "Cortex-M7",
+   "measure": "m-6863ca915416",
    "mhz": 520,
    "name": "NUCLEO-H723ZG",
    "reference": {
@@ -5731,6 +5735,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
     }
    },
    "core": "Cortex-M0+",
+   "measure": "m-8f6b8449aea3",
    "mhz": 64,
    "name": "NUCLEO-G0B1RE",
    "reference": {
@@ -7118,6 +7123,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
     }
    },
    "core": "Cortex-M0+",
+   "measure": "m-6ec8269ccfa1",
    "mhz": 48,
    "name": "SAM D20 Xplained Pro",
    "reference": {
@@ -8700,6 +8706,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
    "licence_note": "",
    "name": "nanopb 0.4.9.3 (C)",
    "note": "",
+   "tools": "tools-v1.1",
    "url": "https://github.com/nanopb/nanopb"
   },
   {
@@ -8987,6 +8994,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
    "licence_note": "",
    "name": "pbview b03fbf6 (Rust)",
    "note": "",
+   "tools": "tools-v1.1",
    "url": "https://github.com/fughilli/pbview"
   },
   {
@@ -9176,6 +9184,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
    "licence_note": "",
    "name": "MicroPB 0.5.2 (C++23)",
    "note": "",
+   "tools": "tools-v1.1",
    "url": "https://github.com/P-i-N/micropb"
   },
   {
@@ -9345,6 +9354,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
    "licence_note": "",
    "name": "roo_pb 1.0.1 (C++17)",
    "note": "",
+   "tools": "tools-v1.2",
    "url": "https://github.com/dejwk/roo_pb"
   }
  ],
@@ -9481,6 +9491,8 @@ or how its API looks. Those are for you to judge, with the filters and the recor
                  { id: "decode", label: "Cycles, decode then read", parts: ["decode"] }];
   var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
   var $ = function (id) { return document.getElementById(id); };
+  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
+  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   // a check's cell: its text, the verdict's words in a badge of its colour (site/verdicts.py), never the colour alone
@@ -9592,6 +9604,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
     a.href = c.url;
     name.appendChild(a);
     if (c.note) { var nd = el("div", c.note); nd.className = "sub"; name.appendChild(nd); }
+    if (c.tools) { var tv = el("div", toolsText(c.tools)); tv.className = "sub"; name.appendChild(tv); }
     tr.appendChild(name);
     if (sc) tr.appendChild(sc);
     var lic = el("td", c.licence);
@@ -9668,6 +9681,7 @@ or how its API looks. Those are for you to judge, with the filters and the recor
                 "in the order of the configuration list; this is not a ranking") + "." : "The series has no records yet.";
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     $("cmp-src").textContent = b ? "Rows from the records under records/protobuf (commit " + b.commits.join(", ") +
+      (b.measure ? ", measure " + b.measure : "") +
       ", toolchain image " + b.toolchain_image + ")." : "";
   }
   KEYS.forEach(function (k) {
