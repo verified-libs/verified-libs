@@ -43,15 +43,9 @@
     "library": "pxq",
     "also_offers": [
      {
-      "what": "Topology::CrossCore<Topology::MPSC<...>>: several producers on one core and a consumer on the other (OneCoreLock), or producers on both cores with a lock that excludes the other core",
+      "what": "Topology::CrossCore<Topology::MPSC<...>> with producers on both cores, and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores, each with a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
       "kind": "another configuration",
-      "where": "README.md:165-173",
-      "tested": "none"
-     },
-     {
-      "what": "Topology::CrossCore<Topology::SPMC<...>> with every consumer on one core (OneCoreLock), and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores and a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
-      "kind": "another configuration",
-      "where": "README.md:358-360, :525-534",
+      "where": "README.md:165-173, :525-534",
       "tested": "none"
      },
      {
@@ -115,15 +109,9 @@
     "library": "pxq",
     "also_offers": [
      {
-      "what": "Topology::CrossCore<Topology::MPSC<...>>: several producers on one core and a consumer on the other (OneCoreLock), or producers on both cores with a lock that excludes the other core",
+      "what": "Topology::CrossCore<Topology::MPSC<...>> with producers on both cores, and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores, each with a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
       "kind": "another configuration",
-      "where": "README.md:165-173",
-      "tested": "none"
-     },
-     {
-      "what": "Topology::CrossCore<Topology::SPMC<...>> with every consumer on one core (OneCoreLock), and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores and a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
-      "kind": "another configuration",
-      "where": "README.md:358-360, :525-534",
+      "where": "README.md:165-173, :525-534",
       "tested": "none"
      },
      {
@@ -170,8 +158,9 @@
     },
     "several": {
      "value": "another configuration",
-     "config": "Topology::MPSC, SPMC or MPMC inside it",
-     "where": "README.md:165-173, :358-360, :525-534"
+     "config": "Topology::MPSC or SPMC inside it, OneCoreLock",
+     "where": "README.md:165-170, :358-360",
+     "modes": true
     },
     "overwrite": {
      "value": "not stated",
@@ -194,7 +183,14 @@
      "timed": true
     },
     "library": "pxq",
-    "also_offers": []
+    "also_offers": [
+     {
+      "what": "MPSC with producers on both cores, and Topology::MPMC inside it with producers and consumers on both cores, each with a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
+      "kind": "another configuration",
+      "where": "README.md:165-173, :525-534",
+      "tested": "none"
+     }
+    ]
    }
   ]
  ]
