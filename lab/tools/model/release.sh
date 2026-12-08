@@ -3,7 +3,9 @@
 #   - tools: the newest tools-v* tag (a version with its proof); site: its tip; the archives: the paths each lists in
 #     its ARCHIVE-OWNS; each LIB_BRANCH (default: every lib/* branch PUSHABLE names) at its last passed check: the newest
 #     first-parent commit whose message says "rebuilds identical at" its own parent, i.e. a ledger commit of roll.sh; a
-#     branch without one is left out and said so;
+#     branch without one is left out and said so; the branch's tip instead when every first-parent commit after that
+#     ledger commit changes only page fragments (libs/<lib>/<kind>/<unit>/page/, never a build input; the reviewer,
+#     2026-12-08): its ledger lines still name the ledger commit, so every record's ground is the same;
 #   - a branch PUSHABLE (lab/model/pushable.txt) does not name is refused (exit 3): held material is never released;
 #   - when the newest tag moves lines to a library (lab/tools/model/moves/<tag>.txt), the release waits (exit 4) until
 #     that library has rolled to the tag; join.py's identical duplicates of a move under way are printed;
@@ -49,9 +51,17 @@ for a in $(g for-each-ref --format='%(refname:short)' refs/heads/archive); do
 archive ${a#archive/} $(g rev-parse --short=12 "refs/heads/$a")"
 done
 # a library's last passed check: a ledger commit whose message names its own parent as "rebuilds identical at"
-releasable() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | while IFS=$'\t' read -r hp s; do
+ledgercommit() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | while IFS=$'\t' read -r hp s; do
     set -- $hp; case $s in *": ledger: each record rebuilds identical at "*)
         [ "$(cut -c1-12 <<<"${s#*identical at }")" = "${2:0:12}" ] && { echo "$1"; break; } ;; esac; done; }
+# the commit released: the ledger commit, or the tip when every first-parent commit after it changes page fragments only
+# (each against its first parent; a merge counts by its first parent too, so a tools merge is never page-only)
+releasable() { local l c f; l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
+    for c in $(g rev-list --first-parent "$l..refs/heads/$1"); do
+        f=$(g diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -cvE '^libs/[^/]+/[^/]+/[^/]+/page/')
+        [ "$f" = 0 ] || { echo "$l"; return 0; }
+    done
+    g rev-parse "refs/heads/$1"; }
 # the newest tag's owner moves to a library: that library must have rolled to the tag first (moves/<tag>.txt)
 mv="$out/parts/tools/lab/tools/model/moves/$tag.txt"
 if [ -f "$mv" ]; then
@@ -66,6 +76,7 @@ for b in "${libs[@]}"; do
     ref=$(releasable "$b")
     [ -n "$ref" ] || { echo "release: $b has no passed check; left out"; continue; }
     [ "$ref" = "$(g rev-parse "refs/heads/$b")" ] || echo "release: $b at its last passed check ${ref:0:12}, not its tip"
+    l=$(ledgercommit "$b"); [ "$ref" = "$l" ] || echo "release: $b at its tip ${ref:0:12}: page fragments only since its ledger commit ${l:0:12}"
     d=$(g describe --tags --abbrev=0 --match 'tools-v*' "$ref")
     x "${b//\//_}" "$ref" libs; dirs+=("$out/parts/${b//\//_}"); parents+=(-p "$ref")
     manifest="$manifest

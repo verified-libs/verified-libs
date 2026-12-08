@@ -10,7 +10,7 @@
 #   the model tools' own tests (no builds): test_split_join, test_ledger, test_linescan, test_readinv, test_refscan,
 #     test_hostside;
 #   each TEST given after "--" (a changed check or build script's test on real builds, e.g. test_ground.sh ...), run
-#     from TOOLS_REF's checkout (the current directory).
+#     from TOOLS_REF's checkout (the current directory); test_ground.sh must be one of them (from tools-v1.3.3).
 # Every one must pass; then the annotated tag TAG is set on TOOLS_REF with the results as its message. Exit 0 tagged,
 # 1 a check or test failed (no tag), 2 could not run. Environment: WORK (default a new directory under ${TMPDIR:-/tmp}).
 set -u
@@ -21,6 +21,10 @@ export LC_ALL=C   # sort and comm in one byte order (the lists of paths below)
 [ $# -ge 5 ] || { sed -n '2,17p' "$0" >&2; exit 2; }
 repo=$1; ref=$2; tag=$3; prevtag=$4; pushable=$5; shift 5
 [ "${1:-}" = -- ] && shift
+# test_ground is a precondition of a tag (the reviewer, 2026-12-08): the release gate's step repeat reads its passing
+# line from the tag's message, so a tag without it could not be released
+printf '%s\n' "$@" | grep -q '\(^\|/\)test_ground\.sh$' \
+    || { echo "tag: no test_ground.sh among the tests after \"--\" (the gate's repeat step reads its line from the tag)" >&2; exit 2; }
 here=$PWD
 [ "$(git -C "$here" rev-parse HEAD)" = "$(git -C "$repo" rev-parse "$ref")" ] || { echo "tag: the current directory is not a checkout of $ref" >&2; exit 2; }
 git -C "$repo" rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "tag: $tag exists" >&2; exit 2; }
