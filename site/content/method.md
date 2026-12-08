@@ -417,6 +417,12 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-08-own-rows"></span>**2026-12-08, The tools version
+  of our own rows.** A row of no library (our references, controls, mutants
+  and the boards' hardware units) now shows the newest tools version that
+  rebuilt its records, the newest with a proof that rebuilt every record, not
+  the newest tools version: a tools version tagged on its checks alone rebuilt
+  no record. No number changes.
 - <span id="log-2026-12-08-branches"></span>**2026-12-08, One branch per
   library.** The repository is now kept as one branch per library, a branch
   for the tools, one for the site and archives of the published series; each
