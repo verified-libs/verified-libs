@@ -13,11 +13,23 @@
 #   - each released library's own files that are not tree files (libs/<lib>/<kind>/<unit>/unit.tsv, page/, ledger.tsv)
 #     are copied to the tree's libs/<lib>/ as they are: the pages read them;
 #   - the commit: git commit-tree of OUT/tree with every one of those commits and BRANCH_REF's last release as
-#     parents; BRANCH_REF (e.g. refs/heads/release) is set to it. The output lock is the release gate's (site), not here.
+#     parents; BRANCH_REF (e.g. refs/heads/release) is set to it. The output lock is the release gate's (site), not here;
+#   - before the commit, the tree's committed generator output is made again from the tree (site/gate/regenerate.sh,
+#     the reviewer's ruling 2026-12-08: release-3's committed RESULTS.md carried an older run's tools cells), with the
+#     lab branch's files as the gate's LAB; a site without regenerate.sh, or a generator that fails, stops the release
+#     (exit 1, nothing committed); the files it changed are named;
+#   - the commit, and the tag RELEASE_TAG (e.g. release-4; optional) on it, are made as the project (verified-libs
+#     <contact@verified-libs.org>) whatever git's own identity is; the tag's tagger is checked, and on any fault neither
+#     the tag nor BRANCH_REF is set. Environment: TMPDIR (default OUT/tmp), RELEASE_TAG.
 set -u
-[ $# -ge 4 ] || { sed -n '2,13p' "$0" >&2; exit 2; }
+PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
+export GIT_AUTHOR_NAME=$PROJ_NAME GIT_AUTHOR_EMAIL=$PROJ_EMAIL GIT_COMMITTER_NAME=$PROJ_NAME GIT_COMMITTER_EMAIL=$PROJ_EMAIL
+[ $# -ge 4 ] || { sed -n '2,21p' "$0" >&2; exit 2; }
 repo=$1; out=$2; pushable=$3; bref=$4; shift 4
 [ ! -e "$out" ] || { echo "release: $out exists" >&2; exit 2; }
+rtag=${RELEASE_TAG:-}
+[ -z "$rtag" ] || [[ $rtag == release-[0-9]* ]] || { echo "release: RELEASE_TAG $rtag is not release-N" >&2; exit 2; }
+[ -z "$rtag" ] || ! git -C "$repo" rev-parse -q --verify "refs/tags/$rtag" >/dev/null || { echo "release: $rtag exists" >&2; exit 2; }
 HERE=$(cd "$(dirname "$0")" && pwd); t0=$SECONDS
 g() { git -C "$repo" "$@"; }
 libs=("$@"); [ ${#libs[@]} -gt 0 ] || mapfile -t libs < <(grep '^lib/' "$pushable")
@@ -71,10 +83,21 @@ for led in $(cd "$out/parts" && find . -path '*/libs/*/ledger.tsv' | sed 's|^\./
     mkdir -p "$(dirname "$dst")"; cp "$out/parts/$led" "$dst"
 done
 printf '%s\n' "$manifest" > "$out/tree/RELEASE"
+# the committed generator output made again from this tree (site/gate/regenerate.sh), before the commit
+[ -f "$out/tree/site/gate/regenerate.sh" ] || { echo "release: the site part has no site/gate/regenerate.sh; nothing committed" >&2; exit 1; }
+mkdir -p "$out/lab" "$out/tmp"; g archive refs/heads/lab | tar -x -C "$out/lab" || exit 2
+TMPDIR=${TMPDIR:-$out/tmp} bash "$out/tree/site/gate/regenerate.sh" "$out/tree" --lab "$out/lab" > "$out/regenerate.log" 2>&1 \
+    || { tail -n 5 "$out/regenerate.log" >&2; echo "release: regenerate.sh failed; nothing committed (log $out/regenerate.log)" >&2; exit 1; }
+sed 's/^/release: regenerate: /' "$out/regenerate.log"
 prev=$(g rev-parse -q --verify "$bref" || true); [ -z "$prev" ] || parents+=(-p "$prev")
 ix=$(mktemp "$out/ix.XXXXXX"); rm -f "$ix"
 GIT_INDEX_FILE=$ix g --work-tree="$out/tree" add -A -f . >/dev/null
 t=$(GIT_INDEX_FILE=$ix g write-tree); rm -f "$ix"
 c=$(g commit-tree "$t" "${parents[@]}" -m "release: $tag, $n libraries (RELEASE names each commit)")
+if [ -n "$rtag" ]; then
+    g -c user.name=$PROJ_NAME -c user.email=$PROJ_EMAIL tag -a "$rtag" "$c" -m "$rtag: $tag, $n libraries (RELEASE names each commit)" || exit 2
+    [ "$(g cat-file tag "refs/tags/$rtag" | sed -n 's/^tagger \(.*>\) .*/\1/p')" = "$PROJ_NAME <$PROJ_EMAIL>" ] \
+        || { g tag -d "$rtag" >/dev/null; echo "release: $rtag's tagger is not the project; tag removed, $bref not set" >&2; exit 1; }
+fi
 g update-ref "$bref" "$c"
-echo "release: ${c:0:12} at $bref, $tag, $n libraries, $(cd "$out/tree" && find . -type f | wc -l) files, $((SECONDS - t0)) s (tree $out/tree)"
+echo "release: ${c:0:12} at $bref${rtag:+ (tag $rtag)}, $tag, $n libraries, $(cd "$out/tree" && find . -type f | wc -l) files, $((SECONDS - t0)) s (tree $out/tree)"

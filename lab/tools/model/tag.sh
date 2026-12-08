@@ -14,6 +14,9 @@
 # Every one must pass; then the annotated tag TAG is set on TOOLS_REF with the results as its message. Exit 0 tagged,
 # 1 a check or test failed (no tag), 2 could not run. Environment: WORK (default a new directory under ${TMPDIR:-/tmp}).
 set -u
+# the tag is made as the project whatever git's own identity is (the reviewer, 2026-12-08: the tags up to tools-v1.3.1
+# carried git's default, a personal address), and its tagger is checked
+PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
 export LC_ALL=C   # sort and comm in one byte order (the lists of paths below)
 [ $# -ge 5 ] || { sed -n '2,17p' "$0" >&2; exit 2; }
 repo=$1; ref=$2; tag=$3; prevtag=$4; pushable=$5; shift 5
@@ -59,6 +62,9 @@ summary="$tag: $([ $worst = 0 ] && echo "tagged" || echo "NOT tagged"), $(git -C
 printf '%s\n' "${res[@]}" "$summary"
 if [ $worst = 0 ]; then
     msg=$(printf '%s: tagged on its static checks and tests (lab/tools/model/tag.sh; no rebuild of the records: a library\ntests these tools when it takes them)\n\n' "$tag"; printf '%s\n' "${res[@]}" | sed -E "s# \(work [^)]*\)##; s#$W/##g; s#${VL_HOSTSIDE_BASE_TREE:-/nonexistent}#${VL_HOSTSIDE_BASE_NAME:-a whole tree}#g; s#$HOME/#~/#g")
-    git -C "$repo" tag -a "$tag" "$ref" -m "$msg" || exit 2
+    GIT_COMMITTER_NAME=$PROJ_NAME GIT_COMMITTER_EMAIL=$PROJ_EMAIL git -C "$repo" -c user.name=$PROJ_NAME -c user.email=$PROJ_EMAIL \
+        tag -a "$tag" "$ref" -m "$msg" || exit 2
+    [ "$(git -C "$repo" cat-file tag "refs/tags/$tag" | sed -n 's/^tagger \(.*>\) .*/\1/p')" = "$PROJ_NAME <$PROJ_EMAIL>" ] \
+        || { git -C "$repo" tag -d "$tag" >/dev/null; echo "tag: $tag's tagger is not the project; tag removed" >&2; exit 2; }
 fi
 exit $worst
