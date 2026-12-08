@@ -59,7 +59,7 @@
       "MPMC"
      ],
      "cores": 1,
-     "via": "etl::mutex around every call (a spin lock): for threads, not for an interrupt"
+     "via": "etl::mutex around every call"
     },
     "not_available": {
      "nucleo-g0b1re": "not measured in this form: ETL's own lock with no RTOS named, etl::mutex, is a spin lock on GCC's __sync functions (include/etl/mutex.h:49-51, mutex/mutex_gcc_sync.h:52-57), which needs a read-modify-write instruction the Cortex-M0+ lacks (no LDREX/STREX; the toolchain has no libatomic). With an RTOS named (ETL_TARGET_OS_CMSIS_OS2, FREERTOS or THREADX, mutex.h:34-42) ETL takes that RTOS's mutex instead; that form is not measured here.",
