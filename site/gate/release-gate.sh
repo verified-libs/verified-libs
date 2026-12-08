@@ -108,6 +108,18 @@ contract() {   # site/data/contract.json from the stored run by the allow list (
     # tree or on lab: contract.json as the tree has it (a note, as before)
     local rel lab
     rel=$(python3 -I -c "import sys; sys.path.insert(0, 'verify/contract'); import summary; print(summary.STORED['path'])") || return 1
+    if python3 -I -c "import sys; sys.path.insert(0, 'verify/contract'); import summary; sys.exit(not hasattr(summary, 'STORED_RUNS'))"; then
+        # a list of stored runs (tools-v1.3.5, the reviewer, 2026-12-09): each read from lab and checked against its
+        # checksum by summary.py, each configuration from exactly one run; site/data/contract-run.tsv one line per run
+        lab=$LAB/verify/contract
+        if [ ! -f "$lab/$rel" ] && [ ! -f "verify/contract/$rel" ]; then
+            echo "the stored run is neither in the tree nor on lab: contract.json as the tree has it"; return 0; fi
+        [ -f "verify/contract/$rel" ] && lab=verify/contract
+        python3 -I verify/contract/summary.py --stored --from "$lab" --json site/data/contract.json \
+            --runs-tsv site/data/contract-run.tsv || return 1
+        same_as || return 1
+        return 0
+    fi
     if [ -f "verify/contract/$rel" ]; then (cd verify/contract && python3 -I summary.py --stored --check); return; fi
     lab=$LAB/verify/contract/$rel
     if [ ! -f "$lab" ]; then echo "the stored run is neither in the tree nor on lab: contract.json as the tree has it"; return 0; fi
@@ -128,11 +140,14 @@ if rc == 0:   # which run the file came from, beside it in the release tree (the
         f"{s['path']}\t{s['sha256']}\t{s['commit']}\t{s['date']}\n")
 sys.exit(rc)
 PY
-    if [ -n "$SAME" ]; then   # once, on the full release: the file as the pages had it before the model (bbfebf3)
-        if git -C "$REPO" show "$SAME:site/data/contract.json" | cmp -s - site/data/contract.json; then
-            echo "site/data/contract.json is byte-identical to $SAME's"
-        else echo "site/data/contract.json differs from $SAME's"; return 1; fi
-    fi
+    same_as
+}
+same_as() {   # once, on the full release: the file as the pages had it before the model (bbfebf3). With later stored runs
+    # (contract.json "runs"), the file less "runs" and less the entries of every run after the first must be
+    # byte-identical to it: what was there is unchanged, only the later runs' configurations are added
+    [ -n "$SAME" ] || return 0
+    git -C "$REPO" show "$SAME:site/data/contract.json" > "$OUT/contract-same-as.json" || return 1
+    python3 -I site/gate/contract_same.py site/data/contract.json "$OUT/contract-same-as.json" "$SAME"
 }
 prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --write \
           && VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }

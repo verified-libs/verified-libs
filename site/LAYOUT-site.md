@@ -30,6 +30,11 @@
   on lab; its checksum must be summary.py's STORED. The gate writes site/data/contract-run.tsv beside it: the run's
   path, checksum, commit and date. On the first full release the gate proves the file byte-identical to the one the
   pages had before the model (--contract-same-as).
+  From tools-v1.3.5 there may be several stored runs (summary.py STORED_RUNS, each on lab with its checksum, each
+  configuration from exactly one run; the reviewer, 2026-12-09). The gate then calls summary.py --stored --from LAB
+  --runs-tsv (contract-run.tsv one line per run). --contract-same-as then requires the file less "runs" and less the
+  later runs' entries to be byte-identical to the old one (site/gate/contract_same.py, its cases in
+  site/gate/test_contract_same.py).
 - The generators' files (libs.json, crc.json, pools.json, timers.json, protobuf.json, the results pages' tables), each
   row with its tools version from RELEASE and each table with its measure id (site/measure.py). A row of no library
   (our references, controls, mutants, the boards' hardware units) carries the newest tools version up to RELEASE's
