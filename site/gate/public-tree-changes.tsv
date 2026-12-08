@@ -1,8 +1,8 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
 # drops or changes, and why. Previous tree: release-4 (the public tree since 2026-12-08). The rows about held
 # libraries' paths are on lab. path<TAB>dropped|changed<TAB>reason
-RELEASE	changed	the release's own file: the tools line (tools-v1.3.3), the site line, and the lines of etl, freertos-kernel and embassy (their page commits)
-site/compare.js	changed	each fact once per row on the ring buffers' comparison page (the owner, 2026-12-08)
+RELEASE	changed	the release's own file: the tools line (tools-v1.3.3), the site line, and the lines of etl, freertos-kernel, embassy and pxq-ringbuffer-cortex (their page commits)
+site/compare.js	changed	each fact once per row on the ring buffers' comparison page; the two-cores cell reads like a count, a count stands on the row it was measured on (the owner, 2026-12-08)
 site/gate/public-tree-changes.tsv	changed	this list, made against release-4
 libs/etl/rb/etl/page/meta.json	changed	each fact once per row: queue_mpmc_mutex's producer/consumer line names its lock without the reason the stress cell gives
 libs/etl/rb/etl/page/capabilities.json	changed	each fact once per row: queue_lockable's offer of the user's lock without restating the row's own lock
@@ -11,3 +11,9 @@ libs/embassy/rb/embassy/page/capabilities.json	changed	each fact once per row: t
 lab/tools/model/release.sh	changed	tools-v1.3.3: a library is released at its branch tip when the commits after its last ledger commit change only its units' page/ files
 lab/tools/model/tag.sh	changed	tools-v1.3.3: test_ground.sh must be among a tag's tests (the gate's repeat step reads its line from the tag)
 lab/tools/model/test_release.sh	changed	tools-v1.3.3: the page-only case
+site/gen_libdata.py	changed	a configuration documented for two cores with its runs in a campaign of its own carries that count on its own row (pxq Topology::CrossCore); a result on another configuration is refused; zero-copy read from version 2's records too
+mcp-server/vlquery.py	changed	the MCP server's port of compare.js follows it: each fact once per row, the two-cores cell
+site/content/kinds.md	changed	made again at the release: one ring-buffer configuration more (pxq Topology::CrossCore, a row of its own)
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/meta.json	changed	pxq Topology::CrossCore a row of its own, documented for two cores; PackedState without its two-core form
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/capabilities.json	changed	the CrossCore row's readings; PackedState and None point to it; also offers names the two-core SPMC and MPMC forms (README.md:358-360, :525-534)
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/contract-as.json	changed	the contract run's pxq Topology::CrossCore is the CrossCore row's one-core verdict
