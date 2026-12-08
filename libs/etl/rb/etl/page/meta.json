@@ -1,0 +1,84 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/libs-meta.json",
+ "at": null,
+ "entries": [
+  [
+   "000080",
+   "ETL queue_spsc_isr (C++)",
+   {
+    "lock": "etl",
+    "license": "MIT",
+    "version": "20.49.0"
+   }
+  ],
+  [
+   "000090",
+   "ETL queue_spsc_atomic (C++)",
+   {
+    "lock": "etl",
+    "license": "MIT",
+    "version": "20.49.0",
+    "genmc": "pass (6132) + block",
+    "two_cores": {
+     "docs": "stated",
+     "where": "include/etl/queue_spsc_atomic.h:59-70 the ‘push’ and ‘pop’ threads"
+    }
+   }
+  ],
+  [
+   "000100",
+   "ETL queue_spsc_locked (C++)",
+   {
+    "lock": "etl",
+    "license": "MIT",
+    "version": "20.49.0"
+   }
+  ],
+  [
+   "000110",
+   "ETL queue_lockable + PRIMASK lock (C++)",
+   {
+    "lock": "etl",
+    "license": "MIT",
+    "version": "20.49.0"
+   }
+  ],
+  [
+   "000120",
+   "ETL queue_mpmc_mutex (C++)",
+   {
+    "lock": "etl",
+    "license": "MIT",
+    "version": "20.49.0",
+    "genmc": "pass (5952, 39268): 2 producers + 1 consumer, 1 producer + 2 consumers",
+    "mp": {
+     "modes": [
+      "MPSC",
+      "SPMC",
+      "MPMC"
+     ],
+     "cores": 1,
+     "via": "etl::mutex around every call (a spin lock): for threads, not for an interrupt"
+    },
+    "not_available": {
+     "nucleo-g0b1re": "not measured in this form: ETL's own lock with no RTOS named, etl::mutex, is a spin lock on GCC's __sync functions (include/etl/mutex.h:49-51, mutex/mutex_gcc_sync.h:52-57), which needs a read-modify-write instruction the Cortex-M0+ lacks (no LDREX/STREX; the toolchain has no libatomic). With an RTOS named (ETL_TARGET_OS_CMSIS_OS2, FREERTOS or THREADX, mutex.h:34-42) ETL takes that RTOS's mutex instead; that form is not measured here.",
+     "sam-d20-xpro": "not measured in this form: ETL's own lock with no RTOS named, etl::mutex, is a spin lock on GCC's __sync functions (include/etl/mutex.h:49-51, mutex/mutex_gcc_sync.h:52-57), which needs a read-modify-write instruction the Cortex-M0+ lacks (no LDREX/STREX; the toolchain has no libatomic). With an RTOS named (ETL_TARGET_OS_CMSIS_OS2, FREERTOS or THREADX, mutex.h:34-42) ETL takes that RTOS's mutex instead; that form is not measured here."
+    },
+    "no_interrupt_checks": {
+     "why": "its lock, etl::mutex, is a spin lock for threads and cores, not for an interrupt: an interrupt that finds it taken spins forever",
+     "where": "include/etl/mutex/mutex_gcc_sync.h:52-57"
+    }
+   }
+  ],
+  [
+   "000130",
+   "ETL etl::queue, single-context (C++)",
+   {
+    "lock": "etl",
+    "license": "MIT",
+    "version": "20.49.0"
+   }
+  ]
+ ]
+}
