@@ -22,7 +22,9 @@
 # already), word-grep (publish.sh's grep of the embargoed words and held names, no allow rows), lists (site/gate/
 # lists.py: the old pre-flight's 1b, no rule list weakened since --lists-base REV, default bbfebf3, unless
 # lab/held/lists-reviewed.tsv has it), repeat (the tools tag's message holds test_ground.sh's pass line: the repeat by
-# the ledger from a public clone; no build). A step whose input is missing fails.
+# the ledger from a public clone; no build), generated-same (site/gate/generated_same.py: no committed file differs from
+# what join-pages, contract and generators make of the tree; the release makes them with site/gate/regenerate.sh).
+# A step whose input is missing fails.
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
 # Every step runs, with its wall time; the gate exits 1 if any step fails, 0 if all pass.
 set -u
@@ -174,9 +176,12 @@ step repeat repeat_case
 if [ $LEDGERS = 1 ]; then step ledgers ledgers; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
 if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
 else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi
+# the committed files as the release made them, before the generators write into the tree (step generated-same)
+python3 -I site/gate/generated_same.py snapshot . "$OUT/logs/committed-files.tsv" > "$OUT/logs/committed-files.log" 2>&1
 step join-pages python3 -I site/gate/join_pages.py
 step contract contract
 step generators generators
+step generated-same python3 -I site/gate/generated_same.py compare . "$OUT/logs/committed-files.tsv"
 step prose-counts prose
 step public-tree public_tree
 step repo-links python3 -I site/gate/repo_links.py "$TREE"

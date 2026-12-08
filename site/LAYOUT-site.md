@@ -31,7 +31,16 @@
   path, checksum, commit and date. On the first full release the gate proves the file byte-identical to the one the
   pages had before the model (--contract-same-as).
 - The generators' files (libs.json, crc.json, pools.json, timers.json, protobuf.json, the results pages' tables), each
-  row with its tools version from RELEASE and each table with its measure id (site/measure.py).
+  row with its tools version from RELEASE and each table with its measure id (site/measure.py). A row of no library
+  (our references, controls, mutants, the boards' hardware units) carries the newest tools version up to RELEASE's
+  tools tag with a proof file (lab/tools/model/proofs/tools-vX.Y.tsv), the last one that rebuilt its records; a tag
+  made on its checks alone rebuilt none (site/tools_version.py; the reviewer's ruling, 2026-12-08).
+- Committed generator output: RESULTS.md, site/content/kinds.md, method-protobuf.md, results-crc.md,
+  results-pools.md, results-protobuf.md, results-timers.md, site/data/contract.json, verify/findings/register.tsv.
+  The site branch's copies are made from its last joined tree and may lag; the release makes them again from its own
+  tree before its commit (site/gate/regenerate.sh TREE --lab LAB, called by the release), and the gate's step
+  generated-same (site/gate/generated_same.py) fails when a committed file differs from what join-pages, contract and
+  generators make (the reviewer's ruling, 2026-12-08: release-3's committed tables carried an older run's tools cells).
 
 ## The release gate's view of the previous public tree
 - site/gate/public_tree.py (step public-tree): every path of the previous public tree is in the release with the same
