@@ -275,7 +275,8 @@
         " only: " + l.boards_only_why, "tag"));
       if (l.unsafe_by_own_docs) name.appendChild(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
       if (l.no_concurrency_claim) name.appendChild(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
-      if (l.single_context) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
+      // each fact once per row (the owner, 2026-12-08): no tag for what the name says already
+      if (l.single_context && !/single-context/.test(l.name)) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
       if (formOf(l)) name.appendChild(el("div", "two cores: its form " + l.two_cores_form.config +
         ", a configuration of its own; the speeds shown are that form's", "tag"));
       if (l.not_available && l.not_available[st.board]) name.appendChild(el("div", l.not_available[st.board], "tag"));
@@ -290,7 +291,9 @@
       var ao = alsoOffers(l);
       if (ao) fold.push(el("div", ao, "sub"));
       if (l.mp) {
-        var mpl = el("div", "also " + l.mp.modes.join(", ") + ": " + l.mp.via +
+        // the modes once: no "MPSC, SPMC, MPMC:" label when the line's text names them itself
+        var mpl = el("div", "also " + (l.mp.modes.every(function (m) { return l.mp.via.indexOf(m) >= 0; }) ? "" :
+          l.mp.modes.join(", ") + ": ") + l.mp.via +
           (l.mp.cores < 2 ? "; one core" : "; also two cores") +
           (mpMode() ? (r.nomode ? "; not available on this board's core" : "; speeds shown are for " + mpMode() +
                        (l.mp.other_code ? "" : " (the same code as SPSC)"))
@@ -358,7 +361,7 @@
         cc.appendChild(el("div", num(ct.trials) + " trials", "sub"));
         var rc = mpMode() === "MPSC" && l.contract["MPSC reserve/commit"];
         if (rc) cc.appendChild(el("div", "reserve/commit: " + rc.verdict + ", " + num(rc.trials) + " trials", "sub"));
-      } else if (l.no_interrupt_checks) cc = el("td", "not applicable: its lock is not for an interrupt", "mute");
+      } else if (l.no_interrupt_checks) cc = el("td", "not applicable", "mute");   // the stress cell gives the reason
       else cc = el("td", l.single_context ? "not claimed" : "–", "mute");
       tr.appendChild(cc);
       tb.appendChild(tr);
