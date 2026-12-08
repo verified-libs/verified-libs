@@ -428,7 +428,8 @@ useful. This is how we handle it, and where it is not even:
   record with those tools; no longer from the lists `EXPORTED_FROM` and
   `SAME_SOURCES` that the export wrote. The rule for additions
   ([2026-12-06](#log-2026-12-06-additions)) is no longer needed, as each record
-  is built again at each tools version. The stress tests' records and the
+  is built again when its library takes a new tools version; a library stays
+  on the version it last passed until then. The stress tests' records and the
   records of version 1 are checked in the archive of version 1
   ([Reproduce](reproduce.md)). The export's own tools left the published
   tree; they are kept as they were in that archive. Every path that left the
