@@ -32,31 +32,50 @@
     return "another configuration (" + r.config + ")" + (r.row ? ", a row of its own" : r.modes ? ", in the producer/consumer modes" :
       r.form ? ", timed as a configuration of its own: choose two cores above" : "");
   }
+  // The two-cores cell reads like a count (the owner, 2026-12-08): the value first, one short line on what it is of,
+  // the rest (records, quotes, long readings) in the cell's own closed "more"; those also stand on the library page.
+  function runsText(x) { return x.errors ? num(x.errors) + " in " + x.runs_with_errors + " of " + x.runs + " runs" : "0 in " + x.runs + " runs"; }
+
+  // a configuration's short name: no template arguments, no namespace (Topology::CrossCore<Topology::SPSC<>> -> CrossCore)
+  function shortConf(c) { return c.replace(/<.*$/, "").replace(/^.*::/, ""); }
+  // the records of a documented configuration's two-core result (capabilities two_cores "result"), in its "more"
+  function recordsLine(res) {
+    var rl = el("div", null, "sub"), ra = el("a", res.records);
+    ra.href = REPO + "/" + res.records; rl.appendChild(document.createTextNode("the stress test's records: "));
+    rl.appendChild(ra); if (res.note) rl.appendChild(document.createTextNode(" [" + res.note + "]"));
+    return rl;
+  }
+  function moreIn(td, items) {
+    if (!items.length) return td;
+    var det = el("details", null, "libmore"); det.appendChild(el("summary", "more"));
+    items.forEach(function (d) { det.appendChild(typeof d === "string" ? el("div", d, "sub") : d); });
+    td.appendChild(det); return td;
+  }
   function twoCoresCell(l, sm) {
-    var r = (l.capabilities || {}).two_cores || {}, tc, res = r.result;
-    if (r.value === "another configuration") {
-      tc = el("td", otherConf(r) + (res ? ": " + (res.errors ? num(res.errors) + " errors in " + res.runs_with_errors + " of " +
-        res.runs + " runs" : "0 errors in " + res.runs + " runs") : (r.row ? "" : ", not measured")), "mute");
-      if (res) {
-        var rl = el("div", null, "sub"), ra = el("a", res.records);
-        ra.href = REPO + "/" + res.records; rl.appendChild(document.createTextNode((r.form ? "the stress test's" : "speed not measured;") + " records: "));
-        rl.appendChild(ra); if (res.note) rl.appendChild(document.createTextNode(" [" + res.note + "]")); tc.appendChild(rl);
+    var r = (l.capabilities || {}).two_cores || {}, tc, more = [];
+    var observed = sm && l.two_cores_docs ? "observed: " + runsText(sm) : null;
+    if (r.value === "another configuration") {   // a count stands on the row it was measured on, never here
+      if (r.row) {   // a row of its own: a pointer, no number
+        tc = el("td", "see " + shortConf(r.config), "mute");
+        if (observed) tc.appendChild(el("div", "this one, " + observed, "sub"));
+      } else {   // another configuration, not measured: this configuration's own observation first
+        tc = el("td", observed || r.config + ": not measured", "mute");
+        if (observed) tc.appendChild(el("div", r.config + ": not measured", "sub"));
       }
-      if (r.quote) tc.appendChild(el("div", "its documentation: " + r.quote, "sub"));
-      if (sm && l.two_cores_docs) tc.appendChild(el("div", "this configuration, observed: " + (sm.errors ? num(sm.errors) +
-        " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs" : "0 errors in " + sm.runs + " runs"), "sub"));
-      return tc;
+      if (r.quote) more.push("its documentation: " + r.quote);
+      return moreIn(tc, more);
     }
     if (!sm) return el("td", "–", "mute");
     if (l.two_cores_docs) {   // built on atomics, two cores not stated or restricted: observed, no verdict
-      tc = el("td", "observed: " + (sm.errors ? num(sm.errors) + " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs"
-        : "0 errors in " + sm.runs + " runs"), "mute");
-      tc.appendChild(el("div", l.two_cores_docs === "restricted" ? "its documentation: one core" :
-        r.text || "two cores not in its documentation", "sub"));
-      return tc;
+      tc = el("td", observed, "mute");
+      var txt = l.two_cores_docs === "restricted" ? "its documentation: one core" : r.text || "not in its documentation";
+      if (txt.length > 40 && txt.indexOf(": ") > 0) { more.push(txt); txt = txt.slice(0, txt.indexOf(": ")); }
+      tc.appendChild(el("div", txt, "sub"));
+      return moreIn(tc, more);
     }
-    return el("td", r.value === "no" ? "no: its documentation names one core" : "not stated in its documentation", "mute");
+    return el("td", r.value === "no" ? "its documentation: one core" : "not in its documentation", "mute");
   }
+
   // Not a form of the library: its documentation gives it only with the application's own lock around the calls.
   function appLock(r) { return "no; its documentation: only with the application's own lock (" + r.config + ", " + r.where + ")"; }
   // What else a configuration's library offers, not measured (also_offers): the line under its name.
@@ -346,6 +365,8 @@
       else if (!sm) tc = el("td", "–", "mute");
       else if (sm.errors) tc = el("td", num(sm.errors) + " in " + sm.runs_with_errors + " of " + sm.runs + " runs", "bad");
       else { tc = el("td"); tc.appendChild(el("strong", "0")); tc.appendChild(document.createTextNode(" in " + sm.runs + " runs")); }
+      var tres = ((l.capabilities || {}).two_cores || {}).result;
+      if (sm && l.two_cores_documented && tres && tres.records) moreIn(tc, [recordsLine(tres)]);
       if (sm && l.two_cores_documented && sm.not_counted) tc.appendChild(el("div", sm.not_counted +
         (sm.not_counted > 1 ? " runs" : " run") + " not counted: starved", "sub"));
       tc.classList.add("tc");   // wraps: a documentation quote under it can be long

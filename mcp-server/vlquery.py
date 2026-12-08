@@ -455,26 +455,40 @@ def _errs(x):
             if x["errors"] else "0 errors in " + js_str(x["runs"]) + " runs")
 
 
+def _runs_text(x):
+    """A count as the two-cores cell words it (compare.js runsText)."""
+    return (num(x["errors"]) + " in " + js_str(x["runs_with_errors"]) + " of " + js_str(x["runs"]) + " runs"
+            if x["errors"] else "0 in " + js_str(x["runs"]) + " runs")
+
+
+def short_conf(c):
+    """A configuration's short name: no template arguments, no namespace (compare.js shortConf)."""
+    return re.sub(r"^.*::", "", re.sub(r"<.*$", "", c))
+
+
 def two_cores_cell(lib, sm):
-    """The Pico 2 two-core cell of a configuration not documented for two cores itself."""
+    """The Pico 2 two-core cell of a configuration not documented for two cores itself (the owner, 2026-12-08: the
+    value first, one short line, the rest in the cell's "more"; a count stands on the row it was measured on)."""
     r = (lib.get("capabilities") or {}).get("two_cores") or {}
-    res = r.get("result")
+    more = []
+    observed = "observed: " + _runs_text(sm) if sm and lib.get("two_cores_docs") else None
     if r.get("value") == "another configuration":
-        c = [other_conf(r) + (": " + _errs(res) if res else ("" if r.get("row") else ", not measured"))]
-        if res:   # the page's line: a text, the records' link, the note (three nodes)
-            c += [("the stress test's" if r.get("form") else "speed not measured;") + " records: ", res["records"]] + \
-                ([" [" + res["note"] + "]"] if res.get("note") else [])
+        if r.get("row"):
+            c = ["see " + short_conf(r["config"])] + (["this one, " + observed] if observed else [])
+        else:
+            c = [observed or r["config"] + ": not measured"] + ([r["config"] + ": not measured"] if observed else [])
         if r.get("quote"):
-            c.append("its documentation: " + r["quote"])
-        if sm and lib.get("two_cores_docs"):
-            c.append("this configuration, observed: " + _errs(sm))
-        return c
+            more.append("its documentation: " + r["quote"])
+        return c + (["more"] + more if more else [])
     if not sm:
         return ["–"]
     if lib.get("two_cores_docs"):
-        return ["observed: " + _errs(sm), "its documentation: one core" if lib["two_cores_docs"] == "restricted" else
-                (r.get("text") or "two cores not in its documentation")]
-    return ["no: its documentation names one core" if r.get("value") == "no" else "not stated in its documentation"]
+        txt = "its documentation: one core" if lib["two_cores_docs"] == "restricted" else (r.get("text") or "not in its documentation")
+        if len(txt) > 40 and txt.find(": ") > 0:
+            more.append(txt)
+            txt = txt[:txt.find(": ")]
+        return [observed, txt] + (["more"] + more if more else [])
+    return ["its documentation: one core" if r.get("value") == "no" else "not in its documentation"]
 
 
 def tags(D, st, r):
@@ -497,7 +511,7 @@ def tags(D, st, r):
         out.append("not ISR-safe in this configuration by its own documentation")
     if lib.get("no_concurrency_claim"):
         out.append("its documentation makes no statement on concurrency: results observed")
-    if lib.get("single_context"):
+    if lib.get("single_context") and "single-context" not in lib["name"]:   # each fact once (compare.js)
         out.append("single-context variant (no ISR safety claimed)")
     if form_of(lib, st):
         out.append("two cores: its form " + lib["two_cores_form"]["config"] +
@@ -522,7 +536,7 @@ def tags(D, st, r):
                     "; speeds shown are for " + mode + ("" if mp.get("other_code") else " (the same code as SPSC)"))
         else:
             tail = "; speeds shown are for SPSC, choose a mode above for its speeds" if mp.get("other_code") else ""
-        mpl = ("also " + ", ".join(mp["modes"]) + ": " + mp["via"] +
+        mpl = ("also " + ("" if all(m in mp["via"] for m in mp["modes"]) else ", ".join(mp["modes"]) + ": ") + mp["via"] +
                ("; one core" if mp["cores"] < 2 else "; also two cores") + tail)
         if mode:
             out.append(mpl)
@@ -609,6 +623,9 @@ def page_cells(D, st, r):
         c = [num(sm["errors"]) + " in " + js_str(sm["runs_with_errors"]) + " of " + js_str(sm["runs"]) + " runs"]
     else:
         c = ["0", " in " + js_str(sm["runs"]) + " runs"]
+    tres = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result")
+    if sm and lib.get("two_cores_documented") and tres and tres.get("records"):   # its records, in the cell's "more"
+        c += ["more", "the stress test's records: ", tres["records"]] + ([" [" + tres["note"] + "]"] if tres.get("note") else [])
     if sm and lib.get("two_cores_documented") and sm.get("not_counted"):
         c.append(_runs(sm["not_counted"]) + " not counted: starved")
     cells.append(c)
@@ -622,7 +639,7 @@ def page_cells(D, st, r):
         if rc:
             c.append("reserve/commit: " + rc["verdict"] + ", " + num(rc["trials"]) + " trials")
     elif lib.get("no_interrupt_checks"):
-        c = ["not applicable: its lock is not for an interrupt"]
+        c = ["not applicable"]   # the stress cell gives the reason (compare.js)
     else:
         c = ["not claimed" if lib.get("single_context") else "–"]
     cells.append(c)

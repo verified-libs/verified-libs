@@ -322,6 +322,8 @@ def capability(n, shown_names, mp, zero_copy=False):
         if r.get("form") and (k != "two_cores" or r["form"] != ((_META.get(n) or {}).get("two_cores_form") or {}).get("speed_from")):
             sys.exit(f"{n}: capabilities {k}: form {r['form']} is not the two_cores_form of site/data/libs-meta.json")
         res = r.get("result")
+        if res and r["value"] == "another configuration":   # the owner, 2026-12-08: a count stands on its own row
+            sys.exit(f"{n}: capabilities {k}: a result of another configuration; it belongs to that configuration's row")
         if res:
             camp = json.load(open(os.path.join(ROOT, res["campaign"])))
             libs_ = [camp["modes"][m]["libs"][res["library"]] for m in res["modes"]]
@@ -707,7 +709,9 @@ def main():
                     "own": bool(m.get("own")), "genmc": m.get("genmc"), "mp": mp, "two_cores_form": tcf,
                     "version2_only": not d["speed"], "not_available": m.get("not_available"),
                     "no_interrupt_checks": m.get("no_interrupt_checks"), "contract": contract.get(n),
-                    "zero_copy": n in ZERO_COPY or any(v["dma_w"] for v in d["speed"].values()), "two_cores_documented": two_cores_stated(n),
+                    "zero_copy": n in ZERO_COPY or any(v["dma_w"] for v in d["speed"].values())
+                    or any((sp.get(n) or {}).get("dma_w") for sp, _ in two.values()),   # a version 2 row (CrossCore)
+                    "two_cores_documented": two_cores_stated(n),
                     "two_cores_docs": (two_cores_docs(n) or {}).get("docs") if not two_cores_stated(n) else None,
                     "two_cores_where": (two_cores_docs(n) or {}).get("where"),
                     "boards_only": m.get("boards_only"), "boards_only_why": m.get("boards_only_why"),
@@ -721,6 +725,14 @@ def main():
                     "tools": tools_version.tools_of(rel, lmap, "rb", n),
                     "size": {}, **d})
         out[-1]["capabilities"], out[-1]["also_offers"], out[-1]["library"] = capability(n, shown, mp, out[-1]["zero_copy"])
+        # a configuration whose two-core runs are in a campaign of their own (capabilities two_cores "this
+        # configuration" with a result, pxq's Topology::CrossCore): its two-core count on its own row
+        tc = out[-1]["capabilities"].get("two_cores") or {}
+        if tc.get("value") == "this configuration" and tc.get("result"):
+            bid = next((b["id"] for b in boards if b["name"] == tc["result"]["board"]), None)
+            if bid is None:
+                sys.exit(f"{n}: capabilities two_cores: result board {tc['result']['board']!r} is no board")
+            out[-1]["smp"].setdefault(bid, {k: tc["result"][k] for k in ("runs", "errors", "runs_with_errors")})
         if two:
             out[-1]["speed2"] = {b: sp[n] for b, (sp, _) in two.items() if n in sp and (b in d["speed"] or not d["speed"])}
     out.sort(key=lambda x: x["name"].lower())
