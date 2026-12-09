@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Summarize an rb-mp-stress campaign (campaign.sh) into a Markdown report.
 
-Usage: summarize.py CAMPAIGN_DIR [--json OUT.json]
+Usage: summarize.py CAMPAIGN_DIR... [--json OUT.json]
+
+Several directories (2026-12-09: one configuration's campaign in two parts, flash and SRAM) are summarized as one:
+their runs added up, the JSON's "campaign" a list.
 
 --json (2026-12-09): also the same counts as data, for the pages: per mode (MPSC, SPMC, and the two-core modes where
 they ran) the valid runs, and per library (the record's name) its valid runs, errors, lost + duplicated values and
@@ -33,16 +36,17 @@ def main():
     out_json = None
     if "--json" in a_:
         i = a_.index("--json"); out_json = a_[i + 1]; del a_[i:i + 2]
-    d = a_[0]
-    rows = list(csv.DictReader(open(os.path.join(d, "runs.tsv")), delimiter="\t"))
+    dirs = a_
+    rows = [dict(r, _dir=d) for d in dirs for r in csv.DictReader(open(os.path.join(d, "runs.tsv")), delimiter="\t")]
+    d = dirs[0]
     board = None
     modes = {}            # mode -> {"runs": valid runs, "control_caught": n, "runs_with_record": n}
     runs, per_lib, cov = [], {}, {}
     caught = {}           # aimed or not -> [control caught, runs with a record]
     for r in rows:
         rec = r["record"]
-        if rec != "-" and not os.path.exists(rec) and os.path.exists(os.path.join(d, os.path.basename(rec))):
-            rec = os.path.join(d, os.path.basename(rec))
+        if rec != "-" and not os.path.exists(rec) and os.path.exists(os.path.join(r["_dir"], os.path.basename(rec))):
+            rec = os.path.join(r["_dir"], os.path.basename(rec))
         status, reason = "valid", ""
         data = None
         if rec == "-" or not os.path.exists(rec):
@@ -88,7 +92,7 @@ def main():
             a["full_or_empty_both"] += 1 if (l["full_or_empty_a"] and l["full_or_empty_b"]) else 0
 
     valid = sum(1 for _, s, _ in runs if s == "valid")
-    print(f"# MPSC/SPMC campaign {os.path.basename(d)}\n")
+    print(f"# MPSC/SPMC campaign {', '.join(os.path.basename(os.path.normpath(x)) for x in dirs)}\n")
     print(f"Runs: {len(runs)}; valid: {valid}; invalid: "
           f"{sum(1 for _, s, _ in runs if s == 'invalid')}; failed: "
           f"{sum(1 for _, s, _ in runs if s == 'failed')}.\n")
@@ -143,7 +147,8 @@ def main():
             modes.setdefault(mode, {"runs": 0, "runs_with_record": 0, "control_caught": 0}).setdefault("libs", {})[name] = {
                 "runs": a["runs"], "errors": a["errors"], "mismatch": a["mismatch"],
                 "runs_with_errors": a["runs_with_errors"]}
-        json.dump({"schema": "rb-mp-stress-summary/1", "board": board, "campaign": os.path.basename(os.path.normpath(d)),
+        json.dump({"schema": "rb-mp-stress-summary/1", "board": board, "campaign": (os.path.basename(os.path.normpath(d)) if len(dirs) == 1
+                                                                 else [os.path.basename(os.path.normpath(x)) for x in dirs]),
                    "valid_run_rule": "a record, the control caught (errors or lost + duplicated values), no library starved",
                    "runs": len(runs), "valid": valid, "modes": modes,
                    "control": "the control ran in every run, with " + ", ".join(sorted({n for n, _ in per_lib

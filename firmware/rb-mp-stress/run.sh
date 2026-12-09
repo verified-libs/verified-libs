@@ -109,6 +109,9 @@ for tok in ${MP_PARAMS:-}; do
     esac
 done
 BFLAGS=${BFLAGS# }
+# SEQ_CHECK=1 builds (main.c, seqcheck.h): two more words per library slot (outside-window errors, largest gap)
+NSLOT=12; [[ " $BFLAGS " == *" -DSEQ_CHECK=1 "* ]] && NSLOT=14
+NWORDS=$((12 + NL * NSLOT))
 # COVERAGE=1 builds (main.c vl_cov): where the interrupts landed, and aimed
 # interrupts (COV_AIM 0: off, n: aim before one operation in n; COV_WINDOW:
 # largest delay in cycles; COV_SEED). The table goes next to the record
@@ -155,8 +158,9 @@ if [ "$PER_LIB" = 1 ]; then
                  [ "$OWN" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
                  MAKECMD="python3 -I ../common/bundle.py --libs $blibs --index-base 64 $SEL_OPT -- $MAKEARGS" ;;
         combined)
-                 { [ -z "$BFLAGS" ] || [ "$BFLAGS" = -DCOVERAGE=1 ]; } && [ -z "$SMPF" ] && [ "$WITH_EXTRA" = 0 ] \
-                     || { echo "IMAGES=combined: the default build only (no build flags in MP_PARAMS but -DCOVERAGE=1, no SMP, no WITH_EXTRA)" >&2; exit 3; }
+                 case " $BFLAGS " in "  "|" -DCOVERAGE=1 "|" -DSEQ_CHECK=1 "|" -DCOVERAGE=1 -DSEQ_CHECK=1 ") ok=1 ;; *) ok=0 ;; esac
+                 [ $ok = 1 ] && [ -z "$SMPF" ] && [ "$WITH_EXTRA" = 0 ] \
+                     || { echo "IMAGES=combined: the default build only (no build flags in MP_PARAMS but -DCOVERAGE=1 and -DSEQ_CHECK=1, no SMP, no WITH_EXTRA)" >&2; exit 3; }
                  OUTF=../nrf5340-rb-stress/build/bundle.json
                  ISRARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER EXTRA=''"
                  MAKECMD="cd ../nrf5340-rb-stress && make clean >/dev/null && python3 -I ../common/bundle.py --libs 0-39 $SEL_OPT --with ../rb-mp-stress 0-$((NIDX - 1)) 64 \"$MAKEARGS\" -- $ISRARGS" ;;
@@ -199,7 +203,7 @@ if [ "$PER_LIB" = 1 ]; then
     [ $COV = 1 ] && GO="$GO cov_aim=${COV_AIM:-0} cov_window=${COV_WINDOW:-0} cov_seed=${COV_SEED:-0} cov_off=${COV_OFF:-0}"
     unf=$(VLS_SEL_BASE=64 VLS_LIBS="$LIBS" VLS_GO="$GO" VLS_DUMP2=$COV python3 ../common/uart_host.py "$UART_TTY" $NIDX $NWORDS "${LIB_LIMIT:-1800}" \
           build $rmode $OUTF -- $PR) || exit 2
-    python3 merge_mp.py build/words.txt $(echo "$LIBS" | tr ',' '\n' | sed 's|.*|build/words_&.txt|') \
+    python3 merge_mp.py --slot $NSLOT build/words.txt $(echo "$LIBS" | tr ',' '\n' | sed 's|.*|build/words_&.txt|') \
         || { echo "merging the result blocks failed" >&2; exit 2; }
     [ "$unf" = "[]" ] || rc_run=2
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg libs "$LIBS" --arg img "$IMAGES" \

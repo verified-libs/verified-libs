@@ -65,6 +65,8 @@ def main():
     if ((json.load(open(meta_file)).get("per_lib") or {}).get("own")):
         for m in (1, 2):
             LIBS[m][-1:-1] = OWN[m]
+    seq = "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split()
+    fields = FIELDS + (["seq_outside_window", "seq_max_gap"] if seq else [])   # SEQ_CHECK: two more words per slot
     w = [int(x, 16) for x in open(words_file).read().split()]
     h = dict(zip(HDR, w[:len(HDR)]))
     if h["magic"] != MAGIC:
@@ -80,8 +82,8 @@ def main():
     pos = len(HDR)
     libs = []
     for name in names:
-        lib = {"name": name, **dict(zip(FIELDS, w[pos:pos + len(FIELDS)]))}
-        pos += len(FIELDS)
+        lib = {"name": name, **dict(zip(fields, w[pos:pos + len(fields)]))}
+        pos += len(fields)
         lib["n/a"] = lib["transferred"] == 0xFFFFFFFF   # main.c NOT_AVAILABLE
         lib["absent"] = lib["transferred"] == 0xFFFFFFFE  # main.c NOT_IN_IMAGE (one-library image)
         lib["starved"] = not lib["n/a"] and not lib["absent"] and lib["transferred"] < h["transfers"]
@@ -104,7 +106,11 @@ def main():
                          "timer_prescaler": h["timer_prescaler"], "main_seed": f"{h['main_seed']:#010x}",
                          "seed_a": f"{h['seed_a']:#010x}", "seed_b": f"{h['seed_b']:#010x}",
                          "code_in_sram": bool(h["code_in_sram"])},
-              "smp": smp, **({"one_core_lock_layout": True} if oc else {}), "libs": libs, **json.load(open(meta_file))}
+              "smp": smp, **({"one_core_lock_layout": True} if oc else {}),
+              # SEQ_CHECK=1 (main.c, seqcheck.h; 2026-12-09): the one-core SPMC order check exact
+              **({"order_check": "sequence (32-bit, reconstructed from the producer's count; seqcheck.h)"}
+                 if "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split() else {}),
+              "libs": libs, **json.load(open(meta_file))}
     json.dump(record, open(out_file, "w"), indent=2)
 
     side = "full" if mode == 1 else "empty"

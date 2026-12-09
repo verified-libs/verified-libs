@@ -170,6 +170,21 @@ extern const rb_adapter adapter_lwrb_lock __attribute__((weak)), adapter_freerto
 #if SMP_MODE && !defined(BOARD_HAS_CORE1)
 #error "SMP_MODE needs a board with a second core (BOARD_HAS_CORE1)"
 #endif
+/* SEQ_CHECK=1 (2026-12-09; seqcheck.h holds the argument and its premises): the one-core SPMC order check made exact,
+ * each consumer reconstructing a byte's full sequence number from the producer's count. Off by default: without it
+ * every image is as before. Refused where its premises fail: two cores (the count is written on another core and can
+ * be seen late), and a queue of RB_SLOTS + 1 >= 256 (the window would hold a value mod 256 twice). It acts in the SPMC
+ * mode only, where main, the lowest context, is the producer and the consumers are interrupts that preempt it. */
+#ifndef SEQ_CHECK
+#define SEQ_CHECK 0
+#endif
+#if SEQ_CHECK
+#if SMP_MODE
+#error "SEQ_CHECK: one core only (the producer is main and the consumers preempt it); not with SMP_MODE"
+#endif
+_Static_assert(RB_SLOTS + 1 < 256, "SEQ_CHECK: the queue's capacity + 1 must be below 256");
+#include "seqcheck.h"
+#endif
 #define NLIBS_MPSC (8u + MP_EXTRA_MPSC_N + MP_OWN_N)
 #define NLIBS_SPMC (7u + MP_OWN_N)
 #define NLIBS NLIBS_MPSC                 /* result slots: the larger of the two */
@@ -180,6 +195,10 @@ struct libres {
     uint32_t irqs[2];
     uint32_t moved[2];           /* per interrupt: pushed (MPSC) / popped (SPMC) */
     uint32_t mismatch;           /* after the drain: lost + duplicated values */
+#if SEQ_CHECK
+    uint32_t seq_outside;        /* SEQ_CHECK: errors that were outside the window (errors less these: not increasing) */
+    uint32_t seq_max_gap;        /* SEQ_CHECK: the largest legal step between a consumer's two numbers */
+#endif
 };
 #ifndef COVERAGE
 #define COVERAGE 0
@@ -295,7 +314,12 @@ static inline uint32_t consume_one(volatile struct libres *r)
 }
 /* ---------------- SPMC: main produces, interrupts consume ---------------- */
 static uint8_t main_seq;
+#if SEQ_CHECK
+static volatile uint32_t pushed_total;   /* read by the consumers (seqcheck.h) */
+static uint32_t seq_last[2], seq_have[2];
+#else
 static uint32_t pushed_total;
+#endif
 static volatile uint32_t count[256];     /* deliveries per value mod 256 */
 static volatile uint8_t last[2];
 static volatile uint8_t have_last[2];
@@ -313,6 +337,17 @@ static inline void consume_isr(uint32_t id)
      * order "errors" in every library alike, the control included. Lost and
      * duplicated values are still counted exactly. */
     __atomic_fetch_add(&count[v], 1u, __ATOMIC_RELAXED);
+#elif SEQ_CHECK
+    /* exact: the byte's full sequence number (seqcheck.h); an error records got = that number, want = the consumer's
+     * previous number + 1 (not increasing) or the producer's count (outside the window) */
+    count[v]++;
+    {
+        uint32_t p = pushed_total, prev = seq_last[id], had = seq_have[id], sq;
+        uint32_t e = seq_check(p, v, RB_SLOTS, &seq_last[id], &seq_have[id], &sq);
+        if (e == SEQ_NOT_INCREASING) error(res, sq, prev + 1u);
+        else if (e == SEQ_OUTSIDE_WINDOW) { error(res, sq, p); res->seq_outside++; }
+        else if (had && sq - prev > res->seq_max_gap) res->seq_max_gap = sq - prev;
+    }
 #else
     count[v]++;
     if (have_last[id]) {
@@ -595,6 +630,9 @@ static void run(const rb_adapter *ad, volatile struct libres *r)
         pushed_total = 0;
         for (uint32_t i = 0; i < 256; i++) count[i] = 0;
         have_last[0] = have_last[1] = 0;
+#if SEQ_CHECK
+        seq_have[0] = seq_have[1] = 0;
+#endif
     }
     roles_start();
 
@@ -761,6 +799,9 @@ int main(void)
         r->transferred = r->errors = r->first_error_at = r->first_error_got = r->first_error_want = 0;
         r->full_or_empty[0] = r->full_or_empty[1] = r->irqs[0] = r->irqs[1] = 0;
         r->moved[0] = r->moved[1] = r->mismatch = 0;
+#if SEQ_CHECK
+        r->seq_outside = r->seq_max_gap = 0;
+#endif
         if ((only != MP_NIDX && idx[l] != only) || !libs[l]) {   /* not selected, or not in this image */
             r->transferred = NOT_IN_IMAGE;
             continue;

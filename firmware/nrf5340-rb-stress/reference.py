@@ -72,6 +72,10 @@ def make(dirs, out):
                     continue
                 e = sum(lib[x]["errors"] for x in DIRS)
                 a = m["libs"].setdefault(n, {"runs": 0, "runs_with_errors": 0, "errors": 0, "did_not_finish": 0})
+                # 2026-12-09 (the reviewer): a library outside its documented mode in this mode (two-core modes: a
+                # library not made for two cores; decode.py, counted()) is reported, never counted: said per library
+                if not counted(n, rec.get("smp", False)):
+                    a["documented_mode"] = False
                 a["runs"] += 1
                 a["errors"] += e
                 a["runs_with_errors"] += e > 0

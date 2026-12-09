@@ -98,6 +98,11 @@ case "$PER_LIB" in 1) PL_ARGS="IMAGES=combined LIB_LIMIT=${LIB_LIMIT:-1800}" ;; 
 MODE_PREFIX=${MODE_PREFIX:-}
 case "$MODE_PREFIX" in "") ;; oc-) [ "$COVERAGE" = 0 ] || { echo "MODE_PREFIX=oc- needs COVERAGE=0"; exit 2; } ;;
     *) echo "MODE_PREFIX must be empty or oc-"; exit 2 ;; esac
+# SEQ_CHECK (2026-12-09, the reviewer: the default for new campaigns): the one-core SPMC order check exact (main.c,
+# seqcheck.h); SEQ_CHECK=0 builds the check as before. Not in the OneCoreLock layout (two cores: main.c refuses it).
+SEQ_CHECK=${SEQ_CHECK:-1}
+[ -z "$MODE_PREFIX" ] || SEQ_CHECK=0
+case "$SEQ_CHECK" in 1) SEQ_FLAG="-DSEQ_CHECK=1 " ;; 0) SEQ_FLAG="" ;; *) echo "SEQ_CHECK must be 0 or 1"; exit 2 ;; esac
 # CODE_ONLY=flash|sram (2026-12-09): every run from that code location (a campaign in two parts, flash and then SRAM,
 # so that several configurations' campaigns run from one bundle per location: one flash write per location)
 CODE_ONLY=${CODE_ONLY:-}
@@ -117,7 +122,7 @@ one_run() {
     start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
     echo "=== run $id $start: $mode prescaler=$pre code=$code transfers=$transfers seeds=$ms/$sa/$sb aim=$aim"
     rc=0
-    out=$(COV_OFF=$((pre < 3)) COV_AIM=$aim COV_WINDOW=$COV_WINDOW COV_SEED=$cs MP_PARAMS="$COV_FLAG-DMAIN_SEED=$ms -DSEED_A=$sa -DSEED_B=$sb -DTIMER_PRESCALER=${pre}u -DTRANSFERS=${transfers}u" \
+    out=$(COV_OFF=$((pre < 3)) COV_AIM=$aim COV_WINDOW=$COV_WINDOW COV_SEED=$cs MP_PARAMS="$COV_FLAG$SEQ_FLAG-DMAIN_SEED=$ms -DSEED_A=$sa -DSEED_B=$sb -DTIMER_PRESCALER=${pre}u -DTRANSFERS=${transfers}u" \
           CODE=$code BOARD=$FW_BOARD PROBE=$PROBE PER_LIB=$PER_LIB env $PL_ARGS bash run.sh "$mode" 2>&1) || rc=$?
     echo "$out" | grep -vE 'warning|note:|In file included|from |^ +[0-9]* *\||^ +\|' | tail -n 20
     rec=$(echo "$out" | sed -n 's/^record: //p')

@@ -48,10 +48,24 @@ def analyse(d):
     unfinished run rows, and per-library aggregates over the valid runs."""
     with open(os.path.join(d, "runs.tsv")) as fh:
         runs = list(csv.DictReader(fh, delimiter="\t"))
+    # every stress record of the directory, the Nordic ones (*-rb-nordic-stress-*) too (before tools-v1.4.1 they were
+    # not matched, and their runs counted as unfinished without a word); keyed as runs.tsv names them (a campaign copied
+    # elsewhere: by the file's name in the directory)
+    found = {}
+    for pat in ("*-rb-stress-*.json", "*-rb-nordic-stress-*.json"):
+        for path in glob.glob(os.path.join(d, pat)):
+            with open(path) as fh:
+                found[os.path.basename(path)] = json.load(fh)
     records = {}
-    for path in glob.glob(os.path.join(d, "*-rb-stress-*.json")):
-        with open(path) as fh:
-            records[path] = json.load(fh)
+    for r in runs:
+        if r["record"] in ("", "-"):
+            continue
+        base = os.path.basename(r["record"])
+        if base in found:
+            records[r["record"]] = found[base]
+        elif os.path.exists(r["record"]) or os.path.exists(os.path.join(d, base)):
+            # a record of runs.tsv that is there but not read as one: the summary would miss it
+            sys.exit(f"summarize: {base} (runs.tsv run {r['run']}) is in {d} but is not read as a stress record")
 
     agg = defaultdict(lambda: {"runs": 0, "bytes": 0, "irqs": 0, "errors": 0, "runs_with_errors": [], "starved": 0,
                                "dnf": 0, "runs_dnf": [],

@@ -13,6 +13,9 @@ where a tree without the record's commit has no other (the export's files EXPORT
                                                                     proof file: the ledger line, and the command that
                                                                     checks the record at the library's commit
       ground  REC  proof of <tag>: MATCH for this record[; ...]     else the tree's tools' proof has a MATCH line for it
+                                                                    (a proof speaks only for the series it rebuilt:
+                                                                    records/<series>/ of its lines; for another series
+                                                                    a record is judged as for tools without a proof)
                                                                     (and, when the library stands on another tag, the
                                                                     library's commit in RELEASE that rebuilds it exactly)
       none    REC  <why>                                            neither: the script stops for that record
@@ -84,15 +87,17 @@ def check(tree, recs):
             w = l.rstrip('\n').split('\t')
             if len(w) >= 6 and not l.startswith('#'):
                 led[w[0]] = (w, lib)
-    proof, has_proof = {}, False
+    proof, covered = {}, set()
     if tag:
         p = os.path.join(tree, 'lab', 'tools', 'model', 'proofs', f'{tag}.tsv')
         if os.path.isfile(p):
-            has_proof = True
             for l in open(p):
                 w = l.rstrip('\n').split('\t')
                 if len(w) >= 2 and not l.startswith('#'):
                     proof[w[0]] = w[1]
+            # a proof speaks only for the series it rebuilt (records/<series>/...; tools-v1.4's proof: the stress
+            # records alone): a record of another series is judged as for tools without a proof file (2026-12-09)
+            covered = {k.split('/')[1] for k in proof if k.startswith('records/') and k.count('/') >= 2}
     rel_lib = {}
     rp = os.path.join(tree, 'RELEASE')
     if os.path.isfile(rp):
@@ -108,6 +113,7 @@ def check(tree, recs):
             print(f'none\t{r}\tnot a record of this tree ({tree})')
             continue
         line, lib = led.get(key, (None, None))
+        has_proof = key.startswith('records/') and key.count('/') >= 2 and key.split('/')[1] in covered
         if line and line[5] == 'MATCH' and tag and line[4] == tag:
             print(f'ground\t{r}\tledger: MATCH at {line[3]} ({line[4]})')
         elif line and line[5] == 'MATCH' and tag and not has_proof:
