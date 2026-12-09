@@ -1,38 +1,25 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-5 (the public tree since 2026-12-09). The rows about held
+# drops or changes, and why. Previous tree: release-6 (the public tree since 2026-12-09). The rows about held
 # libraries' paths are on lab. path<TAB>dropped|changed<TAB>reason
-RELEASE	changed	the release's own file: the tools line (tools-v1.3.5), the site line, and the lines of lwrb, freertos-kernel and pxq-ringbuffer-cortex (their ledger commits over the records of 2026-12-08/09)
-RESULTS.md	changed	the concurrency table names the modes timed on 2026-12-08/09 (lwrb a row of its own); the one-core contract section and its counts with the second stored run; the method-version-3 lists name the four new configurations; the tools column as release-5 already showed it
-firmware/nrf5340-rb-bench/Makefile	changed	the build lines of the four configurations measured on 2026-12-08/09 (the libraries' fragments)
-firmware/nrf5340-rb-bench/configs.txt	changed	the four configurations measured on 2026-12-08/09 (the libraries' fragments)
-firmware/nrf5340-rb-bench/slots.txt	changed	the slots of the four new configurations' images (the libraries' fragments); every other image unchanged
-firmware/nrf5340-rb-bench/onerecords.py	changed	tools-v1.3.5: a record whose option registers were read after its series says so (option_registers_note; the owner's ruling, 2026-12-09)
-lab/tools/model/refscan-allow.tsv	changed	tools-v1.3.5: the stored second contract run, kept on lab like the first
-lab/tools/model/roll.sh	changed	tools-v1.3.4: a failed ledger commit stops the roll
-verify/contract/summary.py	changed	tools-v1.3.5: contract.json from a list of stored runs, each configuration from exactly one
-records/README.md	changed	tools-v1.3.5: the field option_registers_note
-libs/freertos-kernel/rb/freertos-kernel/ledger.tsv	changed	the ledger lines of its new configuration's records (tools-v1.2)
-libs/freertos-kernel/rb/freertos-kernel/unit.tsv	changed	the unit names its new configuration, the stream buffer in critical sections
-libs/freertos-kernel/rb/freertos-kernel/page/meta.json	changed	the stream buffer row's MPSC, SPMC and MPMC modes, timed with every send and receive in a critical section
-libs/freertos-kernel/rb/freertos-kernel/page/capabilities.json	changed	the several reading carries the modes
-libs/lwrb/rb/lwrb/ledger.tsv	changed	the ledger lines of its new configuration's records (tools-v1.2)
-libs/lwrb/rb/lwrb/unit.tsv	changed	the unit names its new configuration, lwrb + PRIMASK lock
-libs/lwrb/rb/lwrb/page/meta.json	changed	lwrb's MPSC, SPMC and MPMC modes, timed with a PRIMASK lock around every write and read
-libs/lwrb/rb/lwrb/page/capabilities.json	changed	the several reading carries the modes
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/ledger.tsv	changed	the ledger lines of its two new configurations' records (tools-v1.2)
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/unit.tsv	changed	the unit names its two new configurations, Topology::CrossCore MPSC and SPMC with OneCoreLock
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/meta.json	changed	the Topology::CrossCore row's MPSC and SPMC modes, two cores as documented
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/capabilities.json	changed	CrossCore's several reading carries the modes; also offers keeps what stays unmeasured (MPSC with producers on both cores, MPMC, each with a cross-core lock)
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/contract-as.json	changed	the second contract run's two CrossCore forms are the CrossCore row's MPSC and SPMC verdicts
-records/ledger/libs/freertos-kernel/rb/freertos-kernel.tsv	changed	the library's ledger as the release copies it
-records/ledger/libs/lwrb/rb/lwrb.tsv	changed	the library's ledger as the release copies it
-records/ledger/libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex.tsv	changed	the library's ledger as the release copies it
-site/data/contract.json	changed	made at the release from both stored runs: the first run's file, byte for byte, plus the four configurations of the second and its "runs" list
-site/compare.js	changed	in a producer/consumer view the two-cores cell says the mode is not measured on two cores and names what the row's count is of (the reviewer, 2026-12-09); no application's-lock line where the mode line says it
-mcp-server/vlquery.py	changed	the MCP server's port of compare.js follows it
-site/test_compare_once.py	changed	the producer/consumer views' two-cores lines checked; the pointer as the page writes it
-site/results_tables.py	changed	a configuration that is a mode of a row is no row of the speed table, by its name as on the comparison page
-site/content/method.md	changed	change log: log-2026-12-09-mp-modes
-site/gate/release-gate.sh	changed	the contract step reads the list of stored runs; --contract-same-as with later runs (site/gate/contract_same.py)
-site/LAYOUT-site.md	changed	notes: the stored runs, the held-branch list
-site/gate/public-tree-changes.tsv	changed	this list, made against release-5
+RELEASE	changed	the release's own file: the site line, and the lines of etl, heapless, lockfree-dnedic, pxq-ringbuffer-cortex, riot and wizard97-ringbuf (page-only commits on their ledger commits)
+libs/etl/rb/etl/page/meta.json	changed	queue_mpmc_mutex: genmc_of, the configurations its GenMC result is of (MPSC, SPMC)
+libs/heapless/rb/heapless/page/meta.json	changed	spsc::Queue: mp.two_interrupt_test, its mpmc::Queue modes in the two-interrupt stress test (MPSC, SPMC)
+libs/lockfree-dnedic/rb/lockfree-dnedic/page/meta.json	changed	spsc::RingBuf: mp.genmc, the GenMC results of its mpmc::Queue modes (MPSC, SPMC), and mp.two_interrupt_test (MPSC, SPMC)
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/capabilities.json	changed	the also-offers entry of the CrossCore forms with a lock that excludes the other core names its modes and cores (MPSC, MPMC; two cores), on its three configurations
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/meta.json	changed	RingBuffer_PackedState: mp.two_interrupt_test (MPSC, SPMC); the stale stress_version (1.5.0) gone from two entries, as the shown campaign tested 1.7.0
+libs/riot/rb/riot/page/meta.json	changed	tsrb: mp.two_interrupt_test (MPSC, SPMC)
+libs/wizard97-ringbuf/rb/wizard97-ringbuf/page/meta.json	changed	+ PRIMASK macros: mp.two_interrupt_test (MPSC, SPMC)
+mcp-server/README.md	changed	version 0.18.0; supported, not tested; a result only on the configuration it was measured on; the groups of a mode's view
+mcp-server/server.py	changed	version 0.18.0; compare_ring_buffers: supported_not_tested, the mode's own result or the configurations tested in the stress, GenMC, contract and two-cores fields, the groups of a mode's view; get_ring_buffer: genmc_of, the modes' GenMC and two-interrupt test
+mcp-server/tests/test_parity.py	changed	the page's supported rows and group texts compared too
+mcp-server/tests/test_server.py	changed	the version in serverInfo and README; a result on its configuration; supported, not tested
+mcp-server/vlquery.py	changed	the port of site/compare.js as it changes (a result only on the configuration it was measured on; supported, not tested)
+site/capability_pages.py	changed	the library pages name the configuration of each result where a row has modes (SPSC, the modes' GenMC, the two-interrupt test)
+site/compare.js	changed	a result only on the configuration it was measured on (the owner, 2026-12-09): in a mode's view "tested on ..." with no number; the two-interrupt test's pointer; groups and the 0-errors filter by the mode; supported, not tested; the version note in the stress cell
+site/content/compare.html	changed	how to read the page: the groups of a mode's view, "tested on", supported, not tested, "not tested" for GenMC and the contract check
+site/content/method.md	changed	change-log entries log-2026-12-09-results-per-configuration and log-2026-12-08-row-texts
+site/frag/capabilities.json	changed	its comment: an also-offers entry's modes and cores
+site/frag/libs-meta.json	changed	its comment: genmc_of, mp.genmc, mp.two_interrupt_test
+site/gate/public-tree-changes.tsv	changed	this list, for release-7 against release-6
+site/gen_libdata.py	changed	passes genmc_of and checks genmc_of, mp.genmc, mp.two_interrupt_test and the also-offers modes and cores
+site/test_compare_once.py	changed	its mirrors of the two-cores cell in a mode's view and of the GenMC cell; source checks for "tested on" and the supported rows
