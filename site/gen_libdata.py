@@ -241,6 +241,11 @@ def normal_result(r, root, path):
         out.update(runs=v["runs"], errors=v["errors"], runs_with_errors=v["runs_with_errors"],
                    **({"starved": v["starved"], "starved_how": "not valid"} if v.get("starved") else {}),
                    **({"order_check": v["order_check"]} if v.get("order_check") else {}))
+    elif r["test"] == "genmc":
+        out.update(verdict=v["verdict"], executions=v["executions"],
+                   scenarios=[{"scenario": v.get("scenario"), "verdict": v["verdict"], "executions": v["executions"],
+                               "file": out["file"]}])
+        out["file"] = os.path.dirname(out["file"])
     else:
         out.update({k: x for k, x in v.items() if k not in ("modes",)})
     return out
@@ -261,7 +266,12 @@ def configs(root):
                 sys.exit(f"{f}: not a vl-result/1 file of {use['config']!r}")
             r = normal_result(raw, root, f)
             k = key(r)
-            if k not in res or newer(r, res[k]):
+            if r["test"] == "genmc" and k in res and res[k]["date"] == r["date"]:
+                # GenMC: one file per scenario of a mode; the cell is all of the newest date's scenarios
+                res[k]["scenarios"] += r["scenarios"]
+                res[k]["executions"] += r["executions"]
+                res[k]["verdict"] = "pass" if res[k]["verdict"] == r["verdict"] == "pass" else "fail"
+            elif k not in res or newer(r, res[k]):
                 res[k] = r
         out.append((os.path.relpath(d, root), use, res))
     return out

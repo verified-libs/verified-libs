@@ -109,22 +109,24 @@
     });
     return moreIn(td, more);
   }
+  // GenMC and the contract: one line per declared mode (and cores) checked; GenMC's scenarios in "more"
   function verdictCell(l, test) {
-    var modes = test === "contract" ? (declared(l, test, null, 1) ? [null] : []) :
-      TOPOS.filter(function (m) { return declared(l, test, m, 1); });
-    if (!modes.length) return na();
+    var keys = test === "contract" ? (declared(l, test, null, 1) ? [[null, 1]] : []) : [];
+    if (test === "genmc") TOPOS.forEach(function (m) { [1, 2].forEach(function (c) { if (declared(l, test, m, c)) keys.push([m, c]); }); });
+    if (!keys.length) return na();
     var td = el("td"), more = [], any = false;
-    modes.forEach(function (m) {
-      var r = result(l, test, null, m, 1);
+    keys.forEach(function (k) {
+      var r = result(l, test, null, k[0], k[1]);
       if (!r) return;
       any = true;
       var line = el("div");
-      if (modes.length > 1) line.appendChild(document.createTextNode(m + ": "));
-      var v = el("span", r.verdict, r.verdict === "pass" ? "v-ok" : "v-bad");
-      line.appendChild(v);
+      if (keys.length > 1) line.appendChild(document.createTextNode(k[0] + (k[1] === 2 ? ", two cores" : "") + ": "));
+      line.appendChild(el("span", r.verdict, r.verdict === "pass" ? "v-ok" : "v-bad"));
       td.appendChild(line);
-      td.appendChild(el("div", test === "genmc" ? num(r.executions) + " executions" + (r.block ? "; block: " + r.block : "")
-        : num(r.trials) + " trials", "sub"));
+      if (test === "genmc") {
+        td.appendChild(el("div", (r.scenarios.length > 1 ? r.scenarios.length + " scenarios, " : "") + num(r.executions) + " executions", "sub"));
+        r.scenarios.forEach(function (s) { more.push(s.scenario + ": " + s.verdict + ", " + num(s.executions) + " executions"); });
+      } else td.appendChild(el("div", num(r.trials) + " trials", "sub"));
       more.push(sourceLine(r));
     });
     if (!any) return nt();
@@ -162,7 +164,7 @@
     return ["ISR stress: " + list([["isr", b, "SPSC", 1]]),
             "two interrupts: " + list(TWO_IRQ.map(function (m) { return ["two-irq", b, m, 1]; })),
             "two cores (Pico 2): " + list([["isr", TWO_CORES_BOARD, "SPSC", 2]].concat(TWO_IRQ.map(function (m) { return ["two-irq", TWO_CORES_BOARD, m, 2]; }))),
-            "GenMC: " + list(TOPOS.map(function (m) { return ["genmc", null, m, 1]; })),
+            "GenMC: " + list([].concat.apply([], TOPOS.map(function (m) { return [["genmc", null, m, 1], ["genmc", null, m, 2]]; }))),
             "one-core contract: " + word(l, "contract", null, null, 1)];
   }
   // the row's "more": its results in words, the commit and the version's notes, the owner's mark in full, what its
@@ -204,7 +206,8 @@
     return true;
   }
   function passes(l, test) {
-    return TOPOS.concat([null]).some(function (m) { var r = result(l, test, null, m, 1); return r && r.verdict === "pass"; });
+    return TOPOS.concat([null]).some(function (m) {
+      return [1, 2].some(function (c) { var r = result(l, test, null, m, c); return r && r.verdict === "pass"; }); });
   }
   function weighted() { return METRICS.some(function (m) { return st.w[m.id] > 0; }); }
   function rows() {

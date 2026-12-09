@@ -358,20 +358,24 @@ def stress_cell(lib, items):
 
 def verdict_cell(lib, test):
     """compare.js verdictCell"""
-    modes = ([None] if declared(lib, test, None, 1) else []) if test == "contract" else \
-        [m for m in TOPOS if declared(lib, test, m, 1)]
-    if not modes:
+    keys = ([(None, 1)] if declared(lib, test, None, 1) else []) if test == "contract" else \
+        [(m, c) for m in TOPOS for c in (1, 2) if declared(lib, test, m, c)]
+    if not keys:
         return ["not applicable"]
     out, more = [], []
-    for m in modes:
-        r = result(lib, test, None, m, 1)
+    for m, c in keys:
+        r = result(lib, test, None, m, c)
         if not r:
             continue
-        if len(modes) > 1:
-            out.append(m + ": ")
+        if len(keys) > 1:
+            out.append(m + (", two cores" if c == 2 else "") + ": ")
         out.append(r["verdict"])
-        out.append(num(r["executions"]) + " executions" + ("; block: " + r["block"] if r.get("block") else "")
-                   if test == "genmc" else num(r["trials"]) + " trials")
+        if test == "genmc":
+            out.append((js_str(len(r["scenarios"])) + " scenarios, " if len(r["scenarios"]) > 1 else "") +
+                       num(r["executions"]) + " executions")
+            more += [s["scenario"] + ": " + s["verdict"] + ", " + num(s["executions"]) + " executions" for s in r["scenarios"]]
+        else:
+            out.append(num(r["trials"]) + " trials")
         more += source_line(r)
     if not out:
         return ["not tested"]
@@ -406,7 +410,7 @@ def result_words(lib, st):
     return ["ISR stress: " + lst([("isr", b, "SPSC", 1)]),
             "two interrupts: " + lst([("two-irq", b, m, 1) for m in TWO_IRQ]),
             "two cores (Pico 2): " + lst([("isr", TWO_CORES_BOARD, "SPSC", 2)] + [("two-irq", TWO_CORES_BOARD, m, 2) for m in TWO_IRQ]),
-            "GenMC: " + lst([("genmc", None, m, 1) for m in TOPOS]),
+            "GenMC: " + lst([("genmc", None, m, c) for m in TOPOS for c in (1, 2)]),
             "one-core contract: " + word(lib, "contract", None, None, 1)]
 
 
@@ -450,7 +454,7 @@ def metric(s, m):
 
 
 def _pass(lib, test):
-    return any((result(lib, test, None, m, 1) or {}).get("verdict") == "pass" for m in TOPOS + [None])
+    return any((result(lib, test, None, m, c) or {}).get("verdict") == "pass" for m in TOPOS + [None] for c in (1, 2))
 
 
 def keep(lib, st):
