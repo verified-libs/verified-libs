@@ -104,6 +104,47 @@
     return a.length ? "also offers, not measured: " + a.map(function (x) { return x.what; }).join("; ") : null;
   }
 
+  // The row's version line (the owner, 2026-12-09): "<version> · tools vX.Y", the owner's mark on it in words; the
+  // commit and the version's notes are in "more" (moreLines)
+  function versionLine(l, tools) {
+    var v = l.version ? l.version.split(", ")[0] : l.commit;
+    var d = el("div", v + (tools ? " · " + tools.slice(2) : "") + (l.own ? " · " : ""), "sub");
+    if (l.own) { var oa = el("a", "⚠ owner's library"); oa.href = "method.html#conflict-of-interest"; d.appendChild(oa); }
+    return d;
+  }
+  // At most one short visible line under the name, only to tell the row from another of its library: what the speeds
+  // of a mode's view are of, a two-core form, a single-context variant the name does not call so, no numbers here.
+  function rowLine(l, r) {
+    if (mpMode()) return r.nomode ? mpMode() + ": not on this board's core" :
+      mpMode() + " mode" + (l.mp.other_code ? "" : ", the same code as SPSC");
+    if (formOf(l)) return "speeds: its two-core form " + shortConf(l.two_cores_form.config);
+    if (l.single_context && !/single-context/.test(l.name)) return "single-context variant (no ISR safety claimed)";
+    if (l.not_available && l.not_available[st.board]) return "not measured on this board";
+    return null;
+  }
+  // What goes in the row's "more" before its documentation's readings: the commit and the version's notes, the owner's
+  // mark in full, the version notes of a column, the boards it is tested on, the readings of its documentation
+  function moreLines(l) {
+    var out = [], vn = l.version ? l.version.split(", ").slice(1) : [];
+    if (l.version) out.push(el("div", "commit " + l.commit + (vn.length ? "; " + vn.join(", ") : ""), "sub"));
+    if (l.own) {
+      var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
+      oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); out.push(own);
+    }
+    if (l.contract_tested_version) out.push(el("div", "One-core contract column: checked on v" +
+      l.contract_tested_version + ", not on " + l.version, "tag warn"));
+    if (l.size_tested_version) out.push(el("div", "Code / RAM column: measured on v" +
+      l.size_tested_version + ", not on " + l.version, "tag warn"));
+    if (l.boards_only) out.push(el("div", "tested on " + l.boards_only.map(function (id) {
+      return D.boards.filter(function (x) { return x.id === id; }).map(function (x) { return x.name; })[0] || id; }).join(", ") +
+      " only: " + l.boards_only_why, "tag"));
+    if (l.unsafe_by_own_docs) out.push(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
+    if (l.no_concurrency_claim) out.push(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
+    if (formOf(l)) out.push(el("div", "its form for two cores, " + l.two_cores_form.config + ", is a configuration of its own", "tag"));
+    if (l.not_available && l.not_available[st.board]) out.push(el("div", l.not_available[st.board], "tag"));
+    return out;
+  }
+
   // The stress cell's line under its count when the campaign tested another commit of the library than the row shows
   // (gen_libdata.py stress_tested_commits, from the campaign's own pins): the version is part of what was measured.
   function stressTested(l) {
@@ -289,7 +330,7 @@
     if (!mode && !two2) return null;
     if (mode && !two2) {
       r = c.several || {};
-      if (r.value === "with the application's lock") return { line: "only with the application's own lock: " + r.config + " (" + r.where + ")", where: r.where };
+      if (r.value === "with the application's lock") return { line: "only with the application's own lock: " + r.config + " (" + r.where + ")", where: r.where, lock: true };
       if (r.value === "this configuration") return { line: "this configuration (" + r.where + ")", where: r.where };
       if (r.value === "another configuration" && !r.row && !r.modes) return { line: r.config + " (" + r.where + ")", where: r.where };
     }
@@ -314,10 +355,10 @@
       if (!s || has[lib]) return;
       k = lib + "\n" + s.where;
       if (k in at) {
-        if (st.cores === "2" && l.two_cores_documented && !out[at[k]].lib.two_cores_documented) out[at[k]] = { lib: l, line: s.line };
+        if (st.cores === "2" && l.two_cores_documented && !out[at[k]].lib.two_cores_documented) out[at[k]] = { lib: l, line: s.line, lock: !!s.lock };
         return;
       }
-      at[k] = out.length; out.push({ lib: l, line: s.line });
+      at[k] = out.length; out.push({ lib: l, line: s.line, lock: !!s.lock });
     });
     return out.sort(function (a, b) { return a.lib.name.localeCompare(b.lib.name); });
   }
@@ -387,29 +428,12 @@
       prev = r.state;
       var name = el("td"), a = el("a", l.name);
       a.href = l.url; name.appendChild(a);
-      name.appendChild(el("div", (l.version ? l.version + ", " : "") + l.commit + toolsOf(l), "sub"));
-      if (l.own) {
-        var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
-        oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); name.appendChild(own);
-      }
-      if (l.contract_tested_version) name.appendChild(el("div", "One-core contract column: checked on v" +
-        l.contract_tested_version + ", not on " + l.version, "tag warn"));
-      if (l.size_tested_version) name.appendChild(el("div", "Code / RAM column: measured on v" +
-        l.size_tested_version + ", not on " + l.version, "tag warn"));
-      if (l.boards_only) name.appendChild(el("div", "tested on " + l.boards_only.map(function (id) {
-        return D.boards.filter(function (x) { return x.id === id; }).map(function (x) { return x.name; })[0] || id; }).join(", ") +
-        " only: " + l.boards_only_why, "tag"));
-      if (l.unsafe_by_own_docs) name.appendChild(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
-      if (l.no_concurrency_claim) name.appendChild(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
-      // each fact once per row (the owner, 2026-12-08): no tag for what the name says already
-      if (l.single_context && !/single-context/.test(l.name)) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
-      if (formOf(l)) name.appendChild(el("div", "two cores: its form " + l.two_cores_form.config +
-        ", a configuration of its own; the speeds shown are that form's", "tag"));
-      if (l.not_available && l.not_available[st.board]) name.appendChild(el("div", l.not_available[st.board], "tag"));
-      // What the library documents beyond this row goes in a closed fold ("more"), so the name stays short; the
-      // version, the owner's mark and the lines on this row's own numbers stay visible. A chosen producer/consumer
-      // mode's line stays visible too: it says what the speeds shown are.
-      var fold = [], sr = (l.capabilities || {}).several || {};
+      // Under the name (the owner, 2026-12-09, a phone's width): the short version line, the owner's mark on it, and
+      // at most one short line that tells this row from another of its library (rowLine); the rest in "more"
+      name.appendChild(versionLine(l, toolsOf(l)));
+      var one = rowLine(l, r);
+      if (one) name.appendChild(el("div", one, "sub"));
+      var fold = moreLines(l), sr = (l.capabilities || {}).several || {};
       if (!l.mp && sr.value === "another configuration") fold.push(el("div", "more than one producer or consumer: " +
         otherConf(sr) + (sr.row ? "" : ", not measured"), "tag"));
       else if (!l.mp && sr.value === "with the application's lock") fold.push(el("div", "more than one producer or consumer: " +
@@ -417,14 +441,12 @@
       var ao = alsoOffers(l);
       if (ao) fold.push(el("div", ao, "sub"));
       if (l.mp) {
-        // the modes once: no "MPSC, SPMC, MPMC:" label when the line's text names them itself
-        var mpl = el("div", "also " + (l.mp.modes.every(function (m) { return l.mp.via.indexOf(m) >= 0; }) ? "" :
+        // the modes once: no "MPSC, SPMC, MPMC:" label when the line's text names them itself; in a mode's view what
+        // the speeds are of is the visible line (rowLine), not repeated here
+        fold.push(el("div", "also " + (l.mp.modes.every(function (m) { return l.mp.via.indexOf(m) >= 0; }) ? "" :
           l.mp.modes.join(", ") + ": ") + l.mp.via +
           (l.mp.cores < 2 ? "; one core" : "; also two cores") +
-          (mpMode() ? (r.nomode ? "; not available on this board's core" : "; speeds shown are for " + mpMode() +
-                       (l.mp.other_code ? "" : " (the same code as SPSC)"))
-                    : (l.mp.other_code ? "; speeds shown are for SPSC, choose a mode above for its speeds" : "")), "tag");
-        if (mpMode()) name.appendChild(mpl); else fold.unshift(mpl);
+          (!mpMode() && l.mp.other_code ? "; speeds shown are for SPSC, choose a mode above for its speeds" : ""), "tag"));
       }
       if (fold.length) {
         var det = el("details", null, "libmore");
@@ -513,12 +535,15 @@
       sup.forEach(function (x) {
         var l = x.lib, tr = el("tr"), name = el("td"), a = el("a", l.name);
         a.href = l.url; name.appendChild(a);
-        name.appendChild(el("div", (l.version ? l.version + ", " : "") + l.commit, "sub"));
-        if (l.own) {
-          var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
-          oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); name.appendChild(own);
-        }
-        name.appendChild(el("div", "supported, not tested: " + x.line, "tag"));
+        name.appendChild(versionLine(l, ""));
+        name.appendChild(el("div", "supported, not tested: " + (mpMode() || "SPSC") + (st.cores === "2" ? " on two cores" : "") +
+          (x.lock ? " with app's lock" : ""), "sub"));
+        var sf = moreLines(l);
+        sf.push(el("div", "its documentation: " + x.line, "tag"));
+        var sdet = el("details", null, "libmore");
+        sdet.appendChild(el("summary", "more"));
+        sf.forEach(function (d) { sdet.appendChild(d); });
+        name.appendChild(sdet);
         tr.appendChild(name);
         if (w) tr.appendChild(el("td", "–", "mute"));
         tr.appendChild(el("td", l.license)); tr.appendChild(el("td", l.lang));
@@ -527,14 +552,12 @@
       });
     }
     $("cmp-count").textContent = rs.length + " of " + D.libs.length + " configurations shown" +
-      (sup.length ? "; " + sup.length + " more supported by their documentation, not tested (no numbers)" : "") +
-      (w ? "" : "; no weights set, so there is no ranking: the order is the column you sort by") +
-      (mpMode() ? ". Speeds" + (w ? " and scores" : "") + " are those of each library's " + mpMode() + " mode, timed without contention " +
-        "(one caller at a time), and compared among these libraries only; a result of another configuration of the row is " +
-        "not shown here: its cell names where the row was tested" : "");
+      (sup.length ? "; " + sup.length + " supported, not tested" : "") +
+      (mpMode() ? ". Speeds: each library's " + mpMode() + " mode, one caller at a time" : "");
     var b = D.boards.filter(function (x) { return x.id === st.board; })[0];
     // version 2's numbers: the clock of its records and their method version (site/series_info.py); version 1's: its record's clock
-    $("cmp-src").textContent = b.name + " (" + b.core + ", " + (two() ? b.bench2.clock_mhz : b.clock_mhz) + " MHz). " +
+    // (a list of short items in the page's fold "Where these numbers come from": srcItems)
+    var src = b.name + " (" + b.core + ", " + (two() ? b.bench2.clock_mhz : b.clock_mhz) + " MHz). " +
       (two() && b.bench2.method_text ? b.bench2.method_text + " " : "") + "Speed: " +
       (two() ? "benchmark version 2, each configuration in an image of its own (" + b.bench2.records + ", commit " + b.bench2.commit +
         ", " + b.bench2.passes + " passes" + (b.bench2.measure ? ", measure " + b.bench2.measure : "") + "), " + b.bench2.compiler + " " + b.bench2.opt + " (Rust: " + b.bench2.rustc +
@@ -553,8 +576,24 @@
       (b.size ? ". Code and RAM: " + b.size.record + (b.size.tools ? " (" + b.size.tools + ")" : "") : "")) +
       ". ISR stress: " +
       (b.stress ? b.stress.valid_runs + " valid runs" + (b.stress.parts ? " in " + b.stress.parts + " parts, each library in one" : "") + ", campaign " + b.stress.campaign : "no campaign") + "." +
-      (D.contract ? " One-core contract check (same for every board): run of " + D.contract.date + " at commit " + D.contract.commit +
-        ", up to " + D.contract.interrupts_per_call + " interrupts per call, " + num(D.contract.trials) + " trials." : "");
+      (D.contract ? " One-core contract check (same for every board): " + contractRuns() + ", up to " +
+        D.contract.interrupts_per_call + " interrupts per call." : "");
+    var ul = $("cmp-src");
+    ul.textContent = "";
+    srcItems(src).forEach(function (t) { ul.appendChild(el("li", t)); });
+  }
+
+  // the stored runs of the one-core contract check (libs.json contract.runs; one run before 2026-12-09)
+  function contractRuns() {
+    var rr = D.contract.runs || [D.contract];
+    return (rr.length > 1 ? "runs of " : "run of ") + rr.map(function (x) {
+      return x.date + " at commit " + x.commit + " (" + num(x.trials) + " trials)"; }).join(" and ");
+  }
+  // the source line as short items: at each sentence and before "small numbers" (mcp-server/vlquery.py source_items)
+  function srcItems(s) {
+    var p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), out = [];
+    for (var i = 0; i < p.length; i += 2) out.push(p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : ""));
+    return out;
   }
 
   function syncControls() {

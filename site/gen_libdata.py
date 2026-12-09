@@ -106,7 +106,10 @@ def contract_by_record(path, names):
             sys.exit(f"{path}: {cname!r} matches no configuration (add it to CONTRACT_AS)")
         for mode in modes:
             by_rec.setdefault(rec, {})[mode] = v
-    return by_rec, {k: c[k] for k in ("commit", "date", "trials", "interrupts_per_call")}
+    run = {k: c[k] for k in ("commit", "date", "trials", "interrupts_per_call")}
+    if c.get("runs"):   # the stored runs (tools-v1.3.5): each with its date, commit and trials, for the line under the table
+        run["runs"] = [{k: r[k] for k in ("date", "commit", "trials", "interrupts_per_call")} for r in c["runs"]]
+    return by_rec, run
 
 
 def mean(res, scenario, side):

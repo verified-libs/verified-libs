@@ -345,7 +345,8 @@ def support_of(lib, st):
     if mode and not two2:
         r = c.get("several") or {}
         if r.get("value") == "with the application's lock":
-            return {"line": "only with the application's own lock: " + r["config"] + " (" + r["where"] + ")", "where": r["where"]}
+            return {"line": "only with the application's own lock: " + r["config"] + " (" + r["where"] + ")", "where": r["where"],
+                    "lock": True}
         if r.get("value") == "this configuration":
             return {"line": "this configuration (" + r["where"] + ")", "where": r["where"]}
         if r.get("value") == "another configuration" and not r.get("row") and not r.get("modes"):
@@ -377,10 +378,10 @@ def supported_rows(D, st, shown):
         k = name + "\n" + s["where"]
         if k in at:
             if st["cores"] == "2" and lib.get("two_cores_documented") and not out[at[k]]["lib"].get("two_cores_documented"):
-                out[at[k]] = {"lib": lib, "line": s["line"]}
+                out[at[k]] = {"lib": lib, "line": s["line"], "lock": bool(s.get("lock"))}
             continue
         at[k] = len(out)
-        out.append({"lib": lib, "line": s["line"]})
+        out.append({"lib": lib, "line": s["line"], "lock": bool(s.get("lock"))})
     return sorted(out, key=functools.cmp_to_key(lambda a, b: locale_compare(a["lib"]["name"], b["lib"]["name"])))
 
 
@@ -390,10 +391,9 @@ SUPPORTED_TEXT = "Supported, not tested: each library's documentation offers thi
 def supported_cells(D, st, x):
     """The texts of a supported row, cell by cell, as compare.html shows them: no number, no verdict."""
     lib = x["lib"]
-    name = [lib["name"], (lib["version"] + ", " if lib.get("version") else "") + js_str(lib["commit"])]
-    if lib.get("own"):
-        name.append(OWN_TEXT)
-    name.append("supported, not tested: " + x["line"])
+    name = ([lib["name"]] + version_line(lib, "") +
+            ["supported, not tested: " + (mp_mode(st) or "SPSC") + (" on two cores" if st["cores"] == "2" else "") +
+             (" with app's lock" if x.get("lock") else ""), "more"] + more_lines(D, st, lib) + ["its documentation: " + x["line"]])
     return [name] + ([["–"]] if weighted(st) else []) + [[lib["license"]], [lib["lang"]]] + [["–"] for _ in COLS[3:]]
 
 
@@ -651,9 +651,33 @@ def two_cores_mode_cell(lib, sm, mode):
     return c
 
 
-def tags(D, st, r):
-    """The lines under a library's name, as the page words them."""
-    lib, mode, out = r["lib"], mp_mode(st), []
+def version_line(lib, tools):
+    """The row's version line as the page shows it (compare.js versionLine): "<version> · tools vX.Y", and the owner's mark
+    on it in words (a text of its own); the commit and the version's notes are in "more"."""
+    v = lib["version"].split(", ")[0] if lib.get("version") else js_str(lib["commit"])
+    return [v + (" · " + tools[2:] if tools else "") + (" · " if lib.get("own") else "")] + (["⚠ owner's library"] if lib.get("own") else [])
+
+
+def row_line(lib, st, r):
+    """At most one short visible line under the name, only to tell the row from another of its library (rowLine)."""
+    mode = mp_mode(st)
+    if mode:
+        return (mode + ": not on this board's core" if r["nomode"] else
+                mode + " mode" + ("" if lib["mp"].get("other_code") else ", the same code as SPSC"))
+    if form_of(lib, st):
+        return "speeds: its two-core form " + short_conf(lib["two_cores_form"]["config"])
+    if lib.get("single_context") and "single-context" not in lib["name"]:
+        return "single-context variant (no ISR safety claimed)"
+    if (lib.get("not_available") or {}).get(st["board"]):
+        return "not measured on this board"
+    return None
+
+
+def more_lines(D, st, lib):
+    """What goes in the row's "more" before its documentation's readings (compare.js moreLines)."""
+    out, vn = [], lib["version"].split(", ")[1:] if lib.get("version") else []
+    if lib.get("version"):
+        out.append("commit " + js_str(lib["commit"]) + ("; " + ", ".join(vn) if vn else ""))
     if lib.get("own"):
         out.append(OWN_TEXT)
     if lib.get("contract_tested_version"):
@@ -669,16 +693,20 @@ def tags(D, st, r):
         out.append("not ISR-safe in this configuration by its own documentation")
     if lib.get("no_concurrency_claim"):
         out.append("its documentation makes no statement on concurrency: results observed")
-    if lib.get("single_context") and "single-context" not in lib["name"]:   # each fact once (compare.js)
-        out.append("single-context variant (no ISR safety claimed)")
     if form_of(lib, st):
-        out.append("two cores: its form " + lib["two_cores_form"]["config"] +
-                   ", a configuration of its own; the speeds shown are that form's")
+        out.append("its form for two cores, " + lib["two_cores_form"]["config"] + ", is a configuration of its own")
     if (lib.get("not_available") or {}).get(st["board"]):
         out.append(lib["not_available"][st["board"]])
-    # What the library documents beyond this row goes in a closed fold ("more", its summary the first text); a chosen
-    # producer/consumer mode's line stays visible, before the fold (compare.js)
-    fold = []
+    return out
+
+
+def tags(D, st, r):
+    """The lines under a library's name after its version line, as the page words them: at most one visible line, then
+    "more" and the lines in that fold (the owner, 2026-12-09)."""
+    lib, mode = r["lib"], mp_mode(st)
+    one = row_line(lib, st, r)
+    out = [one] if one else []
+    fold = more_lines(D, st, lib)
     sr = (lib.get("capabilities") or {}).get("several") or {}
     if not lib.get("mp") and sr.get("value") == "another configuration":
         fold.append("more than one producer or consumer: " + other_conf(sr) + ("" if sr.get("row") else ", not measured"))
@@ -689,17 +717,9 @@ def tags(D, st, r):
         fold.append(ao)
     mp = lib.get("mp")
     if mp:
-        if mode:
-            tail = ("; not available on this board's core" if r["nomode"] else
-                    "; speeds shown are for " + mode + ("" if mp.get("other_code") else " (the same code as SPSC)"))
-        else:
-            tail = "; speeds shown are for SPSC, choose a mode above for its speeds" if mp.get("other_code") else ""
-        mpl = ("also " + ("" if all(m in mp["via"] for m in mp["modes"]) else ", ".join(mp["modes"]) + ": ") + mp["via"] +
-               ("; one core" if mp["cores"] < 2 else "; also two cores") + tail)
-        if mode:
-            out.append(mpl)
-        else:
-            fold.insert(0, mpl)
+        fold.append("also " + ("" if all(m in mp["via"] for m in mp["modes"]) else ", ".join(mp["modes"]) + ": ") + mp["via"] +
+                    ("; one core" if mp["cores"] < 2 else "; also two cores") +
+                    ("; speeds shown are for SPSC, choose a mode above for its speeds" if not mode and mp.get("other_code") else ""))
     if fold:
         out += ["more"] + fold
     return out
@@ -732,8 +752,7 @@ def tools_cell(D, st, lib):
 def page_cells(D, st, r):
     """The texts of one table row, cell by cell, exactly as compare.html shows them."""
     lib, s = r["lib"], r["s"]
-    cells = [[lib["name"], (lib["version"] + ", " if lib.get("version") else "") + js_str(lib["commit"])
-              + tools_cell(D, st, lib)] + tags(D, st, r)]
+    cells = [[lib["name"]] + version_line(lib, tools_cell(D, st, lib)) + tags(D, st, r)]
     if weighted(st):
         c = [to_fixed(r["score"], 0)]
         if r["missing"]:
@@ -822,14 +841,9 @@ def header(st):
 
 def count_text(D, st, n, sup=0):
     """The line under the table; sup: the number of supported rows (supported_rows)."""
-    mode, w = mp_mode(st), weighted(st)
-    return (f"{n} of {len(D['libs'])} configurations shown" +
-            (f"; {sup} more supported by their documentation, not tested (no numbers)" if sup else "") +
-            ("" if w else "; no weights set, so there is no ranking: the order is the column you sort by") +
-            ((". Speeds" + (" and scores" if w else "") + " are those of each library's " + mode +
-              " mode, timed without contention (one caller at a time), and compared among these libraries only; "
-              "a result of another configuration of the row is not shown here: its cell names where the row was tested")
-             if mode else ""))
+    mode = mp_mode(st)
+    return (f"{n} of {len(D['libs'])} configurations shown" + (f"; {sup} supported, not tested" if sup else "") +
+            (". Speeds: each library's " + mode + " mode, one caller at a time" if mode else ""))
 
 
 def source_text(D, st):
@@ -875,9 +889,20 @@ def _source_tail(D, b, t):
     t += "."
     c = D.get("contract")
     if c:
-        t += (" One-core contract check (same for every board): run of " + c["date"] + " at commit " + c["commit"] +
-              ", up to " + js_str(c["interrupts_per_call"]) + " interrupts per call, " + num(c["trials"]) + " trials.")
+        rr = c.get("runs") or [c]
+        t += (" One-core contract check (same for every board): " + ("runs of " if len(rr) > 1 else "run of ") +
+              " and ".join(x["date"] + " at commit " + x["commit"] + " (" + num(x["trials"]) + " trials)" for x in rr) +
+              ", up to " + js_str(c["interrupts_per_call"]) + " interrupts per call.")
     return t
+
+
+def source_items(D, st):
+    """The source line as the page lists it in its fold "Where these numbers come from": short items, at each sentence
+    and before "small numbers" (compare.js srcItems)."""
+    p, out = re.split(r"(\. (?=[A-Z])|; (?=small numbers))", source_text(D, st)), []
+    for i in range(0, len(p), 2):
+        out.append(p[i] + (p[i + 1].rstrip(" ") if i + 1 < len(p) else ""))
+    return out
 
 
 # --- The capability matrix (capabilities.html, site/capability_pages.py) ------------------------------------------

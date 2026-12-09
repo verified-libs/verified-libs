@@ -155,7 +155,10 @@ check("compare.js: a result of another configuration is named, not shown (the ow
       "function testedOn(on)" in src and 'testedOn(gr.on)' in src and "testedOn(contractOn(l))" in src
       and "testedOn(stressOn(l, r.nomode))" in src and "SPSC: \" + t" not in src)
 check("compare.js: a supported row has no number, no verdict, no colour",
-      '"supported, not tested: " + x.line' in src and 'for (var i = 3; i < COLS.length; i++) tr.appendChild(el("td", "–", "mute"));' in src)
+      '"supported, not tested: " + (mpMode() || "SPSC")' in src and '"its documentation: " + x.line' in src and 'for (var i = 3; i < COLS.length; i++) tr.appendChild(el("td", "–", "mute"));' in src)
+check("compare.js: under a name the version line and at most one short line (rowLine); the rest in more (the owner, 2026-12-09)",
+      "name.appendChild(versionLine(l, toolsOf(l)));" in src and "var one = rowLine(l, r);" in src
+      and "var fold = moreLines(l)" in src and '"⚠ owner\'s library"' in src)
 check("compare.js: no application's-lock line in the fold when the mp line says it",
       'else if (!l.mp && sr.value === "with the application\'s lock")' in src)
 p = os.path.join(ROOT, "site/data/libs.json")
