@@ -37,7 +37,8 @@ cd "$W/tree" || exit 2
 declare -A script=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc/bench/crcverify.sh
   [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
   [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
-  [protobuf]=kinds/protobuf/bench/protoverify.sh )
+  [protobuf]=kinds/protobuf/bench/protoverify.sh
+  [stress]=lab/tools/verify-build.sh [stress-campaigns]=lab/tools/verify-build.sh )
 : > "$W/results.tsv"; worst=0
 # a verify script names a record by its last two parts: records of a deeper directory go in a call of their own
 groups=$(for r in $recs; do echo "$(dirname "$(dirname "$r")")"; done | sort -u)
@@ -65,7 +66,7 @@ for g in $groups; do
     VL_KEEP=1 VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
     for r in $mine; do
         name="$(basename "$(dirname "$r")")/$(basename "$r" .json)"
-        line=$(grep -m1 -E "^(\S*/)?$name: (MATCH|DIFFERS)" "$log" || true)
+        line=$(python3 -I -B "$W/parts/tools/lab/tools/model/verifyline.py" "$log" "$r" || true)   # "<dir>/<name>: " or the bare "<name>: "
         case $line in
             *": MATCH"*) printf '%s\tMATCH\t%s\n' "$r" "$line" >> "$W/results.tsv" ;;
             *": DIFFERS"*) printf '%s\tDIFFERS\t%s\n' "$r" "$line" >> "$W/results.tsv"; worst=1 ;;

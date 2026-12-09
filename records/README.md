@@ -30,7 +30,13 @@ the date), written each time a library takes a new tools version. The verify scr
   two-interrupt test, see
   [the report](../reports/2026-11-22-lwrb-v3.4.0-rerun.md)); the other
   records are not in the repository because of their size, ask for them at
-  contact@verified-libs.org.
+  contact@verified-libs.org. A stress record is rebuilt by
+  [`lab/tools/verify-build.sh`](../lab/tools/verify-build.sh) from the tools
+  (since tools-v1.4): the flash bytes and addresses of its bundles and images
+  decide, and whether the ELF files are the same is stated. Records made since
+  then also hold each image's `image_sha256` (its flash bytes) and, for the
+  bench's own rows of 2026-12-09, `per_lib.own` and `per_lib.bundle_libs`; they
+  are on their library's branch, one configuration per record.
 
 - `crc/<board>/`: the CRC kind's benchmark, one record per configuration
   (below), shown on the [CRC results page](../site/content/results-crc.md).

@@ -12,6 +12,14 @@ python3 -I -B $H/ledger.py $W/wt $W/r.tsv 0123456789abcdef tools-v1.0 42 >/dev/n
 l=$(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv)
 [ "$(cut -f1-8 <<<"$l")" = "$(printf 'records/k/b1/a.json\taa\t1234567890ab\t0123456789ab\ttools-v1.0\tMATCH\tdiffers\t42')" ] && ok "a unit's line: the two facts, tools, ELF" || bad "unit line: $l"
 [ "$(tail -n 1 $W/wt/libs/x/common/ledger.tsv | cut -f2,3,7)" = "$(printf 'bb\tfedcba098765\tsame')" ] && ok "a common unit's line" || bad "common line"
+# a stress record (2026-12-09): its checksum is its bundles' (the flashed bytes and addresses)
+mkdir -p $W/wt/libs/x/k/u/files/records/stress/d1
+echo '{"fw_sha256": "f", "source_commit": "abcdef0123456789", "images": {"bundles": [{"sha256": "b0"}, {"sha256": "b1"}], "libs": {}}}' \
+    > $W/wt/libs/x/k/u/files/records/stress/d1/s.json
+printf 'records/stress/d1/s.json\tMATCH\td1/s: MATCH 2 bundle(s) ...; ELF file differs outside the flashed bytes: 3 of them\n' > $W/r3.tsv
+python3 -I -B $H/ledger.py $W/wt $W/r3.tsv 0123456789abcdef tools-v1.4 7 >/dev/null \
+  && [ "$(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv | cut -f1,2,3,7)" = "$(printf 'records/stress/d1/s.json\tb0,b1\tabcdef012345\tdiffers')" ] \
+  && ok "a stress record's line: its bundles' checksums" || bad "stress line: $(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv)"
 printf 'records/k/b1/a.json\tDIFFERS\tx\n' > $W/r2.tsv
 python3 -I -B $H/ledger.py $W/wt $W/r2.tsv 0123 tools-v1.0 1 >/dev/null 2>&1 && bad "DIFFERS taken" || ok "a DIFFERS refuses"
 exit $fail

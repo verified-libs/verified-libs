@@ -24,11 +24,18 @@ for b in $(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/li
     grep -qx "$b" "$pushable" || (cd "$d" && find libs -path '*/files/records/*' -name '*.json' | sed -E 's#^libs/[^/]+/(common|[^/]+/[^/]+)/files/##') >> "$W/private-records.txt"
     libs="$libs $b@$(git -C "$repo" rev-parse --short=12 "$b")"
 done
+# the archives too, as release.sh joins them (each gives the paths its ARCHIVE-OWNS lists, less those the tools took
+# over): their records are in the tree, e.g. the stress records the tools rebuild since tools-v1.4
+for a in $(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/archive); do
+    grep -qx "$a" "$pushable" || continue
+    d="$W/parts/${a//\//_}"; mkdir -p "$d"; git -C "$repo" archive "refs/heads/$a" | tar -x -C "$d"; dirs+=("$d")
+done
 python3 -I -B "$W/parts/tools/lab/tools/model/join.py" "$W/tree" "${dirs[@]}" > "$W/join.log" || { echo "prove: join failed"; exit 2; }
 declare -A script=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc/bench/crcverify.sh
   [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
   [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
-  [protobuf]=kinds/protobuf/bench/protoverify.sh )
+  [protobuf]=kinds/protobuf/bench/protoverify.sh
+  [stress]=lab/tools/verify-build.sh [stress-campaigns]=lab/tools/verify-build.sh )
 out=$PWD/lab/tools/model/proofs/$tag.tsv; mkdir -p "$(dirname "$out")"; touch "$W/private-records.txt"
 priv=$(cd "$(dirname "$private")" && pwd)/$(basename "$private")
 echo "# $tag: the private part of the proof (records of branches that are not pushable)" > "$priv"
@@ -38,12 +45,12 @@ echo "# $tag: the private part of the proof (records of branches that are not pu
 cd "$W/tree" || exit 2
 worst=0
 for series in "$@"; do
-    s=${script[$series]}
+    s=${script[${series%%/*}]}   # a series, or a directory of one (stress/2026-12-02: the stress records the tools rebuild)
     # records only: a file with an image checksum (a ledger file under records/ is not one)
     recs=$(find "records/$series" -name '*.json' | sort | while read -r f; do python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if any(k in d for k in ('image_sha256','images_sha256','images','rows')) else 1)" "$f" && echo "$f"; done)
     for g in $(for r in $recs; do dirname "$(dirname "$r")"; done | sort -u); do
         mine=$(for r in $recs; do [ "$(dirname "$(dirname "$r")")" = "$g" ] && echo "$r"; done)
-        log="$W/verify-${g//\//_}.log"
+        log=$(python3 -I -B "$W/parts/tools/lab/tools/model/verifyline.py" --log "$W" "$series" "$g")   # one per series and group
         case $series in   # the libraries' copies a series' script may take, as check-lib.sh gives them
             crc) from=${VL_CRC_LIBS_FROM:-$HOME/vl-next/kind-crc} ;;
             pools|pools-isr) from=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} ;;
@@ -55,7 +62,7 @@ for series in "$@"; do
         VL_KEEP=1 VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
         for r in $mine; do
             name="$(basename "$(dirname "$r")")/$(basename "$r" .json)"
-            line=$(grep -m1 -E "^(\S*/)?$name: (MATCH|DIFFERS)" "$log" || true)
+            line=$(python3 -I -B "$W/parts/tools/lab/tools/model/verifyline.py" "$log" "$r" || true)   # "<dir>/<name>: " or the bare "<name>: "
             res=$(sed -E 's/^\S+: (MATCH|DIFFERS).*/\1/' <<<"$line"); [ -n "$line" ] || res="not checked"
             [ "$res" = MATCH ] || worst=1
             p=$(awk -F'\t' -v r="$r" '$1==r {print $3; exit}' "$prev")
@@ -95,5 +102,9 @@ n=$(cat "$out" "$priv" | grep -vc '^#'); m=$(cat "$out" "$priv" | grep -c $'\tMA
 sed -i "2s|\$| ; wall $((SECONDS - t0)) s|" "$out"
 echo "# libraries:$libs" >> "$priv"
 echo "# $(grep -vc '^#' "$priv") records of private branches in the private part (lab)" >> "$out"
+nc=$(cat "$out" "$priv" | grep -c $'\tnot checked\t')
 echo "prove $tag: $m of $n MATCH, wall $((SECONDS - t0)) s ($out; work $W)"
+# a record without its verify line fails the proof, loudly (the reviewer, 2026-12-09)
+[ "$nc" = 0 ] || { echo "prove $tag: FAILED: $nc records not checked (no verify line of theirs in the log)"; worst=1; }
+[ "$m" = "$n" ] || worst=1
 exit $worst

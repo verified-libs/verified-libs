@@ -8,17 +8,18 @@
 #     a file no released branch holds, but the reviewed list), hostside.py (every host-side file changed since PREV_TAG
 #     has a reviewed row in proofs/TAG-host-side.tsv; VL_HOSTSIDE_BASE_TREE: since a whole tree instead, once);
 #   the model tools' own tests (no builds): test_split_join, test_ledger, test_linescan, test_readinv, test_refscan,
-#     test_hostside;
+#     test_hostside, test_verifyline;
 #   each TEST given after "--" (a changed check or build script's test on real builds, e.g. test_ground.sh ...), run
 #     from TOOLS_REF's checkout (the current directory); test_ground.sh must be one of them (from tools-v1.3.3).
 # Every one must pass; then the annotated tag TAG is set on TOOLS_REF with the results as its message. Exit 0 tagged,
-# 1 a check or test failed (no tag), 2 could not run. Environment: WORK (default a new directory under ${TMPDIR:-/tmp}).
+# 1 a check or test failed (no tag), 2 could not run. Environment: WORK (default a new directory under ${TMPDIR:-/tmp}),
+# TAG_NOTE (a file whose text goes into the tag message before the results: a change of what a check decides).
 set -u
 # the tag is made as the project whatever git's own identity is (the reviewer, 2026-12-08: the tags up to tools-v1.3.1
 # carried git's default, a personal address), and its tagger is checked
 PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
 export LC_ALL=C   # sort and comm in one byte order (the lists of paths below)
-[ $# -ge 5 ] || { sed -n '2,17p' "$0" >&2; exit 2; }
+[ $# -ge 5 ] || { sed -n '2,18p' "$0" >&2; exit 2; }
 repo=$1; ref=$2; tag=$3; prevtag=$4; pushable=$5; shift 5
 [ "${1:-}" = -- ] && shift
 # test_ground is a precondition of a tag (the reviewer, 2026-12-08): the release gate's step repeat reads its passing
@@ -56,7 +57,7 @@ if [ -n "${VL_HOSTSIDE_BASE_TREE:-}" ]; then
 else
     run hostside python3 -I -B "$M/hostside.py" "$M/host-side.txt" "$M/proofs/$tag-host-side.tsv" --git "$repo" "$prevtag" "$ref"
 fi
-for t in test_split_join test_ledger test_linescan test_readinv test_refscan test_hostside; do run "$t" bash "$M/$t.sh"; done
+for t in test_split_join test_ledger test_linescan test_readinv test_refscan test_hostside test_verifyline; do run "$t" bash "$M/$t.sh"; done
 i=0
 while [ $# -gt 0 ]; do
     cmd=(); while [ $# -gt 0 ] && [ "$1" != -- ]; do cmd+=("$1"); shift; done; [ "${1:-}" = -- ] && shift
@@ -65,7 +66,10 @@ done
 summary="$tag: $([ $worst = 0 ] && echo "tagged" || echo "NOT tagged"), $(git -C "$repo" rev-parse --short=12 "$ref"), wall $((SECONDS - t0)) s (work $W)"
 printf '%s\n' "${res[@]}" "$summary"
 if [ $worst = 0 ]; then
-    msg=$(printf '%s: tagged on its static checks and tests (lab/tools/model/tag.sh; no rebuild of the records: a library\ntests these tools when it takes them)\n\n' "$tag"; printf '%s\n' "${res[@]}" | sed -E "s# \(work [^)]*\)##; s#$W/##g; s#${VL_HOSTSIDE_BASE_TREE:-/nonexistent}#${VL_HOSTSIDE_BASE_NAME:-a whole tree}#g; s#$HOME/#~/#g")
+    msg=$(printf '%s: tagged on its static checks and tests (lab/tools/model/tag.sh; no rebuild of the records: a library\ntests these tools when it takes them)\n\n' "$tag"
+          # TAG_NOTE (a file): what this version changes in what a check decides, in plain words, before the results
+          [ -z "${TAG_NOTE:-}" ] || { cat "$TAG_NOTE"; printf '\n'; }
+          printf '%s\n' "${res[@]}" | sed -E "s# \(work [^)]*\)##; s#$W/##g; s#${VL_HOSTSIDE_BASE_TREE:-/nonexistent}#${VL_HOSTSIDE_BASE_NAME:-a whole tree}#g; s#$HOME/#~/#g")
     GIT_COMMITTER_NAME=$PROJ_NAME GIT_COMMITTER_EMAIL=$PROJ_EMAIL git -C "$repo" -c user.name=$PROJ_NAME -c user.email=$PROJ_EMAIL \
         tag -a "$tag" "$ref" -m "$msg" || exit 2
     [ "$(git -C "$repo" cat-file tag "refs/tags/$tag" | sed -n 's/^tagger \(.*>\) .*/\1/p')" = "$PROJ_NAME <$PROJ_EMAIL>" ] \
