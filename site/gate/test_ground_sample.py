@@ -78,5 +78,15 @@ case("a NOT_REBUILT directory with a ledger line is a series and is sampled", 1,
      {"records/stress-campaigns/c1/r.json": "{}",
       "records/ledger/libs/z/rb/u.tsv": led(("records/stress-campaigns/c1/r.json", "MATCH"))},
      none=("records/stress-campaigns/c1/r.json",), expect="no ground for: records/stress-campaigns")
+case("a carried proof: the stress series sampled through the earlier proof", 0,
+     {"RELEASE": "tools tools-v10 abcdef1\nsite abcdef2\n",
+      "lab/tools/model/proofs/tools-v10-carried.tsv": "# series\ttag\twhy\nstress\ttools-v9\tno build input changed\n"},
+     expect="3 series sampled on tools-v10")
+case("a carried line in a circle: stops", 1,
+     {"RELEASE": "tools tools-v10 abcdef1\nsite abcdef2\n",
+      "lab/tools/model/proofs/tools-v10-carried.tsv": "stress\ttools-v11\tx\n",
+      "lab/tools/model/proofs/tools-v11-carried.tsv": "stress\ttools-v10\tx\n"})
+case("no carried line: the stress series is a note", 0,
+     {"RELEASE": "tools tools-v10 abcdef1\nsite abcdef2\n"}, expect="note\trecords/stress")
 case("RELEASE without a tools line: fails", 1, {"RELEASE": "site abcdef2\n"})
 sys.exit(1 if bad else 0)

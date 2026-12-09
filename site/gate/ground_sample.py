@@ -9,7 +9,8 @@ reads the test_ground line of the tools tag's message, did not see it).
 
 A series is records/<dir>. Its records are those of the libraries' ledgers (records/ledger/libs/<lib>/<kind>/
 <unit>.tsv, the last line of a record) and those the tree's tools' proof file (lab/tools/model/proofs/<tag>.tsv,
-the tag RELEASE names) lists. The sample is, per series, the first record by path whose last ledger line, or else
+the tag RELEASE names) lists, or, for a series it does not list, the proof its carried file names
+(proofs/<tag>-carried.tsv, tools-v1.4.2 on). The sample is, per series, the first record by path whose last ledger line, or else
 whose proof line, is MATCH and which is in the tree. A series with records but none MATCH fails."""
 import glob, os, subprocess, sys
 
@@ -34,6 +35,40 @@ def tools_tag(tree):
     sys.exit("RELEASE names no tools")
 
 
+def read_proof(tree, tag):
+    out = {}
+    pf = os.path.join(tree, "lab", "tools", "model", "proofs", f"{tag}.tsv")
+    if os.path.isfile(pf):
+        for l in open(pf):
+            w = l.rstrip("\n").split("\t")
+            if len(w) >= 2 and not l.startswith("#"):
+                out[w[0]] = w[1]
+    return out
+
+
+def proofs(tree, tag, seen=()):
+    """record -> result of the proof of TAG, and for a series that proof does not list, of the proof a carried line
+    names (proofs/<tag>-carried.tsv: series<TAB>the tag whose proof it carries<TAB>why; followed as lab/tools/ground.py
+    does, an earlier carried file in turn; a circle stops the run)"""
+    if tag in seen:
+        sys.exit(f"carried proofs in a circle: {' -> '.join(seen + (tag,))}")
+    out = read_proof(tree, tag)
+    covered = {series_of(r) for r in out}
+    cf = os.path.join(tree, "lab", "tools", "model", "proofs", f"{tag}-carried.tsv")
+    if os.path.isfile(cf):
+        for l in open(cf):
+            w = l.rstrip("\n").split("\t")
+            if len(w) < 2 or l.startswith("#"):
+                continue
+            s = "records/" + w[0]
+            if s in covered:
+                continue   # the newest proof that lists a series speaks for it
+            for r, v in proofs(tree, w[1], seen + (tag,)).items():
+                if series_of(r) == s:
+                    out[r] = v
+    return out
+
+
 def series_of(path):
     p = path.split("/")
     return "/".join(p[:2]) if len(p) > 2 and p[0] == "records" else None
@@ -47,14 +82,8 @@ def main(tree):
             w = l.rstrip("\n").split("\t")
             if len(w) >= 6 and not l.startswith("#"):
                 led[w[0]] = w[5]
-    proof = {}
     tag = tools_tag(tree)
-    pf = os.path.join(tree, "lab", "tools", "model", "proofs", f"{tag}.tsv")
-    if os.path.isfile(pf):
-        for l in open(pf):
-            w = l.rstrip("\n").split("\t")
-            if len(w) >= 2 and not l.startswith("#"):
-                proof[w[0]] = w[1]
+    proof = proofs(tree, tag)
     cand = {}   # series -> sorted candidate records (MATCH, in the tree)
     seen = set()
     for src in (led, proof):
