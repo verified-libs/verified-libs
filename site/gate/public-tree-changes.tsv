@@ -1,48 +1,17 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-8 (the public tree since 2026-12-09). The rows about held
-# libraries' paths are on lab. New in release-9, not listed (new paths are not): tools-v1.4's new files.
-# path<TAB>dropped|changed<TAB>reason
-LAYOUT.md	changed	tools-v1.4: an archive's paths taken over by the tools (lab/tools/model/from-archive.txt); the stress tests in the tools; the private archive mp-2026-12-02 described
-RELEASE	changed	the release's own file: tools tools-v1.4, the site line
-firmware/nrf5340-rb-stress/Makefile	changed	tools-v1.4 (the stress tests now come from the tools, no longer from archive/v1): OWN=1, the bench's own rows as libraries 42-44; without it every board's firmware is unchanged
-firmware/nrf5340-rb-stress/decode.py	changed	tools-v1.4: the names of libraries 41-44 (the two-core copy's, the bench's own rows)
-firmware/nrf5340-rb-stress/main.c	changed	tools-v1.4: WITH_OWN, the bench's own rows as libraries 42-44
-firmware/nrf5340-rb-stress/overnight.sh	changed	tools-v1.4: the board's option registers read before a series (options-guard.py); CODES, one code location's groups per campaign
-firmware/nrf5340-rb-stress/reference.py	changed	tools-v1.4: a campaign of a library filter says that the control ran in the same runs
-firmware/nrf5340-rb-stress/run.sh	changed	tools-v1.4: OWN=1 and BUNDLE_LIBS (several configurations' campaigns from one bundle, one flash write)
-firmware/rb-mp-stress/Makefile	changed	tools-v1.4: OWN=1, the bench's own rows as MP libraries 9-11; SMP_MODE=2
-firmware/rb-mp-stress/campaign.sh	changed	tools-v1.4: the board's option registers read before a series; OWN=1 from its own bundle
-firmware/rb-mp-stress/decode.py	changed	tools-v1.4: the names of MP libraries 9-11 (the bench's own rows); the OneCoreLock layout's modes
-firmware/rb-mp-stress/main.c	changed	tools-v1.4: SMP_MODE=2 on the RP2350, the CrossCore layout with OneCoreLock as pxq's README gives it; WITH_OWN
-firmware/rb-mp-stress/run.sh	changed	tools-v1.4: the modes oc-mpsc and oc-spmc (the OneCoreLock layout); OWN=1
-firmware/rb-mp-stress/summarize.py	changed	tools-v1.4: --json, the same counts as data for the pages (records/campaign/mp-2026-12-02/<board>.json)
-lab/tools/model/check-lib.sh	changed	tools-v1.4: the stress records rebuilt by verify-build.sh; a rebuild line read by verifyline.py
-lab/tools/model/join.py	changed	tools-v1.4: paths the tools took over from an archive (from-archive.txt) are taken from the tools, never from the archive
-lab/tools/model/ledger.py	changed	tools-v1.4: a stress record's checksum is its bundles' (the flashed bytes and addresses)
-lab/tools/model/prove.sh	changed	tools-v1.4: a proof joins the pushable archives as release.sh does
-lab/tools/model/readinv.py	changed	tools-v1.4: a kept build of a series without a read inventory (the stress tests) is reported as such, not a pass and not a failure
-lab/tools/model/refscan-allow.tsv	changed	tools-v1.4: the stress tests' references to adapters that are not in a release tree
-lab/tools/model/tag.sh	changed	tools-v1.4: test_verifyline; TAG_NOTE, a change of what a check decides in the tag message
-lab/tools/model/test_ledger.sh	changed	tools-v1.4: the stress record's checksum tested
-lab/tools/model/test_readinv.sh	changed	tools-v1.4: a stress build without a read inventory tested
-lab/tools/model/test_split_join.sh	changed	tools-v1.4: a path taken over from an archive tested
-lab/tools/verify-build.sh	changed	tools-v1.4: the stress records rebuilt from the release's own tools; the flash bytes and addresses decide; the bench's own rows (OWN=1)
-mcp-server/tests/test_parity_crc.py	changed	the page's source list compared with the port's line split the same way
-mcp-server/tests/test_parity_pools.py	changed	the page's source list compared with the port's line split the same way
-mcp-server/tests/test_parity_protobuf.py	changed	the page's source list compared with the port's line split the same way
-mcp-server/tests/test_parity_timers.py	changed	the page's source list compared with the port's line split the same way
-mcp-server/vlquery.py	changed	split_source: a source line split into the page's items (no tool's output changes)
-records/README.md	changed	tools-v1.4: a stress record is rebuilt by lab/tools/verify-build.sh from the tools; image_sha256 and per_lib.own in new records
-site/compare-crc.js	changed	the CRC comparison on a phone (the owner, 2026-12-09): the source line as a list in the closed fold Where these numbers come from
-site/compare-pools.js	changed	the pools comparison on a phone (the owner, 2026-12-09): the source line as a list in a closed fold
-site/compare-protobuf.js	changed	the Protocol Buffers comparison on a phone (the owner, 2026-12-09): the source line as a list in a closed fold
-site/compare-timers.js	changed	the timers comparison on a phone (the owner, 2026-12-09): the source line as a list in a closed fold
-site/content/compare-crc.html	changed	the texts below the table as short items in closed folds, what was said twice cut; the source list's fold
-site/content/compare-pools.html	changed	the texts below the table as short items in closed folds; the colour legend in a fold (id pools-isr-legend kept); the source list's fold
-site/content/compare-protobuf.html	changed	the texts below the table as short items in closed folds; the colour legend in a fold; the source list's fold
-site/content/compare-timers.html	changed	the texts below the table as short items in closed folds; the colour legend in a fold; the source list's fold
-site/content/method.md	changed	change-log entry log-2026-12-09-phone: the four other comparison pages followed the same day
-site/gate/lists.py	changed	the gate's lists step also guards the output lock's tokens and plain files (lab/held/held-tokens.tsv, lab/held/output-lock-plain.tsv): a line taken off them must be reviewed
-site/gate/public-tree-changes.tsv	changed	this list, for release-9 against release-8
-site/test_tools_version.py	changed	cases of a proof file that lists only some records (tools-v1.4's: the stress records alone), a host record, a record that DIFFERS
-site/tools_version.py	changed	an own row (a control, a reference, a hardware unit) carries the newest tools version whose proof file lists its records with MATCH; a proof file that does not list a record says nothing about it (the reviewer, 2026-12-09): with tools-v1.4's proof of the stress records alone, every own row stays on tools v1.2
+# drops or changes, and why. Previous tree: release-9 (the public tree since 2026-12-09). The rows about held
+# libraries' paths are on lab. New in release-10, not listed (new paths are not): tools-v1.4.1's new files and the
+# ground step's (site/gate/ground_sample.py and its test).
+# path	dropped|changed	reason
+RELEASE	changed	the release's own file: tools tools-v1.4.1, the site line
+firmware/nrf5340-rb-stress/reference.py	changed	tools-v1.4.1: make gives a library in a mode outside its documented mode (a two-core mode, a library not made for two cores) "documented_mode": false in the summary; its errors are reported, not counted
+firmware/nrf5340-rb-stress/summarize.py	changed	tools-v1.4.1: analyse reads the Nordic records too (*-rb-nordic-stress-*), finds a record by its name in the directory when runs.tsv names another path, and refuses a record of runs.tsv that it does not read
+firmware/rb-mp-stress/campaign.sh	changed	tools-v1.4.1: SEQ_CHECK (default 1 for new campaigns, 0 in the OneCoreLock layout): -DSEQ_CHECK=1 in the runs' build flags
+firmware/rb-mp-stress/decode.py	changed	tools-v1.4.1: a record built with -DSEQ_CHECK=1 names its order check ("order_check") and its library slots carry two more words (seq_outside_window, seq_max_gap)
+firmware/rb-mp-stress/main.c	changed	tools-v1.4.1: SEQ_CHECK=1, the one-core SPMC order check made exact (each consumer reconstructs a byte's full sequence number from the producer's count, seqcheck.h); off by default, so every image without it is as before; refused on two cores
+firmware/rb-mp-stress/run.sh	changed	tools-v1.4.1: IMAGES=combined takes -DSEQ_CHECK=1 beside -DCOVERAGE=1; such a build is read and merged with 14 words per library slot
+firmware/rb-mp-stress/summarize.py	changed	tools-v1.4.1: several campaign directories summarized as one (a configuration's flash and SRAM parts): their runs added up, the JSON's "campaign" a list
+lab/tools/ground.py	changed	tools-v1.4.1: a proof file speaks only for the series it rebuilt; release-9's ground.py read tools-v1.4's proof of the stress records alone as speaking for every record, and found no ground for the records of the other series
+lab/tools/model/test_ground.sh	changed	tools-v1.4.1: judged per series; two cases of a proof file that lists some series only
+site/gate/public-tree-changes.tsv	changed	this list, for release-10 against release-9
+site/gate/release-gate.sh	changed	the ground step (site/gate/ground_sample.py): the release tree's own lab/tools/ground.py, run on the tree itself, finds a ground for one record of every series a reader rebuilds
