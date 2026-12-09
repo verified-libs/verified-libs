@@ -260,8 +260,8 @@ def declared(lib, test, mode, cores):
         return True
     if cores and not declares_cores(lib, cores):
         return False
-    if test == "genmc":
-        return declares_mode(lib, mode)
+    if test == "genmc":   # threads: concurrent use declared
+        return bool(lib["use"].get("concurrent")) and declares_mode(lib, mode)
     if test == "contract":   # one check of the configuration's calls, whatever its modes
         return interrupts(lib)
     return interrupts(lib) and declares_mode(lib, mode)
@@ -423,7 +423,10 @@ def more_lines(lib, st):
     cores = [c for c in ("1", "2") if (u.get("cores") or {}).get(c)]
     if cores:
         out.append(", ".join(("one core" if c == "1" else "two cores") + " (" + u["cores"][c] + ")" for c in cores))
-    out.append("interrupt use (" + u["interrupts"] + ")" if u.get("interrupts") else "no interrupt use documented")
+    if u.get("concurrent"):
+        out.append("concurrent use (" + u["concurrent"] + ")")
+    out.append("interrupt use (" + u["interrupts"] + ")" if u.get("interrupts") else "no interrupt use documented" +
+               (" (" + u["interrupts_not"] + ")" if u.get("interrupts_not") else ""))
     return out
 
 

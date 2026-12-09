@@ -47,7 +47,7 @@
   function declared(l, test, mode, cores) {
     if (test === "speed" || test === "size") return true;
     if (cores && !declaresCores(l, cores)) return false;
-    if (test === "genmc") return declaresMode(l, mode);
+    if (test === "genmc") return !!l.use.concurrent && declaresMode(l, mode);   // threads: concurrent use declared
     if (test === "contract") return interrupts(l);   // one check of the configuration's calls, whatever its modes
     return interrupts(l) && declaresMode(l, mode);
   }
@@ -178,7 +178,9 @@
     if (modes.length) out.push(el("div", "its documentation: " + modes.map(function (m) { return m + " (" + u.modes[m] + ")"; }).join(", "), "tag"));
     var cores = ["1", "2"].filter(function (c) { return (u.cores || {})[c]; });
     if (cores.length) out.push(el("div", cores.map(function (c) { return (c === "1" ? "one core" : "two cores") + " (" + u.cores[c] + ")"; }).join(", "), "tag"));
-    out.push(el("div", u.interrupts ? "interrupt use (" + u.interrupts + ")" : "no interrupt use documented", "tag"));
+    if (u.concurrent) out.push(el("div", "concurrent use (" + u.concurrent + ")", "tag"));
+    out.push(el("div", u.interrupts ? "interrupt use (" + u.interrupts + ")" : "no interrupt use documented" +
+      (u.interrupts_not ? " (" + u.interrupts_not + ")" : ""), "tag"));
     return out;
   }
 

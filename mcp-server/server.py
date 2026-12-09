@@ -457,8 +457,10 @@ def _cell(D, lib, test, board, mode, cores):
 def _use(lib):
     u = lib["use"]
     return {"modes": [m for m in q.TOPOS if q.declares_mode(lib, m)], "cores": [int(c) for c in ("1", "2") if (u.get("cores") or {}).get(c)],
-            "interrupt_use": bool(u.get("interrupts")), "zero_copy": bool(u.get("zero_copy")),
-            "where": {k: v for k, v in (("modes", u.get("modes")), ("cores", u.get("cores")), ("interrupts", u.get("interrupts")))
+            "interrupt_use": bool(u.get("interrupts")), "concurrent_use": bool(u.get("concurrent")),
+            "zero_copy": bool(u.get("zero_copy")),
+            "where": {k: v for k, v in (("modes", u.get("modes")), ("cores", u.get("cores")), ("interrupts", u.get("interrupts")),
+                                        ("concurrent", u.get("concurrent")), ("not_for_interrupts", u.get("interrupts_not")))
                       if v}}
 
 

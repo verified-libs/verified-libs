@@ -221,7 +221,8 @@ def normal_use(use):
     """the declared use as the page reads it: each declared field's file:line, or nothing where it is not declared"""
     return {"modes": {m: where(v) for m, v in (use.get("modes") or {}).items()},
             "cores": {c: where(v) for c, v in (use.get("cores") or {}).items()},
-            "interrupts": where(use.get("concurrent_contexts")), "zero_copy": where(use.get("zero_copy")),
+            "interrupts": where(use.get("interrupts")), "concurrent": where(use.get("concurrent_contexts")),
+            "interrupts_not": where(use.get("interrupts_not")), "zero_copy": where(use.get("zero_copy")),
             "boards": use.get("boards") or []}
 
 
