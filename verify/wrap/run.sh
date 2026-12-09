@@ -21,7 +21,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 R=$(git rev-parse --show-toplevel)
-BENCHSRC=${BENCHSRC:-$HOME/vl-wt-rb-audit/firmware/nrf5340-rb-bench}
+BENCHSRC=${BENCHSRC:-$R/firmware/nrf5340-rb-bench}
 ARCH=${ARCH:-x86_64}
 B=${BUILD:-$HOME/vl-scratch/rb-wrap/build-${FLAVOUR:-plain}-$ARCH}
 SL=${RB_SLOTS:-128}

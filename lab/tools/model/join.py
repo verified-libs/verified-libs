@@ -7,7 +7,10 @@ Each DIR is one branch's checkout (or split.py's output for it). From each DIR:
   - PATH.tools                    gives its keyed lines to PATH;
   - any other file                is copied to PATH as it is;
   - a file ARCHIVE-OWNS at the top of DIR (an archive branch: a whole frozen tree) limits what is taken from DIR to
-    the paths it lists, one per line (it is not copied itself).
+    the paths it lists, one per line (it is not copied itself);
+  - lab/tools/model/from-archive.txt (the tools'): path prefixes the tools have taken over from an archive (an owner
+    move, LAYOUT.md); an archive's path under one of them is not taken (the archive branch keeps it, frozen), and the
+    count is printed.
 The keyed lines of a PATH are sorted by key as text (a key is six digits, or six digits, "-", a library, "-", two digits
 for a line added later: it sorts after the line it follows) and written without the keys. Two sources of one PATH, or
 one key twice, stop the join, with one exception for an owner move under way (LAYOUT.md): a line (same key, same
@@ -28,6 +31,12 @@ def main(out, dirs):
     if os.path.exists(out):
         sys.exit(f'{out} exists')
     whole, keyed = {}, {}
+    taken = []     # prefixes the tools took over from an archive
+    for d in dirs:
+        f = os.path.join(d, 'lab/tools/model/from-archive.txt')
+        if not os.path.isfile(os.path.join(d, 'ARCHIVE-OWNS')) and os.path.isfile(f):
+            taken += [l.strip() for l in open(f) if l.strip() and not l.startswith('#')]
+    over = 0
     for d in dirs:
         own = None
         if os.path.isfile(os.path.join(d, 'ARCHIVE-OWNS')):
@@ -37,7 +46,9 @@ def main(out, dirs):
                 continue
             parts = rel.split('/')
             if own is not None:
-                if rel in own:
+                if rel in own and any(rel == t or rel.startswith(t.rstrip('/') + '/') for t in taken):
+                    over += 1
+                elif rel in own:
                     whole.setdefault(rel, []).append(os.path.join(d, rel))
                 continue
             i = None
@@ -89,6 +100,8 @@ def main(out, dirs):
         os.chmod(dst, mode)
     for d in dups:
         print(f'join: duplicate, identical (an owner move under way): {d}')
+    if over:
+        print(f'join: {over} archive files not taken: the tools have taken their paths over (lab/tools/model/from-archive.txt)')
     print(f'join: {len(dirs)} sources, {len(whole)} files copied, {len(keyed)} files joined, {len(dups)} identical duplicates')
 
 
