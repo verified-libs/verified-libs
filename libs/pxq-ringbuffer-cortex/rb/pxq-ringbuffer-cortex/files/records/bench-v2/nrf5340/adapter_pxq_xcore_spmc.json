@@ -1,5 +1,5 @@
 {
- "schema": "rb-bench/2",
+ "schema": "rb-bench/3",
  "board": "nRF5340 DK",
  "core": "application (Cortex-M33)",
  "board_id": 1,
@@ -81,6 +81,34 @@
   "nrf5-sdk 17.1.1 sha256:8c3e6a1b9b70c2fb79180e6d9e05d8cfae35f94bf504f15c5fc1a8a9f1f97e7d"
  ],
  "passes": 2,
+ "option_registers": [
+  {
+   "schema": "board-options/1",
+   "board": "nrf5340",
+   "chip": "nRF5340_xxAA_APPONLY",
+   "time": "2026-12-09T00:08:49Z",
+   "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+   "regions": [
+    {
+     "name": "UICR.APPROTECT",
+     "address": "0x00ff8000",
+     "source": "nRF5340 PS v1.6, UICR; \u00a78.2",
+     "words": [
+      "0x50fa50fa"
+     ]
+    },
+    {
+     "name": "UICR.SECUREAPPROTECT",
+     "address": "0x00ff801c",
+     "source": "nRF5340 PS v1.6, UICR; \u00a78.2",
+     "words": [
+      "0x50fa50fa"
+     ]
+    }
+   ]
+  }
+ ],
+ "option_registers_note": "read after the series, not before it: the reading at 2026-12-09T00:08:49Z, the last run at 2026-12-08T22:56:56Z",
  "images": [
   {"place": 0, "slot": {"segment": 9, "offset": 208896, "slot_bytes": 12288}, "image_base": "0x00073000", "image_bytes": 10400, "fw_sha256": "a6fd434dddc275615b4e43fc28f1ade133745838073738ce545b17c92b2d3225", "image_sha256": "be2b6f7e80342b8aa62dfc91913843b5beb1a509460734ccaf106c4bdf0d9aef",
    "runs": [

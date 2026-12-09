@@ -1,5 +1,5 @@
 {
- "schema": "rb-bench/2",
+ "schema": "rb-bench/3",
  "board": "NUCLEO-H723ZG",
  "core": "Cortex-M7",
  "board_id": 4,
@@ -80,6 +80,34 @@
   "rs-embedded-io 21e547acd5c8"
  ],
  "passes": 2,
+ "option_registers": [
+  {
+   "schema": "board-options/1",
+   "board": "stm32h723",
+   "chip": "STM32H723ZG",
+   "time": "2026-12-09T00:08:50Z",
+   "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+   "regions": [
+    {
+     "name": "FLASH_OPTSR_CUR",
+     "address": "0x5200201c",
+     "source": "RM0468 \u00a74.9, offset 0x01C",
+     "words": [
+      "0x0306aad0"
+     ]
+    },
+    {
+     "name": "FLASH_OPTSR2_CUR",
+     "address": "0x52002070",
+     "source": "RM0468 \u00a74.9.24, offset 0x070 (CPUFREQ_BOOST)",
+     "words": [
+      "0x00000000"
+     ]
+    }
+   ]
+  }
+ ],
+ "option_registers_note": "read after the series, not before it: the reading at 2026-12-09T00:08:50Z, the last run at 2026-12-08T22:54:55Z",
  "images": [
   {"place": 0, "slot": {"segment": 7, "offset": 102400, "slot_bytes": 12288}, "image_base": "0x080d9000", "image_bytes": 10856, "fw_sha256": "ed9d91206520cc6c3984b05b5bcb5e7f430a610d58dfede729933572047611ec", "image_sha256": "6372080dcdc4855410733d91f1909df79fed7d5da3fb63703d08f95e67836e35",
    "runs": [
