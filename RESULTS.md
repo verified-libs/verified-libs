@@ -202,7 +202,8 @@ covered by the one-core contract check.
 <details id="one-core-contract-check" markdown="1">
 <summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->37<!-- /v --> configurations; of the <!-- v:contract-verdict -->35<!-- /v --> with a verdict <!-- v:contract-pass -->33<!-- /v --> pass, <!-- v:contract-fail -->2<!-- /v --> fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 
-2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`): each library's own code, compiled for the
+2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`), and 2026-12-09 for the four producer/consumer
+modes measured on 2026-12-08/09 (commit `934fca3`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
 loop's call from every start state of a small buffer, and at every pair
 of instructions (two interrupts in one call) from the start states at the
@@ -221,7 +222,9 @@ this text counted the first among the passes and the second among the
 variants not called interrupt-safe). The <!-- v:contract-pass -->33<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
 (checked again at 1.7.0 on 2026-12-06), ETL `queue_lockable` with an
-interrupt lock, and the Rust libraries. Per
+interrupt lock, the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
+SPMC forms with `OneCoreLock`, lwrb with a PRIMASK lock and the FreeRTOS stream buffer in
+critical sections (these two checked in MPMC). Per
 configuration: the contract-check column of the
 [comparison](site/content/compare.html).
 
@@ -521,14 +524,15 @@ with overwrite, blocking calls, element types and zero-copy too: the
 
 | Library | SPSC | More than one producer or consumer |
 |---|---|---|
-| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7], timed in benchmark version 2 as a configuration of its own (the speed table above) |
+| pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7], timed in benchmark version 2 as a configuration of its own (the speed table above); its MPSC and SPMC forms with `OneCoreLock` (the several producers, or consumers, on one core) timed as modes of that row, in the comparison page's MPSC and SPMC views |
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked`, `queue_lockable` (the user's lock; here interrupts off) | another configuration: `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts), a row of its own, timed in benchmark version 2 (one caller at a time) except on the Cortex-M0+, where its spin lock does not build. GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
-| FreeRTOS stream buffer | yes | no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel" |
+| FreeRTOS stream buffer | yes | no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel"; timed so, on one core, as its MPSC, SPMC and MPMC modes, in the comparison page's views of them |
+| lwrb | yes | no; its documentation: only with the application's own lock (`docs/user-manual/thread-safety.rst:37-48`); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them |
 | Zephyr ring_buf | yes | no; its documentation: only with the application's own lock (a mutex around the calls) |
 | DNedic lockfree, heapless | yes | another class or type, `mpmc::Queue`: in the table below |
-| <!-- v:spsc-only -->lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
+| <!-- v:spsc-only -->QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
 | Embedded Artistry | threadsafe: yes; basic: not stated | threadsafe: no (one producer and one consumer); basic: not stated |
 | Contiki-NG ringbuf | put and get "safe to call ... from an interrupt" | not stated |
 | Mbed CE CircularBuffer | "Interrupt safe" (every call in a critical section) | not stated |
