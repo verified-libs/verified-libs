@@ -115,57 +115,80 @@ weights, which are stored in the address so the view can be linked.</p>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
-<p id="cmp-src" class="mute"></p>
-<p class="mute">Colours of S1 and S2, in every view: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="colours"><summary><strong>Colours of S1 and S2</strong></summary>
+<ul>
+<li><span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span>:
+passed within its documentation, nothing observed outside it, or our control caught.</li>
+<li><span class="v-note">observed</span>: outside its documentation; something to know, not a failure.</li>
+<li><span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span>: a failure within its documentation, or our
+control not caught.</li>
+<li>In every view. The text says the same. Numbers and scores are never coloured.</li>
+</ul>
+</details>
 <details id="columns"><summary><strong>What the columns mean</strong></summary>
-<p><strong>Flash, RAM.</strong> The bytes a configuration adds to the board's own images at <code>-O2</code>, against
-a null image whose timer calls do nothing: flash is the library's code and constants with our adapter, port and
-shim; static RAM its data less the alarm objects; RAM per alarm the library's alarm object, with any storage per
-alarm it keeps elsewhere. Kernel stubs a library calls are counted apart, not in flash, and are in no score; they and
-every counted section are on the <a href="results-timers.html">results page</a> and in the records
-(<a href="method-timers.html#one-context">method</a>). RAM at N is the static RAM plus N times the RAM per alarm; a
-per-alarm value in brackets is the library's plus our adapter's own.</p>
-<p><strong>Cycles per call.</strong> "Bytes and cycles per call" shows, at the pending alarms and the cache chosen,
-each operation the configuration has on a line of its own: start and stop of the alarm due first, in the middle and
-last; the expiry (tick: a periodic tick with nothing due; one due: the expiry with one alarm due) and the poll (poll
-nothing, poll one: the main-loop configurations). An operation a configuration does not have by design is not
-listed. "One operation, cycles per call" shows one operation at 1, 10 and 100 pending alarms. Our reference without
-a lock is timed in the same images.</p>
-<p><strong>Longest wait of an interrupt.</strong> Shown where the configuration takes interrupts off as built: the
-largest time an interrupt waited during main's call less our reference without a lock in the same image, cache off /
-on, for these calls only. <strong>Instructions reached:</strong> the configuration's own instructions an interrupt
-landed on; for a row that runs its list or queue code with interrupts off it shows where an interrupt could land at
-all.</p>
-<p><strong>S1 and S2 in the per-call views</strong> are the sweep's verdicts in short (the verdict and the few words
-it needs; the counts are in the sweep view): beside the numbers, never part of a score. What each library
-documents, point by point: <a href="results-timers.html#what-each-library-documents">results page</a>.</p>
+<p><strong>Flash, RAM</strong></p>
+<ul>
+<li>The bytes a configuration adds to the board's own images at <code>-O2</code>, against a null image whose timer
+calls do nothing.</li>
+<li>Flash: the library's code and constants with our adapter, port and shim. Static RAM: its data less the alarm
+objects. RAM per alarm: the library's alarm object, with any storage per alarm it keeps elsewhere.</li>
+<li>Kernel stubs a library calls are counted apart, not in flash, and are in no score; they and every counted section
+are on the <a href="results-timers.html">results page</a> and in the records
+(<a href="method-timers.html#one-context">method</a>).</li>
+<li>RAM at N: the static RAM plus N times the RAM per alarm. A per-alarm value in brackets is the library's plus our
+adapter's own.</li>
+</ul>
+<p><strong>Cycles per call</strong></p>
+<ul>
+<li>"Bytes and cycles per call", at the pending alarms and the cache chosen: each operation the configuration has, on a
+line of its own. Start and stop of the alarm due first, in the middle and last; the expiry (tick: a periodic tick with
+nothing due; one due: the expiry with one alarm due); the poll (poll nothing, poll one: the main-loop
+configurations).</li>
+<li>An operation a configuration does not have by design is not listed. "One operation, cycles per call" shows one
+operation at 1, 10 and 100 pending alarms. Our reference without a lock is timed in the same images.</li>
+</ul>
+<p><strong>Longest wait of an interrupt, instructions reached</strong></p>
+<ul>
+<li>Longest wait: where the configuration takes interrupts off as built, the largest time an interrupt waited during
+main's call less our reference without a lock in the same image, cache off / on, for these calls only.</li>
+<li>Instructions reached: the configuration's own instructions an interrupt landed on; for a row that runs its list or
+queue code with interrupts off, where an interrupt could land at all.</li>
+</ul>
+<p><strong>S1 and S2 in the per-call views</strong></p>
+<ul>
+<li>The sweep's verdicts in short (the counts are in the sweep view), beside the numbers and never part of a score.
+What each library documents, point by point: the
+<a href="results-timers.html#what-each-library-documents">results page</a>.</li>
+</ul>
 </details>
 <details id="score"><summary><strong>How the score is computed</strong></summary>
-<p>With a weight above 0, in the view of bytes and cycles per call on one board, each row gets a score from
-0 to 100, as on the other comparison pages: for each weighted value, the smallest value among the rows shown
-divided by the row's own, then the mean weighted by your weights, times 100, shown to one decimal. There are five
-weights. <strong>Flash</strong>: the flash bytes. <strong>RAM</strong>: the static RAM bytes plus the pending alarms
-chosen above times the RAM bytes per alarm (with our adapter's own storage per alarm, as the cells show them).
-<strong>Start</strong>, <strong>stop</strong> and <strong>expiry</strong>: groups of operations, their cycles at the
-pending alarms and the cache chosen above: start (the new alarm due first, in the middle, last), stop (of the first,
-the middle, the last alarm), and the expiry and poll (a tick with nothing due, one alarm due, a poll with nothing
-due, a poll with one due). In a group each operation is taken as a value of its own (its smallest value among the
-rows shown divided by the row's own), and the group's value is the plain mean of those over the operations the
-configuration has. An operation a configuration does not have by design (a poll where the expiry runs in an
-interrupt, a tick where there is no periodic tick) is left out of its mean rather than counted as 0: within a group
-that is the fairer reading. A row with none of a group's operations timed (our reference with interrupts off, which
-is not timed per call) counts 0 for that group. The cycles are ranges, so the score is a range too: the
-smallest value is the smallest lower end among the rows shown; a row's lowest score uses its own upper ends, its
-highest score its lower ends. Bytes are exact. The rows are ordered by the highest end of the score, ties in list
-order, and a score whose range overlaps the one above it is marked "overlaps above": this series does not tell the
-two apart. The marks are judged on the score before rounding. Our reference with interrupts off is scored like any
-row. The reference without a lock has no score, is never the smallest value a score is taken against, and stays
-apart as the last row.</p>
-<p>What the score does not say: the kernel stubs a library calls are counted apart, not in flash, and are in no
-score. Nor are the classes of the interrupt sweep (S1 and S2), what a library documents, language, licence, or how
-the API looks; the time is virtual, so no score says how accurate a timer is. Those are for you to judge, with the
-filters and the records.</p>
+<ul>
+<li>With a weight above 0, in the view of bytes and cycles per call on one board, each row gets a score from 0 to 100:
+for each weighted value, the smallest value among the rows shown divided by the row's own, then the mean weighted by
+your weights, times 100, to one decimal.</li>
+<li>Five weights. <strong>Flash</strong>: the flash bytes. <strong>RAM</strong>: the static RAM plus the pending alarms
+chosen times the RAM per alarm (with our adapter's own, as the cells show it).</li>
+<li><strong>Start</strong>, <strong>stop</strong>, <strong>expiry</strong>: groups of operations at the pending alarms and
+cache chosen. Start: the new alarm due first, in the middle, last. Stop: of the first, the middle, the last. Expiry
+and poll: a tick with nothing due, one alarm due, a poll with nothing due, a poll with one due.</li>
+<li>In a group each operation is a value of its own, and the group's value is the plain mean over the operations the
+configuration has. An operation it does not have by design is left out of the mean, not counted 0; a row with none of
+a group's operations timed (our reference with interrupts off) counts 0 for that group.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+above is marked "overlaps above", judged before rounding: this series does not tell the two apart.</li>
+<li>Our reference with interrupts off is scored like any row. The reference without a lock has no score, is never
+the value a score is taken against, and stays last.</li>
+<li>Not in the score: the kernel stubs, the sweep's classes (S1, S2), what a library documents, language, licence, the
+API; the time is virtual, so no score says how accurate a timer is.</li>
+</ul>
 </details>
+</div>
 <script type="application/json" id="timersdata">{
  "kind": "timers",
  "series": "the interrupt sweep (S1, S2), bundle 400",
@@ -16312,6 +16335,16 @@ filters and the records.</p>
 // this script, tested against it.
 (function () {
   "use strict";
+  // the source line as short items in the page's fold "Where these numbers come from": at each sentence and before
+  // "small numbers" (site/compare.js srcItems, mcp-server/vlquery.py split_source)
+  function setSrc(s) {
+    var ul = document.getElementById("cmp-src"), p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), i, t, li;
+    ul.textContent = "";
+    for (i = 0; i < p.length; i += 2) {
+      t = p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : "");
+      if (t) { li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    }
+  }
   var D = JSON.parse(document.getElementById("timersdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var ALL = "*";
@@ -16693,8 +16726,8 @@ filters and the records.</p>
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     $("tm-wnote").textContent = groups && s.board !== ALL ? "" :
       "The score needs the view “bytes and cycles per call” and one board.";
-    $("cmp-src").textContent = cost ? bytesSrc(shown).slice(1) + cyclesSrc(shown) :
-      "Rows from the records under records/timers-isr (" + D.series + ")." + bytesSrc(shown);
+    setSrc(cost ? bytesSrc(shown).slice(1) + cyclesSrc(shown) :
+      "Rows from the records under records/timers-isr (" + D.series + ")." + bytesSrc(shown));
   }
   KEYS.concat(COST_KEYS).forEach(function (k) {
     $("tm-" + k).addEventListener("change", function () {

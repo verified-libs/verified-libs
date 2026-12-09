@@ -120,41 +120,57 @@ differ by less than the rounding.</p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="onectx" id="pools-onectx"><strong>Measured in one context.</strong> Use from interrupts is not tested in this series; the last column is what each library documents.</div>
 <div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
-<p id="pools-isr-legend" class="mute">Colours in the last column: <span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span> passed within its documentation, nothing observed outside its documentation, or our control caught; <span class="v-note">observed</span> outside its documentation: something to know, not a failure; <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span> a failure within its documentation, or our control not caught. The text says the same. Numbers and scores are never coloured.</p>
-<p id="cmp-src" class="mute"></p>
-<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
-<p>With a weight above 0, each row gets a score from 0 to 100, as on the other comparison pages: for
-each weighted value, the smallest value among the rows shown divided by the row's own, then the mean
-weighted by your weights, times 100, shown to one decimal. The values are the cycles of one alloc
-and of one free in the chosen scenario, and the bytes of flash and RAM together. The cycles are
-ranges, so the score is a range too: the smallest value is the smallest lower end among the rows
-shown; a row's lowest score uses its own upper ends, its highest score its lower ends. Bytes are
-exact. A value a row does not have (no free in the scenario <code>empty</code>) counts 0. The rows
-are ordered by the highest end of the score, ties in list order, and a score whose range overlaps
-the one above it is marked "overlaps above". Our row with interrupts off is scored like any row;
-choose "library" under "Kind of row" for the scores among the libraries only. The reference free
-list has no score, is never the smallest value a score is taken against, and stays apart as the
-last row. Sorting by name, flash or RAM bytes (the column headers) overrides the score order.</p>
-<p>What the score does not say: every call of every row was checked on the board (a block given
-exactly when one is free, in the pool, aligned, not given twice, its contents and the pool's
-canaries intact), so correctness is not a weight. Nor is what a library documents about
-interrupts, which this series does not test, nor language, licence, the lock or how the API looks.
-Those are for you to judge, with the filter and the records.</p>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="pools-isr-legend"><summary><strong>Colours of the last column</strong></summary>
+<ul>
+<li><span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span>:
+passed within its documentation, nothing observed outside it, or our control caught.</li>
+<li><span class="v-note">observed</span>: outside its documentation; something to know, not a failure.</li>
+<li><span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span>: a failure within its documentation, or our
+control not caught.</li>
+<li>The text says the same. Numbers and scores are never coloured.</li>
+</ul>
 </details>
 <details id="what-the-columns-are"><summary><strong>What the columns are</strong></summary>
-<p><strong>Cycles</strong>: the mean of the scenario's calls (the first call included), in CPU cycles
-less the counter-read overhead; <strong>init</strong> is one call that creates the pool.
-<strong>Version</strong>: the pin measured; MemoryPool is measured at a commit after its only release,
-which is not a release itself (<a href="method-pools.html">why</a>). <strong>Lock as built</strong>:
-what the library takes around a call in the build measured. <strong>Flash bytes</strong>: the library's and the
-adapter's code and constant data at <code>-O2</code>, measured in the board's images;
-<strong>RAM bytes</strong>: what the pool needs beyond the 32 blocks of 32 bytes and their canaries. <strong>Documented use from interrupts</strong>: the library's own words, with
-their source; what the concurrency series observed is beside it, and no score uses either. The row "reference free list, interrupts off (ours)" is our free list
-with interrupts off around each call: the price of the simplest lock on the core, not a library. The
-last row, apart, is the reference free list without a lock, timed in the same images: the baseline,
-not a library. The second pass and the minimum, maximum and first call of each scenario are in the
-records, one per row.</p>
+<ul>
+<li><strong>Cycles</strong>: the mean of the scenario's calls (the first included), in CPU cycles less the
+counter-read overhead. <strong>init</strong> is one call that creates the pool.</li>
+<li><strong>Version</strong>: the pin measured. MemoryPool is measured at a commit after its only release, which is not
+a release itself (<a href="method-pools.html">why</a>).</li>
+<li><strong>Lock as built</strong>: what the library takes around a call in the build measured.</li>
+<li><strong>Flash bytes</strong>: the library's and the adapter's code and constant data at <code>-O2</code>, in the
+board's images. <strong>RAM bytes</strong>: what the pool needs beyond the 32 blocks of 32 bytes and their
+canaries.</li>
+<li><strong>Documented use from interrupts</strong>: the library's own words, with their source; what the concurrency
+series observed is beside it. No score uses either.</li>
+<li>"reference free list, interrupts off (ours)": our free list with interrupts off around each call, the price of
+the simplest lock on the core, not a library. The last row, apart, is the reference free list without a lock: the
+baseline.</li>
+<li>In the records: the second pass, and each scenario's minimum, maximum and first call.</li>
+</ul>
 </details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>The values: the cycles of one alloc and of one free in the chosen scenario, and the bytes of flash and RAM
+together. A value a row does not have (no free in the scenario <code>empty</code>) counts 0.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+above is marked "overlaps above". Sorting by name, flash or RAM bytes overrides the score order.</li>
+<li>Our row with interrupts off is scored like any row; "library" under "Kind of row" gives the scores among the
+libraries only. The reference free list has no score, is never the value a score is taken against, and stays
+last.</li>
+<li>Not in the score: correctness (every call was checked on the board: a block given exactly when one is free, in
+the pool, aligned, not given twice, its contents and the canaries intact), what a library documents about
+interrupts, language, licence, the lock, the API.</li>
+</ul>
+</details>
+</div>
 <script type="application/json" id="poolsdata">{
  "schema": "pools-data/1",
  "about": {
@@ -10928,6 +10944,16 @@ records, one per row.</p>
 // against it.
 (function () {
   "use strict";
+  // the source line as short items in the page's fold "Where these numbers come from": at each sentence and before
+  // "small numbers" (site/compare.js srcItems, mcp-server/vlquery.py split_source)
+  function setSrc(s) {
+    var ul = document.getElementById("cmp-src"), p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), i, t, li;
+    ul.textContent = "";
+    for (i = 0; i < p.length; i += 2) {
+      t = p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : "");
+      if (t) { li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    }
+  }
   var D = JSON.parse(document.getElementById("poolsdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var SCENS = ["pair", "pair_full", "fill_drain_lifo", "fill_drain_fifo", "mixed", "empty"];
@@ -11123,7 +11149,7 @@ records, one per row.</p>
     if (!D.published) {
       $("cmp-count").textContent = NOT_PUBLISHED;
       $("cmp-note").textContent = "";
-      $("cmp-src").textContent = "";
+      setSrc("");
       return;
     }
     var v = shown(), rs = v.rows, base = baselineOf();
@@ -11226,11 +11252,11 @@ records, one per row.</p>
       st.scen + ": " + sc.text + ".", st.scen === "empty" ? "No block is freed in this scenario." : "",
       st.cache === "off" && bd.note_cache_off ? bd.note_cache_off : ""]
       .filter(function (x) { return x; }).join(" ");
-    $("cmp-src").textContent = bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). Records: " +
+    setSrc(bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). Records: " +
       D.source.records + ", series at commit " + D.source.commits.join(", ") + (bd.measure ? ", measure " + bd.measure : "") +
       ", toolchain " + D.source.toolchain_image.join(", ") +
       ". Each number is the mean of the scenario's calls, the first included, in cycles less the counter-read overhead, " +
-      "as min–max over the eight placements, first pass; init is one call.";
+      "as min–max over the eight placements, first pass; init is one call.");
   }
 
   function syncControls() {

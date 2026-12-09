@@ -121,50 +121,49 @@ the rounding.</p>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="tw"><table id="cmp-table" class="cmp"></table></div>
-<p id="cmp-src" class="mute"></p>
-<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
-<p>With a weight above 0, each row gets a score from 0 to 100, as on the ring buffers'
-comparison: for each weighted value, the smallest value among the rows shown divided by
-the row's own, then the mean weighted by your weights, times 100, shown to one decimal. The rows
-are the libraries and, on the boards that have one, the board's CRC unit, scored like any row: with
-it shown, a score is relative to the unit's value wherever that value is the lowest. Choose
-"library" under "Kind of row" for the scores among the libraries only. On the nRF5340 DK and the
-SAM D20, and on the Pico 2 for CRC-8, no unit was measured, and a line above the table says so. The values are the
-cycles for one call at the chosen length, the cycles per byte, and the bytes of flash and RAM
-together (so a table built in RAM is not free). The cycles are ranges, so the score is a range
-too: the smallest value is the smallest lower end among the rows shown; a row's lowest
-score uses its own upper ends, its highest score its lower ends. Bytes are exact. The rows are
-ordered by the highest end of the score, ties in list order, and a score whose range overlaps the
-one above it is marked "overlaps above". The reference has no score, is never the smallest value
-a score is taken against, and stays apart as the last row. Sorting by
-name, flash or RAM bytes (the column headers) overrides the score order.</p>
-<p>The marks are judged two ways, on purpose. The score's marks ("overlaps above", and "overlaps"
-in the score column for a chosen configuration) are judged on the score before rounding, so a
-mark never says "not told apart" where the series tells two rows apart, as with different bytes;
-two rows can therefore show the same score without a mark when they differ by less than the
-rounding. The marks in the cycles and per-byte columns are judged on the numbers as shown (whole
-cycles, cycles per byte to one decimal), so that two rows that show the same number are always
-marked.</p>
-<p>What the score does not say: every row's results were checked against the reference on every
-call, so correctness is not a weight; nor are language, licence or how the library's API looks.
-Those are for you to judge, with the filters and the records.</p>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
 </details>
 <details id="what-the-columns-are"><summary><strong>What the columns are</strong></summary>
-<p><strong>Cycles</strong>: the mean of 256 calls (the first call included) on a message of the
-chosen length and start. <strong>Cycles per byte</strong>: (mean at 1024 bytes − mean at 256 bytes) /
-768, at the chosen start. <strong>Flash bytes</strong>: the table in flash and the code at
-<code>-O2</code> for the board's core; <strong>RAM bytes</strong>: the table in RAM. A table "RAM
-(copied at start by the image)" is a library's table that our build moved from flash to RAM; it
-counts in both, as its bytes stay in flash for the start-up code to copy. libcrc and CRC++ build
-theirs in RAM themselves. After the libraries, on the boards that have one, is the board's
-CRC unit (the STM32 CRC unit or the RP2350's DMA sniffer), driven by our code: it is not a
-library, its class is "hardware unit", it has no table, and its bytes are those of our adapter
-code. The last row, apart, is the reference, the bitwise algorithm written from the catalogue's
-parameters and timed in the same images: it is the baseline, not a library. The 1-byte messages are in the records and not here: at
-an 8-byte boundary with the cache on, that scenario is the first one after the cache is switched
-on. The second pass and the minimum, maximum and first call of each scenario are in the records,
-one per row.</p>
+<ul>
+<li><strong>Cycles</strong>: the mean of 256 calls (the first included) on a message of the chosen length and start.
+<strong>Cycles per byte</strong>: (mean at 1024 bytes − mean at 256 bytes) / 768, at the chosen start.</li>
+<li><strong>Flash bytes</strong>: the table in flash and the code at <code>-O2</code> for the board's core.
+<strong>RAM bytes</strong>: the table in RAM.</li>
+<li>A table "RAM (copied at start by the image)" is a library's table our build moved from flash to RAM: it counts in
+both, as its bytes stay in flash for the start-up code to copy. libcrc and CRC++ build theirs in RAM themselves.</li>
+<li>After the libraries, on the boards that have one: the board's CRC unit (the STM32 CRC unit or the RP2350's DMA
+sniffer), driven by our code. It is not a library: its class is "hardware unit", it has no table, and its bytes are
+our adapter's.</li>
+<li>The last row, apart, is the reference: the bitwise algorithm written from the catalogue's parameters and timed in
+the same images. It is the baseline, not a library.</li>
+<li>In the records, not here: the 1-byte messages (at an 8-byte boundary with the cache on, that scenario is the first
+after the cache is switched on), the second pass, and each scenario's minimum, maximum and first call.</li>
+</ul>
 </details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>The values: the cycles for one call at the chosen length, the cycles per byte, and the bytes of flash and RAM
+together (so a table built in RAM is not free).</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+above is marked "overlaps above". Sorting by name, flash or RAM bytes overrides the score order.</li>
+<li>The board's CRC unit is scored like any row: with it shown, a score is relative to its value wherever that is the
+lowest. "Library" under "Kind of row" gives the scores among the libraries only. Where no unit was measured (the
+nRF5340 DK, the SAM D20, the Pico 2 for CRC-8), a line above the table says so.</li>
+<li>The reference has no score, is never the value a score is taken against, and stays last.</li>
+<li>The score's marks are judged on the score before rounding, so two rows can show the same score without a mark.
+The marks in the cycles and per-byte columns are judged on the numbers as shown, so two rows that show the same
+number are always marked.</li>
+<li>Not in the score: correctness (every call was checked against the reference), language, licence, the API. Those
+are for you to judge, with the filters and the records.</li>
+</ul>
+</details>
+</div>
 <script type="application/json" id="crcdata">{
  "schema": "crc-data/2",
  "about": {
@@ -33917,6 +33916,16 @@ one per row.</p>
 // mcp-server/crcquery.py is a port of this script, tested against it.
 (function () {
   "use strict";
+  // the source line as short items in the page's fold "Where these numbers come from": at each sentence and before
+  // "small numbers" (site/compare.js srcItems, mcp-server/vlquery.py split_source)
+  function setSrc(s) {
+    var ul = document.getElementById("cmp-src"), p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), i, t, li;
+    ul.textContent = "";
+    for (i = 0; i < p.length; i += 2) {
+      t = p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : "");
+      if (t) { li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    }
+  }
   var D = JSON.parse(document.getElementById("crcdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var LENS = ["4", "16", "64", "256", "1024"];
@@ -34171,12 +34180,12 @@ one per row.</p>
       unitShown && bd.note_hw_unit ? bd.note_hw_unit : "",
       hasUnit ? "" : "No CRC unit of the " + bd.name + " was measured for " + st.crc + ": the table holds libraries only."]
       .filter(function (x) { return x; }).join(" ");
-    $("cmp-src").textContent = bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). " +
+    setSrc(bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). " +
       (bd.method_text ? bd.method_text + " " : "") + "Records: " +
       D.source.records + ", series at commit " + D.source.commits.join(", ") + (bd.measure ? ", measure " + bd.measure : "") +
       ", toolchain " + D.source.toolchain_image.join(", ") +
       ". Each number is the mean of the scenario's 256 calls, the first included, as min–max over the eight placements, first pass; " +
-      "per byte from the means at 256 and 1024 bytes, at the chosen start.";
+      "per byte from the means at 256 and 1024 bytes, at the chosen start.");
   }
 
   function syncControls() {
