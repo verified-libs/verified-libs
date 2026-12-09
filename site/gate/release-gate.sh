@@ -61,25 +61,6 @@ release_file() {   # LAYOUT.md: tools <tag> <commit> / site <commit> / lib <lib>
     [ -z "$bad" ] || { echo "lines not of the form: $bad"; return 1; }
     echo "$(grep -c '^lib ' RELEASE) libraries, tools $(awk '$1=="tools"{print $2}' RELEASE)"
 }
-ledgers() {   # every unit of every RELEASE library passed its own check at the tools tag RELEASE names: one ledger per
-    # unit (LAYOUT.md: libs/<lib>/<kind>/<unit>/ledger.tsv, copied by the release to records/ledger/libs/<lib>/<kind>/<unit>.tsv)
-    local n=0 bad=0 lib tag u f
-    while read -r _ lib _ tag; do
-        local units=$(cd libs/"$lib" 2>/dev/null && ls -d */*/unit.tsv 2>/dev/null | sed 's|/unit.tsv$||')
-        [ -n "$units" ] || { echo "$lib: no unit (libs/$lib/<kind>/<unit>/unit.tsv) in the tree"; bad=$((bad + 1)); continue; }
-        for u in $units; do
-            f=records/ledger/libs/$lib/$u.tsv
-            if [ ! -f "$f" ]; then echo "$lib: no ledger $f"; bad=$((bad + 1)); continue; fi
-            # columns: record, image checksum, measured with, rebuilds identical at, tools tag, flash, ELF, wall s, date
-            local lines=$(awk -F'\t' '!/^#/ && NF' "$f" | wc -l)
-            local wrong=$(awk -F'\t' -v t="$tag" '!/^#/ && NF && ($6 != "MATCH" || $5 != t)' "$f" | wc -l)
-            [ "$lines" -gt 0 ] || { echo "$lib: $f has no line"; bad=$((bad + 1)); }
-            [ "$wrong" = 0 ] || { echo "$lib: $wrong ledger lines of $u not MATCH at $tag"; bad=$((bad + 1)); }
-            n=$((n + 1))
-        done
-    done < <(grep '^lib ' RELEASE)
-    echo "$n unit ledgers"; [ $bad = 0 ]
-}
 parents() {   # the release commit's parents are RELEASE's commits (and the release before); no held branch in it
     local want=$(awk '$1=="tools"||$1=="lib"||$1=="archive"{print $3} $1=="site"{print $2}' RELEASE | sort -u)
     local p bad=0
@@ -190,7 +171,7 @@ step release-file release_file
 step lists lists
 step repeat repeat_case
 step ground python3 -I site/gate/ground_sample.py "$TREE"
-if [ $LEDGERS = 1 ]; then step ledgers ledgers; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
+if [ $LEDGERS = 1 ]; then step ledgers python3 -I site/gate/ledgers.py .; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
 if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
 else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi
 # the committed files as the release made them, before the generators write into the tree (step generated-same)

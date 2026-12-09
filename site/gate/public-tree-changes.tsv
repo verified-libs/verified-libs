@@ -2,7 +2,8 @@
 # drops or changes, and why. Previous tree: release-10. The rows about held libraries' paths are on lab. New in
 # release-11, not listed (new paths are not): the stress tests' unit summaries (records/campaign/2026-12-09/,
 # mp-2026-12-09/, mp-2026-12-09-seq/, mp-2026-12-02/), site/stress_summaries.py, site/mp_table.py, site/data/mp-table.json,
-# site/test_mp_table.py.
+# site/test_mp_table.py,
+# site/gate/ledgers.py and site/gate/test_ledgers.py.
 # path	dropped|changed	reason
 RELEASE	changed	the release's own file: the site line; nine libraries at tools-v1.4.1, at their ledger commits (freertos-kernel and nrf5-sdk at a page commit after theirs)
 RESULTS.md	changed	the two-interrupt tables generated from the test's unit summaries (site/mp_table.py; the table of 2026-12-01/02 reads as before), the table and paragraph of 2026-12-09, the order check named; the ISR campaigns: the night of 2026-12-09
@@ -47,5 +48,5 @@ site/content/results-crc.md	changed	the tools column of ETL's rows: tools v1.4.1
 site/content/results-pools.md	changed	the tools column of ETL's, RIOT's and heapless's rows: tools v1.4.1 (the libraries rolled)
 site/content/results-timers.md	changed	the tools column of RIOT ztimer's rows: tools v1.4.1 (the library rolled)
 site/gate/public-tree-changes.tsv	changed	this list, for release-11 against release-10
-site/gate/release-gate.sh	changed	site/mp_table.py among the generators
+site/gate/release-gate.sh	changed	site/mp_table.py among the generators; the ledgers step in site/gate/ledgers.py: a record's last ledger line MATCH at its library's tag, earlier lines MATCH at a known tag (a rolled library keeps its older lines)
 site/gen_libdata.py	changed	the unit summaries' counts merged into the rows (site/stress_summaries.py)
