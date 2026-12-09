@@ -13,6 +13,11 @@ def checksum(rec):
     for k in ("image_sha256", "images_sha256"):
         if k in rec:
             return rec[k]
+    # a stress record: its bundles' checksums (each bundle's ELF is one loadable segment, the boot stub and every
+    # image at its address: the flashed bytes and addresses), joined by commas
+    b = (rec.get("images") or {}).get("bundles") if isinstance(rec.get("images"), dict) else None
+    if b:
+        return ",".join(x["sha256"] for x in b)
     return "-"
 
 
