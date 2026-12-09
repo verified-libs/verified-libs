@@ -2,7 +2,8 @@
 """No rule list weakened unseen (the old pre-flight's check 1b, lab/tools/preflight.py at bbfebf3; it guarded every
 publication): against the lists at BASE (the last commit whose lists a publication was made with: bbfebf3 for the
 first release, then the lab commit of the previous release), a line taken off site/embargo.txt, site/session-names.txt,
-site/held-names.txt, site/embargo-paths.txt or site/internal-paths.txt, or a row added to
+site/held-names.txt, site/embargo-paths.txt, site/internal-paths.txt, lab/held/held-tokens.tsv or
+lab/held/output-lock-plain.tsv (the output lock's tokens and plain files, 2026-12-09), or a row added to
 lab/held/output-lock-allow.tsv, must be on the reviewed list REVIEWED (lab/held/lists-reviewed.tsv:
 list<TAB>reason<TAB>line, the line last as it stands in the list, tabs and all; the reviewer's word). A reviewed row that is no such change is an error, as is a list
 missing from LAB (a list BASE has).
@@ -11,7 +12,7 @@ Usage: lists.py REPO BASE LAB REVIEWED   exit 1 on a change not reviewed or a wr
 import os, subprocess, sys
 
 WEAKER_IF_REMOVED = ("site/embargo.txt", "site/session-names.txt", "site/held-names.txt", "site/embargo-paths.txt",
-                     "site/internal-paths.txt")
+                     "site/internal-paths.txt", "lab/held/held-tokens.tsv", "lab/held/output-lock-plain.tsv")
 WEAKER_IF_ADDED = ("lab/held/output-lock-allow.tsv",)
 
 
