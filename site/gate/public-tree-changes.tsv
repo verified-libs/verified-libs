@@ -1,14 +1,49 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-7 (the public tree since 2026-12-09). The rows about held
-# libraries' paths are on lab. path<TAB>dropped|changed<TAB>reason
-RELEASE	changed	the release's own file: the site line
-mcp-server/README.md	changed	version 0.18.1
-mcp-server/server.py	changed	version 0.18.1
-mcp-server/tests/test_parity.py	changed	the source line as the page's list of items; the name cell's visible lines checked (the version line and at most one more, each at most 47 characters)
-mcp-server/vlquery.py	changed	the port of site/compare.js as it changes (the name cell, the count line, the source items, the group headings)
-site/compare.js	changed	the ring buffers' comparison on a phone (the owner, 2026-12-09): a short name cell with the rest in "more", a short count line, the source line as a list in a fold naming both stored contract runs, short group headings that keep to the visible width
-site/content/compare.html	changed	the texts below the table as short items in closed folds, what was said twice cut, links to the method page; the source list's fold
-site/content/method.md	changed	change-log entry log-2026-12-09-phone
-site/gate/public-tree-changes.tsv	changed	this list, for release-8 against release-7
-site/gen_libdata.py	changed	libs.json's contract names the stored runs (date, commit, trials), for the source list
-site/test_compare_once.py	changed	the source checks of the name cell and the supported row
+# drops or changes, and why. Previous tree: release-8 (the public tree since 2026-12-09). The rows about held
+# libraries' paths are on lab. New in release-9, not listed (new paths are not): tools-v1.4's new files and the
+# archive mp-2026-12-02 (records/stress-campaigns/mp-campaign-*, records/campaign/mp-2026-12-02). path<TAB>dropped|changed<TAB>reason
+LAYOUT.md	changed	tools-v1.4: an archive's paths taken over by the tools (lab/tools/model/from-archive.txt); the stress tests in the tools; archive/mp-2026-12-02 described
+RELEASE	changed	the release's own file: tools tools-v1.4, the site line, the new archive line mp-2026-12-02
+firmware/nrf5340-rb-stress/Makefile	changed	tools-v1.4 (the stress tests now come from the tools, no longer from archive/v1): OWN=1, the bench's own rows as libraries 42-44; without it every board's firmware is unchanged
+firmware/nrf5340-rb-stress/decode.py	changed	tools-v1.4: the names of libraries 41-44 (the two-core copy's, the bench's own rows)
+firmware/nrf5340-rb-stress/main.c	changed	tools-v1.4: WITH_OWN, the bench's own rows as libraries 42-44
+firmware/nrf5340-rb-stress/overnight.sh	changed	tools-v1.4: the board's option registers read before a series (options-guard.py); CODES, one code location's groups per campaign
+firmware/nrf5340-rb-stress/reference.py	changed	tools-v1.4: a campaign of a library filter says that the control ran in the same runs
+firmware/nrf5340-rb-stress/run.sh	changed	tools-v1.4: OWN=1 and BUNDLE_LIBS (several configurations' campaigns from one bundle, one flash write)
+firmware/rb-mp-stress/Makefile	changed	tools-v1.4: OWN=1, the bench's own rows as MP libraries 9-11; SMP_MODE=2
+firmware/rb-mp-stress/campaign.sh	changed	tools-v1.4: the board's option registers read before a series; OWN=1 from its own bundle
+firmware/rb-mp-stress/decode.py	changed	tools-v1.4: the names of MP libraries 9-11 (the bench's own rows); the OneCoreLock layout's modes
+firmware/rb-mp-stress/main.c	changed	tools-v1.4: SMP_MODE=2 on the RP2350, the CrossCore layout with OneCoreLock as pxq's README gives it; WITH_OWN
+firmware/rb-mp-stress/run.sh	changed	tools-v1.4: the modes oc-mpsc and oc-spmc (the OneCoreLock layout); OWN=1
+firmware/rb-mp-stress/summarize.py	changed	tools-v1.4: --json, the same counts as data for the pages (records/campaign/mp-2026-12-02/<board>.json)
+lab/tools/model/check-lib.sh	changed	tools-v1.4: the stress records rebuilt by verify-build.sh; a rebuild line read by verifyline.py
+lab/tools/model/join.py	changed	tools-v1.4: paths the tools took over from an archive (from-archive.txt) are taken from the tools, never from the archive
+lab/tools/model/ledger.py	changed	tools-v1.4: a stress record's checksum is its bundles' (the flashed bytes and addresses)
+lab/tools/model/prove.sh	changed	tools-v1.4: a proof joins the pushable archives as release.sh does
+lab/tools/model/readinv.py	changed	tools-v1.4: a kept build of a series without a read inventory (the stress tests) is reported as such, not a pass and not a failure
+lab/tools/model/refscan-allow.tsv	changed	tools-v1.4: the stress tests' references to adapters that are not in a release tree
+lab/tools/model/tag.sh	changed	tools-v1.4: test_verifyline; TAG_NOTE, a change of what a check decides in the tag message
+lab/tools/model/test_ledger.sh	changed	tools-v1.4: the stress record's checksum tested
+lab/tools/model/test_readinv.sh	changed	tools-v1.4: a stress build without a read inventory tested
+lab/tools/model/test_split_join.sh	changed	tools-v1.4: a path taken over from an archive tested
+lab/tools/verify-build.sh	changed	tools-v1.4: the stress records rebuilt from the release's own tools; the flash bytes and addresses decide; the bench's own rows (OWN=1)
+mcp-server/tests/test_parity_crc.py	changed	the page's source list compared with the port's line split the same way
+mcp-server/tests/test_parity_pools.py	changed	the page's source list compared with the port's line split the same way
+mcp-server/tests/test_parity_protobuf.py	changed	the page's source list compared with the port's line split the same way
+mcp-server/tests/test_parity_timers.py	changed	the page's source list compared with the port's line split the same way
+mcp-server/vlquery.py	changed	split_source: a source line split into the page's items (no tool's output changes)
+records/README.md	changed	tools-v1.4: a stress record is rebuilt by lab/tools/verify-build.sh from the tools; image_sha256 and per_lib.own in new records
+site/compare-crc.js	changed	the CRC comparison on a phone (the owner, 2026-12-09): the source line as a list in the closed fold Where these numbers come from
+site/compare-pools.js	changed	the pools comparison on a phone (the owner, 2026-12-09): the source line as a list in a closed fold
+site/compare-protobuf.js	changed	the Protocol Buffers comparison on a phone (the owner, 2026-12-09): the source line as a list in a closed fold
+site/compare-timers.js	changed	the timers comparison on a phone (the owner, 2026-12-09): the source line as a list in a closed fold
+site/content/compare-crc.html	changed	the texts below the table as short items in closed folds, what was said twice cut; the source list's fold
+site/content/compare-pools.html	changed	the texts below the table as short items in closed folds; the colour legend in a fold (id pools-isr-legend kept); the source list's fold
+site/content/compare-protobuf.html	changed	the texts below the table as short items in closed folds; the colour legend in a fold; the source list's fold
+site/content/compare-timers.html	changed	the texts below the table as short items in closed folds; the colour legend in a fold; the source list's fold
+site/content/method.md	changed	change-log entry log-2026-12-09-phone: the four other comparison pages followed the same day
+site/content/results-crc.md	changed	generated: the tools version of our own rows (the board's CRC unit, the reference) is tools v1.4; no number changes
+site/content/results-pools.md	changed	generated: the tools version of our own rows (the reference free lists) is tools v1.4; no number changes
+site/content/results-protobuf.md	changed	generated: the tools version of our own rows (our reference) is tools v1.4; no number changes
+site/content/results-timers.md	changed	generated: the tools version of our own rows (the reference sorted lists, the broken control) is tools v1.4; no number changes
+site/gate/public-tree-changes.tsv	changed	this list, for release-9 against release-8
