@@ -16427,7 +16427,12 @@ in the repository gives this table as tools: the same rows in the same order, an
       "did_not_finish": 0,
       "board": "Raspberry Pi Pico 2 H",
       "records": "records/stress/2026-12-03-two-core/",
-      "note": "N7"
+      "note": "N7",
+      "one_core": {
+       "runs": 21,
+       "errors": 0,
+       "runs_with_errors": 0
+      }
      }
     },
     "several": {
@@ -23592,7 +23597,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     return "SPSC: " + (r.value === "no" ? "its documentation: one core" : "not in its documentation");
   }
   function twoCoresModeCell(l, sm) {
-    var m2 = ((l.mp.stress_two_cores || {})[st.board] || {})[mpMode()];
+    var m2 = ((l.mp.stress_two_cores || {}).pico2 || {})[mpMode()];   // the column is the Pico 2's in every view
     if (m2) return modeStressCell(l, m2);   // measured in this mode on two cores (pxq CrossCore with OneCoreLock)
     var tc = el("td", mpMode() + ": not measured on two cores", "mute"), t = twoCoresSpsc(l, sm);
     if (t) tc.appendChild(el("div", t, "sub"));
@@ -23681,7 +23686,8 @@ in the repository gives this table as tools: the same rows in the same order, an
   // in a producer/consumer view: the row's stress group, by the result of the mode shown (the owner, 2026-12-09)
   function modeState(l, nomode) {
     if (l.no_interrupt_checks) return "untested";
-    return inTwoIrq(l, mpMode(), nomode) ? "twoirq" : "elsewhere";
+    return inTwoIrq(l, mpMode(), nomode) || (!nomode && (((l.mp || {}).stress_two_cores || {}).pico2 || {})[mpMode()]) ?
+      "twoirq" : "elsewhere";
   }
   // in a producer/consumer view: the configurations of the row the ISR stress tests ran on, on this board
   function stressOn(l, nomode) {
@@ -23729,9 +23735,22 @@ in the repository gives this table as tools: the same rows in the same order, an
   // documentation makes no statement on concurrency (no verdict).
   function stressState(lib) {
     if (lib.no_concurrency_claim) return "observed";
-    var runs = 0, errs = 0;
+    var runs = 0, errs = 0, tc = twoCoresOnly(lib);
     Object.keys(lib.stress).forEach(function (b) { runs += lib.stress[b].runs; errs += lib.stress[b].errors; });
+    if (tc) { runs = tc.runs; errs = tc.errors; }
     return errs ? "errors" : runs ? "clean" : "untested";
+  }
+  // A row whose form is two cores and that has no one-core ISR count (pxq's Topology::CrossCore; the reviewer,
+  // 2026-12-09): its stress cell points to its two-core count, the Pico 2's, on every board; the groups and the
+  // "0 errors" filter go by it
+  function twoCoresOnly(l) {
+    return !Object.keys(l.stress).length && l.two_cores_documented && l.smp.pico2 ? l.smp.pico2 : null;
+  }
+  function twoCoresPointer(x, sub, more) {
+    var td = x.errors ? el("td", "two cores: " + runsText(x), "bad") : el("td", "two cores: ");
+    if (!x.errors) { td.appendChild(el("strong", "0")); td.appendChild(document.createTextNode(" in " + x.runs + " runs")); }
+    td.appendChild(el("div", sub, "sub"));
+    return moreIn(td, more);
   }
   function weighted() { return METRICS.some(function (m) { return st.w[m.id] > 0; }); }
 
@@ -23992,8 +24011,16 @@ in the repository gives this table as tools: the same rows in the same order, an
       if (nic) { sc = el("td", "not applicable", "mute"); sc.appendChild(el("div", nic.why + " (" + nic.where + ")", "sub")); }
       else if (mpMode()) {   // the SPSC count is not this mode's: the mode's own count where it was tested, else no number
         var ms = !r.nomode && ((l.mp.stress || {})[st.board] || {})[mpMode()];
+        var m2 = !r.nomode && ((l.mp.stress_two_cores || {}).pico2 || {})[mpMode()];
         if (ms) sc = modeStressCell(l, ms, ((l.mp.stress_also || {})[st.board] || {})[mpMode()]);
+        else if (m2) sc = twoCoresPointer(m2, "Pico 2, " + m2.form.replace(/^(MPSC|SPMC), /, ""), [summaryLine([m2.summary])]);
         else sc = el("td", stressOn(l, r.nomode).length ? testedOn(stressOn(l, r.nomode)) : "not tested", "mute");
+      }
+      else if (!sb && twoCoresOnly(l)) {
+        var tr2 = ((l.capabilities || {}).two_cores || {}).result || {}, oc = tr2.one_core, more2 = [];
+        if (tr2.records) more2.push(recordsLine(tr2));
+        if (oc) more2.push("also run on one core in the same campaign: " + runsText(oc));
+        sc = twoCoresPointer(twoCoresOnly(l), "Pico 2", more2);
       }
       else if (!sb) sc = el("td", "not tested", "mute");
       else if (l.no_concurrency_claim) sc = el("td", "observed: " + (sb.errors ? num(sb.errors) + " errors in " +
