@@ -222,7 +222,6 @@ def normal_use(use):
     return {"modes": {m: where(v) for m, v in (use.get("modes") or {}).items()},
             "cores": {c: where(v) for c, v in (use.get("cores") or {}).items()},
             "interrupts": where(use.get("concurrent_contexts")), "zero_copy": where(use.get("zero_copy")),
-            "claim": use.get("claim", "stated"), "claim_where": where(use.get("claim_where")),
             "boards": use.get("boards") or []}
 
 

@@ -59,13 +59,13 @@
     return declared(l, "isr", "SPSC", 1) || declared(l, "isr", "SPSC", 2) ||
       TWO_IRQ.some(function (m) { return declared(l, "two-irq", m, 1) || declared(l, "two-irq", m, 2); });
   }
-  // the row's group: by its stress results on every board (errors, observed, clean), else whether a stress test is
+  // the row's group: by its stress results on every board (errors, clean), else whether a stress test is
   // declared at all; a configuration with no result of any kind is supported, not tested
   function stateOf(l) {
     if (!Object.keys(l.results).length) return "supported";
     var rs = stressResults(l);
-    if (rs.some(function (r) { return r.errors; })) return l.use.claim === "none" ? "observed" : "errors";
-    if (rs.length) return l.use.claim === "none" ? "observed" : "clean";
+    if (rs.some(function (r) { return r.errors; })) return "errors";
+    if (rs.length) return "clean";
     return anyDeclaredStress(l) ? "untested" : "na";
   }
 
@@ -87,12 +87,11 @@
   }
   function na() { return el("td", "not applicable", "mute"); }
   function nt() { return el("td", "not tested", "mute"); }
-  // a stress count: 0 in bold; errors red, or observed where the documentation states nothing on concurrency
+  // a stress count: 0 in bold; errors red
   function countText(td, l, r, label) {
     var line = el("div");
     if (label) line.appendChild(document.createTextNode(label + ": "));
-    if (l.use.claim === "none") line.appendChild(document.createTextNode("observed: " + runsText(r)));
-    else if (r.errors) { line.appendChild(document.createTextNode(runsText(r))); line.className = "bad"; }
+    if (r.errors) { line.appendChild(document.createTextNode(runsText(r))); line.className = "bad"; }
     else { line.appendChild(el("strong", "0")); line.appendChild(document.createTextNode(" in " + r.runs + " runs")); }
     td.appendChild(line);
     if (r.starved) td.appendChild(el("div", r.starved + (r.starved > 1 ? " runs " : " run ") + r.starved_how + ": starved", "sub"));
@@ -121,8 +120,7 @@
       any = true;
       var line = el("div");
       if (modes.length > 1) line.appendChild(document.createTextNode(m + ": "));
-      var v = l.use.claim === "none" ? el("span", "observed: " + (r.verdict === "pass" ? "passes" : "fails"), "mute")
-        : el("span", r.verdict, r.verdict === "pass" ? "v-ok" : "v-bad");
+      var v = el("span", r.verdict, r.verdict === "pass" ? "v-ok" : "v-bad");
       line.appendChild(v);
       td.appendChild(line);
       td.appendChild(el("div", test === "genmc" ? num(r.executions) + " executions" + (r.block ? "; block: " + r.block : "")
@@ -145,9 +143,32 @@
     if (l.own) { var oa = el("a", "⚠ owner's library"); oa.href = "method.html#conflict-of-interest"; d.appendChild(oa); }
     return d;
   }
-  // the row's "more": the commit and the version's notes, the owner's mark in full, what its documentation declares
+  // a cell in words, for the list under the name: the count, "not tested" or "not applicable"
+  function word(l, test, board, mode, cores) {
+    var r = result(l, test, board, mode, cores);
+    if (!declared(l, test, mode, cores)) return "not applicable";
+    if (!r) return "not tested";
+    if (test === "genmc" || test === "contract") return r.verdict;
+    return runsText(r);
+  }
+  // the row's results in words, one line per result column (a phone shows the name, not the columns beside it)
+  function resultWords(l) {
+    var b = st.board;
+    function list(items) {   // [test, board, mode, cores] declared, each "MODE word"; else "not applicable"
+      var on = items.filter(function (x) { return declared(l, x[0], x[2], x[3]); });
+      return on.length ? on.map(function (x) { return (on.length > 1 || x[0] !== "isr" ? x[2] + " " : "") + word(l, x[0], x[1], x[2], x[3]); }).join(", ")
+        : "not applicable";
+    }
+    return ["ISR stress: " + list([["isr", b, "SPSC", 1]]),
+            "two interrupts: " + list(TWO_IRQ.map(function (m) { return ["two-irq", b, m, 1]; })),
+            "two cores (Pico 2): " + list([["isr", TWO_CORES_BOARD, "SPSC", 2]].concat(TWO_IRQ.map(function (m) { return ["two-irq", TWO_CORES_BOARD, m, 2]; }))),
+            "GenMC: " + list(TOPOS.map(function (m) { return ["genmc", null, m, 1]; })),
+            "one-core contract: " + word(l, "contract", null, null, 1)];
+  }
+  // the row's "more": its results in words, the commit and the version's notes, the owner's mark in full, what its
+  // documentation declares
   function moreLines(l) {
-    var out = [], vn = l.version ? l.version.split(", ").slice(1) : [], u = l.use;
+    var out = resultWords(l).map(function (t) { return el("div", t, "sub"); }), vn = l.version ? l.version.split(", ").slice(1) : [], u = l.use;
     if (l.version) out.push(el("div", "commit " + l.commit + (vn.length ? "; " + vn.join(", ") : ""), "sub"));
     if (l.own) {
       var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
@@ -158,8 +179,6 @@
     var cores = ["1", "2"].filter(function (c) { return (u.cores || {})[c]; });
     if (cores.length) out.push(el("div", cores.map(function (c) { return (c === "1" ? "one core" : "two cores") + " (" + u.cores[c] + ")"; }).join(", "), "tag"));
     out.push(el("div", u.interrupts ? "interrupt use (" + u.interrupts + ")" : "no interrupt use documented", "tag"));
-    if (u.claim === "none") out.push(el("div", "its documentation makes no statement on concurrency: results observed" +
-      (u.claim_where ? " (" + u.claim_where + ")" : ""), "tag"));
     return out;
   }
 
@@ -212,9 +231,9 @@
       return r;
     });
   }
-  var GROUP = { clean: 0, observed: 1, untested: 2, na: 3, errors: 4, supported: 5 };
-  var GROUP_TEXT = { clean: "0 errors in the stress tests, on every board tested", observed: "No statement on concurrency: results observed, no verdict",
-                     untested: "Not stress-tested yet", na: "No interrupt use documented: no stress test applies",
+  var GROUP = { clean: 0, untested: 1, na: 2, errors: 3, supported: 4 };
+  var GROUP_TEXT = { clean: "0 errors in the stress tests, on every board tested", untested: "Not stress-tested yet",
+                     na: "No interrupt use documented: no stress test applies",
                      errors: "Errors in a stress test, on this or another board", supported: "Supported, not tested: no numbers" };
   function sortRows(rs) {
     var k = st.sort, d = st.dir;
@@ -297,7 +316,7 @@
       tr.appendChild(verdictCell(l, "contract"));
       tb.appendChild(tr);
     });
-    $("cmp-count").textContent = rs.length + " of " + D.libs.length + " configurations shown";
+    $("cmp-count").textContent = countLine(rs.length);
     var b = D.boards.filter(function (x) { return x.id === st.board; })[0], b2 = b.bench2;
     var src = b.name + " (" + b.core + ", " + b2.clock_mhz + " MHz). " + (b2.method_text ? b2.method_text + " " : "") +
       "Speed: benchmark version 2, each configuration in an image of its own (" + b2.records + ", commit " + b2.commit +
@@ -311,6 +330,17 @@
     var ul = $("cmp-src");
     ul.textContent = "";
     srcItems(src).forEach(function (x) { ul.appendChild(el("li", x)); });
+  }
+  // the line under the table: how many are shown, and how many the default filter hides and why
+  function countLine(n) {
+    var hidden = 0;
+    if (st.f.nosingle) {
+      st.f.nosingle = false;
+      hidden = D.libs.filter(keep).length - n;
+      st.f.nosingle = true;
+    }
+    return n + " of " + D.libs.length + " configurations shown" +
+      (hidden ? "; " + hidden + " hidden: no interrupt use documented (clear the box to show them)" : "");
   }
   // a group's heading row: its text in a block that keeps to the visible width while the table scrolls sideways
   function sepRow(text) {

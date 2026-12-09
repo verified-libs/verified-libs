@@ -66,9 +66,9 @@ INSTRUCTIONS = (
     "1. Turn the user's hard requirements into filters (board or core, producers and consumers, one or two "
     "cores, language, licence, block or zero-copy API). Set weights only from what the user says matters. "
     "Without weights there is no ranking: the order is alphabetical, do not present it as one.\n"
-    "2. Correctness is not part of the score. Every answer is in four groups: 'clean' (0 errors in the "
-    "interrupt stress test on every board tested), 'untested', 'observed' (its documentation makes no statement on "
-    "concurrency, so its results are no verdict), 'errors'. Say which group a library is in.\n"
+    "2. Correctness is not part of the score. Every answer is in groups: 'clean' (0 errors in the stress tests on "
+    "every board tested), 'untested', 'na' (no interrupt use documented: no stress test applies), 'errors', "
+    "'supported' (no result yet). Say which group a library is in.\n"
     "3. Name the board, the library version and the link to the same view on the site, so the user can check.\n"
     "4. One library, pxq, is written by the project owner (written_by_project_owner: true). Say so whenever "
     "you mention it.\n"
@@ -171,7 +171,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
             "title": "Compare ring buffers",
             "description": "The comparison table of verified-libs.org/compare.html for one board: filter on hard "
                            "requirements, optionally rank by weighted speed. Returns every configuration that meets "
-                           "the requirements, in four groups (0 stress errors, not tested, observed, errors), with speeds in CPU "
+                           "the requirements, in groups (0 stress errors, not tested, no stress test applies, errors), with speeds in CPU "
                            "cycles, code size, stress, model-checking and contract-check results, and the link to the "
                            "same view on the site. There is no ranking unless you give weights; the score is then "
                            "100 x sum(weight x fastest / value) / sum(weights), speed only. Ring buffers only; for "
@@ -448,8 +448,6 @@ def _cell(D, lib, test, board, mode, cores):
         return "not tested"
     o = {k: r[k] for k in ("runs", "errors", "runs_with_errors", "starved", "verdict", "trials", "executions", "block",
                            "order_check") if r.get(k) is not None}
-    if lib["use"].get("claim") == "none":
-        o["observed"] = "its documentation makes no statement on concurrency: observed, no verdict"
     o.update({"date": r.get("date"), "tools": r.get("tools"), "file": REPO + r["file"]})
     if r.get("records_in_release") is False:
         o["records"] = "the runs' records are not in this release"
@@ -460,9 +458,8 @@ def _use(lib):
     u = lib["use"]
     return {"modes": [m for m in q.TOPOS if q.declares_mode(lib, m)], "cores": [int(c) for c in ("1", "2") if (u.get("cores") or {}).get(c)],
             "interrupt_use": bool(u.get("interrupts")), "zero_copy": bool(u.get("zero_copy")),
-            "statement_on_concurrency": u.get("claim") != "none",
-            "where": {k: v for k, v in (("modes", u.get("modes")), ("cores", u.get("cores")), ("interrupts", u.get("interrupts")),
-                                        ("claim", u.get("claim_where"))) if v}}
+            "where": {k: v for k, v in (("modes", u.get("modes")), ("cores", u.get("cores")), ("interrupts", u.get("interrupts")))
+                      if v}}
 
 
 def _cells(D, lib, board):
@@ -754,9 +751,8 @@ def tool_about(D, prov, args):
         "how_to_read": [
             "There is no ranking by the project. A ranking exists only when the caller gives weights, and it is about speed only.",
             "Correctness is not a weight: every table is in groups, first the configurations with 0 errors in the stress "
-            "tests on every board tested, then those whose documentation makes no statement on concurrency (observed, no "
-            "verdict), those not stress-tested yet, those without documented interrupt use (no stress test applies), "
-            "those with errors, and those supported but not tested.",
+            "tests on every board tested, then those not stress-tested yet, those without documented interrupt use (no "
+            "stress test applies), those with errors, and those supported but not tested.",
             "Every cell is the configuration's own result file; 'not tested' where its documentation declares the use and "
             "there is no result; 'not applicable' where its documentation does not declare it.",
             "Lower cycles are faster. Differences inside the placement range mean nothing.",

@@ -34,10 +34,9 @@ TOPOS = ["SPSC", "MPSC", "SPMC", "MPMC"]
 LANGS = ["C", "C++", "Rust"]
 # The sort keys the page's columns offer.
 SORT_KEYS = ["name", "score", "license", "lang", "push", "pop", "block", "dma", "size", "stress"]
-GROUP = {"clean": 0, "observed": 1, "untested": 2, "na": 3, "errors": 4, "supported": 5}
+GROUP = {"clean": 0, "untested": 1, "na": 2, "errors": 3, "supported": 4}
 GROUP_TEXT = {
     "clean": "0 errors in the stress tests, on every board tested",
-    "observed": "No statement on concurrency: results observed, no verdict",
     "untested": "Not stress-tested yet",
     "na": "No interrupt use documented: no stress test applies",
     "errors": "Errors in a stress test, on this or another board",
@@ -283,9 +282,9 @@ def state_of(lib):
         return "supported"
     rs = stress_results(lib)
     if any(r["errors"] for r in rs):
-        return "observed" if lib["use"].get("claim") == "none" else "errors"
+        return "errors"
     if rs:
-        return "observed" if lib["use"].get("claim") == "none" else "clean"
+        return "clean"
     return "untested" if any_declared_stress(lib) else "na"
 
 
@@ -330,9 +329,7 @@ def source_line(r):
 def count_pieces(lib, r, label):
     """compare.js countText"""
     out = [label + ": "] if label else []
-    if lib["use"].get("claim") == "none":
-        out.append("observed: " + _runs_text(r))
-    elif r["errors"]:
+    if r["errors"]:
         out.append(_runs_text(r))
     else:
         out += ["0", " in " + js_str(r["runs"]) + " runs"]
@@ -372,8 +369,7 @@ def verdict_cell(lib, test):
             continue
         if len(modes) > 1:
             out.append(m + ": ")
-        out.append("observed: " + ("passes" if r["verdict"] == "pass" else "fails") if lib["use"].get("claim") == "none"
-                   else r["verdict"])
+        out.append(r["verdict"])
         out.append(num(r["executions"]) + " executions" + ("; block: " + r["block"] if r.get("block") else "")
                    if test == "genmc" else num(r["trials"]) + " trials")
         more += source_line(r)
@@ -389,9 +385,34 @@ def version_line(lib):
             (["⚠ owner's library"] if lib.get("own") else []))
 
 
-def more_lines(lib):
+def word(lib, test, board, mode, cores):
+    """compare.js word: a cell in words"""
+    r = result(lib, test, board, mode, cores)
+    if not declared(lib, test, mode, cores):
+        return "not applicable"
+    if not r:
+        return "not tested"
+    return r["verdict"] if test in ("genmc", "contract") else _runs_text(r)
+
+
+def result_words(lib, st):
+    """compare.js resultWords: the row's results in words, one line per result column"""
+    b = st["board"]
+
+    def lst(items):
+        on = [x for x in items if declared(lib, x[0], x[2], x[3])]
+        return (", ".join(((x[2] + " ") if len(on) > 1 or x[0] != "isr" else "") + word(lib, *x) for x in on)
+                if on else "not applicable")
+    return ["ISR stress: " + lst([("isr", b, "SPSC", 1)]),
+            "two interrupts: " + lst([("two-irq", b, m, 1) for m in TWO_IRQ]),
+            "two cores (Pico 2): " + lst([("isr", TWO_CORES_BOARD, "SPSC", 2)] + [("two-irq", TWO_CORES_BOARD, m, 2) for m in TWO_IRQ]),
+            "GenMC: " + lst([("genmc", None, m, 1) for m in TOPOS]),
+            "one-core contract: " + word(lib, "contract", None, None, 1)]
+
+
+def more_lines(lib, st):
     """compare.js moreLines"""
-    out, vn, u = [], lib["version"].split(", ")[1:] if lib.get("version") else [], lib["use"]
+    out, vn, u = result_words(lib, st), lib["version"].split(", ")[1:] if lib.get("version") else [], lib["use"]
     if lib.get("version"):
         out.append("commit " + js_str(lib["commit"]) + ("; " + ", ".join(vn) if vn else ""))
     if lib.get("own"):
@@ -403,9 +424,6 @@ def more_lines(lib):
     if cores:
         out.append(", ".join(("one core" if c == "1" else "two cores") + " (" + u["cores"][c] + ")" for c in cores))
     out.append("interrupt use (" + u["interrupts"] + ")" if u.get("interrupts") else "no interrupt use documented")
-    if u.get("claim") == "none":
-        out.append("its documentation makes no statement on concurrency: results observed" +
-                   (" (" + u["claim_where"] + ")" if u.get("claim_where") else ""))
     return out
 
 
@@ -543,7 +561,7 @@ def _speed_cell(v, rng, fmt):
 def page_cells(D, st, r):
     """The texts of one table row, cell by cell, exactly as compare.html shows them."""
     lib, s = r["lib"], r["s"]
-    cells = [[lib["name"]] + version_line(lib) + ["more"] + more_lines(lib)]
+    cells = [[lib["name"]] + version_line(lib) + ["more"] + more_lines(lib, st)]
     if weighted(st):
         c = [to_fixed(r["score"], 0)]
         if r["missing"]:
@@ -581,8 +599,12 @@ def header(st):
 
 
 def count_text(D, st, n):
-    """The line under the table."""
-    return f"{n} of {len(D['libs'])} configurations shown"
+    """The line under the table (compare.js countText): how many are shown, how many the default filter hides and why."""
+    hidden = 0
+    if st["f"].get("nosingle"):
+        hidden = sum(1 for lib in D["libs"] if keep(lib, dict(st, f=dict(st["f"], nosingle=False)))) - n
+    return (f"{n} of {len(D['libs'])} configurations shown" +
+            (f"; {hidden} hidden: no interrupt use documented (clear the box to show them)" if hidden else ""))
 
 
 def source_text(D, st):
