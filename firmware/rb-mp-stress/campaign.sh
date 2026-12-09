@@ -93,6 +93,14 @@ case "$PER_LIB" in 1) PL_ARGS="IMAGES=combined LIB_LIMIT=${LIB_LIMIT:-1800}" ;; 
     *) echo "PER_LIB must be 0 or 1"; exit 2 ;; esac
 # OWN=1 (run.sh; 2026-12-09): the bench's own rows, from their own bundle (IMAGES=per_lib, LIBS, BUNDLE_LIBS)
 [ "${OWN:-0}" = 1 ] && PL_ARGS="IMAGES=per_lib LIB_LIMIT=${LIB_LIMIT:-1800}"
+# RECORD_SET=1 (default; tools-v1.4.2, the reviewer's ruling of 2026-12-09): a campaign for a library branch. It starts
+# only when the image of its runs holds no library outside RECORD_LIBS (default LIBS) and the control
+# (../common/record_set.py): IMAGES=combined holds the ISR test's every library, so only a bundle passes (OWN=1).
+# RECORD_SET=0: a campaign that is not for a library branch (lab only).
+if [ "${RECORD_SET:-1}" = 1 ] && [ "${DRY_LIST:-0}" != 1 ]; then   # not for a dry listing
+    case "$PL_ARGS" in *IMAGES=per_lib*) rs_bundle=${BUNDLE_LIBS:-${LIBS:-}} ;; *) rs_bundle=all ;; esac
+    python3 -I ../common/record_set.py mp "$rs_bundle" "${RECORD_LIBS:-${LIBS:-}}" || exit 2
+fi
 # MODE_PREFIX=oc- (RP2350; 2026-12-09): the rotation's modes in the OneCoreLock layout (run.sh oc-mpsc, oc-spmc;
 # main.c SMP_MODE=2), without the coverage build (interrupts only, main.c)
 MODE_PREFIX=${MODE_PREFIX:-}

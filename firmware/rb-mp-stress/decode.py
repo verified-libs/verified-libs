@@ -58,7 +58,30 @@ HDR = ["magic", "mode", "done", "transfers", "nlibs", "board_id", "clock_hz", "t
        "main_seed", "seed_a", "seed_b", "code_in_sram"]
 
 
+# record form 2 (tools-v1.4.2, the reviewer's ruling (b), 2026-12-09): the control by a name of the tools' own (its
+# source is fixed by the record's tree commit, source_commit; control_form2), and only the pins of the record's libraries
+def control_form2(name):
+    """the control by a name of the tools' own (its source is fixed by the record's tree commit, source_commit)"""
+    if not name.startswith("control: "):
+        return name
+    return "control: an SPSC queue with two " + ("producers" if name.endswith("producers") else "consumers")
+
+
+def record_form():
+    """--record-form 1: the records as decoded before tools-v1.4.2 (an old dump decodes to its stored record byte for
+    byte); the default, form 2: see control_form2."""
+    if "--record-form" in sys.argv:
+        i = sys.argv.index("--record-form")
+        f = int(sys.argv[i + 1])
+        del sys.argv[i:i + 2]
+        if f not in (1, 2):
+            sys.exit(f"--record-form {f}: 1 or 2")
+        return f
+    return 2
+
+
 def main():
+    form = record_form()
     words_file, meta_file, out_file = sys.argv[1:4]
     if json.load(open(meta_file)).get("with_extra"):
         load_extra()
@@ -92,6 +115,14 @@ def main():
         libs.append(lib)
     if not libs:
         sys.exit("no library of this mode in the image")
+    meta = json.load(open(meta_file))
+    if form == 2:
+        for lib in libs:
+            lib["name"] = control_form2(lib["name"])
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nrf5340-rb-stress"))
+        from libpins import pins_for
+        meta["libs_pinned"] = pins_for([lib["name"] for lib in libs if not lib["n/a"]], meta.get("libs_pinned") or [])
+        meta["record_form"] = 2
 
     mode_name = {1: "MPSC: interrupts A (low prio) and B (high prio) produce, main consumes",
                  2: "SPMC: main produces, interrupts A (low prio) and B (high prio) consume"}[mode]
@@ -110,7 +141,7 @@ def main():
               # SEQ_CHECK=1 (main.c, seqcheck.h; 2026-12-09): the one-core SPMC order check exact
               **({"order_check": "sequence (32-bit, reconstructed from the producer's count; seqcheck.h)"}
                  if "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split() else {}),
-              "libs": libs, **json.load(open(meta_file))}
+              "libs": libs, **meta}
     json.dump(record, open(out_file, "w"), indent=2)
 
     side = "full" if mode == 1 else "empty"

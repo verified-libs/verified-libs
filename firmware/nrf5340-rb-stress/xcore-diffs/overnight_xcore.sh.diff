@@ -10,7 +10,26 @@
  # Unattended stress campaign: repeat the ISR <-> main stress test for HOURS
  # hours, varying the settings every run, then write a morning report.
  #
-@@ -128,7 +133,7 @@
+@@ -64,6 +69,7 @@
+ if [ "${RECORD_SET:-1}" = 1 ] && [ "${DRY_LIST:-0}" != 1 ]; then   # not for a dry listing
+     if [ "${IMAGES:-}" = combined ] || [ "${PER_LIB:-0}" != 1 ] || [ "${LIBS_BUNDLE:-0}" != 1 ]; then rs_bundle=all
+     else rs_bundle=${BUNDLE_LIBS:-$LIBS}; fi
++    [ "${XCORE:-0}" = 1 ] && rs_bundle=all   # run_xcore.sh XCORE=1 builds every library's image and 41
+     python3 -I ../common/record_set.py isr "$rs_bundle" "${RECORD_LIBS:-${LIBS:-}}" || exit 2
+ fi
+ BOARD=${BOARD:-nrf5340dk}
+@@ -72,10 +78,6 @@
+ HOURS=${1:-8}
+ STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+ export OUTDIR=$HOME/lab-runs/overnight-$STAMP${OUTDIR_TAG:+-$OUTDIR_TAG}
+-# method version 3 (the reviewer's ruling, 2026-12-09): the board's option registers read before the series
+-# (OPTIONS: a reading of lab/tools/read-options.py), kept as OUTDIR/options.json; without one the campaign does not start
+-CONF0=$(awk -v b="$BOARD" '!/^#/ && NF >= 6 && $1 == b { print $6; exit }' ../../lab/boards.conf)
+-[ "${DRY_LIST:-0}" = 1 ] || python3 -I ../../lab/tools/options-guard.py "${OPTIONS:-}" "$CONF0" "$OUTDIR" || exit 2
+ mkdir -p "$OUTDIR"
+ [ -z "${LIBS:-}" ] || echo "$LIBS" > "$OUTDIR/libs.txt"
+ LOG=$OUTDIR/campaign.log
+@@ -141,7 +143,7 @@
      local params="-DMAIN_SEED=$ms -DISR_SEED=$is -DTIMER_PRESCALER=${pre}u -DCACHE_ON=${cache}u -DTRANSFERS=${transfers}u"
      case $mode in sweep*) params="-DMAIN_SEED=$ms -DISR_SEED=$is -DCACHE_ON=${cache}u -DSWEEP_REPS=${transfers}u" ;; esac
      out=$(STRESS_PARAMS="$params" \
@@ -19,7 +38,18 @@
      echo "$out" | grep -vE 'warning|note:|In file included|from |^ +[0-9]* *\||^ +\|' | tail -n 30
      rec=$(echo "$out" | sed -n 's/^record: //p')
      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$start" "$mode" "$pre" "$cache" "$code" \
-@@ -160,18 +165,40 @@
+@@ -162,10 +164,6 @@
+         # own order is unchanged.
+         locs="flash sram ccm itcm"; [ "${GROUP_ORDER:-}" = reverse ] && locs="itcm ccm sram flash"
+         for c in $locs; do
+-            # CODES (2026-12-09): only these code locations' groups, e.g. CODES=flash, then a second campaign
+-            # CODES=sram: several configurations' campaigns one after the other, each location's runs from one
+-            # bundle, so the board's flash is written once per location for all of them
+-            [ -z "${CODES:-}" ] || [[ " $CODES " == *" $c "* ]] || continue
+             for ei in "${!ROTATION[@]}"; do
+                 read -r _ _ _ ec _ <<<"${ROTATION[$ei]}"
+                 [ "$(eff_code "$ec")" = "$c" ] && ORDER+=("$fx $ei")
+@@ -177,18 +175,40 @@
          ORDER+=("$((i % ${#FLAGS[@]})) $((i % ${#ROTATION[@]}))")
      done
  fi
@@ -62,7 +92,7 @@
      read -r mode pre cache code transfers <<<"${ROTATION[$ei]}"
      code=$(eff_code "$code")
      # NO_CACHE_OFF=1: run cache-off entries with the cache on (the RP2350
-@@ -182,7 +209,7 @@
+@@ -199,7 +219,7 @@
      # single, block, sweep and sweep-block with the other side on core 1
      # instead of the interrupt (run.sh modes smp, smp-block, sweep-smp,
      # sweep-smp-block); dma and sweep-dma stay as they are.
@@ -71,7 +101,17 @@
          case $mode in single) mode=smp ;; block) mode=smp-block ;;
              sweep) mode=sweep-smp ;; sweep-block) mode=sweep-smp-block ;; esac
      fi
-@@ -213,5 +240,6 @@
+@@ -218,9 +238,6 @@
+         pc=yes
+     fi
+     one_run "$n" "$pc"
+-    # NO_RETRY=1 (2026-12-09, the reviewer's rule for a night of new configurations): a run that fails on the board
+-    # ends the campaign; no power cycle, no second try
+-    if [ "$rc" = 2 ] && [ "${NO_RETRY:-0}" = 1 ]; then stop="run $n failed on the board (exit 2), NO_RETRY"; n=$((n + 1)); break; fi
+     if [ "$rc" = 2 ]; then
+         power_cycle "run $n failed on the board" || { stop="probe not back after a power cycle"; break; }
+         one_run "${n}r" yes
+@@ -233,5 +250,6 @@
  done
  [ -z "$stop" ] || echo "CAMPAIGN STOPPED EARLY: $stop"
  echo "campaign done after $n runs: $(date -u)"
