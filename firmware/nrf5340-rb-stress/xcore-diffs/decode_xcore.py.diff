@@ -1,0 +1,80 @@
+--- decode.py
++++ decode_xcore.py
+@@ -1,4 +1,9 @@
+ #!/usr/bin/env python3
++# The two-core copy of decode.py (2026-12-03, the reviewer's ruling): decode.py as of 3fd09d8 (its bytes on main
++# since; blob 5185a1ebecc7), with the additions for library 41, pxq's two-core form on the RP2350 (XCORE=1), that
++# were in decode.py itself at e093749. decode.py stays as it is, so no other test's host side changes; only the two-core
++# runs (rb-night.sh xsmoke/xnight, overnight_xcore.sh, run_xcore.sh) use this copy. Its difference from decode.py
++# is kept in xcore-diffs/ and checked by test_xcore.sh, so a change to either shows.
+ """Decode the nrf5340-rb-stress result block into a table and a JSON record.
+ 
+ Usage: decode.py WORDS_FILE META_JSON OUT_JSON [FW_LST FW_MAP]
+@@ -29,7 +34,11 @@
+         "mutant: shared count, no lock", "mutant: shared count, pop without lock",
+         "mutant: full test misses the wrap", "mutant: drain re-reads head",
+         # 40: only in the NORDIC=1 firmware (nRF5340 only, Nordic's licence)
+-        "Nordic nrf_ringbuf (C)"]
++        "Nordic nrf_ringbuf (C)",
++        # 41: the RP2350 only, in its own image (run.sh XCORE=1, main.c LIB_XCORE; 2026-12-02): pxq's documented
++        # two-core form, Topology::CrossCore<Topology::SPSC<>>; library 0 is its plain (single-core) SPSC
++        "pxq RingBuffer_PackedState, CrossCore (C++)"]
++XCORE_LIB, NORDIC_LIB = 41, 40
+ # Mutants (mutants.c): other bug classes, reported per direction as caught or
+ # not; they do not decide whether a run counts (the control does).
+ MUTANTS = {n for n in LIBS if n.startswith("mutant: ")}
+@@ -44,7 +53,8 @@
+ # skipped by the firmware and reported as n/a.
+ ZERO_COPY = {"pxq RingBuffer_PackedState (C++)", "lwrb (C)", "ece-mohammad RingBuffer (C)",
+              "TinyUSB tu_fifo (C)", "Zephyr ring_buf (C)", "Zephyr ring_buf, CONFIG_SMP (C)",
+-             "NuttX circbuf (C)", "bbqueue (Rust)", "broken (negative control)"}
++             "NuttX circbuf (C)", "bbqueue (Rust)", "broken (negative control)",
++             "pxq RingBuffer_PackedState, CrossCore (C++)"}
+ BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)",
+           2: "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
+           3: "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
+@@ -63,7 +73,9 @@
+                         "DNedic lockfree spsc::RingBuf (C++)", "moodycamel ReaderWriterQueue (C++)",
+                         # Rust: Send/Sync types on atomics (bbqueue: its atomic flavour,
+                         # chosen where the core has compare-and-swap, as on the RP2350)
+-                        "heapless spsc::Queue (Rust)", "bbqueue (Rust)"}
++                        "heapless spsc::Queue (Rust)", "bbqueue (Rust)",
++                        # pxq 1.7.0's documented two-core form (README "Two cores"; library 41, XCORE=1)
++                        "pxq RingBuffer_PackedState, CrossCore (C++)"}
+ DIRS = ["isr_to_main", "main_to_isr"]
+ FIELDS = ["transferred", "errors", "first_error_at", "first_error_got", "first_error_want",
+           "full_events", "empty_events", "irqs"]
+@@ -305,11 +317,13 @@
+             for k in ("coverage_base", "pcs_outside_bitmap", "pcs_interrupted", "bitmap_hex"):
+                 sw.pop(k)
+             sw["per_library"], sw["functions"] = [], []
+-            q0 = pos + 7
+             for l in sorted(images):
+                 bw = [int(x, 16) for x in open(images[l]["words"]).read().split()]
+-                base, cw, outside = bw[q0 + 1], bw[q0 + 2], bw[q0 + 3]
+-                c0 = q0 + 4 + nlibs + 8 * nlibs * ndirs
++                # by the block's own number of libraries (XCORE=1: library 41's image holds 42, the others 40)
++                nb = bw[4]
++                qb = 6 + nb * ndirs * len(FIELDS) + 7
++                base, cw, outside = bw[qb + 1], bw[qb + 2], bw[qb + 3]
++                c0 = qb + 4 + nb + 8 * nb * ndirs
+                 bits = bw[c0:c0 + cw]
+                 sw["per_library"].append({"library": LIBS[l], "coverage_base": f"{base:#010x}",
+                                           "pcs_outside_bitmap": outside,
+@@ -333,6 +347,16 @@
+             lib["did_not_finish"] = True
+         if i in not_run:
+             lib["not_run"] = True
++    # XCORE=1 (the RP2350's library 41): library 40 (Nordic's, nRF5340 only) is in no image of the run; its empty
++    # rows are left out of the record
++    if (meta.get("per_lib") or {}).get("xcore"):
++        if len(libs) != XCORE_LIB + 1 or NORDIC_LIB not in not_run:
++            sys.exit("XCORE: expected 42 libraries in the block, library 40 not run")
++        # library 41 run but its rows empty: not in its image (an adapter the link left out runs as a null entry)
++        x = libs[XCORE_LIB]
++        if XCORE_LIB not in not_run and not any(x[d]["transferred"] or x[d]["irqs"] for d in DIRS[:ndirs]):
++            sys.exit("XCORE: library 41 was run but its rows are empty (not in its image?)")
++        libs = [lib for i, lib in enumerate(libs) if i != NORDIC_LIB]
+     params = {"main_seed": f"{main_seed:#010x}", "isr_seed": f"{isr_seed:#010x}",
+               "timer_prescaler": prescaler, "isr_period_cycles": [4 * 40 << prescaler, 4 * 167 << prescaler],
+               "cache_on": bool(cache_on), "code_in_sram": bool(code_in_sram),
