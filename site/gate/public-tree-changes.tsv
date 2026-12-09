@@ -1,0 +1,25 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-6 (the public tree since 2026-12-09). The rows about held
+# libraries' paths are on lab. path<TAB>dropped|changed<TAB>reason
+RELEASE	changed	the release's own file: the site line, and the lines of etl, heapless, lockfree-dnedic, pxq-ringbuffer-cortex, riot and wizard97-ringbuf (page-only commits on their ledger commits)
+libs/etl/rb/etl/page/meta.json	changed	queue_mpmc_mutex: genmc_of, the configurations its GenMC result is of (MPSC, SPMC)
+libs/heapless/rb/heapless/page/meta.json	changed	spsc::Queue: mp.two_interrupt_test, its mpmc::Queue modes in the two-interrupt stress test (MPSC, SPMC)
+libs/lockfree-dnedic/rb/lockfree-dnedic/page/meta.json	changed	spsc::RingBuf: mp.genmc, the GenMC results of its mpmc::Queue modes (MPSC, SPMC), and mp.two_interrupt_test (MPSC, SPMC)
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/capabilities.json	changed	the also-offers entry of the CrossCore forms with a lock that excludes the other core names its modes and cores (MPSC, MPMC; two cores), on its three configurations
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/meta.json	changed	RingBuffer_PackedState: mp.two_interrupt_test (MPSC, SPMC); the stale stress_version (1.5.0) gone from two entries, as the shown campaign tested 1.7.0
+libs/riot/rb/riot/page/meta.json	changed	tsrb: mp.two_interrupt_test (MPSC, SPMC)
+libs/wizard97-ringbuf/rb/wizard97-ringbuf/page/meta.json	changed	+ PRIMASK macros: mp.two_interrupt_test (MPSC, SPMC)
+mcp-server/README.md	changed	version 0.18.0; supported, not tested; a result only on the configuration it was measured on; the groups of a mode's view
+mcp-server/server.py	changed	version 0.18.0; compare_ring_buffers: supported_not_tested, the mode's own result or the configurations tested in the stress, GenMC, contract and two-cores fields, the groups of a mode's view; get_ring_buffer: genmc_of, the modes' GenMC and two-interrupt test
+mcp-server/tests/test_parity.py	changed	the page's supported rows and group texts compared too
+mcp-server/tests/test_server.py	changed	the version in serverInfo and README; a result on its configuration; supported, not tested
+mcp-server/vlquery.py	changed	the port of site/compare.js as it changes (a result only on the configuration it was measured on; supported, not tested)
+site/capability_pages.py	changed	the library pages name the configuration of each result where a row has modes (SPSC, the modes' GenMC, the two-interrupt test)
+site/compare.js	changed	a result only on the configuration it was measured on (the owner, 2026-12-09): in a mode's view "tested on ..." with no number; the two-interrupt test's pointer; groups and the 0-errors filter by the mode; supported, not tested; the version note in the stress cell
+site/content/compare.html	changed	how to read the page: the groups of a mode's view, "tested on", supported, not tested, "not tested" for GenMC and the contract check
+site/content/method.md	changed	change-log entries log-2026-12-09-results-per-configuration and log-2026-12-08-row-texts
+site/frag/capabilities.json	changed	its comment: an also-offers entry's modes and cores
+site/frag/libs-meta.json	changed	its comment: genmc_of, mp.genmc, mp.two_interrupt_test
+site/gate/public-tree-changes.tsv	changed	this list, for release-7 against release-6
+site/gen_libdata.py	changed	passes genmc_of and checks genmc_of, mp.genmc, mp.two_interrupt_test and the also-offers modes and cores
+site/test_compare_once.py	changed	its mirrors of the two-cores cell in a mode's view and of the GenMC cell; source checks for "tested on" and the supported rows

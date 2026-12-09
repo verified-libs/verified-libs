@@ -1,0 +1,33 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/libs-meta.json",
+ "at": null,
+ "entries": [
+  [
+   "000330",
+   "FreeRTOS stream buffer (C)",
+   {
+    "lock": "freertos-kernel",
+    "license": "MIT",
+    "two_cores": {
+     "docs": "not stated",
+     "where": "include/stream_buffer.h:37-48 “only one task or interrupt that will write ... only one task or interrupt that will read”"
+    },
+    "mp": {
+     "modes": [
+      "MPSC",
+      "SPMC",
+      "MPMC"
+     ],
+     "cores": 1,
+     "via": "every send and receive locked: each inside a critical section, block time 0 (include/stream_buffer.h:41-47); one form for MPSC, SPMC and MPMC",
+     "speed_from": {
+      "MPSC": "FreeRTOS stream buffer in critical sections (C)",
+      "SPMC": "FreeRTOS stream buffer in critical sections (C)",
+      "MPMC": "FreeRTOS stream buffer in critical sections (C)"
+     }
+    }
+   }
+  ]
+ ]
+}
