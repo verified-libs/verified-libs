@@ -425,14 +425,19 @@ useful. This is how we handle it, and where it is not even:
   passes, so a reorder that large is not seen when every value is still taken once; a queue of at
   most 128 values cannot reorder so far while it works, only a defect could. And a legal gap of
   128 values or more (the other consumer takes that many while this one waits, the main loop
-  refilling the queue) is reported as an error. In the results shown, of 2026-12-01/02 and
-  2026-12-09, every SPMC count is 0 errors and 0 lost or duplicated values: no false error is
-  in them, and a reorder of 129 places or more would not have been seen. Tools v1.4.1 add an
-  exact check (`SEQ_CHECK`): each consumer rebuilds every value's full sequence number from the
-  producer's count and requires it to increase and to lie within the queue's capacity of that
-  count; any forward gap is legal. It holds on one core, with the main loop as the producer and a
-  queue of fewer than 255 values. No result shown uses it yet; one-core campaigns from now on run
-  with it.
+  refilling the queue) is reported as an error. One configuration met that limit on the night of
+  2026-12-09: the FreeRTOS stream buffer in critical sections, SPMC, on the nRF5340 with its code
+  in SRAM, had 3 order errors in one run, each a step of more than 127 values by the slower
+  consumer (132 and 209), with no value lost or duplicated. Tools v1.4.1 add an exact check
+  (`SEQ_CHECK`): each consumer rebuilds every value's full sequence number from the producer's
+  count and requires it to increase and to lie within the queue's capacity of that count; any
+  forward gap is legal. It holds on one core, with the main loop as the producer and a queue of
+  fewer than 255 values. Run again with it the same evening on the nRF5340, that configuration
+  had legal steps of up to 237 values and 0 errors, 0 values outside the window and 0 lost or
+  duplicated; the comparison page shows that run, and the earlier one in the cell's "more". Every
+  other SPMC count shown, of 2026-12-01/02 and 2026-12-09, is 0 errors under the earlier check,
+  which would not have seen a reorder of 129 places or more. One-core campaigns from now on run
+  with the exact check.
 - <span id="log-2026-12-09-stress-night"></span>**2026-12-09, Stress tests of lock forms and new
   configurations; summaries instead of records.** On the night of 2026-12-09, with tools v1.4, the
   ISR stress test ran ETL `queue_lockable` with a PRIMASK lock and the lock forms of lwrb (a
@@ -440,12 +445,16 @@ useful. This is how we handle it, and where it is not even:
   receive inside a critical section) on all six boards: 13 runs per board each in the single, block
   and sweep modes (these forms lock each call and have no zero-copy path), all valid, 0 errors;
   and Nordic `nrf_ringbuf` on the nRF5340: 13 runs in the same modes, all valid, 0 errors,
-  observed. The two-interrupt stress test ran lwrb with its
-  PRIMASK lock on all six boards and pxq's `Topology::CrossCore` with `OneCoreLock` on the Pico
-  2's two cores: 0 errors, the control caught in 556 of 558 runs. The comparison page shows each
+  observed. The two-interrupt stress test ran the lock forms of
+  lwrb and the FreeRTOS stream buffer on all six boards and pxq's `Topology::CrossCore` with
+  `OneCoreLock` on the Pico 2's two cores: 0 errors, except the FreeRTOS stream buffer's 3 order
+  errors on the nRF5340, false errors of the earlier SPMC order check
+  ([the entry on the SPMC order check](#log-2026-12-09-spmc-order-check)); the control caught
+  in 1020 of 1024 runs. The comparison page shows each
   count on the configuration and in the mode it was measured on: ETL's and Nordic's on their rows,
-  the lock forms' in the MPSC and SPMC views of lwrb and the FreeRTOS stream buffer (the
-  configurations those views show), CrossCore's in the two-cores column of those views. In the
+  the lock forms' ISR counts in the row's "more" and their two-interrupt counts in the MPSC and
+  SPMC views of lwrb and the FreeRTOS stream buffer (the configurations those views show),
+  CrossCore's in the two-cores column of those views. In the
   MPSC and SPMC views the rows in the two-interrupt test now show their own count on the board
   shown, where before they pointed to the results page; the results page's table of 2026-12-01/02
   is now made from the same counts and reads as before. The runs' records of these campaigns are

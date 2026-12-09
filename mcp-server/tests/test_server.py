@@ -208,6 +208,21 @@ class Answers(unittest.TestCase):
         self.assertNotIn("runs", etl["two_cores_pico2"])   # its two-core modes: outside its documented use, not shown
         self.assertNotIn("lock_form_isr_stress_this_board", rows["lwrb"])   # the SPSC view is the unlocked configuration
 
+    def test_earlier_order_check(self):
+        """The earlier SPMC order check's errors where the exact check's run has none (the reviewer, 2026-12-09): the cell
+        is the exact check's run; the earlier errors are given, not counted."""
+        out = self.tool("compare_ring_buffers", {"board": "nrf5340dk", "topology": "SPMC"})
+        s = {r["name"]: r for r in out["rows"]}["FreeRTOS stream buffer"]["isr_stress_this_board"]
+        self.assertEqual((s["errors"], s["order_check"]), (0, "exact (tools v1.4.1)"))
+        e = s["earlier_order_check"]
+        self.assertFalse(e["counted"])
+        self.assertGreater(e["errors"], 0)
+        self.assertIn("that check's limit", e["note"])
+        out = self.tool("compare_ring_buffers", {"board": "nrf5340dk", "topology": "SPMC"})
+        lw = {r["name"]: r for r in out["rows"]}["lwrb"]["isr_stress_this_board"]
+        self.assertNotIn("earlier_order_check", lw)
+        self.assertEqual(lw["exact_order_check_rerun"]["errors"], 0)
+
     def test_supported_not_tested(self):
         """Two cores and MPMC keeps pxq as supported, not tested (the owner, 2026-12-09): no numbers."""
         out = self.tool("compare_ring_buffers", {"board": "pico2", "topology": "MPMC", "cores": "two"})

@@ -17,18 +17,34 @@ import stress_summaries   # noqa: E402
 COLS = {"MPSC": ("mpsc", "oc-mpsc"), "SPMC": ("spmc", "oc-spmc")}
 
 
+def superseded(summaries):
+    """(campaign, record, mode, board) whose order errors under the earlier SPMC check are the check's limit: the same
+    record, mode and board in a campaign under the exact check (tools-v1.4.1) has none, no value was lost or duplicated,
+    and the summary's mode carries a note (the reviewer, 2026-12-09: not counted, not hidden; site/stress_summaries.py)"""
+    exact = {(rec, m, d["board"]) for rel, d in summaries if d["test"] == stress_summaries.MP
+             and any(x.startswith(stress_summaries.EXACT) for x in d.get("order_check") or [])
+             for m, v in d["modes"].items() for rec, e in v["libraries"].items() if not e["errors"] and not e.get("lost_dup")}
+    return {(stress_summaries.campaign(rel), rec, m, d["board"]) for rel, d in summaries if d["test"] == stress_summaries.MP
+            for m, v in d["modes"].items() if v.get("note") for rec, e in v["libraries"].items()
+            if e["errors"] and not e.get("lost_dup") and (rec, m, d["board"]) in exact}
+
+
 def tables(spec, summaries):
-    seen, cells = {}, {}
+    seen, cells, sup = {}, {}, superseded(summaries)
     for rel, d in summaries:
         if d["test"] != stress_summaries.MP:
             continue
+        camp = stress_summaries.campaign(rel)
         for m, v in d["modes"].items():
             for rec, e in v["libraries"].items():
                 if not e["documented_mode"]:
                     continue
-                seen.setdefault(d["measured"], set()).add(rec)
-                t = cells.setdefault((d["measured"], rec, m), {"runs": 0, "errors": 0, "runs_with_errors": 0})
-                for k in t:
+                seen.setdefault(camp, set()).add(rec)
+                t = cells.setdefault((camp, rec, m), {"runs": 0, "errors": 0, "runs_with_errors": 0, "see": []})
+                if (camp, rec, m, d["board"]) in sup:   # the earlier check's limit: in the text above the table
+                    t["see"].append(d["board"])
+                    continue
+                for k in ("runs", "errors", "runs_with_errors"):
                     t[k] += e[k]
     ctl = stress_summaries.control(summaries)
     out = {}
@@ -47,8 +63,10 @@ def tables(spec, summaries):
                 if not ts:
                     sys.exit(f"mp-table.json {camp}: {row['label'][:40]!r} {col}: no summary of {recs}")
                 e = sum(t["errors"] for t in ts)
-                cs.append("**0** errors" if not e else
-                          f"{e} errors in {sum(t['runs_with_errors'] for t in ts)} of {sum(t['runs'] for t in ts)} runs")
+                see = sorted({b for t in ts for b in t["see"]})
+                cs.append(("**0** errors" if not e else
+                           f"{e} errors in {sum(t['runs_with_errors'] for t in ts)} of {sum(t['runs'] for t in ts)} runs")
+                          + (f" ({', '.join(see)}: see above)" if see else ""))
             lines.append(f"| {row['label']} | {cs[0]} | {cs[1]} |")
         if camp not in ctl:
             sys.exit(f"mp-table.json {camp}: no summary of that campaign")

@@ -366,7 +366,8 @@ lock around every write and read) and of the FreeRTOS stream buffer (every
 send and receive inside a critical section), on all six boards, each from
 its own image, one pass of the rotation: 13 runs per board in the single,
 block and sweep modes, all valid, **0 errors**, the control caught in every
-run. They have no result in the zero-copy modes: each call is locked, and
+run; on the SAM D20 the FreeRTOS form starved in one run at the fastest
+interrupt rate, which is not counted for it. They have no result in the zero-copy modes: each call is locked, and
 a zero-copy transfer spans two calls (acquire, then commit), so these
 forms have no zero-copy path and those runs went without them. Nordic
 `nrf_ringbuf` on the nRF5340: 13 runs in the single, block and sweep
@@ -585,7 +586,7 @@ it, 13 hours per board with half the slow-rate runs aimed, had 750 valid
 runs of 850 and no errors either
 ([report](reports/2026-11-18-mp-campaign-coverage.md)).
 
-<!-- table:mp 2026-12-01/02 -->
+<!-- table:mp mp-2026-12-02 -->
 | Library, mode | MPSC | SPMC |
 |---|---|---|
 | pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` [N7] | **0** errors | **0** errors |
@@ -607,21 +608,34 @@ aimed runs and 540 of 640 random ones; the 100 where it was not caught
 all had random interrupts at the slower rates, which is why those rates
 are aimed now.
 
-On 2026-12-09 the same test ran on all six boards with lwrb in its lock
-form (a PRIMASK lock around every write and read), and on the Pico 2
+On 2026-12-09 the same test ran on all six boards with the lock forms of
+lwrb (a PRIMASK lock around every write and read) and of the FreeRTOS
+stream buffer (every send and receive inside a critical section), and on the Pico 2
 with pxq's `Topology::CrossCore` with `OneCoreLock` (its two producers,
 or two consumers, on one core, the other side on the other core). A run
 is valid by the same rule, with the same order check. The runs' records
 are not in this release:
 the counts per library, board and mode are in the test's summaries
 ([records/campaign/mp-2026-12-09](records/campaign/mp-2026-12-09/)).
+On the nRF5340 the FreeRTOS form had 3 order errors in SPMC in one run
+with its code in SRAM, each a step of more than 127 values by the slower
+consumer, with no value lost or duplicated: false errors of the earlier
+order check, its limit. Run again the same evening under the exact check
+(tools v1.4.1), with lwrb's lock form beside it, it had legal steps of up
+to 237 values and 0 errors
+([records/campaign/mp-2026-12-09-seq](records/campaign/mp-2026-12-09-seq/));
+the table leaves those 3 out of the FreeRTOS form's SPMC count and marks
+it. Runs in which a library
+starved at the fastest interrupt rate are not valid by the test's rule
+(the FreeRTOS form: 4 on the SAM D20, 2 on the nRF5340).
 
-<!-- table:mp 2026-12-09 -->
+<!-- table:mp mp-2026-12-09 -->
 | Library, mode | MPSC | SPMC |
 |---|---|---|
 | lwrb + PRIMASK lock | **0** errors | **0** errors |
+| FreeRTOS stream buffer in critical sections | **0** errors | **0** errors (nRF5340 DK: see above) |
 | pxq ⚠ `Topology::CrossCore`, `OneCoreLock`, two cores (Pico 2 only) | **0** errors | **0** errors |
-| control: an SPSC library used with two producers / consumers | caught in 556 of 558 runs | |
+| control: an SPSC library used with two producers / consumers | caught in 1020 of 1024 runs | |
 <!-- /table:mp -->
 
 Each library is tested only in the modes it documents. ETL

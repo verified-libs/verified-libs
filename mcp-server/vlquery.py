@@ -653,16 +653,38 @@ def count_cell(x):
     return [_runs_text(x)] if x["errors"] else ["0", " in " + js_str(x["runs"]) + " runs"]
 
 
-def mode_stress_cell(lib, cnt, also=None):
+def mode_stress_cell(lib, cnt, also=None, mode=None):
     """A mode's count in the two-interrupt test on this board (compare.js modeStressCell): the form whose speeds the
     view shows; the row's other forms in that mode's runs and the summary in the cell's "more"."""
     c = count_cell(cnt)
-    if cnt.get("not_counted"):
-        c.append(_runs(cnt["not_counted"]) + " not counted: starved")
     if lib["mp"].get("other_code") or cnt["form"].endswith(" OneCoreLock"):
         c.append(cnt["form"])
-    return c + ["more"] + ["also in these runs: " + x["form"] + ", " + _runs_text(x) for x in also or []] + \
-        summary_line([cnt["summary"]])
+    if cnt.get("exact_order_check"):
+        c.append("exact order check")
+    more = ["also in these runs: " + x["form"] + ", " + _runs_text(x) for x in also or []]
+    if cnt.get("not_valid_starved"):
+        more.append(starved_line(cnt))
+    more += summary_line([cnt["summary"]])
+    if cnt.get("earlier"):
+        more += [earlier_line(cnt["earlier"])] + summary_line([cnt["earlier"]["summary"]])
+    if cnt.get("exact_rerun"):
+        x = cnt["exact_rerun"]
+        more += [("run again under the exact order check: " if mode == "SPMC" else "run again, " + x["measured"] + ": ") +
+                 _runs_text(x) + ("; " + starved_line(x) if x.get("not_valid_starved") else "")] + \
+            summary_line([x["summary"]])
+    return c + ["more"] + more
+
+
+def earlier_line(x):
+    """compare.js earlierLine: the earlier SPMC order check's errors where the exact check's run has none"""
+    n = re.sub(r";.*$", "", re.sub(r"^order errors under the earlier check: ", "", x.get("note") or ""))
+    return ("the earlier order check, " + x["measured"] + ": " + _runs_text(x) + ", " + n +
+            ": that check's limit (method page, change log), not counted")
+
+
+def starved_line(x):
+    """compare.js starvedLine"""
+    return _runs(x["not_valid_starved"]) + " not valid: starved (the library did not finish at this interrupt rate)"
 
 
 def two_cores_mode_cell(lib, sm, mode, board):
@@ -671,7 +693,7 @@ def two_cores_mode_cell(lib, sm, mode, board):
     reading is of (compare.js twoCoresModeCell)."""
     m2 = ((lib["mp"].get("stress_two_cores") or {}).get(board) or {}).get(mode)
     if m2:
-        return mode_stress_cell(lib, m2)
+        return mode_stress_cell(lib, m2, mode=mode)
     t = two_cores_spsc(lib, sm)
     c = [mode + ": not measured on two cores"] + ([t] if t else [])
     tres = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result")
@@ -751,7 +773,8 @@ def tags(D, st, r):
                     ("; speeds shown are for SPSC, choose a mode above for its speeds" if not mode and mp.get("other_code") else ""))
         li = (mp.get("lock_isr") or {}).get(st["board"]) if mode else None
         if li:   # the lock form, the configuration this view shows, in the ISR test (compare.js)
-            fold.append("the lock form in the ISR test (SPSC): " + _runs_text(li))
+            fold.append("the lock form in the ISR test (SPSC): " + _runs_text(li) +
+                        ("; " + _runs(li["not_counted"]) + " not counted: starved by the interrupt load" if li.get("not_counted") else ""))
             fold += summary_line([li["summary"]])
     if fold:
         out += ["more"] + fold
@@ -813,7 +836,8 @@ def page_cells(D, st, r):
     elif mp_mode(st):   # the SPSC count is not this mode's: the mode's own count where it was tested, else no number
         ms = None if r["nomode"] else ((lib["mp"].get("stress") or {}).get(st["board"]) or {}).get(mp_mode(st))
         if ms:
-            c = mode_stress_cell(lib, ms, ((lib["mp"].get("stress_also") or {}).get(st["board"]) or {}).get(mp_mode(st)))
+            c = mode_stress_cell(lib, ms, ((lib["mp"].get("stress_also") or {}).get(st["board"]) or {}).get(mp_mode(st)),
+                                 mp_mode(st))
         else:
             on = stress_on(lib, st, r["nomode"])
             c = [tested_on(on) if on else "not tested"]

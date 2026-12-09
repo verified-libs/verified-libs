@@ -53,12 +53,25 @@ def strip_lang(n):
     return re.sub(r" \((C\+\+|C|Rust)\)$", "", n)
 
 
-def counted(e):
-    """the counts of a summary's library entry as a row shows them: the valid runs less those in which the library was
-    starved or did not finish without an error (reported, not counted, as the pages say of the ISR test's runs)"""
+def counted(e, test=ISR):
+    """the counts of a summary's library entry as a row shows them. ISR test: the valid runs less those in which the
+    library was starved or did not finish without an error (inside the valid runs; reported, not counted, as the pages
+    say of the ISR test's runs). Two interrupts: the valid runs; a run in which the library starved is not valid by
+    the test's rule, so "starved" counts runs outside them (not_valid_starved)."""
+    if test == MP:
+        return {"runs": e["runs"], "errors": e["errors"], "runs_with_errors": e["runs_with_errors"],
+                "lost_dup": e.get("lost_dup", 0), **({"not_valid_starved": e["starved"]} if e.get("starved") else {})}
     nc = e.get("starved", 0) + e.get("did_not_finish", 0) if not e["errors"] else 0
     return {"runs": e["runs"] - nc, "errors": e["errors"], "runs_with_errors": e["runs_with_errors"],
             **({"not_counted": nc} if nc else {})}
+
+
+EXACT = "sequence"   # the start of the exact SPMC order check's words (decode.py, SEQ_CHECK=1, tools-v1.4.1)
+
+
+def campaign(rel):
+    """a summary's campaign: its directory under records/campaign"""
+    return rel.split("/")[2]
 
 
 def add(t, c):
@@ -90,7 +103,7 @@ def for_rows(summaries, boards, meta, rows):
                 mm = meta[row]
                 mp = mm.get("mp") or {}
                 o = out.setdefault(row, {})
-                c = counted(e)
+                c = counted(e, d["test"])
                 c_sum = dict(c, summary=rel, measured=d["measured"])
                 if d["test"] == ISR:
                     if rec == row:
@@ -112,26 +125,52 @@ def for_rows(summaries, boards, meta, rows):
                         sys.exit(f"{rel}: {m}: {rec}: {row!r} has no two_interrupt_test {mode} in libs-meta")
                     if cores == 2 and mp.get("cores") != 2:
                         sys.exit(f"{rel}: {m}: {rec}: {row!r} is not a two-core row")
-                    pend.setdefault((row, b, mode, cores), []).append(dict(c_sum, form=e.get("form") or rec, record=rec))
+                    exact = any(x.startswith(EXACT) for x in d.get("order_check") or [])
+                    pend.setdefault((row, b, mode, cores), {}).setdefault(campaign(rel), []).append(
+                        dict(c_sum, form=e.get("form") or rec, record=rec, **({"exact_order_check": True} if exact else {}),
+                             **({"note": v["note"]} if v.get("note") else {})))
     # the two-interrupt test: in a mode's view the cell is the form whose speeds the view shows (libs-meta
     # mp.speed_from); the test's record names are its own, so a row with one form in a mode has that one, and a row
     # with several (pxq: Topology::MPSC, its reserve/commit form and Topology::MPMC in the MPSC runs) has the one whose
     # form ends the speed record's name; the others go in the cell's "more"
-    for (row, b, mode, cores), es in sorted(pend.items()):
+    # A row, board and mode in two campaigns: one under the earlier SPMC order check, one under the exact check
+    # (tools-v1.4.1; the reviewer, 2026-12-09). The cell is the campaign's count, the exact check's run in its "more";
+    # where the earlier check reported errors and the exact check's run of that setting has none, with no value lost
+    # or duplicated, the cell is the exact check's run, and the earlier count is in its "more", not counted and not
+    # hidden. Any other pair stops the run.
+    for (row, b, mode, cores), camps in sorted(pend.items()):
         o = out[row]
         shown = strip_lang((meta[row].get("mp", {}).get("speed_from") or {}).get(mode, row))
-        pick = es if len(es) == 1 else [x for x in es if shown == x["form"] or shown.endswith(" " + x["form"])]
-        if len(pick) != 1:
-            sys.exit(f"{row}: {mode} on {b}: {len(es)} forms in the two-interrupt test, {len(pick)} of them the form "
-                     f"its view's speeds are of ({shown!r})")
+        picked = {}
+        for camp, es in camps.items():
+            pick = es if len(es) == 1 else [x for x in es if shown == x["form"] or shown.endswith(" " + x["form"])]
+            if len(pick) != 1:
+                sys.exit(f"{row}: {mode} on {b}, {camp}: {len(es)} forms in the two-interrupt test, {len(pick)} of them "
+                         f"the form its view's speeds are of ({shown!r})")
+            picked[camp] = (pick[0], [x for x in es if x is not pick[0]])
+        clean = lambda x: {k: v for k, v in x.items() if k != "record"}
+        if len(picked) == 1:
+            (cell, rest), = picked.values()
+            cell = clean(cell)
+        elif len(picked) == 2:
+            ex = [c for c in picked if picked[c][0].get("exact_order_check")]
+            if len(ex) != 1:
+                sys.exit(f"{row}: {mode} on {b}: two campaigns {sorted(picked)}, not one of them under the exact order check")
+            (exc, _), (ear, rest) = picked[ex[0]], picked[next(c for c in picked if c != ex[0])]
+            if ear["errors"]:
+                if exc["errors"] or exc["lost_dup"] or ear["lost_dup"] or not ear.get("note"):
+                    sys.exit(f"{row}: {mode} on {b}: errors under the earlier order check, and no clean run under the "
+                             f"exact check with a note on them")
+                cell = dict(clean(exc), earlier=clean(ear))
+                rest = []
+            else:
+                cell = dict(clean(ear), exact_rerun=clean(exc))
+        else:
+            sys.exit(f"{row}: {mode} on {b}: {len(picked)} campaigns")
         key = "mp_stress" if cores == 1 else "mp_stress_two_cores"
-        slot = o.setdefault(key, {}).setdefault(b, {})
-        if mode in slot:
-            sys.exit(f"{row}: {mode} on {b}: a second summary")
-        slot[mode] = {k: v for k, v in pick[0].items() if k != "record"}
-        rest = [{k: v for k, v in x.items() if k != "record"} for x in es if x is not pick[0]]
+        o.setdefault(key, {}).setdefault(b, {})[mode] = cell
         if rest:
-            o.setdefault("mp_also", {}).setdefault(b, {})[mode] = sorted(rest, key=lambda x: x["form"])
+            o.setdefault("mp_also", {}).setdefault(b, {})[mode] = sorted((clean(x) for x in rest), key=lambda x: x["form"])
     for row, o in out.items():
         for b in ("stress_summaries", "smp_summaries"):
             if b in o:
@@ -148,8 +187,8 @@ def for_rows(summaries, boards, meta, rows):
 
 
 def control(summaries, test=MP):
-    """the control per campaign of a test: {campaign date: {"runs": n, "caught": n}}, each (board, campaigns, mode)
-    once (the units' summaries of one board share the campaign)"""
+    """the control per campaign of a test: {campaign directory: {"runs": n, "caught": n}}, each (board, campaigns,
+    mode) once (the units' summaries of one board share the campaign)"""
     seen, out = set(), {}
     for rel, d in summaries:
         if d["test"] != test:
@@ -159,7 +198,7 @@ def control(summaries, test=MP):
             if k in seen:
                 continue
             seen.add(k)
-            t = out.setdefault(d["measured"], {"runs": 0, "caught": 0})
+            t = out.setdefault(campaign(rel), {"runs": 0, "caught": 0})
             t["runs"] += v["runs"]
             t["caught"] += v["control_caught"]
     return out

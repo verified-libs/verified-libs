@@ -74,11 +74,32 @@
   }
   // a mode's count in the two-interrupt test, on this board: the form whose speeds the view shows; the row's other
   // forms in that mode's runs (pxq: Topology::MPMC, the reserve/commit form) in the cell's "more"
+  // the earlier SPMC order check's errors where the exact check's run of that setting has none (the reviewer,
+  // 2026-12-09): the summary's note, not counted, not hidden
+  function earlierLine(x) {
+    var n = (x.note || "").replace(/^order errors under the earlier check: /, "").replace(/;.*$/, "");
+    return "the earlier order check, " + x.measured + ": " + runsText(x) + ", " + n +
+      ": that check's limit (method page, change log), not counted";
+  }
+  function starvedLine(x) {
+    return x.not_valid_starved + (x.not_valid_starved > 1 ? " runs" : " run") +
+      " not valid: starved (the library did not finish at this interrupt rate)";
+  }
   function modeStressCell(l, cnt, also) {
-    var td = notCounted(countCell(cnt), cnt, "starved");
+    var td = countCell(cnt), more = [];
     if (l.mp.other_code || cores2(cnt)) td.appendChild(el("div", cnt.form, "sub"));
-    return moreIn(td, (also || []).map(function (x) { return "also in these runs: " + x.form + ", " + runsText(x); })
-      .concat([summaryLine([cnt.summary])]));
+    if (cnt.exact_order_check) td.appendChild(el("div", "exact order check", "sub"));
+    (also || []).forEach(function (x) { more.push("also in these runs: " + x.form + ", " + runsText(x)); });
+    if (cnt.not_valid_starved) more.push(starvedLine(cnt));
+    more.push(summaryLine([cnt.summary]));
+    if (cnt.earlier) { more.push(earlierLine(cnt.earlier)); more.push(summaryLine([cnt.earlier.summary])); }
+    if (cnt.exact_rerun) {
+      more.push((mpMode() === "SPMC" ? "run again under the exact order check: " : "run again, " +
+        cnt.exact_rerun.measured + ": ") + runsText(cnt.exact_rerun) +
+        (cnt.exact_rerun.not_valid_starved ? "; " + starvedLine(cnt.exact_rerun) : ""));
+      more.push(summaryLine([cnt.exact_rerun.summary]));
+    }
+    return moreIn(td, more);
   }
   function cores2(cnt) { return / OneCoreLock$/.test(cnt.form); }
   function twoCoresCell(l, sm) {
@@ -483,7 +504,8 @@
         var li = mpMode() && (l.mp.lock_isr || {})[st.board];
         if (li) {   // the lock form, the configuration this view shows, in the ISR test (main and an interrupt, SPSC)
           fold.push(el("div", "the lock form in the ISR test (SPSC): " + runsText({errors: li.errors,
-            runs_with_errors: li.runs_with_errors, runs: li.runs}), "sub"));
+            runs_with_errors: li.runs_with_errors, runs: li.runs}) + (li.not_counted ? "; " + li.not_counted +
+            (li.not_counted > 1 ? " runs" : " run") + " not counted: starved by the interrupt load" : ""), "sub"));
           fold.push(summaryLine([li.summary]));
         }
       }

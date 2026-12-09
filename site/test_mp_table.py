@@ -22,7 +22,7 @@ HAND = """| Library, mode | MPSC | SPMC |
 bad = 0
 spec = json.load(open(os.path.join(HERE, "data", "mp-table.json"), encoding="utf-8"))
 sums = stress_summaries.load(os.path.dirname(HERE))
-got = mp_table.tables({"2026-12-01/02": spec["2026-12-01/02"]}, sums)["2026-12-01/02"]
+got = mp_table.tables({"mp-2026-12-02": spec["mp-2026-12-02"]}, sums)["mp-2026-12-02"]
 if got != HAND:
     print("FAIL the generated table of 2026-12-01/02 is not the hand-written one:\n" + got)
     bad += 1
@@ -44,7 +44,7 @@ for camp, sp in spec.items():
                     for m, c in v.items() if m == col] + \
                    [c for l in D["libs"] for v in ((l.get("mp") or {}).get("stress_also") or {}).values()
                     for m, cs in v.items() if m == col for c in cs]
-            if any(c["errors"] for c in page if c["measured"] == camp):
+            if any(c["errors"] for c in page if stress_summaries.campaign(c["summary"]) == camp):
                 print(f"FAIL {camp} {label[:30]} {col}: the table says 0 errors, the page has errors")
                 bad += 1
 n = sum(len(v) for l in D["libs"] for k in ("stress", "stress_two_cores")

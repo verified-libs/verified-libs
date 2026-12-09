@@ -508,8 +508,21 @@ def _summary_count(D, x, test, also=None):
     o = {k: x[k] for k in ("runs", "errors", "runs_with_errors") if k in x}
     if x.get("not_counted"):
         o["not_counted_starved"] = x["not_counted"]
+    if x.get("not_valid_starved"):
+        o["runs_not_valid_starved"] = x["not_valid_starved"]
     o.update({"form": x["form"], "test": test, "measured": x.get("measured"), "summary": _url(x["summary"], D),
               "records": SUMMARY_RECORDS})
+    if x.get("exact_order_check"):
+        o["order_check"] = "exact (tools v1.4.1)"
+    if x.get("earlier"):   # the earlier SPMC check's errors, the check's limit: not counted, not hidden
+        e = x["earlier"]
+        o["earlier_order_check"] = {"runs": e["runs"], "errors": e["errors"], "runs_with_errors": e["runs_with_errors"],
+                                    "measured": e.get("measured"), "note": q.earlier_line(e), "counted": False,
+                                    "summary": _url(e["summary"], D)}
+    if x.get("exact_rerun"):
+        e = x["exact_rerun"]
+        o["exact_order_check_rerun"] = {"runs": e["runs"], "errors": e["errors"], "runs_with_errors": e["runs_with_errors"],
+                                        "summary": _url(e["summary"], D)}
     if also:
         o["also_in_these_runs"] = [{"form": a["form"], "runs": a["runs"], "errors": a["errors"],
                                     "runs_with_errors": a["runs_with_errors"]} for a in also]
