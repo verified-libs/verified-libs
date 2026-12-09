@@ -4721,7 +4721,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     "two_cores": {
      "value": "not stated",
      "where": "src/blocking_mutex/raw.rs:35-41, :100-102",
-     "text": "cores not named: CriticalSectionRawMutex is “safe to share between different executors and interrupts” (:35-41); cores appear only where ThreadModeRawMutex “is not sufficient” on multi-core systems (:100-102)"
+     "text": "cores not named: CriticalSectionRawMutex is “safe to share between different executors and interrupts” (:35-41)"
     },
     "several": {
      "value": "another configuration",
@@ -6172,7 +6172,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "tested": "none"
     },
     {
-     "what": "the user's lock: lock() and unlock() to override, “a mutex, ISR control or something else” (here: interrupts off, the form of ETL's example)",
+     "what": "the user's lock: lock() and unlock() to override, “a mutex, ISR control or something else”",
      "kind": "another configuration",
      "where": "include/etl/queue_lockable.h:221-224; docs/containers/queues & stacks/queue-lockable.md:8; docs/tutorials/locked-queues.md:70-100",
      "tested": "none"
@@ -6336,7 +6336,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "MPMC"
     ],
     "cores": 1,
-    "via": "etl::mutex around every call (a spin lock): for threads, not for an interrupt",
+    "via": "etl::mutex around every call",
     "speed": {
      "nrf5340dk": {
       "MPSC": null,
@@ -8386,7 +8386,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "value": "another configuration",
      "config": "an SMP kernel",
      "where": "include/stream_buffer.h:31-32, :41-47",
-     "quote": "“particularly suited for interrupt to task and core to core communication” (:31-32); serialization “in single core or SMP kernel” by “a critical section and … a block time of 0” (:45-47)"
+     "quote": "“particularly suited for interrupt to task and core to core communication” (:31-32)"
     },
     "several": {
      "value": "with the application's lock",
@@ -13430,190 +13430,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     },
     "other_code": true
    },
-   "two_cores_form": {
-    "config": "Topology::CrossCore<Topology::SPSC<>>",
-    "speed2": {
-     "nrf5340dk": {
-      "push": 17.019,
-      "pop": 21.019,
-      "block": 3.06,
-      "dma_w": 84.5,
-      "dma_r": 71.0,
-      "range": {
-       "push": [
-        17.019,
-        17.019
-       ],
-       "pop": [
-        21.019,
-        21.019
-       ],
-       "block": [
-        3.04,
-        3.06
-       ],
-       "dma_w": [
-        84.5,
-        84.5
-       ],
-       "dma_r": [
-        71.0,
-        71.0
-       ]
-      }
-     },
-     "nucleo-g0b1re": {
-      "push": 35.0,
-      "pop": 38.0,
-      "block": 9.3,
-      "dma_w": 118.0,
-      "dma_r": 109.0,
-      "range": {
-       "push": [
-        35.0,
-        35.0
-       ],
-       "pop": [
-        38.0,
-        38.0
-       ],
-       "block": [
-        9.3,
-        9.3
-       ],
-       "dma_w": [
-        118.0,
-        118.0
-       ],
-       "dma_r": [
-        109.0,
-        109.0
-       ]
-      }
-     },
-     "nucleo-g474re": {
-      "push": 21.021,
-      "pop": 22.015,
-      "block": 3.38,
-      "dma_w": 92.508,
-      "dma_r": 82.008,
-      "range": {
-       "push": [
-        21.021,
-        21.021
-       ],
-       "pop": [
-        22.015,
-        22.015
-       ],
-       "block": [
-        3.02,
-        3.41
-       ],
-       "dma_w": [
-        92.508,
-        92.508
-       ],
-       "dma_r": [
-        82.008,
-        82.008
-       ]
-      }
-     },
-     "nucleo-h723zg": {
-      "push": 25.046,
-      "pop": 25.028,
-      "block": 2.88,
-      "dma_w": 66.5,
-      "dma_r": 66.5,
-      "range": {
-       "push": [
-        25.045,
-        25.046
-       ],
-       "pop": [
-        25.028,
-        25.029
-       ],
-       "block": [
-        2.88,
-        3.05
-       ],
-       "dma_w": [
-        66.5,
-        66.5
-       ],
-       "dma_r": [
-        66.5,
-        66.5
-       ]
-      }
-     },
-     "sam-d20-xpro": {
-      "push": 37.0,
-      "pop": 38.001,
-      "block": 9.3,
-      "dma_w": 121.0,
-      "dma_r": 111.5,
-      "range": {
-       "push": [
-        37.0,
-        37.0
-       ],
-       "pop": [
-        38.001,
-        39.0
-       ],
-       "block": [
-        9.29,
-        9.3
-       ],
-       "dma_w": [
-        121.0,
-        121.0
-       ],
-       "dma_r": [
-        111.5,
-        111.5
-       ]
-      }
-     },
-     "pico2": {
-      "push": 17.494,
-      "pop": 19.488,
-      "block": 2.54,
-      "dma_w": 66.5,
-      "dma_r": 60.5,
-      "range": {
-       "push": [
-        17.494,
-        17.494
-       ],
-       "pop": [
-        19.487,
-        19.492
-       ],
-       "block": [
-        2.54,
-        2.54
-       ],
-       "dma_w": [
-        66.5,
-        66.5
-       ],
-       "dma_r": [
-        60.5,
-        60.5
-       ]
-      }
-     }
-    },
-    "size": {},
-    "contract": {
-     "verdict": "pass",
-     "trials": 106838
-    }
-   },
+   "two_cores_form": null,
    "version2_only": false,
    "not_available": null,
    "no_interrupt_checks": null,
@@ -13637,10 +13454,6 @@ in the repository gives this table as tools: the same rows in the same order, an
     "MPSC reserve/commit": {
      "verdict": "pass",
      "trials": 517739
-    },
-    "CrossCore": {
-     "verdict": "pass",
-     "trials": 106838
     }
    },
    "zero_copy": true,
@@ -13945,18 +13758,8 @@ in the repository gives this table as tools: the same rows in the same order, an
     "two_cores": {
      "value": "another configuration",
      "config": "Topology::CrossCore<Topology::SPSC<>>",
-     "form": "pxq Topology::CrossCore (C++)",
-     "where": "README.md:55, :126-133",
-     "tested": "the ISR stress test's two-core modes on the Pico 2, the wrap check and GenMC (two threads)",
-     "result": {
-      "runs": 13,
-      "errors": 0,
-      "runs_with_errors": 0,
-      "did_not_finish": 0,
-      "board": "Raspberry Pi Pico 2 H",
-      "records": "records/stress/2026-12-03-two-core/",
-      "note": "N7"
-     }
+     "row": "pxq Topology::CrossCore (C++)",
+     "where": "README.md:55, :126-133"
     },
     "several": {
      "value": "another configuration",
@@ -13991,6 +13794,12 @@ in the repository gives this table as tools: the same rows in the same order, an
      "what": "Topology::CrossCore<Topology::MPSC<...>>: several producers on one core and a consumer on the other (OneCoreLock), or producers on both cores with a lock that excludes the other core",
      "kind": "another configuration",
      "where": "README.md:165-173",
+     "tested": "none"
+    },
+    {
+     "what": "Topology::CrossCore<Topology::SPMC<...>> with every consumer on one core (OneCoreLock), and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores and a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
+     "kind": "another configuration",
+     "where": "README.md:358-360, :525-534",
      "tested": "none"
     },
     {
@@ -14177,6 +13986,298 @@ in the repository gives this table as tools: the same rows in the same order, an
       "block": [
        2.52,
        2.52
+      ],
+      "dma_w": [
+       66.5,
+       66.5
+      ],
+      "dma_r": [
+       60.5,
+       60.5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "pxq Topology::CrossCore",
+   "record_name": "pxq Topology::CrossCore (C++)",
+   "lang": "C++",
+   "stress_tested_commits": null,
+   "stress_tested_version": null,
+   "contract_tested_version": null,
+   "size_tested_version": null,
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "genmc": null,
+   "mp": null,
+   "two_cores_form": null,
+   "version2_only": true,
+   "not_available": null,
+   "no_interrupt_checks": null,
+   "contract": {
+    "SPSC": {
+     "verdict": "pass",
+     "trials": 106838
+    }
+   },
+   "zero_copy": true,
+   "two_cores_documented": true,
+   "two_cores_docs": null,
+   "two_cores_where": "README.md:55, :126-133",
+   "boards_only": null,
+   "boards_only_why": null,
+   "no_concurrency_claim": false,
+   "concurrency_claim_where": null,
+   "unsafe_by_own_docs": false,
+   "single_context": false,
+   "notes": [
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    }
+   ],
+   "findings": [],
+   "tools": "tools-v1.2",
+   "size": {},
+   "speed": {},
+   "stress": {},
+   "smp": {
+    "pico2": {
+     "runs": 13,
+     "errors": 0,
+     "runs_with_errors": 0
+    }
+   },
+   "capabilities": {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:55, :126-133",
+     "tested": "the ISR stress test's two-core modes on the Pico 2, the wrap check and GenMC (two threads)",
+     "result": {
+      "runs": 13,
+      "errors": 0,
+      "runs_with_errors": 0,
+      "did_not_finish": 0,
+      "board": "Raspberry Pi Pico 2 H",
+      "records": "records/stress/2026-12-03-two-core/",
+      "note": "N7"
+     }
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "Topology::MPSC, SPMC or MPMC inside it",
+     "where": "README.md:165-173, :358-360, :525-534"
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:157, :288",
+     "text": "template parameter T, one that can be constant-initialised (trivial, or a constexpr default constructor)"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:57, :175-196",
+     "text": "get_contiguous_push_area / get_contiguous_pop_area",
+     "tested": "the benchmark's zero-copy (DMA) scenarios, timed",
+     "timed": true
+    }
+   },
+   "also_offers": [],
+   "library": "pxq",
+   "speed2": {
+    "nrf5340dk": {
+     "push": 17.019,
+     "pop": 21.019,
+     "block": 3.06,
+     "dma_w": 84.5,
+     "dma_r": 71.0,
+     "range": {
+      "push": [
+       17.019,
+       17.019
+      ],
+      "pop": [
+       21.019,
+       21.019
+      ],
+      "block": [
+       3.04,
+       3.06
+      ],
+      "dma_w": [
+       84.5,
+       84.5
+      ],
+      "dma_r": [
+       71.0,
+       71.0
+      ]
+     }
+    },
+    "nucleo-g0b1re": {
+     "push": 35.0,
+     "pop": 38.0,
+     "block": 9.3,
+     "dma_w": 118.0,
+     "dma_r": 109.0,
+     "range": {
+      "push": [
+       35.0,
+       35.0
+      ],
+      "pop": [
+       38.0,
+       38.0
+      ],
+      "block": [
+       9.3,
+       9.3
+      ],
+      "dma_w": [
+       118.0,
+       118.0
+      ],
+      "dma_r": [
+       109.0,
+       109.0
+      ]
+     }
+    },
+    "nucleo-g474re": {
+     "push": 21.021,
+     "pop": 22.015,
+     "block": 3.38,
+     "dma_w": 92.508,
+     "dma_r": 82.008,
+     "range": {
+      "push": [
+       21.021,
+       21.021
+      ],
+      "pop": [
+       22.015,
+       22.015
+      ],
+      "block": [
+       3.02,
+       3.41
+      ],
+      "dma_w": [
+       92.508,
+       92.508
+      ],
+      "dma_r": [
+       82.008,
+       82.008
+      ]
+     }
+    },
+    "nucleo-h723zg": {
+     "push": 25.046,
+     "pop": 25.028,
+     "block": 2.88,
+     "dma_w": 66.5,
+     "dma_r": 66.5,
+     "range": {
+      "push": [
+       25.045,
+       25.046
+      ],
+      "pop": [
+       25.028,
+       25.029
+      ],
+      "block": [
+       2.88,
+       3.05
+      ],
+      "dma_w": [
+       66.5,
+       66.5
+      ],
+      "dma_r": [
+       66.5,
+       66.5
+      ]
+     }
+    },
+    "sam-d20-xpro": {
+     "push": 37.0,
+     "pop": 38.001,
+     "block": 9.3,
+     "dma_w": 121.0,
+     "dma_r": 111.5,
+     "range": {
+      "push": [
+       37.0,
+       37.0
+      ],
+      "pop": [
+       38.001,
+       39.0
+      ],
+      "block": [
+       9.29,
+       9.3
+      ],
+      "dma_w": [
+       121.0,
+       121.0
+      ],
+      "dma_r": [
+       111.5,
+       111.5
+      ]
+     }
+    },
+    "pico2": {
+     "push": 17.494,
+     "pop": 19.488,
+     "block": 2.54,
+     "dma_w": 66.5,
+     "dma_r": 60.5,
+     "range": {
+      "push": [
+       17.494,
+       17.494
+      ],
+      "pop": [
+       19.487,
+       19.492
+      ],
+      "block": [
+       2.54,
+       2.54
       ],
       "dma_w": [
        66.5,
@@ -14438,17 +14539,8 @@ in the repository gives this table as tools: the same rows in the same order, an
     "two_cores": {
      "value": "another configuration",
      "config": "Topology::CrossCore<Topology::SPSC<>>",
-     "where": "README.md:55, :126-133",
-     "tested": "the ISR stress test's two-core modes on the Pico 2, the wrap check and GenMC (two threads)",
-     "result": {
-      "runs": 13,
-      "errors": 0,
-      "runs_with_errors": 0,
-      "did_not_finish": 0,
-      "board": "Raspberry Pi Pico 2 H",
-      "records": "records/stress/2026-12-03-two-core/",
-      "note": "N7"
-     }
+     "row": "pxq Topology::CrossCore (C++)",
+     "where": "README.md:55, :126-133"
     },
     "several": {
      "value": "another configuration",
@@ -14483,6 +14575,12 @@ in the repository gives this table as tools: the same rows in the same order, an
      "what": "Topology::CrossCore<Topology::MPSC<...>>: several producers on one core and a consumer on the other (OneCoreLock), or producers on both cores with a lock that excludes the other core",
      "kind": "another configuration",
      "where": "README.md:165-173",
+     "tested": "none"
+    },
+    {
+     "what": "Topology::CrossCore<Topology::SPMC<...>> with every consumer on one core (OneCoreLock), and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores and a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
+     "kind": "another configuration",
+     "where": "README.md:358-360, :525-534",
      "tested": "none"
     },
     {
@@ -20767,31 +20865,50 @@ in the repository gives this table as tools: the same rows in the same order, an
     return "another configuration (" + r.config + ")" + (r.row ? ", a row of its own" : r.modes ? ", in the producer/consumer modes" :
       r.form ? ", timed as a configuration of its own: choose two cores above" : "");
   }
+  // The two-cores cell reads like a count (the owner, 2026-12-08): the value first, one short line on what it is of,
+  // the rest (records, quotes, long readings) in the cell's own closed "more"; those also stand on the library page.
+  function runsText(x) { return x.errors ? num(x.errors) + " in " + x.runs_with_errors + " of " + x.runs + " runs" : "0 in " + x.runs + " runs"; }
+
+  // a configuration's short name: no template arguments, no namespace (Topology::CrossCore<Topology::SPSC<>> -> CrossCore)
+  function shortConf(c) { return c.replace(/<.*$/, "").replace(/^.*::/, ""); }
+  // the records of a documented configuration's two-core result (capabilities two_cores "result"), in its "more"
+  function recordsLine(res) {
+    var rl = el("div", null, "sub"), ra = el("a", res.records);
+    ra.href = REPO + "/" + res.records; rl.appendChild(document.createTextNode("the stress test's records: "));
+    rl.appendChild(ra); if (res.note) rl.appendChild(document.createTextNode(" [" + res.note + "]"));
+    return rl;
+  }
+  function moreIn(td, items) {
+    if (!items.length) return td;
+    var det = el("details", null, "libmore"); det.appendChild(el("summary", "more"));
+    items.forEach(function (d) { det.appendChild(typeof d === "string" ? el("div", d, "sub") : d); });
+    td.appendChild(det); return td;
+  }
   function twoCoresCell(l, sm) {
-    var r = (l.capabilities || {}).two_cores || {}, tc, res = r.result;
-    if (r.value === "another configuration") {
-      tc = el("td", otherConf(r) + (res ? ": " + (res.errors ? num(res.errors) + " errors in " + res.runs_with_errors + " of " +
-        res.runs + " runs" : "0 errors in " + res.runs + " runs") : (r.row ? "" : ", not measured")), "mute");
-      if (res) {
-        var rl = el("div", null, "sub"), ra = el("a", res.records);
-        ra.href = REPO + "/" + res.records; rl.appendChild(document.createTextNode((r.form ? "the stress test's" : "speed not measured;") + " records: "));
-        rl.appendChild(ra); if (res.note) rl.appendChild(document.createTextNode(" [" + res.note + "]")); tc.appendChild(rl);
+    var r = (l.capabilities || {}).two_cores || {}, tc, more = [];
+    var observed = sm && l.two_cores_docs ? "observed: " + runsText(sm) : null;
+    if (r.value === "another configuration") {   // a count stands on the row it was measured on, never here
+      if (r.row) {   // a row of its own: a pointer, no number
+        tc = el("td", "see " + shortConf(r.config), "mute");
+        if (observed) tc.appendChild(el("div", "this one, " + observed, "sub"));
+      } else {   // another configuration, not measured: this configuration's own observation first
+        tc = el("td", observed || r.config + ": not measured", "mute");
+        if (observed) tc.appendChild(el("div", r.config + ": not measured", "sub"));
       }
-      if (r.quote) tc.appendChild(el("div", "its documentation: " + r.quote, "sub"));
-      if (sm && l.two_cores_docs) tc.appendChild(el("div", "this configuration, observed: " + (sm.errors ? num(sm.errors) +
-        " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs" : "0 errors in " + sm.runs + " runs"), "sub"));
-      return tc;
+      if (r.quote) more.push("its documentation: " + r.quote);
+      return moreIn(tc, more);
     }
     if (!sm) return el("td", "–", "mute");
     if (l.two_cores_docs) {   // built on atomics, two cores not stated or restricted: observed, no verdict
-      tc = el("td", "observed: " + (sm.errors ? num(sm.errors) + " errors in " + sm.runs_with_errors + " of " + sm.runs + " runs"
-        : "0 errors in " + sm.runs + " runs"), "mute");
-      tc.appendChild(el("div", l.two_cores_docs === "restricted" ? "its documentation: one core" :
-        r.text || "two cores not in its documentation", "sub"));
-      return tc;
+      tc = el("td", observed, "mute");
+      var txt = l.two_cores_docs === "restricted" ? "its documentation: one core" : r.text || "not in its documentation";
+      if (txt.length > 40 && txt.indexOf(": ") > 0) { more.push(txt); txt = txt.slice(0, txt.indexOf(": ")); }
+      tc.appendChild(el("div", txt, "sub"));
+      return moreIn(tc, more);
     }
-    return el("td", r.value === "no" ? "no: its documentation names one core" : "not stated in its documentation", "mute");
+    return el("td", r.value === "no" ? "its documentation: one core" : "not in its documentation", "mute");
   }
+
   // Not a form of the library: its documentation gives it only with the application's own lock around the calls.
   function appLock(r) { return "no; its documentation: only with the application's own lock (" + r.config + ", " + r.where + ")"; }
   // What else a configuration's library offers, not measured (also_offers): the line under its name.
@@ -21010,7 +21127,8 @@ in the repository gives this table as tools: the same rows in the same order, an
         " only: " + l.boards_only_why, "tag"));
       if (l.unsafe_by_own_docs) name.appendChild(el("div", "not ISR-safe in this configuration by its own documentation", "tag"));
       if (l.no_concurrency_claim) name.appendChild(el("div", "its documentation makes no statement on concurrency: results observed", "tag"));
-      if (l.single_context) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
+      // each fact once per row (the owner, 2026-12-08): no tag for what the name says already
+      if (l.single_context && !/single-context/.test(l.name)) name.appendChild(el("div", "single-context variant (no ISR safety claimed)", "tag"));
       if (formOf(l)) name.appendChild(el("div", "two cores: its form " + l.two_cores_form.config +
         ", a configuration of its own; the speeds shown are that form's", "tag"));
       if (l.not_available && l.not_available[st.board]) name.appendChild(el("div", l.not_available[st.board], "tag"));
@@ -21025,7 +21143,9 @@ in the repository gives this table as tools: the same rows in the same order, an
       var ao = alsoOffers(l);
       if (ao) fold.push(el("div", ao, "sub"));
       if (l.mp) {
-        var mpl = el("div", "also " + l.mp.modes.join(", ") + ": " + l.mp.via +
+        // the modes once: no "MPSC, SPMC, MPMC:" label when the line's text names them itself
+        var mpl = el("div", "also " + (l.mp.modes.every(function (m) { return l.mp.via.indexOf(m) >= 0; }) ? "" :
+          l.mp.modes.join(", ") + ": ") + l.mp.via +
           (l.mp.cores < 2 ? "; one core" : "; also two cores") +
           (mpMode() ? (r.nomode ? "; not available on this board's core" : "; speeds shown are for " + mpMode() +
                        (l.mp.other_code ? "" : " (the same code as SPSC)"))
@@ -21078,6 +21198,8 @@ in the repository gives this table as tools: the same rows in the same order, an
       else if (!sm) tc = el("td", "–", "mute");
       else if (sm.errors) tc = el("td", num(sm.errors) + " in " + sm.runs_with_errors + " of " + sm.runs + " runs", "bad");
       else { tc = el("td"); tc.appendChild(el("strong", "0")); tc.appendChild(document.createTextNode(" in " + sm.runs + " runs")); }
+      var tres = ((l.capabilities || {}).two_cores || {}).result;
+      if (sm && l.two_cores_documented && tres && tres.records) moreIn(tc, [recordsLine(tres)]);
       if (sm && l.two_cores_documented && sm.not_counted) tc.appendChild(el("div", sm.not_counted +
         (sm.not_counted > 1 ? " runs" : " run") + " not counted: starved", "sub"));
       tc.classList.add("tc");   // wraps: a documentation quote under it can be long
@@ -21093,7 +21215,7 @@ in the repository gives this table as tools: the same rows in the same order, an
         cc.appendChild(el("div", num(ct.trials) + " trials", "sub"));
         var rc = mpMode() === "MPSC" && l.contract["MPSC reserve/commit"];
         if (rc) cc.appendChild(el("div", "reserve/commit: " + rc.verdict + ", " + num(rc.trials) + " trials", "sub"));
-      } else if (l.no_interrupt_checks) cc = el("td", "not applicable: its lock is not for an interrupt", "mute");
+      } else if (l.no_interrupt_checks) cc = el("td", "not applicable", "mute");   // the stress cell gives the reason
       else cc = el("td", l.single_context ? "not claimed" : "–", "mute");
       tr.appendChild(cc);
       tb.appendChild(tr);
