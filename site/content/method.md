@@ -417,6 +417,24 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-09-mp-modes"></span>**2026-12-09, Four producer and
+  consumer modes measured.** pxq's `Topology::CrossCore` with MPSC and with
+  SPMC inside it (`OneCoreLock`: the several producers, or consumers, on one
+  core), lwrb with a PRIMASK lock around every write and read, and FreeRTOS's
+  stream buffer with each send and receive in a critical section were
+  measured on 2026-12-08/09 as every other configuration: one image per
+  configuration at eight placements, two passes, on the six boards. They are
+  modes of their rows (the `Topology::CrossCore` row's MPSC and SPMC, lwrb's and
+  the stream buffer's MPSC, SPMC and MPMC), shown when a mode is chosen. Each
+  passed the host contract check in the modes it was checked in
+  (`Topology::CrossCore`'s MPSC and SPMC, lwrb's and the stream buffer's
+  MPMC); a mode not checked shows no verdict. For this series the boards'
+  option registers were read right after it instead of before: on all six
+  boards they were word for word what was read before the series of 2026-12-06,
+  with no write or power cycle in between. In a mode view the two-cores column
+  now says that no mode was measured on two cores and names what its count is
+  of (SPSC). Every other configuration's images are unchanged, byte for byte.
+  No other number changes.
 - <span id="log-2026-12-08-own-rows"></span>**2026-12-08, The tools version
   of our own rows.** A row of no library (our references, controls, mutants
   and the boards' hardware units) now shows the newest tools version that
