@@ -1,0 +1,92 @@
+{
+ "mp-2026-12-02": {
+  "rows": [
+   {
+    "label": "pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` [N7]",
+    "MPSC": [
+     "pxq RingBuffer_PackedState, Topology::MPSC",
+     "pxq RingBuffer_PackedState, Topology::MPMC"
+    ],
+    "SPMC": [
+     "pxq RingBuffer_PackedState, Topology::SPMC",
+     "pxq RingBuffer_PackedState, Topology::MPMC"
+    ]
+   },
+   {
+    "label": "pxq ⚠ `Topology::MPSC`, reserve/commit",
+    "MPSC": [
+     "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit"
+    ]
+   },
+   {
+    "label": "RIOT tsrb",
+    "MPSC": [
+     "RIOT tsrb"
+    ],
+    "SPMC": [
+     "RIOT tsrb"
+    ]
+   },
+   {
+    "label": "wizard97 RingBufCPP + PRIMASK macros",
+    "MPSC": [
+     "wizard97 + PRIMASK macros"
+    ],
+    "SPMC": [
+     "wizard97 + PRIMASK macros"
+    ]
+   },
+   {
+    "label": "DNedic lockfree `mpmc::Queue` (not on the Cortex-M0+ boards: it cannot be built there; GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, [GenMC](verify/genmc/README.md))",
+    "MPSC": [
+     "DNedic lockfree mpmc::Queue"
+    ],
+    "SPMC": [
+     "DNedic lockfree mpmc::Queue"
+    ]
+   },
+   {
+    "label": "heapless `mpmc::Queue` (Rust) [N9]",
+    "MPSC": [
+     "heapless mpmc::Queue (Rust)"
+    ],
+    "SPMC": [
+     "heapless mpmc::Queue (Rust)"
+    ]
+   }
+  ],
+  "control": "control: an SPSC library used with two producers / consumers"
+ },
+ "mp-2026-12-09": {
+  "rows": [
+   {
+    "label": "lwrb + PRIMASK lock",
+    "MPSC": [
+     "lwrb + PRIMASK lock (C)"
+    ],
+    "SPMC": [
+     "lwrb + PRIMASK lock (C)"
+    ]
+   },
+   {
+    "label": "FreeRTOS stream buffer in critical sections",
+    "MPSC": [
+     "FreeRTOS stream buffer in critical sections (C)"
+    ],
+    "SPMC": [
+     "FreeRTOS stream buffer in critical sections (C)"
+    ]
+   },
+   {
+    "label": "pxq ⚠ `Topology::CrossCore`, `OneCoreLock`, two cores (Pico 2 only)",
+    "MPSC": [
+     "pxq Topology::CrossCore MPSC, OneCoreLock (C++)"
+    ],
+    "SPMC": [
+     "pxq Topology::CrossCore SPMC, OneCoreLock (C++)"
+    ]
+   }
+  ],
+  "control": "control: an SPSC library used with two producers / consumers"
+ }
+}
