@@ -1,15 +1,16 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
 # drops or changes, and why. Previous tree: release-10. The rows about held libraries' paths are on lab. New in
 # release-11, not listed (new paths are not): the stress tests' unit summaries (records/campaign/2026-12-09/,
-# mp-2026-12-09/, mp-2026-12-02/), site/stress_summaries.py, site/mp_table.py, site/data/mp-table.json,
+# mp-2026-12-09/, mp-2026-12-09-seq/, mp-2026-12-02/), site/stress_summaries.py, site/mp_table.py, site/data/mp-table.json,
 # site/test_mp_table.py.
 # path	dropped|changed	reason
-RELEASE	changed	the release's own file: the site line; nine libraries at their tools-v1.4.1 ledger commits (lwrb, nrf5-sdk at a page commit after it)
+RELEASE	changed	the release's own file: the site line; nine libraries at tools-v1.4.1, at their ledger commits (freertos-kernel and nrf5-sdk at a page commit after theirs)
 RESULTS.md	changed	the two-interrupt tables generated from the test's unit summaries (site/mp_table.py; the table of 2026-12-01/02 reads as before), the table and paragraph of 2026-12-09, the order check named; the ISR campaigns: the night of 2026-12-09
 libs/etl/crc/etl-crc/ledger.tsv	changed	the library rolled to tools-v1.4.1: its records rebuilt identical, a ledger line each (records/campaign summaries added in its files)
 libs/etl/pools/etl-pool/ledger.tsv	changed	the library rolled to tools-v1.4.1: its records rebuilt identical, a ledger line each (records/campaign summaries added in its files)
 libs/etl/rb/etl/ledger.tsv	changed	the library rolled to tools-v1.4.1: its records rebuilt identical, a ledger line each (records/campaign summaries added in its files)
 libs/freertos-kernel/rb/freertos-kernel/ledger.tsv	changed	the library rolled to tools-v1.4.1: its records rebuilt identical, a ledger line each (records/campaign summaries added in its files)
+libs/freertos-kernel/rb/freertos-kernel/page/meta.json	changed	mp.two_interrupt_test MPSC and SPMC: the FreeRTOS stream buffer's lock form in the two-interrupt test (2026-12-09)
 libs/heapless/pools/heapless-pool/ledger.tsv	changed	the library rolled to tools-v1.4.1: its records rebuilt identical, a ledger line each (records/campaign summaries added in its files)
 libs/heapless/rb/heapless/ledger.tsv	changed	the library rolled to tools-v1.4.1: its records rebuilt identical, a ledger line each (records/campaign summaries added in its files)
 libs/lockfree-dnedic/rb/lockfree-dnedic/ledger.tsv	changed	the library rolled to tools-v1.4.1: its records rebuilt identical, a ledger line each (records/campaign summaries added in its files)
@@ -39,6 +40,7 @@ records/ledger/libs/riot/pools/riot-memarray.tsv	changed	the release's copy of l
 records/ledger/libs/riot/rb/riot.tsv	changed	the release's copy of libs/riot/rb/riot/ledger.tsv: the library rolled to tools-v1.4.1
 records/ledger/libs/riot/timers/riot-ztimer.tsv	changed	the release's copy of libs/riot/timers/riot-ztimer/ledger.tsv: the library rolled to tools-v1.4.1
 records/ledger/libs/wizard97-ringbuf/rb/wizard97-ringbuf.tsv	changed	the release's copy of libs/wizard97-ringbuf/rb/wizard97-ringbuf/ledger.tsv: the library rolled to tools-v1.4.1
+site/build.py	changed	the comparison table's stress column: an open "more" wraps
 site/compare.js	changed	the stress tests' unit summaries: each count on the row and mode it was measured on, the summary in the cell's more; no pointer to the results page in the MPSC and SPMC views
 site/content/method.md	changed	change-log entries log-2026-12-09-spmc-order-check and log-2026-12-09-stress-night
 site/content/results-crc.md	changed	the tools column of ETL's rows: tools v1.4.1 (the library rolled)
