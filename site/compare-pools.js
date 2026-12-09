@@ -18,6 +18,16 @@
 // against it.
 (function () {
   "use strict";
+  // the source line as short items in the page's fold "Where these numbers come from": at each sentence and before
+  // "small numbers" (site/compare.js srcItems, mcp-server/vlquery.py split_source)
+  function setSrc(s) {
+    var ul = document.getElementById("cmp-src"), p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), i, t, li;
+    ul.textContent = "";
+    for (i = 0; i < p.length; i += 2) {
+      t = p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : "");
+      if (t) { li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    }
+  }
   var D = JSON.parse(document.getElementById("poolsdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var SCENS = ["pair", "pair_full", "fill_drain_lifo", "fill_drain_fifo", "mixed", "empty"];
@@ -213,7 +223,7 @@
     if (!D.published) {
       $("cmp-count").textContent = NOT_PUBLISHED;
       $("cmp-note").textContent = "";
-      $("cmp-src").textContent = "";
+      setSrc("");
       return;
     }
     var v = shown(), rs = v.rows, base = baselineOf();
@@ -316,11 +326,11 @@
       st.scen + ": " + sc.text + ".", st.scen === "empty" ? "No block is freed in this scenario." : "",
       st.cache === "off" && bd.note_cache_off ? bd.note_cache_off : ""]
       .filter(function (x) { return x; }).join(" ");
-    $("cmp-src").textContent = bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). Records: " +
+    setSrc(bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). Records: " +
       D.source.records + ", series at commit " + D.source.commits.join(", ") + (bd.measure ? ", measure " + bd.measure : "") +
       ", toolchain " + D.source.toolchain_image.join(", ") +
       ". Each number is the mean of the scenario's calls, the first included, in cycles less the counter-read overhead, " +
-      "as min–max over the eight placements, first pass; init is one call.";
+      "as min–max over the eight placements, first pass; init is one call.");
   }
 
   function syncControls() {

@@ -895,13 +895,20 @@ def _source_tail(D, b, t):
     return t
 
 
-def source_items(D, st):
-    """The source line as the page lists it in its fold "Where these numbers come from": short items, at each sentence
-    and before "small numbers" (compare.js srcItems)."""
-    p, out = re.split(r"(\. (?=[A-Z])|; (?=small numbers))", source_text(D, st)), []
+def split_source(s):
+    """A source line as a page lists it in its fold "Where these numbers come from": short items, at each sentence and
+    before "small numbers" (compare.js srcItems; setSrc on the other kinds' pages); no empty item."""
+    p, out = re.split(r"(\. (?=[A-Z])|; (?=small numbers))", s), []
     for i in range(0, len(p), 2):
-        out.append(p[i] + (p[i + 1].rstrip(" ") if i + 1 < len(p) else ""))
+        t = p[i] + (p[i + 1].rstrip(" ") if i + 1 < len(p) else "")
+        if t:
+            out.append(t)
     return out
+
+
+def source_items(D, st):
+    """The ring buffers' source line as the page lists it (compare.js srcItems)."""
+    return split_source(source_text(D, st))
 
 
 # --- The capability matrix (capabilities.html, site/capability_pages.py) ------------------------------------------

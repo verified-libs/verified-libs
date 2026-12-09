@@ -8,6 +8,16 @@
 // mcp-server/protobufquery.py is a port of this script, tested against it.
 (function () {
   "use strict";
+  // the source line as short items in the page's fold "Where these numbers come from": at each sentence and before
+  // "small numbers" (site/compare.js srcItems, mcp-server/vlquery.py split_source)
+  function setSrc(s) {
+    var ul = document.getElementById("cmp-src"), p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), i, t, li;
+    ul.textContent = "";
+    for (i = 0; i < p.length; i += 2) {
+      t = p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : "");
+      if (t) { li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    }
+  }
   var D = JSON.parse(document.getElementById("protobufdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var KEYS = ["board", "msg", "cache", "lang"];
@@ -207,9 +217,9 @@
                 "told apart from the row above by this series" :
                 "in the order of the configuration list; this is not a ranking") + "." : "The series has no records yet.";
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
-    $("cmp-src").textContent = b ? "Rows from the records under records/protobuf (commit " + b.commits.join(", ") +
+    setSrc(b ? "Rows from the records under records/protobuf (commit " + b.commits.join(", ") +
       (b.measure ? ", measure " + b.measure : "") +
-      ", toolchain image " + b.toolchain_image + ")." : "";
+      ", toolchain image " + b.toolchain_image + ")." : "");
   }
   KEYS.forEach(function (k) {
     $("pb-" + k).addEventListener("change", function () {

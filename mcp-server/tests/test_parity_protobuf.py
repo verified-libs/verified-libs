@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 import protobufquery as pq   # noqa: E402
+import vlquery   # noqa: E402  (split_source: the source line as the page lists it)
 
 COMPARE_JS = os.path.join(ROOT, "site", "compare-protobuf.js")
 HARNESS = os.path.join(HERE, "page_harness.js")
@@ -76,8 +77,9 @@ class Parity(unittest.TestCase):
             self.assertEqual(v["written"], p["written"], fr)
             self.assertEqual(v["header"], p["header"], fr)
             self.assertEqual(v["rows"], joined(p), fr)
-            for k in ("count", "note", "note_more", "src"):
+            for k in ("count", "note", "note_more"):
                 self.assertEqual(v[k], p[k], (fr, k))
+            self.assertEqual("".join(vlquery.split_source(v["src"])), p["src"], (fr, "src"))   # a list of items on the page
 
     @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
     def test_committed_data(self):

@@ -13,6 +13,16 @@
 // this script, tested against it.
 (function () {
   "use strict";
+  // the source line as short items in the page's fold "Where these numbers come from": at each sentence and before
+  // "small numbers" (site/compare.js srcItems, mcp-server/vlquery.py split_source)
+  function setSrc(s) {
+    var ul = document.getElementById("cmp-src"), p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), i, t, li;
+    ul.textContent = "";
+    for (i = 0; i < p.length; i += 2) {
+      t = p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : "");
+      if (t) { li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    }
+  }
   var D = JSON.parse(document.getElementById("timersdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var ALL = "*";
@@ -394,8 +404,8 @@
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     $("tm-wnote").textContent = groups && s.board !== ALL ? "" :
       "The score needs the view “bytes and cycles per call” and one board.";
-    $("cmp-src").textContent = cost ? bytesSrc(shown).slice(1) + cyclesSrc(shown) :
-      "Rows from the records under records/timers-isr (" + D.series + ")." + bytesSrc(shown);
+    setSrc(cost ? bytesSrc(shown).slice(1) + cyclesSrc(shown) :
+      "Rows from the records under records/timers-isr (" + D.series + ")." + bytesSrc(shown));
   }
   KEYS.concat(COST_KEYS).forEach(function (k) {
     $("tm-" + k).addEventListener("change", function () {

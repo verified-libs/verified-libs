@@ -33,6 +33,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "site"))
 import timersquery as tq   # noqa: E402
+import vlquery   # noqa: E402  (split_source: the source line as the page lists it)
 
 COMPARE_JS = os.path.join(ROOT, "site", "compare-timers.js")
 HARNESS = os.path.join(HERE, "page_harness.js")
@@ -138,7 +139,7 @@ class Parity(unittest.TestCase):
                 self.assertEqual(js["rows"], py["rows"])
                 self.assertEqual(js["count"], py["count"])
                 self.assertEqual(js["note"], py["note"])
-                self.assertEqual(js["src"], py["src"])
+                self.assertEqual(js["src"], "".join(vlquery.split_source(py["src"])))   # a list of items on the page
                 self.assertEqual(js["note_more"], py["note_more"])
                 # the first render from the address hides what a change would: the configuration choice unless
                 # every board, the operation unless its view

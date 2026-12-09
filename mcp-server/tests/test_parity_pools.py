@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 import poolsquery as pq   # noqa: E402
+import vlquery   # noqa: E402  (split_source: the source line as the page lists it)
 
 COMPARE_JS = os.path.join(ROOT, "site", "compare-pools.js")
 # A claims file for the synthetic data (the columns of kinds/pools/claims.tsv): one row with a source, one
@@ -143,8 +144,10 @@ class _Parity:
         stats = {"shown": set(), "marked": 0, "chosen": 0, "above": 0, "scored": 0, "claims": 0}
         for frag, page in zip(frags, self.page):
             port = port_view(self.P, frag)
-            for key in ("written", "header", "seps", "count", "note", "src"):
+            for key in ("written", "header", "seps", "count", "note"):
                 self.assertEqual(port[key], page[key], f"{key} differs for {frag}")
+            # the source line: a list of short items on the page (its fold "Where these numbers come from")
+            self.assertEqual("".join(vlquery.split_source(port["src"])), page["src"], f"src differs for {frag}")
             self.assertEqual([r[0][0] for r in port["rows"]], [r[0][0] for r in page["rows"]], f"row order differs for {frag}")
             self.assertEqual(port["rows"], page["rows"], f"a cell differs for {frag}")
             stats["shown"].update(r[0][0] for r in port["rows"])

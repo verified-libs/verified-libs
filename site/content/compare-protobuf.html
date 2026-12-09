@@ -41,31 +41,45 @@ score.</p>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
-<p id="cmp-src" class="mute"></p>
-<p class="mute">Colours of the checks: <span class="v-ok">passed</span> passed within its documentation;
-<span class="v-bad">FAIL</span> a failure within its documentation; <span class="v-note">observed</span> outside its
-documentation: something to know, not a failure; a check without a class has no colour. The text says the same. Numbers and scores are never coloured.</p>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="colours"><summary><strong>Colours of the checks</strong></summary>
+<ul>
+<li><span class="v-ok">passed</span>: passed within its documentation. <span class="v-bad">FAIL</span>: a failure
+within its documentation. <span class="v-note">observed</span>: outside its documentation, something to know, not a
+failure. A check without a class has no colour.</li>
+<li>The text says the same. Numbers and scores are never coloured.</li>
+</ul>
+</details>
 <details id="columns"><summary><strong>What the columns mean</strong></summary>
-<p><strong>Licence.</strong> The library's own licence. Where a library's generated code is under its licence too, the
-row says so.</p>
-<p><strong>Flash, static RAM.</strong> The bytes a configuration adds to the board's image at <code>-O2</code> (C,
-C++) or opt-level 2 (Rust), soft float, against a null image whose codec does nothing: the library, its generated
-code, our adapter, and what it pulls in from the Rust core or the toolchain's libraries. Static RAM is the message
-structures and the library's own statics. The parts are on the <a href="results-protobuf.html">results page</a>.</p>
-<p><strong>Stack, encode / decode.</strong> In bytes, for the message chosen.</p>
-<p><strong>Our reference</strong> is a plain C codec timed in the same images: a row for scale, with no score.</p>
+<ul>
+<li><strong>Licence</strong>: the library's own. Where its generated code is under its licence too, the row says
+so.</li>
+<li><strong>Flash, static RAM</strong>: the bytes a configuration adds to the board's image at <code>-O2</code> (C, C++)
+or opt-level 2 (Rust), soft float, against a null image whose codec does nothing: the library, its generated code,
+our adapter, and what it pulls in from the Rust core or the toolchain's libraries.</li>
+<li>Static RAM is the message structures and the library's own statics. The parts are on the
+<a href="results-protobuf.html">results page</a>.</li>
+<li><strong>Stack, encode / decode</strong>: in bytes, for the message chosen.</li>
+<li><strong>Our reference</strong>: a plain C codec timed in the same images, a row for scale, with no score.</li>
+</ul>
 </details>
 <details id="score"><summary><strong>How the score is computed</strong></summary>
-<p>With a weight above 0, each row gets a score from 0 to 100, as on the other comparison pages: for each weighted
-value, the smallest value among the rows shown divided by the row's own, then the mean weighted by your weights, times
-100, shown to one decimal. There are five weights. <strong>Flash</strong> and <strong>RAM</strong>: the flash and
-static RAM bytes. <strong>Stack</strong>: the plain mean of the encode's and the decode's values (each the smallest
-among the rows over the row's own). <strong>Encode</strong> and <strong>decode</strong>: their cycles for the message
-and cache chosen. The cycles are ranges, so the score is a range too: the smallest value is the smallest lower end
-among the rows shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact. The
-rows are ordered by the highest end of the score, ties in list order, and a score whose range overlaps the one above it
-is marked "overlaps above": this series does not tell the two apart. Our reference has no score, is never the smallest
-value a score is taken against, and stays last.</p>
-<p>What the score does not say: the checks, the licence, the language, which messages and features a library claims,
-or how its API looks. Those are for you to judge, with the filters and the records.</p>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>Five weights. <strong>Flash</strong> and <strong>RAM</strong>: the flash and static RAM bytes.
+<strong>Stack</strong>: the plain mean of the encode's and the decode's values. <strong>Encode</strong> and
+<strong>decode</strong>: their cycles for the message and cache chosen.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+above is marked "overlaps above": this series does not tell the two apart.</li>
+<li>Our reference has no score, is never the value a score is taken against, and stays last.</li>
+<li>Not in the score: the checks, the licence, the language, which messages and features a library claims, the
+API.</li>
+</ul>
 </details>
+</div>

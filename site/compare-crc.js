@@ -13,6 +13,16 @@
 // mcp-server/crcquery.py is a port of this script, tested against it.
 (function () {
   "use strict";
+  // the source line as short items in the page's fold "Where these numbers come from": at each sentence and before
+  // "small numbers" (site/compare.js srcItems, mcp-server/vlquery.py split_source)
+  function setSrc(s) {
+    var ul = document.getElementById("cmp-src"), p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), i, t, li;
+    ul.textContent = "";
+    for (i = 0; i < p.length; i += 2) {
+      t = p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : "");
+      if (t) { li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    }
+  }
   var D = JSON.parse(document.getElementById("crcdata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var LENS = ["4", "16", "64", "256", "1024"];
@@ -267,12 +277,12 @@
       unitShown && bd.note_hw_unit ? bd.note_hw_unit : "",
       hasUnit ? "" : "No CRC unit of the " + bd.name + " was measured for " + st.crc + ": the table holds libraries only."]
       .filter(function (x) { return x; }).join(" ");
-    $("cmp-src").textContent = bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). " +
+    setSrc(bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). " +
       (bd.method_text ? bd.method_text + " " : "") + "Records: " +
       D.source.records + ", series at commit " + D.source.commits.join(", ") + (bd.measure ? ", measure " + bd.measure : "") +
       ", toolchain " + D.source.toolchain_image.join(", ") +
       ". Each number is the mean of the scenario's 256 calls, the first included, as min–max over the eight placements, first pass; " +
-      "per byte from the means at 256 and 1024 bytes, at the chosen start.";
+      "per byte from the means at 256 and 1024 bytes, at the chosen start.");
   }
 
   function syncControls() {
