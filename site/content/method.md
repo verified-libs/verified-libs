@@ -417,6 +417,15 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-09-phone"></span>**2026-12-09, The comparison page on a phone.** Under
+  a library's name the ring buffers' comparison page now shows its version and tools version
+  ("v3.4.0 · tools v1.2", the owner's library marked in words on that line) and at most one short
+  line that tells the row from another of its library; the commit, the documentation's readings,
+  file and line, and the other notes are in the row's "more". The group headings are short, the line
+  under the table gives the counts, and the texts below the table are short items in closed folds,
+  with links to this page's sections. The list of where the numbers come from names both stored
+  runs of the one-core contract check (2026-12-06 and 2026-12-09); before, it named the first only.
+  No number changes.
 - <span id="log-2026-12-09-results-per-configuration"></span>**2026-12-09, A result
   only on the configuration it was measured on; rows supported, not tested.** On the ring
   buffers' comparison page a result now stands only on the configuration that produced it. In a

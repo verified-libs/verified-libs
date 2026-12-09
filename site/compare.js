@@ -418,12 +418,13 @@
     rs.forEach(function (r) {
       var l = r.lib, tr = el("tr");
       if (prev !== r.state) {
-        var sep = el("tr", null, "sep"), td = el("td", r.state === "errors" ? "Errors in the ISR stress test, on this or another board (listed after the rows above, whatever the order)"
+        // a group's heading is short and stays in the visible width when the table scrolls (the owner, 2026-12-09);
+        // what the groups mean is in the fold "How to read this page"
+        tb.appendChild(sepRow(r.state === "errors" ? "Errors in the ISR stress test, on this or another board"
           : r.state === "clean" ? "0 errors in the ISR stress test, on every board tested"
-          : r.state === "twoirq" ? mpMode() + " in the two-interrupt stress test (two interrupts as the producers or the consumers): its results are on the results page"
-          : r.state === "elsewhere" ? mpMode() + ": no ISR stress result of its own; the cell names the configuration of the row that was tested"
-          : r.state === "observed" ? "Documentation without a statement on concurrency: the ISR stress results are observed, no verdict" : "Not in the ISR stress campaign shown here");
-        td.colSpan = COLS.length + 1; sep.appendChild(td); tb.appendChild(sep);
+          : r.state === "twoirq" ? mpMode() + ": in the two-interrupt stress test (results page)"
+          : r.state === "elsewhere" ? mpMode() + ": no stress result of its own"
+          : r.state === "observed" ? "No statement on concurrency: results observed, no verdict" : "Not in the ISR stress campaign shown here"));
       }
       prev = r.state;
       var name = el("td"), a = el("a", l.name);
@@ -529,9 +530,7 @@
     // Supported, not tested: after the measured rows, in a group of their own; no number, no verdict, no colour
     var sup = supportedRows(rs);
     if (sup.length) {
-      var ss = el("tr", null, "sep"), sd = el("td", "Supported, not tested: each library's documentation offers this choice; " +
-        "not measured here, so no numbers");
-      sd.colSpan = COLS.length + 1; ss.appendChild(sd); tb.appendChild(ss);
+      tb.appendChild(sepRow("Supported, not tested: no numbers"));
       sup.forEach(function (x) {
         var l = x.lib, tr = el("tr"), name = el("td"), a = el("a", l.name);
         a.href = l.url; name.appendChild(a);
@@ -583,6 +582,13 @@
     srcItems(src).forEach(function (t) { ul.appendChild(el("li", t)); });
   }
 
+  // a group's heading row: its text in a block that keeps to the visible width while the table scrolls sideways
+  function sepRow(text) {
+    var tr = el("tr", null, "sep"), td = el("td"), d = el("div", text);
+    d.setAttribute("style", "position:sticky;left:6px;max-width:calc(100vw - 48px);white-space:normal");
+    td.colSpan = COLS.length + 1; td.appendChild(d); tr.appendChild(td);
+    return tr;
+  }
   // the stored runs of the one-core contract check (libs.json contract.runs; one run before 2026-12-09)
   function contractRuns() {
     var rr = D.contract.runs || [D.contract];

@@ -38,12 +38,11 @@ SORT_KEYS = ["name", "score", "license", "lang", "push", "pop", "block", "dma", 
 GROUP = {"clean": 0, "twoirq": 1, "elsewhere": 2, "untested": 3, "observed": 4, "errors": 5}
 GROUP_TEXT = {
     "clean": "0 errors in the ISR stress test, on every board tested",
-    "twoirq": "{mode} in the two-interrupt stress test (two interrupts as the producers or the consumers): its results are on "
-              "the results page",
-    "elsewhere": "{mode}: no ISR stress result of its own; the cell names the configuration of the row that was tested",
+    "twoirq": "{mode}: in the two-interrupt stress test (results page)",
+    "elsewhere": "{mode}: no stress result of its own",
     "untested": "Not in the ISR stress campaign shown here",
-    "observed": "Documentation without a statement on concurrency: the ISR stress results are observed, no verdict",
-    "errors": "Errors in the ISR stress test, on this or another board (listed after the rows above, whatever the order)",
+    "observed": "No statement on concurrency: results observed, no verdict",
+    "errors": "Errors in the ISR stress test, on this or another board",
 }
 COLS = [("name", "Library"), ("license", "License"), ("lang", "Lang."), ("push", "1 byte push"), ("pop", "1 byte pop"),
         ("block", "64-byte block, cycles/byte"), ("dma", "Zero-copy write / read, cycles"), ("size", "Code / RAM, bytes"),
@@ -385,7 +384,7 @@ def supported_rows(D, st, shown):
     return sorted(out, key=functools.cmp_to_key(lambda a, b: locale_compare(a["lib"]["name"], b["lib"]["name"])))
 
 
-SUPPORTED_TEXT = "Supported, not tested: each library's documentation offers this choice; not measured here, so no numbers"
+SUPPORTED_TEXT = "Supported, not tested: no numbers"
 
 
 def supported_cells(D, st, x):
