@@ -1,0 +1,50 @@
+{
+ "schema": "stress-unit-summary/1",
+ "test": "two interrupts (MPSC/SPMC)",
+ "unit": "lwrb",
+ "board": "SAM D20 Xplained Pro",
+ "measured": "2026-12-09",
+ "tools": "tools-v1.4",
+ "campaigns": [
+  "mp-campaign-20261209T125347Z"
+ ],
+ "build_flags": [
+  "-DCOVERAGE=1"
+ ],
+ "order_check": [
+  "MPSC: each producer's values in its 7-bit sequence, exact; SPMC: each consumer's next value 1 to 127 ahead of its last, mod 256 (without SEQ_CHECK)"
+ ],
+ "valid_run_rule": "a record, the control caught (errors or lost + duplicated values), no library starved",
+ "rebuilt": "each record's images were rebuilt and compared on 2026-12-09, tools-v1.4 (1398 records, every one the same flash bytes and addresses)",
+ "records": "the runs' records are not in this release",
+ "modes": {
+  "mpsc": {
+   "runs": 14,
+   "with_record": 14,
+   "valid": 14,
+   "control_caught": 14,
+   "library": {
+    "runs": 14,
+    "runs_with_errors": 0,
+    "errors": 0,
+    "lost_dup": 0,
+    "starved": 0,
+    "documented_mode": true
+   }
+  },
+  "spmc": {
+   "runs": 13,
+   "with_record": 13,
+   "valid": 13,
+   "control_caught": 13,
+   "library": {
+    "runs": 13,
+    "runs_with_errors": 0,
+    "errors": 0,
+    "lost_dup": 0,
+    "starved": 0,
+    "documented_mode": true
+   }
+  }
+ }
+}
