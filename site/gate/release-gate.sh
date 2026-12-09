@@ -22,7 +22,8 @@
 # already), word-grep (publish.sh's grep of the embargoed words and held names, no allow rows), lists (site/gate/
 # lists.py: the old pre-flight's 1b, no rule list weakened since --lists-base REV, default bbfebf3, unless
 # lab/held/lists-reviewed.tsv has it), repeat (the tools tag's message holds test_ground.sh's pass line: the repeat by
-# the ledger from a public clone; no build), generated-same (site/gate/generated_same.py: no committed file differs from
+# the ledger from a public clone; no build), ground (site/gate/ground_sample.py: the tree's own lab/tools/ground.py, run
+# on the tree itself, finds a ground for one record of every series a reader rebuilds), generated-same (site/gate/generated_same.py: no committed file differs from
 # what join-pages, contract and generators make of the tree; the release makes them with site/gate/regenerate.sh).
 # A step whose input is missing fails.
 # --only STEP,STEP: run only those steps (site/gate/test-release-gate.sh, the gate's own test).
@@ -188,6 +189,7 @@ echo "release gate of $TREE ($(date -u +%FT%TZ))"
 step release-file release_file
 step lists lists
 step repeat repeat_case
+step ground python3 -I site/gate/ground_sample.py "$TREE"
 if [ $LEDGERS = 1 ]; then step ledgers ledgers; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
 if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
 else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi
