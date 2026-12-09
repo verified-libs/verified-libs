@@ -75,6 +75,10 @@ and [`kinds/crc/bench/crcrecords.py`](../kinds/crc/bench/crcrecords.py)):
   (`board-options/1`) holds `board`, `chip`, `time`, `probe_rs` (the
   probe-rs version) and `regions`: per register or register block its
   `name`, `address`, `source` (the manual's section) and `words`.
+- `option_registers_note`, only in a record whose option registers were
+  read after its series rather than before it: says so, with the reading's
+  time and the record's last run's. The four configurations measured in the
+  night of 2026-12-08/09 have it (the owner's ruling, 2026-12-09).
 - A record whose runs have no option registers is of the old version,
   written as before; a record whose runs have them is of the new one; a
   record of runs with and without them is not made.
