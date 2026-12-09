@@ -1,19 +1,38 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-4 (the public tree since 2026-12-08). The rows about held
+# drops or changes, and why. Previous tree: release-5 (the public tree since 2026-12-09). The rows about held
 # libraries' paths are on lab. path<TAB>dropped|changed<TAB>reason
-RELEASE	changed	the release's own file: the tools line (tools-v1.3.3), the site line, and the lines of etl, freertos-kernel, embassy and pxq-ringbuffer-cortex (their page commits)
-site/compare.js	changed	each fact once per row on the ring buffers' comparison page; the two-cores cell reads like a count, a count stands on the row it was measured on (the owner, 2026-12-08)
-site/gate/public-tree-changes.tsv	changed	this list, made against release-4
-libs/etl/rb/etl/page/meta.json	changed	each fact once per row: queue_mpmc_mutex's producer/consumer line names its lock without the reason the stress cell gives
-libs/etl/rb/etl/page/capabilities.json	changed	each fact once per row: queue_lockable's offer of the user's lock without restating the row's own lock
-libs/freertos-kernel/rb/freertos-kernel/page/capabilities.json	changed	each fact once per row: the two-cores quote without the serialization the fold gives
-libs/embassy/rb/embassy/page/capabilities.json	changed	each fact once per row: the two-cores text without ThreadModeRawMutex, which the fold names
-lab/tools/model/release.sh	changed	tools-v1.3.3: a library is released at its branch tip when the commits after its last ledger commit change only its units' page/ files
-lab/tools/model/tag.sh	changed	tools-v1.3.3: test_ground.sh must be among a tag's tests (the gate's repeat step reads its line from the tag)
-lab/tools/model/test_release.sh	changed	tools-v1.3.3: the page-only case
-site/gen_libdata.py	changed	a configuration documented for two cores with its runs in a campaign of its own carries that count on its own row (pxq Topology::CrossCore); a result on another configuration is refused; zero-copy read from version 2's records too
-mcp-server/vlquery.py	changed	the MCP server's port of compare.js follows it: each fact once per row, the two-cores cell
-site/content/kinds.md	changed	made again at the release: one ring-buffer configuration more (pxq Topology::CrossCore, a row of its own)
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/meta.json	changed	pxq Topology::CrossCore a row of its own, documented for two cores; PackedState without its two-core form
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/capabilities.json	changed	the CrossCore row's readings; PackedState and None point to it; also offers names the two-core SPMC and MPMC forms (README.md:358-360, :525-534)
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/contract-as.json	changed	the contract run's pxq Topology::CrossCore is the CrossCore row's one-core verdict
+RELEASE	changed	the release's own file: the tools line (tools-v1.3.5), the site line, and the lines of lwrb, freertos-kernel and pxq-ringbuffer-cortex (their ledger commits over the records of 2026-12-08/09)
+RESULTS.md	changed	the concurrency table names the modes timed on 2026-12-08/09 (lwrb a row of its own); the one-core contract section and its counts with the second stored run; the method-version-3 lists name the four new configurations; the tools column as release-5 already showed it
+firmware/nrf5340-rb-bench/Makefile	changed	the build lines of the four configurations measured on 2026-12-08/09 (the libraries' fragments)
+firmware/nrf5340-rb-bench/configs.txt	changed	the four configurations measured on 2026-12-08/09 (the libraries' fragments)
+firmware/nrf5340-rb-bench/slots.txt	changed	the slots of the four new configurations' images (the libraries' fragments); every other image unchanged
+firmware/nrf5340-rb-bench/onerecords.py	changed	tools-v1.3.5: a record whose option registers were read after its series says so (option_registers_note; the owner's ruling, 2026-12-09)
+lab/tools/model/refscan-allow.tsv	changed	tools-v1.3.5: the stored second contract run, kept on lab like the first
+lab/tools/model/roll.sh	changed	tools-v1.3.4: a failed ledger commit stops the roll
+verify/contract/summary.py	changed	tools-v1.3.5: contract.json from a list of stored runs, each configuration from exactly one
+records/README.md	changed	tools-v1.3.5: the field option_registers_note
+libs/freertos-kernel/rb/freertos-kernel/ledger.tsv	changed	the ledger lines of its new configuration's records (tools-v1.2)
+libs/freertos-kernel/rb/freertos-kernel/unit.tsv	changed	the unit names its new configuration, the stream buffer in critical sections
+libs/freertos-kernel/rb/freertos-kernel/page/meta.json	changed	the stream buffer row's MPSC, SPMC and MPMC modes, timed with every send and receive in a critical section
+libs/freertos-kernel/rb/freertos-kernel/page/capabilities.json	changed	the several reading carries the modes
+libs/lwrb/rb/lwrb/ledger.tsv	changed	the ledger lines of its new configuration's records (tools-v1.2)
+libs/lwrb/rb/lwrb/unit.tsv	changed	the unit names its new configuration, lwrb + PRIMASK lock
+libs/lwrb/rb/lwrb/page/meta.json	changed	lwrb's MPSC, SPMC and MPMC modes, timed with a PRIMASK lock around every write and read
+libs/lwrb/rb/lwrb/page/capabilities.json	changed	the several reading carries the modes
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/ledger.tsv	changed	the ledger lines of its two new configurations' records (tools-v1.2)
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/unit.tsv	changed	the unit names its two new configurations, Topology::CrossCore MPSC and SPMC with OneCoreLock
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/meta.json	changed	the Topology::CrossCore row's MPSC and SPMC modes, two cores as documented
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/capabilities.json	changed	CrossCore's several reading carries the modes; also offers keeps what stays unmeasured (MPSC with producers on both cores, MPMC, each with a cross-core lock)
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/page/contract-as.json	changed	the second contract run's two CrossCore forms are the CrossCore row's MPSC and SPMC verdicts
+records/ledger/libs/freertos-kernel/rb/freertos-kernel.tsv	changed	the library's ledger as the release copies it
+records/ledger/libs/lwrb/rb/lwrb.tsv	changed	the library's ledger as the release copies it
+records/ledger/libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex.tsv	changed	the library's ledger as the release copies it
+site/data/contract.json	changed	made at the release from both stored runs: the first run's file, byte for byte, plus the four configurations of the second and its "runs" list
+site/compare.js	changed	in a producer/consumer view the two-cores cell says the mode is not measured on two cores and names what the row's count is of (the reviewer, 2026-12-09); no application's-lock line where the mode line says it
+mcp-server/vlquery.py	changed	the MCP server's port of compare.js follows it
+site/test_compare_once.py	changed	the producer/consumer views' two-cores lines checked; the pointer as the page writes it
+site/results_tables.py	changed	a configuration that is a mode of a row is no row of the speed table, by its name as on the comparison page
+site/content/method.md	changed	change log: log-2026-12-09-mp-modes
+site/gate/release-gate.sh	changed	the contract step reads the list of stored runs; --contract-same-as with later runs (site/gate/contract_same.py)
+site/LAYOUT-site.md	changed	notes: the stored runs, the held-branch list
+site/gate/public-tree-changes.tsv	changed	this list, made against release-5
