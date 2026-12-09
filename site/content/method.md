@@ -417,6 +417,43 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-09-spmc-order-check"></span>**2026-12-09, The one-core SPMC order check: its
+  limit, and an exact check.** In the two-interrupt stress test's SPMC mode each consumer checks
+  that its next value is 1 to 127 ahead of its last, modulo 256; after the run every value must
+  have been taken exactly as often as it was put (lost and duplicated values), a count that is
+  exact. The order check has two limits. A value 129 to 255 places behind the consumer's last
+  passes, so a reorder that large is not seen when every value is still taken once; a queue of at
+  most 128 values cannot reorder so far while it works, only a defect could. And a legal gap of
+  128 values or more (the other consumer takes that many while this one waits, the main loop
+  refilling the queue) is reported as an error. In the results shown, of 2026-12-01/02 and
+  2026-12-09, every SPMC count is 0 errors and 0 lost or duplicated values: no false error is
+  in them, and a reorder of 129 places or more would not have been seen. Tools v1.4.1 add an
+  exact check (`SEQ_CHECK`): each consumer rebuilds every value's full sequence number from the
+  producer's count and requires it to increase and to lie within the queue's capacity of that
+  count; any forward gap is legal. It holds on one core, with the main loop as the producer and a
+  queue of fewer than 255 values. No result shown uses it yet; one-core campaigns from now on run
+  with it.
+- <span id="log-2026-12-09-stress-night"></span>**2026-12-09, Stress tests of lock forms and new
+  configurations; summaries instead of records.** On the night of 2026-12-09, with tools v1.4, the
+  ISR stress test ran ETL `queue_lockable` with a PRIMASK lock and the lock forms of lwrb (a
+  PRIMASK lock around every write and read) and of the FreeRTOS stream buffer (every send and
+  receive inside a critical section) on all six boards: 13 runs per board each in the single, block
+  and sweep modes (these forms lock each call and have no zero-copy path), all valid, 0 errors;
+  and Nordic `nrf_ringbuf` on the nRF5340: 13 runs in the same modes, all valid, 0 errors,
+  observed. The two-interrupt stress test ran lwrb with its
+  PRIMASK lock on all six boards and pxq's `Topology::CrossCore` with `OneCoreLock` on the Pico
+  2's two cores: 0 errors, the control caught in 556 of 558 runs. The comparison page shows each
+  count on the configuration and in the mode it was measured on: ETL's and Nordic's on their rows,
+  the lock forms' in the MPSC and SPMC views of lwrb and the FreeRTOS stream buffer (the
+  configurations those views show), CrossCore's in the two-cores column of those views. In the
+  MPSC and SPMC views the rows in the two-interrupt test now show their own count on the board
+  shown, where before they pointed to the results page; the results page's table of 2026-12-01/02
+  is now made from the same counts and reads as before. The runs' records of these campaigns are
+  not in this release: each library's counts per board and mode are in the test's summaries
+  (`records/campaign/2026-12-09/`, `records/campaign/mp-2026-12-09/`,
+  `records/campaign/mp-2026-12-02/`), and each says so. A count in a mode outside a library's
+  documented use (two cores, for a library not made for them) is in its summary, marked so, and
+  on no row.
 - <span id="log-2026-12-09-phone"></span>**2026-12-09, The comparison page on a phone.** Under
   a library's name the ring buffers' comparison page now shows its version and tools version
   ("v3.4.0 · tools v1.2", the owner's library marked in words on that line) and at most one short

@@ -333,7 +333,7 @@ configuration: the contract-check column of the
 </details>
 
 <details id="isr-stress-campaigns" markdown="1">
-<summary><strong>ISR stress campaigns</strong>: no errors in any real library in any valid run, seven campaigns from 2026-11-11 to 2026-12-02</summary>
+<summary><strong>ISR stress campaigns</strong>: no errors in any real library in any valid run, eight campaigns from 2026-11-11 to 2026-12-09</summary>
 
 Every campaign so far: **no errors in any real library in any valid run**.
 The errors are where they are expected: the variants their own projects do
@@ -346,7 +346,9 @@ documentation makes no statement either, had 0 errors and is observed.)
 
 Since 2026-11-15 the test runs each library from its own image after its
 own reset, with the run's parameters set at run time. The comparison page
-shows the campaign of 2026-12-01/02, the first below; its records are in
+shows the campaign of 2026-12-01/02, the second below, and for the
+configurations first tested on 2026-12-09 that night, the first below; the
+records of 2026-12-01/02 are in
 [`records/stress/2026-12-02/`](records/stress/2026-12-02/) and
 [`records/campaign/2026-12-02/`](records/campaign/2026-12-02/). The records
 directly in `records/stress/` and `records/campaign/` are those of the
@@ -357,6 +359,24 @@ after that used the method before, at earlier commits.
 pxq ⚠ is pinned at v1.7.0 since 2026-11-29. The campaign of 2026-12-01/02
 tested 1.7.0, in the ISR and the two-interrupt stress test; in the
 campaigns before it pxq was v1.5.0 (`eec68a93`).
+
+### Lock forms and configurations new to the test (2026-12-09)
+ETL `queue_lockable` + PRIMASK lock, and the lock forms of lwrb (a PRIMASK
+lock around every write and read) and of the FreeRTOS stream buffer (every
+send and receive inside a critical section), on all six boards, each from
+its own image, one pass of the rotation: 13 runs per board in the single,
+block and sweep modes, all valid, **0 errors**, the control caught in every
+run. They have no result in the zero-copy modes: each call is locked, and
+a zero-copy transfer spans two calls (acquire, then commit), so these
+forms have no zero-copy path and those runs went without them. Nordic
+`nrf_ringbuf` on the nRF5340: 13 runs in the single, block and sweep
+modes, all valid, 0 errors, observed (its documentation makes no
+statement on concurrency). The comparison page shows ETL's and Nordic's counts on their
+rows, and the two lock forms' in the MPSC and SPMC views of lwrb and the
+FreeRTOS stream buffer, the configurations those views show. The runs'
+records are not in this release: the counts per library, board and mode
+are in the test's summaries
+([records/campaign/2026-12-09](records/campaign/2026-12-09/)).
 
 ### Campaign at the updated pins (night 2026-12-01/02)
 Every library at the pins of
@@ -543,7 +563,13 @@ with overwrite, blocking calls, element types and zero-copy too: the
 Stress with several producers or consumers on one core
 ([`rb-mp-stress`](firmware/rb-mp-stress/)): two interrupts at different
 priorities, where B preempts A, are the two producers (MPSC) or the two
-consumers (SPMC), and the main loop is the other side. On 2026-12-01/02
+consumers (SPMC), and the main loop is the other side. Each consumer
+checks the order of the values it takes: in MPSC each producer's values in
+their own sequence, exactly; in SPMC each next value 1 to 127 ahead of the
+last, which does not see a reorder of more than 128 places
+([change log](site/content/method.md#log-2026-12-09-spmc-order-check)).
+After the run every value must have been taken exactly as often as it was
+put. On 2026-12-01/02
 on all six boards (the campaign at the updated pins, five hours per
 board), up to 1 million values per library and run, four interrupt rates;
 at the two slowest every run aims the interrupts at the push and pop and
@@ -559,6 +585,7 @@ it, 13 hours per board with half the slow-rate runs aimed, had 750 valid
 runs of 850 and no errors either
 ([report](reports/2026-11-18-mp-campaign-coverage.md)).
 
+<!-- table:mp 2026-12-01/02 -->
 | Library, mode | MPSC | SPMC |
 |---|---|---|
 | pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` [N7] | **0** errors | **0** errors |
@@ -568,6 +595,7 @@ runs of 850 and no errors either
 | DNedic lockfree `mpmc::Queue` (not on the Cortex-M0+ boards: it cannot be built there; GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, [GenMC](verify/genmc/README.md)) | **0** errors | **0** errors |
 | heapless `mpmc::Queue` (Rust) [N9] | **0** errors | **0** errors |
 | control: an SPSC library used with two producers / consumers | caught in 464 of 466 runs | |
+<!-- /table:mp -->
 
 The control was caught in every run with aimed interrupts (224 of 224) and
 in 240 of 242 with random ones at the two faster rates; the two where it
@@ -578,6 +606,23 @@ with other seeds. In the campaign of 2026-11-17/18 it was caught in 210 of 210
 aimed runs and 540 of 640 random ones; the 100 where it was not caught
 all had random interrupts at the slower rates, which is why those rates
 are aimed now.
+
+On 2026-12-09 the same test ran on all six boards with lwrb in its lock
+form (a PRIMASK lock around every write and read), and on the Pico 2
+with pxq's `Topology::CrossCore` with `OneCoreLock` (its two producers,
+or two consumers, on one core, the other side on the other core). A run
+is valid by the same rule, with the same order check. The runs' records
+are not in this release:
+the counts per library, board and mode are in the test's summaries
+([records/campaign/mp-2026-12-09](records/campaign/mp-2026-12-09/)).
+
+<!-- table:mp 2026-12-09 -->
+| Library, mode | MPSC | SPMC |
+|---|---|---|
+| lwrb + PRIMASK lock | **0** errors | **0** errors |
+| pxq ⚠ `Topology::CrossCore`, `OneCoreLock`, two cores (Pico 2 only) | **0** errors | **0** errors |
+| control: an SPSC library used with two producers / consumers | caught in 556 of 558 runs | |
+<!-- /table:mp -->
 
 Each library is tested only in the modes it documents. ETL
 `queue_mpmc_mutex` is not in this test: it locks with a spin lock

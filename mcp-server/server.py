@@ -498,6 +498,24 @@ def _result_notes(D, lib):
     return out
 
 
+SUMMARY_RECORDS = "the runs' records are not in this release"
+
+
+def _summary_count(D, x, test, also=None):
+    """A count from a stress test's unit summary (site/stress_summaries.py), as an answer gives it: the counts, the form
+    measured, the test, the summary's address and its line that the runs' records are not in this release; counts
+    outside a library's documented use are never on a row (the summary labels them)."""
+    o = {k: x[k] for k in ("runs", "errors", "runs_with_errors") if k in x}
+    if x.get("not_counted"):
+        o["not_counted_starved"] = x["not_counted"]
+    o.update({"form": x["form"], "test": test, "measured": x.get("measured"), "summary": _url(x["summary"], D),
+              "records": SUMMARY_RECORDS})
+    if also:
+        o["also_in_these_runs"] = [{"form": a["form"], "runs": a["runs"], "errors": a["errors"],
+                                    "runs_with_errors": a["runs_with_errors"]} for a in also]
+    return o
+
+
 def _row(D, st, r):
     lib = r["lib"]
     o = {"name": lib["name"], "version": lib.get("version"), "commit": lib["commit"], "url": lib["url"],
@@ -513,20 +531,33 @@ def _row(D, st, r):
     if lib.get("no_interrupt_checks"):
         o["isr_stress_this_board"] = dict(lib["no_interrupt_checks"], result="not applicable")
     elif q.mp_mode(st):   # a result stands only on the configuration it was measured on (the owner, 2026-12-09)
-        on = q.stress_on(lib, st, r["nomode"])
-        o["isr_stress_this_board"] = ({"result": "in the two-interrupt stress test; its results: " + SITE +
-                                       "/results.html#concurrency-modes-what-each-library-promises"}
-                                      if r["state"] == "twoirq" else {"result": q.tested_on(on) if on else "not tested"})
+        ms = None if r["nomode"] else ((lib["mp"].get("stress") or {}).get(st["board"]) or {}).get(q.mp_mode(st))
+        if ms:
+            o["isr_stress_this_board"] = _summary_count(D, ms, "two interrupts, " + q.mp_mode(st),
+                                                        ((lib["mp"].get("stress_also") or {}).get(st["board"]) or {}).get(q.mp_mode(st)))
+        else:
+            on = q.stress_on(lib, st, r["nomode"])
+            o["isr_stress_this_board"] = {"result": q.tested_on(on) if on else "not tested"}
+        li = (lib["mp"].get("lock_isr") or {}).get(st["board"])
+        if li:
+            o["lock_form_isr_stress_this_board"] = _summary_count(D, li, "main and an interrupt, SPSC")
     else:
         o["isr_stress_this_board"] = lib["stress"].get(st["board"])
         if o["isr_stress_this_board"] and lib.get("stress_tested_commits"):
             o["isr_stress_this_board"] = dict(o["isr_stress_this_board"], measured_on=q.stress_tested(lib)[len("measured on "):])
+        sp = (lib.get("stress_summaries") or {}).get(st["board"])
+        if o["isr_stress_this_board"] and sp:
+            o["isr_stress_this_board"] = dict(o["isr_stress_this_board"], summary=[_url(p, D) for p in sp],
+                                              records=SUMMARY_RECORDS)
     if (lib.get("not_available") or {}).get(st["board"]):
         o["not_available_on_this_board"] = lib["not_available"][st["board"]]
     if q.form_of(lib, st):
         o["numbers_of"] = lib["two_cores_form"]["config"] + " (this library's form for two cores, a configuration of its own)"
-    if q.mp_mode(st):   # no two-core count of ours is of a producer/consumer mode: the page's two lines, no number
-        o["two_cores_pico2"] = {"result": "; ".join(q.two_cores_mode_cell(lib, lib["smp"].get("pico2"), q.mp_mode(st))[:2])}
+    m2 = ((lib["mp"].get("stress_two_cores") or {}).get("pico2") or {}).get(q.mp_mode(st)) if q.mp_mode(st) else None
+    if m2:   # measured in this mode on two cores (pxq CrossCore with OneCoreLock)
+        o["two_cores_pico2"] = _summary_count(D, m2, "two interrupts, " + q.mp_mode(st) + ", two cores")
+    elif q.mp_mode(st):   # no two-core count of ours is of this producer/consumer mode: the page's two lines, no number
+        o["two_cores_pico2"] = {"result": "; ".join(q.two_cores_mode_cell(lib, lib["smp"].get("pico2"), q.mp_mode(st), "pico2")[:2])}
     else:
         o["two_cores_pico2"] = _two_cores(lib)
     g = q.genmc_res(lib, st)

@@ -179,10 +179,34 @@ class Answers(unittest.TestCase):
         out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg", "topology": "MPSC"})
         rows = {r["name"]: r for r in out["rows"]}
         self.assertEqual(rows["DNedic lockfree spsc::RingBuf"]["genmc"], "pass (63488)")
-        self.assertIn("two-interrupt", rows["RIOT tsrb"]["isr_stress_this_board"]["result"])
+        s = rows["RIOT tsrb"]["isr_stress_this_board"]   # the mode's own count, from the test's unit summary
+        self.assertEqual((s["test"], s["errors"]), ("two interrupts, MPSC", 0))
+        self.assertGreater(s["runs"], 0)
+        self.assertEqual(s["records"], "the runs' records are not in this release")
+        self.assertIn("records/campaign/mp-", s["summary"])
         out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg"})
         rows = {r["name"]: r for r in out["rows"]}
         self.assertEqual(rows["ETL queue_mpmc_mutex"]["genmc"], "tested on MPSC, SPMC")
+
+    def test_summary_counts(self):
+        """The stress tests' unit summaries (site/stress_summaries.py; the reviewer, 2026-12-09): each count on the row and
+        mode it was measured on, the summary named with its line that the runs' records are not in this release; a mode
+        outside a library's documented use is never on a row (ETL queue_lockable's two-core modes on the Pico 2)."""
+        out = self.tool("compare_ring_buffers", {"board": "pico2", "topology": "MPSC"})
+        rows = {r["name"]: r for r in out["rows"]}
+        li = rows["lwrb"]["lock_form_isr_stress_this_board"]
+        self.assertEqual((li["test"], li["form"], li["errors"]), ("main and an interrupt, SPSC", "lwrb + PRIMASK lock", 0))
+        tc = rows["pxq Topology::CrossCore"]["two_cores_pico2"]
+        self.assertEqual((tc["form"], tc["errors"]), ("MPSC, OneCoreLock", 0))
+        pxq = rows["pxq RingBuffer_PackedState"]["isr_stress_this_board"]
+        self.assertEqual(pxq["form"], "Topology::MPSC")
+        self.assertEqual(sorted(a["form"] for a in pxq["also_in_these_runs"]), ["Topology::MPMC", "Topology::MPSC, reserve/commit"])
+        out = self.tool("compare_ring_buffers", {"board": "pico2"})
+        rows = {r["name"]: r for r in out["rows"]}
+        etl = rows["ETL queue_lockable + PRIMASK lock"]
+        self.assertEqual(etl["isr_stress_this_board"]["records"], "the runs' records are not in this release")
+        self.assertNotIn("runs", etl["two_cores_pico2"])   # its two-core modes: outside its documented use, not shown
+        self.assertNotIn("lock_form_isr_stress_this_board", rows["lwrb"])   # the SPSC view is the unlocked configuration
 
     def test_supported_not_tested(self):
         """Two cores and MPMC keeps pxq as supported, not tested (the owner, 2026-12-09): no numbers."""

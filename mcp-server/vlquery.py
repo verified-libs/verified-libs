@@ -38,7 +38,7 @@ SORT_KEYS = ["name", "score", "license", "lang", "push", "pop", "block", "dma", 
 GROUP = {"clean": 0, "twoirq": 1, "elsewhere": 2, "untested": 3, "observed": 4, "errors": 5}
 GROUP_TEXT = {
     "clean": "0 errors in the ISR stress test, on every board tested",
-    "twoirq": "{mode}: in the two-interrupt stress test (results page)",
+    "twoirq": "{mode}: in the two-interrupt stress test",
     "elsewhere": "{mode}: no stress result of its own",
     "untested": "Not in the ISR stress campaign shown here",
     "observed": "No statement on concurrency: results observed, no verdict",
@@ -639,9 +639,39 @@ def two_cores_spsc(lib, sm):
     return "SPSC: " + ("its documentation: one core" if r.get("value") == "no" else "not in its documentation")
 
 
-def two_cores_mode_cell(lib, sm, mode):
-    """The two-cores cell in a producer/consumer view (the reviewer, 2026-12-09): no two-core count of ours is of that
-    mode; the sub line names what the row's count or reading is of (compare.js twoCoresModeCell)."""
+def summary_line(paths):
+    """A count's unit summary in the cell's "more" (compare.js summaryLine): the summary's path, and its line that the
+    runs' records are not in this release."""
+    out = ["the test's summary: "]
+    for i, p in enumerate(paths):
+        out += ([", "] if i else []) + [p]
+    return out + [" (the runs' records are not in this release)"]
+
+
+def count_cell(x):
+    """compare.js countCell: a count of a stress test, 0 in bold"""
+    return [_runs_text(x)] if x["errors"] else ["0", " in " + js_str(x["runs"]) + " runs"]
+
+
+def mode_stress_cell(lib, cnt, also=None):
+    """A mode's count in the two-interrupt test on this board (compare.js modeStressCell): the form whose speeds the
+    view shows; the row's other forms in that mode's runs and the summary in the cell's "more"."""
+    c = count_cell(cnt)
+    if cnt.get("not_counted"):
+        c.append(_runs(cnt["not_counted"]) + " not counted: starved")
+    if lib["mp"].get("other_code") or cnt["form"].endswith(" OneCoreLock"):
+        c.append(cnt["form"])
+    return c + ["more"] + ["also in these runs: " + x["form"] + ", " + _runs_text(x) for x in also or []] + \
+        summary_line([cnt["summary"]])
+
+
+def two_cores_mode_cell(lib, sm, mode, board):
+    """The two-cores cell in a producer/consumer view (the reviewer, 2026-12-09): a count of that mode on two cores where
+    the row was measured so (pxq CrossCore with OneCoreLock), else none; the sub line names what the row's count or
+    reading is of (compare.js twoCoresModeCell)."""
+    m2 = ((lib["mp"].get("stress_two_cores") or {}).get(board) or {}).get(mode)
+    if m2:
+        return mode_stress_cell(lib, m2)
     t = two_cores_spsc(lib, sm)
     c = [mode + ": not measured on two cores"] + ([t] if t else [])
     tres = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result")
@@ -719,6 +749,10 @@ def tags(D, st, r):
         fold.append("also " + ("" if all(m in mp["via"] for m in mp["modes"]) else ", ".join(mp["modes"]) + ": ") + mp["via"] +
                     ("; one core" if mp["cores"] < 2 else "; also two cores") +
                     ("; speeds shown are for SPSC, choose a mode above for its speeds" if not mode and mp.get("other_code") else ""))
+        li = (mp.get("lock_isr") or {}).get(st["board"]) if mode else None
+        if li:   # the lock form, the configuration this view shows, in the ISR test (compare.js)
+            fold.append("the lock form in the ISR test (SPSC): " + _runs_text(li))
+            fold += summary_line([li["summary"]])
     if fold:
         out += ["more"] + fold
     return out
@@ -776,9 +810,13 @@ def page_cells(D, st, r):
     sb, nic = lib["stress"].get(st["board"]), lib.get("no_interrupt_checks")
     if nic:
         c = ["not applicable", nic["why"] + " (" + nic["where"] + ")"]
-    elif mp_mode(st):   # the SPSC count is not this mode's: where the row was tested, no number
-        on = stress_on(lib, st, r["nomode"])
-        c = ["MP stress test: see results"] if r["state"] == "twoirq" else [tested_on(on) if on else "not tested"]
+    elif mp_mode(st):   # the SPSC count is not this mode's: the mode's own count where it was tested, else no number
+        ms = None if r["nomode"] else ((lib["mp"].get("stress") or {}).get(st["board"]) or {}).get(mp_mode(st))
+        if ms:
+            c = mode_stress_cell(lib, ms, ((lib["mp"].get("stress_also") or {}).get(st["board"]) or {}).get(mp_mode(st)))
+        else:
+            on = stress_on(lib, st, r["nomode"])
+            c = [tested_on(on) if on else "not tested"]
     elif not sb:
         c = ["not tested"]
     elif lib.get("no_concurrency_claim"):
@@ -794,10 +832,12 @@ def page_cells(D, st, r):
         c.append(stress_tested(lib))
     if not mp_mode(st) and sb and sb.get("not_counted"):
         c.append(_runs(sb["not_counted"]) + " not counted: starved by the interrupt load")
+    if not mp_mode(st) and not nic and sb and (lib.get("stress_summaries") or {}).get(st["board"]):
+        c += ["more"] + summary_line(lib["stress_summaries"][st["board"]])
     cells.append(c)
     sm = lib["smp"].get("pico2")
     if mp_mode(st):
-        c = two_cores_mode_cell(lib, sm, mp_mode(st))
+        c = two_cores_mode_cell(lib, sm, mp_mode(st), st["board"])
     elif not lib.get("two_cores_documented"):
         c = two_cores_cell(lib, sm)
     elif not sm:

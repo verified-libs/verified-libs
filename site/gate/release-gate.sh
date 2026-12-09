@@ -99,7 +99,7 @@ generators() {
     local g
     for g in "site/crc_data.py --write" "site/crc_tables.py --write site/content/results-crc.md" "site/pools_data.py --write" \
              "site/timers_data.py --write" "site/protobuf_data.py --write" "site/protobuf_data.py --page --write" \
-             "site/gen_libdata.py" "site/results_tables.py" "site/pools_tables.py --write site/content/results-pools.md" \
+             "site/gen_libdata.py" "site/results_tables.py" "site/mp_table.py" "site/pools_tables.py --write site/content/results-pools.md" \
              "site/timers_tables.py --write site/content/results-timers.md" "site/kinds_page.py --write"; do
         echo "== $g"; python3 -I $g || { echo "FAILED: $g"; return 1; }
     done

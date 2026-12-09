@@ -51,6 +51,36 @@
     items.forEach(function (d) { det.appendChild(typeof d === "string" ? el("div", d, "sub") : d); });
     td.appendChild(det); return td;
   }
+  // a count from a stress test's unit summary (site/stress_summaries.py): the summary in the cell's "more", with its
+  // line that the runs' records are not in this release
+  function summaryLine(paths) {
+    var d = el("div", null, "sub");
+    d.appendChild(document.createTextNode("the test's summary: "));
+    paths.forEach(function (p, i) {
+      if (i) d.appendChild(document.createTextNode(", "));
+      var a = el("a", p); a.href = REPO + "/" + p; d.appendChild(a);
+    });
+    d.appendChild(document.createTextNode(" (the runs' records are not in this release)"));
+    return d;
+  }
+  function countCell(x) {
+    if (x.errors) return el("td", runsText(x), "bad");
+    var td = el("td"); td.appendChild(el("strong", "0")); td.appendChild(document.createTextNode(" in " + x.runs + " runs"));
+    return td;
+  }
+  function notCounted(td, x, why) {
+    if (x.not_counted) td.appendChild(el("div", x.not_counted + (x.not_counted > 1 ? " runs" : " run") + " not counted: " + why, "sub"));
+    return td;
+  }
+  // a mode's count in the two-interrupt test, on this board: the form whose speeds the view shows; the row's other
+  // forms in that mode's runs (pxq: Topology::MPMC, the reserve/commit form) in the cell's "more"
+  function modeStressCell(l, cnt, also) {
+    var td = notCounted(countCell(cnt), cnt, "starved");
+    if (l.mp.other_code || cores2(cnt)) td.appendChild(el("div", cnt.form, "sub"));
+    return moreIn(td, (also || []).map(function (x) { return "also in these runs: " + x.form + ", " + runsText(x); })
+      .concat([summaryLine([cnt.summary])]));
+  }
+  function cores2(cnt) { return / OneCoreLock$/.test(cnt.form); }
   function twoCoresCell(l, sm) {
     var r = (l.capabilities || {}).two_cores || {}, tc, more = [];
     var observed = sm && l.two_cores_docs ? "observed: " + runsText(sm) : null;
@@ -89,6 +119,8 @@
     return "SPSC: " + (r.value === "no" ? "its documentation: one core" : "not in its documentation");
   }
   function twoCoresModeCell(l, sm) {
+    var m2 = ((l.mp.stress_two_cores || {})[st.board] || {})[mpMode()];
+    if (m2) return modeStressCell(l, m2);   // measured in this mode on two cores (pxq CrossCore with OneCoreLock)
     var tc = el("td", mpMode() + ": not measured on two cores", "mute"), t = twoCoresSpsc(l, sm);
     if (t) tc.appendChild(el("div", t, "sub"));
     var tres = ((l.capabilities || {}).two_cores || {}).result;
@@ -422,7 +454,7 @@
         // what the groups mean is in the fold "How to read this page"
         tb.appendChild(sepRow(r.state === "errors" ? "Errors in the ISR stress test, on this or another board"
           : r.state === "clean" ? "0 errors in the ISR stress test, on every board tested"
-          : r.state === "twoirq" ? mpMode() + ": in the two-interrupt stress test (results page)"
+          : r.state === "twoirq" ? mpMode() + ": in the two-interrupt stress test"
           : r.state === "elsewhere" ? mpMode() + ": no stress result of its own"
           : r.state === "observed" ? "No statement on concurrency: results observed, no verdict" : "Not in the ISR stress campaign shown here"));
       }
@@ -448,6 +480,12 @@
           l.mp.modes.join(", ") + ": ") + l.mp.via +
           (l.mp.cores < 2 ? "; one core" : "; also two cores") +
           (!mpMode() && l.mp.other_code ? "; speeds shown are for SPSC, choose a mode above for its speeds" : ""), "tag"));
+        var li = mpMode() && (l.mp.lock_isr || {})[st.board];
+        if (li) {   // the lock form, the configuration this view shows, in the ISR test (main and an interrupt, SPSC)
+          fold.push(el("div", "the lock form in the ISR test (SPSC): " + runsText({errors: li.errors,
+            runs_with_errors: li.runs_with_errors, runs: li.runs}), "sub"));
+          fold.push(summaryLine([li.summary]));
+        }
       }
       if (fold.length) {
         var det = el("details", null, "libmore");
@@ -478,11 +516,10 @@
       tr.appendChild(zc);
       var sb = l.stress[st.board], sc, nic = l.no_interrupt_checks;
       if (nic) { sc = el("td", "not applicable", "mute"); sc.appendChild(el("div", nic.why + " (" + nic.where + ")", "sub")); }
-      else if (mpMode()) {   // the SPSC count is not this mode's: where the row was tested, no number
-        if (r.state === "twoirq") {
-          sc = el("td", null, "mute"); var ra = el("a", "MP stress test: see results");
-          ra.href = "results.html#concurrency-modes-what-each-library-promises"; sc.appendChild(ra);
-        } else sc = el("td", stressOn(l, r.nomode).length ? testedOn(stressOn(l, r.nomode)) : "not tested", "mute");
+      else if (mpMode()) {   // the SPSC count is not this mode's: the mode's own count where it was tested, else no number
+        var ms = !r.nomode && ((l.mp.stress || {})[st.board] || {})[mpMode()];
+        if (ms) sc = modeStressCell(l, ms, ((l.mp.stress_also || {})[st.board] || {})[mpMode()]);
+        else sc = el("td", stressOn(l, r.nomode).length ? testedOn(stressOn(l, r.nomode)) : "not tested", "mute");
       }
       else if (!sb) sc = el("td", "not tested", "mute");
       else if (l.no_concurrency_claim) sc = el("td", "observed: " + (sb.errors ? num(sb.errors) + " errors in " +
@@ -495,6 +532,7 @@
       if (!mpMode() && !nic && sb && l.stress_tested_commits) sc.appendChild(el("div", stressTested(l), "sub"));
       if (!mpMode() && sb && sb.not_counted) sc.appendChild(el("div", sb.not_counted + (sb.not_counted > 1 ? " runs" : " run") +
         " not counted: starved by the interrupt load", "sub"));
+      if (!mpMode() && !nic && sb && (l.stress_summaries || {})[st.board]) moreIn(sc, [summaryLine(l.stress_summaries[st.board])]);
       sc.classList.add("r");
       tr.appendChild(sc);
       var sm = l.smp.pico2, tc;

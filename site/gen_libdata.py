@@ -77,6 +77,7 @@ import series_info   # noqa: E402
 import published   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
+import stress_summaries   # noqa: E402
 from summarize import CONTROL, analyse, join_parts                                # noqa: E402
 from summarize_all import BOARD_ORDER, board_of                      # noqa: E402
 sys.path.insert(0, HERE)
@@ -761,6 +762,25 @@ def main():
             out[-1]["smp"].setdefault(bid, {k: tc["result"][k] for k in ("runs", "errors", "runs_with_errors")})
         if two:
             out[-1]["speed2"] = {b: sp[n] for b, (sp, _) in two.items() if n in sp and (b in d["speed"] or not d["speed"])}
+    # the stress tests' unit summaries (site/stress_summaries.py): each count on the row and in the mode it was
+    # measured on; a board's ISR count from a summary where the campaigns' records give one too stops the run
+    by_rec = {x["record_name"]: x for x in out}
+    for rec, o in stress_summaries.for_rows(stress_summaries.load(ROOT), {b["name"]: b["id"] for b in boards}, meta,
+                                            {x["name"]: x["record_name"] for x in out}).items():
+        x = by_rec[rec]
+        for key in ("stress", "smp"):
+            for b, c in o.get(key, {}).items():
+                if b in x[key]:
+                    sys.exit(f"{rec}: {key} on {b} from both the campaigns' records and a summary")
+                x[key][b] = c
+            if o.get(key + "_summaries"):
+                x[key + "_summaries"] = o[key + "_summaries"]
+        for k_in, k_out in (("mp_stress", "stress"), ("mp_stress_two_cores", "stress_two_cores"), ("mp_also", "stress_also"),
+                            ("lock_isr", "lock_isr")):
+            if o.get(k_in):
+                if not x["mp"]:
+                    sys.exit(f"{rec}: {k_in} from a summary, and the row has no modes")
+                x["mp"][k_out] = o[k_in]
     out.sort(key=lambda x: x["name"].lower())
     for f in findings.values():
         if not f["configurations"]:
