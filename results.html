@@ -705,7 +705,7 @@ masking interrupts) cannot be judged by the plain C11 check; they are
 covered by the one-core contract check.</p>
 </details>
 <details id="one-core-contract-check">
-<summary><strong>One-core contract check</strong>: 41 configurations; of the 39 with a verdict 37 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: 41 configurations; of the 41 with a verdict 38 pass, 3 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 <p>2026-12-06 (commit <code>e075234</code>; the first run 2026-11-16, <code>7ed89e4</code>), and 2026-12-09 for the four producer/consumer
 modes measured on 2026-12-08/09 (commit <code>934fca3</code>): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
@@ -715,14 +715,14 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO, for single bytes, blocks and zero-copy calls alike
 (since 2026-12-06).
 Method: <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/contract/README.md">contract check</a>.</p>
-<p>41 configurations, 8,791,711 trials. Of the 39 given a verdict, <strong>37
-pass, 2 fail</strong>: the two that fail are the variants their own projects do
+<p>41 configurations, 8,791,711 trials. Of the 41 given a verdict, <strong>38
+pass, 3 fail</strong>: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino <code>RingBufferN</code> as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread <code>rt_ringbuffer</code> without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The 37 include pxq ⚠ in all four
+variants not called interrupt-safe). The 38 include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form <code>Topology::CrossCore</code>
 (checked again at 1.7.0 on 2026-12-06), ETL <code>queue_lockable</code> with an
 interrupt lock, the Rust libraries, and since 2026-12-09 <code>Topology::CrossCore</code>'s MPSC and
@@ -1135,54 +1135,6 @@ with the same images
 it, 13 hours per board with half the slow-rate runs aimed, had 750 valid
 runs of 850 and no errors either
 (<a href="report-2026-11-18-mp-campaign-coverage.html">report</a>).</p>
-<!-- table:mp mp-2026-12-02 -->
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Library, mode</th>
-<th>MPSC</th>
-<th>SPMC</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>pxq ⚠ <code>Topology::MPSC</code> / <code>SPMC</code> / <code>MPMC</code> [N7]</td>
-<td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors</td>
-</tr>
-<tr>
-<td>pxq ⚠ <code>Topology::MPSC</code>, reserve/commit</td>
-<td><strong>0</strong> errors</td>
-<td>–</td>
-</tr>
-<tr>
-<td>RIOT tsrb</td>
-<td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors</td>
-</tr>
-<tr>
-<td>wizard97 RingBufCPP + PRIMASK macros</td>
-<td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors</td>
-</tr>
-<tr>
-<td>DNedic lockfree <code>mpmc::Queue</code> (not on the Cortex-M0+ boards: it cannot be built there; GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: <strong>pass</strong>, <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/genmc/README.md">GenMC</a>)</td>
-<td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors</td>
-</tr>
-<tr>
-<td>heapless <code>mpmc::Queue</code> (Rust) [N9]</td>
-<td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors</td>
-</tr>
-<tr>
-<td>control: an SPSC library used with two producers / consumers</td>
-<td>caught in 464 of 466 runs</td>
-<td></td>
-</tr>
-</tbody>
-</table></div>
-<!-- /table:mp -->
 <p>The control was caught in every run with aimed interrupts (224 of 224) and
 in 240 of 242 with random ones at the two faster rates; the two where it
 was not caught (nRF5340, MPSC, the slower of those two rates, code in
@@ -1208,39 +1160,75 @@ order check, its limit. Run again the same evening under the exact check
 (tools v1.4.1), with lwrb's lock form beside it, it had legal steps of up
 to 237 values and 0 errors
 (<a href="https://github.com/verified-libs/verified-libs/blob/main/records/campaign/mp-2026-12-09-seq">records/campaign/mp-2026-12-09-seq</a>);
-the table leaves those 3 out of the FreeRTOS form's SPMC count and marks
-it. Runs in which a library
+the table below and the comparison page count that run. Runs in which a library
 starved at the fastest interrupt rate are not valid by the test's rule
 (the FreeRTOS form: 4 on the SAM D20, 2 on the nRF5340).</p>
-<!-- table:mp mp-2026-12-09 -->
+<p>Each configuration's results, the newest campaign per board and mode, added
+up over the boards (per board on the comparison page):</p>
+<!-- table:mp -->
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Library, mode</th>
+<th>Configuration</th>
 <th>MPSC</th>
 <th>SPMC</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>lwrb + PRIMASK lock</td>
+<td>DNedic lockfree mpmc::Queue</td>
 <td><strong>0</strong> errors</td>
 <td><strong>0</strong> errors</td>
 </tr>
 <tr>
 <td>FreeRTOS stream buffer in critical sections</td>
 <td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors (nRF5340 DK: see above)</td>
+<td><strong>0</strong> errors</td>
 </tr>
 <tr>
-<td>pxq ⚠ <code>Topology::CrossCore</code>, <code>OneCoreLock</code>, two cores (Pico 2 only)</td>
+<td>heapless mpmc::Queue</td>
 <td><strong>0</strong> errors</td>
 <td><strong>0</strong> errors</td>
 </tr>
 <tr>
-<td>control: an SPSC library used with two producers / consumers</td>
-<td>caught in 1020 of 1024 runs</td>
-<td></td>
+<td>lwrb + PRIMASK lock</td>
+<td><strong>0</strong> errors</td>
+<td><strong>0</strong> errors</td>
+</tr>
+<tr>
+<td>pxq Topology::CrossCore MPSC, OneCoreLock</td>
+<td><strong>0</strong> errors (two cores)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>pxq Topology::CrossCore SPMC, OneCoreLock</td>
+<td>–</td>
+<td><strong>0</strong> errors (two cores)</td>
+</tr>
+<tr>
+<td>pxq Topology::MPMC</td>
+<td><strong>0</strong> errors</td>
+<td><strong>0</strong> errors</td>
+</tr>
+<tr>
+<td>pxq Topology::MPSC</td>
+<td><strong>0</strong> errors</td>
+<td>–</td>
+</tr>
+<tr>
+<td>pxq Topology::MPSC, reserve/commit</td>
+<td><strong>0</strong> errors</td>
+<td>–</td>
+</tr>
+<tr>
+<td>pxq Topology::SPMC</td>
+<td>–</td>
+<td><strong>0</strong> errors</td>
+</tr>
+<tr>
+<td>RIOT tsrb</td>
+<td><strong>0</strong> errors</td>
+<td><strong>0</strong> errors</td>
 </tr>
 </tbody>
 </table></div>
