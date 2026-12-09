@@ -1,0 +1,30 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-11. The rows about held libraries' paths are on lab. New in
+# release-12, not listed (new paths are not): tools-v1.4.2's new files.
+# path	dropped|changed	reason
+LAYOUT.md	changed	tools-v1.4.2: a proof carried to a later tools version (proofs/<tag>-carried.tsv)
+RELEASE	changed	the release's own file: tools tools-v1.4.2, the site line
+firmware/nrf5340-rb-stress/decode.py	changed	tools-v1.4.2: a new record names and pins only its image's libraries (libpins.py, record_set.py); its counts as before
+firmware/nrf5340-rb-stress/decode_xcore.py	changed	tools-v1.4.2: the same record form for the two-core image
+firmware/nrf5340-rb-stress/overnight.sh	changed	tools-v1.4.2: refuses an image that would hold unnamed libraries unless RECORD_SET=0
+firmware/nrf5340-rb-stress/overnight_xcore.sh	changed	tools-v1.4.2: the same for the two-core campaign
+firmware/nrf5340-rb-stress/xcore-diffs/Makefile_xcore.diff	changed	tools-v1.4.2: the two-core copy's diffs against the one-core files, made again
+firmware/nrf5340-rb-stress/xcore-diffs/decode_xcore.py.diff	changed	tools-v1.4.2: the two-core copy's diffs against the one-core files, made again
+firmware/nrf5340-rb-stress/xcore-diffs/main_xcore.c.diff	changed	tools-v1.4.2: the two-core copy's diffs against the one-core files, made again
+firmware/nrf5340-rb-stress/xcore-diffs/overnight_xcore.sh.diff	changed	tools-v1.4.2: the two-core copy's diffs against the one-core files, made again
+firmware/nrf5340-rb-stress/xcore-diffs/run_xcore.sh.diff	changed	tools-v1.4.2: the two-core copy's diffs against the one-core files, made again
+firmware/rb-mp-stress/campaign.sh	changed	tools-v1.4.2: refuses an image that would hold unnamed libraries unless RECORD_SET=0
+firmware/rb-mp-stress/decode.py	changed	tools-v1.4.2: a new record names and pins only its image's libraries; the control named as the control; its counts as before
+lab/tools/ground.py	changed	tools-v1.4.2: a series the tools have no proof of is grounded on an earlier proof only through an explicit carried line
+lab/tools/model/host-side.txt	changed	tools-v1.4.2: the new host-side files
+lab/tools/model/tag.sh	changed	tools-v1.4.2: carried.py and test_carried.sh at the tag
+lab/tools/model/test_ground.sh	changed	tools-v1.4.2: cases of a carried proof
+mcp-server/server.py	changed	compare_ring_buffers: a row whose form is two cores answers its two-core count in the stress field
+mcp-server/tests/test_server.py	changed	a case of a row whose form is two cores
+mcp-server/vlquery.py	changed	the comparison page's cells as compare.js: a two-core configuration's stress count in the stress column
+site/compare.js	changed	a row whose form is two cores and that has no one-core ISR count (pxq Topology::CrossCore): its two-core count in the stress column; the MPSC and SPMC views' two-cores column reads the Pico 2's count on every board
+site/content/method.md	changed	change-log entry log-2026-12-09-two-cores-pointer
+site/gate/ground_sample.py	changed	the ground step follows a carried proof (proofs/<tag>-carried.tsv) for a series the tools' own proof does not list
+site/gate/public-tree-changes.tsv	changed	this list, for release-12 against release-11
+site/gate/test_ground_sample.py	changed	cases of a carried proof
+site/gen_libdata.py	changed	the one-core runs of a two-core configuration's campaign beside its two-core result

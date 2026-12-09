@@ -1,0 +1,34 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/libs-meta.json",
+ "at": null,
+ "entries": [
+  [
+   "000300",
+   "Zephyr ring_buf (C)",
+   {
+    "lock": "zephyr-ringbuf",
+    "license": "Apache-2.0",
+    "version": "v4.5.0",
+    "two_cores": {
+     "docs": "not stated",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:127-129 “two threads, or one thread and one ISR”; different CPUs are the SMP case (:138)"
+    }
+   }
+  ],
+  [
+   "000310",
+   "Zephyr ring_buf, CONFIG_SMP (C)",
+   {
+    "lock": "zephyr-ringbuf",
+    "license": "Apache-2.0",
+    "version": "v4.5.0",
+    "two_cores": {
+     "docs": "stated",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:138-140 “When the producer and consumer run on different CPUs (SMP), the application must still ensure that data writes are visible before the index update that publishes them”"
+    },
+    "genmc": "pass (34927) + block"
+   }
+  ]
+ ]
+}
