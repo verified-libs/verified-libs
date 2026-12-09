@@ -91,13 +91,12 @@ INSTRUCTIONS = (
     "recommendation; no ranking without the caller's weights.")
 
 REQUIRE = {   # tool word -> the page's filter
-    "zero_stress_errors": ("clean", "0 errors in the ISR stress test on every board tested"),
+    "zero_stress_errors": ("clean", "0 errors in the stress tests on every board tested"),
     "permissive_license": ("permissive", "MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0 or CC0-1.0 (one choice of a dual licence is enough)"),
     "block_api": ("block", "has a call that moves a block of bytes"),
     "zero_copy_api": ("zc", "has a zero-copy API (what a DMA needs)"),
     "genmc_pass": ("genmc", "passes model checking with GenMC under the C11 memory model (C and C++ libraries built on atomics only)"),
-    "contract_pass": ("contract", "passes the one-core contract check in the chosen mode"),
-    "not_unsafe_by_own_docs": ("nounsafe", "leaves out configurations whose own documentation says they are not interrupt-safe"),
+    "contract_pass": ("contract", "passes the one-core contract check"),
 }
 WEIGHTS = {"push": "push", "pop": "pop", "block": "block", "zero_copy": "dma"}
 SORTS = {"name": "name", "score": "score", "license": "license", "language": "lang", "push": "push", "pop": "pop",
@@ -184,13 +183,6 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                     "board": {"type": "string", "enum": boards,
                               "description": "The board whose numbers are shown; pick the one closest to the user's core. "
                                              + board_text + f". Default: {boards[0]}."},
-                    "benchmark": {"type": "string", "enum": ["2", "1"], "default": "2",
-                                  "description": "Which benchmark the speeds come from. '2' (what the website shows): each "
-                                                 "configuration in a firmware image of its own. '1': the archived "
-                                                 "first benchmark, all libraries in one image; no longer added to "
-                                                 "and not shown on the website, so use it only when asked for the "
-                                                 "old numbers. The source line of the answer says which one a view "
-                                                 "shows."},
                     "topology": {"type": "string", "enum": ["any"] + q.TOPOS, "default": "any",
                                  "description": "Producers and consumers. 'any' and 'SPSC' show one-producer-one-consumer "
                                                 "speeds. MPSC, SPMC or MPMC keep only the libraries that document such a "
@@ -336,19 +328,6 @@ def _cycles(s):
     return out or None
 
 
-def _two_cores_reading(lib):
-    """what a two-core result of a configuration that its documentation does not give for two cores means"""
-    d = lib.get("two_cores_docs")
-    if d == "restricted":
-        return ("observed, not a verdict: its documentation restricts it to one core or an interrupt boundary (" +
-                lib.get("two_cores_where", "") + ")")
-    if d == "not stated":
-        return ("observed, not a verdict: it is built on atomics, but its documentation does not name threads or cores (" +
-                lib.get("two_cores_where", "") + ")")
-    return ("not stated in its documentation for two cores: its runs there are not a result, and errors there would "
-            "not be a defect")
-
-
 def _reading(r):
     """A reading of site/data/capabilities.json as an answer: what the documentation offers, and where."""
     if not r:
@@ -419,46 +398,6 @@ def tool_capabilities(D, prov, args):
     }
 
 
-def _two_cores(lib):
-    sm = lib["smp"].get("pico2")
-    r = (lib.get("capabilities") or {}).get("two_cores") or {}
-    if not lib.get("two_cores_documented") and r.get("value") == "another configuration":
-        o = {"documented_for_two_cores": False, "another_configuration": _reading(r)}
-        if sm and lib.get("two_cores_docs"):
-            o["this_configuration_observed"] = dict(sm, result=_two_cores_reading(lib))
-        return o
-    if not sm:
-        return None
-    if not lib.get("two_cores_documented") and lib.get("two_cores_docs"):
-        return dict(sm, documented_for_two_cores=False, result=_two_cores_reading(lib))
-    if not lib.get("two_cores_documented"):
-        return {"documented_for_two_cores": False, "result": _two_cores_reading(lib)}
-    return dict(sm, documented_for_two_cores=True)
-
-
-def _contract(lib, st):
-    ct = q.contract_of(lib, st)
-    if not ct and lib.get("no_interrupt_checks"):
-        return dict(lib["no_interrupt_checks"], result="not applicable")
-    if not ct and lib.get("single_context"):
-        return "not claimed (single-context variant)"
-    if not ct:   # another configuration's verdict is named, not shown (the owner, 2026-12-09)
-        on = q.contract_on(lib, st) if not q.form_of(lib, st) else []
-        return q.tested_on(on) if on else None
-    out = dict(ct)
-    rc = lib["contract"].get("MPSC reserve/commit") if q.mp_mode(st) == "MPSC" else None
-    if rc:
-        out["reserve_commit"] = rc
-    return out
-
-
-def _notes(D, st, r):
-    """The page's lines under a library's name. The owner mark is a field of its own; the page's
-    'choose a mode above' is here the topology argument."""
-    return [t.replace("choose a mode above for its speeds", "pass that mode as 'topology' for its speeds")
-            for t in q.tags(D, st, r) if t not in (q.OWN_TEXT, "more")]   # "more": the page's fold, not a line
-
-
 def _url(path, D):
     """A file of the repository as the address to give a reader: its page on the website where it
     has one (site/build.py: every report, every published finding), or else the file in the repository."""
@@ -498,35 +437,41 @@ def _result_notes(D, lib):
     return out
 
 
-SUMMARY_RECORDS = "the runs' records are not in this release"
-
-
-def _summary_count(D, x, test, also=None):
-    """A count from a stress test's unit summary (site/stress_summaries.py), as an answer gives it: the counts, the form
-    measured, the test, the summary's address and its line that the runs' records are not in this release; counts
-    outside a library's documented use are never on a row (the summary labels them)."""
-    o = {k: x[k] for k in ("runs", "errors", "runs_with_errors") if k in x}
-    if x.get("not_counted"):
-        o["not_counted_starved"] = x["not_counted"]
-    if x.get("not_valid_starved"):
-        o["runs_not_valid_starved"] = x["not_valid_starved"]
-    o.update({"form": x["form"], "test": test, "measured": x.get("measured"), "summary": _url(x["summary"], D),
-              "records": SUMMARY_RECORDS})
-    if x.get("exact_order_check"):
-        o["order_check"] = "exact (tools v1.4.1)"
-    if x.get("earlier"):   # the earlier SPMC check's errors, the check's limit: not counted, not hidden
-        e = x["earlier"]
-        o["earlier_order_check"] = {"runs": e["runs"], "errors": e["errors"], "runs_with_errors": e["runs_with_errors"],
-                                    "measured": e.get("measured"), "note": q.earlier_line(e), "counted": False,
-                                    "summary": _url(e["summary"], D)}
-    if x.get("exact_rerun"):
-        e = x["exact_rerun"]
-        o["exact_order_check_rerun"] = {"runs": e["runs"], "errors": e["errors"], "runs_with_errors": e["runs_with_errors"],
-                                        "summary": _url(e["summary"], D)}
-    if also:
-        o["also_in_these_runs"] = [{"form": a["form"], "runs": a["runs"], "errors": a["errors"],
-                                    "runs_with_errors": a["runs_with_errors"]} for a in also]
+def _cell(D, lib, test, board, mode, cores):
+    """One cell of the page as an answer, by the page's one rule: the configuration's result file (its numbers, date,
+    tools and file), "not tested" where its use file declares the test and there is no result, "not applicable"
+    where it does not declare it."""
+    if not q.declared(lib, test, mode, cores):
+        return "not applicable"
+    r = q.result(lib, test, board, mode, cores)
+    if not r:
+        return "not tested"
+    o = {k: r[k] for k in ("runs", "errors", "runs_with_errors", "starved", "verdict", "trials", "executions", "block",
+                           "order_check") if r.get(k) is not None}
+    if lib["use"].get("claim") == "none":
+        o["observed"] = "its documentation makes no statement on concurrency: observed, no verdict"
+    o.update({"date": r.get("date"), "tools": r.get("tools"), "file": REPO + r["file"]})
+    if r.get("records_in_release") is False:
+        o["records"] = "the runs' records are not in this release"
     return o
+
+
+def _use(lib):
+    u = lib["use"]
+    return {"modes": [m for m in q.TOPOS if q.declares_mode(lib, m)], "cores": [int(c) for c in ("1", "2") if (u.get("cores") or {}).get(c)],
+            "interrupt_use": bool(u.get("interrupts")), "zero_copy": bool(u.get("zero_copy")),
+            "statement_on_concurrency": u.get("claim") != "none",
+            "where": {k: v for k, v in (("modes", u.get("modes")), ("cores", u.get("cores")), ("interrupts", u.get("interrupts")),
+                                        ("claim", u.get("claim_where"))) if v}}
+
+
+def _cells(D, lib, board):
+    return {"isr_stress_this_board": _cell(D, lib, "isr", board, "SPSC", 1),
+            "two_interrupts_this_board": {m: _cell(D, lib, "two-irq", board, m, 1) for m in q.TWO_IRQ},
+            "two_cores_pico2": dict({"SPSC": _cell(D, lib, "isr", q.TWO_CORES_BOARD, "SPSC", 2)},
+                                    **{m: _cell(D, lib, "two-irq", q.TWO_CORES_BOARD, m, 2) for m in q.TWO_IRQ}),
+            "genmc": {m: _cell(D, lib, "genmc", None, m, 1) for m in q.TOPOS if q.declares_mode(lib, m)} or "not applicable",
+            "one_core_contract": _cell(D, lib, "contract", None, None, 1)}
 
 
 def _row(D, st, r):
@@ -534,60 +479,15 @@ def _row(D, st, r):
     o = {"name": lib["name"], "version": lib.get("version"), "commit": lib["commit"], "url": lib["url"],
          "language": lib["lang"], "license": lib["license"],
          "written_by_project_owner": bool(lib.get("own")),
-         "isr_stress_group": r["state"]}
+         "stress_group": r["state"]}
     if q.weighted(st):
         o["score"] = round(r["score"], 1)
         if r["missing"]:
             o["score_counts_zero_for"] = r["missing"]
     o["cycles"] = _cycles(r["s"])
-    o["code_bytes"] = r["z"]
-    if lib.get("no_interrupt_checks"):
-        o["isr_stress_this_board"] = dict(lib["no_interrupt_checks"], result="not applicable")
-    elif q.mp_mode(st):   # a result stands only on the configuration it was measured on (the owner, 2026-12-09)
-        ms = None if r["nomode"] else ((lib["mp"].get("stress") or {}).get(st["board"]) or {}).get(q.mp_mode(st))
-        if ms:
-            o["isr_stress_this_board"] = _summary_count(D, ms, "two interrupts, " + q.mp_mode(st),
-                                                        ((lib["mp"].get("stress_also") or {}).get(st["board"]) or {}).get(q.mp_mode(st)))
-        else:
-            m2 = None if r["nomode"] else ((lib["mp"].get("stress_two_cores") or {}).get("pico2") or {}).get(q.mp_mode(st))
-            on = q.stress_on(lib, st, r["nomode"])
-            o["isr_stress_this_board"] = (dict(_summary_count(D, m2, "two interrupts, " + q.mp_mode(st) + ", two cores"),
-                                               result="two cores", board="pico2") if m2 else
-                                          {"result": q.tested_on(on) if on else "not tested"})
-        li = (lib["mp"].get("lock_isr") or {}).get(st["board"])
-        if li:
-            o["lock_form_isr_stress_this_board"] = _summary_count(D, li, "main and an interrupt, SPSC")
-    else:
-        o["isr_stress_this_board"] = lib["stress"].get(st["board"])
-        tc = q.two_cores_only(lib)
-        if not o["isr_stress_this_board"] and tc:   # its form is two cores: its two-core count, the Pico 2's
-            res = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result") or {}
-            o["isr_stress_this_board"] = dict({k: tc[k] for k in ("runs", "errors", "runs_with_errors")}, result="two cores",
-                                              board="pico2", **({"records": _url(res["records"], D)} if res.get("records") else {}),
-                                              **({"also_one_core_same_campaign": res["one_core"]} if res.get("one_core") else {}))
-        if o["isr_stress_this_board"] and lib.get("stress_tested_commits"):
-            o["isr_stress_this_board"] = dict(o["isr_stress_this_board"], measured_on=q.stress_tested(lib)[len("measured on "):])
-        sp = (lib.get("stress_summaries") or {}).get(st["board"])
-        if o["isr_stress_this_board"] and sp:
-            o["isr_stress_this_board"] = dict(o["isr_stress_this_board"], summary=[_url(p, D) for p in sp],
-                                              records=SUMMARY_RECORDS)
-    if (lib.get("not_available") or {}).get(st["board"]):
-        o["not_available_on_this_board"] = lib["not_available"][st["board"]]
-    if q.form_of(lib, st):
-        o["numbers_of"] = lib["two_cores_form"]["config"] + " (this library's form for two cores, a configuration of its own)"
-    m2 = ((lib["mp"].get("stress_two_cores") or {}).get("pico2") or {}).get(q.mp_mode(st)) if q.mp_mode(st) else None
-    if m2:   # measured in this mode on two cores (pxq CrossCore with OneCoreLock)
-        o["two_cores_pico2"] = _summary_count(D, m2, "two interrupts, " + q.mp_mode(st) + ", two cores")
-    elif q.mp_mode(st):   # no two-core count of ours is of this producer/consumer mode: the page's two lines, no number
-        o["two_cores_pico2"] = {"result": "; ".join(q.two_cores_mode_cell(lib, lib["smp"].get("pico2"), q.mp_mode(st), "pico2")[:2])}
-    else:
-        o["two_cores_pico2"] = _two_cores(lib)
-    g = q.genmc_res(lib, st)
-    o["genmc"] = g["text"] if g and g.get("text") else q.tested_on(g["on"]) if g else None
-    o["one_core_contract"] = _contract(lib, st)
-    notes = _notes(D, st, r)
-    if notes:
-        o["notes"] = notes
+    o["code_bytes"] = {k: r["z"][k] for k in ("flash", "ram", "heap") if k in r["z"]} if r["z"] else None
+    o["declared_use"] = _use(lib)
+    o.update(_cells(D, lib, st["board"]))
     more = _more(lib)
     if more:
         o["from_the_tests"] = more
@@ -628,10 +528,8 @@ def _flag(args, key):
 
 def state_from_args(D, args):
     """The page's state for a compare_ring_buffers call. Raises ToolError on a bad argument."""
-    _check_args(args, ["board", "benchmark", "topology", "cores", "language", "require", "include_single_context", "weights", "sort", "reverse"])
+    _check_args(args, ["board", "topology", "cores", "language", "require", "include_single_context", "weights", "sort", "reverse"])
     st = q.default_state(D)
-    if _choice(args, "benchmark", ["2", "1"], "2") == "1":
-        st["series"] = "1"
     boards = [b["id"] for b in D["boards"]]
     st["board"] = _choice(args, "board", boards, boards[0])
     topo = _choice(args, "topology", ["any"] + q.TOPOS, "any")
@@ -671,8 +569,7 @@ def tool_compare(D, prov, args):
         out["board_note"] = ("No board was given, so these are the numbers of the first board. Speeds and even the "
                              "order differ between cores: pass the board closest to the user's. Boards: " +
                              ", ".join(f"{b['id']} ({b['core']})" for b in D["boards"]) + ".")
-    sup = q.supported_rows(D, st, rs)
-    out["shown"] = q.count_text(D, st, len(rs), len(sup))
+    out["shown"] = q.count_text(D, st, len(rs))
     if w:
         best = q.fastest(D, st)
         used = {k: st["w"][m] for k, m in WEIGHTS.items() if st["w"][m]}
@@ -680,40 +577,30 @@ def tool_compare(D, prov, args):
             "by": "the caller's weights, speed only" if st["sort"] == "score" else
                   "none: weights were given but the rows are sorted by another column",
             "weights": used,
-            "score": "100 x sum(weight x fastest / value) / sum(weights). 'fastest' is the lowest value among all "
-                     f"{len(D['libs'])} configurations on this board" + (f" in {mode} mode" if mode else "") +
-                     ", shown or not. A speed the library does not have counts as 0. The score says nothing about "
-                     "correctness, code size or licence.",
+            "score": "100 x sum(weight x fastest / value) / sum(weights). 'fastest' is the lowest value among the "
+                     "configurations shown on this board. A speed the configuration does not have counts as 0. The score "
+                     "says nothing about correctness, code size or licence.",
             "fastest_cycles": {k: best.get(m) for k, m in WEIGHTS.items() if st["w"][m]},
         }
     else:
         out["ranking"] = "none: no weights were given. The order inside each group is the sort column, not a recommendation."
-    gs = [g for g in q.GROUP if g not in (("twoirq", "elsewhere") if not mode else ("clean", "observed", "errors"))]
-    out["groups"] = {g: sum(1 for r in rs if r["state"] == g) for g in gs}
-    out["group_meaning"] = dict({g: q.group_text(st, g) for g in gs},
-                                order="always " + ", then ".join(gs) + ", whatever the sort")
+    out["groups"] = {g: sum(1 for r in rs if r["state"] == g) for g in q.GROUP}
+    out["group_meaning"] = dict({g: q.group_text(st, g) for g in q.GROUP},
+                                order="always " + ", then ".join(q.GROUP) + ", whatever the sort")
+    out["cell_meaning"] = ("every cell is the configuration's own result file of that test, board and mode (its numbers, "
+                           "date, tools and file); 'not tested' where its documentation declares the use and there is no "
+                           "result yet; 'not applicable' where its documentation does not declare it")
     out["rows"] = [_row(D, st, r) for r in rs]
-    if sup:   # supported, not tested (the owner, 2026-12-09): from the documentation alone, no numbers
-        out["supported_not_tested"] = {
-            "meaning": q.SUPPORTED_TEXT,
-            "configurations": [{"name": x["lib"]["name"], "version": x["lib"].get("version"), "commit": x["lib"]["commit"],
-                                "url": x["lib"]["url"], "language": x["lib"]["lang"], "license": x["lib"]["license"],
-                                "written_by_project_owner": bool(x["lib"].get("own")),
-                                "supported_not_tested": x["line"]} for x in sup]}
     if any(r["lib"].get("own") for r in rs):
         out["conflict_of_interest"] = OWNER_NOTE
     if not rs:
-        out["no_rows"] = ("No configuration meets all the requirements" + (" with numbers" if sup else "") +
-                          ". Drop one, or call list_ring_buffers to see what exists.")
+        out["no_rows"] = "No configuration meets all the requirements. Drop one, or call list_ring_buffers to see what exists."
     out["units"] = ("cycles: CPU cycles per call on this board, lower is faster; block_per_byte: cycles per byte of a "
                     "64-byte block; zero_copy_*: cycles per transfer, whatever its length. A speed that is absent was not "
                     "measured: the library has no such call. placement_range: lowest and highest mean with the code at "
                     "eight positions in memory; differences inside it mean nothing. code_bytes: flash and RAM the "
                     "configuration adds.")
     out["sources"] = q.source_text(D, st)
-    if st.get("series") == "1":
-        out["archived"] = ("These speeds are benchmark version 1, an archived series. The website shows version 2; "
-                           "the link below leads to the same view with version 2's speeds.")
     out["same_view_on_the_site"] = q.view_url(st)
     out["data"] = prov
     return out
@@ -728,64 +615,31 @@ def _find(D, name):
 
 
 def _detail(D, lib):
-    st = q.default_state(D)
-    st["f"]["nosingle"] = False
-    r = {"lib": lib, "nomode": False}
     o = {"name": lib["name"], "version": lib.get("version"), "commit": lib["commit"], "url": lib["url"],
          "language": lib["lang"], "license": lib["license"],
          "permissive_license": any(q.PERMISSIVE.match(x) for x in lib["license"].split(" OR ")),
          "written_by_project_owner": bool(lib.get("own"))}
     if lib.get("own"):
         o["conflict_of_interest"] = OWNER_NOTE
-    o["properties"] = {
-        "zero_copy_api": bool(lib.get("zero_copy")),
-        "documented_for_two_cores": bool(lib.get("two_cores_documented")),
-        "two_cores_in_its_documentation": ("stated" if lib.get("two_cores_documented") else lib.get("two_cores_docs")),
-        "single_context_variant": bool(lib.get("single_context")),
-        "not_isr_safe_by_its_own_documentation": bool(lib.get("unsafe_by_own_docs")),
-        "no_concurrency_statement_in_its_documentation": bool(lib.get("no_concurrency_claim")),
-    }
-    notes = [t for t in _notes(D, st, r) if not t.startswith("also ")]   # the modes are under other_modes
-    if notes:
-        o["notes"] = notes
+    o["declared_use"] = _use(lib)
     found = [_finding(D, f) for f in D.get("findings", []) if f["id"] in (lib.get("findings") or [])]
     if found:
         o["published_findings"] = found
     said = _result_notes(D, lib)
     if said:
         o["notes_from_the_results_page"] = said
-    o["isr_stress_group"] = q.stress_state(lib)
-    o["isr_stress_per_board"] = lib["stress"] or None
-    o["capabilities"] = _capabilities(lib)
-    o["also_offers_not_measured"] = lib.get("also_offers") or []
-    sm = lib["smp"].get("pico2")
-    if sm:
-        o["two_cores_pico2"] = dict(sm, documented_for_two_cores=bool(lib.get("two_cores_documented")))
-        if not lib.get("two_cores_documented"):
-            o["two_cores_pico2"]["reading"] = _two_cores_reading(lib)
-    else:
-        o["two_cores_pico2"] = None
-    o["genmc"] = lib.get("genmc")
-    if lib.get("genmc"):   # the configurations its GenMC result is of (libs-meta genmc_of; SPSC where it names none)
-        o["genmc_of"] = lib.get("genmc_of") or ["SPSC"]
-    o["one_core_contract"] = lib.get("contract") or ("not claimed (single-context variant)" if lib.get("single_context") else None)
-    o["cycles_per_board"] = {b: _cycles(s) for b, s in lib["speed"].items()}
-    o["code_bytes_per_board"] = lib.get("size") or None
-    mp = lib.get("mp")
-    if mp:
-        o["other_modes"] = {
-            "modes": mp["modes"], "how": mp["via"],
-            "cores": "also documented for two cores" if mp["cores"] >= 2 else "one core",
-            "same_code_as_spsc": not mp.get("other_code"),
-            "cycles_per_board": {b: {m: _cycles(s) if s else "not available on this board's core"
-                                      for m, s in modes.items()} for b, modes in mp["speed"].items()},
-            "code_bytes_per_board": mp.get("size") or None,
-            "genmc": mp.get("genmc") or None,
-            "two_interrupt_stress_test": ({"modes": mp["two_interrupt_test"], "results": SITE +
-                                           "/results.html#concurrency-modes-what-each-library-promises"}
-                                          if mp.get("two_interrupt_test") else None),
-            "reading": "timed without contention (one caller at a time): the cost of the mode's protection, not throughput",
-        }
+    o["stress_group"] = q.state_of(lib)
+    if lib.get("capabilities"):
+        o["capabilities"] = _capabilities(lib)
+        o["also_offers_not_measured"] = lib.get("also_offers") or []
+    boards = [b["id"] for b in D["boards"] if any(x["id"] == b["id"] for x in lib["use"].get("boards") or [])]
+    o["per_board"] = {b: dict({"cycles": _cycles(q.result(lib, "speed", b, None, 1) or {}),
+                               "code_bytes": {k: v for k, v in (q.result(lib, "size", b, None, 1) or {}).items()
+                                              if k in ("flash", "ram", "heap")} or None},
+                              **{k: v for k, v in _cells(D, lib, b).items() if k not in ("two_cores_pico2", "genmc", "one_core_contract")})
+                      for b in boards}
+    c = _cells(D, lib, boards[0] if boards else "")
+    o["two_cores_pico2"], o["genmc"], o["one_core_contract"] = c["two_cores_pico2"], c["genmc"], c["one_core_contract"]
     return o
 
 
@@ -816,13 +670,12 @@ def tool_list_libs(D, prov, args):
     libs = []
     for lib in D["libs"]:
         o = {"name": lib["name"], "language": lib["lang"], "license": lib["license"],
-             "modes": ["SPSC"] + (lib["mp"]["modes"] if lib.get("mp") else []) if not lib.get("single_context") else ["single context"],
-             "isr_stress_group": q.stress_state(lib),
+             "modes": [m for m in q.TOPOS if q.declares_mode(lib, m)],
+             "cores": [int(c) for c in ("1", "2") if q.declares_cores(lib, c)],
+             "interrupt_use": q.interrupts(lib),
+             "stress_group": q.state_of(lib),
              "written_by_project_owner": bool(lib.get("own"))}
-        if lib.get("unsafe_by_own_docs"):
-            o["note"] = "not ISR-safe in this configuration by its own documentation"
-        if lib.get("boards_only"):
-            o["tested_on_boards_only"] = lib["boards_only"]
+        o["boards"] = [b["id"] for b in lib["use"].get("boards") or []]
         more = _more(lib)
         if more:
             o["from_the_tests"] = more
@@ -830,7 +683,7 @@ def tool_list_libs(D, prov, args):
     return {
         "count": len(libs),
         "what": "Configurations, not libraries: a library tested in two set-ups has two rows. In name order; this is not a ranking.",
-        "group_meaning": {g: t for g, t in q.GROUP_TEXT.items() if g not in ("twoirq", "elsewhere")},
+        "group_meaning": dict(q.GROUP_TEXT),
         "configurations": libs,
         "conflict_of_interest": OWNER_NOTE,
         "data": prov,
@@ -859,13 +712,8 @@ def tool_about(D, prov, args):
     boards = []
     for b in D["boards"]:
         o = _board(b)
-        o["speed_record"] = b["bench"]["record"]
-        o["compiler"] = b["bench"]["compiler"] + " " + b["bench"]["opt"]
-        if b.get("stress"):
-            st = b["stress"]
-            o["isr_stress"] = (f"{st['valid_runs']} valid runs"
-                               + (f" in {st['parts']} parts, each library in one" if st.get("parts") else "")
-                               + f", campaign {st['campaign']}")
+        o["speed_records"] = b["bench2"]["records"]
+        o["compiler"] = b["bench2"]["compiler"] + " " + b["bench2"]["opt"]
         boards.append(o)
     c = D.get("contract") or {}
     return {
@@ -898,18 +746,19 @@ def tool_about(D, prov, args):
             "one_core_contract": "The library's calls run on the lab host with the interrupt's call made at every instruction of "
                                  "the main loop's call, and in a second pass at every pair of instructions" + (f" (up to {c['interrupts_per_call']} interrupts per call, {c['trials']} trials, run of {c['date']})" if c else "") +
                                  ". The same for every board. " + SITE + "/method.html#one-core-contract-check",
-            "other_modes": "MPSC, SPMC and MPMC modes are timed one caller at a time (the cost of the protection, not throughput "
-                           "under contention). They are stress-tested with two interrupts at different priorities; those "
-                           "results are on the results page, not in this data: the stress fields here are the SPSC test. "
-                           + SITE + "/results.html#concurrency-modes-what-each-library-promises",
+            "other_modes": "A configuration for several producers or consumers (MPSC, SPMC, MPMC) is a row of its own, timed "
+                           "one caller at a time (the cost of its protection, not throughput under contention), and "
+                           "stress-tested with two interrupts at different priorities in the modes its documentation "
+                           "declares: two_interrupts_this_board.",
         },
         "how_to_read": [
             "There is no ranking by the project. A ranking exists only when the caller gives weights, and it is about speed only.",
-            "Correctness is not a weight: every table is in four groups, first the configurations with 0 errors in the ISR "
-            "stress test on every board tested, then those not tested, then those whose documentation makes no statement "
-            "on concurrency (observed, no verdict), then those with errors.",
-            "A configuration its own documentation calls not ISR-safe, or a single-context variant, is in the data so that "
-            "its cost can be seen; errors with an interrupt are what its documentation says to expect.",
+            "Correctness is not a weight: every table is in groups, first the configurations with 0 errors in the stress "
+            "tests on every board tested, then those whose documentation makes no statement on concurrency (observed, no "
+            "verdict), those not stress-tested yet, those without documented interrupt use (no stress test applies), "
+            "those with errors, and those supported but not tested.",
+            "Every cell is the configuration's own result file; 'not tested' where its documentation declares the use and "
+            "there is no result; 'not applicable' where its documentation does not declare it.",
             "Lower cycles are faster. Differences inside the placement range mean nothing.",
         ],
         "limits": [

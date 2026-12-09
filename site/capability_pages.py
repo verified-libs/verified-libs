@@ -144,47 +144,25 @@ def reading_html(r, k, repo):
 
 
 def measured(l, boards):
-    out = []
-    if l.get("size"):
-        out.append(f"code size on {len(l['size'])} of {len(boards)} boards")
-    if l.get("speed2") or l.get("speed"):
-        sp = l.get("speed2") or l.get("speed")
-        out.append("timed (push, pop, block)" + ("; the zero-copy (DMA) mode" if l.get("zero_copy") else "") +
-                   (f", on {len(sp)} of {len(boards)} boards" if len(sp) < len(boards) else "") +
-                   (", benchmark version 2 only" if l.get("version2_only") else ""))
-    names = {b["id"]: b["name"] for b in boards}
-    for b, why in (l.get("not_available") or {}).items():
-        out.append(f"{names.get(b, b)}: {why}")
-    if l.get("two_cores_form"):
-        f = l["two_cores_form"]
-        out.append(f"its form for two cores, {f['config']}, timed as a configuration of its own on {len(f['speed2'])} "
-                   "boards (benchmark version 2)" + (f"; one-core contract check: {f['contract']['verdict']}"
-                                                     if f.get("contract") else ""))
-    if l.get("no_interrupt_checks"):
-        n = l["no_interrupt_checks"]
-        out.append(f"the ISR stress test and the one-core contract check: not applicable, {n['why']} ({n['where']})")
-    # each result with the configuration it was measured on where the row has more than one (its producer/consumer
-    # modes; the owner, 2026-12-09)
-    spsc = " (SPSC)" if l.get("mp") else ""
-    st = l.get("stress") or {}
-    if st:
-        runs, errs = sum(v["runs"] for v in st.values()), sum(v["errors"] for v in st.values())
-        out.append(f"ISR stress test{spsc}: {errs} errors in {runs} runs on {len(st)} boards")
-    if (l.get("mp") or {}).get("two_interrupt_test"):
-        out.append("two-interrupt stress test (" + ", ".join(l["mp"]["two_interrupt_test"]) + "): on the results page")
-    sm = l.get("smp") or {}
-    if sm:
-        runs, errs = sum(v["runs"] for v in sm.values()), sum(v["errors"] for v in sm.values())
-        out.append(f"two-core stress test{spsc}: {errs} errors in {runs} runs ({', '.join(sorted(sm))})")
-    if l.get("contract"):
-        out.append("one-core contract check: " + ", ".join(f"{m} {v['verdict']}" for m, v in l["contract"].items()))
-    if l.get("genmc"):
-        of = l.get("genmc_of") or ["SPSC"]
-        out.append(f"GenMC ({', '.join(of)}): {l['genmc']}" if l.get("mp") or l.get("genmc_of") else f"GenMC: {l['genmc']}")
-    for mode, g in ((l.get("mp") or {}).get("genmc") or {}).items():
-        out.append(f"GenMC ({mode}): {g}")
-    if l.get("mp"):
-        out.append(f"producer/consumer modes timed: {', '.join(l['mp']['modes'])}")
+    """What was measured of a configuration: one line per test, from its result files (libs.json "results")."""
+    out, names = [], {b["id"]: b["name"] for b in boards}
+    res = list((l.get("results") or {}).values())
+    for test, what in (("speed", "timed (push, pop, block)"), ("size", "code size")):
+        on = sorted({r["board"] for r in res if r["test"] == test})
+        if on:
+            out.append(f"{what} on {len(on)} of {len(boards)} boards")
+    for test, what in (("isr", "ISR stress test"), ("two-irq", "two-interrupt stress test")):
+        for mode in ("SPSC", "MPSC", "SPMC"):
+            for cores in (1, 2):
+                rs = [r for r in res if r["test"] == test and r.get("mode") == mode and r.get("cores", 1) == cores]
+                if rs:
+                    runs, errs = sum(r["runs"] for r in rs), sum(r["errors"] for r in rs)
+                    out.append(f"{what} ({mode}{', two cores' if cores == 2 else ''}): {errs} errors in {runs} runs on "
+                               + ", ".join(names.get(r["board"], r["board"]) for r in rs))
+    for test, what in (("contract", "one-core contract check"), ("genmc", "GenMC")):
+        rs = [r for r in res if r["test"] == test]
+        if rs:
+            out.append(f"{what}: " + ", ".join(f"{r['mode']} {r['verdict']}" for r in rs))
     return out
 
 
@@ -212,7 +190,8 @@ def library_page(name, confs, boards, repo, published=(), wrap=None):
             'the numbers.</p>']
     for k, h, t in READ_COLS:
         body.append(f"<h2>{e(h)}</h2><p class=\"sub\">{e(t)}</p>")
-        rows = "".join(f"<tr><td>{e(l['name'])}</td><td>{reading_html(l['capabilities'][k], k, repo)}</td></tr>" for l in confs)
+        rows = "".join(f"<tr><td>{e(l['name'])}</td><td>{reading_html(l['capabilities'][k], k, repo)}</td></tr>"
+                       for l in confs if l.get("capabilities"))
         body.append(f'<div class="tw"><table><thead><tr><th>Configuration</th><th>Reading</th></tr></thead><tbody>{rows}</tbody></table></div>')
     seen, offers = set(), []
     for l in confs:
@@ -253,7 +232,8 @@ def library_page(name, confs, boards, repo, published=(), wrap=None):
 def pages(data, repo, published=(), wrap=None):
     """{file name: (title, body, description)}: the matrix and one page per library."""
     libs = data["libs"]
-    out = {"capabilities.html": ("Ring buffer libraries: what each documents, and what was tested", matrix(libs),
+    out = {"capabilities.html": ("Ring buffer libraries: what each documents, and what was tested",
+                                 matrix([l for l in libs if l.get("capabilities")]),
                                  "A matrix of ring buffer libraries: two cores, several producers or consumers, overwrite, "
                                  "blocking calls, element types and zero-copy, as each library's documentation offers them "
                                  "and as far as they were tested here; no ranking.")}

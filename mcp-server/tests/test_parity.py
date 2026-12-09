@@ -77,12 +77,9 @@ def port_view(D, frag):
         if r["state"] != prev:
             seps.append([i, q.group_text(st, r["state"])])
         prev = r["state"]
-    sup = q.supported_rows(D, st, rs)   # supported, not tested: after the measured rows, a group of their own
-    if sup:
-        seps.append([len(rs), q.SUPPORTED_TEXT])
     return {"hash": frag, "written": q.hash_of(st), "header": q.header(st),
-            "rows": [q.page_cells(D, st, r) for r in rs] + [q.supported_cells(D, st, x) for x in sup], "seps": seps,
-            "count": q.count_text(D, st, len(rs), len(sup)), "src": "".join(q.source_items(D, st))}
+            "rows": [q.page_cells(D, st, r) for r in rs], "seps": seps,
+            "count": q.count_text(D, st, len(rs)), "src": "".join(q.source_items(D, st))}
 
 
 @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed: the website's script cannot be run here")
@@ -120,11 +117,6 @@ class Parity(unittest.TestCase):
         # The views together must have shown every configuration, or the test proves less than it says.
         self.assertEqual(shown, {lib["name"] for lib in self.D["libs"]})
         # and a supported row (supported, not tested) in some view, when the data gives one
-        sup = [frag for frag in frags if q.supported_rows(self.D, q.state_from_hash(self.D, frag),
-                                                           q.compare(self.D, q.state_from_hash(self.D, frag)))]
-        self.assertTrue(sup or not any(q.support_of(lib, dict(q.default_state(self.D), topo=t, cores=c))
-                                       for lib in self.D["libs"] for t in q.TOPOS for c in ("", "2")),
-                        "no view with a supported row although the data has one")
 
     def test_short_name_cell(self):
         """Under a library's name (the owner, 2026-12-09, a phone's width): the version line (with the owner's mark in

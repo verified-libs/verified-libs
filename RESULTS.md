@@ -37,36 +37,36 @@ there is no ranking of ours. ⚠ marks the project owner's own library.
 | bbqueue (Rust) | 0.7.0 · `f212a93f` | tools v1.2 | 175 / 157 · 5.9 | 121 / 105 · 4.3 | 161 / 139 · 6.9 | 155 / 123 · 5.9 | 270 / 229 · 15.2 | 284 / 240 · 15.4 |
 | Contiki-NG ringbuf (C) | `a3c71199` | tools v1.2 | 40 / 42 · 46.6 | 33 / 32 · 38.8 | 45 / 42 · 51.9 | 33 / 27 · 28.8 | 61 / 53 · 71.9 | 60 / 51 · 64.0 |
 | diffstorm cb (C) | v1.3 · `11e05d60` | tools v1.2 | 79 / 74 · 82.1 | 56 / 56 · 62.3 | 72 / 69 · 77.9 | 53 / 67 · 57.8 | 122 / 131 · 141.4 | 114 / 128 · 131.5 |
-| DNedic lockfree spsc::RingBuf (C++) | 3.0.1 · `ae6c4df1` | tools v1.2 | 128 / 129 · 3.5 | 83 / 83 · 2.8 | 98 / 88 · 3.5 | 69 / 67 · 3.1 | 165 / 157 · 12.4 | 167 / 159 · 12.4 |
+| DNedic lockfree spsc::RingBuf (C++) | 3.0.1 · `ae6c4df1` | tools v1.4.1 | 128 / 129 · 3.5 | 83 / 83 · 2.8 | 98 / 88 · 3.5 | 69 / 67 · 3.1 | 165 / 157 · 12.4 | 167 / 159 · 12.4 |
 | embassy-sync Pipe (Rust) | embassy-sync 0.8.0 · `84444a19` | tools v1.2 | 221 / 217 · 6.1 | 197 / 190 · 5.4 | 190 / 174 · 6.4 | 120 / 111 · 4.4 | 271 / 252 · 13.6 | 290 / 266 · 13.9 |
 | EmbeddedArtistry cbuf basic, single-context (C) | `9733be2e` | tools v1.2 | 38 / 37 · 44.1 | 35 / 32 · 39.8 | 40 / 36 · 43.9 | 28 / 26 · 24.8 | 87 / 80 · 98.4 | 84 / 76 · 91.0 |
 | EmbeddedArtistry cbuf threadsafe (C) | `9733be2e` | tools v1.2 | 54 / 44 · 54.6 | 41 / 34 · 43.8 | 56 / 46 · 58.4 | 37 / 33 · 31.8 | 74 / 60 · 81.9 | 75 / 59 · 75.0 |
-| ETL etl::queue, single-context (C++) | 20.49.0 · `7d604f2e` | tools v1.2 | 25 / 29 · 33.6 | 26 / 28 · 33.3 | 32 / 34 · 38.9 | 22 / 21 · 19.3 | 46 / 47 · 61.4 | 47 / 48 · 54.5 |
-| ETL queue_lockable + PRIMASK lock (C++) | 20.49.0 · `7d604f2e` | tools v1.2 | 73 / 74 · 41.0 | 53 / 51 · 39.5 | 69 / 69 · 47.6 | 50 / 47 · 37.1 | 100 / 99 · 73.6 | 101 / 100 · 74.6 |
-| ETL queue_mpmc_mutex (C++) | 20.49.0 · `7d604f2e` | tools v1.2 | 52 / 55 · 37.2 | 44 / 46 · 36.8 | 52 / 57 · 40.5 | 45 / 43 · 38.5 | – | – |
-| ETL queue_spsc_atomic (C++) | 20.49.0 · `7d604f2e` | tools v1.2 | 24 / 31 · 22.6 | 25 / 26 · 22.3 | 30 / 27 · 23.9 | 33 / 32 · 26.1 | 54 / 51 · 40.0 | 57 / 53 · 37.6 |
-| ETL queue_spsc_isr (C++) | 20.49.0 · `7d604f2e` | tools v1.2 | 33 / 38 · 27.6 | 34 / 32 · 27.2 | 40 / 45 · 31.9 | 39 / 40 · 28.4 | 73 / 68 · 53.6 | 73 / 68 · 53.2 |
-| ETL queue_spsc_locked (C++) | 20.49.0 · `7d604f2e` | tools v1.2 | 80 / 80 · 51.7 | 63 / 61 · 50.9 | 79 / 80 · 61.5 | 74 / 71 · 60.4 | 115 / 110 · 92.5 | 108 / 104 · 89.1 |
-| FreeRTOS stream buffer (C) | `89592801` | tools v1.2 | 307 / 257 · 5.4 | 209 / 172 · 4.0 | 325 / 273 · 6.5 | 224 / 172 · 4.6 | 373 / 325 · 13.2 | 359 / 322 · 13.0 |
-| heapless spsc::Queue (Rust) | 0.9.4 · `e1b4a3f3` | tools v1.2 | 32 / 36 · 39.7 | 24 / 26 · 31.4 | 36 / 36 · 43.0 | 35 / 29 · 28.4 | 62 / 64 · 74.0 | 67 / 69 · 77.0 |
+| ETL etl::queue, single-context (C++) | 20.49.0 · `7d604f2e` | tools v1.4.1 | 25 / 29 · 33.6 | 26 / 28 · 33.3 | 32 / 34 · 38.9 | 22 / 21 · 19.3 | 46 / 47 · 61.4 | 47 / 48 · 54.5 |
+| ETL queue_lockable + PRIMASK lock (C++) | 20.49.0 · `7d604f2e` | tools v1.4.1 | 73 / 74 · 41.0 | 53 / 51 · 39.5 | 69 / 69 · 47.6 | 50 / 47 · 37.1 | 100 / 99 · 73.6 | 101 / 100 · 74.6 |
+| ETL queue_mpmc_mutex (C++) | 20.49.0 · `7d604f2e` | tools v1.4.1 | 52 / 55 · 37.2 | 44 / 46 · 36.8 | 52 / 57 · 40.5 | 45 / 43 · 38.5 | – | – |
+| ETL queue_spsc_atomic (C++) | 20.49.0 · `7d604f2e` | tools v1.4.1 | 24 / 31 · 22.6 | 25 / 26 · 22.3 | 30 / 27 · 23.9 | 33 / 32 · 26.1 | 54 / 51 · 40.0 | 57 / 53 · 37.6 |
+| ETL queue_spsc_isr (C++) | 20.49.0 · `7d604f2e` | tools v1.4.1 | 33 / 38 · 27.6 | 34 / 32 · 27.2 | 40 / 45 · 31.9 | 39 / 40 · 28.4 | 73 / 68 · 53.6 | 73 / 68 · 53.2 |
+| ETL queue_spsc_locked (C++) | 20.49.0 · `7d604f2e` | tools v1.4.1 | 80 / 80 · 51.7 | 63 / 61 · 50.9 | 79 / 80 · 61.5 | 74 / 71 · 60.4 | 115 / 110 · 92.5 | 108 / 104 · 89.1 |
+| FreeRTOS stream buffer (C) | `89592801` | tools v1.4.1 | 307 / 257 · 5.4 | 209 / 172 · 4.0 | 325 / 273 · 6.5 | 224 / 172 · 4.6 | 373 / 325 · 13.2 | 359 / 322 · 13.0 |
+| heapless spsc::Queue (Rust) | 0.9.4 · `e1b4a3f3` | tools v1.4.1 | 32 / 36 · 39.7 | 24 / 26 · 31.4 | 36 / 36 · 43.0 | 35 / 29 · 28.4 | 62 / 64 · 74.0 | 67 / 69 · 77.0 |
 | kostyk348 lf_spsc (C) | `38649b8f` | tools v1.2 | 79 / 73 · 84.5 | 59 / 55 · 65.3 | 72 / 67 · 79.4 | 55 / 50 · 51.7 | 160 / 156 · 214.6 | 164 / 162 · 227.6 |
-| lwrb (C) | v3.4.0 · `b8534fd1` | tools v1.2 | 55 / 58 · 4.5 | 40 / 42 · 3.5 | 54 / 57 · 5.0 | 47 / 43 · 4.0 | 65 / 67 · 13.6 | 65 / 69 · 13.7 |
+| lwrb (C) | v3.4.0 · `b8534fd1` | tools v1.4.1 | 55 / 58 · 4.5 | 40 / 42 · 3.5 | 54 / 57 · 5.0 | 47 / 43 · 4.0 | 65 / 67 · 13.6 | 65 / 69 · 13.7 |
 | Mbed CE CircularBuffer (C++) | `a4c70564` | tools v1.2 | 69 / 58 · 8.4 | 66 / 53 · 7.5 | 79 / 69 · 8.9 | 61 / 58 · 4.8 | 120 / 103 · 12.2 | 121 / 108 · 12.3 |
 | micoring default, single-context (C) | v1.0.0 · `a6f91ee2` | tools v1.2 | 96 / 98 · 77.0 | 60 / 60 · 50.7 | 78 / 75 · 66.5 | 43 / 48 · 36.8 | 103 / 99 · 91.8 | 102 / 99 · 91.1 |
 | micoring SPSC mode (C) | v1.0.0 · `a6f91ee2` | tools v1.2 | 118 / 123 · 118.4 | 74 / 77 · 75.7 | 98 / 97 · 96.9 | 78 / 71 · 60.0 | 127 / 132 · 128.7 | 128 / 132 · 131.4 |
 | moodycamel ReaderWriterQueue (C++) | v1.0.7 · `8b217669` | tools v1.2 | 51 / 66 · 61.2 | 39 / 47 · 46.0 | 53 / 64 · 62.5 | 48 / 49 · 44.4 | 77 / 81 · 88.6 | 77 / 82 · 82.2 |
 | polycratia spscring (C++) | `2cf940c7` | tools v1.2 | 19 / 24 · 8.6 | 19 / 22 · 8.4 | 24 / 28 · 9.6 | 32 / 29 · 5.1 | 39 / 46 · 11.8 | 39 / 49 · 11.9 |
-| pxq RingBuffer_PackedState (C++) ⚠ | 1.7.0 · `6cd6a76f` | tools v1.2 | 17 / 20 · 3.0 | 17 / 18 · 2.5 | 20 / 21 · 3.0 | 16 / 16 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
-| pxq Topology::CrossCore (C++) ⚠ | 1.7.0 · `6cd6a76f` | tools v1.2 | 17 / 21 · 3.1 | 17 / 19 · 2.5 | 21 / 22 · 3.4 | 25 / 25 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
-| pxq Topology::None, single-context (C++) ⚠ | 1.7.0 · `6cd6a76f` | tools v1.2 | 25 / 21 · 3.0 | 20 / 19 · 2.5 | 19 / 20 · 3.0 | 18 / 18 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
+| pxq RingBuffer_PackedState (C++) ⚠ | 1.7.0 · `6cd6a76f` | tools v1.4.1 | 17 / 20 · 3.0 | 17 / 18 · 2.5 | 20 / 21 · 3.0 | 16 / 16 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
+| pxq Topology::CrossCore (C++) ⚠ | 1.7.0 · `6cd6a76f` | tools v1.4.1 | 17 / 21 · 3.1 | 17 / 19 · 2.5 | 21 / 22 · 3.4 | 25 / 25 · 2.9 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
+| pxq Topology::None, single-context (C++) ⚠ | 1.7.0 · `6cd6a76f` | tools v1.4.1 | 25 / 21 · 3.0 | 20 / 19 · 2.5 | 19 / 20 · 3.0 | 18 / 18 · 2.7 | 35 / 38 · 9.3 | 37 / 38 · 9.3 |
 | QuantumLeaps LFRB (C) | 4.0.2, src unchanged since 4.0.0 · `eff2f103` | tools v1.2 | 51 / 44 · 53.6 | 39 / 35 · 43.8 | 46 / 46 · 53.4 | 47 / 42 · 42.3 | 69 / 61 · 79.9 | 70 / 63 · 75.5 |
 | rigtorp SPSCQueue (C++) | v2.0.1 · `cd49c7cb` | tools v1.2 | 34 / 44 · 40.7 | 26 / 38 · 33.4 | 39 / 50 · 47.0 | 34 / 39 · 29.2 | 53 / 85 · 74.7 | 55 / 84 · 70.2 |
-| RIOT tsrb (C) | `9c9a6abe` | tools v1.2 | 51 / 48 · 17.7 | 38 / 37 · 17.4 | 52 / 51 · 19.6 | 49 / 42 · 11.2 | 65 / 64 · 30.1 | 65 / 65 · 25.1 |
+| RIOT tsrb (C) | `9c9a6abe` | tools v1.4.1 | 51 / 48 · 17.7 | 38 / 37 · 17.4 | 52 / 51 · 19.6 | 49 / 42 · 11.2 | 65 / 64 · 30.1 | 65 / 65 · 25.1 |
 | rt-spsc (C++) | `5454de55` | tools v1.2 | 20 / 19 · 26.1 | 21 / 17 · 25.8 | 26 / 24 · 31.9 | 30 / 31 · 28.8 | 45 / 44 · 59.4 | 47 / 46 · 54.5 |
 | RT-Thread rt_ringbuffer + interrupt lock (C) | `99428a1e` | tools v1.2 | 76 / 54 · 3.4 | 58 / 43 · 2.9 | 73 / 54 · 3.5 | 54 / 47 · 3.1 | 100 / 78 · 12.2 | 96 / 83 · 12.1 |
 | *RT-Thread rt_ringbuffer, no lock (C)* ² | `99428a1e` | tools v1.2 | 57 / 36 · 3.1 | 48 / 33 · 2.7 | 57 / 39 · 3.2 | 39 / 33 · 2.9 | 94 / 70 · 12.1 | 88 / 74 · 12.0 |
-| wizard97 + PRIMASK macros (C++) | `5cd8410c` | tools v1.2 | 37 / 27 · 38.6 | 30 / 26 · 34.3 | 40 / 32 · 43.9 | 48 / 44 · 43.8 | 57 / 61 · 73.9 | 61 / 65 · 71.0 |
-| *wizard97 as shipped (C++)* ¹ | `5cd8410c` | tools v1.2 | 22 / 22 · 28.6 | 18 / 20 · 26.3 | 29 / 25 · 33.4 | 19 / 18 · 16.4 | 41 / 41 · 55.9 | 43 / 40 · 50.5 |
+| wizard97 + PRIMASK macros (C++) | `5cd8410c` | tools v1.4.1 | 37 / 27 · 38.6 | 30 / 26 · 34.3 | 40 / 32 · 43.9 | 48 / 44 · 43.8 | 57 / 61 · 73.9 | 61 / 65 · 71.0 |
+| *wizard97 as shipped (C++)* ¹ | `5cd8410c` | tools v1.4.1 | 22 / 22 · 28.6 | 18 / 20 · 26.3 | 29 / 25 · 33.4 | 19 / 18 · 16.4 | 41 / 41 · 55.9 | 43 / 40 · 50.5 |
 | Zephyr ring_buf (C) | v4.5.0 · `41d10b59` | tools v1.2 | 76 / 71 · 3.1 | 64 / 62 · 2.7 | 79 / 74 · 3.1 | 42 / 40 · 2.9 | 115 / 105 · 10.5 | 115 / 107 · 10.5 |
 | Zephyr ring_buf, CONFIG_SMP (C) | v4.5.0 · `41d10b59` | tools v1.2 | 88 / 90 · 3.4 | 72 / 73 · 2.9 | 86 / 83 · 3.4 | 61 / 58 · 3.0 | 129 / 117 · 11.1 | 131 / 123 · 11.2 |
 
@@ -200,7 +200,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->41<!-- /v --> configurations; of the <!-- v:contract-verdict -->39<!-- /v --> with a verdict <!-- v:contract-pass -->37<!-- /v --> pass, <!-- v:contract-fail -->2<!-- /v --> fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->41<!-- /v --> configurations; of the <!-- v:contract-verdict -->41<!-- /v --> with a verdict <!-- v:contract-pass -->38<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 
 2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`), and 2026-12-09 for the four producer/consumer
 modes measured on 2026-12-08/09 (commit `934fca3`): each library's own code, compiled for the
@@ -212,14 +212,14 @@ with an ideal FIFO, for single bytes, blocks and zero-copy calls alike
 (since 2026-12-06).
 Method: [contract check](verify/contract/README.md).
 
-<!-- v:contract-configurations -->41<!-- /v --> configurations, <!-- v:contract-trials -->8,791,711<!-- /v --> trials. Of the <!-- v:contract-verdict -->39<!-- /v --> given a verdict, **<!-- v:contract-pass -->37<!-- /v -->
-pass, <!-- v:contract-fail -->2<!-- /v --> fail**: the two that fail are the variants their own projects do
+<!-- v:contract-configurations -->41<!-- /v --> configurations, <!-- v:contract-trials -->8,791,711<!-- /v --> trials. Of the <!-- v:contract-verdict -->41<!-- /v --> given a verdict, **<!-- v:contract-pass -->38<!-- /v -->
+pass, <!-- v:contract-fail -->3<!-- /v --> fail**: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread `rt_ringbuffer` without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The <!-- v:contract-pass -->37<!-- /v --> include pxq ⚠ in all four
+variants not called interrupt-safe). The <!-- v:contract-pass -->38<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
 (checked again at 1.7.0 on 2026-12-06), ETL `queue_lockable` with an
 interrupt lock, the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
@@ -586,18 +586,6 @@ it, 13 hours per board with half the slow-rate runs aimed, had 750 valid
 runs of 850 and no errors either
 ([report](reports/2026-11-18-mp-campaign-coverage.md)).
 
-<!-- table:mp mp-2026-12-02 -->
-| Library, mode | MPSC | SPMC |
-|---|---|---|
-| pxq ⚠ `Topology::MPSC` / `SPMC` / `MPMC` [N7] | **0** errors | **0** errors |
-| pxq ⚠ `Topology::MPSC`, reserve/commit | **0** errors | – |
-| RIOT tsrb | **0** errors | **0** errors |
-| wizard97 RingBufCPP + PRIMASK macros | **0** errors | **0** errors |
-| DNedic lockfree `mpmc::Queue` (not on the Cortex-M0+ boards: it cannot be built there; GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, [GenMC](verify/genmc/README.md)) | **0** errors | **0** errors |
-| heapless `mpmc::Queue` (Rust) [N9] | **0** errors | **0** errors |
-| control: an SPSC library used with two producers / consumers | caught in 464 of 466 runs | |
-<!-- /table:mp -->
-
 The control was caught in every run with aimed interrupts (224 of 224) and
 in 240 of 242 with random ones at the two faster rates; the two where it
 was not caught (nRF5340, MPSC, the slower of those two rates, code in
@@ -624,18 +612,27 @@ order check, its limit. Run again the same evening under the exact check
 (tools v1.4.1), with lwrb's lock form beside it, it had legal steps of up
 to 237 values and 0 errors
 ([records/campaign/mp-2026-12-09-seq](records/campaign/mp-2026-12-09-seq/));
-the table leaves those 3 out of the FreeRTOS form's SPMC count and marks
-it. Runs in which a library
+the table below and the comparison page count that run. Runs in which a library
 starved at the fastest interrupt rate are not valid by the test's rule
 (the FreeRTOS form: 4 on the SAM D20, 2 on the nRF5340).
 
-<!-- table:mp mp-2026-12-09 -->
-| Library, mode | MPSC | SPMC |
+Each configuration's results, the newest campaign per board and mode, added
+up over the boards (per board on the comparison page):
+
+<!-- table:mp -->
+| Configuration | MPSC | SPMC |
 |---|---|---|
+| DNedic lockfree mpmc::Queue | **0** errors | **0** errors |
+| FreeRTOS stream buffer in critical sections | **0** errors | **0** errors |
+| heapless mpmc::Queue | **0** errors | **0** errors |
 | lwrb + PRIMASK lock | **0** errors | **0** errors |
-| FreeRTOS stream buffer in critical sections | **0** errors | **0** errors (nRF5340 DK: see above) |
-| pxq ⚠ `Topology::CrossCore`, `OneCoreLock`, two cores (Pico 2 only) | **0** errors | **0** errors |
-| control: an SPSC library used with two producers / consumers | caught in 1020 of 1024 runs | |
+| pxq Topology::CrossCore MPSC, OneCoreLock | **0** errors (two cores) | – |
+| pxq Topology::CrossCore SPMC, OneCoreLock | – | **0** errors (two cores) |
+| pxq Topology::MPMC | **0** errors | **0** errors |
+| pxq Topology::MPSC | **0** errors | – |
+| pxq Topology::MPSC, reserve/commit | **0** errors | – |
+| pxq Topology::SPMC | – | **0** errors |
+| RIOT tsrb | **0** errors | **0** errors |
 <!-- /table:mp -->
 
 Each library is tested only in the modes it documents. ETL

@@ -417,6 +417,22 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-10-one-row-one-configuration"></span>**2026-12-10, One row per measured configuration,
+  every cell from its own result file.** The ring buffers' comparison page is now made by looping over each
+  configuration's own files on its library's branch: what its documentation declares (producer/consumer modes,
+  cores, use with interrupts, zero-copy, each with file and line) and one file per result (test, board, mode, cores,
+  the numbers, date and source). A library used another way, with a lock, another class or another layout, is a row
+  of its own: pxq's `Topology::MPSC`, `SPMC`, `MPMC` and `MPSC` with reserve/commit, `Topology::CrossCore` MPSC and
+  SPMC with `OneCoreLock`, lwrb with a PRIMASK lock, the FreeRTOS stream buffer in critical sections, and DNedic's
+  and heapless's `mpmc::Queue` (48 rows, were 38). Each cell is the configuration's result; "not tested" where its
+  documentation declares that use and there is no result; "not applicable" where it does not declare it. The
+  producer/consumer and cores selectors keep the configurations that declare that use and change no number; the mode
+  views, the pointers to another configuration's result and the supported-not-tested rows from the readings are gone.
+  Results outside a configuration's declared use are no longer shown: the configurations without documented
+  interrupt use show speed and size only, two-core counts stand only where the documentation names two cores, and the
+  two-interrupt test only where it names that mode. GenMC's cells are "not tested" until its runs are stored per
+  configuration. Benchmark version 1 is no longer on the comparison page; its records stay archived. Where a
+  configuration has several campaigns on a board, the newest counts; no count of a result still shown changes.
 - <span id="log-2026-12-09-two-cores-pointer"></span>**2026-12-09, A two-core configuration's stress
   count in the stress column.** pxq's `Topology::CrossCore`, whose form is two cores, has no count
   of its own in the ISR stress test on one core: its stress column said "not tested" while its

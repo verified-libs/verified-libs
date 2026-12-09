@@ -64,7 +64,7 @@ of the same kind.
 |---|---|
 | `about` | What is measured and how to read it: the tests, the boards and their records, the limits, the conflict of interest, the licence. |
 | `list_ring_buffers` | The tested configurations by name, with language, licence, documented producer/consumer modes and their group in the interrupt stress test. |
-| `compare_ring_buffers` | The comparison table for one board: filters for hard requirements, optional weights for a speed ranking. Each answer links to the same view on the website. In a view of a producer/consumer mode or of two cores, `supported_not_tested` lists the configurations whose documentation offers that choice but that have no numbers for it, with no number and no verdict. A result stands only on the configuration it was measured on: in a mode's view a row's stress, GenMC and contract fields name the configurations tested ("tested on SPSC") instead of another configuration's result. The speeds are those of benchmark version 2 (each configuration in an image of its own), as on the website; `"benchmark": "1"` gives the archived first benchmark instead, and the answer says so. |
+| `compare_ring_buffers` | The comparison table for one board: filters for hard requirements, optional weights for a speed ranking. Each answer links to the same view on the website. One row per configuration as it was measured; the topology and cores arguments keep the configurations whose documentation declares that use. Every cell is the configuration's own result file (its numbers, date and file), "not tested" where its documentation declares the use and there is no result, "not applicable" where it does not declare it. |
 | `get_ring_buffer` | One configuration on every board and in every mode, with what the results page says about it in words: its notes and any published finding, and what its documentation offers (two cores; more than one producer or consumer; overwrite when full; blocking or async calls; element types beyond bytes; zero-copy: in this configuration, in another one, only with the application's own lock, no, or not stated, with file and line) and what else it offers, not measured. |
 | `ring_buffer_capabilities` | The capability matrix of capabilities.html: per library, those six readings, each as tested and timed here, tested only, documented but not measured, only with the application's own lock, no, or not stated. One entry per library in name order, no ranking. |
 | `list_findings` | The published findings: what was wrong, the versions affected, where it was fixed, and the version the comparison shows; a finding of a kind other than ring buffers names its kind (`kind`) and the version that kind's comparison shows. |
@@ -90,7 +90,7 @@ gjs, with a stand-in for the page) and compares it with the port for 3841
 views: every board in every producer/consumer mode, plain, ranked and sorted
 by every column in both directions, and 2500 views drawn with a fixed seed.
 For each view the rows, their order, the text of every cell, the groups
-(and the rows supported, not tested), the count line, the source line and the
+the count line, the source line and the
 address must be the same.
 The same for CRC: [`crcquery.py`](crcquery.py) is a port of
 [`site/compare-crc.js`](../site/compare-crc.js), and

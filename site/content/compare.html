@@ -20,14 +20,13 @@ and the contract check found. There is no ranking unless you set weights. All nu
 <option value="2">two cores (documented for it)</option></select></label>
 </fieldset>
 <fieldset><legend>Requirements (filters)</legend>
-<label><input type="checkbox" id="f-clean"> 0 errors in the ISR stress test (all boards)</label>
-<label><input type="checkbox" id="f-nounsafe"> hide configurations their own documentation calls not ISR-safe</label>
-<label><input type="checkbox" id="f-nosingle"> hide single-context variants</label>
+<label><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
+<label><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
 <label><input type="checkbox" id="f-permissive"> permissive license (MIT, BSD, Apache-2.0, CC0)</label>
 <label><input type="checkbox" id="f-block"> has a block API</label>
 <label><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
 <label><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
-<label><input type="checkbox" id="f-contract"> passes the one-core contract check (chosen mode)</label>
+<label><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
 <label>Language <select id="cmp-lang" style="display:inline-block"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
 </fieldset>
 <fieldset><legend>Weights (0 = ignore, 10 = most important)</legend>
@@ -39,14 +38,16 @@ and the contract check found. There is no ranking unless you set weights. All nu
 <ul>
 <li>Pick a board, filter on what you need, and set weights for the speeds that matter to you. Without weights there is
 no ranking: the order is the column you sort by. The view is kept in the address, so it can be linked.</li>
-<li>Correctness is not a weight. Whatever the order, the table is in groups: 0 errors in the ISR stress test, not
-tested, documentation without a statement on concurrency (results observed, no verdict), errors. With MPSC, SPMC or
-MPMC chosen, the groups follow that mode's own stress test.</li>
-<li>A result stands only on the configuration it was measured on. Where a row's result is of another of its
-configurations, the cell says "tested on" and names it, with no number; "not tested" where none has the test.</li>
-<li>Under each name: its version and tools version, at most one line that tells the row from another of its library,
-and "more" with the rest.</li>
-<li>Variants meant for a single context (no interrupt on the other side) are hidden until you clear that box.</li>
+<li>One row is one configuration as it was measured: a library used another way (with a lock, another class, another
+layout) is a row of its own.</li>
+<li>Every cell is that configuration's own result: its value; "not tested" where its documentation declares that use
+and there is no result yet; "not applicable" where its documentation does not declare it. The cell's "more" names the
+result's file.</li>
+<li>Correctness is not a weight. Whatever the order, the table is in groups: 0 errors in the stress tests, not
+stress-tested yet, no interrupt use documented, errors, supported but not tested.</li>
+<li>Under each name: its version and tools version, and "more" with what its documentation declares, with file and
+line.</li>
+<li>Configurations without documented interrupt use are hidden until you clear that box.</li>
 </ul>
 </details>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
@@ -57,36 +58,23 @@ and "more" with the rest.</li>
 </details>
 <details id="producers-consumers-and-cores"><summary><strong>Producers, consumers and cores</strong></summary>
 <ul>
-<li>With "any" or SPSC, every speed is for one producer and one consumer.</li>
-<li>MPSC, SPMC or MPMC keeps the libraries that document that mode and whose mode is timed. The line under the name
-says what the speeds are of; "more" says how the library provides the mode.</li>
-<li>A mode's speeds come from a separate run of the same benchmark, one caller at a time: the cost of the mode's
-protection without contention, not throughput. The score's fastest value is the fastest among these libraries.
-Zero-copy calls are not timed in the modes, and a mode that does not exist on a board's core (a class that needs
-compare-and-swap, on Cortex-M0+) has no numbers there.</li>
-<li>The ISR stress counts are of the SPSC test. In a mode's view a mode in the
-<a href="results.html#concurrency-modes-what-each-library-promises">stress test with two interrupts</a> points to its
-results; every other row says where it was tested.</li>
-<li>"One core" hides nothing: every library here is used on one core. "Two cores" keeps the configurations whose
-documentation names threads or cores running at the same time (with a mode: for that mode). The Pico 2 column gives
-a verdict only for those; a configuration built on atomics whose documentation is silent, or names one core, is
-"observed" there.</li>
-<li>"Supported, not tested": after the measured rows, the configurations whose documentation offers the chosen mode or
-two cores but that have no numbers for it here. No number, no verdict; none for a library with a measured row in the
-view, and none while a filter on a result is set.</li>
-<li>"more" under a name: what its documentation offers beyond the row, as "another configuration", "only with the
-application's own lock", "no" or "not stated", with file and line, and what else it offers, not measured
-(<a href="method.html#capabilities">how it is read</a>).</li>
+<li>"Producers and consumers" and "Cores" keep the configurations whose documentation declares that use; they change
+no number.</li>
+<li>Every speed is one caller at a time: for a configuration with several producers or consumers, the cost of its
+protection without contention, not throughput. Zero-copy calls are timed only where the configuration has them.</li>
+<li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC) or the
+consumers (SPMC), for the configurations that declare that mode
+(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>).</li>
+<li>Two cores (Pico 2): the stress tests with the two sides on the Pico 2's two cores, for the configurations whose
+documentation names two cores.</li>
 </ul>
 </details>
 <details id="the-result-columns"><summary><strong>The result columns</strong></summary>
 <p><strong>ISR stress</strong></p>
 <ul>
-<li>The counts are from the newest night campaign on each board, added to the nights before it while the test did not
-change (the same stress firmware, libraries and compiler flag rotation). The campaigns are listed under "Where these
-numbers come from".</li>
-<li>No result means the row was not in the campaign shown, which is not the same as 0 errors
-(<a href="method.html#isr-stress-test">method</a>).</li>
+<li>The count is the configuration's newest campaign on the board: the valid runs, less those in which it was starved
+or did not finish without an error ("not counted"). Its file is in the cell's "more".</li>
+<li>"not tested" is not the same as 0 errors (<a href="method.html#isr-stress-test">method</a>).</li>
 </ul>
 <p><strong>GenMC and the one-core contract check</strong></p>
 <ul>
@@ -98,9 +86,8 @@ buffer, with interrupt masking honoured.</li>
 deliberately broken ring buffers fail in every run.</li>
 <li>It runs on the lab host and is the same for every board. It does not check what a compiler for the target makes
 of the code (the ISR stress test does that on the boards), or two cores.</li>
-<li>With a mode chosen: that mode's check where one was run; otherwise the configurations of the row that were
-checked, or "not tested" (<a href="method.html#one-core-contract-check">method</a>).</li>
-<li>GenMC checks C and C++ only: for the Rust libraries its column says "not tested".</li>
+<li>One check per configuration (<a href="method.html#one-core-contract-check">method</a>). GenMC's cell names each
+mode checked.</li>
 </ul>
 <p><strong>Colours and the ⚠ mark</strong></p>
 <ul>
@@ -111,7 +98,6 @@ stress runs are red text. The words say the same.</li>
 (<a href="reproduce.html">Reproduce</a>, <a href="method.html#conflict-of-interest">conflict of interest</a>).</li>
 </ul>
 </details>
-<div id="cmp-v2-note" hidden>
 <details id="the-speeds"><summary><strong>The speeds</strong></summary>
 <p><strong>One image per configuration</strong></p>
 <ul>
@@ -147,34 +133,6 @@ table shows the value at 0; under it the lowest and highest mean of all sixteen 
 outside it. The score uses the value at 0.</li>
 </ul>
 </details>
-<details id="what-changed-from-version-1-per-board"><summary><strong>What changed from version 1, per board</strong></summary>
-<p>Counted when version 2 replaced version 1 (2026-11-23), over every mean on the page, with the same libraries,
-versions and compilers, and the NUCLEO-H723ZG at 64 MHz as both versions then ran it (its numbers now are of method
-version 3, at 520 MHz: <a href="method.html#method-version-3">method</a>; the nRF5340 DK's are unchanged by it).</p>
-<div class="tw"><table>
-<thead><tr><th>Board</th><th>Means</th><th>Same to 0.1 cycle</th><th>Within each other's range</th><th>Largest moves outside the ranges</th></tr></thead>
-<tbody>
-<tr><td>nRF5340 DK</td><td>156</td><td>114</td><td>134</td><td>pxq &#9888; RingBuffer_PackedState block 3.4 to 3.0 cycles per byte; of the configurations shown at present, the others within 5 %</td></tr>
-<tr><td>Raspberry Pi Pico 2 H</td><td>153</td><td>118</td><td>139</td><td>pxq &#9888; RingBuffer_PackedState block 8.3 to 2.5 cycles per byte; the others within 2 %</td></tr>
-<tr><td>NUCLEO-G474RE</td><td>153</td><td>134</td><td>148</td><td>five block numbers lower by 6 to 15 % (Zephyr ring_buf 3.7 to 3.1 cycles per byte)</td></tr>
-<tr><td>NUCLEO-H723ZG</td><td>153</td><td>43</td><td>64</td><td>from Contiki-NG ringbuf pop 35.0 to 27.0 (-23 %) to micoring default block 29.0 to 36.8 (+27 %); the median does not move (-0.3 %)</td></tr>
-<tr><td>NUCLEO-G0B1RE</td><td>147</td><td>137</td><td>147</td><td>none</td></tr>
-<tr><td>SAM D20 Xplained Pro</td><td>147</td><td>112</td><td>145</td><td>two, by one cycle</td></tr>
-</tbody></table></div>
-<ul>
-<li>Why: in version 1 a library's alignment and, with a cache, what shared its cache lines came from the libraries
-around it. pxq's &#9888; block number on the Pico 2 had moved before, when another library's code changed
-(<a href="https://github.com/verified-libs/verified-libs/blob/main/reports/2026-11-22-lwrb-v3.4.0-rerun.md">2026-11-22 report</a>).</li>
-<li>The NUCLEO-H723ZG (Cortex-M7 with caches) is where placement decides most: there both versions are two placements
-of the same code (and, for a library that is called, the distance above), and neither is its speed to the cycle. On
-the two Cortex-M0+ boards nearly nothing changed.</li>
-<li>The version 1 records: <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">records/bench/</a>
-(<code>archived.json</code> there says how to check one). The comparison:
-<a href="https://github.com/verified-libs/verified-libs/blob/main/lab/tools/bench2-vs-v1.py">lab/tools/bench2-vs-v1.py</a>,
-from <a href="data/libs.json">the page's data</a>, which holds both.</li>
-</ul>
-</details>
-</div>
 <details id="code-and-ram"><summary><strong>Code and RAM</strong></summary>
 <ul>
 <li>What the configuration adds to a firmware on the chosen board, in bytes: flash (code, constants and initial

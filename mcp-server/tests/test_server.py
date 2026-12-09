@@ -145,7 +145,7 @@ class Answers(unittest.TestCase):
                  {"board": "nucleo-h723zg", "cores": "two", "sort": "code_size", "reverse": True},
                  {"language": "C++", "require": ["permissive_license", "contract_pass", "genmc_pass"]},
                  {"language": "Rust", "weights": {"block": 10}, "sort": "name"},
-                 {"board": "sam-d20-xpro", "topology": "MPMC", "weights": {"push": 1}, "require": ["not_unsafe_by_own_docs", "block_api", "zero_copy_api"]},
+                 {"board": "sam-d20-xpro", "topology": "MPMC", "weights": {"push": 1}, "require": ["block_api", "zero_copy_api"]},
                  {"board": "pico2", "topology": "MPMC", "cores": "two"}, {"board": "nrf5340dk", "topology": "SPMC"}]
         for args in cases:
             out = self.tool("compare_ring_buffers", args)
@@ -155,96 +155,31 @@ class Answers(unittest.TestCase):
             self.assertEqual(st, server.state_from_args(self.D, args), args)
             page = q.compare(self.D, st)
             self.assertEqual([r["name"] for r in out["rows"]], [r["lib"]["name"] for r in page], args)
-            sup = q.supported_rows(self.D, st, page)
-            self.assertEqual(out["shown"], q.count_text(self.D, st, len(page), len(sup)))
-            self.assertEqual([x["name"] for x in (out.get("supported_not_tested") or {}).get("configurations", [])],
-                             [x["lib"]["name"] for x in sup], args)
+            self.assertEqual(out["shown"], q.count_text(self.D, st, len(page)))
             self.assertEqual(sum(out["groups"].values()), len(out["rows"]))
-            order = [q.GROUP[r["isr_stress_group"]] for r in out["rows"]]
+            order = [q.GROUP[r["stress_group"]] for r in out["rows"]]
             self.assertEqual(order, sorted(order), "the three groups come in their order, whatever the sort")
             for r in out["rows"]:
                 self.assertEqual("score" in r, "weights" in args)
 
-    def test_result_on_its_configuration(self):
-        """A result stands only on the configuration it was measured on (the owner, 2026-12-09): in a mode view the
-        stress, GenMC and contract fields of a row name the configurations tested, with no number of another one."""
-        out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg", "topology": "MPMC"})
-        for r in out["rows"]:
-            s = r["isr_stress_this_board"]
-            self.assertTrue(set(s) <= {"result", "why", "where"}, (r["name"], s))
-            self.assertNotIn("runs", s)
-        rows = {r["name"]: r for r in out["rows"]}
-        self.assertEqual(rows["ETL queue_mpmc_mutex"]["genmc"], "tested on MPSC, SPMC")
-        self.assertEqual(rows["DNedic lockfree spsc::RingBuf"]["genmc"], "tested on SPSC, MPSC, SPMC")
-        out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg", "topology": "MPSC"})
-        rows = {r["name"]: r for r in out["rows"]}
-        self.assertEqual(rows["DNedic lockfree spsc::RingBuf"]["genmc"], "pass (63488)")
-        s = rows["RIOT tsrb"]["isr_stress_this_board"]   # the mode's own count, from the test's unit summary
-        self.assertEqual((s["test"], s["errors"]), ("two interrupts, MPSC", 0))
-        self.assertGreater(s["runs"], 0)
-        self.assertEqual(s["records"], "the runs' records are not in this release")
-        self.assertIn("records/campaign/mp-", s["summary"])
-        out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg"})
-        rows = {r["name"]: r for r in out["rows"]}
-        self.assertEqual(rows["ETL queue_mpmc_mutex"]["genmc"], "tested on MPSC, SPMC")
-
-    def test_summary_counts(self):
-        """The stress tests' unit summaries (site/stress_summaries.py; the reviewer, 2026-12-09): each count on the row and
-        mode it was measured on, the summary named with its line that the runs' records are not in this release; a mode
-        outside a library's documented use is never on a row (ETL queue_lockable's two-core modes on the Pico 2)."""
-        out = self.tool("compare_ring_buffers", {"board": "pico2", "topology": "MPSC"})
-        rows = {r["name"]: r for r in out["rows"]}
-        li = rows["lwrb"]["lock_form_isr_stress_this_board"]
-        self.assertEqual((li["test"], li["form"], li["errors"]), ("main and an interrupt, SPSC", "lwrb + PRIMASK lock", 0))
-        tc = rows["pxq Topology::CrossCore"]["two_cores_pico2"]
-        self.assertEqual((tc["form"], tc["errors"]), ("MPSC, OneCoreLock", 0))
-        pxq = rows["pxq RingBuffer_PackedState"]["isr_stress_this_board"]
-        self.assertEqual(pxq["form"], "Topology::MPSC")
-        self.assertEqual(sorted(a["form"] for a in pxq["also_in_these_runs"]), ["Topology::MPMC", "Topology::MPSC, reserve/commit"])
-        out = self.tool("compare_ring_buffers", {"board": "pico2"})
-        rows = {r["name"]: r for r in out["rows"]}
-        etl = rows["ETL queue_lockable + PRIMASK lock"]
-        self.assertEqual(etl["isr_stress_this_board"]["records"], "the runs' records are not in this release")
-        self.assertNotIn("runs", etl["two_cores_pico2"])   # its two-core modes: outside its documented use, not shown
-        self.assertNotIn("lock_form_isr_stress_this_board", rows["lwrb"])   # the SPSC view is the unlocked configuration
-
-    def test_earlier_order_check(self):
-        """The earlier SPMC order check's errors where the exact check's run has none (the reviewer, 2026-12-09): the cell
-        is the exact check's run; the earlier errors are given, not counted."""
-        out = self.tool("compare_ring_buffers", {"board": "nrf5340dk", "topology": "SPMC"})
-        s = {r["name"]: r for r in out["rows"]}["FreeRTOS stream buffer"]["isr_stress_this_board"]
-        self.assertEqual((s["errors"], s["order_check"]), (0, "exact (tools v1.4.1)"))
-        e = s["earlier_order_check"]
-        self.assertFalse(e["counted"])
-        self.assertGreater(e["errors"], 0)
-        self.assertIn("that check's limit", e["note"])
-        out = self.tool("compare_ring_buffers", {"board": "nrf5340dk", "topology": "SPMC"})
-        lw = {r["name"]: r for r in out["rows"]}["lwrb"]["isr_stress_this_board"]
-        self.assertNotIn("earlier_order_check", lw)
-        self.assertEqual(lw["exact_order_check_rerun"]["errors"], 0)
-
-    def test_two_cores_only_row(self):
-        """A row whose form is two cores and that has no one-core ISR count (pxq Topology::CrossCore; the reviewer,
-        2026-12-09): its stress answer is its Pico 2 two-core count, on every board and in the mode views."""
-        for board in ("pico2", "nrf5340dk"):
-            out = self.tool("compare_ring_buffers", {"board": board})
-            s = {r["name"]: r for r in out["rows"]}["pxq Topology::CrossCore"]
-            self.assertEqual((s["isr_stress_this_board"]["result"], s["isr_stress_this_board"]["board"]), ("two cores", "pico2"))
-            self.assertEqual(s["isr_stress_group"], "clean")
-            self.assertIn("also_one_core_same_campaign", s["isr_stress_this_board"])
-        out = self.tool("compare_ring_buffers", {"board": "nrf5340dk", "topology": "SPMC"})
-        s = {r["name"]: r for r in out["rows"]}["pxq Topology::CrossCore"]
-        self.assertEqual((s["isr_stress_this_board"]["result"], s["isr_stress_this_board"]["form"]), ("two cores", "SPMC, OneCoreLock"))
-        self.assertEqual(s["two_cores_pico2"]["form"], "SPMC, OneCoreLock")   # the column is the Pico 2's on every board
-
-    def test_supported_not_tested(self):
-        """Two cores and MPMC keeps pxq as supported, not tested (the owner, 2026-12-09): no numbers."""
-        out = self.tool("compare_ring_buffers", {"board": "pico2", "topology": "MPMC", "cores": "two"})
-        sup = out["supported_not_tested"]["configurations"]
-        self.assertIn("pxq Topology::CrossCore", [x["name"] for x in sup])
-        for x in sup:
-            self.assertTrue(set(x) <= {"name", "version", "commit", "url", "language", "license",
-                                       "written_by_project_owner", "supported_not_tested"})
+    def test_one_rule_cells(self):
+        """Every cell by one rule (the reviewer, 2026-12-09): the configuration's result file; "not tested" where its use
+        file declares the test and there is none; "not applicable" where it does not declare it."""
+        import vlquery as q
+        for board in [b["id"] for b in self.D["boards"]]:
+            out = self.tool("compare_ring_buffers", {"board": board, "include_single_context": True})
+            rows = {r["name"]: r for r in out["rows"]}
+            for lib in self.D["libs"]:
+                if lib["name"] not in rows:
+                    continue
+                c = rows[lib["name"]]["isr_stress_this_board"]
+                r = q.result(lib, "isr", board, "SPSC", 1)
+                if not q.declared(lib, "isr", "SPSC", 1):
+                    self.assertEqual(c, "not applicable", lib["name"])
+                elif not r:
+                    self.assertEqual(c, "not tested", lib["name"])
+                else:
+                    self.assertEqual((c["runs"], c["errors"]), (r["runs"], r["errors"]), lib["name"])
 
     def test_no_ranking_without_weights(self):
         out = self.tool("compare_ring_buffers", {"board": "pico2"})
@@ -359,7 +294,7 @@ class Answers(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, "site"))
         import capability_pages as cp
         ans = self.tool("ring_buffer_capabilities")
-        groups = cp.groups(self.D["libs"])
+        groups = cp.groups([l for l in self.D["libs"] if l.get("capabilities")])
         self.assertEqual([g for g, _ in groups], [l["library"] for l in ans["libraries"]])
         self.assertEqual([k for k, _, _ in cp.READ_COLS], [k for k, _, _ in q.CAP_COLS])
         cells = 0
@@ -370,8 +305,8 @@ class Answers(unittest.TestCase):
                 self.assertEqual(got[server.CAP_NAMES[k]]["reading"], cp.words(best, k)[1], f"{name} {k}")
                 cells += 1
         self.assertEqual(cells, len(groups) * 6)
-        # get_ring_buffer has all six readings of every configuration
-        for lib in self.D["libs"]:
+        # get_ring_buffer has all six readings of every configuration that has readings
+        for lib in (l for l in self.D["libs"] if l.get("capabilities")):
             c = server._capabilities(lib)
             self.assertTrue(all(c[v] for v in server.CAP_NAMES.values()), lib["name"])
 
