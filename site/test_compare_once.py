@@ -58,7 +58,7 @@ def two_cores(l):
             more = ["the stress test's records: " + res["records"] + (f" [{res['note']}]" if res.get("note") else ""),
                     "its speeds: choose two cores above" if r.get("form") else "its speeds: not measured"]
         elif r.get("row"):
-            vis = ["see " + r["config"]] + (["this one, " + obs] if obs else [])
+            vis = ["see " + re.sub(r"^.*::", "", re.sub(r"<.*$", "", r["config"]))] + (["this one, " + obs] if obs else [])
         else:
             vis = [obs, r["config"] + ": not measured"] if obs else [r["config"] + ": not measured"]
         return vis, more + (["its documentation: " + r["quote"]] if r.get("quote") else [])
