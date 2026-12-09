@@ -429,9 +429,11 @@ useful. This is how we handle it, and where it is not even:
   passed the host contract check in the modes it was checked in
   (`Topology::CrossCore`'s MPSC and SPMC, lwrb's and the stream buffer's
   MPMC); a mode not checked shows no verdict. For this series the boards'
-  option registers were read right after it instead of before: on all six
-  boards they were word for word what was read before the series of 2026-12-06,
-  with no write or power cycle in between. In a mode view the two-cores column
+  option registers were read right after it instead of before
+  (2026-12-09T00:08:49Z to 00:08:51Z), and each of the four configurations'
+  records says so (`option_registers_note`): on all six boards they were word
+  for word what was read before the series of 2026-12-06, with no write or
+  power cycle in between. In a mode view the two-cores column
   now says that no mode was measured on two cores and names what its count is
   of (SPSC). Every other configuration's images are unchanged, byte for byte.
   No other number changes.
