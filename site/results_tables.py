@@ -40,6 +40,12 @@ SKIP = re.compile(r"^(baseline|mutant|control|broken)|\(broken\)|negative contro
 
 # not in the table: the adapters of the modes for more than one producer or consumer, and Nordic's nrf_ringbuf
 MODES = re.compile(r"_(mpsc|spmc|mpmc)$|^adapter_nrf_ringbuf$")
+# nor a configuration that is a producer/consumer mode of a row (libs-meta "mp" speed_from, or a row's "two_cores_form"),
+# as on the comparison page (gen_libdata.py): its speeds are that row's mode, by its name rather than its adapter's
+# (lwrb + PRIMASK lock, the FreeRTOS stream buffer in critical sections; the reviewer, 2026-12-09)
+MODE_NAMES = {v for m in META.values() if isinstance(m, dict) for v in
+              list((m.get("mp") or {}).get("speed_from", {}).values()) + [(m.get("two_cores_form") or {}).get("speed_from")]
+              if v}
 
 
 def cell(sp):
@@ -96,7 +102,7 @@ def table():
             r = json.load(open(os.path.join(d, name)))
             m = method.setdefault(bid, {"v": {}, "clock": set(), "commits": set(), "name": r["board"]})
             m["v"][r["name"]] = series_info.method_version(r["schema"]); m["clock"].add(r["clock_hz"]); m["commits"].add(r["bench_commit"])
-            if MODES.search(r["adapter"]) or SKIP.search(r["name"]):
+            if MODES.search(r["adapter"]) or SKIP.search(r["name"]) or r["name"] in MODE_NAMES:
                 continue
             commits.add(r["bench_commit"])
             sp = gen_libdata.speed_v2(r)
