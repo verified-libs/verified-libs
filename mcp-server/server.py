@@ -549,13 +549,22 @@ def _row(D, st, r):
             o["isr_stress_this_board"] = _summary_count(D, ms, "two interrupts, " + q.mp_mode(st),
                                                         ((lib["mp"].get("stress_also") or {}).get(st["board"]) or {}).get(q.mp_mode(st)))
         else:
+            m2 = None if r["nomode"] else ((lib["mp"].get("stress_two_cores") or {}).get("pico2") or {}).get(q.mp_mode(st))
             on = q.stress_on(lib, st, r["nomode"])
-            o["isr_stress_this_board"] = {"result": q.tested_on(on) if on else "not tested"}
+            o["isr_stress_this_board"] = (dict(_summary_count(D, m2, "two interrupts, " + q.mp_mode(st) + ", two cores"),
+                                               result="two cores", board="pico2") if m2 else
+                                          {"result": q.tested_on(on) if on else "not tested"})
         li = (lib["mp"].get("lock_isr") or {}).get(st["board"])
         if li:
             o["lock_form_isr_stress_this_board"] = _summary_count(D, li, "main and an interrupt, SPSC")
     else:
         o["isr_stress_this_board"] = lib["stress"].get(st["board"])
+        tc = q.two_cores_only(lib)
+        if not o["isr_stress_this_board"] and tc:   # its form is two cores: its two-core count, the Pico 2's
+            res = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result") or {}
+            o["isr_stress_this_board"] = dict({k: tc[k] for k in ("runs", "errors", "runs_with_errors")}, result="two cores",
+                                              board="pico2", **({"records": _url(res["records"], D)} if res.get("records") else {}),
+                                              **({"also_one_core_same_campaign": res["one_core"]} if res.get("one_core") else {}))
         if o["isr_stress_this_board"] and lib.get("stress_tested_commits"):
             o["isr_stress_this_board"] = dict(o["isr_stress_this_board"], measured_on=q.stress_tested(lib)[len("measured on "):])
         sp = (lib.get("stress_summaries") or {}).get(st["board"])

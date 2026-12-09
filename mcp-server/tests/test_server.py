@@ -223,6 +223,20 @@ class Answers(unittest.TestCase):
         self.assertNotIn("earlier_order_check", lw)
         self.assertEqual(lw["exact_order_check_rerun"]["errors"], 0)
 
+    def test_two_cores_only_row(self):
+        """A row whose form is two cores and that has no one-core ISR count (pxq Topology::CrossCore; the reviewer,
+        2026-12-09): its stress answer is its Pico 2 two-core count, on every board and in the mode views."""
+        for board in ("pico2", "nrf5340dk"):
+            out = self.tool("compare_ring_buffers", {"board": board})
+            s = {r["name"]: r for r in out["rows"]}["pxq Topology::CrossCore"]
+            self.assertEqual((s["isr_stress_this_board"]["result"], s["isr_stress_this_board"]["board"]), ("two cores", "pico2"))
+            self.assertEqual(s["isr_stress_group"], "clean")
+            self.assertIn("also_one_core_same_campaign", s["isr_stress_this_board"])
+        out = self.tool("compare_ring_buffers", {"board": "nrf5340dk", "topology": "SPMC"})
+        s = {r["name"]: r for r in out["rows"]}["pxq Topology::CrossCore"]
+        self.assertEqual((s["isr_stress_this_board"]["result"], s["isr_stress_this_board"]["form"]), ("two cores", "SPMC, OneCoreLock"))
+        self.assertEqual(s["two_cores_pico2"]["form"], "SPMC, OneCoreLock")   # the column is the Pico 2's on every board
+
     def test_supported_not_tested(self):
         """Two cores and MPMC keeps pxq as supported, not tested (the owner, 2026-12-09): no numbers."""
         out = self.tool("compare_ring_buffers", {"board": "pico2", "topology": "MPMC", "cores": "two"})

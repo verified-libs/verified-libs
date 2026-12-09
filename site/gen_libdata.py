@@ -335,6 +335,12 @@ def capability(n, shown_names, mp, zero_copy=False):
                            "runs_with_errors": sum(x["runs_with_errors"] for x in libs_),
                            "did_not_finish": sum(x["did_not_finish"] for x in libs_),
                            "board": camp["board"], "records": res["records"], "note": res.get("note")}
+            if k == "two_cores":   # the same campaign's one-core modes of the configuration (the reviewer, 2026-12-09:
+                # not its count, two cores is its form; a plain line in the cell's "more")
+                one = [camp["modes"][m]["libs"][res["library"]] for m in camp["modes"] if m not in res["modes"]
+                       and m in stress_summaries.ISR_ONE_CORE and res["library"] in camp["modes"][m]["libs"]]
+                if one:
+                    r["result"]["one_core"] = {x: sum(o[x] for o in one) for x in ("runs", "errors", "runs_with_errors")}
         out[k] = r
     # the readings and the older fields must agree
     t = two_cores_docs(n)

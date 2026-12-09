@@ -242,7 +242,22 @@ def stress_state(lib):
         return "observed"
     runs = sum(s["runs"] for s in lib["stress"].values())
     errs = sum(s["errors"] for s in lib["stress"].values())
+    tc = two_cores_only(lib)
+    if tc:
+        runs, errs = tc["runs"], tc["errors"]
     return "errors" if errs else "clean" if runs else "untested"
+
+
+def two_cores_only(lib):
+    """compare.js twoCoresOnly: a row whose form is two cores and that has no one-core ISR count (pxq's
+    Topology::CrossCore; the reviewer, 2026-12-09): its Pico 2 two-core count"""
+    return lib["smp"]["pico2"] if not lib["stress"] and lib.get("two_cores_documented") and lib["smp"].get("pico2") else None
+
+
+def two_cores_pointer(x, sub, more):
+    """compare.js twoCoresPointer"""
+    c = ["two cores: " + _runs_text(x)] if x["errors"] else ["two cores: ", "0", " in " + js_str(x["runs"]) + " runs"]
+    return c + [sub] + (["more"] + more if more else [])
 
 
 def mp_mode(st):
@@ -295,7 +310,8 @@ def mode_state(lib, st, nomode):
     """In a producer/consumer view: the row's stress group, by the result of the mode shown (compare.js modeState)."""
     if lib.get("no_interrupt_checks"):
         return "untested"
-    return "twoirq" if in_two_irq(lib, mp_mode(st), nomode) else "elsewhere"
+    m2 = not nomode and (((lib.get("mp") or {}).get("stress_two_cores") or {}).get("pico2") or {}).get(mp_mode(st))
+    return "twoirq" if in_two_irq(lib, mp_mode(st), nomode) or m2 else "elsewhere"
 
 
 def stress_on(lib, st, nomode):
@@ -835,12 +851,23 @@ def page_cells(D, st, r):
         c = ["not applicable", nic["why"] + " (" + nic["where"] + ")"]
     elif mp_mode(st):   # the SPSC count is not this mode's: the mode's own count where it was tested, else no number
         ms = None if r["nomode"] else ((lib["mp"].get("stress") or {}).get(st["board"]) or {}).get(mp_mode(st))
+        m2 = None if r["nomode"] else ((lib["mp"].get("stress_two_cores") or {}).get("pico2") or {}).get(mp_mode(st))
         if ms:
             c = mode_stress_cell(lib, ms, ((lib["mp"].get("stress_also") or {}).get(st["board"]) or {}).get(mp_mode(st)),
                                  mp_mode(st))
+        elif m2:
+            c = two_cores_pointer(m2, "Pico 2, " + re.sub(r"^(MPSC|SPMC), ", "", m2["form"]), summary_line([m2["summary"]]))
         else:
             on = stress_on(lib, st, r["nomode"])
             c = [tested_on(on) if on else "not tested"]
+    elif not sb and two_cores_only(lib):
+        tr2 = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result") or {}
+        more = []
+        if tr2.get("records"):
+            more += ["the stress test's records: ", tr2["records"]] + ([" [" + tr2["note"] + "]"] if tr2.get("note") else [])
+        if tr2.get("one_core"):
+            more.append("also run on one core in the same campaign: " + _runs_text(tr2["one_core"]))
+        c = two_cores_pointer(two_cores_only(lib), "Pico 2", more)
     elif not sb:
         c = ["not tested"]
     elif lib.get("no_concurrency_claim"):
@@ -861,7 +888,7 @@ def page_cells(D, st, r):
     cells.append(c)
     sm = lib["smp"].get("pico2")
     if mp_mode(st):
-        c = two_cores_mode_cell(lib, sm, mp_mode(st), st["board"])
+        c = two_cores_mode_cell(lib, sm, mp_mode(st), "pico2")   # the column is the Pico 2's in every view
     elif not lib.get("two_cores_documented"):
         c = two_cores_cell(lib, sm)
     elif not sm:

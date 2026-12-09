@@ -417,6 +417,16 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-09-two-cores-pointer"></span>**2026-12-09, A two-core configuration's stress
+  count in the stress column.** pxq's `Topology::CrossCore`, whose form is two cores, has no count
+  of its own in the ISR stress test on one core: its stress column said "not tested" while its
+  two-core count stood in the two-cores column. The stress column now shows that count too, "two
+  cores: 0 in 13 runs" (the Pico 2), and in the MPSC and SPMC views its count with `OneCoreLock`
+  (0 in 46 runs, code in flash and in SRAM); the table's groups and the "0 errors" filter go by
+  it. Its runs on one core in the same campaign (0 errors in 21 runs) are in the cell's "more":
+  one core is not the form its documentation names. In the MPSC and SPMC views of the boards
+  other than the Pico 2 the two-cores column now shows the Pico 2's count of that mode, as the
+  other views do. No number changes.
 - <span id="log-2026-12-09-spmc-order-check"></span>**2026-12-09, The one-core SPMC order check: its
   limit, and an exact check.** In the two-interrupt stress test's SPMC mode each consumer checks
   that its next value is 1 to 127 ahead of its last, modulo 256; after the run every value must
