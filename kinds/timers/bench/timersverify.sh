@@ -45,6 +45,8 @@ export LC_ALL=C
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=${VL_REPO:-$(cd "$HERE/../../.." && pwd)}
 [ $# -ge 1 ] || { sed -n '2,38p' "$0"; exit 2; }
+# a library branch's checkout is joined first, a tree of no known form refused (lab/tools/ground.sh)
+if [ -f "$REPO/lab/tools/ground.sh" ]; then . "$REPO/lab/tools/ground.sh"; ground_enter kinds/timers/bench/timersverify.sh "$@"; fi
 command -v jq >/dev/null && command -v podman >/dev/null && command -v git >/dev/null || { echo "needs jq, git and podman" >&2; exit 2; }
 TMPROOT=${TMPDIR:-/tmp}
 worst=0
@@ -85,6 +87,10 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     elif { [ -f "$REPO/EXPORTED_FROM" ] && [ "$(cut -c1-12 "$REPO/EXPORTED_FROM")" = "${commit:0:12}" ]; } \
          || { [ -f "$REPO/SAME_SOURCES_TIMERS_ISR" ] && grep -qx "${commit:0:12}" "$REPO/SAME_SOURCES_TIMERS_ISR"; }; then
         cp -a "$REPO/." "$tree/"
+    elif [ ! -f "$REPO/EXPORTED_FROM" ] && declare -F ground_here >/dev/null && ground_here; then
+        # repeat by the ledger: each record's ground printed (its ledger line, or the tools' proof), or it stops
+        [ -n "$recs" ] || { rm -rf "${tree:?}"; continue; }
+        ground_copy "$tree"; src="this tree, records made at $commit"
     else
         fail "commit $commit is not in $REPO"; rm -rf "${tree:?}"; continue
     fi
