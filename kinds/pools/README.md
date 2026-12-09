@@ -386,8 +386,11 @@ empty program):
 
 `bench/poolverify.sh` rebuilds a record's eight images and compares them
 with the record (flash bytes, addresses, fixed part, boot stub, toolchain,
-layout, sizes). `lab/tools/public-export.py` holds the records by the kind's own
-test sources (POOLS_TEST_SOURCES).
+layout, sizes). In a release it builds the tree for a record on the record's
+ledger line (`records/ledger/libs/<library>/pools/<unit>.tsv`) and prints that
+ground (`lab/tools/ground.py`); until 2026-12 the export held the records by the
+kind's own test sources (`POOLS_TEST_SOURCES` in `lab/tools/public-export.py`,
+kept on the archive branch `archive/v1`).
 
 ## Files
 
@@ -404,12 +407,9 @@ test sources (POOLS_TEST_SOURCES).
 | `configs.txt`, `boards.txt`, `slots.txt` | the configurations of the series, those on some boards only, the slots |
 | `claims.tsv` | what each library documents about interrupts and threads, with sources, for the pages (no test source) |
 | `bench/` | the board image (`main.c`, `bench.h`), its build (`onebuild.sh`, `onepool.py`, `poolslots.py`), runner (`run-pools.py`), records (`poolrecords.py`), their check (`poolverify.sh`) and the record path's host test (`test_poolrecords.py`) |
-| `repeat.sh`, `bench/poolscompare.py` | repeat our results on your own board, and compare your records with ours ([reproduce](../../site/content/reproduce.md#the-pools-records)); neither measures anything or checks a record, so neither is a test source (`POOLS_NOT_SOURCES`) |
+| `repeat.sh`, `bench/poolscompare.py` | repeat our results on your own board, and compare your records with ours ([reproduce](../../site/content/reproduce.md#the-pools-records)); neither measures anything or checks a record |
 
 ## Not done yet
 
-- **The ledger for pools records** (`lab/tools/image-ledger.py`): until it
-  makes `pools/` entries, a pools record of a commit whose pools test sources
-  differ from HEAD's stops the export.
 - **The concurrency series** (plan section 4): the stress judge, the contract
   check with the exclusive-monitor model, the interrupts-off time.

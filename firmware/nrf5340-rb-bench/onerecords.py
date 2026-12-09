@@ -77,6 +77,13 @@ def with_options(rec, runs, schema_new):
             out.append(o)
     rec = dict(rec, schema=schema_new)
     rec["option_registers"] = out
+    # method version 3 reads them before the series; a reading made after the record's last run says so in the record
+    # (the owner's ruling, 2026-12-09: the night's records of 2026-12-08/09, registers read after their series)
+    last = max(r["time"] for r in runs)
+    late = [o["time"] for o in out if o["time"] > last]
+    if late:
+        rec["option_registers_note"] = (f"read after the series, not before it: the reading{'s' if len(late) > 1 else ''}"
+                                        f" at {', '.join(late)}, the last run at {last}")
     return rec, None
 
 def main():
