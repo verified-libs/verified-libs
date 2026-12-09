@@ -510,6 +510,26 @@ useful. This is how we handle it, and where it is not even:</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 <ul>
+<li><span id="log-2026-12-09-mp-modes"></span><strong>2026-12-09, Four producer and
+    consumer modes measured.</strong> pxq's <code>Topology::CrossCore</code> with MPSC and with
+    SPMC inside it (<code>OneCoreLock</code>: the several producers, or consumers, on one
+    core), lwrb with a PRIMASK lock around every write and read, and FreeRTOS's
+    stream buffer with each send and receive in a critical section were
+    measured on 2026-12-08/09 as every other configuration: one image per
+    configuration at eight placements, two passes, on the six boards. They are
+    modes of their rows (the <code>Topology::CrossCore</code> row's MPSC and SPMC, lwrb's and
+    the stream buffer's MPSC, SPMC and MPMC), shown when a mode is chosen. Each
+    passed the host contract check in the modes it was checked in
+    (<code>Topology::CrossCore</code>'s MPSC and SPMC, lwrb's and the stream buffer's
+    MPMC); a mode not checked shows no verdict. For this series the boards'
+    option registers were read right after it instead of before
+    (2026-12-09T00:08:49Z to 00:08:51Z), and each of the four configurations'
+    records says so (<code>option_registers_note</code>): on all six boards they were word
+    for word what was read before the series of 2026-12-06, with no write or
+    power cycle in between. In a mode view the two-cores column
+    now says that no mode was measured on two cores and names what its count is
+    of (SPSC). Every other configuration's images are unchanged, byte for byte.
+    No other number changes.</li>
 <li><span id="log-2026-12-08-own-rows"></span><strong>2026-12-08, The tools version
     of our own rows.</strong> A row of no library (our references, controls, mutants
     and the boards' hardware units) now shows the newest tools version that

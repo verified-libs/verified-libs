@@ -529,11 +529,11 @@ observed, not verdicts.</p>
 <p>The method version and the clock of each board's records (<a href="method.html#method-version-3">method version 3</a>, 2026-11-26):</p>
 <ul>
 <li>nRF5340 DK: Method version 3, at 64 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/nrf5340">"version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</li>
-<li>Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).</li>
-<li>NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).</li>
+<li>Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).</li>
+<li>NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).</li>
 <li>NUCLEO-H723ZG: Method version 3, at 520 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/stm32h723">"version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</li>
-<li>NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq Topology::CrossCore (C++), rigtorp SPSCQueue (C++).</li>
-<li>SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), heapless spsc::Queue (Rust), polycratia spscring (C++), pxq Topology::CrossCore (C++), rigtorp SPSCQueue (C++).</li>
+<li>NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++).</li>
+<li>SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++).</li>
 </ul>
 <!-- /table:speed -->
 </details>
@@ -705,8 +705,9 @@ masking interrupts) cannot be judged by the plain C11 check; they are
 covered by the one-core contract check.</p>
 </details>
 <details id="one-core-contract-check">
-<summary><strong>One-core contract check</strong>: 37 configurations; of the 35 with a verdict 33 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
-<p>2026-12-06 (commit <code>e075234</code>; the first run 2026-11-16, <code>7ed89e4</code>): each library's own code, compiled for the
+<summary><strong>One-core contract check</strong>: 41 configurations; of the 39 with a verdict 37 pass, 2 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<p>2026-12-06 (commit <code>e075234</code>; the first run 2026-11-16, <code>7ed89e4</code>), and 2026-12-09 for the four producer/consumer
+modes measured on 2026-12-08/09 (commit <code>934fca3</code>): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
 loop's call from every start state of a small buffer, and at every pair
 of instructions (two interrupts in one call) from the start states at the
@@ -714,17 +715,19 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO, for single bytes, blocks and zero-copy calls alike
 (since 2026-12-06).
 Method: <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/contract/README.md">contract check</a>.</p>
-<p>37 configurations, 6,648,265 trials. Of the 35 given a verdict, <strong>33
+<p>41 configurations, 8,791,711 trials. Of the 39 given a verdict, <strong>37
 pass, 2 fail</strong>: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino <code>RingBufferN</code> as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread <code>rt_ringbuffer</code> without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The 33 include pxq ⚠ in all four
+variants not called interrupt-safe). The 37 include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form <code>Topology::CrossCore</code>
 (checked again at 1.7.0 on 2026-12-06), ETL <code>queue_lockable</code> with an
-interrupt lock, and the Rust libraries. Per
+interrupt lock, the Rust libraries, and since 2026-12-09 <code>Topology::CrossCore</code>'s MPSC and
+SPMC forms with <code>OneCoreLock</code>, lwrb with a PRIMASK lock and the FreeRTOS stream buffer in
+critical sections (these two checked in MPMC). Per
 configuration: the contract-check column of the
 <a href="compare.html">comparison</a>.</p>
 </details>
@@ -1014,7 +1017,7 @@ with overwrite, blocking calls, element types and zero-copy too: the
 <tr>
 <td>pxq ⚠</td>
 <td>yes</td>
-<td><code>Topology::MPSC</code>, <code>SPMC</code>, <code>MPMC</code> (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores <code>Topology::CrossCore&lt;...&gt;</code> with a lock that excludes the other core (1.7.0), its <code>CrossCore&lt;SPSC&lt;&gt;&gt;</code> form 0 errors on the Pico 2's two cores (2026-12-04) [N7], timed in benchmark version 2 as a configuration of its own (the speed table above)</td>
+<td><code>Topology::MPSC</code>, <code>SPMC</code>, <code>MPMC</code> (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores <code>Topology::CrossCore&lt;...&gt;</code> with a lock that excludes the other core (1.7.0), its <code>CrossCore&lt;SPSC&lt;&gt;&gt;</code> form 0 errors on the Pico 2's two cores (2026-12-04) [N7], timed in benchmark version 2 as a configuration of its own (the speed table above); its MPSC and SPMC forms with <code>OneCoreLock</code> (the several producers, or consumers, on one core) timed as modes of that row, in the comparison page's MPSC and SPMC views</td>
 </tr>
 <tr>
 <td>RIOT tsrb</td>
@@ -1034,7 +1037,12 @@ with overwrite, blocking calls, element types and zero-copy too: the
 <tr>
 <td>FreeRTOS stream buffer</td>
 <td>yes</td>
-<td>no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel"</td>
+<td>no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel"; timed so, on one core, as its MPSC, SPMC and MPMC modes, in the comparison page's views of them</td>
+</tr>
+<tr>
+<td>lwrb</td>
+<td>yes</td>
+<td>no; its documentation: only with the application's own lock (<code>docs/user-manual/thread-safety.rst:37-48</code>); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them</td>
 </tr>
 <tr>
 <td>Zephyr ring_buf</td>
@@ -1047,7 +1055,7 @@ with overwrite, blocking calls, element types and zero-copy too: the
 <td>another class or type, <code>mpmc::Queue</code>: in the table below</td>
 </tr>
 <tr>
-<td>lwrb, QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue</td>
+<td>QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue</td>
 <td>yes</td>
 <td>no; several say explicitly that two producers corrupt them</td>
 </tr>
