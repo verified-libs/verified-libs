@@ -350,6 +350,27 @@ def capability(n, shown_names, mp, zero_copy=False):
     return out, list(c.get("also_offers", [])), c["library"]
 
 
+MODES = ("MPSC", "SPMC", "MPMC")
+
+
+def check_result_fields(n, m, mp):
+    """The fields that attach a result to the configuration it was measured on (the owner, 2026-12-09): genmc_of, the
+    configurations a row's GenMC result is of (absent: SPSC); mp.genmc, a mode's own GenMC result; mp.two_interrupt_test,
+    the modes of the row in the two-interrupt stress test (it runs MPSC and SPMC)."""
+    of = m.get("genmc_of")
+    if of is not None and (not m.get("genmc") or not of or any(x not in ("SPSC",) + MODES for x in of)
+                           or any(x != "SPSC" and x not in ((mp or {}).get("modes") or []) for x in of)):
+        sys.exit(f"{n}: libs-meta genmc_of {of!r}: needs a genmc result, and names SPSC or modes of the row")
+    for k, allowed in (("genmc", MODES), ("two_interrupt_test", ("MPSC", "SPMC"))):
+        v = (mp or {}).get(k)
+        if v is not None and (not v or any(x not in allowed or x not in mp["modes"] for x in v)):
+            sys.exit(f"{n}: libs-meta mp.{k} {v!r}: names modes of the row ({', '.join(allowed)})")
+    for o in (CAPS.get(n) or {}).get("also_offers", []):
+        if ("modes" in o or "cores" in o) and (not o.get("modes") or any(x not in MODES for x in o["modes"])
+                                               or o.get("cores") not in (1, 2)):
+            sys.exit(f"{n}: capabilities also_offers {o['what'][:40]!r}: modes (of {', '.join(MODES)}) and cores (1 or 2) together")
+
+
 def not_counted(records, valid):
     """{summarize.py's key: runs} of the valid runs in which the library was
     starved in a direction or did not finish, and had no errors."""
@@ -663,6 +684,7 @@ def main():
         url, commit = lock[m["lock"]] if m["lock"] in lock else nrf5_lock()
         lang = re.search(r"\((C\+\+|C|Rust)\)$", n)
         mp = dict(m["mp"]) if m.get("mp") else None
+        check_result_fields(n, m, mp)
         if mp:   # speed of each mode per board, all from the SET=mp records (one firmware per board);
             # a mode that is not available on a core has no numbers there
             src = mp.get("speed_from", {})
@@ -706,7 +728,8 @@ def main():
                     not in (None, m.get("version")) else None,
                     "size_tested_version": m.get("size_version") if m.get("size_version") not in (None, m.get("version")) else None,
                     "license": m["license"], "license_note": m.get("license_note"), "version": m.get("version"), "commit": commit[:15] if commit.startswith("sha256:") else commit[:8], "url": url,
-                    "own": bool(m.get("own")), "genmc": m.get("genmc"), "mp": mp, "two_cores_form": tcf,
+                    "own": bool(m.get("own")), "genmc": m.get("genmc"), "genmc_of": m.get("genmc_of"), "mp": mp,
+                    "two_cores_form": tcf,
                     "version2_only": not d["speed"], "not_available": m.get("not_available"),
                     "no_interrupt_checks": m.get("no_interrupt_checks"), "contract": contract.get(n),
                     "zero_copy": n in ZERO_COPY or any(v["dma_w"] for v in d["speed"].values())

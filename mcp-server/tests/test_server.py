@@ -53,6 +53,7 @@ class Protocol(unittest.TestCase):
             self.assertEqual(r["protocolVersion"], v)
             self.assertEqual(r["capabilities"], {"tools": {"listChanged": False}})
             self.assertEqual(r["serverInfo"]["name"], "verified-libs")
+            self.assertEqual(r["serverInfo"]["version"], server.SERVER_VERSION)
             self.assertIn("written by the project owner", r["instructions"])
             tools = ans[1]["result"]["tools"]
             self.assertEqual([t["name"] for t in tools], list(server.TOOLS))
@@ -60,6 +61,12 @@ class Protocol(unittest.TestCase):
                 self.assertEqual(t["inputSchema"]["type"], "object")
                 self.assertEqual("title" in t, v >= "2025-06-18")
                 self.assertEqual("annotations" in t, v >= "2025-03-26")
+
+    def test_readme_names_the_server_version(self):
+        """The README names the version the server reports (one bump changes both)."""
+        readme = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "README.md"),
+                      encoding="utf-8").read()
+        self.assertIn("version " + server.SERVER_VERSION + ".", readme)
 
     def test_unknown_version_gets_the_latest(self):
         ans, _, _ = talk([init("2099-01-01")])
@@ -138,7 +145,8 @@ class Answers(unittest.TestCase):
                  {"board": "nucleo-h723zg", "cores": "two", "sort": "code_size", "reverse": True},
                  {"language": "C++", "require": ["permissive_license", "contract_pass", "genmc_pass"]},
                  {"language": "Rust", "weights": {"block": 10}, "sort": "name"},
-                 {"board": "sam-d20-xpro", "topology": "MPMC", "weights": {"push": 1}, "require": ["not_unsafe_by_own_docs", "block_api", "zero_copy_api"]}]
+                 {"board": "sam-d20-xpro", "topology": "MPMC", "weights": {"push": 1}, "require": ["not_unsafe_by_own_docs", "block_api", "zero_copy_api"]},
+                 {"board": "pico2", "topology": "MPMC", "cores": "two"}, {"board": "nrf5340dk", "topology": "SPMC"}]
         for args in cases:
             out = self.tool("compare_ring_buffers", args)
             url = out["same_view_on_the_site"]
@@ -147,12 +155,43 @@ class Answers(unittest.TestCase):
             self.assertEqual(st, server.state_from_args(self.D, args), args)
             page = q.compare(self.D, st)
             self.assertEqual([r["name"] for r in out["rows"]], [r["lib"]["name"] for r in page], args)
-            self.assertEqual(out["shown"], q.count_text(self.D, st, len(page)))
+            sup = q.supported_rows(self.D, st, page)
+            self.assertEqual(out["shown"], q.count_text(self.D, st, len(page), len(sup)))
+            self.assertEqual([x["name"] for x in (out.get("supported_not_tested") or {}).get("configurations", [])],
+                             [x["lib"]["name"] for x in sup], args)
             self.assertEqual(sum(out["groups"].values()), len(out["rows"]))
             order = [q.GROUP[r["isr_stress_group"]] for r in out["rows"]]
             self.assertEqual(order, sorted(order), "the three groups come in their order, whatever the sort")
             for r in out["rows"]:
                 self.assertEqual("score" in r, "weights" in args)
+
+    def test_result_on_its_configuration(self):
+        """A result stands only on the configuration it was measured on (the owner, 2026-12-09): in a mode view the
+        stress, GenMC and contract fields of a row name the configurations tested, with no number of another one."""
+        out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg", "topology": "MPMC"})
+        for r in out["rows"]:
+            s = r["isr_stress_this_board"]
+            self.assertTrue(set(s) <= {"result", "why", "where"}, (r["name"], s))
+            self.assertNotIn("runs", s)
+        rows = {r["name"]: r for r in out["rows"]}
+        self.assertEqual(rows["ETL queue_mpmc_mutex"]["genmc"], "tested on MPSC, SPMC")
+        self.assertEqual(rows["DNedic lockfree spsc::RingBuf"]["genmc"], "tested on SPSC, MPSC, SPMC")
+        out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg", "topology": "MPSC"})
+        rows = {r["name"]: r for r in out["rows"]}
+        self.assertEqual(rows["DNedic lockfree spsc::RingBuf"]["genmc"], "pass (63488)")
+        self.assertIn("two-interrupt", rows["RIOT tsrb"]["isr_stress_this_board"]["result"])
+        out = self.tool("compare_ring_buffers", {"board": "nucleo-h723zg"})
+        rows = {r["name"]: r for r in out["rows"]}
+        self.assertEqual(rows["ETL queue_mpmc_mutex"]["genmc"], "tested on MPSC, SPMC")
+
+    def test_supported_not_tested(self):
+        """Two cores and MPMC keeps pxq as supported, not tested (the owner, 2026-12-09): no numbers."""
+        out = self.tool("compare_ring_buffers", {"board": "pico2", "topology": "MPMC", "cores": "two"})
+        sup = out["supported_not_tested"]["configurations"]
+        self.assertIn("pxq Topology::CrossCore", [x["name"] for x in sup])
+        for x in sup:
+            self.assertTrue(set(x) <= {"name", "version", "commit", "url", "language", "license",
+                                       "written_by_project_owner", "supported_not_tested"})
 
     def test_no_ranking_without_weights(self):
         out = self.tool("compare_ring_buffers", {"board": "pico2"})

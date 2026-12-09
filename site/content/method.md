@@ -417,6 +417,24 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-09-results-per-configuration"></span>**2026-12-09, A result
+  only on the configuration it was measured on; rows supported, not tested.** On the ring
+  buffers' comparison page a result now stands only on the configuration that produced it. In a
+  view of MPSC, SPMC or MPMC the ISR stress, GenMC and one-core contract cells of a row no
+  longer show the row's SPSC result: they say "tested on" and name the configurations of the row
+  that were tested, with no number, or "not tested" where none was (the GenMC and contract cells
+  that showed "–" before say so too). A mode in the stress test with two interrupts (MPSC and
+  SPMC of pxq `RingBuffer_PackedState`, RIOT tsrb, wizard97 with the PRIMASK macros, and
+  DNedic's and heapless's `mpmc::Queue`) points to its results on the results page; the table's
+  groups and the "0 errors" filter follow the result of the mode shown. In a mode view the
+  two-cores column says "tested on SPSC" instead of the SPSC count. A GenMC result is shown with
+  the configurations it checked: ETL `queue_mpmc_mutex`'s is of MPSC and SPMC (so the default
+  view says "tested on MPSC, SPMC"), and DNedic's `mpmc::Queue` result, of MPSC and SPMC, is now
+  in those views. A view of a mode or of two cores also lists, after the measured rows, the
+  configurations whose documentation offers that choice but that have no numbers for it
+  ("Supported, not tested"), from the readings of their documentation alone, with no number and
+  no verdict; they replace the list of configurations "not in this view" under the table. The
+  MCP server (0.18.0) answers the same. No number changes.
 - <span id="log-2026-12-09-mp-modes"></span>**2026-12-09, Four producer and
   consumer modes measured.** pxq's `Topology::CrossCore` with MPSC and with
   SPMC inside it (`OneCoreLock`: the several producers, or consumers, on one
@@ -437,6 +455,12 @@ useful. This is how we handle it, and where it is not even:
   now says that no mode was measured on two cores and names what its count is
   of (SPSC). Every other configuration's images are unchanged, byte for byte.
   No other number changes.
+- <span id="log-2026-12-08-row-texts"></span>**2026-12-08, Each fact once per row.** On the
+  ring buffers' comparison page a row names each fact once: no single-context tag where the name
+  says it, no list of modes before a mode line that names them, and a contract cell that says
+  "not applicable" without the stress cell's reason. The two-cores cell reads like a count: the
+  value first, each line at most 45 characters and never a plain "no", with records, quotes and
+  long readings in the cell's own "more". Published 2026-12-09. No number changes.
 - <span id="log-2026-12-08-own-rows"></span>**2026-12-08, The tools version
   of our own rows.** A row of no library (our references, controls, mutants
   and the boards' hardware units) now shows the newest tools version that

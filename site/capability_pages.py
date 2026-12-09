@@ -163,18 +163,26 @@ def measured(l, boards):
     if l.get("no_interrupt_checks"):
         n = l["no_interrupt_checks"]
         out.append(f"the ISR stress test and the one-core contract check: not applicable, {n['why']} ({n['where']})")
+    # each result with the configuration it was measured on where the row has more than one (its producer/consumer
+    # modes; the owner, 2026-12-09)
+    spsc = " (SPSC)" if l.get("mp") else ""
     st = l.get("stress") or {}
     if st:
         runs, errs = sum(v["runs"] for v in st.values()), sum(v["errors"] for v in st.values())
-        out.append(f"ISR stress test: {errs} errors in {runs} runs on {len(st)} boards")
+        out.append(f"ISR stress test{spsc}: {errs} errors in {runs} runs on {len(st)} boards")
+    if (l.get("mp") or {}).get("two_interrupt_test"):
+        out.append("two-interrupt stress test (" + ", ".join(l["mp"]["two_interrupt_test"]) + "): on the results page")
     sm = l.get("smp") or {}
     if sm:
         runs, errs = sum(v["runs"] for v in sm.values()), sum(v["errors"] for v in sm.values())
-        out.append(f"two-core stress test: {errs} errors in {runs} runs ({', '.join(sorted(sm))})")
+        out.append(f"two-core stress test{spsc}: {errs} errors in {runs} runs ({', '.join(sorted(sm))})")
     if l.get("contract"):
         out.append("one-core contract check: " + ", ".join(f"{m} {v['verdict']}" for m, v in l["contract"].items()))
     if l.get("genmc"):
-        out.append(f"GenMC: {l['genmc']}")
+        of = l.get("genmc_of") or ["SPSC"]
+        out.append(f"GenMC ({', '.join(of)}): {l['genmc']}" if l.get("mp") or l.get("genmc_of") else f"GenMC: {l['genmc']}")
+    for mode, g in ((l.get("mp") or {}).get("genmc") or {}).items():
+        out.append(f"GenMC ({mode}): {g}")
     if l.get("mp"):
         out.append(f"producer/consumer modes timed: {', '.join(l['mp']['modes'])}")
     return out

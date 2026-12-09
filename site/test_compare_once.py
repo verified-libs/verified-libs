@@ -12,8 +12,10 @@ Usage: python3 -I site/test_compare_once.py   exit 1 on a fact twice in a row; 0
 site/data/libs.json (the release gate runs it after the generators)
 The Pico 2 two-cores cell (the owner, 2026-12-08): the value first, each visible line at most 45 characters, no plain
 "no"; records, quotes and long readings in the cell's "more" (two_cores() mirrors compare.js's twoCoresCell). In a
-producer/consumer view (the reviewer, 2026-12-09) its first line is "<mode>: not measured on two cores", the sub line what
-the row's count is of ("SPSC: ..."), both at most 45 characters (two_cores_mode())."""
+producer/consumer view (the reviewer, 2026-12-09) its first line is "<mode>: not measured on two cores", the sub line
+where the row was tested ("tested on SPSC", no count: a result stands only on the configuration it was measured on, the
+owner, 2026-12-09) or its SPSC reading ("SPSC: ..."), both at most 45 characters (two_cores_mode()). The GenMC cell
+in the default view names the configurations a result is of when they are not SPSC (genmc())."""
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,16 +79,27 @@ def two_cores_mode(l, mode):
     2026-12-09): the mode not measured on two cores, then what the row's count or reading is of, SPSC."""
     sm = (l.get("smp") or {}).get("pico2")
     r = (l.get("capabilities") or {}).get("two_cores") or {}
-    obs = "observed: " + runs(sm) if sm and l.get("two_cores_docs") else None
     if l.get("two_cores_documented"):
-        t = runs(sm) if sm else None
+        t = "tested on SPSC" if sm else None
     elif r.get("value") == "another configuration":
-        t = "see " + re.sub(r"^.*::", "", re.sub(r"<.*$", "", r["config"])) if r.get("row") else obs or r["config"] + ": not measured"
+        t = ("SPSC: see " + re.sub(r"^.*::", "", re.sub(r"<.*$", "", r["config"])) if r.get("row") else
+             "tested on SPSC" if sm and l.get("two_cores_docs") else "SPSC: " + r["config"] + ": not measured")
     elif not sm:
         t = None
     else:
-        t = obs if l.get("two_cores_docs") else "its documentation: one core" if r.get("value") == "no" else "not in its documentation"
-    return [mode + ": not measured on two cores"] + (["SPSC: " + t] if t else [])
+        t = "tested on SPSC" if l.get("two_cores_docs") else "SPSC: " + ("its documentation: one core" if r.get("value") == "no"
+                                                                          else "not in its documentation")
+    return [mode + ": not measured on two cores"] + ([t] if t else [])
+
+
+def genmc(l):
+    """The GenMC cell in the default view (compare.js genmcRes): the row's result where it is of SPSC (libs-meta
+    genmc_of), else the configurations it is of, or "not tested"."""
+    of, own = l.get("genmc_of") or ["SPSC"], (l.get("mp") or {}).get("genmc") or {}
+    if l.get("genmc") and "SPSC" in of:
+        return l["genmc"]
+    on = [x for x in ("SPSC", "MPSC", "SPMC", "MPMC") if (l.get("genmc") and x in of) or own.get(x)]
+    return "tested on " + ", ".join(on) if on else "not tested"
 
 
 def parts(l):
@@ -113,7 +126,7 @@ def parts(l):
     nic = l.get("no_interrupt_checks")
     if nic: p.append(("stress", "not applicable: " + nic["why"] + " (" + nic["where"] + ")"))
     p += [("two cores", x) for x in two_cores(l)[0]] + [("two cores, more", x) for x in two_cores(l)[1]]
-    if l.get("genmc"): p.append(("genmc", l["genmc"]))
+    p.append(("genmc", genmc(l)))
     if nic and not l.get("contract"): p.append(("contract", "not applicable"))   # R3: the stress cell gives the reason
     elif not l.get("contract") and l.get("single_context"): p.append(("contract", "not claimed"))
     return p
@@ -138,6 +151,11 @@ check("R3 in compare.js: the contract cell without the stress cell's reason",
       'cc = el("td", "not applicable", "mute")' in src and "its lock is not for an interrupt" not in src)
 check("compare.js: in a producer/consumer view the two-cores cell is twoCoresModeCell",
       "if (mpMode()) tc = twoCoresModeCell(l, sm);" in src and 'mpMode() + ": not measured on two cores"' in src)
+check("compare.js: a result of another configuration is named, not shown (the owner, 2026-12-09)",
+      "function testedOn(on)" in src and 'testedOn(gr.on)' in src and "testedOn(contractOn(l))" in src
+      and "testedOn(stressOn(l, r.nomode))" in src and "SPSC: \" + t" not in src)
+check("compare.js: a supported row has no number, no verdict, no colour",
+      '"supported, not tested: " + x.line' in src and 'for (var i = 3; i < COLS.length; i++) tr.appendChild(el("td", "–", "mute"));' in src)
 check("compare.js: no application's-lock line in the fold when the mp line says it",
       'else if (!l.mp && sr.value === "with the application\'s lock")' in src)
 p = os.path.join(ROOT, "site/data/libs.json")
@@ -159,8 +177,9 @@ else:
     for l in libs:
         for mode in (l.get("mp") or {}).get("modes", []):
             vis = two_cores_mode(l, mode)
-            check(f"{l['name']}, {mode} view: no two-core count of that mode ({' / '.join(vis)})",
-                  max(len(x) for x in vis) <= 45 and not re.search(r"^\d|^observed", vis[0]), "a count first, or longer than 45")
+            check(f"{l['name']}, {mode} view: no two-core count in it ({' / '.join(vis)})",
+                  max(len(x) for x in vis) <= 45 and not any(re.search(r"\d+ in \d+|^observed", x) for x in vis),
+                  "a count, or longer than 45")
     for k in sorted({k for k, _ in ALLOWED}):
         check(f"ALLOWED row still on the page: {k}", any(l["name"] == k for l in libs))
 print(f"{bad} case(s) not as expected")

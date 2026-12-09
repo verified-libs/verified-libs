@@ -42,7 +42,12 @@ result of your weights, which are stored in the address so the view can be linke
 Correctness is not a weight: in every order the table is in four groups, first the configurations
 with 0 errors in the ISR stress test, then those not tested, then those whose documentation makes no
 statement on concurrency (their results observed, no verdict), then those with errors, whatever
-their speed. The variants meant for a single context (no interrupt on the other side) are hidden
+their speed. With MPSC, SPMC or MPMC chosen the groups are by that mode's own stress test: first the
+modes in the stress test with two interrupts, then those with no stress result of their own.
+A result stands only on the configuration it was measured on: where a row's result is of another
+of its configurations (another producer/consumer mode), its cell says "tested on" and names it, with
+no number, and "not tested" where no configuration of the row has that test.
+The variants meant for a single context (no interrupt on the other side) are hidden
 until you clear that box.
 All numbers and how they were measured: <a href="results.html">Results</a> and <a href="method.html">Method</a>.</p>
 </details>
@@ -55,15 +60,17 @@ red where it did not; errors in the stress runs are red text. The words say the 
 more (under "How the score is computed").</p>
 <details id="producers-consumers-and-cores"><summary><strong>Producers, consumers and cores</strong></summary>
 <p>With "any" or SPSC, every speed in the table is for one producer and one consumer. Choosing
-MPSC, SPMC or MPMC keeps the libraries that document such a mode and whose mode is in our
-<a href="results.html">stress test with two interrupts</a>; the line under the library's name says how
+MPSC, SPMC or MPMC keeps the libraries that document such a mode and whose mode is timed;
+the line under the library's name says how
 the library provides it (with "any" or SPSC, that line is in the "more" fold under the name). The speeds and the score are then those of that mode, from a separate
 benchmark run of the same kind (same scenarios, compiler and flags), and the fastest value in the
 score is the fastest among these libraries. The calls are timed one at a time, so the numbers are
 the cost of the mode's protection without contention, not throughput under contention. Zero-copy
 calls are not timed in these modes, and a mode that does not exist on a board's core (a class
-that needs compare-and-swap, on Cortex-M0+) shows no numbers there. The ISR stress columns are
-the SPSC test in every view. "One core" hides nothing: every library here is used on one core. "Two cores"
+that needs compare-and-swap, on Cortex-M0+) shows no numbers there. The ISR stress column's counts
+are of the SPSC test: in a mode's view a mode in the
+<a href="results.html#concurrency-modes-what-each-library-promises">stress test with two interrupts</a>
+points to its results there, and every other row says where it was tested. "One core" hides nothing: every library here is used on one core. "Two cores"
 keeps the configurations whose own documentation names threads or cores running at the same time; with
 MPSC, SPMC or MPMC it asks the same of that mode. The Pico 2 column gives a verdict only for those.
 A configuration built on atomics whose documentation is silent on it, or names one core, also runs on
@@ -75,6 +82,11 @@ documentation says no, and "not stated" where it says nothing. The same reading 
 (<a href="method.html#capabilities">how</a>). In the same fold, "also offers, not measured" lists what else its
 documentation offers: other classes, blocking or async calls, overwrite, element types beyond bytes and
 build options that change the cost.</p>
+<p>A view of a mode or of two cores keeps, after the measured rows, a group "Supported, not tested": the
+configurations whose documentation offers that choice but that have no numbers for it here. Each such row
+says under its name what its documentation offers and where (or that it is only with the application's own
+lock), and has no number and no verdict. It comes from the same readings of the documentation alone; a
+library with a measured row in the view gets none, and a filter on a result leaves these rows out.</p>
 </details>
 <details id="rust-libraries"><summary><strong>Rust libraries</strong></summary>
 <p>The Rust libraries are compiled with rustc (same optimisation level, the core's soft-float
@@ -82,7 +94,7 @@ target) into a static library that is linked into the same C firmware. The bench
 stress tests call them through the same function pointers and time them with the same code as
 the C and C++ libraries, with the C library's memcpy for both. Their speeds come from a separate
 firmware of the same benchmark, because the one with all C and C++ libraries fills the SAM D20's
-RAM. GenMC checks C and C++ only, so the GenMC column is empty for them.</p>
+RAM. GenMC checks C and C++ only, so the GenMC column says "not tested" for them.</p>
 </details>
 <details id="the-one-core-contract-column"><summary><strong>The one-core contract column</strong></summary>
 <p>GenMC judges C11 and C++ atomics between free-running threads, so it cannot judge the many
@@ -94,7 +106,8 @@ position and fill level of an eight-slot buffer, with interrupt masking honoured
 passes if every result is one that the calls give one after the other. It is the same for every
 board; it does not check what a compiler for the target makes of the code (the ISR stress test and
 its interrupt sweep do that on the boards) or two cores. With a producer/consumer mode chosen
-above, the column shows that mode's check where one was run, "–" where none was. The negative
+above, the column shows that mode's check where one was run; where none was, it names the
+configurations of the row that were checked, or says "not tested". The negative
 control and four deliberately broken ring buffers must fail in every run, and do.</p>
 <div id="cmp-v2-note" hidden>
 </details>

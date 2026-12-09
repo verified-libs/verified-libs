@@ -10,7 +10,7 @@ measurements instead: the comparisons a person gets on
 as tools an agent can call.
 
 It is a small [Model Context Protocol](https://modelcontextprotocol.io)
-server over stdio, version 0.17.0. It reads five files of this checkout,
+server over stdio, version 0.18.0. It reads five files of this checkout,
 [`site/data/libs.json`](../site/data/libs.json),
 [`site/data/crc.json`](../site/data/crc.json),
 [`site/data/pools.json`](../site/data/pools.json),
@@ -64,7 +64,7 @@ of the same kind.
 |---|---|
 | `about` | What is measured and how to read it: the tests, the boards and their records, the limits, the conflict of interest, the licence. |
 | `list_ring_buffers` | The tested configurations by name, with language, licence, documented producer/consumer modes and their group in the interrupt stress test. |
-| `compare_ring_buffers` | The comparison table for one board: filters for hard requirements, optional weights for a speed ranking. Each answer links to the same view on the website. The speeds are those of benchmark version 2 (each configuration in an image of its own), as on the website; `"benchmark": "1"` gives the archived first benchmark instead, and the answer says so. |
+| `compare_ring_buffers` | The comparison table for one board: filters for hard requirements, optional weights for a speed ranking. Each answer links to the same view on the website. In a view of a producer/consumer mode or of two cores, `supported_not_tested` lists the configurations whose documentation offers that choice but that have no numbers for it, with no number and no verdict. A result stands only on the configuration it was measured on: in a mode's view a row's stress, GenMC and contract fields name the configurations tested ("tested on SPSC") instead of another configuration's result. The speeds are those of benchmark version 2 (each configuration in an image of its own), as on the website; `"benchmark": "1"` gives the archived first benchmark instead, and the answer says so. |
 | `get_ring_buffer` | One configuration on every board and in every mode, with what the results page says about it in words: its notes and any published finding, and what its documentation offers (two cores; more than one producer or consumer; overwrite when full; blocking or async calls; element types beyond bytes; zero-copy: in this configuration, in another one, only with the application's own lock, no, or not stated, with file and line) and what else it offers, not measured. |
 | `ring_buffer_capabilities` | The capability matrix of capabilities.html: per library, those six readings, each as tested and timed here, tested only, documented but not measured, only with the application's own lock, no, or not stated. One entry per library in name order, no ranking. |
 | `list_findings` | The published findings: what was wrong, the versions affected, where it was fixed, and the version the comparison shows; a finding of a kind other than ring buffers names its kind (`kind`) and the version that kind's comparison shows. |
@@ -89,8 +89,9 @@ the page's script, [`site/compare.js`](../site/compare.js), and
 gjs, with a stand-in for the page) and compares it with the port for 3841
 views: every board in every producer/consumer mode, plain, ranked and sorted
 by every column in both directions, and 2500 views drawn with a fixed seed.
-For each view the rows, their order, the text of every cell, the three
-groups, the count line, the source line and the address must be the same.
+For each view the rows, their order, the text of every cell, the groups
+(and the rows supported, not tested), the count line, the source line and the
+address must be the same.
 The same for CRC: [`crcquery.py`](crcquery.py) is a port of
 [`site/compare-crc.js`](../site/compare-crc.js), and
 [`tests/test_parity_crc.py`](tests/test_parity_crc.py) compares them for
@@ -125,7 +126,9 @@ What follows from that:
 - **Correctness is not a weight.** Every answer is in four groups: 0 errors
   in the ISR stress test on every board tested, not tested, observed (the
   library's documentation makes no statement on concurrency, so no
-  verdict), errors. No weight moves a library from one group to another.
+  verdict), errors; in a producer/consumer mode's view the groups are by that
+  mode's own stress test (in the test with two interrupts, or no result of its
+  own). No weight moves a library from one group to another.
 - **The owner's library is labelled.** pxq RingBuffer_PackedState is written
   by the project owner. Every row has `written_by_project_owner`, an answer
   that shows it carries a conflict-of-interest note, and the server's

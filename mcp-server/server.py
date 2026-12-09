@@ -43,7 +43,7 @@ import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.17.0"
+SERVER_VERSION = "0.18.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -440,8 +440,11 @@ def _contract(lib, st):
     ct = q.contract_of(lib, st)
     if not ct and lib.get("no_interrupt_checks"):
         return dict(lib["no_interrupt_checks"], result="not applicable")
-    if not ct:
-        return "not claimed (single-context variant)" if lib.get("single_context") else None
+    if not ct and lib.get("single_context"):
+        return "not claimed (single-context variant)"
+    if not ct:   # another configuration's verdict is named, not shown (the owner, 2026-12-09)
+        on = q.contract_on(lib, st) if not q.form_of(lib, st) else []
+        return q.tested_on(on) if on else None
     out = dict(ct)
     rc = lib["contract"].get("MPSC reserve/commit") if q.mp_mode(st) == "MPSC" else None
     if rc:
@@ -507,14 +510,27 @@ def _row(D, st, r):
             o["score_counts_zero_for"] = r["missing"]
     o["cycles"] = _cycles(r["s"])
     o["code_bytes"] = r["z"]
-    o["isr_stress_this_board"] = (dict(lib["no_interrupt_checks"], result="not applicable") if lib.get("no_interrupt_checks")
-                                  else lib["stress"].get(st["board"]))
+    if lib.get("no_interrupt_checks"):
+        o["isr_stress_this_board"] = dict(lib["no_interrupt_checks"], result="not applicable")
+    elif q.mp_mode(st):   # a result stands only on the configuration it was measured on (the owner, 2026-12-09)
+        on = q.stress_on(lib, st, r["nomode"])
+        o["isr_stress_this_board"] = ({"result": "in the two-interrupt stress test; its results: " + SITE +
+                                       "/results.html#concurrency-modes-what-each-library-promises"}
+                                      if r["state"] == "twoirq" else {"result": q.tested_on(on) if on else "not tested"})
+    else:
+        o["isr_stress_this_board"] = lib["stress"].get(st["board"])
+        if o["isr_stress_this_board"] and lib.get("stress_tested_commits"):
+            o["isr_stress_this_board"] = dict(o["isr_stress_this_board"], measured_on=q.stress_tested(lib)[len("measured on "):])
     if (lib.get("not_available") or {}).get(st["board"]):
         o["not_available_on_this_board"] = lib["not_available"][st["board"]]
     if q.form_of(lib, st):
         o["numbers_of"] = lib["two_cores_form"]["config"] + " (this library's form for two cores, a configuration of its own)"
-    o["two_cores_pico2"] = _two_cores(lib)
-    o["genmc"] = lib.get("genmc")
+    if q.mp_mode(st):   # no two-core count of ours is of a producer/consumer mode: the page's two lines, no number
+        o["two_cores_pico2"] = {"result": "; ".join(q.two_cores_mode_cell(lib, lib["smp"].get("pico2"), q.mp_mode(st))[:2])}
+    else:
+        o["two_cores_pico2"] = _two_cores(lib)
+    g = q.genmc_res(lib, st)
+    o["genmc"] = g["text"] if g and g.get("text") else q.tested_on(g["on"]) if g else None
     o["one_core_contract"] = _contract(lib, st)
     notes = _notes(D, st, r)
     if notes:
@@ -602,7 +618,8 @@ def tool_compare(D, prov, args):
         out["board_note"] = ("No board was given, so these are the numbers of the first board. Speeds and even the "
                              "order differ between cores: pass the board closest to the user's. Boards: " +
                              ", ".join(f"{b['id']} ({b['core']})" for b in D["boards"]) + ".")
-    out["shown"] = q.count_text(D, st, len(rs))
+    sup = q.supported_rows(D, st, rs)
+    out["shown"] = q.count_text(D, st, len(rs), len(sup))
     if w:
         best = q.fastest(D, st)
         used = {k: st["w"][m] for k, m in WEIGHTS.items() if st["w"][m]}
@@ -618,13 +635,23 @@ def tool_compare(D, prov, args):
         }
     else:
         out["ranking"] = "none: no weights were given. The order inside each group is the sort column, not a recommendation."
-    out["groups"] = {g: sum(1 for r in rs if r["state"] == g) for g in ("clean", "untested", "observed", "errors")}
-    out["group_meaning"] = dict(q.GROUP_TEXT, order="always clean, then untested, then observed, then errors, whatever the sort")
+    gs = [g for g in q.GROUP if g not in (("twoirq", "elsewhere") if not mode else ("clean", "observed", "errors"))]
+    out["groups"] = {g: sum(1 for r in rs if r["state"] == g) for g in gs}
+    out["group_meaning"] = dict({g: q.group_text(st, g) for g in gs},
+                                order="always " + ", then ".join(gs) + ", whatever the sort")
     out["rows"] = [_row(D, st, r) for r in rs]
+    if sup:   # supported, not tested (the owner, 2026-12-09): from the documentation alone, no numbers
+        out["supported_not_tested"] = {
+            "meaning": q.SUPPORTED_TEXT,
+            "configurations": [{"name": x["lib"]["name"], "version": x["lib"].get("version"), "commit": x["lib"]["commit"],
+                                "url": x["lib"]["url"], "language": x["lib"]["lang"], "license": x["lib"]["license"],
+                                "written_by_project_owner": bool(x["lib"].get("own")),
+                                "supported_not_tested": x["line"]} for x in sup]}
     if any(r["lib"].get("own") for r in rs):
         out["conflict_of_interest"] = OWNER_NOTE
     if not rs:
-        out["no_rows"] = "No configuration meets all the requirements. Drop one, or call list_ring_buffers to see what exists."
+        out["no_rows"] = ("No configuration meets all the requirements" + (" with numbers" if sup else "") +
+                          ". Drop one, or call list_ring_buffers to see what exists.")
     out["units"] = ("cycles: CPU cycles per call on this board, lower is faster; block_per_byte: cycles per byte of a "
                     "64-byte block; zero_copy_*: cycles per transfer, whatever its length. A speed that is absent was not "
                     "measured: the library has no such call. placement_range: lowest and highest mean with the code at "
@@ -686,6 +713,8 @@ def _detail(D, lib):
     else:
         o["two_cores_pico2"] = None
     o["genmc"] = lib.get("genmc")
+    if lib.get("genmc"):   # the configurations its GenMC result is of (libs-meta genmc_of; SPSC where it names none)
+        o["genmc_of"] = lib.get("genmc_of") or ["SPSC"]
     o["one_core_contract"] = lib.get("contract") or ("not claimed (single-context variant)" if lib.get("single_context") else None)
     o["cycles_per_board"] = {b: _cycles(s) for b, s in lib["speed"].items()}
     o["code_bytes_per_board"] = lib.get("size") or None
@@ -698,6 +727,10 @@ def _detail(D, lib):
             "cycles_per_board": {b: {m: _cycles(s) if s else "not available on this board's core"
                                       for m, s in modes.items()} for b, modes in mp["speed"].items()},
             "code_bytes_per_board": mp.get("size") or None,
+            "genmc": mp.get("genmc") or None,
+            "two_interrupt_stress_test": ({"modes": mp["two_interrupt_test"], "results": SITE +
+                                           "/results.html#concurrency-modes-what-each-library-promises"}
+                                          if mp.get("two_interrupt_test") else None),
             "reading": "timed without contention (one caller at a time): the cost of the mode's protection, not throughput",
         }
     return o
@@ -744,7 +777,7 @@ def tool_list_libs(D, prov, args):
     return {
         "count": len(libs),
         "what": "Configurations, not libraries: a library tested in two set-ups has two rows. In name order; this is not a ranking.",
-        "group_meaning": q.GROUP_TEXT,
+        "group_meaning": {g: t for g, t in q.GROUP_TEXT.items() if g not in ("twoirq", "elsewhere")},
         "configurations": libs,
         "conflict_of_interest": OWNER_NOTE,
         "data": prov,

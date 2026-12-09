@@ -76,20 +76,21 @@
     return el("td", r.value === "no" ? "its documentation: one core" : "not in its documentation", "mute");
   }
   // The two-cores cell in a producer/consumer view (the reviewer, 2026-12-09): no two-core count of ours is of that
-  // mode, so the first line says so; the sub line names what the row's count or reading is of, SPSC; the rest stays in
-  // the SPSC view. One rule for every row with modes.
+  // mode, so the first line says so; the sub line says where the row was tested, SPSC, with no count (a result stands
+  // only on the configuration it was measured on, the owner, 2026-12-09), or what its SPSC reading is. One rule for
+  // every row with modes.
   function twoCoresSpsc(l, sm) {
     var r = (l.capabilities || {}).two_cores || {};
-    if (l.two_cores_documented) return sm ? runsText(sm) : null;
-    var observed = sm && l.two_cores_docs ? "observed: " + runsText(sm) : null;
-    if (r.value === "another configuration") return r.row ? "see " + shortConf(r.config) : observed || r.config + ": not measured";
+    if (l.two_cores_documented) return sm ? "tested on SPSC" : null;
+    if (r.value === "another configuration") return r.row ? "SPSC: see " + shortConf(r.config) :
+      sm && l.two_cores_docs ? "tested on SPSC" : "SPSC: " + r.config + ": not measured";
     if (!sm) return null;
-    if (l.two_cores_docs) return observed;
-    return r.value === "no" ? "its documentation: one core" : "not in its documentation";
+    if (l.two_cores_docs) return "tested on SPSC";
+    return "SPSC: " + (r.value === "no" ? "its documentation: one core" : "not in its documentation");
   }
   function twoCoresModeCell(l, sm) {
     var tc = el("td", mpMode() + ": not measured on two cores", "mute"), t = twoCoresSpsc(l, sm);
-    if (t) tc.appendChild(el("div", "SPSC: " + t, "sub"));
+    if (t) tc.appendChild(el("div", t, "sub"));
     var tres = ((l.capabilities || {}).two_cores || {}).result;
     if (sm && l.two_cores_documented && tres && tres.records) moreIn(tc, [recordsLine(tres)]);
     return tc;
@@ -103,12 +104,43 @@
     return a.length ? "also offers, not measured: " + a.map(function (x) { return x.what; }).join("; ") : null;
   }
 
-  // The line under a library whose stress columns were measured on an earlier commit (mcp-server/vlquery.py, stress_tested).
+  // The stress cell's line under its count when the campaign tested another commit of the library than the row shows
+  // (gen_libdata.py stress_tested_commits, from the campaign's own pins): the version is part of what was measured.
   function stressTested(l) {
-    var c = l.stress_tested_commits.join(", ");
-    if (l.stress_tested_version) return "Stress columns (ISR and two interrupts): measured on v" + l.stress_tested_version +
-      " (" + c + "), not on " + l.version + " (" + l.commit + ")";
-    return "ISR stress column: campaign tested an earlier commit (" + c + "), not " + l.commit;
+    return "measured on " + (l.stress_tested_version ? "v" + l.stress_tested_version : "commit " + l.stress_tested_commits.join(", "));
+  }
+
+  // Every result stands on the configuration it was measured on (the owner, 2026-12-09): in a view of another
+  // configuration of the row (another producer/consumer mode) its cell names the configurations tested, with no number;
+  // "not tested" only where no configuration of the row has the test.
+  var CONFS = ["SPSC", "MPSC", "SPMC", "MPMC"];
+  function viewConf() { return mpMode() || "SPSC"; }
+  function testedOn(on) { return "tested on " + on.join(", "); }
+  // GenMC: the row's result is of the configurations libs-meta genmc_of names (SPSC where it names none); a mode's
+  // own result is in mp.genmc. {text} for the shown configuration's result, {on} for the others tested, or null.
+  function genmcRes(l) {
+    var c = viewConf(), own = (l.mp && l.mp.genmc) || {}, of = l.genmc_of || ["SPSC"];
+    if (own[c]) return { text: own[c] };
+    if (l.genmc && of.indexOf(c) >= 0) return { text: l.genmc };
+    var on = CONFS.filter(function (x) { return (l.genmc && of.indexOf(x) >= 0) || !!own[x]; });
+    return on.length ? { on: on } : null;
+  }
+  // the configurations of the row the one-core contract check ran on, other than the one shown
+  function contractOn(l) {
+    var c = viewConf();
+    return CONFS.filter(function (x) { return x !== c && !!(l.contract && l.contract[x]); });
+  }
+  // a mode of the row in the two-interrupt stress test (libs-meta mp.two_interrupt_test), on a board whose core runs it
+  function inTwoIrq(l, mode, nomode) { return !nomode && !!(l.mp && (l.mp.two_interrupt_test || []).indexOf(mode) >= 0); }
+  // in a producer/consumer view: the row's stress group, by the result of the mode shown (the owner, 2026-12-09)
+  function modeState(l, nomode) {
+    if (l.no_interrupt_checks) return "untested";
+    return inTwoIrq(l, mpMode(), nomode) ? "twoirq" : "elsewhere";
+  }
+  // in a producer/consumer view: the configurations of the row the ISR stress tests ran on, on this board
+  function stressOn(l, nomode) {
+    return (l.stress[st.board] ? ["SPSC"] : []).concat(CONFS.filter(function (x) {
+      return x !== mpMode() && inTwoIrq(l, x, nomode); }));
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
   function dec1(n) { return n.toFixed(1); }
@@ -202,26 +234,16 @@
     var wsum = METRICS.reduce(function (a, m) { return a + st.w[m.id]; }, 0);
     return D.libs.filter(function (l) {
       var s = speedOf(l) || {};
-      if (l.boards_only && l.boards_only.indexOf(st.board) < 0) return false;   // tested on these boards only (its licence)
-      if (st.f.clean && stressState(l) !== "clean") return false;
-      if (st.f.permissive && !l.license.split(" OR ").some(function (x) { return PERMISSIVE.test(x); })) return false;   // a dual licence counts if one choice is permissive
+      if (!plainKeep(l) || !inView(l)) return false;
+      if (st.f.clean && (mpMode() || stressState(l) !== "clean")) return false;   // no mode has a stress count on this page
       if (st.f.block && !s.block) return false;
       if (st.f.zc && (mpMode() ? !s.dma_w : !l.zero_copy)) return false;   // zero-copy is not timed in the MP modes
-      if (st.topo === "SPSC" || !st.topo) {
-        if (st.topo && l.single_context) return false;
-        if (st.cores === "2" && !l.two_cores_documented && !l.two_cores_form) return false;
-      } else {
-        if (!l.mp || l.mp.modes.indexOf(st.topo) < 0) return false;
-        if (st.cores === "2" && l.mp.cores < 2) return false;
-      }
-      if (st.f.genmc && !l.genmc) return false;
+      if (st.f.genmc && !(genmcRes(l) || {}).text) return false;
       if (st.f.contract && !(contractOf(l) && contractOf(l).verdict === "pass")) return false;
-      if (st.f.nounsafe && l.unsafe_by_own_docs) return false;
-      if (st.f.nosingle && l.single_context) return false;
-      if (st.lang && l.lang !== st.lang) return false;
       return true;
     }).map(function (l) {
-      var s = speedOf(l) || {}, r = { lib: l, s: s, state: stressState(l), score: null, missing: [], nomode: mpMode() && !speedOf(l) };
+      var nomode = !!(mpMode() && !speedOf(l));
+      var s = speedOf(l) || {}, r = { lib: l, s: s, state: mpMode() ? modeState(l, nomode) : stressState(l), score: null, missing: [], nomode: nomode };
       METRICS.forEach(function (m) { r[m.id] = m.get(s); });
       r.z = sizeOf(l); r.size = r.z ? r.z.flash : null;
       if (wsum) {
@@ -236,7 +258,72 @@
     });
   }
 
-  var GROUP = { clean: 0, untested: 1, observed: 2, errors: 3 };
+  // The choice of the view (producers and consumers, cores): does the configuration have numbers for it?
+  function inView(l) {
+    if (st.topo === "SPSC" || !st.topo) {
+      if (st.topo && l.single_context) return false;
+      if (st.cores === "2" && !l.two_cores_documented && !l.two_cores_form) return false;
+    } else {
+      if (!l.mp || l.mp.modes.indexOf(st.topo) < 0) return false;
+      if (st.cores === "2" && l.mp.cores < 2) return false;
+    }
+    return true;
+  }
+  // the filters that are not on a result: board, licence, documentation, variant, language
+  function plainKeep(l) {
+    if (l.boards_only && l.boards_only.indexOf(st.board) < 0) return false;   // tested on these boards only (its licence)
+    if (st.f.permissive && !l.license.split(" OR ").some(function (x) { return PERMISSIVE.test(x); })) return false;   // a dual licence counts if one choice is permissive
+    if (st.f.nounsafe && l.unsafe_by_own_docs) return false;
+    if (st.f.nosingle && l.single_context) return false;
+    if (st.lang && l.lang !== st.lang) return false;
+    return true;
+  }
+
+  // Supported, not tested (the owner, 2026-12-09; the proposal of the same day): in a view of a producer/consumer mode
+  // or of two cores, a configuration whose documentation offers that choice but has no numbers for it stays on the page
+  // as a row without numbers, from its capability readings alone (site/data/capabilities.json): the "several" reading
+  // for a mode on any cores, the "two cores" reading for SPSC on two cores, an also-offers entry that names its modes
+  // and cores. {line, where} or null.
+  function supportOf(l) {
+    var mode = mpMode(), two2 = st.cores === "2", c = l.capabilities || {}, r;
+    if (!mode && !two2) return null;
+    if (mode && !two2) {
+      r = c.several || {};
+      if (r.value === "with the application's lock") return { line: "only with the application's own lock: " + r.config + " (" + r.where + ")", where: r.where };
+      if (r.value === "this configuration") return { line: "this configuration (" + r.where + ")", where: r.where };
+      if (r.value === "another configuration" && !r.row && !r.modes) return { line: r.config + " (" + r.where + ")", where: r.where };
+    }
+    if (!mode && two2) {
+      r = c.two_cores || {};
+      if (r.value === "another configuration" && !r.row && !r.form) return { line: r.config + " (" + r.where + ")", where: r.where };
+    }
+    var ao = mode ? (l.also_offers || []).filter(function (x) {
+      return x.modes && x.modes.indexOf(mode) >= 0 && (!two2 || x.cores >= 2); })[0] : null;
+    return ao ? { line: ao.what + " (" + ao.where + ")", where: ao.where } : null;
+  }
+  // The supported rows of the view: none while a filter on results is set; none for a library with a row in the view;
+  // one per library and form (the same reading on several of its configurations): a configuration that is not
+  // single-context, in a view of two cores the one whose documentation names two cores. By name.
+  function supportedRows(shown) {
+    if (st.f.clean || st.f.block || st.f.zc || st.f.genmc || st.f.contract) return [];
+    var has = {}, at = {}, out = [];
+    shown.forEach(function (r) { has[r.lib.library || r.lib.name] = 1; });
+    D.libs.forEach(function (l) {
+      if (l.single_context || inView(l) || !plainKeep(l)) return;
+      var s = supportOf(l), lib = l.library || l.name, k;
+      if (!s || has[lib]) return;
+      k = lib + "\n" + s.where;
+      if (k in at) {
+        if (st.cores === "2" && l.two_cores_documented && !out[at[k]].lib.two_cores_documented) out[at[k]] = { lib: l, line: s.line };
+        return;
+      }
+      at[k] = out.length; out.push({ lib: l, line: s.line });
+    });
+    return out.sort(function (a, b) { return a.lib.name.localeCompare(b.lib.name); });
+  }
+
+  // the stress groups: in a producer/consumer view by the mode's own result (twoirq, elsewhere), else by the SPSC test's
+  var GROUP = { clean: 0, twoirq: 1, elsewhere: 2, untested: 3, observed: 4, errors: 5 };
   function sortRows(rs) {
     var k = st.sort, d = st.dir;
     rs.sort(function (a, b) {
@@ -245,7 +332,7 @@
       if (GROUP[a.state] !== GROUP[b.state]) return GROUP[a.state] - GROUP[b.state];
       if (k === "score" && weighted()) return d * (b.score - a.score) || a.lib.name.localeCompare(b.lib.name);
       if (k === "name" || k === "license" || k === "lang") { x = a.lib[k].toLowerCase(); y = b.lib[k].toLowerCase(); return d * x.localeCompare(y) || a.lib.name.localeCompare(b.lib.name); }
-      if (k === "stress") { x = (a.lib.stress[st.board] || {}).errors; y = (b.lib.stress[st.board] || {}).errors; }
+      if (k === "stress") { x = mpMode() ? null : (a.lib.stress[st.board] || {}).errors; y = mpMode() ? null : (b.lib.stress[st.board] || {}).errors; }
       else { x = a[k]; y = b[k]; }
       if (x == null && y == null) return a.lib.name.localeCompare(b.lib.name);
       if (x == null) return 1;            // no value: always last
@@ -292,6 +379,8 @@
       if (prev !== r.state) {
         var sep = el("tr", null, "sep"), td = el("td", r.state === "errors" ? "Errors in the ISR stress test, on this or another board (listed after the rows above, whatever the order)"
           : r.state === "clean" ? "0 errors in the ISR stress test, on every board tested"
+          : r.state === "twoirq" ? mpMode() + " in the two-interrupt stress test (two interrupts as the producers or the consumers): its results are on the results page"
+          : r.state === "elsewhere" ? mpMode() + ": no ISR stress result of its own; the cell names the configuration of the row that was tested"
           : r.state === "observed" ? "Documentation without a statement on concurrency: the ISR stress results are observed, no verdict" : "Not in the ISR stress campaign shown here");
         td.colSpan = COLS.length + 1; sep.appendChild(td); tb.appendChild(sep);
       }
@@ -303,7 +392,6 @@
         var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
         oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); name.appendChild(own);
       }
-      if (l.stress_tested_commits) name.appendChild(el("div", stressTested(l), "tag warn"));
       if (l.contract_tested_version) name.appendChild(el("div", "One-core contract column: checked on v" +
         l.contract_tested_version + ", not on " + l.version, "tag warn"));
       if (l.size_tested_version) name.appendChild(el("div", "Code / RAM column: measured on v" +
@@ -367,6 +455,12 @@
       tr.appendChild(zc);
       var sb = l.stress[st.board], sc, nic = l.no_interrupt_checks;
       if (nic) { sc = el("td", "not applicable", "mute"); sc.appendChild(el("div", nic.why + " (" + nic.where + ")", "sub")); }
+      else if (mpMode()) {   // the SPSC count is not this mode's: where the row was tested, no number
+        if (r.state === "twoirq") {
+          sc = el("td", null, "mute"); var ra = el("a", "MP stress test: see results");
+          ra.href = "results.html#concurrency-modes-what-each-library-promises"; sc.appendChild(ra);
+        } else sc = el("td", stressOn(l, r.nomode).length ? testedOn(stressOn(l, r.nomode)) : "not tested", "mute");
+      }
       else if (!sb) sc = el("td", "not tested", "mute");
       else if (l.no_concurrency_claim) sc = el("td", "observed: " + (sb.errors ? num(sb.errors) + " errors in " +
         sb.runs_with_errors + " of " + sb.runs + " runs" : "0 errors in " + sb.runs + " runs"), "mute");
@@ -375,7 +469,8 @@
         sc = el("td"); sc.appendChild(el("strong", "0")); sc.appendChild(document.createTextNode(" in " + sb.runs + " runs"));
         if (r.state === "errors") sc.appendChild(el("div", "errors on another board", "bad"));
       }
-      if (sb && sb.not_counted) sc.appendChild(el("div", sb.not_counted + (sb.not_counted > 1 ? " runs" : " run") +
+      if (!mpMode() && !nic && sb && l.stress_tested_commits) sc.appendChild(el("div", stressTested(l), "sub"));
+      if (!mpMode() && sb && sb.not_counted) sc.appendChild(el("div", sb.not_counted + (sb.not_counted > 1 ? " runs" : " run") +
         " not counted: starved by the interrupt load", "sub"));
       sc.classList.add("r");
       tr.appendChild(sc);
@@ -391,7 +486,8 @@
         (sm.not_counted > 1 ? " runs" : " run") + " not counted: starved", "sub"));
       tc.classList.add("tc");   // wraps: a documentation quote under it can be long
       tr.appendChild(tc);
-      tr.appendChild(el("td", l.genmc || "–", l.genmc ? "" : "mute"));
+      var gr = genmcRes(l);
+      tr.appendChild(gr && gr.text ? el("td", gr.text) : el("td", gr ? testedOn(gr.on) : "not tested", "mute"));
       var ct = contractOf(l), cc;
       if (ct && l.no_concurrency_claim) {
         cc = el("td", "observed: " + (ct.verdict === "pass" ? "passes" : "fails"), "mute");
@@ -403,25 +499,39 @@
         var rc = mpMode() === "MPSC" && l.contract["MPSC reserve/commit"];
         if (rc) cc.appendChild(el("div", "reserve/commit: " + rc.verdict + ", " + num(rc.trials) + " trials", "sub"));
       } else if (l.no_interrupt_checks) cc = el("td", "not applicable", "mute");   // the stress cell gives the reason
-      else cc = el("td", l.single_context ? "not claimed" : "–", "mute");
+      else if (l.single_context) cc = el("td", "not claimed", "mute");
+      else cc = el("td", !formOf(l) && contractOn(l).length ? testedOn(contractOn(l)) : "not tested", "mute");
       tr.appendChild(cc);
       tb.appendChild(tr);
     });
-    // A view of two cores or of a producer/consumer mode leaves out the configurations whose documentation gives that in
-    // another configuration: named after the count, so the view does not read as "no" for them.
-    var want = st.cores === "2" ? "two_cores" : (st.topo && st.topo !== "SPSC") ? "several" : null, seen = {}, other = [];
-    if (want) D.libs.forEach(function (l) {
-      var r = (l.capabilities || {})[want] || {}, k;
-      if (r.value !== "another configuration" || r.row || r.modes || (r.form && want === "two_cores")) return;
-      k = (l.library || l.name) + " (" + r.config + ")";
-      if (!seen[k]) { seen[k] = 1; other.push(k); }
-    });
+    // Supported, not tested: after the measured rows, in a group of their own; no number, no verdict, no colour
+    var sup = supportedRows(rs);
+    if (sup.length) {
+      var ss = el("tr", null, "sep"), sd = el("td", "Supported, not tested: each library's documentation offers this choice; " +
+        "not measured here, so no numbers");
+      sd.colSpan = COLS.length + 1; ss.appendChild(sd); tb.appendChild(ss);
+      sup.forEach(function (x) {
+        var l = x.lib, tr = el("tr"), name = el("td"), a = el("a", l.name);
+        a.href = l.url; name.appendChild(a);
+        name.appendChild(el("div", (l.version ? l.version + ", " : "") + l.commit, "sub"));
+        if (l.own) {
+          var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
+          oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); name.appendChild(own);
+        }
+        name.appendChild(el("div", "supported, not tested: " + x.line, "tag"));
+        tr.appendChild(name);
+        if (w) tr.appendChild(el("td", "–", "mute"));
+        tr.appendChild(el("td", l.license)); tr.appendChild(el("td", l.lang));
+        for (var i = 3; i < COLS.length; i++) tr.appendChild(el("td", "–", "mute"));
+        tb.appendChild(tr);
+      });
+    }
     $("cmp-count").textContent = rs.length + " of " + D.libs.length + " configurations shown" +
-      (other.length ? "; documented " + (want === "two_cores" ? "for two cores" : "for more than one producer or consumer") +
-       " in another configuration, not in this view: " + other.join(", ") : "") +
+      (sup.length ? "; " + sup.length + " more supported by their documentation, not tested (no numbers)" : "") +
       (w ? "" : "; no weights set, so there is no ranking: the order is the column you sort by") +
       (mpMode() ? ". Speeds" + (w ? " and scores" : "") + " are those of each library's " + mpMode() + " mode, timed without contention " +
-        "(one caller at a time), and compared among these libraries only; the ISR stress columns are still the SPSC test" : "");
+        "(one caller at a time), and compared among these libraries only; a result of another configuration of the row is " +
+        "not shown here: its cell names where the row was tested" : "");
     var b = D.boards.filter(function (x) { return x.id === st.board; })[0];
     // version 2's numbers: the clock of its records and their method version (site/series_info.py); version 1's: its record's clock
     $("cmp-src").textContent = b.name + " (" + b.core + ", " + (two() ? b.bench2.clock_mhz : b.clock_mhz) + " MHz). " +

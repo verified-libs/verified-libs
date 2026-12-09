@@ -34,9 +34,13 @@ TOPOS = ["SPSC", "MPSC", "SPMC", "MPMC"]
 LANGS = ["C", "C++", "Rust"]
 # The sort keys the page's columns offer.
 SORT_KEYS = ["name", "score", "license", "lang", "push", "pop", "block", "dma", "size", "stress"]
-GROUP = {"clean": 0, "untested": 1, "observed": 2, "errors": 3}
+# the stress groups: in a producer/consumer view by the mode's own result (twoirq, elsewhere), else by the SPSC test's
+GROUP = {"clean": 0, "twoirq": 1, "elsewhere": 2, "untested": 3, "observed": 4, "errors": 5}
 GROUP_TEXT = {
     "clean": "0 errors in the ISR stress test, on every board tested",
+    "twoirq": "{mode} in the two-interrupt stress test (two interrupts as the producers or the consumers): its results are on "
+              "the results page",
+    "elsewhere": "{mode}: no ISR stress result of its own; the cell names the configuration of the row that was tested",
     "untested": "Not in the ISR stress campaign shown here",
     "observed": "Documentation without a statement on concurrency: the ISR stress results are observed, no verdict",
     "errors": "Errors in the ISR stress test, on this or another board (listed after the rows above, whatever the order)",
@@ -246,6 +250,153 @@ def mp_mode(st):
     return st["topo"] if st["topo"] and st["topo"] != "SPSC" else ""
 
 
+def group_text(st, state):
+    """A group's line as the page words it in this view (the mode named in a producer/consumer view)."""
+    return GROUP_TEXT[state].replace("{mode}", mp_mode(st))
+
+
+# Every result stands on the configuration it was measured on (the owner, 2026-12-09): in a view of another
+# configuration of the row (another producer/consumer mode) its cell names the configurations tested, with no number;
+# "not tested" only where no configuration of the row has the test (compare.js).
+CONFS = ["SPSC", "MPSC", "SPMC", "MPMC"]
+
+
+def view_conf(st):
+    return mp_mode(st) or "SPSC"
+
+
+def tested_on(on):
+    return "tested on " + ", ".join(on)
+
+
+def genmc_res(lib, st):
+    """GenMC: the row's result is of the configurations libs-meta genmc_of names (SPSC where it names none); a mode's own
+    is in mp.genmc. {"text"} for the shown configuration's result, {"on"} for the others tested, or None (genmcRes)."""
+    c, own, of = view_conf(st), (lib.get("mp") or {}).get("genmc") or {}, lib.get("genmc_of") or ["SPSC"]
+    if own.get(c):
+        return {"text": own[c]}
+    if lib.get("genmc") and c in of:
+        return {"text": lib["genmc"]}
+    on = [x for x in CONFS if (lib.get("genmc") and x in of) or own.get(x)]
+    return {"on": on} if on else None
+
+
+def contract_on(lib, st):
+    """The configurations of the row the one-core contract check ran on, other than the one shown (contractOn)."""
+    c = view_conf(st)
+    return [x for x in CONFS if x != c and (lib.get("contract") or {}).get(x)]
+
+
+def in_two_irq(lib, mode, nomode):
+    """A mode of the row in the two-interrupt stress test (libs-meta mp.two_interrupt_test), on a board whose core runs it."""
+    return not nomode and mode in ((lib.get("mp") or {}).get("two_interrupt_test") or [])
+
+
+def mode_state(lib, st, nomode):
+    """In a producer/consumer view: the row's stress group, by the result of the mode shown (compare.js modeState)."""
+    if lib.get("no_interrupt_checks"):
+        return "untested"
+    return "twoirq" if in_two_irq(lib, mp_mode(st), nomode) else "elsewhere"
+
+
+def stress_on(lib, st, nomode):
+    """In a producer/consumer view: the configurations of the row the ISR stress tests ran on, on this board."""
+    return ((["SPSC"] if lib["stress"].get(st["board"]) else []) +
+            [x for x in CONFS if x != mp_mode(st) and in_two_irq(lib, x, nomode)])
+
+
+def in_view(lib, st):
+    """The choice of the view (producers and consumers, cores): does the configuration have numbers for it? (inView)"""
+    if st["topo"] == "SPSC" or not st["topo"]:
+        if st["topo"] and lib.get("single_context"):
+            return False
+        if st["cores"] == "2" and not lib.get("two_cores_documented") and not lib.get("two_cores_form"):
+            return False
+    else:
+        if not lib.get("mp") or st["topo"] not in lib["mp"]["modes"]:
+            return False
+        if st["cores"] == "2" and lib["mp"]["cores"] < 2:
+            return False
+    return True
+
+
+def plain_keep(lib, st):
+    """The filters that are not on a result: board, licence, documentation, variant, language (plainKeep)."""
+    f = st["f"]
+    if lib.get("boards_only") and st["board"] not in lib["boards_only"]:
+        return False     # tested on these boards only (its licence)
+    if f.get("permissive") and not any(PERMISSIVE.match(x) for x in lib["license"].split(" OR ")):
+        return False     # a dual licence counts if one choice is permissive
+    if f.get("nounsafe") and lib.get("unsafe_by_own_docs"):
+        return False
+    if f.get("nosingle") and lib.get("single_context"):
+        return False
+    if st["lang"] and lib["lang"] != st["lang"]:
+        return False
+    return True
+
+
+def support_of(lib, st):
+    """Supported, not tested (the owner, 2026-12-09): in a view of a producer/consumer mode or of two cores, what the
+    configuration's capability readings offer for that choice, {"line", "where"}, or None (compare.js supportOf)."""
+    mode, two2, c = mp_mode(st), st["cores"] == "2", lib.get("capabilities") or {}
+    if not mode and not two2:
+        return None
+    if mode and not two2:
+        r = c.get("several") or {}
+        if r.get("value") == "with the application's lock":
+            return {"line": "only with the application's own lock: " + r["config"] + " (" + r["where"] + ")", "where": r["where"]}
+        if r.get("value") == "this configuration":
+            return {"line": "this configuration (" + r["where"] + ")", "where": r["where"]}
+        if r.get("value") == "another configuration" and not r.get("row") and not r.get("modes"):
+            return {"line": r["config"] + " (" + r["where"] + ")", "where": r["where"]}
+    if not mode and two2:
+        r = c.get("two_cores") or {}
+        if r.get("value") == "another configuration" and not r.get("row") and not r.get("form"):
+            return {"line": r["config"] + " (" + r["where"] + ")", "where": r["where"]}
+    ao = next((x for x in lib.get("also_offers") or [] if x.get("modes") and mode in x["modes"]
+               and (not two2 or x.get("cores", 1) >= 2)), None) if mode else None
+    return {"line": ao["what"] + " (" + ao["where"] + ")", "where": ao["where"]} if ao else None
+
+
+def supported_rows(D, st, shown):
+    """The supported rows of the view (compare.js supportedRows): none while a filter on results is set; none for a
+    library with a row in the view; one per library and form, a configuration that is not single-context, in a view of
+    two cores the one whose documentation names two cores. By name. Each {"lib", "line"}."""
+    f = st["f"]
+    if f.get("clean") or f.get("block") or f.get("zc") or f.get("genmc") or f.get("contract"):
+        return []
+    has = {r["lib"].get("library") or r["lib"]["name"] for r in shown}
+    at, out = {}, []
+    for lib in D["libs"]:
+        if lib.get("single_context") or in_view(lib, st) or not plain_keep(lib, st):
+            continue
+        s, name = support_of(lib, st), lib.get("library") or lib["name"]
+        if not s or name in has:
+            continue
+        k = name + "\n" + s["where"]
+        if k in at:
+            if st["cores"] == "2" and lib.get("two_cores_documented") and not out[at[k]]["lib"].get("two_cores_documented"):
+                out[at[k]] = {"lib": lib, "line": s["line"]}
+            continue
+        at[k] = len(out)
+        out.append({"lib": lib, "line": s["line"]})
+    return sorted(out, key=functools.cmp_to_key(lambda a, b: locale_compare(a["lib"]["name"], b["lib"]["name"])))
+
+
+SUPPORTED_TEXT = "Supported, not tested: each library's documentation offers this choice; not measured here, so no numbers"
+
+
+def supported_cells(D, st, x):
+    """The texts of a supported row, cell by cell, as compare.html shows them: no number, no verdict."""
+    lib = x["lib"]
+    name = [lib["name"], (lib["version"] + ", " if lib.get("version") else "") + js_str(lib["commit"])]
+    if lib.get("own"):
+        name.append(OWN_TEXT)
+    name.append("supported, not tested: " + x["line"])
+    return [name] + ([["–"]] if weighted(st) else []) + [[lib["license"]], [lib["lang"]]] + [["–"] for _ in COLS[3:]]
+
+
 def form_of(lib, st):
     """A library whose form for two cores is a configuration of its own, timed (libs.json two_cores_form): in the view
     of two cores its row shows that form's numbers."""
@@ -315,35 +466,17 @@ def _keep(lib, st):
     mode = mp_mode(st)
     f = st["f"]
     s = speed_of(lib, st) or {}
-    if lib.get("boards_only") and st["board"] not in lib["boards_only"]:
-        return False     # tested on these boards only (its licence)
-    if f.get("clean") and stress_state(lib) != "clean":
+    if not plain_keep(lib, st) or not in_view(lib, st):
         return False
-    if f.get("permissive") and not any(PERMISSIVE.match(x) for x in lib["license"].split(" OR ")):
-        return False     # a dual licence counts if one choice is permissive
+    if f.get("clean") and (mode or stress_state(lib) != "clean"):
+        return False     # no mode has a stress count on this page
     if f.get("block") and not s.get("block"):
         return False
     if f.get("zc") and (not s.get("dma_w") if mode else not lib.get("zero_copy")):
         return False     # zero-copy is not timed in the MP modes
-    if st["topo"] == "SPSC" or not st["topo"]:
-        if st["topo"] and lib.get("single_context"):
-            return False
-        if st["cores"] == "2" and not lib.get("two_cores_documented") and not lib.get("two_cores_form"):
-            return False
-    else:
-        if not lib.get("mp") or st["topo"] not in lib["mp"]["modes"]:
-            return False
-        if st["cores"] == "2" and lib["mp"]["cores"] < 2:
-            return False
-    if f.get("genmc") and not lib.get("genmc"):
+    if f.get("genmc") and not (genmc_res(lib, st) or {}).get("text"):
         return False
     if f.get("contract") and not ((contract_of(lib, st) or {}).get("verdict") == "pass"):
-        return False
-    if f.get("nounsafe") and lib.get("unsafe_by_own_docs"):
-        return False
-    if f.get("nosingle") and lib.get("single_context"):
-        return False
-    if st["lang"] and lib["lang"] != st["lang"]:
         return False
     return True
 
@@ -357,8 +490,9 @@ def rows(D, st):
         if not _keep(lib, st):
             continue
         s = speed_of(lib, st) or {}
-        r = {"lib": lib, "s": s, "state": stress_state(lib), "score": None, "missing": [],
-             "nomode": bool(mp_mode(st) and not speed_of(lib, st))}
+        nomode = bool(mp_mode(st) and not speed_of(lib, st))
+        r = {"lib": lib, "s": s, "state": mode_state(lib, st, nomode) if mp_mode(st) else stress_state(lib), "score": None,
+             "missing": [], "nomode": nomode}
         for m in METRIC_IDS:
             r[m] = metric(s, m)
         r["z"] = size_of(lib, st)
@@ -392,7 +526,9 @@ def sort_rows(st, rs):
             return (c > 0) - (c < 0) or by_name(a, b)
         if k in ("name", "license", "lang"):
             return d * locale_compare(a["lib"][k].lower(), b["lib"][k].lower()) or by_name(a, b)
-        if k == "stress":
+        if k == "stress" and mp_mode(st):
+            x = y = None
+        elif k == "stress":
             x = (a["lib"]["stress"].get(st["board"]) or {}).get("errors")
             y = (b["lib"]["stress"].get(st["board"]) or {}).get("errors")
         elif k in ("push", "pop", "block", "dma", "size"):
@@ -423,13 +559,10 @@ def board_of(D, st):
 # --- The texts of the page -------------------------------------------------------
 
 def stress_tested(lib):
-    """The line under a library whose stress columns were measured on an earlier commit, as the page words it
-    (compare.js, stressTested)."""
-    c = ", ".join(lib["stress_tested_commits"])
-    if lib.get("stress_tested_version"):
-        return ("Stress columns (ISR and two interrupts): measured on v" + lib["stress_tested_version"] + " (" + c +
-                "), not on " + js_str(lib.get("version")) + " (" + js_str(lib["commit"]) + ")")
-    return "ISR stress column: campaign tested an earlier commit (" + c + "), not " + js_str(lib["commit"])
+    """The stress cell's line under its count when the campaign tested another commit of the library than the row
+    shows (compare.js stressTested): the version is part of what was measured."""
+    return "measured on " + ("v" + lib["stress_tested_version"] if lib.get("stress_tested_version") else
+                             "commit " + ", ".join(lib["stress_tested_commits"]))
 
 
 def other_conf(r):
@@ -496,22 +629,22 @@ def two_cores_spsc(lib, sm):
     twoCoresSpsc), or None."""
     r = (lib.get("capabilities") or {}).get("two_cores") or {}
     if lib.get("two_cores_documented"):
-        return _runs_text(sm) if sm else None
-    observed = "observed: " + _runs_text(sm) if sm and lib.get("two_cores_docs") else None
+        return "tested on SPSC" if sm else None
     if r.get("value") == "another configuration":
-        return "see " + short_conf(r["config"]) if r.get("row") else observed or r["config"] + ": not measured"
+        return ("SPSC: see " + short_conf(r["config"]) if r.get("row") else
+                "tested on SPSC" if sm and lib.get("two_cores_docs") else "SPSC: " + r["config"] + ": not measured")
     if not sm:
         return None
     if lib.get("two_cores_docs"):
-        return observed
-    return "its documentation: one core" if r.get("value") == "no" else "not in its documentation"
+        return "tested on SPSC"
+    return "SPSC: " + ("its documentation: one core" if r.get("value") == "no" else "not in its documentation")
 
 
 def two_cores_mode_cell(lib, sm, mode):
     """The two-cores cell in a producer/consumer view (the reviewer, 2026-12-09): no two-core count of ours is of that
     mode; the sub line names what the row's count or reading is of (compare.js twoCoresModeCell)."""
     t = two_cores_spsc(lib, sm)
-    c = [mode + ": not measured on two cores"] + (["SPSC: " + t] if t else [])
+    c = [mode + ": not measured on two cores"] + ([t] if t else [])
     tres = ((lib.get("capabilities") or {}).get("two_cores") or {}).get("result")
     if sm and lib.get("two_cores_documented") and tres and tres.get("records"):
         c += ["more", "the stress test's records: ", tres["records"]] + ([" [" + tres["note"] + "]"] if tres.get("note") else [])
@@ -523,8 +656,6 @@ def tags(D, st, r):
     lib, mode, out = r["lib"], mp_mode(st), []
     if lib.get("own"):
         out.append(OWN_TEXT)
-    if lib.get("stress_tested_commits"):
-        out.append(stress_tested(lib))
     if lib.get("contract_tested_version"):
         out.append("One-core contract column: checked on v" + lib["contract_tested_version"] + ", not on " +
                    js_str(lib.get("version")))
@@ -627,6 +758,9 @@ def page_cells(D, st, r):
     sb, nic = lib["stress"].get(st["board"]), lib.get("no_interrupt_checks")
     if nic:
         c = ["not applicable", nic["why"] + " (" + nic["where"] + ")"]
+    elif mp_mode(st):   # the SPSC count is not this mode's: where the row was tested, no number
+        on = stress_on(lib, st, r["nomode"])
+        c = ["MP stress test: see results"] if r["state"] == "twoirq" else [tested_on(on) if on else "not tested"]
     elif not sb:
         c = ["not tested"]
     elif lib.get("no_concurrency_claim"):
@@ -638,7 +772,9 @@ def page_cells(D, st, r):
         c = ["0", " in " + js_str(sb["runs"]) + " runs"]
         if r["state"] == "errors":
             c.append("errors on another board")
-    if sb and sb.get("not_counted"):
+    if not mp_mode(st) and not nic and sb and lib.get("stress_tested_commits"):
+        c.append(stress_tested(lib))
+    if not mp_mode(st) and sb and sb.get("not_counted"):
         c.append(_runs(sb["not_counted"]) + " not counted: starved by the interrupt load")
     cells.append(c)
     sm = lib["smp"].get("pico2")
@@ -658,7 +794,8 @@ def page_cells(D, st, r):
     if not mp_mode(st) and sm and lib.get("two_cores_documented") and sm.get("not_counted"):
         c.append(_runs(sm["not_counted"]) + " not counted: starved")
     cells.append(c)
-    cells.append([lib.get("genmc") or "–"])
+    g = genmc_res(lib, st)
+    cells.append([g["text"] if g and g.get("text") else tested_on(g["on"]) if g else "not tested"])
     ct = contract_of(lib, st)
     if ct and lib.get("no_concurrency_claim"):
         c = ["observed: " + ("passes" if ct["verdict"] == "pass" else "fails"), num(ct["trials"]) + " trials"]
@@ -669,8 +806,11 @@ def page_cells(D, st, r):
             c.append("reserve/commit: " + rc["verdict"] + ", " + num(rc["trials"]) + " trials")
     elif lib.get("no_interrupt_checks"):
         c = ["not applicable"]   # the stress cell gives the reason (compare.js)
+    elif lib.get("single_context"):
+        c = ["not claimed"]
     else:
-        c = ["not claimed" if lib.get("single_context") else "–"]
+        on = contract_on(lib, st) if not form_of(lib, st) else []
+        c = [tested_on(on) if on else "not tested"]
     cells.append(c)
     return cells
 
@@ -680,33 +820,16 @@ def header(st):
     return [label + ((" ▲" if st["dir"] > 0 else " ▼") if key and st["sort"] == key else "") for key, label in cols]
 
 
-def other_configurations(D, st):
-    """The configurations a two-core or producer/consumer-mode view leaves out although their documentation gives that
-    in another configuration (no row of its own, not in the modes): "library (configuration)", each once."""
-    want = "two_cores" if st["cores"] == "2" else "several" if st["topo"] and st["topo"] != "SPSC" else None
-    out = []
-    if want:
-        for lib in D["libs"]:
-            r = (lib.get("capabilities") or {}).get(want) or {}
-            if r.get("value") != "another configuration" or r.get("row") or r.get("modes") or \
-                    (r.get("form") and want == "two_cores"):
-                continue
-            k = (lib.get("library") or lib["name"]) + " (" + r["config"] + ")"
-            if k not in out:
-                out.append(k)
-    return want, out
-
-
-def count_text(D, st, n):
+def count_text(D, st, n, sup=0):
+    """The line under the table; sup: the number of supported rows (supported_rows)."""
     mode, w = mp_mode(st), weighted(st)
-    want, other = other_configurations(D, st)
     return (f"{n} of {len(D['libs'])} configurations shown" +
-            (("; documented " + ("for two cores" if want == "two_cores" else "for more than one producer or consumer") +
-              " in another configuration, not in this view: " + ", ".join(other)) if other else "") +
+            (f"; {sup} more supported by their documentation, not tested (no numbers)" if sup else "") +
             ("" if w else "; no weights set, so there is no ranking: the order is the column you sort by") +
             ((". Speeds" + (" and scores" if w else "") + " are those of each library's " + mode +
               " mode, timed without contention (one caller at a time), and compared among these libraries only; "
-              "the ISR stress columns are still the SPSC test") if mode else ""))
+              "a result of another configuration of the row is not shown here: its cell names where the row was tested")
+             if mode else ""))
 
 
 def source_text(D, st):
