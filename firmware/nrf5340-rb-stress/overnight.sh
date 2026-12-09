@@ -57,14 +57,15 @@ if [ -n "${LIBS:-}" ]; then
     [[ "$LIBS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "overnight.sh: LIBS=$LIBS is not a list of library indices" >&2; exit 2; }
     [ "${PER_LIB:-0}" = 1 ] || { echo "overnight.sh: LIBS needs PER_LIB=1" >&2; exit 2; }
 fi
-# RECORD_SET=1 (default; tools-v1.4.2, the reviewer's ruling of 2026-12-09): a campaign for a library branch. It starts
-# only when the image of its runs holds no library outside RECORD_LIBS (default LIBS) and the tools' own (the control,
-# the mutants), so its records name no other library (../common/record_set.py). RECORD_SET=0: a campaign that is not
-# for a library branch (lab only).
-if [ "${RECORD_SET:-1}" = 1 ] && [ "${DRY_LIST:-0}" != 1 ]; then   # not for a dry listing
-    if [ "${IMAGES:-}" = combined ] || [ "${PER_LIB:-0}" != 1 ] || [ "${LIBS_BUNDLE:-0}" != 1 ]; then rs_bundle=all
-    else rs_bundle=${BUNDLE_LIBS:-$LIBS}; fi
-    python3 -I ../common/record_set.py isr "$rs_bundle" "${RECORD_LIBS:-${LIBS:-}}" || exit 2
+# CONFIGS=<id,...> (tools-v1.6, the reviewer's ruling of 2026-12-09): the campaign's configurations by their use files
+# (libs/<lib>/<kind>/<unit>/configs/<id>/use.json, ../common/use_modes.py): a bundle of exactly them and the control,
+# only the modes they declare (zero-copy, the two-core modes), and at the end their records under each configuration:
+# configs/<id>/records/<campaign>/ in RECORDS_TO (default the tree; "{lib}" in it stands for the library's name, e.g.
+# RECORDS_TO=$HOME/vl-dev/newmodel-roll/lib_{lib}), which write_configs.py turns into result files.
+if [ -n "${CONFIGS:-}" ]; then
+    vars=$(python3 -I ../common/use_modes.py isr ../.. "$CONFIGS") || exit 2
+    eval "$vars"; export LIBS BUNDLE_LIBS LIBS_BUNDLE PER_LIB OWN NORDIC
+    ROTATION_SMP=0; [ "$ISR_TWO_CORES" = 1 ] && [ "${BOARD:-}" = pico2 ] && ROTATION_SMP=1
 fi
 BOARD=${BOARD:-nrf5340dk}
 BP=../../lab/tools/boardpower.sh
@@ -115,6 +116,10 @@ ROTATION=(
   "sweep-dma - 1 flash 256"
   "sweep-block - 1 sram 256"
 )
+# CONFIGS: the zero-copy entries only where the configurations declare zero-copy
+if [ -n "${CONFIGS:-}" ] && [ "$ISR_ZERO_COPY" = 0 ]; then
+    keep=(); for e in "${ROTATION[@]}"; do case $e in dma*|sweep-dma*) ;; *) keep+=("$e") ;; esac; done; ROTATION=("${keep[@]}")
+fi
 # The firmware board (common/<FW_BOARD>) and the probe come from
 # lab/boards.conf: name hub port probe-vid:pid probe-serial firmware-board.
 CONF_LINE=$(awk -v b="$BOARD" '!/^#/ && NF >= 6 && $1 == b { print; exit }' ../../lab/boards.conf)
@@ -235,3 +240,4 @@ done
 echo "campaign done after $n runs: $(date -u)"
 python3 summarize.py "$OUTDIR" > "$OUTDIR/report.md" 2>&1
 echo "report: $OUTDIR/report.md"
+[ -z "${CONFIGS:-}" ] || bash ../common/place_records.sh "$OUTDIR" "${RECORDS_TO:-../..}" $CONFIG_DIRS

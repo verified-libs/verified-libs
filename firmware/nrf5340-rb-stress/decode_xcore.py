@@ -482,9 +482,11 @@ def main():
                       f" not: {' '.join(f['not_interrupted'][:6])}{' ...' if len(f['not_interrupted']) > 6 else ''}")
     json.dump(record, open(out_file, "w"), indent=2)
     def counted(name):
-        if "broken" in name or name in UNSAFE_BY_OWN_DOCS or name in MUTANTS:
+        if "broken" in name or name in MUTANTS:
             return False
-        return name in MULTICORE_DOCUMENTED if smp else True
+        if form == 2:   # a campaign runs only the modes its configurations' use files declare (tools-v1.6)
+            return True
+        return name not in UNSAFE_BY_OWN_DOCS and (name in MULTICORE_DOCUMENTED if smp else True)
     real_ok = all(lib[d]["errors"] == 0 for lib in libs if counted(lib["name"]) for d in DIRS)
     hung = [lib["name"] for lib in libs if lib.get("did_not_finish") and counted(lib["name"])]
     for n in hung:

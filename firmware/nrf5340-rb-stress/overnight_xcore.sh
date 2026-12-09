@@ -62,16 +62,6 @@ if [ -n "${LIBS:-}" ]; then
     [[ "$LIBS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "overnight.sh: LIBS=$LIBS is not a list of library indices" >&2; exit 2; }
     [ "${PER_LIB:-0}" = 1 ] || { echo "overnight.sh: LIBS needs PER_LIB=1" >&2; exit 2; }
 fi
-# RECORD_SET=1 (default; tools-v1.4.2, the reviewer's ruling of 2026-12-09): a campaign for a library branch. It starts
-# only when the image of its runs holds no library outside RECORD_LIBS (default LIBS) and the tools' own (the control,
-# the mutants), so its records name no other library (../common/record_set.py). RECORD_SET=0: a campaign that is not
-# for a library branch (lab only).
-if [ "${RECORD_SET:-1}" = 1 ] && [ "${DRY_LIST:-0}" != 1 ]; then   # not for a dry listing
-    if [ "${IMAGES:-}" = combined ] || [ "${PER_LIB:-0}" != 1 ] || [ "${LIBS_BUNDLE:-0}" != 1 ]; then rs_bundle=all
-    else rs_bundle=${BUNDLE_LIBS:-$LIBS}; fi
-    [ "${XCORE:-0}" = 1 ] && rs_bundle=all   # run_xcore.sh XCORE=1 builds every library's image and 41
-    python3 -I ../common/record_set.py isr "$rs_bundle" "${RECORD_LIBS:-${LIBS:-}}" || exit 2
-fi
 BOARD=${BOARD:-nrf5340dk}
 BP=../../lab/tools/boardpower.sh
 MAX_FAILS=${MAX_FAILS:-3}

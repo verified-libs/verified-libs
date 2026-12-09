@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""test_use_modes.py: use_modes.py (tools-v1.6) on made-up use files: what an ISR or two-interrupt campaign runs is
+taken from the configurations' use files only (interrupts, modes, cores, zero-copy), with the bundle of exactly them
+and the control; what the use files do not declare is refused. Usage: python3 test_use_modes.py   exit 0: as expected"""
+import json, os, subprocess, sys, tempfile
+H = os.path.dirname(os.path.abspath(__file__))
+Q = {"quote": "made up", "where": "README:1"}
+fails = 0
+
+
+def check(name, cond):
+    global fails
+    print(("ok   " if cond else "FAIL ") + name)
+    fails += not cond
+
+
+def tree(t, uses):
+    for i, (config, modes, cores, zc, irq) in uses.items():
+        d = os.path.join(t, "libs", "x", "rb", "x", "configs", i); os.makedirs(d, exist_ok=True)
+        json.dump({"config": config, "interrupts": Q if irq else None, "concurrent_contexts": Q,
+                   "modes": {m: Q for m in modes}, "cores": {c: Q for c in cores}, "zero_copy": Q if zc else None},
+                  open(os.path.join(d, "use.json"), "w"))
+
+
+def run(t, test, ids):
+    r = subprocess.run(["python3", "-I", os.path.join(H, "use_modes.py"), test, t, ids], capture_output=True, text=True)
+    return r.returncode, dict(l.split("=", 1) for l in r.stdout.split("\n") if "=" in l)
+
+
+with tempfile.TemporaryDirectory() as t:
+    tree(t, {"a": ("lwrb (C)", ["SPSC"], ["1", "2"], True, True),
+             "b": ("Zephyr ring_buf (C)", ["SPSC"], ["1"], True, True),
+             "c": ("rigtorp SPSCQueue (C++)", ["SPSC"], ["1"], False, True),
+             "d": ("ETL queue_mpmc_mutex (C++)", ["SPSC"], ["1"], False, False),
+             "r": ("RIOT tsrb (C)", ["SPSC", "MPSC", "SPMC"], ["1"], False, True),
+             "w": ("wizard97 + PRIMASK macros (C++)", ["SPSC"], ["1"], False, True),
+             "m": ("pxq Topology::MPSC (C++)", ["MPSC"], ["1"], False, True),
+             "s": ("pxq Topology::SPMC (C++)", ["SPMC"], ["1"], False, True),
+             "o": ("pxq Topology::CrossCore MPSC, OneCoreLock (C++)", ["MPSC"], ["2"], False, True)})
+    rc, v = run(t, "isr", "a")
+    check("isr: the bundle is the configuration and the control, its zero-copy and two-core modes declared",
+          rc == 0 and v["LIBS"] == "'1'" and v["BUNDLE_LIBS"] == "'1,35'" and v["ISR_ZERO_COPY"] == "'1'" and v["ISR_TWO_CORES"] == "'1'")
+    rc, v = run(t, "isr", "c")
+    check("isr: no zero-copy, one core: neither runs", rc == 0 and v["ISR_ZERO_COPY"] == "'0'" and v["ISR_TWO_CORES"] == "'0'")
+    check("isr: no interrupt use declared: refused", run(t, "isr", "d")[0] == 2)
+    check("isr: zero-copy declared by one and not the other: refused", run(t, "isr", "b,c")[0] == 2)
+    check("isr: different cores: refused", run(t, "isr", "a,b")[0] == 2)
+    rc, v = run(t, "mp", "r")
+    check("mp: the modes declared (MPSC, SPMC)", rc == 0 and v["MP_MODES"] == "'mpsc spmc'" and v["BUNDLE_LIBS"] == "'2,7'")
+    check("mp: no several producers or consumers declared: refused", run(t, "mp", "w")[0] == 2)
+    rc, v = run(t, "mp", "m,s")
+    check("mp: pxq MPSC and SPMC share a slot, each in its own mode", rc == 0 and v["MP_MODES"] == "'mpsc spmc'" and v["LIBS"] == "'0'")
+    check("mp: a slot whose other mode's configuration is not named: refused", run(t, "mp", "r,m")[0] == 2)
+    rc, v = run(t, "mp", "o")
+    check("mp: two cores only: the OneCoreLock layout", rc == 0 and v["MP_LAYOUT"] == "'oc'" and v["MP_MODES"] == "'mpsc'")
+print(f"{fails} cases not as expected")
+sys.exit(1 if fails else 0)

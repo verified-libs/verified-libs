@@ -10,15 +10,23 @@
  # Unattended stress campaign: repeat the ISR <-> main stress test for HOURS
  # hours, varying the settings every run, then write a morning report.
  #
-@@ -64,6 +69,7 @@
- if [ "${RECORD_SET:-1}" = 1 ] && [ "${DRY_LIST:-0}" != 1 ]; then   # not for a dry listing
-     if [ "${IMAGES:-}" = combined ] || [ "${PER_LIB:-0}" != 1 ] || [ "${LIBS_BUNDLE:-0}" != 1 ]; then rs_bundle=all
-     else rs_bundle=${BUNDLE_LIBS:-$LIBS}; fi
-+    [ "${XCORE:-0}" = 1 ] && rs_bundle=all   # run_xcore.sh XCORE=1 builds every library's image and 41
-     python3 -I ../common/record_set.py isr "$rs_bundle" "${RECORD_LIBS:-${LIBS:-}}" || exit 2
+@@ -57,26 +62,12 @@
+     [[ "$LIBS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "overnight.sh: LIBS=$LIBS is not a list of library indices" >&2; exit 2; }
+     [ "${PER_LIB:-0}" = 1 ] || { echo "overnight.sh: LIBS needs PER_LIB=1" >&2; exit 2; }
  fi
+-# CONFIGS=<id,...> (tools-v1.6, the reviewer's ruling of 2026-12-09): the campaign's configurations by their use files
+-# (libs/<lib>/<kind>/<unit>/configs/<id>/use.json, ../common/use_modes.py): a bundle of exactly them and the control,
+-# only the modes they declare (zero-copy, the two-core modes), and at the end their records under each configuration:
+-# configs/<id>/records/<campaign>/ in RECORDS_TO (default the tree; "{lib}" in it stands for the library's name, e.g.
+-# RECORDS_TO=$HOME/vl-dev/newmodel-roll/lib_{lib}), which write_configs.py turns into result files.
+-if [ -n "${CONFIGS:-}" ]; then
+-    vars=$(python3 -I ../common/use_modes.py isr ../.. "$CONFIGS") || exit 2
+-    eval "$vars"; export LIBS BUNDLE_LIBS LIBS_BUNDLE PER_LIB OWN NORDIC
+-    ROTATION_SMP=0; [ "$ISR_TWO_CORES" = 1 ] && [ "${BOARD:-}" = pico2 ] && ROTATION_SMP=1
+-fi
  BOARD=${BOARD:-nrf5340dk}
-@@ -72,10 +78,6 @@
+ BP=../../lab/tools/boardpower.sh
+ MAX_FAILS=${MAX_FAILS:-3}
  HOURS=${1:-8}
  STAMP=$(date -u +%Y%m%dT%H%M%SZ)
  export OUTDIR=$HOME/lab-runs/overnight-$STAMP${OUTDIR_TAG:+-$OUTDIR_TAG}
@@ -29,7 +37,18 @@
  mkdir -p "$OUTDIR"
  [ -z "${LIBS:-}" ] || echo "$LIBS" > "$OUTDIR/libs.txt"
  LOG=$OUTDIR/campaign.log
-@@ -141,7 +143,7 @@
+@@ -116,10 +107,6 @@
+   "sweep-dma - 1 flash 256"
+   "sweep-block - 1 sram 256"
+ )
+-# CONFIGS: the zero-copy entries only where the configurations declare zero-copy
+-if [ -n "${CONFIGS:-}" ] && [ "$ISR_ZERO_COPY" = 0 ]; then
+-    keep=(); for e in "${ROTATION[@]}"; do case $e in dma*|sweep-dma*) ;; *) keep+=("$e") ;; esac; done; ROTATION=("${keep[@]}")
+-fi
+ # The firmware board (common/<FW_BOARD>) and the probe come from
+ # lab/boards.conf: name hub port probe-vid:pid probe-serial firmware-board.
+ CONF_LINE=$(awk -v b="$BOARD" '!/^#/ && NF >= 6 && $1 == b { print; exit }' ../../lab/boards.conf)
+@@ -146,7 +133,7 @@
      local params="-DMAIN_SEED=$ms -DISR_SEED=$is -DTIMER_PRESCALER=${pre}u -DCACHE_ON=${cache}u -DTRANSFERS=${transfers}u"
      case $mode in sweep*) params="-DMAIN_SEED=$ms -DISR_SEED=$is -DCACHE_ON=${cache}u -DSWEEP_REPS=${transfers}u" ;; esac
      out=$(STRESS_PARAMS="$params" \
@@ -38,7 +57,7 @@
      echo "$out" | grep -vE 'warning|note:|In file included|from |^ +[0-9]* *\||^ +\|' | tail -n 30
      rec=$(echo "$out" | sed -n 's/^record: //p')
      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$start" "$mode" "$pre" "$cache" "$code" \
-@@ -162,10 +164,6 @@
+@@ -167,10 +154,6 @@
          # own order is unchanged.
          locs="flash sram ccm itcm"; [ "${GROUP_ORDER:-}" = reverse ] && locs="itcm ccm sram flash"
          for c in $locs; do
@@ -49,7 +68,7 @@
              for ei in "${!ROTATION[@]}"; do
                  read -r _ _ _ ec _ <<<"${ROTATION[$ei]}"
                  [ "$(eff_code "$ec")" = "$c" ] && ORDER+=("$fx $ei")
-@@ -177,18 +175,40 @@
+@@ -182,18 +165,40 @@
          ORDER+=("$((i % ${#FLAGS[@]})) $((i % ${#ROTATION[@]}))")
      done
  fi
@@ -92,7 +111,7 @@
      read -r mode pre cache code transfers <<<"${ROTATION[$ei]}"
      code=$(eff_code "$code")
      # NO_CACHE_OFF=1: run cache-off entries with the cache on (the RP2350
-@@ -199,7 +219,7 @@
+@@ -204,7 +209,7 @@
      # single, block, sweep and sweep-block with the other side on core 1
      # instead of the interrupt (run.sh modes smp, smp-block, sweep-smp,
      # sweep-smp-block); dma and sweep-dma stay as they are.
@@ -101,7 +120,7 @@
          case $mode in single) mode=smp ;; block) mode=smp-block ;;
              sweep) mode=sweep-smp ;; sweep-block) mode=sweep-smp-block ;; esac
      fi
-@@ -218,9 +238,6 @@
+@@ -223,9 +228,6 @@
          pc=yes
      fi
      one_run "$n" "$pc"
@@ -111,7 +130,7 @@
      if [ "$rc" = 2 ]; then
          power_cycle "run $n failed on the board" || { stop="probe not back after a power cycle"; break; }
          one_run "${n}r" yes
-@@ -233,5 +250,6 @@
+@@ -238,6 +240,6 @@
  done
  [ -z "$stop" ] || echo "CAMPAIGN STOPPED EARLY: $stop"
  echo "campaign done after $n runs: $(date -u)"
@@ -119,3 +138,4 @@
 +# summarize.py as it is, with this copy's decode_xcore.py as its "decode" (library 41's name and documented modes)
 +python3 -c 'import runpy, sys, decode_xcore; sys.modules["decode"] = decode_xcore; sys.argv = sys.argv[1:]; runpy.run_path("summarize.py", run_name="__main__")' summarize.py "$OUTDIR" > "$OUTDIR/report.md" 2>&1
  echo "report: $OUTDIR/report.md"
+-[ -z "${CONFIGS:-}" ] || bash ../common/place_records.sh "$OUTDIR" "${RECORDS_TO:-../..}" $CONFIG_DIRS

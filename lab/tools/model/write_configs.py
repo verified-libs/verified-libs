@@ -15,6 +15,8 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
              isr      the ISR stress test's campaign summaries (records/campaign/<board>.json, 2026-12-02/,
                       2026-12-03-two-core/, 2026-12-09/<unit>/): one core = every mode but smp*, two cores = smp*
              two-irq  records/campaign/mp-*/<unit>/<board>.json (oc-*: two cores)
+             and the records a campaign of the configuration placed under it (configs/<id>/records/<campaign>/,
+             tools-v1.6): counted by the tests' own rules
              contract the stored runs given with --contract (verify/contract's runs; the file and its label)
              genmc    the log of verify/genmc/run.sh given with --genmc
 A test whose use the configuration does not declare gets no file (the page: "not applicable"); not-migrated.tsv in OUT
@@ -262,8 +264,82 @@ def ledger_tools(tree):
     return out
 
 
+def campaign_results(tree, known):
+    """the records a campaign placed under a configuration (configs/<id>/records/<campaign>/: overnight-* the ISR test,
+    mp-campaign-* the two-interrupt test; tools-v1.6, ../../firmware/common/place_records.sh): per board, mode and cores
+    the configuration's counts over the valid runs, by the tests' own rules (their summarize.py)"""
+    sys.path.insert(0, os.path.join(tree, "firmware/nrf5340-rb-stress"))
+    import summarize as S
+    sys.path.pop(0)
+    out = []
+    by_slug = {slug(c): c for c in known}
+    for rt in sorted(glob.glob(os.path.join(tree, "libs/*/*/*/configs/*/records/*/runs.tsv"))):
+        d = os.path.dirname(rt); camp = os.path.basename(d)
+        c = by_slug.get(d.split(os.sep)[-3])
+        if not c:
+            continue
+        m = re.search(r"(\d{4})(\d\d)(\d\d)T", camp)
+        date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
+        tools = open(os.path.join(d, "tools.txt")).read().strip() if os.path.isfile(os.path.join(d, "tools.txt")) else None
+        import csv
+        acc = collections.defaultdict(lambda: collections.Counter())
+        modes = collections.defaultdict(collections.Counter)
+        extra = {}
+        for r in csv.DictReader(open(rt), delimiter="\t"):
+            p = os.path.join(d, r.get("record") or "-")
+            if not os.path.isfile(p):
+                continue
+            rec = json.load(open(p))
+            mine = [l for l in rec["libs"] if canon(l["name"], known) == c and not l.get("n/a") and not l.get("not_run")]
+            if not mine:
+                continue
+            l = mine[0]
+            b = board_id(rec["board"])
+            if camp.startswith("overnight-"):
+                if not S.control_caught(rec) or S.harness_fault(rec):
+                    continue
+                k = (b, "SPSC", 2 if rec.get("smp") else 1)
+                e = sum(l[x]["errors"] for x in S.DIRS)
+                starved = any(x.startswith(l["name"] + " / ") for x in rec.get("starved") or [])
+                a = acc[k]
+                a["runs"] += 1; a["errors"] += e; a["runs_with_errors"] += e > 0
+                a["did_not_finish"] += bool(l.get("did_not_finish")); a["starved"] += starved
+                a["not_counted"] += (starved or bool(l.get("did_not_finish"))) and not e
+                modes[k][r.get("mode") or "?"] += 1
+                extra[k] = {}
+            else:
+                mode = rec["mode"].split(":")[0].split()[0].upper()
+                k = (b, mode if mode in ("MPSC", "SPMC") else "?", 2 if rec.get("one_core_lock_layout") else 1)
+                a = acc[k]
+                a["runs_total"] += 1
+                ctrl = next((x for x in rec["libs"] if x["name"].startswith("control")), None)
+                caught = ctrl is None or ctrl["errors"] > 0 or ctrl["mismatch"] > 0
+                starved_any = any(x.get("starved") and not x.get("n/a") for x in rec["libs"])
+                a["control_caught"] += caught
+                a["starved"] += bool(l.get("starved"))
+                if not caught or starved_any:
+                    continue
+                a["valid"] += 1; a["runs"] += 1
+                a["errors"] += l["errors"]; a["lost_dup"] += l["mismatch"]
+                a["runs_with_errors"] += (l["errors"] > 0 or l["mismatch"] > 0)
+                if "seq_outside_window" in l:
+                    a["seq_outside_window"] += l["seq_outside_window"]
+                    a["seq_max_gap"] = max(a["seq_max_gap"], l.get("seq_max_gap", 0))
+                extra[k] = {"order_check": "exact" if "-DSEQ_CHECK=1" in (rec.get("build_flags") or "").split() else "earlier"}
+        rel = os.path.relpath(d, tree)
+        for k, a in sorted(acc.items()):
+            b, mode, cores = k
+            vals = dict(a); vals.update(extra.get(k, {}))
+            if modes.get(k):
+                vals["modes"] = dict(modes[k])
+            out.append((c, "isr" if camp.startswith("overnight-") else "two-irq", b, mode, cores, date,
+                        {"values": vals, "source": [rel], "records_in_release": True, "tools": tools,
+                         "campaign": camp}))
+    return out
+
+
 def results(tree, known, contract_runs, genmc_log):
-    R = []   # (config, test, board, mode, cores, date, dict)
+    R = campaign_results(tree, known)   # (config, test, board, mode, cores, date, dict)
     LT = ledger_tools(tree)
     for f in sorted(glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))):
         rec = json.load(open(f))
@@ -417,6 +493,8 @@ def main(a):
         tag = "-exact" if (body.get("values") or {}).get("order_check") == "exact" else ""
         if test == "genmc":   # one file per scenario
             tag = "-" + slug(body["values"]["scenario"])
+        if body.get("campaign"):   # a campaign's own records: one file per campaign
+            tag += "-" + re.sub(r"^.*?(\d{8}T\d{6}Z).*$", r"\1", body["campaign"])
         body = {k: v for k, v in body.items() if k != "_n"}
         name = f"{test}-{b}-{mode or 'none'}-{cores}c-{date}{tag}.json"
         if os.path.exists(os.path.join(out, ud, "configs", slug(c), "results", name)):

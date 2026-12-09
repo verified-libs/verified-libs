@@ -156,6 +156,8 @@ if [ "$PER_LIB" = 1 ]; then
         per_lib) OUTF=build/bundle.json; blibs="0-$((NIDX - 1))"
                  # OWN=1: the bundle holds the libraries of LIBS only (its own records; nothing else changes)
                  [ "$OWN" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
+                 # BUNDLE_LIBS (tools-v1.6: CONFIGS): the bundle holds those, with or without OWN
+                 [ -n "${BUNDLE_LIBS:-}" ] && blibs=$BUNDLE_LIBS
                  MAKECMD="python3 -I ../common/bundle.py --libs $blibs --index-base 64 $SEL_OPT -- $MAKEARGS" ;;
         combined)
                  case " $BFLAGS " in "  "|" -DCOVERAGE=1 "|" -DSEQ_CHECK=1 "|" -DCOVERAGE=1 -DSEQ_CHECK=1 ") ok=1 ;; *) ok=0 ;; esac

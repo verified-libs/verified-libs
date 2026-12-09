@@ -160,9 +160,10 @@ def main():
     control_caught = control is None or control["errors"] > 0 or control["mismatch"] > 0
     documented = MULTICORE_DOCUMENTED | (ONE_CORE_LOCK_DOCUMENTED if oc else set())
     two = smp or oc
+    # record form 2 (tools-v1.6): a campaign runs only the modes its configurations' use files declare: every one counts
     real = [l for l in libs if not l["name"].startswith("control") and l["name"] not in KNOWN_FINDING
-            and not l["n/a"] and (not two or l["name"] in documented)]
-    if two:
+            and not l["n/a"] and (form == 2 or not two or l["name"] in documented)]
+    if two and form == 1:
         for l in libs:
             if not l["name"].startswith("control") and l["name"] not in documented and not l["n/a"]:
                 print(f"note: {l['name']}: {l['errors']} errors, {l['mismatch']} lost+dup; "
