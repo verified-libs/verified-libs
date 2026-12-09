@@ -1,5 +1,5 @@
 {
- "schema": "rb-bench/2",
+ "schema": "rb-bench/3",
  "board": "SAM D20 Xplained Pro",
  "core": "Cortex-M0+",
  "board_id": 5,
@@ -80,6 +80,27 @@
   "rs-embedded-io 21e547acd5c8"
  ],
  "passes": 2,
+ "option_registers": [
+  {
+   "schema": "board-options/1",
+   "board": "samd20",
+   "chip": "ATSAMD20J18A",
+   "time": "2026-12-09T00:08:50Z",
+   "probe_rs": "openocd 0.12.0 (probe-rs stand-in, common/samd20/bin/probe-rs)",
+   "regions": [
+    {
+     "name": "NVM User Row",
+     "address": "0x00804000",
+     "source": "DS60001504K \u00a79.4: the NVM User Row, read at 0x804000",
+     "words": [
+      "0x48e0c7cf",
+      "0xffffff5d"
+     ]
+    }
+   ]
+  }
+ ],
+ "option_registers_note": "read after the series, not before it: the reading at 2026-12-09T00:08:50Z, the last run at 2026-12-08T22:52:15Z",
  "images": [
   {"place": 0, "slot": {"segment": 3, "offset": 49152, "slot_bytes": 12288}, "image_base": "0x0000c000", "image_bytes": 10356, "fw_sha256": "9eaaf3ea10f33857b423a92ca73d4b20e93b6d5989cc10c2ee0a510a6131a8d3", "image_sha256": "0c5bf2abd37a88d97b1ebd27be676dc9b74ee7698e4c771b9be762edb0dd65bf",
    "runs": [
