@@ -1,0 +1,17 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-9 (the public tree since 2026-12-09). The rows about held
+# libraries' paths are on lab. New in release-10, not listed (new paths are not): tools-v1.4.1's new files and the
+# ground step's (site/gate/ground_sample.py and its test).
+# path	dropped|changed	reason
+RELEASE	changed	the release's own file: tools tools-v1.4.1, the site line
+firmware/nrf5340-rb-stress/reference.py	changed	tools-v1.4.1: make gives a library in a mode outside its documented mode (a two-core mode, a library not made for two cores) "documented_mode": false in the summary; its errors are reported, not counted
+firmware/nrf5340-rb-stress/summarize.py	changed	tools-v1.4.1: analyse reads the Nordic records too (*-rb-nordic-stress-*), finds a record by its name in the directory when runs.tsv names another path, and refuses a record of runs.tsv that it does not read
+firmware/rb-mp-stress/campaign.sh	changed	tools-v1.4.1: SEQ_CHECK (default 1 for new campaigns, 0 in the OneCoreLock layout): -DSEQ_CHECK=1 in the runs' build flags
+firmware/rb-mp-stress/decode.py	changed	tools-v1.4.1: a record built with -DSEQ_CHECK=1 names its order check ("order_check") and its library slots carry two more words (seq_outside_window, seq_max_gap)
+firmware/rb-mp-stress/main.c	changed	tools-v1.4.1: SEQ_CHECK=1, the one-core SPMC order check made exact (each consumer reconstructs a byte's full sequence number from the producer's count, seqcheck.h); off by default, so every image without it is as before; refused on two cores
+firmware/rb-mp-stress/run.sh	changed	tools-v1.4.1: IMAGES=combined takes -DSEQ_CHECK=1 beside -DCOVERAGE=1; such a build is read and merged with 14 words per library slot
+firmware/rb-mp-stress/summarize.py	changed	tools-v1.4.1: several campaign directories summarized as one (a configuration's flash and SRAM parts): their runs added up, the JSON's "campaign" a list
+lab/tools/ground.py	changed	tools-v1.4.1: a proof file speaks only for the series it rebuilt; release-9's ground.py read tools-v1.4's proof of the stress records alone as speaking for every record, and found no ground for the records of the other series
+lab/tools/model/test_ground.sh	changed	tools-v1.4.1: judged per series; two cases of a proof file that lists some series only
+site/gate/public-tree-changes.tsv	changed	this list, for release-10 against release-9
+site/gate/release-gate.sh	changed	the ground step (site/gate/ground_sample.py): the release tree's own lab/tools/ground.py, run on the tree itself, finds a ground for one record of every series a reader rebuilds

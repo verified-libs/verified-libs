@@ -1,0 +1,113 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000240",
+   "Zephyr ring_buf (C)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "CONFIG_SMP",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:138-144",
+     "row": "Zephyr ring_buf, CONFIG_SMP (C)"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "a mutex around the calls",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:121-124"
+    },
+    "overwrite": {
+     "value": "no",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:45-52",
+     "text": "ring_buf_put copies “as many as will fit”"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "doc/kernel/data_structures/ring_buffers.rst"
+    },
+    "element_types": {
+     "value": "another configuration",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:269-271",
+     "config": "CONFIG_RING_BUFFER: the fixed-size item API (deprecated)",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:54-66",
+     "text": "ring_buf_put_ptr/commit and get_ptr/consume, “e.g. via DMA”",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed",
+     "timed": true
+    },
+    "library": "Zephyr ring_buf",
+    "also_offers": [
+     {
+      "what": "CONFIG_RING_BUFFER_LARGE (wider indices, larger buffers)",
+      "kind": "cost option",
+      "where": "include/zephyr/sys/ring_buffer.h:38-51",
+      "tested": "wrap check"
+     },
+     {
+      "what": "the item API (deprecated)",
+      "kind": "other calls",
+      "where": "include/zephyr/sys/ring_buffer.h:550, :564",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000250",
+   "Zephyr ring_buf, CONFIG_SMP (C)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:138-144"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "a mutex around the calls",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:121-124"
+    },
+    "overwrite": {
+     "value": "no",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:45-52",
+     "text": "ring_buf_put copies “as many as will fit”"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "doc/kernel/data_structures/ring_buffers.rst"
+    },
+    "element_types": {
+     "value": "another configuration",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:269-271",
+     "config": "CONFIG_RING_BUFFER: the fixed-size item API (deprecated)",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "doc/kernel/data_structures/ring_buffers.rst:54-66",
+     "text": "ring_buf_put_ptr/commit and get_ptr/consume, “e.g. via DMA”",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed",
+     "timed": true
+    },
+    "library": "Zephyr ring_buf",
+    "also_offers": [
+     {
+      "what": "CONFIG_RING_BUFFER_LARGE (wider indices, larger buffers)",
+      "kind": "cost option",
+      "where": "include/zephyr/sys/ring_buffer.h:38-51",
+      "tested": "wrap check"
+     },
+     {
+      "what": "the item API (deprecated)",
+      "kind": "other calls",
+      "where": "include/zephyr/sys/ring_buffer.h:550, :564",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}
