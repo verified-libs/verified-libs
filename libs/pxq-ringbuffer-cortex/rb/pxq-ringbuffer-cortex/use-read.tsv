@@ -1,2 +1,49 @@
 # the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
 pxq RingBuffer_PackedState (C++)	concurrent_contexts	Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa	README.md:40
+# 2026-12-10: configurations declared before they are measured (read at the pin by the builder for the reviewer; fields cores-1/cores-2, zero-copy, boards: write_configs.py tools-v1.8; boards: the board ids where it can run, then why not on the others)
+pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)	concurrent_contexts	contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core	README.md:359
+pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)	interrupts	It must also mask local interrupts if an ISR on the same core uses the buffer	README.md:525
+pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)	cores-2	Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... or an `LDREX`/`STREX` spinlock where the bus has a global exclusive monitor	README.md:525
+pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)	modes-MPSC	contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core	README.md:359
+pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)	boards	pico2	two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core
+pxq Topology::CrossCore MPSC, SIO spinlock (C++)	concurrent_contexts	contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core	README.md:359
+pxq Topology::CrossCore MPSC, SIO spinlock (C++)	interrupts	It must also mask local interrupts if an ISR on the same core uses the buffer	README.md:525
+pxq Topology::CrossCore MPSC, SIO spinlock (C++)	cores-2	Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... a hardware spinlock (e.g. RP2040 SIO; on RP2350 mind erratum RP2350-E2)	README.md:525
+pxq Topology::CrossCore MPSC, SIO spinlock (C++)	modes-MPSC	contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core	README.md:359
+pxq Topology::CrossCore MPSC, SIO spinlock (C++)	boards	pico2	the SIO spinlocks are the RP2350's (Pico 2); the other boards have none
+pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)	concurrent_contexts	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)	interrupts	It must also mask local interrupts if an ISR on the same core uses the buffer	README.md:525
+pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)	cores-2	Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... or an `LDREX`/`STREX` spinlock where the bus has a global exclusive monitor	README.md:525
+pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)	modes-MPSC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)	boards	pico2	two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core
+pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)	concurrent_contexts	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)	interrupts	It must also mask local interrupts if an ISR on the same core uses the buffer	README.md:525
+pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)	cores-2	Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... a hardware spinlock (e.g. RP2040 SIO; on RP2350 mind erratum RP2350-E2)	README.md:525
+pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)	modes-MPSC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)	boards	pico2	the SIO spinlocks are the RP2350's (Pico 2); the other boards have none
+pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)	concurrent_contexts	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)	interrupts	It must also mask local interrupts if an ISR on the same core uses the buffer	README.md:525
+pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)	cores-2	Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... or an `LDREX`/`STREX` spinlock where the bus has a global exclusive monitor	README.md:525
+pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)	modes-MPMC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)	modes-MPSC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)	modes-SPMC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)	boards	pico2	two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core
+pxq Topology::CrossCore MPMC, SIO spinlock (C++)	concurrent_contexts	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, SIO spinlock (C++)	interrupts	It must also mask local interrupts if an ISR on the same core uses the buffer	README.md:525
+pxq Topology::CrossCore MPMC, SIO spinlock (C++)	cores-2	Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... a hardware spinlock (e.g. RP2040 SIO; on RP2350 mind erratum RP2350-E2)	README.md:525
+pxq Topology::CrossCore MPMC, SIO spinlock (C++)	modes-MPMC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, SIO spinlock (C++)	modes-MPSC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, SIO spinlock (C++)	modes-SPMC	`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores	README.md:581
+pxq Topology::CrossCore MPMC, SIO spinlock (C++)	boards	pico2	the SIO spinlocks are the RP2350's (Pico 2); the other boards have none
+pxq Topology::CacheAligned SPSC (C++)	concurrent_contexts	Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa	README.md:40
+pxq Topology::CacheAligned SPSC (C++)	zero-copy	zero-copy access via `get_contiguous_push_area` / `get_contiguous_pop_area` for direct DMA transfers	README.md:57
+pxq Topology::CacheAligned SPSC (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+pxq RingBuffer_PackedState, RB_ATOMIC_INDEX 0 (C++)	concurrent_contexts	Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa	README.md:40
+pxq RingBuffer_PackedState, RB_ATOMIC_INDEX 0 (C++)	zero-copy	zero-copy access via `get_contiguous_push_area` / `get_contiguous_pop_area` for direct DMA transfers	README.md:57
+pxq RingBuffer_PackedState, RB_ATOMIC_INDEX 0 (C++)	boards	nrf5340dk,nucleo-g474re,nucleo-h723zg,pico2	README.md:75: 0 is the default on Thumb-1 cores (the Cortex-M0+ of the G0B1 and SAM D20), where the base configuration is this code
+pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 0 (C++)	concurrent_contexts	Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa	README.md:40
+pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 0 (C++)	zero-copy	zero-copy access via `get_contiguous_push_area` / `get_contiguous_pop_area` for direct DMA transfers	README.md:57
+pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 0 (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 128 (C++)	concurrent_contexts	Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa	README.md:40
+pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 128 (C++)	zero-copy	zero-copy access via `get_contiguous_push_area` / `get_contiguous_pop_area` for direct DMA transfers	README.md:57
+pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 128 (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
