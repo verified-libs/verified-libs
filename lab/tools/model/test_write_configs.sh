@@ -2,7 +2,9 @@
 # test_write_configs.sh TREE [ARG...]: write_configs.py (1) run twice on a release tree (ARG: its --contract/--genmc
 # inputs) gives the same bytes and writes at least one configuration; (2) a campaign's records placed under a
 # configuration (configs/<id>/records/<campaign>/, as place_records.sh puts them) become its result file with no other
-# step: a made-up tree of one configuration and two made-up ISR records (one run caught by the control, one not).
+# step: a made-up tree of one configuration and two made-up ISR records (one run caught by the control, one not);
+# (3) a configuration declared before it is measured (tools-v1.8: use-read.tsv alone, with cores-2, zero-copy and boards
+# rows) gets its use file with those, and the library and "own" of its unit's other configuration.
 # Usage from a tools checkout; exit 0: as expected.
 set -uo pipefail
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); [ $# -ge 1 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
@@ -35,5 +37,21 @@ if [ -n "$f" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1]))
     echo "ok   a placed campaign's records become the result file (1 valid run of 2: the control caught in one)"
 else
     echo "FAIL no result file from the placed records, or not 1 valid run"; fails=$((fails + 1))
+fi
+# (3) a made-up unit: one measured configuration with page entries, one declared from use-read.tsv alone
+d=$T/d; u=$d/libs/y/rb/y; mkdir -p "$u/page" "$d/firmware" && ln -s "$R/firmware/nrf5340-rb-stress" "$d/firmware/nrf5340-rb-stress"
+printf '# unit\tkind\trepository\tconfigurations\tcomparison\nrb/y\tring buffers\t-\tq (C++);q, two cores (C++)\tshown\n' > "$u/unit.tsv"
+printf '{"schema": "vl-page-frag/1", "entries": [["000010", "q (C++)", {"library": "Q lib"}]]}\n' > "$u/page/capabilities.json"
+printf '{"schema": "vl-page-frag/1", "entries": [["000010", "q (C++)", {"own": true}]]}\n' > "$u/page/meta.json"
+printf '# made up\nq, two cores (C++)\tconcurrent_contexts\tsaid\tR:1\nq, two cores (C++)\tcores-2\ttwo\tR:2\nq, two cores (C++)\tzero-copy\tzc\tR:3\nq, two cores (C++)\tboards\tpico2\tone board\n' > "$u/use-read.tsv"
+python3 -I "$H/write_configs.py" "$d" "$T/p" > /dev/null || { echo "FAIL write_configs on the made-up declared unit"; exit 1; }
+if python3 -I -c 'import json,sys; u=json.load(open(sys.argv[1]))
+ok = (u["library"], u["own"], list(u["cores"]), u["cores"]["2"]["quote"], u["zero_copy"]["quote"],
+      [b["id"] for b in u["boards"] if "why" not in b], {b.get("why") for b in u["boards"] if "why" in b}) == \
+     ("Q lib", True, ["2"], "two", "zc", ["pico2"], {"one board"})
+sys.exit(0 if ok else 1)' "$T/p/libs/y/rb/y/configs/q-two-cores/use.json"; then
+    echo "ok   a configuration declared before it is measured: cores, zero-copy and boards as read, library and own of its unit"
+else
+    echo "FAIL the declared configuration's use file"; fails=$((fails + 1))
 fi
 echo "test_write_configs: $fails cases not as expected"; [ $fails = 0 ]
