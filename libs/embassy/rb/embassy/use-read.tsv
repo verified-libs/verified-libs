@@ -3,11 +3,18 @@ embassy-sync Pipe (Rust)	concurrent_contexts	A bounded byte-oriented pipe for co
 embassy-sync Pipe (Rust)	interrupts	This mutex is safe to share between different executors and interrupts.	embassy-sync/src/blocking_mutex/raw.rs:39
 embassy-sync Pipe (Rust)	mutex	CriticalSectionRawMutex	firmware/rust-adapters/src/lib.rs:291 (the adapter's type)
 # 2026-12-10: configurations declared before they are measured (read at the pin by the builder for the reviewer; fields cores-1/cores-2, zero-copy, boards: write_configs.py tools-v1.8; boards: the board ids where it can run, then why not on the others)
-embassy-sync Pipe, ThreadModeRawMutex (Rust)	concurrent_contexts	A bounded byte-oriented pipe for communicating between asynchronous tasks	embassy-sync/src/pipe.rs:233-234
+embassy-sync Pipe, ThreadModeRawMutex (Rust)	base	embassy-sync Pipe (Rust)	-
 embassy-sync Pipe, ThreadModeRawMutex (Rust)	interrupts-not	A "mutex" that only allows borrowing from thread mode.	embassy-sync/src/blocking_mutex/raw.rs:96
 embassy-sync Pipe, ThreadModeRawMutex (Rust)	mutex	ThreadModeRawMutex	embassy-sync/src/blocking_mutex/raw.rs:96-103
 embassy-sync Pipe, ThreadModeRawMutex (Rust)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
-embassy-sync Pipe, NoopRawMutex (Rust)	concurrent_contexts	A bounded byte-oriented pipe for communicating between asynchronous tasks	embassy-sync/src/pipe.rs:233-234
+embassy-sync Pipe, NoopRawMutex (Rust)	base	embassy-sync Pipe (Rust)	-
 embassy-sync Pipe, NoopRawMutex (Rust)	interrupts-not	**This Mutex is only safe within a single executor.**	embassy-sync/src/blocking_mutex/raw.rs:68
 embassy-sync Pipe, NoopRawMutex (Rust)	mutex	NoopRawMutex	embassy-sync/src/blocking_mutex/raw.rs:64-70
 embassy-sync Pipe, NoopRawMutex (Rust)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+embassy-sync Channel (Rust)	concurrent_contexts	It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)	embassy-sync/src/channel.rs:3-4
+embassy-sync Channel (Rust)	interrupts	This mutex is safe to share between different executors and interrupts.	embassy-sync/src/blocking_mutex/raw.rs:39
+embassy-sync Channel (Rust)	mutex	CriticalSectionRawMutex	embassy-sync/src/channel.rs:9-13 (a type parameter)
+embassy-sync Channel (Rust)	modes-MPSC	It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)	embassy-sync/src/channel.rs:3-4
+embassy-sync Channel (Rust)	modes-SPMC	It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)	embassy-sync/src/channel.rs:3-4
+embassy-sync Channel (Rust)	modes-MPMC	It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)	embassy-sync/src/channel.rs:3-4
+embassy-sync Channel (Rust)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
