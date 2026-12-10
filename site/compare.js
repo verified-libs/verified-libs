@@ -61,9 +61,13 @@
   }
   // the row's group: by its stress results on every board (errors, clean), else whether a stress test is
   // declared at all; a configuration with no result of any kind is supported, not tested
+  // with cores and/or a mode chosen, the group speaks of that choice: only the stress results of the same cores (and
+  // the same mode, when one is chosen) count; with nothing chosen, every stress result
+  function chosen() { return !!(st.cores || st.topo); }
+  function matches(r) { return (!st.cores || String(r.cores || 1) === st.cores) && (!st.topo || r.mode === st.topo); }
   function stateOf(l) {
     if (!Object.keys(l.results).length) return "supported";
-    var rs = stressResults(l);
+    var rs = stressResults(l).filter(matches);
     if (rs.some(function (r) { return r.errors; })) return "errors";
     if (rs.length) return "clean";
     return anyDeclaredStress(l) ? "untested" : "na";
@@ -190,8 +194,9 @@
   // a board with a "why" is one the configuration does not apply to (the why says why not)
   function onBoard(l) { return (l.use.boards || []).some(function (b) { return b.id === st.board && !b.why; }); }
   function boardCores() { return (D.boards.filter(function (b) { return b.id === st.board; })[0] || {}).cores || 1; }
-  // with a mode chosen, the stress cells show that mode only
+  // with a mode chosen, the stress cells show that mode only; MPMC, which no stress test runs as such, as its own item
   function modeShown(m) { return !st.topo || st.topo === m; }
+  function cellModes(ms) { return st.topo === "MPMC" ? ["MPMC"] : ms.filter(modeShown); }
   function speedOf(l) { return result(l, "speed", st.board, null, 1); }
   function sizeOf(l) { return result(l, "size", st.board, null, 1); }
   function keep(l) {
@@ -245,6 +250,9 @@
   var GROUP_TEXT = { clean: "0 errors in the stress tests, on every board tested", untested: "Not stress-tested yet",
                      na: "No interrupt use documented: no stress test applies",
                      errors: "Errors in a stress test, on this or another board", supported: "Supported, not tested: no numbers" };
+  var GROUP_TEXT_CHOSEN = { clean: "0 errors in the stress tests for this choice, on every board tested",
+                            untested: "Supported, no stress result for this choice" };
+  function groupText(state) { return (chosen() && GROUP_TEXT_CHOSEN[state]) || GROUP_TEXT[state]; }
   function sortRows(rs) {
     var k = st.sort, d = st.dir;
     rs.sort(function (a, b) {
@@ -288,7 +296,7 @@
     var tb = t.appendChild(el("tbody")), prev = null;
     rs.forEach(function (r) {
       var l = r.lib, tr = el("tr");
-      if (prev !== r.state) tb.appendChild(sepRow(GROUP_TEXT[r.state]));
+      if (prev !== r.state) tb.appendChild(sepRow(groupText(r.state)));
       prev = r.state;
       var name = el("td"), a = el("a", l.name);
       a.href = l.url; name.appendChild(a);
@@ -317,11 +325,10 @@
       tr.appendChild(zc);
       var c1 = stressCell(l, [{ test: "isr", board: st.board, mode: "SPSC", cores: 1 }]);
       c1.classList.add("r"); tr.appendChild(c1);
-      var c2 = stressCell(l, TWO_IRQ.filter(modeShown).map(function (m) { return { test: "two-irq", board: st.board, mode: m, cores: 1, label: m }; }));
+      var c2 = stressCell(l, cellModes(TWO_IRQ).map(function (m) { return { test: "two-irq", board: st.board, mode: m, cores: 1, label: m }; }));
       c2.classList.add("r"); tr.appendChild(c2);
-      var c3 = stressCell(l, [{ test: "isr", board: TWO_CORES_BOARD, mode: "SPSC", cores: 2, label: "SPSC" }].concat(
-        TWO_IRQ.map(function (m) { return { test: "two-irq", board: TWO_CORES_BOARD, mode: m, cores: 2, label: m }; }))
-        .filter(function (x) { return modeShown(x.mode); }));
+      var c3 = stressCell(l, (modeShown("SPSC") ? [{ test: "isr", board: TWO_CORES_BOARD, mode: "SPSC", cores: 2, label: "SPSC" }] : []).concat(
+        cellModes(TWO_IRQ).map(function (m) { return { test: "two-irq", board: TWO_CORES_BOARD, mode: m, cores: 2, label: m }; })));
       c3.classList.add("tc"); tr.appendChild(c3);
       tr.appendChild(verdictCell(l, "genmc"));
       tr.appendChild(verdictCell(l, "contract"));

@@ -276,11 +276,23 @@ def any_declared_stress(lib):
             any(declared(lib, "two-irq", m, 1) or declared(lib, "two-irq", m, 2) for m in TWO_IRQ))
 
 
-def state_of(lib):
-    """compare.js stateOf: the row's group"""
+def chosen(st):
+    """compare.js chosen: cores and/or a mode chosen"""
+    return bool(st and (st["cores"] or st["topo"]))
+
+
+def matches(st, r):
+    """compare.js matches: a stress result of the chosen cores (and mode, when one is chosen)"""
+    return (not st or ((not st["cores"] or str(r.get("cores") or 1) == st["cores"]) and
+                       (not st["topo"] or r.get("mode") == st["topo"])))
+
+
+def state_of(lib, st=None):
+    """compare.js stateOf: the row's group; with cores and/or a mode chosen (st), by the stress results of that
+    choice only; without st, by every stress result"""
     if not lib["results"]:
         return "supported"
-    rs = stress_results(lib)
+    rs = [r for r in stress_results(lib) if matches(st, r)]
     if any(r["errors"] for r in rs):
         return "errors"
     if rs:
@@ -297,8 +309,15 @@ def mp_mode(st):
     return st["topo"] if st["topo"] and st["topo"] != "SPSC" else ""
 
 
+GROUP_TEXT_CHOSEN = {
+    "clean": "0 errors in the stress tests for this choice, on every board tested",
+    "untested": "Supported, no stress result for this choice",
+}
+
+
 def group_text(st, state):
-    return GROUP_TEXT[state]
+    """compare.js groupText"""
+    return (chosen(st) and GROUP_TEXT_CHOSEN.get(state)) or GROUP_TEXT[state]
 
 
 def num_text(n):
@@ -450,6 +469,11 @@ def mode_shown(st, m):
     return not st["topo"] or st["topo"] == m
 
 
+def cell_modes(st, ms):
+    """compare.js cellModes: the modes of a stress cell; MPMC, when chosen, as its own item"""
+    return ["MPMC"] if st["topo"] == "MPMC" else [m for m in ms if mode_shown(st, m)]
+
+
 def speed_of(lib, st):
     return result(lib, "speed", st["board"], None, 1)
 
@@ -485,7 +509,7 @@ def keep(D, lib, st):
     if st["lang"] and lib["lang"] != st["lang"]:
         return False
     s = speed_of(lib, st) or {}
-    if f.get("clean") and state_of(lib) != "clean":
+    if f.get("clean") and state_of(lib, st) != "clean":
         return False
     if f.get("block") and not s.get("block"):
         return False
@@ -517,7 +541,7 @@ def rows(D, st):
         if not keep(D, lib, st):
             continue
         s = speed_of(lib, st) or {}
-        r = {"lib": lib, "s": s, "state": state_of(lib), "score": None, "missing": []}
+        r = {"lib": lib, "s": s, "state": state_of(lib, st), "score": None, "missing": []}
         for m in METRIC_IDS:
             r[m] = metric(s, m)
         r["z"] = size_of(lib, st)
@@ -605,9 +629,9 @@ def page_cells(D, st, r):
     cells.append(c)
     b = st["board"]
     cells.append(stress_cell(lib, [("isr", b, "SPSC", 1, None)]))
-    cells.append(stress_cell(lib, [("two-irq", b, m, 1, m) for m in TWO_IRQ if mode_shown(st, m)]))
-    cells.append(stress_cell(lib, [x for x in [("isr", TWO_CORES_BOARD, "SPSC", 2, "SPSC")] +
-                                   [("two-irq", TWO_CORES_BOARD, m, 2, m) for m in TWO_IRQ] if mode_shown(st, x[2])]))
+    cells.append(stress_cell(lib, [("two-irq", b, m, 1, m) for m in cell_modes(st, TWO_IRQ)]))
+    cells.append(stress_cell(lib, ([("isr", TWO_CORES_BOARD, "SPSC", 2, "SPSC")] if mode_shown(st, "SPSC") else []) +
+                             [("two-irq", TWO_CORES_BOARD, m, 2, m) for m in cell_modes(st, TWO_IRQ)]))
     cells.append(verdict_cell(lib, "genmc"))
     cells.append(verdict_cell(lib, "contract"))
     return cells

@@ -468,10 +468,11 @@ def _use(lib):
 def _cells(D, lib, board, topo=""):
     """the row's cells; with a mode chosen (topo), the stress cells give that mode only, as the page does"""
     shown = lambda m: not topo or topo == m   # noqa: E731
+    modes = ["MPMC"] if topo == "MPMC" else [m for m in q.TWO_IRQ if shown(m)]
     return {"isr_stress_this_board": _cell(D, lib, "isr", board, "SPSC", 1),
-            "two_interrupts_this_board": {m: _cell(D, lib, "two-irq", board, m, 1) for m in q.TWO_IRQ if shown(m)},
+            "two_interrupts_this_board": {m: _cell(D, lib, "two-irq", board, m, 1) for m in modes},
             "two_cores_pico2": {m: _cell(D, lib, t, q.TWO_CORES_BOARD, m, 2)
-                                for t, m in [("isr", "SPSC")] + [("two-irq", m) for m in q.TWO_IRQ] if shown(m)},
+                                for t, m in ([("isr", "SPSC")] if shown("SPSC") else []) + [("two-irq", m) for m in modes]},
             "genmc": {m: _cell(D, lib, "genmc", None, m, 1) for m in q.TOPOS if q.declares_mode(lib, m)} or "not applicable",
             "one_core_contract": _cell(D, lib, "contract", None, None, 1)}
 
