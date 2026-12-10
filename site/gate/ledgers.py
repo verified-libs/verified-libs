@@ -13,7 +13,9 @@ import glob, os, re, sys
 
 
 def known_tags(tree):
-    return {re.sub(r"(-host-side)?\.tsv$", "", os.path.basename(p))
+    # a tag is known by any proof file of it: tools-vX.tsv, -host-side.tsv, or -carried.tsv (a version that carries an
+    # earlier tag's proof; the reviewer, 2026-12-10)
+    return {re.sub(r"(-host-side|-carried)?\.tsv$", "", os.path.basename(p))
             for p in glob.glob(os.path.join(tree, "lab", "tools", "model", "proofs", "tools-v*.tsv"))}
 
 

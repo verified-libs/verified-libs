@@ -18,7 +18,8 @@ def case(label, want, ledger, release_tag="tools-v1.4.1", unit=True):
         t = os.path.join(w, "tree")
         for p, text in {"RELEASE": f"tools tools-v1.4.1 abc\nsite def\nlib x 123 {release_tag}\n",
                         "lab/tools/model/proofs/tools-v1.2.tsv": "", "lab/tools/model/proofs/tools-v1.4.1.tsv": "",
-                        "lab/tools/model/proofs/tools-v1.3.5-host-side.tsv": ""}.items():
+                        "lab/tools/model/proofs/tools-v1.3.5-host-side.tsv": "",
+                        "lab/tools/model/proofs/tools-v1.4.2-carried.tsv": ""}.items():
             os.makedirs(os.path.dirname(os.path.join(t, p)) or t, exist_ok=True)
             open(os.path.join(t, p), "w").write(text)
         if unit:
@@ -45,6 +46,7 @@ case("a DIFFERS line in the history", 1,
 case("a DIFFERS last line", 1, [line("a", "tools-v1.2"), line("a", "tools-v1.4.1", "DIFFERS")])
 case("a line at a tag no proof file names", 1, [line("a", "tools-v0.9"), line("a", "tools-v1.4.1")])
 case("a tag known from a host-side proof file", 0, [line("a", "tools-v1.3.5"), line("a", "tools-v1.4.1")])
+case("a tag known from a carried proof file", 0, [line("a", "tools-v1.4.2")], release_tag="tools-v1.4.2")
 case("a unit's ledger without a line", 1, [])
 case("a unit without a ledger", 1, None)
 case("a library without a unit", 1, None, unit=False)
