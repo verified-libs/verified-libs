@@ -6,7 +6,7 @@
 # (3) a configuration declared before it is measured (tools-v1.8: use-read.tsv alone, with cores-2, zero-copy and boards
 # rows) gets its use file with those, and the library and "own" of its unit's other configuration; (4) a variant;
 # (5) a note row (tools-v1.10); (6) one display name per unit, unit.tsv's sixth column (tools-v1.10); (7) a
-# release-style tree holding a variant's use file (tools-v1.10.1).
+# release-style tree holding a variant's use file (tools-v1.10.1); (8) the order check's words (tools-v1.10.2).
 # Usage from a tools checkout; exit 0: as expected.
 set -uo pipefail
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); [ $# -ge 1 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
@@ -104,5 +104,18 @@ if [ -f "$d/libs/y/rb/y/configs/q-small/use.json" ] && diff -r "$T/u3" "$T/u4" >
     echo "ok   a release-style tree that holds every use file, a variant's among them, gives the same output as without them"
 else
     echo "FAIL a release-style tree with a variant's use file ($(tail -1 "$T/u4.txt"))"; fails=$((fails + 1))
+fi
+# (8) the order check's words (tools-v1.10.2): from the mode, the cores and SEQ_CHECK, each true for the record
+if python3 -I -c 'import importlib.util as u, sys
+s = u.spec_from_file_location("wc", sys.argv[1]); w = u.module_from_spec(s); s.loader.exec_module(w)
+want = {("MPSC", 1, False): "exact successor per producer (7-bit sequence)",
+        ("MPSC", 1, True): "exact successor per producer (7-bit sequence)",
+        ("MPSC", 2, False): "exact successor per producer (7-bit sequence)",
+        ("SPMC", 1, False): "increasing per consumer (8-bit window)", ("SPMC", 1, True): "exact",
+        ("SPMC", 2, False): "none: counts per value only", ("MPMC", 2, False): "none: multiset only"}
+sys.exit(0 if all(w.order_check(*k) == v for k, v in want.items()) else 1)' "$H/write_configs.py"; then
+    echo "ok   the order check named from mode, cores and SEQ_CHECK (MPSC successor, SPMC window, exact or counts, MPMC multiset)"
+else
+    echo "FAIL the order check's words"; fails=$((fails + 1))
 fi
 echo "test_write_configs: $fails cases not as expected"; [ $fails = 0 ]

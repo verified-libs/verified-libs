@@ -372,7 +372,7 @@ def campaign_results(tree, known):
         import csv
         acc = collections.defaultdict(lambda: collections.Counter())
         modes = collections.defaultdict(collections.Counter)
-        extra = {}
+        extra, seqf = {}, {}   # seqf: built with SEQ_CHECK=1 (the file name's -exact, tools-v1.10.2)
         for r in csv.DictReader(open(rt), delimiter="\t"):
             p = os.path.join(d, r.get("record") or "-")
             if not os.path.isfile(p):
@@ -415,8 +415,9 @@ def campaign_results(tree, known):
                     a["seq_outside_window"] += l["seq_outside_window"]
                     a["seq_max_gap"] = max(a["seq_max_gap"], l.get("seq_max_gap", 0))
                 # MPMC (tools-v1.9): the record's own words ("none: multiset only"), as the page states it
-                extra[k] = {"order_check": rec["order_check"] if mode == "MPMC" else
-                            "exact" if "-DSEQ_CHECK=1" in (rec.get("build_flags") or "").split() else "earlier"}
+                sq = "-DSEQ_CHECK=1" in (rec.get("build_flags") or "").split()
+                extra[k] = {"order_check": order_check(k[1], k[2], sq, rec.get("order_check"))}
+                seqf[k] = sq
         rel = os.path.relpath(d, tree)
         for k, a in sorted(acc.items()):
             b, mode, cores = k
@@ -425,7 +426,7 @@ def campaign_results(tree, known):
                 vals["modes"] = dict(modes[k])
             out.append((c, "isr" if camp.startswith("overnight-") else "two-irq", b, mode, cores, date,
                         {"values": vals, "source": [rel], "records_in_release": True, "tools": tools,
-                         "campaign": camp}))
+                         "campaign": camp, "_seq": seqf.get(k, False)}))
     return out
 
 
@@ -495,13 +496,14 @@ def results(tree, known, contract_runs, genmc_log):
                     continue
                 vals = {k: x[k] for k in ("runs", "errors", "runs_with_errors", "lost_dup", "starved",
                                           "seq_outside_window", "seq_max_gap") if k in x}
-                vals.update({"order_check": "exact" if exact else "earlier", "valid": v["valid"],
+                mm, cores = m.replace("oc-", "").replace("smp-", "").upper(), 2 if m.startswith(("oc-", "smp-")) else 1
+                vals.update({"order_check": order_check(mm, cores, exact), "valid": v["valid"],
                              "runs_total": v["runs"], "control_caught": v["control_caught"]})
                 if v.get("note"):
                     vals["note"] = v["note"]
-                R.append((c, "two-irq", b, m.replace("oc-", "").upper(), 2 if m.startswith("oc-") else 1, date,
+                R.append((c, "two-irq", b, mm, cores, date,
                           {"values": vals, "source": [os.path.relpath(f, tree)], "records_in_release": False,
-                           "tools": d.get("tools")}))
+                           "tools": d.get("tools"), "_seq": exact}))
     LINE = re.compile(r"^(?P<name>\S.*?)\s+capacity\s+(?P<cap>\d+)\s+(?P<trials>\d+) trials\s+(?P<v>pass|FAIL)\b")
     for path, label, date, ctools in contract_runs:
         for l in open(path):
@@ -532,6 +534,20 @@ def results(tree, known, contract_runs, genmc_log):
                        "source": [label], "records_in_release": False, "tools": gtools,
                        "_n": seen[(c, mode)]}))
     return R
+
+
+def order_check(mode, cores, seq_check, recorded=None):
+    """the order check a two-interrupt run made, in words true for the record (tools-v1.10.2, the reviewer's ruling of
+    2026-12-10; rb-mp-stress/main.c): from the mode, the cores (layout) and SEQ_CHECK; MPMC: the record's own words"""
+    if mode == "MPMC":
+        return recorded or "none: multiset only"
+    if mode == "MPSC":
+        return "exact successor per producer (7-bit sequence)"      # consume_one(): every layout, SEQ_CHECK or not
+    if mode == "SPMC":
+        if cores == 2:
+            return "none: counts per value only"                    # SMP_MODE 1 and 2: counts, no order check
+        return "exact" if seq_check else "increasing per consumer (8-bit window)"
+    return None
 
 
 def declared(use, test, mode, cores):
@@ -581,12 +597,14 @@ def main(a):
         if not ok:
             left.append((c, test, b, mode or "", cores, why + f" ({body['source'][0]})")); continue
         # one file per result: a campaign run again under the exact order check on the same day gets its own name
-        tag = "-exact" if (body.get("values") or {}).get("order_check") == "exact" else ""
+        # a campaign run again under the exact check (SEQ_CHECK=1) on the same day: "-exact" in its file name (the build,
+        # not the order_check words, decides since tools-v1.10.2: MPSC under SEQ_CHECK=1 checks as without it)
+        tag = "-exact" if body.get("_seq") else ""
         if test == "genmc":   # one file per scenario
             tag = "-" + slug(body["values"]["scenario"])
         if body.get("campaign"):   # a campaign's own records: one file per campaign
             tag += "-" + re.sub(r"^.*?(\d{8}T\d{6}Z).*$", r"\1", body["campaign"])
-        body = {k: v for k, v in body.items() if k != "_n"}
+        body = {k: v for k, v in body.items() if k not in ("_n", "_seq")}
         name = f"{test}-{b}-{mode or 'none'}-{cores}c-{date}{tag}.json"
         if os.path.exists(os.path.join(out, ud, "configs", slug(c), "results", name)):
             sys.exit(f"write_configs: two results for {slug(c)}/results/{name}")
