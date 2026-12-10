@@ -10,5 +10,9 @@
 002780	build/own_pxq_xcore.o: adapters_own/adapter_pxq_crosscore.cpp bench.h | build
 002790		$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 002750-pxq-ringbuffer-cortex-01	OWN_OBJS += build/own_pxq_xcore_mp.o
+002750-pxq-ringbuffer-cortex-02	OWN_OBJS += build/own_pxq_xcl.o
 002810-pxq-ringbuffer-cortex-01	build/own_pxq_xcore_mp.o: adapters_own/adapter_pxq_crosscore_mp.cpp bench.h | build
 002810-pxq-ringbuffer-cortex-02		$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
+002810-pxq-ringbuffer-cortex-03	# the two-core forms with a cross-core lock; the SIO spinlock is the RP2350's (PXQ_SIO=1 there only)
+002810-pxq-ringbuffer-cortex-04	build/own_pxq_xcl.o: adapters_own/adapter_pxq_crosscore_lock.cpp bench.h | build
+002810-pxq-ringbuffer-cortex-05		$(CXX_LIB) $(CXXFLAGS) -DPXQ_SIO=$(if $(filter rp2350,$(BOARD)),1,0) -c $< -o $@
