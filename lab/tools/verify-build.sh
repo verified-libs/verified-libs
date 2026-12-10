@@ -209,6 +209,10 @@ verify_one() {
                 [ "$(jq -r '.per_lib.own // false' "$rec")" = true ] \
                     && env+=(OWN=1 LIBS="$(jq -r '.per_lib.libs_run | map(tostring) | join(",")' "$rec")"
                              BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs // [] | map(tostring) | join(",")' "$rec")")
+                # BUNDLE_LIBS without OWN (tools-v1.6, CONFIGS): the bundle the record names, the libraries it ran
+                [ "$(jq -r '.per_lib.own // false' "$rec")" != true ] && [ -n "$(jq -r '.per_lib.bundle_libs // empty' "$rec")" ] \
+                    && env+=(LIBS="$(jq -r '.per_lib.libs_run | map(tostring) | join(",")' "$rec")"
+                             BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs | map(tostring) | join(",")' "$rec")")
                 case "$mpims" in per_lib) elf=build/bundle.json ;; combined) elf=../nrf5340-rb-stress/build/bundle.json ;; esac
             fi ;;
     esac
