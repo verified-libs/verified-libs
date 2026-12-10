@@ -1,0 +1,54 @@
+# the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
+ETL queue_lockable + PRIMASK lock (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_lockable.h:270
+ETL queue_mpmc_mutex (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_mpmc_mutex.h:157
+ETL queue_mpmc_mutex (C++)	interrupts-not	while (__sync_lock_test_and_set(&flag, 1U))	include/etl/mutex/mutex_gcc_sync.h:54 (its lock spins)
+ETL queue_spsc_atomic (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_atomic.h:181
+ETL queue_spsc_isr (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_isr.h:527
+ETL queue_spsc_locked (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_locked.h:216
+# 2026-12-10: configurations declared before they are measured (read at the pin by the builder for the reviewer; fields cores-1/cores-2, zero-copy, boards: write_configs.py tools-v1.8; boards: the board ids where it can run, then why not on the others)
+ETL bip_buffer_spsc_atomic (C++)	concurrent_contexts	This buffer supports concurrent access by one producer and one consumer.	include/etl/bip_buffer_spsc_atomic.h:487
+ETL bip_buffer_spsc_atomic (C++)	zero-copy	size_type get_write_reserve(size_type* psize, size_type fallback_size = numeric_limits<size_type>::max())	include/etl/bip_buffer_spsc_atomic.h:203, :294
+ETL bip_buffer_spsc_atomic (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL circular_buffer (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_isr, MEMORY_MODEL_SMALL (C++)	base	ETL queue_spsc_isr (C++)	-
+ETL queue_spsc_isr, MEMORY_MODEL_SMALL (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_atomic, MEMORY_MODEL_SMALL (C++)	base	ETL queue_spsc_atomic (C++)	-
+ETL queue_spsc_atomic, MEMORY_MODEL_SMALL (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_locked, MEMORY_MODEL_SMALL (C++)	base	ETL queue_spsc_locked (C++)	-
+ETL queue_spsc_locked, MEMORY_MODEL_SMALL (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_SMALL (C++)	base	ETL queue_lockable + PRIMASK lock (C++)	-
+ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_SMALL (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_mpmc_mutex, MEMORY_MODEL_SMALL (C++)	base	ETL queue_mpmc_mutex (C++)	-
+ETL queue_mpmc_mutex, MEMORY_MODEL_SMALL (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_isr, MEMORY_MODEL_MEDIUM (C++)	base	ETL queue_spsc_isr (C++)	-
+ETL queue_spsc_isr, MEMORY_MODEL_MEDIUM (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_atomic, MEMORY_MODEL_MEDIUM (C++)	base	ETL queue_spsc_atomic (C++)	-
+ETL queue_spsc_atomic, MEMORY_MODEL_MEDIUM (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_locked, MEMORY_MODEL_MEDIUM (C++)	base	ETL queue_spsc_locked (C++)	-
+ETL queue_spsc_locked, MEMORY_MODEL_MEDIUM (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_MEDIUM (C++)	base	ETL queue_lockable + PRIMASK lock (C++)	-
+ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_MEDIUM (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_mpmc_mutex, MEMORY_MODEL_MEDIUM (C++)	base	ETL queue_mpmc_mutex (C++)	-
+ETL queue_mpmc_mutex, MEMORY_MODEL_MEDIUM (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_isr, MEMORY_MODEL_HUGE (C++)	base	ETL queue_spsc_isr (C++)	-
+ETL queue_spsc_isr, MEMORY_MODEL_HUGE (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_atomic, MEMORY_MODEL_HUGE (C++)	base	ETL queue_spsc_atomic (C++)	-
+ETL queue_spsc_atomic, MEMORY_MODEL_HUGE (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_spsc_locked, MEMORY_MODEL_HUGE (C++)	base	ETL queue_spsc_locked (C++)	-
+ETL queue_spsc_locked, MEMORY_MODEL_HUGE (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_HUGE (C++)	base	ETL queue_lockable + PRIMASK lock (C++)	-
+ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_HUGE (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_mpmc_mutex, MEMORY_MODEL_HUGE (C++)	base	ETL queue_mpmc_mutex (C++)	-
+ETL queue_mpmc_mutex, MEMORY_MODEL_HUGE (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_mpmc_mutex, CMSIS-OS2 mutex (C++)	base	ETL queue_mpmc_mutex (C++)	-
+ETL queue_mpmc_mutex, CMSIS-OS2 mutex (C++)	interrupts-not	osMutexAcquire(id, osWaitForever);	include/etl/mutex/mutex_cmsis_os2.h:60 (its lock blocks)
+ETL queue_mpmc_mutex, CMSIS-OS2 mutex (C++)	mutex	CMSIS-OS2 (ETL_TARGET_OS_CMSIS_OS2)	include/etl/mutex.h:34-42
+ETL queue_mpmc_mutex, CMSIS-OS2 mutex (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_mpmc_mutex, FreeRTOS mutex (C++)	base	ETL queue_mpmc_mutex (C++)	-
+ETL queue_mpmc_mutex, FreeRTOS mutex (C++)	interrupts-not	xSemaphoreTake(access, portMAX_DELAY); // portMAX_DELAY=block forever	include/etl/mutex/mutex_freertos.h:72 (its lock blocks)
+ETL queue_mpmc_mutex, FreeRTOS mutex (C++)	mutex	FreeRTOS (ETL_TARGET_OS_FREERTOS)	include/etl/mutex.h:34-42
+ETL queue_mpmc_mutex, FreeRTOS mutex (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL queue_mpmc_mutex, ThreadX mutex (C++)	base	ETL queue_mpmc_mutex (C++)	-
+ETL queue_mpmc_mutex, ThreadX mutex (C++)	interrupts-not	tx_mutex_get(&mutex_handle, TX_WAIT_FOREVER);	include/etl/mutex/mutex_threadx.h:58 (its lock blocks)
+ETL queue_mpmc_mutex, ThreadX mutex (C++)	mutex	ThreadX (ETL_TARGET_OS_THREADX)	include/etl/mutex.h:34-42
+ETL queue_mpmc_mutex, ThreadX mutex (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-

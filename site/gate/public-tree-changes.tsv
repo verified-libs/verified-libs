@@ -1,0 +1,53 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-14. The rows about held libraries' paths are on lab. New in
+# release-15, not listed (new paths are not): the 56 configurations' use.json declared before they are measured, and
+# tools-v1.8's proof file.
+# path	dropped|changed	reason
+RELEASE	changed	the release's own file: tools tools-v1.8, the site line; 15 libraries at their tips with configurations declared before they are measured (configs/ and use-read/unit tables only, no library rolled)
+lab/tools/model/test_write_configs.sh	changed	tools-v1.8: write_configs.py declares a configuration before it is measured (use-read.tsv fields cores-1/cores-2, zero-copy, boards, base); its test
+lab/tools/model/write_configs.py	changed	tools-v1.8: write_configs.py declares a configuration before it is measured (use-read.tsv fields cores-1/cores-2, zero-copy, boards, base)
+libs/bbqueue/rb/bbqueue/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/bbqueue/rb/bbqueue/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/contiki-ng/rb/contiki-ng/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/contiki-ng/rb/contiki-ng/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/diffstorm-cb/rb/diffstorm-cb/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/diffstorm-cb/rb/diffstorm-cb/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/embassy/rb/embassy/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/embassy/rb/embassy/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/embeddedartistry/rb/embeddedartistry/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/embeddedartistry/rb/embeddedartistry/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/etl/rb/etl/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/etl/rb/etl/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/freertos-kernel/rb/freertos-kernel/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/freertos-kernel/rb/freertos-kernel/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/lockfree-dnedic/rb/lockfree-dnedic/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/lockfree-dnedic/rb/lockfree-dnedic/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/lwrb/rb/lwrb/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/lwrb/rb/lwrb/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/mbed-ce/rb/mbed-ce/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/mbed-ce/rb/mbed-ce/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/moodycamel-rwq/rb/moodycamel-rwq/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/moodycamel-rwq/rb/moodycamel-rwq/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/polycratia-spscring/rb/polycratia-spscring/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/polycratia-spscring/rb/polycratia-spscring/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc-reserve-commit/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/riot/rb/riot/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/riot/rb/riot/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/zephyr/rb/zephyr-ringbuf/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/zephyr/rb/zephyr-ringbuf/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+mcp-server/server.py	changed	the MCP port follows the page as a filter: with a mode chosen the stress cells give that mode only; two cores only on a board with two; the block requirement's wording; MPMC its own cell item; two_cores_this_board in place of two_cores_pico2
+mcp-server/vlquery.py	changed	the MCP port of compare.js: board cores, mode-only stress cells, the zero-copy box from the declared use, a board with a why not counted; the groups by the chosen use; the same board and mode rules
+site/capability_pages.py	changed	a library page's contract line without the empty mode ('one-core contract check: pass', was 'None pass')
+site/compare.js	changed	the page as a filter (log-2026-12-10-supported-configurations): two cores only on a board with two, with a mode chosen the stress cells show that mode only, the zero-copy box reads the declared use, a board with a why is not one the configuration applies to; with cores or a mode chosen the groups count only the stress results of that choice, MPMC its own cell item; the two-core cells and the groups under a choice from the chosen board's result files only (the fixed Pico 2 removed), the stress cells' modes from the declared use, the order check as the result file names it
+site/content/compare.html	changed	the block box relabelled 'block API measured'; the cores fold says the two new rules; the groups sentence says they follow the choice; the folds say a count shows on the board it was measured on
+site/content/kinds.md	changed	generated: the ring buffers' configuration count, 48 to 104 (the declared configurations)
+site/content/method.md	changed	change-log entry log-2026-12-10-supported-configurations
+site/gate/public-tree-changes.tsv	changed	this list, for release-15 against release-14
+site/gen_libdata.py	changed	a cores count per board; a tools version only on rows with a result; a use file with no boards stops the generator

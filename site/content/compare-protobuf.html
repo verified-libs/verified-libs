@@ -1,0 +1,85 @@
+<!-- kind chooser -->
+<h1>Compare Protocol Buffers encoders and decoders</h1>
+<p>Libraries that encode and decode Protocol Buffers messages without a heap, side by side on one board and one
+message: the bytes each takes, the stack and the cycles of a call, the checks on the board and the host tests. There is no ranking
+unless you set weights. All rows and how they were made: <a href="results-protobuf.html">Protocol Buffers results</a>
+and <a href="method-protobuf.html">Method</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
+<a href="results-protobuf.html">Protocol Buffers results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<fieldset><legend>What to show</legend>
+<label>Board <select id="pb-board"></select></label>
+<label>Message <select id="pb-msg"></select></label>
+<label>Cache <select id="pb-cache"></select></label>
+</fieldset>
+<fieldset><legend>Filters</legend>
+<label>Language <select id="pb-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+</fieldset>
+<fieldset class="wide"><legend>Weights (0 = ignore, 10 = most important; one board, one message)</legend>
+<div id="pb-weights" class="wgrid"></div>
+<button type="button" id="pb-reset">Reset weights and choices</button>
+</fieldset>
+</form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p><strong>Per message.</strong> A library is shown only on the messages its documentation claims; one that does not
+claim the message chosen is named below the table, never scored down. The rows are in the order of the configuration
+list without weights, and by the score of your weights with them; the weights are stored in the address, so the view
+can be linked.</p>
+<p><strong>Cycles.</strong> Encode, from the library's own form already filled; decode, then read every field once,
+in one call. Each is the range of the means over the eight placements of the code, first pass: two rows differ only
+where their ranges do not overlap. ⚑ marks a cell whose two passes differ by more than 1 % at one placement (the
+Raspberry Pi Pico 2 with the cache on); both passes' means are given beside it.</p>
+<p><strong>Stack.</strong> The deepest stack of the call by stack painting, less a codec that does nothing.</p>
+<p><strong>Checks.</strong> On the board, the guard words around every buffer and the read check (an input whose last
+length runs past its end). From the host, the 130 cases of the host tests against Google's protobuf for Python, a
+difference in the class the library's documentation gives it; the first verdict is the worst, the rest are counts; every
+difference and the fuzzing are on the <a href="results-protobuf.html#the-host-tests">results page</a>. Each is passed or
+FAIL where the library documents the point, only observed where it does not. They are a column, never part of a
+score.</p>
+<p class="mute" id="cmp-note-more-p"><strong>In this view:</strong> <span id="cmp-note-more"></span></p>
+</details>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="colours"><summary><strong>Colours of the checks</strong></summary>
+<ul>
+<li><span class="v-ok">passed</span>: passed within its documentation. <span class="v-bad">FAIL</span>: a failure
+within its documentation. <span class="v-note">observed</span>: outside its documentation, something to know, not a
+failure. A check without a class has no colour.</li>
+<li>The text says the same. Numbers and scores are never coloured.</li>
+</ul>
+</details>
+<details id="columns"><summary><strong>What the columns mean</strong></summary>
+<ul>
+<li><strong>Licence</strong>: the library's own. Where its generated code is under its licence too, the row says
+so.</li>
+<li><strong>Flash, static RAM</strong>: the bytes a configuration adds to the board's image at <code>-O2</code> (C, C++)
+or opt-level 2 (Rust), soft float, against a null image whose codec does nothing: the library, its generated code,
+our adapter, and what it pulls in from the Rust core or the toolchain's libraries.</li>
+<li>Static RAM is the message structures and the library's own statics. The parts are on the
+<a href="results-protobuf.html">results page</a>.</li>
+<li><strong>Stack, encode / decode</strong>: in bytes, for the message chosen.</li>
+<li><strong>Our reference</strong>: a plain C codec timed in the same images, a row for scale, with no score.</li>
+</ul>
+</details>
+<details id="score"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>Five weights. <strong>Flash</strong> and <strong>RAM</strong>: the flash and static RAM bytes.
+<strong>Stack</strong>: the plain mean of the encode's and the decode's values. <strong>Encode</strong> and
+<strong>decode</strong>: their cycles for the message and cache chosen.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+above is marked "overlaps above": this series does not tell the two apart.</li>
+<li>Our reference has no score, is never the value a score is taken against, and stays last.</li>
+<li>Not in the score: the checks, the licence, the language, which messages and features a library claims, the
+API.</li>
+</ul>
+</details>
+</div>

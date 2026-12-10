@@ -1,0 +1,46 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000040",
+   "AndersKaloer Ring-Buffer (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md, ringbuffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "README.md, ringbuffer.h"
+    },
+    "overwrite": {
+     "value": "this configuration",
+     "where": "ringbuffer.c:17-19",
+     "text": "ring_buffer_queue on a full buffer: “Is going to overwrite the oldest byte” (a comment in its source)",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "ringbuffer.h:86-92",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "ringbuffer.h:72-85",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "ringbuffer.h",
+     "text": "its calls copy bytes in and out"
+    },
+    "library": "AndersKaloer Ring-Buffer",
+    "also_offers": []
+   }
+  ]
+ ]
+}
