@@ -11,6 +11,8 @@
 #        the command printed, the library's own check at its commit (check-lib.sh), works there.
 #   12   a proof of one series only (as tools-v1.4's: the stress records): a record of another series keeps its ledger
 #        ground; a record of that series without a line in it has none (ground.py check, no build).
+#   13   a tools version without a proof of a series (as tools-v1.4.2 of the stress records): its record has no ground
+#        until proofs/<tag>-carried.tsv carries the earlier proof, then the earlier proof's MATCH (no build).
 # The release's tools may have a proof file (v1.0-v1.2) or not (v1.3 on); the expectations follow. Run from a checkout
 # of tools (case 10 refuses it). The verify scripts' own environment (VL_*_LIBS_FROM, the library mirror) is passed
 # through. Builds in podman.
@@ -84,6 +86,20 @@ mkdir -p "$T/rel/records/stress/x" && printf '{}\n' > "$T/rel/records/stress/x/b
 case_ "partial proof, its own series without a line" 0 "^none	.*not known to rebuild" \
     -- bash -c "cd '$T/rel' && python3 -I lab/tools/ground.py check . records/stress/x/board-rb-stress-single-20990101T000001Z.json"
 rm -rf "$T/rel/records/stress/x"; rm -f "$pf"; [ -f "$T/proof.keep" ] && cp "$T/proof.keep" "$pf"
+# 13: a later tools tag with no proof file; the release's proof carried to it by a line of <tag>-carried.tsv
+pf="$T/rel/lab/tools/model/proofs/$tag.tsv"
+r=$( [ -f "$pf" ] && awk -F'\t' '!/^#/ && $1 ~ /^records\/[^\/]+\// && $2 == "MATCH" {print $1; exit}' "$pf")
+if [ -n "$r" ]; then
+    s=$(cut -d/ -f2 <<<"$r"); t9=tools-v9.9.9
+    sed -i "s/^tools $tag /tools $t9 /" "$T/rel/RELEASE"
+    case_ "no proof of the series at $t9: $r" 0 "^none	" -- bash -c "cd '$T/rel' && python3 -I lab/tools/ground.py check . '$r'"
+    printf '# test\n%s\t%s\tno build input of the series changed (test)\n' "$s" "$tag" > "$T/rel/lab/tools/model/proofs/$t9-carried.tsv"
+    case_ "carried from $tag: $r" 0 "^ground	.*proof of $tag: MATCH for this record; carried to $t9" \
+        -- bash -c "cd '$T/rel' && python3 -I lab/tools/ground.py check . '$r'"
+    rm -f "$T/rel/lab/tools/model/proofs/$t9-carried.tsv"; sed -i "s/^tools $t9 /tools $tag /" "$T/rel/RELEASE"
+else
+    n=$((n+2)); ok=$((ok+2)); echo "ok   carried (no proved series in $tag's proof: nothing to carry)"
+fi
 # 9: no ledger line and no proof line
 r=records/crc/stm32g474/$(basename "$(ls "$T/rel"/records/crc/stm32g474/*.json | head -1)")
 grep -rl -F "$r" "$T/rel/records/ledger/libs" | xargs sed -i "\\#^$r	#d"

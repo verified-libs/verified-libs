@@ -24,9 +24,9 @@ extern const int pxq_grid_n_ai1, pxq_grid_n_ai0, riot_grid_n, contiki_grid_n;
 extern const rb_adapter adapter_lwrb, adapter_anders, adapter_etl_isr, adapter_etl_atomic, adapter_etl_locked,
     adapter_qp_lfrb, adapter_rigtorp;
 extern const wrap_target lwat_grid[], lwna_grid[], anders_grid[], etl_grid[], qp8_grid[], qp16_grid[], qp32_grid[],
-    qp16e32_grid[], rigtorp_grid[];
+    qp16e32_grid[], rigtorp_grid[], etlbip_grid[];
 extern const int lwat_grid_n, lwna_grid_n, anders_grid_n, etl_grid_n, qp8_grid_n, qp16_grid_n, qp32_grid_n,
-    qp16e32_grid_n, rigtorp_grid_n;
+    qp16e32_grid_n, rigtorp_grid_n, etlbip_grid_n;
 #endif
 #if WRAP_SET == 3
 extern const rb_adapter adapter_wizard97_plain, adapter_wizard97_primask, adapter_ea_cbuf, adapter_micoring, adapter_polycratia;
@@ -38,9 +38,9 @@ extern const int w97_plain_grid_n, w97_locked_grid_n, eam_grid_n, ean_grid_n, ea
 #if WRAP_SET == 4
 extern const rb_adapter adapter_rtspsc, adapter_diffstorm, adapter_lockfree, adapter_zephyr, adapter_zephyr_smp;
 extern const wrap_target rtspsc_grid[], dsb_grid[], dsw_grid[], dsc_grid[], lf_noncoherent_grid[],
-    lf_coherent_grid[], zg_grid[], zgs_grid[], zgl_grid[], zgsl_grid[], zgi_grid[];
+    lf_coherent_grid[], zg_grid[], zgs_grid[], zgl_grid[], zgsl_grid[], zgi_grid[], lfb_grid[];
 extern const int rtspsc_grid_n, dsb_grid_n, dsw_grid_n, dsc_grid_n, lf_noncoherent_grid_n, lf_coherent_grid_n,
-    zg_grid_n, zgs_grid_n, zgl_grid_n, zgsl_grid_n, zgi_grid_n;
+    zg_grid_n, zgs_grid_n, zgl_grid_n, zgsl_grid_n, zgi_grid_n, lfb_grid_n;
 #endif
 #if WRAP_SET == 5
 extern const rb_adapter adapter_freertos_sb, adapter_arduino_plain, adapter_arduino_safe, adapter_rtthread_plain,
@@ -110,6 +110,7 @@ void wrap_collect(std::vector<wrap_target> &o)
     add(o, lwna_grid, lwna_grid_n);
     add(o, anders_grid, anders_grid_n);
     add(o, etl_grid, etl_grid_n);
+    add(o, etlbip_grid, etlbip_grid_n);   /* tools-v1.10: ETL bip_buffer_spsc_atomic */
     add(o, qp8_grid, qp8_grid_n);
     add(o, qp16_grid, qp16_grid_n);
     add(o, qp32_grid, qp32_grid_n);
@@ -150,6 +151,7 @@ void wrap_collect(std::vector<wrap_target> &o)
     add(o, dsc_grid, dsc_grid_n);
     add(o, lf_noncoherent_grid, lf_noncoherent_grid_n);
     add(o, lf_coherent_grid, lf_coherent_grid_n);
+    add(o, lfb_grid, lfb_grid_n);   /* tools-v1.10: DNedic lockfree spsc::BipartiteBuf */
     add(o, zg_grid, zg_grid_n);
     add(o, zgs_grid, zgs_grid_n);
     add(o, zgl_grid, zgl_grid_n);

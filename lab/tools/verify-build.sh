@@ -130,8 +130,10 @@ verify_one() {
     fi
 
     # The record's settings as run.sh's environment and argument.
-    local opt lto comp memcpy set loc flags env arg
+    local opt lto comp memcpy set loc flags env arg mpc
     opt=$(jq -r '.opt // "-O2"' "$rec")
+    # MP_CONTROL: a record without mp_control (made before tools-v1.7) was built with the earlier two-interrupt control
+    mpc=$(jq -r '.mp_control // "earlier"' "$rec")
     lto=$(jq -r 'if .lto == true then 1 else 0 end' "$rec")
     comp=$(jq -r '.compiler_libs // "gcc"' "$rec"); comp=${comp%% *}; [ "$comp" = arm-none-eabi-gcc ] && comp=gcc
     loc=$(jq -r '.code_location // "flash"' "$rec")
@@ -184,6 +186,8 @@ verify_one() {
             # the bench's own rows (per_lib.own, OWN=1 since 2026-12-09) and Nordic's library (its records
             # *-rb-nordic-stress-*, NORDIC=1, the nRF5 SDK from NRF5_SDK as run.sh takes it)
             [ "$(jq -r '.per_lib.own // false' "$rec")" = true ] && env+=(OWN=1)
+            # the bipartite buffers (per_lib.bip, BIP=1 since tools-v1.9): libraries 45-46
+            [ "$(jq -r '.per_lib.bip // false' "$rec")" = true ] && env+=(BIP=1)
             { case "$base" in *-rb-nordic-stress-*) true ;; *) false ;; esac || [ "$(jq -r '.per_lib.nordic // false' "$rec")" = true ]; } \
                 && env+=(NORDIC=1 NRF5_SDK="${NRF5_SDK:-}")
             fwdir=firmware/nrf5340-rb-stress ;;
@@ -191,7 +195,7 @@ verify_one() {
             mode=${base#*-rb-mp-stress-}; mode=${mode%-*}
             # the name goes on after the mode: -extra, -lib<n>, -perlib,
             # -combined, and since 2026-11-17 -cov, -aim<a>w<n>, -norec
-            mode=$(echo "$mode" | sed -E 's/^((smp-|oc-)?(mpsc|spmc)).*$/\1/')
+            mode=$(echo "$mode" | sed -E 's/^((smp-|oc-)?(mpsc|spmc|mpmc)).*$/\1/')
             env=(CODE="$loc" MP_PARAMS="$flags" WITH_EXTRA="$(jq -r 'if .with_extra == true then 1 else 0 end' "$rec")"); arg=$mode
             fwdir=firmware/rb-mp-stress; elf=build/fw.elf
             local only mpims
@@ -207,13 +211,21 @@ verify_one() {
                 [ "$(jq -r '.per_lib.own // false' "$rec")" = true ] \
                     && env+=(OWN=1 LIBS="$(jq -r '.per_lib.libs_run | map(tostring) | join(",")' "$rec")"
                              BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs // [] | map(tostring) | join(",")' "$rec")")
+                # BUNDLE_LIBS without OWN (tools-v1.6, CONFIGS): the bundle the record names, the libraries it ran
+                [ "$(jq -r '.per_lib.own // false' "$rec")" != true ] && [ -n "$(jq -r '.per_lib.bundle_libs // empty' "$rec")" ] \
+                    && env+=(LIBS="$(jq -r '.per_lib.libs_run | map(tostring) | join(",")' "$rec")"
+                             BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs | map(tostring) | join(",")' "$rec")")
+                # pxq's cross-core-lock forms (per_lib.xlock, XLOCK=1 since tools-v1.9): their MP library indices
+                [ "$(jq -r '.per_lib.xlock // false' "$rec")" = true ] && env+=(XLOCK=1)
+                # a bundle with mode 3 (per_lib.mpmc, MPMC=1 since tools-v1.9), whatever mode the record ran
+                [ "$(jq -r '.per_lib.mpmc // false' "$rec")" = true ] && env+=(MPMC=1)
                 case "$mpims" in per_lib) elf=build/bundle.json ;; combined) elf=../nrf5340-rb-stress/build/bundle.json ;; esac
             fi ;;
     esac
 
     # run.sh builds, then fails at its first probe-rs call (exit 97 from the stub).
     ( cd "$tree/$fwdir" && PATH="$STUB:$PATH" BOARD="$board" OPT="$opt" LTO="$lto" COMPILER="$comp" \
-        OUTDIR="$tree/out" env "${env[@]}" bash "$runsh" "$arg" ) > "$tree/verify.log" 2>&1
+        OUTDIR="$tree/out" MP_CONTROL="$mpc" env "${env[@]}" bash "$runsh" "$arg" ) > "$tree/verify.log" 2>&1
     code=$?
     if [ ! -f "$tree/$fwdir/$elf" ]; then
         echo "$base: build failed ($runsh exit $code), log: $tree/verify.log"

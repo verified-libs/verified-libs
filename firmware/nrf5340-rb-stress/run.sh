@@ -115,6 +115,11 @@ case "$NORDIC" in 0) ;; 1) [ "$BOARD" = nrf5340 ] || { echo "NORDIC=1: Nordic's 
 OWN=${OWN:-0}
 case "$OWN" in 0) ;; 1) NL=45 ;;
     *) echo "OWN must be 0 or 1" >&2; exit 3 ;; esac
+# BIP=1 (tools-v1.9; set by overnight.sh from the configurations, ../common/use_modes.py, never typed): the bipartite
+# buffers as libraries 45-46 (main.c WITH_BIP); with PER_LIB=1, LIBS and LIBS_BUNDLE=1 only; records say "bip": true
+BIP=${BIP:-0}
+case "$BIP" in 0) ;; 1) NL=47 ;;
+    *) echo "BIP must be 0 or 1" >&2; exit 3 ;; esac
 NWORDS=$((6 + NL * 2 * 8 + 5 + 2))
 HDR_DONE="564c5331 00000001"
 MODE=${1:-single}
@@ -161,6 +166,8 @@ if [ -n "$LIBS" ]; then
         [[ "$l" =~ ^[0-9]+$ ]] && [ "$l" -lt "$NL" ] || { echo "LIBS: $l is not a library index (0..$((NL - 1)))" >&2; exit 3; }
         [ "$OWN" = 0 ] || [ "$l" -lt 40 ] || [ "$l" -gt 41 ] || { [ "$l" = 40 ] && [ "$NORDIC" = 1 ]; } \
             || { echo "LIBS: $l is an empty slot with OWN=1" >&2; exit 3; }
+        [ "$BIP" = 0 ] || [ "$l" -lt 40 ] || [ "$l" -gt 44 ] || { [ "$l" = 40 ] && [ "$NORDIC" = 1 ]; } \
+            || { [ "$l" -ge 42 ] && [ "$OWN" = 1 ]; } || { echo "LIBS: $l is an empty slot with BIP=1" >&2; exit 3; }
     done
 fi
 BUNDLE_LIBS=${BUNDLE_LIBS:-}
@@ -171,6 +178,8 @@ if [ -n "$BUNDLE_LIBS" ]; then
 fi
 [ "$OWN" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "$LIBS" ] && [ "$LIBS_BUNDLE" = 1 ]; } \
     || { echo "OWN=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
+[ "$BIP" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "$LIBS" ] && [ "$LIBS_BUNDLE" = 1 ]; } \
+    || { echo "BIP=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
 PAR_DEFAULT=0; [ "$CONTROL" = uart ] && PAR_DEFAULT=1
 PARAMS_AT_RUNTIME=${PARAMS_AT_RUNTIME:-$PAR_DEFAULT}
 case "$PARAMS_AT_RUNTIME" in 0|1) ;; *) echo "PARAMS_AT_RUNTIME must be 0 or 1" >&2; exit 3 ;; esac
@@ -237,6 +246,7 @@ fi
 MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER EXTRA='$EXTRA'"
 [ "$NORDIC" = 1 ] && MAKEARGS="$MAKEARGS NORDIC=1"
 [ "$OWN" = 1 ] && MAKEARGS="$MAKEARGS OWN=1"
+[ "$BIP" = 1 ] && MAKEARGS="$MAKEARGS BIP=1"
 key=$( { echo "$IMG|$MAKEARGS|$libs"
          ( cd .. && find . \( -name build -o -name target -o -name __pycache__ \) -prune -o -type f \
              \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.ld' -o -name '*.mk' \
@@ -263,7 +273,7 @@ else
         # this test's images as with per_lib (the same, at the same places),
         # then the MP stress test's (../rb-mp-stress, selection indices 64..71,
         # its default build; its run.sh IMAGES=combined uses this bundle)
-        MPARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=0 EXTRA=''"
+        MPARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=0 EXTRA='' MP_CONTROL=${MP_CONTROL:-tools}"
         cmd="(cd ../rb-mp-stress && make clean >/dev/null); python3 -I ../common/bundle.py --libs 0-$((NL - 1)) $SEL_OPT --with ../rb-mp-stress 0-7 64 \"$MPARGS\" -- $MAKEARGS"
     else
         cmd="make $MAKEARGS"
@@ -345,10 +355,11 @@ if [ "$PER_LIB" = 1 ] && [ "$CONTROL" = uart ]; then
     rread=debug_port; [ "$UART_DUMP" = 1 ] && rread=uart_dump
     notrun=$(for l in $(seq 0 $((NL - 1))); do [ -z "$LIBS" ] || [[ ",$LIBS," == *",$l,"* ]] || echo $l; done | jq -cs .)
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg rr "$rread" --argjson nr "$notrun" \
-        --arg part "${CAMPAIGN_PART:-}" --arg lb "$LIBS_BUNDLE" --arg own "$OWN" --arg bl "$BUNDLE_LIBS" --arg nordic "$NORDIC" \
+        --arg part "${CAMPAIGN_PART:-}" --arg lb "$LIBS_BUNDLE" --arg own "$OWN" --arg bip "$BIP" --arg bl "$BUNDLE_LIBS" --arg nordic "$NORDIC" \
         '{one_library_per_reset: true, control: "uart", results_read: $rr, limit_s: $limit, unfinished: $u, not_run: $nr}
          + (if $part != "" then {part: $part} else {} end) + (if $lb == "1" then {bundle_of_libs: true} else {} end)
          + (if $own == "1" then {own: true} else {} end)
+         + (if $bip == "1" then {bip: true} else {} end)
          + (if $bl != "" then {bundle_libs: ($bl | split(",") | map(tonumber))} else {} end)
          + (if $nordic == "1" then {nordic: true} else {} end)')
 elif [ "$PER_LIB" = 1 ]; then

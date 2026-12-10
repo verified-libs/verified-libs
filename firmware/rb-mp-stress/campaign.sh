@@ -93,11 +93,31 @@ case "$PER_LIB" in 1) PL_ARGS="IMAGES=combined LIB_LIMIT=${LIB_LIMIT:-1800}" ;; 
     *) echo "PER_LIB must be 0 or 1"; exit 2 ;; esac
 # OWN=1 (run.sh; 2026-12-09): the bench's own rows, from their own bundle (IMAGES=per_lib, LIBS, BUNDLE_LIBS)
 [ "${OWN:-0}" = 1 ] && PL_ARGS="IMAGES=per_lib LIB_LIMIT=${LIB_LIMIT:-1800}"
+# CONFIGS=<id,...> (tools-v1.6, the reviewer's ruling of 2026-12-09): the campaign's configurations by their use files
+# (../common/use_modes.py): a bundle of exactly them and the control (IMAGES=per_lib), only the two-interrupt modes they
+# declare (MP_MODES), the OneCoreLock layout where they are declared for two cores only, and at the end their records
+# under each configuration (configs/<id>/records/<campaign>/ in RECORDS_TO, as overnight.sh)
+# CONFIGS_BUNDLE=<id,...> (tools-v1.6.1): more configurations in the bundle (use_modes.py), for one library's
+# configurations at a time from one flash write; each campaign's records hold only its own and the control
+if [ -n "${CONFIGS:-}" ]; then
+    vars=$(python3 -I ../common/use_modes.py mp ../.. "$CONFIGS") || exit 2
+    eval "$vars"; export LIBS BUNDLE_LIBS OWN XLOCK MPMC
+    # tools-v1.9: configurations that declare MPMC (MPMC=1 from use_modes.py) get mode 3 too, after each spmc entry
+    if [ "${MPMC:-0}" = 1 ]; then
+        r=(); for e in "${ROTATION[@]}"; do r+=("$e"); [ "${e%% *}" = spmc ] && r+=("mpmc ${e#spmc }"); done; ROTATION=("${r[@]}")
+    fi
+    PL_ARGS="IMAGES=per_lib LIB_LIMIT=${LIB_LIMIT:-1800}"
+    [ "$MP_LAYOUT" = oc ] && { MODE_PREFIX=oc-; COVERAGE=0; COV_FLAG=""; }
+    # tools-v1.9: the cross-core-lock slots run with their roles on both cores (run.sh smp-mpsc, smp-spmc; main.c
+    # SMP_MODE=1), XLOCK=1 from use_modes.py, without the coverage build (interrupts only, main.c)
+    [ "$MP_LAYOUT" = smp ] && { MODE_PREFIX=smp-; COVERAGE=0; COV_FLAG=""; }
+    keep=(); for e in "${ROTATION[@]}"; do [[ " $MP_MODES " == *" ${e%% *} "* ]] && keep+=("$e"); done; ROTATION=("${keep[@]}")
+fi
 # MODE_PREFIX=oc- (RP2350; 2026-12-09): the rotation's modes in the OneCoreLock layout (run.sh oc-mpsc, oc-spmc;
 # main.c SMP_MODE=2), without the coverage build (interrupts only, main.c)
 MODE_PREFIX=${MODE_PREFIX:-}
-case "$MODE_PREFIX" in "") ;; oc-) [ "$COVERAGE" = 0 ] || { echo "MODE_PREFIX=oc- needs COVERAGE=0"; exit 2; } ;;
-    *) echo "MODE_PREFIX must be empty or oc-"; exit 2 ;; esac
+case "$MODE_PREFIX" in "") ;; oc-|smp-) [ "$COVERAGE" = 0 ] || { echo "MODE_PREFIX=$MODE_PREFIX needs COVERAGE=0"; exit 2; } ;;
+    *) echo "MODE_PREFIX must be empty, oc- or smp-"; exit 2 ;; esac
 # SEQ_CHECK (2026-12-09, the reviewer: the default for new campaigns): the one-core SPMC order check exact (main.c,
 # seqcheck.h); SEQ_CHECK=0 builds the check as before. Not in the OneCoreLock layout (two cores: main.c refuses it).
 SEQ_CHECK=${SEQ_CHECK:-1}
@@ -175,3 +195,4 @@ echo "campaign done after $n runs: $(date -u)"
     > "$OUTDIR/coverage.txt" 2>&1
 python3 summarize.py "$OUTDIR" > "$OUTDIR/report.md" 2>&1
 echo "report: $OUTDIR/report.md"
+[ -z "${CONFIGS:-}" ] || bash ../common/place_records.sh "$OUTDIR" "${RECORDS_TO:-../..}" $CONFIG_DIRS
