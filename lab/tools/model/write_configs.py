@@ -78,6 +78,9 @@ GENMC = [
     (r"Zephyr zero-copy put_ptr/get_ptr \(SMP\)$", "Zephyr ring_buf, CONFIG_SMP (C)", "SPSC", 1, "zero-copy"),
     (r"DNedic lockfree \S+ spsc::RingBuf$", "DNedic lockfree spsc::RingBuf (C++)", "SPSC", 1, "single"),
     (r"lockfree RingBuf bulk Write/Read$", "DNedic lockfree spsc::RingBuf (C++)", "SPSC", 1, "block"),
+    # tools-v1.10: the bipartite buffers, one element through their regions
+    (r"DNedic lockfree \S+ spsc::BipartiteBuf$", "DNedic lockfree spsc::BipartiteBuf (C++)", "SPSC", 1, "single"),
+    (r"ETL bip_buffer_spsc_atomic \S+$", "ETL bip_buffer_spsc_atomic (C++)", "SPSC", 1, "single"),
     (r"ETL queue_mpmc_mutex \S+, -DNP=2 -DNC=1", "ETL queue_mpmc_mutex (C++)", "MPSC", 1, "2 producers, 1 consumer"),
     (r"ETL queue_mpmc_mutex \S+, -DNP=1 -DNC=2", "ETL queue_mpmc_mutex (C++)", "SPMC", 1, "1 producer, 2 consumers"),
     (r"lockfree mpmc::Queue \S+, -DNP=2 -DNC=1", "DNedic lockfree mpmc::Queue (C++)", "MPSC", 1, "2 producers, 1 consumer"),
