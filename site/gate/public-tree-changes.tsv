@@ -1,44 +1,52 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-13. The rows about held libraries' paths are on lab. New in
-# release-14, not listed (new paths are not): the four rolled libraries' 2026-12-10 two-interrupt records and result
-# files under their configs/, and tools-v1.6 to v1.7.2's new files.
+# drops or changes, and why. Previous tree: release-14. The rows about held libraries' paths are on lab. New in
+# release-15, not listed (new paths are not): the 56 configurations' use.json declared before they are measured, and
+# tools-v1.8's proof file.
 # path	dropped|changed	reason
-RELEASE	changed	the release's own file: tools tools-v1.7.2, the site line; heapless, lockfree-dnedic, pxq-ringbuffer-cortex and riot rolled to tools-v1.7.2 with their 2026-12-10 two-interrupt records and results
-RESULTS.md	changed	generated: the tools column of the four rolled libraries' rows reads tools v1.7.2
-firmware/common/record_set.py	dropped	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the record-set guard taken out, the use files decide what a campaign runs
-firmware/common/test_record_set.sh	dropped	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the record-set guard's test, with it
-firmware/nrf5340-rb-stress/decode.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the documented-mode list out of record form 2's verdict (form 1 decodes as before)
-firmware/nrf5340-rb-stress/decode_xcore.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the documented-mode list out of record form 2's verdict (form 1 decodes as before)
-firmware/nrf5340-rb-stress/overnight.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; takes CONFIGS, the record-set guard's block out
-firmware/nrf5340-rb-stress/overnight_xcore.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the record-set guard's block out
-firmware/nrf5340-rb-stress/reference.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; documented_mode taken out
-firmware/nrf5340-rb-stress/run.sh	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
-firmware/nrf5340-rb-stress/run_xcore.sh	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
-firmware/nrf5340-rb-stress/xcore-diffs/overnight_xcore.sh.diff	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the two-core copy's diff follows overnight.sh
-firmware/rb-mp-stress/Makefile	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
-firmware/rb-mp-stress/campaign.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; tools-v1.6.1: one library's configurations at a time from one bundle (CONFIGS_BUNDLE)
-firmware/rb-mp-stress/decode.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the documented-mode list out of record form 2's verdict (form 1 decodes as before)
-firmware/rb-mp-stress/main.c	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
-firmware/rb-mp-stress/run.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
-lab/tools/model/host-side.txt	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; tools-v1.7.2: verify-build.sh rebuilds a CONFIGS campaign's two-interrupt record with the bundle it names
-lab/tools/model/test_write_configs.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; a placed campaign becomes a result file
-lab/tools/model/write_configs.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; makes the result files from the placed records
-lab/tools/verify-build.sh	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue; tools-v1.7.2: a CONFIGS campaign's two-interrupt record rebuilt with the bundle it names
-libs/heapless/pools/heapless-pool/ledger.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-libs/heapless/rb/heapless/ledger.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-libs/lockfree-dnedic/rb/lockfree-dnedic/ledger.tsv	changed	the unit's ledger: lockfree-dnedic rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/ledger.tsv	changed	the unit's ledger: pxq-ringbuffer-cortex rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-libs/riot/pools/riot-memarray/ledger.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-libs/riot/rb/riot/ledger.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-libs/riot/timers/riot-ztimer/ledger.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-records/ledger/libs/heapless/pools/heapless-pool.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-records/ledger/libs/heapless/rb/heapless.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-records/ledger/libs/lockfree-dnedic/rb/lockfree-dnedic.tsv	changed	the unit's ledger: lockfree-dnedic rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-records/ledger/libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex.tsv	changed	the unit's ledger: pxq-ringbuffer-cortex rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-records/ledger/libs/riot/pools/riot-memarray.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-records/ledger/libs/riot/rb/riot.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-records/ledger/libs/riot/timers/riot-ztimer.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
-site/content/method.md	changed	change-log entry log-2026-12-10-g474-exact
-site/content/results-pools.md	changed	generated: the tools column of RIOT memarray and heapless pool reads tools v1.7.2 (their libraries rolled)
-site/content/results-timers.md	changed	generated: the tools column of RIOT ztimer reads tools v1.7.2 (its library rolled)
-site/gate/public-tree-changes.tsv	changed	this list, for release-14 against release-13
+RELEASE	changed	the release's own file: tools tools-v1.8, the site line; 15 libraries at their tips with configurations declared before they are measured (configs/ and use-read/unit tables only, no library rolled)
+lab/tools/model/test_write_configs.sh	changed	tools-v1.8: write_configs.py declares a configuration before it is measured (use-read.tsv fields cores-1/cores-2, zero-copy, boards, base); its test
+lab/tools/model/write_configs.py	changed	tools-v1.8: write_configs.py declares a configuration before it is measured (use-read.tsv fields cores-1/cores-2, zero-copy, boards, base)
+libs/bbqueue/rb/bbqueue/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/bbqueue/rb/bbqueue/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/contiki-ng/rb/contiki-ng/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/contiki-ng/rb/contiki-ng/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/diffstorm-cb/rb/diffstorm-cb/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/diffstorm-cb/rb/diffstorm-cb/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/embassy/rb/embassy/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/embassy/rb/embassy/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/embeddedartistry/rb/embeddedartistry/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/embeddedartistry/rb/embeddedartistry/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/etl/rb/etl/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/etl/rb/etl/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/freertos-kernel/rb/freertos-kernel/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/freertos-kernel/rb/freertos-kernel/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/lockfree-dnedic/rb/lockfree-dnedic/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/lockfree-dnedic/rb/lockfree-dnedic/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/lwrb/rb/lwrb/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/lwrb/rb/lwrb/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/mbed-ce/rb/mbed-ce/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/mbed-ce/rb/mbed-ce/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/moodycamel-rwq/rb/moodycamel-rwq/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/moodycamel-rwq/rb/moodycamel-rwq/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/polycratia-spscring/rb/polycratia-spscring/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/polycratia-spscring/rb/polycratia-spscring/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc-reserve-commit/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/use.json	changed	regenerated from use-read.tsv by write_configs.py at tools-v1.8: mode SPSC added, library field 'pxq' as the unit's other configurations have it; no result moves
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/riot/rb/riot/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/riot/rb/riot/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+libs/zephyr/rb/zephyr-ringbuf/unit.tsv	changed	the unit's configuration list: the configurations declared before they are measured added
+libs/zephyr/rb/zephyr-ringbuf/use-read.tsv	changed	the unit's reading of its documentation: the declared configurations' lines (cores, zero-copy, boards, base), written by write_configs.py at tools-v1.8
+mcp-server/server.py	changed	the MCP port follows the page as a filter: with a mode chosen the stress cells give that mode only; two cores only on a board with two; the block requirement's wording
+mcp-server/vlquery.py	changed	the MCP port of compare.js: board cores, mode-only stress cells, the zero-copy box from the declared use, a board with a why not counted
+site/compare.js	changed	the page as a filter (log-2026-12-10-supported-configurations): two cores only on a board with two, with a mode chosen the stress cells show that mode only, the zero-copy box reads the declared use, a board with a why is not one the configuration applies to
+site/content/compare.html	changed	the block box relabelled 'block API measured'; the cores fold says the two new rules
+site/content/kinds.md	changed	generated: the ring buffers' configuration count, 48 to 104 (the declared configurations)
+site/content/method.md	changed	change-log entry log-2026-12-10-supported-configurations
+site/gate/public-tree-changes.tsv	changed	this list, for release-15 against release-14
+site/gen_libdata.py	changed	a cores count per board; a tools version only on rows with a result; a use file with no boards stops the generator
