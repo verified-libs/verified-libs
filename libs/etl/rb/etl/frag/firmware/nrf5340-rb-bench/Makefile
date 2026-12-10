@@ -6,3 +6,6 @@
 002750	OWN_OBJS += build/own_etl_mp.o
 002800	build/own_etl_mp.o: adapters_own/adapter_etl_mp.cpp bench.h | build
 002810		$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
+002750-etl-01	OWN_OBJS += build/own_etl_bip.o
+002810-etl-01	build/own_etl_bip.o: adapters_own/adapter_etl_bip.cpp bench.h | build
+002810-etl-02		$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
