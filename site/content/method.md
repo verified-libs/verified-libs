@@ -417,6 +417,17 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-10-pico2-cross-core-locks"></span>**2026-12-10, pxq's cross-core lock forms on the Pico 2;
+  results for two bip buffers.** The two-core stress test ran on the Raspberry Pi Pico 2: 24 board runs, 8 per mode
+  (MPSC, SPMC, MPMC), from one image that holds all six of pxq's `Topology::CrossCore` lock forms and the control queue;
+  each run exercises every form that declares the mode (MPSC: all six; SPMC and MPMC: the two MPMC forms). 0 errors,
+  and the control was caught in every run. MPSC is checked as the exact successor per producer; SPMC on two cores and
+  MPMC have no order check (counts per value only, and the multiset only)
+  ([the order check's words](#log-2026-12-10-order-check-words)). Four of the forms have speed rows on the Pico 2. Two
+  bip buffers, listed as supported before, now have results: ETL `bip_buffer_spsc_atomic` and DNedic lockfree
+  `spsc::BipartiteBuf`, with speed on the Pico 2 only so far (the other boards follow), and the one-core contract
+  check and GenMC on the host. A bip buffer's block call moves one contiguous region: at the end of the buffer it
+  moves fewer elements than asked and returns that count, and the rest comes with the next call.
 - <span id="log-2026-12-10-order-check-words"></span>**2026-12-10, Each two-interrupt count names the order check
   that ran.** The result files called the MPSC check and the one-core SPMC check "earlier", and the Pico 2's two-core
   SPMC count too, though no order check runs there; each count now names its check (MPSC: exact successor per
