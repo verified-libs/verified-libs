@@ -1,27 +1,44 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-12. The rows about held libraries' paths are on lab. New in
-# release-13, not listed (new paths are not): each library's configs/ (use.json and results/) and use-read.tsv,
-# and tools-v1.5's new files.
+# drops or changes, and why. Previous tree: release-13. The rows about held libraries' paths are on lab. New in
+# release-14, not listed (new paths are not): the four rolled libraries' 2026-12-10 two-interrupt records and result
+# files under their configs/, and tools-v1.6 to v1.7.2's new files.
 # path	dropped|changed	reason
-RELEASE	changed	the release's own file: tools tools-v1.5, the site line; the libraries at their tips, with their configs/
-RESULTS.md	changed	the two-interrupt table generated from the configurations' result files, one row per configuration; the account of the exact check's run says the table and the comparison page count it
-lab/tools/model/release.sh	changed	tools-v1.5: a library's configs/, use-read.tsv and unit.tsv ride after its ledger commit like page/
-lab/tools/model/test_release.sh	changed	tools-v1.5: cases of a branch whose tip is a page-like commit over its ledger commit
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/unit.tsv	changed	the unit lists Topology::MPSC with reserve/commit, a configuration of its own
-mcp-server/README.md	changed	compare_ring_buffers: one row per configuration, every cell its own result file, not tested or not applicable
-mcp-server/server.py	changed	the ring-buffer answers from the configurations' result files and declared use; no mode views or supported rows
-mcp-server/tests/test_parity.py	changed	the page's view without supported rows
-mcp-server/tests/test_server.py	changed	one case of the one-rule cells in place of the cases of the mode views
-mcp-server/vlquery.py	changed	the comparison page's cells as compare.js now decides them
-site/capability_pages.py	changed	what a library page says was measured, from the configurations' result files
-site/compare.js	changed	one row per configuration; every cell its result file, not tested or not applicable; the selectors only filter; the row's results in words in its more
-site/content/compare.html	changed	the filters and the reading folds for one row per configuration; the fold on version 1 removed
-site/content/kinds.md	changed	the ring buffers' count of configurations: 48
-site/content/method.md	changed	change-log entry log-2026-12-10-one-row-one-configuration
-site/data/mp-table.json	dropped	the hand-kept rows of the two-interrupt tables: the table is generated from the configurations' results
-site/gate/public-tree-changes.tsv	changed	this list, for release-13 against release-12
-site/gen_libdata.py	changed	libs.json from libs/*/rb/*/configs/*: each configuration's declared use and result files
-site/mp_table.py	changed	one table of the configurations' two-interrupt results
-site/stress_summaries.py	dropped	the reader of the stress tests' unit summaries for the page: the configurations' result files replace it
-site/test_compare_once.py	dropped	the checks of the old page's mode views and per-library texts
-site/test_mp_table.py	dropped	the test of the hand-kept two-interrupt tables
+RELEASE	changed	the release's own file: tools tools-v1.7.2, the site line; heapless, lockfree-dnedic, pxq-ringbuffer-cortex and riot rolled to tools-v1.7.2 with their 2026-12-10 two-interrupt records and results
+RESULTS.md	changed	generated: the tools column of the four rolled libraries' rows reads tools v1.7.2
+firmware/common/record_set.py	dropped	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the record-set guard taken out, the use files decide what a campaign runs
+firmware/common/test_record_set.sh	dropped	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the record-set guard's test, with it
+firmware/nrf5340-rb-stress/decode.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the documented-mode list out of record form 2's verdict (form 1 decodes as before)
+firmware/nrf5340-rb-stress/decode_xcore.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the documented-mode list out of record form 2's verdict (form 1 decodes as before)
+firmware/nrf5340-rb-stress/overnight.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; takes CONFIGS, the record-set guard's block out
+firmware/nrf5340-rb-stress/overnight_xcore.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the record-set guard's block out
+firmware/nrf5340-rb-stress/reference.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; documented_mode taken out
+firmware/nrf5340-rb-stress/run.sh	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
+firmware/nrf5340-rb-stress/run_xcore.sh	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
+firmware/nrf5340-rb-stress/xcore-diffs/overnight_xcore.sh.diff	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the two-core copy's diff follows overnight.sh
+firmware/rb-mp-stress/Makefile	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
+firmware/rb-mp-stress/campaign.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; tools-v1.6.1: one library's configurations at a time from one bundle (CONFIGS_BUNDLE)
+firmware/rb-mp-stress/decode.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; the documented-mode list out of record form 2's verdict (form 1 decodes as before)
+firmware/rb-mp-stress/main.c	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
+firmware/rb-mp-stress/run.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue
+lab/tools/model/host-side.txt	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; tools-v1.7.2: verify-build.sh rebuilds a CONFIGS campaign's two-interrupt record with the bundle it names
+lab/tools/model/test_write_configs.sh	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; a placed campaign becomes a result file
+lab/tools/model/write_configs.py	changed	tools-v1.6: stress campaigns of the configurations their use files declare (CONFIGS), their records placed under the configurations; makes the result files from the placed records
+lab/tools/verify-build.sh	changed	tools-v1.7: the two-interrupt test's control is the tools' own SPSC queue; tools-v1.7.2: a CONFIGS campaign's two-interrupt record rebuilt with the bundle it names
+libs/heapless/pools/heapless-pool/ledger.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+libs/heapless/rb/heapless/ledger.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+libs/lockfree-dnedic/rb/lockfree-dnedic/ledger.tsv	changed	the unit's ledger: lockfree-dnedic rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/ledger.tsv	changed	the unit's ledger: pxq-ringbuffer-cortex rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+libs/riot/pools/riot-memarray/ledger.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+libs/riot/rb/riot/ledger.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+libs/riot/timers/riot-ztimer/ledger.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+records/ledger/libs/heapless/pools/heapless-pool.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+records/ledger/libs/heapless/rb/heapless.tsv	changed	the unit's ledger: heapless rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+records/ledger/libs/lockfree-dnedic/rb/lockfree-dnedic.tsv	changed	the unit's ledger: lockfree-dnedic rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+records/ledger/libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex.tsv	changed	the unit's ledger: pxq-ringbuffer-cortex rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+records/ledger/libs/riot/pools/riot-memarray.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+records/ledger/libs/riot/rb/riot.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+records/ledger/libs/riot/timers/riot-ztimer.tsv	changed	the unit's ledger: riot rolled to tools-v1.7.2, its records' lines at tools-v1.7.2 added (append-only)
+site/content/method.md	changed	change-log entry log-2026-12-10-g474-exact
+site/content/results-pools.md	changed	generated: the tools column of RIOT memarray and heapless pool reads tools v1.7.2 (their libraries rolled)
+site/content/results-timers.md	changed	generated: the tools column of RIOT ztimer reads tools v1.7.2 (its library rolled)
+site/gate/public-tree-changes.tsv	changed	this list, for release-14 against release-13
