@@ -4,8 +4,9 @@
  * regions: WriteAcquire(n) returns a region of n free elements or nullptr, ReadAcquire() the readable linear region.
  *   push / pop      one element: WriteAcquire(1), write, WriteRelease(1); ReadAcquire(), read one, ReadRelease(1).
  *   push_n          WriteAcquire(n) (all of n, or nothing: the library's own contract for a write), copy, WriteRelease.
- *   pop_n           up to n from the readable region, and once more if the data continues at the start (a region
- *                   ends where the writer wrapped), which is what a user of the library does.
+ *   pop_n           one region: ReadAcquire(), copy up to n of it, ReadRelease. One library call pair, so where the
+ *                   readable region ends (where the writer wrapped) it moves fewer elements than asked, and returns that
+ *                   count; the rest comes with the next call.
  *   zero-copy       the library's own calls, the region used in place: dma_wr_acquire = WriteAcquire(max),
  *                   dma_wr_commit = WriteRelease, dma_rd_acquire = ReadAcquire (at most max), dma_rd_release =
  *                   ReadRelease. A write region is all of what is asked or nothing (WriteAcquire's contract).
@@ -45,17 +46,12 @@ BENCH_ALIGN static uint32_t lfb_push_n(uintptr_t p, uintptr_t n)
 }
 BENCH_ALIGN static uint32_t lfb_pop_n(uintptr_t p, uintptr_t n)
 {
-    uint8_t *d = reinterpret_cast<uint8_t *>(p);
-    size_t got = 0;
-    for (int part = 0; part < 2 && got < n; part++) {
-        auto r = lbb.ReadAcquire();
-        if (r.second == 0) break;
-        size_t k = r.second < n - got ? r.second : n - got;
-        memcpy(d + got, r.first, k);
-        lbb.ReadRelease(k);
-        got += k;
-    }
-    return static_cast<uint32_t>(got);
+    auto r = lbb.ReadAcquire();
+    if (r.second == 0) return 0u;
+    size_t k = r.second < n ? r.second : n;
+    memcpy(reinterpret_cast<uint8_t *>(p), r.first, k);
+    lbb.ReadRelease(k);
+    return static_cast<uint32_t>(k);
 }
 BENCH_ALIGN static uint32_t lfb_dma_wr_acquire(uintptr_t pp, uintptr_t max)
 {
