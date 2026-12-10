@@ -4,7 +4,8 @@
 # configuration (configs/<id>/records/<campaign>/, as place_records.sh puts them) become its result file with no other
 # step: a made-up tree of one configuration and two made-up ISR records (one run caught by the control, one not);
 # (3) a configuration declared before it is measured (tools-v1.8: use-read.tsv alone, with cores-2, zero-copy and boards
-# rows) gets its use file with those, and the library and "own" of its unit's other configuration.
+# rows) gets its use file with those, and the library and "own" of its unit's other configuration; (4) a variant;
+# (5) a note row (tools-v1.10).
 # Usage from a tools checkout; exit 0: as expected.
 set -uo pipefail
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); [ $# -ge 1 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
@@ -66,5 +67,15 @@ sys.exit(0 if ok else 1)' "$T/v/libs/y/rb/y/configs/q-small/use.json" "$T/v/libs
     echo "ok   a variant takes its base's declaring statements; what it reads itself replaces them"
 else
     echo "FAIL the variant's use file"; fails=$((fails + 1))
+fi
+# (5) a note read into use-read.tsv (tools-v1.10): written into the use file's notes as text and place; not inherited
+printf 'q, two cores (C++)\tnote\tmoves one region\tadapter.cpp:7\n' >> "$u/use-read.tsv"
+python3 -I "$H/write_configs.py" "$d" "$T/n" > /dev/null || { echo "FAIL write_configs with a note"; exit 1; }
+if python3 -I -c 'import json,sys; b=json.load(open(sys.argv[1])); v=json.load(open(sys.argv[2]))
+sys.exit(0 if b.get("notes") == [{"text": "moves one region", "where": "adapter.cpp:7"}] and "notes" not in v else 1)' \
+    "$T/n/libs/y/rb/y/configs/q-two-cores/use.json" "$T/n/libs/y/rb/y/configs/q-small/use.json"; then
+    echo "ok   a note from use-read.tsv: in the use file's notes, as text and place; a variant does not take it"
+else
+    echo "FAIL the note in the use file"; fails=$((fails + 1))
 fi
 echo "test_write_configs: $fails cases not as expected"; [ $fails = 0 ]
