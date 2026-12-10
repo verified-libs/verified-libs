@@ -10,6 +10,7 @@ control ("broken") is caught: in main -> ISR for single bytes, in both
 directions for blocks.
 """
 import json
+import os
 import re
 import sys
 
@@ -235,7 +236,35 @@ def sweep_coverage(cov_bits, cov_base, lst_file, map_file):
     return out
 
 
+def record_form():
+    """--record-form 1: the records as decoded before tools-v1.4.2 (every slot of the table, the whole libs_pinned, n/a
+    in zero-copy mode by the ZERO_COPY list), so that an old dump decodes to its stored record byte for byte. The default,
+    form 2 (the reviewer's ruling (b), 2026-12-09): a record names only the libraries its image holds, pins only theirs
+    (libpins.py), and a library is n/a in zero-copy mode only when it moved nothing."""
+    if "--record-form" in sys.argv:
+        i = sys.argv.index("--record-form")
+        f = int(sys.argv[i + 1])
+        del sys.argv[i:i + 2]
+        if f not in (1, 2):
+            sys.exit(f"--record-form {f}: 1 or 2")
+        return f
+    return 2
+
+
+def in_image(meta, n):
+    """The slots this run's image holds: run.sh's bundle (per_lib.bundle_libs), or the per-library images' slots, or
+    (one image of every library) all n of the table."""
+    pl = meta.get("per_lib") or {}
+    if pl.get("bundle_libs"):
+        return set(pl["bundle_libs"])
+    libs = (meta.get("images") or {}).get("libs")
+    if isinstance(libs, dict) and libs:
+        return {int(k) for k in libs}
+    return set(range(n))
+
+
 def main():
+    form = record_form()
     words_file, meta_file, out_file = sys.argv[1:4]
     images = None
     if sys.argv[4:5] == ["--images"]:
@@ -325,7 +354,10 @@ def main():
         elif lst_file and map_file:
             sw["functions"] = sweep_coverage(cov_bits, cov_base, lst_file, map_file)
     for lib in libs:
-        lib["n/a"] = version == 3 and lib["name"] not in ZERO_COPY
+        if form == 1:
+            lib["n/a"] = version == 3 and lib["name"] not in ZERO_COPY
+        else:   # the firmware returns before any transfer when the adapter has no zero-copy entry (main.c)
+            lib["n/a"] = version == 3 and all(lib[d]["transferred"] == 0 for d in DIRS[:ndirs])
     # PER_LIB=1 (run.sh): one library per reset; the ones that did not finish
     # in their time limit (hung, crashed or too slow) are named in the meta data
     meta = json.load(open(meta_file))
@@ -338,6 +370,13 @@ def main():
             lib["did_not_finish"] = True
         if i in not_run:
             lib["not_run"] = True
+    if form == 2:
+        keep = in_image(meta, len(libs))
+        libs[:] = [lib for i, lib in enumerate(libs) if i in keep]
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from libpins import pins_for
+        meta["libs_pinned"] = pins_for([lib["name"] for lib in libs], meta.get("libs_pinned") or [])
+        meta["record_form"] = 2
     params = {"main_seed": f"{main_seed:#010x}", "isr_seed": f"{isr_seed:#010x}",
               "timer_prescaler": prescaler, "isr_period_cycles": [4 * 40 << prescaler, 4 * 167 << prescaler],
               "cache_on": bool(cache_on), "code_in_sram": bool(code_in_sram),
@@ -421,9 +460,11 @@ def main():
                       f" not: {' '.join(f['not_interrupted'][:6])}{' ...' if len(f['not_interrupted']) > 6 else ''}")
     json.dump(record, open(out_file, "w"), indent=2)
     def counted(name):
-        if "broken" in name or name in UNSAFE_BY_OWN_DOCS or name in MUTANTS:
+        if "broken" in name or name in MUTANTS:
             return False
-        return name in MULTICORE_DOCUMENTED if smp else True
+        if form == 2:   # a campaign runs only the modes its configurations' use files declare (tools-v1.6)
+            return True
+        return name not in UNSAFE_BY_OWN_DOCS and (name in MULTICORE_DOCUMENTED if smp else True)
     real_ok = all(lib[d]["errors"] == 0 for lib in libs if counted(lib["name"]) for d in DIRS)
     hung = [lib["name"] for lib in libs if lib.get("did_not_finish") and counted(lib["name"])]
     for n in hung:

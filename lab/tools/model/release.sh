@@ -4,8 +4,9 @@
 #     its ARCHIVE-OWNS; each LIB_BRANCH (default: every lib/* branch PUSHABLE names) at its last passed check: the newest
 #     first-parent commit whose message says "rebuilds identical at" its own parent, i.e. a ledger commit of roll.sh; a
 #     branch without one is left out and said so; the branch's tip instead when every first-parent commit after that
-#     ledger commit changes only page fragments (libs/<lib>/<kind>/<unit>/page/, never a build input; the reviewer,
-#     2026-12-08): its ledger lines still name the ledger commit, so every record's ground is the same;
+#     ledger commit changes only page fragments or configuration directories (libs/<lib>/<kind>/<unit>/page/,
+#     .../configs/, .../use-read.tsv and .../unit.tsv: never a build input; the reviewer, 2026-12-08 and 2026-12-09): its ledger lines
+#     still name the ledger commit, so every record's ground is the same;
 #   - a branch PUSHABLE (lab/model/pushable.txt) does not name is refused (exit 3): held material is never released;
 #   - when the newest tag moves lines to a library (lab/tools/model/moves/<tag>.txt), the release waits (exit 4) until
 #     that library has rolled to the tag; join.py's identical duplicates of a move under way are printed;
@@ -54,11 +55,12 @@ done
 ledgercommit() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | while IFS=$'\t' read -r hp s; do
     set -- $hp; case $s in *": ledger: each record rebuilds identical at "*)
         [ "$(cut -c1-12 <<<"${s#*identical at }")" = "${2:0:12}" ] && { echo "$1"; break; } ;; esac; done; }
-# the commit released: the ledger commit, or the tip when every first-parent commit after it changes page fragments only
+# the commit released: the ledger commit, or the tip when every first-parent commit after it changes page fragments or
+# configuration directories only (configs/<id>/use.json and results/, written from records; use-read.tsv)
 # (each against its first parent; a merge counts by its first parent too, so a tools merge is never page-only)
 releasable() { local l c f; l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
     for c in $(g rev-list --first-parent "$l..refs/heads/$1"); do
-        f=$(g diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -cvE '^libs/[^/]+/[^/]+/[^/]+/page/')
+        f=$(g diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -cvE '^libs/[^/]+/[^/]+/[^/]+/(page/|configs/|use-read\.tsv$|unit\.tsv$)')
         [ "$f" = 0 ] || { echo "$l"; return 0; }
     done
     g rev-parse "refs/heads/$1"; }

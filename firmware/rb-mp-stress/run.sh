@@ -119,7 +119,10 @@ NWORDS=$((12 + NL * NSLOT))
 COV=0; [[ " $BFLAGS " == *" -DCOVERAGE=1 "* ]] && COV=1
 # Build key as in ../nrf5340-rb-stress/run.sh: the same image is reused,
 # not rebuilt (REBUILD=1 forces a build).
-MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=$WITH_EXTRA EXTRA='$SMPF $BFLAGS'"
+# MP_CONTROL (Makefile; tools-v1.7): the control is the tools' own SPSC queue; "earlier" only to rebuild older records
+MP_CONTROL=${MP_CONTROL:-tools}
+case $MP_CONTROL in tools|earlier) ;; *) echo "MP_CONTROL must be tools or earlier" >&2; exit 3 ;; esac
+MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=$WITH_EXTRA EXTRA='$SMPF $BFLAGS' MP_CONTROL=$MP_CONTROL"
 [ "$OWN" = 1 ] && MAKEARGS="$MAKEARGS OWN=1"
 ONLY=${ONLY:-}
 if [ -n "$ONLY" ]; then
@@ -156,6 +159,8 @@ if [ "$PER_LIB" = 1 ]; then
         per_lib) OUTF=build/bundle.json; blibs="0-$((NIDX - 1))"
                  # OWN=1: the bundle holds the libraries of LIBS only (its own records; nothing else changes)
                  [ "$OWN" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
+                 # BUNDLE_LIBS (tools-v1.6: CONFIGS): the bundle holds those, with or without OWN
+                 [ -n "${BUNDLE_LIBS:-}" ] && blibs=$BUNDLE_LIBS
                  MAKECMD="python3 -I ../common/bundle.py --libs $blibs --index-base 64 $SEL_OPT -- $MAKEARGS" ;;
         combined)
                  case " $BFLAGS " in "  "|" -DCOVERAGE=1 "|" -DSEQ_CHECK=1 "|" -DCOVERAGE=1 -DSEQ_CHECK=1 ") ok=1 ;; *) ok=0 ;; esac
@@ -300,11 +305,11 @@ jq -n --arg time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
       --arg probe_rs "$(probe-rs --version | head -1)" \
       --arg build_flags "$BFLAGS" --arg run_params "$RUN_PARAMS" --arg code "$CODE" --arg opt "$OPT" --argjson lto "$LTO" --arg compiler "$COMPILER" \
       --arg board "$BOARD_DESC" --arg core "$CORE" --argjson with_extra "$WITH_EXTRA" --arg only "$ONLY" \
-      --arg libs "$libs" --argjson toolchain "$toolchain" --arg img "$IMG" \
+      --arg libs "$libs" --argjson toolchain "$toolchain" --arg img "$IMG" --arg mp_control "$MP_CONTROL" \
       '{time: $time, host: "lib-lab1", board: $board, core: $core, build_flags: $build_flags,
         params_at_runtime: true, run_params: $run_params,
         code_location: $code, opt: $opt, lto: ($lto == 1), compiler_libs: $compiler, fw_sha256: $fw_sha256, source_commit: $source_commit, probe_rs: $probe_rs, with_extra: ($with_extra == 1), only_lib: (if $only == "" then null else ($only | tonumber) end), per_lib: $per_lib, images: $images,
-        toolchain_image: $img, toolchain: $toolchain,
+        toolchain_image: $img, toolchain: $toolchain, mp_control: $mp_control,
         libs_pinned: ($libs | split("\n"))}' > build/meta.json
 
 [ $COV = 1 ] && XSUF="$XSUF-cov-aim${COV_AIM:-0}w${COV_WINDOW:-0}"; [ "${COV_OFF:-0}" = 1 ] && XSUF="$XSUF-norec"

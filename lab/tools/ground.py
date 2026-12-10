@@ -87,17 +87,34 @@ def check(tree, recs):
             w = l.rstrip('\n').split('\t')
             if len(w) >= 6 and not l.startswith('#'):
                 led[w[0]] = (w, lib)
-    proof, covered = {}, set()
-    if tag:
-        p = os.path.join(tree, 'lab', 'tools', 'model', 'proofs', f'{tag}.tsv')
+    # a proof speaks only for the series it rebuilt (records/<series>/...; tools-v1.4's proof: the stress records alone):
+    # a record of another series is judged as for tools without a proof file (2026-12-09). A version that changes no
+    # build input of a proved series carries that proof forward by a line of proofs/<tag>-carried.tsv (series, the
+    # tag whose proof it carries, why no build input changed; tools-v1.4.2, the reviewer, 2026-12-09); never by default,
+    # so a series whose build changed since its proof is never grounded on it
+    proof, covered = {}, {}   # record -> (result, the proof's tag); series -> the proof's tag
+    pdir = os.path.join(tree, 'lab', 'tools', 'model', 'proofs')
+
+    def load(t, want=None, seen=()):
+        if t in seen:
+            sys.exit(f'ground.py: proofs/{t}-carried.tsv carries in a circle')
+        p = os.path.join(pdir, f'{t}.tsv')
         if os.path.isfile(p):
             for l in open(p):
                 w = l.rstrip('\n').split('\t')
-                if len(w) >= 2 and not l.startswith('#'):
-                    proof[w[0]] = w[1]
-            # a proof speaks only for the series it rebuilt (records/<series>/...; tools-v1.4's proof: the stress
-            # records alone): a record of another series is judged as for tools without a proof file (2026-12-09)
-            covered = {k.split('/')[1] for k in proof if k.startswith('records/') and k.count('/') >= 2}
+                if len(w) >= 2 and not l.startswith('#') and w[0].startswith('records/') and w[0].count('/') >= 2:
+                    x = w[0].split('/')[1]
+                    if (want is None or x in want) and covered.get(x, t) == t:
+                        proof[w[0]] = (w[1], t)
+                        covered[x] = t
+        c = os.path.join(pdir, f'{t}-carried.tsv')
+        if os.path.isfile(c):
+            for l in open(c):
+                w = l.rstrip('\n').split('\t')
+                if len(w) >= 3 and not l.startswith('#') and w[0] not in covered and (want is None or w[0] in want):
+                    load(w[1], {w[0]}, seen + (t,))
+    if tag:
+        load(tag)
     rel_lib = {}
     rp = os.path.join(tree, 'RELEASE')
     if os.path.isfile(rp):
@@ -127,16 +144,17 @@ def check(tree, recs):
             print(f'ground\t{r}\tledger: MATCH at {line[3]} ({line[4]}); this tree\'s tools are {tag}, which the library has '
                   f'not taken: the record\'s own check, at the library\'s commit: git -C {repo} worktree add -b vl-lib-{lib} '
                   f'{wt} {c} && bash {wt}/lab/tools/model/check-lib.sh {repo} vl-lib-{lib}')
-        elif proof.get(key) == 'MATCH':
-            more = ''
+        elif proof.get(key, ('',))[0] == 'MATCH':
+            ptag = proof[key][1]
+            more = '' if ptag == tag else f'; carried to {tag} (proofs/{tag}-carried.tsv: no build input of the series changed)'
             if line and line[4] != tag:
                 c = rel_lib.get(lib)
-                more = (f'; the library stands on {line[4]}: lib {lib} at {c[0]} rebuilds it exactly' if c
-                        else f'; the library stands on {line[4]}: its branch at {line[3]} rebuilds it exactly')
-            print(f'ground\t{r}\tproof of {tag}: MATCH for this record{more}')
+                more += (f'; the library stands on {line[4]}: lib {lib} at {c[0]} rebuilds it exactly' if c
+                         else f'; the library stands on {line[4]}: its branch at {line[3]} rebuilds it exactly')
+            print(f'ground\t{r}\tproof of {ptag}: MATCH for this record{more}')
         else:
             why = ('no ledger line' if not line else f'its ledger line is {line[5]} on {line[4]}') + \
-                  f', and the proof of {tag or "this tree s tools (none named)"} has no MATCH for it'
+                  f', and the proof of {tag or "this tree s tools (none named)"} (or one it carries) has no MATCH for it'
             print(f'none\t{r}\t{why}: this tree is not known to rebuild it' +
                   (f'; check it at its library\'s commit (ledger: {line[3]})' if line else ''))
 

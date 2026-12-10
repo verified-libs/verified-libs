@@ -26,7 +26,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-from decode import MULTICORE_DOCUMENTED, MUTANTS, UNSAFE_BY_OWN_DOCS   # noqa: E402
+from decode import MUTANTS   # noqa: E402
 from summarize import CONTROL, DIRS, analyse, control_caught, join_parts   # noqa: E402
 
 MODE_RE = re.compile(r"-rb-stress-(.+)-\d{8}T\d{6}Z\.json$")
@@ -35,13 +35,6 @@ MODE_RE = re.compile(r"-rb-stress-(.+)-\d{8}T\d{6}Z\.json$")
 def hold():
     f = os.path.join(ROOT, "site/data/hold.txt")
     return {l.strip() for l in open(f) if l.strip() and not l.startswith("#")} if os.path.exists(f) else set()
-
-
-def counted(name, smp):
-    """As decode.py: whether errors of this library make a run not error-free."""
-    if name in UNSAFE_BY_OWN_DOCS:
-        return False
-    return name in MULTICORE_DOCUMENTED if smp else True
 
 
 def make(dirs, out):
@@ -72,10 +65,6 @@ def make(dirs, out):
                     continue
                 e = sum(lib[x]["errors"] for x in DIRS)
                 a = m["libs"].setdefault(n, {"runs": 0, "runs_with_errors": 0, "errors": 0, "did_not_finish": 0})
-                # 2026-12-09 (the reviewer): a library outside its documented mode in this mode (two-core modes: a
-                # library not made for two cores; decode.py, counted()) is reported, never counted: said per library
-                if not counted(n, rec.get("smp", False)):
-                    a["documented_mode"] = False
                 a["runs"] += 1
                 a["errors"] += e
                 a["runs_with_errors"] += e > 0
@@ -138,7 +127,7 @@ def compare(ref_file, rec_file):
         ours = f"ours: errors in {a['runs_with_errors']} of {a['runs']} runs"
         if a["did_not_finish"]:
             ours += f", did not finish in {a['did_not_finish']}"
-        tag = "" if counted(n, smp) else " (not claimed safe in this mode)"
+        tag = ""   # every mode a campaign runs is declared by the configuration's use file (tools-v1.6)
         if (e and not a["runs_with_errors"]) or (dnf and not a["did_not_finish"]):
             new += 1
             what = f"{e} errors" if e else ""
