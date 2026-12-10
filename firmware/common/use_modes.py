@@ -7,8 +7,8 @@ TEST isr (../nrf5340-rb-stress, overnight.sh): every configuration must declare 
   LIBS (their slots), BUNDLE_LIBS (those and the control), LIBS_BUNDLE=1, PER_LIB=1, OWN=1 / NORDIC=1 where a slot needs
   that firmware, ISR_ZERO_COPY (1 when every one declares zero-copy, 0 when none; a mix is refused), ISR_ONE_CORE and
   ISR_TWO_CORES (the cores they declare; a mix is refused), and CONFIG_DIRS (their directories, for the records).
-TEST mp (../rb-mp-stress, campaign.sh): every configuration must declare interrupt use; prints LIBS, BUNDLE_LIBS (and the
-  control), OWN=1 where needed, MP_MODES (mpsc/spmc: the modes they declare; a configuration that would run in a mode it does not declare
+TEST mp (../rb-mp-stress, campaign.sh): every configuration must declare interrupt use; prints LIBS and BUNDLE_LIBS (each
+  with the control), OWN=1 where needed, MP_MODES (mpsc/spmc: the modes they declare; a configuration that would run in a mode it does not declare
   is refused),
   MP_LAYOUT (one or oc: the OneCoreLock layout for configurations declared for two cores only), and CONFIG_DIRS.
   CONFIGS_BUNDLE (environment, mp only): more configurations in the bundle, for campaigns of one library's configurations
@@ -121,7 +121,8 @@ def mp(tree, ids, bundle_ids=None):
             die(f"{i}: would run in {', '.join(sorted((has & modes) - decl)).upper()}, which it does not declare: one campaign each")
     if len(layout) > 1:
         die("a two-core-only configuration (the OneCoreLock layout) with one-core ones: one campaign each")
-    return {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
+    # the control runs in every run (a run counts only when it is caught), so it is in LIBS as well as the bundle
+    return {"LIBS": ",".join(map(str, sorted(slots | {MP_CONTROL}))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
             "OWN": int(any(s >= 9 for s in slots)), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 
