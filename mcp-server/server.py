@@ -93,7 +93,7 @@ INSTRUCTIONS = (
 REQUIRE = {   # tool word -> the page's filter
     "zero_stress_errors": ("clean", "0 errors in the stress tests on every board tested"),
     "permissive_license": ("permissive", "MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0 or CC0-1.0 (one choice of a dual licence is enough)"),
-    "block_api": ("block", "has a call that moves a block of bytes"),
+    "block_api": ("block", "a call that moves a block of bytes, measured on the board"),
     "zero_copy_api": ("zc", "has a zero-copy API (what a DMA needs)"),
     "genmc_pass": ("genmc", "passes model checking with GenMC under the C11 memory model (C and C++ libraries built on atomics only)"),
     "contract_pass": ("contract", "passes the one-core contract check"),
@@ -189,7 +189,8 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                                                 "mode and show that mode's speeds (timed without contention)."},
                     "cores": {"type": "string", "enum": list(CORES), "default": "any",
                               "description": "'two' keeps only configurations documented for two cores running at the same "
-                                             "time. 'one' hides nothing: every library here is used on one core."},
+                                             "time, on a board with two cores (the nRF5340, the Pico 2); on a one-core board it keeps "
+                                             "none. 'one' hides nothing: every library here is used on one core."},
                     "language": {"type": "string", "enum": ["any"] + q.LANGS, "default": "any"},
                     "require": {"type": "array", "uniqueItems": True, "items": {"type": "string", "enum": list(REQUIRE)},
                                 "description": "Hard requirements; a configuration that fails one is left out. "
@@ -464,11 +465,13 @@ def _use(lib):
                       if v}}
 
 
-def _cells(D, lib, board):
+def _cells(D, lib, board, topo=""):
+    """the row's cells; with a mode chosen (topo), the stress cells give that mode only, as the page does"""
+    shown = lambda m: not topo or topo == m   # noqa: E731
     return {"isr_stress_this_board": _cell(D, lib, "isr", board, "SPSC", 1),
-            "two_interrupts_this_board": {m: _cell(D, lib, "two-irq", board, m, 1) for m in q.TWO_IRQ},
-            "two_cores_pico2": dict({"SPSC": _cell(D, lib, "isr", q.TWO_CORES_BOARD, "SPSC", 2)},
-                                    **{m: _cell(D, lib, "two-irq", q.TWO_CORES_BOARD, m, 2) for m in q.TWO_IRQ}),
+            "two_interrupts_this_board": {m: _cell(D, lib, "two-irq", board, m, 1) for m in q.TWO_IRQ if shown(m)},
+            "two_cores_pico2": {m: _cell(D, lib, t, q.TWO_CORES_BOARD, m, 2)
+                                for t, m in [("isr", "SPSC")] + [("two-irq", m) for m in q.TWO_IRQ] if shown(m)},
             "genmc": {m: _cell(D, lib, "genmc", None, m, 1) for m in q.TOPOS if q.declares_mode(lib, m)} or "not applicable",
             "one_core_contract": _cell(D, lib, "contract", None, None, 1)}
 
@@ -486,7 +489,7 @@ def _row(D, st, r):
     o["cycles"] = _cycles(r["s"])
     o["code_bytes"] = {k: r["z"][k] for k in ("flash", "ram", "heap") if k in r["z"]} if r["z"] else None
     o["declared_use"] = _use(lib)
-    o.update(_cells(D, lib, st["board"]))
+    o.update(_cells(D, lib, st["board"], st["topo"]))
     more = _more(lib)
     if more:
         o["from_the_tests"] = more

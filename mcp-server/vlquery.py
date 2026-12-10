@@ -439,6 +439,16 @@ def on_board(lib, st):
     return any(b["id"] == st["board"] for b in lib["use"].get("boards") or [])
 
 
+def board_cores(D, st):
+    """compare.js boardCores: how many cores the chosen board has (the boards data; 1 where it does not say)"""
+    return next((b.get("cores") or 1 for b in D["boards"] if b["id"] == st["board"]), 1)
+
+
+def mode_shown(st, m):
+    """compare.js modeShown: with a mode chosen, the stress cells show that mode only"""
+    return not st["topo"] or st["topo"] == m
+
+
 def speed_of(lib, st):
     return result(lib, "speed", st["board"], None, 1)
 
@@ -457,13 +467,15 @@ def _pass(lib, test):
     return any((result(lib, test, None, m, c) or {}).get("verdict") == "pass" for m in TOPOS + [None] for c in (1, 2))
 
 
-def keep(lib, st):
+def keep(D, lib, st):
     f = st["f"]
     if not on_board(lib, st):
         return False
     if st["topo"] and not declares_mode(lib, st["topo"]):
         return False
     if st["cores"] and not declares_cores(lib, st["cores"]):
+        return False
+    if st["cores"] and board_cores(D, st) < int(st["cores"]):
         return False
     if f.get("permissive") and not any(PERMISSIVE.match(x) for x in lib["license"].split(" OR ")):
         return False
@@ -476,7 +488,7 @@ def keep(lib, st):
         return False
     if f.get("block") and not s.get("block"):
         return False
-    if f.get("zc") and not (lib["use"].get("zero_copy") and s.get("dma_w")):
+    if f.get("zc") and not lib["use"].get("zero_copy"):
         return False
     if f.get("genmc") and not _pass(lib, "genmc"):
         return False
@@ -488,7 +500,7 @@ def keep(lib, st):
 def fastest(D, st):
     best = {}
     for lib in D["libs"]:
-        if not keep(lib, st):
+        if not keep(D, lib, st):
             continue
         s = speed_of(lib, st)
         for m in METRIC_IDS:
@@ -501,7 +513,7 @@ def fastest(D, st):
 def rows(D, st):
     best, wsum, out = fastest(D, st), sum(st["w"][m] for m in METRIC_IDS), []
     for lib in D["libs"]:
-        if not keep(lib, st):
+        if not keep(D, lib, st):
             continue
         s = speed_of(lib, st) or {}
         r = {"lib": lib, "s": s, "state": state_of(lib), "score": None, "missing": []}
@@ -592,9 +604,9 @@ def page_cells(D, st, r):
     cells.append(c)
     b = st["board"]
     cells.append(stress_cell(lib, [("isr", b, "SPSC", 1, None)]))
-    cells.append(stress_cell(lib, [("two-irq", b, m, 1, m) for m in TWO_IRQ]))
-    cells.append(stress_cell(lib, [("isr", TWO_CORES_BOARD, "SPSC", 2, "SPSC")] +
-                             [("two-irq", TWO_CORES_BOARD, m, 2, m) for m in TWO_IRQ]))
+    cells.append(stress_cell(lib, [("two-irq", b, m, 1, m) for m in TWO_IRQ if mode_shown(st, m)]))
+    cells.append(stress_cell(lib, [x for x in [("isr", TWO_CORES_BOARD, "SPSC", 2, "SPSC")] +
+                                   [("two-irq", TWO_CORES_BOARD, m, 2, m) for m in TWO_IRQ] if mode_shown(st, x[2])]))
     cells.append(verdict_cell(lib, "genmc"))
     cells.append(verdict_cell(lib, "contract"))
     return cells
@@ -607,9 +619,11 @@ def header(st):
 
 def count_text(D, st, n):
     """The line under the table (compare.js countText): how many are shown, how many the default filter hides and why."""
+    if st["cores"] and board_cores(D, st) < int(st["cores"]):
+        return "This board has one core."
     hidden = 0
     if st["f"].get("nosingle"):
-        hidden = sum(1 for lib in D["libs"] if keep(lib, dict(st, f=dict(st["f"], nosingle=False)))) - n
+        hidden = sum(1 for lib in D["libs"] if keep(D, lib, dict(st, f=dict(st["f"], nosingle=False)))) - n
     return (f"{n} of {len(D['libs'])} configurations shown" +
             (f"; {hidden} hidden: no interrupt use documented (clear the box to show them)" if hidden else ""))
 

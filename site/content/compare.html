@@ -23,7 +23,7 @@ and the contract check found. There is no ranking unless you set weights. All nu
 <label><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
 <label><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
 <label><input type="checkbox" id="f-permissive"> permissive license (MIT, BSD, Apache-2.0, CC0)</label>
-<label><input type="checkbox" id="f-block"> has a block API</label>
+<label><input type="checkbox" id="f-block"> block API measured</label>
 <label><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
 <label><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
 <label><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
@@ -58,8 +58,9 @@ line.</li>
 </details>
 <details id="producers-consumers-and-cores"><summary><strong>Producers, consumers and cores</strong></summary>
 <ul>
-<li>"Producers and consumers" and "Cores" keep the configurations whose documentation declares that use; they change
-no number.</li>
+<li>"Producers and consumers" and "Cores" keep the configurations whose documentation declares that use; two cores
+only on a board that has two (the nRF5340, the Pico 2). With a mode chosen, the stress cells show that mode only.
+They change no number.</li>
 <li>Every speed is one caller at a time: for a configuration with several producers or consumers, the cost of its
 protection without contention, not throughput. Zero-copy calls are timed only where the configuration has them.</li>
 <li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC) or the

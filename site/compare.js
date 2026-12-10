@@ -188,19 +188,23 @@
 
   // --- rows -------------------------------------------------------------------------------------------------------
   function onBoard(l) { return (l.use.boards || []).some(function (b) { return b.id === st.board; }); }
+  function boardCores() { return (D.boards.filter(function (b) { return b.id === st.board; })[0] || {}).cores || 1; }
+  // with a mode chosen, the stress cells show that mode only
+  function modeShown(m) { return !st.topo || st.topo === m; }
   function speedOf(l) { return result(l, "speed", st.board, null, 1); }
   function sizeOf(l) { return result(l, "size", st.board, null, 1); }
   function keep(l) {
     if (!onBoard(l)) return false;
     if (st.topo && !declaresMode(l, st.topo)) return false;
     if (st.cores && !declaresCores(l, st.cores)) return false;
+    if (st.cores && boardCores() < Number(st.cores)) return false;   // a two-core use only on a board with two cores
     if (st.f.permissive && !l.license.split(" OR ").some(function (x) { return PERMISSIVE.test(x); })) return false;   // a dual licence counts if one choice is permissive
     if (st.f.nosingle && !interrupts(l)) return false;
     if (st.lang && l.lang !== st.lang) return false;
     var s = speedOf(l) || {};
     if (st.f.clean && stateOf(l) !== "clean") return false;
     if (st.f.block && !s.block) return false;
-    if (st.f.zc && !(l.use.zero_copy && s.dma_w)) return false;
+    if (st.f.zc && !l.use.zero_copy) return false;
     if (st.f.genmc && !passes(l, "genmc")) return false;
     if (st.f.contract && !passes(l, "contract")) return false;
     return true;
@@ -312,10 +316,11 @@
       tr.appendChild(zc);
       var c1 = stressCell(l, [{ test: "isr", board: st.board, mode: "SPSC", cores: 1 }]);
       c1.classList.add("r"); tr.appendChild(c1);
-      var c2 = stressCell(l, TWO_IRQ.map(function (m) { return { test: "two-irq", board: st.board, mode: m, cores: 1, label: m }; }));
+      var c2 = stressCell(l, TWO_IRQ.filter(modeShown).map(function (m) { return { test: "two-irq", board: st.board, mode: m, cores: 1, label: m }; }));
       c2.classList.add("r"); tr.appendChild(c2);
       var c3 = stressCell(l, [{ test: "isr", board: TWO_CORES_BOARD, mode: "SPSC", cores: 2, label: "SPSC" }].concat(
-        TWO_IRQ.map(function (m) { return { test: "two-irq", board: TWO_CORES_BOARD, mode: m, cores: 2, label: m }; })));
+        TWO_IRQ.map(function (m) { return { test: "two-irq", board: TWO_CORES_BOARD, mode: m, cores: 2, label: m }; }))
+        .filter(function (x) { return modeShown(x.mode); }));
       c3.classList.add("tc"); tr.appendChild(c3);
       tr.appendChild(verdictCell(l, "genmc"));
       tr.appendChild(verdictCell(l, "contract"));
@@ -344,6 +349,7 @@
       hidden = D.libs.filter(keep).length - n;
       st.f.nosingle = true;
     }
+    if (st.cores && boardCores() < Number(st.cores)) return "This board has one core.";
     return n + " of " + D.libs.length + " configurations shown" +
       (hidden ? "; " + hidden + " hidden: no interrupt use documented (clear the box to show them)" : "");
   }

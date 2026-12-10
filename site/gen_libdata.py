@@ -26,6 +26,9 @@ import tools_version   # noqa: E402
 from embargo_strip import strip_embargo   # noqa: E402
 
 BOARD_ORDER = ["nrf5340dk", "nucleo-g0b1re", "nucleo-g474re", "nucleo-h723zg", "sam-d20-xpro", "pico2"]
+# the boards with two cores a configuration can use (the nRF5340's application and network cores, the RP2350's two
+# Cortex-M33); every other board has one: the page shows a two-core use on a board only where it has two
+BOARD_CORES = {"nrf5340dk": 2, "pico2": 2}
 
 # lab board name -> firmware board (the prefix of the record file names)
 FW = {"nrf5340dk": "nrf5340", "nucleo-g0b1re": "stm32g0b1", "nucleo-g474re": "stm32g474",
@@ -259,6 +262,8 @@ def configs(root):
         use = json.load(open(u, encoding="utf-8"))
         if use.get("schema") != "vl-use/1":
             sys.exit(f"{u}: not a vl-use/1 file")
+        if not use.get("boards"):
+            sys.exit(f"{u}: no boards: the configuration would show on none")
         res = {}
         for f in sorted(glob.glob(os.path.join(d, "results", "*.json"))):
             raw = json.load(open(f, encoding="utf-8"))
@@ -291,7 +296,7 @@ def main():
     for b in BOARD_ORDER:
         if b in two:
             info = two[b][1]
-            boards.append({"id": b, "name": info.pop("board_name"), "core": info.pop("core"), "clock_mhz": info["clock_mhz"],
+            boards.append({"id": b, "name": info.pop("board_name"), "core": info.pop("core"), "cores": BOARD_CORES.get(b, 1), "clock_mhz": info["clock_mhz"],
                            "bench2": info})
     cs = configs(ROOT)
     by_lib, unit_lib = {}, {}
@@ -332,7 +337,7 @@ def main():
                "library": unit_lib.get(os.path.dirname(os.path.dirname(d)), use["library"]), "lang": use["lang"],
                "license": m["license"], "license_note": m.get("license_note"), "version": m.get("version"),
                "commit": commit[:15] if commit.startswith("sha256:") else commit[:8], "url": url,
-               "own": bool(use.get("own")), "tools": tools_version.tools_of(rel, lmap, "rb", n),
+               "own": bool(use.get("own")), "tools": tools_version.tools_of(rel, lmap, "rb", n) if res else None,
                "use": normal_use(use),
                "notes": [notes[k] for k in use.get("notes", m.get("notes", []))], "findings": list(use.get("findings", [])),
                "results": res}
