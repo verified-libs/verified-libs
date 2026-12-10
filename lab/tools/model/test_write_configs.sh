@@ -12,9 +12,10 @@ T=$(mktemp -d "${TMPDIR:-/tmp}/vl-configs.XXXXXX"); trap 'rm -rf "${T:?}"' EXIT
 tree=$1; shift; fails=0
 python3 -I "$H/write_configs.py" "$tree" "$T/a" "$@" > "$T/a.txt" || { echo "FAIL first run"; exit 1; }
 python3 -I "$H/write_configs.py" "$tree" "$T/b" "$@" > "$T/b.txt" || { echo "FAIL second run"; exit 1; }
-n=$(find "$T/a" -name use.json -path '*/configs/*' | wc -l)
+# the configurations it found (written, or read where the tree holds their use files already, as a release tree does)
+n=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["configurations"])' "$T/a.txt")
 if diff -r "$T/a" "$T/b" > /dev/null && cmp -s "$T/a.txt" "$T/b.txt" && [ "$n" -gt 0 ]; then
-    echo "ok   the same bytes twice, $n use files, $(find "$T/a" -path '*/results/*' | wc -l) results"
+    echo "ok   the same bytes twice, $n configurations, $(find "$T/a" -path '*/results/*' | wc -l) results"
 else
     echo "FAIL two runs differ, or no configuration written ($n)"; fails=$((fails + 1))
 fi
@@ -53,5 +54,17 @@ sys.exit(0 if ok else 1)' "$T/p/libs/y/rb/y/configs/q-two-cores/use.json"; then
     echo "ok   a configuration declared before it is measured: cores, zero-copy and boards as read, library and own of its unit"
 else
     echo "FAIL the declared configuration's use file"; fails=$((fails + 1))
+fi
+# (4) a variant (use-read "base"): its base's declaring statements, its own interrupts-not replacing the base's interrupts
+printf 'q, small (C++)\tbase\tq, two cores (C++)\t-\nq, small (C++)\tinterrupts-not\tspins\tR:9\nq, small (C++)\tboards\tpico2,nrf5340dk\tsome\n' >> "$u/use-read.tsv"
+sed -i 's/q, two cores (C++)\tshown/q, two cores (C++);q, small (C++)\tshown/' "$u/unit.tsv"
+python3 -I "$H/write_configs.py" "$d" "$T/v" > /dev/null || { echo "FAIL write_configs with a variant"; exit 1; }
+if python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2]))
+ok = all(v[k] == b[k] for k in ("concurrent_contexts", "modes", "cores", "zero_copy")) and v["interrupts"] is None \
+     and v["interrupts_not"]["quote"] == "spins" and b["interrupts"] is not None
+sys.exit(0 if ok else 1)' "$T/v/libs/y/rb/y/configs/q-small/use.json" "$T/v/libs/y/rb/y/configs/q-two-cores/use.json"; then
+    echo "ok   a variant takes its base's declaring statements; what it reads itself replaces them"
+else
+    echo "FAIL the variant's use file"; fails=$((fails + 1))
 fi
 echo "test_write_configs: $fails cases not as expected"; [ $fails = 0 ]

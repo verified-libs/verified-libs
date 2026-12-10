@@ -13,7 +13,10 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
              cores-2 (when either is read, the cores are those read, in place of the defaults), zero-copy, and
              boards (the quoted-words column holds the board ids where it can run, comma-separated, the file:line
              column why not on the others); a configuration with its boards read and no page fragment entry of its own
-             takes its library and "own" from the unit's other configurations
+             takes its library and "own" from the unit's other configurations; base (the quoted-words column names
+             another configuration of the unit): a define or type variant takes that configuration's declaring
+             statements (concurrent use, interrupts, modes, cores, zero-copy, mutex), and each of those the variant
+             reads itself replaces the base's (the reviewer's ruling, 2026-12-10)
   results/<test>-<board|host>-<mode|none>-<cores>c-<date>.json   one per measured result inside the declared use:
              speed    records/bench-v2/<board>/ (the page's numbers: placement 0, first pass; range over all)
              size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library)
@@ -211,6 +214,35 @@ def use_files(tree, U):
             if meta.get(k):
                 use[k] = [n["id"] if isinstance(n, dict) else n for n in meta[k]]
         out[c] = (use, False)
+    # tools-v1.8: a variant takes its base's declaring statements; what it reads itself replaces them, key by key
+    own_keys = {"interrupts": ("interrupts", "interrupts_not"), "interrupts-not": ("interrupts", "interrupts_not"),
+                "mutex": ("mutex",), "zero-copy": ("zero_copy",), "cores-1": ("cores",), "cores-2": ("cores",),
+                "modes-MPSC": ("modes",), "modes-SPMC": ("modes",), "modes-MPMC": ("modes",)}
+    for c, (lib, ud) in sorted(U.items()):
+        rd = reads.get(c) or {}
+        if "base" not in rd:
+            continue
+        b = rd["base"]["quote"]
+        if out[c][1] or b not in out or U[b][1] != ud or "base" in (reads.get(b) or {}) or rd.get("concurrent_contexts"):
+            sys.exit(f"write_configs: {c}: base {b!r} must be another configuration of its unit, not a variant itself, "
+                     "and the variant reads no concurrent use of its own")
+        use, base = out[c][0], out[b][0]
+        mine = {k for f in rd for k in own_keys.get(f, ())}
+        for k in ("concurrent_contexts", "interrupts", "interrupts_not", "mutex", "modes", "cores", "zero_copy"):
+            if k not in mine and k in base:
+                use[k] = json.loads(json.dumps(base[k]))
+        if rd.get("interrupts-not"):
+            use["interrupts"], use["interrupts_not"] = None, rd["interrupts-not"]
+        elif rd.get("interrupts"):
+            use["interrupts"] = rd["interrupts"]
+            use.pop("interrupts_not", None)
+        if rd.get("mutex"):
+            use["mutex"] = rd["mutex"]
+        if "cores" in mine:
+            use["cores"] = {k: rd["cores-" + k] for k in ("1", "2") if rd.get("cores-" + k)}
+        if "modes" in mine:
+            use["modes"] = dict({"SPSC": use["concurrent_contexts"]} if use.get("concurrent_contexts") else {},
+                                **{m: rd["modes-" + m] for m in ("MPSC", "SPMC", "MPMC") if rd.get("modes-" + m)})
     return out
 
 
