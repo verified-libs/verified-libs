@@ -6,9 +6,11 @@
 #   static checks, on the parts of TOOLS_REF and every library, held and helper branch's last commit in REPO:
 #     linescan.py (no line of one owner names another's file, pin or generated code), refscan.py (no tools script names
 #     a file no released branch holds, but the reviewed list), hostside.py (every host-side file changed since PREV_TAG
-#     has a reviewed row in proofs/TAG-host-side.tsv; VL_HOSTSIDE_BASE_TREE: since a whole tree instead, once);
+#     has a reviewed row in proofs/TAG-host-side.tsv; VL_HOSTSIDE_BASE_TREE: since a whole tree instead, once),
+#     carried.py (each proof proofs/TAG-carried.tsv carries: no build input of its series changed since, but reviewed
+#     host-side files; tools-v1.4.2);
 #   the model tools' own tests (no builds): test_split_join, test_ledger, test_linescan, test_readinv, test_refscan,
-#     test_hostside, test_verifyline;
+#     test_hostside, test_verifyline, test_carried;
 #   each TEST given after "--" (a changed check or build script's test on real builds, e.g. test_ground.sh ...), run
 #     from TOOLS_REF's checkout (the current directory); test_ground.sh must be one of them (from tools-v1.3.3).
 # Every one must pass; then the annotated tag TAG is set on TOOLS_REF with the results as its message. Exit 0 tagged,
@@ -19,7 +21,7 @@ set -u
 # carried git's default, a personal address), and its tagger is checked
 PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
 export LC_ALL=C   # sort and comm in one byte order (the lists of paths below)
-[ $# -ge 5 ] || { sed -n '2,18p' "$0" >&2; exit 2; }
+[ $# -ge 5 ] || { sed -n '2,20p' "$0" >&2; exit 2; }
 repo=$1; ref=$2; tag=$3; prevtag=$4; pushable=$5; shift 5
 [ "${1:-}" = -- ] && shift
 # test_ground is a precondition of a tag (the reviewer, 2026-12-08): the release gate's step repeat reads its passing
@@ -57,7 +59,9 @@ if [ -n "${VL_HOSTSIDE_BASE_TREE:-}" ]; then
 else
     run hostside python3 -I -B "$M/hostside.py" "$M/host-side.txt" "$M/proofs/$tag-host-side.tsv" --git "$repo" "$prevtag" "$ref"
 fi
-for t in test_split_join test_ledger test_linescan test_readinv test_refscan test_hostside test_verifyline; do run "$t" bash "$M/$t.sh"; done
+run carried python3 -I -B "$M/carried.py" "$repo" "$tag" "$ref" "$M/proofs/$tag-carried.tsv" "$M/proofs/$tag-host-side.tsv" \
+    "$M/build-inputs.tsv"
+for t in test_split_join test_ledger test_linescan test_readinv test_refscan test_hostside test_verifyline test_carried; do run "$t" bash "$M/$t.sh"; done
 i=0
 while [ $# -gt 0 ]; do
     cmd=(); while [ $# -gt 0 ] && [ "$1" != -- ]; do cmd+=("$1"); shift; done; [ "${1:-}" = -- ] && shift

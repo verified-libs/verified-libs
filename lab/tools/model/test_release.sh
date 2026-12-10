@@ -40,7 +40,8 @@ env RELEASE_TAG=release-98 bash "$H/release.sh" "$T/repo" "$T/r3" "$PUSH" refs/h
 c "3 a site without regenerate.sh: stops (1), no commit, no tag, BRANCH_REF unchanged" '[ $rc = 1 ] && grep -q "no site/gate/regenerate.sh" "$T/r3.txt" && [ "$(git -C "$T/repo" rev-parse refs/heads/release)" = "$c1" ] && ! git -C "$T/repo" rev-parse -q --verify refs/tags/release-98 >/dev/null'
 # 4-5: lib/lwrb in the clone, a commit on its tip (plumbing: the clone is bare); the site back at its tip
 git -C "$T/repo" update-ref refs/heads/site "$(git -C "$1" rev-parse refs/heads/site)"
-L=lwrb; B=refs/heads/lib/$L; led=$(git -C "$T/repo" rev-parse $B)
+# the ledger commit: the branch's tip may carry page-like commits over it already (configs/, 2026-12-09)
+L=lwrb; B=refs/heads/lib/$L; led=$(git -C "$T/repo" log --first-parent --format=%H -1 --grep='ledger: each record rebuilds identical at' $B)
 onto() {   # PATH TEXT MESSAGE: a commit on lib/lwrb's tip with PATH's blob appended TEXT
     local blob tip; tip=$(git -C "$T/repo" rev-parse $B)
     blob=$( { git -C "$T/repo" show "$tip:$1"; printf '%s\n' "$2"; } | git -C "$T/repo" hash-object -w --stdin)
@@ -50,9 +51,9 @@ onto() {   # PATH TEXT MESSAGE: a commit on lib/lwrb's tip with PATH's blob appe
 onto libs/$L/rb/$L/page/meta.json "" "lib/$L: page text only (a test)"; pg=$(git -C "$T/repo" rev-parse $B)
 bash "$H/release.sh" "$T/repo" "$T/r4" "$PUSH" refs/heads/release > "$T/r4.txt" 2>&1; rc=$?
 c "4 a page-only commit over the ledger commit: released at the tip, named so" '[ $rc = 0 ] && grep -q "^lib $L ${pg:0:12} " "$T/r4/tree/RELEASE" && grep -q "page fragments only since its ledger commit ${led:0:12}" "$T/r4.txt" && [ "$(git -C "$T/repo" rev-parse refs/heads/release)" != "$c1" ] && git -C "$T/repo" rev-list --parents -1 refs/heads/release | grep -q "$pg"'
-onto libs/$L/rb/$L/unit.tsv "" "lib/$L: unit.tsv touched (a test)"
+onto libs/$L/rb/$L/ledger.tsv "" "lib/$L: ledger.tsv touched (a test: not a page fragment nor a configuration directory)"
 bash "$H/release.sh" "$T/repo" "$T/r5" "$PUSH" refs/heads/release > "$T/r5.txt" 2>&1; rc=$?
-c "5 a commit outside page/ on top: released at the ledger commit, not its tip" '[ $rc = 0 ] && grep -q "^lib $L ${led:0:12} " "$T/r5/tree/RELEASE" && grep -q "at its last passed check ${led:0:12}, not its tip" "$T/r5.txt"'
+c "5 a commit outside page/ and configs/ on top: released at the ledger commit, not its tip" '[ $rc = 0 ] && grep -q "^lib $L ${led:0:12} " "$T/r5/tree/RELEASE" && grep -q "at its last passed check ${led:0:12}, not its tip" "$T/r5.txt"'
 # 6: tag.sh refuses a tag without test_ground.sh among its tests (before any other check)
 bash "$H/tag.sh" "$T/repo" refs/heads/tools tools-v0.0-test tools-v1.3.1 "$PUSH" -- bash "$H/test_release.sh" > "$T/t6.txt" 2>&1; rc=$?
 c "6 tag.sh without test_ground.sh: refused (2), no tag" '[ $rc = 2 ] && grep -q "no test_ground.sh" "$T/t6.txt" && ! git -C "$T/repo" rev-parse -q --verify refs/tags/tools-v0.0-test >/dev/null'

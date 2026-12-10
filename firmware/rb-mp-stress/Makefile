@@ -81,7 +81,18 @@ LIB_3 = build/w2_wizard97_primask.o
 LIB_4 = build/adapter_lockfree_mpmc.o
 LIB_5 = $(RUST_OBJS)
 LIB_6 = build/adapters_mp.o
+# the control, index 7 (tools-v1.7, the reviewer, 2026-12-10): the tools' own SPSC queue (adapter_control.c);
+# MP_CONTROL=earlier only to rebuild the records made before tools-v1.7 with the SPSC queue they used (its source is
+# on a branch that is not shown: only a tree joined with it builds that)
+MP_CONTROL ?= tools
+ifeq ($(MP_CONTROL),tools)
+LIB_7 = build/adapter_control.o
+else ifeq ($(MP_CONTROL),earlier)
 LIB_7 = build/adapter_jnk0le.o
+else
+$(error MP_CONTROL must be tools or earlier)
+endif
+CONTROL_DEF = -DMP_CONTROL_ADAPTER=$(patsubst build/%.o,%,$(LIB_7))
 ifeq ($(WITH_EXTRA),1)
 LIB_8 = $(EXTRA_OBJS)
 endif
@@ -121,16 +132,18 @@ $(ELF): $(OBJS) $(if $(LINK_RUST),$(RUST_LIB)) $(LDSCRIPT)
 	arm-none-eabi-objdump -d -C $@ > $(dir $@)fw.lst
 
 build/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
-	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
+	arm-none-eabi-gcc $(CFLAGS) $(CONTROL_DEF) -c $< -o $@
 build/lib%/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
 	mkdir -p $(dir $@)
-	arm-none-eabi-gcc $(CFLAGS) -DONLY_LIB=$*u -c $< -o $@
+	arm-none-eabi-gcc $(CFLAGS) $(CONTROL_DEF) -DONLY_LIB=$*u -c $< -o $@
 build/startup.o: $(COMMON)/startup.c | build
 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
 # DNedic/lockfree MPMC queue, with the settings its README gives for embedded.
 LOCKFREE = $(LIBS)/lockfree-dnedic
 build/adapter_lockfree_mpmc.o: adapter_lockfree_mpmc.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(filter-out -ffreestanding,$(CXXFLAGS)) -DLOCKFREE_CACHE_COHERENT=false -DLOCKFREE_CACHELINE_LENGTH=64 -I$(LOCKFREE) -c $< -o $@
+build/adapter_control.o: adapter_control.c $(BENCH)/bench.h | build
+	$(CC_LIB) $(CFLAGS) -c $< -o $@
 build/adapters_mp.o: adapters_mp.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 build/adapter_jnk0le.o: $(BENCH)/adapter_jnk0le.cpp $(BENCH)/bench.h | build

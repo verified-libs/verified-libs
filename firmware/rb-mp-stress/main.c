@@ -120,7 +120,7 @@ extern const rb_adapter adapter_heapless_mpmc;   /* Rust: ../rust-adapters */
  *   0 pxq MPSC (mode 1) / SPMC (mode 2)   4 DNedic lockfree mpmc
  *   1 pxq MPMC                            5 heapless mpmc (Rust)
  *   2 RIOT tsrb                           6 pxq MPSC reserve/commit (mode 1)
- *   3 wizard97 + PRIMASK                  7 control: jnk0le (SPSC)
+ *   3 wizard97 + PRIMASK                  7 control: an SPSC queue (Makefile MP_CONTROL)
  *   8.. extra/ (WITH_EXTRA=1, mode 1)
  * The result slots keep their order per mode (decode.py); MP_IDX_* gives
  * each slot's library index. */
@@ -154,7 +154,7 @@ extern const rb_adapter adapter_pxq_mpsc __attribute__((weak)), adapter_pxq_spmc
     adapter_pxq_mpmc __attribute__((weak)), adapter_lockfree_mpmc __attribute__((weak)),
     adapter_pxq_mpsc_resv __attribute__((weak)), adapter_heapless_mpmc __attribute__((weak)),
     adapter_riot_tsrb __attribute__((weak)), adapter_wizard97_primask __attribute__((weak)),
-    adapter_jnk0le __attribute__((weak));
+    MP_CONTROL_ADAPTER __attribute__((weak));
 #ifdef MP_EXTRA_WEAK
 MP_EXTRA_WEAK
 #endif
@@ -162,6 +162,9 @@ MP_EXTRA_WEAK
 extern const rb_adapter adapter_lwrb_lock __attribute__((weak)), adapter_freertos_sb_crit __attribute__((weak)),
     adapter_pxq_xcore_mpsc __attribute__((weak)), adapter_pxq_xcore_spmc __attribute__((weak));
 #endif
+#endif
+#ifndef ONLY_LIB
+extern const rb_adapter MP_CONTROL_ADAPTER;   /* the control (Makefile MP_CONTROL); one image: declared here */
 #endif
 
 #ifndef SMP_MODE
@@ -785,12 +788,12 @@ int main(void)
         &adapter_pxq_mpsc_resv,
         MP_EXTRA_MPSC
         MP_OWN_MPSC
-        &adapter_jnk0le };
+        &MP_CONTROL_ADAPTER };
     static const rb_adapter *const libs_spmc[NLIBS_SPMC] = {
         &adapter_pxq_spmc, &adapter_pxq_mpmc, &adapter_riot_tsrb,
         &adapter_wizard97_primask, &adapter_lockfree_mpmc, &adapter_heapless_mpmc,
         MP_OWN_SPMC
-        &adapter_jnk0le };
+        &MP_CONTROL_ADAPTER };
     const rb_adapter *const *libs = mode == 1u ? libs_mpsc : libs_spmc;
     static const uint8_t idx_mpsc[NLIBS_MPSC] = MP_IDX_MPSC, idx_spmc[NLIBS_SPMC] = MP_IDX_SPMC;
     const uint8_t *idx = mode == 1u ? idx_mpsc : idx_spmc;

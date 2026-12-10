@@ -10,12 +10,15 @@
  """Decode the nrf5340-rb-stress result block into a table and a JSON record.
  
  Usage: decode.py WORDS_FILE META_JSON OUT_JSON [FW_LST FW_MAP]
-@@ -29,7 +34,11 @@
-         "mutant: shared count, no lock", "mutant: shared count, pop without lock",
+@@ -31,11 +36,10 @@
          "mutant: full test misses the wrap", "mutant: drain re-reads head",
          # 40: only in the NORDIC=1 firmware (nRF5340 only, Nordic's licence)
--        "Nordic nrf_ringbuf (C)"]
-+        "Nordic nrf_ringbuf (C)",
+         "Nordic nrf_ringbuf (C)",
+-        # 41: the two-core copy's (decode_xcore.py); 42-44: only in the OWN=1 firmware (the bench's own rows,
+-        # 2026-12-09), by their bench names
+-        "pxq RingBuffer_PackedState, CrossCore (C++)",
+-        "lwrb + PRIMASK lock (C)", "FreeRTOS stream buffer in critical sections (C)",
+-        "ETL queue_lockable + PRIMASK lock (C++)"]
 +        # 41: the RP2350 only, in its own image (run.sh XCORE=1, main.c LIB_XCORE; 2026-12-02): pxq's documented
 +        # two-core form, Topology::CrossCore<Topology::SPSC<>>; library 0 is its plain (single-core) SPSC
 +        "pxq RingBuffer_PackedState, CrossCore (C++)"]
@@ -23,7 +26,7 @@
  # Mutants (mutants.c): other bug classes, reported per direction as caught or
  # not; they do not decide whether a run counts (the control does).
  MUTANTS = {n for n in LIBS if n.startswith("mutant: ")}
-@@ -44,7 +53,8 @@
+@@ -50,7 +54,8 @@
  # skipped by the firmware and reported as n/a.
  ZERO_COPY = {"pxq RingBuffer_PackedState (C++)", "lwrb (C)", "ece-mohammad RingBuffer (C)",
               "TinyUSB tu_fifo (C)", "Zephyr ring_buf (C)", "Zephyr ring_buf, CONFIG_SMP (C)",
@@ -33,7 +36,7 @@
  BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)",
            2: "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
            3: "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
-@@ -63,7 +73,9 @@
+@@ -69,7 +74,9 @@
                          "DNedic lockfree spsc::RingBuf (C++)", "moodycamel ReaderWriterQueue (C++)",
                          # Rust: Send/Sync types on atomics (bbqueue: its atomic flavour,
                          # chosen where the core has compare-and-swap, as on the RP2350)
@@ -44,7 +47,7 @@
  DIRS = ["isr_to_main", "main_to_isr"]
  FIELDS = ["transferred", "errors", "first_error_at", "first_error_got", "first_error_want",
            "full_events", "empty_events", "irqs"]
-@@ -305,11 +317,13 @@
+@@ -339,11 +346,13 @@
              for k in ("coverage_base", "pcs_outside_bitmap", "pcs_interrupted", "bitmap_hex"):
                  sw.pop(k)
              sw["per_library"], sw["functions"] = [], []
@@ -61,10 +64,13 @@
                  bits = bw[c0:c0 + cw]
                  sw["per_library"].append({"library": LIBS[l], "coverage_base": f"{base:#010x}",
                                            "pcs_outside_bitmap": outside,
-@@ -333,6 +347,16 @@
-             lib["did_not_finish"] = True
-         if i in not_run:
+@@ -372,7 +381,20 @@
              lib["not_run"] = True
+     if form == 2:
+         keep = in_image(meta, len(libs))
+-        libs[:] = [lib for i, lib in enumerate(libs) if i in keep]
++        for i, lib in enumerate(libs):   # left out after XCORE's layout check, which counts by position
++            lib["_keep"] = i in keep
 +    # XCORE=1 (the RP2350's library 41): library 40 (Nordic's, nRF5340 only) is in no image of the run; its empty
 +    # rows are left out of the record
 +    if (meta.get("per_lib") or {}).get("xcore"):
@@ -75,6 +81,8 @@
 +        if XCORE_LIB not in not_run and not any(x[d]["transferred"] or x[d]["irqs"] for d in DIRS[:ndirs]):
 +            sys.exit("XCORE: library 41 was run but its rows are empty (not in its image?)")
 +        libs = [lib for i, lib in enumerate(libs) if i != NORDIC_LIB]
-     params = {"main_seed": f"{main_seed:#010x}", "isr_seed": f"{isr_seed:#010x}",
-               "timer_prescaler": prescaler, "isr_period_cycles": [4 * 40 << prescaler, 4 * 167 << prescaler],
-               "cache_on": bool(cache_on), "code_in_sram": bool(code_in_sram),
++    if form == 2:
++        libs = [lib for lib in libs if lib.pop("_keep")]
+         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+         from libpins import pins_for
+         meta["libs_pinned"] = pins_for([lib["name"] for lib in libs], meta.get("libs_pinned") or [])
