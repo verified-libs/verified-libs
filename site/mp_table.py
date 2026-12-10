@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write the two-interrupt stress test's table of RESULTS.md from site/data/libs.json (site/gen_libdata.py): one row per
-configuration with a two-interrupt result, one column per mode (MPSC, SPMC), each cell the configuration's results of
+configuration with a two-interrupt result, one column per mode that has a result (MPSC, SPMC, MPMC), each cell the configuration's results of
 that mode on every board added up: "**0** errors", or "N errors in K of M runs"; "–" where it has none of that mode; a
 two-core result named so. Replaces the text between <!-- table:mp --> and <!-- /table:mp --> in RESULTS.md.
 --check: exit 1 if RESULTS.md is not up to date. Usage: site/mp_table.py [--check]"""
@@ -8,17 +8,18 @@ import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-MODES = ("MPSC", "SPMC")
+MODES = ("MPSC", "SPMC", "MPMC")
 
 
 def table(D):
-    lines = ["| Configuration | MPSC | SPMC |", "|---|---|---|"]
+    modes = [m for m in MODES if any(r["test"] == "two-irq" and r["mode"] == m for l in D["libs"] for r in l["results"].values())]
+    lines = ["| Configuration | " + " | ".join(modes) + " |", "|---" * (len(modes) + 1) + "|"]
     for l in D["libs"]:
         rs = [r for r in l["results"].values() if r["test"] == "two-irq"]
         if not rs:
             continue
         cells = []
-        for m in MODES:
+        for m in modes:
             parts = []
             for cores in (1, 2):
                 x = [r for r in rs if r["mode"] == m and r["cores"] == cores]
@@ -29,7 +30,7 @@ def table(D):
                               f"{e} errors in {sum(r['runs_with_errors'] for r in x)} of {sum(r['runs'] for r in x)} runs")
                              + (" (two cores)" if cores == 2 else ""))
             cells.append("; ".join(parts) or "–")
-        lines.append(f"| {l['name']} | {cells[0]} | {cells[1]} |")
+        lines.append(f"| {l['name']} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
