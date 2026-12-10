@@ -417,6 +417,15 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-10-g474-exact"></span>**2026-12-10, Two interrupts on the NUCLEO-G474RE under the exact
+  order check; the tools' own control queue.** The two-interrupt stress test ran again on the NUCLEO-G474RE with
+  tools v1.7.1, the SPMC runs under the exact order check
+  ([the entry on the SPMC order check](#log-2026-12-09-spmc-order-check)): pxq's `Topology::MPMC` (MPSC and SPMC),
+  `Topology::MPSC` (MPSC) and `Topology::SPMC` (SPMC), RIOT `tsrb`, and DNedic's and heapless's `mpmc::Queue` (each
+  MPSC and SPMC); 8 runs for each, all valid, 0 errors, the control caught in every run. The comparison page
+  shows these counts on the G474 in place of the earlier ones, and their records are in this release; no other
+  board's count changes. From tools v1.7 the test's control is the tools' own SPSC queue; the results before
+  2026-12-10 used another SPSC queue as the control. The rule for a valid run is unchanged.
 - <span id="log-2026-12-10-one-row-one-configuration"></span>**2026-12-10, One row per measured configuration,
   every cell from its own result file.** The ring buffers' comparison page is now made by looping over each
   configuration's own files on its library's branch: what its documentation declares (producer/consumer modes,
