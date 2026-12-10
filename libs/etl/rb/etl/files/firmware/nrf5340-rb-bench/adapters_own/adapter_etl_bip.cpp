@@ -4,8 +4,9 @@
  * write_commit(region) publishes it (trimmed to what was written); read_reserve(max) / read_commit(region) the same on
  * the reading side.
  *   push / pop      one element: write_reserve(1), write, write_commit; read_reserve(1), read, read_commit.
- *   push_n / pop_n  up to n, and once more if the region ended at the end of the buffer (the rest at its start),
- *                   which is what a user of the library does.
+ *   push_n / pop_n  one region of up to n contiguous elements: write_reserve(n), copy, write_commit; read_reserve(n),
+ *                   copy, read_commit. One library call pair each, so a block call moves one contiguous region: where
+ *                   the region ends at the end of the buffer it moves fewer elements than asked, and returns that count.
  *   zero-copy       the library's own calls, the region used in place: dma_wr_acquire = write_reserve(max),
  *                   dma_wr_commit = write_commit of the region trimmed to what was written, dma_rd_acquire =
  *                   read_reserve(max), dma_rd_release = read_commit of the region trimmed to what was read.
@@ -45,29 +46,19 @@ BENCH_ALIGN static uint32_t etlb_pop(uintptr_t p, uintptr_t)
 }
 BENCH_ALIGN static uint32_t etlb_push_n(uintptr_t p, uintptr_t n)
 {
-    const uint8_t *s = reinterpret_cast<const uint8_t *>(p);
-    size_t done = 0;
-    for (int part = 0; part < 2 && done < n; part++) {
-        etl::span<uint8_t> w = bip->write_reserve(n - done);
-        if (w.size() == 0) break;
-        memcpy(w.data(), s + done, w.size());
-        bip->write_commit(w);
-        done += w.size();
-    }
-    return static_cast<uint32_t>(done);
+    etl::span<uint8_t> w = bip->write_reserve(n);
+    if (w.size() == 0) return 0u;
+    memcpy(w.data(), reinterpret_cast<const uint8_t *>(p), w.size());
+    bip->write_commit(w);
+    return static_cast<uint32_t>(w.size());
 }
 BENCH_ALIGN static uint32_t etlb_pop_n(uintptr_t p, uintptr_t n)
 {
-    uint8_t *d = reinterpret_cast<uint8_t *>(p);
-    size_t got = 0;
-    for (int part = 0; part < 2 && got < n; part++) {
-        etl::span<uint8_t> r = bip->read_reserve(n - got);
-        if (r.size() == 0) break;
-        memcpy(d + got, r.data(), r.size());
-        bip->read_commit(r);
-        got += r.size();
-    }
-    return static_cast<uint32_t>(got);
+    etl::span<uint8_t> r = bip->read_reserve(n);
+    if (r.size() == 0) return 0u;
+    memcpy(reinterpret_cast<uint8_t *>(p), r.data(), r.size());
+    bip->read_commit(r);
+    return static_cast<uint32_t>(r.size());
 }
 BENCH_ALIGN static uint32_t etlb_dma_wr_acquire(uintptr_t pp, uintptr_t max)
 {
