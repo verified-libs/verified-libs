@@ -11,6 +11,8 @@ TEST mp (../rb-mp-stress, campaign.sh): every configuration must declare interru
   control), OWN=1 where needed, MP_MODES (mpsc/spmc: the modes they declare; a configuration that would run in a mode it does not declare
   is refused),
   MP_LAYOUT (one or oc: the OneCoreLock layout for configurations declared for two cores only), and CONFIG_DIRS.
+  CONFIGS_BUNDLE (environment, mp only): more configurations in the bundle, for campaigns of one library's configurations
+  at a time from one flash write; the slot rule covers them too.
 """
 import glob, json, os, sys
 
@@ -63,7 +65,7 @@ def isr(tree, ids):
     return out
 
 
-def mp(tree, ids):
+def mp(tree, ids, bundle_ids=None):
     sys.path.insert(0, os.path.join(HERE, "..", "rb-mp-stress"))
     import decode
     # the slot of each mode's table entry (main.c MP_IDX_MPSC / MP_IDX_SPMC): table position -> index
@@ -97,10 +99,20 @@ def mp(tree, ids):
         layout.add("oc" if cs == {"2"} else "one")
     if not modes:
         die("no two-interrupt mode (MPSC, SPMC) that these configurations declare")
-    named = {alias.get(use_of(tree, i)[0]["config"], use_of(tree, i)[0]["config"]) for i in ids}
+    # CONFIGS_BUNDLE (tools-v1.6.1): the bundle may hold more configurations than the campaign runs (several campaigns
+    # from one flash write, one library's configurations at a time): each must be declared for the modes run, by the
+    # same rule; the campaign runs and records only its own (LIBS)
+    bslots = set(slots)
+    for i in bundle_ids or []:
+        u = use_of(tree, i)[0]
+        n = alias.get(u["config"], u["config"])
+        if n not in names:
+            die(f"{i}: {n!r} is not in the two-interrupt test's table")
+        bslots |= set(names[n].values())
+    named = {alias.get(use_of(tree, i)[0]["config"], use_of(tree, i)[0]["config"]) for i in ids + list(bundle_ids or [])}
     for m in modes:   # a run of a mode runs every slot of the bundle: each slot's configuration in that mode must be named
         k = {"mpsc": 1, "spmc": 2}[m]
-        for sl in slots:
+        for sl in bslots:
             n = at.get((k, sl))
             if n and n not in named:
                 die(f"slot {sl} holds {n!r} in {m.upper()}, which is not named for the campaign: one campaign each")
@@ -109,7 +121,7 @@ def mp(tree, ids):
             die(f"{i}: would run in {', '.join(sorted((has & modes) - decl)).upper()}, which it does not declare: one campaign each")
     if len(layout) > 1:
         die("a two-core-only configuration (the OneCoreLock layout) with one-core ones: one campaign each")
-    return {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(slots | {MP_CONTROL}))),
+    return {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
             "OWN": int(any(s >= 9 for s in slots)), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 
@@ -119,7 +131,10 @@ def main(a):
         print(__doc__.split("\n\n")[0], file=sys.stderr)
         sys.exit(2)
     ids = [x for x in a[3].split(",") if x]
-    out = (isr if a[1] == "isr" else mp)(os.path.abspath(a[2]), ids)
+    bundle = [x for x in os.environ.get("CONFIGS_BUNDLE", "").split(",") if x and x not in ids]
+    if bundle and a[1] != "mp":
+        die("CONFIGS_BUNDLE: the two-interrupt test only")
+    out = isr(os.path.abspath(a[2]), ids) if a[1] == "isr" else mp(os.path.abspath(a[2]), ids, bundle)
     for k, v in out.items():
         print(f"{k}='{v}'")
 

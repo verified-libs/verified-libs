@@ -51,6 +51,11 @@ with tempfile.TemporaryDirectory() as t:
     rc, v = run(t, "mp", "m,s")
     check("mp: pxq MPSC and SPMC share a slot, each in its own mode", rc == 0 and v["MP_MODES"] == "'mpsc spmc'" and v["LIBS"] == "'0'")
     check("mp: a slot whose other mode's configuration is not named: refused", run(t, "mp", "r,m")[0] == 2)
+    os.environ["CONFIGS_BUNDLE"] = "r,m,s"
+    rc, v = run(t, "mp", "r")
+    del os.environ["CONFIGS_BUNDLE"]
+    check("mp: CONFIGS_BUNDLE: the bundle holds the others, the campaign runs its own",
+          rc == 0 and v["LIBS"] == "'2'" and v["BUNDLE_LIBS"] == "'0,2,7'" and v["MP_MODES"] == "'mpsc spmc'")
     rc, v = run(t, "mp", "o")
     check("mp: two cores only: the OneCoreLock layout", rc == 0 and v["MP_LAYOUT"] == "'oc'" and v["MP_MODES"] == "'mpsc'")
 print(f"{fails} cases not as expected")

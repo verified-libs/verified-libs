@@ -97,6 +97,8 @@ case "$PER_LIB" in 1) PL_ARGS="IMAGES=combined LIB_LIMIT=${LIB_LIMIT:-1800}" ;; 
 # (../common/use_modes.py): a bundle of exactly them and the control (IMAGES=per_lib), only the two-interrupt modes they
 # declare (MP_MODES), the OneCoreLock layout where they are declared for two cores only, and at the end their records
 # under each configuration (configs/<id>/records/<campaign>/ in RECORDS_TO, as overnight.sh)
+# CONFIGS_BUNDLE=<id,...> (tools-v1.6.1): more configurations in the bundle (use_modes.py), for one library's
+# configurations at a time from one flash write; each campaign's records hold only its own and the control
 if [ -n "${CONFIGS:-}" ]; then
     vars=$(python3 -I ../common/use_modes.py mp ../.. "$CONFIGS") || exit 2
     eval "$vars"; export LIBS BUNDLE_LIBS OWN
