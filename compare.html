@@ -93,7 +93,7 @@ and the contract check found. There is no ranking unless you set weights. All nu
 <label><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
 <label><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
 <label><input type="checkbox" id="f-permissive"> permissive license (MIT, BSD, Apache-2.0, CC0)</label>
-<label><input type="checkbox" id="f-block"> has a block API</label>
+<label><input type="checkbox" id="f-block"> block API measured</label>
 <label><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
 <label><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
 <label><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
@@ -114,7 +114,8 @@ layout) is a row of its own.</li>
 and there is no result yet; "not applicable" where its documentation does not declare it. The cell's "more" names the
 result's file.</li>
 <li>Correctness is not a weight. Whatever the order, the table is in groups: 0 errors in the stress tests, not
-stress-tested yet, no interrupt use documented, errors, supported but not tested.</li>
+stress-tested yet, no interrupt use documented, errors, supported but not tested. With cores or a mode chosen, the
+groups count only the stress results of that choice on this board.</li>
 <li>Under each name: its version and tools version, and "more" with what its documentation declares, with file and
 line.</li>
 <li>Configurations without documented interrupt use are hidden until you clear that box.</li>
@@ -128,15 +129,18 @@ line.</li>
 </details>
 <details id="producers-consumers-and-cores"><summary><strong>Producers, consumers and cores</strong></summary>
 <ul>
-<li>"Producers and consumers" and "Cores" keep the configurations whose documentation declares that use; they change
-no number.</li>
+<li>"Producers and consumers" and "Cores" keep the configurations whose documentation declares that use; two cores
+only on a board that has two (the nRF5340, the Pico 2). With a mode chosen, the stress cells show that mode only.
+They change no number.</li>
 <li>Every speed is one caller at a time: for a configuration with several producers or consumers, the cost of its
 protection without contention, not throughput. Zero-copy calls are timed only where the configuration has them.</li>
-<li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC) or the
-consumers (SPMC), for the configurations that declare that mode
-(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>).</li>
-<li>Two cores (Pico 2): the stress tests with the two sides on the Pico 2's two cores, for the configurations whose
-documentation names two cores.</li>
+<li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC), the
+consumers (SPMC) or both (MPMC), for the configurations that declare that mode
+(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>); each count says the order check
+its result file names.</li>
+<li>Two cores, this board: the stress tests with the two sides on the chosen board's two cores (the nRF5340, the
+Pico 2), for the configurations whose documentation names two cores; a count measured on one board is shown on that
+board only.</li>
 </ul>
 </details>
 <details id="the-result-columns"><summary><strong>The result columns</strong></summary>
@@ -242,6 +246,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "id": "nrf5340dk",
    "name": "nRF5340 DK",
    "core": "application (Cortex-M33)",
+   "cores": 2,
    "clock_mhz": 64,
    "bench2": {
     "records": "records/bench-v2/nrf5340",
@@ -281,6 +286,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "id": "nucleo-g0b1re",
    "name": "NUCLEO-G0B1RE",
    "core": "Cortex-M0+",
+   "cores": 1,
    "clock_mhz": 64,
    "bench2": {
     "records": "records/bench-v2/stm32g0b1",
@@ -325,6 +331,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "id": "nucleo-g474re",
    "name": "NUCLEO-G474RE",
    "core": "Cortex-M4F",
+   "cores": 1,
    "clock_mhz": 170,
    "bench2": {
     "records": "records/bench-v2/stm32g474",
@@ -373,6 +380,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "id": "nucleo-h723zg",
    "name": "NUCLEO-H723ZG",
    "core": "Cortex-M7",
+   "cores": 1,
    "clock_mhz": 520,
    "bench2": {
     "records": "records/bench-v2/stm32h723",
@@ -412,6 +420,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "id": "sam-d20-xpro",
    "name": "SAM D20 Xplained Pro",
    "core": "Cortex-M0+",
+   "cores": 1,
    "clock_mhz": 48,
    "bench2": {
     "records": "records/bench-v2/samd20",
@@ -456,6 +465,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "id": "pico2",
    "name": "Raspberry Pi Pico 2 H",
    "core": "RP2350 core 0 (Cortex-M33)",
+   "cores": 2,
    "clock_mhz": 150,
    "bench2": {
     "records": "records/bench-v2/rp2350",
@@ -2055,6 +2065,57 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "bbqueue, critical-section coordination",
+   "record_name": "bbqueue, critical-section coordination (Rust)",
+   "library": "bbqueue",
+   "lang": "Rust",
+   "license": "MIT OR Apache-2.0",
+   "license_note": null,
+   "version": "0.7.0",
+   "commit": "f212a93f",
+   "url": "https://github.com/jamesmunns/bbqueue",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "bbqueue/src/lib.rs:3-4"
+    },
+    "cores": {
+     "1": "bbqueue/src/lib.rs:3-4",
+     "2": "README.md:17"
+    },
+    "interrupts": "bbqueue/src/lib.rs:3-4",
+    "concurrent": "bbqueue/src/lib.rs:3-4",
+    "interrupts_not": null,
+    "zero_copy": "README.md:14-19",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "on the Cortex-M0+ boards (G0B1, SAM D20: no compare-and-swap) the base configuration uses this coordination (firmware/rust-adapters/src/lib.rs:151-153)"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "on the Cortex-M0+ boards (G0B1, SAM D20: no compare-and-swap) the base configuration uses this coordination (firmware/rust-adapters/src/lib.rs:151-153)"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "Contiki-NG ringbuf",
    "record_name": "Contiki-NG ringbuf (C)",
    "library": "Contiki-NG ringbuf",
@@ -2477,6 +2538,50 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    },
    "also_offers": []
+  },
+  {
+   "name": "Contiki-NG ringbufindex",
+   "record_name": "Contiki-NG ringbufindex (C)",
+   "library": "Contiki-NG ringbuf",
+   "lang": "C",
+   "license": "BSD-3-Clause",
+   "license_note": null,
+   "version": null,
+   "commit": "a3c71199",
+   "url": "https://github.com/contiki-ng/contiki-ng",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {},
+    "cores": {},
+    "interrupts": null,
+    "concurrent": null,
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "diffstorm cb",
@@ -2975,6 +3080,121 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "diffstorm cb, C99 build",
+   "record_name": "diffstorm cb, C99 build (C)",
+   "library": "diffstorm cb",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": "v1.3",
+   "commit": "11e05d60",
+   "url": "https://github.com/diffstorm/cb",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:205-207"
+    },
+    "cores": {
+     "1": "README.md:205-207",
+     "2": "README.md:202-206"
+    },
+    "interrupts": "README.md:205-207",
+    "concurrent": "README.md:205-207",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N3",
+     "text": "diffstorm up to `547d0812` had two defects, found by GenMC and a host reproducer: the 1-byte overwrite flag was accessed with 32-bit loads/stores, so uninitialised padding could turn overwrite mode on (silent data loss), and the consumer lacked acquire ordering (matters across cores). The stress test passed only because the test object is in zeroed memory. Reported on 2026-11-08; the maintainer fixed both the same day (`91ae20b`). The row is `11e05d60`: GenMC passes, the reproducer gives the correct result, and the board stress (single, block, flash and SRAM, 2026-11-09) has 0 errors. The maintainer agreed on 2026-11-09 to publication before the 90 days were over. See the finding.",
+     "links": [
+      {
+       "text": "the finding",
+       "path": "verify/findings/diffstorm-cb-overwrite-padding/README.md"
+      }
+     ]
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "diffstorm cb, CB_USE_MEMORY_BARRIERS 0",
+   "record_name": "diffstorm cb, CB_USE_MEMORY_BARRIERS 0 (C)",
+   "library": "diffstorm cb",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": "v1.3",
+   "commit": "11e05d60",
+   "url": "https://github.com/diffstorm/cb",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {},
+    "cores": {},
+    "interrupts": null,
+    "concurrent": null,
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N3",
+     "text": "diffstorm up to `547d0812` had two defects, found by GenMC and a host reproducer: the 1-byte overwrite flag was accessed with 32-bit loads/stores, so uninitialised padding could turn overwrite mode on (silent data loss), and the consumer lacked acquire ordering (matters across cores). The stress test passed only because the test object is in zeroed memory. Reported on 2026-11-08; the maintainer fixed both the same day (`91ae20b`). The row is `11e05d60`: GenMC passes, the reproducer gives the correct result, and the board stress (single, block, flash and SRAM, 2026-11-09) has 0 errors. The maintainer agreed on 2026-11-09 to publication before the 90 days were over. See the finding.",
+     "links": [
+      {
+       "text": "the finding",
+       "path": "verify/findings/diffstorm-cb-overwrite-padding/README.md"
+      }
+     ]
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "DNedic lockfree mpmc::Queue",
    "record_name": "DNedic lockfree mpmc::Queue (C++)",
    "library": "DNedic lockfree",
@@ -3329,6 +3549,102 @@ in the repository gives this table as tools: the same rows in the same order, an
      "order_check": "earlier"
     }
    }
+  },
+  {
+   "name": "DNedic lockfree spsc::BipartiteBuf",
+   "record_name": "DNedic lockfree spsc::BipartiteBuf (C++)",
+   "library": "DNedic lockfree",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "3.0.1",
+   "commit": "ae6c4df1",
+   "url": "https://github.com/DNedic/lockfree",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:25"
+    },
+    "cores": {
+     "1": "README.md:25"
+    },
+    "interrupts": "README.md:25",
+    "concurrent": "README.md:25",
+    "interrupts_not": null,
+    "zero_copy": "docs/spsc/bipartite_buf.md:5",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "DNedic lockfree spsc::Queue",
+   "record_name": "DNedic lockfree spsc::Queue (C++)",
+   "library": "DNedic lockfree",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "3.0.1",
+   "commit": "ae6c4df1",
+   "url": "https://github.com/DNedic/lockfree",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:25"
+    },
+    "cores": {
+     "1": "README.md:25"
+    },
+    "interrupts": "README.md:25",
+    "concurrent": "README.md:25",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "DNedic lockfree spsc::RingBuf",
@@ -3814,6 +4130,57 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "embassy-sync Channel",
+   "record_name": "embassy-sync Channel (Rust)",
+   "library": "embassy-sync Pipe",
+   "lang": "Rust",
+   "license": "MIT OR Apache-2.0",
+   "license_note": null,
+   "version": "embassy-sync 0.8.0",
+   "commit": "84444a19",
+   "url": "https://github.com/embassy-rs/embassy",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPMC": "embassy-sync/src/channel.rs:3-4",
+     "MPSC": "embassy-sync/src/channel.rs:3-4",
+     "SPMC": "embassy-sync/src/channel.rs:3-4",
+     "SPSC": "embassy-sync/src/channel.rs:3-4"
+    },
+    "cores": {
+     "1": "embassy-sync/src/channel.rs:3-4"
+    },
+    "interrupts": "embassy-sync/src/blocking_mutex/raw.rs:39",
+    "concurrent": "embassy-sync/src/channel.rs:3-4",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "embassy-sync Pipe",
    "record_name": "embassy-sync Pipe (Rust)",
    "library": "embassy-sync Pipe",
@@ -4259,6 +4626,102 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "embassy-sync Pipe, NoopRawMutex",
+   "record_name": "embassy-sync Pipe, NoopRawMutex (Rust)",
+   "library": "embassy-sync Pipe",
+   "lang": "Rust",
+   "license": "MIT OR Apache-2.0",
+   "license_note": null,
+   "version": "embassy-sync 0.8.0",
+   "commit": "84444a19",
+   "url": "https://github.com/embassy-rs/embassy",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "embassy-sync/src/pipe.rs:233-234"
+    },
+    "cores": {
+     "1": "embassy-sync/src/pipe.rs:233-234"
+    },
+    "interrupts": null,
+    "concurrent": "embassy-sync/src/pipe.rs:233-234",
+    "interrupts_not": "embassy-sync/src/blocking_mutex/raw.rs:68",
+    "zero_copy": "src/pipe.rs:113-128",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "embassy-sync Pipe, ThreadModeRawMutex",
+   "record_name": "embassy-sync Pipe, ThreadModeRawMutex (Rust)",
+   "library": "embassy-sync Pipe",
+   "lang": "Rust",
+   "license": "MIT OR Apache-2.0",
+   "license_note": null,
+   "version": "embassy-sync 0.8.0",
+   "commit": "84444a19",
+   "url": "https://github.com/embassy-rs/embassy",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "embassy-sync/src/pipe.rs:233-234"
+    },
+    "cores": {
+     "1": "embassy-sync/src/pipe.rs:233-234"
+    },
+    "interrupts": null,
+    "concurrent": "embassy-sync/src/pipe.rs:233-234",
+    "interrupts_not": "embassy-sync/src/blocking_mutex/raw.rs:96",
+    "zero_copy": "src/pipe.rs:113-128",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "EmbeddedArtistry cbuf basic, single-context",
    "record_name": "EmbeddedArtistry cbuf basic, single-context (C)",
    "library": "EmbeddedArtistry circular_buffer",
@@ -4601,6 +5064,50 @@ in the repository gives this table as tools: the same rows in the same order, an
      "tested": "wrap check"
     }
    ]
+  },
+  {
+   "name": "EmbeddedArtistry cbuf no-modulo",
+   "record_name": "EmbeddedArtistry cbuf no-modulo (C)",
+   "library": "EmbeddedArtistry circular_buffer",
+   "lang": "C",
+   "license": "CC0-1.0",
+   "license_note": null,
+   "version": null,
+   "commit": "9733be2e",
+   "url": "https://github.com/embeddedartistry/embedded-resources",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {},
+    "cores": {},
+    "interrupts": null,
+    "concurrent": null,
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "EmbeddedArtistry cbuf threadsafe",
@@ -5039,6 +5546,98 @@ in the repository gives this table as tools: the same rows in the same order, an
      "tested": "wrap check"
     }
    ]
+  },
+  {
+   "name": "ETL bip_buffer_spsc_atomic",
+   "record_name": "ETL bip_buffer_spsc_atomic (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/bip_buffer_spsc_atomic.h:487"
+    },
+    "cores": {
+     "1": "include/etl/bip_buffer_spsc_atomic.h:487"
+    },
+    "interrupts": "include/etl/bip_buffer_spsc_atomic.h:487",
+    "concurrent": "include/etl/bip_buffer_spsc_atomic.h:487",
+    "interrupts_not": null,
+    "zero_copy": "include/etl/bip_buffer_spsc_atomic.h:203, :294",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL circular_buffer",
+   "record_name": "ETL circular_buffer (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {},
+    "cores": {},
+    "interrupts": null,
+    "concurrent": null,
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "ETL etl::queue, single-context",
@@ -5779,6 +6378,150 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_HUGE",
+   "record_name": "ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_HUGE (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_lockable.h:270"
+    },
+    "cores": {
+     "1": "include/etl/queue_lockable.h:270"
+    },
+    "interrupts": "include/etl/queue_lockable.h:270",
+    "concurrent": "include/etl/queue_lockable.h:270",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_MEDIUM",
+   "record_name": "ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_MEDIUM (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_lockable.h:270"
+    },
+    "cores": {
+     "1": "include/etl/queue_lockable.h:270"
+    },
+    "interrupts": "include/etl/queue_lockable.h:270",
+    "concurrent": "include/etl/queue_lockable.h:270",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_SMALL",
+   "record_name": "ETL queue_lockable + PRIMASK lock, MEMORY_MODEL_SMALL (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_lockable.h:270"
+    },
+    "cores": {
+     "1": "include/etl/queue_lockable.h:270"
+    },
+    "interrupts": "include/etl/queue_lockable.h:270",
+    "concurrent": "include/etl/queue_lockable.h:270",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "ETL queue_mpmc_mutex",
    "record_name": "ETL queue_mpmc_mutex (C++)",
    "library": "ETL",
@@ -6008,6 +6751,294 @@ in the repository gives this table as tools: the same rows in the same order, an
      "tested": "none"
     }
    ]
+  },
+  {
+   "name": "ETL queue_mpmc_mutex, CMSIS-OS2 mutex",
+   "record_name": "ETL queue_mpmc_mutex, CMSIS-OS2 mutex (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "cores": {
+     "1": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "interrupts": null,
+    "concurrent": "include/etl/queue_mpmc_mutex.h:157",
+    "interrupts_not": "include/etl/mutex/mutex_cmsis_os2.h:60 (its lock blocks)",
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_mpmc_mutex, FreeRTOS mutex",
+   "record_name": "ETL queue_mpmc_mutex, FreeRTOS mutex (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "cores": {
+     "1": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "interrupts": null,
+    "concurrent": "include/etl/queue_mpmc_mutex.h:157",
+    "interrupts_not": "include/etl/mutex/mutex_freertos.h:72 (its lock blocks)",
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_mpmc_mutex, MEMORY_MODEL_HUGE",
+   "record_name": "ETL queue_mpmc_mutex, MEMORY_MODEL_HUGE (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "cores": {
+     "1": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "interrupts": null,
+    "concurrent": "include/etl/queue_mpmc_mutex.h:157",
+    "interrupts_not": "include/etl/mutex/mutex_gcc_sync.h:54 (its lock spins)",
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_mpmc_mutex, MEMORY_MODEL_MEDIUM",
+   "record_name": "ETL queue_mpmc_mutex, MEMORY_MODEL_MEDIUM (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "cores": {
+     "1": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "interrupts": null,
+    "concurrent": "include/etl/queue_mpmc_mutex.h:157",
+    "interrupts_not": "include/etl/mutex/mutex_gcc_sync.h:54 (its lock spins)",
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_mpmc_mutex, MEMORY_MODEL_SMALL",
+   "record_name": "ETL queue_mpmc_mutex, MEMORY_MODEL_SMALL (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "cores": {
+     "1": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "interrupts": null,
+    "concurrent": "include/etl/queue_mpmc_mutex.h:157",
+    "interrupts_not": "include/etl/mutex/mutex_gcc_sync.h:54 (its lock spins)",
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_mpmc_mutex, ThreadX mutex",
+   "record_name": "ETL queue_mpmc_mutex, ThreadX mutex (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "cores": {
+     "1": "include/etl/queue_mpmc_mutex.h:157"
+    },
+    "interrupts": null,
+    "concurrent": "include/etl/queue_mpmc_mutex.h:157",
+    "interrupts_not": "include/etl/mutex/mutex_threadx.h:58 (its lock blocks)",
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "ETL queue_spsc_atomic",
@@ -6506,6 +7537,153 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "ETL queue_spsc_atomic, MEMORY_MODEL_HUGE",
+   "record_name": "ETL queue_spsc_atomic, MEMORY_MODEL_HUGE (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_atomic.h:181"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_atomic.h:181",
+     "2": "include/etl/queue_spsc_atomic.h:59-70"
+    },
+    "interrupts": "include/etl/queue_spsc_atomic.h:181",
+    "concurrent": "include/etl/queue_spsc_atomic.h:181",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_spsc_atomic, MEMORY_MODEL_MEDIUM",
+   "record_name": "ETL queue_spsc_atomic, MEMORY_MODEL_MEDIUM (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_atomic.h:181"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_atomic.h:181",
+     "2": "include/etl/queue_spsc_atomic.h:59-70"
+    },
+    "interrupts": "include/etl/queue_spsc_atomic.h:181",
+    "concurrent": "include/etl/queue_spsc_atomic.h:181",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_spsc_atomic, MEMORY_MODEL_SMALL",
+   "record_name": "ETL queue_spsc_atomic, MEMORY_MODEL_SMALL (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_atomic.h:181"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_atomic.h:181",
+     "2": "include/etl/queue_spsc_atomic.h:59-70"
+    },
+    "interrupts": "include/etl/queue_spsc_atomic.h:181",
+    "concurrent": "include/etl/queue_spsc_atomic.h:181",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "ETL queue_spsc_isr",
    "record_name": "ETL queue_spsc_isr (C++)",
    "library": "ETL",
@@ -6958,6 +8136,150 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "ETL queue_spsc_isr, MEMORY_MODEL_HUGE",
+   "record_name": "ETL queue_spsc_isr, MEMORY_MODEL_HUGE (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_isr.h:527"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_isr.h:527"
+    },
+    "interrupts": "include/etl/queue_spsc_isr.h:527",
+    "concurrent": "include/etl/queue_spsc_isr.h:527",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_spsc_isr, MEMORY_MODEL_MEDIUM",
+   "record_name": "ETL queue_spsc_isr, MEMORY_MODEL_MEDIUM (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_isr.h:527"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_isr.h:527"
+    },
+    "interrupts": "include/etl/queue_spsc_isr.h:527",
+    "concurrent": "include/etl/queue_spsc_isr.h:527",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_spsc_isr, MEMORY_MODEL_SMALL",
+   "record_name": "ETL queue_spsc_isr, MEMORY_MODEL_SMALL (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_isr.h:527"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_isr.h:527"
+    },
+    "interrupts": "include/etl/queue_spsc_isr.h:527",
+    "concurrent": "include/etl/queue_spsc_isr.h:527",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "ETL queue_spsc_locked",
    "record_name": "ETL queue_spsc_locked (C++)",
    "library": "ETL",
@@ -7408,6 +8730,250 @@ in the repository gives this table as tools: the same rows in the same order, an
      "tested": "wrap check"
     }
    ]
+  },
+  {
+   "name": "ETL queue_spsc_locked, MEMORY_MODEL_HUGE",
+   "record_name": "ETL queue_spsc_locked, MEMORY_MODEL_HUGE (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_locked.h:216"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_locked.h:216"
+    },
+    "interrupts": "include/etl/queue_spsc_locked.h:216",
+    "concurrent": "include/etl/queue_spsc_locked.h:216",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_spsc_locked, MEMORY_MODEL_MEDIUM",
+   "record_name": "ETL queue_spsc_locked, MEMORY_MODEL_MEDIUM (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_locked.h:216"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_locked.h:216"
+    },
+    "interrupts": "include/etl/queue_spsc_locked.h:216",
+    "concurrent": "include/etl/queue_spsc_locked.h:216",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "ETL queue_spsc_locked, MEMORY_MODEL_SMALL",
+   "record_name": "ETL queue_spsc_locked, MEMORY_MODEL_SMALL (C++)",
+   "library": "ETL",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": "20.49.0",
+   "commit": "7d604f2e",
+   "url": "https://github.com/ETLCPP/etl",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/etl/queue_spsc_locked.h:216"
+    },
+    "cores": {
+     "1": "include/etl/queue_spsc_locked.h:216"
+    },
+    "interrupts": "include/etl/queue_spsc_locked.h:216",
+    "concurrent": "include/etl/queue_spsc_locked.h:216",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "FreeRTOS message buffer",
+   "record_name": "FreeRTOS message buffer (C)",
+   "library": "FreeRTOS stream buffer",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": null,
+   "commit": "89592801",
+   "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/message_buffer.h:305-306"
+    },
+    "cores": {
+     "1": "include/message_buffer.h:305-306"
+    },
+    "interrupts": "include/message_buffer.h:305-306",
+    "concurrent": "include/message_buffer.h:305-306",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "FreeRTOS message buffer in critical sections",
+   "record_name": "FreeRTOS message buffer in critical sections (C)",
+   "library": "FreeRTOS stream buffer",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": null,
+   "commit": "89592801",
+   "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPMC": "include/message_buffer.h:313-314",
+     "MPSC": "include/message_buffer.h:313-314",
+     "SPMC": "include/message_buffer.h:313-314",
+     "SPSC": "include/message_buffer.h:313-314"
+    },
+    "cores": {
+     "1": "include/message_buffer.h:313-314",
+     "2": "include/message_buffer.h:312-313"
+    },
+    "interrupts": "include/message_buffer.h:313-314",
+    "concurrent": "include/message_buffer.h:313-314",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "FreeRTOS stream buffer",
@@ -10343,6 +11909,101 @@ in the repository gives this table as tools: the same rows in the same order, an
    }
   },
   {
+   "name": "lwrb + PRIMASK lock, LWRB_DISABLE_ATOMIC",
+   "record_name": "lwrb + PRIMASK lock, LWRB_DISABLE_ATOMIC (C)",
+   "library": "lwrb",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": "v3.4.0",
+   "commit": "b8534fd1",
+   "url": "https://github.com/MaJerle/lwrb",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPMC": "lwrb/src/include/lwrb/lwrb.h:136-137",
+     "MPSC": "lwrb/src/include/lwrb/lwrb.h:136-137",
+     "SPMC": "lwrb/src/include/lwrb/lwrb.h:136-137",
+     "SPSC": "lwrb/src/include/lwrb/lwrb.h:136-137"
+    },
+    "cores": {
+     "1": "lwrb/src/include/lwrb/lwrb.h:136-137"
+    },
+    "interrupts": "lwrb/src/include/lwrb/lwrb.h:136-137",
+    "concurrent": "lwrb/src/include/lwrb/lwrb.h:136-137",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "lwrb, LWRB_DISABLE_ATOMIC",
+   "record_name": "lwrb, LWRB_DISABLE_ATOMIC (C)",
+   "library": "lwrb",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": "v3.4.0",
+   "commit": "b8534fd1",
+   "url": "https://github.com/MaJerle/lwrb",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {},
+    "cores": {},
+    "interrupts": null,
+    "concurrent": null,
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "Mbed CE CircularBuffer",
    "record_name": "Mbed CE CircularBuffer (C++)",
    "library": "Mbed CE CircularBuffer",
@@ -10784,6 +12445,150 @@ in the repository gives this table as tools: the same rows in the same order, an
      "tested": "wrap check"
     }
    ]
+  },
+  {
+   "name": "Mbed CE CircularBuffer, CounterType uint16_t",
+   "record_name": "Mbed CE CircularBuffer, CounterType uint16_t (C++)",
+   "library": "Mbed CE CircularBuffer",
+   "lang": "C++",
+   "license": "Apache-2.0",
+   "license_note": null,
+   "version": null,
+   "commit": "a4c70564",
+   "url": "https://github.com/mbed-ce/mbed-os",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "cores": {
+     "1": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "interrupts": "platform/include/platform/CircularBuffer.h:65",
+    "concurrent": "platform/include/platform/CircularBuffer.h:65",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "Mbed CE CircularBuffer, CounterType uint64_t",
+   "record_name": "Mbed CE CircularBuffer, CounterType uint64_t (C++)",
+   "library": "Mbed CE CircularBuffer",
+   "lang": "C++",
+   "license": "Apache-2.0",
+   "license_note": null,
+   "version": null,
+   "commit": "a4c70564",
+   "url": "https://github.com/mbed-ce/mbed-os",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "cores": {
+     "1": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "interrupts": "platform/include/platform/CircularBuffer.h:65",
+    "concurrent": "platform/include/platform/CircularBuffer.h:65",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "Mbed CE CircularBuffer, CounterType uint8_t",
+   "record_name": "Mbed CE CircularBuffer, CounterType uint8_t (C++)",
+   "library": "Mbed CE CircularBuffer",
+   "lang": "C++",
+   "license": "Apache-2.0",
+   "license_note": null,
+   "version": null,
+   "commit": "a4c70564",
+   "url": "https://github.com/mbed-ce/mbed-os",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "cores": {
+     "1": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "interrupts": "platform/include/platform/CircularBuffer.h:65",
+    "concurrent": "platform/include/platform/CircularBuffer.h:65",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "micoring default, single-context",
@@ -12070,6 +13875,55 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "moodycamel ReaderWriterQueue, several blocks",
+   "record_name": "moodycamel ReaderWriterQueue, several blocks (C++)",
+   "library": "moodycamel ReaderWriterQueue",
+   "lang": "C++",
+   "license": "BSD-2-Clause",
+   "license_note": null,
+   "version": "v1.0.7",
+   "commit": "8b217669",
+   "url": "https://github.com/cameron314/readerwriterqueue",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:6"
+    },
+    "cores": {
+     "1": "README.md:6",
+     "2": "README.md:6"
+    },
+    "interrupts": "README.md:6",
+    "concurrent": "README.md:6",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "Nordic nrf_ringbuf",
    "record_name": "Nordic nrf_ringbuf (C)",
    "library": "Nordic nrf_ringbuf",
@@ -12669,6 +14523,55 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "polycratia spscring heap_ring",
+   "record_name": "polycratia spscring heap_ring (C++)",
+   "library": "polycratia spscring",
+   "lang": "C++",
+   "license": "MIT",
+   "license_note": null,
+   "version": null,
+   "commit": "2cf940c7",
+   "url": "https://github.com/polycratia/spscring",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "include/spscring/spscring.hpp:416"
+    },
+    "cores": {
+     "1": "include/spscring/spscring.hpp:416",
+     "2": "README.md:28-32"
+    },
+    "interrupts": "include/spscring/spscring.hpp:416",
+    "concurrent": "include/spscring/spscring.hpp:416",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "pxq RingBuffer_PackedState",
    "record_name": "pxq RingBuffer_PackedState (C++)",
    "library": "pxq",
@@ -13212,6 +15115,352 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "pxq RingBuffer_PackedState, RB_ATOMIC_INDEX 0",
+   "record_name": "pxq RingBuffer_PackedState, RB_ATOMIC_INDEX 0 (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:40"
+    },
+    "cores": {
+     "1": "README.md:40"
+    },
+    "interrupts": "README.md:40",
+    "concurrent": "README.md:40",
+    "interrupts_not": null,
+    "zero_copy": "README.md:57, :175-196",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "README.md:75: 0 is the default on Thumb-1 cores (the Cortex-M0+ of the G0B1 and SAM D20), where the base configuration is this code"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "README.md:75: 0 is the default on Thumb-1 cores (the Cortex-M0+ of the G0B1 and SAM D20), where the base configuration is this code"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 0",
+   "record_name": "pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 0 (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:40"
+    },
+    "cores": {
+     "1": "README.md:40"
+    },
+    "interrupts": "README.md:40",
+    "concurrent": "README.md:40",
+    "interrupts_not": null,
+    "zero_copy": "README.md:57, :175-196",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 128",
+   "record_name": "pxq RingBuffer_PackedState, RB_COPY_LOOP_MAX 128 (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:40"
+    },
+    "cores": {
+     "1": "README.md:40"
+    },
+    "interrupts": "README.md:40",
+    "concurrent": "README.md:40",
+    "interrupts_not": null,
+    "zero_copy": "README.md:57, :175-196",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CacheAligned SPSC",
+   "record_name": "pxq Topology::CacheAligned SPSC (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "README.md:40"
+    },
+    "cores": {
+     "1": "README.md:40"
+    },
+    "interrupts": "README.md:40",
+    "concurrent": "README.md:40",
+    "interrupts_not": null,
+    "zero_copy": "README.md:57, :175-196",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "pxq Topology::CrossCore",
    "record_name": "pxq Topology::CrossCore (C++)",
    "library": "pxq",
@@ -13627,6 +15876,748 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "pxq Topology::CrossCore MPMC, LDREX/STREX lock",
+   "record_name": "pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPMC": "README.md:581",
+     "MPSC": "README.md:581",
+     "SPMC": "README.md:581",
+     "SPSC": "README.md:581"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:581",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CrossCore MPMC, nRF5340 MUTEX",
+   "record_name": "pxq Topology::CrossCore MPMC, nRF5340 MUTEX (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPMC": "README.md:581",
+     "MPSC": "README.md:581",
+     "SPMC": "README.md:581",
+     "SPSC": "README.md:581"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:581",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "pico2",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CrossCore MPMC, SIO spinlock",
+   "record_name": "pxq Topology::CrossCore MPMC, SIO spinlock (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPMC": "README.md:581",
+     "MPSC": "README.md:581",
+     "SPMC": "README.md:581",
+     "SPSC": "README.md:581"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:581",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock",
+   "record_name": "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPSC": "README.md:581",
+     "SPSC": "README.md:581"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:581",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CrossCore MPSC reserve/commit, nRF5340 MUTEX",
+   "record_name": "pxq Topology::CrossCore MPSC reserve/commit, nRF5340 MUTEX (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPSC": "README.md:581",
+     "SPSC": "README.md:581"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:581",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "pico2",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock",
+   "record_name": "pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPSC": "README.md:581",
+     "SPSC": "README.md:581"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:581",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CrossCore MPSC, LDREX/STREX lock",
+   "record_name": "pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPSC": "README.md:359",
+     "SPSC": "README.md:359"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:359",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "pxq Topology::CrossCore MPSC, nRF5340 MUTEX",
+   "record_name": "pxq Topology::CrossCore MPSC, nRF5340 MUTEX (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPSC": "README.md:359",
+     "SPSC": "README.md:359"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:359",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "pico2",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "pxq Topology::CrossCore MPSC, OneCoreLock",
    "record_name": "pxq Topology::CrossCore MPSC, OneCoreLock (C++)",
    "library": "pxq",
@@ -13640,7 +16631,8 @@ in the repository gives this table as tools: the same rows in the same order, an
    "tools": "tools-v1.7.2",
    "use": {
     "modes": {
-     "MPSC": "README.md:165"
+     "MPSC": "README.md:165",
+     "SPSC": "README.md:165"
     },
     "cores": {
      "2": "README.md:165"
@@ -13902,6 +16894,98 @@ in the repository gives this table as tools: the same rows in the same order, an
    }
   },
   {
+   "name": "pxq Topology::CrossCore MPSC, SIO spinlock",
+   "record_name": "pxq Topology::CrossCore MPSC, SIO spinlock (C++)",
+   "library": "pxq",
+   "lang": "C++",
+   "license": "GPL-3.0 OR commercial",
+   "license_note": null,
+   "version": "1.7.0",
+   "commit": "6cd6a76f",
+   "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
+   "own": true,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPSC": "README.md:359",
+     "SPSC": "README.md:359"
+    },
+    "cores": {
+     "2": "README.md:525"
+    },
+    "interrupts": "README.md:525",
+    "concurrent": "README.md:359",
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "N1",
+     "text": "pxq up to 1.5.0 uses `volatile` for its documented contract (ISR ↔ main loop on one core). Under the C11 model that is a data race by definition, so it was checked against its contract (the one-core contract check), not with the plain C11 check. From 1.6.0 its shared indices are relaxed atomics on Thumb-2 (Cortex-M3/M4/M7/M33) and on hosts; `volatile` stays on Cortex-M0/M0+/M23 only (pxq's change log). The contract check builds the library for the lab host, where the default is the atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0 in both builds (the volatile one with `RB_ATOMIC_INDEX=0`, the code of Cortex-M0/M0+/M23): pass, with the same trial counts. On the two Cortex-M0+ boards the volatile build is in the ISR stress test (at 1.7.0 since the campaign of 2026-12-01/02). Since 2026-12-01 the atomics build of 1.7.0 is model-checked with GenMC as two cores, in the library's thread-analysis read mode (two 16-bit loads; GenMC cannot explore the default one-load read); the volatile build is not model-checked (GenMC).",
+     "links": [
+      {
+       "text": "GenMC",
+       "path": "verify/genmc/README.md"
+      }
+     ]
+    },
+    {
+     "id": "N7",
+     "text": "pxq ⚠: the configurations in the tables are its plain topologies (`Topology::SPSC<>`, and `MPSC<>`, `SPMC<>`, `MPMC<>`, which mask interrupts), which its documentation gives for one core. With the producers or consumers of the locking ones on the Pico 2's two cores they give errors, and reserve/commit starves (not counted: not a documented use; see the validation report). For two cores pxq documents `Topology::CrossCore<...>` since 1.7.0 (with a lock that excludes the other core where a side is locked). Its `CrossCore<SPSC<>>` form, one side on each of the Pico 2's cores, ran the ISR stress test's rotation on 2026-12-04 (34 runs, its own image): 0 errors in 43,532,524 values in the two-core modes and 0 in 31,954,888 in the one-core modes; the control was caught in every run (report, records in records/stress/2026-12-03-two-core/). The model check runs it as two threads. Its speed is timed in benchmark version 2 as a configuration of its own, `pxq Topology::CrossCore` (one caller at a time; the speed table above, and the comparison's two-core view). On the NUCLEO-H723ZG its indices share a cache line with its data; a DMA can only use it in non-cacheable memory (DMA report). That holds for the configurations of the tables (pxq's default layout). From 1.7.0 pxq documents a layout for DMA in cacheable memory, `Topology::CacheAligned`: with it the H723's cached DMA test gave 0 errors (2026-11-29, the report's dated note). The two-core runs and the two-interrupt rows in the tables are of 1.7.0 (the campaign of 2026-12-01/02).",
+     "links": [
+      {
+       "text": "the validation report",
+       "path": "reports/2026-11-17-mp-per-library-validation.md"
+      },
+      {
+       "text": "report",
+       "path": "reports/2026-12-02-rb-campaign.md"
+      },
+      {
+       "text": "records/stress/2026-12-03-two-core/",
+       "path": "records/stress/2026-12-03-two-core"
+      },
+      {
+       "text": "DMA report",
+       "path": "reports/2026-11-17-dma-producer.md"
+      }
+     ]
+    },
+    {
+     "id": "N8",
+     "text": "pxq ⚠, blocks: the benchmark links every library with newlib-nano, named on the linker's command line only (`--specs=nano.specs`). pxq's README says it recognises newlib-nano only when that option is on the compiler's command line too, and that `RB_COPY_LOOP_MAX` should otherwise be set to a large value; this build does neither. So on the Thumb-2 boards (nRF5340, G474, H723, Pico 2) its `push_n`/`pop_n` copy blocks of more than 8 elements with newlib-nano's `memcpy`, a byte loop behind a call, the same `memcpy` the other libraries get; on the Cortex-M0+ boards it always uses its element loop. pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366 cycles with the loop and 381 with `memcpy`, about 4 %. No number here is changed; the build is listed for the next method version.",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "pxq Topology::CrossCore SPMC, OneCoreLock",
    "record_name": "pxq Topology::CrossCore SPMC, OneCoreLock (C++)",
    "library": "pxq",
@@ -13915,7 +16999,8 @@ in the repository gives this table as tools: the same rows in the same order, an
    "tools": "tools-v1.7.2",
    "use": {
     "modes": {
-     "SPMC": "README.md:526"
+     "SPMC": "README.md:526",
+     "SPSC": "README.md:526"
     },
     "cores": {
      "2": "README.md:526"
@@ -14192,7 +17277,8 @@ in the repository gives this table as tools: the same rows in the same order, an
     "modes": {
      "MPMC": "README.md:37",
      "MPSC": "README.md:37",
-     "SPMC": "README.md:37"
+     "SPMC": "README.md:37",
+     "SPSC": "README.md:37"
     },
     "cores": {
      "1": "README.md:361"
@@ -14711,7 +17797,8 @@ in the repository gives this table as tools: the same rows in the same order, an
    "tools": "tools-v1.7.2",
    "use": {
     "modes": {
-     "MPSC": "README.md:354"
+     "MPSC": "README.md:354",
+     "SPSC": "README.md:354"
     },
     "cores": {
      "1": "README.md:361"
@@ -15146,7 +18233,8 @@ in the repository gives this table as tools: the same rows in the same order, an
    "tools": "tools-v1.7.2",
    "use": {
     "modes": {
-     "MPSC": "README.md:248"
+     "MPSC": "README.md:248",
+     "SPSC": "README.md:248"
     },
     "cores": {
      "1": "README.md:361"
@@ -15740,7 +18828,8 @@ in the repository gives this table as tools: the same rows in the same order, an
    "tools": "tools-v1.7.2",
    "use": {
     "modes": {
-     "SPMC": "README.md:355"
+     "SPMC": "README.md:355",
+     "SPSC": "README.md:355"
     },
     "cores": {
      "1": "README.md:361"
@@ -17686,6 +20775,50 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    },
    "also_offers": []
+  },
+  {
+   "name": "RIOT turb",
+   "record_name": "RIOT turb (C)",
+   "library": "RIOT tsrb",
+   "lang": "C",
+   "license": "LGPL-2.1",
+   "license_note": null,
+   "version": null,
+   "commit": "9c9a6abe",
+   "url": "https://github.com/RIOT-OS/RIOT",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {},
+    "cores": {},
+    "interrupts": null,
+    "concurrent": null,
+    "interrupts_not": null,
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   },
   {
    "name": "rt-spsc",
@@ -20100,6 +23233,105 @@ in the repository gives this table as tools: the same rows in the same order, an
    ]
   },
   {
+   "name": "Zephyr ring_buf with a mutex",
+   "record_name": "Zephyr ring_buf with a mutex (C)",
+   "library": "Zephyr ring_buf",
+   "lang": "C",
+   "license": "Apache-2.0",
+   "license_note": null,
+   "version": "v4.5.0",
+   "commit": "41d10b59",
+   "url": "https://github.com/zephyrproject-rtos/zephyr",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "MPMC": "doc/kernel/data_structures/ring_buffers.rst:121-124",
+     "MPSC": "doc/kernel/data_structures/ring_buffers.rst:121-124",
+     "SPMC": "doc/kernel/data_structures/ring_buffers.rst:121-124",
+     "SPSC": "doc/kernel/data_structures/ring_buffers.rst:121-124"
+    },
+    "cores": {
+     "1": "doc/kernel/data_structures/ring_buffers.rst:121-124"
+    },
+    "interrupts": null,
+    "concurrent": "doc/kernel/data_structures/ring_buffers.rst:121-124",
+    "interrupts_not": "doc/kernel/services/synchronization/mutexes.rst:55",
+    "zero_copy": null,
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
+   "name": "Zephyr ring_buf, CONFIG_RING_BUFFER_LARGE",
+   "record_name": "Zephyr ring_buf, CONFIG_RING_BUFFER_LARGE (C)",
+   "library": "Zephyr ring_buf",
+   "lang": "C",
+   "license": "Apache-2.0",
+   "license_note": null,
+   "version": "v4.5.0",
+   "commit": "41d10b59",
+   "url": "https://github.com/zephyrproject-rtos/zephyr",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "doc/kernel/data_structures/ring_buffers.rst:127-129"
+    },
+    "cores": {
+     "1": "doc/kernel/data_structures/ring_buffers.rst:127-129"
+    },
+    "interrupts": "doc/kernel/data_structures/ring_buffers.rst:127-129",
+    "concurrent": "doc/kernel/data_structures/ring_buffers.rst:127-129",
+    "interrupts_not": null,
+    "zero_copy": "doc/kernel/data_structures/ring_buffers.rst:54-66",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
+  },
+  {
    "name": "Zephyr ring_buf, CONFIG_SMP",
    "record_name": "Zephyr ring_buf, CONFIG_SMP (C)",
    "library": "Zephyr ring_buf",
@@ -20630,6 +23862,55 @@ in the repository gives this table as tools: the same rows in the same order, an
      "tested": "wrap check"
     }
    ]
+  },
+  {
+   "name": "Zephyr ring_buf, CONFIG_SMP, CONFIG_RING_BUFFER_LARGE",
+   "record_name": "Zephyr ring_buf, CONFIG_SMP, CONFIG_RING_BUFFER_LARGE (C)",
+   "library": "Zephyr ring_buf",
+   "lang": "C",
+   "license": "Apache-2.0",
+   "license_note": null,
+   "version": "v4.5.0",
+   "commit": "41d10b59",
+   "url": "https://github.com/zephyrproject-rtos/zephyr",
+   "own": false,
+   "tools": null,
+   "use": {
+    "modes": {
+     "SPSC": "doc/kernel/data_structures/ring_buffers.rst:127-129"
+    },
+    "cores": {
+     "1": "doc/kernel/data_structures/ring_buffers.rst:127-129",
+     "2": "doc/kernel/data_structures/ring_buffers.rst:138-144"
+    },
+    "interrupts": "doc/kernel/data_structures/ring_buffers.rst:127-129",
+    "concurrent": "doc/kernel/data_structures/ring_buffers.rst:127-129",
+    "interrupts_not": null,
+    "zero_copy": "doc/kernel/data_structures/ring_buffers.rst:54-66",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ]
+   },
+   "notes": [],
+   "findings": [],
+   "results": {}
   }
  ]
 }</script><script>// Interactive comparison (compare.html). Data: the JSON in #libdata, written by site/gen_libdata.py from each
@@ -20651,8 +23932,6 @@ in the repository gives this table as tools: the same rows in the same order, an
   var PERMISSIVE = /^(MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\.0|CC0-1\.0)$/;
   var FLAGS = ["clean", "permissive", "block", "zc", "genmc", "contract", "nosingle"];
   var TOPOS = ["SPSC", "MPSC", "SPMC", "MPMC"];
-  var TWO_IRQ = ["MPSC", "SPMC"];
-  var TWO_CORES_BOARD = "pico2";   // the board whose two cores the two-core tests run on
   var st = { board: D.boards[0].id, w: { push: 0, pop: 0, block: 0, dma: 0 }, f: { nosingle: true }, lang: "", topo: "", cores: "", sort: "name", dir: 1 };
 
   function $(id) { return document.getElementById(id); }
@@ -20683,6 +23962,8 @@ in the repository gives this table as tools: the same rows in the same order, an
     if (cores && !declaresCores(l, cores)) return false;
     if (test === "genmc") return !!l.use.concurrent && declaresMode(l, mode);   // threads: concurrent use declared
     if (test === "contract") return interrupts(l);   // one check of the configuration's calls, whatever its modes
+    if (test === "isr" && mode !== "SPSC") return false;       // the ISR test: one producer, one consumer
+    if (test === "two-irq" && mode === "SPSC") return false;   // two interrupts: two producers or two consumers
     return interrupts(l) && declaresMode(l, mode);
   }
   function stressResults(l) {
@@ -20690,14 +23971,19 @@ in the repository gives this table as tools: the same rows in the same order, an
       .filter(function (r) { return r.test === "isr" || r.test === "two-irq"; });
   }
   function anyDeclaredStress(l) {
-    return declared(l, "isr", "SPSC", 1) || declared(l, "isr", "SPSC", 2) ||
-      TWO_IRQ.some(function (m) { return declared(l, "two-irq", m, 1) || declared(l, "two-irq", m, 2); });
+    return [1, 2].some(function (c) { return stressItems(l, ["isr", "two-irq"], c, true).length > 0; });
   }
   // the row's group: by its stress results on every board (errors, clean), else whether a stress test is
   // declared at all; a configuration with no result of any kind is supported, not tested
+  // with cores and/or a mode chosen, the group speaks of that choice: only the stress results on this board with the
+  // same cores (and the same mode, when one is chosen) count; with nothing chosen, every stress result on every board
+  function chosen() { return !!(st.cores || st.topo); }
+  function matches(r) {
+    return !chosen() || (r.board === st.board && (!st.cores || String(r.cores || 1) === st.cores) && (!st.topo || r.mode === st.topo));
+  }
   function stateOf(l) {
     if (!Object.keys(l.results).length) return "supported";
-    var rs = stressResults(l);
+    var rs = stressResults(l).filter(matches);
     if (rs.some(function (r) { return r.errors; })) return "errors";
     if (rs.length) return "clean";
     return anyDeclaredStress(l) ? "untested" : "na";
@@ -20729,7 +24015,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     else { line.appendChild(el("strong", "0")); line.appendChild(document.createTextNode(" in " + r.runs + " runs")); }
     td.appendChild(line);
     if (r.starved) td.appendChild(el("div", r.starved + (r.starved > 1 ? " runs " : " run ") + r.starved_how + ": starved", "sub"));
-    if (r.order_check === "exact" && r.mode === "SPMC") td.appendChild(el("div", "exact order check", "sub"));
+    if (r.order_check) td.appendChild(el("div", "order check: " + r.order_check, "sub"));   // as the result file says
   }
   // one or more stress tests in one cell, each a line: the count, "not tested", or left out where not declared
   function stressCell(l, items) {
@@ -20796,8 +24082,9 @@ in the repository gives this table as tools: the same rows in the same order, an
         : "not applicable";
     }
     return ["ISR stress: " + list([["isr", b, "SPSC", 1]]),
-            "two interrupts: " + list(TWO_IRQ.map(function (m) { return ["two-irq", b, m, 1]; })),
-            "two cores (Pico 2): " + list([["isr", TWO_CORES_BOARD, "SPSC", 2]].concat(TWO_IRQ.map(function (m) { return ["two-irq", TWO_CORES_BOARD, m, 2]; }))),
+            "two interrupts: " + list(stressItems(l, ["two-irq"], 1, true).map(function (x) { return [x.test, b, x.mode, 1]; })),
+            "two cores: " + (boardCores() < 2 ? "not applicable" :
+              list(stressItems(l, ["isr", "two-irq"], 2, true).map(function (x) { return [x.test, b, x.mode, 2]; }))),
             "GenMC: " + list([].concat.apply([], TOPOS.map(function (m) { return [["genmc", null, m, 1], ["genmc", null, m, 2]]; }))),
             "one-core contract: " + word(l, "contract", null, null, 1)];
   }
@@ -20821,20 +24108,35 @@ in the repository gives this table as tools: the same rows in the same order, an
   }
 
   // --- rows -------------------------------------------------------------------------------------------------------
-  function onBoard(l) { return (l.use.boards || []).some(function (b) { return b.id === st.board; }); }
+  // a board with a "why" is one the configuration does not apply to (the why says why not)
+  function onBoard(l) { return (l.use.boards || []).some(function (b) { return b.id === st.board && !b.why; }); }
+  function boardCores() { return (D.boards.filter(function (b) { return b.id === st.board; })[0] || {}).cores || 1; }
+  // with a mode chosen, the stress cells show that mode only
+  function modeShown(m) { return !st.topo || st.topo === m; }
+  // a stress cell's items on this board: each mode the configuration declares for the tests with these cores (only
+  // the chosen mode, when one is chosen, unless all)
+  function stressItems(l, tests, cores, all) {
+    var out = [];
+    TOPOS.forEach(function (m) {
+      if (!all && !modeShown(m)) return;
+      tests.forEach(function (t) { if (declared(l, t, m, cores)) out.push({ test: t, board: st.board, mode: m, cores: cores, label: m }); });
+    });
+    return out;
+  }
   function speedOf(l) { return result(l, "speed", st.board, null, 1); }
   function sizeOf(l) { return result(l, "size", st.board, null, 1); }
   function keep(l) {
     if (!onBoard(l)) return false;
     if (st.topo && !declaresMode(l, st.topo)) return false;
     if (st.cores && !declaresCores(l, st.cores)) return false;
+    if (st.cores && boardCores() < Number(st.cores)) return false;   // a two-core use only on a board with two cores
     if (st.f.permissive && !l.license.split(" OR ").some(function (x) { return PERMISSIVE.test(x); })) return false;   // a dual licence counts if one choice is permissive
     if (st.f.nosingle && !interrupts(l)) return false;
     if (st.lang && l.lang !== st.lang) return false;
     var s = speedOf(l) || {};
     if (st.f.clean && stateOf(l) !== "clean") return false;
     if (st.f.block && !s.block) return false;
-    if (st.f.zc && !(l.use.zero_copy && s.dma_w)) return false;
+    if (st.f.zc && !l.use.zero_copy) return false;
     if (st.f.genmc && !passes(l, "genmc")) return false;
     if (st.f.contract && !passes(l, "contract")) return false;
     return true;
@@ -20874,6 +24176,10 @@ in the repository gives this table as tools: the same rows in the same order, an
   var GROUP_TEXT = { clean: "0 errors in the stress tests, on every board tested", untested: "Not stress-tested yet",
                      na: "No interrupt use documented: no stress test applies",
                      errors: "Errors in a stress test, on this or another board", supported: "Supported, not tested: no numbers" };
+  var GROUP_TEXT_CHOSEN = { clean: "0 errors in the stress tests for this choice on this board",
+                            untested: "Supported, no stress result for this choice on this board",
+                            errors: "Errors in a stress test for this choice on this board" };
+  function groupText(state) { return (chosen() && GROUP_TEXT_CHOSEN[state]) || GROUP_TEXT[state]; }
   function sortRows(rs) {
     var k = st.sort, d = st.dir;
     rs.sort(function (a, b) {
@@ -20892,7 +24198,7 @@ in the repository gives this table as tools: the same rows in the same order, an
 
   var COLS = [["name", "Library"], ["license", "License"], ["lang", "Lang."], ["push", "1 byte push"], ["pop", "1 byte pop"],
               ["block", "64-byte block, cycles/byte"], ["dma", "Zero-copy write / read, cycles"], ["size", "Code / RAM, bytes"],
-              ["stress", "ISR stress, this board"], [null, "Two interrupts, this board"], [null, "Two cores (Pico 2)"],
+              ["stress", "ISR stress, this board"], [null, "Two interrupts, this board"], [null, "Two cores, this board"],
               [null, "GenMC (C11)"], [null, "One-core contract, every instruction"]];
 
   function render() {
@@ -20917,7 +24223,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     var tb = t.appendChild(el("tbody")), prev = null;
     rs.forEach(function (r) {
       var l = r.lib, tr = el("tr");
-      if (prev !== r.state) tb.appendChild(sepRow(GROUP_TEXT[r.state]));
+      if (prev !== r.state) tb.appendChild(sepRow(groupText(r.state)));
       prev = r.state;
       var name = el("td"), a = el("a", l.name);
       a.href = l.url; name.appendChild(a);
@@ -20946,10 +24252,9 @@ in the repository gives this table as tools: the same rows in the same order, an
       tr.appendChild(zc);
       var c1 = stressCell(l, [{ test: "isr", board: st.board, mode: "SPSC", cores: 1 }]);
       c1.classList.add("r"); tr.appendChild(c1);
-      var c2 = stressCell(l, TWO_IRQ.map(function (m) { return { test: "two-irq", board: st.board, mode: m, cores: 1, label: m }; }));
+      var c2 = stressCell(l, stressItems(l, ["two-irq"], 1));
       c2.classList.add("r"); tr.appendChild(c2);
-      var c3 = stressCell(l, [{ test: "isr", board: TWO_CORES_BOARD, mode: "SPSC", cores: 2, label: "SPSC" }].concat(
-        TWO_IRQ.map(function (m) { return { test: "two-irq", board: TWO_CORES_BOARD, mode: m, cores: 2, label: m }; })));
+      var c3 = boardCores() < 2 ? na() : stressCell(l, stressItems(l, ["isr", "two-irq"], 2));
       c3.classList.add("tc"); tr.appendChild(c3);
       tr.appendChild(verdictCell(l, "genmc"));
       tr.appendChild(verdictCell(l, "contract"));
@@ -20978,6 +24283,7 @@ in the repository gives this table as tools: the same rows in the same order, an
       hidden = D.libs.filter(keep).length - n;
       st.f.nosingle = true;
     }
+    if (st.cores && boardCores() < Number(st.cores)) return "This board has one core.";
     return n + " of " + D.libs.length + " configurations shown" +
       (hidden ? "; " + hidden + " hidden: no interrupt use documented (clear the box to show them)" : "");
   }
