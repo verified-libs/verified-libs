@@ -1,0 +1,58 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "This buffer supports concurrent access by one producer and one consumer.",
+  "where": "include/etl/bip_buffer_spsc_atomic.h:487"
+ },
+ "config": "ETL bip_buffer_spsc_atomic (C++)",
+ "cores": {
+  "1": {
+   "quote": "This buffer supports concurrent access by one producer and one consumer.",
+   "where": "include/etl/bip_buffer_spsc_atomic.h:487"
+  }
+ },
+ "interrupts": {
+  "quote": "This buffer supports concurrent access by one producer and one consumer.",
+  "where": "include/etl/bip_buffer_spsc_atomic.h:487"
+ },
+ "lang": "C++",
+ "library": "ETL",
+ "modes": {
+  "SPSC": {
+   "quote": "This buffer supports concurrent access by one producer and one consumer.",
+   "where": "include/etl/bip_buffer_spsc_atomic.h:487"
+  }
+ },
+ "name": "ETL bip_buffer_spsc_atomic",
+ "notes": [
+  {
+   "text": "A block call (push_n/pop_n) moves one contiguous region: at the end of the buffer it moves fewer elements than asked and returns that count; the rest comes with the next call.",
+   "where": "firmware/nrf5340-rb-bench/adapters_own/adapter_etl_bip.cpp:7-9 (the adapter)"
+  }
+ ],
+ "own": false,
+ "schema": "vl-use/1",
+ "zero_copy": {
+  "quote": "size_type get_write_reserve(size_type* psize, size_type fallback_size = numeric_limits<size_type>::max())",
+  "where": "include/etl/bip_buffer_spsc_atomic.h:203, :294"
+ }
+}

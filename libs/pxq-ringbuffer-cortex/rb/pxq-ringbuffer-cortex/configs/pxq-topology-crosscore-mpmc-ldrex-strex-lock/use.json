@@ -1,0 +1,66 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk",
+   "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+  },
+  {
+   "id": "nucleo-g0b1re",
+   "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+  },
+  {
+   "id": "nucleo-g474re",
+   "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+  },
+  {
+   "id": "nucleo-h723zg",
+   "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro",
+   "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+  "where": "README.md:581"
+ },
+ "config": "pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)",
+ "cores": {
+  "2": {
+   "quote": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... or an `LDREX`/`STREX` spinlock where the bus has a global exclusive monitor",
+   "where": "README.md:525"
+  }
+ },
+ "interrupts": {
+  "quote": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+  "where": "README.md:525"
+ },
+ "lang": "C++",
+ "library": "pxq",
+ "modes": {
+  "MPMC": {
+   "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+   "where": "README.md:581"
+  },
+  "MPSC": {
+   "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+   "where": "README.md:581"
+  },
+  "SPMC": {
+   "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+   "where": "README.md:581"
+  },
+  "SPSC": {
+   "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+   "where": "README.md:581"
+  }
+ },
+ "name": "pxq Topology::CrossCore MPMC, LDREX/STREX lock",
+ "own": true,
+ "schema": "vl-use/1",
+ "zero_copy": null
+}
