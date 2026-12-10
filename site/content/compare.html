@@ -66,8 +66,9 @@ They change no number.</li>
 protection without contention, not throughput. Zero-copy calls are timed only where the configuration has them.</li>
 <li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC), the
 consumers (SPMC) or both (MPMC), for the configurations that declare that mode
-(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>); each count says the order check
-its result file names.</li>
+(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>); each count names the order check
+that ran: an exact successor per producer (MPSC), increasing or exact per consumer (SPMC on one core), or none beyond
+every value being taken exactly as often as it was put (SPMC on two cores, MPMC).</li>
 <li>Two cores, this board: the stress tests with the two sides on the chosen board's two cores (the nRF5340, the
 Pico 2), for the configurations whose documentation names two cores; a count measured on one board is shown on that
 board only.</li>

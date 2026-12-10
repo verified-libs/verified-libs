@@ -417,6 +417,11 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-10-order-check-words"></span>**2026-12-10, Each two-interrupt count names the order check
+  that ran.** The result files called the MPSC check and the one-core SPMC check "earlier", and the Pico 2's two-core
+  SPMC count too, though no order check runs there; each count now names its check (MPSC: exact successor per
+  producer, 7-bit sequence; SPMC on one core: increasing per consumer, 8-bit window, or exact; SPMC on two cores: none,
+  counts per value only; MPMC: none, multiset only), and no number changes.
 - <span id="log-2026-12-10-supported-configurations"></span>**2026-12-10, Configurations listed before they are
   measured; the page as a filter.** The ring buffers' comparison page now also lists the configurations a library's
   documentation declares before any is measured (56, in the group "Supported, not tested"), each with the line that
