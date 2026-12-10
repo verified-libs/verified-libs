@@ -130,8 +130,10 @@ verify_one() {
     fi
 
     # The record's settings as run.sh's environment and argument.
-    local opt lto comp memcpy set loc flags env arg
+    local opt lto comp memcpy set loc flags env arg mpc
     opt=$(jq -r '.opt // "-O2"' "$rec")
+    # MP_CONTROL: a record without mp_control (made before tools-v1.7) was built with the earlier two-interrupt control
+    mpc=$(jq -r '.mp_control // "earlier"' "$rec")
     lto=$(jq -r 'if .lto == true then 1 else 0 end' "$rec")
     comp=$(jq -r '.compiler_libs // "gcc"' "$rec"); comp=${comp%% *}; [ "$comp" = arm-none-eabi-gcc ] && comp=gcc
     loc=$(jq -r '.code_location // "flash"' "$rec")
@@ -213,7 +215,7 @@ verify_one() {
 
     # run.sh builds, then fails at its first probe-rs call (exit 97 from the stub).
     ( cd "$tree/$fwdir" && PATH="$STUB:$PATH" BOARD="$board" OPT="$opt" LTO="$lto" COMPILER="$comp" \
-        OUTDIR="$tree/out" env "${env[@]}" bash "$runsh" "$arg" ) > "$tree/verify.log" 2>&1
+        OUTDIR="$tree/out" MP_CONTROL="$mpc" env "${env[@]}" bash "$runsh" "$arg" ) > "$tree/verify.log" 2>&1
     code=$?
     if [ ! -f "$tree/$fwdir/$elf" ]; then
         echo "$base: build failed ($runsh exit $code), log: $tree/verify.log"
