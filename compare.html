@@ -136,8 +136,9 @@ They change no number.</li>
 protection without contention, not throughput. Zero-copy calls are timed only where the configuration has them.</li>
 <li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC), the
 consumers (SPMC) or both (MPMC), for the configurations that declare that mode
-(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>); each count says the order check
-its result file names.</li>
+(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>); each count names the order check
+that ran: an exact successor per producer (MPSC), increasing or exact per consumer (SPMC on one core), or none beyond
+every value being taken exactly as often as it was put (SPMC on two cores, MPMC).</li>
 <li>Two cores, this board: the stress tests with the two sides on the chosen board's two cores (the nRF5340, the
 Pico 2), for the configurations whose documentation names two cores; a count measured on one board is shown on that
 board only.</li>
@@ -469,7 +470,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "clock_mhz": 150,
    "bench2": {
     "records": "records/bench-v2/rp2350",
-    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e, a90086ee2ba4",
+    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e, a90086ee2ba4, 9ce89215af1b",
     "passes": 2,
     "placements": [
      0,
@@ -3205,7 +3206,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "ae6c4df1",
    "url": "https://github.com/DNedic/lockfree",
    "own": false,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPMC": "README.md:27-28",
@@ -3342,7 +3343,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-mpmc-queue/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": null,
@@ -3367,7 +3368,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-mpmc-queue/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": null,
@@ -3392,7 +3393,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-mpmc-queue/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": null,
@@ -3417,7 +3418,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-mpmc-queue/results/speed-pico2-none-1c-2026-11-23.json",
      "block": null,
@@ -3448,7 +3449,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 11,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nrf5340dk|SPMC|1": {
      "test": "two-irq",
@@ -3462,7 +3463,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 12,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -3476,7 +3477,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 8,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "exact"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|SPMC|1": {
      "test": "two-irq",
@@ -3504,7 +3505,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|SPMC|1": {
      "test": "two-irq",
@@ -3518,7 +3519,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -3532,7 +3533,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|SPMC|1": {
      "test": "two-irq",
@@ -3546,7 +3547,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     }
    }
   },
@@ -3561,7 +3562,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "ae6c4df1",
    "url": "https://github.com/DNedic/lockfree",
    "own": false,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "README.md:25"
@@ -3594,9 +3595,86 @@ in the repository gives this table as tools: the same rows in the same order, an
      }
     ]
    },
-   "notes": [],
+   "notes": [
+    {
+     "id": null,
+     "text": "A block call moves one contiguous region: pop_n at the end of the readable region moves fewer elements than asked and returns that count; the rest comes with the next call. push_n moves all n elements or none.",
+     "where": "firmware/nrf5340-rb-bench/adapters_own/adapter_lockfree_bip.cpp:6-9 (the adapter)",
+     "links": []
+    }
+   ],
    "findings": [],
-   "results": {}
+   "results": {
+    "contract|||1": {
+     "test": "contract",
+     "board": null,
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": false,
+     "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-bipartitebuf/results/contract-host-none-1c-2026-12-10.json",
+     "trials": 170391,
+     "verdict": "pass"
+    },
+    "genmc||SPSC|1": {
+     "test": "genmc",
+     "board": null,
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": false,
+     "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-bipartitebuf/results",
+     "verdict": "pass",
+     "executions": 11292,
+     "scenarios": [
+      {
+       "scenario": "single",
+       "verdict": "pass",
+       "executions": 11292,
+       "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-bipartitebuf/results/genmc-host-SPSC-1c-2026-12-10-single.json"
+      }
+     ]
+    },
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10.2",
+     "records_in_release": true,
+     "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-bipartitebuf/results/speed-pico2-none-1c-2026-12-10.json",
+     "block": 1.86,
+     "dma_r": 60.999,
+     "dma_w": 77.996,
+     "pop": 54.504,
+     "push": 63.512,
+     "range": {
+      "block": [
+       1.86,
+       1.86
+      ],
+      "dma_r": [
+       60.999,
+       60.999
+      ],
+      "dma_w": [
+       77.996,
+       77.996
+      ],
+      "pop": [
+       54.445,
+       54.504
+      ],
+      "push": [
+       63.51,
+       63.512
+      ]
+     }
+    }
+   }
   },
   {
    "name": "DNedic lockfree spsc::Queue",
@@ -3657,7 +3735,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "ae6c4df1",
    "url": "https://github.com/DNedic/lockfree",
    "own": false,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "README.md:25"
@@ -3907,7 +3985,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-ringbuf/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 3.55,
@@ -3936,7 +4014,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-ringbuf/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 12.4,
@@ -3965,7 +4043,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-ringbuf/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 3.52,
@@ -3994,7 +4072,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-ringbuf/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 3.13,
@@ -4023,7 +4101,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-ringbuf/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 2.8,
@@ -4052,7 +4130,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-ringbuf/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 12.39,
@@ -5558,7 +5636,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "7d604f2e",
    "url": "https://github.com/ETLCPP/etl",
    "own": false,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "include/etl/bip_buffer_spsc_atomic.h:487"
@@ -5591,9 +5669,86 @@ in the repository gives this table as tools: the same rows in the same order, an
      }
     ]
    },
-   "notes": [],
+   "notes": [
+    {
+     "id": null,
+     "text": "A block call (push_n/pop_n) moves one contiguous region: at the end of the buffer it moves fewer elements than asked and returns that count; the rest comes with the next call.",
+     "where": "firmware/nrf5340-rb-bench/adapters_own/adapter_etl_bip.cpp:7-9 (the adapter)",
+     "links": []
+    }
+   ],
    "findings": [],
-   "results": {}
+   "results": {
+    "contract|||1": {
+     "test": "contract",
+     "board": null,
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": false,
+     "file": "libs/etl/rb/etl/configs/etl-bip-buffer-spsc-atomic/results/contract-host-none-1c-2026-12-10.json",
+     "trials": 142234,
+     "verdict": "pass"
+    },
+    "genmc||SPSC|1": {
+     "test": "genmc",
+     "board": null,
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": false,
+     "file": "libs/etl/rb/etl/configs/etl-bip-buffer-spsc-atomic/results",
+     "verdict": "pass",
+     "executions": 81300,
+     "scenarios": [
+      {
+       "scenario": "single",
+       "verdict": "pass",
+       "executions": 81300,
+       "file": "libs/etl/rb/etl/configs/etl-bip-buffer-spsc-atomic/results/genmc-host-SPSC-1c-2026-12-10-single.json"
+      }
+     ]
+    },
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10.2",
+     "records_in_release": true,
+     "file": "libs/etl/rb/etl/configs/etl-bip-buffer-spsc-atomic/results/speed-pico2-none-1c-2026-12-10.json",
+     "block": 1.71,
+     "dma_r": 57.5,
+     "dma_w": 66.5,
+     "pop": 38.125,
+     "push": 48.378,
+     "range": {
+      "block": [
+       1.71,
+       1.71
+      ],
+      "dma_r": [
+       57.5,
+       57.5
+      ],
+      "dma_w": [
+       66.5,
+       66.5
+      ],
+      "pop": [
+       38.124,
+       38.131
+      ],
+      "push": [
+       48.378,
+       48.378
+      ]
+     }
+    }
+   }
   },
   {
    "name": "ETL circular_buffer",
@@ -5650,7 +5805,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "7d604f2e",
    "url": "https://github.com/ETLCPP/etl",
    "own": false,
-   "tools": "tools-v1.4.1",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {},
     "cores": {},
@@ -5766,7 +5921,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-etl-queue-single-context/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 33.58,
@@ -5795,7 +5950,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-etl-queue-single-context/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 61.44,
@@ -5824,7 +5979,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-etl-queue-single-context/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 38.92,
@@ -5853,7 +6008,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-etl-queue-single-context/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 19.31,
@@ -5882,7 +6037,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-etl-queue-single-context/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 33.33,
@@ -5911,7 +6066,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-etl-queue-single-context/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 54.52,
@@ -6008,7 +6163,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "7d604f2e",
    "url": "https://github.com/ETLCPP/etl",
    "own": false,
-   "tools": "tools-v1.4.1",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "include/etl/queue_lockable.h:270"
@@ -6140,7 +6295,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-lockable-primask-lock/results/speed-nrf5340dk-none-1c-2026-12-06.json",
      "block": 41.01,
@@ -6169,7 +6324,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-lockable-primask-lock/results/speed-nucleo-g0b1re-none-1c-2026-12-06.json",
      "block": 73.58,
@@ -6198,7 +6353,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-lockable-primask-lock/results/speed-nucleo-g474re-none-1c-2026-12-06.json",
      "block": 47.61,
@@ -6227,7 +6382,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-lockable-primask-lock/results/speed-nucleo-h723zg-none-1c-2026-12-06.json",
      "block": 37.15,
@@ -6256,7 +6411,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-lockable-primask-lock/results/speed-pico2-none-1c-2026-12-06.json",
      "block": 39.48,
@@ -6285,7 +6440,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-lockable-primask-lock/results/speed-sam-d20-xpro-none-1c-2026-12-06.json",
      "block": 74.56,
@@ -6532,7 +6687,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "7d604f2e",
    "url": "https://github.com/ETLCPP/etl",
    "own": false,
-   "tools": "tools-v1.4.1",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "include/etl/queue_mpmc_mutex.h:157"
@@ -6574,7 +6729,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-mpmc-mutex/results/speed-nrf5340dk-none-1c-2026-12-06.json",
      "block": 37.19,
@@ -6603,7 +6758,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-mpmc-mutex/results/speed-nucleo-g474re-none-1c-2026-12-06.json",
      "block": 40.45,
@@ -6632,7 +6787,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-mpmc-mutex/results/speed-nucleo-h723zg-none-1c-2026-12-06.json",
      "block": 38.55,
@@ -6661,7 +6816,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-mpmc-mutex/results/speed-pico2-none-1c-2026-12-06.json",
      "block": 36.84,
@@ -7051,7 +7206,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "7d604f2e",
    "url": "https://github.com/ETLCPP/etl",
    "own": false,
-   "tools": "tools-v1.4.1",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "include/etl/queue_spsc_atomic.h:181"
@@ -7307,7 +7462,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-atomic/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 22.59,
@@ -7336,7 +7491,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-atomic/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 40.04,
@@ -7365,7 +7520,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-atomic/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 23.86,
@@ -7394,7 +7549,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-atomic/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 26.05,
@@ -7423,7 +7578,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-atomic/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 22.27,
@@ -7452,7 +7607,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-atomic/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 37.65,
@@ -7694,7 +7849,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "7d604f2e",
    "url": "https://github.com/ETLCPP/etl",
    "own": false,
-   "tools": "tools-v1.4.1",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "include/etl/queue_spsc_isr.h:527"
@@ -7904,7 +8059,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-isr/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 27.56,
@@ -7933,7 +8088,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-isr/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 53.58,
@@ -7962,7 +8117,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-isr/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 31.91,
@@ -7991,7 +8146,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-isr/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 28.36,
@@ -8020,7 +8175,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-isr/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 27.25,
@@ -8049,7 +8204,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-isr/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 53.19,
@@ -8290,7 +8445,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "7d604f2e",
    "url": "https://github.com/ETLCPP/etl",
    "own": false,
-   "tools": "tools-v1.4.1",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "include/etl/queue_spsc_locked.h:216"
@@ -8500,7 +8655,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-locked/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 51.73,
@@ -8529,7 +8684,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-locked/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 92.55,
@@ -8558,7 +8713,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-locked/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 61.45,
@@ -8587,7 +8742,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-locked/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 60.36,
@@ -8616,7 +8771,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-locked/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 50.85,
@@ -8645,7 +8800,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/etl/rb/etl/configs/etl-queue-spsc-locked/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 89.09,
@@ -9770,7 +9925,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs_with_errors": 0,
      "starved": 2,
      "starved_how": "not valid",
-     "order_check": "exact"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nrf5340dk|SPMC|1": {
      "test": "two-irq",
@@ -9798,7 +9953,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 22,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g0b1re|SPMC|1": {
      "test": "two-irq",
@@ -9812,7 +9967,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 21,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -9826,7 +9981,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 42,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|SPMC|1": {
      "test": "two-irq",
@@ -9840,7 +9995,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 41,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-h723zg|MPSC|1": {
      "test": "two-irq",
@@ -9854,7 +10009,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 99,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|SPMC|1": {
      "test": "two-irq",
@@ -9868,7 +10023,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 97,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -9882,7 +10037,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|SPMC|1": {
      "test": "two-irq",
@@ -9896,7 +10051,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|sam-d20-xpro|MPSC|1": {
      "test": "two-irq",
@@ -9912,7 +10067,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs_with_errors": 0,
      "starved": 4,
      "starved_how": "not valid",
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|sam-d20-xpro|SPMC|1": {
      "test": "two-irq",
@@ -9926,7 +10081,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 13,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     }
    }
   },
@@ -10082,7 +10237,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-mpmc-queue/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 75.23,
@@ -10111,7 +10266,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-mpmc-queue/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 131.98,
@@ -10140,7 +10295,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-mpmc-queue/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 66.01,
@@ -10169,7 +10324,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-mpmc-queue/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 49.9,
@@ -10198,7 +10353,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-mpmc-queue/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 54.86,
@@ -10227,7 +10382,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-mpmc-queue/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 139.5,
@@ -10262,7 +10417,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 11,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nrf5340dk|SPMC|1": {
      "test": "two-irq",
@@ -10276,7 +10431,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 12,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g0b1re|MPSC|1": {
      "test": "two-irq",
@@ -10290,7 +10445,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 22,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g0b1re|SPMC|1": {
      "test": "two-irq",
@@ -10304,7 +10459,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 21,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -10318,7 +10473,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 8,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "exact"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|SPMC|1": {
      "test": "two-irq",
@@ -10346,7 +10501,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|SPMC|1": {
      "test": "two-irq",
@@ -10360,7 +10515,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -10374,7 +10529,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|SPMC|1": {
      "test": "two-irq",
@@ -10388,7 +10543,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|sam-d20-xpro|MPSC|1": {
      "test": "two-irq",
@@ -10402,7 +10557,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 14,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|sam-d20-xpro|SPMC|1": {
      "test": "two-irq",
@@ -10416,7 +10571,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 13,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     }
    }
   },
@@ -10661,7 +10816,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-01",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-spsc-queue/results/speed-nrf5340dk-none-1c-2026-12-01.json",
      "block": 39.73,
@@ -10690,7 +10845,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-01",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-spsc-queue/results/speed-nucleo-g0b1re-none-1c-2026-12-01.json",
      "block": 73.99,
@@ -10719,7 +10874,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-01",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-spsc-queue/results/speed-nucleo-g474re-none-1c-2026-12-01.json",
      "block": 43.01,
@@ -10748,7 +10903,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-01",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-spsc-queue/results/speed-nucleo-h723zg-none-1c-2026-12-01.json",
      "block": 28.4,
@@ -10777,7 +10932,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-01",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-spsc-queue/results/speed-pico2-none-1c-2026-12-01.json",
      "block": 31.36,
@@ -10806,7 +10961,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-01",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/heapless/rb/heapless/configs/heapless-spsc-queue/results/speed-sam-d20-xpro-none-1c-2026-12-01.json",
      "block": 77.05,
@@ -11750,7 +11905,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 6,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "exact"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nrf5340dk|SPMC|1": {
      "test": "two-irq",
@@ -11778,7 +11933,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 22,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g0b1re|SPMC|1": {
      "test": "two-irq",
@@ -11792,7 +11947,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 21,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -11806,7 +11961,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 42,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|SPMC|1": {
      "test": "two-irq",
@@ -11820,7 +11975,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 41,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-h723zg|MPSC|1": {
      "test": "two-irq",
@@ -11834,7 +11989,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 99,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|SPMC|1": {
      "test": "two-irq",
@@ -11848,7 +12003,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 97,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -11862,7 +12017,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|SPMC|1": {
      "test": "two-irq",
@@ -11876,7 +12031,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|sam-d20-xpro|MPSC|1": {
      "test": "two-irq",
@@ -11890,7 +12045,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 14,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|sam-d20-xpro|SPMC|1": {
      "test": "two-irq",
@@ -11904,7 +12059,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 13,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     }
    }
   },
@@ -14582,7 +14737,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "README.md:40"
@@ -14830,7 +14985,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-ringbuffer-packedstate/results/speed-nrf5340dk-none-1c-2026-11-29.json",
      "block": 3.04,
@@ -14867,7 +15022,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-ringbuffer-packedstate/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 9.3,
@@ -14904,7 +15059,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-ringbuffer-packedstate/results/speed-nucleo-g474re-none-1c-2026-11-29.json",
      "block": 3.05,
@@ -14941,7 +15096,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-ringbuffer-packedstate/results/speed-nucleo-h723zg-none-1c-2026-11-29.json",
      "block": 2.87,
@@ -14978,7 +15133,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-ringbuffer-packedstate/results/speed-pico2-none-1c-2026-11-29.json",
      "block": 2.52,
@@ -15015,7 +15170,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-ringbuffer-packedstate/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 9.3,
@@ -15471,7 +15626,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPSC": "README.md:55"
@@ -15611,7 +15766,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore/results/speed-nrf5340dk-none-1c-2026-12-06.json",
      "block": 3.06,
@@ -15648,7 +15803,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore/results/speed-nucleo-g0b1re-none-1c-2026-12-06.json",
      "block": 9.3,
@@ -15685,7 +15840,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore/results/speed-nucleo-g474re-none-1c-2026-12-06.json",
      "block": 3.38,
@@ -15722,7 +15877,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore/results/speed-nucleo-h723zg-none-1c-2026-12-06.json",
      "block": 2.88,
@@ -15759,7 +15914,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore/results/speed-pico2-none-1c-2026-12-06.json",
      "block": 2.54,
@@ -15796,7 +15951,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-06",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore/results/speed-sam-d20-xpro-none-1c-2026-12-06.json",
      "block": 9.3,
@@ -15886,7 +16041,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPMC": "README.md:581",
@@ -15967,7 +16122,79 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    ],
    "findings": [],
-   "results": {}
+   "results": {
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10.2",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-ldrex-strex-lock/results/speed-pico2-none-1c-2026-12-10.json",
+     "block": 2.81,
+     "dma_r": null,
+     "dma_w": null,
+     "pop": 41.778,
+     "push": 39.96,
+     "range": {
+      "block": [
+       2.81,
+       2.81
+      ],
+      "pop": [
+       41.773,
+       41.778
+      ],
+      "push": [
+       39.96,
+       39.96
+      ]
+     }
+    },
+    "two-irq|pico2|MPMC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPMC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-ldrex-strex-lock/results/two-irq-pico2-MPMC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "none: multiset only"
+    },
+    "two-irq|pico2|MPSC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPSC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-ldrex-strex-lock/results/two-irq-pico2-MPSC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "exact successor per producer (7-bit sequence)"
+    },
+    "two-irq|pico2|SPMC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "SPMC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-ldrex-strex-lock/results/two-irq-pico2-SPMC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "none: counts per value only"
+    }
+   }
   },
   {
    "name": "pxq Topology::CrossCore MPMC, nRF5340 MUTEX",
@@ -16074,7 +16301,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPMC": "README.md:581",
@@ -16155,7 +16382,79 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    ],
    "findings": [],
-   "results": {}
+   "results": {
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10.2",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-sio-spinlock/results/speed-pico2-none-1c-2026-12-10.json",
+     "block": 2.83,
+     "dma_r": null,
+     "dma_w": null,
+     "pop": 36.785,
+     "push": 33.736,
+     "range": {
+      "block": [
+       2.83,
+       2.83
+      ],
+      "pop": [
+       36.78,
+       36.785
+      ],
+      "push": [
+       33.736,
+       33.736
+      ]
+     }
+    },
+    "two-irq|pico2|MPMC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPMC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-sio-spinlock/results/two-irq-pico2-MPMC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "none: multiset only"
+    },
+    "two-irq|pico2|MPSC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPSC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-sio-spinlock/results/two-irq-pico2-MPSC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "exact successor per producer (7-bit sequence)"
+    },
+    "two-irq|pico2|SPMC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "SPMC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpmc-sio-spinlock/results/two-irq-pico2-SPMC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "none: counts per value only"
+    }
+   }
   },
   {
    "name": "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock",
@@ -16168,7 +16467,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPSC": "README.md:581",
@@ -16247,7 +16546,22 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    ],
    "findings": [],
-   "results": {}
+   "results": {
+    "two-irq|pico2|MPSC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPSC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-reserve-commit-ldrex-strex-lock/results/two-irq-pico2-MPSC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "exact successor per producer (7-bit sequence)"
+    }
+   }
   },
   {
    "name": "pxq Topology::CrossCore MPSC reserve/commit, nRF5340 MUTEX",
@@ -16352,7 +16666,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPSC": "README.md:581",
@@ -16431,7 +16745,22 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    ],
    "findings": [],
-   "results": {}
+   "results": {
+    "two-irq|pico2|MPSC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPSC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-reserve-commit-sio-spinlock/results/two-irq-pico2-MPSC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "exact successor per producer (7-bit sequence)"
+    }
+   }
   },
   {
    "name": "pxq Topology::CrossCore MPSC, LDREX/STREX lock",
@@ -16444,7 +16773,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPSC": "README.md:359",
@@ -16523,7 +16852,51 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    ],
    "findings": [],
-   "results": {}
+   "results": {
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10.2",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-ldrex-strex-lock/results/speed-pico2-none-1c-2026-12-10.json",
+     "block": 2.67,
+     "dma_r": null,
+     "dma_w": null,
+     "pop": 19.492,
+     "push": 39.96,
+     "range": {
+      "block": [
+       2.67,
+       2.67
+      ],
+      "pop": [
+       19.487,
+       19.492
+      ],
+      "push": [
+       39.96,
+       39.96
+      ]
+     }
+    },
+    "two-irq|pico2|MPSC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPSC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-ldrex-strex-lock/results/two-irq-pico2-MPSC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "exact successor per producer (7-bit sequence)"
+    }
+   }
   },
   {
    "name": "pxq Topology::CrossCore MPSC, nRF5340 MUTEX",
@@ -16628,7 +17001,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPSC": "README.md:165",
@@ -16709,7 +17082,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/results/speed-nrf5340dk-none-1c-2026-12-08.json",
      "block": 3.18,
@@ -16738,7 +17111,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/results/speed-nucleo-g0b1re-none-1c-2026-12-08.json",
      "block": 9.4,
@@ -16767,7 +17140,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/results/speed-nucleo-g474re-none-1c-2026-12-08.json",
      "block": 3.5,
@@ -16796,7 +17169,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/results/speed-nucleo-h723zg-none-1c-2026-12-08.json",
      "block": 3.12,
@@ -16825,7 +17198,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/results/speed-pico2-none-1c-2026-12-08.json",
      "block": 2.58,
@@ -16854,7 +17227,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-onecorelock/results/speed-sam-d20-xpro-none-1c-2026-12-08.json",
      "block": 9.43,
@@ -16889,7 +17262,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     }
    }
   },
@@ -16904,7 +17277,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": null,
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPSC": "README.md:359",
@@ -16983,7 +17356,51 @@ in the repository gives this table as tools: the same rows in the same order, an
     }
    ],
    "findings": [],
-   "results": {}
+   "results": {
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10.2",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-sio-spinlock/results/speed-pico2-none-1c-2026-12-10.json",
+     "block": 2.7,
+     "dma_r": null,
+     "dma_w": null,
+     "pop": 19.492,
+     "push": 33.736,
+     "range": {
+      "block": [
+       2.7,
+       2.7
+      ],
+      "pop": [
+       19.487,
+       19.492
+      ],
+      "push": [
+       33.736,
+       33.736
+      ]
+     }
+    },
+    "two-irq|pico2|MPSC|2": {
+     "test": "two-irq",
+     "board": "pico2",
+     "mode": "MPSC",
+     "cores": 2,
+     "date": "2026-12-10",
+     "tools": "tools-v1.10",
+     "records_in_release": true,
+     "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-mpsc-sio-spinlock/results/two-irq-pico2-MPSC-2c-2026-12-10-20261210T195008Z.json",
+     "runs": 8,
+     "errors": 0,
+     "runs_with_errors": 0,
+     "order_check": "exact successor per producer (7-bit sequence)"
+    }
+   }
   },
   {
    "name": "pxq Topology::CrossCore SPMC, OneCoreLock",
@@ -16996,7 +17413,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPMC": "README.md:526",
@@ -17077,7 +17494,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/results/speed-nrf5340dk-none-1c-2026-12-08.json",
      "block": 3.17,
@@ -17106,7 +17523,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/results/speed-nucleo-g0b1re-none-1c-2026-12-08.json",
      "block": 9.4,
@@ -17135,7 +17552,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/results/speed-nucleo-g474re-none-1c-2026-12-08.json",
      "block": 3.05,
@@ -17164,7 +17581,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/results/speed-nucleo-h723zg-none-1c-2026-12-08.json",
      "block": 3.09,
@@ -17193,7 +17610,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/results/speed-pico2-none-1c-2026-12-08.json",
      "block": 2.59,
@@ -17222,7 +17639,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-12-08",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore-spmc-onecorelock/results/speed-sam-d20-xpro-none-1c-2026-12-08.json",
      "block": 9.41,
@@ -17257,7 +17674,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "none: counts per value only"
     }
    }
   },
@@ -17272,7 +17689,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPMC": "README.md:37",
@@ -17445,7 +17862,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/results/speed-nrf5340dk-none-1c-2026-11-29.json",
      "block": 3.26,
@@ -17474,7 +17891,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 9.5,
@@ -17503,7 +17920,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/results/speed-nucleo-g474re-none-1c-2026-11-29.json",
      "block": 3.0,
@@ -17532,7 +17949,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/results/speed-nucleo-h723zg-none-1c-2026-11-29.json",
      "block": 3.02,
@@ -17561,7 +17978,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/results/speed-pico2-none-1c-2026-11-29.json",
      "block": 2.63,
@@ -17590,7 +18007,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpmc/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 9.53,
@@ -17625,7 +18042,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 11,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nrf5340dk|SPMC|1": {
      "test": "two-irq",
@@ -17639,7 +18056,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 12,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g0b1re|MPSC|1": {
      "test": "two-irq",
@@ -17653,7 +18070,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 22,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g0b1re|SPMC|1": {
      "test": "two-irq",
@@ -17667,7 +18084,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 21,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -17681,7 +18098,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 8,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "exact"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|SPMC|1": {
      "test": "two-irq",
@@ -17709,7 +18126,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|SPMC|1": {
      "test": "two-irq",
@@ -17723,7 +18140,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -17737,7 +18154,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|SPMC|1": {
      "test": "two-irq",
@@ -17751,7 +18168,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|sam-d20-xpro|MPSC|1": {
      "test": "two-irq",
@@ -17765,7 +18182,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 14,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|sam-d20-xpro|SPMC|1": {
      "test": "two-irq",
@@ -17779,7 +18196,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 13,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     }
    }
   },
@@ -17794,7 +18211,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPSC": "README.md:354",
@@ -17965,7 +18382,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/results/speed-nrf5340dk-none-1c-2026-11-29.json",
      "block": 3.14,
@@ -17994,7 +18411,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 9.4,
@@ -18023,7 +18440,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/results/speed-nucleo-g474re-none-1c-2026-11-29.json",
      "block": 3.25,
@@ -18052,7 +18469,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/results/speed-nucleo-h723zg-none-1c-2026-11-29.json",
      "block": 2.88,
@@ -18081,7 +18498,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/results/speed-pico2-none-1c-2026-11-29.json",
      "block": 2.58,
@@ -18110,7 +18527,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-mpsc/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 9.43,
@@ -18145,7 +18562,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 11,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g0b1re|MPSC|1": {
      "test": "two-irq",
@@ -18159,7 +18576,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 22,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -18173,7 +18590,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 8,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "exact"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|MPSC|1": {
      "test": "two-irq",
@@ -18187,7 +18604,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -18201,7 +18618,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|sam-d20-xpro|MPSC|1": {
      "test": "two-irq",
@@ -18215,7 +18632,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 14,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     }
    }
   },
@@ -18230,7 +18647,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "MPSC": "README.md:248",
@@ -18329,7 +18746,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 11,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g0b1re|MPSC|1": {
      "test": "two-irq",
@@ -18343,7 +18760,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 22,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -18357,7 +18774,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 42,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|MPSC|1": {
      "test": "two-irq",
@@ -18371,7 +18788,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -18385,7 +18802,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|sam-d20-xpro|MPSC|1": {
      "test": "two-irq",
@@ -18399,7 +18816,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 14,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     }
    }
   },
@@ -18414,7 +18831,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {},
     "cores": {},
@@ -18530,7 +18947,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-none-single-context/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 3.03,
@@ -18567,7 +18984,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-none-single-context/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 9.3,
@@ -18604,7 +19021,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-none-single-context/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 3.05,
@@ -18641,7 +19058,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-none-single-context/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 2.73,
@@ -18678,7 +19095,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-none-single-context/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 2.51,
@@ -18715,7 +19132,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-none-single-context/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 9.3,
@@ -18825,7 +19242,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "commit": "6cd6a76f",
    "url": "https://github.com/pxq-dk/RingBuffer-Cortex",
    "own": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.10.2",
    "use": {
     "modes": {
      "SPMC": "README.md:355",
@@ -18996,7 +19413,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/results/speed-nrf5340dk-none-1c-2026-11-29.json",
      "block": 3.16,
@@ -19025,7 +19442,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 9.4,
@@ -19054,7 +19471,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/results/speed-nucleo-g474re-none-1c-2026-11-29.json",
      "block": 2.94,
@@ -19083,7 +19500,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/results/speed-nucleo-h723zg-none-1c-2026-11-29.json",
      "block": 3.04,
@@ -19112,7 +19529,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-29",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/results/speed-pico2-none-1c-2026-11-29.json",
      "block": 2.58,
@@ -19141,7 +19558,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.10.2",
      "records_in_release": true,
      "file": "libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-spmc/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 9.41,
@@ -19176,7 +19593,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 12,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g0b1re|SPMC|1": {
      "test": "two-irq",
@@ -19190,7 +19607,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 21,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g474re|SPMC|1": {
      "test": "two-irq",
@@ -19218,7 +19635,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|pico2|SPMC|1": {
      "test": "two-irq",
@@ -19232,7 +19649,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|sam-d20-xpro|SPMC|1": {
      "test": "two-irq",
@@ -19246,7 +19663,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 13,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     }
    }
   },
@@ -20405,7 +20822,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/riot/rb/riot/configs/riot-tsrb/results/speed-nrf5340dk-none-1c-2026-11-26.json",
      "block": 17.7,
@@ -20434,7 +20851,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/riot/rb/riot/configs/riot-tsrb/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
      "block": 30.06,
@@ -20463,7 +20880,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/riot/rb/riot/configs/riot-tsrb/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
      "block": 19.57,
@@ -20492,7 +20909,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-26",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/riot/rb/riot/configs/riot-tsrb/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
      "block": 11.19,
@@ -20521,7 +20938,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/riot/rb/riot/configs/riot-tsrb/results/speed-pico2-none-1c-2026-11-23.json",
      "block": 17.45,
@@ -20550,7 +20967,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "mode": null,
      "cores": 1,
      "date": "2026-11-23",
-     "tools": "tools-v1.4.1",
+     "tools": "tools-v1.7.2",
      "records_in_release": true,
      "file": "libs/riot/rb/riot/configs/riot-tsrb/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
      "block": 25.08,
@@ -20585,7 +21002,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 11,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nrf5340dk|SPMC|1": {
      "test": "two-irq",
@@ -20599,7 +21016,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 12,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g0b1re|MPSC|1": {
      "test": "two-irq",
@@ -20613,7 +21030,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 22,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g0b1re|SPMC|1": {
      "test": "two-irq",
@@ -20627,7 +21044,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 21,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|nucleo-g474re|MPSC|1": {
      "test": "two-irq",
@@ -20641,7 +21058,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 8,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "exact"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-g474re|SPMC|1": {
      "test": "two-irq",
@@ -20669,7 +21086,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|nucleo-h723zg|SPMC|1": {
      "test": "two-irq",
@@ -20683,7 +21100,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 98,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|pico2|MPSC|1": {
      "test": "two-irq",
@@ -20697,7 +21114,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|pico2|SPMC|1": {
      "test": "two-irq",
@@ -20711,7 +21128,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 46,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     },
     "two-irq|sam-d20-xpro|MPSC|1": {
      "test": "two-irq",
@@ -20725,7 +21142,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 14,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "exact successor per producer (7-bit sequence)"
     },
     "two-irq|sam-d20-xpro|SPMC|1": {
      "test": "two-irq",
@@ -20739,7 +21156,7 @@ in the repository gives this table as tools: the same rows in the same order, an
      "runs": 13,
      "errors": 0,
      "runs_with_errors": 0,
-     "order_check": "earlier"
+     "order_check": "increasing per consumer (8-bit window)"
     }
    },
    "capabilities": {
