@@ -258,7 +258,8 @@ class Answers(unittest.TestCase):
         urls = [f["report"] for f in found["findings"]]
         for lib in D["libs"]:
             cfg = self.tool("get_ring_buffer", {"name": lib["name"]})["configurations"][0]
-            self.assertEqual([n["text"] for n in cfg.get("notes_from_the_results_page", [])], [n["text"] for n in lib["notes"]])
+            self.assertEqual([n["text"] for n in cfg.get("notes_from_the_results_page", [])], [n["text"] for n in lib["notes"] if n["id"]])
+            self.assertEqual([n["text"] for n in cfg.get("notes_of_this_configuration", [])], [n["text"] for n in lib["notes"] if not n["id"]])
             self.assertEqual([f["title"] for f in cfg.get("published_findings", [])],
                              [f["title"] for f in D["findings"] if f["id"] in lib["findings"]])
             for f in cfg.get("published_findings", []):
@@ -284,6 +285,8 @@ class Answers(unittest.TestCase):
         seen = 0
         for lib in self.D["libs"]:
             for n in lib["notes"]:
+                if not n["id"]:   # the configuration's own note (its use.json), not one of RESULTS.md
+                    continue
                 self.assertEqual(n, notes[n["id"]], f"{lib['name']}: note {n['id']} is not the text of RESULTS.md; run site/gen_libdata.py")
                 seen += 1
         self.assertTrue(seen)

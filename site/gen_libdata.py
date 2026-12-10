@@ -325,8 +325,14 @@ def main():
         if m is None:
             sys.exit(f"{n}: no meta entry for it or its library's unit (site/data/libs-meta.json)")
         url, commit = lock[m["lock"]] if m["lock"] in lock else nrf5_lock()
+        # a note is an id of RESULTS.md's notes, or (tools-v1.10) the configuration's own note: {text, where}
+        own_notes = []
         for k in use.get("notes", m.get("notes", [])):
-            if k not in notes:
+            if isinstance(k, dict):
+                if not (isinstance(k.get("text"), str) and k["text"].strip() and isinstance(k.get("where"), str) and k["where"].strip()):
+                    sys.exit(f"{n}: a note without its text and where: {k}")
+                own_notes.append({"id": None, "text": k["text"], "where": k["where"], "links": []})
+            elif k not in notes:
                 sys.exit(f"{n}: names note {k}, which RESULTS.md does not have")
         for k in use.get("findings", []):
             if k not in findings:
@@ -339,7 +345,7 @@ def main():
                "commit": commit[:15] if commit.startswith("sha256:") else commit[:8], "url": url,
                "own": bool(use.get("own")), "tools": tools_version.tools_of(rel, lmap, "rb", n) if res else None,
                "use": normal_use(use),
-               "notes": [notes[k] for k in use.get("notes", m.get("notes", []))], "findings": list(use.get("findings", [])),
+               "notes": [notes[k] for k in use.get("notes", m.get("notes", [])) if not isinstance(k, dict)] + own_notes, "findings": list(use.get("findings", [])),
                "results": res}
         cap = caps.get(n)
         if isinstance(cap, dict):   # the documentation's readings, for the capability matrix and the library pages

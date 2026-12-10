@@ -431,6 +431,8 @@ def _finding(D, f):
 def _result_notes(D, lib):
     out = []
     for n in lib.get("notes") or []:
+        if not n.get("id"):   # the configuration's own note: _detail gives it as notes_of_this_configuration
+            continue
         o = {"text": n["text"]}
         if n["links"]:
             o["links"] = {x["text"]: x.get("url") or _url(x["path"], D) for x in n["links"]}
@@ -632,6 +634,9 @@ def _detail(D, lib):
     said = _result_notes(D, lib)
     if said:
         o["notes_from_the_results_page"] = said
+    own = [{"text": n["text"], "source": n["where"]} for n in lib.get("notes") or [] if not n.get("id")]
+    if own:
+        o["notes_of_this_configuration"] = own
     o["stress_group"] = q.state_of(lib)
     if lib.get("capabilities"):
         o["capabilities"] = _capabilities(lib)

@@ -217,11 +217,15 @@ def library_page(name, confs, boards, repo, published=(), wrap=None):
     notes, seen = [], set()
     for l in confs:
         for n in l.get("notes") or []:
-            if n["id"] not in seen:
-                seen.add(n["id"])
-                notes.append(n)
+            # a configuration's own note (no id) is shown under its name, with where its words come from
+            k = n["id"] or (l["name"], n["text"])
+            if k not in seen:
+                seen.add(k)
+                notes.append(dict(n, of=l["name"]))
     if notes:
-        body.append("<h2>Notes</h2><ul>" + "".join(f"<li><strong>[{e(n['id'])}]</strong> {ticks(n['text'])}</li>" for n in notes) + "</ul>")
+        body.append("<h2>Notes</h2><ul>" + "".join(
+            f"<li><strong>[{e(n['id'])}]</strong> {ticks(n['text'])}</li>" if n["id"] else
+            f"<li><strong>{e(n['of'])}:</strong> {ticks(n['text'])} Source: {e(n['where'])}</li>" for n in notes) + "</ul>")
     fins = sorted({f for l in confs for f in (l.get("findings") or []) if f in published})
     if fins:
         body.append("<h2>Findings</h2><ul>" + "".join(f'<li><a href="finding-{e(f)}.html">{e(f)}</a></li>' for f in fins) + "</ul>")
