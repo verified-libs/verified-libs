@@ -436,7 +436,8 @@ def more_lines(lib, st):
 
 # --- Rows (compare.js keep, rows, sortRows) ------------------------------------------------------------------------
 def on_board(lib, st):
-    return any(b["id"] == st["board"] for b in lib["use"].get("boards") or [])
+    # a board with a "why" is one the configuration does not apply to (the why says why not)
+    return any(b["id"] == st["board"] and not b.get("why") for b in lib["use"].get("boards") or [])
 
 
 def board_cores(D, st):

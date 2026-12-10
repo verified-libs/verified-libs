@@ -187,7 +187,8 @@
   }
 
   // --- rows -------------------------------------------------------------------------------------------------------
-  function onBoard(l) { return (l.use.boards || []).some(function (b) { return b.id === st.board; }); }
+  // a board with a "why" is one the configuration does not apply to (the why says why not)
+  function onBoard(l) { return (l.use.boards || []).some(function (b) { return b.id === st.board && !b.why; }); }
   function boardCores() { return (D.boards.filter(function (b) { return b.id === st.board; })[0] || {}).cores || 1; }
   // with a mode chosen, the stress cells show that mode only
   function modeShown(m) { return !st.topo || st.topo === m; }
