@@ -1,0 +1,7 @@
+# the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
+ETL queue_lockable + PRIMASK lock (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_lockable.h:270
+ETL queue_mpmc_mutex (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_mpmc_mutex.h:157
+ETL queue_mpmc_mutex (C++)	interrupts-not	while (__sync_lock_test_and_set(&flag, 1U))	include/etl/mutex/mutex_gcc_sync.h:54 (its lock spins)
+ETL queue_spsc_atomic (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_atomic.h:181
+ETL queue_spsc_isr (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_isr.h:527
+ETL queue_spsc_locked (C++)	concurrent_contexts	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_locked.h:216
