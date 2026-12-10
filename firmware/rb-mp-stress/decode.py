@@ -49,6 +49,22 @@ ONE_CORE_LOCK_DOCUMENTED = {"pxq Topology::CrossCore MPSC, OneCoreLock (C++)",
 # heapless mpmc::Queue: compare-and-swap where the core has it (RP2350); on
 # Cortex-M0+ through portable-atomic's critical sections (one core only).
 MULTICORE_DOCUMENTED = {"DNedic lockfree mpmc::Queue", "heapless mpmc::Queue (Rust)"}
+# XLOCK=1 (tools-v1.9, "xlock": true in per_lib): MP libraries 12-17, in firmware order before the control (after OWN's
+# when both), by their bench (record) names: pxq's two-core forms with a lock that excludes the other core, made for
+# the SMP layout (README.md:359, :525, :581 at 1.7.0), so documented there.
+XLOCK = {1: ["pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)", "pxq Topology::CrossCore MPSC, SIO spinlock (C++)",
+             "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)",
+             "pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)",
+             "pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)", "pxq Topology::CrossCore MPMC, SIO spinlock (C++)"],
+         2: ["pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)", "pxq Topology::CrossCore MPMC, SIO spinlock (C++)"]}
+MULTICORE_DOCUMENTED = MULTICORE_DOCUMENTED | set(XLOCK[1])
+# MPMC=1 (tools-v1.9, "mpmc": true in per_lib): mode 3, two producers and two consumers, its own table in firmware
+# order (main.c MP_IDX_MPMC: 1, 4, 5, OWN's 9-10, XLOCK's 16-17, the control); the check is the multiset only
+LIBS[3] = ["pxq RingBuffer_PackedState, Topology::MPMC", "DNedic lockfree mpmc::Queue", "heapless mpmc::Queue (Rust)",
+           "control: an SPSC queue with two producers and two consumers"]
+OWN[3] = ["lwrb + PRIMASK lock (C)", "FreeRTOS stream buffer in critical sections (C)"]
+XLOCK[3] = XLOCK[2]
+MPMC_ORDER_CHECK = "none: multiset only"
 BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)", 2: "NUCLEO-G0B1RE", 3: "NUCLEO-G474RE",
           4: "NUCLEO-H723ZG",
           5: "SAM D20 Xplained Pro", 6: "Raspberry Pi Pico 2 H"}
@@ -64,6 +80,8 @@ def control_form2(name):
     """the control by a name of the tools' own (its source is fixed by the record's tree commit, source_commit)"""
     if not name.startswith("control: "):
         return name
+    if name.endswith("producers and two consumers"):
+        return "control: an SPSC queue with two producers and two consumers"
     return "control: an SPSC queue with two " + ("producers" if name.endswith("producers") else "consumers")
 
 
@@ -86,8 +104,11 @@ def main():
     if json.load(open(meta_file)).get("with_extra"):
         load_extra()
     if ((json.load(open(meta_file)).get("per_lib") or {}).get("own")):
-        for m in (1, 2):
+        for m in (1, 2, 3):
             LIBS[m][-1:-1] = OWN[m]
+    if ((json.load(open(meta_file)).get("per_lib") or {}).get("xlock")):
+        for m in (1, 2, 3):
+            LIBS[m][-1:-1] = XLOCK[m]
     seq = "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split()
     fields = FIELDS + (["seq_outside_window", "seq_max_gap"] if seq else [])   # SEQ_CHECK: two more words per slot
     w = [int(x, 16) for x in open(words_file).read().split()]
@@ -125,10 +146,12 @@ def main():
         meta["record_form"] = 2
 
     mode_name = {1: "MPSC: interrupts A (low prio) and B (high prio) produce, main consumes",
-                 2: "SPMC: main produces, interrupts A (low prio) and B (high prio) consume"}[mode]
+                 2: "SPMC: main produces, interrupts A (low prio) and B (high prio) consume",
+                 3: "MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume"}[mode]
     if smp:
         mode_name = {1: "MPSC on two cores: core 1 and core 0's main loop produce, core 0's main loop consumes",
-                     2: "SPMC on two cores: core 0's main loop produces, core 1 and core 0's main loop consume"}[mode]
+                     2: "SPMC on two cores: core 0's main loop produces, core 1 and core 0's main loop consume",
+                     3: "MPMC on two cores: core 0's main loop and core 1 each produce and consume"}[mode]
     if oc:
         mode_name = {1: "MPSC on two cores, OneCoreLock layout: interrupt A and core 0's main loop produce, core 1 consumes",
                      2: "SPMC on two cores, OneCoreLock layout: core 1 produces, interrupt A and core 0's main loop consume"}[mode]
@@ -140,12 +163,14 @@ def main():
               "smp": smp, **({"one_core_lock_layout": True} if oc else {}),
               # SEQ_CHECK=1 (main.c, seqcheck.h; 2026-12-09): the one-core SPMC order check exact
               **({"order_check": "sequence (32-bit, reconstructed from the producer's count; seqcheck.h)"}
-                 if "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split() else {}),
+                 if "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split() and mode != 3 else {}),
+              # MPMC (tools-v1.9): the multiset per value and producer after the drain, no order check
+              **({"order_check": MPMC_ORDER_CHECK} if mode == 3 else {}),
               "libs": libs, **meta}
     json.dump(record, open(out_file, "w"), indent=2)
 
-    side = "full" if mode == 1 else "empty"
-    moved = "pushed" if mode == 1 else "popped"
+    side = "full" if mode in (1, 3) else "empty"
+    moved = "pushed" if mode in (1, 3) else "popped"
     print(f"{record['params']['board']}, {h['clock_hz'] // 1_000_000} MHz; {mode_name}; {h['transfers']} values per library")
     print(f"{'library':54} {'values':>7} {'errors':>7} {'lost+dup':>8} {moved + ' A/B':>15} {side + ' A/B':>13} {'irqs A/B':>15}")
     for l in libs:

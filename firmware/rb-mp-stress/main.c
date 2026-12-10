@@ -13,6 +13,13 @@
  *   mod 256), interrupts A and B are the consumers. Checked: each consumer
  *   sees increasing values, and after a final drain every value was
  *   delivered exactly once (count per value mod 256).
+ * MP_MODE 3 (MPMC; MPMC=1 builds only, tools-v1.9, the reviewer's ruling of 2026-12-10): two producers and two
+ *   consumers. One core: interrupt A produces (producer 0), interrupt B consumes (consumer 1), the main loop
+ *   produces (producer 1) and consumes (consumer 0) in turn. SMP_MODE=1: role A (core 0's main loop) and role B
+ *   (core 1) each produce and consume in turn. Byte = producer id (bit 7) | its sequence number (bits 0..6), as in
+ *   mode 1. Checked: after a final drain every value of every producer was delivered exactly as often as it was
+ *   pushed (the multiset per value and producer: nothing lost or duplicated); no order check (two consumers see a
+ *   producer's values in turns, and with 8-bit values the order between them cannot be decided).
  *
  * SMP_MODE=2 (the RP2350; the owner's yes of 2026-12-09): the layout of a
  *   CrossCore topology with OneCoreLock as pxq's README gives it (README.md
@@ -144,8 +151,66 @@ extern const rb_adapter adapter_lwrb_lock, adapter_freertos_sb_crit, adapter_pxq
 #define MP_OWN_IDX
 #define MP_OWN_N 0u
 #endif
-#define MP_IDX_MPSC { 0u, 1u, 2u, 3u, 4u, 5u, 6u, MP_EXTRA_MPSC_IDX MP_OWN_IDX 7u }
-#define MP_IDX_SPMC { 0u, 1u, 2u, 3u, 4u, 5u, MP_OWN_IDX 7u }
+/* XLOCK=1 (Makefile; derived by ../common/use_modes.py from the configurations' slots; tools-v1.9, the reviewer's yes
+ * of 2026-12-10): pxq's two-core forms whose locking contexts run on both cores, with a lock that excludes the other
+ * core (../nrf5340-rb-bench/adapters_own/adapter_pxq_crosscore_lock.cpp), as MP library indices 12-17 before the
+ * control: 12 MPSC + LDREX/STREX lock, 13 MPSC + SIO spinlock, 14 MPSC reserve/commit + LDREX/STREX, 15 MPSC
+ * reserve/commit + SIO, 16 MPMC + LDREX/STREX (both modes), 17 MPMC + SIO (both modes); for SMP_MODE=1 (roles on both
+ * cores). Without XLOCK=1 nothing here is compiled, and every other image stays as it was. */
+#if defined(WITH_XLOCK)
+#if defined(WITH_EXTRA) && WITH_EXTRA
+#error "XLOCK=1 and WITH_EXTRA=1: one at a time"
+#endif
+extern const rb_adapter adapter_pxq_xcl_mpsc_ldaex, adapter_pxq_xcl_mpsc_sio, adapter_pxq_xcl_mpscr_ldaex,
+    adapter_pxq_xcl_mpscr_sio, adapter_pxq_xcl_mpmc_ldaex, adapter_pxq_xcl_mpmc_sio;
+#define MP_XLOCK_MPSC &adapter_pxq_xcl_mpsc_ldaex, &adapter_pxq_xcl_mpsc_sio, &adapter_pxq_xcl_mpscr_ldaex, \
+    &adapter_pxq_xcl_mpscr_sio, &adapter_pxq_xcl_mpmc_ldaex, &adapter_pxq_xcl_mpmc_sio,
+#define MP_XLOCK_SPMC &adapter_pxq_xcl_mpmc_ldaex, &adapter_pxq_xcl_mpmc_sio,
+#define MP_XLOCK_MPSC_IDX 12u, 13u, 14u, 15u, 16u, 17u,
+#define MP_XLOCK_SPMC_IDX 16u, 17u,
+#define MP_XLOCK_MPSC_N 6u
+#define MP_XLOCK_SPMC_N 2u
+#else
+#define MP_XLOCK_MPSC
+#define MP_XLOCK_SPMC
+#define MP_XLOCK_MPSC_IDX
+#define MP_XLOCK_SPMC_IDX
+#define MP_XLOCK_MPSC_N 0u
+#define MP_XLOCK_SPMC_N 0u
+#endif
+#define MP_IDX_MPSC { 0u, 1u, 2u, 3u, 4u, 5u, 6u, MP_EXTRA_MPSC_IDX MP_OWN_IDX MP_XLOCK_MPSC_IDX 7u }
+#define MP_IDX_SPMC { 0u, 1u, 2u, 3u, 4u, 5u, MP_OWN_IDX MP_XLOCK_SPMC_IDX 7u }
+/* MPMC=1 (Makefile WITH_MPMC; derived by ../common/use_modes.py from the configurations' declared MPMC use, never
+ * typed; tools-v1.9): mode 3 with its own table of the libraries that are MPMC by their slot: 1 pxq MPMC, 4 DNedic
+ * mpmc::Queue, 5 heapless mpmc::Queue, OWN's 9 lwrb + PRIMASK lock and 10 FreeRTOS stream buffer in critical
+ * sections, XLOCK's 16 and 17, and the control. Without MPMC=1 nothing here is compiled. */
+#if defined(WITH_MPMC)
+#if SMP_MODE == 2
+#error "MPMC=1: not in the OneCoreLock layout (its forms are MPSC or SPMC)"
+#endif
+#if defined(WITH_OWN)
+#define MP_OWN_MPMC &adapter_lwrb_lock, &adapter_freertos_sb_crit,
+#define MP_OWN_MPMC_IDX 9u, 10u,
+#define MP_OWN_MPMC_N 2u
+#else
+#define MP_OWN_MPMC
+#define MP_OWN_MPMC_IDX
+#define MP_OWN_MPMC_N 0u
+#endif
+#if defined(WITH_XLOCK)
+#define MP_XLOCK_MPMC &adapter_pxq_xcl_mpmc_ldaex, &adapter_pxq_xcl_mpmc_sio,
+#define MP_XLOCK_MPMC_IDX 16u, 17u,
+#define MP_XLOCK_MPMC_N 2u
+#else
+#define MP_XLOCK_MPMC
+#define MP_XLOCK_MPMC_IDX
+#define MP_XLOCK_MPMC_N 0u
+#endif
+#define MP_IDX_MPMC { 1u, 4u, 5u, MP_OWN_MPMC_IDX MP_XLOCK_MPMC_IDX 7u }
+#define MP_MODE_MAX 3u
+#else
+#define MP_MODE_MAX 2u
+#endif
 /* One firmware per library (ONLY_LIB=n): only library n's objects are
  * linked, every adapter is a weak reference and the slots of the other
  * libraries are marked NOT_IN_IMAGE (as ../nrf5340-rb-stress). */
@@ -161,6 +226,11 @@ MP_EXTRA_WEAK
 #if defined(WITH_OWN)
 extern const rb_adapter adapter_lwrb_lock __attribute__((weak)), adapter_freertos_sb_crit __attribute__((weak)),
     adapter_pxq_xcore_mpsc __attribute__((weak)), adapter_pxq_xcore_spmc __attribute__((weak));
+#endif
+#if defined(WITH_XLOCK)
+extern const rb_adapter adapter_pxq_xcl_mpsc_ldaex __attribute__((weak)), adapter_pxq_xcl_mpsc_sio __attribute__((weak)),
+    adapter_pxq_xcl_mpscr_ldaex __attribute__((weak)), adapter_pxq_xcl_mpscr_sio __attribute__((weak)),
+    adapter_pxq_xcl_mpmc_ldaex __attribute__((weak)), adapter_pxq_xcl_mpmc_sio __attribute__((weak));
 #endif
 #endif
 #ifndef ONLY_LIB
@@ -188,9 +258,13 @@ extern const rb_adapter MP_CONTROL_ADAPTER;   /* the control (Makefile MP_CONTRO
 _Static_assert(RB_SLOTS + 1 < 256, "SEQ_CHECK: the queue's capacity + 1 must be below 256");
 #include "seqcheck.h"
 #endif
-#define NLIBS_MPSC (8u + MP_EXTRA_MPSC_N + MP_OWN_N)
-#define NLIBS_SPMC (7u + MP_OWN_N)
-#define NLIBS NLIBS_MPSC                 /* result slots: the larger of the two */
+#define NLIBS_MPSC (8u + MP_EXTRA_MPSC_N + MP_OWN_N + MP_XLOCK_MPSC_N)
+#define NLIBS_SPMC (7u + MP_OWN_N + MP_XLOCK_SPMC_N)
+#define NLIBS NLIBS_MPSC                 /* result slots: the larger of the two (of the three with MPMC=1) */
+#if defined(WITH_MPMC)
+#define NLIBS_MPMC (4u + MP_OWN_MPMC_N + MP_XLOCK_MPMC_N)
+_Static_assert(NLIBS_MPMC <= NLIBS_MPSC, "MPMC=1: the MPSC table is the largest");
+#endif
 
 struct libres {
     uint32_t transferred, errors, first_error_at, first_error_got, first_error_want;
@@ -226,7 +300,9 @@ __attribute__((section(".results")))
 volatile struct results results;
 #include "../common/select.h"
 VL_SELECT_DEFINE
-#if defined(WITH_OWN)
+#if defined(WITH_XLOCK)
+#define MP_NIDX 18u                      /* XLOCK=1: indices 0-7 and 12-17 (and 9-11 with OWN=1) */
+#elif defined(WITH_OWN)
 #define MP_NIDX 12u                      /* OWN=1: indices 0-7 and 9-11 (8 is extra/'s, not built) */
 #else
 #define MP_NIDX (8u + MP_EXTRA_MPSC_N)   /* MP library indices 0 .. MP_NIDX - 1 */
@@ -250,13 +326,13 @@ static __attribute__((unused)) const char *const prm_names[NPRM] = {
     "cov_aim", "cov_window", "cov_seed", "cov_off",
 #endif
 };
-static volatile uint32_t mode;           /* 1 MPSC, 2 SPMC (prm[P_MODE]) */
+static volatile uint32_t mode;           /* 1 MPSC, 2 SPMC, 3 MPMC (MPMC=1 builds) (prm[P_MODE]) */
 
 /* Mode 1/2, transfers 1..2^26 (the interrupt cap must not overflow),
  * prescaler 0..4, seeds not 0 (xorshift). */
 static __attribute__((unused)) int prm_valid(void)
 {
-    return prm[P_MODE] >= 1u && prm[P_MODE] <= 2u && prm[P_TRANSFERS] >= 1u && prm[P_TRANSFERS] <= (1u << 26)
+    return prm[P_MODE] >= 1u && prm[P_MODE] <= MP_MODE_MAX && prm[P_TRANSFERS] >= 1u && prm[P_TRANSFERS] <= (1u << 26)
         && prm[P_PRESCALER] <= 4u && prm[P_MAIN_SEED] && prm[P_SEED_A] && prm[P_SEED_B]
 #if COVERAGE
         && prm[P_COV_WINDOW] <= 65536u
@@ -365,6 +441,67 @@ static inline void consume_isr(uint32_t id)
     res->transferred++;          /* SMP: main sums moved[0] + moved[1] instead */
 #endif
 }
+
+#if defined(WITH_MPMC)
+/* MPMC (mode 3): consumer id pops one value and counts it; the drain compares the counts with what each producer
+ * pushed. Two cores: the count is a read-modify-write from both, so atomic (SRAM Shareable in SMP builds). One core:
+ * the main loop's count of one value and interrupt B's of another cannot be of the same value (two values that the
+ * queue holds at once are less than 128 pushes of one producer apart), so plain counts suffice, as in mode 2. */
+static volatile uint32_t mpmc_popped[2];
+static inline uint32_t consume_mpmc(uint32_t id)
+{
+    uint8_t v;
+    if (!cur->pop((uintptr_t)&v, 0)) return 0;
+#if SMP_MODE
+    __atomic_fetch_add(&count[v], 1u, __ATOMIC_RELAXED);
+#else
+    count[v]++;
+#endif
+    mpmc_popped[id]++;
+    return 1;
+}
+#define MPMC_NLIBS_OR mode == 3u ? NLIBS_MPMC :
+#define MPMC_TABLE static const rb_adapter *const libs_mpmc[NLIBS_MPMC] = { &adapter_pxq_mpmc, &adapter_lockfree_mpmc, \
+        &adapter_heapless_mpmc, MP_OWN_MPMC MP_XLOCK_MPMC &MP_CONTROL_ADAPTER }; \
+    static const uint8_t idx_mpmc[NLIBS_MPMC] = MP_IDX_MPMC;
+#define MPMC_LIBS_OR mode == 3u ? libs_mpmc :
+#define MPMC_IDX_OR mode == 3u ? idx_mpmc :
+#define MPMC_A() else if (mode == 3u) produce(0);
+#define MPMC_B() else if (mode == 3u) consume_mpmc(1);
+#define MPMC_SMP_B() else if (mode == 3u) { produce(1); consume_mpmc(1); }
+#define MPMC_INIT() else if (mode == 3u) { \
+        seq[0] = seq[1] = 0; mpmc_popped[0] = mpmc_popped[1] = 0; \
+        for (uint32_t i = 0; i < 256; i++) count[i] = 0; }
+/* role A on core 0 (SMP_MODE=1): produce (producer 0) and consume (consumer 0); main has no role of its own then */
+#define MPMC_SMP_A() else if (mode == 3u) { produce(0); consume_mpmc(0); r->transferred = mpmc_popped[0] + mpmc_popped[1]; \
+        if (++in_phase >= PHASE_LEN) { in_phase = 0; phase++; } slow_wait(phase); continue; }
+/* one core: the main loop produces (producer 1) and consumes (consumer 0) in turn */
+#define MPMC_MAIN() if (mode == 3u) { produce(1); consume_mpmc(0); r->transferred = mpmc_popped[0] + mpmc_popped[1]; \
+        if (++in_phase >= PHASE_LEN) { in_phase = 0; phase++; } slow_wait(phase); continue; }
+/* the drain: every value of every producer as often as it was pushed (r->moved[id]: pushes of producer id) */
+#define MPMC_DRAIN() if (mode == 3u) { \
+        uint8_t v; \
+        while (cur->pop((uintptr_t)&v, 0)) { count[v]++; mpmc_popped[0]++; } \
+        r->transferred = mpmc_popped[0] + mpmc_popped[1]; \
+        for (uint32_t id = 0; id < 2; id++) \
+            for (uint32_t q = 0; q < 128u; q++) { \
+                uint32_t want = r->moved[id] / 128u + (q < r->moved[id] % 128u ? 1u : 0u), got = count[(id << 7) | q]; \
+                r->mismatch += got > want ? got - want : want - got; \
+            } \
+        return; }
+#else
+#define MPMC_NLIBS_OR
+#define MPMC_TABLE
+#define MPMC_LIBS_OR
+#define MPMC_IDX_OR
+#define MPMC_A()
+#define MPMC_B()
+#define MPMC_SMP_B()
+#define MPMC_INIT()
+#define MPMC_SMP_A()
+#define MPMC_MAIN()
+#define MPMC_DRAIN()
+#endif
 
 /* ---------------- Coverage measurement and aimed interrupts ----------------
  * COVERAGE=1 (build flag, -DCOVERAGE=1 in MP_PARAMS; a prototype since
@@ -503,7 +640,7 @@ void BOARD_TIMER_IRQ_HANDLER(void)         /* interrupt A, low priority */
     COV_HIT(frame, 0u);
     AIM_A();
 #endif
-    if (mode == 1u) produce(0); else consume_isr(0);
+    if (mode == 1u) produce(0); MPMC_A() else consume_isr(0);
     board_timer_isr_end();
 }
 
@@ -519,7 +656,7 @@ void BOARD_TIMER_B_IRQ_HANDLER(void)       /* interrupt B, high priority */
 #if COVERAGE
     COV_HIT(frame, 1u);
 #endif
-    if (mode == 1u) produce(1); else consume_isr(1);
+    if (mode == 1u) produce(1); MPMC_B() else consume_isr(1);
     board_timer_b_isr_end();
 }
 #if COVERAGE
@@ -589,7 +726,7 @@ static void core1_main(void)             /* role B on core 1 */
         while (smp_stop != seen) {
             uint32_t x = rng_b = xs(rng_b);
             res->irqs[1]++;
-            if (mode == 1u) produce(1); else consume_isr(1);
+            if (mode == 1u) produce(1); MPMC_SMP_B() else consume_isr(1);
             for (volatile uint32_t i = 0; i < (x & 63u); i++) {}
         }
         __asm volatile("dmb" ::: "memory");
@@ -628,7 +765,7 @@ static void run(const rb_adapter *ad, volatile struct libres *r)
         seq[0] = seq[1] = 0;
         expect[0] = expect[1] = 0;
         popped[0] = popped[1] = 0;
-    } else {
+    } MPMC_INIT() else {
         main_seq = 0;
         pushed_total = 0;
         for (uint32_t i = 0; i < 256; i++) count[i] = 0;
@@ -655,9 +792,11 @@ static void run(const rb_adapter *ad, volatile struct libres *r)
 #if SMP_MODE                             /* role A, taken by main itself */
         res->irqs[0]++;
         if (mode == 1u) produce(0);
+        MPMC_SMP_A()
         else { consume_isr(0); r->transferred = r->moved[0] + r->moved[1]; }
 #endif
         AIM_MAIN();
+        MPMC_MAIN()
         if (mode == 1u) {
             if (!consume_one(r)) continue;
         } else {
@@ -675,6 +814,7 @@ static void run(const rb_adapter *ad, volatile struct libres *r)
 #endif
 
     /* Drain what is left and compare totals. */
+    MPMC_DRAIN()
     if (mode == 1u) {
         while (consume_one(r)) {}
         for (uint32_t id = 0; id < 2; id++) {
@@ -766,7 +906,7 @@ int main(void)
     rng_main = prm[P_MAIN_SEED];
     rng_a = prm[P_SEED_A];
     rng_b = prm[P_SEED_B];
-    const uint32_t nlibs = mode == 1u ? NLIBS_MPSC : NLIBS_SPMC;
+    const uint32_t nlibs = mode == 1u ? NLIBS_MPSC : MPMC_NLIBS_OR NLIBS_SPMC;
 
     results.magic = RESULT_MAGIC;
     results.mode = mode | (SMP_MODE == 1 ? 0x100u : 0u)  /* + 0x100: roles on two cores */
@@ -788,15 +928,18 @@ int main(void)
         &adapter_pxq_mpsc_resv,
         MP_EXTRA_MPSC
         MP_OWN_MPSC
+        MP_XLOCK_MPSC
         &MP_CONTROL_ADAPTER };
     static const rb_adapter *const libs_spmc[NLIBS_SPMC] = {
         &adapter_pxq_spmc, &adapter_pxq_mpmc, &adapter_riot_tsrb,
         &adapter_wizard97_primask, &adapter_lockfree_mpmc, &adapter_heapless_mpmc,
         MP_OWN_SPMC
+        MP_XLOCK_SPMC
         &MP_CONTROL_ADAPTER };
-    const rb_adapter *const *libs = mode == 1u ? libs_mpsc : libs_spmc;
+    MPMC_TABLE
+    const rb_adapter *const *libs = mode == 1u ? libs_mpsc : MPMC_LIBS_OR libs_spmc;
     static const uint8_t idx_mpsc[NLIBS_MPSC] = MP_IDX_MPSC, idx_spmc[NLIBS_SPMC] = MP_IDX_SPMC;
-    const uint8_t *idx = mode == 1u ? idx_mpsc : idx_spmc;
+    const uint8_t *idx = mode == 1u ? idx_mpsc : MPMC_IDX_OR idx_spmc;
     for (uint32_t l = 0; l < nlibs; l++) {
         volatile struct libres *r = &results.lib[l];
         r->transferred = r->errors = r->first_error_at = r->first_error_got = r->first_error_want = 0;

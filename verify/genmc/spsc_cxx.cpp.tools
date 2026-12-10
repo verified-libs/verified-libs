@@ -109,6 +109,41 @@
 001210	static void q_init() { q = new (q_mem) lockfree::spsc::RingBuf<uint8_t, CAP>(); }
 001220	static bool q_push(uint8_t v) { return q->Write(&v, 1); }
 001230	static bool q_pop(uint8_t *v) { return q->Read(v, 1); }
+001230-tools-01	#elif defined(LIB_LOCKFREE_BIP)
+001230-tools-02	/* DNedic/lockfree 3.0.1, lockfree::spsc::BipartiteBuf (tools-v1.10, as the benchmark adapter): one element through
+001230-tools-03	 * the library's regions, WriteAcquire(1) + WriteRelease(1), ReadAcquire() + ReadRelease(1); the README's settings for
+001230-tools-04	 * embedded systems. */
+001230-tools-05	#define LOCKFREE_CACHE_COHERENT false
+001230-tools-06	#define LOCKFREE_CACHELINE_LENGTH 64
+001230-tools-07	#include <new>
+001230-tools-08	#include "lockfree/spsc/bipartite_buf.hpp"
+001230-tools-09	using Q = lockfree::spsc::BipartiteBuf<uint8_t, CAP>;
+001230-tools-10	alignas(Q) static unsigned char q_mem[sizeof(Q)];
+001230-tools-11	static Q *q;
+001230-tools-12	static void q_init() { q = new (q_mem) Q(); }
+001230-tools-13	static bool q_push(uint8_t v) { uint8_t *p = q->WriteAcquire(1); if (!p) return false; *p = v; q->WriteRelease(1); return true; }
+001230-tools-14	static bool q_pop(uint8_t *v) { auto r = q->ReadAcquire(); if (r.second == 0) return false; *v = r.first[0]; q->ReadRelease(1); return true; }
+001230-tools-15	#elif defined(LIB_ETL_BIP)
+001230-tools-16	/* ETL bip_buffer_spsc_atomic (tools-v1.10, as the benchmark adapter): one element through the library's regions,
+001230-tools-17	 * write_reserve(1) + write_commit, read_reserve(1) + read_commit; placement new as for queue_spsc_atomic. */
+001230-tools-18	#include <type_traits>
+001230-tools-19	#include <new>
+001230-tools-20	/* Test-only, as _GLIBCXX_ATOMIC for pxq: the header reaches <stdlib.h> through etl/hash.h after libstdc++ has
+001230-tools-21	 * included glibc's; GenMC's own <stdlib.h> would then redeclare malloc/free/atexit/aligned_alloc as static. Its guard
+001230-tools-22	 * is set so glibc's declarations stand (this harness allocates nothing: placement new into static storage). And this
+001230-tools-23	 * file's N (the item count) is a macro that would rename ETL's template parameters N: it is set aside around the
+001230-tools-24	 * include. The code under test is unchanged. */
+001230-tools-25	#define __STDLIB_H__
+001230-tools-26	#pragma push_macro("N")
+001230-tools-27	#undef N
+001230-tools-28	#include "etl/bip_buffer_spsc_atomic.h"
+001230-tools-29	#pragma pop_macro("N")
+001230-tools-30	using Q = etl::bip_buffer_spsc_atomic<uint8_t, CAP>;
+001230-tools-31	alignas(Q) static unsigned char q_mem[sizeof(Q)];
+001230-tools-32	static Q *q;
+001230-tools-33	static void q_init() { q = new (q_mem) Q(); }
+001230-tools-34	static bool q_push(uint8_t v) { etl::span<uint8_t> w = q->write_reserve(1); if (w.size() == 0) return false; w[0] = v; q->write_commit(w); return true; }
+001230-tools-35	static bool q_pop(uint8_t *v) { etl::span<uint8_t> r = q->read_reserve(1); if (r.size() == 0) return false; *v = r[0]; q->read_commit(r); return true; }
 001240	#elif defined(LIB_PXQ)
 001250	/* pxq RingBuffer_PackedState: Size CAP, so CAP - 1 = 3 usable slots (as lwrb);
 001260	 * topology and settings in pxq_genmc.h. constinit: CrossCore needs an object

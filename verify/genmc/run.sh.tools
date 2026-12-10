@@ -65,6 +65,11 @@
 000660	    mkdir -p $M/lfmpmc-$k && cp -r ../../$LIBS/lockfree-dnedic/lockfree $M/lfmpmc-$k/
 000670	    mut lfmpmc $k $LIBS/lockfree-dnedic/lockfree/mpmc/queue_impl.hpp lockfree/mpmc/queue_impl.hpp
 000680	    mut pxq $k $LIBS/pxq-ringbuffer-cortex/RingBuffer_PackedState/RingBuffer_PackedState.h RingBuffer_PackedState.h
+000680-tools-01	    # tools-v1.10: the bipartite buffers' own files (their trees copied, as above)
+000680-tools-02	    mkdir -p $M/lockfree_bip-$k && cp -r ../../$LIBS/lockfree-dnedic/lockfree $M/lockfree_bip-$k/
+000680-tools-03	    mut lockfree_bip $k $LIBS/lockfree-dnedic/lockfree/spsc/bipartite_buf_impl.hpp lockfree/spsc/bipartite_buf_impl.hpp
+000680-tools-04	    mkdir -p $M/etl_bip-$k && cp -r ../../$LIBS/etl/include/etl $M/etl_bip-$k/
+000680-tools-05	    mut etl_bip $k $LIBS/etl/include/etl/bip_buffer_spsc_atomic.h etl/bip_buffer_spsc_atomic.h
 000690	done
 000700	
 000710	# pxq with its two signal fences removed: what they mean between two threads in
@@ -137,6 +142,8 @@
 001400	  lib 'micoring a6f91ee2 (SPSC mode)'    MICORING   spsc_c.c     -Ifirmware/nrf5340-rb-bench/build/gen/micoring -I$LIBS/micoring/src
 001410	  lib 'Zephyr ring_buf v4.5.0 (CONFIG_SMP)' ZEPHYR   spsc_c.c     -Ifirmware/nrf5340-rb-bench/shims/zephyr -I$LIBS/zephyr-ringbuf/include
 001420	  lib 'DNedic lockfree 3.0.1 spsc::RingBuf' LOCKFREE  spsc_cxx.cpp -I$LIBS/lockfree-dnedic
+001420-tools-01	  lib 'DNedic lockfree 3.0.1 spsc::BipartiteBuf' LOCKFREE_BIP spsc_cxx.cpp -I$LIBS/lockfree-dnedic
+001420-tools-02	  lib 'ETL bip_buffer_spsc_atomic 20.49.0' ETL_BIP spsc_cxx.cpp -I$LIBS/etl/include
 001430	  # Optional further checks: every verify/genmc/extra/*.sh, sourced here
 001440	  # (same check function, LIBS and ok).
 001450	  for x in verify/genmc/extra/*.sh; do [ -f \"\$x\" ] && . \"\$x\"; done
