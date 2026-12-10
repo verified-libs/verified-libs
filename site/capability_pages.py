@@ -162,7 +162,7 @@ def measured(l, boards):
     for test, what in (("contract", "one-core contract check"), ("genmc", "GenMC")):
         rs = [r for r in res if r["test"] == test]
         if rs:
-            out.append(f"{what}: " + ", ".join(f"{r['mode']} {r['verdict']}" for r in rs))
+            out.append(f"{what}: " + ", ".join(" ".join(x for x in (r.get("mode"), r["verdict"]) if x) for r in rs))
     return out
 
 
