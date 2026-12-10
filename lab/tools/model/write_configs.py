@@ -8,7 +8,15 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
   use.json   the declared use: for the base configurations from page/capabilities.json and the unit's hand-read file
              use-read.tsv (configuration, field, quoted words, file:line; read by the reviewer; fields
              concurrent_contexts, modes-MPSC/SPMC/MPMC); a configuration whose
-             use.json is already in TREE (the forms, written once by hand) is read, never written
+             use.json is already in TREE (the forms, written once by hand) is read, never written.
+             tools-v1.8 (a configuration declared before it is measured, from use-read.tsv alone): fields cores-1 and
+             cores-2 (when either is read, the cores are those read, in place of the defaults), zero-copy, and
+             boards (the quoted-words column holds the board ids where it can run, comma-separated, the file:line
+             column why not on the others); a configuration with its boards read and no page fragment entry of its own
+             takes its library and "own" from the unit's other configurations; base (the quoted-words column names
+             another configuration of the unit): a define or type variant takes that configuration's declaring
+             statements (concurrent use, interrupts, modes, cores, zero-copy, mutex), and each of those the variant
+             reads itself replaces the base's (the reviewer's ruling, 2026-12-10)
   results/<test>-<board|host>-<mode|none>-<cores>c-<date>.json   one per measured result inside the declared use:
              speed    records/bench-v2/<board>/ (the page's numbers: placement 0, first pass; range over all)
              size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library)
@@ -70,6 +78,9 @@ GENMC = [
     (r"Zephyr zero-copy put_ptr/get_ptr \(SMP\)$", "Zephyr ring_buf, CONFIG_SMP (C)", "SPSC", 1, "zero-copy"),
     (r"DNedic lockfree \S+ spsc::RingBuf$", "DNedic lockfree spsc::RingBuf (C++)", "SPSC", 1, "single"),
     (r"lockfree RingBuf bulk Write/Read$", "DNedic lockfree spsc::RingBuf (C++)", "SPSC", 1, "block"),
+    # tools-v1.10: the bipartite buffers, one element through their regions
+    (r"DNedic lockfree \S+ spsc::BipartiteBuf$", "DNedic lockfree spsc::BipartiteBuf (C++)", "SPSC", 1, "single"),
+    (r"ETL bip_buffer_spsc_atomic \S+$", "ETL bip_buffer_spsc_atomic (C++)", "SPSC", 1, "single"),
     (r"ETL queue_mpmc_mutex \S+, -DNP=2 -DNC=1", "ETL queue_mpmc_mutex (C++)", "MPSC", 1, "2 producers, 1 consumer"),
     (r"ETL queue_mpmc_mutex \S+, -DNP=1 -DNC=2", "ETL queue_mpmc_mutex (C++)", "SPMC", 1, "1 producer, 2 consumers"),
     (r"lockfree mpmc::Queue \S+, -DNP=2 -DNC=1", "DNedic lockfree mpmc::Queue (C++)", "MPSC", 1, "2 producers, 1 consumer"),
@@ -105,15 +116,21 @@ def dump(path, obj):
         fh.write("\n")
 
 
+UNIT_NAME = {}   # unit dir -> the library's display name, unit.tsv's sixth column where it has one (tools-v1.10)
+
+
 def units(tree):
-    """record name -> (lib, unit dir relative to tree)"""
+    """record name -> (lib, unit dir relative to tree); UNIT_NAME from the sixth column"""
     out = {}
     for u in sorted(glob.glob(os.path.join(tree, "libs/*/rb/*/unit.tsv"))):
         for l in open(u):
             if l.startswith("#") or not l.strip():
                 continue
-            for c in l.rstrip("\n").split("\t")[3].split(";"):
+            f = l.rstrip("\n").split("\t")
+            for c in f[3].split(";"):
                 out[c] = (u.split(os.sep)[-4], os.path.relpath(os.path.dirname(u), tree))
+            if len(f) > 5 and f[5].strip():
+                UNIT_NAME[os.path.relpath(os.path.dirname(u), tree)] = f[5].strip()
     return out
 
 
@@ -145,6 +162,14 @@ def use_files(tree, U):
                     continue
                 c, field, quote, where = l.rstrip("\n").split("\t")[:4]
                 reads[c][field] = {"quote": quote, "where": where}
+    # tools-v1.8: per unit, the library and "own" of its configurations that have page fragment entries (the first, in
+    # name order), for a configuration declared before it has entries of its own
+    unit_lib, unit_own = {}, {}
+    for c, (lib, ud) in sorted(U.items()):
+        if c in caps and caps[c].get("library"):
+            unit_lib.setdefault(ud, caps[c]["library"])
+        if c in metas:
+            unit_own.setdefault(ud, bool(metas[c].get("own")))
     out = {}
     for c, (lib, ud) in sorted(U.items()):
         hand = os.path.join(tree, ud, "configs", slug(c), "use.json")
@@ -152,10 +177,13 @@ def use_files(tree, U):
             out[c] = (json.load(open(hand)), True)
             continue
         cap, meta, rd = caps.get(c) or {}, metas.get(c) or {}, reads.get(c) or {}
+        # declared before it is measured: no page fragment entry yet, and its boards read (tools-v1.8)
+        fresh = c not in caps and c not in metas and "boards" in rd
         use = {"schema": "vl-use/1", "config": c, "name": re.sub(r" \((C|C\+\+|Rust)\)$", "", c),
-               "lang": re.search(r"\((C|C\+\+|Rust)\)$", c).group(1), "library": cap.get("library") or lib,
-               "own": bool(meta.get("own")), "modes": {}, "cores": {}, "concurrent_contexts": None, "interrupts": None,
-               "zero_copy": None}
+               "lang": re.search(r"\((C|C\+\+|Rust)\)$", c).group(1),
+               "library": cap.get("library") or (unit_lib.get(ud) if fresh else None) or lib,
+               "own": bool(meta.get("own")) if not fresh else unit_own.get(ud, False),
+               "modes": {}, "cores": {}, "concurrent_contexts": None, "interrupts": None, "zero_copy": None}
         # concurrent use and SPSC: only by the statement read at the pin (use-read.tsv); none read, not declared
         cc = rd.get("concurrent_contexts")
         if cc:
@@ -179,13 +207,69 @@ def use_files(tree, U):
             use["cores"]["2"] = {"where": tc.get("where")}
         if zc.get("value") == "this configuration":
             use["zero_copy"] = {"where": zc.get("where")}
+        if cc and (rd.get("cores-1") or rd.get("cores-2")):   # tools-v1.8: the cores as read, in place of the defaults
+            use["cores"] = {k: rd["cores-" + k] for k in ("1", "2") if rd.get("cores-" + k)}
+        if rd.get("zero-copy"):
+            use["zero_copy"] = rd["zero-copy"]
         b = meta.get("boards_only")
+        why = meta.get("boards_only_why")
+        if rd.get("boards"):   # tools-v1.8: the boards where it can run, and why not on the others
+            b, why = [x.strip() for x in rd["boards"]["quote"].split(",")], rd["boards"]["where"]
+            if not set(b) <= set(FW.values()):
+                sys.exit(f"write_configs: {c}: boards {b}: not board ids")
         use["boards"] = [{"id": x} for x in sorted(FW.values())] if not b else \
-            [{"id": x} if x in b else {"id": x, "why": meta.get("boards_only_why")} for x in sorted(FW.values())]
+            [{"id": x} if x in b else {"id": x, "why": why} for x in sorted(FW.values())]
         for k in ("notes", "findings"):
             if meta.get(k):
                 use[k] = [n["id"] if isinstance(n, dict) else n for n in meta[k]]
+        if rd.get("note"):   # tools-v1.10: a note in plain words from use-read.tsv (text, where it comes from), not an id
+            use.setdefault("notes", []).append({"text": rd["note"]["quote"], "where": rd["note"]["where"]})
         out[c] = (use, False)
+    # tools-v1.8: a variant takes its base's declaring statements; what it reads itself replaces them, key by key
+    own_keys = {"interrupts": ("interrupts", "interrupts_not"), "interrupts-not": ("interrupts", "interrupts_not"),
+                "mutex": ("mutex",), "zero-copy": ("zero_copy",), "cores-1": ("cores",), "cores-2": ("cores",),
+                "modes-MPSC": ("modes",), "modes-SPMC": ("modes",), "modes-MPMC": ("modes",)}
+    for c, (lib, ud) in sorted(U.items()):
+        rd = reads.get(c) or {}
+        if "base" not in rd:
+            continue
+        b = rd["base"]["quote"]
+        if out[c][1] or b not in out or U[b][1] != ud or "base" in (reads.get(b) or {}) or rd.get("concurrent_contexts"):
+            sys.exit(f"write_configs: {c}: base {b!r} must be another configuration of its unit, not a variant itself, "
+                     "and the variant reads no concurrent use of its own")
+        use, base = out[c][0], out[b][0]
+        mine = {k for f in rd for k in own_keys.get(f, ())}
+        for k in ("concurrent_contexts", "interrupts", "interrupts_not", "mutex", "modes", "cores", "zero_copy"):
+            if k not in mine and k in base:
+                use[k] = json.loads(json.dumps(base[k]))
+        if rd.get("interrupts-not"):
+            use["interrupts"], use["interrupts_not"] = None, rd["interrupts-not"]
+        elif rd.get("interrupts"):
+            use["interrupts"] = rd["interrupts"]
+            use.pop("interrupts_not", None)
+        if rd.get("mutex"):
+            use["mutex"] = rd["mutex"]
+        if "cores" in mine:
+            use["cores"] = {k: rd["cores-" + k] for k in ("1", "2") if rd.get("cores-" + k)}
+        if "modes" in mine:
+            use["modes"] = dict({"SPSC": use["concurrent_contexts"]} if use.get("concurrent_contexts") else {},
+                                **{m: rd["modes-" + m] for m in ("MPSC", "SPMC", "MPMC") if rd.get("modes-" + m)})
+    # tools-v1.10: one display name per unit. Where unit.tsv names the library (its sixth column), every configuration
+    # of the unit takes that name; a use file written by hand must already carry it. A unit whose configurations would
+    # name the library two ways stops the run (the reviewer's ruling, 2026-12-10).
+    names = collections.defaultdict(set)
+    for c, (lib, ud) in sorted(U.items()):
+        use, hand = out[c]
+        if ud in UNIT_NAME:
+            if hand and use.get("library") != UNIT_NAME[ud]:
+                sys.exit(f"write_configs: {c}: its use file (by hand) names the library {use.get('library')!r}, "
+                         f"its unit.tsv {UNIT_NAME[ud]!r}")
+            use["library"] = UNIT_NAME[ud]
+        names[ud].add(use.get("library"))
+    two = {ud: n for ud, n in names.items() if len(n) > 1}
+    if two:
+        sys.exit("write_configs: one display name per unit (unit.tsv, sixth column): "
+                 + "; ".join(f"{ud}: {sorted(n)}" for ud, n in sorted(two.items())))
     return out
 
 
@@ -309,7 +393,8 @@ def campaign_results(tree, known):
                 extra[k] = {}
             else:
                 mode = rec["mode"].split(":")[0].split()[0].upper()
-                k = (b, mode if mode in ("MPSC", "SPMC") else "?", 2 if rec.get("one_core_lock_layout") else 1)
+                # two cores: the OneCoreLock layout, or roles on both cores (smp; tools-v1.9, the cross-core-lock forms)
+                k = (b, mode if mode in ("MPSC", "SPMC", "MPMC") else "?", 2 if rec.get("one_core_lock_layout") or rec.get("smp") else 1)
                 a = acc[k]
                 a["runs_total"] += 1
                 ctrl = next((x for x in rec["libs"] if x["name"].startswith("control")), None)
@@ -325,7 +410,9 @@ def campaign_results(tree, known):
                 if "seq_outside_window" in l:
                     a["seq_outside_window"] += l["seq_outside_window"]
                     a["seq_max_gap"] = max(a["seq_max_gap"], l.get("seq_max_gap", 0))
-                extra[k] = {"order_check": "exact" if "-DSEQ_CHECK=1" in (rec.get("build_flags") or "").split() else "earlier"}
+                # MPMC (tools-v1.9): the record's own words ("none: multiset only"), as the page states it
+                extra[k] = {"order_check": rec["order_check"] if mode == "MPMC" else
+                            "exact" if "-DSEQ_CHECK=1" in (rec.get("build_flags") or "").split() else "earlier"}
         rel = os.path.relpath(d, tree)
         for k, a in sorted(acc.items()):
             b, mode, cores = k

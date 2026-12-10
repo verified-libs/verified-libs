@@ -64,7 +64,7 @@ fi
 # RECORDS_TO=$HOME/vl-dev/newmodel-roll/lib_{lib}), which write_configs.py turns into result files.
 if [ -n "${CONFIGS:-}" ]; then
     vars=$(python3 -I ../common/use_modes.py isr ../.. "$CONFIGS") || exit 2
-    eval "$vars"; export LIBS BUNDLE_LIBS LIBS_BUNDLE PER_LIB OWN NORDIC
+    eval "$vars"; export LIBS BUNDLE_LIBS LIBS_BUNDLE PER_LIB OWN NORDIC BIP
     ROTATION_SMP=0; [ "$ISR_TWO_CORES" = 1 ] && [ "${BOARD:-}" = pico2 ] && ROTATION_SMP=1
 fi
 BOARD=${BOARD:-nrf5340dk}

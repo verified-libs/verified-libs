@@ -45,6 +45,14 @@ PINS = {
     "pxq Topology::CrossCore SPMC, OneCoreLock (C++)": ["pxq-ringbuffer-cortex"],
     "RIOT tsrb": ["riot"], "wizard97 + PRIMASK macros": ["wizard97-ringbuf"],
     "DNedic lockfree mpmc::Queue": ["lockfree-dnedic"], "heapless mpmc::Queue (Rust)": ["heapless"],
+    # tools-v1.9: the ISR test's BIP=1 slots 45-46 and the two-interrupt test's XLOCK=1 slots 12-17
+    "DNedic lockfree spsc::BipartiteBuf (C++)": ["lockfree-dnedic"], "ETL bip_buffer_spsc_atomic (C++)": ["etl"],
+    "pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)": ["pxq-ringbuffer-cortex"],
+    "pxq Topology::CrossCore MPSC, SIO spinlock (C++)": ["pxq-ringbuffer-cortex"],
+    "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)": ["pxq-ringbuffer-cortex"],
+    "pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)": ["pxq-ringbuffer-cortex"],
+    "pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)": ["pxq-ringbuffer-cortex"],
+    "pxq Topology::CrossCore MPMC, SIO spinlock (C++)": ["pxq-ringbuffer-cortex"],
 }
 # pinning nothing: the controls and mutants (the tools' own) and the nRF5 SDK (its zip lock). A library not named
 # here pins nothing in form 2: only libraries whose records go public are named (the reviewer, 2026-12-09); the

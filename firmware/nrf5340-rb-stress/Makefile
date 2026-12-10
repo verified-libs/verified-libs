@@ -75,6 +75,18 @@ build/own_freertos_sb_crit.o: $(BENCH)/adapters_own/adapter_freertos_sb_crit.c $
 build/own_etl_mp.o: $(BENCH)/adapters_own/adapter_etl_mp.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 endif
+# BIP=1 (main.c WITH_BIP; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9):
+# the bipartite buffers as libraries 45-46, with the bench's adapters (adapters_own, compiled as the bench compiles
+# them). Per-library images only (ONLY=n). Without it the firmware of every board is unchanged.
+ifeq ($(BIP),1)
+COMMONF += -DWITH_BIP
+LIB_45 = build/own_lockfree_bip.o
+LIB_46 = build/own_etl_bip.o
+build/own_lockfree_bip.o: $(BENCH)/adapters_own/adapter_lockfree_bip.cpp $(BENCH)/bench.h | build
+	$(CXX_LIB) $(CXXW2) $(LF_D) -I$(L)/lockfree-dnedic -c $< -o $@
+build/own_etl_bip.o: $(BENCH)/adapters_own/adapter_etl_bip.cpp $(BENCH)/bench.h | build
+	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
+endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
 include ../common/rust.mk
 
@@ -128,7 +140,7 @@ LINK_RUST = $(RUST_LINK)
 ELF = build/fw.elf
 else
 ifeq ($(LIB_$(ONLY)),)
-$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1))
+$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1))
 endif
 # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
 # SLOT_LEN: the flash region the image is linked for (bundle.sh: several

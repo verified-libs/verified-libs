@@ -36,7 +36,13 @@ with tempfile.TemporaryDirectory() as t:
              "w": ("wizard97 + PRIMASK macros (C++)", ["SPSC"], ["1"], False, True),
              "m": ("pxq Topology::MPSC (C++)", ["MPSC"], ["1"], False, True),
              "s": ("pxq Topology::SPMC (C++)", ["SPMC"], ["1"], False, True),
-             "o": ("pxq Topology::CrossCore MPSC, OneCoreLock (C++)", ["MPSC"], ["2"], False, True)})
+             "o": ("pxq Topology::CrossCore MPSC, OneCoreLock (C++)", ["MPSC"], ["2"], False, True),
+             "x": ("pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)", ["SPSC", "MPSC"], ["2"], False, True),
+             "y": ("pxq Topology::CrossCore MPMC, SIO spinlock (C++)", ["SPSC", "MPSC", "SPMC", "MPMC"], ["2"], False, True),
+             "p": ("DNedic lockfree spsc::BipartiteBuf (C++)", ["SPSC"], ["1"], True, True),
+             "q": ("ETL bip_buffer_spsc_atomic (C++)", ["SPSC"], ["1"], True, True),
+             "z": ("pxq Topology::MPMC (C++)", ["MPSC", "SPMC", "MPMC"], ["1"], False, True),
+             "zz": ("pxq Topology::MPMC (C++)", ["MPSC", "SPMC"], ["1"], False, True)})
     rc, v = run(t, "isr", "a")
     check("isr: the bundle is the configuration and the control, its zero-copy and two-core modes declared",
           rc == 0 and v["LIBS"] == "'1'" and v["BUNDLE_LIBS"] == "'1,35'" and v["ISR_ZERO_COPY"] == "'1'" and v["ISR_TWO_CORES"] == "'1'")
@@ -45,6 +51,12 @@ with tempfile.TemporaryDirectory() as t:
     check("isr: no interrupt use declared: refused", run(t, "isr", "d")[0] == 2)
     check("isr: zero-copy declared by one and not the other: refused", run(t, "isr", "b,c")[0] == 2)
     check("isr: different cores: refused", run(t, "isr", "a,b")[0] == 2)
+    rc, v = run(t, "isr", "p,q")
+    check("isr: the bipartite buffers (tools-v1.9): slots 45-46, BIP=1 derived, OWN=0, zero-copy",
+          rc == 0 and v["LIBS"] == "'45,46'" and v["BUNDLE_LIBS"] == "'35,45,46'" and v["BIP"] == "'1'" and v["OWN"] == "'0'"
+          and v["ISR_ZERO_COPY"] == "'1'")
+    rc, v = run(t, "isr", "a")
+    check("isr: an earlier slot: BIP=0", rc == 0 and v["BIP"] == "'0'")
     rc, v = run(t, "mp", "r")
     check("mp: the modes declared (MPSC, SPMC); the control runs (LIBS) and is in the bundle", rc == 0 and v["MP_MODES"] == "'mpsc spmc'" and v["LIBS"] == "'2,7'" and v["BUNDLE_LIBS"] == "'2,7'")
     check("mp: no several producers or consumers declared: refused", run(t, "mp", "w")[0] == 2)
@@ -58,5 +70,19 @@ with tempfile.TemporaryDirectory() as t:
           rc == 0 and v["LIBS"] == "'2,7'" and v["BUNDLE_LIBS"] == "'0,2,7'" and v["MP_MODES"] == "'mpsc spmc'")
     rc, v = run(t, "mp", "o")
     check("mp: two cores only: the OneCoreLock layout", rc == 0 and v["MP_LAYOUT"] == "'oc'" and v["MP_MODES"] == "'mpsc'")
+    check("mp: the OneCoreLock slot: OWN=1, XLOCK=0", rc == 0 and v["OWN"] == "'1'" and v["XLOCK"] == "'0'")
+    rc, v = run(t, "mp", "x,y")
+    check("mp: the cross-core-lock slots (tools-v1.9): roles on both cores, XLOCK=1 derived, OWN=0, both modes for MPMC",
+          rc == 0 and v["MP_LAYOUT"] == "'smp'" and v["XLOCK"] == "'1'" and v["OWN"] == "'0'" and v["LIBS"] == "'7,12,17'"
+          and v["MP_MODES"] == "'mpmc mpsc spmc'" and v["MPMC"] == "'1'")
+    check("mp: a cross-core-lock configuration with a OneCoreLock one: refused (two layouts)", run(t, "mp", "o,x")[0] == 2)
+    rc, v = run(t, "mp", "r")
+    check("mp: a one-core configuration: layout one, no OWN, no XLOCK", rc == 0 and v["MP_LAYOUT"] == "'one'" and v["OWN"] == "'0'" and v["XLOCK"] == "'0'")
+    check("mp: no MPMC declared: no mode 3, MPMC=0", rc == 0 and v["MPMC"] == "'0'" and "mpmc" not in v["MP_MODES"])
+    rc, v = run(t, "mp", "z")
+    check("mp: MPMC declared on one core (tools-v1.9): mode 3 too, MPMC=1 derived, the slot of its MPMC table",
+          rc == 0 and v["MP_MODES"] == "'mpmc mpsc spmc'" and v["MPMC"] == "'1'" and v["LIBS"] == "'1,7'" and v["MP_LAYOUT"] == "'one'")
+    rc, v = run(t, "mp", "zz")
+    check("mp: the same slot without MPMC declared: modes 1 and 2 only", rc == 0 and v["MP_MODES"] == "'mpsc spmc'" and v["MPMC"] == "'0'")
 print(f"{fails} cases not as expected")
 sys.exit(1 if fails else 0)
