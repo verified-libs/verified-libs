@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""use_modes.py TEST TREE ID[,ID...]: what a stress campaign of these configurations runs, from their use files only
+(libs/<lib>/<kind>/<unit>/configs/<id>/use.json in TREE; tools-v1.6, the reviewer's ruling of 2026-12-09). Prints shell
+assignments for the campaign script to eval, or refuses (exit 2) with the reason.
+
+TEST isr (../nrf5340-rb-stress, overnight.sh): every configuration must declare interrupt use and SPSC; prints
+  LIBS (their slots), BUNDLE_LIBS (those and the control), LIBS_BUNDLE=1, PER_LIB=1, OWN=1 / NORDIC=1 where a slot needs
+  that firmware, ISR_ZERO_COPY (1 when every one declares zero-copy, 0 when none; a mix is refused), ISR_ONE_CORE and
+  ISR_TWO_CORES (the cores they declare; a mix is refused), and CONFIG_DIRS (their directories, for the records).
+TEST mp (../rb-mp-stress, campaign.sh): every configuration must declare interrupt use; prints LIBS and BUNDLE_LIBS (each
+  with the control), OWN=1 where needed, MP_MODES (mpsc/spmc: the modes they declare; a configuration that would run in a mode it does not declare
+  is refused),
+  MP_LAYOUT (one or oc: the OneCoreLock layout for configurations declared for two cores only), and CONFIG_DIRS.
+  CONFIGS_BUNDLE (environment, mp only): more configurations in the bundle, for campaigns of one library's configurations
+  at a time from one flash write; the slot rule covers them too.
+"""
+import glob, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# the tests' slot tables (their decode.py) name a configuration by its record name; these few by their own
+ISR_NAME = {"pxq Topology::CrossCore (C++)": "pxq RingBuffer_PackedState, CrossCore (C++)"}
+ISR_CONTROL = 35
+MP_CONTROL = 7
+
+
+def die(m):
+    print(f"use_modes: {m}", file=sys.stderr)
+    sys.exit(2)
+
+
+def use_of(tree, i):
+    fs = glob.glob(os.path.join(tree, "libs", "*", "*", "*", "configs", i, "use.json"))
+    if len(fs) != 1:
+        die(f"{i}: {len(fs)} use files in {tree}")
+    return json.load(open(fs[0])), os.path.dirname(fs[0])
+
+
+def isr(tree, ids):
+    sys.path.insert(0, os.path.join(HERE, "..", "nrf5340-rb-stress"))
+    import decode
+    slots, dirs, zc, cores = [], [], set(), set()
+    for i in ids:
+        u, d = use_of(tree, i)
+        if not u.get("interrupts") or "SPSC" not in (u.get("modes") or {}):
+            die(f"{i}: no interrupt use with SPSC declared: the ISR test does not apply")
+        n = ISR_NAME.get(u["config"], u["config"])
+        if n not in decode.LIBS:
+            die(f"{i}: {n!r} is not in the ISR test's table")
+        s = decode.LIBS.index(n)
+        if s == 41:
+            die(f"{i}: the two-core copy's configuration (slot 41) runs with overnight_xcore.sh")
+        slots.append(s); dirs.append(d)
+        zc.add(bool(u.get("zero_copy"))); cores.add(tuple(sorted((u.get("cores") or {}).keys())))
+    if len(zc) > 1:
+        die("some of these configurations declare zero-copy and some do not: one campaign each")
+    if len(cores) > 1:
+        die("these configurations declare different cores: one campaign each")
+    c = next(iter(cores))
+    out = {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(set(slots) | {ISR_CONTROL}))),
+           "LIBS_BUNDLE": 1, "PER_LIB": 1, "OWN": int(any(42 <= s <= 44 for s in slots)), "NORDIC": int(40 in slots),
+           "ISR_ZERO_COPY": int(zc.pop()), "ISR_ONE_CORE": int("1" in c), "ISR_TWO_CORES": int("2" in c),
+           "CONFIG_DIRS": " ".join(dirs)}
+    if not out["ISR_ONE_CORE"]:
+        die("a configuration declared for two cores only: the ISR test's one-core modes do not apply")
+    return out
+
+
+def mp(tree, ids, bundle_ids=None):
+    sys.path.insert(0, os.path.join(HERE, "..", "rb-mp-stress"))
+    import decode
+    # the slot of each mode's table entry (main.c MP_IDX_MPSC / MP_IDX_SPMC): table position -> index
+    names, at = {}, {}   # name -> {mode: slot}; (mode, slot) -> name
+    for m, own in ((1, True), (2, True)):
+        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m]
+        idx = list(range(len(decode.LIBS[m]) - 1)) + [9, 10, 11][:len(decode.OWN[m])] + [MP_CONTROL]
+        for n, s in zip(tab, idx):
+            names.setdefault(n, {})[m] = s
+            at[(m, s)] = n
+    alias = {"RIOT tsrb (C)": "RIOT tsrb", "wizard97 + PRIMASK macros (C++)": "wizard97 + PRIMASK macros",
+             "DNedic lockfree mpmc::Queue (C++)": "DNedic lockfree mpmc::Queue",
+             "pxq Topology::MPSC (C++)": "pxq RingBuffer_PackedState, Topology::MPSC",
+             "pxq Topology::SPMC (C++)": "pxq RingBuffer_PackedState, Topology::SPMC",
+             "pxq Topology::MPMC (C++)": "pxq RingBuffer_PackedState, Topology::MPMC",
+             "pxq Topology::MPSC, reserve/commit (C++)": "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit"}
+    slots, dirs, modes, layout, entries = set(), [], set(), set(), []
+    for i in ids:
+        u, d = use_of(tree, i)
+        if not u.get("interrupts"):
+            die(f"{i}: no interrupt use declared: the two-interrupt test does not apply")
+        n = alias.get(u["config"], u["config"])
+        if n not in names:
+            die(f"{i}: {n!r} is not in the two-interrupt test's table")
+        decl = {m.lower() for m in (u.get("modes") or {}) if m in ("MPSC", "SPMC")}
+        has = {{1: "mpsc", 2: "spmc"}[m] for m in names[n]}   # the modes whose table has this configuration
+        modes |= decl & has
+        entries.append((i, has, decl))
+        slots |= set(names[n].values()); dirs.append(d)
+        cs = set((u.get("cores") or {}).keys())
+        layout.add("oc" if cs == {"2"} else "one")
+    if not modes:
+        die("no two-interrupt mode (MPSC, SPMC) that these configurations declare")
+    # CONFIGS_BUNDLE (tools-v1.6.1): the bundle may hold more configurations than the campaign runs (several campaigns
+    # from one flash write, one library's configurations at a time): each must be declared for the modes run, by the
+    # same rule; the campaign runs and records only its own (LIBS)
+    bslots = set(slots)
+    for i in bundle_ids or []:
+        u = use_of(tree, i)[0]
+        n = alias.get(u["config"], u["config"])
+        if n not in names:
+            die(f"{i}: {n!r} is not in the two-interrupt test's table")
+        bslots |= set(names[n].values())
+    named = {alias.get(use_of(tree, i)[0]["config"], use_of(tree, i)[0]["config"]) for i in ids + list(bundle_ids or [])}
+    for m in modes:   # a run of a mode runs every slot of the bundle: each slot's configuration in that mode must be named
+        k = {"mpsc": 1, "spmc": 2}[m]
+        for sl in bslots:
+            n = at.get((k, sl))
+            if n and n not in named:
+                die(f"slot {sl} holds {n!r} in {m.upper()}, which is not named for the campaign: one campaign each")
+    for i, has, decl in entries:   # a run of a mode runs every configuration its table has: each must declare it
+        if (has & modes) - decl:
+            die(f"{i}: would run in {', '.join(sorted((has & modes) - decl)).upper()}, which it does not declare: one campaign each")
+    if len(layout) > 1:
+        die("a two-core-only configuration (the OneCoreLock layout) with one-core ones: one campaign each")
+    # the control runs in every run (a run counts only when it is caught), so it is in LIBS as well as the bundle
+    return {"LIBS": ",".join(map(str, sorted(slots | {MP_CONTROL}))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
+            "OWN": int(any(s >= 9 for s in slots)), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
+            "CONFIG_DIRS": " ".join(dirs)}
+
+
+def main(a):
+    if len(a) != 4 or a[1] not in ("isr", "mp"):
+        print(__doc__.split("\n\n")[0], file=sys.stderr)
+        sys.exit(2)
+    ids = [x for x in a[3].split(",") if x]
+    bundle = [x for x in os.environ.get("CONFIGS_BUNDLE", "").split(",") if x and x not in ids]
+    if bundle and a[1] != "mp":
+        die("CONFIGS_BUNDLE: the two-interrupt test only")
+    out = isr(os.path.abspath(a[2]), ids) if a[1] == "isr" else mp(os.path.abspath(a[2]), ids, bundle)
+    for k, v in out.items():
+        print(f"{k}='{v}'")
+
+
+if __name__ == "__main__":
+    main(sys.argv)
