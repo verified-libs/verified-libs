@@ -4,13 +4,14 @@
 assignments for the campaign script to eval, or refuses (exit 2) with the reason.
 
 TEST isr (../nrf5340-rb-stress, overnight.sh): every configuration must declare interrupt use and SPSC; prints
-  LIBS (their slots), BUNDLE_LIBS (those and the control), LIBS_BUNDLE=1, PER_LIB=1, OWN=1 / NORDIC=1 where a slot needs
-  that firmware, ISR_ZERO_COPY (1 when every one declares zero-copy, 0 when none; a mix is refused), ISR_ONE_CORE and
+  LIBS (their slots), BUNDLE_LIBS (those and the control), LIBS_BUNDLE=1, PER_LIB=1, OWN=1 / NORDIC=1 / BIP=1 (tools-v1.9)
+  where a slot needs that firmware (never typed), ISR_ZERO_COPY (1 when every one declares zero-copy, 0 when none; a mix is refused), ISR_ONE_CORE and
   ISR_TWO_CORES (the cores they declare; a mix is refused), and CONFIG_DIRS (their directories, for the records).
 TEST mp (../rb-mp-stress, campaign.sh): every configuration must declare interrupt use; prints LIBS and BUNDLE_LIBS (each
-  with the control), OWN=1 where needed, MP_MODES (mpsc/spmc: the modes they declare; a configuration that would run in a mode it does not declare
-  is refused),
-  MP_LAYOUT (one or oc: the OneCoreLock layout for configurations declared for two cores only), and CONFIG_DIRS.
+  with the control), OWN=1 / XLOCK=1 where a slot needs that firmware (never typed: tools-v1.9), MP_MODES (mpsc/spmc:
+  the modes they declare; a configuration that would run in a mode it does not declare is refused),
+  MP_LAYOUT (from the slot, tools-v1.9: oc, the OneCoreLock layout, for slot 11; smp, roles on both cores, for the
+  cross-core-lock slots 12-17; one for the others; a mix is refused), and CONFIG_DIRS.
   CONFIGS_BUNDLE (environment, mp only): more configurations in the bundle, for campaigns of one library's configurations
   at a time from one flash write; the slot rule covers them too.
 """
@@ -58,6 +59,7 @@ def isr(tree, ids):
     c = next(iter(cores))
     out = {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(set(slots) | {ISR_CONTROL}))),
            "LIBS_BUNDLE": 1, "PER_LIB": 1, "OWN": int(any(42 <= s <= 44 for s in slots)), "NORDIC": int(40 in slots),
+           "BIP": int(any(45 <= s <= 46 for s in slots)),
            "ISR_ZERO_COPY": int(zc.pop()), "ISR_ONE_CORE": int("1" in c), "ISR_TWO_CORES": int("2" in c),
            "CONFIG_DIRS": " ".join(dirs)}
     if not out["ISR_ONE_CORE"]:
@@ -70,9 +72,10 @@ def mp(tree, ids, bundle_ids=None):
     import decode
     # the slot of each mode's table entry (main.c MP_IDX_MPSC / MP_IDX_SPMC): table position -> index
     names, at = {}, {}   # name -> {mode: slot}; (mode, slot) -> name
-    for m, own in ((1, True), (2, True)):
-        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m]
-        idx = list(range(len(decode.LIBS[m]) - 1)) + [9, 10, 11][:len(decode.OWN[m])] + [MP_CONTROL]
+    xl_idx = {1: [12, 13, 14, 15, 16, 17], 2: [16, 17]}   # main.c MP_XLOCK_*_IDX
+    for m in (1, 2):
+        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m]
+        idx = list(range(len(decode.LIBS[m]) - 1)) + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [MP_CONTROL]
         for n, s in zip(tab, idx):
             names.setdefault(n, {})[m] = s
             at[(m, s)] = n
@@ -95,8 +98,8 @@ def mp(tree, ids, bundle_ids=None):
         modes |= decl & has
         entries.append((i, has, decl))
         slots |= set(names[n].values()); dirs.append(d)
-        cs = set((u.get("cores") or {}).keys())
-        layout.add("oc" if cs == {"2"} else "one")
+        ss = set(names[n].values())   # the layout is the slot's (tools-v1.9): the firmware made for it
+        layout.add("smp" if ss & set(range(12, 18)) else "oc" if 11 in ss else "one")
     if not modes:
         die("no two-interrupt mode (MPSC, SPMC) that these configurations declare")
     # CONFIGS_BUNDLE (tools-v1.6.1): the bundle may hold more configurations than the campaign runs (several campaigns
@@ -120,10 +123,10 @@ def mp(tree, ids, bundle_ids=None):
         if (has & modes) - decl:
             die(f"{i}: would run in {', '.join(sorted((has & modes) - decl)).upper()}, which it does not declare: one campaign each")
     if len(layout) > 1:
-        die("a two-core-only configuration (the OneCoreLock layout) with one-core ones: one campaign each")
+        die("configurations of different layouts (one core, OneCoreLock, roles on both cores): one campaign each")
     # the control runs in every run (a run counts only when it is caught), so it is in LIBS as well as the bundle
     return {"LIBS": ",".join(map(str, sorted(slots | {MP_CONTROL}))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
-            "OWN": int(any(s >= 9 for s in slots)), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
+            "OWN": int(any(9 <= s <= 11 for s in slots)), "XLOCK": int(any(12 <= s <= 17 for s in slots)), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 
 

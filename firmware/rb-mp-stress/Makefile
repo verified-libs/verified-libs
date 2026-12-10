@@ -66,6 +66,24 @@ build/own_freertos_sb_crit.o: $(BENCH)/adapters_own/adapter_freertos_sb_crit.c $
 build/own_pxq_xcore_mp.o: $(BENCH)/adapters_own/adapter_pxq_crosscore_mp.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 endif
+# XLOCK=1 (main.c WITH_XLOCK; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9):
+# pxq's two-core forms with a lock that excludes the other core, as MP library indices 12-17, from the bench's adapter
+# (adapters_own, compiled as the bench compiles it: the SIO spinlock on the RP2350 only). Per-library images only.
+# Without it the firmware of every board is unchanged.
+ifeq ($(XLOCK),1)
+ifeq ($(WITH_EXTRA),1)
+$(error XLOCK=1 and WITH_EXTRA=1: one at a time)
+endif
+COMMONF += -DWITH_XLOCK
+LIB_12 = build/own_pxq_xcl.o
+LIB_13 = build/own_pxq_xcl.o
+LIB_14 = build/own_pxq_xcl.o
+LIB_15 = build/own_pxq_xcl.o
+LIB_16 = build/own_pxq_xcl.o
+LIB_17 = build/own_pxq_xcl.o
+build/own_pxq_xcl.o: $(BENCH)/adapters_own/adapter_pxq_crosscore_lock.cpp $(BENCH)/bench.h | build
+	$(CXX_LIB) $(CXXFLAGS) -DPXQ_SIO=$(if $(filter rp2350,$(BOARD)),1,0) -c $< -o $@
+endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
 include ../common/rust.mk
 
@@ -103,7 +121,7 @@ LINK_RUST = $(RUST_LINK)
 ELF = build/fw.elf
 else
 ifeq ($(LIB_$(ONLY)),)
-$(error ONLY=$(ONLY) is not an MP library index (0..7, 8 with WITH_EXTRA=1, 9-11 with OWN=1))
+$(error ONLY=$(ONLY) is not an MP library index (0..7, 8 with WITH_EXTRA=1, 9-11 with OWN=1, 12-17 with XLOCK=1))
 endif
 # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
 # SLOT_LEN: the flash region the image is linked for (../common/bundle.py);

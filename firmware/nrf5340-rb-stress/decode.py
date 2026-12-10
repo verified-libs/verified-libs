@@ -35,7 +35,9 @@ LIBS = ["pxq RingBuffer_PackedState (C++)", "lwrb (C)", "AndersKaloer Ring-Buffe
         # 2026-12-09), by their bench names
         "pxq RingBuffer_PackedState, CrossCore (C++)",
         "lwrb + PRIMASK lock (C)", "FreeRTOS stream buffer in critical sections (C)",
-        "ETL queue_lockable + PRIMASK lock (C++)"]
+        "ETL queue_lockable + PRIMASK lock (C++)",
+        # 45-46: only in the BIP=1 firmware (tools-v1.9, the bipartite buffers of 2026-12-10), by their bench names
+        "DNedic lockfree spsc::BipartiteBuf (C++)", "ETL bip_buffer_spsc_atomic (C++)"]
 # Mutants (mutants.c): other bug classes, reported per direction as caught or
 # not; they do not decide whether a run counts (the control does).
 MUTANTS = {n for n in LIBS if n.startswith("mutant: ")}
@@ -51,6 +53,7 @@ UNSAFE_BY_OWN_DOCS = {"wizard97 as shipped (C++)",
 ZERO_COPY = {"pxq RingBuffer_PackedState (C++)", "lwrb (C)", "ece-mohammad RingBuffer (C)",
              "TinyUSB tu_fifo (C)", "Zephyr ring_buf (C)", "Zephyr ring_buf, CONFIG_SMP (C)",
              "NuttX circbuf (C)", "bbqueue (Rust)", "broken (negative control)"}
+ZERO_COPY |= {"DNedic lockfree spsc::BipartiteBuf (C++)", "ETL bip_buffer_spsc_atomic (C++)"}   # tools-v1.9 (BIP=1)
 BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)",
           2: "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
           3: "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",

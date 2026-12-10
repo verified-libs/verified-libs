@@ -49,6 +49,15 @@ ONE_CORE_LOCK_DOCUMENTED = {"pxq Topology::CrossCore MPSC, OneCoreLock (C++)",
 # heapless mpmc::Queue: compare-and-swap where the core has it (RP2350); on
 # Cortex-M0+ through portable-atomic's critical sections (one core only).
 MULTICORE_DOCUMENTED = {"DNedic lockfree mpmc::Queue", "heapless mpmc::Queue (Rust)"}
+# XLOCK=1 (tools-v1.9, "xlock": true in per_lib): MP libraries 12-17, in firmware order before the control (after OWN's
+# when both), by their bench (record) names: pxq's two-core forms with a lock that excludes the other core, made for
+# the SMP layout (README.md:359, :525, :581 at 1.7.0), so documented there.
+XLOCK = {1: ["pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)", "pxq Topology::CrossCore MPSC, SIO spinlock (C++)",
+             "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)",
+             "pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)",
+             "pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)", "pxq Topology::CrossCore MPMC, SIO spinlock (C++)"],
+         2: ["pxq Topology::CrossCore MPMC, LDREX/STREX lock (C++)", "pxq Topology::CrossCore MPMC, SIO spinlock (C++)"]}
+MULTICORE_DOCUMENTED = MULTICORE_DOCUMENTED | set(XLOCK[1])
 BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)", 2: "NUCLEO-G0B1RE", 3: "NUCLEO-G474RE",
           4: "NUCLEO-H723ZG",
           5: "SAM D20 Xplained Pro", 6: "Raspberry Pi Pico 2 H"}
@@ -88,6 +97,9 @@ def main():
     if ((json.load(open(meta_file)).get("per_lib") or {}).get("own")):
         for m in (1, 2):
             LIBS[m][-1:-1] = OWN[m]
+    if ((json.load(open(meta_file)).get("per_lib") or {}).get("xlock")):
+        for m in (1, 2):
+            LIBS[m][-1:-1] = XLOCK[m]
     seq = "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split()
     fields = FIELDS + (["seq_outside_window", "seq_max_gap"] if seq else [])   # SEQ_CHECK: two more words per slot
     w = [int(x, 16) for x in open(words_file).read().split()]

@@ -366,7 +366,8 @@ def campaign_results(tree, known):
                 extra[k] = {}
             else:
                 mode = rec["mode"].split(":")[0].split()[0].upper()
-                k = (b, mode if mode in ("MPSC", "SPMC") else "?", 2 if rec.get("one_core_lock_layout") else 1)
+                # two cores: the OneCoreLock layout, or roles on both cores (smp; tools-v1.9, the cross-core-lock forms)
+                k = (b, mode if mode in ("MPSC", "SPMC") else "?", 2 if rec.get("one_core_lock_layout") or rec.get("smp") else 1)
                 a = acc[k]
                 a["runs_total"] += 1
                 ctrl = next((x for x in rec["libs"] if x["name"].startswith("control")), None)

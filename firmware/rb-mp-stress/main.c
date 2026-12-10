@@ -144,8 +144,35 @@ extern const rb_adapter adapter_lwrb_lock, adapter_freertos_sb_crit, adapter_pxq
 #define MP_OWN_IDX
 #define MP_OWN_N 0u
 #endif
-#define MP_IDX_MPSC { 0u, 1u, 2u, 3u, 4u, 5u, 6u, MP_EXTRA_MPSC_IDX MP_OWN_IDX 7u }
-#define MP_IDX_SPMC { 0u, 1u, 2u, 3u, 4u, 5u, MP_OWN_IDX 7u }
+/* XLOCK=1 (Makefile; derived by ../common/use_modes.py from the configurations' slots; tools-v1.9, the reviewer's yes
+ * of 2026-12-10): pxq's two-core forms whose locking contexts run on both cores, with a lock that excludes the other
+ * core (../nrf5340-rb-bench/adapters_own/adapter_pxq_crosscore_lock.cpp), as MP library indices 12-17 before the
+ * control: 12 MPSC + LDREX/STREX lock, 13 MPSC + SIO spinlock, 14 MPSC reserve/commit + LDREX/STREX, 15 MPSC
+ * reserve/commit + SIO, 16 MPMC + LDREX/STREX (both modes), 17 MPMC + SIO (both modes); for SMP_MODE=1 (roles on both
+ * cores). Without XLOCK=1 nothing here is compiled, and every other image stays as it was. */
+#if defined(WITH_XLOCK)
+#if defined(WITH_EXTRA) && WITH_EXTRA
+#error "XLOCK=1 and WITH_EXTRA=1: one at a time"
+#endif
+extern const rb_adapter adapter_pxq_xcl_mpsc_ldaex, adapter_pxq_xcl_mpsc_sio, adapter_pxq_xcl_mpscr_ldaex,
+    adapter_pxq_xcl_mpscr_sio, adapter_pxq_xcl_mpmc_ldaex, adapter_pxq_xcl_mpmc_sio;
+#define MP_XLOCK_MPSC &adapter_pxq_xcl_mpsc_ldaex, &adapter_pxq_xcl_mpsc_sio, &adapter_pxq_xcl_mpscr_ldaex, \
+    &adapter_pxq_xcl_mpscr_sio, &adapter_pxq_xcl_mpmc_ldaex, &adapter_pxq_xcl_mpmc_sio,
+#define MP_XLOCK_SPMC &adapter_pxq_xcl_mpmc_ldaex, &adapter_pxq_xcl_mpmc_sio,
+#define MP_XLOCK_MPSC_IDX 12u, 13u, 14u, 15u, 16u, 17u,
+#define MP_XLOCK_SPMC_IDX 16u, 17u,
+#define MP_XLOCK_MPSC_N 6u
+#define MP_XLOCK_SPMC_N 2u
+#else
+#define MP_XLOCK_MPSC
+#define MP_XLOCK_SPMC
+#define MP_XLOCK_MPSC_IDX
+#define MP_XLOCK_SPMC_IDX
+#define MP_XLOCK_MPSC_N 0u
+#define MP_XLOCK_SPMC_N 0u
+#endif
+#define MP_IDX_MPSC { 0u, 1u, 2u, 3u, 4u, 5u, 6u, MP_EXTRA_MPSC_IDX MP_OWN_IDX MP_XLOCK_MPSC_IDX 7u }
+#define MP_IDX_SPMC { 0u, 1u, 2u, 3u, 4u, 5u, MP_OWN_IDX MP_XLOCK_SPMC_IDX 7u }
 /* One firmware per library (ONLY_LIB=n): only library n's objects are
  * linked, every adapter is a weak reference and the slots of the other
  * libraries are marked NOT_IN_IMAGE (as ../nrf5340-rb-stress). */
@@ -161,6 +188,11 @@ MP_EXTRA_WEAK
 #if defined(WITH_OWN)
 extern const rb_adapter adapter_lwrb_lock __attribute__((weak)), adapter_freertos_sb_crit __attribute__((weak)),
     adapter_pxq_xcore_mpsc __attribute__((weak)), adapter_pxq_xcore_spmc __attribute__((weak));
+#endif
+#if defined(WITH_XLOCK)
+extern const rb_adapter adapter_pxq_xcl_mpsc_ldaex __attribute__((weak)), adapter_pxq_xcl_mpsc_sio __attribute__((weak)),
+    adapter_pxq_xcl_mpscr_ldaex __attribute__((weak)), adapter_pxq_xcl_mpscr_sio __attribute__((weak)),
+    adapter_pxq_xcl_mpmc_ldaex __attribute__((weak)), adapter_pxq_xcl_mpmc_sio __attribute__((weak));
 #endif
 #endif
 #ifndef ONLY_LIB
@@ -188,8 +220,8 @@ extern const rb_adapter MP_CONTROL_ADAPTER;   /* the control (Makefile MP_CONTRO
 _Static_assert(RB_SLOTS + 1 < 256, "SEQ_CHECK: the queue's capacity + 1 must be below 256");
 #include "seqcheck.h"
 #endif
-#define NLIBS_MPSC (8u + MP_EXTRA_MPSC_N + MP_OWN_N)
-#define NLIBS_SPMC (7u + MP_OWN_N)
+#define NLIBS_MPSC (8u + MP_EXTRA_MPSC_N + MP_OWN_N + MP_XLOCK_MPSC_N)
+#define NLIBS_SPMC (7u + MP_OWN_N + MP_XLOCK_SPMC_N)
 #define NLIBS NLIBS_MPSC                 /* result slots: the larger of the two */
 
 struct libres {
@@ -226,7 +258,9 @@ __attribute__((section(".results")))
 volatile struct results results;
 #include "../common/select.h"
 VL_SELECT_DEFINE
-#if defined(WITH_OWN)
+#if defined(WITH_XLOCK)
+#define MP_NIDX 18u                      /* XLOCK=1: indices 0-7 and 12-17 (and 9-11 with OWN=1) */
+#elif defined(WITH_OWN)
 #define MP_NIDX 12u                      /* OWN=1: indices 0-7 and 9-11 (8 is extra/'s, not built) */
 #else
 #define MP_NIDX (8u + MP_EXTRA_MPSC_N)   /* MP library indices 0 .. MP_NIDX - 1 */
@@ -788,11 +822,13 @@ int main(void)
         &adapter_pxq_mpsc_resv,
         MP_EXTRA_MPSC
         MP_OWN_MPSC
+        MP_XLOCK_MPSC
         &MP_CONTROL_ADAPTER };
     static const rb_adapter *const libs_spmc[NLIBS_SPMC] = {
         &adapter_pxq_spmc, &adapter_pxq_mpmc, &adapter_riot_tsrb,
         &adapter_wizard97_primask, &adapter_lockfree_mpmc, &adapter_heapless_mpmc,
         MP_OWN_SPMC
+        MP_XLOCK_SPMC
         &MP_CONTROL_ADAPTER };
     const rb_adapter *const *libs = mode == 1u ? libs_mpsc : libs_spmc;
     static const uint8_t idx_mpsc[NLIBS_MPSC] = MP_IDX_MPSC, idx_spmc[NLIBS_SPMC] = MP_IDX_SPMC;
