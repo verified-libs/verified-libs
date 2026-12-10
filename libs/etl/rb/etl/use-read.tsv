@@ -9,6 +9,7 @@ ETL queue_spsc_locked (C++)	concurrent_contexts	This queue supports concurrent a
 ETL bip_buffer_spsc_atomic (C++)	concurrent_contexts	This buffer supports concurrent access by one producer and one consumer.	include/etl/bip_buffer_spsc_atomic.h:487
 ETL bip_buffer_spsc_atomic (C++)	zero-copy	size_type get_write_reserve(size_type* psize, size_type fallback_size = numeric_limits<size_type>::max())	include/etl/bip_buffer_spsc_atomic.h:203, :294
 ETL bip_buffer_spsc_atomic (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+ETL bip_buffer_spsc_atomic (C++)	note	A block call (push_n/pop_n) moves one contiguous region: at the end of the buffer it moves fewer elements than asked and returns that count; the rest comes with the next call.	firmware/nrf5340-rb-bench/adapters_own/adapter_etl_bip.cpp:7-9 (the adapter)
 ETL circular_buffer (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
 ETL queue_spsc_isr, MEMORY_MODEL_SMALL (C++)	base	ETL queue_spsc_isr (C++)	-
 ETL queue_spsc_isr, MEMORY_MODEL_SMALL (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
