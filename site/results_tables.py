@@ -127,7 +127,12 @@ def table():
         elif n in UNSAFE_BY_OWN_DOCS:
             label = f"*{label}* ¹"
         if n not in ver:
-            sys.exit(f"no pinned commit found for {n!r} (site/data/libs-meta.json, libs.lock)")
+            # a configuration without its own meta entry (declared before it was measured): its row in libs.json,
+            # whose version and commit site/gen_libdata.py took from another configuration of the same unit
+            row = next((l for l in data["libs"] if l["record_name"] == n), None)
+            if row is None or not row.get("commit"):
+                sys.exit(f"no pinned commit found for {n!r} (site/data/libs-meta.json, libs.lock, site/data/libs.json)")
+            ver[n] = (f"{row['version']} · " if row.get("version") else "") + f"`{row['commit'][:8]}`"
         tv = (tools_version.shown(tools_version.tools_of(rel, lmap, "rb", n)) or "–") + " | " if tcol else ""
         out.append(f"| {label} | {ver[n]} | {tv}" + " | ".join(rows[n].get(b, "–") for b in ORDER) + " |")
     out.append("")
