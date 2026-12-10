@@ -1,0 +1,54 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re",
+   "why": "on the Cortex-M0+ boards (G0B1, SAM D20: no compare-and-swap) the base configuration uses this coordination (firmware/rust-adapters/src/lib.rs:151-153)"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro",
+   "why": "on the Cortex-M0+ boards (G0B1, SAM D20: no compare-and-swap) the base configuration uses this coordination (firmware/rust-adapters/src/lib.rs:151-153)"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+  "where": "bbqueue/src/lib.rs:3-4"
+ },
+ "config": "bbqueue, critical-section coordination (Rust)",
+ "cores": {
+  "1": {
+   "quote": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+   "where": "bbqueue/src/lib.rs:3-4"
+  }
+ },
+ "interrupts": {
+  "quote": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+  "where": "bbqueue/src/lib.rs:3-4"
+ },
+ "lang": "Rust",
+ "library": "bbqueue",
+ "modes": {
+  "SPSC": {
+   "quote": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+   "where": "bbqueue/src/lib.rs:3-4"
+  }
+ },
+ "name": "bbqueue, critical-section coordination",
+ "own": false,
+ "schema": "vl-use/1",
+ "zero_copy": {
+  "quote": "you instead are granted a block of contiguous memory, which can be filled (or emptied) by a DMA engine",
+  "where": "README.md:18-19"
+ }
+}
