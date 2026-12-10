@@ -70,6 +70,12 @@ endif
 # pxq's two-core forms with a lock that excludes the other core, as MP library indices 12-17, from the bench's adapter
 # (adapters_own, compiled as the bench compiles it: the SIO spinlock on the RP2350 only). Per-library images only.
 # Without it the firmware of every board is unchanged.
+# MPMC=1 (main.c WITH_MPMC; derived by ../common/use_modes.py from the configurations' declared MPMC use, never typed;
+# tools-v1.9): mode 3 (two producers and two consumers, the multiset check) and its table. Without it the firmware of
+# every board is unchanged.
+ifeq ($(MPMC),1)
+COMMONF += -DWITH_MPMC
+endif
 ifeq ($(XLOCK),1)
 ifeq ($(WITH_EXTRA),1)
 $(error XLOCK=1 and WITH_EXTRA=1: one at a time)

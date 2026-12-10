@@ -367,7 +367,7 @@ def campaign_results(tree, known):
             else:
                 mode = rec["mode"].split(":")[0].split()[0].upper()
                 # two cores: the OneCoreLock layout, or roles on both cores (smp; tools-v1.9, the cross-core-lock forms)
-                k = (b, mode if mode in ("MPSC", "SPMC") else "?", 2 if rec.get("one_core_lock_layout") or rec.get("smp") else 1)
+                k = (b, mode if mode in ("MPSC", "SPMC", "MPMC") else "?", 2 if rec.get("one_core_lock_layout") or rec.get("smp") else 1)
                 a = acc[k]
                 a["runs_total"] += 1
                 ctrl = next((x for x in rec["libs"] if x["name"].startswith("control")), None)
@@ -383,7 +383,9 @@ def campaign_results(tree, known):
                 if "seq_outside_window" in l:
                     a["seq_outside_window"] += l["seq_outside_window"]
                     a["seq_max_gap"] = max(a["seq_max_gap"], l.get("seq_max_gap", 0))
-                extra[k] = {"order_check": "exact" if "-DSEQ_CHECK=1" in (rec.get("build_flags") or "").split() else "earlier"}
+                # MPMC (tools-v1.9): the record's own words ("none: multiset only"), as the page states it
+                extra[k] = {"order_check": rec["order_check"] if mode == "MPMC" else
+                            "exact" if "-DSEQ_CHECK=1" in (rec.get("build_flags") or "").split() else "earlier"}
         rel = os.path.relpath(d, tree)
         for k, a in sorted(acc.items()):
             b, mode, cores = k

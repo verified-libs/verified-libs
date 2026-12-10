@@ -8,7 +8,8 @@ TEST isr (../nrf5340-rb-stress, overnight.sh): every configuration must declare 
   where a slot needs that firmware (never typed), ISR_ZERO_COPY (1 when every one declares zero-copy, 0 when none; a mix is refused), ISR_ONE_CORE and
   ISR_TWO_CORES (the cores they declare; a mix is refused), and CONFIG_DIRS (their directories, for the records).
 TEST mp (../rb-mp-stress, campaign.sh): every configuration must declare interrupt use; prints LIBS and BUNDLE_LIBS (each
-  with the control), OWN=1 / XLOCK=1 where a slot needs that firmware (never typed: tools-v1.9), MP_MODES (mpsc/spmc:
+  with the control), OWN=1 / XLOCK=1 / MPMC=1 where a slot or a mode needs that firmware (never typed: tools-v1.9),
+  MP_MODES (mpsc/spmc/mpmc:
   the modes they declare; a configuration that would run in a mode it does not declare is refused),
   MP_LAYOUT (from the slot, tools-v1.9: oc, the OneCoreLock layout, for slot 11; smp, roles on both cores, for the
   cross-core-lock slots 12-17; one for the others; a mix is refused), and CONFIG_DIRS.
@@ -72,10 +73,12 @@ def mp(tree, ids, bundle_ids=None):
     import decode
     # the slot of each mode's table entry (main.c MP_IDX_MPSC / MP_IDX_SPMC): table position -> index
     names, at = {}, {}   # name -> {mode: slot}; (mode, slot) -> name
-    xl_idx = {1: [12, 13, 14, 15, 16, 17], 2: [16, 17]}   # main.c MP_XLOCK_*_IDX
-    for m in (1, 2):
+    xl_idx = {1: [12, 13, 14, 15, 16, 17], 2: [16, 17], 3: [16, 17]}   # main.c MP_XLOCK_*_IDX
+    # mode 3 (MPMC, tools-v1.9): its own table of the MPMC slots (main.c MP_IDX_MPMC)
+    base = {1: list(range(len(decode.LIBS[1]) - 1)), 2: list(range(len(decode.LIBS[2]) - 1)), 3: [1, 4, 5]}
+    for m in (1, 2, 3):
         tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m]
-        idx = list(range(len(decode.LIBS[m]) - 1)) + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [MP_CONTROL]
+        idx = base[m] + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [MP_CONTROL]
         for n, s in zip(tab, idx):
             names.setdefault(n, {})[m] = s
             at[(m, s)] = n
@@ -93,8 +96,8 @@ def mp(tree, ids, bundle_ids=None):
         n = alias.get(u["config"], u["config"])
         if n not in names:
             die(f"{i}: {n!r} is not in the two-interrupt test's table")
-        decl = {m.lower() for m in (u.get("modes") or {}) if m in ("MPSC", "SPMC")}
-        has = {{1: "mpsc", 2: "spmc"}[m] for m in names[n]}   # the modes whose table has this configuration
+        decl = {m.lower() for m in (u.get("modes") or {}) if m in ("MPSC", "SPMC", "MPMC")}
+        has = {{1: "mpsc", 2: "spmc", 3: "mpmc"}[m] for m in names[n]}   # the modes whose table has this configuration
         modes |= decl & has
         entries.append((i, has, decl))
         slots |= set(names[n].values()); dirs.append(d)
@@ -114,7 +117,7 @@ def mp(tree, ids, bundle_ids=None):
         bslots |= set(names[n].values())
     named = {alias.get(use_of(tree, i)[0]["config"], use_of(tree, i)[0]["config"]) for i in ids + list(bundle_ids or [])}
     for m in modes:   # a run of a mode runs every slot of the bundle: each slot's configuration in that mode must be named
-        k = {"mpsc": 1, "spmc": 2}[m]
+        k = {"mpsc": 1, "spmc": 2, "mpmc": 3}[m]
         for sl in bslots:
             n = at.get((k, sl))
             if n and n not in named:
@@ -126,7 +129,8 @@ def mp(tree, ids, bundle_ids=None):
         die("configurations of different layouts (one core, OneCoreLock, roles on both cores): one campaign each")
     # the control runs in every run (a run counts only when it is caught), so it is in LIBS as well as the bundle
     return {"LIBS": ",".join(map(str, sorted(slots | {MP_CONTROL}))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
-            "OWN": int(any(9 <= s <= 11 for s in slots)), "XLOCK": int(any(12 <= s <= 17 for s in slots)), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
+            "OWN": int(any(9 <= s <= 11 for s in slots)), "XLOCK": int(any(12 <= s <= 17 for s in slots)),
+            "MPMC": int("mpmc" in modes), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 
 

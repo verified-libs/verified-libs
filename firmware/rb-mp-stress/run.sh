@@ -3,7 +3,8 @@
 # decode. Exit 0 only if the libraries in their documented mode are
 # error-free and the control was caught; 1 if not; 2 if the run on the board
 # failed; 3 if the build failed.
-# Usage (on lib-lab1): bash run.sh [mpsc|spmc|smp-mpsc|smp-spmc|oc-mpsc|oc-spmc]   (default: mpsc)
+# Usage (on lib-lab1): bash run.sh [mpsc|spmc|mpmc|smp-mpsc|smp-spmc|smp-mpmc|oc-mpsc|oc-spmc]   (default: mpsc)
+#   mpmc, smp-mpmc (tools-v1.9): mode 3, with MPMC=1 only (set by campaign.sh from the configurations, never typed)
 #   oc-*: RP2350, the OneCoreLock layout (main.c SMP_MODE=2): interrupt A and
 #   core 0's main loop on the locked side, core 1 on the single side
 # Environment: BOARD (nrf5340, stm32g0b1, stm32g474, stm32h723, samd20, rp2350), CODE, PROBE,
@@ -73,13 +74,19 @@ case "$WITH_EXTRA" in
 OWN=${OWN:-0}
 case "$OWN" in 0) NO=0 ;; 1) NO=3; [ "$WITH_EXTRA" = 0 ] || { echo "OWN=1 and WITH_EXTRA=1: one at a time" >&2; exit 3; } ;;
     *) echo "OWN must be 0 or 1" >&2; exit 3 ;; esac
+MPMC=${MPMC:-0}
+case "$MPMC" in 0|1) ;; *) echo "MPMC must be 0 or 1" >&2; exit 3 ;; esac
+# MPMC result slots (main.c NLIBS_MPMC): pxq MPMC, DNedic mpmc, heapless mpmc, the control; OWN's two; XLOCK's two
+NMP=4; [ "$OWN" = 1 ] && NMP=$((NMP + 2))
 XLOCK=${XLOCK:-0}
 case "$XLOCK" in 0) NXM=0; NXS=0 ;; 1) NXM=6; NXS=2; [ "$WITH_EXTRA" = 0 ] || { echo "XLOCK=1 and WITH_EXTRA=1: one at a time" >&2; exit 3; } ;;
     *) echo "XLOCK must be 0 or 1" >&2; exit 3 ;; esac
 case ${1:-mpsc} in mpsc) MODE=1; NL=$((8 + NX + NO + NXM)) ;; spmc) MODE=2; NL=$((7 + NO + NXS)) ;;
     smp-mpsc) MODE=1; NL=$((8 + NX + NO + NXM)); SMPF="-DSMP_MODE=1" ;; smp-spmc) MODE=2; NL=$((7 + NO + NXS)); SMPF="-DSMP_MODE=1" ;;
     oc-mpsc) MODE=1; NL=$((8 + NX + NO + NXM)); SMPF="-DSMP_MODE=2" ;; oc-spmc) MODE=2; NL=$((7 + NO + NXS)); SMPF="-DSMP_MODE=2" ;;
-    *) echo "mode: mpsc|spmc|smp-mpsc|smp-spmc|oc-mpsc|oc-spmc (smp-*, oc-*: RP2350, two cores)" >&2; exit 3 ;; esac
+    mpmc) MODE=3; NL=$((NMP + NXS)) ;; smp-mpmc) MODE=3; NL=$((NMP + NXS)); SMPF="-DSMP_MODE=1" ;;
+    *) echo "mode: mpsc|spmc|mpmc|smp-mpsc|smp-spmc|smp-mpmc|oc-mpsc|oc-spmc (smp-*, oc-*: RP2350, two cores)" >&2; exit 3 ;; esac
+[ "$MODE" != 3 ] || [ "$MPMC" = 1 ] || { echo "mode ${1}: needs MPMC=1 (the configurations' use, campaign.sh)" >&2; exit 3; }
 case ${1:-mpsc} in smp-*|oc-*) [ "$BOARD" = rp2350 ] || { echo "mode ${1}: RP2350 only" >&2; exit 3; } ;; esac
 NWORDS=$((12 + NL * 12))
 HDR_DONE="564c4d31 00000001"
@@ -131,6 +138,7 @@ case $MP_CONTROL in tools|earlier) ;; *) echo "MP_CONTROL must be tools or earli
 MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=$WITH_EXTRA EXTRA='$SMPF $BFLAGS' MP_CONTROL=$MP_CONTROL"
 [ "$OWN" = 1 ] && MAKEARGS="$MAKEARGS OWN=1"
 [ "$XLOCK" = 1 ] && MAKEARGS="$MAKEARGS XLOCK=1"
+[ "$MPMC" = 1 ] && MAKEARGS="$MAKEARGS MPMC=1"
 ONLY=${ONLY:-}
 if [ -n "$ONLY" ]; then
     case "$ONLY" in *[!0-9]*) echo "ONLY must be a library index" >&2; exit 3 ;; esac
@@ -222,10 +230,10 @@ if [ "$PER_LIB" = 1 ]; then
         || { echo "merging the result blocks failed" >&2; exit 2; }
     [ "$unf" = "[]" ] || rc_run=2
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg libs "$LIBS" --arg img "$IMAGES" \
-        --arg own "$OWN" --arg xlock "$XLOCK" --arg bl "${BUNDLE_LIBS:-}" \
+        --arg own "$OWN" --arg xlock "$XLOCK" --arg mpmc "$MPMC" --arg bl "${BUNDLE_LIBS:-}" \
         '{one_library_per_reset: true, control: "uart", results_read: "uart_dump", images: $img, limit_s: $limit,
           libs_run: ($libs | split(",") | map(tonumber)), unfinished: $u} + (if $own == "1" then {own: true} else {} end)
-          + (if $xlock == "1" then {xlock: true} else {} end)
+          + (if $xlock == "1" then {xlock: true} else {} end) + (if $mpmc == "1" then {mpmc: true} else {} end)
           + (if $bl != "" then {bundle_libs: ($bl | split(",") | map(tonumber))} else {} end)')
     if [ "$IMAGES" != one ]; then
         IMAGES_JSON=$(jq -c '{select_addr, bundles: [.bundles[] | {bundle, sha256, boot_sha256, flash_bytes, libs}],

@@ -195,7 +195,7 @@ verify_one() {
             mode=${base#*-rb-mp-stress-}; mode=${mode%-*}
             # the name goes on after the mode: -extra, -lib<n>, -perlib,
             # -combined, and since 2026-11-17 -cov, -aim<a>w<n>, -norec
-            mode=$(echo "$mode" | sed -E 's/^((smp-|oc-)?(mpsc|spmc)).*$/\1/')
+            mode=$(echo "$mode" | sed -E 's/^((smp-|oc-)?(mpsc|spmc|mpmc)).*$/\1/')
             env=(CODE="$loc" MP_PARAMS="$flags" WITH_EXTRA="$(jq -r 'if .with_extra == true then 1 else 0 end' "$rec")"); arg=$mode
             fwdir=firmware/rb-mp-stress; elf=build/fw.elf
             local only mpims
@@ -217,6 +217,8 @@ verify_one() {
                              BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs | map(tostring) | join(",")' "$rec")")
                 # pxq's cross-core-lock forms (per_lib.xlock, XLOCK=1 since tools-v1.9): their MP library indices
                 [ "$(jq -r '.per_lib.xlock // false' "$rec")" = true ] && env+=(XLOCK=1)
+                # a bundle with mode 3 (per_lib.mpmc, MPMC=1 since tools-v1.9), whatever mode the record ran
+                [ "$(jq -r '.per_lib.mpmc // false' "$rec")" = true ] && env+=(MPMC=1)
                 case "$mpims" in per_lib) elf=build/bundle.json ;; combined) elf=../nrf5340-rb-stress/build/bundle.json ;; esac
             fi ;;
     esac

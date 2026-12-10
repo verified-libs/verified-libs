@@ -101,7 +101,11 @@ case "$PER_LIB" in 1) PL_ARGS="IMAGES=combined LIB_LIMIT=${LIB_LIMIT:-1800}" ;; 
 # configurations at a time from one flash write; each campaign's records hold only its own and the control
 if [ -n "${CONFIGS:-}" ]; then
     vars=$(python3 -I ../common/use_modes.py mp ../.. "$CONFIGS") || exit 2
-    eval "$vars"; export LIBS BUNDLE_LIBS OWN XLOCK
+    eval "$vars"; export LIBS BUNDLE_LIBS OWN XLOCK MPMC
+    # tools-v1.9: configurations that declare MPMC (MPMC=1 from use_modes.py) get mode 3 too, after each spmc entry
+    if [ "${MPMC:-0}" = 1 ]; then
+        r=(); for e in "${ROTATION[@]}"; do r+=("$e"); [ "${e%% *}" = spmc ] && r+=("mpmc ${e#spmc }"); done; ROTATION=("${r[@]}")
+    fi
     PL_ARGS="IMAGES=per_lib LIB_LIMIT=${LIB_LIMIT:-1800}"
     [ "$MP_LAYOUT" = oc ] && { MODE_PREFIX=oc-; COVERAGE=0; COV_FLAG=""; }
     # tools-v1.9: the cross-core-lock slots run with their roles on both cores (run.sh smp-mpsc, smp-spmc; main.c
