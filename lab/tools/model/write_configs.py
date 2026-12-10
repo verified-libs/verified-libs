@@ -116,15 +116,21 @@ def dump(path, obj):
         fh.write("\n")
 
 
+UNIT_NAME = {}   # unit dir -> the library's display name, unit.tsv's sixth column where it has one (tools-v1.10)
+
+
 def units(tree):
-    """record name -> (lib, unit dir relative to tree)"""
+    """record name -> (lib, unit dir relative to tree); UNIT_NAME from the sixth column"""
     out = {}
     for u in sorted(glob.glob(os.path.join(tree, "libs/*/rb/*/unit.tsv"))):
         for l in open(u):
             if l.startswith("#") or not l.strip():
                 continue
-            for c in l.rstrip("\n").split("\t")[3].split(";"):
+            f = l.rstrip("\n").split("\t")
+            for c in f[3].split(";"):
                 out[c] = (u.split(os.sep)[-4], os.path.relpath(os.path.dirname(u), tree))
+            if len(f) > 5 and f[5].strip():
+                UNIT_NAME[os.path.relpath(os.path.dirname(u), tree)] = f[5].strip()
     return out
 
 
@@ -248,6 +254,22 @@ def use_files(tree, U):
         if "modes" in mine:
             use["modes"] = dict({"SPSC": use["concurrent_contexts"]} if use.get("concurrent_contexts") else {},
                                 **{m: rd["modes-" + m] for m in ("MPSC", "SPMC", "MPMC") if rd.get("modes-" + m)})
+    # tools-v1.10: one display name per unit. Where unit.tsv names the library (its sixth column), every configuration
+    # of the unit takes that name; a use file written by hand must already carry it. A unit whose configurations would
+    # name the library two ways stops the run (the reviewer's ruling, 2026-12-10).
+    names = collections.defaultdict(set)
+    for c, (lib, ud) in sorted(U.items()):
+        use, hand = out[c]
+        if ud in UNIT_NAME:
+            if hand and use.get("library") != UNIT_NAME[ud]:
+                sys.exit(f"write_configs: {c}: its use file (by hand) names the library {use.get('library')!r}, "
+                         f"its unit.tsv {UNIT_NAME[ud]!r}")
+            use["library"] = UNIT_NAME[ud]
+        names[ud].add(use.get("library"))
+    two = {ud: n for ud, n in names.items() if len(n) > 1}
+    if two:
+        sys.exit("write_configs: one display name per unit (unit.tsv, sixth column): "
+                 + "; ".join(f"{ud}: {sorted(n)}" for ud, n in sorted(two.items())))
     return out
 
 
