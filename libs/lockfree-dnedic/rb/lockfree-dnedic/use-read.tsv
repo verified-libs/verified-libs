@@ -6,3 +6,4 @@ DNedic lockfree spsc::Queue (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,n
 DNedic lockfree spsc::BipartiteBuf (C++)	concurrent_contexts	whenever there is only one thread/interrupt pushing data and another one retrieving it	README.md:25
 DNedic lockfree spsc::BipartiteBuf (C++)	zero-copy	To offload transfers to DMA increasing the transfer speed and freeing up CPU time	docs/spsc/bipartite_buf.md:5
 DNedic lockfree spsc::BipartiteBuf (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+DNedic lockfree spsc::BipartiteBuf (C++)	note	A block call moves one contiguous region: pop_n at the end of the readable region moves fewer elements than asked and returns that count; the rest comes with the next call. push_n moves all n elements or none.	firmware/nrf5340-rb-bench/adapters_own/adapter_lockfree_bip.cpp:6-9 (the adapter)
