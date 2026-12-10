@@ -44,7 +44,7 @@ GROUP_TEXT = {
 }
 COLS = [("name", "Library"), ("license", "License"), ("lang", "Lang."), ("push", "1 byte push"), ("pop", "1 byte pop"),
         ("block", "64-byte block, cycles/byte"), ("dma", "Zero-copy write / read, cycles"), ("size", "Code / RAM, bytes"),
-        ("stress", "ISR stress, this board"), (None, "Two interrupts, this board"), (None, "Two cores (Pico 2)"),
+        ("stress", "ISR stress, this board"), (None, "Two interrupts, this board"), (None, "Two cores, this board"),
         (None, "GenMC (C11)"), (None, "One-core contract, every instruction")]
 OWN_TEXT = "⚠ written by the project owner"
 
@@ -234,8 +234,6 @@ def view_url(st):
 # --- The comparison ------------------------------------------------------------
 
 # --- What a configuration declares and what it has (compare.js) ---------------------------------------------------
-TWO_IRQ = ["MPSC", "SPMC"]
-TWO_CORES_BOARD = "pico2"
 
 
 def declares_mode(lib, m):
@@ -264,6 +262,10 @@ def declared(lib, test, mode, cores):
         return bool(lib["use"].get("concurrent")) and declares_mode(lib, mode)
     if test == "contract":   # one check of the configuration's calls, whatever its modes
         return interrupts(lib)
+    if test == "isr" and mode != "SPSC":   # the ISR test: one producer, one consumer
+        return False
+    if test == "two-irq" and mode == "SPSC":   # two interrupts: two producers or two consumers
+        return False
     return interrupts(lib) and declares_mode(lib, mode)
 
 
@@ -271,9 +273,15 @@ def stress_results(lib):
     return [r for r in lib["results"].values() if r["test"] in ("isr", "two-irq")]
 
 
+def stress_items(lib, st, tests, cores, every=False):
+    """compare.js stressItems: a stress cell's items on the chosen board, (test, board, mode, cores, label): each mode
+    the configuration declares for the tests with these cores (only the chosen mode, when one is chosen, unless every)"""
+    return [(t, st["board"] if st else None, m, cores, m) for m in TOPOS if every or mode_shown(st, m)
+            for t in tests if declared(lib, t, m, cores)]
+
+
 def any_declared_stress(lib):
-    return (declared(lib, "isr", "SPSC", 1) or declared(lib, "isr", "SPSC", 2) or
-            any(declared(lib, "two-irq", m, 1) or declared(lib, "two-irq", m, 2) for m in TWO_IRQ))
+    return any(stress_items(lib, None, ["isr", "two-irq"], c, True) for c in (1, 2))
 
 
 def chosen(st):
@@ -282,9 +290,10 @@ def chosen(st):
 
 
 def matches(st, r):
-    """compare.js matches: a stress result of the chosen cores (and mode, when one is chosen)"""
-    return (not st or ((not st["cores"] or str(r.get("cores") or 1) == st["cores"]) and
-                       (not st["topo"] or r.get("mode") == st["topo"])))
+    """compare.js matches: with a choice, a stress result on the chosen board with the chosen cores (and mode, when
+    one is chosen); without one, every stress result"""
+    return (not chosen(st) or (r.get("board") == st["board"] and (not st["cores"] or str(r.get("cores") or 1) == st["cores"]) and
+                               (not st["topo"] or r.get("mode") == st["topo"])))
 
 
 def state_of(lib, st=None):
@@ -310,8 +319,9 @@ def mp_mode(st):
 
 
 GROUP_TEXT_CHOSEN = {
-    "clean": "0 errors in the stress tests for this choice, on every board tested",
-    "untested": "Supported, no stress result for this choice",
+    "clean": "0 errors in the stress tests for this choice on this board",
+    "untested": "Supported, no stress result for this choice on this board",
+    "errors": "Errors in a stress test for this choice on this board",
 }
 
 
@@ -354,8 +364,8 @@ def count_pieces(lib, r, label):
         out += ["0", " in " + js_str(r["runs"]) + " runs"]
     if r.get("starved"):
         out.append(_runs(r["starved"]) + " " + r["starved_how"] + ": starved")
-    if r.get("order_check") == "exact" and r.get("mode") == "SPMC":
-        out.append("exact order check")
+    if r.get("order_check"):   # as the result file says
+        out.append("order check: " + r["order_check"])
     return out
 
 
@@ -418,7 +428,7 @@ def word(lib, test, board, mode, cores):
     return r["verdict"] if test in ("genmc", "contract") else _runs_text(r)
 
 
-def result_words(lib, st):
+def result_words(lib, st, D):
     """compare.js resultWords: the row's results in words, one line per result column"""
     b = st["board"]
 
@@ -427,15 +437,16 @@ def result_words(lib, st):
         return (", ".join(((x[2] + " ") if len(on) > 1 or x[0] != "isr" else "") + word(lib, *x) for x in on)
                 if on else "not applicable")
     return ["ISR stress: " + lst([("isr", b, "SPSC", 1)]),
-            "two interrupts: " + lst([("two-irq", b, m, 1) for m in TWO_IRQ]),
-            "two cores (Pico 2): " + lst([("isr", TWO_CORES_BOARD, "SPSC", 2)] + [("two-irq", TWO_CORES_BOARD, m, 2) for m in TWO_IRQ]),
+            "two interrupts: " + lst([x[:4] for x in stress_items(lib, st, ["two-irq"], 1, True)]),
+            "two cores: " + ("not applicable" if board_cores(D, st) < 2 else
+                             lst([x[:4] for x in stress_items(lib, st, ["isr", "two-irq"], 2, True)])),
             "GenMC: " + lst([("genmc", None, m, c) for m in TOPOS for c in (1, 2)]),
             "one-core contract: " + word(lib, "contract", None, None, 1)]
 
 
-def more_lines(lib, st):
+def more_lines(lib, st, D):
     """compare.js moreLines"""
-    out, vn, u = result_words(lib, st), lib["version"].split(", ")[1:] if lib.get("version") else [], lib["use"]
+    out, vn, u = result_words(lib, st, D), lib["version"].split(", ")[1:] if lib.get("version") else [], lib["use"]
     if lib.get("version"):
         out.append("commit " + js_str(lib["commit"]) + ("; " + ", ".join(vn) if vn else ""))
     if lib.get("own"):
@@ -466,12 +477,8 @@ def board_cores(D, st):
 
 def mode_shown(st, m):
     """compare.js modeShown: with a mode chosen, the stress cells show that mode only"""
-    return not st["topo"] or st["topo"] == m
+    return not st or not st["topo"] or st["topo"] == m
 
-
-def cell_modes(st, ms):
-    """compare.js cellModes: the modes of a stress cell; MPMC, when chosen, as its own item"""
-    return ["MPMC"] if st["topo"] == "MPMC" else [m for m in ms if mode_shown(st, m)]
 
 
 def speed_of(lib, st):
@@ -605,7 +612,7 @@ def _speed_cell(v, rng, fmt):
 def page_cells(D, st, r):
     """The texts of one table row, cell by cell, exactly as compare.html shows them."""
     lib, s = r["lib"], r["s"]
-    cells = [[lib["name"]] + version_line(lib) + ["more"] + more_lines(lib, st)]
+    cells = [[lib["name"]] + version_line(lib) + ["more"] + more_lines(lib, st, D)]
     if weighted(st):
         c = [to_fixed(r["score"], 0)]
         if r["missing"]:
@@ -629,9 +636,8 @@ def page_cells(D, st, r):
     cells.append(c)
     b = st["board"]
     cells.append(stress_cell(lib, [("isr", b, "SPSC", 1, None)]))
-    cells.append(stress_cell(lib, [("two-irq", b, m, 1, m) for m in cell_modes(st, TWO_IRQ)]))
-    cells.append(stress_cell(lib, ([("isr", TWO_CORES_BOARD, "SPSC", 2, "SPSC")] if mode_shown(st, "SPSC") else []) +
-                             [("two-irq", TWO_CORES_BOARD, m, 2, m) for m in cell_modes(st, TWO_IRQ)]))
+    cells.append(stress_cell(lib, stress_items(lib, st, ["two-irq"], 1)))
+    cells.append(["not applicable"] if board_cores(D, st) < 2 else stress_cell(lib, stress_items(lib, st, ["isr", "two-irq"], 2)))
     cells.append(verdict_cell(lib, "genmc"))
     cells.append(verdict_cell(lib, "contract"))
     return cells

@@ -17,8 +17,6 @@
   var PERMISSIVE = /^(MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\.0|CC0-1\.0)$/;
   var FLAGS = ["clean", "permissive", "block", "zc", "genmc", "contract", "nosingle"];
   var TOPOS = ["SPSC", "MPSC", "SPMC", "MPMC"];
-  var TWO_IRQ = ["MPSC", "SPMC"];
-  var TWO_CORES_BOARD = "pico2";   // the board whose two cores the two-core tests run on
   var st = { board: D.boards[0].id, w: { push: 0, pop: 0, block: 0, dma: 0 }, f: { nosingle: true }, lang: "", topo: "", cores: "", sort: "name", dir: 1 };
 
   function $(id) { return document.getElementById(id); }
@@ -49,6 +47,8 @@
     if (cores && !declaresCores(l, cores)) return false;
     if (test === "genmc") return !!l.use.concurrent && declaresMode(l, mode);   // threads: concurrent use declared
     if (test === "contract") return interrupts(l);   // one check of the configuration's calls, whatever its modes
+    if (test === "isr" && mode !== "SPSC") return false;       // the ISR test: one producer, one consumer
+    if (test === "two-irq" && mode === "SPSC") return false;   // two interrupts: two producers or two consumers
     return interrupts(l) && declaresMode(l, mode);
   }
   function stressResults(l) {
@@ -56,15 +56,16 @@
       .filter(function (r) { return r.test === "isr" || r.test === "two-irq"; });
   }
   function anyDeclaredStress(l) {
-    return declared(l, "isr", "SPSC", 1) || declared(l, "isr", "SPSC", 2) ||
-      TWO_IRQ.some(function (m) { return declared(l, "two-irq", m, 1) || declared(l, "two-irq", m, 2); });
+    return [1, 2].some(function (c) { return stressItems(l, ["isr", "two-irq"], c, true).length > 0; });
   }
   // the row's group: by its stress results on every board (errors, clean), else whether a stress test is
   // declared at all; a configuration with no result of any kind is supported, not tested
-  // with cores and/or a mode chosen, the group speaks of that choice: only the stress results of the same cores (and
-  // the same mode, when one is chosen) count; with nothing chosen, every stress result
+  // with cores and/or a mode chosen, the group speaks of that choice: only the stress results on this board with the
+  // same cores (and the same mode, when one is chosen) count; with nothing chosen, every stress result on every board
   function chosen() { return !!(st.cores || st.topo); }
-  function matches(r) { return (!st.cores || String(r.cores || 1) === st.cores) && (!st.topo || r.mode === st.topo); }
+  function matches(r) {
+    return !chosen() || (r.board === st.board && (!st.cores || String(r.cores || 1) === st.cores) && (!st.topo || r.mode === st.topo));
+  }
   function stateOf(l) {
     if (!Object.keys(l.results).length) return "supported";
     var rs = stressResults(l).filter(matches);
@@ -99,7 +100,7 @@
     else { line.appendChild(el("strong", "0")); line.appendChild(document.createTextNode(" in " + r.runs + " runs")); }
     td.appendChild(line);
     if (r.starved) td.appendChild(el("div", r.starved + (r.starved > 1 ? " runs " : " run ") + r.starved_how + ": starved", "sub"));
-    if (r.order_check === "exact" && r.mode === "SPMC") td.appendChild(el("div", "exact order check", "sub"));
+    if (r.order_check) td.appendChild(el("div", "order check: " + r.order_check, "sub"));   // as the result file says
   }
   // one or more stress tests in one cell, each a line: the count, "not tested", or left out where not declared
   function stressCell(l, items) {
@@ -166,8 +167,9 @@
         : "not applicable";
     }
     return ["ISR stress: " + list([["isr", b, "SPSC", 1]]),
-            "two interrupts: " + list(TWO_IRQ.map(function (m) { return ["two-irq", b, m, 1]; })),
-            "two cores (Pico 2): " + list([["isr", TWO_CORES_BOARD, "SPSC", 2]].concat(TWO_IRQ.map(function (m) { return ["two-irq", TWO_CORES_BOARD, m, 2]; }))),
+            "two interrupts: " + list(stressItems(l, ["two-irq"], 1, true).map(function (x) { return [x.test, b, x.mode, 1]; })),
+            "two cores: " + (boardCores() < 2 ? "not applicable" :
+              list(stressItems(l, ["isr", "two-irq"], 2, true).map(function (x) { return [x.test, b, x.mode, 2]; }))),
             "GenMC: " + list([].concat.apply([], TOPOS.map(function (m) { return [["genmc", null, m, 1], ["genmc", null, m, 2]]; }))),
             "one-core contract: " + word(l, "contract", null, null, 1)];
   }
@@ -194,9 +196,18 @@
   // a board with a "why" is one the configuration does not apply to (the why says why not)
   function onBoard(l) { return (l.use.boards || []).some(function (b) { return b.id === st.board && !b.why; }); }
   function boardCores() { return (D.boards.filter(function (b) { return b.id === st.board; })[0] || {}).cores || 1; }
-  // with a mode chosen, the stress cells show that mode only; MPMC, which no stress test runs as such, as its own item
+  // with a mode chosen, the stress cells show that mode only
   function modeShown(m) { return !st.topo || st.topo === m; }
-  function cellModes(ms) { return st.topo === "MPMC" ? ["MPMC"] : ms.filter(modeShown); }
+  // a stress cell's items on this board: each mode the configuration declares for the tests with these cores (only
+  // the chosen mode, when one is chosen, unless all)
+  function stressItems(l, tests, cores, all) {
+    var out = [];
+    TOPOS.forEach(function (m) {
+      if (!all && !modeShown(m)) return;
+      tests.forEach(function (t) { if (declared(l, t, m, cores)) out.push({ test: t, board: st.board, mode: m, cores: cores, label: m }); });
+    });
+    return out;
+  }
   function speedOf(l) { return result(l, "speed", st.board, null, 1); }
   function sizeOf(l) { return result(l, "size", st.board, null, 1); }
   function keep(l) {
@@ -250,8 +261,9 @@
   var GROUP_TEXT = { clean: "0 errors in the stress tests, on every board tested", untested: "Not stress-tested yet",
                      na: "No interrupt use documented: no stress test applies",
                      errors: "Errors in a stress test, on this or another board", supported: "Supported, not tested: no numbers" };
-  var GROUP_TEXT_CHOSEN = { clean: "0 errors in the stress tests for this choice, on every board tested",
-                            untested: "Supported, no stress result for this choice" };
+  var GROUP_TEXT_CHOSEN = { clean: "0 errors in the stress tests for this choice on this board",
+                            untested: "Supported, no stress result for this choice on this board",
+                            errors: "Errors in a stress test for this choice on this board" };
   function groupText(state) { return (chosen() && GROUP_TEXT_CHOSEN[state]) || GROUP_TEXT[state]; }
   function sortRows(rs) {
     var k = st.sort, d = st.dir;
@@ -271,7 +283,7 @@
 
   var COLS = [["name", "Library"], ["license", "License"], ["lang", "Lang."], ["push", "1 byte push"], ["pop", "1 byte pop"],
               ["block", "64-byte block, cycles/byte"], ["dma", "Zero-copy write / read, cycles"], ["size", "Code / RAM, bytes"],
-              ["stress", "ISR stress, this board"], [null, "Two interrupts, this board"], [null, "Two cores (Pico 2)"],
+              ["stress", "ISR stress, this board"], [null, "Two interrupts, this board"], [null, "Two cores, this board"],
               [null, "GenMC (C11)"], [null, "One-core contract, every instruction"]];
 
   function render() {
@@ -325,10 +337,9 @@
       tr.appendChild(zc);
       var c1 = stressCell(l, [{ test: "isr", board: st.board, mode: "SPSC", cores: 1 }]);
       c1.classList.add("r"); tr.appendChild(c1);
-      var c2 = stressCell(l, cellModes(TWO_IRQ).map(function (m) { return { test: "two-irq", board: st.board, mode: m, cores: 1, label: m }; }));
+      var c2 = stressCell(l, stressItems(l, ["two-irq"], 1));
       c2.classList.add("r"); tr.appendChild(c2);
-      var c3 = stressCell(l, (modeShown("SPSC") ? [{ test: "isr", board: TWO_CORES_BOARD, mode: "SPSC", cores: 2, label: "SPSC" }] : []).concat(
-        cellModes(TWO_IRQ).map(function (m) { return { test: "two-irq", board: TWO_CORES_BOARD, mode: m, cores: 2, label: m }; })));
+      var c3 = boardCores() < 2 ? na() : stressCell(l, stressItems(l, ["isr", "two-irq"], 2));
       c3.classList.add("tc"); tr.appendChild(c3);
       tr.appendChild(verdictCell(l, "genmc"));
       tr.appendChild(verdictCell(l, "contract"));

@@ -466,13 +466,14 @@ def _use(lib):
 
 
 def _cells(D, lib, board, topo=""):
-    """the row's cells; with a mode chosen (topo), the stress cells give that mode only, as the page does"""
-    shown = lambda m: not topo or topo == m   # noqa: E731
-    modes = ["MPMC"] if topo == "MPMC" else [m for m in q.TWO_IRQ if shown(m)]
+    """the row's cells on one board, as the page has them: each declared mode (with a mode chosen (topo), that mode
+    only); the two-core cell on a board with two cores only"""
+    st = {"board": board, "topo": topo, "cores": ""}
+    two = (q.stress_items(lib, st, ["isr", "two-irq"], 2) if q.board_cores(D, st) >= 2 else [])
     return {"isr_stress_this_board": _cell(D, lib, "isr", board, "SPSC", 1),
-            "two_interrupts_this_board": {m: _cell(D, lib, "two-irq", board, m, 1) for m in modes},
-            "two_cores_pico2": {m: _cell(D, lib, t, q.TWO_CORES_BOARD, m, 2)
-                                for t, m in ([("isr", "SPSC")] if shown("SPSC") else []) + [("two-irq", m) for m in modes]},
+            "two_interrupts_this_board": {m: _cell(D, lib, t, board, m, 1) for t, _, m, _, _ in q.stress_items(lib, st, ["two-irq"], 1)}
+            or "not applicable",
+            "two_cores_this_board": {m: _cell(D, lib, t, board, m, 2) for t, _, m, _, _ in two} or "not applicable",
             "genmc": {m: _cell(D, lib, "genmc", None, m, 1) for m in q.TOPOS if q.declares_mode(lib, m)} or "not applicable",
             "one_core_contract": _cell(D, lib, "contract", None, None, 1)}
 
@@ -639,10 +640,10 @@ def _detail(D, lib):
     o["per_board"] = {b: dict({"cycles": _cycles(q.result(lib, "speed", b, None, 1) or {}),
                                "code_bytes": {k: v for k, v in (q.result(lib, "size", b, None, 1) or {}).items()
                                               if k in ("flash", "ram", "heap")} or None},
-                              **{k: v for k, v in _cells(D, lib, b).items() if k not in ("two_cores_pico2", "genmc", "one_core_contract")})
+                              **{k: v for k, v in _cells(D, lib, b).items() if k not in ("genmc", "one_core_contract")})
                       for b in boards}
     c = _cells(D, lib, boards[0] if boards else "")
-    o["two_cores_pico2"], o["genmc"], o["one_core_contract"] = c["two_cores_pico2"], c["genmc"], c["one_core_contract"]
+    o["genmc"], o["one_core_contract"] = c["genmc"], c["one_core_contract"]
     return o
 
 
@@ -740,7 +741,7 @@ def tool_about(D, prov, args):
                      "a number, the range is given. " + SITE + "/method.html#benchmark",
             "isr_stress": "One side in an interrupt, the other in the main loop, hours per board. A run counts only if "
                           "a deliberately broken buffer (the negative control) is caught in it. " + SITE + "/method.html#isr-stress-test",
-            "two_cores": "The same test with the two sides on the two cores of the Raspberry Pi Pico 2. A verdict only where the "
+            "two_cores": "The same tests with the two sides on a board's two cores (the nRF5340, the Pico 2), shown on that board. A verdict only where the "
                          "library's documentation names threads or cores; a configuration built on atomics whose "
                          "documentation is silent or names one core shows its result as observed, and a single-core "
                          "design is shown as such, not as failing.",

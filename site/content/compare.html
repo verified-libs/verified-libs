@@ -45,7 +45,7 @@ and there is no result yet; "not applicable" where its documentation does not de
 result's file.</li>
 <li>Correctness is not a weight. Whatever the order, the table is in groups: 0 errors in the stress tests, not
 stress-tested yet, no interrupt use documented, errors, supported but not tested. With cores or a mode chosen, the
-groups count only the stress results of that choice.</li>
+groups count only the stress results of that choice on this board.</li>
 <li>Under each name: its version and tools version, and "more" with what its documentation declares, with file and
 line.</li>
 <li>Configurations without documented interrupt use are hidden until you clear that box.</li>
@@ -64,11 +64,13 @@ only on a board that has two (the nRF5340, the Pico 2). With a mode chosen, the 
 They change no number.</li>
 <li>Every speed is one caller at a time: for a configuration with several producers or consumers, the cost of its
 protection without contention, not throughput. Zero-copy calls are timed only where the configuration has them.</li>
-<li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC) or the
-consumers (SPMC), for the configurations that declare that mode
-(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>).</li>
-<li>Two cores (Pico 2): the stress tests with the two sides on the Pico 2's two cores, for the configurations whose
-documentation names two cores.</li>
+<li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC), the
+consumers (SPMC) or both (MPMC), for the configurations that declare that mode
+(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>); each count says the order check
+its result file names.</li>
+<li>Two cores, this board: the stress tests with the two sides on the chosen board's two cores (the nRF5340, the
+Pico 2), for the configurations whose documentation names two cores; a count measured on one board is shown on that
+board only.</li>
 </ul>
 </details>
 <details id="the-result-columns"><summary><strong>The result columns</strong></summary>
