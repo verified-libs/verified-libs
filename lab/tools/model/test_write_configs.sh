@@ -5,7 +5,8 @@
 # step: a made-up tree of one configuration and two made-up ISR records (one run caught by the control, one not);
 # (3) a configuration declared before it is measured (tools-v1.8: use-read.tsv alone, with cores-2, zero-copy and boards
 # rows) gets its use file with those, and the library and "own" of its unit's other configuration; (4) a variant;
-# (5) a note row (tools-v1.10); (6) one display name per unit, unit.tsv's sixth column (tools-v1.10).
+# (5) a note row (tools-v1.10); (6) one display name per unit, unit.tsv's sixth column (tools-v1.10); (7) a
+# release-style tree holding a variant's use file (tools-v1.10.1).
 # Usage from a tools checkout; exit 0: as expected.
 set -uo pipefail
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); [ $# -ge 1 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
@@ -80,17 +81,28 @@ else
 fi
 # (6) one display name per unit (tools-v1.10): a hand use file naming the library otherwise stops the run; unit.tsv's
 # sixth column names it, every configuration takes it, and a hand file must carry it
-printf '{"schema": "vl-use/1", "config": "q, two cores (C++)", "library": "y-dir", "concurrent_contexts": null, "interrupts": null, "modes": {}, "cores": {}, "zero_copy": null, "boards": []}\n' > "$T/hand.json"
-mkdir -p "$u/configs/q-two-cores" && cp "$T/hand.json" "$u/configs/q-two-cores/use.json"
+# (on "q (C++)", which has no use-read.tsv rows: only such a configuration keeps a use file the tree holds, tools-v1.10.1)
+printf '{"schema": "vl-use/1", "config": "q (C++)", "library": "y-dir", "concurrent_contexts": null, "interrupts": null, "modes": {}, "cores": {}, "zero_copy": null, "boards": []}\n' > "$T/hand.json"
+mkdir -p "$u/configs/q" && cp "$T/hand.json" "$u/configs/q/use.json"
 if ! python3 -I "$H/write_configs.py" "$d" "$T/u1" > /dev/null 2>&1; then a=ok; else a=FAIL; fi
 sed -i 's/\tshown$/\tshown\tY lib/' "$u/unit.tsv"
 if ! python3 -I "$H/write_configs.py" "$d" "$T/u2" > /dev/null 2>&1; then b=ok; else b=FAIL; fi   # the hand file still says y-dir
-sed -i 's/"library": "y-dir"/"library": "Y lib"/' "$u/configs/q-two-cores/use.json"
+sed -i 's/"library": "y-dir"/"library": "Y lib"/' "$u/configs/q/use.json"
 python3 -I "$H/write_configs.py" "$d" "$T/u3" > /dev/null 2>&1
 c=$(python3 -I -c 'import json,glob,sys; fs=glob.glob(sys.argv[1] + "/libs/y/rb/y/configs/*/use.json"); print("ok" if fs and all(json.load(open(f))["library"] == "Y lib" for f in fs) else "FAIL")' "$T/u3")
 if [ $a$b$c = okokok ]; then
     echo "ok   one display name per unit: two names stop the run; unit.tsv's sixth column names it for every configuration"
 else
     echo "FAIL one display name per unit ($a $b $c)"; fails=$((fails + 1))
+fi
+# (7) a release-style tree (tools-v1.10.1): every configuration's use file in the tree, a variant's among them; a
+# configuration with use-read.tsv rows is written from them all the same, so the output is the one from the tree without
+# them (the hand-written one, with no rows, is kept as it is)
+for f in $(cd "$T/u3" && find libs -path '*/configs/*/use.json'); do mkdir -p "$d/$(dirname "$f")"; cp "$T/u3/$f" "$d/$f"; done
+python3 -I "$H/write_configs.py" "$d" "$T/u4" > "$T/u4.txt" 2>&1
+if [ -f "$d/libs/y/rb/y/configs/q-small/use.json" ] && diff -r "$T/u3" "$T/u4" > /dev/null; then
+    echo "ok   a release-style tree that holds every use file, a variant's among them, gives the same output as without them"
+else
+    echo "FAIL a release-style tree with a variant's use file ($(tail -1 "$T/u4.txt"))"; fails=$((fails + 1))
 fi
 echo "test_write_configs: $fails cases not as expected"; [ $fails = 0 ]

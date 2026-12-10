@@ -7,8 +7,9 @@ TREE: a joined release tree. OUT: where libs/<lib>/rb/<unit>/configs/<id>/ are w
 For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
   use.json   the declared use: for the base configurations from page/capabilities.json and the unit's hand-read file
              use-read.tsv (configuration, field, quoted words, file:line; read by the reviewer; fields
-             concurrent_contexts, modes-MPSC/SPMC/MPMC); a configuration whose
-             use.json is already in TREE (the forms, written once by hand) is read, never written.
+             concurrent_contexts, modes-MPSC/SPMC/MPMC); a configuration with no use-read.tsv rows whose
+             use.json is already in TREE (the forms, written once by hand) is read, never written; one with rows is
+             always written from them (tools-v1.10.1).
              tools-v1.8 (a configuration declared before it is measured, from use-read.tsv alone): fields cores-1 and
              cores-2 (when either is read, the cores are those read, in place of the defaults), zero-copy, and
              boards (the quoted-words column holds the board ids where it can run, comma-separated, the file:line
@@ -173,7 +174,10 @@ def use_files(tree, U):
     out = {}
     for c, (lib, ud) in sorted(U.items()):
         hand = os.path.join(tree, ud, "configs", slug(c), "use.json")
-        if os.path.isfile(hand):
+        # tools-v1.10.1 (the reviewer's ruling, 2026-12-10): a configuration with use-read.tsv rows is always written from
+        # them, base or variant, its file in TREE or not, so a release tree and an empty one go the same way; only one
+        # with no rows keeps the use file TREE holds (written by hand)
+        if os.path.isfile(hand) and c not in reads:
             out[c] = (json.load(open(hand)), True)
             continue
         cap, meta, rd = caps.get(c) or {}, metas.get(c) or {}, reads.get(c) or {}
