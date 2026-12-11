@@ -1,0 +1,5 @@
+# tools-v1.10.4: the host-side files changed since tools-v1.10.3, each with what changed, why it moves no number, and who
+# saw it (lab/tools/model/hostside.py). path	what changed	why it moves no number	seen by
+firmware/rb-mp-stress/run.sh	DRAIN_BOUND (0 or 1, default 0) passed to make as DRAIN_BOUND=1 and named in the record as per_lib.drain_bound	without it the build and the record are as before; 0 by default, which rebuilds the stored records	review
+firmware/rb-mp-stress/campaign.sh	export DRAIN_BOUND=1 for every campaign, not a caller's choice	new campaigns only; a working library's drain is unchanged (the drain runs after roles_stop and no MP library holds more than RB_SLOTS values, so it empties before the bound of RB_SLOTS + 1 pops); a broken control's run now ends with the excess counted as lost or duplicated instead of hanging	review
+lab/tools/verify-build.sh	a record with per_lib.drain_bound is rebuilt with DRAIN_BOUND=1	no stored record has it, so their rebuilds are unchanged (the fresh stress proof)	review
