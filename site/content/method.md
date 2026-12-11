@@ -417,6 +417,13 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-11-bip-buffers-all-boards"></span>**2026-12-11, The two bip buffers on all six boards.**
+  ETL `bip_buffer_spsc_atomic` and DNedic lockfree `spsc::BipartiteBuf` now have speed on the nRF5340, G0B1, G474,
+  H723 and SAM D20 too (the Pico 2's came with [the entry before](#log-2026-12-10-pico2-cross-core-locks)), and the
+  ISR stress test on all six boards: 17 runs per board, 0 errors, the control caught in every run (tools v1.10.2).
+  The new bench records carry the boards' option registers: on the G0B1, G474, H723 and SAM D20 read after the
+  series, not before it, as each record notes; on the nRF5340 before. Their sizes are not measured yet. No other
+  number changes.
 - <span id="log-2026-12-10-pico2-cross-core-locks"></span>**2026-12-10, pxq's cross-core lock forms on the Pico 2;
   results for two bip buffers.** The two-core stress test ran on the Raspberry Pi Pico 2: 24 board runs, 8 per mode
   (MPSC, SPMC, MPMC), from one image that holds all six of pxq's `Topology::CrossCore` lock forms and the control queue;
