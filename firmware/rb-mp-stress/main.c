@@ -88,6 +88,21 @@
 #ifndef TRANSFERS
 #define TRANSFERS 200000u
 #endif
+/* DRAIN_BOUND=1 (tools-v1.10.4, the reviewer's ruling of 2026-12-11): every drain after a run pops at most what the
+ * queue can hold, RB_SLOTS + 1 values (no MP library here holds more than RB_SLOTS; the drain runs after roles_stop, so
+ * a working library empties before the bound), and pops past RB_SLOTS count as lost or duplicated: a control broken for
+ * good (its fill level never reaching empty) then still ends the run, caught. A flag only so that the stored records,
+ * built without it, rebuild identical; campaign.sh sets it for every new campaign, and the record names it. */
+#ifndef DRAIN_BOUND
+#define DRAIN_BOUND 0
+#endif
+#if DRAIN_BOUND
+#define DRAIN_POP(more, body, r) do { uint32_t dk_ = 0; \
+        while (dk_ < RB_SLOTS + 1u && (more)) { body; dk_++; } \
+        if (dk_ > RB_SLOTS) (r)->mismatch += dk_ - RB_SLOTS; } while (0)
+#else
+#define DRAIN_POP(more, body, r) while (more) { body; }
+#endif
 #ifndef TIMER_PRESCALER
 #define TIMER_PRESCALER 0u
 #endif
@@ -481,7 +496,7 @@ static inline uint32_t consume_mpmc(uint32_t id)
 /* the drain: every value of every producer as often as it was pushed (r->moved[id]: pushes of producer id) */
 #define MPMC_DRAIN() if (mode == 3u) { \
         uint8_t v; \
-        while (cur->pop((uintptr_t)&v, 0)) { count[v]++; mpmc_popped[0]++; } \
+        DRAIN_POP(cur->pop((uintptr_t)&v, 0), { count[v]++; mpmc_popped[0]++; }, r); \
         r->transferred = mpmc_popped[0] + mpmc_popped[1]; \
         for (uint32_t id = 0; id < 2; id++) \
             for (uint32_t q = 0; q < 128u; q++) { \
@@ -816,14 +831,14 @@ static void run(const rb_adapter *ad, volatile struct libres *r)
     /* Drain what is left and compare totals. */
     MPMC_DRAIN()
     if (mode == 1u) {
-        while (consume_one(r)) {}
+        DRAIN_POP(consume_one(r), {}, r);
         for (uint32_t id = 0; id < 2; id++) {
             uint32_t d = r->moved[id] > popped[id] ? r->moved[id] - popped[id] : popped[id] - r->moved[id];
             r->mismatch += d;
         }
     } else {
         uint8_t v;
-        while (ad->pop((uintptr_t)&v, 0)) count[v]++;
+        DRAIN_POP(ad->pop((uintptr_t)&v, 0), count[v]++, r);
         for (uint32_t i = 0; i < 256; i++) {
             uint32_t want = pushed_total / 256u + (i < pushed_total % 256u ? 1u : 0u);
             uint32_t got = count[i];

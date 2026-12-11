@@ -86,6 +86,8 @@ ROTATION=(
 )
 HALF=$(( $(date +%s) + HOURS * 1800 ))
 PER_LIB=${PER_LIB:-1}
+# the bounded drain (main.c DRAIN_BOUND, tools-v1.10.4): every new campaign, not a caller's choice
+export DRAIN_BOUND=1
 COVERAGE=${COVERAGE:-1}
 case "$COVERAGE" in 1) COV_FLAG="-DCOVERAGE=1 " ;; 0) COV_FLAG="" ;; *) echo "COVERAGE must be 0 or 1"; exit 2 ;; esac
 COV_WINDOW=${COV_WINDOW:-160}
