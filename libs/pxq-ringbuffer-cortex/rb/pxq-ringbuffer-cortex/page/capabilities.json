@@ -1,0 +1,212 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000010",
+   "pxq RingBuffer_PackedState (C++)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "Topology::CrossCore<Topology::SPSC<>>",
+     "row": "pxq Topology::CrossCore (C++)",
+     "where": "README.md:55, :126-133"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "Topology::MPSC, SPMC, MPMC",
+     "where": "README.md:38-44, :53",
+     "modes": true
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:288",
+     "text": "template parameter T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:57, :175-196",
+     "text": "get_contiguous_push_area / get_contiguous_pop_area",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+     "timed": true
+    },
+    "library": "pxq",
+    "also_offers": [
+     {
+      "what": "Topology::CrossCore<Topology::MPSC<...>> with producers on both cores, and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores, each with a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
+      "kind": "another configuration",
+      "where": "README.md:165-173, :525-534",
+      "tested": "none",
+      "modes": [
+       "MPSC",
+       "MPMC"
+      ],
+      "cores": 2
+     },
+     {
+      "what": "Topology::CacheAligned<...>: DMA in cacheable memory",
+      "kind": "cost option",
+      "where": "README.md:214-242",
+      "tested": "wrap check; the H723 cached DMA test (dated note)"
+     },
+     {
+      "what": "RB_ATOMIC_INDEX 0 (volatile instead of atomics)",
+      "kind": "cost option",
+      "where": "README.md:75",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "README.md:288",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000020",
+   "pxq Topology::None, single-context (C++)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "Topology::CrossCore<Topology::SPSC<>>",
+     "row": "pxq Topology::CrossCore (C++)",
+     "where": "README.md:55, :126-133"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "Topology::MPSC, SPMC, MPMC",
+     "where": "README.md:38-44, :53",
+     "row": "pxq RingBuffer_PackedState (C++)"
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:288",
+     "text": "template parameter T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:57, :175-196",
+     "text": "get_contiguous_push_area / get_contiguous_pop_area",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+     "timed": true
+    },
+    "library": "pxq",
+    "also_offers": [
+     {
+      "what": "Topology::CrossCore<Topology::MPSC<...>> with producers on both cores, and Topology::CrossCore<Topology::MPMC<...>> with producers and consumers on both cores, each with a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
+      "kind": "another configuration",
+      "where": "README.md:165-173, :525-534",
+      "tested": "none",
+      "modes": [
+       "MPSC",
+       "MPMC"
+      ],
+      "cores": 2
+     },
+     {
+      "what": "Topology::CacheAligned<...>: DMA in cacheable memory",
+      "kind": "cost option",
+      "where": "README.md:214-242",
+      "tested": "wrap check; the H723 cached DMA test (dated note)"
+     },
+     {
+      "what": "RB_ATOMIC_INDEX 0 (volatile instead of atomics)",
+      "kind": "cost option",
+      "where": "README.md:75",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "README.md:288",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000030",
+   "pxq Topology::CrossCore (C++)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:55, :126-133",
+     "tested": "the ISR stress test's two-core modes on the Pico 2, the wrap check and GenMC (two threads)",
+     "result": {
+      "campaign": "records/campaign/2026-12-03-two-core/pico2.json",
+      "library": "pxq RingBuffer_PackedState, CrossCore (C++)",
+      "modes": [
+       "smp",
+       "smp-block",
+       "sweep-smp",
+       "sweep-smp-block"
+      ],
+      "records": "records/stress/2026-12-03-two-core/",
+      "note": "N7"
+     }
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "Topology::MPSC or SPMC inside it, OneCoreLock",
+     "where": "README.md:165-170, :358-360",
+     "modes": true
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:157, :288",
+     "text": "template parameter T, one that can be constant-initialised (trivial, or a constexpr default constructor)"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:57, :175-196",
+     "text": "get_contiguous_push_area / get_contiguous_pop_area",
+     "tested": "the benchmark's zero-copy (DMA) scenarios, timed",
+     "timed": true
+    },
+    "library": "pxq",
+    "also_offers": [
+     {
+      "what": "MPSC with producers on both cores, and Topology::MPMC inside it with producers and consumers on both cores, each with a lock that excludes the other core (a hardware semaphore, a hardware spinlock or an LDREX/STREX lock)",
+      "kind": "another configuration",
+      "where": "README.md:165-173, :525-534",
+      "tested": "none",
+      "modes": [
+       "MPSC",
+       "MPMC"
+      ],
+      "cores": 2
+     }
+    ]
+   }
+  ]
+ ]
+}
