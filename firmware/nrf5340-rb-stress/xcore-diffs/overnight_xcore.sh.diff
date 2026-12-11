@@ -37,7 +37,7 @@
  mkdir -p "$OUTDIR"
  [ -z "${LIBS:-}" ] || echo "$LIBS" > "$OUTDIR/libs.txt"
  LOG=$OUTDIR/campaign.log
-@@ -116,10 +107,6 @@
+@@ -116,19 +107,12 @@
    "sweep-dma - 1 flash 256"
    "sweep-block - 1 sram 256"
  )
@@ -48,7 +48,16 @@
  # The firmware board (common/<FW_BOARD>) and the probe come from
  # lab/boards.conf: name hub port probe-vid:pid probe-serial firmware-board.
  CONF_LINE=$(awk -v b="$BOARD" '!/^#/ && NF >= 6 && $1 == b { print; exit }' ../../lab/boards.conf)
-@@ -146,7 +133,7 @@
+ [ -n "$CONF_LINE" ] || { echo "board $BOARD not in lab/boards.conf (6 columns)"; exit 2; }
+ read -r _ _ _ PROBE_VIDPID PROBE_SERIAL FW_BOARD _ <<< "$CONF_LINE"
+ PROBE=$PROBE_VIDPID:$PROBE_SERIAL
+-# a board fact (tools-v1.10.3): "no-cache-off" on the board's line runs the cache-off entries with the cache on, as
+-# NO_CACHE_OFF=1 does (the Pico 2); a caller no longer has to remember it
+-case " $CONF_LINE " in *" no-cache-off "*) NO_CACHE_OFF=1 ;; esac
+ 
+ read -r -a FLAGS <<< "${FLAGS_ROTATION:--O2}"
+ 
+@@ -149,7 +133,7 @@
      local params="-DMAIN_SEED=$ms -DISR_SEED=$is -DTIMER_PRESCALER=${pre}u -DCACHE_ON=${cache}u -DTRANSFERS=${transfers}u"
      case $mode in sweep*) params="-DMAIN_SEED=$ms -DISR_SEED=$is -DCACHE_ON=${cache}u -DSWEEP_REPS=${transfers}u" ;; esac
      out=$(STRESS_PARAMS="$params" \
@@ -57,7 +66,7 @@
      echo "$out" | grep -vE 'warning|note:|In file included|from |^ +[0-9]* *\||^ +\|' | tail -n 30
      rec=$(echo "$out" | sed -n 's/^record: //p')
      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$start" "$mode" "$pre" "$cache" "$code" \
-@@ -167,10 +154,6 @@
+@@ -170,10 +154,6 @@
          # own order is unchanged.
          locs="flash sram ccm itcm"; [ "${GROUP_ORDER:-}" = reverse ] && locs="itcm ccm sram flash"
          for c in $locs; do
@@ -68,7 +77,7 @@
              for ei in "${!ROTATION[@]}"; do
                  read -r _ _ _ ec _ <<<"${ROTATION[$ei]}"
                  [ "$(eff_code "$ec")" = "$c" ] && ORDER+=("$fx $ei")
-@@ -182,18 +165,40 @@
+@@ -185,18 +165,40 @@
          ORDER+=("$((i % ${#FLAGS[@]})) $((i % ${#ROTATION[@]}))")
      done
  fi
@@ -111,7 +120,7 @@
      read -r mode pre cache code transfers <<<"${ROTATION[$ei]}"
      code=$(eff_code "$code")
      # NO_CACHE_OFF=1: run cache-off entries with the cache on (the RP2350
-@@ -204,7 +209,7 @@
+@@ -207,7 +209,7 @@
      # single, block, sweep and sweep-block with the other side on core 1
      # instead of the interrupt (run.sh modes smp, smp-block, sweep-smp,
      # sweep-smp-block); dma and sweep-dma stay as they are.
@@ -120,7 +129,7 @@
          case $mode in single) mode=smp ;; block) mode=smp-block ;;
              sweep) mode=sweep-smp ;; sweep-block) mode=sweep-smp-block ;; esac
      fi
-@@ -223,9 +228,6 @@
+@@ -226,9 +228,6 @@
          pc=yes
      fi
      one_run "$n" "$pc"
@@ -130,7 +139,7 @@
      if [ "$rc" = 2 ]; then
          power_cycle "run $n failed on the board" || { stop="probe not back after a power cycle"; break; }
          one_run "${n}r" yes
-@@ -238,6 +240,6 @@
+@@ -241,6 +240,6 @@
  done
  [ -z "$stop" ] || echo "CAMPAIGN STOPPED EARLY: $stop"
  echo "campaign done after $n runs: $(date -u)"
