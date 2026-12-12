@@ -315,7 +315,7 @@ interrupts, language, licence, the lock, the API.</li>
    },
    "notes": [
     {
-     "text": "To use it, you must add a dependency on `portable-atomic` and enable one of its features to specify how the polyfilling is done. The feature is typically `unsafe-assume-single-core` for single-core chips running in supervisor mode, or `critical-section` otherwise.",
+     "text": "To use it, you must add a dependency on portable-atomic and enable one of its features to specify how the polyfilling is done. The feature is typically unsafe-assume-single-core for single-core chips running in supervisor mode, or critical-section otherwise.",
      "md": "To use it, you must add a dependency on `portable-atomic` and enable one of its features to specify how the polyfilling is done. The feature is typically `unsafe-assume-single-core` for single-core chips running in supervisor mode, or `critical-section` otherwise.",
      "where": "README.md:12-15 at ab88f3c"
     }
@@ -375,7 +375,7 @@ interrupts, language, licence, the lock, the API.</li>
    },
    "notes": [
     {
-     "text": "C_Allocator treats an exhausted pool as a fault and calls `FaultHandler()`; the adapter's handler counts the call and returns, and `ALLOC_Alloc` then gives NULL (scenario empty).",
+     "text": "C_Allocator treats an exhausted pool as a fault and calls FaultHandler(); the adapter's handler counts the call and returns, and ALLOC_Alloc then gives NULL (scenario empty).",
      "md": "C_Allocator treats an exhausted pool as a fault and calls `FaultHandler()`; the adapter's handler counts the call and returns, and `ALLOC_Alloc` then gives NULL (scenario empty).",
      "where": "kinds/pools/README.md"
     }
@@ -689,7 +689,7 @@ interrupts, language, licence, the lock, the API.</li>
    },
    "notes": [
     {
-     "text": "A heapless `Box` cannot be made from a raw pointer, so the adapter keeps the live boxes in a table indexed by the block's place: a few instructions per call, and 128 of the RAM bytes. heapless is not built for the Cortex-M0+ (its documentation).",
+     "text": "A heapless Box cannot be made from a raw pointer, so the adapter keeps the live boxes in a table indexed by the block's place: a few instructions per call, and 128 of the RAM bytes. heapless is not built for the Cortex-M0+ (its documentation).",
      "md": "A heapless `Box` cannot be made from a raw pointer, so the adapter keeps the live boxes in a table indexed by the block's place: a few instructions per call, and 128 of the RAM bytes. heapless is not built for the Cortex-M0+ (its documentation).",
      "where": "kinds/pools/README.md"
     }
@@ -818,7 +818,7 @@ interrupts, language, licence, the lock, the API.</li>
    },
    "notes": [
     {
-     "text": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since (kinds/pools/README.md, \"MemoryPool: why the head, not the release\").",
+     "text": "MemoryPool is measured at its main branch, commit 5073178, which is not a release. The project's only release, v0.1.0, spaces the blocks of MemoryPool::Fixed by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since (kinds/pools/README.md, \"MemoryPool: why the head, not the release\").",
      "md": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), \"MemoryPool: why the head, not the release\").",
      "where": "kinds/pools/README.md"
     }
@@ -941,7 +941,7 @@ interrupts, language, licence, the lock, the API.</li>
    },
    "notes": [
     {
-     "text": "ThreadX runs without its scheduler (`kinds/pools/tx_kernel_stubs.c`); the stubs are never reached with `TX_NO_WAIT`. Its RAM bytes include a pointer in front of every block.",
+     "text": "ThreadX runs without its scheduler (kinds/pools/tx_kernel_stubs.c); the stubs are never reached with TX_NO_WAIT. Its RAM bytes include a pointer in front of every block.",
      "md": "ThreadX runs without its scheduler (`kinds/pools/tx_kernel_stubs.c`); the stubs are never reached with `TX_NO_WAIT`. Its RAM bytes include a pointer in front of every block.",
      "where": "kinds/pools/README.md"
     }
