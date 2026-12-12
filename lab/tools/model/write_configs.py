@@ -150,7 +150,11 @@ def canon(name, known):
 def use_files(tree, U):
     """record name -> its use.json content (the forms' as written by hand; the base ones built here)"""
     caps, metas, reads = {}, {}, collections.defaultdict(dict)
+    seen = set()   # a unit's files once (U holds each of its configurations)
     for _, (lib, ud) in U.items():
+        if ud in seen:
+            continue
+        seen.add(ud)
         for kind, store in (("capabilities", caps), ("meta", metas)):
             p = os.path.join(tree, ud, "page", kind + ".json")
             if os.path.isfile(p):
@@ -163,6 +167,8 @@ def use_files(tree, U):
                     continue
                 c, field, quote, where = l.rstrip("\n").split("\t")[:4]
                 reads[c][field] = {"quote": quote, "where": where}
+                if field == "note":   # tools-v1.10.6: several note rows of a configuration, each a note, in file order
+                    reads[c].setdefault("notes-all", []).append({"quote": quote, "where": where})
     # tools-v1.8: per unit, the library and "own" of its configurations that have page fragment entries (the first, in
     # name order), for a configuration declared before it has entries of its own
     unit_lib, unit_own = {}, {}
@@ -226,8 +232,8 @@ def use_files(tree, U):
         for k in ("notes", "findings"):
             if meta.get(k):
                 use[k] = [n["id"] if isinstance(n, dict) else n for n in meta[k]]
-        if rd.get("note"):   # tools-v1.10: a note in plain words from use-read.tsv (text, where it comes from), not an id
-            use.setdefault("notes", []).append({"text": rd["note"]["quote"], "where": rd["note"]["where"]})
+        for n in rd.get("notes-all") or []:   # tools-v1.10: a note in plain words from use-read.tsv (text, where it
+            use.setdefault("notes", []).append({"text": n["quote"], "where": n["where"]})   # comes from), not an id
         out[c] = (use, False)
     # tools-v1.8: a variant takes its base's declaring statements; what it reads itself replaces them, key by key
     own_keys = {"interrupts": ("interrupts", "interrupts_not"), "interrupts-not": ("interrupts", "interrupts_not"),

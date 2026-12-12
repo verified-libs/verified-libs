@@ -193,8 +193,25 @@ extern const rb_adapter adapter_pxq_xcl_mpsc_ldaex, adapter_pxq_xcl_mpsc_sio, ad
 #define MP_XLOCK_MPSC_N 0u
 #define MP_XLOCK_SPMC_N 0u
 #endif
-#define MP_IDX_MPSC { 0u, 1u, 2u, 3u, 4u, 5u, 6u, MP_EXTRA_MPSC_IDX MP_OWN_IDX MP_XLOCK_MPSC_IDX 7u }
-#define MP_IDX_SPMC { 0u, 1u, 2u, 3u, 4u, 5u, MP_OWN_IDX MP_XLOCK_SPMC_IDX 7u }
+/* EMBCH=1 (Makefile; derived by ../common/use_modes.py from the configuration's slot, never typed; tools-v1.10.6, the
+ * reviewer's yes of 2026-12-12): embassy-sync Channel (Rust, ../rust-adapters built with --cfg vl_embch:
+ * Channel<CriticalSectionRawMutex, u8, RB_SLOTS - 1>, try_send / try_receive) as MP library 18 in every mode, before
+ * the control. Per-library images only. Without EMBCH=1 nothing here is compiled, and every other image stays as it was. */
+#if defined(WITH_EMBCH)
+#if defined(WITH_EXTRA) && WITH_EXTRA
+#error "EMBCH=1 and WITH_EXTRA=1: one at a time"
+#endif
+extern const rb_adapter adapter_embassy_channel;
+#define MP_EMBCH &adapter_embassy_channel,
+#define MP_EMBCH_IDX 18u,
+#define MP_EMBCH_N 1u
+#else
+#define MP_EMBCH
+#define MP_EMBCH_IDX
+#define MP_EMBCH_N 0u
+#endif
+#define MP_IDX_MPSC { 0u, 1u, 2u, 3u, 4u, 5u, 6u, MP_EXTRA_MPSC_IDX MP_OWN_IDX MP_XLOCK_MPSC_IDX MP_EMBCH_IDX 7u }
+#define MP_IDX_SPMC { 0u, 1u, 2u, 3u, 4u, 5u, MP_OWN_IDX MP_XLOCK_SPMC_IDX MP_EMBCH_IDX 7u }
 /* MPMC=1 (Makefile WITH_MPMC; derived by ../common/use_modes.py from the configurations' declared MPMC use, never
  * typed; tools-v1.9): mode 3 with its own table of the libraries that are MPMC by their slot: 1 pxq MPMC, 4 DNedic
  * mpmc::Queue, 5 heapless mpmc::Queue, OWN's 9 lwrb + PRIMASK lock and 10 FreeRTOS stream buffer in critical
@@ -221,7 +238,7 @@ extern const rb_adapter adapter_pxq_xcl_mpsc_ldaex, adapter_pxq_xcl_mpsc_sio, ad
 #define MP_XLOCK_MPMC_IDX
 #define MP_XLOCK_MPMC_N 0u
 #endif
-#define MP_IDX_MPMC { 1u, 4u, 5u, MP_OWN_MPMC_IDX MP_XLOCK_MPMC_IDX 7u }
+#define MP_IDX_MPMC { 1u, 4u, 5u, MP_OWN_MPMC_IDX MP_XLOCK_MPMC_IDX MP_EMBCH_IDX 7u }
 #define MP_MODE_MAX 3u
 #else
 #define MP_MODE_MAX 2u
@@ -246,6 +263,9 @@ extern const rb_adapter adapter_lwrb_lock __attribute__((weak)), adapter_freerto
 extern const rb_adapter adapter_pxq_xcl_mpsc_ldaex __attribute__((weak)), adapter_pxq_xcl_mpsc_sio __attribute__((weak)),
     adapter_pxq_xcl_mpscr_ldaex __attribute__((weak)), adapter_pxq_xcl_mpscr_sio __attribute__((weak)),
     adapter_pxq_xcl_mpmc_ldaex __attribute__((weak)), adapter_pxq_xcl_mpmc_sio __attribute__((weak));
+#endif
+#if defined(WITH_EMBCH)
+extern const rb_adapter adapter_embassy_channel __attribute__((weak));
 #endif
 #endif
 #ifndef ONLY_LIB
@@ -273,11 +293,11 @@ extern const rb_adapter MP_CONTROL_ADAPTER;   /* the control (Makefile MP_CONTRO
 _Static_assert(RB_SLOTS + 1 < 256, "SEQ_CHECK: the queue's capacity + 1 must be below 256");
 #include "seqcheck.h"
 #endif
-#define NLIBS_MPSC (8u + MP_EXTRA_MPSC_N + MP_OWN_N + MP_XLOCK_MPSC_N)
-#define NLIBS_SPMC (7u + MP_OWN_N + MP_XLOCK_SPMC_N)
+#define NLIBS_MPSC (8u + MP_EXTRA_MPSC_N + MP_OWN_N + MP_XLOCK_MPSC_N + MP_EMBCH_N)
+#define NLIBS_SPMC (7u + MP_OWN_N + MP_XLOCK_SPMC_N + MP_EMBCH_N)
 #define NLIBS NLIBS_MPSC                 /* result slots: the larger of the two (of the three with MPMC=1) */
 #if defined(WITH_MPMC)
-#define NLIBS_MPMC (4u + MP_OWN_MPMC_N + MP_XLOCK_MPMC_N)
+#define NLIBS_MPMC (4u + MP_OWN_MPMC_N + MP_XLOCK_MPMC_N + MP_EMBCH_N)
 _Static_assert(NLIBS_MPMC <= NLIBS_MPSC, "MPMC=1: the MPSC table is the largest");
 #endif
 
@@ -477,7 +497,7 @@ static inline uint32_t consume_mpmc(uint32_t id)
 }
 #define MPMC_NLIBS_OR mode == 3u ? NLIBS_MPMC :
 #define MPMC_TABLE static const rb_adapter *const libs_mpmc[NLIBS_MPMC] = { &adapter_pxq_mpmc, &adapter_lockfree_mpmc, \
-        &adapter_heapless_mpmc, MP_OWN_MPMC MP_XLOCK_MPMC &MP_CONTROL_ADAPTER }; \
+        &adapter_heapless_mpmc, MP_OWN_MPMC MP_XLOCK_MPMC MP_EMBCH &MP_CONTROL_ADAPTER }; \
     static const uint8_t idx_mpmc[NLIBS_MPMC] = MP_IDX_MPMC;
 #define MPMC_LIBS_OR mode == 3u ? libs_mpmc :
 #define MPMC_IDX_OR mode == 3u ? idx_mpmc :
@@ -944,12 +964,14 @@ int main(void)
         MP_EXTRA_MPSC
         MP_OWN_MPSC
         MP_XLOCK_MPSC
+        MP_EMBCH
         &MP_CONTROL_ADAPTER };
     static const rb_adapter *const libs_spmc[NLIBS_SPMC] = {
         &adapter_pxq_spmc, &adapter_pxq_mpmc, &adapter_riot_tsrb,
         &adapter_wizard97_primask, &adapter_lockfree_mpmc, &adapter_heapless_mpmc,
         MP_OWN_SPMC
         MP_XLOCK_SPMC
+        MP_EMBCH
         &MP_CONTROL_ADAPTER };
     MPMC_TABLE
     const rb_adapter *const *libs = mode == 1u ? libs_mpsc : MPMC_LIBS_OR libs_spmc;

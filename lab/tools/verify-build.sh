@@ -217,6 +217,8 @@ verify_one() {
                              BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs | map(tostring) | join(",")' "$rec")")
                 # pxq's cross-core-lock forms (per_lib.xlock, XLOCK=1 since tools-v1.9): their MP library indices
                 [ "$(jq -r '.per_lib.xlock // false' "$rec")" = true ] && env+=(XLOCK=1)
+                # embassy-sync Channel (per_lib.embch, EMBCH=1 since tools-v1.10.6): MP library 18
+                [ "$(jq -r '.per_lib.embch // false' "$rec")" = true ] && env+=(EMBCH=1)
                 # a bundle with mode 3 (per_lib.mpmc, MPMC=1 since tools-v1.9), whatever mode the record ran
                 [ "$(jq -r '.per_lib.mpmc // false' "$rec")" = true ] && env+=(MPMC=1)
                 # the bounded drain (per_lib.drain_bound, DRAIN_BOUND=1 since tools-v1.10.4); without it, as built before

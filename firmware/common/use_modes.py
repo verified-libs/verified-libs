@@ -77,8 +77,8 @@ def mp(tree, ids, bundle_ids=None):
     # mode 3 (MPMC, tools-v1.9): its own table of the MPMC slots (main.c MP_IDX_MPMC)
     base = {1: list(range(len(decode.LIBS[1]) - 1)), 2: list(range(len(decode.LIBS[2]) - 1)), 3: [1, 4, 5]}
     for m in (1, 2, 3):
-        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m]
-        idx = base[m] + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [MP_CONTROL]
+        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m] + decode.EMBCH[m]
+        idx = base[m] + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [18] + [MP_CONTROL]   # 18: EMBCH (tools-v1.10.6)
         for n, s in zip(tab, idx):
             names.setdefault(n, {})[m] = s
             at[(m, s)] = n
@@ -135,6 +135,7 @@ def mp(tree, ids, bundle_ids=None):
             # bundle, so the board is written once; without CONFIGS_BUNDLE the bundle is the campaign's, as before.
             # The modes run stay the campaign's own (MP_MODES; campaign.sh keeps only those of its rotation)
             "OWN": int(any(9 <= s <= 11 for s in bslots)), "XLOCK": int(any(12 <= s <= 17 for s in bslots)),
+            "EMBCH": int(18 in bslots),
             "MPMC": int(bmpmc), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 

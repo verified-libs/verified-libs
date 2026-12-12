@@ -64,6 +64,9 @@ LIBS[3] = ["pxq RingBuffer_PackedState, Topology::MPMC", "DNedic lockfree mpmc::
            "control: an SPSC queue with two producers and two consumers"]
 OWN[3] = ["lwrb + PRIMASK lock (C)", "FreeRTOS stream buffer in critical sections (C)"]
 XLOCK[3] = XLOCK[2]
+# EMBCH=1 (tools-v1.10.6, "embch": true in per_lib): MP library 18 in every mode, in firmware order after XLOCK's and
+# before the control: embassy-sync Channel (Rust), a critical-section mutex, one core
+EMBCH = {1: ["embassy-sync Channel (Rust)"], 2: ["embassy-sync Channel (Rust)"], 3: ["embassy-sync Channel (Rust)"]}
 MPMC_ORDER_CHECK = "none: multiset only"
 BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)", 2: "NUCLEO-G0B1RE", 3: "NUCLEO-G474RE",
           4: "NUCLEO-H723ZG",
@@ -109,6 +112,9 @@ def main():
     if ((json.load(open(meta_file)).get("per_lib") or {}).get("xlock")):
         for m in (1, 2, 3):
             LIBS[m][-1:-1] = XLOCK[m]
+    if ((json.load(open(meta_file)).get("per_lib") or {}).get("embch")):
+        for m in (1, 2, 3):
+            LIBS[m][-1:-1] = EMBCH[m]
     seq = "-DSEQ_CHECK=1" in (json.load(open(meta_file)).get("build_flags") or "").split()
     fields = FIELDS + (["seq_outside_window", "seq_max_gap"] if seq else [])   # SEQ_CHECK: two more words per slot
     w = [int(x, 16) for x in open(words_file).read().split()]

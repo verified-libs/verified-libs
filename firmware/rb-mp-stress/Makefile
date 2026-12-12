@@ -94,6 +94,16 @@ LIB_17 = build/own_pxq_xcl.o
 build/own_pxq_xcl.o: $(BENCH)/adapters_own/adapter_pxq_crosscore_lock.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXFLAGS) -DPXQ_SIO=$(if $(filter rp2350,$(BOARD)),1,0) -c $< -o $@
 endif
+# EMBCH=1 (main.c WITH_EMBCH; derived by ../common/use_modes.py from the configuration's slot, never typed;
+# tools-v1.10.6): embassy-sync Channel as MP library 18, from ../rust-adapters built with --cfg vl_embch
+# (../common/rust.mk). Per-library images only. Without it the firmware of every board is unchanged.
+ifeq ($(EMBCH),1)
+ifeq ($(WITH_EXTRA),1)
+$(error EMBCH=1 and WITH_EXTRA=1: one at a time)
+endif
+COMMONF += -DWITH_EMBCH
+LIB_18 = $(RUST_OBJS)
+endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
 include ../common/rust.mk
 

@@ -24,6 +24,8 @@ RUST_CPU    = cortex-m33
 endif
 # RP2350: two cores, the critical section also locks between them (src/cs.rs)
 RUST_CFG     = $(if $(filter rp2350,$(BOARD)), --cfg vl_two_cores)
+# rb-mp-stress EMBCH=1 (tools-v1.10.6): embassy-sync Channel's adapter compiled in (src/lib.rs); unset, as before
+RUST_CFG    += $(if $(filter 1,$(EMBCH)), --cfg vl_embch)
 RUST_OPT     = $(or $(patsubst -O%,%,$(lastword $(filter -O%,$(OPT)))),2)
 RUST_SLOTS   = $(or $(patsubst -DRB_SLOTS=%,%,$(lastword $(filter -DRB_SLOTS=%,$(EXTRA) $(CFLAGS)))),128)
 RUST_LIB     = build/rust/$(RUST_TARGET)/release/libvl_rust_adapters.a
