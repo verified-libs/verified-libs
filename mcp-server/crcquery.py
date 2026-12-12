@@ -2,10 +2,11 @@
 """The CRC comparison of verified-libs.org/compare-crc.html, in Python: a port
 of the page's own script (site/compare-crc.js), tested against it
 (tests/test_parity_crc.py), over the same data (site/data/crc.json, written by
-site/crc_data.py from records/crc). The MCP server's CRC tools use it.
+site/crc_data.py from each configuration's own files). The MCP server's CRC
+tools use it.
 
-No ranking of ours: without weights the rows are in the order of the
-configuration list (or sorted by name or an exact column, flash or RAM bytes);
+No ranking of ours: without weights the rows are the libraries by name, then
+the board's CRC unit (or sorted by name or an exact column, flash or RAM bytes);
 with the reader's weights they are ordered by a score that is a range. The
 cycles are ranges over eight placements of the code; two rows differ only
 where their ranges do not overlap (compared as the page shows the numbers).
@@ -51,8 +52,8 @@ def load(path=None):
     with open(path, "rb") as fh:
         raw = fh.read()
     data = json.loads(raw.decode("utf-8"))
-    if data.get("schema") != "crc-data/2":
-        raise ValueError(f"{path}: not the CRC data of site/crc_data.py (schema crc-data/2)")
+    if data.get("schema") != "crc-data/3":
+        raise ValueError(f"{path}: not the CRC data of site/crc_data.py (schema crc-data/3)")
     prov = {"file": os.path.basename(path), "sha256": hashlib.sha256(raw).hexdigest()}
     # The tree's provenance: a release tree (the branch model) names its tools version and site commit in RELEASE;
     # a tree exported before it named its commit in EXPORTED_FROM (lab/tools/public-export.py), still read for one
@@ -385,8 +386,10 @@ def page_view(C, st):
     rows, seps = [], []
     for j, x in enumerate(rs):
         c, r = x["c"], x["r"]
+        more = [n["text"] + ("" if n["where"] in n["text"] else " (" + n["where"] + ")") for n in c.get("notes") or []]
         first = ([c["name"], "record"] + ([q.tools_text(c["tools"])] if c.get("tools") else [])
-                 + ([HW_LABEL] if is_hardware(c) else []) + (["chosen"] if x is ch else []))
+                 + ([HW_LABEL] if is_hardware(c) else []) + (["chosen"] if x is ch else [])
+                 + (["more"] + more if more else []))   # its notes (compare-crc.js: the row's "more")
         sc = []
         if wd:
             sc = [score_text(x["score"])]
@@ -404,7 +407,7 @@ def page_view(C, st):
              + ("sorted by " + SORT_TEXT[st["sort"]] + (", descending" if st["dir"] < 0 else "") if st["sort"]
                 else "ordered by the score of your weights, its highest end first; a score marked \u201coverlaps above\u201d "
                      "is not told apart from the row above by this series" if wd
-                else "in the order of the configuration list; this is not a ranking")
+                else "the libraries by name, then the board's CRC unit; this is not a ranking")
              + (". The chosen configuration is not shown: nothing is marked" if st["row"] and not ch else "") + ".")
     bd = board_of(C, st)
     unit_shown = any(is_hardware(x["c"]) for x in rs)

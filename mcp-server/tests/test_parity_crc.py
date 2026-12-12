@@ -28,7 +28,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 import crcquery as cq   # noqa: E402
 import vlquery   # noqa: E402  (split_source: the source line as the page lists it)
 
-COMPARE_JS = os.path.join(ROOT, "site", "compare-crc.js")
+# the page's script as site/build.py inlines it: site/compare-core.js, then site/compare-crc.js
+COMPARE_JS = os.path.join(ROOT, "site", "compare-core.js") + ":" + os.path.join(ROOT, "site", "compare-crc.js")
 DATA = os.environ.get("VL_PARITY_CRC_DATA") or cq.default_data_path()
 
 

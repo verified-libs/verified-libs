@@ -8,12 +8,11 @@ One block per kind, the same fields in the same order, no ranking. The counts:
   - ring buffers: site/data/libs.json, the data of the comparison page
     (site/gen_libdata.py): configurations = its rows ("libs"), libraries =
     the distinct repositories ("url") of those rows, boards = "boards";
-  - CRC: the records under records/crc (schema crc-bench/1): configurations
-    = the distinct adapters, libraries = the distinct libraries of those
-    adapters (third column of kinds/crc/configs.txt), CRCs = the distinct
-    "crc", boards = the distinct "board"; the board's CRC unit (the class of
-    step 11 of kinds/crc/README.md, site/crc_tables.py) is not a library and
-    is counted apart, by the boards that have one;
+  - CRC: site/crc_data.py's data (each configuration's own files):
+    configurations = the libraries' rows, libraries = their use files'
+    "library", CRCs = the distinct "crc", boards = the boards of their
+    rows; the board's CRC unit (our rows) is not a library and is counted
+    apart, by the boards that have one;
   - software timers: site/timers_data.py's data (each configuration's own
     files): configurations = the libraries' rows, libraries = their
     directories under libs/, boards = the boards of the interrupt sweep;
@@ -232,25 +231,16 @@ def ring_counts():
 
 
 def crc_counts():
-    lib_of = {}
-    for line in open(os.path.join(ROOT, "kinds/crc/configs.txt")):
-        f = line.split()
-        if f and not f[0].startswith("#"):
-            lib_of[f[0]] = f[2]
     import sys
     sys.path.insert(0, os.path.join(ROOT, "site"))
-    import crc_tables
-    _, cls, _ = crc_tables.kind_tables()
-    ads, crcs, boards, hw_boards = set(), set(), set(), set()
-    for f in glob.glob(os.path.join(ROOT, "records/crc/*/*.json")):
-        r = json.load(open(f))
-        if r.get("schema") in ("crc-bench/1", "crc-bench/2"):
-            if crc_tables.is_hw(cls, r["adapter"]):
-                hw_boards.add(r["board"])
-                continue
-            ads.add(r["adapter"]); crcs.add(r["crc"]); boards.add(r["board"])
-    return {"libraries": len({lib_of.get(a, a) for a in ads}), "configurations": len(ads),
-            "crcs": len(crcs), "boards": len(boards), "hw_boards": len(hw_boards)}
+    import crc_data
+    D = crc_data.build()
+    cfg = {c["adapter"]: c for c in D["configurations"]}
+    libs = [c for c in D["configurations"] if c["role"] == "library"]
+    boards = {r["board"] for r in D["rows"] if cfg[r["adapter"]]["role"] == "library"}
+    hw_boards = {r["board"] for r in D["rows"] if cfg[r["adapter"]]["role"] == "hardware"}
+    return {"libraries": len({c["library"] for c in libs}), "configurations": len(libs),
+            "crcs": len({c["crc"] for c in libs}), "boards": len(boards), "hw_boards": len(hw_boards)}
 
 
 def pools_counts():

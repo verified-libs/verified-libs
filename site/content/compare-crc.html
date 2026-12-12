@@ -32,7 +32,7 @@ code only. On the Pico 2 the unit is a DMA transfer that computes the CRC on the
 waits for it; for CRC-32 on the STM32 unit the final XOR is done in our code. With the unit shown,
 scores are relative to it where its value is the lowest; the filter "Kind of row" takes it out.</p>
 <p>Pick a CRC, a board and a message, and set weights for what you care about. There is no ranking
-of ours: without weights the rows are in the order of the configuration list, and any order is the
+of ours: without weights the rows are the libraries by name, then the board's CRC unit, and any order is the
 result of your weights, which are stored in the address so the view can be linked. Every number
 is the range over eight placements of the code (min–max), first pass, and so is the score. Choose a
 configuration's name to mark the rows whose range overlaps its range. All numbers and how they
@@ -78,7 +78,7 @@ rows shown divided by the row's own, then the mean weighted by your weights, tim
 together (so a table built in RAM is not free).</li>
 <li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
 shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
-<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+<li>The rows are ordered by the highest end of the score, ties in name order. A score whose range overlaps the one
 above is marked "overlaps above". Sorting by name, flash or RAM bytes overrides the score order.</li>
 <li>The board's CRC unit is scored like any row: with it shown, a score is relative to its value wherever that is the
 lowest. "Library" under "Kind of row" gives the scores among the libraries only. Where no unit was measured (the

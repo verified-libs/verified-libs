@@ -154,7 +154,7 @@ def data(root=ROOT):
         c["use"]["contract"] = {k: reading(v) for k, v in (use.get("contract") or {}).items()}
         c["use"]["scenarios"] = {k: reading(v) for k, v in (use.get("scenarios") or {}).items()}
         c["use"]["boards"] = [{"id": x["id"], "why": x.get("why")} for x in use.get("boards") or []]
-        c["notes"] = [{"text": config_files.plain(n["text"], "site/content", ROOT)[0], "md": n["text"], "where": n["where"]}
+        c["notes"] = [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
                       for n in use.get("notes") or []]
         configs.append(c)
         if not mine:   # what each library documents of each point: the results page's table

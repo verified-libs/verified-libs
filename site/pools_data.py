@@ -104,7 +104,7 @@ def documented(use):
 def notes(use):
     """a configuration's notes (its use file's): the text as one line (the comparison page), the markdown (the results
     page, whose relative links it keeps) and where it comes from"""
-    return [{"text": config_files.plain(n["text"], "site/content", ROOT)[0], "md": n["text"], "where": n["where"]}
+    return [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
             for n in use.get("notes") or []]
 
 

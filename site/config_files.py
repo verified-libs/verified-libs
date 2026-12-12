@@ -85,3 +85,9 @@ def plain(md, base, root):
             links.append({"text": text, "path": path})
         return text
     return " ".join(_LINK.sub(fix, md).split()), links
+
+
+def note_text(md, root):
+    """a note of a use file as one line of text for a comparison page's "more": its links as their text, its code
+    marks (backquotes) left out"""
+    return plain(md, "site/content", root)[0].replace("`", "")

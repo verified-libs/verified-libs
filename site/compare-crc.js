@@ -1,7 +1,8 @@
 // Interactive comparison of the CRC kind (compare-crc.html). Data: the JSON in
-// #crcdata, written by site/crc_data.py from records/crc. No external code.
+// #crcdata, written by site/crc_data.py from each configuration's own files (use.json and results/). The parts no
+// kind owns are in site/compare-core.js (VL), before this script.
 // State lives in the URL fragment, so a view can be linked. No ranking of
-// ours: without weights the rows are in the order of the configuration list
+// ours: without weights the rows are the libraries by name, then the board's CRC unit
 // (or sorted by name or an exact column, flash or RAM bytes); with the
 // reader's weights they are ordered by a score that is a range, as the
 // numbers are, and a score that overlaps the one above it is marked. The
@@ -39,14 +40,7 @@
 
   function $(id) { return document.getElementById(id); }
   // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
-  function el(tag, text, cls) {
-    var e = document.createElement(tag);
-    if (text != null) e.textContent = text;
-    if (cls) e.className = cls;
-    return e;
-  }
-  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  var toolsText = VL.toolsText, el = VL.el, num = VL.num;
   function dec1(n) { return n.toFixed(1); }
   // A range as shown: one number where both ends show the same.
   function rangeText(r, f) {
@@ -238,6 +232,8 @@
       if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));
       if (c.role === "hardware") td.appendChild(el("div", HW_LABEL, "sub"));
       if (isChosen) td.appendChild(el("div", "chosen", "sub"));
+      // a row's "more": its notes (its use file's), each with where; a note that names its where says it once
+      VL.moreIn(td, (c.notes || []).map(function (n) { return el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")"), "sub"); }));
       tr.appendChild(td);
       if (wd) {
         var sc = el("td", scoreText(x.score), "n score");
@@ -268,7 +264,7 @@
     $("cmp-count").textContent = rs.length + " of " + v.all.length + " rows of " + st.crc + " shown, " +
       (st.sort ? "sorted by " + SORT_TEXT[st.sort] + (st.dir < 0 ? ", descending" : "")
                : wd ? "ordered by the score of your weights, its highest end first; a score marked \u201coverlaps above\u201d is not told apart from the row above by this series"
-               : "in the order of the configuration list; this is not a ranking") +
+               : "the libraries by name, then the board's CRC unit; this is not a ranking") +
       (st.row && !chosen ? ". The chosen configuration is not shown: nothing is marked" : "") + ".";
     var bd = D.boards.filter(function (x) { return x.id === st.board; })[0];
     var hasUnit = v.all.some(function (x) { return x.c.role === "hardware"; });

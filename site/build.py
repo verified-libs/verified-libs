@@ -711,7 +711,8 @@ def main():
     # is written from the same list; no page counts the kinds by hand (site/kinds_page.py, problems()).
     for p in kinds_page.problems():
         sys.exit("build refused: " + p)
-    # The CRC kind's data (site/data/crc.json) is written from records/crc by site/crc_data.py.
+    # The CRC kind's data (site/data/crc.json) is written from each configuration's own files by site/crc_data.py
+    # (the tables of its results page, site/crc_tables.py, from that data: the gate's generated-same step checks them).
     if open(os.path.join(SITE, "data/crc.json")).read() != crc_data.text():
         sys.exit("build refused: site/data/crc.json is not up to date (python3 -I site/crc_data.py --write)")
     # The pools kind's data (site/data/pools.json) is written from each configuration's own files by
@@ -789,7 +790,7 @@ def main():
     pages["compare-crc.html"] = page("compare-crc", "Compare CRC calculation", (
         compare_page("compare-crc.html", open(os.path.join(SITE, "content/compare-crc.html")).read())
         + f'<script type="application/json" id="crcdata">{cdata}</script>'
-        + f'<script>{open(os.path.join(SITE, "compare-crc.js")).read()}</script>'), "compare",
+        + f'<script>{page_script("compare-crc.js")}</script>'), "compare",
         "Compare CRC calculation by CRC, board and message: libraries that compute a CRC in software and, on the "
         "boards that have one, the board's CRC unit beside them; cycles per call and per byte as ranges over "
         "eight code placements, flash and RAM bytes, the reference as a row; no ranking.")

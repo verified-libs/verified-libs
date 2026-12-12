@@ -116,22 +116,22 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 174 | 10.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 206 | 10.0 |
-| [libcrc crc_32 (C)](../../records/crc/nrf5340/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 140 | 1025 | 192 | 9.0 |
-| [crc (Rust) Table<1>](../../records/crc/nrf5340/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1250 | 0 | 200 | 8.0 |
-| [etl crc32_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 294 | 17.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 152 | 0 | 308 | 17.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/nrf5340/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 197–198 | 6.0–6.1 |
-| [zlib crc32 (C)](../../records/crc/nrf5340/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5824 | 0 | 210 | 8.6 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/nrf5340/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 1033 | 61.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 174 | 10.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 206 | 10.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/nrf5340/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 188 | 7.2 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 278 | 16.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 308 | 17.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 185 | 5.5 |
-| [zlib crc32 (C), table in RAM](../../records/crc/nrf5340/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 194 | 8.0 |
+| [crc (Rust) Table<1>](../../records/crc/nrf5340/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1250 | 0 | 200 | 8.0 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/nrf5340/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 188 | 7.2 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/nrf5340/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 1033 | 61.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 206 | 10.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 206 | 10.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/nrf5340/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 197–198 | 6.0–6.1 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 185 | 5.5 |
+| [etl crc32_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 294 | 17.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 278 | 16.0 |
+| [etl crc32_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 174 | 10.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 174 | 10.0 |
+| [libcrc crc_32 (C)](../../records/crc/nrf5340/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 140 | 1025 | 192 | 9.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 152 | 0 | 308 | 17.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 308 | 17.0 |
+| [zlib crc32 (C)](../../records/crc/nrf5340/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5824 | 0 | 210 | 8.6 |
+| [zlib crc32 (C), table in RAM](../../records/crc/nrf5340/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 194 | 8.0 |
 
 </details>
 
@@ -142,22 +142,22 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 621–731 | 36.0–43.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 695–807 | 36.0–43.0 |
-| [libcrc crc_32 (C)](../../records/crc/nrf5340/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 140 | 1025 | 444–551 | 21.0–29.0 |
-| [crc (Rust) Table<1>](../../records/crc/nrf5340/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1250 | 0 | 513–615 | 24.5–30.8 |
-| [etl crc32_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 1067–1166 | 64.0–70.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 152 | 0 | 1002–1236 | 57.0–71.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/nrf5340/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 586–614 | 24.5–26.2 |
-| [zlib crc32 (C)](../../records/crc/nrf5340/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5824 | 0 | 571–628 | 26.7–29.2 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/nrf5340/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 2758–3734 | 164.0–226.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 397–514 | 22.0–30.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 471–583 | 22.0–30.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/nrf5340/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 376–387 | 15.2–16.5 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 615–707 | 35.0–41.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 654–772 | 35.0–42.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 396–434 | 13.0–14.0 |
-| [zlib crc32 (C), table in RAM](../../records/crc/nrf5340/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 385–415 | 15.7–16.5 |
+| [crc (Rust) Table<1>](../../records/crc/nrf5340/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1250 | 0 | 513–615 | 24.5–30.8 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/nrf5340/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 376–387 | 15.2–16.5 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/nrf5340/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 2758–3734 | 164.0–226.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 695–807 | 36.0–43.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 471–583 | 22.0–30.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/nrf5340/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 586–614 | 24.5–26.2 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 396–434 | 13.0–14.0 |
+| [etl crc32_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 1067–1166 | 64.0–70.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 615–707 | 35.0–41.0 |
+| [etl crc32_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 621–731 | 36.0–43.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 397–514 | 22.0–30.0 |
+| [libcrc crc_32 (C)](../../records/crc/nrf5340/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 140 | 1025 | 444–551 | 21.0–29.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 152 | 0 | 1002–1236 | 57.0–71.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 654–772 | 35.0–42.0 |
+| [zlib crc32 (C)](../../records/crc/nrf5340/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5824 | 0 | 571–628 | 26.7–29.2 |
+| [zlib crc32 (C), table in RAM](../../records/crc/nrf5340/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 385–415 | 15.7–16.5 |
 
 </details>
 
@@ -168,15 +168,15 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 190 | 11.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 218 | 10.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 216 | 10.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/nrf5340/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 272 | 14.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 108 | 0 | 294 | 17.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/nrf5340/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 60 | 0 | 265 | 15.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 190 | 11.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 218 | 10.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 294 | 17.0 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 218 | 10.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 218 | 10.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/nrf5340/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 272 | 14.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 108 | 0 | 294 | 17.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 294 | 17.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 190 | 11.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 190 | 11.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 216 | 10.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/nrf5340/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 60 | 0 | 265 | 15.0 |
 
 </details>
 
@@ -187,15 +187,15 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 643–748 | 37.0–45.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 736–864 | 38.0–45.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 461–608 | 22.0–31.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/nrf5340/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 614–631 | 32.0–33.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 108 | 0 | 1083–1202 | 65.0–72.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/nrf5340/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 60 | 0 | 598–714 | 34.0–41.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 432–523 | 24.0–30.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 481–630 | 22.0–31.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 699–760 | 41.0–44.0 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 736–864 | 38.0–45.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 481–630 | 22.0–31.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/nrf5340/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 614–631 | 32.0–33.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 108 | 0 | 1083–1202 | 65.0–72.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 699–760 | 41.0–44.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 643–748 | 37.0–45.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 432–523 | 24.0–30.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 461–608 | 22.0–31.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/nrf5340/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 60 | 0 | 598–714 | 34.0–41.0 |
 
 </details>
 
@@ -206,16 +206,16 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 127 | 7.0 |
-| [crcany crc8smbus_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 184 | 8.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/nrf5340/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 304 | 0 | 145 | 7.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 84 | 0 | 288 | 17.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 92 | 0 | 293 | 16.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 112 | 6.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 168 | 7.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/nrf5340/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 129 | 6.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 288 | 17.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 293 | 16.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/nrf5340/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 304 | 0 | 145 | 7.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/nrf5340/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 129 | 6.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 184 | 8.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 168 | 7.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 84 | 0 | 288 | 17.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 288 | 17.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 127 | 7.0 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 112 | 6.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 92 | 0 | 293 | 16.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 293 | 16.0 |
 
 </details>
 
@@ -226,16 +226,16 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 384–482 | 21.0–27.0 |
-| [crcany crc8smbus_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 565–590 | 27.0–29.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/nrf5340/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 304 | 0 | 410–507 | 21.0–27.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 84 | 0 | 959–1145 | 57.0–69.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 92 | 0 | 946–1182 | 54.0–69.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 151–347 | 6.0–19.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 430–463 | 19.0–21.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/nrf5340/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 185–380 | 6.0–19.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 576–735 | 33.0–43.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 610–734 | 33.0–41.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/nrf5340/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 304 | 0 | 410–507 | 21.0–27.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/nrf5340/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 185–380 | 6.0–19.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/nrf5340/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 565–590 | 27.0–29.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/nrf5340/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 430–463 | 19.0–21.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 84 | 0 | 959–1145 | 57.0–69.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 576–735 | 33.0–43.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/nrf5340/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 384–482 | 21.0–27.0 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/nrf5340/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 151–347 | 6.0–19.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 92 | 0 | 946–1182 | 54.0–69.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/nrf5340/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 610–734 | 33.0–41.0 |
 
 </details>
 
@@ -255,23 +255,23 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 168 | 10.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/rp2350/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 190 | 10.0 |
-| [libcrc crc_32 (C)](../../records/crc/rp2350/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 140 | 1025 | 171 | 9.0 |
-| [crc (Rust) Table<1>](../../records/crc/rp2350/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1250 | 0 | 157–158 | 7.4 |
-| [etl crc32_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 276 | 16.5 |
-| [zephyr crc32_ieee (C)](../../records/crc/rp2350/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 152 | 0 | 296 | 17.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/rp2350/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 268–269 | 5.7 |
-| [zlib crc32 (C)](../../records/crc/rp2350/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5824 | 0 | 168 | 6.7 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/rp2350/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 1012 | 61.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 168 | 10.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 190 | 10.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/rp2350/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 156 | 7.2 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 269 | 16.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 296 | 17.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 145–146 | 5.5 |
-| [zlib crc32 (C), table in RAM](../../records/crc/rp2350/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 162 | 6.6 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/rp2350/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 80 | 1 | 50–51 | 1.2 |
+| [crc (Rust) Table<1>](../../records/crc/rp2350/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1250 | 0 | 157–158 | 7.4 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/rp2350/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 156 | 7.2 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/rp2350/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 1012 | 61.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/rp2350/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 190 | 10.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 190 | 10.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/rp2350/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 268–269 | 5.7 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 145–146 | 5.5 |
+| [etl crc32_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 276 | 16.5 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 269 | 16.0 |
+| [etl crc32_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 168 | 10.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 168 | 10.0 |
+| [libcrc crc_32 (C)](../../records/crc/rp2350/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 140 | 1025 | 171 | 9.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/rp2350/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 152 | 0 | 296 | 17.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 296 | 17.0 |
+| [zlib crc32 (C)](../../records/crc/rp2350/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5824 | 0 | 168 | 6.7 |
+| [zlib crc32 (C), table in RAM](../../records/crc/rp2350/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 162 | 6.6 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/rp2350/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 80 | 1 | 50–51 | 1.2 |
 
 </details>
 
@@ -282,23 +282,23 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 7221–7232 | 425.0–425.5 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/rp2350/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 7825–7838 | 425.0–425.5 |
-| [libcrc crc_32 (C)](../../records/crc/rp2350/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 140 | 1025 | 4938 | 259.0 |
-| [crc (Rust) Table<1>](../../records/crc/rp2350/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1250 | 0 | 5978–5980 | 318.5 |
-| [etl crc32_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 12057–12058 | 725.5 |
-| [zephyr crc32_ieee (C)](../../records/crc/rp2350/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 152 | 0 | 12518–12522 | 726.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/rp2350/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 6337–6340 | 293.3–293.7 |
-| [zlib crc32 (C)](../../records/crc/rp2350/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5824 | 0 | 6085–6091 | 321.8–326.7 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/rp2350/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 31696–31697 | 1910.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 4567 | 259.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 5171–5173 | 259.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/rp2350/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 3324 | 152.5 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 6754–6756 | 394.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 7208–7209 | 394.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 3729–3731 | 132.2 |
-| [zlib crc32 (C), table in RAM](../../records/crc/rp2350/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 3436–3437 | 163.3 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/rp2350/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 80 | 1 | 1081 | 1.2 |
+| [crc (Rust) Table<1>](../../records/crc/rp2350/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1250 | 0 | 5978–5980 | 318.5 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/rp2350/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 3324 | 152.5 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/rp2350/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 31696–31697 | 1910.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/rp2350/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 7825–7838 | 425.0–425.5 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 5171–5173 | 259.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/rp2350/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 6337–6340 | 293.3–293.7 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 3729–3731 | 132.2 |
+| [etl crc32_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 12057–12058 | 725.5 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 6754–6756 | 394.0 |
+| [etl crc32_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 7221–7232 | 425.0–425.5 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 4567 | 259.0 |
+| [libcrc crc_32 (C)](../../records/crc/rp2350/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 140 | 1025 | 4938 | 259.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/rp2350/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 152 | 0 | 12518–12522 | 726.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 7208–7209 | 394.0 |
+| [zlib crc32 (C)](../../records/crc/rp2350/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5824 | 0 | 6085–6091 | 321.8–326.7 |
+| [zlib crc32 (C), table in RAM](../../records/crc/rp2350/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5824 | 5120 | 3436–3437 | 163.3 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/rp2350/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 80 | 1 | 1081 | 1.2 |
 
 </details>
 
@@ -309,16 +309,16 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 184 | 11.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/rp2350/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 198 | 10.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/rp2350/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 191 | 10.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/rp2350/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 255 | 14.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 108 | 0 | 285 | 17.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/rp2350/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 60 | 0 | 257 | 15.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 184 | 11.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 198 | 10.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 285 | 17.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/rp2350/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 80 | 1 | 51–52 | 1.2 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/rp2350/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 198 | 10.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 198 | 10.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/rp2350/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 255 | 14.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 108 | 0 | 285 | 17.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 285 | 17.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 184 | 11.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 184 | 11.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/rp2350/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 191 | 10.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/rp2350/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 60 | 0 | 257 | 15.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/rp2350/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 80 | 1 | 51–52 | 1.2 |
 
 </details>
 
@@ -329,16 +329,16 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 7457–7464 | 439.5–440.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/rp2350/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 8246–8253 | 440.0–440.5 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/rp2350/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 5496 | 286.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/rp2350/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 5886–5889 | 313.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 108 | 0 | 12116–12131 | 729.0–730.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/rp2350/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 60 | 0 | 6378 | 367.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 5000–5001 | 286.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 5781–5782 | 286.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 7186–7187 | 421.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/rp2350/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 80 | 1 | 764–905 | 1.4 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/rp2350/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 8246–8253 | 440.0–440.5 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 5781–5782 | 286.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/rp2350/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 336 | 524 | 5886–5889 | 313.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 108 | 0 | 12116–12131 | 729.0–730.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 7186–7187 | 421.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 7457–7464 | 439.5–440.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 5000–5001 | 286.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/rp2350/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 5496 | 286.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/rp2350/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 60 | 0 | 6378 | 367.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/rp2350/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 80 | 1 | 764–905 | 1.4 |
 
 </details>
 
@@ -349,16 +349,16 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 114 | 6.5 |
-| [crcany crc8smbus_byte (C)](../../records/crc/rp2350/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 155–156 | 7.5 |
-| [acecrc crc8_byte (C++)](../../records/crc/rp2350/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 304 | 0 | 124–125 | 6.5 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 84 | 0 | 283 | 17.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 92 | 0 | 280 | 16.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 106 | 6.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 148 | 7.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/rp2350/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 116 | 6.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 283 | 17.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 280 | 16.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/rp2350/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 304 | 0 | 124–125 | 6.5 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/rp2350/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 116 | 6.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/rp2350/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 155–156 | 7.5 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 148 | 7.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 84 | 0 | 283 | 17.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 283 | 17.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 114 | 6.5 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 106 | 6.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 92 | 0 | 280 | 16.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 280 | 16.0 |
 
 </details>
 
@@ -369,16 +369,16 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 4618–5103 | 256.0–290.2 |
-| [crcany crc8smbus_byte (C)](../../records/crc/rp2350/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 6262–6826 | 317.2–353.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/rp2350/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 304 | 0 | 4893–5347 | 256.0–290.2 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 84 | 0 | 11058–11060 | 663.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 92 | 0 | 10927–10929 | 636.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 3298–3299 | 178.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 4458–4459 | 205.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/rp2350/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 3574–3575 | 178.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 6322–6324 | 367.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 6194 | 340.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/rp2350/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 304 | 0 | 4893–5347 | 256.0–290.2 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/rp2350/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 3574–3575 | 178.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/rp2350/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 6262–6826 | 317.2–353.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/rp2350/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 4458–4459 | 205.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 84 | 0 | 11058–11060 | 663.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 6322–6324 | 367.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/rp2350/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 4618–5103 | 256.0–290.2 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/rp2350/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 3298–3299 | 178.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 92 | 0 | 10927–10929 | 636.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/rp2350/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 6194 | 340.0 |
 
 </details>
 
@@ -398,23 +398,23 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 257–258 | 14.7 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 280–281 | 14.7 |
-| [libcrc crc_32 (C)](../../records/crc/stm32g474/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 140 | 1025 | 196 | 10.0 |
-| [crc (Rust) Table<1>](../../records/crc/stm32g474/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1250 | 0 | 263 | 13.2 |
-| [etl crc32_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 293 | 17.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 150 | 0 | 306 | 17.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g474/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 238 | 9.9 |
-| [zlib crc32 (C)](../../records/crc/stm32g474/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5818 | 0 | 247–248 | 12.1–12.2 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g474/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 1025 | 61.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 193 | 11.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 216 | 11.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g474/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 195 | 9.0 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 293 | 17.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 150 | 64 | 306 | 17.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 171 | 6.0 |
-| [zlib crc32 (C), table in RAM](../../records/crc/stm32g474/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5818 | 5120 | 173 | 8.6 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g474/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 196 | 4 | 96 | 2.2 |
+| [crc (Rust) Table<1>](../../records/crc/stm32g474/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1250 | 0 | 263 | 13.2 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g474/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 195 | 9.0 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g474/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 1025 | 61.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 280–281 | 14.7 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 216 | 11.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g474/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 238 | 9.9 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 171 | 6.0 |
+| [etl crc32_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 293 | 17.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 293 | 17.0 |
+| [etl crc32_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 257–258 | 14.7 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 193 | 11.0 |
+| [libcrc crc_32 (C)](../../records/crc/stm32g474/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 140 | 1025 | 196 | 10.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 150 | 0 | 306 | 17.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 150 | 64 | 306 | 17.0 |
+| [zlib crc32 (C)](../../records/crc/stm32g474/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5818 | 0 | 247–248 | 12.1–12.2 |
+| [zlib crc32 (C), table in RAM](../../records/crc/stm32g474/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5818 | 5120 | 173 | 8.6 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g474/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 196 | 4 | 96 | 2.2 |
 
 </details>
 
@@ -425,23 +425,23 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 463–489 | 27.0–29.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 506–543 | 27.0–29.0 |
-| [libcrc crc_32 (C)](../../records/crc/stm32g474/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 140 | 1025 | 405–422 | 22.0–23.0 |
-| [crc (Rust) Table<1>](../../records/crc/stm32g474/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1250 | 0 | 396–444 | 19.5–22.2 |
-| [etl crc32_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 754–778 | 45.2–46.4 |
-| [zephyr crc32_ieee (C)](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 150 | 0 | 798–815 | 45.7–47.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g474/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 420–450 | 18.0–19.7 |
-| [zlib crc32 (C)](../../records/crc/stm32g474/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5818 | 0 | 431–441 | 20.5–21.3 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g474/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 2453–3002 | 148.0–182.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 399–410 | 23.0–24.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 443–463 | 23.0–24.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g474/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 328–345 | 15.2–16.0 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 593–666 | 35.0–40.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 150 | 64 | 656–701 | 37.0–40.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 344–366 | 13.2–14.5 |
-| [zlib crc32 (C), table in RAM](../../records/crc/stm32g474/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5818 | 5120 | 348–364 | 15.7–16.1 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g474/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 196 | 4 | 184–188 | 4.2–4.5 |
+| [crc (Rust) Table<1>](../../records/crc/stm32g474/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1250 | 0 | 396–444 | 19.5–22.2 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g474/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1250 | 1028 | 328–345 | 15.2–16.0 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g474/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 2453–3002 | 148.0–182.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 506–543 | 27.0–29.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 443–463 | 23.0–24.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g474/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 420–450 | 18.0–19.7 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 344–366 | 13.2–14.5 |
+| [etl crc32_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 754–778 | 45.2–46.4 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 593–666 | 35.0–40.0 |
+| [etl crc32_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 463–489 | 27.0–29.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 399–410 | 23.0–24.0 |
+| [libcrc crc_32 (C)](../../records/crc/stm32g474/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 140 | 1025 | 405–422 | 22.0–23.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 150 | 0 | 798–815 | 45.7–47.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 150 | 64 | 656–701 | 37.0–40.0 |
+| [zlib crc32 (C)](../../records/crc/stm32g474/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5818 | 0 | 431–441 | 20.5–21.3 |
+| [zlib crc32 (C), table in RAM](../../records/crc/stm32g474/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5818 | 5120 | 348–364 | 15.7–16.1 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g474/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 196 | 4 | 184–188 | 4.2–4.5 |
 
 </details>
 
@@ -452,16 +452,16 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 268–269 | 15.2–15.3 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 285–286 | 14.2–14.3 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 188 | 513 | 221 | 11.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g474/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 332 | 524 | 266 | 14.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 108 | 0 | 325 | 19.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/stm32g474/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 60 | 0 | 294 | 17.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 209 | 12.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 226 | 11.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 325 | 19.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g474/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 192 | 4 | 96 | 2.2 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 285–286 | 14.2–14.3 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 226 | 11.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g474/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 332 | 524 | 266 | 14.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 108 | 0 | 325 | 19.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 325 | 19.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 268–269 | 15.2–15.3 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 209 | 12.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 188 | 513 | 221 | 11.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/stm32g474/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 60 | 0 | 294 | 17.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g474/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 192 | 4 | 96 | 2.2 |
 
 </details>
 
@@ -472,16 +472,16 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 526–553 | 30.9–32.9 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 548–631 | 27.9–33.9 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 188 | 513 | 437–513 | 23.0–28.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g474/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 332 | 524 | 539–557 | 29.0–30.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 108 | 0 | 809–820 | 48.7–49.5 |
-| [zephyr crc16_itu_t (C)](../../records/crc/stm32g474/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 60 | 0 | 600–617 | 35.0–36.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 431–474 | 25.0–28.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 469–536 | 23.0–28.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 684–701 | 41.0–42.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g474/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 192 | 4 | 184–188 | 4.2–4.5 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 548–631 | 27.9–33.9 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 469–536 | 23.0–28.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g474/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 332 | 524 | 539–557 | 29.0–30.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 108 | 0 | 809–820 | 48.7–49.5 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 108 | 32 | 684–701 | 41.0–42.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 526–553 | 30.9–32.9 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 431–474 | 25.0–28.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 188 | 513 | 437–513 | 23.0–28.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/stm32g474/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 60 | 0 | 600–617 | 35.0–36.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g474/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 192 | 4 | 184–188 | 4.2–4.5 |
 
 </details>
 
@@ -492,17 +492,17 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 187–214 | 8.0–9.5 |
-| [crcany crc8smbus_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 218–224 | 8.0–9.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/stm32g474/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 302 | 0 | 219–247 | 8.0–10.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 84 | 0 | 322 | 19.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 90 | 0 | 321 | 18.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 146 | 8.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 177 | 8.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g474/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 302 | 256 | 159 | 8.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 322 | 19.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 90 | 16 | 321 | 18.0 |
-| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g474/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 188 | 4 | 96 | 2.2 |
+| [acecrc crc8_byte (C++)](../../records/crc/stm32g474/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 302 | 0 | 219–247 | 8.0–10.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g474/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 302 | 256 | 159 | 8.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 218–224 | 8.0–9.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 177 | 8.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 84 | 0 | 322 | 19.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 322 | 19.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 187–214 | 8.0–9.5 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 146 | 8.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 90 | 0 | 321 | 18.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 90 | 16 | 321 | 18.0 |
+| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g474/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 188 | 4 | 96 | 2.2 |
 
 </details>
 
@@ -513,17 +513,17 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 360–381 | 20.8–21.8 |
-| [crcany crc8smbus_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 426–442 | 20.9–21.8 |
-| [acecrc crc8_byte (C++)](../../records/crc/stm32g474/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 302 | 0 | 386–397 | 20.8–21.8 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 84 | 0 | 687–689 | 40.9–41.3 |
-| [zephyr crc8_ccitt (C)](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 90 | 0 | 619–679 | 35.3–38.9 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 283–298 | 16.0–17.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 360–374 | 17.0–18.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g474/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 302 | 256 | 309–318 | 16.0–17.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 592–604 | 35.0–36.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 90 | 16 | 522–598 | 29.0–34.0 |
-| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g474/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 188 | 4 | 184–188 | 4.2–4.5 |
+| [acecrc crc8_byte (C++)](../../records/crc/stm32g474/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 302 | 0 | 386–397 | 20.8–21.8 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g474/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 302 | 256 | 309–318 | 16.0–17.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/stm32g474/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 426–442 | 20.9–21.8 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g474/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 360–374 | 17.0–18.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 84 | 0 | 687–689 | 40.9–41.3 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 84 | 16 | 592–604 | 35.0–36.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g474/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 360–381 | 20.8–21.8 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g474/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 283–298 | 16.0–17.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 90 | 0 | 619–679 | 35.3–38.9 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g474/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 90 | 16 | 522–598 | 29.0–34.0 |
+| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g474/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 188 | 4 | 184–188 | 4.2–4.5 |
 
 </details>
 
@@ -543,23 +543,23 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 137–138 | 8.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 165–166 | 8.0 |
-| [libcrc crc_32 (C)](../../records/crc/stm32h723/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 144 | 1025 | 158–159 | 8.0 |
-| [crc (Rust) Table<1>](../../records/crc/stm32h723/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1254 | 0 | 144–145 | 6.8 |
-| [etl crc32_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 233–234 | 14.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 152 | 0 | 251–252 | 14.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32h723/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 97–99 | 2.8 |
-| [zlib crc32 (C)](../../records/crc/stm32h723/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5820 | 0 | 141–143 | 4.9 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32h723/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 702–718 | 41.0–42.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 137–138 | 8.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 165–166 | 8.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32h723/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1254 | 1028 | 144–145 | 6.8 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 233–234 | 14.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 251–252 | 14.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 96–97 | 2.8 |
-| [zlib crc32 (C), table in RAM](../../records/crc/stm32h723/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5820 | 5120 | 141–143 | 4.9 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32h723/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 212 | 4 | 85 | 3.0 |
+| [crc (Rust) Table<1>](../../records/crc/stm32h723/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1254 | 0 | 144–145 | 6.8 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32h723/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1254 | 1028 | 144–145 | 6.8 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32h723/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 702–718 | 41.0–42.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 165–166 | 8.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 165–166 | 8.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32h723/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 97–99 | 2.8 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 96–97 | 2.8 |
+| [etl crc32_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 233–234 | 14.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 233–234 | 14.0 |
+| [etl crc32_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 137–138 | 8.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 137–138 | 8.0 |
+| [libcrc crc_32 (C)](../../records/crc/stm32h723/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 144 | 1025 | 158–159 | 8.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 152 | 0 | 251–252 | 14.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 251–252 | 14.0 |
+| [zlib crc32 (C)](../../records/crc/stm32h723/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5820 | 0 | 141–143 | 4.9 |
+| [zlib crc32 (C), table in RAM](../../records/crc/stm32h723/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5820 | 5120 | 141–143 | 4.9 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32h723/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 212 | 4 | 85 | 3.0 |
 
 </details>
 
@@ -572,23 +572,23 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 371–720 | 19.8–42.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4168 | 0 | 488–804 | 19.8–42.0 |
-| [libcrc crc_32 (C)](../../records/crc/stm32h723/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 144 | 1025 | 226–590 | 8.0–32.0 |
-| [crc (Rust) Table<1>](../../records/crc/stm32h723/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1254 | 0 | 501–558 | 22.5–27.0 |
-| [etl crc32_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 132 | 0 | 832–1106 | 48.0–66.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 152 | 0 | 902–1172 | 48.0–66.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32h723/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4296 | 0 | 564–618 | 20.7–23.0 |
-| [zlib crc32 (C)](../../records/crc/stm32h723/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 5820 | 0 | 510–539 | 23.8–26.1 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32h723/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 96 | 0 | 814–4316 | 41.0–258.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 184–562 | 8.0–34.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 300–684 | 8.0–34.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32h723/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1254 | 1028 | 320–360 | 12.5–16.5 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 536–786 | 30.0–48.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 626–852 | 32.0–48.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 385–438 | 9.0–13.5 |
-| [zlib crc32 (C), table in RAM](../../records/crc/stm32h723/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 5820 | 5120 | 330–364 | 12.7–14.7 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32h723/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 212 | 4 | 167–251 | 3.0–8.0 |
+| [crc (Rust) Table<1>](../../records/crc/stm32h723/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1254 | 0 | 501–558 | 22.5–27.0 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32h723/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1254 | 1028 | 320–360 | 12.5–16.5 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32h723/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 96 | 0 | 814–4316 | 41.0–258.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4168 | 0 | 488–804 | 19.8–42.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4168 | 4096 | 300–684 | 8.0–34.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32h723/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4296 | 0 | 564–618 | 20.7–23.0 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4296 | 4096 | 385–438 | 9.0–13.5 |
+| [etl crc32_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 132 | 0 | 832–1106 | 48.0–66.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 132 | 64 | 536–786 | 30.0–48.0 |
+| [etl crc32_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 371–720 | 19.8–42.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 184–562 | 8.0–34.0 |
+| [libcrc crc_32 (C)](../../records/crc/stm32h723/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 144 | 1025 | 226–590 | 8.0–32.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 152 | 0 | 902–1172 | 48.0–66.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 152 | 64 | 626–852 | 32.0–48.0 |
+| [zlib crc32 (C)](../../records/crc/stm32h723/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 5820 | 0 | 510–539 | 23.8–26.1 |
+| [zlib crc32 (C), table in RAM](../../records/crc/stm32h723/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 5820 | 5120 | 330–364 | 12.7–14.7 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32h723/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 212 | 4 | 167–251 | 3.0–8.0 |
 
 </details>
 
@@ -599,16 +599,16 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 121–122 | 7.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 153–155 | 7.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 141–142 | 7.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32h723/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 344 | 524 | 183 | 10.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 112 | 0 | 233 | 14.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/stm32h723/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 72 | 0 | 225–227 | 13.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 121–122 | 7.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 153–155 | 7.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 112 | 32 | 233 | 14.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32h723/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 212 | 4 | 85 | 3.0 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 153–155 | 7.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 153–155 | 7.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32h723/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 344 | 524 | 183 | 10.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 112 | 0 | 233 | 14.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 112 | 32 | 233 | 14.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 121–122 | 7.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 121–122 | 7.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 141–142 | 7.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/stm32h723/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 72 | 0 | 225–227 | 13.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32h723/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 212 | 4 | 85 | 3.0 |
 
 </details>
 
@@ -621,16 +621,16 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 568 | 0 | 369–720 | 19.6–44.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 594 | 0 | 495–850 | 19.6–42.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 226–632 | 7.0–34.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32h723/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 344 | 524 | 576–666 | 30.0–36.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 112 | 0 | 830–1150 | 48.0–68.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/stm32h723/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 72 | 0 | 606–876 | 32.0–50.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 168–578 | 7.0–34.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 290–704 | 7.0–34.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 112 | 32 | 608–824 | 34.0–50.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32h723/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 212 | 4 | 167–251 | 3.0–8.0 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 594 | 0 | 495–850 | 19.6–42.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 594 | 512 | 290–704 | 7.0–34.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32h723/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 344 | 524 | 576–666 | 30.0–36.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 112 | 0 | 830–1150 | 48.0–68.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 112 | 32 | 608–824 | 34.0–50.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 568 | 0 | 369–720 | 19.6–44.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 568 | 512 | 168–578 | 7.0–34.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 226–632 | 7.0–34.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/stm32h723/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 72 | 0 | 606–876 | 32.0–50.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32h723/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 212 | 4 | 167–251 | 3.0–8.0 |
 
 </details>
 
@@ -641,17 +641,17 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 91–92 | 5.0 |
-| [crcany crc8smbus_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 123–125 | 5.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/stm32h723/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 304 | 0 | 102–104 | 5.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 92 | 0 | 234 | 14.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 100 | 0 | 231–233 | 13.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 91–92 | 5.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 123–125 | 5.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32h723/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 102–104 | 5.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 234 | 14.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 100 | 16 | 231–233 | 13.0 |
-| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32h723/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 208 | 4 | 85 | 3.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/stm32h723/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 304 | 0 | 102–104 | 5.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32h723/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 102–104 | 5.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 123–125 | 5.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 123–125 | 5.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 92 | 0 | 234 | 14.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 234 | 14.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 91–92 | 5.0 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 91–92 | 5.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 100 | 0 | 231–233 | 13.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 100 | 16 | 231–233 | 13.0 |
+| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32h723/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 208 | 4 | 85 | 3.0 |
 
 </details>
 
@@ -664,17 +664,17 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 296 | 0 | 321–690 | 17.2–42.0 |
-| [crcany crc8smbus_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1090 | 0 | 438–820 | 17.2–42.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/stm32h723/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 304 | 0 | 370–738 | 17.2–42.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 92 | 0 | 832–1106 | 48.0–66.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 100 | 0 | 880–1168 | 48.0–66.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 128–502 | 5.0–30.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 244–664 | 5.0–32.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32h723/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 176–550 | 5.0–30.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 568–788 | 32.0–48.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 100 | 16 | 624–852 | 32.0–48.0 |
-| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32h723/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 208 | 4 | 167–251 | 3.0–8.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/stm32h723/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 304 | 0 | 370–738 | 17.2–42.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32h723/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 304 | 256 | 176–550 | 5.0–30.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/stm32h723/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1090 | 0 | 438–820 | 17.2–42.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32h723/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1090 | 1024 | 244–664 | 5.0–32.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 92 | 0 | 832–1106 | 48.0–66.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 92 | 16 | 568–788 | 32.0–48.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32h723/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 296 | 0 | 321–690 | 17.2–42.0 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32h723/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 296 | 256 | 128–502 | 5.0–30.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 100 | 0 | 880–1168 | 48.0–66.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32h723/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 100 | 16 | 624–852 | 32.0–48.0 |
+| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32h723/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 208 | 4 | 167–251 | 3.0–8.0 |
 
 </details>
 
@@ -696,23 +696,23 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 266–268 | 15.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4170 | 0 | 322–324 | 15.0 |
-| [libcrc crc_32 (C)](../../records/crc/stm32g0b1/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 172 | 1025 | 330–391 | 16.0–20.0 |
-| [crc (Rust) Table<1>](../../records/crc/stm32g0b1/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1216 | 0 | 287–288 | 13.8–14.2 |
-| [etl crc32_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 128 | 0 | 461–505 | 27.0–30.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 142 | 0 | 510–583 | 28.0–33.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4318 | 0 | 346–355 | 12.5–13.5 |
-| [zlib crc32 (C)](../../records/crc/stm32g0b1/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 6228 | 0 | 346–350 | 16.1–16.9 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 90 | 0 | 1476–1524 | 87.0–90.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 233–236 | 13.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 288–292 | 13.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g0b1/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 240–243 | 11.0–11.2 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 395–409 | 23.0–24.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 430–488 | 23.0–27.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 306–307 | 10.0–10.5 |
-| [zlib crc32 (C), table in RAM](../../records/crc/stm32g0b1/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 304–306 | 13.6–14.1 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 196 | 4 | 128 | 2.0 |
+| [crc (Rust) Table<1>](../../records/crc/stm32g0b1/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1216 | 0 | 287–288 | 13.8–14.2 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g0b1/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 240–243 | 11.0–11.2 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 90 | 0 | 1476–1524 | 87.0–90.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4170 | 0 | 322–324 | 15.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 288–292 | 13.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4318 | 0 | 346–355 | 12.5–13.5 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 306–307 | 10.0–10.5 |
+| [etl crc32_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 128 | 0 | 461–505 | 27.0–30.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 395–409 | 23.0–24.0 |
+| [etl crc32_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 266–268 | 15.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 233–236 | 13.0 |
+| [libcrc crc_32 (C)](../../records/crc/stm32g0b1/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 172 | 1025 | 330–391 | 16.0–20.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 142 | 0 | 510–583 | 28.0–33.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 430–488 | 23.0–27.0 |
+| [zlib crc32 (C)](../../records/crc/stm32g0b1/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 6228 | 0 | 346–350 | 16.1–16.9 |
+| [zlib crc32 (C), table in RAM](../../records/crc/stm32g0b1/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 304–306 | 13.6–14.1 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 196 | 4 | 128 | 2.0 |
 
 </details>
 
@@ -723,23 +723,23 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 367–425 | 21.0–25.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4170 | 0 | 428–488 | 21.0–25.0 |
-| [libcrc crc_32 (C)](../../records/crc/stm32g0b1/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 172 | 1025 | 471–501 | 24.0–26.0 |
-| [crc (Rust) Table<1>](../../records/crc/stm32g0b1/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1216 | 0 | 357–361 | 17.8 |
-| [etl crc32_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 128 | 0 | 622–626 | 37.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 142 | 0 | 660–688 | 37.0–39.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4318 | 0 | 431–435 | 16.5–17.0 |
-| [zlib crc32 (C)](../../records/crc/stm32g0b1/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 6228 | 0 | 445–453 | 21.5–22.4 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 90 | 0 | 2319–2511 | 139.0–151.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 335–361 | 19.0–21.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 396–424 | 19.0–21.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g0b1/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 309–313 | 14.8 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 526–530 | 31.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 564–592 | 31.0–33.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 387–391 | 14.0 |
-| [zlib crc32 (C), table in RAM](../../records/crc/stm32g0b1/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 401 | 18.8–19.1 |
-| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 196 | 4 | 156–158 | 3.0–3.5 |
+| [crc (Rust) Table<1>](../../records/crc/stm32g0b1/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1216 | 0 | 357–361 | 17.8 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/stm32g0b1/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 309–313 | 14.8 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 90 | 0 | 2319–2511 | 139.0–151.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4170 | 0 | 428–488 | 21.0–25.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 396–424 | 19.0–21.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/stm32g0b1/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4318 | 0 | 431–435 | 16.5–17.0 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 387–391 | 14.0 |
+| [etl crc32_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 128 | 0 | 622–626 | 37.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 526–530 | 31.0 |
+| [etl crc32_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 367–425 | 21.0–25.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 335–361 | 19.0–21.0 |
+| [libcrc crc_32 (C)](../../records/crc/stm32g0b1/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 172 | 1025 | 471–501 | 24.0–26.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 142 | 0 | 660–688 | 37.0–39.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 564–592 | 31.0–33.0 |
+| [zlib crc32 (C)](../../records/crc/stm32g0b1/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 6228 | 0 | 445–453 | 21.5–22.4 |
+| [zlib crc32 (C), table in RAM](../../records/crc/stm32g0b1/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 401 | 18.8–19.1 |
+| [the board's CRC unit, CRC-32 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc32.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 196 | 4 | 156–158 | 3.0–3.5 |
 
 </details>
 
@@ -750,16 +750,16 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 560 | 0 | 285–286 | 16.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 590 | 0 | 337–340 | 16.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 284 | 14.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g0b1/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 335–382 | 17.0–20.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 100 | 0 | 542–544 | 32.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 68 | 0 | 360–377 | 20.0–21.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 253 | 14.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 305–306 | 14.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 446–480 | 26.0–28.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 200 | 4 | 129 | 2.0 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 590 | 0 | 337–340 | 16.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 305–306 | 14.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g0b1/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 335–382 | 17.0–20.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 100 | 0 | 542–544 | 32.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 446–480 | 26.0–28.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 560 | 0 | 285–286 | 16.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 253 | 14.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 284 | 14.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 68 | 0 | 360–377 | 20.0–21.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 200 | 4 | 129 | 2.0 |
 
 </details>
 
@@ -770,16 +770,16 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 560 | 0 | 415–445 | 24.0–26.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 590 | 0 | 472–504 | 24.0–26.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 385–417 | 20.0–22.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g0b1/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 470–500 | 25.0–27.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 100 | 0 | 678–738 | 40.0–44.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 68 | 0 | 492–494 | 28.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 381–383 | 22.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 440 | 22.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 610–614 | 36.0 |
-| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 200 | 4 | 157–159 | 3.0–3.5 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 590 | 0 | 472–504 | 24.0–26.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 440 | 22.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/stm32g0b1/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 470–500 | 25.0–27.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 100 | 0 | 678–738 | 40.0–44.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 610–614 | 36.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 560 | 0 | 415–445 | 24.0–26.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 381–383 | 22.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 385–417 | 20.0–22.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 68 | 0 | 492–494 | 28.0 |
+| [the board's CRC unit, CRC-16 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc16.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 200 | 4 | 157–159 | 3.0–3.5 |
 
 </details>
 
@@ -790,17 +790,17 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 288 | 0 | 198–201 | 11.0 |
-| [crcany crc8smbus_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1086 | 0 | 243–252 | 11.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 298 | 0 | 214–215 | 11.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 72 | 0 | 457–522 | 27.0–31.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 78 | 0 | 454–468 | 26.0–27.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 166–168 | 9.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 211–219 | 9.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 182 | 9.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 393–410 | 23.0–24.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 372–404 | 21.0–23.0 |
-| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 192 | 4 | 128–131 | 2.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 298 | 0 | 214–215 | 11.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 182 | 9.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1086 | 0 | 243–252 | 11.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 211–219 | 9.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 72 | 0 | 457–522 | 27.0–31.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 393–410 | 23.0–24.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 288 | 0 | 198–201 | 11.0 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 166–168 | 9.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 78 | 0 | 454–468 | 26.0–27.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 372–404 | 21.0–23.0 |
+| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 192 | 4 | 128–131 | 2.0 |
 
 </details>
 
@@ -811,17 +811,17 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 288 | 0 | 294–298 | 17.0 |
-| [crcany crc8smbus_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1086 | 0 | 349–355 | 17.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 298 | 0 | 312–314 | 17.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 72 | 0 | 589–655 | 35.0–39.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 78 | 0 | 570–632 | 33.0–37.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 234–262 | 13.0–15.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 291–317 | 13.0–15.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 250–280 | 13.0–15.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 525–527 | 31.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 504–506 | 29.0 |
-| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.0 | hardware unit | none | 192 | 4 | 157–159 | 3.0–3.5 |
+| [acecrc crc8_byte (C++)](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 298 | 0 | 312–314 | 17.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/stm32g0b1/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 250–280 | 13.0–15.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1086 | 0 | 349–355 | 17.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/stm32g0b1/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 291–317 | 13.0–15.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 72 | 0 | 589–655 | 35.0–39.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 525–527 | 31.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/stm32g0b1/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 288 | 0 | 294–298 | 17.0 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/stm32g0b1/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 234–262 | 13.0–15.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 78 | 0 | 570–632 | 33.0–37.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 504–506 | 29.0 |
+| [the board's CRC unit, CRC-8 (our code)](../../records/crc/stm32g0b1/adapter_hw_crc8.json) (the board's CRC unit, driven by our code; not a library) | tools v1.2 | hardware unit | none | 192 | 4 | 157–159 | 3.0–3.5 |
 
 </details>
 
@@ -841,22 +841,22 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/samd20/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 272–274 | 15.3–15.6 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/samd20/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4170 | 0 | 307–310 | 14.3–14.6 |
-| [libcrc crc_32 (C)](../../records/crc/samd20/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 172 | 1025 | 332–333 | 16.0 |
-| [crc (Rust) Table<1>](../../records/crc/samd20/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1216 | 0 | 270–271 | 12.7–12.9 |
-| [etl crc32_t16 (C++)](../../records/crc/samd20/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 128 | 0 | 409–410 | 23.4 |
-| [zephyr crc32_ieee (C)](../../records/crc/samd20/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 142 | 0 | 460–474 | 24.5–25.6 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/samd20/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4318 | 0 | 334–335 | 11.9–12.1 |
-| [zlib crc32 (C)](../../records/crc/samd20/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 6228 | 0 | 366–368 | 17.6–17.7 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/samd20/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 90 | 0 | 1475–1476 | 87.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 234–235 | 13.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 285 | 13.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/samd20/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 242–244 | 10.8–11.0 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 368–369 | 21.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 396–397 | 21.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 307 | 10.0–10.2 |
-| [zlib crc32 (C), table in RAM](../../records/crc/samd20/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 340–342 | 15.7–15.9 |
+| [crc (Rust) Table<1>](../../records/crc/samd20/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1216 | 0 | 270–271 | 12.7–12.9 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/samd20/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 242–244 | 10.8–11.0 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/samd20/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 90 | 0 | 1475–1476 | 87.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/samd20/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4170 | 0 | 307–310 | 14.3–14.6 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 285 | 13.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/samd20/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4318 | 0 | 334–335 | 11.9–12.1 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 307 | 10.0–10.2 |
+| [etl crc32_t16 (C++)](../../records/crc/samd20/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 128 | 0 | 409–410 | 23.4 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 368–369 | 21.0 |
+| [etl crc32_t256 (C++)](../../records/crc/samd20/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 272–274 | 15.3–15.6 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 234–235 | 13.0 |
+| [libcrc crc_32 (C)](../../records/crc/samd20/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 172 | 1025 | 332–333 | 16.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/samd20/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 142 | 0 | 460–474 | 24.5–25.6 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 396–397 | 21.0 |
+| [zlib crc32 (C)](../../records/crc/samd20/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 6228 | 0 | 366–368 | 17.6–17.7 |
+| [zlib crc32 (C), table in RAM](../../records/crc/samd20/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 340–342 | 15.7–15.9 |
 
 </details>
 
@@ -867,22 +867,22 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc32_t256 (C++)](../../records/crc/samd20/adapter_etl_crc32_t256.json) | tools v1.0 | table of 256 | flash | 1072 | 0 | 345 | 20.0 |
-| [crcany crc32iso_hdlc_byte (C)](../../records/crc/samd20/adapter_crcany_crc32_byte.json)[1] | tools v1.0 | table of 256 | flash | 4170 | 0 | 402 | 20.0 |
-| [libcrc crc_32 (C)](../../records/crc/samd20/adapter_libcrc_crc32.json)[2] | tools v1.0 | table of 256 | RAM, built at the first call | 172 | 1025 | 463 | 24.0 |
-| [crc (Rust) Table<1>](../../records/crc/samd20/adapter_rust_crc32_table1.json) | tools v1.0 | table of 256 | flash, computed at compile time | 1216 | 0 | 317 | 15.5 |
-| [etl crc32_t16 (C++)](../../records/crc/samd20/adapter_etl_crc32_t16.json) | tools v1.0 | table of 16 | flash | 128 | 0 | 541 | 32.0 |
-| [zephyr crc32_ieee (C)](../../records/crc/samd20/adapter_zephyr_crc32_ieee.json) | tools v1.0 | table of 16 | flash | 142 | 0 | 587 | 33.0 |
-| [crcany crc32iso_hdlc_word (C)](../../records/crc/samd20/adapter_crcany_crc32_word.json) | tools v1.0 | slicing by 4 | flash (4 KB) | 4318 | 0 | 388 | 14.8 |
-| [zlib crc32 (C)](../../records/crc/samd20/adapter_zlib_crc32.json) | tools v1.0 | other: "braided" words | flash | 6228 | 0 | 406 | 19.8 |
-| [crcany crc32iso_hdlc_bit (C)](../../records/crc/samd20/adapter_crcany_crc32_bit.json) | tools v1.0 | bitwise | none | 90 | 0 | 2279 | 137.0 |
-| [etl crc32_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 329 | 19.0 |
-| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 386 | 19.0 |
-| [crc (Rust) Table<1>, table in RAM](../../records/crc/samd20/adapter_rust_crc32_table1_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 301 | 14.5 |
-| [etl crc32_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 509 | 30.0 |
-| [zephyr crc32_ieee (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc32_ieee_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 555 | 31.0 |
-| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_word_ram.json) | tools v1.0 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 372 | 13.8 |
-| [zlib crc32 (C), table in RAM](../../records/crc/samd20/adapter_zlib_crc32_ram.json) | tools v1.0 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 390 | 18.8 |
+| [crc (Rust) Table<1>](../../records/crc/samd20/adapter_rust_crc32_table1.json) | tools v1.2 | table of 256 | flash, computed at compile time | 1216 | 0 | 317 | 15.5 |
+| [crc (Rust) Table<1>, table in RAM](../../records/crc/samd20/adapter_rust_crc32_table1_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1216 | 1028 | 301 | 14.5 |
+| [crcany crc32iso_hdlc_bit (C)](../../records/crc/samd20/adapter_crcany_crc32_bit.json) | tools v1.2 | bitwise | none | 90 | 0 | 2279 | 137.0 |
+| [crcany crc32iso_hdlc_byte (C)](../../records/crc/samd20/adapter_crcany_crc32_byte.json)[1] | tools v1.2 | table of 256 | flash | 4170 | 0 | 402 | 20.0 |
+| [crcany crc32iso_hdlc_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 4170 | 4096 | 386 | 19.0 |
+| [crcany crc32iso_hdlc_word (C)](../../records/crc/samd20/adapter_crcany_crc32_word.json) | tools v1.2 | slicing by 4 | flash (4 KB) | 4318 | 0 | 388 | 14.8 |
+| [crcany crc32iso_hdlc_word (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc32_word_ram.json) | tools v1.2 | slicing by 4 | RAM (copied at start by the image) | 4318 | 4096 | 372 | 13.8 |
+| [etl crc32_t16 (C++)](../../records/crc/samd20/adapter_etl_crc32_t16.json) | tools v1.10.2 | table of 16 | flash | 128 | 0 | 541 | 32.0 |
+| [etl crc32_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 128 | 64 | 509 | 30.0 |
+| [etl crc32_t256 (C++)](../../records/crc/samd20/adapter_etl_crc32_t256.json) | tools v1.10.2 | table of 256 | flash | 1072 | 0 | 345 | 20.0 |
+| [etl crc32_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc32_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 1072 | 1024 | 329 | 19.0 |
+| [libcrc crc_32 (C)](../../records/crc/samd20/adapter_libcrc_crc32.json)[2] | tools v1.2 | table of 256 | RAM, built at the first call | 172 | 1025 | 463 | 24.0 |
+| [zephyr crc32_ieee (C)](../../records/crc/samd20/adapter_zephyr_crc32_ieee.json) | tools v1.2 | table of 16 | flash | 142 | 0 | 587 | 33.0 |
+| [zephyr crc32_ieee (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc32_ieee_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 142 | 64 | 555 | 31.0 |
+| [zlib crc32 (C)](../../records/crc/samd20/adapter_zlib_crc32.json) | tools v1.2 | other: "braided" words | flash | 6228 | 0 | 406 | 19.8 |
+| [zlib crc32 (C), table in RAM](../../records/crc/samd20/adapter_zlib_crc32_ram.json) | tools v1.2 | other: "braided" words | RAM (copied at start by the image) | 6228 | 5120 | 390 | 18.8 |
 
 </details>
 
@@ -893,15 +893,15 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 560 | 0 | 293 | 16.5 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/samd20/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 590 | 0 | 322–323 | 15.6 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/samd20/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 279–280 | 14.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/samd20/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 333–334 | 17.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 100 | 0 | 464–482 | 26.7–27.8 |
-| [zephyr crc16_itu_t (C)](../../records/crc/samd20/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 68 | 0 | 330–331 | 18.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 252 | 14.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 297–298 | 14.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 418–420 | 24.0 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/samd20/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 590 | 0 | 322–323 | 15.6 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 297–298 | 14.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/samd20/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 333–334 | 17.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 100 | 0 | 464–482 | 26.7–27.8 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 418–420 | 24.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 560 | 0 | 293 | 16.5 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 252 | 14.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/samd20/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 279–280 | 14.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/samd20/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 68 | 0 | 330–331 | 18.0 |
 
 </details>
 
@@ -912,15 +912,15 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc16_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc16_t256.json) | tools v1.0 | table of 256 | flash | 560 | 0 | 377 | 22.0 |
-| [crcany crc16ibm_3740_byte (C)](../../records/crc/samd20/adapter_crcany_crc16_byte.json) | tools v1.0 | table of 256 | flash | 590 | 0 | 430 | 22.0 |
-| [libcrc crc_ccitt_ffff (C)](../../records/crc/samd20/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.0 | table of 256 | RAM, built at the first call | 180 | 513 | 376 | 20.0 |
-| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/samd20/adapter_crcpp_ccittfalse_table.json) | tools v1.0 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 463 | 25.0 |
-| [etl crc16_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc16_t16.json) | tools v1.0 | table of 16 | flash | 100 | 0 | 623 | 37.0 |
-| [zephyr crc16_itu_t (C)](../../records/crc/samd20/adapter_zephyr_crc16_itu_t.json) | tools v1.0 | other: shifts and XORs | none | 68 | 0 | 473 | 27.0 |
-| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 361 | 21.0 |
-| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc16_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 414 | 21.0 |
-| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 591 | 35.0 |
+| [crcany crc16ibm_3740_byte (C)](../../records/crc/samd20/adapter_crcany_crc16_byte.json) | tools v1.2 | table of 256 | flash | 590 | 0 | 430 | 22.0 |
+| [crcany crc16ibm_3740_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc16_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 590 | 512 | 414 | 21.0 |
+| [crcpp CRC_16_CCITTFALSE Table (C++)](../../records/crc/samd20/adapter_crcpp_ccittfalse_table.json) | tools v1.2 | table of 256 | RAM, built by the table's constructor | 528 | 524 | 463 | 25.0 |
+| [etl crc16_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc16_t16.json) | tools v1.10.2 | table of 16 | flash | 100 | 0 | 623 | 37.0 |
+| [etl crc16_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 100 | 32 | 591 | 35.0 |
+| [etl crc16_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc16_t256.json) | tools v1.10.2 | table of 256 | flash | 560 | 0 | 377 | 22.0 |
+| [etl crc16_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc16_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 560 | 512 | 361 | 21.0 |
+| [libcrc crc_ccitt_ffff (C)](../../records/crc/samd20/adapter_libcrc_ccitt_ffff.json)[3] | tools v1.2 | table of 256 | RAM, built at the first call | 180 | 513 | 376 | 20.0 |
+| [zephyr crc16_itu_t (C)](../../records/crc/samd20/adapter_zephyr_crc16_itu_t.json) | tools v1.2 | other: shifts and XORs | none | 68 | 0 | 473 | 27.0 |
 
 </details>
 
@@ -931,16 +931,16 @@ Cycles, cache on: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 288 | 0 | 199–201 | 10.9–11.1 |
-| [crcany crc8smbus_byte (C)](../../records/crc/samd20/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1086 | 0 | 244–245 | 10.9–11.1 |
-| [acecrc crc8_byte (C++)](../../records/crc/samd20/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 298 | 0 | 212–215 | 10.9–11.1 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 72 | 0 | 427–431 | 24.9–25.1 |
-| [zephyr crc8_ccitt (C)](../../records/crc/samd20/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 78 | 0 | 402–407 | 22.7–23.1 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 166–167 | 9.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 209–211 | 9.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/samd20/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 179–180 | 9.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 366 | 21.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 343 | 19.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/samd20/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 298 | 0 | 212–215 | 10.9–11.1 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/samd20/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 179–180 | 9.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/samd20/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1086 | 0 | 244–245 | 10.9–11.1 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 209–211 | 9.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 72 | 0 | 427–431 | 24.9–25.1 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 366 | 21.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 288 | 0 | 199–201 | 10.9–11.1 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 166–167 | 9.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/samd20/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 78 | 0 | 402–407 | 22.7–23.1 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 343 | 19.0 |
 
 </details>
 
@@ -951,16 +951,16 @@ Cycles, cache off: the range over the eight placements (min–max), first pass.
 
 | Configuration | Tools | Class | Table | Flash bytes | RAM bytes | 16 B | per byte |
 |---|---|---|---|---:|---:|---:|---:|
-| [etl crc8_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc8_t256.json) | tools v1.0 | table of 256 | flash | 288 | 0 | 245 | 14.0 |
-| [crcany crc8smbus_byte (C)](../../records/crc/samd20/adapter_crcany_crc8_byte.json) | tools v1.0 | table of 256 | flash | 1086 | 0 | 296 | 14.0 |
-| [acecrc crc8_byte (C++)](../../records/crc/samd20/adapter_acecrc_crc8_byte.json) | tools v1.0 | table of 256 | flash | 298 | 0 | 260 | 14.0 |
-| [etl crc8_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc8_t16.json) | tools v1.0 | table of 16 | flash | 72 | 0 | 539 | 32.0 |
-| [zephyr crc8_ccitt (C)](../../records/crc/samd20/adapter_zephyr_crc8_ccitt.json) | tools v1.0 | table of 16 | flash | 78 | 0 | 516 | 30.0 |
-| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t256_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 229 | 13.0 |
-| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 280 | 13.0 |
-| [acecrc crc8_byte (C++), table in RAM](../../records/crc/samd20/adapter_acecrc_crc8_byte_ram.json) | tools v1.0 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 244 | 13.0 |
-| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t16_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 507 | 30.0 |
-| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.0 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 484 | 28.0 |
+| [acecrc crc8_byte (C++)](../../records/crc/samd20/adapter_acecrc_crc8_byte.json) | tools v1.2 | table of 256 | flash | 298 | 0 | 260 | 14.0 |
+| [acecrc crc8_byte (C++), table in RAM](../../records/crc/samd20/adapter_acecrc_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 298 | 256 | 244 | 13.0 |
+| [crcany crc8smbus_byte (C)](../../records/crc/samd20/adapter_crcany_crc8_byte.json) | tools v1.2 | table of 256 | flash | 1086 | 0 | 296 | 14.0 |
+| [crcany crc8smbus_byte (C), table in RAM](../../records/crc/samd20/adapter_crcany_crc8_byte_ram.json) | tools v1.2 | table of 256 | RAM (copied at start by the image) | 1086 | 1024 | 280 | 13.0 |
+| [etl crc8_ccitt_t16 (C++)](../../records/crc/samd20/adapter_etl_crc8_t16.json) | tools v1.10.2 | table of 16 | flash | 72 | 0 | 539 | 32.0 |
+| [etl crc8_ccitt_t16 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t16_ram.json) | tools v1.10.2 | table of 16 | RAM (copied at start by the image) | 72 | 16 | 507 | 30.0 |
+| [etl crc8_ccitt_t256 (C++)](../../records/crc/samd20/adapter_etl_crc8_t256.json) | tools v1.10.2 | table of 256 | flash | 288 | 0 | 245 | 14.0 |
+| [etl crc8_ccitt_t256 (C++), table in RAM](../../records/crc/samd20/adapter_etl_crc8_t256_ram.json) | tools v1.10.2 | table of 256 | RAM (copied at start by the image) | 288 | 256 | 229 | 13.0 |
+| [zephyr crc8_ccitt (C)](../../records/crc/samd20/adapter_zephyr_crc8_ccitt.json) | tools v1.2 | table of 16 | flash | 78 | 0 | 516 | 30.0 |
+| [zephyr crc8_ccitt (C), table in RAM](../../records/crc/samd20/adapter_zephyr_crc8_ccitt_ram.json) | tools v1.2 | table of 16 | RAM (copied at start by the image) | 78 | 16 | 484 | 28.0 |
 
 </details>
 

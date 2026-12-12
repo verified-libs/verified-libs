@@ -297,6 +297,13 @@ run.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-12-own-files"></span>**2026-12-12, Each configuration from its own files.**
+    - Each configuration's CRC, class, table place, notes and results are
+      now read from its own files on its library's branch, and the board's
+      CRC units and the references from ours, by the same rule as the ring
+      buffers'. The rows are the libraries by name, then the board's CRC
+      unit.
+    - No number changes.
 - <span id="log-2026-11-26-v3"></span>**2026-11-26, Method version 3**
   ([every kind](method.md#log-2026-11-26-v3)). For CRC the nRF5340 and
   H723 were measured again (records of `4032f80`); their earlier records

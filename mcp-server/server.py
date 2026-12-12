@@ -43,7 +43,7 @@ import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.21.0"
+SERVER_VERSION = "0.22.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -78,7 +78,7 @@ INSTRUCTIONS = (
     "get_ring_buffer before you recommend that library.\n"
     "How to use the CRC tools honestly: every number is a range over eight placements of the code; two rows "
     "differ only where their ranges do not overlap ('overlaps' names, per number, the rows that are not told "
-    "apart). The rows are in the order of the configuration list: there is no ranking, do not present one.\n"
+    "apart). The rows are the libraries by name, then the board's CRC unit: there is no ranking, do not present one.\n"
     "Fixed-block memory pools (alloc and free of one block size): list_pool_configurations and compare_pools, with the "
     "same rules as the CRC tools. Their cycles are measured in one context; what a library documents about use from "
     "interrupts is given as documented, and where the concurrency series has records, what it observed is given beside "
@@ -113,7 +113,7 @@ CRC_NOTES = [
     "shows the numbers: whole cycles, cycles per byte to one decimal).",
     "cycles: the mean of 256 calls of one CRC over a message of the given length, in CPU cycles, the first call "
     "included. cycles_per_byte: (mean at 1024 bytes - mean at 256 bytes) / 768 at the given offset.",
-    "The rows are in the order of the configuration list (or sorted by name, flash or RAM bytes): this is not a ranking.",
+    "The rows are the libraries by name, then the board's CRC unit (or sorted by name, flash or RAM bytes): this is not a ranking.",
     "flash_bytes: the table in flash and the code at -O2 for the board's core; ram_bytes: the table in RAM. A table "
     "'RAM (copied at start by the image)' is a library's table moved to RAM by our build: it counts in both.",
     "A row with hardware_not_a_library is the board's CRC unit, driven by our code: it is not a library. It is a row of "
@@ -264,8 +264,8 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                            "the libraries (hardware_not_a_library: driven by our code, not a library), and the "
                            "reference (baseline) last. Every number is a range "
                            "over eight placements of the code; per row and number, 'overlaps' names the rows whose "
-                           "range overlaps it: those are not told apart. No ranking: the rows are in the order of the "
-                           "configuration list unless sorted by name, flash or RAM bytes.",
+                           "range overlaps it: those are not told apart. No ranking: the rows are the libraries by "
+                           "name, then the board's CRC unit, unless sorted by name, flash or RAM bytes.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": False,
@@ -295,7 +295,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                                                "a weight above 0 each row gets a score range (as the page) and the rows are "
                                                "ordered by its highest end; leave out for no ranking."},
                     "sort": {"type": "string", "enum": list(CRC_SORTS), "default": "list",
-                             "description": "'list' (default): the order of the configuration list, or with weights the "
+                             "description": "'list' (default): the libraries by name, then the board's CRC unit, or with weights the "
                                             "score order. 'name', 'flash_bytes', 'ram_bytes': exact columns, which override "
                                             "the score order. Cycles are ranges and not sorted."},
                     "reverse": {"type": "boolean", "default": False},
@@ -800,11 +800,14 @@ def tool_list_crc(D, prov, args):
     hw = [c for c in C["configurations"] if c.get("role") == "hardware"]
     return {
         "count": len(libs),
-        "what": "Configurations of libraries that compute a CRC in software: one library, one CRC and one way of computing it. In the "
-                "order of the configuration list; this is not a ranking.",
+        "what": "Configurations of libraries that compute a CRC in software: one library, one CRC and one way of computing it. The "
+                "libraries by name; this is not a ranking.",
         "crcs": C["crcs"],
         "configurations": [{"name": c["name"], "library": c["library"], "language": c["lang"], "crc": c["crc"],
-                            "class": c["class"], "table": c["table"]} for c in libs],
+                            "class": c["class"], "table": c["table"],
+                            **({"table_in_ram_build_of": next(y["name"] for y in libs if y["id"] == c["variant_of"])}
+                               if c.get("variant_of") else {}),
+                            "notes": [{"text": n["text"], "where": n["where"]} for n in c.get("notes") or []]} for c in libs],
         "hardware": {"what": "The board's CRC unit, driven by our code; not a library. Measured as the configurations are "
                              "and shown in the same table, after the libraries of its CRC, labelled, and scored like any "
                              "row; only on the boards that have one.",
