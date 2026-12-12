@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """ledger.py WT RESULTS COMMIT TAG WALL: append the ledger lines of a passed check (check-lib.sh's results.tsv) to the
-units' ledger.tsv files in WT (a worktree of the library branch): one line per record that is MATCH (LAYOUT.md):
+units' ledger.tsv files in WT (a worktree of the library branch): one line per record that is MATCH (LAYOUT.md); a
+record that stays at its earlier tag (check-lib.sh "stays") gets none:
 record, image checksum, measured with (the record's own commit), rebuilds identical at COMMIT, TAG, MATCH, ELF
 same|differs, WALL (the check's seconds), date. A record is the unit's whose libs/<lib>/<kind>/<unit>/files/ (or
-common/files/) holds it. Refuses when any record of RESULTS is not MATCH or "not checked: no image checksum"."""
+common/files/) holds it. Refuses when any record of RESULTS is not MATCH, "stays" or "not checked: no image checksum"."""
 import datetime, glob, json, os, sys
 
 HEAD = "# record\timage checksum\tmeasured with\trebuilds identical at\ttools\tflash bytes\tELF file\twall s\tdate\n"
@@ -30,7 +31,9 @@ def measured(rec):
 
 def main(wt, results, commit, tag, wall):
     rows = [l.rstrip("\n").split("\t", 2) for l in open(results) if l.strip()]
-    bad = [r for r in rows if r[1] != "MATCH" and not (r[1] == "not checked" and r[2] == "no image checksum")]
+    # "stays": a record that keeps the tag of its earlier MATCH line (check-lib.sh, stays.py; the owner's rule of
+    # 2026-12-12): no new line, its old one stands
+    bad = [r for r in rows if r[1] not in ("MATCH", "stays") and not (r[1] == "not checked" and r[2] == "no image checksum")]
     if bad:
         sys.exit(f"not a passed check: {bad[0][0]} {bad[0][1]}")
     where = {}

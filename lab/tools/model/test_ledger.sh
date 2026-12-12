@@ -1,5 +1,6 @@
 #!/bin/bash
-# Test of ledger.py: a passed check's MATCH lines go to their units' ledger.tsv with the two facts; a DIFFERS refuses.
+# Test of ledger.py: a passed check's MATCH lines go to their units' ledger.tsv with the two facts; a record that
+# stays at its earlier tag gets none; a DIFFERS refuses.
 set -u
 H=$(cd "$(dirname "$0")" && pwd)
 W=$(mktemp -d "${TMPDIR:-/tmp}/led.XXXXXX") || exit 2; trap 'rm -rf "${W:?}"' EXIT
@@ -20,6 +21,12 @@ printf 'records/stress/d1/s.json\tMATCH\td1/s: MATCH 2 bundle(s) ...; ELF file d
 python3 -I -B $H/ledger.py $W/wt $W/r3.tsv 0123456789abcdef tools-v1.4 7 >/dev/null \
   && [ "$(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv | cut -f1,2,3,7)" = "$(printf 'records/stress/d1/s.json\tb0,b1\tabcdef012345\tdiffers')" ] \
   && ok "a stress record's line: its bundles' checksums" || bad "stress line: $(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv)"
+# the owner's rule of 2026-12-12: a record that stays at its earlier tag gets no new line, and the check still passes
+n0=$(grep -c . $W/wt/libs/x/k/u/ledger.tsv)
+printf 'records/k/b1/a.json\tstays\tstays at tools-v1.0; b1/a: DIFFERS\nrecords/k/b2/c.json\tMATCH\tb2/c: MATCH\n' > $W/r4.tsv
+python3 -I -B $H/ledger.py $W/wt $W/r4.tsv 0123456789abcdef tools-v1.5 3 >/dev/null \
+  && [ "$(grep -c . $W/wt/libs/x/k/u/ledger.tsv)" = "$n0" ] && [ "$(tail -n 1 $W/wt/libs/x/common/ledger.tsv | cut -f5)" = tools-v1.5 ] \
+  && ok "a record that stays: no new line, the check passes, the others get theirs" || bad "stays: $(tail -n 2 $W/wt/libs/x/k/u/ledger.tsv)"
 printf 'records/k/b1/a.json\tDIFFERS\tx\n' > $W/r2.tsv
 python3 -I -B $H/ledger.py $W/wt $W/r2.tsv 0123 tools-v1.0 1 >/dev/null 2>&1 && bad "DIFFERS taken" || ok "a DIFFERS refuses"
 exit $fail
