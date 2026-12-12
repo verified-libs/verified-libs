@@ -3,6 +3,7 @@ adapter_lwip	library	lwIP	kinds/pools/README.md, The set
 adapter_lwip	pin	STABLE-2_2_1_RELEASE, 77dcd25	kinds/pools/README.md, The set
 adapter_lwip	licence	BSD-3-Clause	kinds/pools/README.md, The set
 adapter_lwip	lock	SYS_ARCH_PROTECT: our port, interrupts off (shims/lwip/sys_arch.c)	kinds/pools/README.md, The set
-adapter_lwip	documented	protected by SYS_ARCH_PROTECT, by disabling interrupts or a semaphore or mutex as the port does it; here our port: interrupts off	src/include/lwip/sys.h:486-489 at 77dcd25; kinds/pools/shims/lwip/sys_arch.c
-adapter_lwip	interrupts	protected by SYS_ARCH_PROTECT, by disabling interrupts or a semaphore or mutex as the port does it; here our port: interrupts off	src/include/lwip/sys.h:486-489 at 77dcd25; kinds/pools/shims/lwip/sys_arch.c
-adapter_lwip	masks	SYS_ARCH_PROTECT: our port, interrupts off (shims/lwip/sys_arch.c)	kinds/pools/README.md, The set
+adapter_lwip	documented	Perform a "fast" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.	src/include/lwip/sys.h:486-488 at 77dcd25
+adapter_lwip	interrupts	Perform a "fast" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.	src/include/lwip/sys.h:486-488 at 77dcd25
+adapter_lwip	note	SYS_ARCH_PROTECT here is our port: interrupts off	kinds/pools/shims/lwip/sys_arch.c
+adapter_lwip	masks	SYS_ARCH_PROTECT: our port, interrupts off (shims/lwip/sys_arch.c)	kinds/pools/shims/lwip/sys_arch.c:7 (our port of sys_arch_protect)

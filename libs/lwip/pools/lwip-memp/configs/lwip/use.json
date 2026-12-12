@@ -20,25 +20,25 @@
   }
  ],
  "concurrent_contexts": {
-  "quote": "protected by SYS_ARCH_PROTECT, by disabling interrupts or a semaphore or mutex as the port does it; here our port: interrupts off",
-  "where": "src/include/lwip/sys.h:486-489 at 77dcd25; kinds/pools/shims/lwip/sys_arch.c"
+  "quote": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
+  "where": "src/include/lwip/sys.h:486-488 at 77dcd25"
  },
  "config": "adapter_lwip",
  "cores": {
   "1": {
-   "quote": "protected by SYS_ARCH_PROTECT, by disabling interrupts or a semaphore or mutex as the port does it; here our port: interrupts off",
-   "where": "src/include/lwip/sys.h:486-489 at 77dcd25; kinds/pools/shims/lwip/sys_arch.c"
+   "quote": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
+   "where": "src/include/lwip/sys.h:486-488 at 77dcd25"
   }
  },
  "documented": {
-  "quote": "protected by SYS_ARCH_PROTECT, by disabling interrupts or a semaphore or mutex as the port does it; here our port: interrupts off",
-  "where": "src/include/lwip/sys.h:486-489 at 77dcd25; kinds/pools/shims/lwip/sys_arch.c"
+  "quote": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
+  "where": "src/include/lwip/sys.h:486-488 at 77dcd25"
  },
  "full_name": "lwIP memp (C)",
  "id": "lwip",
  "interrupts": {
-  "quote": "protected by SYS_ARCH_PROTECT, by disabling interrupts or a semaphore or mutex as the port does it; here our port: interrupts off",
-  "where": "src/include/lwip/sys.h:486-489 at 77dcd25; kinds/pools/shims/lwip/sys_arch.c"
+  "quote": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
+  "where": "src/include/lwip/sys.h:486-488 at 77dcd25"
  },
  "kind": "pools",
  "lang": "C",
@@ -47,9 +47,15 @@
  "lock": "SYS_ARCH_PROTECT: our port, interrupts off (shims/lwip/sys_arch.c)",
  "masks": {
   "quote": "SYS_ARCH_PROTECT: our port, interrupts off (shims/lwip/sys_arch.c)",
-  "where": "kinds/pools/README.md, The set"
+  "where": "kinds/pools/shims/lwip/sys_arch.c:7 (our port of sys_arch_protect)"
  },
  "name": "lwIP memp",
+ "notes": [
+  {
+   "text": "SYS_ARCH_PROTECT here is our port: interrupts off",
+   "where": "kinds/pools/shims/lwip/sys_arch.c"
+  }
+ ],
  "own": false,
  "pin": "STABLE-2_2_1_RELEASE, 77dcd25",
  "schema": "vl-use/1"
