@@ -149,7 +149,7 @@ one_run() {
     local params="-DMAIN_SEED=$ms -DISR_SEED=$is -DTIMER_PRESCALER=${pre}u -DCACHE_ON=${cache}u -DTRANSFERS=${transfers}u"
     case $mode in sweep*) params="-DMAIN_SEED=$ms -DISR_SEED=$is -DCACHE_ON=${cache}u -DSWEEP_REPS=${transfers}u" ;; esac
     out=$(STRESS_PARAMS="$params" \
-          CODE=$code BOARD=$FW_BOARD PROBE=$PROBE OPT=$opt LTO=$lto COMPILER=$comp bash run.sh "$mode" 2>&1) || rc=$?
+          CODE=$code BOARD=$FW_BOARD PROBE=$PROBE OPT=$opt LTO=$lto COMPILER=$comp bash "$RUNSH" "$mode" 2>&1) || rc=$?
     echo "$out" | grep -vE 'warning|note:|In file included|from |^ +[0-9]* *\||^ +\|' | tail -n 30
     rec=$(echo "$out" | sed -n 's/^record: //p')
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$start" "$mode" "$pre" "$cache" "$code" \
@@ -185,18 +185,43 @@ else
         ORDER+=("$((i % ${#FLAGS[@]})) $((i % ${#ROTATION[@]}))")
     done
 fi
+# GROUP_PASSES=1 (with ROTATION_SMP=1; 2026-12-02, the RP2350's library 41): both passes in one order, grouped by
+# code location over the two: every flash entry of the first (interrupt) pass and of the second (two-core) pass,
+# then every SRAM entry of both, so a campaign of two passes changes the bundle once, not three times. Each
+# entry carries its pass; the entries and their number are those of the two passes.
+if [ "${GROUP_PASSES:-0}" = 1 ]; then
+    [ "${ROTATION_SMP:-0}" = 1 ] || { echo "overnight.sh: GROUP_PASSES=1 needs ROTATION_SMP=1" >&2; exit 2; }
+    G=()
+    for c in $(for o in "${ORDER[@]}"; do read -r _ ei <<<"$o"; read -r _ _ _ ec _ <<<"${ROTATION[$ei]}"; eff_code "$ec"; done | awk '!seen[$0]++'); do
+        for p in 0 1; do
+            for o in "${ORDER[@]}"; do
+                read -r _ ei <<<"$o"; read -r _ _ _ ec _ <<<"${ROTATION[$ei]}"
+                [ "$(eff_code "$ec")" = "$c" ] && G+=("$o $p")
+            done
+        done
+    done
+    ORDER=("${G[@]}")
+fi
+# smp_pass N PASS: is run N in the two-core pass (ROTATION_SMP=1; PASS from GROUP_PASSES's order, else from N)
+smp_pass() { if [ -n "$2" ]; then [ "$2" = 1 ]; else [ $(( ($1 / ${#ORDER[@]}) % 2 )) = 1 ]; fi; }
+# XCORE=1 (library 41, pxq's two-core form on the RP2350): its runs are built by the two-core copy of run.sh
+# (run_xcore.sh) and summarized with its decode_xcore.py; the rest as without it (tools-v1.10.5: one campaign script)
+RUNSH=run.sh; [ "${XCORE:-0}" = 1 ] && RUNSH=run_xcore.sh
 # DRY_LIST=1: write the run order (run, flag set, mode, code) to OUTDIR/order.tsv and stop; no board, no build
 if [ "${DRY_LIST:-0}" = 1 ]; then
     for n in $(seq 0 $(( ${MAX_RUNS:-${#ORDER[@]}} - 1 ))); do
-        read -r fx ei <<<"${ORDER[$((n % ${#ORDER[@]}))]}"
+        read -r fx ei pp <<<"${ORDER[$((n % ${#ORDER[@]}))]}"
         read -r mode _ _ code _ <<<"${ROTATION[$ei]}"
+        if [ "${ROTATION_SMP:-0}" = 1 ] && smp_pass "$n" "${pp:-}"; then
+            case $mode in single) mode=smp ;; block) mode=smp-block ;; sweep) mode=sweep-smp ;; sweep-block) mode=sweep-smp-block ;; esac
+        fi
         printf '%s\t%s\t%s\t%s\n' "$n" "${FLAGS[$fx]}" "$mode" "$(eff_code "$code")" >> "$OUTDIR/order.tsv"
     done
     exit 0
 fi
 n=0; fails=0; stop=""
 while [ "$(date +%s)" -lt "$END" ] && [ $n -lt ${MAX_RUNS:-1000000} ]; do
-    read -r fx ei <<<"${ORDER[$((n % ${#ORDER[@]}))]}"
+    read -r fx ei pp <<<"${ORDER[$((n % ${#ORDER[@]}))]}"
     read -r mode pre cache code transfers <<<"${ROTATION[$ei]}"
     code=$(eff_code "$code")
     # NO_CACHE_OFF=1: run cache-off entries with the cache on (the RP2350
@@ -207,7 +232,7 @@ while [ "$(date +%s)" -lt "$END" ] && [ $n -lt ${MAX_RUNS:-1000000} ]; do
     # single, block, sweep and sweep-block with the other side on core 1
     # instead of the interrupt (run.sh modes smp, smp-block, sweep-smp,
     # sweep-smp-block); dma and sweep-dma stay as they are.
-    if [ "${ROTATION_SMP:-0}" = 1 ] && [ $(( (n / ${#ORDER[@]}) % 2 )) = 1 ]; then
+    if [ "${ROTATION_SMP:-0}" = 1 ] && smp_pass "$n" "${pp:-}"; then
         case $mode in single) mode=smp ;; block) mode=smp-block ;;
             sweep) mode=sweep-smp ;; sweep-block) mode=sweep-smp-block ;; esac
     fi
@@ -241,6 +266,10 @@ while [ "$(date +%s)" -lt "$END" ] && [ $n -lt ${MAX_RUNS:-1000000} ]; do
 done
 [ -z "$stop" ] || echo "CAMPAIGN STOPPED EARLY: $stop"
 echo "campaign done after $n runs: $(date -u)"
-python3 summarize.py "$OUTDIR" > "$OUTDIR/report.md" 2>&1
+if [ "${XCORE:-0}" = 1 ]; then   # summarize.py as it is, with decode_xcore.py as its "decode" (library 41's name and modes)
+    python3 -c 'import runpy, sys, decode_xcore; sys.modules["decode"] = decode_xcore; sys.argv = sys.argv[1:]; runpy.run_path("summarize.py", run_name="__main__")' summarize.py "$OUTDIR" > "$OUTDIR/report.md" 2>&1
+else
+    python3 summarize.py "$OUTDIR" > "$OUTDIR/report.md" 2>&1
+fi
 echo "report: $OUTDIR/report.md"
 [ -z "${CONFIGS:-}" ] || bash ../common/place_records.sh "$OUTDIR" "${RECORDS_TO:-../..}" $CONFIG_DIRS

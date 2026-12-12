@@ -50,7 +50,7 @@ def isr(tree, ids):
             die(f"{i}: {n!r} is not in the ISR test's table")
         s = decode.LIBS.index(n)
         if s == 41:
-            die(f"{i}: the two-core copy's configuration (slot 41) runs with overnight_xcore.sh")
+            die(f"{i}: the two-core copy's configuration (slot 41) runs with overnight.sh XCORE=1")
         slots.append(s); dirs.append(d)
         zc.add(bool(u.get("zero_copy"))); cores.add(tuple(sorted((u.get("cores") or {}).keys())))
     if len(zc) > 1:

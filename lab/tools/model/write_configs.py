@@ -304,6 +304,8 @@ def owner(rel):
     """the branch a shared file comes from (the release's archives: their ARCHIVE-OWNS)"""
     if rel.startswith("records/size/"):
         return "archive/size"
+    if rel.startswith("libs/") and "/configs/" in rel and "/records/" in rel:   # a campaign's records placed under
+        return "the configuration's library branch"                             # the configuration (tools-v1.10.5)
     if rel.startswith("records/campaign/2026-12-09/") or rel.startswith("records/campaign/mp-") or rel.startswith("records/bench-v2/"):
         return "the configuration's library branch"
     if rel.startswith("records/"):

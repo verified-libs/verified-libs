@@ -32,7 +32,7 @@ python3 -I -B "$W/parts/tools/lab/tools/model/join.py" "$W/tree" "${dirs[@]}" > 
 recs=$(cd "$W/parts/branch" && find libs -path '*/files/records/*' -name '*.json' | sed -E 's#^libs/[^/]+/(common|[^/]+/[^/]+)/files/##' | sort)
 n=$(wc -w <<<"$recs")
 echo "check $br: at $c ($d), $n records, put together in $((SECONDS - t0)) s" > "$W/summary.txt"
-grep 'duplicate, identical' "$W/join.log" | sed "s/^join:/check $br:/" >> "$W/summary.txt"
+grep 'duplicate, identical' "$W/join.log" | sed "s|^join:|check $br:|" >> "$W/summary.txt"
 cd "$W/tree" || exit 2
 declare -A script=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc/bench/crcverify.sh
   [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
