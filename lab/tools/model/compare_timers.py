@@ -54,7 +54,7 @@ for cl in D["claims"]:
     ad, pt = cl["adapter"], cl["point"]
     p = f"claims[{ad},{pt}]"
     u = uses.get(ad)
-    x = (u or {}).get("scenarios" if pt in ("S1", "S2") else "contract", {}).get(pt)
+    x = (u or {}).get("scenarios" if pt in ("S1", "S2") else "contract", {}).get({"stop's answer": "stop"}.get(pt, pt))
     if not x:
         missing.append(p); continue
     # since the quote rule (2026-12-12): the published words are the note where we added words of ours, else the

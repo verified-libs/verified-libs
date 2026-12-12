@@ -10,7 +10,7 @@ Configurations are named by their adapter; <id> = the adapter without "adapter_"
 row, else kinds/timers/configs.txt.
 
 use.json (vl-use/1) from the unit's use-read.tsv alone:
-  contract    {point: {quote, where, class, note}}: each point of the contract (C2, C2a, C3, stop's answer): the
+  contract    {point: {quote, where, class, note}}: each point of the contract (C2, C2a, C3, stop: the answer of a stop): the
               library's own words and where ("contract-<point>" row; none where it states nothing), the class that gives
               it ("-class" row), and our note ("-note" row: our reading, or where we looked); class always, quote or note
   scenarios   {S1|S2: {quote, where, class, note}}: the same for the two interrupt scenarios (S1: the timer interrupt runs the
@@ -42,7 +42,7 @@ FW = {"nrf5340": "nrf5340dk", "rp2350": "pico2", "samd20": "sam-d20-xpro", "stm3
       "stm32g474": "nucleo-g474re", "stm32h723": "nucleo-h723zg"}
 LANG = {"c": "C", "cpp": "C++", "rust": "Rust"}
 NS = (1, 10, 100)
-POINTS = ("C2", "C2a", "C3", "stop's answer")
+POINTS = ("C2", "C2a", "C3", "stop")   # "stop": the answer of a stop (pending or not); its readable name is page text
 CLS = {"within its documentation": "within", "outside its documentation": "outside", "not applicable": "na"}
 
 
