@@ -58,6 +58,8 @@ board it names, not a general ranking.
 
 nRF5340 DK, application core (Cortex-M33) at 64 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.
 
+The longest wait of an interrupt and the instructions reached are over all trials of the series' run on this board, the trials of a scenario not shown for that library included.
+
 | Configuration | Tools | S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |
 |---|---|---|---|---:|---:|
 | Contiki-NG ctimer (C) | tools v1.2 | not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts") | not applicable (“It is not safe to manipulate callback timers within an interrupt context”) | not applicable | not applicable |
@@ -83,6 +85,8 @@ Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33) at 150 MHz; the sweep at 1 p
 
 On this board the sweep is at 1 pending alarm only: with the cache off its code runs from the QSPI flash, and the full sweep would take days ([method](method-timers.md)).
 
+The longest wait of an interrupt and the instructions reached are over all trials of the series' run on this board, the trials of a scenario not shown for that library included.
+
 | Configuration | Tools | S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |
 |---|---|---|---|---:|---:|
 | Contiki-NG ctimer (C) | tools v1.2 | not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts") | not applicable (“It is not safe to manipulate callback timers within an interrupt context”) | not applicable | not applicable |
@@ -105,6 +109,8 @@ On this board the sweep is at 1 pending alarm only: with the cache off its code 
 <summary><strong>NUCLEO-G474RE</strong>: the interrupt sweep</summary>
 
 NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.
+
+The longest wait of an interrupt and the instructions reached are over all trials of the series' run on this board, the trials of a scenario not shown for that library included.
 
 | Configuration | Tools | S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |
 |---|---|---|---|---:|---:|
@@ -129,6 +135,8 @@ NUCLEO-G474RE (STM32G474RET6, Cortex-M4F) at 170 MHz; the sweep at 1, 10 and 100
 
 NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.
 
+The longest wait of an interrupt and the instructions reached are over all trials of the series' run on this board, the trials of a scenario not shown for that library included.
+
 | Configuration | Tools | S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |
 |---|---|---|---|---:|---:|
 | Contiki-NG ctimer (C) | tools v1.2 | not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts") | not applicable (“It is not safe to manipulate callback timers within an interrupt context”) | not applicable | not applicable |
@@ -152,6 +160,8 @@ NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7) at 520 MHz; the sweep at 1, 10 and 100 
 
 NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.
 
+The longest wait of an interrupt and the instructions reached are over all trials of the series' run on this board, the trials of a scenario not shown for that library included.
+
 | Configuration | Tools | S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |
 |---|---|---|---|---:|---:|
 | Contiki-NG ctimer (C) | tools v1.2 | not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts") | not applicable (“It is not safe to manipulate callback timers within an interrupt context”) | not applicable | not applicable |
@@ -174,6 +184,8 @@ NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+) at 64 MHz; the sweep at 1, 10 and 100 
 <summary><strong>SAM D20 Xplained Pro</strong>: the interrupt sweep</summary>
 
 SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+) at 48 MHz; the sweep at 1, 10 and 100 pending alarms, the cache off and on; bundle 400.
+
+The longest wait of an interrupt and the instructions reached are over all trials of the series' run on this board, the trials of a scenario not shown for that library included.
 
 | Configuration | Tools | S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |
 |---|---|---|---|---:|---:|

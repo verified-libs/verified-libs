@@ -302,6 +302,9 @@
   var S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"];
   var HEAD = ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
               "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"].concat(S_HEAD, [""]);
+  // the titles of the sweep's two record-level columns: over the whole run, a scenario not shown included
+  var RUN = ": over all trials of the series' run on that board, the trials of a scenario not shown included";
+  var TITLE = { "Longest wait of an interrupt, cache off / on (cycles)": RUN, "Instructions reached by an interrupt": RUN };
   // the sweep's verdicts in short (the data's short form: the verdict and the few words it needs), for the
   // one-context views; never part of a score
   function shortCells(tr, board, adapter) {
@@ -347,7 +350,11 @@
     var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr"), n = 0, note = "", more = "", shown = [];
     htr.appendChild(el("th", s.board === ALL ? "Board" : "Configuration"));
     if (scored(s)) htr.appendChild(el("th", "Score (your weights)"));
-    (groups ? groupHead(s) : cost ? costHead(s) : HEAD).forEach(function (h) { htr.appendChild(el("th", h)); });
+    (groups ? groupHead(s) : cost ? costHead(s) : HEAD).forEach(function (h) {
+      var th = el("th", h);
+      if (!cost && TITLE[h]) th.title = h + TITLE[h];
+      htr.appendChild(th);
+    });
     thead.appendChild(htr);
     if (s.board === ALL) {
       var c = D.configs.filter(function (x) { return x.adapter === s.config; })[0];

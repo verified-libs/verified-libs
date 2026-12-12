@@ -31,8 +31,12 @@ RANGE_NOTE = ("Cycles per call: the range of the means over the eight placements
               "only where their ranges do not overlap.")
 S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"]
 GROUP_HEAD = ["Start (cycles)", "Stop (cycles)", "Expiry and poll (cycles)"]   # N and the cache are in the note
+# the sweep's two record-level columns carry a title (compare-timers.js TITLE): over the whole run, a scenario not
+# shown included; the page's column name in full is that title
+RUN = ": over all trials of the series' run on that board, the trials of a scenario not shown included"
 HEAD = (["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
-         "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"] + S_HEAD + [""])
+         "Longest wait of an interrupt, cache off / on (cycles)" + RUN, "Instructions reached by an interrupt" + RUN]
+        + S_HEAD + [""])
 LANGS = ["C", "Rust"]
 CLASSES = {"within": "within its documentation", "ours": "ours and our controls"}
 POINT = {"stop": "stop's answer"}
