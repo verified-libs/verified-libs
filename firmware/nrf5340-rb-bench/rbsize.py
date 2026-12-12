@@ -7,7 +7,7 @@ Usage: python3 -I rbsize.py --out DIR --prov FILE [--only ADAPTER[,ADAPTER...]] 
 How, as the size records of 2026-11-30 were made (archive/size, firmware/nrf5340-rb-bench/size.sh), on the image of
 version 2 (main.c BENCH_ONE): for each configuration of configs.txt (or --only) the benchmark's main is linked with
 that one configuration beside the baseline, on the board's flash linker script (no slot, no placement gap), and so is
-the same main with an empty entry (size_none.c, adapter_none) and the same tail (the Rust archive for a Rust
+the same main with an empty entry (rbsize_none.c, adapter_none) and the same tail (the Rust archive for a Rust
 configuration, Nordic's for Nordic's). The objects are built with SIZE=1 (no 32-byte alignment of the adapters'
 functions, so no padding is counted). --gc-sections keeps what the configuration needs: the library's code, our
 adapter, the buffer and whatever it pulls in.
@@ -76,7 +76,7 @@ def main(argv):
     w = "build/rbsize"
     os.makedirs(w, exist_ok=True)
     os.makedirs(out, exist_ok=True)
-    sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + ["-c", "size_none.c", "-o", f"{w}/none.o"])
+    sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + ["-c", "rbsize_none.c", "-o", f"{w}/none.o"])
 
     def link(sym, kind):
         sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + [f"-DBENCH_ONE={sym}", "-c", "main.c", "-o", f"{w}/main_{sym}.o"])
