@@ -23,7 +23,8 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
              reads itself replaces the base's (the reviewer's ruling, 2026-12-10)
   results/<test>-<board|host>-<mode|none>-<cores>c-<date>.json   one per measured result inside the declared use:
              speed    records/bench-v2/<board>/ (the page's numbers: placement 0, first pass; range over all)
-             size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library)
+             size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library),
+                      records/rb-size/<board>/<adapter>.json (tools-v1.17: one per configuration and board)
              isr      the ISR stress test's campaign summaries (records/campaign/<board>.json, 2026-12-02/,
                       2026-12-03-two-core/, 2026-12-09/<unit>/): one core = every mode but smp*, two cores = smp*
              two-irq  records/campaign/mp-*/<unit>/<board>.json (oc-*: two cores)
@@ -363,7 +364,7 @@ def ledger_tools(tree):
     return out
 
 
-def campaign_results(tree, known):
+def campaign_results(tree, known, LT=None):
     """the records a campaign placed under a configuration (configs/<id>/records/<campaign>/: overnight-* the ISR test,
     mp-campaign-* the two-interrupt test; tools-v1.6, ../../firmware/common/place_records.sh): per board, mode and cores
     the configuration's counts over the valid runs, by the tests' own rules (their summarize.py)"""
@@ -380,6 +381,13 @@ def campaign_results(tree, known):
         m = re.search(r"(\d{4})(\d\d)(\d\d)T", camp)
         date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
         tools = open(os.path.join(d, "tools.txt")).read().strip() if os.path.isfile(os.path.join(d, "tools.txt")) else None
+        # tools-v1.17: the tools of the records' ledger lines when they have them (as a bench result's), else the
+        # campaign's own tools.txt (what the measuring tree said it ran with)
+        led = {(LT or {}).get(os.path.relpath(f, tree)) for f in glob.glob(os.path.join(d, "*.json"))} - {None}
+        if len(led) > 1:
+            sys.exit(f"write_configs: {os.path.relpath(d, tree)}: its records' ledger lines name several tools: {sorted(led)}")
+        if led:
+            tools = led.pop()
         import csv
         acc = collections.defaultdict(lambda: collections.Counter())
         modes = collections.defaultdict(collections.Counter)
@@ -442,8 +450,8 @@ def campaign_results(tree, known):
 
 
 def results(tree, known, contract_runs, genmc_log):
-    R = campaign_results(tree, known)   # (config, test, board, mode, cores, date, dict)
     LT = ledger_tools(tree)
+    R = campaign_results(tree, known, LT)   # (config, test, board, mode, cores, date, dict)
     for f in sorted(glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))):
         rec = json.load(open(f))
         sp = speed_v2(rec)
@@ -464,6 +472,19 @@ def results(tree, known, contract_runs, genmc_log):
                 R.append((c, "size", b, None, 1, f"{t[:4]}-{t[4:6]}-{t[6:8]}" if t[4] != "-" else t[:10],
                           {"values": {"flash": x["flash"], "ram": x["ram"], "heap": bool(x.get("heap"))},
                            "source": [os.path.relpath(fs[-1], tree)], "records_in_release": True, "tools": "archive/size"}))
+    # tools-v1.17 (next-tools item 24): the size step's records, records/rb-size/<board>/<adapter>.json, one per
+    # configuration and board; the result names the tools the configuration is tested on (built_as); a configuration
+    # that is not on the core (available: false) gets none
+    for f in sorted(glob.glob(os.path.join(tree, "records/rb-size/*/*.json"))):
+        d = json.load(open(f))
+        c = canon(d["name"], known)
+        b = FW.get(f.split(os.sep)[-2])
+        if c and b and d["values"].get("available"):
+            v = d["values"]
+            R.append((c, "size", b, None, 1, d["time"][:10],
+                      {"values": {"flash": v["flash"], "ram": v["ram"], "heap": bool(v.get("heap"))},
+                       "source": [os.path.relpath(f, tree)], "records_in_release": True, "tools": d["built_as"],
+                       "measured_by": d["measured_by"]}))
     sums = ([(f, "2026-11-22") for f in glob.glob(os.path.join(tree, "records/campaign/*.json"))] +
             [(f, "2026-12-02") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-02/*.json"))] +
             [(f, "2026-12-03") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-03-two-core/*.json"))] +
