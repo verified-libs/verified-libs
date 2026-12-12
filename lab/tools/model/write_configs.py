@@ -24,7 +24,8 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
   results/<test>-<board|host>-<mode|none>-<cores>c-<date>.json   one per measured result inside the declared use:
              speed    records/bench-v2/<board>/ (the page's numbers: placement 0, first pass; range over all)
              size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library),
-                      records/rb-size/<board>/<adapter>.json (tools-v1.17: one per configuration and board)
+                      records/rb-size/<board>/<adapter>.json (tools-v1.17: one per configuration and board), or
+                      libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json (tools-v1.17.1)
              isr      the ISR stress test's campaign summaries (records/campaign/<board>.json, 2026-12-02/,
                       2026-12-03-two-core/, 2026-12-09/<unit>/): one core = every mode but smp*, two cores = smp*
              two-irq  records/campaign/mp-*/<unit>/<board>.json (oc-*: two cores)
@@ -475,10 +476,14 @@ def results(tree, known, contract_runs, genmc_log):
     # tools-v1.17 (next-tools item 24): the size step's records, records/rb-size/<board>/<adapter>.json, one per
     # configuration and board; the result names the tools the configuration is tested on (built_as); a configuration
     # that is not on the core (available: false) gets none
-    for f in sorted(glob.glob(os.path.join(tree, "records/rb-size/*/*.json"))):
+    # tools-v1.17.1: or placed under its configuration, libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json
+    # (so that a library's size commit changes its configuration directories only, as a campaign's records do)
+    for f in sorted(glob.glob(os.path.join(tree, "records/rb-size/*/*.json")) +
+                    glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/rb-size/*.json"))):
         d = json.load(open(f))
         c = canon(d["name"], known)
-        b = FW.get(f.split(os.sep)[-2])
+        placed = "/configs/" in os.path.relpath(f, tree)
+        b = FW.get(os.path.basename(f)[:-5] if placed else f.split(os.sep)[-2])
         if c and b and d["values"].get("available"):
             v = d["values"]
             R.append((c, "size", b, None, 1, d["time"][:10],

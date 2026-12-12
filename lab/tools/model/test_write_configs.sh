@@ -67,6 +67,17 @@ else
     echo "FAIL the size step's record: no or wrong size result ($f; $g)"; fails=$((fails + 1))
 fi
 rm -r "$m/records"
+# (2d) tools-v1.17.1: the same size record placed under its configuration (configs/<id>/records/rb-size/<board>.json)
+mkdir -p "$u/configs/lwrb/records/rb-size"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-29T00:00:00Z", "built_as": "tools-v9.7", "measured_by": "tools-v9.9", "values": {"flash": 310, "ram": 210, "heap": true, "available": true}}\n' > "$u/configs/lwrb/records/rb-size/stm32h723.json"
+python3 -I "$H/write_configs.py" "$m" "$T/o4" > /dev/null || { echo "FAIL write_configs with a placed size record"; exit 1; }
+f=$(find "$T/o4" -path '*/configs/lwrb/results/size-nucleo-h723zg-none-1c-2099-12-29.json')
+if [ -n "$f" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if (d["values"], d["tools"], d["source"]) == ({"flash": 310, "ram": 210, "heap": True}, "tools-v9.7", ["libs/x/rb/x/configs/lwrb/records/rb-size/stm32h723.json"]) else 1)' "$f"; then
+    echo "ok   a size record placed under its configuration: the size result on its board, its source that path"
+else
+    echo "FAIL the placed size record: no or wrong size result ($f)"; fails=$((fails + 1))
+fi
+rm -r "$u/configs/lwrb/records/rb-size"
 # (3) a made-up unit: one measured configuration with page entries, one declared from use-read.tsv alone
 d=$T/d; u=$d/libs/y/rb/y; mkdir -p "$u/page" "$d/firmware" && ln -s "$R/firmware/nrf5340-rb-stress" "$d/firmware/nrf5340-rb-stress"
 printf '# unit\tkind\trepository\tconfigurations\tcomparison\nrb/y\tring buffers\t-\tq (C++);q, two cores (C++)\tshown\n' > "$u/unit.tsv"
