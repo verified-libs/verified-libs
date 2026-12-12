@@ -4,3 +4,6 @@ diffstorm cb (C)	concurrent_contexts	One thread/ISR can safely call insert funct
 diffstorm cb, CB_USE_MEMORY_BARRIERS 0 (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
 diffstorm cb, C99 build (C)	base	diffstorm cb (C)	-
 diffstorm cb, C99 build (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+# 2026-12-12: cores-1 and cores-2 read at the pin (the reviewer's ruling of 2026-12-12: a documented statement that the queue may be used from two threads, not limited to one core, is the ground for cores-2, with that sentence as its quote; cores-1 is the concurrent-use statement, so cores 1 is unchanged)
+diffstorm cb (C)	cores-1	One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions	README.md:205-207
+diffstorm cb (C)	cores-2	Memory barriers are CRITICAL for correct lock-free behavior in concurrent environments. They enforce memory ordering and visibility between cores/threads.	src/cb_memorybarrier_detect.h:13-14
