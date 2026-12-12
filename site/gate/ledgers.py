@@ -3,10 +3,11 @@
 names for it. One ledger per unit (LAYOUT.md: libs/<lib>/<kind>/<unit>/ledger.tsv, copied by the release to
 records/ledger/libs/<lib>/<kind>/<unit>.tsv). A ledger is append-only, one line per record per passed check, so a
 library rolled to newer tools keeps its older lines (the reviewer, 2026-12-09):
-  1. every record a unit's ledger names has its LAST line MATCH at the tools tag RELEASE gives for its library;
-  2. every earlier line is MATCH too, at a tools tag that exists (one the tree's lab/tools/model/proofs/ names);
-  3. every unit has at least one line.
-For a library never rolled this decides what the step decided before (every line MATCH at RELEASE's tag).
+  1. every line is MATCH, at a tools tag that exists (one the tree's lab/tools/model/proofs/ names);
+  2. every unit has at least one line.
+A record stays valid at the tools version it names (the owner's rule of 2026-12-12): its last line may be at an older
+tag than the one RELEASE gives its library, which is the newest tools the library rolled to.
+For a library never rolled this decides what the step decided before (every line MATCH, at a known tag).
 Columns: record, image checksum, measured with, rebuilds identical at, tools tag, result, ELF, wall s, date.
 Usage: site/gate/ledgers.py TREE   exit 1 on a fault"""
 import glob, os, re, sys
@@ -22,7 +23,7 @@ def known_tags(tree):
 def main(tree):
     tags, bad, n = known_tags(tree), 0, 0
     libs = [l.split() for l in open(os.path.join(tree, "RELEASE")) if l.startswith("lib ")]
-    for _, lib, _, tag in libs:
+    for _, lib, _, _ in libs:
         units = sorted(os.path.relpath(os.path.dirname(u), os.path.join(tree, "libs", lib))
                        for u in glob.glob(os.path.join(tree, "libs", lib, "*", "*", "unit.tsv")))
         if not units:
@@ -50,10 +51,6 @@ def main(tree):
                 bad += 1
             if wrong:
                 print(f"{lib}: {wrong} ledger lines of {u} not MATCH at a known tools tag")
-                bad += 1
-            old = sorted(r for r, t in last.items() if t != tag)
-            if old:
-                print(f"{lib}: {len(old)} records of {u} whose last line is not at {tag} (e.g. {old[0]})")
                 bad += 1
             n += 1
     print(f"{n} unit ledgers")

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The cases of site/gate/ledgers.py (the release gate's ledgers step; the reviewer, 2026-12-09): a rolled ledger
-passes; a record whose last line is at an older tag fails; a DIFFERS line anywhere fails; a line at an unknown tag
+passes; a record whose last line is at an older tag passes (it stays valid at that tag; the owner's rule of
+2026-12-12); a DIFFERS line anywhere fails; a line at an unknown tag
 fails; a unit without a line or without a ledger fails. Usage: site/gate/test_ledgers.py   exit 1 on a wrong case"""
 import os, subprocess, sys, tempfile
 
@@ -39,7 +40,7 @@ def case(label, want, ledger, release_tag="tools-v1.4.1", unit=True):
 case("never rolled: every line MATCH at RELEASE's tag", 0, [line("a", "tools-v1.4.1"), line("b", "tools-v1.4.1")])
 case("rolled: older lines MATCH at an older tag, the last at RELEASE's", 0,
      [line("a", "tools-v1.2"), line("b", "tools-v1.2"), line("a", "tools-v1.4.1"), line("b", "tools-v1.4.1")])
-case("a record whose last line is at an older tag", 1,
+case("a record whose last line is at an older tag: it stays valid at that tag (the owner's rule, 2026-12-12)", 0,
      [line("a", "tools-v1.2"), line("b", "tools-v1.2"), line("a", "tools-v1.4.1")])
 case("a DIFFERS line in the history", 1,
      [line("a", "tools-v1.2", "DIFFERS"), line("a", "tools-v1.4.1")])
