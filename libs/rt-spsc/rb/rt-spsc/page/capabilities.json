@@ -1,0 +1,51 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000230",
+   "rt-spsc (C++)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:3-4"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:219"
+    },
+    "overwrite": {
+     "value": "no",
+     "where": "README.md:155; include/rtq/spsc_queue.hpp:56",
+     "text": "“refusing to overwrite when full”"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "include/rtq/spsc_queue.hpp:56, :77",
+     "text": "“never blocks”"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/rtq/spsc_queue.hpp:47-49",
+     "text": "trivially copyable T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "README.md:180-196",
+     "config": "rtq::MessagePool with a queue of pointers (another class: a frame filled in place)"
+    },
+    "library": "rt-spsc",
+    "also_offers": [
+     {
+      "what": "element types beyond bytes (trivially copyable)",
+      "kind": "element types",
+      "where": "include/rtq/spsc_queue.hpp:47-49",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}

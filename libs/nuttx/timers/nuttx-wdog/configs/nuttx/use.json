@@ -1,0 +1,100 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "will be called from the interrupt level",
+  "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+ },
+ "config": "adapter_nuttx",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "wd_start: called \"after the specified number of ticks has elapsed\"",
+    "where": "include/nuttx/wdog.h:151-153 at 2b5c0de"
+   },
+   "quote": "after the specified number of ticks has elapsed",
+   "where": "include/nuttx/wdog.h:151-153 at 2b5c0de"
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "no bound on how late stated",
+    "where": "include/nuttx/wdog.h at 2b5c0de (no statement)"
+   }
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated in the interface (wd_insert, internal: \"sorted in increasing order of expiration absolute time\")",
+    "where": "include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172"
+   },
+   "quote": "sorted in increasing order of expiration absolute time",
+   "where": "include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172"
+  },
+  "stop": {
+   "class": "observed",
+   "note": {
+    "text": "wd_cancel: \"Zero (OK) is returned on success\"; not what it returns for an idle watchdog",
+    "where": "sched/wdog/wd_cancel.c:56 at 2b5c0de"
+   },
+   "quote": "Zero (OK) is returned on success",
+   "where": "sched/wdog/wd_cancel.c:56 at 2b5c0de"
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "will be called from the interrupt level",
+   "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+  }
+ },
+ "full_name": "NuttX watchdog timers (C)",
+ "id": "nuttx",
+ "interrupts": {
+  "quote": "will be called from the interrupt level",
+  "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+ },
+ "kind": "timers",
+ "lang": "C",
+ "masks": {
+  "quote": "takes interrupts off as built (its port, driver or library)",
+  "where": "sched/wdog/wd_start.c:115 (enter_critical_section); our port kinds/timers/adapter_nuttx.c:34"
+ },
+ "name": "NuttX watchdog timers",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "within its documentation",
+   "note": {
+    "text": "the function \"will be called from the interrupt level\"",
+    "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+   },
+   "quote": "will be called from the interrupt level",
+   "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+  },
+  "S2": {
+   "class": "within its documentation",
+   "quote": "Watchdog timers may be started from the interrupt level ... may be canceled from the interrupt level",
+   "where": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 2b5c0de"
+  }
+ },
+ "schema": "vl-use/1"
+}

@@ -1,0 +1,10 @@
+# the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
+heapless spsc::Queue (Rust)	concurrent_contexts	can be moved into different execution contexts, e.g. threads, interrupt handlers	src/spsc.rs:26-27
+# 2026-12-12: cores-1 and cores-2 read at the pin (the reviewer's ruling of 2026-12-12: a documented statement that the queue may be used from two threads, not limited to one core, is the ground for cores-2, with that sentence as its quote; cores-1 is the concurrent-use statement, so cores 1 is unchanged)
+heapless spsc::Queue (Rust)	cores-1	can be moved into different execution contexts, e.g. threads, interrupt handlers	src/spsc.rs:26-27
+heapless spsc::Queue (Rust)	cores-2	can be moved into different execution contexts, e.g. threads, interrupt handlers	src/spsc.rs:26-27
+# 2026-12-12: rows for a configuration whose use file was written by hand (next-tools item 14; the reviewer's go of 2026-12-12): the quoted words and places as the hand file had them, read again at the pin; write_configs writes its use file from now on
+heapless mpmc::Queue (Rust)	concurrent_contexts	lets *all* contexts (interrupts/threads/main) safely enqueue and dequeue items	src/mpmc.rs:38-39
+heapless mpmc::Queue (Rust)	modes-MPSC	A fixed capacity multiple-producer, multiple-consumer (MPMC) lock-free queue.	src/mpmc.rs:1
+heapless mpmc::Queue (Rust)	modes-SPMC	A fixed capacity multiple-producer, multiple-consumer (MPMC) lock-free queue.	src/mpmc.rs:1
+heapless mpmc::Queue (Rust)	modes-MPMC	A fixed capacity multiple-producer, multiple-consumer (MPMC) lock-free queue.	src/mpmc.rs:1

@@ -1,0 +1,47 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": null,
+ "config": "adapter_memorypool",
+ "cores": {},
+ "documented": {
+  "quote": "The memory pool is not thread safe",
+  "where": "src/Fixed.h:16 at 5073178 (#warning)"
+ },
+ "full_name": "MemoryPool Fixed (C++)",
+ "id": "memorypool",
+ "interrupts": null,
+ "kind": "pools",
+ "lang": "C++",
+ "library": "bertmelis/MemoryPool",
+ "licence": "MIT",
+ "lock": "none on the boards; std::mutex on the host",
+ "name": "MemoryPool Fixed",
+ "notes": [
+  {
+   "text": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), \"MemoryPool: why the head, not the release\").",
+   "where": "kinds/pools/README.md"
+  }
+ ],
+ "own": false,
+ "pin": "main 5073178 (unreleased; after v0.1.0)",
+ "schema": "vl-use/1"
+}

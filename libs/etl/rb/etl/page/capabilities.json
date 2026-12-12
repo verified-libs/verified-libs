@@ -1,0 +1,412 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000050",
+   "ETL queue_spsc_isr (C++)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_spsc_atomic.h:206-209"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_spsc_atomic.h:184",
+     "text": "template parameter T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    },
+    "library": "ETL",
+    "also_offers": [
+     {
+      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+      "kind": "other class",
+      "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+      "tested": "none"
+     },
+     {
+      "what": "circular_buffer (overwrite)",
+      "kind": "overwrite",
+      "where": "include/etl/circular_buffer.h:1198",
+      "tested": "none"
+     },
+     {
+      "what": "memory models SMALL to HUGE (the counter type)",
+      "kind": "cost option",
+      "where": "include/etl/memory_model.h:43-74",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "include/etl/queue_spsc_atomic.h:534",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000060",
+   "ETL queue_spsc_locked (C++)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_spsc_atomic.h:206-209"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_spsc_atomic.h:184",
+     "text": "template parameter T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    },
+    "library": "ETL",
+    "also_offers": [
+     {
+      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+      "kind": "other class",
+      "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+      "tested": "none"
+     },
+     {
+      "what": "circular_buffer (overwrite)",
+      "kind": "overwrite",
+      "where": "include/etl/circular_buffer.h:1198",
+      "tested": "none"
+     },
+     {
+      "what": "memory models SMALL to HUGE (the counter type)",
+      "kind": "cost option",
+      "where": "include/etl/memory_model.h:43-74",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "include/etl/queue_spsc_atomic.h:534",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000070",
+   "ETL queue_lockable + PRIMASK lock (C++)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_lockable.h:270; include/etl/queue_mpmc_mutex.h:743",
+     "row": "ETL queue_mpmc_mutex (C++)",
+     "text": "“This queue supports concurrent access by one producer and one consumer.”"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_lockable.h:299-310"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_lockable.h:876",
+     "text": "template parameter T",
+     "tested": "none"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    },
+    "library": "ETL",
+    "also_offers": [
+     {
+      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+      "kind": "other class",
+      "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+      "tested": "none"
+     },
+     {
+      "what": "circular_buffer (overwrite)",
+      "kind": "overwrite",
+      "where": "include/etl/circular_buffer.h:1198",
+      "tested": "none"
+     },
+     {
+      "what": "memory models SMALL to HUGE (the counter type)",
+      "kind": "cost option",
+      "where": "include/etl/memory_model.h:43-74; include/etl/queue_lockable.h:876",
+      "tested": "none"
+     },
+     {
+      "what": "the user's lock: lock() and unlock() to override, “a mutex, ISR control or something else”",
+      "kind": "another configuration",
+      "where": "include/etl/queue_lockable.h:221-224; docs/containers/queues & stacks/queue-lockable.md:8; docs/tutorials/locked-queues.md:70-100",
+      "tested": "none"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "include/etl/queue_lockable.h:876",
+      "tested": "none"
+     }
+    ]
+   }
+  ],
+  [
+   "000080",
+   "ETL queue_mpmc_mutex (C++)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "this configuration",
+     "where": "docs/containers/queues & stacks/queue-mpmc-mutex.md:9",
+     "text": "“A fixed capacity multi-producer, multi-consumer queue for multi-threaded systems that uses etl::mutex to control access.”",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_mpmc_mutex.h:184-195"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "text": "template parameter T",
+     "tested": "none"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    },
+    "library": "ETL",
+    "also_offers": [
+     {
+      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+      "kind": "other class",
+      "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+      "tested": "none"
+     },
+     {
+      "what": "circular_buffer (overwrite)",
+      "kind": "overwrite",
+      "where": "include/etl/circular_buffer.h:1198",
+      "tested": "none"
+     },
+     {
+      "what": "memory models SMALL to HUGE (the counter type)",
+      "kind": "cost option",
+      "where": "include/etl/memory_model.h:43-74; include/etl/queue_mpmc_mutex.h:743",
+      "tested": "none"
+     },
+     {
+      "what": "the lock of an RTOS named to ETL (ETL_TARGET_OS_CMSIS_OS2, FREERTOS, THREADX) in place of its spin lock on GCC's __sync functions",
+      "kind": "another configuration",
+      "where": "include/etl/mutex.h:34-51",
+      "tested": "none"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "include/etl/queue_mpmc_mutex.h:743",
+      "tested": "none"
+     }
+    ]
+   }
+  ],
+  [
+   "000090",
+   "ETL etl::queue, single-context (C++)",
+   {
+    "two_cores": {
+     "value": "another configuration",
+     "config": "queue_spsc_atomic",
+     "where": "include/etl/queue_spsc_atomic.h:59-70",
+     "row": "ETL queue_spsc_atomic (C++)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_spsc_atomic.h:206-209"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_spsc_atomic.h:184",
+     "text": "template parameter T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    },
+    "library": "ETL",
+    "also_offers": [
+     {
+      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+      "kind": "other class",
+      "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+      "tested": "none"
+     },
+     {
+      "what": "circular_buffer (overwrite)",
+      "kind": "overwrite",
+      "where": "include/etl/circular_buffer.h:1198",
+      "tested": "none"
+     },
+     {
+      "what": "memory models SMALL to HUGE (the counter type)",
+      "kind": "cost option",
+      "where": "include/etl/memory_model.h:43-74",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "include/etl/queue_spsc_atomic.h:534",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000100",
+   "ETL queue_spsc_atomic (C++)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "include/etl/queue_spsc_atomic.h:59-70"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "queue_mpmc_mutex",
+     "where": "include/etl/queue_mpmc_mutex.h:743",
+     "tested": "GenMC (2 producers + 1 consumer, 1 producer + 2 consumers)",
+     "row": "ETL queue_mpmc_mutex (C++)"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "include/etl/circular_buffer.h:951-953, :1194",
+     "config": "etl::circular_buffer (another class)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "include/etl/queue_spsc_atomic.h:206-209"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "include/etl/queue_spsc_atomic.h:184",
+     "text": "template parameter T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "include/etl/bip_buffer_spsc_atomic.h:33, :203, :294, :391",
+     "config": "etl::bip_buffer_spsc_atomic (another class: contiguous reservations)"
+    },
+    "library": "ETL",
+    "also_offers": [
+     {
+      "what": "bip_buffer_spsc_atomic (contiguous reservations)",
+      "kind": "other class",
+      "where": "include/etl/bip_buffer_spsc_atomic.h:494",
+      "tested": "none"
+     },
+     {
+      "what": "circular_buffer (overwrite)",
+      "kind": "overwrite",
+      "where": "include/etl/circular_buffer.h:1198",
+      "tested": "none"
+     },
+     {
+      "what": "memory models SMALL to HUGE (the counter type)",
+      "kind": "cost option",
+      "where": "include/etl/memory_model.h:43-74",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "include/etl/queue_spsc_atomic.h:534",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}
