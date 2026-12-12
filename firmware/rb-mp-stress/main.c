@@ -335,7 +335,9 @@ __attribute__((section(".results")))
 volatile struct results results;
 #include "../common/select.h"
 VL_SELECT_DEFINE
-#if defined(WITH_XLOCK)
+#if defined(WITH_EMBCH)
+#define MP_NIDX 19u                      /* EMBCH=1: index 18 (and those below it that are built; tools-v1.10.7) */
+#elif defined(WITH_XLOCK)
 #define MP_NIDX 18u                      /* XLOCK=1: indices 0-7 and 12-17 (and 9-11 with OWN=1) */
 #elif defined(WITH_OWN)
 #define MP_NIDX 12u                      /* OWN=1: indices 0-7 and 9-11 (8 is extra/'s, not built) */
