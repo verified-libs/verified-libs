@@ -75,9 +75,10 @@ of the configuration's code an interrupt came at.</p>
     three classes:<ul>
 <li><em>within its documentation:</em> passed, or a finding;</li>
 <li><em>outside its documentation:</em> the library documents no use from
-    interrupts, or only with a lock it is not built with. It is run all
-    the same and only what was observed is reported; it is never called
-    failing;</li>
+    interrupts, or only with a lock it is not built with. It was run all
+    the same and is never called failing. Its results are not shown: a
+    library is tested only in the use its documentation covers, and its
+    cell says "not applicable" (<a href="#log-2026-12-12-not-applicable">change log</a>);</li>
 <li><em>ours:</em> our reference with interrupts off.</li>
 </ul>
 </li>
@@ -338,6 +339,18 @@ What the tables show, row by row, is on the
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12, Each library only in the use its documentation covers.</strong><ul>
+<li>The concurrency series' results of the five libraries that document
+    no use from interrupts (ETL, RIOT memarray, Contiki-NG memb,
+    C_Allocator without its lock, MemoryPool) are no longer shown. Their
+    cells say "not applicable", and what each library documents is under
+    its name. Their records stay in the tree.</li>
+<li>Each configuration's documented use and its results are now read
+    from its own files on its library's branch, by the same rule as the
+    ring buffers'.</li>
+<li>No number changes.</li>
+</ul>
+</li>
 <li><span id="log-2026-11-28-cal-lock"></span><strong>2026-11-28, C_Allocator with its interrupt-masking lock.</strong><ul>
 <li>A second C_Allocator row in the concurrency series, built with its
     documented <code>ALLOC_LOCK_CMSIS_RTOS2</code> option (PRIMASK masking, no kernel
