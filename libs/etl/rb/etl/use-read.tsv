@@ -53,3 +53,6 @@ ETL queue_mpmc_mutex, ThreadX mutex (C++)	base	ETL queue_mpmc_mutex (C++)	-
 ETL queue_mpmc_mutex, ThreadX mutex (C++)	interrupts-not	tx_mutex_get(&mutex_handle, TX_WAIT_FOREVER);	include/etl/mutex/mutex_threadx.h:58 (its lock blocks)
 ETL queue_mpmc_mutex, ThreadX mutex (C++)	mutex	ThreadX (ETL_TARGET_OS_THREADX)	include/etl/mutex.h:34-42
 ETL queue_mpmc_mutex, ThreadX mutex (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+# 2026-12-12: cores-1 and cores-2 read at the pin (the reviewer's ruling of 2026-12-12: a documented statement that the queue may be used from two threads, not limited to one core, is the ground for cores-2, with that sentence as its quote; cores-1 is the concurrent-use statement, so cores 1 is unchanged)
+ETL queue_spsc_atomic (C++)	cores-1	This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_atomic.h:181
+ETL queue_spsc_atomic (C++)	cores-2	Accurate from the 'pop' thread. 'Not empty' is a guess from the 'push' thread. ... This queue supports concurrent access by one producer and one consumer.	include/etl/queue_spsc_atomic.h:59-60,181
