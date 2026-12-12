@@ -1,0 +1,96 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "the callback will be called in interrupt context",
+  "where": "sys/include/ztimer.h:46-48 at 78acd33"
+ },
+ "config": "adapter_riot_ztimer",
+ "contract": {
+  "C2": {
+   "class": "judged (one tick early allowed)",
+   "note": {
+    "text": "\"ztimer *should* wait \\\"at least\\\" the specified timeout\"; \"expect +-1 clock tick systemic inaccuracy\": up to one tick early",
+    "where": "sys/include/ztimer.h:232-235 at 78acd33"
+   },
+   "quote": "ztimer *should* wait \"at least\" the specified timeout ... expect +-1 clock tick systemic inaccuracy",
+   "where": "sys/include/ztimer.h:232-235 at 78acd33"
+  },
+  "C2a": {
+   "class": "judged (one tick)",
+   "note": {
+    "text": "the same: up to one tick late",
+    "where": "sys/include/ztimer.h:234-235 at 78acd33"
+   }
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "sys/include/ztimer.h at 78acd33 (no statement)"
+   }
+  },
+  "stop": {
+   "class": "judged",
+   "note": {
+    "text": "ztimer_remove: true \"The timer was removed\", false \"The timer fired previously or is not set\"",
+    "where": "sys/include/ztimer.h:482-485 at 78acd33"
+   },
+   "quote": "The timer was removed ... The timer fired previously or is not set",
+   "where": "sys/include/ztimer.h:482-485 at 78acd33"
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "the callback will be called in interrupt context",
+   "where": "sys/include/ztimer.h:46-48 at 78acd33"
+  }
+ },
+ "full_name": "RIOT ztimer (C)",
+ "id": "riot-ztimer",
+ "interrupts": {
+  "quote": "the callback will be called in interrupt context",
+  "where": "sys/include/ztimer.h:46-48 at 78acd33"
+ },
+ "kind": "timers",
+ "lang": "C",
+ "masks": {
+  "quote": "takes interrupts off as built (its port, driver or library)",
+  "where": "sys/ztimer/core.c:57 (irq_disable); our port kinds/timers/adapter_riot_ztimer.c:36"
+ },
+ "name": "RIOT ztimer",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "within its documentation",
+   "quote": "the callback will be called in interrupt context",
+   "where": "sys/include/ztimer.h:46-48 at 78acd33"
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "note": {
+    "text": "nothing about calling ztimer_set or ztimer_remove from an interrupt",
+    "where": "sys/include/ztimer.h at 78acd33 (no statement)"
+   }
+  }
+ },
+ "schema": "vl-use/1"
+}

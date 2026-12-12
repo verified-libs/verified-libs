@@ -1,0 +1,100 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "Allowed From: Initialization, threads, timers, and ISRs",
+  "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+ },
+ "config": "adapter_threadx",
+ "contract": {
+  "C2": {
+   "class": "judged (one tick early allowed)",
+   "quote": "could be up to one tick early",
+   "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md (Application Timers, Timer Accuracy)"
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "no bound on how late stated",
+    "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md, https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (no statement)"
+   }
+  },
+  "C3": {
+   "class": "judged for the same time; observed across times",
+   "note": {
+    "text": "\"The expiration routines of timers that expire at the same time are executed in the order they were activated\"; across expiration times nothing stated",
+    "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)"
+   },
+   "quote": "The expiration routines of timers that expire at the same time are executed in the order they were activated",
+   "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)"
+  },
+  "stop": {
+   "class": "not applicable (no answer)",
+   "note": {
+    "text": "tx_timer_deactivate: \"If the timer is already deactivated, this service has no effect\"; TX_SUCCESS either way",
+    "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)"
+   },
+   "quote": "If the timer is already deactivated, this service has no effect",
+   "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)"
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "Allowed From: Initialization, threads, timers, and ISRs",
+   "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+  }
+ },
+ "full_name": "ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)",
+ "id": "threadx",
+ "interrupts": {
+  "quote": "Allowed From: Initialization, threads, timers, and ISRs",
+  "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+ },
+ "kind": "timers",
+ "lang": "C",
+ "masks": {
+  "quote": "takes interrupts off as built (its port, driver or library)",
+  "where": "common/src/tx_timer_activate.c, common/src/tx_timer_deactivate.c (TX_DISABLE)"
+ },
+ "name": "ThreadX timers, TX_TIMER_PROCESS_IN_ISR",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "within its documentation",
+   "note": {
+    "text": "TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate \"Allowed From: Initialization, threads, timers, and ISRs\"",
+    "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+   },
+   "quote": "Allowed From: Initialization, threads, timers, and ISRs",
+   "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+  },
+  "S2": {
+   "class": "within its documentation",
+   "note": {
+    "text": "activate and deactivate allowed from ISRs; tx_timer_change \"Threads, timers, and ISRs\"",
+    "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)"
+   },
+   "quote": "Threads, timers, and ISRs",
+   "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)"
+  }
+ },
+ "schema": "vl-use/1"
+}
