@@ -455,6 +455,11 @@ useful. This is how we handle it, and where it is not even:</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 <ul>
+<li><span id="log-2026-12-12-embassy-channel"></span><strong>2026-12-12, embassy-sync <code>Channel</code> on one core.</strong> The
+    two-interrupt stress test ran on one core for embassy-sync <code>Channel</code> in MPSC, SPMC and MPMC, on all six boards, 8
+    runs per board and mode (tools v1.10.7, 2026-12-12). It is measured as a queue of 127 one-byte messages, written
+    with <code>try_send</code> and read with <code>try_receive</code>. 0 errors in every run, and the control was caught. Until now these
+    modes were listed for it as supported, not tested. No other number changes.</li>
 <li><span id="log-2026-12-12-one-core-mpmc"></span><strong>2026-12-12, One core: MPMC measured, MPSC and SPMC measured
     again.</strong> The two-interrupt stress test ran on one core for five configurations: DNedic lockfree <code>mpmc::Queue</code>,
     FreeRTOS stream buffer in critical sections, heapless <code>mpmc::Queue</code>, lwrb + PRIMASK lock and pxq <code>Topology::MPMC</code>.
