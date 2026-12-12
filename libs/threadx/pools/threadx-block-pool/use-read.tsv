@@ -3,7 +3,7 @@ adapter_threadx	library	Eclipse ThreadX	kinds/pools/README.md, The set
 adapter_threadx	pin	v6.5.2.202603_rel, 93387b0	kinds/pools/README.md, The set
 adapter_threadx	licence	MIT	kinds/pools/README.md, The set
 adapter_threadx	lock	interrupts off (TX_DISABLE), the release's port for each core	kinds/pools/README.md, The set
-adapter_threadx	documented	allocate and release allowed from ISRs; allocate from an ISR only with TX_NO_WAIT	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate, tx_block_release: Allowed From)
-adapter_threadx	interrupts	allocate and release allowed from ISRs; allocate from an ISR only with TX_NO_WAIT	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate, tx_block_release: Allowed From)
-adapter_threadx	masks	interrupts off (TX_DISABLE), the release's port for each core	kinds/pools/README.md, The set
+adapter_threadx	documented	Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR.	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option)
+adapter_threadx	interrupts	Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR.	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option)
+adapter_threadx	masks	interrupts off (TX_DISABLE), the release's port for each core	common/src/tx_block_allocate.c:98, common/src/tx_block_release.c:83 (TX_DISABLE) at 93387b0
 adapter_threadx	note	ThreadX runs without its scheduler (`kinds/pools/tx_kernel_stubs.c`); the stubs are never reached with `TX_NO_WAIT`. Its RAM bytes include a pointer in front of every block.	kinds/pools/README.md
