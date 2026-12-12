@@ -3,7 +3,7 @@ adapter_cmsis_rtx	library	CMSIS-RTX	kinds/pools/README.md, The set
 adapter_cmsis_rtx	pin	v5.9.1, b566de4 (with CMSIS 6 af1b110, Cortex_DFP cd38dbb)	kinds/pools/README.md, The set
 adapter_cmsis_rtx	licence	Apache-2.0	kinds/pools/README.md, The set
 adapter_cmsis_rtx	lock	LDREX/STREX on Armv7-M and Armv8-M; interrupts off on Armv6-M	kinds/pools/README.md, The set
-adapter_cmsis_rtx	documented	alloc from an ISR with timeout 0; free from an ISR	https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)
-adapter_cmsis_rtx	interrupts	alloc from an ISR with timeout 0; free from an ISR	https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)
-adapter_cmsis_rtx	masks	LDREX/STREX on Armv7-M and Armv8-M; interrupts off on Armv6-M	kinds/pools/README.md, The set
-adapter_cmsis_rtx	masks-boards	sam-d20-xpro,nucleo-g0b1re	kinds/pools/README.md, The set
+adapter_cmsis_rtx	documented	May be called from Interrupt Service Routines if the parameter timeout is set to 0. ... This function may be called from Interrupt Service Routines.	https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)
+adapter_cmsis_rtx	interrupts	May be called from Interrupt Service Routines if the parameter timeout is set to 0. ... This function may be called from Interrupt Service Routines.	https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)
+adapter_cmsis_rtx	masks	LDREX/STREX on Armv7-M and Armv8-M; interrupts off on Armv6-M	Source/rtx_mempool.c:126, :167 (__disable_irq where EXCLUSIVE_ACCESS is 0: Armv6-M) at b566de4
+adapter_cmsis_rtx	masks-boards	sam-d20-xpro,nucleo-g0b1re	Source/rtx_mempool.c:126, :167 (__disable_irq where EXCLUSIVE_ACCESS is 0: Armv6-M) at b566de4
