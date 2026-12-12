@@ -1,0 +1,9 @@
+# the declared use and page facts of the pools configurations (the pools trial, 2026-12-12): configuration (adapter), field, quoted words, where; written once from kinds/pools/README.md "The set", kinds/pools/claims.tsv and the pages' tables of release-22 (site/pools_isr.py, site/pools_tables.py); read by write_configs.py --kind pools
+adapter_threadx	library	Eclipse ThreadX	kinds/pools/README.md, The set
+adapter_threadx	pin	v6.5.2.202603_rel, 93387b0	kinds/pools/README.md, The set
+adapter_threadx	licence	MIT	kinds/pools/README.md, The set
+adapter_threadx	lock	interrupts off (TX_DISABLE), the release's port for each core	kinds/pools/README.md, The set
+adapter_threadx	documented	allocate and release allowed from ISRs; allocate from an ISR only with TX_NO_WAIT	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate, tx_block_release: Allowed From)
+adapter_threadx	interrupts	allocate and release allowed from ISRs; allocate from an ISR only with TX_NO_WAIT	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate, tx_block_release: Allowed From)
+adapter_threadx	masks	interrupts off (TX_DISABLE), the release's port for each core	kinds/pools/README.md, The set
+adapter_threadx	note	ThreadX runs without its scheduler (`kinds/pools/tx_kernel_stubs.c`); the stubs are never reached with `TX_NO_WAIT`. Its RAM bytes include a pointer in front of every block.	kinds/pools/README.md
