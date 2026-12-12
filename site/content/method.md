@@ -417,6 +417,16 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-12-one-core-mpmc"></span>**2026-12-12, One core: MPMC measured, MPSC and SPMC measured
+  again.** The two-interrupt stress test ran on one core for five configurations: DNedic lockfree `mpmc::Queue`,
+  FreeRTOS stream buffer in critical sections, heapless `mpmc::Queue`, lwrb + PRIMASK lock and pxq `Topology::MPMC`.
+  It ran on every board where each one runs, in all three modes, 8 runs per board and mode (tools v1.10.4,
+  2026-12-11/12). MPMC on one core is new. These runs replace the five configurations' earlier one-core MPSC and SPMC
+  counts: the SPMC runs use the exact order check, and the runs' records are in the release. The earlier result files
+  stay in the tree. 0 errors in every valid run; on the SAM D20 the FreeRTOS form starved in 2 of its 8 MPSC runs,
+  which are not valid by the test's rule. DNedic's `mpmc::Queue` does not link on the two Cortex-M0+ boards (G0B1,
+  SAM D20): its push and pop need a 4-byte atomic compare-and-swap, which ARMv6-M has no instruction for. It is no
+  longer listed on those boards.
 - <span id="log-2026-12-11-bip-buffers-all-boards"></span>**2026-12-11, The two bip buffers on all six boards.**
   ETL `bip_buffer_spsc_atomic` and DNedic lockfree `spsc::BipartiteBuf` now have speed on the nRF5340, G0B1, G474,
   H723 and SAM D20 too (the Pico 2's came with [the entry before](#log-2026-12-10-pico2-cross-core-locks)), and the
