@@ -1,0 +1,154 @@
+{
+  "schema": "rb-mp-stress/0.1",
+  "mode": "MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume",
+  "transfers": 500000,
+  "params": {
+    "board": "SAM D20 Xplained Pro",
+    "clock_hz": 48005120,
+    "timer_prescaler": 3,
+    "main_seed": "0x86438c65",
+    "seed_a": "0xc510a13a",
+    "seed_b": "0x87a15cae",
+    "code_in_sram": false
+  },
+  "smp": false,
+  "order_check": "none: multiset only",
+  "libs": [
+    {
+      "name": "embassy-sync Channel (Rust)",
+      "transferred": 500004,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 0,
+      "full_or_empty_b": 0,
+      "irqs_a": 276142,
+      "irqs_b": 522955,
+      "moved_a": 276142,
+      "moved_b": 223862,
+      "mismatch": 0,
+      "seq_outside_window": 0,
+      "seq_max_gap": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "control: an SPSC queue with two producers and two consumers",
+      "transferred": 500135,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 0,
+      "full_or_empty_b": 0,
+      "irqs_a": 182932,
+      "irqs_b": 345643,
+      "moved_a": 182932,
+      "moved_b": 154768,
+      "mismatch": 162436,
+      "seq_outside_window": 0,
+      "seq_max_gap": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    }
+  ],
+  "time": "2026-12-12T09:46:51Z",
+  "host": "lib-lab1",
+  "board": "SAM D20 Xplained Pro",
+  "core": "Cortex-M0+, 48 MHz (DFLL48M closed loop on XOSC32K)",
+  "build_flags": "-DCOVERAGE=1 -DSEQ_CHECK=1",
+  "params_at_runtime": true,
+  "run_params": "mode=3 transfers=500000 prescaler=3 main_seed=0x86438c65 seed_a=0xc510a13a seed_b=0x87a15cae",
+  "code_location": "flash",
+  "opt": "-O2",
+  "lto": false,
+  "compiler_libs": "gcc",
+  "fw_sha256": "dc350cae3667ff33a2aaa797b78e696624c00a5fe01cc138962b01c5775a0fe6",
+  "source_commit": "493061f980fa",
+  "probe_rs": "openocd 0.12.0 (probe-rs stand-in, common/samd20/bin/probe-rs)",
+  "with_extra": false,
+  "only_lib": null,
+  "per_lib": {
+    "one_library_per_reset": true,
+    "control": "uart",
+    "results_read": "uart_dump",
+    "images": "per_lib",
+    "limit_s": 1800,
+    "libs_run": [
+      7,
+      18
+    ],
+    "unfinished": [],
+    "mpmc": true,
+    "embch": true,
+    "drain_bound": true,
+    "bundle_libs": [
+      7,
+      18
+    ]
+  },
+  "images": {
+    "select_addr": "0x20007ff0",
+    "bundles": [
+      {
+        "bundle": 0,
+        "sha256": "da6ae77d9d4b83947bb7d4e19a90716138ae5061e76aa11e78a4a55d0da9a8d4",
+        "boot_sha256": "e4d75f4f372f4f85a05d302bf586d43119bde33c3c1e90e9e752820382136119",
+        "flash_bytes": 27320,
+        "libs": [
+          71,
+          82
+        ]
+      }
+    ],
+    "libs": {
+      "71": {
+        "sha256": "3ac2992a4a545a10c0c3e5d6a1f32d3929042f6f6d501bc6158100599ffe89ce",
+        "image_sha256": "c896e08cc05d73b14865b9c9d55dd5f2407cc4c59920ff585e5f89f742b026b2",
+        "base": "0x00001000",
+        "bytes": 8488,
+        "bundle": 0,
+        "dir": null
+      },
+      "82": {
+        "sha256": "9db7fb01842c12dec7ba40a676849bad0b229d8fab542845de49229c49eeab58",
+        "image_sha256": "9fc978bb478367a303ba61bb8e8c06f785339f8efc96750ef7a9319dd6acfd6e",
+        "base": "0x00004000",
+        "bytes": 10936,
+        "bundle": 0,
+        "dir": null
+      }
+    }
+  },
+  "toolchain_image": "verified-libs/toolchain:2026-11-13",
+  "toolchain": {
+    "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+    "ubuntu_snapshot": "20261105T000000Z",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+    "cbmc": "6.6.0 (cbmc-6.6.0)",
+    "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+    "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+    "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+    "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+  },
+  "mp_control": "tools",
+  "libs_pinned": [
+    "rs-hash32 d44eb33a01be",
+    "rs-byteorder ec068eefa042",
+    "rs-stable-deref-trait 30002b4228f7",
+    "rs-const-init ea0c87a3a2a4",
+    "rs-critical-section ed0f84c5ca36",
+    "rs-portable-atomic e4595528211f",
+    "rs-futures 705e6b5c0f06",
+    "rs-cfg-if 8b0a2b0fc1fa",
+    "rs-embedded-io 21e547acd5c8"
+  ],
+  "record_form": 2
+}

@@ -1,0 +1,659 @@
+{
+  "schema": "rb-mp-stress/0.1",
+  "mode": "MPSC: interrupts A (low prio) and B (high prio) produce, main consumes",
+  "transfers": 1000000,
+  "params": {
+    "board": "NUCLEO-G474RE",
+    "clock_hz": 170000000,
+    "timer_prescaler": 1,
+    "main_seed": "0xb2f602fd",
+    "seed_a": "0x53e57f19",
+    "seed_b": "0x3a0428b1",
+    "code_in_sram": false
+  },
+  "smp": false,
+  "libs": [
+    {
+      "name": "pxq RingBuffer_PackedState, Topology::MPSC",
+      "transferred": 1000001,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 5441011,
+      "full_or_empty_b": 4974937,
+      "irqs_a": 5894441,
+      "irqs_b": 5521508,
+      "moved_a": 453430,
+      "moved_b": 546571,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "pxq RingBuffer_PackedState, Topology::MPMC",
+      "transferred": 1000000,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 5452324,
+      "full_or_empty_b": 4985266,
+      "irqs_a": 5905661,
+      "irqs_b": 5531929,
+      "moved_a": 453337,
+      "moved_b": 546663,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "RIOT tsrb",
+      "transferred": 1000017,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 5817898,
+      "full_or_empty_b": 5316028,
+      "irqs_a": 6265251,
+      "irqs_b": 5868692,
+      "moved_a": 447353,
+      "moved_b": 552664,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "wizard97 + PRIMASK macros",
+      "transferred": 1000002,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 5662411,
+      "full_or_empty_b": 5174135,
+      "irqs_a": 6111571,
+      "irqs_b": 5724977,
+      "moved_a": 449160,
+      "moved_b": 550842,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "DNedic lockfree mpmc::Queue",
+      "transferred": 1000056,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 5755079,
+      "full_or_empty_b": 5233016,
+      "irqs_a": 6189903,
+      "irqs_b": 5798248,
+      "moved_a": 434824,
+      "moved_b": 565232,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "heapless mpmc::Queue (Rust)",
+      "transferred": 1000081,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 5898320,
+      "full_or_empty_b": 5368269,
+      "irqs_a": 6333683,
+      "irqs_b": 5932987,
+      "moved_a": 435363,
+      "moved_b": 564718,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit",
+      "transferred": 1000126,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 7598588,
+      "full_or_empty_b": 6960053,
+      "irqs_a": 7973156,
+      "irqs_b": 7585611,
+      "moved_a": 374568,
+      "moved_b": 625558,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "control: jnk0le Ringbuffer (SPSC) with two producers",
+      "transferred": 1000001,
+      "errors": 9797,
+      "first_error_at": 5,
+      "first_error_got": 131,
+      "first_error_want": 130,
+      "full_or_empty_a": 5099674,
+      "full_or_empty_b": 4653713,
+      "irqs_a": 5557356,
+      "irqs_b": 5205997,
+      "moved_a": 457682,
+      "moved_b": 552284,
+      "mismatch": 9965,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    }
+  ],
+  "time": "2026-12-01T21:22:06Z",
+  "host": "lib-lab1",
+  "board": "NUCLEO-G474RE",
+  "core": "Cortex-M4F, 170 MHz",
+  "build_flags": "-DCOVERAGE=1",
+  "params_at_runtime": true,
+  "run_params": "mode=1 transfers=1000000 prescaler=1 main_seed=0xb2f602fd seed_a=0x53e57f19 seed_b=0x3a0428b1",
+  "code_location": "flash",
+  "opt": "-O2",
+  "lto": false,
+  "compiler_libs": "gcc",
+  "fw_sha256": "9932c0b133015c2dfd6ecf7e93e21dae81dbb030421a3fcf6914f91739e73bd0",
+  "source_commit": "3fd09d80f9c2",
+  "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+  "with_extra": false,
+  "only_lib": null,
+  "per_lib": {
+    "one_library_per_reset": true,
+    "control": "uart",
+    "results_read": "uart_dump",
+    "images": "combined",
+    "limit_s": 1800,
+    "libs_run": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "unfinished": []
+  },
+  "images": {
+    "select_addr": "0x20017ff0",
+    "bundles": [
+      {
+        "bundle": 0,
+        "sha256": "26b03522d28fef8e4c43ac0061204ac2417ff750b1d616e306bf4947c1bc91e0",
+        "boot_sha256": "71bedfe5d1dbfd81693de4161659d8808229bd4e13fa8e4339d2aa7e1ca1a47c",
+        "flash_bytes": 517568,
+        "libs": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ]
+      },
+      {
+        "bundle": 1,
+        "sha256": "145174a44cb68e368597fec5fa56ed9b8f239f4bcf4c11079667c47357953900",
+        "boot_sha256": "1622d7fc7ba60940a94283b04c820ec53e3249f8ddacd3c99f671e7adcdd1c62",
+        "flash_bytes": 72076,
+        "libs": [
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71
+        ]
+      }
+    ],
+    "libs": {
+      "0": {
+        "sha256": "459ae7885227d56243d0afaa997961fcb27115451a96da12f145b92367df3231",
+        "base": "0x08001000",
+        "bytes": 9004,
+        "bundle": 0,
+        "dir": null
+      },
+      "1": {
+        "sha256": "3347ce2993ff2617dc4d2acc569549fb022befb18a2f0ec9497f0ec52592e0d8",
+        "base": "0x08004000",
+        "bytes": 9664,
+        "bundle": 0,
+        "dir": null
+      },
+      "2": {
+        "sha256": "f54e526e2597e3a917fd705a2ea24cfbb2fdce3f2fd4c0e3034d4704b01e16f0",
+        "base": "0x08007000",
+        "bytes": 8704,
+        "bundle": 0,
+        "dir": null
+      },
+      "3": {
+        "sha256": "5007990545aef523d6f62617a115d523174b1b5834c9f1a60e6dc1ecc4890d0f",
+        "base": "0x0800a000",
+        "bytes": 8624,
+        "bundle": 0,
+        "dir": null
+      },
+      "4": {
+        "sha256": "dd03120099c2086b2d2f43f95ae895420eb5b7e8f5fe2fa3a2ce25d24298d904",
+        "base": "0x0800d000",
+        "bytes": 9276,
+        "bundle": 0,
+        "dir": null
+      },
+      "5": {
+        "sha256": "f987ddd711604d2f03023e36e0951223646216852a16f8e5d2bb6925ddf9e0d4",
+        "base": "0x08010000",
+        "bytes": 9276,
+        "bundle": 0,
+        "dir": null
+      },
+      "6": {
+        "sha256": "ecf41eafd30353e7e594e610675efed767ef7b691b5352b86c9aed4240ea9360",
+        "base": "0x08013000",
+        "bytes": 8608,
+        "bundle": 0,
+        "dir": null
+      },
+      "7": {
+        "sha256": "9731e50e1331ce8d7a521f11ac57708704d873992f3bdea6ebf1bd338e8cfe43",
+        "base": "0x08016000",
+        "bytes": 8668,
+        "bundle": 0,
+        "dir": null
+      },
+      "8": {
+        "sha256": "1df1af9e9bd67078c5342ef718bcce041ef1ce3772036e823667c1f9ed9f424c",
+        "base": "0x08019000",
+        "bytes": 9296,
+        "bundle": 0,
+        "dir": null
+      },
+      "9": {
+        "sha256": "21b239f12808172fb4341b473669913909d30a5f6a038cf4186010503bfd0959",
+        "base": "0x0801c000",
+        "bytes": 9328,
+        "bundle": 0,
+        "dir": null
+      },
+      "10": {
+        "sha256": "f0dc0355b8321cf4dac3b0e076b79342f7c4ffff3bcac7e24940f7cf2db67b1e",
+        "base": "0x0801f000",
+        "bytes": 8584,
+        "bundle": 0,
+        "dir": null
+      },
+      "11": {
+        "sha256": "f5c4f3134e8ef04c3e752b93e404942382732fadaf81700e0053cbf8367675fa",
+        "base": "0x08022000",
+        "bytes": 8816,
+        "bundle": 0,
+        "dir": null
+      },
+      "12": {
+        "sha256": "cae2821355ea65dfc938b8b76d70eca28419cd4f58f5205b1f4f242440f4f2d0",
+        "base": "0x08025000",
+        "bytes": 8668,
+        "bundle": 0,
+        "dir": null
+      },
+      "13": {
+        "sha256": "bb0377aeb54729322877517cc19e0fa5b1f91606065f7e297670a6517c414793",
+        "base": "0x08028000",
+        "bytes": 8540,
+        "bundle": 0,
+        "dir": null
+      },
+      "14": {
+        "sha256": "c9b559ae56340f1ec85d485cba4c41003016237ae7d0b96407261f9100f76f88",
+        "base": "0x0802b000",
+        "bytes": 8928,
+        "bundle": 0,
+        "dir": null
+      },
+      "15": {
+        "sha256": "3fc07ba1546b0b0f74a4ffa17643b954e20027a7a0a1a65d405ccf79488a009f",
+        "base": "0x0802e000",
+        "bytes": 8544,
+        "bundle": 0,
+        "dir": null
+      },
+      "16": {
+        "sha256": "947fba7aa0e350488a660f0d4cee970aa2e58c31f6a8034e421a6c984b363127",
+        "base": "0x08031000",
+        "bytes": 8660,
+        "bundle": 0,
+        "dir": null
+      },
+      "17": {
+        "sha256": "4017a3633e25e66ff187a13ed11dc5b2d2218bcaaddcaa834827842cabace903",
+        "base": "0x08034000",
+        "bytes": 8808,
+        "bundle": 0,
+        "dir": null
+      },
+      "18": {
+        "sha256": "699d7530e283641802d198e3a653b024d632dcc3c123f05a54ec658641c438ea",
+        "base": "0x08037000",
+        "bytes": 8564,
+        "bundle": 0,
+        "dir": null
+      },
+      "19": {
+        "sha256": "8d78bd1ec7b915ef18f75a72b07efc96f6e25c1efe29454ea8082343355262aa",
+        "base": "0x0803a000",
+        "bytes": 9660,
+        "bundle": 0,
+        "dir": null
+      },
+      "20": {
+        "sha256": "76e6783620dc090b3f0e7901bd2ad98cb311249957d520c8c918d8eba4fd3335",
+        "base": "0x0803d000",
+        "bytes": 9228,
+        "bundle": 0,
+        "dir": null
+      },
+      "21": {
+        "sha256": "5c1a85566fdf83d4c32c5d0062a215b14236fad145b3b213c385a417c7fbdeda",
+        "base": "0x08040000",
+        "bytes": 9308,
+        "bundle": 0,
+        "dir": null
+      },
+      "22": {
+        "sha256": "c5c46c819801298a2ee5dc0ecd1062c7d1c55d0c8a2682ef6d5b778ccbc1b92e",
+        "base": "0x08043000",
+        "bytes": 8752,
+        "bundle": 0,
+        "dir": null
+      },
+      "23": {
+        "sha256": "0c0fd0f12f2532aace111aa1a4fd7c276c5196c44b00ddc5c45b674609f73899",
+        "base": "0x08046000",
+        "bytes": 9076,
+        "bundle": 0,
+        "dir": null
+      },
+      "24": {
+        "sha256": "a4eb1da0cc994475437166e82f502c2a60e4650a660623f5fafaa64dad4c0be8",
+        "base": "0x08049000",
+        "bytes": 9956,
+        "bundle": 0,
+        "dir": null
+      },
+      "25": {
+        "sha256": "c29b42a04e132ed37ef2000ea1d93705aefc6bfe6d8acc86392327fbefee38da",
+        "base": "0x0804c000",
+        "bytes": 8964,
+        "bundle": 0,
+        "dir": null
+      },
+      "26": {
+        "sha256": "fefc1aec383ce9babee99513a098590fafdf6cf8ff61ca2836123b02815c2856",
+        "base": "0x0804f000",
+        "bytes": 8784,
+        "bundle": 0,
+        "dir": null
+      },
+      "27": {
+        "sha256": "759717f3cc3dd2789d3fe14ca437e4ee253d9ac5ad74551e0389a7a6da92155e",
+        "base": "0x08052000",
+        "bytes": 8848,
+        "bundle": 0,
+        "dir": null
+      },
+      "28": {
+        "sha256": "023bd5ddd0ab28c011c0b444fe6245c77a19b0ddfe3ba06550cdcd3ef91d876d",
+        "base": "0x08055000",
+        "bytes": 8948,
+        "bundle": 0,
+        "dir": null
+      },
+      "29": {
+        "sha256": "121f5433c2e6bc3f86920a516f18fc54f9dc175b851d25325b837ddfd3520eb8",
+        "base": "0x08058000",
+        "bytes": 8948,
+        "bundle": 0,
+        "dir": null
+      },
+      "30": {
+        "sha256": "ba3ded8a4883b3700e9cbec9e72c250ae0c253f34dee493dec2ea7f578e94d3b",
+        "base": "0x0805b000",
+        "bytes": 9808,
+        "bundle": 0,
+        "dir": null
+      },
+      "31": {
+        "sha256": "3124a8a81449036879a91f6da3a04f2b8c872a846946fe5d1683b41c463c4af9",
+        "base": "0x0805e000",
+        "bytes": 8856,
+        "bundle": 0,
+        "dir": null
+      },
+      "32": {
+        "sha256": "447565f5d7fe6fdcbd442c320eed2aca71380572e619e6d76a1f0db341cb3ab0",
+        "base": "0x08061000",
+        "bytes": 18792,
+        "bundle": 0,
+        "dir": null
+      },
+      "33": {
+        "sha256": "3a655d7f995f437aeee8668b8adc348b480544175a6cd626221a0bb558f7af98",
+        "base": "0x08066000",
+        "bytes": 18792,
+        "bundle": 0,
+        "dir": null
+      },
+      "34": {
+        "sha256": "8971d9a0e08846a2795ba64adf649d329411fce5548dc610d1e7dbd79c3757cb",
+        "base": "0x0806b000",
+        "bytes": 18792,
+        "bundle": 0,
+        "dir": null
+      },
+      "35": {
+        "sha256": "be4effc5fa59827918775e0632c55f1a6cb95e84da2260d33213f883b613409a",
+        "base": "0x08070000",
+        "bytes": 9096,
+        "bundle": 0,
+        "dir": null
+      },
+      "36": {
+        "sha256": "c87c4a4f2802d846a0a22c85ba37fb1af1ec54b41500d956f9334e1f49d54cc2",
+        "base": "0x08073000",
+        "bytes": 9664,
+        "bundle": 0,
+        "dir": null
+      },
+      "37": {
+        "sha256": "db933c9d321ba84f8dfb0646c67572af4ae76d4fd08e651ff48e79a01b53c8d7",
+        "base": "0x08076000",
+        "bytes": 9664,
+        "bundle": 0,
+        "dir": null
+      },
+      "38": {
+        "sha256": "579fbcff715c6475b2107b32cdb6f73cf407f34cdf2de83051a32d6a25e6e0f1",
+        "base": "0x08079000",
+        "bytes": 9664,
+        "bundle": 0,
+        "dir": null
+      },
+      "39": {
+        "sha256": "4b8ac804d1c353de60c8b13ca329e3898808f87f8bb1b2cc76a255ce0e79494d",
+        "base": "0x0807c000",
+        "bytes": 9664,
+        "bundle": 0,
+        "dir": null
+      },
+      "64": {
+        "sha256": "a3a29038b3e6d0395878dd67226740a003afade3742a98ab7d3a67e7496b0693",
+        "base": "0x08001000",
+        "bytes": 7276,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      },
+      "65": {
+        "sha256": "66c965647a12777f1d58c08769be7cf9e3cd964b328f87ffa8d33e1cc209a677",
+        "base": "0x08003000",
+        "bytes": 7260,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      },
+      "66": {
+        "sha256": "9904546c40a6eda388a16850815a1c002e5bce82a7ec19bb76b69c57ab3fdca3",
+        "base": "0x08005000",
+        "bytes": 6584,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      },
+      "67": {
+        "sha256": "3df3cdf08beb7ce04a6ed93f1f00ee6384231a4c7267dc5133290d6853716a3e",
+        "base": "0x08007000",
+        "bytes": 6576,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      },
+      "68": {
+        "sha256": "5eb4d2d9c893156c71d45428b6199f3f92e6ec79e2b9a454ee044390fb721ff9",
+        "base": "0x08009000",
+        "bytes": 6476,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      },
+      "69": {
+        "sha256": "7404c2bbbc53470ecee1a7dc359e2d388c53549fdcf1a21579e811ee4f7dc8a5",
+        "base": "0x0800b000",
+        "bytes": 8272,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      },
+      "70": {
+        "sha256": "914d7fb4a5853fd5514212dafc1b322002b0619f80580a50d303b155e5ecd782",
+        "base": "0x0800e000",
+        "bytes": 7260,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      },
+      "71": {
+        "sha256": "4985c55c02bf33b83b44dae6cfd143730fade867eb0c0aa4e26ecfee8191ad3c",
+        "base": "0x08010000",
+        "bytes": 6540,
+        "bundle": 1,
+        "dir": "../rb-mp-stress"
+      }
+    }
+  },
+  "toolchain_image": "verified-libs/toolchain:2026-11-13",
+  "toolchain": {
+    "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+    "ubuntu_snapshot": "20261105T000000Z",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+    "cbmc": "6.6.0 (cbmc-6.6.0)",
+    "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+    "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+    "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+    "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+  },
+  "libs_pinned": [
+    "pxq-ringbuffer-cortex 6cd6a76fe8d6",
+    "lwrb b8534fd15925",
+    "anders-ringbuffer 8de8fff55a0b",
+    "jnk0le-ringbuffer 9efa07fffc0f",
+    "etl 7d604f2e4f7f",
+    "qp-lfrb eff2f1031e7d",
+    "rigtorp-spscqueue cd49c7cb430f",
+    "wizard97-ringbuf 5cd8410c162a",
+    "embeddedartistry 9733be2eacdc",
+    "ece-ringbuffer 94083a63259e",
+    "micoring a6f91ee2991a",
+    "kostyk-lockfree 38649b8f964e",
+    "polycratia-spscring 2cf940c758ef",
+    "rt-spsc 5454de55a2a1",
+    "diffstorm-cb 11e05d60462a",
+    "diffstorm-cb-547d0812 547d0812f30d",
+    "riot 9c9a6abec901",
+    "contiki-ng a3c7119915a5",
+    "tinyusb dae3f9a366bf",
+    "lockfree-dnedic ae6c4df12453",
+    "zephyr-ringbuf 41d10b597304",
+    "freertos-kernel 89592801dd8b",
+    "nuttx-circbuf 2b5c0de5e933",
+    "arduino-api cd91833d90b4",
+    "arduino-renesas 424e86eff92d",
+    "rt-thread 99428a1e7f74",
+    "mbed-ce a4c70564a534",
+    "moodycamel-rwq 8b2176698e9b",
+    "heapless e1b4a3f3cf37",
+    "bbqueue f212a93ff372",
+    "embassy 84444a19eb57",
+    "rs-hash32 d44eb33a01be",
+    "rs-byteorder ec068eefa042",
+    "rs-stable-deref-trait 30002b4228f7",
+    "rs-const-init ea0c87a3a2a4",
+    "rs-critical-section ed0f84c5ca36",
+    "rs-portable-atomic e4595528211f",
+    "rs-futures 705e6b5c0f06",
+    "rs-cfg-if 8b0a2b0fc1fa",
+    "rs-embedded-io 21e547acd5c8"
+  ]
+}
