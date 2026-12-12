@@ -653,7 +653,7 @@ def front(text, c, pagemap):
     byline = re.sub(r"^<p>", '<p class="byline">', byline)
     return (f'<div class="heroband"><section class="hero">\n<p class="eyebrow">Open registry · real hardware</p>\n'
             f'<h1 id="verified-libs">Libraries tested on real hardware.</h1>\n{lede}\n'
-            f'<div class="cta"><a class="btn primary" href="{KINDS[0][2]}">Compare {kinds_page.TEXT[KINDS[0][1]]["link"]} →</a>'
+            f'<div class="cta"><a class="btn primary" href="#kinds">Compare libraries</a>'
             f'<a class="btn" href="{KINDS[0][4]}">How each number is made</a></div>\n'
             + (f'<dl class="figures">{"".join(figs)}</dl>\n' if figs else "")
             + f'{byline}\n</section></div>\n'

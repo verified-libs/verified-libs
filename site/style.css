@@ -29,6 +29,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
 a{color:var(--acc);text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 code{font-family:var(--mono);background:var(--code);padding:.08em .35em;border-radius:5px;font-size:.88em}
+main{overflow-wrap:break-word}
+html{scroll-padding-top:68px}
 pre{background:var(--code);padding:12px 14px;overflow-x:auto;border-radius:var(--r)}pre code{padding:0;background:none}
 h1,h2,h3{line-height:1.2;letter-spacing:-.015em}
 h1{font-size:clamp(1.7rem,1.2rem + 2vw,2.4rem);font-weight:800;margin:.5em 0 .4em}
@@ -128,7 +130,7 @@ nav.kindtabs a,nav.kindtabs strong{padding:6px 14px;border-radius:var(--r-pill);
 nav.kindtabs a:hover{color:var(--fg)}
 nav.kindtabs strong,nav.kindtabs a[aria-current]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
 nav.kindtabs>span[id]{position:absolute}
-@media (max-width:640px){nav.kindtabs{width:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:var(--r)}}
+@media (max-width:640px){nav.kindtabs{width:auto;border-radius:var(--r)}nav.kindtabs a,nav.kindtabs strong{padding:6px 11px;border-radius:calc(var(--r) - 2px)}}
 
 /* --- the comparison pages' choices: buttons for the pickers, chips for the filters, the weights -------------- */
 form.cmp{margin:22px 0 10px}
@@ -277,11 +279,12 @@ table.cmp .mkc,tr.det,.mklegend,.viewsw{display:none}
   .cmpt table.cmp th:not(.ck),.cmpt table.cmp td:not(.ck){display:none}
   .cmpt table.cmp th,.cmpt table.cmp td{padding:8px 6px}
   .cmpt table.cmp th:first-child,.cmpt table.cmp td:first-child{min-width:0;max-width:11.5rem;padding-left:14px}
-  .cmpt table.cmp thead th{font-size:.62rem;letter-spacing:.03em;padding-top:7px;padding-bottom:7px;vertical-align:middle;white-space:normal}
+  .cmpt table.cmp thead th{min-width:0;font-size:.62rem;letter-spacing:.03em;padding-top:7px;padding-bottom:7px;vertical-align:middle;white-space:normal}
   .cmpt table.cmp td.n{font-size:.84rem}
   .cmpt table.cmp td.n .sub{display:none}
   .cmpt table.cmp .vx{display:none}
   .cmpt table.cmp :is(.v-ok,.v-note,.v-bad){white-space:normal;border-radius:10px}
+  .cmpt table.cmp td:first-child,.cmpt table.cmp td:first-child>a{overflow-wrap:anywhere}
   .cmpt table.cmp td:first-child>a{font-size:.88rem;line-height:1.3}
   .cmpt table.cmp td[data-col=name] .sub,.cmpt table.cmp td[data-col=name] details.libmore>summary{font-size:.7rem}
   .cmpt table.cmp td[data-col=name] .vl>details.libmore[open]{flex-basis:auto}
