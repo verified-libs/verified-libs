@@ -8446,6 +8446,87 @@ API.</li>
  "configs": [
   {
    "adapter": "pb_micropb_cpp",
+   "boards": [
+    "nrf5340dk",
+    "nucleo-g0b1re",
+    "nucleo-g474re",
+    "nucleo-h723zg",
+    "pico2",
+    "sam-d20-xpro"
+   ],
+   "claims": [
+    {
+     "class": "judged",
+     "name": "valid messages: round trip, and decode and encode against the reference",
+     "note": {
+      "md": "a codec of the format: the minimum every codec claims",
+      "text": "a codec of the format: the minimum every codec claims",
+      "where": "MicroPB README.md, DETAILS.md:57-58 at 865a035673c0"
+     },
+     "point": "V1"
+    },
+    {
+     "class": "judged",
+     "name": "the same bytes as the reference's encoder",
+     "note": {
+      "md": "its README states the wire output identical to protoc's",
+      "text": "its README states the wire output identical to protoc's",
+      "where": "MicroPB README.md at 865a035673c0"
+     },
+     "point": "V2",
+     "quote": "Wire-identical to `protoc` & zero external dependencies: verified byte-for-byte against `protoc`",
+     "where": "README.md:130 at 865a035673c0"
+    },
+    {
+     "class": "judged",
+     "name": "what every parser must accept",
+     "point": "A1",
+     "quote": "Unknown field numbers and known fields with unexpected wire types are skipped, preserving forward compatibility. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate `oneof` fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.",
+     "where": "DETAILS.md:57-58 at 865a035673c0"
+    },
+    {
+     "class": "judged",
+     "name": "malformed input: refused or not, the error",
+     "note": {
+      "md": "TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED",
+      "text": "TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED",
+      "where": "MicroPB DETAILS.md:197-206 at 865a035673c0"
+     },
+     "point": "M2"
+    },
+    {
+     "class": "judged",
+     "name": "input past a capacity",
+     "note": {
+      "md": "CAPACITY_EXCEEDED",
+      "text": "CAPACITY_EXCEEDED",
+      "where": "MicroPB DETAILS.md:206 at 865a035673c0"
+     },
+     "point": "C1"
+    },
+    {
+     "class": "observed",
+     "name": "invalid UTF-8 in a proto3 string",
+     "note": {
+      "md": "nothing stated",
+      "text": "nothing stated",
+      "where": "its documentation at the pin"
+     },
+     "point": "U1"
+    },
+    {
+     "class": "not applicable",
+     "name": "proto2 (required fields, defaults)",
+     "note": {
+      "md": "not claimed",
+      "text": "not claimed",
+      "where": "MicroPB README.md:230: \"no proto2\""
+     },
+     "point": "P1",
+     "quote": "no proto2",
+     "where": "README.md:229 at 865a035673c0"
+    }
+   ],
    "commit": "865a035673c0",
    "host": {
     "cases": 130,
@@ -8640,11 +8721,106 @@ API.</li>
    "name": "MicroPB 0.5.2 (C++23)",
    "note": "",
    "notes": [],
+   "read_class": "within",
    "tools": "tools-v1.1",
    "url": "https://github.com/P-i-N/micropb"
   },
   {
    "adapter": "pb_nanopb",
+   "boards": [
+    "nrf5340dk",
+    "nucleo-g0b1re",
+    "nucleo-g474re",
+    "nucleo-h723zg",
+    "pico2",
+    "sam-d20-xpro"
+   ],
+   "claims": [
+    {
+     "class": "judged",
+     "name": "valid messages: round trip, and decode and encode against the reference",
+     "note": {
+      "md": "a codec of the format: the minimum every codec claims",
+      "text": "a codec of the format: the minimum every codec claims",
+      "where": "nanopb docs at 93550bb52a62"
+     },
+     "point": "V1"
+    },
+    {
+     "class": "observed",
+     "name": "the same bytes as the reference's encoder",
+     "note": {
+      "md": "nothing stated",
+      "text": "nothing stated",
+      "where": "its documentation at the pin"
+     },
+     "point": "V2"
+    },
+    {
+     "class": "observed",
+     "name": "what every parser must accept",
+     "note": {
+      "md": "nothing stated",
+      "text": "nothing stated",
+      "where": "its documentation at the pin"
+     },
+     "point": "A1"
+    },
+    {
+     "class": "judged",
+     "name": "malformed input: memory safety, no panic",
+     "note": {
+      "md": "untrusted data gives \"garbage in, garbage out\", never an overflow",
+      "text": "untrusted data gives \"garbage in, garbage out\", never an overflow",
+      "where": "nanopb docs/security.md:34-40 at 93550bb52a62"
+     },
+     "point": "M1",
+     "quote": "Invalid/malicious data in these will cause \"garbage in, garbage out\" behaviour. It will not cause buffer overflows, information disclosure or other security problems",
+     "where": "docs/security.md:34-37 at 93550bb52a62"
+    },
+    {
+     "class": "observed",
+     "name": "malformed input: refused or not, the error",
+     "note": {
+      "md": "nothing stated beyond the invariants",
+      "text": "nothing stated beyond the invariants",
+      "where": "nanopb docs/security.md at 93550bb52a62"
+     },
+     "point": "M2"
+    },
+    {
+     "class": "judged",
+     "name": "input past a capacity",
+     "note": {
+      "md": "fixed sizes from .options; decode fails past them",
+      "text": "fixed sizes from .options; decode fails past them",
+      "where": "nanopb docs/reference.md (max_size, max_count) at 93550bb52a62"
+     },
+     "point": "C1"
+    },
+    {
+     "class": "observed",
+     "name": "invalid UTF-8 in a proto3 string",
+     "note": {
+      "md": "checked only with PB_VALIDATE_UTF8 (not set in our build)",
+      "text": "checked only with PB_VALIDATE_UTF8 (not set in our build)",
+      "where": "nanopb docs/reference.md:23 at 93550bb52a62"
+     },
+     "point": "U1",
+     "quote": "`PB_VALIDATE_UTF8`: Check whether incoming strings are valid UTF-8 sequences.",
+     "where": "docs/reference.md:23 at 93550bb52a62"
+    },
+    {
+     "class": "judged",
+     "name": "proto2 (required fields, defaults)",
+     "note": {
+      "md": "proto2 supported",
+      "text": "proto2 supported",
+      "where": "nanopb docs at 93550bb52a62"
+     },
+     "point": "P1"
+    }
+   ],
    "commit": "93550bb52a62",
    "host": {
     "cases": 130,
@@ -8874,11 +9050,114 @@ API.</li>
    "name": "nanopb 0.4.9.3 (C)",
    "note": "",
    "notes": [],
+   "read_class": "within",
    "tools": "tools-v1.1",
    "url": "https://github.com/nanopb/nanopb"
   },
   {
    "adapter": "pb_pbview",
+   "boards": [
+    "nrf5340dk",
+    "nucleo-g0b1re",
+    "nucleo-g474re",
+    "nucleo-h723zg",
+    "pico2",
+    "sam-d20-xpro"
+   ],
+   "claims": [
+    {
+     "class": "judged",
+     "name": "valid messages: round trip, and decode and encode against the reference",
+     "note": {
+      "md": "a codec of the format: the minimum every codec claims",
+      "text": "a codec of the format: the minimum every codec claims",
+      "where": "pbview README.md:32-40 at b03fbf6615e8"
+     },
+     "point": "V1"
+    },
+    {
+     "class": "observed",
+     "name": "the same bytes as the reference's encoder",
+     "note": {
+      "md": "nothing stated",
+      "text": "nothing stated",
+      "where": "its documentation at the pin"
+     },
+     "point": "V2"
+    },
+    {
+     "class": "judged",
+     "name": "what every parser must accept",
+     "point": "A1",
+     "quote": "last occurrence wins for singular scalars; packed and unpacked repeated encodings (and mixtures) are both accepted; unknown fields are skipped",
+     "where": "README.md:38-40 at b03fbf6615e8"
+    },
+    {
+     "class": "judged (its own rule)",
+     "name": "a singular message field twice",
+     "note": {
+      "md": "last wins, its own rule",
+      "text": "last wins, its own rule",
+      "where": "pbview README.md:57 at b03fbf6615e8"
+     },
+     "point": "A2",
+     "quote": "Deliberate deviation: a singular _message_ field that occurs more than once is not merged (protobuf merges); the last occurrence wins.",
+     "where": "README.md:57-58 at b03fbf6615e8"
+    },
+    {
+     "class": "judged",
+     "name": "malformed input: memory safety, no panic",
+     "point": "M1",
+     "quote": "`parse` validates once (framing, wire types per the schema, UTF-8, packed runs, nesting depth ≤ `DEFAULT_MAX_DEPTH`) ... Nothing panics on any input (fuzz-tested).",
+     "where": "README.md:32-36 at b03fbf6615e8"
+    },
+    {
+     "class": "observed",
+     "name": "a field number above 2^29-1",
+     "note": {
+      "md": "nothing on numbers above the largest",
+      "text": "nothing on numbers above the largest",
+      "where": "pbview pbview/src/lib.rs:39-40 at b03fbf6615e8"
+     },
+     "point": "M3",
+     "quote": "Field number 0, or a group / reserved wire type.",
+     "where": "pbview/src/lib.rs:40 at b03fbf6615e8"
+    },
+    {
+     "class": "not applicable",
+     "name": "input past a capacity",
+     "note": {
+      "md": "no capacities",
+      "text": "no capacities",
+      "where": "pbview README.md:37: \"No capacity limits\""
+     },
+     "point": "C1",
+     "quote": "No capacity limits. There is nothing to size, so nothing truncates.",
+     "where": "README.md:37 at b03fbf6615e8"
+    },
+    {
+     "class": "judged",
+     "name": "invalid UTF-8 in a proto3 string",
+     "note": {
+      "md": "parse validates UTF-8",
+      "text": "parse validates UTF-8",
+      "where": "pbview README.md:32 at b03fbf6615e8"
+     },
+     "point": "U1",
+     "quote": "`parse` validates once (framing, wire types per the schema, UTF-8",
+     "where": "README.md:32 at b03fbf6615e8"
+    },
+    {
+     "class": "not applicable",
+     "name": "proto2 (required fields, defaults)",
+     "note": {
+      "md": "not claimed",
+      "text": "not claimed",
+      "where": "pbview: not generated here"
+     },
+     "point": "P1"
+    }
+   ],
    "commit": "b03fbf6615e8",
    "host": {
     "cases": 130,
@@ -9171,11 +9450,98 @@ API.</li>
    "name": "pbview b03fbf6 (Rust)",
    "note": "",
    "notes": [],
+   "read_class": "within",
    "tools": "tools-v1.1",
    "url": "https://github.com/fughilli/pbview"
   },
   {
    "adapter": "pb_roo_pb",
+   "boards": [
+    "nrf5340dk",
+    "nucleo-g0b1re",
+    "nucleo-g474re",
+    "nucleo-h723zg",
+    "pico2",
+    "sam-d20-xpro"
+   ],
+   "claims": [
+    {
+     "class": "judged",
+     "name": "valid messages: round trip, and decode and encode against the reference",
+     "note": {
+      "md": "a codec of the format: the minimum every codec claims",
+      "text": "a codec of the format: the minimum every codec claims",
+      "where": "roo_pb README.md:119, docs/validation.md:24-26 at 7b28c3a6c048"
+     },
+     "point": "V1"
+    },
+    {
+     "class": "observed",
+     "name": "the same bytes as the reference's encoder",
+     "note": {
+      "md": "nothing stated",
+      "text": "nothing stated",
+      "where": "its documentation at the pin"
+     },
+     "point": "V2"
+    },
+    {
+     "class": "observed",
+     "name": "what every parser must accept",
+     "note": {
+      "md": "nothing stated",
+      "text": "nothing stated",
+      "where": "its documentation at the pin"
+     },
+     "point": "A1"
+    },
+    {
+     "class": "observed",
+     "name": "malformed input: refused or not, the error",
+     "note": {
+      "md": "tests of malformed input, \"No ... exhaustive protocol conformance claim\"",
+      "text": "tests of malformed input, \"No ... exhaustive protocol conformance claim\"",
+      "where": "roo_pb README.md:119, docs/validation.md at 7b28c3a6c048"
+     },
+     "point": "M2",
+     "quote": "No hardware timing, flash-size parity or exhaustive protocol conformance claim",
+     "where": "README.md:119 at 7b28c3a6c048"
+    },
+    {
+     "class": "observed",
+     "name": "input past a capacity",
+     "note": {
+      "md": "bounded inline storage (its compiler options); nothing stated on refusal",
+      "text": "bounded inline storage (its compiler options); nothing stated on refusal",
+      "where": "roo_pb docs at 7b28c3a6c048"
+     },
+     "point": "C1"
+    },
+    {
+     "class": "observed",
+     "name": "invalid UTF-8 in a proto3 string",
+     "note": {
+      "md": "UTF-8 among what its tests cover",
+      "text": "UTF-8 among what its tests cover",
+      "where": "roo_pb docs/validation.md:26 at 7b28c3a6c048"
+     },
+     "point": "U1",
+     "quote": "Scalar extrema, wire-type encodings and reserved-value rejection, signed encodings, UTF-8",
+     "where": "docs/validation.md:24-25 at 7b28c3a6c048"
+    },
+    {
+     "class": "judged",
+     "name": "proto2 (required fields, defaults)",
+     "note": {
+      "md": "proto2 and explicit presence among what its tests cover",
+      "text": "proto2 and explicit presence among what its tests cover",
+      "where": "roo_pb docs/validation.md:24-26 at 7b28c3a6c048"
+     },
+     "point": "P1",
+     "quote": "defaults and explicit presence. ... Required-field merges",
+     "where": "docs/validation.md:25-26 at 7b28c3a6c048"
+    }
+   ],
    "commit": "7b28c3a6c048",
    "host": {
     "cases": 130,
@@ -9344,6 +9710,7 @@ API.</li>
    "name": "roo_pb 1.0.1 (C++17)",
    "note": "",
    "notes": [],
+   "read_class": null,
    "tools": "tools-v1.2",
    "url": "https://github.com/dejwk/roo_pb"
   }
@@ -9720,9 +10087,16 @@ var VL = (function () {
     name.appendChild(a);
     if (c.note) { var nd = el("div", c.note); nd.className = "sub"; name.appendChild(nd); }
     if (c.tools) { var tv = el("div", toolsText(c.tools)); tv.className = "sub"; name.appendChild(tv); }
-    // its "more": the method notes on its own documented rules, each with where
-    VL.moreIn(name, (c.method_notes || []).map(function (n) {
-      var d = el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")")); d.className = "sub"; return d; }));
+    // its "more": what it documents of each point, the library's own words in quotation marks and ours as they are,
+    // each with where; then the method notes on its own documented rules
+    var seen = {};
+    VL.moreIn(name, (c.claims || []).map(function (p) {
+      var lb = p.name + " (" + p["class"] + ")", d;
+      if (p.quote) d = el("div", VL.said([[lb, p.where, p.quote.replace(/`/g, "")]], seen) + (p.note ? "; ours: " + p.note.text : ""));
+      else d = el("div", lb + (p.note ? ": " + p.note.text + (p.note.where && p.note.text.indexOf(p.note.where) < 0 ? " (" + p.note.where + ")" : "") : ""));
+      d.className = "tag"; return d;
+    }).concat((c.method_notes || []).map(function (n) {
+      var d = el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")")); d.className = "sub"; return d; })));
     tr.appendChild(name);
     if (sc) tr.appendChild(sc);
     var lic = el("td", c.licence);

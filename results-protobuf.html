@@ -73,7 +73,7 @@ and a read check, an input whose last length runs past its end into a marker. Tw
 reference with one fault, must be caught. How: <a href="method-protobuf.html">method</a>.</p>
 </details>
 <details id="the-libraries">
-<summary><strong>The libraries</strong>: versions, licences, what they claim</summary>
+<summary><strong>The libraries</strong>: versions, licences, what they claim and document</summary>
 <!-- table:protobuf-libs -->
 <div class="tw"><table>
 <thead>
@@ -124,6 +124,240 @@ reference with one fault, must be caught. How: <a href="method-protobuf.html">me
 <!-- /table:protobuf-libs -->
 <p>The commits are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/libs.lock"><code>kinds/protobuf/libs.lock</code></a>; our adapters, the options for the
 set's sizes and how each generator is run are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/README.md"><code>kinds/protobuf</code></a>.</p>
+<p><strong>What each library documents</strong> of each point of the host tests:</p>
+<!-- table:protobuf-claims -->
+<p>Each point of the host tests is judged where the library documents it, and otherwise observed and reported, never failed (<a href="method-protobuf.html#the-host-tests">method</a>). The source of each row is at the pinned version; the library's own words are in quotation marks, ours are not.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Point</th>
+<th>What it documents</th>
+<th>Source</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>valid messages: round trip, and decode and encode against the reference</td>
+<td>a codec of the format: the minimum every codec claims</td>
+<td>MicroPB README.md, DETAILS.md:57-58 at 865a035673c0</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>the same bytes as the reference's encoder</td>
+<td>“Wire-identical to <code>protoc</code> &amp; zero external dependencies: verified byte-for-byte against <code>protoc</code>”; ours: its README states the wire output identical to protoc's</td>
+<td>README.md:130 at 865a035673c0</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>what every parser must accept</td>
+<td>“Unknown field numbers and known fields with unexpected wire types are skipped, preserving forward compatibility. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate <code>oneof</code> fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.”</td>
+<td>DETAILS.md:57-58 at 865a035673c0</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>malformed input: refused or not, the error</td>
+<td>TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED</td>
+<td>MicroPB DETAILS.md:197-206 at 865a035673c0</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>input past a capacity</td>
+<td>CAPACITY_EXCEEDED</td>
+<td>MicroPB DETAILS.md:206 at 865a035673c0</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>invalid UTF-8 in a proto3 string</td>
+<td>nothing stated</td>
+<td>its documentation at the pin</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>MicroPB 0.5.2 (C++23)</td>
+<td>proto2 (required fields, defaults)</td>
+<td>“no proto2”; ours: not claimed</td>
+<td>README.md:229 at 865a035673c0</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>valid messages: round trip, and decode and encode against the reference</td>
+<td>a codec of the format: the minimum every codec claims</td>
+<td>nanopb docs at 93550bb52a62</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>the same bytes as the reference's encoder</td>
+<td>nothing stated</td>
+<td>its documentation at the pin</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>what every parser must accept</td>
+<td>nothing stated</td>
+<td>its documentation at the pin</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>malformed input: memory safety, no panic</td>
+<td>“Invalid/malicious data in these will cause "garbage in, garbage out" behaviour. It will not cause buffer overflows, information disclosure or other security problems”; ours: untrusted data gives "garbage in, garbage out", never an overflow</td>
+<td>docs/security.md:34-37 at 93550bb52a62</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>malformed input: refused or not, the error</td>
+<td>nothing stated beyond the invariants</td>
+<td>nanopb docs/security.md at 93550bb52a62</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>input past a capacity</td>
+<td>fixed sizes from .options; decode fails past them</td>
+<td>nanopb docs/reference.md (max_size, max_count) at 93550bb52a62</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>invalid UTF-8 in a proto3 string</td>
+<td>“<code>PB_VALIDATE_UTF8</code>: Check whether incoming strings are valid UTF-8 sequences.”; ours: checked only with PB_VALIDATE_UTF8 (not set in our build)</td>
+<td>docs/reference.md:23 at 93550bb52a62</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>nanopb 0.4.9.3 (C)</td>
+<td>proto2 (required fields, defaults)</td>
+<td>proto2 supported</td>
+<td>nanopb docs at 93550bb52a62</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>valid messages: round trip, and decode and encode against the reference</td>
+<td>a codec of the format: the minimum every codec claims</td>
+<td>pbview README.md:32-40 at b03fbf6615e8</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>the same bytes as the reference's encoder</td>
+<td>nothing stated</td>
+<td>its documentation at the pin</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>what every parser must accept</td>
+<td>“last occurrence wins for singular scalars; packed and unpacked repeated encodings (and mixtures) are both accepted; unknown fields are skipped”</td>
+<td>README.md:38-40 at b03fbf6615e8</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>a singular message field twice</td>
+<td>“Deliberate deviation: a singular <em>message</em> field that occurs more than once is not merged (protobuf merges); the last occurrence wins.”; ours: last wins, its own rule</td>
+<td>README.md:57-58 at b03fbf6615e8</td>
+<td>judged (its own rule)</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>malformed input: memory safety, no panic</td>
+<td>“<code>parse</code> validates once (framing, wire types per the schema, UTF-8, packed runs, nesting depth ≤ <code>DEFAULT_MAX_DEPTH</code>) ... Nothing panics on any input (fuzz-tested).”</td>
+<td>README.md:32-36 at b03fbf6615e8</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>a field number above 2^29-1</td>
+<td>“Field number 0, or a group / reserved wire type.”; ours: nothing on numbers above the largest</td>
+<td>pbview/src/lib.rs:40 at b03fbf6615e8</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>input past a capacity</td>
+<td>“No capacity limits. There is nothing to size, so nothing truncates.”; ours: no capacities</td>
+<td>README.md:37 at b03fbf6615e8</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>invalid UTF-8 in a proto3 string</td>
+<td>“<code>parse</code> validates once (framing, wire types per the schema, UTF-8”; ours: parse validates UTF-8</td>
+<td>README.md:32 at b03fbf6615e8</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>pbview b03fbf6 (Rust)</td>
+<td>proto2 (required fields, defaults)</td>
+<td>not claimed</td>
+<td>pbview: not generated here</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>roo_pb 1.0.1 (C++17)</td>
+<td>valid messages: round trip, and decode and encode against the reference</td>
+<td>a codec of the format: the minimum every codec claims</td>
+<td>roo_pb README.md:119, docs/validation.md:24-26 at 7b28c3a6c048</td>
+<td>judged</td>
+</tr>
+<tr>
+<td>roo_pb 1.0.1 (C++17)</td>
+<td>the same bytes as the reference's encoder</td>
+<td>nothing stated</td>
+<td>its documentation at the pin</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>roo_pb 1.0.1 (C++17)</td>
+<td>what every parser must accept</td>
+<td>nothing stated</td>
+<td>its documentation at the pin</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>roo_pb 1.0.1 (C++17)</td>
+<td>malformed input: refused or not, the error</td>
+<td>“No hardware timing, flash-size parity or exhaustive protocol conformance claim”; ours: tests of malformed input, "No ... exhaustive protocol conformance claim"</td>
+<td>README.md:119 at 7b28c3a6c048</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>roo_pb 1.0.1 (C++17)</td>
+<td>input past a capacity</td>
+<td>bounded inline storage (its compiler options); nothing stated on refusal</td>
+<td>roo_pb docs at 7b28c3a6c048</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>roo_pb 1.0.1 (C++17)</td>
+<td>invalid UTF-8 in a proto3 string</td>
+<td>“Scalar extrema, wire-type encodings and reserved-value rejection, signed encodings, UTF-8”; ours: UTF-8 among what its tests cover</td>
+<td>docs/validation.md:24-25 at 7b28c3a6c048</td>
+<td>observed</td>
+</tr>
+<tr>
+<td>roo_pb 1.0.1 (C++17)</td>
+<td>proto2 (required fields, defaults)</td>
+<td>“defaults and explicit presence. ... Required-field merges”; ours: proto2 and explicit presence among what its tests cover</td>
+<td>docs/validation.md:25-26 at 7b28c3a6c048</td>
+<td>judged</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:protobuf-claims -->
 </details>
 <h2 id="flash-and-ram">Flash and RAM</h2>
 <p>The bytes a configuration adds to the board's image, read from that image: flash with the library, its generated
