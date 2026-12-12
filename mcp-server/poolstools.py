@@ -36,9 +36,9 @@ ISR_CONTEXT = ("Use from interrupts was tested in a series of its own, the concu
                "the reason. documented_use_from_interrupts is each library's own words; declared_use is each reading of its "
                "use file with the library's own sentence (quote) and where it says so; use_from_interrupts 'documented' "
                "keeps the libraries that document use from interrupts. "
-               "use_from_interrupts_other_builds, where a row has it, is another build of the same library that the series "
-               "ran as a configuration of its own (C_Allocator with its lock option ALLOC_LOCK_CMSIS_RTOS2): not the build "
-               "the row's cycles come from, and not part of the filter. The cycles are of one context.")
+               "A row with another_build_of is another build of that library, a configuration of its own (C_Allocator "
+               "with its lock option ALLOC_LOCK_CMSIS_RTOS2), run in the concurrency series only: its cycles and bytes "
+               "are not_tested. The cycles are of one context.")
 NOTES = [
     ONE_CONTEXT,
     "Every number is the range (min, max) over eight placements of the code, first pass. Two rows differ only where "
@@ -189,6 +189,8 @@ def tool_list_pools(args, check_args):
         "configurations": [{"name": c["name"], "library": c["library"], "language": c["lang"], "version": c["pin"],
                             "licence": c["licence"], "lock_as_built": c["lock"],
                             "documented_use_from_interrupts": _documented(c), "declared_use": _declared(c),
+                            **({"another_build_of": next(y["name"] for y in libs if y["id"] == c["variant_of"])}
+                               if c.get("variant_of") else {}),
                             "notes": [{"text": n["text"], "where": n["where"]} for n in c.get("notes") or []]} for c in libs],
         "ours": {"what": "Our reference free list with interrupts off around each call; not a library. Measured as the "
                          "configurations are, and shown in the same table, labelled, and scored like any row.",
@@ -252,8 +254,9 @@ def tool_compare_pools(args, check_args, choice, flag):
     def numbers(r):
         return {op: _rng(pq.cyc(st, r, op)) for op in ("init", "alloc", "free")}
 
-    def shown_text(r, x=None, nt=False):
-        out = {op: "not tested" if nt else pq.range_text(pq.cyc(st, r, op), q.num) for op in ("init", "alloc", "free")}
+    def shown_text(r, x=None):
+        out = {op: "not tested" if pq.untested(r, "cycles") else pq.range_text(pq.cyc(st, r, op), q.num)
+               for op in ("init", "alloc", "free")}
         if x is not None:
             out["score"] = pq.score_text(x["score"])
         return out
@@ -267,9 +270,11 @@ def tool_compare_pools(args, check_args, choice, flag):
                   "lock_as_built": c["lock"], "flash_bytes": r["flash_bytes"], "ram_bytes": r["ram_bytes"]})
         if wd:
             o["score"] = {"min": round(x["score"][0], 2), "max": round(x["score"][1], 2)}
-        if x.get("nt"):
-            o["not_tested"] = "declared on this board by its use file; no results here"
-        o.update({"cycles": numbers(r), "as_on_the_page": shown_text(r, x if wd else None, x.get("nt", False)),
+        if r.get("not_tested"):
+            o["not_tested"] = r["not_tested"]
+        if c.get("variant_of"):
+            o["another_build_of"] = next((y["name"] for y in P["configurations"] if y["id"] == c["variant_of"]), None)
+        o.update({"cycles": numbers(r), "as_on_the_page": shown_text(r, x if wd else None),
                   "overlaps": {op: ov[op] for op in ("init", "alloc", "free")}})
         if wd:
             o["overlaps"]["score"] = ov["score"]
@@ -280,10 +285,6 @@ def tool_compare_pools(args, check_args, choice, flag):
         if pq.has_isr(P):
             o["use_from_interrupts_observed"] = (_not_applicable(c) if c["role"] == "library" and not c["use"]["interrupts"]
                                                  else _observed(r.get("isr")))
-            if r.get("isr_variants"):   # another build of the same library, a configuration of its own in that series
-                o["use_from_interrupts_other_builds"] = [
-                    {"name": v["name"], "not_the_build_timed_here": True, "documented_use_from_interrupts": _documented(v),
-                     "observed": _observed(v)} for v in r["isr_variants"]]
         o["record"] = pq.REPO + r["record"] if r.get("record") else None
         rows.append(o)
     if base:

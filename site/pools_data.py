@@ -50,11 +50,13 @@ ABOUT = {
                       "no score; use: its use file's readings, each {quote, where} (documented, interrupts, concurrent, "
                       "masks with masks_boards: the boards it takes interrupts off on, null for every board) and the "
                       "boards it declares (a board with a why: not applicable there); notes: its use file's notes, text "
-                      "as one line, md as written, where",
+                      "as one line, md as written, where; variant_of: the id of the configuration it is another build of",
     "baseline_documented": "the baseline's (our row of role 'baseline') 'documented', shown in the baseline's row",
-    "rows": "per board and configuration with a cycles result there: flash_bytes and ram_bytes (its size result: code "
+    "rows": "per board and configuration with a result there: flash_bytes and ram_bytes (its size result: code "
             "and constant data; RAM beyond the 1056 bytes of blocks and canaries; kinds/pools/README.md, \"Sizes\"), "
-            "the record its cycles result names, and cycles (the result's values)",
+            "the record its first result names (cycles, else size, else isr), cycles (the result's values, or null); "
+            "not_tested: the tests it has no result of there (cycles, size), which the pages show as \"not tested\" "
+            "(C_Allocator's lock build: a configuration of its own, run in the concurrency series only)",
     "cycles": "cycles[cache][key]: [min, max] over the eight placements, first pass, of the mean of the scenario's calls "
               "(the first call included), in cycles, the counter-read overhead subtracted; key 'init' (one call) or "
               "'<scenario>/<alloc|free>'; null where the scenario has no such call (empty/free)",
@@ -81,11 +83,6 @@ ISR_ABOUT = {
            "page offers a filter on it. null where the row has no isr result: a library is tested only in the use its "
            "documentation covers, so one that declares no use from interrupts has none (\"not applicable\", "
            "method-pools.html#log-2026-12-12-not-applicable)",
-    "isr_variants": "per row, where the series has one: another build of the same library, a configuration of its "
-                    "own in the concurrency series and not the build the row's numbers come from (C_Allocator with its "
-                    "lock option ALLOC_LOCK_CMSIS_RTOS2; a configuration whose use file names its base in variant_of): "
-                    "adapter, name, documented_interrupts, and its result in the form of 'isr'",
-    "variants": "those configurations: adapter, id, variant_of, name, and their notes (why they are there)",
     "baseline_isr": "per board: the reference free list without a lock, which the concurrency series runs as a "
                     "control (it must be caught), in the form of 'isr'",
     "isr_controls": "per board: our two broken interrupts-off builds of the reference, the series' other controls",
@@ -181,16 +178,13 @@ def build(root=ROOT):
         boards.append(b)
     bids = [b["id"] for b in boards]
     by_id = {i: (use, res, mine) for i, use, res, mine in cs}
-    configs, variants = [], {}
+    configs = []
     for i, use, res, mine in cs:
-        if use.get("variant_of"):
-            if use["variant_of"] not in by_id:
-                sys.exit(f"pools: {i} is a variant of {use['variant_of']}, which has no configuration")
-            variants.setdefault(use["variant_of"], []).append(i)
-            continue
+        if use.get("variant_of") and use["variant_of"] not in by_id:
+            sys.exit(f"pools: {i} is a variant of {use['variant_of']}, which has no configuration")
         if mine and use["role"] != "row":
             continue
-        c = {"adapter": use["config"], "id": i, "name": use["full_name"], "lang": use.get("lang"),
+        c = {"adapter": use["config"], "id": i, "variant_of": use.get("variant_of"), "name": use["full_name"], "lang": use.get("lang"),
              "library": use.get("library"), "pin": use.get("pin"), "licence": use.get("licence"), "lock": use.get("lock"),
              "role": "ours" if mine else "library", "documented_interrupts": documented(use),
              "tools": tools_version.tools_of(rel, lmap, "pools", use["config"])}
@@ -211,19 +205,18 @@ def build(root=ROOT):
     for bid in bids:
         for c in configs:
             use, res, _ = by_id[c["id"]]
-            cy, sz = result(res, "cycles", bid), result(res, "size", bid)
-            if not cy:
+            cy, sz, ir = result(res, "cycles", bid), result(res, "size", bid), result(res, "isr", bid)
+            if not (cy or sz or ir):
                 continue
+            # a row per configuration with a result on the board; a test it has no result of is "not tested"
             row = {"board": bid, "adapter": c["adapter"], "flash_bytes": (sz or {}).get("values", {}).get("flash_bytes"),
-                   "ram_bytes": (sz or {}).get("values", {}).get("ram_bytes"), "record": cy["source"][0],
-                   "cycles": cy["values"]}
+                   "ram_bytes": (sz or {}).get("values", {}).get("ram_bytes"),
+                   "record": (cy or sz or ir)["source"][0], "cycles": cy["values"] if cy else None}
+            nt = [t for t, x in (("cycles", cy), ("size", sz)) if not x]
+            if nt:
+                row["not_tested"] = nt
             if isr_any:
                 row["isr"] = isr_of(use, res, bid)
-                var = [dict({"adapter": by_id[v][0]["config"], "name": by_id[v][0]["full_name"],
-                             "documented_interrupts": documented(by_id[v][0])}, **isr_of(by_id[v][0], by_id[v][1], bid))
-                       for v in variants.get(c["id"], []) if result(by_id[v][1], "isr", bid)]
-                if var:
-                    row["isr_variants"] = var
             rows.append(row)
         for i, use, res, mine in cs:
             if not mine:
@@ -250,17 +243,13 @@ def build(root=ROOT):
                 "boards": boards, "configurations": configs, "rows": rows, "baseline": baseline,
                 "baseline_documented": documented(base_use) if base_use and cyc_results else None})
     if isr_any:   # only with results of the concurrency series: without them the file is as before
-        out["about"] = dict(ABOUT, **{k: v for k, v in ISR_ABOUT.items()
-                                      if k != "isr_variants" or any(r.get("isr_variants") for r in rows)})
+        out["about"] = dict(ABOUT, **ISR_ABOUT)
         isr_srcs = [src for _, _, res, _ in cs for r in res.values() if r["test"] == "isr" for src in r["source"]]
         out["isr_source"] = {"records": "records/pools-isr", "commits": sorted({series(src)[0] for src in isr_srcs}),
                              "board_notes": {b["id"]: pools_isr.BOARD_NOTE[b["records_dir"]] for b in boards
                                              if b["records_dir"] in pools_isr.BOARD_NOTE
                                              and any(r["test"] == "isr" and r["board"] == b["id"]
                                                      for _, _, res, _ in cs for r in res.values())}}
-        if variants:   # another build of a library, shown in its base's row: its notes say why it is there
-            out["variants"] = [{"adapter": by_id[v][0]["config"], "id": v, "variant_of": base, "name": by_id[v][0]["full_name"],
-                                "notes": notes(by_id[v][0])} for base, vs in variants.items() for v in vs]
         out["baseline_isr"] = baseline_isr
         out["isr_controls"] = isr_controls
     return out

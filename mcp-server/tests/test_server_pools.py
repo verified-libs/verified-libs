@@ -119,7 +119,11 @@ class PoolsCommitted(unittest.TestCase):
                 if "documented_use_from_interrupts" in r and r["documented_use_from_interrupts"]:
                     self.assertIs(r["documented_use_from_interrupts"]["tested"], False)
             self.assertTrue(out["rows"][-1]["reference_baseline_not_a_library"])
-            self.assertTrue(all(r["record"].startswith(server.REPO + "records/pools/") for r in out["rows"][:-1]))
+            # a row's record: its timing record, or for a configuration run in the concurrency series only its record there
+            self.assertTrue(all(r["record"].startswith((server.REPO + "records/pools/", server.REPO + "records/pools-isr/"))
+                                for r in out["rows"][:-1]))
+            self.assertTrue(all(r["record"].startswith(server.REPO + "records/pools/") for r in out["rows"][:-1]
+                                if not r.get("not_tested")))
             self.assertIn("one context", out["notes"][0])
             if args.get("scenario") == "empty":
                 self.assertTrue(all(r["cycles"]["free"] is None for r in out["rows"]))
@@ -127,7 +131,7 @@ class PoolsCommitted(unittest.TestCase):
     def test_list(self):
         lst = self.tool("list_pool_configurations")
         self.assertTrue(lst["published"])
-        self.assertEqual(lst["count"], 10)
+        self.assertEqual(lst["count"], 11)   # ten libraries, C_Allocator in two configurations
         self.assertEqual([r["name"] for r in lst["ours"]["rows"]], ["reference free list, interrupts off (ours)"])
         mp = next(c for c in lst["configurations"] if c["library"] == "bertmelis/MemoryPool")
         self.assertIn("unreleased", mp["version"])

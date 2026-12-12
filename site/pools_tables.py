@@ -115,7 +115,10 @@ def isr_fold(board, bid, data, D, page_dir):
     has = [r for r in D["rows"] if r["board"] == bid and r.get("isr")] + \
           [r for r in D.get("baseline_isr", []) + D.get("isr_controls", []) if r["board"] == bid]
     bdir = next(b["records_dir"] for b in D["boards"] if b["id"] == bid)
-    vnotes = [n["md"] for v in D.get("variants", []) for n in v["notes"]]
+    cfg = {c["adapter"]: c for c in D["configurations"]}
+    mine = [(cfg[r["adapter"]], r) for c in D["configurations"] for r in D["rows"]
+            if r["board"] == bid and r["adapter"] == c["adapter"]]
+    vnotes = [n["md"] for c, r in mine if c.get("variant_of") and r.get("isr") for n in c["notes"]]
     lines = ["**Use from interrupts.** What the concurrency series observed with an interrupt at every cycle of "
              "the main context's alloc or free, cache off and on, in the classes of its method: within the "
              "library's documentation (passed, or a finding), ours, outside the library's documentation (only what "
@@ -125,7 +128,7 @@ def isr_fold(board, bid, data, D, page_dir):
              "“not applicable”.\n"
              + ("" if has else "\n*The series has not run on this board yet.*\n")
              + (f"\n{pools_isr.BOARD_NOTE[bdir]}\n" if bdir in pools_isr.BOARD_NOTE and has else "")
-             + "".join(f"\n{n}\n" for n in vnotes if any(r.get("isr_variants") for r in D["rows"] if r["board"] == bid)),
+             + "".join(f"\n{n}\n" for n in vnotes),
              f"| Configuration |{th()[0]} {CLAIM_HEAD_ISR} | Observed in the concurrency series | Trials | "
              "Instructions reached by an interrupt |",
              "|---|" + th()[1] + "---|---|---:|---:|"]
@@ -137,11 +140,12 @@ def isr_fold(board, bid, data, D, page_dir):
         link = pools_isr.verdicts.md(f"[{pools_isr.cell(sm)}]({os.path.relpath(sm['record'], page_dir)})", sm["tone"])
         return (f"| {name} |{tc(adapter)} {claim_cell(doc) if doc is not False else '–'} | {link} | "
                 f"{sm['trials']} | {'–' if not cov else f'{cov[0]} of {cov[1]}'} |")
-    for name, c, r in data:
+    names = {c["adapter"]: name for name, c, _ in data}
+    for c, r in mine:   # every configuration with a result on the board; one not timed says so in its name cell
+        name = names.get(c["adapter"]) or (f"[{c['name']}]({os.path.relpath(r['record'], page_dir)})"
+                                           + ("; a build of its own, not timed above" if c.get("variant_of") else "; not timed"))
         lines.append(row(name, c["adapter"], c["documented_interrupts"], r.get("isr"),
                          na=c["role"] == "library" and not c["use"]["interrupts"]))
-        for v in r.get("isr_variants", []):   # a build of its own, shown where it has results
-            lines.append(row(v["name"] + "; a build of its own, not timed above", v["adapter"], v["documented_interrupts"], v))
     bi = next((x for x in D.get("baseline_isr", []) if x["board"] == bid), None)
     lines.append(row(BASE_LABEL + "; the control without a lock", "adapter_ref", D.get("baseline_documented"), bi))
     for x in D.get("isr_controls", []):
@@ -168,8 +172,10 @@ def page_block(D, page_dir):
     claim_head = CLAIM_HEAD_ISR if isr else CLAIM_HEAD
     commits = D["source"]["commits"]
     libs = [c for c in D["configurations"] if c["role"] == "library"]
-    out.append(f"{len(libs)} libraries and {len(D['configurations']) - len(libs)} configuration of ours on "
-               f"{len(D['boards'])} boards, {len(D['rows'])} records; series at commit{'s' if len(commits) > 1 else ''} "
+    timed = [r for r in D["rows"] if r["cycles"]]
+    tl = {r["adapter"] for r in timed} & {c["adapter"] for c in libs}
+    out.append(f"{len(tl)} libraries and {len({r['adapter'] for r in timed}) - len(tl)} configuration of ours on "
+               f"{len(D['boards'])} boards, {len(timed)} records; series at commit{'s' if len(commits) > 1 else ''} "
                + ", ".join(f"`{c}`" for c in commits) + ".\n")
     out.append(context + "\n")
     used = []   # (configuration's name, note) in the order the notes first appear
@@ -179,8 +185,8 @@ def page_block(D, page_dir):
         data = []
         for c in D["configurations"]:
             r = next((x for x in D["rows"] if x["board"] == bid and x["adapter"] == c["adapter"]), None)
-            if not r:
-                continue
+            if not r or not r["cycles"]:   # the tables are of the timing series; a configuration not timed is in the
+                continue                   # fold "Use from interrupts" only
             name = f"[{c['name']}]({os.path.relpath(r['record'], page_dir)})"
             for n in c["notes"]:
                 if (c["name"], n["md"]) not in used:

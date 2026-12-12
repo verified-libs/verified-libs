@@ -73,7 +73,7 @@ def compare(data, summary, every):
         if b["name"] not in sec_s or b["name"] not in sec_a:
             fails.append(f"{b['id']}: no section on a page")
             continue
-        rows = [r for r in data["rows"] if r["board"] == b["id"]]
+        rows = [r for r in data["rows"] if r["board"] == b["id"] and r["cycles"]]   # the tables: the timed rows
         base = next(x for x in data["baseline"] if x["board"] == b["id"])
         bc = claim(data.get("baseline_documented"))
         rng = lambda cyc, keys: [t.range_text(cyc[c][k]) for c, k in keys]   # noqa: E731
@@ -154,11 +154,10 @@ def main():
             rows = sec.get(b["name"], {}).get("Use from interrupts", [])
             want = []
             for r in data["rows"]:
-                if r["board"] == b["id"]:   # the row, then another build of its library (its use file's variant_of)
+                if r["board"] == b["id"]:   # every configuration with a result on the board, in the data's order
                     c = cfg[r["adapter"]]
                     want += [(c["name"], r["isr"]["text"], r["isr"]["tone"]) if r.get("isr") else
                              (c["name"], "not applicable" if c["role"] == "library" and not c["use"]["interrupts"] else "–", "")]
-                    want += [(v["name"], v["text"], v["tone"]) for v in r.get("isr_variants", [])]
             base = next(x for x in data["baseline_isr"] if x["board"] == b["id"])
             want.append((t.BASE_LABEL, base["text"], base["tone"]))
             want += [(x["name"], x["text"], x["tone"]) for x in data["isr_controls"] if x["board"] == b["id"]]
@@ -177,10 +176,10 @@ def main():
                     fails.append(f"{b['id']} {name}: 'Use from interrupts' says {cell[:80]!r}, the data {text[:80]!r}")
                 if got_tone != tone:
                     fails.append(f"{b['id']} {name}: 'Use from interrupts' coloured {got_tone!r}, the data {tone!r}")
-        for v in data.get("variants", []):
-            for n in v["notes"]:
+        for c in data["configurations"]:
+            for n in c["notes"] if c.get("variant_of") else []:
                 if n["md"] not in blk:
-                    fails.append(f"{v['id']}: its note is not on the results page")
+                    fails.append(f"{c['id']}: its note is not on the results page")
         if [x for x in data["rows"] if x.get("isr") and x["isr"]["class"] == "outside"
                 and any(w in x["isr"]["text"] for w in ("pass", "FAIL", "fail", "caught"))]:
             fails.append("a verdict word for a library outside its documentation")
@@ -188,7 +187,7 @@ def main():
     # badge words, its class at the end where not within, "–"-free; in the committed data
     cd = json.load(open(pools_data.OUT))
     ns = 0
-    for v in ([r["isr"] for r in cd["rows"] if r.get("isr")] + [v for r in cd["rows"] for v in r.get("isr_variants", [])]
+    for v in ([r["isr"] for r in cd["rows"] if r.get("isr")]
               + cd.get("baseline_isr", []) + cd.get("isr_controls", [])):
         ns += 1
         b, sb = v["badge"], v["short_badge"]

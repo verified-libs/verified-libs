@@ -45,7 +45,6 @@
   var BASE_TEXT = "Reference free list (baseline), not a library";
   var NOT_PUBLISHED = "The first board series of this kind is not published yet: there are no records, so there is nothing to compare.";
   var ISR = !!D.isr_source;   // records of the concurrency series
-  var VARIANT_TEXT = "a build of its own, not the one timed here: ";
   // the colour of a verdict beside its text (site/verdicts.py), never alone; numbers and scores are never coloured
   var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
   // a verdict cell: a prefix, then its text with the verdict's words in a badge of its colour (site/verdicts.py, the
@@ -171,7 +170,7 @@
     D.configurations.forEach(function (c, i) {
       var r = rowOf(st.board, c.adapter);
       if (r) all.push({ c: c, r: r, i: i });
-      else if (declares(c)) all.push({ c: c, r: { board: st.board, adapter: c.adapter, flash_bytes: null, ram_bytes: null, cycles: null, isr: null }, i: n + i, nt: true });
+      else if (declares(c)) all.push({ c: c, r: { board: st.board, adapter: c.adapter, flash_bytes: null, ram_bytes: null, cycles: null, isr: null, not_tested: ["cycles", "size"] }, i: n + i, nt: true });
     });
     out = all.filter(function (x) {
       if (st.lang && x.c.lang !== st.lang) return false;
@@ -215,7 +214,8 @@
     if (u.documented) out.push(el("div", VL.said([["documented", u.documented.where, u.documented.quote]], seen), "tag"));
     if (c.role === "library") out.push(el("div", u.interrupts ? VL.said([["use from interrupts", u.interrupts.where, u.interrupts.quote]], seen) : NA_TEXT, "tag"));
     if (u.concurrent) out.push(el("div", VL.said([["concurrent use", u.concurrent.where, u.concurrent.quote]], seen), "tag"));
-    (c.notes || []).forEach(function (n) { out.push(el("div", n.text + " (" + n.where + ")", "sub")); });
+    // a note's where after it, unless the note already names it
+    (c.notes || []).forEach(function (n) { out.push(el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")"), "sub")); });
     return out;
   }
 
@@ -253,9 +253,11 @@
     t.appendChild(thead);
     var tb = el("tbody");
     var cs = chosen && wd ? chosen.score : null, byScore = wd && !st.sort;
-    function numbers(tr, r, isChosen, nt) {
+    // a test the row has no result of: "not tested" (site/pools_data.py, not_tested)
+    function untested(r, test) { return (r.not_tested || []).indexOf(test) >= 0; }
+    function numbers(tr, r, isChosen) {
       ["init", "alloc", "free"].forEach(function (op) {
-        var td = el("td", nt ? "not tested" : rangeText(cyc(r, op), num), "n");
+        var td = el("td", untested(r, "cycles") ? "not tested" : rangeText(cyc(r, op), num), "n");
         if (chosen && !isChosen && overlap(shownCycles(cyc(chosen.r, op)), shownCycles(cyc(r, op)))) td.appendChild(el("div", "overlaps", "sub"));
         tr.appendChild(td);
       });
@@ -287,17 +289,15 @@
       tr.appendChild(el("td", c.pin == null ? "–" : c.pin, "cap"));
       tr.appendChild(el("td", c.lang));
       tr.appendChild(el("td", c.lock == null ? "–" : c.lock, "cap"));
-      tr.appendChild(el("td", x.nt ? "not tested" : r.flash_bytes == null ? "–" : num(r.flash_bytes), "n"));
-      tr.appendChild(el("td", x.nt ? "not tested" : r.ram_bytes == null ? "–" : num(r.ram_bytes), "n"));
-      numbers(tr, r, isChosen, x.nt);
+      tr.appendChild(el("td", untested(r, "size") ? "not tested" : r.flash_bytes == null ? "–" : num(r.flash_bytes), "n"));
+      tr.appendChild(el("td", untested(r, "size") ? "not tested" : r.ram_bytes == null ? "–" : num(r.ram_bytes), "n"));
+      numbers(tr, r, isChosen);
       if (ISR) {
         var it;
         if (c.role === "library" && !c.use.interrupts) {   // a library is tested only in the use its documentation covers
           it = el("td"); it.appendChild(el("span", "not applicable", "st st-na")); it.appendChild(el("div", NA_TEXT, "sub"));
         } else if (!r.isr && c.role === "library") { it = el("td"); it.appendChild(el("span", "not tested", "st st-nt")); }
         else it = verdict("td", "", shortOf(r.isr));
-        // another build of the same library in the concurrency series (C_Allocator with its lock option)
-        (r.isr_variants || []).forEach(function (v) { it.appendChild(verdict("div", v.name + ", " + VARIANT_TEXT, shortOf(v), "sub")); });
         tr.appendChild(it);
       }
       tb.appendChild(tr);

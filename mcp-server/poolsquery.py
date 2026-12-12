@@ -116,21 +116,19 @@ def default_state(P):
             "isr": "", "sort": "", "dir": 1, "row": "", "w": {m: 0 for m in WEIGHT_IDS}}
 
 
-# another build of the same library in the concurrency series (the data's isr_variants), as the page writes it
-VARIANT_TEXT = "a build of its own, not the one timed here: "
-
-
 def isr_cell(c, r):
     """The concurrency series' cell of a row, as compare-pools.js writes it: the row's result ("not applicable" for a
-    library that documents no use from interrupts, "not tested" for one that does without a result), then each
-    variant's."""
+    library that documents no use from interrupts, "not tested" for one that does without a result)."""
     if c.get("role") == "library" and not c["use"]["interrupts"]:
-        own = ["not applicable", NA_TEXT]
-    elif c.get("role") == "library" and not r.get("isr"):
-        own = ["not tested"]
-    else:
-        own = q.verdict_pieces("", short_of(r.get("isr")))
-    return own + [p for v in r.get("isr_variants") or [] for p in q.verdict_pieces(v["name"] + ", " + VARIANT_TEXT, short_of(v))]
+        return ["not applicable", NA_TEXT]
+    if c.get("role") == "library" and not r.get("isr"):
+        return ["not tested"]
+    return q.verdict_pieces("", short_of(r.get("isr")))
+
+
+def untested(r, test):
+    """a test the row has no result of (site/pools_data.py, not_tested): the page says not tested"""
+    return test in (r.get("not_tested") or [])
 
 
 def declares(c, board):
@@ -155,7 +153,7 @@ def more_lines(c):
                    if u.get("interrupts") else NA_TEXT)
     if u.get("concurrent"):
         out.append(q.said([("concurrent use", u["concurrent"]["where"], u["concurrent"]["quote"])], seen))
-    out += [n["text"] + " (" + n["where"] + ")" for n in c.get("notes") or []]
+    out += [n["text"] + ("" if n["where"] in n["text"] else " (" + n["where"] + ")") for n in c.get("notes") or []]
     return out
 
 
@@ -317,7 +315,7 @@ def shown(P, st):
             every.append({"c": c, "r": r, "i": i})
         elif declares(c, st["board"]):
             every.append({"c": c, "r": {"board": st["board"], "adapter": c["adapter"], "flash_bytes": None, "ram_bytes": None,
-                                        "cycles": None, "isr": None}, "i": n + i, "nt": True})
+                                        "cycles": None, "isr": None, "not_tested": ["cycles", "size"]}, "i": n + i, "nt": True})
     out = [x for x in every if not (st["lang"] and x["c"]["lang"] != st["lang"])
            and not (st["kind"] and x["c"].get("role") != st["kind"])
            and not (st.get("isr") == "passed" and not ((x["r"].get("isr") or {}).get("passed")))
@@ -400,10 +398,10 @@ def page_view(P, st):
     cs = ch["score"] if ch and wd else None
     by_score = wd and not st["sort"]
 
-    def numbers(r, is_chosen, nt=False):
+    def numbers(r, is_chosen):
         out = []
         for op in ("init", "alloc", "free"):
-            cell = ["not tested" if nt else range_text(cyc(st, r, op), q.num)]
+            cell = ["not tested" if untested(r, "cycles") else range_text(cyc(st, r, op), q.num)]
             if ch and not is_chosen and overlap(shown_cycles(cyc(st, ch["r"], op)), shown_cycles(cyc(st, r, op))):
                 cell.append("overlaps")
             out.append(cell)
@@ -416,7 +414,7 @@ def page_view(P, st):
         first = ([c["name"], "record" if r.get("record") else "supported, not tested"]
                  + ([q.tools_text(c["tools"])] if c.get("tools") else [])
                  + ([OURS_LABEL] if is_ours(c) else []) + (["chosen"] if x is ch else []) + (["more"] + more if more else []))
-        nt = x.get("nt", False)
+
         sc = []
         if wd:
             sc = [score_text(x["score"])]
@@ -426,9 +424,9 @@ def page_view(P, st):
                 sc.append("overlaps")
         rows.append([first] + ([sc] if wd else [])
                     + [["–" if c["library"] is None else c["library"]], ["–" if c["pin"] is None else c["pin"]], [c["lang"]],
-                       ["–" if c["lock"] is None else c["lock"]], ["not tested" if nt else _nb(r["flash_bytes"])],
-                       ["not tested" if nt else _nb(r["ram_bytes"])]]
-                    + numbers(r, x is ch, nt) + ([isr_cell(c, r)] if isr else []))
+                       ["–" if c["lock"] is None else c["lock"]], ["not tested" if untested(r, "size") else _nb(r["flash_bytes"])],
+                       ["not tested" if untested(r, "size") else _nb(r["ram_bytes"])]]
+                    + numbers(r, x is ch) + ([isr_cell(c, r)] if isr else []))
     if base:
         seps.append([len(rows), BASE_TEXT])
         rows.append([[s] for s in (BASE_NAME,) + (("–",) if wd else ()) + ("–", "–", "C", "none", "–", "–")]
