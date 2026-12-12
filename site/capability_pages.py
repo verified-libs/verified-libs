@@ -152,7 +152,7 @@ def measured(l, boards):
         if on:
             out.append(f"{what} on {len(on)} of {len(boards)} boards")
     for test, what in (("isr", "ISR stress test"), ("two-irq", "two-interrupt stress test")):
-        for mode in ("SPSC", "MPSC", "SPMC"):
+        for mode in ("SPSC", "MPSC", "SPMC", "MPMC"):
             for cores in (1, 2):
                 rs = [r for r in res if r["test"] == test and r.get("mode") == mode and r.get("cores", 1) == cores]
                 if rs:
