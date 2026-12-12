@@ -210,13 +210,17 @@ static inline void d20_tc_ack(uint32_t b, uint32_t next_period)
     if (TC_COUNT(b) >= next_period - 1u) { TC_CTRLBSET(b) = TC_CMD_RETRIGGER; d20_tc_sync(b); }
 }
 
+/* Mask first, then disable (next-tools item 23; the owner's yes of 2026-12-12): with the TC disabled first, an
+ * overflow in the window before the mask kept the interrupt pending at every entry (a storm on TC0, 2026-12-12,
+ * lab/model/checks/2026-12-12-samd20-stop-race). Now: INTENCLR and ICER, then the disable and its sync, then INTFLAG
+ * and ICPR. */
 static inline void d20_tc_stop(uint32_t b, uint32_t irq)
 {
-    TC_CTRLA(b) &= ~TC_CTRLA_ENABLE;
-    d20_tc_sync(b);
     TC_INTENCLR(b) = TC_INT_OVF;
     D20_NVIC_ICER = 1u << irq;
     __asm volatile("dsb\n isb" ::: "memory");
+    TC_CTRLA(b) &= ~TC_CTRLA_ENABLE;
+    d20_tc_sync(b);
     TC_INTFLAG(b) = 0xFF;
     D20_NVIC_ICPR = 1u << irq;
 }
