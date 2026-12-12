@@ -76,6 +76,10 @@ endif
 ifeq ($(MPMC),1)
 COMMONF += -DWITH_MPMC
 endif
+# DRAIN_BOUND=1 (main.c; tools-v1.10.4): the bounded drain; campaign.sh sets it for every new campaign
+ifeq ($(DRAIN_BOUND),1)
+COMMONF += -DDRAIN_BOUND=1
+endif
 ifeq ($(XLOCK),1)
 ifeq ($(WITH_EXTRA),1)
 $(error XLOCK=1 and WITH_EXTRA=1: one at a time)

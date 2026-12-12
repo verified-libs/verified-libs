@@ -109,12 +109,14 @@ def mp(tree, ids, bundle_ids=None):
     # from one flash write, one library's configurations at a time): each must be declared for the modes run, by the
     # same rule; the campaign runs and records only its own (LIBS)
     bslots = set(slots)
+    bmpmc = "mpmc" in modes
     for i in bundle_ids or []:
         u = use_of(tree, i)[0]
         n = alias.get(u["config"], u["config"])
         if n not in names:
             die(f"{i}: {n!r} is not in the two-interrupt test's table")
         bslots |= set(names[n].values())
+        bmpmc = bmpmc or (3 in names[n] and "MPMC" in (u.get("modes") or {}))
     named = {alias.get(use_of(tree, i)[0]["config"], use_of(tree, i)[0]["config"]) for i in ids + list(bundle_ids or [])}
     for m in modes:   # a run of a mode runs every slot of the bundle: each slot's configuration in that mode must be named
         k = {"mpsc": 1, "spmc": 2, "mpmc": 3}[m]
@@ -129,8 +131,11 @@ def mp(tree, ids, bundle_ids=None):
         die("configurations of different layouts (one core, OneCoreLock, roles on both cores): one campaign each")
     # the control runs in every run (a run counts only when it is caught), so it is in LIBS as well as the bundle
     return {"LIBS": ",".join(map(str, sorted(slots | {MP_CONTROL}))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
-            "OWN": int(any(9 <= s <= 11 for s in slots)), "XLOCK": int(any(12 <= s <= 17 for s in slots)),
-            "MPMC": int("mpmc" in modes), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
+            # the firmware's flags from the bundle's slots (tools-v1.10.3): every campaign of a bundle builds the same
+            # bundle, so the board is written once; without CONFIGS_BUNDLE the bundle is the campaign's, as before.
+            # The modes run stay the campaign's own (MP_MODES; campaign.sh keeps only those of its rotation)
+            "OWN": int(any(9 <= s <= 11 for s in bslots)), "XLOCK": int(any(12 <= s <= 17 for s in bslots)),
+            "MPMC": int(bmpmc), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 
 
