@@ -4,7 +4,9 @@ in the configurations write_configs.py --kind pools wrote under OUT (tools-v1.11
 that does not match, each value of POOLS_JSON with no counterpart in OUT, and each result file in OUT that nothing in
 POOLS_JSON uses; exit 0 only when there are none. The texts the site makes from the values (a cell's words, colours,
 badges; site/pools_isr.py) are not values: the check makes the words "observed" with the site's own table (SHORT) and
-compares those. Read only."""
+compares those. A published concurrency cell of a library used outside its documentation (class outside) whose
+configuration declares no use from interrupts has no result file since tools-v1.11 (the reviewer's ruling of
+2026-12-12): listed as NOT APPLICABLE, not a fault. Read only."""
 import glob, json, os, sys
 
 tree, out, pj = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -20,7 +22,7 @@ for f in [g for d in DIRS for g in glob.glob(os.path.join(out, d, "use.json"))]:
 for f in [g for d in DIRS for g in glob.glob(os.path.join(out, d, "results", "*.json"))]:
     r = json.load(open(f))
     res[(r["config"], r["test"], r["board"])] = (os.path.relpath(f, out), r)
-used, bad, missing = set(), [], []
+used, bad, missing, notappl = set(), [], [], []
 
 
 def get(ad, test, board):
@@ -67,7 +69,8 @@ for c in D["configurations"]:
     eq(p + ".lang", c["lang"], u["lang"])
     for k in ("library", "pin", "licence", "lock"):
         eq(f"{p}.{k}", c[k], u[k])
-    eq(p + ".role", c["role"], "ours" if u["own"] else "library")
+    eq(p + ".role", c["role"], "ours" if u.get("role") else "library")
+    eq(p + ".own", False, u["own"])
     eq(p + ".documented_interrupts", c["documented_interrupts"], doc(u))
 boards = {b["id"]: b for b in D["boards"]}
 for b in D["boards"]:
@@ -85,7 +88,10 @@ for row in D["rows"]:
     eq(p + ".flash_bytes", row["flash_bytes"], sz["values"]["flash_bytes"])
     eq(p + ".ram_bytes", row["ram_bytes"], sz["values"]["ram_bytes"])
     eq(p + ".record", row["record"], cy["source"][0])
-    if row.get("isr") is not None:
+    if row.get("isr") is not None and row["isr"]["class"] == "outside" and not uses[ad].get("interrupts") \
+            and get(ad, "isr", b) is None:   # tools-v1.11: tested only in the documented use; the page says "not applicable"
+        notappl.append((p + ".isr", row["isr"]["result"]))
+    elif row.get("isr") is not None:
         isr_cmp(p + ".isr", row["isr"], get(ad, "isr", b), uses[ad], b)
     elif get(ad, "isr", b) is not None:
         bad.append((p + ".isr", None, "a result file"))
@@ -120,7 +126,10 @@ for p in missing:
     print(f"MISSING  {p}: no configuration or result file")
 for p in extra:
     print(f"UNUSED   {p}")
+for p, was in notappl:
+    print(f"NOT APPLICABLE  {p}: no use from interrupts declared; published: {was[:160]}")
 n = sum(1 for _ in D["rows"])
 print(f"compare_pools: {len(D['configurations'])} configurations, {len(D['boards'])} boards, {n} rows, "
-      f"{len(used)} result files used of {len(res)}; differs {len(bad)}, missing {len(missing)}, unused {len(extra)}")
+      f"{len(used)} result files used of {len(res)}; differs {len(bad)}, missing {len(missing)}, unused {len(extra)}; "
+      f"not applicable now {len(notappl)}")
 sys.exit(1 if bad or missing or extra else 0)

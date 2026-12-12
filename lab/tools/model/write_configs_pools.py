@@ -18,7 +18,10 @@ use.json (vl-use/1) from the unit's use-read.tsv (configuration, field, quoted w
   variant_of        the <id> of its base ("base" row): another build of the same library; it takes the base's
                     library, pin and licence where it reads none of its own
   notes             [{text, where}] ("note" rows, in file order)
-  own               true for ours
+  own               false: in vl-use/1 "own" is the project owner's library (none in this kind); an ours row is known
+                    by its path, kinds/pools/ours/
+  role              ours only ("role" row): baseline (timed in every library's image, the separate last row), row (a
+                    row of the table as a library's), control (shown by the concurrency series only)
 The ring buffers' modes, cores "2" and zero_copy do not apply to this kind: not written.
 
 results/<test>-<board>-none-1c-<date>.json (vl-result/1), values as the pages show them before rounding:
@@ -31,8 +34,11 @@ results/<test>-<board>-none-1c-<date>.json (vl-result/1), values as the pages sh
           faults {text: trials}, observed_trials, irq_wait_cycles {off, on}, coverage [reached, instructions], stopped
   ours "ref" cycles: the baseline, timed inside the libraries' images: per board the range over every library
           record's baseline (its source lists them)
-Every result is written: the isr class says whether the use was within the library's documentation; a record whose
-class and the use file disagree (within without "interrupts", or the reverse) stops the run.
+A library is tested only in the use its documentation covers (the owner's rule; the reviewer's ruling of 2026-12-12):
+an isr result of a library's configuration whose use file declares no use from interrupts (the series' class "outside")
+gets no file, and not-migrated-pools.tsv lists it with the reason (the page: "not applicable", the reason from the use
+file). Ours (the references and the controls) keep theirs: they show the test detects. A record whose class and the use
+file disagree (within without "interrupts", or the reverse) stops the run.
 """
 import glob, json, os, re, sys
 
@@ -113,7 +119,11 @@ def use_files(tree, U):
         m = re.search(r" \((C|C\+\+|Rust)\)$", full)
         use = {"schema": "vl-use/1", "config": c, "id": slug(c), "name": full[:m.start()] if m else full,
                "full_name": full, "lang": ct[c][0] if c in ct else (m.group(1) if m else None),
-               "own": lib == "ours", "kind": "pools"}
+               "own": False, "kind": "pools"}
+        if (lib == "ours") != ("role" in rd) or rd.get("role", {}).get("quote", "row") not in ("baseline", "row", "control"):
+            sys.exit(f"write_configs: {c}: a role row (baseline, row or control) on ours and only there")
+        if lib == "ours":
+            use["role"] = rd["role"]["quote"]
         for k in PLAIN[1:]:
             use[k] = rd[k]["quote"] if k in rd else None
         use["documented"] = rd.get("documented")
@@ -247,6 +257,10 @@ def main(tree, out):
         if (v["class"] == "within") != bool(uses[ad].get("interrupts")):
             sys.exit(f"write_configs: {rel}: class {v['class']}, its use file "
                      f"{'declares' if uses[ad].get('interrupts') else 'does not declare'} use from interrupts")
+        if U[ad][0] != "ours" and not uses[ad].get("interrupts"):
+            d = uses[ad].get("documented") or {}
+            left.append((ad, "isr", b, f"no use from interrupts declared at the pin: {d.get('quote')} ({d.get('where')}) ({rel})"))
+            continue
         R.append((ad, "isr", b, rec["time"][:10],
                   {"values": v, "source": [rel], "records_in_release": True, "tools": tools(rel)}))
     for c, u in sorted(uses.items()):
