@@ -13,13 +13,13 @@ import pools_isr   # noqa: E402  (SHORT only: the site's words for a fault)
 
 D = json.load(open(pj))
 uses, res = {}, {}
-for f in glob.glob(os.path.join(out, "**/configs/*/use.json"), recursive=True):
+DIRS = ("libs/*/pools/*/configs/*", "kinds/pools/ours/configs/*")   # the pools configurations only
+for f in [g for d in DIRS for g in glob.glob(os.path.join(out, d, "use.json"))]:
     u = json.load(open(f))
     uses[u["config"]] = u
-for f in glob.glob(os.path.join(out, "**/configs/*/results/*.json"), recursive=True):
+for f in [g for d in DIRS for g in glob.glob(os.path.join(out, d, "results", "*.json"))]:
     r = json.load(open(f))
     res[(r["config"], r["test"], r["board"])] = (os.path.relpath(f, out), r)
-by_id = {u["id"]: c for c, u in uses.items()}
 used, bad, missing = set(), [], []
 
 
