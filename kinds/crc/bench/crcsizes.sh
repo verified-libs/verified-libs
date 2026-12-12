@@ -17,7 +17,7 @@ libs=$(LIBS="$LIBS" bash ../fetch.sh)
 toolchain=$(podman run --rm "$IMG" cat /etc/verified-libs/toolchain.json)
 [ -n "${COMMITS:-}" ] && [ -s "$COMMITS" ] || { echo "crcsizes: COMMITS (the joined commits) is needed" >&2; exit 2; }
 commit=$(awk 'NF == 2 {printf "%s%s %s", (n++ ? ", " : ""), $1, $2}' "$COMMITS")
-rm -rf "${PWD:?}/../build/x"
+rm -rf "${PWD:?}/../build/x"; mkdir -p ../build
 podman run --rm --network=none -v "$PWD/../../..":/work:Z -v "$LIBS":/libs:ro,Z -w /work/kinds/crc "$IMG" \
     sh -c "make --no-print-directory LIBS=/libs gen >/dev/null && make --no-print-directory LIBS=/libs cross" > ../build/cross.log 2>&1 \
     || { echo "crcsizes: the cross builds failed, see kinds/crc/build/cross.log" >&2; tail -n 5 ../build/cross.log >&2; exit 1; }
