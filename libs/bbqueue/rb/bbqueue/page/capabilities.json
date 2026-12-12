@@ -1,0 +1,64 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000350",
+   "bbqueue (Rust)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:17"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:7"
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "blocking": {
+     "value": "another configuration",
+     "where": "README.md:100-108; bbqueue/src/prod_cons/stream.rs:136-195",
+     "config": "an async notifier (async/await variants: wait_grant_exact, wait_read)"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "README.md:102",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:14-19",
+     "text": "grants of contiguous memory “filled (or emptied) by a DMA engine”",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed",
+     "timed": true
+    },
+    "library": "bbqueue",
+    "also_offers": [
+     {
+      "what": "heap storage, async, reference-counted variants (16 in all)",
+      "kind": "another configuration",
+      "where": "README.md:100-108",
+      "tested": "none"
+     },
+     {
+      "what": "framed grants",
+      "kind": "other calls",
+      "where": "bbqueue/src/prod_cons/framed.rs",
+      "tested": "none"
+     },
+     {
+      "what": "disable-cache-padding",
+      "kind": "cost option",
+      "where": "bbqueue/Cargo.toml:51-53",
+      "tested": "none"
+     }
+    ]
+   }
+  ]
+ ]
+}

@@ -1,0 +1,195 @@
+{
+  "schema": "rb-mp-stress/0.1",
+  "mode": "MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume",
+  "transfers": 500000,
+  "params": {
+    "board": "NUCLEO-G0B1RE",
+    "clock_hz": 64000000,
+    "timer_prescaler": 3,
+    "main_seed": "0x1f340f17",
+    "seed_a": "0xc8076b2c",
+    "seed_b": "0xf8dfccdd",
+    "code_in_sram": false
+  },
+  "smp": false,
+  "order_check": "none: multiset only",
+  "libs": [
+    {
+      "name": "heapless mpmc::Queue (Rust)",
+      "transferred": 500008,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 0,
+      "full_or_empty_b": 9409,
+      "irqs_a": 370902,
+      "irqs_b": 700297,
+      "moved_a": 370902,
+      "moved_b": 129106,
+      "mismatch": 0,
+      "seq_outside_window": 0,
+      "seq_max_gap": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "control: an SPSC queue with two producers and two consumers",
+      "transferred": 500139,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 0,
+      "full_or_empty_b": 0,
+      "irqs_a": 218051,
+      "irqs_b": 406151,
+      "moved_a": 218051,
+      "moved_b": 93876,
+      "mismatch": 188213,
+      "seq_outside_window": 0,
+      "seq_max_gap": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    }
+  ],
+  "time": "2026-12-11T07:42:32Z",
+  "host": "lib-lab1",
+  "board": "NUCLEO-G0B1RE",
+  "core": "Cortex-M0+, 64 MHz",
+  "build_flags": "-DCOVERAGE=1 -DSEQ_CHECK=1",
+  "params_at_runtime": true,
+  "run_params": "mode=3 transfers=500000 prescaler=3 main_seed=0x1f340f17 seed_a=0xc8076b2c seed_b=0xf8dfccdd",
+  "code_location": "flash",
+  "opt": "-O2",
+  "lto": false,
+  "compiler_libs": "gcc",
+  "fw_sha256": "4930ba2eba2dc2482496da26b097454d5e181304196616f84e5bac560999ab26",
+  "source_commit": "c318a15f9ea8",
+  "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+  "with_extra": false,
+  "only_lib": null,
+  "per_lib": {
+    "one_library_per_reset": true,
+    "control": "uart",
+    "results_read": "uart_dump",
+    "images": "per_lib",
+    "limit_s": 1800,
+    "libs_run": [
+      5,
+      7
+    ],
+    "unfinished": [],
+    "own": true,
+    "mpmc": true,
+    "drain_bound": true,
+    "bundle_libs": [
+      1,
+      4,
+      5,
+      7,
+      9,
+      10
+    ]
+  },
+  "images": {
+    "select_addr": "0x2001fff0",
+    "bundles": [
+      {
+        "bundle": 0,
+        "sha256": "8009e5f12343732ef263b0243bf370edc581a4049f07eeab263ec28e897be575",
+        "boot_sha256": "800b8c32570603fdf1d29f530960aaec3186c6ec45dbd6962178c5e1bab51a81",
+        "flash_bytes": 67212,
+        "libs": [
+          65,
+          68,
+          69,
+          71,
+          73,
+          74
+        ]
+      }
+    ],
+    "libs": {
+      "65": {
+        "sha256": "cf0c479b4323c432254683c9fabf4ed20d26d3519fa0447f8498aa3b9c26c20f",
+        "image_sha256": "a13468ddebe2d19936e772b4ffd2adb0535660e8354b402c09182a36751382aa",
+        "base": "0x08001000",
+        "bytes": 9108,
+        "bundle": 0,
+        "dir": null
+      },
+      "68": {
+        "sha256": "e8b7a07d5342a95f4b5f2b1ba4391038dfb261729a34640ff1941516740e473c",
+        "image_sha256": "b28c1dae5b7a4069ee85265ab72e6f9d808951036e7b6dbb3e5950a06c20918c",
+        "base": "0x08004000",
+        "bytes": 7820,
+        "bundle": 0,
+        "dir": null
+      },
+      "69": {
+        "sha256": "80230d3e79d6d21a9051693db4068721397bc2e288fa629367a288fdaa3d5b54",
+        "image_sha256": "acd2db02c88991004a6c4268e359ce1a232d48cccebbf7894ac6bc402801819c",
+        "base": "0x08006000",
+        "bytes": 9736,
+        "bundle": 0,
+        "dir": null
+      },
+      "71": {
+        "sha256": "85b062fccef1a93b0404120ea90b07068803ca91e989f30e7c4df1abea45568a",
+        "image_sha256": "e50f0053197b27c13c6ce5ed05f76fae8c7cb8204516b8bf1d987d8db01f4ac9",
+        "base": "0x08009000",
+        "bytes": 8096,
+        "bundle": 0,
+        "dir": null
+      },
+      "73": {
+        "sha256": "9c518c60a3737c27894fbb694e4abbb2e04447592f045b1b3d01a75e138cc0da",
+        "image_sha256": "afcbf1c879cfcf9a9d94b41029ea1a9542db5c9ace2bc0e50806a76f9fb96ef9",
+        "base": "0x0800b000",
+        "bytes": 9008,
+        "bundle": 0,
+        "dir": null
+      },
+      "74": {
+        "sha256": "674784424e987b6e78b2c1a530c1c59d989dc0a7db0a178751197c8bfe52ddd7",
+        "image_sha256": "672203d2b0410c34635280382a4c7d4c370cc55a19be6971c1bfc6355f7230a2",
+        "base": "0x0800e000",
+        "bytes": 9868,
+        "bundle": 0,
+        "dir": null
+      }
+    }
+  },
+  "toolchain_image": "verified-libs/toolchain:2026-11-13",
+  "toolchain": {
+    "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+    "ubuntu_snapshot": "20261105T000000Z",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+    "cbmc": "6.6.0 (cbmc-6.6.0)",
+    "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+    "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+    "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+    "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+  },
+  "mp_control": "tools",
+  "libs_pinned": [
+    "heapless e1b4a3f3cf37",
+    "rs-hash32 d44eb33a01be",
+    "rs-byteorder ec068eefa042",
+    "rs-stable-deref-trait 30002b4228f7",
+    "rs-const-init ea0c87a3a2a4",
+    "rs-critical-section ed0f84c5ca36",
+    "rs-portable-atomic e4595528211f",
+    "rs-futures 705e6b5c0f06",
+    "rs-cfg-if 8b0a2b0fc1fa",
+    "rs-embedded-io 21e547acd5c8"
+  ],
+  "record_form": 2
+}

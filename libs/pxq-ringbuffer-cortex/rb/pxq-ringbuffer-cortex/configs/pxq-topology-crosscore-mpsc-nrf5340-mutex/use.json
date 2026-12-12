@@ -1,0 +1,58 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re",
+   "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+  },
+  {
+   "id": "nucleo-g474re",
+   "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+  },
+  {
+   "id": "nucleo-h723zg",
+   "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+  },
+  {
+   "id": "pico2",
+   "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+  },
+  {
+   "id": "sam-d20-xpro",
+   "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core",
+  "where": "README.md:359"
+ },
+ "config": "pxq Topology::CrossCore MPSC, nRF5340 MUTEX (C++)",
+ "cores": {
+  "2": {
+   "quote": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: a hardware semaphore (e.g. STM32 HSEM)",
+   "where": "README.md:525"
+  }
+ },
+ "interrupts": {
+  "quote": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+  "where": "README.md:525"
+ },
+ "lang": "C++",
+ "library": "pxq",
+ "modes": {
+  "MPSC": {
+   "quote": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core",
+   "where": "README.md:359"
+  },
+  "SPSC": {
+   "quote": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core",
+   "where": "README.md:359"
+  }
+ },
+ "name": "pxq Topology::CrossCore MPSC, nRF5340 MUTEX",
+ "own": true,
+ "schema": "vl-use/1",
+ "zero_copy": null
+}

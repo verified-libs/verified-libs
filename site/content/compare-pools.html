@@ -1,0 +1,107 @@
+<!-- kind chooser -->
+<h1>Compare fixed-block memory pools</h1>
+<p>Fixed-block memory pools side by side: the cycles of alloc and free and the bytes each takes on each board, and
+what the concurrency series observed when an interrupt calls the pool. There is no ranking unless you set weights.
+All numbers and how they were measured: <a href="results-pools.html">Memory pool results</a> and
+<a href="method-pools.html">Method</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
+<a href="results-pools.html">memory pool results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="pools-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="pools-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-scen">Scenario</span><div class="seg" data-for="pools-scen" role="group" aria-labelledby="pl-scen"></div><label class="vh">Scenario <select id="pools-scen"><option value="pair">pair: alloc then free, the pool almost empty</option>
+<option value="pair_full">pair_full: the same, 31 of 32 blocks held</option>
+<option value="fill_drain_lifo">fill_drain_lifo: 32 allocs, 32 frees in reverse order</option>
+<option value="fill_drain_fifo">fill_drain_fifo: 32 allocs, 32 frees in the same order</option>
+<option value="mixed">mixed: a fixed-seed sequence, 25–75 % full</option>
+<option value="empty">empty: alloc on an exhausted pool</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="pools-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="pools-cache"><option value="on">on</option><option value="off">off</option></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="pools-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+<label class="chip">Kind of row <select id="pools-kind"><option value="">any</option><option value="library">library</option><option value="ours">ours (interrupts off; not a library)</option></select></label><span id="pools-isr-box"></span>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="pools-weights"></div>
+<button type="button" class="wreset" id="pools-reset">Reset weights and choices</button>
+</details>
+</form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p><strong>Measured in one context.</strong> The cycles are timed with no interrupt calling the pool.
+Whether a pool stays correct when an interrupt calls it is tested by a series of its own, the
+concurrency series (<a href="method-pools.html#use-from-interrupts">method</a>). What each library documents
+about use from interrupts is under its name's "more", in its own words with their source; no score uses it. A
+library is tested only in the use its documentation covers: where it documents no use from interrupts, the
+series' column says "not applicable".</p>
+<p>Pick a board, a scenario and the cache, and set weights for what you care about. There is no
+ranking of ours: without weights the rows are the libraries by name, then our row, and any order
+is the result of your weights, which are stored in the address so the view can be linked. Every
+number is the range over eight placements of the code (min–max), first pass, and so is the score.
+Choose a configuration's name to mark the rows whose range overlaps its range. One pool shape: 32
+blocks of 32 bytes. All numbers and how they were measured:
+<a href="results-pools.html">Memory pool results</a> and <a href="method-pools.html">Method</a>.</p>
+<p class="mute">A range is min–max over eight placements of the code. Two rows differ only where their
+ranges do not overlap. With a configuration chosen, "overlaps" marks the rows whose range overlaps
+its range in that column, compared as the numbers are shown (whole cycles): this series does not
+tell those rows apart from the chosen one. With weights, a score marked "overlaps above" overlaps
+the score of the row above it: this series does not tell the two apart. The score's marks are
+judged on the score before rounding, so two rows can show the same score without a mark when they
+differ by less than the rounding.</p>
+</details>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="onectx" id="pools-onectx"><strong>Measured in one context.</strong> Use from interrupts is not tested in this series; the last column is what each library documents.</div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Cycles, alloc|Cycles, free|?observed"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="pools-isr-legend"><summary><strong>Colours of the last column</strong></summary>
+<ul>
+<li><span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span>:
+passed within its documentation, nothing observed outside it, or our control caught.</li>
+<li><span class="v-note">observed</span>: outside its documentation; something to know, not a failure.</li>
+<li><span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span>: a failure within its documentation, or our
+control not caught.</li>
+<li>The text says the same. Numbers and scores are never coloured.</li>
+</ul>
+</details>
+<details id="what-the-columns-are"><summary><strong>What the columns are</strong></summary>
+<ul>
+<li><strong>Cycles</strong>: the mean of the scenario's calls (the first included), in CPU cycles less the
+counter-read overhead. <strong>init</strong> is one call that creates the pool.</li>
+<li><strong>Version</strong>: the pin measured. MemoryPool is measured at a commit after its only release, which is not
+a release itself (<a href="method-pools.html">why</a>).</li>
+<li><strong>Lock as built</strong>: what the library takes around a call in the build measured.</li>
+<li><strong>Flash bytes</strong>: the library's and the adapter's code and constant data at <code>-O2</code>, in the
+board's images. <strong>RAM bytes</strong>: what the pool needs beyond the 32 blocks of 32 bytes and their
+canaries.</li>
+<li><strong>"more"</strong> under a name: the licence, what the library documents about use from interrupts and
+threads in its own words with their source, and the notes. No score uses it.</li>
+<li><strong>Use from interrupts: observed</strong>: what the concurrency series observed; "not applicable" where the
+library documents no use from interrupts. No score uses it.</li>
+<li>"reference free list, interrupts off (ours)": our free list with interrupts off around each call, the price of
+the simplest lock on the core, not a library. The last row, apart, is the reference free list without a lock: the
+baseline.</li>
+<li>In the records: the second pass, and each scenario's minimum, maximum and first call.</li>
+</ul>
+</details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>The values: the cycles of one alloc and of one free in the chosen scenario, and the bytes of flash and RAM
+together. A value a row does not have (no free in the scenario <code>empty</code>) counts 0.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in name order. A score whose range overlaps the one
+above is marked "overlaps above". Sorting by name, flash or RAM bytes overrides the score order.</li>
+<li>Our row with interrupts off is scored like any row; "library" under "Kind of row" gives the scores among the
+libraries only. The reference free list has no score, is never the value a score is taken against, and stays
+last.</li>
+<li>Not in the score: correctness (every call was checked on the board: a block given exactly when one is free, in
+the pool, aligned, not given twice, its contents and the canaries intact), what a library documents about
+interrupts, language, licence, the lock, the API.</li>
+</ul>
+</details>
+</div>

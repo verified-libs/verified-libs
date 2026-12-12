@@ -1,0 +1,188 @@
+## rp2350-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261212T011446Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1111308, table full 0
+
+### control: an SPSC queue with two producers
+interrupts 2046092, in library code 34927 (1.7 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 5562; in blocks never interrupted 4; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   4556 median     4615  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   5562 median   8198.0  unseen 2
+
+### slot 10
+interrupts 2146941, in library code 367369 (17.1 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 5545.5; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     5675  unseen 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   4835.0  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   4847 median     4924  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   5495.5  unseen 0
+
+## rp2350-rb-mp-stress-spmc-perlib-cov-aim1w160-20261212T011533Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 1134802, table full 0
+
+### control: an SPSC queue with two consumers
+interrupts 2107615, in library code 55600 (2.6 %); boundaries in executed blocks 17: interrupted >=1x 16, >=10x 16, median 1454; in blocks never interrupted 10; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   5251 median     5351  unseen 2
+  consume_isr                                                11/12   >=10x   11  min      0 median   1426.0  unseen 6
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   4803 median   7198.0  unseen 2
+
+### slot 9
+interrupts 2089115, in library code 365963 (17.5 %); boundaries in executed blocks 70: interrupted >=1x 65, >=10x 65, median 4516.5; in blocks never interrupted 6; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   4823.0  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     4791  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   5287 median     5492  unseen 0
+  consume_isr                                                11/12   >=10x   11  min      0 median   1364.5  unseen 6
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   4770.5  unseen 0
+
+## rp2350-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261212T011605Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 480850, table full 0
+
+### pxq RingBuffer_PackedState, Topology::MPMC
+interrupts 871985, in library code 21369 (2.5 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 3906; in blocks never interrupted 4; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   3906 median     4001  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   1880 median   2824.0  unseen 2
+
+### slot 5
+interrupts 568862, in library code 148113 (26.0 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 2442.0; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   2484.5  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     1187  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   2418 median     2538  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   1208.0  unseen 0
+
+## rp2350-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261212T011642Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 508427, table full 0
+
+### control: an SPSC queue with two producers
+interrupts 763396, in library code 15445 (2.0 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 2879; in blocks never interrupted 4; masked 28
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   2879 median   4351.0  unseen 2
+  pxq_mpmc_push                                               3/3    >=10x    3  min   1644 median     1697  unseen 2
+
+### slot 10
+interrupts 795758, in library code 160325 (20.1 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 2989.5; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     3050  unseen 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   1719.5  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   1700 median     1774  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   2907.0  unseen 0
+
+## rp2350-rb-mp-stress-spmc-perlib-cov-aim1w160-20261212T011719Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 515541, table full 0
+
+### control: an SPSC queue with two consumers
+interrupts 778545, in library code 27966 (3.6 %); boundaries in executed blocks 17: interrupted >=1x 16, >=10x 16, median 860; in blocks never interrupted 10; masked 28
+  consume_isr                                                11/12   >=10x   11  min      0 median    814.5  unseen 6
+  pxq_mpmc_push                                               3/3    >=10x    3  min   2807 median     2881  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   1665 median   2563.5  unseen 2
+
+### slot 9
+interrupts 776254, in library code 171189 (22.1 %); boundaries in executed blocks 70: interrupted >=1x 65, >=10x 65, median 2162.5; in blocks never interrupted 6; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   2505.0  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     1658  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   2804 median     2891  unseen 0
+  consume_isr                                                11/12   >=10x   11  min      0 median    812.0  unseen 6
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   1715.5  unseen 0
+
+## rp2350-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261212T011749Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 285788, table full 0
+
+### pxq RingBuffer_PackedState, Topology::MPMC
+interrupts 422176, in library code 12640 (3.0 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 2231; in blocks never interrupted 4; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   2186 median     2231  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   1327 median   1951.5  unseen 2
+
+### slot 5
+interrupts 296726, in library code 93598 (31.5 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 1454.5; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   1505.0  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median      895  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   1426 median     1481  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median    922.0  unseen 0
+
+## rp2350-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261212T012429Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1110315, table full 0
+
+### control: an SPSC queue with two producers
+interrupts 2043627, in library code 35232 (1.7 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 5582; in blocks never interrupted 4; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   4596 median     4648  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   5582 median   8238.0  unseen 2
+
+### slot 10
+interrupts 2145259, in library code 367087 (17.1 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 5509.0; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     5660  unseen 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   4878.0  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   4865 median     5074  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   5609.5  unseen 0
+
+## rp2350-rb-mp-stress-spmc-perlib-cov-aim1w160-20261212T012516Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 1134196, table full 0
+
+### control: an SPSC queue with two consumers
+interrupts 2105865, in library code 55923 (2.7 %); boundaries in executed blocks 17: interrupted >=1x 16, >=10x 16, median 1491; in blocks never interrupted 10; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   5393 median     5428  unseen 2
+  consume_isr                                                11/12   >=10x   11  min      0 median   1415.5  unseen 6
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   4757 median   7251.5  unseen 2
+
+### slot 9
+interrupts 2088421, in library code 365718 (17.5 %); boundaries in executed blocks 70: interrupted >=1x 65, >=10x 65, median 4540.5; in blocks never interrupted 6; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   4850.0  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     4771  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   5272 median     5466  unseen 0
+  consume_isr                                                11/12   >=10x   11  min      0 median   1358.0  unseen 6
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   4827.0  unseen 0
+
+## rp2350-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261212T012548Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 480676, table full 0
+
+### pxq RingBuffer_PackedState, Topology::MPMC
+interrupts 872333, in library code 21210 (2.4 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 3885; in blocks never interrupted 4; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   3743 median     3885  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   1846 median   2869.5  unseen 2
+
+### slot 5
+interrupts 567717, in library code 148445 (26.1 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 2422.0; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   2456.5  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     1199  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   2375 median     2518  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   1187.0  unseen 0
+
+## rp2350-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261212T012625Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 508371, table full 0
+
+### control: an SPSC queue with two producers
+interrupts 763588, in library code 15519 (2.0 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 2986; in blocks never interrupted 4; masked 28
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   2986 median   4431.5  unseen 2
+  pxq_mpmc_push                                               3/3    >=10x    3  min   1695 median     1731  unseen 2
+
+### slot 10
+interrupts 795757, in library code 159994 (20.1 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 2996.5; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     3054  unseen 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   1693.0  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   1741 median     1840  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   2970.5  unseen 0
+
+## rp2350-rb-mp-stress-spmc-perlib-cov-aim1w160-20261212T012702Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 515314, table full 0
+
+### control: an SPSC queue with two consumers
+interrupts 777887, in library code 27994 (3.6 %); boundaries in executed blocks 17: interrupted >=1x 16, >=10x 16, median 871; in blocks never interrupted 10; masked 28
+  consume_isr                                                11/12   >=10x   11  min      0 median    847.5  unseen 6
+  pxq_mpmc_push                                               3/3    >=10x    3  min   2755 median     2878  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   1716 median   2568.5  unseen 2
+
+### slot 9
+interrupts 774514, in library code 171028 (22.1 %); boundaries in executed blocks 70: interrupted >=1x 65, >=10x 65, median 2125.5; in blocks never interrupted 6; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   2525.5  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median     1691  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   2822 median     2942  unseen 0
+  consume_isr                                                11/12   >=10x   11  min      0 median    789.5  unseen 6
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   1739.5  unseen 0
+
+## rp2350-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261212T012732Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 285890, table full 0
+
+### pxq RingBuffer_PackedState, Topology::MPMC
+interrupts 422419, in library code 12562 (3.0 %); boundaries in executed blocks 5: interrupted >=1x 5, >=10x 5, median 2187; in blocks never interrupted 4; masked 28
+  pxq_mpmc_push                                               3/3    >=10x    3  min   2176 median     2187  unseen 2
+  pxq_mpmc_pop                                                2/2    >=10x    2  min   1280 median   1924.5  unseen 2
+
+### slot 5
+interrupts 296271, in library code 93937 (31.7 %); boundaries in executed blocks 58: interrupted >=1x 54, >=10x 54, median 1489.5; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 23/24   >=10x   23  min      0 median   1529.0  unseen 0
+  ctl_pop_n                                                  21/23   >=10x   21  min      0 median      900  unseen 0
+  ctl_push                                                    9/9    >=10x    9  min   1406 median     1515  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median    885.5  unseen 0
+
