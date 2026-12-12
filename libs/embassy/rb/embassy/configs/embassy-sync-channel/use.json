@@ -59,6 +59,16 @@
   "where": "embassy-sync/src/channel.rs:9-13 (a type parameter)"
  },
  "name": "embassy-sync Channel",
+ "notes": [
+  {
+   "text": "Measured as Channel<CriticalSectionRawMutex, u8, 127>: a queue of 127 one-byte messages, the capacity every ring buffer has in these tests",
+   "where": "firmware/rust-adapters/src/lib.rs:354 (tools-v1.10.6)"
+  },
+  {
+   "text": "Similarly, a CriticalSectionMutex can also be used for single-core targets where messages are to be passed from exception mode e.g. out of an interrupt handler.",
+   "where": "embassy-sync/src/channel.rs:12-14"
+  }
+ ],
  "own": false,
  "schema": "vl-use/1",
  "zero_copy": null

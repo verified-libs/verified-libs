@@ -18,3 +18,6 @@ embassy-sync Channel (Rust)	modes-MPSC	It can be used concurrently by multiple p
 embassy-sync Channel (Rust)	modes-SPMC	It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)	embassy-sync/src/channel.rs:3-4
 embassy-sync Channel (Rust)	modes-MPMC	It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)	embassy-sync/src/channel.rs:3-4
 embassy-sync Channel (Rust)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+# 2026-12-12: the Channel's measured capacity and its statement on use from an interrupt handler, as notes (the reviewer's ruling, 2026-12-12; several notes: write_configs.py tools-v1.10.6)
+embassy-sync Channel (Rust)	note	Measured as Channel<CriticalSectionRawMutex, u8, 127>: a queue of 127 one-byte messages, the capacity every ring buffer has in these tests	firmware/rust-adapters/src/lib.rs:354 (tools-v1.10.6)
+embassy-sync Channel (Rust)	note	Similarly, a CriticalSectionMutex can also be used for single-core targets where messages are to be passed from exception mode e.g. out of an interrupt handler.	embassy-sync/src/channel.rs:12-14
