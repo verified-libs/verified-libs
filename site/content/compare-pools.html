@@ -7,24 +7,24 @@ All numbers and how they were measured: <a href="results-pools.html">Memory pool
 <noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
 <a href="results-pools.html">memory pool results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
-<fieldset><legend>Board, scenario and cache</legend>
-<label>Numbers from <select id="pools-board"></select></label>
-<label>Scenario <select id="pools-scen"><option value="pair">pair: alloc then free, the pool almost empty</option>
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="pools-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="pools-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-scen">Scenario</span><div class="seg" data-for="pools-scen" role="group" aria-labelledby="pl-scen"></div><label class="vh">Scenario <select id="pools-scen"><option value="pair">pair: alloc then free, the pool almost empty</option>
 <option value="pair_full">pair_full: the same, 31 of 32 blocks held</option>
 <option value="fill_drain_lifo">fill_drain_lifo: 32 allocs, 32 frees in reverse order</option>
 <option value="fill_drain_fifo">fill_drain_fifo: 32 allocs, 32 frees in the same order</option>
 <option value="mixed">mixed: a fixed-seed sequence, 25–75 % full</option>
-<option value="empty">empty: alloc on an exhausted pool</option></select></label>
-<label>Cache <select id="pools-cache"><option value="on">on</option><option value="off">off</option></select></label>
-</fieldset>
-<fieldset><legend>Filters</legend>
-<label>Language <select id="pools-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
-<label>Kind of row <select id="pools-kind"><option value="">any</option><option value="library">library</option><option value="ours">ours (interrupts off; not a library)</option></select></label><span id="pools-isr-box"></span>
-</fieldset>
-<fieldset><legend>Weights (0 = ignore, 10 = most important)</legend>
-<div id="pools-weights"></div>
-<button type="button" id="pools-reset">Reset weights and choices</button>
-</fieldset>
+<option value="empty">empty: alloc on an exhausted pool</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="pools-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="pools-cache"><option value="on">on</option><option value="off">off</option></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="pools-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+<label class="chip">Kind of row <select id="pools-kind"><option value="">any</option><option value="library">library</option><option value="ours">ours (interrupts off; not a library)</option></select></label><span id="pools-isr-box"></span>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="pools-weights"></div>
+<button type="button" class="wreset" id="pools-reset">Reset weights and choices</button>
+</details>
 </form>
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
 <p><strong>Measured in one context.</strong> The cycles are timed with no interrupt calling the pool.
@@ -49,7 +49,7 @@ differ by less than the rounding.</p>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="onectx" id="pools-onectx"><strong>Measured in one context.</strong> Use from interrupts is not tested in this series; the last column is what each library documents.</div>
-<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Cycles, alloc|Cycles, free|?observed"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>

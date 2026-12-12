@@ -42,7 +42,7 @@ GROUP_TEXT = {
     "errors": "Errors in a stress test, on this or another board",
     "supported": "Supported, not tested: no numbers",
 }
-COLS = [("name", "Library"), ("license", "License"), ("lang", "Lang."), ("push", "1 byte push"), ("pop", "1 byte pop"),
+COLS = [("name", "Library"), ("license", "License"), ("lang", "Lang."), ("push", "1-byte push, cycles"), ("pop", "1-byte pop, cycles"),
         ("block", "64-byte block, cycles/byte"), ("dma", "Zero-copy write / read, cycles"), ("size", "Code / RAM, bytes"),
         ("stress", "ISR stress, this board"), (None, "Two interrupts, this board"), (None, "Two cores, this board"),
         (None, "GenMC (C11)"), (None, "One-core contract, every instruction")]
@@ -334,10 +334,19 @@ def num_text(n):
     return num(n)
 
 
+def _errors_text(n):
+    """compare.js errorsText"""
+    return num(n) + (" error" if n == 1 else " errors")
+
+
+def _runs_in(x):
+    """the runs after the errors, as compare.js countText writes them"""
+    return " in " + (js_str(x["runs_with_errors"]) + " of " if x["errors"] else "") + js_str(x["runs"]) + " runs"
+
+
 def _runs_text(x):
     """compare.js runsText"""
-    return (num(x["errors"]) + " in " + js_str(x["runs_with_errors"]) + " of " + js_str(x["runs"]) + " runs"
-            if x["errors"] else "0 in " + js_str(x["runs"]) + " runs")
+    return _errors_text(x["errors"]) + _runs_in(x)
 
 
 def _runs(n):
@@ -356,17 +365,17 @@ def source_line(r):
 
 
 def count_pieces(lib, r, label):
-    """compare.js countText"""
+    """compare.js countText: the cell's pieces (the order check goes to the cell's "more", order_check_piece)"""
     out = [label + ": "] if label else []
-    if r["errors"]:
-        out.append(_runs_text(r))
-    else:
-        out += ["0", " in " + js_str(r["runs"]) + " runs"]
+    out += [_errors_text(r["errors"]), _runs_in(r)]
     if r.get("starved"):
         out.append(_runs(r["starved"]) + " " + r["starved_how"] + ": starved")
-    if r.get("order_check"):   # as the result file says
-        out.append("order check: " + r["order_check"])
     return out
+
+
+def order_check_piece(r, label):
+    """compare.js countText: the order check that ran, as the result file says, in the cell's more"""
+    return [(label + " " if label else "") + "order check: " + r["order_check"]] if r.get("order_check") else []
 
 
 def stress_cell(lib, items):
@@ -379,9 +388,9 @@ def stress_cell(lib, items):
         r = result(lib, test, board, mode, cores)
         if r:
             out += count_pieces(lib, r, lab if label else None)
-            more += source_line(r)
+            more += order_check_piece(r, lab if label else None) + source_line(r)
         else:
-            out.append((lab + ": " if label else "") + "not tested")
+            out += ([lab + ": "] if label else []) + ["not tested"]
     return out + (["more"] + more if more else [])
 
 

@@ -6,25 +6,23 @@ the cycles of a call. There is no ranking unless you set weights. All rows and h
 <noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
 <a href="results-timers.html">software timer results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
-<fieldset><legend>What to show</legend>
-<label>Board <select id="tm-board"></select></label>
-<label id="tm-config-l">Configuration <select id="tm-config"></select></label>
-<label>Show <select id="tm-view"></select></label>
-</fieldset>
-<fieldset><legend>Cost of a call</legend>
-<label>Pending alarms <select id="tm-n"></select></label>
-<label>Cache <select id="tm-cache"></select></label>
-<label id="tm-op-l">Operation <select id="tm-op"></select></label>
-</fieldset>
-<fieldset><legend>Filters</legend>
-<label>Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
-<label>Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="outside">outside its documentation</option><option value="ours">ours and our controls</option></select></label>
-</fieldset>
-<fieldset class="wide"><legend>Weights (0 = ignore, 10 = most important; per call, on one board)</legend>
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="tm-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="tm-board"></select></label></div>
+<div class="pick-row" id="tm-config-l"><label class="pick-label" for="tm-config" id="pl-config">Configuration</label><div><select id="tm-config"></select></div></div>
+<div class="pick-row"><span class="pick-label" id="pl-view">Show</span><div class="seg" data-for="tm-view" role="group" aria-labelledby="pl-view"></div><label class="vh">Show <select id="tm-view"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-n">Pending alarms</span><div class="seg" data-for="tm-n" role="group" aria-labelledby="pl-n"></div><label class="vh">Pending alarms <select id="tm-n"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="tm-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="tm-cache"></select></label></div>
+<div class="pick-row" id="tm-op-l"><span class="pick-label" id="pl-op">Operation</span><div class="seg" data-for="tm-op" role="group" aria-labelledby="pl-op"></div><label class="vh">Operation <select id="tm-op"></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
+<label class="chip">Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="outside">outside its documentation</option><option value="ours">ours and our controls</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important; per call, on one board)</summary>
 <p id="tm-wnote" class="mute"></p>
-<div id="tm-weights" class="wgrid"></div>
-<button type="button" id="tm-reset">Reset weights and choices</button>
-</fieldset>
+<div class="wbox" id="tm-weights"></div>
+<button type="button" class="wreset" id="tm-reset">Reset weights and choices</button>
+</details>
 </form>
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
 <p><strong>S1 and S2</strong> are the interrupt sweep's two scenarios: in S1 the timer interrupt runs the expiry
@@ -44,7 +42,7 @@ weights, which are stored in the address so the view can be linked.</p>
 </details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Start (|Stop (|Expiry|?Configuration|?Board|?Score ; : N = |?Configuration|?Board|?Score ; S1:|S2:|?Configuration|?Board|?Score"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>

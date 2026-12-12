@@ -18,6 +18,7 @@ check when it wrote the tree, and left the file EXPORTED_FROM. Only then is
 a missing list accepted.)
 Needs the python3-markdown package.
 """
+import glob
 import html
 import json
 import os
@@ -61,58 +62,9 @@ def embargo_words():
             if w.strip() and not w.startswith("#")]
 
 
-CSS = """
-:root{--bg:#fdfdfc;--fg:#1d1d1b;--mute:#62625e;--line:#e2e1dc;--acc:#1f5f8b;--code:#f3f2ee;--bad:#a3261e;--ok:#1d7a3a;--ok-bg:#1d7a3a;--ok-fg:#fff;--note-bg:#f0b020;--note-fg:#1d1d1b;--bad-bg:#b3261e;--bad-fg:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e8e7e3;--mute:#a3a29c;--line:#33332f;--acc:#7fb6dd;--code:#22221f;--bad:#f0877f;--ok:#45b86a;--ok-bg:#45b86a;--ok-fg:#0e0e0d;--note-bg:#f2b84b;--note-fg:#0e0e0d;--bad-bg:#f06b60;--bad-fg:#0e0e0d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
-font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{border-bottom:1px solid var(--line)}nav,main{max-width:1060px;margin:0 auto;padding:0 16px}
-nav{display:flex;gap:20px;align-items:baseline;padding:14px 16px;flex-wrap:wrap}
-nav .brand{font-weight:650;margin-right:auto;color:var(--fg)}nav a{color:var(--mute);text-decoration:none}
-nav a.on,nav a:hover{color:var(--acc)}main{padding:24px 16px 64px}
-h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:4px}
-a{color:var(--acc)}code{background:var(--code);padding:1px 4px;border-radius:4px;font-size:.92em}
-pre{background:var(--code);padding:12px;overflow-x:auto;border-radius:6px}pre code{padding:0}
-.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;font-size:.92rem}
-th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
-th{font-weight:600;white-space:nowrap}footer{max-width:1060px;margin:0 auto;padding:24px 16px;color:var(--mute);
-font-size:.85rem;border-top:1px solid var(--line)}
-form.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:1rem 0}
-form.cmp fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0;min-width:0}
-form.cmp legend{font-weight:600;padding:0 4px}form.cmp label{display:block;margin:4px 0}
-form.cmp label.w{display:grid;grid-template-columns:minmax(0,11rem) minmax(60px,1fr) 2ch;gap:8px;align-items:center}
-form.cmp select,form.cmp button{font:inherit;color:inherit;background:var(--code);border:1px solid var(--line);
-border-radius:4px;padding:2px 6px}form.cmp input[type=range]{width:100%;accent-color:var(--acc)}
-form.cmp select{max-width:100%;display:block;margin-top:4px}form.cmp fieldset{align-self:start}
-form.cmp fieldset.wide{grid-column:1/-1}form.cmp p:empty{display:none}form.cmp .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px}
-table.cmp{min-width:900px}table.cmp td.r{white-space:nowrap}table.cmp td.r details.libmore[open]{white-space:normal;min-width:16rem;max-width:26rem}table.cmp td.tc{min-width:9rem;max-width:18rem}
-table.cmp td.nw,table.cmp div.op{white-space:nowrap}table.cmp td.short{font-size:.85em;min-width:8rem}
-form.cmp [hidden]{display:none}
-.tw.wide{position:relative;left:50%;width:calc(100vw - 32px);max-width:1600px;transform:translateX(-50%)}.tw.wide th,.tw.wide td{padding:6px 6px}.tw.wide td:first-child{max-width:11rem}.tw.wide table.cmp th{min-width:3rem}table.cmp td.cap{max-width:7rem}table.cmp td.doc{max-width:10rem}
-table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-table.cmp th{white-space:normal;vertical-align:bottom;min-width:5rem}table.cmp td.score{font-weight:650}
-.sortb{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
-.sortb:hover,.sortb:focus-visible{color:var(--acc)}.sub{color:var(--mute);font-size:.82rem;font-weight:400}
-.tag{color:var(--mute);font-size:.82rem}.tag a{color:inherit}.warn{color:var(--bad)}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
-.v-ok,.v-note,.v-bad{display:inline-block;padding:0 6px;border-radius:9px;font-weight:650;font-size:.88em;line-height:1.5;white-space:nowrap}
-.v-ok{background:var(--ok-bg);color:var(--ok-fg)}.v-note{background:var(--note-bg);color:var(--note-fg)}.v-bad{background:var(--bad-bg);color:var(--bad-fg)}
-tr.sep td{background:var(--code);color:var(--mute);font-size:.85rem;font-weight:600}
-main details{border:1px solid var(--line);border-radius:6px;margin:10px 0;padding:0 14px}
-main details details{border-style:dashed}main summary{cursor:pointer;padding:9px 0;line-height:1.45}
-main details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
-details.libmore{border:0;margin:2px 0 0;padding:0}details.libmore>summary{color:var(--mute);font-size:.82rem;cursor:pointer}details.libmore[open]>summary{border:0;margin:0}
-p.foldall{margin:.4rem 0;font-size:.85rem}p.foldall button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-div.kindch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 1rem}
-div.kindch>span[id]{position:absolute}
-div.kindch label{font-size:1.25rem;font-weight:650}
-div.kindch select{font:inherit;font-size:1.35rem;font-weight:600;color:inherit;background:var(--code);
-border:2px solid var(--acc);border-radius:6px;padding:4px 10px;cursor:pointer}
-div.kindch ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:1.25rem}
-div.kindch ul strong{color:var(--fg)}div.kindch [hidden]{display:none}
-table.capm td.capc{text-align:center;font-size:1.15rem;min-width:5rem}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-ul.caplegend{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 16px}.capsym{display:inline-block;min-width:1.4em;text-align:center;font-size:1.1rem}ul.caplegend .capsym{min-width:2.2em}.capsym.s-ok{color:var(--ok)}.capsym.s-no{color:var(--mute)}
-.onectx{border:1px solid var(--acc);border-left-width:4px;background:var(--code);border-radius:6px;padding:8px 12px;margin:12px 0}
-"""
+# The site's one style sheet, served as style.css and linked from every page (site/style.css: the theme, light and
+# dark by the reader's setting, and every part of every page).
+CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css")).read()
 
 NAV = [("index", "Home"), ("kinds", "Results"), ("compare", "Compare"), ("method", "Method"),
        ("reproduce", "Reproduce"), ("repeats", "Repeats"), ("findings", "Findings"), ("reports", "Reports")]
@@ -158,16 +110,23 @@ def describe(md_text):
     return ""
 
 
-# The icon a browser tab and a search result show next to the site's name.
-FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f5f8b"/>'
-           '<path d="M8 17l5 5 11-12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" '
+# The icon a browser tab and a search result show next to the site's name: the word mark's tick, in the accent colour.
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b6e79"/>'
+           '<path d="M9 16.5l4.6 4.6L23.5 11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" '
            'stroke-linejoin="round"/></svg>\n')
+# the same mark before the site's name in the top bar, in the theme's colours
+MARK = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/>'
+        '<path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;'
+        'stroke-linejoin:round"/></svg>')
+# the menu entries a phone shows in the bar; the others are under "More" there (all of them in the bar on a wider screen)
+NAV_PHONE = {"kinds", "compare"}
 
 
 # The results pages' fold-outs (<details>): an address naming a fold-out, or anything inside one, opens it and
 # its parents, so a link to a board's table shows the table; and a small "open all / close all" control. Without
 # script the fold-outs work as they are and the reader clicks once. A library's "more" fold in a compare table
-# (details.libmore) is not a section of the page: "open all" leaves it as it is.
+# (details.libmore) and the comparison pages' weights (details.weights) are not sections of the page: "open all"
+# leaves them as they are.
 FOLD_SCRIPT = """<script>(function () {
   function show() {
     var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
@@ -175,7 +134,7 @@ FOLD_SCRIPT = """<script>(function () {
     if (t) t.scrollIntoView();
   }
   window.addEventListener("hashchange", show); show();
-  var all = document.querySelectorAll("main details:not(.libmore)"), h = document.querySelector("main h1");
+  var all = document.querySelectorAll("main details:not(.libmore):not(.weights)"), h = document.querySelector("main h1");
   if (all.length < 2 || !h) return;
   var p = document.createElement("p"); p.className = "foldall";
   [["open all", true], ["close all", false]].forEach(function (x, i) {
@@ -190,17 +149,16 @@ FOLD_SCRIPT = """<script>(function () {
 
 # The kinds of library and their pages: the one list a new kind is added to (name, its key in the overview's
 # address, comparison, results and method page; in site/kinds_page.py, with what the pages say of each kind). It gives:
-#   - the kind chooser at the top of every comparison page and every method page: one labelled select in larger
-#     type, the page's own kind chosen; choosing another goes to that kind's page of the same set. Without script
-#     the select stays hidden and the same pages are a plain list of links, the page's own kind not a link. On a
-#     comparison page the marker <!-- kind chooser --> in its content file says where it goes; on a method page it
-#     goes before the page's heading;
-#   - the same chooser at the top of the overview of all kinds (kinds.html, "Results" in the menu), where it
-#     chooses which kind's block the page shows: one kind (the first by default) or "All kinds" (the last entry,
-#     every block), in the address (kinds.html#timers, kinds.html#all), so it can be linked and holds over a reload
-#     and the back button. The page's opening lines show with any choice. The menu's "Compare" and "Method" go to
-#     the chosen kind's pages (with "All kinds", the site's). Without script every block shows and the list links
-#     to each block's heading. Every block's text stays in the page;
+#   - the kind tabs at the top of every comparison page and every method page: one link per kind to that kind's page
+#     of the same set, the page's own kind as text marked as the current page. No script. On a comparison page the
+#     marker <!-- kind chooser --> in its content file says where they go; on a method page they go before the
+#     page's heading;
+#   - the same tabs at the top of the overview of all kinds (kinds.html, "Results" in the menu), where they choose
+#     which kind's block the page shows: one kind (the first by default) or "All kinds" (the last tab, every
+#     block), in the address (kinds.html#timers, kinds.html#all), so it can be linked and holds over a reload and
+#     the back button. The page's opening lines show with any choice. The menu's "Compare" and "Method" go to the
+#     chosen kind's pages (with "All kinds", the site's). Without script every block shows, "All kinds" is the
+#     current tab and each kind's tab links to its block's heading. Every block's text stays in the page;
 #   - the menu of a kind's own pages (comparison, results, method): "Results" goes to the overview with that kind
 #     chosen, "Compare" and "Method" to that kind's pages; on the other pages the menu is NAV as it is.
 # Nothing is stored in the browser.
@@ -211,28 +169,30 @@ OVERVIEW_ALL = ("all", "All kinds")
 # page -> {menu entry: that kind's page} for the menu of a kind's own pages
 KIND_NAV = {p: {"kinds": "kinds.html#" + k, "compare": c, "method": m} for _, k, c, r, m in KINDS for p in (c, r, m)}
 KIND_MARK = "<!-- kind chooser -->"
-KIND_SCRIPT = """<script>(function () {
-  var s = document.getElementById("kind-select"), l = document.getElementById("kind-links"), own = s.value;
-  s.hidden = false; l.hidden = true;
-  s.addEventListener("change", function () { if (s.value !== own) location.href = s.value; });
-  window.addEventListener("pageshow", function () { s.value = own; });   // back to this page: its own kind again
-})();</script>"""
-# The overview's chooser: which kind's block shows; the kind in the address; the menu's "Compare" and "Method".
+# The overview's tabs: which kind's block shows; the kind in the address; the menu's "Compare" and "Method".
 OVERVIEW_SCRIPT = """<script>(function () {
-  var K = __KIND_PAGES__, s = document.getElementById("kind-select"), l = document.getElementById("kind-links");
+  var K = __KIND_PAGES__, tabs = document.querySelectorAll("#kind-tabs a[data-kind]");
   var blocks = document.querySelectorAll("section.kindblock"), nav = {}, site = {};
   ["compare", "method"].forEach(function (n) {
-    nav[n] = document.querySelector('nav a[data-nav="' + n + '"]'); site[n] = nav[n].getAttribute("href");
+    nav[n] = document.querySelectorAll('nav a[data-nav="' + n + '"]'); site[n] = nav[n][0].getAttribute("href");
   });
   // the kind of the address: a kind's key, all (every block), or the first kind when there is none
   function chosen() { var h = location.hash.slice(1); return K.hasOwnProperty(h) || h === __ALL__ ? h : __FIRST__; }
   function show(k) {
-    s.value = k;
-    for (var i = 0; i < blocks.length; i++) blocks[i].hidden = k !== __ALL__ && blocks[i].getAttribute("data-kind") !== k;
-    for (var n in nav) nav[n].setAttribute("href", k !== __ALL__ ? K[k][n] : site[n]);
+    var i, n;
+    for (i = 0; i < tabs.length; i++) {
+      if (tabs[i].getAttribute("data-kind") === k) tabs[i].setAttribute("aria-current", "page");
+      else tabs[i].removeAttribute("aria-current");
+    }
+    for (i = 0; i < blocks.length; i++) blocks[i].hidden = k !== __ALL__ && blocks[i].getAttribute("data-kind") !== k;
+    for (n in nav) for (i = 0; i < nav[n].length; i++) nav[n][i].setAttribute("href", k !== __ALL__ ? K[k][n] : site[n]);
   }
-  s.hidden = false; l.hidden = true;
-  s.addEventListener("change", function () { history.pushState(null, "", "#" + s.value); show(s.value); });
+  Array.prototype.forEach.call(tabs, function (a) {
+    a.addEventListener("click", function (e) {
+      var k = a.getAttribute("data-kind");
+      e.preventDefault(); history.pushState(null, "", "#" + k); show(k);
+    });
+  });
   window.addEventListener("popstate", function () { show(chosen()); });     // the back and forward buttons
   window.addEventListener("hashchange", function () { show(chosen()); });   // an address typed or followed
   window.addEventListener("pageshow", function () { show(chosen()); });
@@ -241,29 +201,22 @@ OVERVIEW_SCRIPT = """<script>(function () {
     .replace("__ALL__", json.dumps(OVERVIEW_ALL[0])).replace("__FIRST__", json.dumps(KINDS[0][1]))
 
 
-def chooser_box(opts, links, anchors=""):
-    return (f'<div class="kindch">{anchors}<label for="kind-select">Kind of library:</label>'
-            f'<select id="kind-select" hidden>{opts}</select>'
-            f'<ul id="kind-links" aria-label="Kind of library">{links}</ul></div>')
-
-
-def kind_chooser(own, kinds=COMPARE_KINDS):
-    """the chooser on page own among kinds [(page, kind)] (the comparison or the method pages)"""
-    assert own in dict(kinds), f"{own} is not one of the pages of the kind chooser"
-    opts = "".join(f'<option value="{u}"{" selected" if u == own else ""}>{t}</option>' for u, t in kinds)
-    links = "".join(f'<li><strong aria-current="page">{t}</strong></li>' if u == own else f'<li><a href="{u}">{t}</a></li>'
-                    for u, t in kinds)
-    return chooser_box(opts, links) + KIND_SCRIPT
+def kind_tabs(own, kinds=COMPARE_KINDS):
+    """the tabs on page own among kinds [(page, kind)] (the comparison or the method pages)"""
+    assert own in dict(kinds), f"{own} is not one of the pages of the kind tabs"
+    return ('<nav class="kindtabs" aria-label="Kind of library">'
+            + "".join(f'<strong aria-current="page">{t}</strong>' if u == own else f'<a href="{u}">{t}</a>' for u, t in kinds)
+            + "</nav>")
 
 
 def with_chooser(own, content):
     assert content.count(KIND_MARK) == 1, f"{own}: the content must hold {KIND_MARK} once"
-    return content.replace(KIND_MARK, kind_chooser(own))
+    return content.replace(KIND_MARK, kind_tabs(own))
 
 
 def overview(body):
     """the overview of all kinds (kinds.html, rendered): each kind's block (its heading and the list after it, found
-    by its link to the kind's comparison page) in a <section> of its own, and the chooser before the page's heading"""
+    by its link to the kind's comparison page) in a <section> of its own, and the tabs before the page's heading"""
     heads = [m.start() for m in re.finditer(r"<h2[ >]", body)]
     assert len(heads) == len(KINDS), f"kinds.html: {len(heads)} headings of kinds, KINDS has {len(KINDS)}"
     ids, out, pos = {}, [], 0
@@ -276,24 +229,157 @@ def overview(body):
         out += [body[pos:h], f'<section class="kindblock" data-kind="{kind[0][1]}">{m.group(0)}</section>']
         pos = m.end()
     assert len(ids) == len(KINDS), "kinds.html: a kind has no block or two"
-    # the first kind selected (the script's default); without script every block shows, so the list's current
-    # entry is "All kinds"
-    opts = ("".join(f'<option value="{k}"{" selected" if i == 0 else ""}>{n}</option>' for i, (n, k, *_) in enumerate(KINDS))
-            + f'<option value="{OVERVIEW_ALL[0]}">{OVERVIEW_ALL[1]}</option>')
-    links = ("".join(f'<li><a href="#{ids[k]}">{n}</a></li>' for n, k, *_ in KINDS)
-             + f'<li><strong aria-current="page">{OVERVIEW_ALL[1]}</strong></li>')
-    # each address the chooser writes (kinds.html#timers, #all) names an anchor at the chooser itself: a link to it
-    # is a link to a place in the page, and the page opens at its top, the chooser in view
+    # each address the tabs write (kinds.html#timers, #all) names an anchor at the tabs themselves: a link to it is a
+    # link to a place in the page, and the page opens at its top, the tabs in view. Without script every block shows,
+    # so "All kinds" is the current tab, and a kind's tab goes to its block's heading
     anchors = "".join(f'<span id="{k}"></span>' for k in [k for _, k, *_ in KINDS] + [OVERVIEW_ALL[0]])
-    return chooser_box(opts, links, anchors) + "".join(out) + body[pos:] + OVERVIEW_SCRIPT
+    tabs = ("".join(f'<a href="#{ids[k]}" data-kind="{k}">{n}</a>' for n, k, *_ in KINDS)
+            + f'<a href="#{OVERVIEW_ALL[0]}" data-kind="{OVERVIEW_ALL[0]}" aria-current="page">{OVERVIEW_ALL[1]}</a>')
+    return (f'<nav class="kindtabs" id="kind-tabs" aria-label="Kind of library">{anchors}{tabs}</nav>'
+            + "".join(out) + body[pos:] + OVERVIEW_SCRIPT)
+
+
+# What every comparison page adds to its own script (site/compare*.js), with no number or text of its own:
+#   - the choices as buttons: a select with data-seg is drawn as a row of buttons (the box .seg[data-for] beside
+#     it); a button sets the select and tells the page's script, which reads the select as before. Drawn again when
+#     the page's script changes the select's options;
+#   - on a phone the table compact or with every column (the switch above the table): compact is the page's
+#     default (html.cmpt, also without script), its columns those the table's data-compact names: alternatives
+#     separated by " ; ", the first whose every name is a column is taken; a name is a column's data-col or a
+#     part of its heading; a name with "?" before it is taken when it is there. The choice lasts while the page
+#     is open; nothing is stored;
+#   - the column names follow the page's scroll: the table scrolls sideways in a box of its own, to which CSS's
+#     sticky would bind, so the header row is moved down by the page's scroll, under the top bar;
+#   - a name in the first column may break after _ or :: or / (never inside a word, nor inside a closing "(C++)");
+#   - a status cell's words beside its badge (the pools' and timers' verdicts) are left out of the compact form: the
+#     badge says the status, "All columns" the words.
+COMPARE_SCRIPT = """<script>(function () {
+  var T = document.getElementById("cmp-table"), H = document.documentElement, bar = document.querySelector("header.top"), raf = 0;
+  if (!T) return;
+  // the choices as buttons
+  function parts(t) {
+    var m = t.match(/^([^:(]+?): (.+)$/) || t.match(/^(.+?) \\((.+)\\)$/);
+    if (m) return [m[1], m[2]];
+    return [/^[a-z]+\\b/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t, ""];   // "any": "Any"; never "nRF5340"
+  }
+  function segs() {
+    document.querySelectorAll(".seg[data-for]").forEach(function (box) {
+      var s = document.getElementById(box.getAttribute("data-for")), sig = "";
+      if (!s) return;
+      Array.prototype.forEach.call(s.options, function (o) { sig += o.value + "\\u0001" + o.textContent + "\\u0002"; });
+      if (box.getAttribute("data-sig") !== sig) {
+        box.setAttribute("data-sig", sig); box.textContent = "";
+        Array.prototype.forEach.call(s.options, function (o) {
+          var p = parts(o.textContent), b = document.createElement("button"), x = document.createElement("b");
+          b.type = "button"; b.className = "segb"; b.value = o.value; x.textContent = p[0]; b.appendChild(x);
+          if (p[1]) { var y = document.createElement("small"); y.textContent = p[1]; b.appendChild(y); }
+          b.addEventListener("click", function () {
+            if (s.value === o.value) return;
+            s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); segs();
+          });
+          box.appendChild(b);
+        });
+      }
+      box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.value === s.value)); });
+    });
+  }
+  // the columns: data-col from the heading, "ck" on the cells the compact form keeps
+  function columns() {
+    var hd = T.tHead;
+    if (!hd || !hd.rows.length) return;
+    var ths = hd.rows[0].cells, key = [], text = [], keep = [], i;
+    for (i = 0; i < ths.length; i++) { key.push(ths[i].getAttribute("data-col")); text.push(ths[i].textContent); }
+    function hit(i, name) { return key[i] ? key[i] === name : text[i].indexOf(name) >= 0; }
+    var alts = (T.getAttribute("data-compact") || "").split(" ; ").map(function (a) { return a.split("|"); });
+    var alt = alts.filter(function (a) {
+      return a.every(function (n) { if (n.charAt(0) === "?") return true; for (var i = 0; i < key.length; i++) if (hit(i, n)) return true; return false; });
+    })[0] || [];
+    for (i = 0; i < ths.length; i++) {
+      keep.push(i === 0 || alt.some(function (n) { return hit(i, n.replace(/^\\?/, "")); }));
+      ths[i].classList.toggle("ck", keep[i]);
+    }
+    Array.prototype.forEach.call(T.tBodies, function (tb) {
+      Array.prototype.forEach.call(tb.rows, function (tr) {
+        var c = 0;
+        Array.prototype.forEach.call(tr.cells, function (td) {
+          var whole = tr.classList.contains("sep") || tr.classList.contains("det");
+          if (!whole && key[c] && !td.getAttribute("data-col")) td.setAttribute("data-col", key[c]);
+          td.classList.toggle("ck", whole || !!keep[c]);
+          c += td.colSpan || 1;
+        });
+        var a = tr.cells[0] && tr.cells[0].querySelector("a, .sortb");
+        if (a && !a.querySelector("wbr") && a.childNodes.length === 1 && a.firstChild.nodeType === 3) {
+          var s = a.textContent; a.textContent = "";
+          var tail = /^(.*?)( \\([^()]*\\))?$/.exec(s);   // a closing "(C++)" stays whole
+          tail[1].split(/([_:]+|\\/)/).forEach(function (p, j) {
+            a.appendChild(document.createTextNode(p)); if (j % 2) a.appendChild(document.createElement("wbr"));
+          });
+          if (tail[2]) { a.appendChild(document.createTextNode(" ")); var nb = document.createElement("span"); nb.className = "nb"; nb.textContent = tail[2].slice(1); a.appendChild(nb); }
+        }
+        // a status cell's words beside its badge: shown with every column, left out of the compact form
+        tr.querySelectorAll(".v-ok, .v-note, .v-bad").forEach(function (b) {
+          var p = b.parentNode;
+          if (p.getAttribute("data-vx")) return;
+          p.setAttribute("data-vx", "1");
+          Array.prototype.slice.call(p.childNodes).forEach(function (n) {
+            if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+            var w = document.createElement("span"); w.className = "vx"; p.insertBefore(w, n); w.appendChild(n);
+          });
+        });
+      });
+    });
+  }
+  // the column names follow the page's scroll
+  function stick() {
+    raf = 0;
+    var hd = T.tHead;
+    if (!hd) return;
+    var top = bar ? bar.getBoundingClientRect().bottom : 0, r = T.getBoundingClientRect();
+    var y = Math.max(0, Math.min(top - r.top, r.height - hd.offsetHeight - 40));
+    hd.style.transform = y > 0 ? "translateY(" + y + "px)" : "";
+    hd.classList.toggle("stuck", y > 0);
+  }
+  function later() { if (!raf) raf = requestAnimationFrame(stick); }
+  // the phone's table form
+  var vs = document.querySelector(".viewsw");
+  if (vs) vs.querySelectorAll("button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      H.classList.toggle("cmpt", b.value !== "all");
+      vs.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      stick();
+    });
+  });
+  document.addEventListener("change", function (e) { if (e.target && e.target.tagName === "SELECT") segs(); });
+  window.addEventListener("scroll", later, { passive: true });
+  window.addEventListener("resize", later);
+  new MutationObserver(function () { segs(); columns(); stick(); }).observe(T, { childList: true });
+  segs(); columns(); stick();
+})();</script>"""
+# The switch above a comparison table (a phone shows it): compact or every column.
+VIEW_SWITCH = ('<div class="viewsw" role="group" aria-label="Table form"><button type="button" value="cmpt" '
+               'aria-pressed="true">Compact</button><button type="button" value="all" aria-pressed="false">All columns'
+               '</button></div>\n')
+TABLE_BOX = '<div class="tw wide">'
+
+
+def compare_page(own, content):
+    """a comparison page's content: the kind tabs, the switch before the table"""
+    content = with_chooser(own, content)
+    assert content.count(TABLE_BOX) == 1, f"{own}: the content must hold {TABLE_BOX} once"
+    return content.replace(TABLE_BOX, VIEW_SWITCH + TABLE_BOX)
 
 
 def page(slug, title, body, nav_on, desc="", listed=True):
     """One page. listed=False: a page that is not content (404.html): no address of its own, not for search engines."""
     name = slug if slug.endswith(".html") else slug + ".html"
     href = KIND_NAV.get(name, {})   # on a kind's own pages the menu goes to that kind's pages
-    links = "".join(f'<a href="{href.get(s, s + ".html")}" data-nav="{s}"{" class=on" if s == nav_on else ""}>{t}</a>'
-                    for s, t in NAV[1:])
+
+    def entry(s, t, phone):
+        cls = " ".join(c for c in ("" if phone or s in NAV_PHONE else "x", "on" if s == nav_on else "") if c)
+        return (f'<a href="{href.get(s, s + ".html")}" data-nav="{s}"' + (f' class="{cls}"' if cls else "")
+                + (' aria-current="page"' if s == nav_on else "") + f">{t}</a>")
+    links = "".join(entry(s, t, False) for s, t in NAV[1:])
+    more = "".join(entry(s, t, True) for s, t in NAV[1:] if s not in NAV_PHONE)
     full = title if title.startswith("verified-libs") else title + " - verified-libs"
     seo = (f'<meta name="description" content="{html.escape(desc)}">\n' if desc else "")
     if not listed:
@@ -313,15 +399,16 @@ def page(slug, title, body, nav_on, desc="", listed=True):
             seo += ('<script type="application/ld+json">'
                     + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "verified-libs", "url": SITE_URL + "/"})
                     + '</script>\n')
-    seo += '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n'
+    seo += '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="style.css">\n'
     count_text, count_tag = counter() if listed else ("", "")   # not on 404.html
+    cmp = 'id="cmp-table"' in body   # a comparison page: its table compact on a phone until the reader asks for all
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"{' class="cmpt"' if cmp else ""}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{seo}<title>{html.escape(full)}</title><style>{CSS}</style></head>
-<body><header><nav><a class="brand" href="index.html">verified-libs</a>{links}</nav></header>
-<main>{body}</main>{FOLD_SCRIPT if "<details" in body else ""}
-<footer>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0.{count_text}</footer>
+{seo}<title>{html.escape(full)}</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html">{MARK}verified-libs</a><div class="links">{links}</div><details class="menu"><summary><span>More</span></summary><div>{more}</div></details></nav></header>
+<main>{body}</main>{FOLD_SCRIPT if "<details" in body else ""}{COMPARE_SCRIPT if cmp else ""}
+<footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0.{count_text}</div></footer>
 {count_tag}</body></html>
 """
 
@@ -479,6 +566,102 @@ def title_of(md_text, default):
     return m.group(1).strip() if m else default
 
 
+# The front page: its opening (the heading, the first paragraph, the kinds and the byline of site/content/index.md) as a
+# hero with two figures and a card per kind; the rest of the page as written. The figures, each computed here:
+#   - libraries: one per library directory of the release (libs/<lib>/, a library's own branch) with a unit shown on
+#     the comparison (unit.tsv's last column "shown"), so a library in two kinds counts once;
+#   - boards: the boards of the five kinds' data files, by name.
+# A card says the kind's name and its item of the front page's list (site/kinds_page.py), and its counts (the same
+# counts as the overview, kinds.html).
+FRONT = re.compile(r"\A# [^\n]+\n\n(?P<lede>.+?)\n\n(?P<kinds><!-- written by site/kinds_page\.py: kinds -->.*?"
+                   r"<!-- end of kinds -->)\n\n(?P<byline>\*[^\n]+\*)\n\n(?P<rest>.*)\Z", re.S)
+ICONS = {
+    "ring-buffers": '<path d="M12 4a8 8 0 1 1-7.4 5"/><path d="M4 4v5h5"/>',
+    "crc": '<path d="M5 12l4 4 10-10"/><path d="M4 20h16"/>',
+    "pools": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/>'
+             '<rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5" opacity=".4"/>',
+    "timers": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    "protobuf": '<path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/>',
+}
+ICON_NONE = '<circle cx="12" cy="12" r="7"/>'
+
+
+def shown_libraries():
+    """the library directories with a unit shown on the comparison"""
+    libs = set()
+    for f in glob.glob(os.path.join(ROOT, "libs", "*", "*", "*", "unit.tsv")):
+        for line in open(f):
+            w = line.rstrip("\n").split("\t")
+            if not line.startswith("#") and len(w) >= 5 and w[4] == "shown":
+                libs.add(os.path.relpath(f, os.path.join(ROOT, "libs")).split(os.sep)[0])
+    return libs
+
+
+def boards_of_data():
+    names = set()
+    for f in ("libs.json", "crc.json", "pools.json", "timers.json", "protobuf.json"):
+        p = os.path.join(SITE, "data", f)
+        if os.path.exists(p):
+            bs = json.load(open(p)).get("boards") or []
+            names |= {b["name"] if isinstance(b, dict) else b for b in (bs if isinstance(bs, list) else list(bs))}
+    return names
+
+
+def kind_counts():
+    """each kind's line on its card, from the overview's counts (site/kinds_page.py)"""
+    def lc(n, one, many):
+        return f"{n} {one if n == 1 else many}"
+    out = {}
+    for key, fn in (("ring-buffers", kinds_page.ring_counts), ("crc", kinds_page.crc_counts), ("pools", kinds_page.pools_counts),
+                    ("timers", kinds_page.timers_counts), ("protobuf", kinds_page.protobuf_counts)):
+        try:
+            n = fn()
+        except (OSError, ValueError, KeyError):
+            continue
+        if not n.get("libraries"):
+            continue
+        out[key] = lc(n["libraries"], "library", "libraries") + (
+            " · " + lc(n["configurations"], "configuration", "configurations")
+            if n.get("configurations") and n["configurations"] != n["libraries"] else "")
+    return out
+
+
+def front(text, c, pagemap):
+    m = FRONT.match(text)
+    assert m, "site/content/index.md: not a heading, a paragraph, the kinds' block and the byline at its top"
+    lede = render(m["lede"], "site/content/index.md", c, pagemap).strip()
+    lede = re.sub(r"^<p>", '<p class="lede">', lede)
+    counts = kind_counts()
+    cards = []
+    for name, key, cmp, _, _ in KINDS:
+        f = re.match(r"\*\*(.+?)\*\*: (.+)\Z", kinds_page.TEXT[key]["front"], re.S)
+        assert f, f"site/kinds_page.py: the front item of {key} is not **name**: text"
+        desc = html.escape(f[2][0].upper() + f[2][1:])
+        cards.append(f'<a class="kind" href="{cmp}"><span class="k-ico"><svg viewBox="0 0 24 24" fill="none" '
+                     'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '
+                     f'aria-hidden="true">{ICONS.get(key, ICON_NONE)}</svg></span><span class="k-name">{html.escape(f[1])}</span>'
+                     f'<span class="k-desc">{desc}</span>'
+                     + (f'<span class="k-meta">{counts[key]}</span>' if key in counts else "")
+                     + '<span class="k-go">Compare →</span></a>')
+    figs = []
+    libs, boards = shown_libraries(), boards_of_data()
+    if libs:
+        figs.append(f"<div><dt>Libraries</dt><dd>{len(libs)}</dd><small>libraries, each counted once</small></div>")
+    if boards:
+        figs.append(f"<div><dt>Boards</dt><dd>{len(boards)}</dd><small>boards with results, in any kind</small></div>")
+    byline = render(m["byline"], "site/content/index.md", c, pagemap).strip()
+    byline = re.sub(r"^<p>", '<p class="byline">', byline)
+    return (f'<div class="heroband"><section class="hero">\n<p class="eyebrow">Open registry · real hardware</p>\n'
+            f'<h1 id="verified-libs">Libraries tested on real hardware.</h1>\n{lede}\n'
+            f'<div class="cta"><a class="btn primary" href="{KINDS[0][2]}">Compare {kinds_page.TEXT[KINDS[0][1]]["link"]} →</a>'
+            f'<a class="btn" href="{KINDS[0][4]}">How each number is made</a></div>\n'
+            + (f'<dl class="figures">{"".join(figs)}</dl>\n' if figs else "")
+            + f'{byline}\n</section></div>\n'
+            f'<h2 id="kinds">{kinds_page.count_word().capitalize()} kinds of library so far</h2>\n'
+            f'<div class="kinds">{"".join(cards)}</div>\n'
+            + render(m["rest"], "site/content/index.md", c, pagemap))
+
+
 def main():
     args = sys.argv[1:]
     preview = "--preview" in args
@@ -572,11 +755,11 @@ def main():
                   "reproduce.html": "reproduce", "repeats.html": "repeats"}.get(
             dst, "reports" if dst.startswith("report-") else "findings")
         title = INDEX_TITLE if dst == "index.html" else title_of(text, dst)
-        body = render(text, src, c, pagemap)
+        body = front(text, c, pagemap) if dst == "index.html" else render(text, src, c, pagemap)
         if dst == "kinds.html":   # the overview: a block per kind, the chooser of which shows
             body = overview(body)
-        elif dst in dict(METHOD_KINDS):   # a method page: the chooser before its heading
-            body = kind_chooser(dst, METHOD_KINDS) + body
+        elif dst in dict(METHOD_KINDS):   # a method page: the kind tabs before its heading
+            body = kind_tabs(dst, METHOD_KINDS) + body
         pages[dst] = page(dst, title, body, nav_on, DESCRIPTIONS.get(dst) or describe(text))
 
     rep = "".join(f'<li><a href="{pagemap["reports/" + r]}">{html.escape(title_of(open(os.path.join(ROOT, "reports", r)).read(), r))}</a> '
@@ -600,7 +783,7 @@ def main():
     # below covers the data like any other page text.
     data = open(os.path.join(SITE, "data/libs.json")).read().replace("</", "<\\/")
     pages["compare.html"] = page("compare", "Compare embedded ring buffers", (
-        with_chooser("compare.html", open(os.path.join(SITE, "content/compare.html")).read())
+        compare_page("compare.html", open(os.path.join(SITE, "content/compare.html")).read())
         + f'<script type="application/json" id="libdata" data-repo="{conf()["REPO_URL"]}">{data}</script>'
         + f'<script>{open(os.path.join(SITE, "compare.js")).read()}</script>'), "compare",
         "Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, "
@@ -609,7 +792,7 @@ def main():
     # site/compare-crc.js, all inline, as for the ring buffers.
     cdata = open(os.path.join(SITE, "data/crc.json")).read().replace("</", "<\\/")
     pages["compare-crc.html"] = page("compare-crc", "Compare CRC calculation", (
-        with_chooser("compare-crc.html", open(os.path.join(SITE, "content/compare-crc.html")).read())
+        compare_page("compare-crc.html", open(os.path.join(SITE, "content/compare-crc.html")).read())
         + f'<script type="application/json" id="crcdata">{cdata}</script>'
         + f'<script>{open(os.path.join(SITE, "compare-crc.js")).read()}</script>'), "compare",
         "Compare CRC calculation by CRC, board and message: libraries that compute a CRC in software and, on the "
@@ -620,7 +803,7 @@ def main():
     # site/compare-pools.js, all inline, as for the other kinds.
     pdata = open(os.path.join(SITE, "data/pools.json")).read().replace("</", "<\\/")
     pages["compare-pools.html"] = page("compare-pools", "Compare fixed-block memory pools", (
-        with_chooser("compare-pools.html", open(os.path.join(SITE, "content/compare-pools.html")).read())
+        compare_page("compare-pools.html", open(os.path.join(SITE, "content/compare-pools.html")).read())
         + f'<script type="application/json" id="poolsdata">{pdata}</script>'
         + f'<script>{open(os.path.join(SITE, "compare-pools.js")).read()}</script>'), "compare",
         "Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc "
@@ -631,7 +814,7 @@ def main():
     # site/compare-timers.js, all inline, as for the other kinds.
     tdata = open(os.path.join(SITE, "data/timers.json")).read().replace("</", "<\\/")
     pages["compare-timers.html"] = page("compare-timers", "Compare software timers", (
-        with_chooser("compare-timers.html", open(os.path.join(SITE, "content/compare-timers.html")).read())
+        compare_page("compare-timers.html", open(os.path.join(SITE, "content/compare-timers.html")).read())
         + f'<script type="application/json" id="timersdata">{tdata}</script>'
         + f'<script>{open(os.path.join(SITE, "compare-timers.js")).read()}</script>'), "compare",
         "Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each "
@@ -642,7 +825,7 @@ def main():
     # (site/data/protobuf.json) and site/compare-protobuf.js, all inline, as for the other kinds.
     pbdata = open(os.path.join(SITE, "data/protobuf.json")).read().replace("</", "<\\/")
     pages["compare-protobuf.html"] = page("compare-protobuf", "Compare Protocol Buffers encoders and decoders", (
-        with_chooser("compare-protobuf.html", open(os.path.join(SITE, "content/compare-protobuf.html")).read())
+        compare_page("compare-protobuf.html", open(os.path.join(SITE, "content/compare-protobuf.html")).read())
         + f'<script type="application/json" id="protobufdata">{pbdata}</script>'
         + f'<script>{open(os.path.join(SITE, "compare-protobuf.js")).read()}</script>'), "compare",
         "Compare Protocol Buffers encoders and decoders for microcontrollers by board and message: flash, RAM, stack, "
@@ -674,6 +857,7 @@ def main():
     # agents): through the same embargo check as the pages.
     files = {name: open(os.path.join(SITE, src)).read() for name, src in SITE_FILES.items()}
     files["favicon.svg"] = FAVICON
+    files["style.css"] = CSS
     # For search engines: every page by its address, and where the list is.
     if SITE_URL:
         urls = [SITE_URL + "/"] + [f"{SITE_URL}/{n}" for n in sorted(pages) if n not in ("index.html", "404.html")]

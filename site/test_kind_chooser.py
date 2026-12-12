@@ -1,37 +1,30 @@
 #!/usr/bin/env python3
-"""A test of the kind chooser and the menu that follows the kind (site/build.py KINDS, kind_chooser, overview,
-KIND_SCRIPT, OVERVIEW_SCRIPT, page):
+"""A test of the kind tabs and the menu that follows the kind (site/build.py KINDS, kind_tabs, overview,
+OVERVIEW_SCRIPT, page):
   - KINDS, the one list, names every kind once with its key in the overview's address and its own comparison,
     results and method page;
-  - the whole site is built; on each of the four comparison pages and each of the four method pages, once and
-    before the page's heading: a label "Kind of library" for one select; the select is hidden in the page as
-    served (the script shows it) and has one option per kind, in the order of KINDS, each naming that kind's page
-    of the same set, only the page's own kind selected; the plain list for a reader without script has the same
-    kinds in the same order, the other kinds as links to their pages and the page's own kind as text marked as
-    the current page; no page has the old row of kind links, and no content file but the comparison pages' has
-    the marker;
-  - the results pages of the kinds have no chooser; on each the paragraph after the heading links to the overview
+  - the whole site is built; on each of the comparison pages and each of the method pages, once and before the
+    page's heading: the tabs "Kind of library", the kinds in the order of KINDS, the other kinds as links to their
+    pages of the same set and the page's own kind as text marked as the current page; no script; no page has the
+    old row of kind links or the old select, and no content file but the comparison pages' has the marker;
+  - the results pages of the kinds have no tabs; on each the paragraph after the heading links to the overview
     of all kinds (kinds.html) and to no other results page;
-  - the overview (kinds.html): the same chooser before its heading, each kind by its key in the order of KINDS,
-    the first selected, and "All kinds" last; without script a list of the same entries, each kind a link to its
-    block's heading and "All kinds" as the current one (every block shows); each kind's block (its heading and its
-    list) in a section of its own, in the order of KINDS, with the links to that kind's results, method and
-    comparison pages; the page's opening and closing paragraphs outside every block, so they always show;
+  - the overview (kinds.html): the same tabs before its heading, each kind by its key in the order of KINDS and
+    "All kinds" last, the current one as served (every block shows without script); each kind's tab a link to its
+    block's heading; each kind's block (its heading and its list) in a section of its own, in the order of KINDS,
+    with the links to that kind's results, method and comparison pages; the page's opening and closing paragraphs
+    outside every block, so they always show; every address the script writes names an anchor at the tabs;
   - the menu follows the kind: on a kind's comparison, results and method pages "Results" goes to the overview
     with that kind chosen (kinds.html#key), "Compare" and "Method" to that kind's pages; on every other page the
-    menu is the site's (NAV); the entry marked as the current one is the same as before; no page or file stores
-    anything in the browser (localStorage, sessionStorage, cookies, IndexedDB);
-  - the select and its label are in larger type than the page's text (the style sheet);
-  - the two scripts, run under gjs with a stand-in for the page (skipped if gjs is not installed):
-      the comparison and method pages' script shows the select and hides the list; choosing the page's own kind
-      goes nowhere, choosing another goes to that kind's page; coming back to the page (pageshow) chooses its own
-      kind again;
-      the overview's script shows the select and hides the list; with no kind in the address (or one it does not
-      know) only the first kind's block shows; with a kind in the address only that kind's block, with "all" every
-      block; the menu's "Compare" and "Method" go to the shown kind's pages, with every block to the site's;
-      choosing an entry puts it in the address (a new entry in the history) and shows what it names; the back
-      button (popstate), an address followed (hashchange) and coming back to the page (pageshow) show what the
-      address names.
+    menu is the site's (NAV); the entry marked as the current one is the same as before; the phone's "More" holds
+    the same pages as the bar's entries it hides; no page or file stores anything in the browser (localStorage,
+    sessionStorage, cookies, IndexedDB);
+  - the overview's script, run under gjs with a stand-in for the page (skipped if gjs is not installed): with no
+    kind in the address (or one it does not know) only the first kind's block shows; with a kind in the address
+    only that kind's block, with "all" every block; the current tab is the shown kind's; the menu's "Compare" and
+    "Method" go to the shown kind's pages, with every block to the site's; choosing a tab puts it in the address (a
+    new entry in the history, the link itself not followed) and shows what it names; the back button (popstate),
+    an address followed (hashchange) and coming back to the page (pageshow) show what the address names.
 Usage: python3 -I site/test_kind_chooser.py [DIR]      exit 0: as expected
   DIR: check the pages of a site built there, instead of building one
 """
@@ -58,39 +51,47 @@ def check(cond, what):
 
 
 class Page(html.parser.HTMLParser):
-    """the chooser's parts on one page, the menu, the kinds' blocks, and the paragraphs"""
+    """the tabs on one page, the menu, the kinds' blocks, and the paragraphs"""
 
     def __init__(self):
         super().__init__()
-        self.n_box = self.n_select = 0
-        self.label_for = self.select_id = self.select_hidden = None
-        self.label_text = ""
-        self.options = []        # [value, text, selected]
-        self.items = []          # the list without script: [text, href or None, current]
-        self.menu = []           # [text, href, marked as current]
+        self.n_tabs = self.n_select = 0
+        self.tabs_label = None
+        self.items = []          # the tabs: [text, href or None, current, data-kind]
+        self.menu = []           # the bar's entries: [text, href, marked as current, hidden on a phone]
+        self.more = []           # the phone's "More": [text, href]
         self.blocks = []         # [key, [hrefs inside], [ids inside]]
+        self.anchors = []        # the ids of spans inside the tabs
         self.ids = set()
         self.first_p = None      # the hrefs of the first paragraph after the h1, None until it starts
         self.outside = []        # the text of each paragraph outside every block
-        self.seen_h1 = self.h1_before_box = False
-        self.in_box = self.in_label = self.in_opt = self.in_list = self.in_nav = self.in_first_p = False
-        self.in_block = self.in_p = False
-        self.depth = 0
+        self.seen_h1 = self.h1_before_tabs = False
+        self.in_tabs = self.in_links = self.in_more = self.in_first_p = self.in_block = self.in_p = False
         self.cur = None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        cls = (a.get("class") or "").split()
         if a.get("id"):
             self.ids.add(a["id"])
             if self.in_block:
                 self.blocks[-1][2].append(a["id"])
+            if self.in_tabs and tag == "span":
+                self.anchors.append(a["id"])
         if tag == "h1":
             self.seen_h1 = True
-        if tag == "nav":
-            self.in_nav = True
-        elif tag == "a" and self.in_nav and a.get("class") != "brand":
-            self.menu.append(["", a.get("href"), a.get("class") == "on"])
+        if tag == "select":
+            self.n_select += 1
+        if tag == "div" and "links" in cls:
+            self.in_links = True
+        elif tag == "details" and "menu" in cls:
+            self.in_more = True
+        elif tag == "a" and self.in_links:
+            self.menu.append(["", a.get("href"), "on" in cls and a.get("aria-current") == "page", "x" in cls])
             self.cur = self.menu[-1]
+        elif tag == "a" and self.in_more:
+            self.more.append(["", a.get("href")])
+            self.cur = self.more[-1]
         if tag == "section" and a.get("class") == "kindblock":
             self.blocks.append([a.get("data-kind"), [], []])
             self.in_block = True
@@ -98,68 +99,45 @@ class Page(html.parser.HTMLParser):
             self.blocks[-1][1].append(a.get("href"))
         if tag == "p":
             self.in_p = True
-            if not self.in_block and not self.in_box:
+            if not self.in_block and not self.in_tabs:
                 self.outside.append("")
             if self.seen_h1 and self.first_p is None:
                 self.first_p, self.in_first_p = [], True
         if tag == "a" and self.in_first_p:
             self.first_p.append(a.get("href"))
-        if tag == "div" and a.get("class") == "kindch":
-            self.n_box += 1
-            self.in_box, self.depth = True, 0
-            self.h1_before_box = self.seen_h1
-        if not self.in_box:
-            return
-        if tag == "div":
-            self.depth += 1
-        if tag == "label":
-            self.label_for, self.in_label = a.get("for"), True
-        elif tag == "select":
-            self.n_select += 1
-            self.select_hidden, self.select_id = "hidden" in a, a.get("id")
-        elif tag == "option":
-            self.options.append([a.get("value"), "", "selected" in a])
-            self.in_opt = True
-        elif tag == "ul":
-            self.in_list = a.get("id") == "kind-links"
-        elif tag == "a" and self.in_list:
-            self.items.append(["", a.get("href"), False])
+        if tag == "nav" and "kindtabs" in cls:
+            self.n_tabs += 1
+            self.in_tabs, self.tabs_label = True, a.get("aria-label")
+            self.h1_before_tabs = self.seen_h1
+        elif tag == "a" and self.in_tabs:
+            self.items.append(["", a.get("href"), a.get("aria-current") == "page", a.get("data-kind")])
             self.cur = self.items[-1]
-        elif tag == "strong" and self.in_list:
-            self.items.append(["", None, a.get("aria-current") == "page"])
+        elif tag == "strong" and self.in_tabs:
+            self.items.append(["", None, a.get("aria-current") == "page", None])
             self.cur = self.items[-1]
 
     def handle_endtag(self, tag):
         if tag == "p":
             self.in_first_p = self.in_p = False
         if tag == "nav":
-            self.in_nav = False
+            self.in_tabs = False
+        if tag == "div":
+            self.in_links = False
+        if tag == "details":
+            self.in_more = False
         if tag == "section":
             self.in_block = False
         if tag in ("a", "strong"):
             self.cur = None
-        if not self.in_box:
-            return
-        if tag == "div":
-            self.depth -= 1
-            if self.depth == 0:
-                self.in_box = False
-        elif tag == "label":
-            self.in_label = False
-        elif tag == "option":
-            self.in_opt = False
-        elif tag == "ul":
-            self.in_list = False
 
     def handle_data(self, data):
-        if self.in_label:
-            self.label_text += data
-        if self.in_opt:
-            self.options[-1][1] += data
         if self.cur is not None:
             self.cur[0] += data
-        if self.in_p and not self.in_block and not self.in_box and self.outside:
+        if self.in_p and not self.in_block and not self.in_tabs and self.outside:
             self.outside[-1] += data
+
+
+T = None   # the built site's directory
 
 
 def parse(t, f):
@@ -169,55 +147,50 @@ def parse(t, f):
     return x
 
 
-def box_check(f, x):
-    check(x.n_box == 1 and x.n_select == 1, f"{f}: one chooser, one select")
-    check(not x.h1_before_box, f"{f}: the chooser comes before the page's heading")
-    check(x.label_for == "kind-select" and x.select_id == "kind-select" and x.label_text.strip() == "Kind of library:",
-          f"{f}: the label names the select")
-    check(x.select_hidden is True, f"{f}: the select is hidden until the script shows it")
+def tabs_check(f, x):
+    check(x.n_tabs == 1 and 'id="kind-select"' not in open(os.path.join(T, f)).read(),
+          f"{f}: one row of kind tabs, no kind select")
+    check(not x.h1_before_tabs, f"{f}: the tabs come before the page's heading")
+    check(x.tabs_label == "Kind of library", f"{f}: the tabs are named Kind of library")
 
 
 def set_check(t, built, kinds):
     for own, _ in kinds:
         x = parse(t, own)
-        box_check(own, x)
-        check([(v, s) for v, s, _ in x.options] == kinds, f"{own}: one option per kind, in order, naming its page")
-        check([v for v, _, sel in x.options if sel] == [own], f"{own}: only its own kind selected")
-        want = [[s, None if u == own else u, u == own] for u, s in kinds]
-        check(x.items == want, f"{own}: the list without script: the other kinds as links, its own as the current page")
+        tabs_check(own, x)
+        want = [[s, None if u == own else u, u == own, None] for u, s in kinds]
+        check(x.items == want, f"{own}: the other kinds as links to their pages, its own as the current page")
         check(all(u in built for u, _ in kinds), f"{own}: every page named exists")
-        check(open(os.path.join(t, own)).read().count(build.KIND_SCRIPT) == 1, f"{own}: the script is on the page once")
+        text = open(os.path.join(t, own)).read()
+        check("kind-select" not in text and "kindch" not in text, f"{own}: no kind select")
 
 
 def overview_check(t):
     f = "kinds.html"
     x = parse(t, f)
     text = open(os.path.join(t, f)).read()
-    box_check(f, x)
+    tabs_check(f, x)
     keys = [k for _, k, *_ in build.KINDS]
-    check([(v, s) for v, s, _ in x.options] == [(k, n) for n, k, *_ in build.KINDS] + [("all", "All kinds")],
-          f"{f}: the options are each kind by its key, in order, and All kinds last")
-    check([v for v, _, sel in x.options if sel] == [keys[0]], f"{f}: the first kind selected")
-    check([i[0] for i in x.items] == [n for n, *_ in build.KINDS] + ["All kinds"] and x.items[-1][1:] == [None, True]
-          and all(h and h.startswith("#") and not cur for _, h, cur in x.items[:-1]),
-          f"{f}: the list without script: each kind a link into the page, All kinds as the current one")
+    check([(i[3], i[0]) for i in x.items] == [(k, n) for n, k, *_ in build.KINDS] + [("all", "All kinds")],
+          f"{f}: the tabs are each kind by its key, in order, and All kinds last")
+    check([i[3] for i in x.items if i[2]] == ["all"], f"{f}: as served (every block shows) All kinds is the current tab")
+    check(all(h and h.startswith("#") for _, h, _, _ in x.items), f"{f}: every tab a link into the page")
     check([k for k, _, _ in x.blocks] == keys, f"{f}: one block per kind, in order ({[k for k, _, _ in x.blocks]})")
-    for (n, k, c, r, m), (_, hrefs, ids), (_, h, _) in zip(build.KINDS, x.blocks, x.items):
+    for (n, k, c, r, m), (_, hrefs, ids), (_, h, _, _) in zip(build.KINDS, x.blocks, x.items):
         check({c, r, m} <= set(hrefs), f"{f}: the block of {n} links to its comparison, results and method pages")
-        check(h[1:] in ids, f"{f}: the list's link for {n} goes to the heading in its block ({h})")
+        check(h[1:] in ids, f"{f}: the tab of {n} goes to the heading in its block ({h})")
     check(bool(x.outside) and "kinds of library" in x.outside[0] and "not compared" in x.outside[0],
           f"{f}: the opening lines are outside every block")
     check(any("site is not built" in p for p in x.outside), f"{f}: the closing paragraph is outside every block")
-    check(text.count(build.OVERVIEW_SCRIPT) == 1 and build.KIND_SCRIPT not in text, f"{f}: its own script, once")
-    box = text[text.index('<div class="kindch">'):text.index("</div>", text.index('<div class="kindch">'))]
-    check(all(f'<span id="{k}"></span>' in box for k in keys + ["all"]) and not any(k in i for _, _, i in x.blocks for k in keys),
-          f"{f}: every address the chooser writes names an anchor at the chooser, none inside a block")
+    check(text.count(build.OVERVIEW_SCRIPT) == 1, f"{f}: its script, once")
+    check(x.anchors == keys + ["all"] and not any(k in i for _, _, i in x.blocks for k in keys),
+          f"{f}: every address the script writes names an anchor at the tabs, none inside a block")
 
 
 def results_check(t):
     for _, _, _, r, _ in build.KINDS:
         x = parse(t, r)
-        check(x.n_box == 0 and x.n_select == 0, f"{r}: no chooser")
+        check(x.n_tabs == 0 and x.n_select == 0, f"{r}: no kind tabs")
         others = [o for _, _, _, o, _ in build.KINDS if o != r]
         check(x.first_p is not None and "kinds.html" in x.first_p and not set(x.first_p) & set(others),
               f"{r}: the paragraph after the heading links to all kinds and to no other results page ({x.first_p})")
@@ -241,12 +214,14 @@ def menu_check(t, built):
         want = dict(site)
         if k:
             want.update({"Results": "kinds.html#" + k[1], "Compare": k[2], "Method": k[4]})
-        got = {text: href for text, href, _ in x.menu}
-        check([text for text, _, _ in x.menu] == [text for text, _ in site] and got == want,
+        got = {text: href for text, href, _, _ in x.menu}
+        check([text for text, _, _, _ in x.menu] == [text for text, _ in site] and got == want,
               f"{f}: the menu {'follows ' + k[0] if k else 'is the site menu'}" + ("" if got == want else f" ({got})"))
-        on = [text for text, _, o in x.menu if o]
+        on = [text for text, _, o, _ in x.menu if o]
         exp = [n for n, is_on in ON.items() if is_on(f)]
         check(on == exp, f"{f}: the menu marks {exp} as the current entry ({on})")
+        check([[text, href] for text, href, _, hid in x.menu if hid] == x.more and x.more,
+              f"{f}: the phone's More holds the entries the bar hides on a phone, with the same addresses")
     files = sorted(os.path.relpath(os.path.join(d, n), t) for d, _, ns in os.walk(t) for n in ns)
     stored = [f for f in files if re.search(r"localStorage|sessionStorage|document\.cookie|indexedDB",
                                             open(os.path.join(t, f), errors="replace").read())]
@@ -254,6 +229,8 @@ def menu_check(t, built):
 
 
 def pages_check(t):
+    global T
+    T = t
     built = set(os.listdir(t))
     K = build.KINDS
     check(all(len(k) == 5 and all(k) for k in K) and len({k[0] for k in K}) == len(K) == len({k[1] for k in K})
@@ -271,61 +248,48 @@ def pages_check(t):
     content = os.path.join(HERE, "content")
     left = [f for f in os.listdir(content) if build.KIND_MARK in open(os.path.join(content, f)).read()
             and f not in dict(build.COMPARE_KINDS)]
-    check(not left, "the marker only in the four comparison pages' content files")
+    check(not left, "the marker only in the comparison pages' content files")
     menu_check(t, built)
 
 
-def size(rule, prop="font-size"):
-    m = re.search(re.escape(rule) + r"\{[^}]*" + prop + r":([\d.]+)rem", build.CSS)
-    return float(m.group(1)) if m else 0.0
-
-
-check(size("div.kindch select") >= 1.25, f"the select in larger type ({size('div.kindch select')}rem)")
-check(size("div.kindch label") >= 1.2, f"its label in larger type ({size('div.kindch label')}rem)")
-check(size("div.kindch ul") >= 1.2, f"the list without script in larger type ({size('div.kindch ul')}rem)")
-check("div.kindch [hidden]{display:none}" in build.CSS, "hidden parts stay hidden under the chooser's own display")
-check("div.kindch>span[id]{position:absolute}" in build.CSS, "the overview's anchors take no room in the chooser's row")
-
-PAGES_HARNESS = r"""
-var own = OWN, fired = {}, nav = [];
-function el(hidden, value) { return {hidden: hidden, value: value, h: {}, addEventListener: function (k, f) { this.h[k] = f; }}; }
-var S = el(true, own), L = el(false);
-var document = {getElementById: function (id) { return id === "kind-select" ? S : id === "kind-links" ? L : null; }};
-var window = {addEventListener: function (k, f) { fired[k] = f; }};
-var location = {set href(v) { nav.push(v); }};
-SCRIPT
-var out = {shown: S.hidden === false, list_hidden: L.hidden === true};
-S.value = own; S.h.change(); out.own_goes = nav.slice();
-S.value = OTHER; S.h.change(); out.other_goes = nav.slice();
-fired.pageshow(); out.after_pageshow = S.value;
-print(JSON.stringify(out));
-"""
+check("nav.kindtabs>span[id]{position:absolute}" in build.CSS, "the overview's anchors take no room in the tabs' row")
+check("[hidden]{display:none!important}" in build.CSS, "a hidden block stays hidden under any display of its own")
 
 OVERVIEW_HARNESS = r"""
 var KEYS = KEYLIST, fired = {}, pushed = [];
 function el(attrs) {
-  return {hidden: false, value: "", attrs: attrs || {}, h: {}, getAttribute: function (k) { return this.attrs[k]; },
-          setAttribute: function (k, v) { this.attrs[k] = v; }, addEventListener: function (k, f) { this.h[k] = f; }};
+  return {hidden: false, attrs: attrs || {}, h: {}, getAttribute: function (k) { return this.attrs.hasOwnProperty(k) ? this.attrs[k] : null; },
+          setAttribute: function (k, v) { this.attrs[k] = v; }, removeAttribute: function (k) { delete this.attrs[k]; },
+          addEventListener: function (k, f) { this.h[k] = f; }};
 }
-var S = el(), L = el(); S.hidden = true; S.value = KEYS[0];
+var tabs = KEYS.concat(["all"]).map(function (k) { return el({"data-kind": k}); });
+tabs[tabs.length - 1].attrs["aria-current"] = "page";
 var blocks = KEYS.map(function (k) { return el({"data-kind": k}); });
-var A = {compare: el({href: "compare.html"}), method: el({href: "method.html"})};
+var A = {compare: [el({href: "compare.html"})], method: [el({href: "method.html"}), el({href: "method.html"})]};
 var document = {
-  getElementById: function (id) { return id === "kind-select" ? S : id === "kind-links" ? L : null; },
-  querySelectorAll: function (q) { return q === "section.kindblock" ? blocks : []; },
-  querySelector: function (q) { var m = /^nav a\[data-nav="(\w+)"\]$/.exec(q); return m ? A[m[1]] : null; }
+  querySelectorAll: function (q) {
+    if (q === "section.kindblock") return blocks;
+    if (q === "#kind-tabs a[data-kind]") return tabs;
+    var m = /^nav a\[data-nav="(\w+)"\]$/.exec(q); return m ? A[m[1]] : [];
+  }
 };
 var window = {addEventListener: function (k, f) { fired[k] = f; }};
 var location = {hash: START, pathname: "/kinds.html", search: ""};
 var history = {pushState: function (a, b, u) { pushed.push(u); location.hash = u; }};
 SCRIPT
 function snap() {
-  return {value: S.value, shown: blocks.filter(function (b) { return !b.hidden; }).map(function (b) { return b.attrs["data-kind"]; }),
-          compare: A.compare.attrs.href, method: A.method.attrs.href};
+  return {value: tabs.filter(function (b) { return b.attrs["aria-current"] === "page"; }).map(function (b) { return b.attrs["data-kind"]; }).join(","),
+          shown: blocks.filter(function (b) { return !b.hidden; }).map(function (b) { return b.attrs["data-kind"]; }),
+          compare: A.compare[0].attrs.href, method: A.method[0].attrs.href + (A.method[1].attrs.href === A.method[0].attrs.href ? "" : " (not all)")};
 }
-var out = {select_shown: S.hidden === false, list_hidden: L.hidden === true, load: snap()};
-S.value = PICK; S.h.change(); out.pick = snap();
-S.value = "all"; S.h.change(); out.all = snap(); out.pushed = pushed.slice();
+function click(k) {
+  var prevented = false;
+  tabs.filter(function (b) { return b.attrs["data-kind"] === k; })[0].h.click({preventDefault: function () { prevented = true; }});
+  return prevented;
+}
+var out = {load: snap()};
+out.prevented = click(PICK); out.pick = snap();
+click("all"); out.all = snap(); out.pushed = pushed.slice();
 location.hash = "#" + POP; fired.popstate(); out.pop = snap();
 location.hash = ""; fired.hashchange(); out.hashchange = snap();
 location.hash = "#all"; fired.pageshow(); out.pageshow = snap();
@@ -350,22 +314,8 @@ def body_of(script):
 
 def script_check():
     if not shutil.which("gjs"):
-        print("skip the scripts under gjs: gjs is not installed")
+        print("skip the script under gjs: gjs is not installed")
         return
-    for kinds in (build.COMPARE_KINDS, build.METHOD_KINDS):
-        pages = [u for u, _ in kinds]
-        for own in pages:
-            other = next(u for u in pages if u != own)
-            r, err = gjs(PAGES_HARNESS.replace("OWN", json.dumps(own)).replace("OTHER", json.dumps(other))
-                         .replace("SCRIPT", body_of(build.KIND_SCRIPT)))
-            if r is None:
-                check(False, f"the script on {own} runs under gjs: " + err)
-                continue
-            check(r["shown"] and r["list_hidden"], f"{own}: the script shows the select and hides the list")
-            check(r["own_goes"] == [], f"{own}: choosing its own kind goes nowhere")
-            check(r["other_goes"] == [other], f"{own}: choosing {other} goes there")
-            check(r["after_pageshow"] == own, f"{own}: back on the page, its own kind is chosen again")
-
     keys = [k for _, k, *_ in build.KINDS]
     page = {k: {"compare": c, "method": m} for _, k, c, _, m in build.KINDS}
     site = {"compare": "compare.html", "method": "method.html"}
@@ -384,10 +334,10 @@ def script_check():
         if r is None:
             check(False, f"the overview's script runs under gjs, at {at}: " + err)
             continue
-        check(r["select_shown"] and r["list_hidden"], f"{at}: the script shows the select and hides the list")
+        check(r["prevented"], f"{at}: choosing a tab does not follow its link")
         check(r["load"] == view(k0), f"{at}: on load " + ("every block shows, the menu is the site's" if k0 == "all"
                                                            else f"only the block of {k0} shows, the menu goes to its pages"))
-        check(r["pick"] == view(pick), f"{at}: choosing {pick} shows only its block, the menu goes to its pages")
+        check(r["pick"] == view(pick), f"{at}: choosing {pick} shows only its block, marks its tab, the menu goes to its pages")
         check(r["all"] == view("all") and r["pushed"] == ["#" + pick, "#all"],
               f"{at}: each choice goes in the address; All kinds shows every block ({r['pushed']})")
         check(r["pop"] == view(pop), f"{at}: the back button shows the kind of the address")

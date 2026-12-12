@@ -7,18 +7,18 @@ and <a href="method-protobuf.html">Method</a>.</p>
 <noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
 <a href="results-protobuf.html">Protocol Buffers results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
-<fieldset><legend>What to show</legend>
-<label>Board <select id="pb-board"></select></label>
-<label>Message <select id="pb-msg"></select></label>
-<label>Cache <select id="pb-cache"></select></label>
-</fieldset>
-<fieldset><legend>Filters</legend>
-<label>Language <select id="pb-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
-</fieldset>
-<fieldset class="wide"><legend>Weights (0 = ignore, 10 = most important; one board, one message)</legend>
-<div id="pb-weights" class="wgrid"></div>
-<button type="button" id="pb-reset">Reset weights and choices</button>
-</fieldset>
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="pb-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="pb-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-msg">Message</span><div class="seg" data-for="pb-msg" role="group" aria-labelledby="pl-msg"></div><label class="vh">Message <select id="pb-msg"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="pb-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="pb-cache"></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="pb-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important; one board, one message)</summary>
+<div class="wbox" id="pb-weights"></div>
+<button type="button" class="wreset" id="pb-reset">Reset weights and choices</button>
+</details>
 </form>
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
 <p><strong>Per message.</strong> A library is shown only on the messages its documentation claims; one that does not
@@ -40,7 +40,7 @@ score.</p>
 </details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Flash|Encode|Decode"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>

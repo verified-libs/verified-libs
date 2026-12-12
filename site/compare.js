@@ -28,7 +28,8 @@
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
   function dec1(n) { return n.toFixed(1); }
-  function runsText(x) { return x.errors ? num(x.errors) + " in " + x.runs_with_errors + " of " + x.runs + " runs" : "0 in " + x.runs + " runs"; }
+  function errorsText(n) { return num(n) + (n === 1 ? " error" : " errors"); }
+  function runsText(x) { return errorsText(x.errors) + " in " + (x.errors ? x.runs_with_errors + " of " : "") + x.runs + " runs"; }
   function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
 
   // --- what a configuration declares and what it has --------------------------------------------------------------
@@ -90,17 +91,23 @@
     if (r.records_in_release === false) d.appendChild(document.createTextNode(" (the runs' records are not in this release)"));
     return d;
   }
-  function na() { return el("td", "not applicable", "mute"); }
-  function nt() { return el("td", "not tested", "mute"); }
-  // a stress count: 0 in bold; errors red
-  function countText(td, l, r, label) {
-    var line = el("div");
-    if (label) line.appendChild(document.createTextNode(label + ": "));
-    if (r.errors) { line.appendChild(document.createTextNode(runsText(r))); line.className = "bad"; }
-    else { line.appendChild(el("strong", "0")); line.appendChild(document.createTextNode(" in " + r.runs + " runs")); }
+  function na() { var td = el("td"); td.appendChild(el("span", "not applicable", "st st-na")); return td; }
+  function nt() { var td = el("td"); td.appendChild(el("span", "not tested", "st st-nt")); return td; }
+  // a line of a cell: its label (a mode), then its status
+  function cellLine(label) {
+    var line = el("div", null, "cl");
+    if (label) line.appendChild(el("span", label + ": ", "lb"));
+    return line;
+  }
+  // a stress count: the errors as a status (green for 0, red for errors), then the runs; the order check that ran
+  // in the cell's "more"
+  function countText(td, l, r, label, more) {
+    var line = cellLine(label);
+    line.appendChild(el("span", errorsText(r.errors), r.errors ? "st st-bad" : "st st-ok"));
+    line.appendChild(el("span", " in " + (r.errors ? r.runs_with_errors + " of " : "") + r.runs + " runs", "sub"));
     td.appendChild(line);
     if (r.starved) td.appendChild(el("div", r.starved + (r.starved > 1 ? " runs " : " run ") + r.starved_how + ": starved", "sub"));
-    if (r.order_check) td.appendChild(el("div", "order check: " + r.order_check, "sub"));   // as the result file says
+    if (r.order_check) more.push(el("div", (label ? label + " " : "") + "order check: " + r.order_check, "sub"));   // as the result file says
   }
   // one or more stress tests in one cell, each a line: the count, "not tested", or left out where not declared
   function stressCell(l, items) {
@@ -109,10 +116,27 @@
     var td = el("td"), more = [], label = shown.length > 1;
     shown.forEach(function (x) {
       var r = result(l, x.test, x.board, x.mode, x.cores);
-      if (r) { countText(td, l, r, label ? x.label : null); more.push(sourceLine(r)); }
-      else td.appendChild(el("div", (label ? x.label + ": " : "") + "not tested", "mute"));
+      if (r) { countText(td, l, r, label ? x.label : null, more); more.push(sourceLine(r)); }
+      else { var line = cellLine(label ? x.label : null); line.appendChild(el("span", "not tested", "st st-nt")); td.appendChild(line); }
     });
     return moreIn(td, more);
+  }
+  // the phone's marks: one dot per stress test shown, its words in its title and for a screen reader (a phone's
+  // compact table shows these cells in place of the stress columns; site/style.css)
+  function mark(l, x, withLabel) {
+    var r = result(l, x.test, x.board, x.mode, x.cores), s = el("span", null, "mk " + (r ? (r.errors ? "mk-bad" : "mk-ok") : "mk-nt"));
+    var words = x.mode + (x.cores === 2 ? ", two cores" : "") + ": " + (r ? runsText(r) : "not tested");
+    s.title = words; s.appendChild(el("i"));
+    if (withLabel) s.appendChild(el("span", x.mode, "ml"));
+    s.appendChild(el("span", words, "vh"));
+    return s;
+  }
+  function markCell(l, items, col, withLabel) {
+    var on = items.filter(function (x) { return declared(l, x.test, x.mode, x.cores); }), td = el("td", null, "mkc");
+    td.setAttribute("data-col", col);
+    if (!on.length) { td.appendChild(el("span", "–", "mk-na")); td.title = "not applicable"; return td; }
+    on.forEach(function (x) { td.appendChild(mark(l, x, withLabel)); });
+    return td;
   }
   // GenMC and the contract: one line per declared mode (and cores) checked; GenMC's scenarios in "more"
   function verdictCell(l, test) {
@@ -124,14 +148,13 @@
       var r = result(l, test, null, k[0], k[1]);
       if (!r) return;
       any = true;
-      var line = el("div");
-      if (keys.length > 1) line.appendChild(document.createTextNode(k[0] + (k[1] === 2 ? ", two cores" : "") + ": "));
+      var line = cellLine(keys.length > 1 ? k[0] + (k[1] === 2 ? ", two cores" : "") : null);
       line.appendChild(el("span", r.verdict, r.verdict === "pass" ? "v-ok" : "v-bad"));
       td.appendChild(line);
       if (test === "genmc") {
-        td.appendChild(el("div", (r.scenarios.length > 1 ? r.scenarios.length + " scenarios, " : "") + num(r.executions) + " executions", "sub"));
+        line.appendChild(el("span", (r.scenarios.length > 1 ? r.scenarios.length + " scenarios, " : "") + num(r.executions) + " executions", "sub"));
         r.scenarios.forEach(function (s) { more.push(s.scenario + ": " + s.verdict + ", " + num(s.executions) + " executions"); });
-      } else td.appendChild(el("div", num(r.trials) + " trials", "sub"));
+      } else line.appendChild(el("span", num(r.trials) + " trials", "sub"));
       more.push(sourceLine(r));
     });
     if (!any) return nt();
@@ -281,19 +304,29 @@
     return rs;
   }
 
-  var COLS = [["name", "Library"], ["license", "License"], ["lang", "Lang."], ["push", "1 byte push"], ["pop", "1 byte pop"],
-              ["block", "64-byte block, cycles/byte"], ["dma", "Zero-copy write / read, cycles"], ["size", "Code / RAM, bytes"],
-              ["stress", "ISR stress, this board"], [null, "Two interrupts, this board"], [null, "Two cores, this board"],
-              [null, "GenMC (C11)"], [null, "One-core contract, every instruction"]];
+  // [sort key, the column's name in full (its title, and the label in a row's fold-out on a phone), its short name in
+  // the header, the column's key (data-col: site/style.css and the phone's compact form)]
+  var COLS = [["name", "Library", null, "name"], ["license", "License", null, "license"], ["lang", "Lang.", null, "lang"],
+              ["push", "1-byte push, cycles", "Push", "push"], ["pop", "1-byte pop, cycles", "Pop", "pop"],
+              ["block", "64-byte block, cycles/byte", "Block", "block"], ["dma", "Zero-copy write / read, cycles", "DMA w / r", "dma"],
+              ["size", "Code / RAM, bytes", "Code / RAM", "size"], ["stress", "ISR stress, this board", "ISR", "isr"],
+              [null, "Two interrupts, this board", "2 IRQ", "two"], [null, "Two cores, this board", "2 cores", "xcore"],
+              [null, "GenMC (C11)", "GenMC", "genmc"], [null, "One-core contract, every instruction", "Contract", "contract"]];
+  var SCORE = ["score", "Score (your weights)", "Score", "score"];
+  // the phone's mark columns, after the others (hidden on a wider screen)
+  var MARKS = [["mk-isr", "ISR", "ISR stress, this board"], ["mk-two", "2 IRQ", "Two interrupts, this board"],
+               ["mk-xc", "2 cores", "Two cores, this board"]];
 
   function render() {
     var rs = sortRows(rows()), w = weighted(), t = $("cmp-table");
     t.textContent = "";
-    var hr = el("tr");
-    (w ? [COLS[0], ["score", "Score (your weights)"]].concat(COLS.slice(1)) : COLS).forEach(function (c) {
+    var hr = el("tr"), cols = w ? [COLS[0], SCORE].concat(COLS.slice(1)) : COLS;
+    cols.forEach(function (c) {
       var th = el("th");
+      th.setAttribute("data-col", c[3]);
+      if (c[2]) th.title = c[1];
       if (c[0]) {
-        var b = el("button", c[1] + (st.sort === c[0] ? (st.dir > 0 ? " ▲" : " ▼") : ""), "sortb");
+        var b = el("button", (c[2] || c[1]) + (st.sort === c[0] ? (st.dir > 0 ? " ▲" : " ▼") : ""), "sortb");
         b.type = "button";
         b.addEventListener("click", function () {
           if (st.sort === c[0]) st.dir = -st.dir; else { st.sort = c[0]; st.dir = 1; }
@@ -301,9 +334,10 @@
         });
         th.setAttribute("aria-sort", st.sort === c[0] ? (st.dir > 0 ? "ascending" : "descending") : "none");
         th.appendChild(b);
-      } else th.textContent = c[1];
+      } else th.textContent = c[2] || c[1];
       hr.appendChild(th);
     });
+    MARKS.forEach(function (x) { var th = el("th", x[1], "mkc"); th.setAttribute("data-col", x[0]); th.title = x[2]; hr.appendChild(th); });
     t.appendChild(el("thead")).appendChild(hr);
     var tb = t.appendChild(el("tbody")), prev = null;
     rs.forEach(function (r) {
@@ -312,8 +346,8 @@
       prev = r.state;
       var name = el("td"), a = el("a", l.name);
       a.href = l.url; name.appendChild(a);
-      name.appendChild(versionLine(l));
-      moreIn(name, moreLines(l));
+      var vl = el("div", null, "vl");   // the version and the row's "more" on one line
+      vl.appendChild(versionLine(l)); moreIn(vl, moreLines(l)); name.appendChild(vl);
       tr.appendChild(name);
       if (w) {
         var s = el("td", r.score.toFixed(0), "n score");
@@ -343,7 +377,24 @@
       c3.classList.add("tc"); tr.appendChild(c3);
       tr.appendChild(verdictCell(l, "genmc"));
       tr.appendChild(verdictCell(l, "contract"));
-      tb.appendChild(tr);
+      Array.prototype.forEach.call(tr.children, function (td, i) { td.setAttribute("data-col", cols[i][3]); });
+      // a phone's compact table: the marks, and the row's other cells in a row under it, opened with the name's "more"
+      var det = el("tr", null, "det"), dtd = el("td"), dl = el("div", null, "dl");
+      Array.prototype.forEach.call(tr.children, function (c, i) {
+        if (i === 0 || ["push", "pop", "score"].indexOf(cols[i][0]) >= 0) return;   // those stay in the row
+        var row = el("div", null, "dr"), v = el("div", null, "dv");
+        row.appendChild(el("span", cols[i][1], "dk"));
+        Array.prototype.forEach.call(c.childNodes, function (n) { v.appendChild(n.cloneNode(true)); });
+        row.appendChild(v); dl.appendChild(row);
+      });
+      moreLines(l).slice(5).forEach(function (d) { dl.appendChild(d); });
+      dtd.colSpan = cols.length + MARKS.length; dtd.appendChild(dl); det.appendChild(dtd);
+      tr.appendChild(markCell(l, [{ test: "isr", board: st.board, mode: "SPSC", cores: 1 }], "mk-isr", false));
+      tr.appendChild(markCell(l, stressItems(l, ["two-irq"], 1), "mk-two", true));
+      tr.appendChild(markCell(l, boardCores() > 1 ? stressItems(l, ["isr", "two-irq"], 2) : [], "mk-xc", true));
+      var lm = vl.children[vl.children.length - 1];
+      if (lm && lm.className === "libmore") lm.addEventListener("toggle", function () { det.classList.toggle("on", lm.open); });
+      tb.appendChild(tr); tb.appendChild(det);
     });
     $("cmp-count").textContent = countLine(rs.length);
     var b = D.boards.filter(function (x) { return x.id === st.board; })[0], b2 = b.bench2;
@@ -376,7 +427,7 @@
   function sepRow(text) {
     var tr = el("tr", null, "sep"), td = el("td"), d = el("div", text);
     d.setAttribute("style", "position:sticky;left:6px;max-width:calc(100vw - 48px);white-space:normal");
-    td.colSpan = COLS.length + 1; td.appendChild(d); tr.appendChild(td);
+    td.colSpan = COLS.length + 1 + MARKS.length; td.appendChild(d); tr.appendChild(td);
     return tr;
   }
   function contractRuns() {

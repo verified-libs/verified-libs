@@ -19,8 +19,21 @@ function read(path) {
 function Node(tag) {
   this.tag = tag; this.text = null; this.children = []; this.className = ""; this.listeners = {};
   const self = this;
-  this.classList = { add: function (c) { self.className += " " + c; } };
+  this.classList = { add: function (c) { self.className += " " + c; },
+                    toggle: function (c, on) { if (on) self.className += " " + c; } };
 }
+// what the phone's fold-out row (compare.js) copies of a cell: its text and its children
+Object.defineProperty(Node.prototype, "childNodes", {
+  get: function () {
+    const t = this.text != null ? [Object.assign(new Node("#text"), { text: this.text })] : [];
+    return t.concat(this.children);
+  }
+});
+Node.prototype.cloneNode = function () {
+  const n = new Node(this.tag); n.text = this.text; n.className = this.className;
+  n.children = this.children.map(function (c) { return c.cloneNode(); });
+  return n;
+};
 Object.defineProperty(Node.prototype, "textContent", {
   get: function () { return flat(this).join(""); },
   set: function (v) { this.children = []; this.text = v === "" ? null : String(v); }
@@ -56,13 +69,19 @@ function run(src, data, fragment) {
   const table = byId["cmp-table"], thead = table.children[0] || new Node("thead"), tbody = table.children[1] || new Node("tbody");
   if (!thead.children.length) thead.children.push(new Node("tr"));
   const rows = [], seps = [];
+  // a phone's parts of the ring buffers' table are left out: its mark cells (class mkc) repeat the stress cells, and
+  // the fold-out row under a row (class det) repeats that row's cells
+  function shown(c) { return !/\bmkc\b/.test(c.className); }
   tbody.children.forEach(function (tr) {
     if (tr.className === "sep") seps.push([rows.length, tr.children[0].textContent]);
-    else rows.push(tr.children.map(flat));
+    else if (tr.className !== "det") rows.push(tr.children.filter(shown).map(flat));
   });
   return {
     hash: fragment, written: written,
-    header: thead.children[0].children.map(function (th) { return th.textContent; }),
+    // a column's name in full: its title where the header shows a short name (with the sort mark the header shows)
+    header: thead.children[0].children.filter(shown).map(function (th) {
+      return th.title ? th.title + (/ [▲▼↑↓]$/.exec(th.textContent) || [""])[0] : th.textContent;
+    }),
     rows: rows, seps: seps,
     count: byId["cmp-count"].textContent, src: byId["cmp-src"].textContent,
     note: byId["cmp-note"] ? byId["cmp-note"].textContent : null,

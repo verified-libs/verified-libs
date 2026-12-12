@@ -6,26 +6,24 @@ each takes on each board. There is no ranking unless you set weights. All number
 <noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
 <a href="results-crc.html">CRC results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
-<fieldset><legend>CRC and board</legend>
-<label>CRC <select id="crc-crc"></select></label>
-<label>Numbers from <select id="crc-board"></select></label>
-</fieldset>
-<fieldset><legend>Message and cache</legend>
-<label>Message length <select id="crc-len"><option value="4">4 bytes</option><option value="16">16 bytes</option>
-<option value="64">64 bytes</option><option value="256">256 bytes</option><option value="1024">1024 bytes</option></select></label>
-<label>Start <select id="crc-off"><option value="0">at an 8-byte boundary</option><option value="1">one byte after an 8-byte boundary</option></select></label>
-<label>Cache <select id="crc-cache"><option value="on">on</option><option value="off">off</option></select></label>
-</fieldset>
-<fieldset><legend>Filters</legend>
-<label>Language <select id="crc-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
-<label>Class <select id="crc-class"><option value="">any</option></select></label>
-<label>Table <select id="crc-table"><option value="">any</option><option value="flash">in flash</option><option value="RAM">in RAM</option><option value="none">no table</option></select></label>
-<label>Kind of row <select id="crc-kind"><option value="">any</option><option value="library">library</option><option value="hardware">the board's CRC unit</option></select></label>
-</fieldset>
-<fieldset><legend>Weights (0 = ignore, 10 = most important)</legend>
-<div id="crc-weights"></div>
-<button type="button" id="crc-reset">Reset weights and choices</button>
-</fieldset>
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-crc">CRC</span><div class="seg" data-for="crc-crc" role="group" aria-labelledby="pl-crc"></div><label class="vh">CRC <select id="crc-crc"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="crc-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="crc-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-len">Message length</span><div class="seg" data-for="crc-len" role="group" aria-labelledby="pl-len"></div><label class="vh">Message length <select id="crc-len"><option value="4">4 bytes</option><option value="16">16 bytes</option>
+<option value="64">64 bytes</option><option value="256">256 bytes</option><option value="1024">1024 bytes</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-off">Start</span><div class="seg" data-for="crc-off" role="group" aria-labelledby="pl-off"></div><label class="vh">Start <select id="crc-off"><option value="0">at an 8-byte boundary</option><option value="1">one byte after an 8-byte boundary</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="crc-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="crc-cache"><option value="on">on</option><option value="off">off</option></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="crc-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+<label class="chip">Class <select id="crc-class"><option value="">any</option></select></label>
+<label class="chip">Table <select id="crc-table"><option value="">any</option><option value="flash">in flash</option><option value="RAM">in RAM</option><option value="none">no table</option></select></label>
+<label class="chip">Kind of row <select id="crc-kind"><option value="">any</option><option value="library">library</option><option value="hardware">the board's CRC unit</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="crc-weights"></div>
+<button type="button" class="wreset" id="crc-reset">Reset weights and choices</button>
+</details>
 </form>
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
 <p>The table holds the libraries and, on the boards that have one, the board's own CRC unit, driven
@@ -50,7 +48,7 @@ the rounding.</p>
 </details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw"><table id="cmp-table" class="cmp"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Flash bytes|Cycles, |Cycles per byte"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>

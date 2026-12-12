@@ -8,31 +8,31 @@ and the contract check found. There is no ranking unless you set weights. All nu
 <noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
 <a href="results.html">Results</a> page.</p></noscript>
 <form class="cmp" onsubmit="return false">
-<fieldset><legend>Board and use</legend>
-<label>Numbers from <select id="cmp-board"></select></label>
-<label>Producers and consumers <select id="cmp-topo"><option value="">any</option>
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="cmp-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="cmp-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cores">Cores</span><div class="seg" data-for="cmp-cores" role="group" aria-labelledby="pl-cores"></div><label class="vh">Cores <select id="cmp-cores"><option value="">any</option>
+<option value="1">one core (interrupt and main loop)</option>
+<option value="2">two cores (documented for it)</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-topo">Producers and consumers</span><div class="seg" data-for="cmp-topo" role="group" aria-labelledby="pl-topo"></div><label class="vh">Producers and consumers <select id="cmp-topo"><option value="">any</option>
 <option value="SPSC">SPSC: one producer, one consumer</option>
 <option value="MPSC">MPSC: several producers, one consumer</option>
 <option value="SPMC">SPMC: one producer, several consumers</option>
-<option value="MPMC">MPMC: several of both</option></select></label>
-<label>Cores <select id="cmp-cores"><option value="">any</option>
-<option value="1">one core (interrupt and main loop)</option>
-<option value="2">two cores (documented for it)</option></select></label>
-</fieldset>
-<fieldset><legend>Requirements (filters)</legend>
-<label><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
-<label><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
-<label><input type="checkbox" id="f-permissive"> permissive license (MIT, BSD, Apache-2.0, CC0)</label>
-<label><input type="checkbox" id="f-block"> block API measured</label>
-<label><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
-<label><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
-<label><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
-<label>Language <select id="cmp-lang" style="display:inline-block"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
-</fieldset>
-<fieldset><legend>Weights (0 = ignore, 10 = most important)</legend>
-<div id="cmp-weights"></div>
+<option value="MPMC">MPMC: several of both</option></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Requirements</span>
+<label class="chip"><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
+<label class="chip"><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
+<label class="chip"><input type="checkbox" id="f-permissive"> permissive license (MIT, BSD, Apache-2.0, CC0)</label>
+<label class="chip"><input type="checkbox" id="f-block"> block API measured</label>
+<label class="chip"><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
+<label class="chip"><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
+<label class="chip"><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
+<label class="chip">Language <select id="cmp-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="cmp-weights"></div>
 <button type="button" id="cmp-reset">Reset weights and filters</button>
-</fieldset>
+</details>
 </form>
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
 <ul>
@@ -49,10 +49,17 @@ groups count only the stress results of that choice on this board.</li>
 <li>Under each name: its version and tools version, and "more" with what its documentation declares, with file and
 line.</li>
 <li>Configurations without documented interrupt use are hidden until you clear that box.</li>
+<li>Column names in short (each in full when you point at it): Push and Pop, cycles of a 1-byte push and pop; Block,
+cycles per byte of a 64-byte block; DMA w / r, cycles of a zero-copy write and read; Code / RAM, bytes; ISR, the ISR
+stress test on this board; 2 IRQ, two interrupts on this board; 2 cores, two cores on this board; Contract, the
+one-core contract check at every instruction.</li>
+<li>On a phone the table is compact: the name, the two speeds and a mark per stress test; "All columns" above the
+table shows every column, and a row's "more" opens its other cells under it.</li>
 </ul>
 </details>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw wide"><table id="cmp-table" class="cmp"></table></div>
+<p class="mklegend"><span class="mk mk-ok"><i></i>0 errors</span><span class="mk mk-bad"><i></i>errors</span><span class="mk mk-nt"><i></i>not tested</span><span class="mk"><span class="mk-na">–</span>&nbsp;not applicable</span><span>· “more” under a name: the counts, licence, sizes</span></p>
+<div class="tw wide"><table id="cmp-table" class="cmp shorth wide1" data-compact="name|?score|push|pop|mk-isr|mk-two|mk-xc"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>
@@ -96,8 +103,9 @@ mode checked.</li>
 </ul>
 <p><strong>Colours and the ⚠ mark</strong></p>
 <ul>
-<li>The contract check's verdict is a badge, <span class="v-ok">pass</span>, or red where it failed; errors in the
-stress runs are red text. The words say the same.</li>
+<li>Colour says a status only, never that one library is better: <span class="st st-ok">0 errors</span> or
+<span class="v-ok">pass</span> green, <span class="st st-bad">errors</span> or a failed verdict red,
+<span class="st st-nt">not tested</span> outlined. The words say the same.</li>
 <li>⚠ owner's library: written by the project owner, tested with the same suite as every other library and more
 (every documented mode and topology); its numbers can be repeated outside the project
 (<a href="reproduce.html">Reproduce</a>, <a href="method.html#conflict-of-interest">conflict of interest</a>).</li>
