@@ -1,0 +1,256 @@
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261211T085700Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1603199, table full 0
+
+### slot 8
+interrupts 4024577, in library code 2018355 (50.2 %); boundaries in executed blocks 40: interrupted >=1x 39, >=10x 39, median 10285.0; in blocks never interrupted 48; masked 10
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 399234.5  unseen 0
+  vPortExitCritical                                           1/1    >=10x    1  min 558150 median   558150  unseen 9
+  frsc_push_n                                                 9/9    >=10x    9  min    965 median    10100  unseen 20
+  frsc_push                                                  10/10   >=10x   10  min    513 median  10338.0  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min   1280 median   4979.5  unseen 19
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min  20341 median  40397.5  unseen 0
+  frsc_pop                                                    4/4    >=10x    4  min   2904 median  10364.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min  10022 median  22445.5  unseen 0
+
+### slot 10
+interrupts 3162997, in library code 948590 (30.0 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 7708; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min    180 median     7513  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   4266 median   4559.5  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   7669 median  11350.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   4692 median  21727.0  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261211T085909Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 1490116, table full 0
+
+### slot 7
+interrupts 3878119, in library code 1844464 (47.6 %); boundaries in executed blocks 53: interrupted >=1x 52, >=10x 52, median 5007; in blocks never interrupted 52; masked 10
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 334475.5  unseen 0
+  vPortExitCritical                                           1/1    >=10x    1  min 529059 median   529059  unseen 9
+  frsc_pop_n                                                  9/9    >=10x    9  min   9405 median    16003  unseen 20
+  frsc_push_n                                                10/10   >=10x   10  min   1290 median   4866.0  unseen 19
+  frsc_pop                                                    4/4    >=10x    4  min   1938 median  19478.5  unseen 0
+  frsc_push                                                  10/10   >=10x   10  min    787 median   5007.0  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min  19376 median  38657.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   9708 median  21513.0  unseen 0
+
+### slot 9
+interrupts 2976082, in library code 841199 (28.3 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 86, median 4212.0; in blocks never interrupted 4; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    136 median   7155.5  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min   3793 median     4105  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   7301 median  32904.5  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   4207 median   6196.0  unseen 0
+  consume_isr                                                13/13   >=10x   13  min     24 median       64  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261211T085958Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 311621, table full 0
+
+### slot 4
+interrupts 1092860, in library code 554289 (50.7 %); boundaries in executed blocks 42: interrupted >=1x 41, >=10x 41, median 3258.5; in blocks never interrupted 46; masked 10
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 109464.5  unseen 0
+  vPortExitCritical                                           1/1    >=10x    1  min 152721 median   152721  unseen 9
+  frsc_push_n                                                11/11   >=10x   11  min    343 median     3920  unseen 18
+  frsc_push                                                  10/10   >=10x   10  min    366 median   4040.0  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   5415 median  10794.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   2649 median   5841.5  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min     93 median    268.5  unseen 19
+  frsc_pop                                                    4/4    >=10x    4  min    106 median    520.0  unseen 0
+
+### slot 5
+interrupts 623576, in library code 221399 (35.5 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2263; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   2240 median     2394  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2343 median   3507.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    427 median   1485.5  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     45 median     90.5  unseen 0
+
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261211T090108Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 634941, table full 0
+
+### slot 8
+interrupts 1084218, in library code 650398 (60.0 %); boundaries in executed blocks 40: interrupted >=1x 39, >=10x 39, median 2549.5; in blocks never interrupted 48; masked 10
+  vPortExitCritical                                           1/1    >=10x    1  min 242773 median   242773  unseen 9
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 100823.5  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min    239 median   2289.0  unseen 19
+  frsc_push_n                                                 9/9    >=10x    9  min     88 median     2550  unseen 20
+  frsc_push                                                  10/10   >=10x   10  min     60 median   2540.0  unseen 0
+  frsc_pop                                                    4/4    >=10x    4  min    522 median   4567.0  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   4478 median  10175.0  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   4922 median   9999.0  unseen 0
+
+### slot 10
+interrupts 967617, in library code 349440 (36.1 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2237; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   2048 median   2271.5  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min    166 median     2153  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2122 median   3254.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   2160 median  10671.5  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261211T090215Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 577438, table full 0
+
+### slot 7
+interrupts 1080048, in library code 617916 (57.2 %); boundaries in executed blocks 53: interrupted >=1x 52, >=10x 45, median 2296; in blocks never interrupted 52; masked 10
+  vPortExitCritical                                           1/1    >=10x    1  min 225392 median   225392  unseen 9
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median  90412.0  unseen 0
+  frsc_push_n                                                10/10   >=10x   10  min    218 median   2265.5  unseen 19
+  frsc_pop_n                                                  9/9    >=10x    9  min   2456 median     3191  unseen 20
+  frsc_push                                                  10/10   >=10x   10  min    152 median   2278.0  unseen 0
+  frsc_pop                                                    4/4    >=10x    4  min    235 median   5098.0  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   4523 median  10108.5  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   4980 median  10006.5  unseen 0
+
+### slot 9
+interrupts 888130, in library code 316949 (35.7 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 82, median 1991.5; in blocks never interrupted 4; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1885 median     1994  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    130 median   2038.5  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1912 median   2975.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   2024 median   9211.0  unseen 0
+  consume_isr                                                13/13   >=10x    9  min      4 median       18  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261211T090257Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 204701, table full 0
+
+### slot 4
+interrupts 496642, in library code 289887 (58.4 %); boundaries in executed blocks 42: interrupted >=1x 41, >=10x 41, median 1992.5; in blocks never interrupted 46; masked 10
+  vPortExitCritical                                           1/1    >=10x    1  min 103691 median   103691  unseen 9
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median  44447.5  unseen 0
+  frsc_push_n                                                11/11   >=10x   11  min    119 median     2120  unseen 18
+  frsc_push                                                  10/10   >=10x   10  min    104 median   2166.5  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   2311 median   4578.0  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   1954 median   4348.0  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min     27 median     93.5  unseen 19
+  frsc_pop                                                    4/4    >=10x    4  min     33 median    171.5  unseen 0
+
+### slot 5
+interrupts 314774, in library code 136889 (43.5 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 1368; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1304 median     1416  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1329 median   2112.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    156 median   1318.5  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     16 median     33.0  unseen 0
+
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261211T092805Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1603096, table full 0
+
+### slot 8
+interrupts 4025179, in library code 2017349 (50.1 %); boundaries in executed blocks 40: interrupted >=1x 39, >=10x 39, median 10367.0; in blocks never interrupted 48; masked 10
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 399107.0  unseen 0
+  vPortExitCritical                                           1/1    >=10x    1  min 558661 median   558661  unseen 9
+  frsc_push_n                                                 9/9    >=10x    9  min    986 median    10031  unseen 20
+  frsc_push                                                  10/10   >=10x   10  min    523 median  10405.0  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min   1322 median   5011.5  unseen 19
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min  20488 median  40390.0  unseen 0
+  frsc_pop                                                    4/4    >=10x    4  min   2861 median  10187.0  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   9711 median  22314.5  unseen 0
+
+### slot 10
+interrupts 3161872, in library code 947329 (30.0 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 7580; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min    177 median     7459  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   4303 median   4592.5  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   7566 median  11240.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   4655 median  21940.5  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261211T093014Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 1490370, table full 0
+
+### slot 7
+interrupts 3879669, in library code 1843417 (47.5 %); boundaries in executed blocks 53: interrupted >=1x 52, >=10x 52, median 4996; in blocks never interrupted 52; masked 10
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 334165.5  unseen 0
+  vPortExitCritical                                           1/1    >=10x    1  min 528081 median   528081  unseen 9
+  frsc_pop_n                                                  9/9    >=10x    9  min   9588 median    15832  unseen 20
+  frsc_push_n                                                10/10   >=10x   10  min   1274 median   4855.0  unseen 19
+  frsc_pop                                                    4/4    >=10x    4  min   1948 median  19293.5  unseen 0
+  frsc_push                                                  10/10   >=10x   10  min    775 median   5041.5  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min  19234 median  38591.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   9459 median  21748.5  unseen 0
+
+### slot 9
+interrupts 2977286, in library code 839900 (28.2 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 86, median 4196.5; in blocks never interrupted 4; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    147 median   7111.0  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min   3777 median     4125  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   7216 median  32908.5  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   3988 median   5982.5  unseen 0
+  consume_isr                                                13/13   >=10x   13  min     22 median       57  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261211T093103Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 311363, table full 0
+
+### slot 4
+interrupts 1093165, in library code 554755 (50.7 %); boundaries in executed blocks 42: interrupted >=1x 41, >=10x 41, median 3170.5; in blocks never interrupted 46; masked 10
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 109390.5  unseen 0
+  vPortExitCritical                                           1/1    >=10x    1  min 152842 median   152842  unseen 9
+  frsc_push_n                                                11/11   >=10x   11  min    338 median     3902  unseen 18
+  frsc_push                                                  10/10   >=10x   10  min    351 median   4069.0  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   5616 median  10956.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   2590 median   5797.5  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min     83 median    281.5  unseen 19
+  frsc_pop                                                    4/4    >=10x    4  min    115 median    515.0  unseen 0
+
+### slot 5
+interrupts 623700, in library code 221611 (35.5 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2290; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   2214 median     2397  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2301 median   3472.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    435 median   1495.0  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     46 median     78.5  unseen 0
+
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261211T093212Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 634478, table full 0
+
+### slot 8
+interrupts 1081836, in library code 650221 (60.1 %); boundaries in executed blocks 40: interrupted >=1x 39, >=10x 39, median 2536.0; in blocks never interrupted 48; masked 10
+  vPortExitCritical                                           1/1    >=10x    1  min 242265 median   242265  unseen 9
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median 100656.0  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min    213 median   2275.0  unseen 19
+  frsc_push_n                                                 9/9    >=10x    9  min    101 median     2554  unseen 20
+  frsc_push                                                  10/10   >=10x   10  min     57 median   2495.0  unseen 0
+  frsc_pop                                                    4/4    >=10x    4  min    550 median   4598.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   4579 median  10247.5  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   5101 median  10098.0  unseen 0
+
+### slot 10
+interrupts 967242, in library code 350918 (36.3 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2259; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   2105 median   2271.5  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min    169 median     2206  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2092 median   3253.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   2102 median  10897.0  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261211T093320Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 577325, table full 0
+
+### slot 7
+interrupts 1080004, in library code 617718 (57.2 %); boundaries in executed blocks 53: interrupted >=1x 52, >=10x 45, median 2285; in blocks never interrupted 52; masked 10
+  vPortExitCritical                                           1/1    >=10x    1  min 225698 median   225698  unseen 9
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median  90472.5  unseen 0
+  frsc_pop_n                                                  9/9    >=10x    9  min   2406 median     3142  unseen 20
+  frsc_push_n                                                10/10   >=10x   10  min    223 median   2223.0  unseen 19
+  frsc_push                                                  10/10   >=10x   10  min    156 median   2284.5  unseen 0
+  frsc_pop                                                    4/4    >=10x    4  min    204 median   5031.5  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   4892 median   9916.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   4444 median   9877.0  unseen 0
+
+### slot 9
+interrupts 887570, in library code 316942 (35.7 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 83, median 1981.0; in blocks never interrupted 4; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1867 median     1992  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    123 median   2053.5  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1887 median   2930.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   2039 median   9200.5  unseen 0
+  consume_isr                                                13/13   >=10x   10  min      4 median       20  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261211T093401Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 204047, table full 0
+
+### slot 4
+interrupts 496179, in library code 289856 (58.4 %); boundaries in executed blocks 42: interrupted >=1x 41, >=10x 41, median 2010.0; in blocks never interrupted 46; masked 10
+  vPortExitCritical                                           1/1    >=10x    1  min 103452 median   103452  unseen 9
+  vPortClearInterruptMask                                     1/2    >=10x    1  min      0 median  44692.5  unseen 0
+  frsc_push_n                                                11/11   >=10x   11  min     83 median     2094  unseen 18
+  frsc_push                                                  10/10   >=10x   10  min     98 median   2137.5  unseen 0
+  ulPortSetInterruptMask                                      2/2    >=10x    2  min   2264 median   4555.5  unseen 0
+  vPortEnterCritical                                          2/2    >=10x    2  min   1971 median   4474.5  unseen 0
+  frsc_pop_n                                                 10/10   >=10x   10  min     21 median     87.5  unseen 19
+  frsc_pop                                                    4/4    >=10x    4  min     29 median    180.5  unseen 0
+
+### slot 5
+interrupts 313768, in library code 136706 (43.6 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 1373; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1334 median     1446  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1373 median   2118.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    151 median   1347.0  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     11 median     33.5  unseen 0
+

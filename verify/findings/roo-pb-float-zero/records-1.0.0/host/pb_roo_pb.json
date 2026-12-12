@@ -1,0 +1,178 @@
+{
+ "schema": "protobuf-host/1",
+ "kind": "protobuf",
+ "adapter": "pb_roo_pb",
+ "name": "roo_pb 1.0.0 (C++17)",
+ "lang": "cxx",
+ "licence": "MIT",
+ "commit": "43ea4f0",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "libs_pinned": [
+  "roo_pb 364fe659e5c491c46a9e1a9416a5967472cf3073",
+  "roo_logging 2e0f506cbeffa9a28fa9d4ca9ddb42ea53817ea3",
+  "roo_io 68ae32928b713dd15673daa75525a91a9d86e113",
+  "roo_backport f000fc039e9c0faa4b53a0ad4b6bb4e887d830ac",
+  "roo_time fd27b325bbc426095af3868d60920680cd7004d5",
+  "roo_threads 0b032024e2b4f638d6b24cdf76d1c09372dcfcc3",
+  "roo_flags 8b847f863c0b1d382e8e5834934f195e99f46090"
+ ],
+ "gen_dirs": [
+  "roo/out"
+ ],
+ "gen_sha256": "aae66c535259d652976401b0eb52588ee798468c18ec34848603ff43e36738a6",
+ "sets": {
+  "valid": {
+   "cases": 34,
+   "not_claimed": 0,
+   "as_reference": 30,
+   "differs": [
+    {
+     "case": "reading temp=2147483647 delta=2147483647 uptime=1 serial=1 gain=7f800000 offset=8000000000000000 ok=1 mode=1",
+     "msg": "reading",
+     "result": "FAIL: encode, round_trip",
+     "what": "-0.0 not written",
+     "claim": "Z1",
+     "verdict": "observed",
+     "claim_text": "nothing stated by the library; protobuf's proto3 guide: \"-0 is considered distinct and will be serialized\""
+    },
+    {
+     "case": "reading temp=0 delta=0 uptime=0 serial=0 gain=80000000 offset=0000000000000000 ok=0 mode=0",
+     "msg": "reading",
+     "result": "FAIL: encode, round_trip",
+     "what": "-0.0 not written",
+     "claim": "Z1",
+     "verdict": "observed",
+     "claim_text": "nothing stated by the library; protobuf's proto3 guide: \"-0 is considered distinct and will be serialized\""
+    },
+    {
+     "case": "reading temp=0 delta=0 uptime=0 serial=0 gain=00000000 offset=8000000000000000 ok=0 mode=0",
+     "msg": "reading",
+     "result": "FAIL: encode, round_trip",
+     "what": "-0.0 not written",
+     "claim": "Z1",
+     "verdict": "observed",
+     "claim_text": "nothing stated by the library; protobuf's proto3 guide: \"-0 is considered distinct and will be serialized\""
+    },
+    {
+     "case": "reading temp=0 delta=0 uptime=0 serial=0 gain=80000000 offset=8000000000000000 ok=0 mode=0",
+     "msg": "reading",
+     "result": "FAIL: encode, round_trip",
+     "what": "-0.0 not written",
+     "claim": "Z1",
+     "verdict": "observed",
+     "claim_text": "nothing stated by the library; protobuf's proto3 guide: \"-0 is considered distinct and will be serialized\""
+    }
+   ]
+  },
+  "accept": {
+   "cases": 20,
+   "not_claimed": 0,
+   "as_reference": 20,
+   "differs": []
+  },
+  "malformed": {
+   "cases": 70,
+   "not_claimed": 0,
+   "as_reference": 70,
+   "differs": [],
+   "refused": 70,
+   "accepted": 0
+  },
+  "capacity": {
+   "cases": 6,
+   "not_claimed": 0,
+   "as_reference": 6,
+   "differs": [],
+   "refused": 6,
+   "accepted": 0
+  }
+ },
+ "stopped": [],
+ "wire_identical": {
+  "same_bytes": 27,
+  "of": 34,
+  "judged": false
+ },
+ "readcheck": 0,
+ "sanitizers": {
+  "asan_ubsan": "clean"
+ },
+ "fuzz": {
+  "targets": [
+   {
+    "msg": "reading",
+    "seconds": 1201,
+    "execs": 321476334,
+    "corpus_files": 382,
+    "corpus_sha256": "0facedb3f8f661d7f8467c274cdf3185edb8b644a1f7a444c37c7474fb6e1abc",
+    "coverage": 148,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "config",
+    "seconds": 1201,
+    "execs": 285169494,
+    "corpus_files": 328,
+    "corpus_sha256": "645341df885e83b1be4ddd0f517f04b728410ed0ce2c4b7e145db4fdda0c7647",
+    "coverage": 248,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "nested",
+    "seconds": 1201,
+    "execs": 176387958,
+    "corpus_files": 350,
+    "corpus_sha256": "7ceb8eeeb2127f5d8f85b54cbde0a747f6a82f488710ee947e099eec78d68a36",
+    "coverage": 207,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "choice",
+    "seconds": 1201,
+    "execs": 214821882,
+    "corpus_files": 359,
+    "corpus_sha256": "282515f9a0d3aec2a7ee34be24b5f18782bce444d835d7a637c108f64870e3e7",
+    "coverage": 202,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "table",
+    "seconds": 1201,
+    "execs": 186038959,
+    "corpus_files": 277,
+    "corpus_sha256": "62fded034a02d161721250cb6195112dd94d41bb431dd3d286dcccc9639b0e1f",
+    "coverage": 204,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "reading2",
+    "seconds": 1201,
+    "execs": 348248369,
+    "corpus_files": 239,
+    "corpus_sha256": "0025c5aaca1004f09fcd5f2a39631649daed8cb34677474630c83791f264e9f8",
+    "coverage": 124,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "config2",
+    "seconds": 1201,
+    "execs": 294478540,
+    "corpus_files": 319,
+    "corpus_sha256": "594c4df5c31ba4108d3db16f4bd58e1f62a4fa3e42767ede813783aea06f0eec",
+    "coverage": 199,
+    "exit": 0,
+    "findings": "none"
+   }
+  ],
+  "total_s": 8407,
+  "executions": 1826621536,
+  "commit": "15131ae"
+ }
+}
