@@ -1,0 +1,67 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
+  "where": "src/LockGuard.h:20-21, :30-32 at 497b465"
+ },
+ "config": "adapter_c_allocator_lock",
+ "cores": {
+  "1": {
+   "quote": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
+   "where": "src/LockGuard.h:20-21, :30-32 at 497b465"
+  }
+ },
+ "documented": {
+  "quote": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
+  "where": "src/LockGuard.h:20-21, :30-32 at 497b465"
+ },
+ "full_name": "C_Allocator fb_allocator, ALLOC_LOCK_CMSIS_RTOS2 (C)",
+ "id": "c-allocator-lock",
+ "interrupts": {
+  "quote": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
+  "where": "src/LockGuard.h:20-21, :30-32 at 497b465"
+ },
+ "kind": "pools",
+ "lang": "C",
+ "library": "endurodave/C_Allocator",
+ "licence": "MIT",
+ "lock": "ALLOC_LOCK_CMSIS_RTOS2: Cortex-M PRIMASK interrupt masking",
+ "masks": {
+  "quote": "ALLOC_LOCK_CMSIS_RTOS2: saves PRIMASK and masks interrupts",
+  "where": "src/LockGuard.cpp:104-113 at 497b465"
+ },
+ "name": "C_Allocator fb_allocator, ALLOC_LOCK_CMSIS_RTOS2",
+ "notes": [
+  {
+   "text": "built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)",
+   "where": "src/LockGuard.cpp:104-113, .github/workflows/rtos_locks.yml:39-55 at 497b465"
+  },
+  {
+   "text": "C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.",
+   "where": "kinds/pools/README.md, the concurrency series"
+  }
+ ],
+ "own": false,
+ "pin": "v2.1.0, 497b465",
+ "schema": "vl-use/1",
+ "variant_of": "c-allocator"
+}

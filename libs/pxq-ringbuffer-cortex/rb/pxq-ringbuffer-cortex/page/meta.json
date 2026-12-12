@@ -1,0 +1,80 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/libs-meta.json",
+ "at": null,
+ "entries": [
+  [
+   "000020",
+   "pxq RingBuffer_PackedState (C++)",
+   {
+    "lock": "pxq-ringbuffer-cortex",
+    "license": "GPL-3.0 OR commercial",
+    "version": "1.7.0",
+    "own": true,
+    "genmc": "pass (7118) + block; atomics build (not M0/M0+/M23)",
+    "mp": {
+     "modes": [
+      "MPSC",
+      "SPMC",
+      "MPMC"
+     ],
+     "cores": 1,
+     "via": "Topology::MPSC, SPMC, MPMC (interrupts masked around push and/or pop)",
+     "speed_from": {
+      "MPSC": "pxq Topology::MPSC (C++)",
+      "SPMC": "pxq Topology::SPMC (C++)",
+      "MPMC": "pxq Topology::MPMC (C++)"
+     },
+     "two_interrupt_test": [
+      "MPSC",
+      "SPMC"
+     ]
+    },
+    "notes": [
+     "N1",
+     "N7",
+     "N8"
+    ]
+   }
+  ],
+  [
+   "000030",
+   "pxq Topology::None, single-context (C++)",
+   {
+    "lock": "pxq-ringbuffer-cortex",
+    "license": "GPL-3.0 OR commercial",
+    "version": "1.7.0",
+    "own": true
+   }
+  ],
+  [
+   "000040",
+   "pxq Topology::CrossCore (C++)",
+   {
+    "lock": "pxq-ringbuffer-cortex",
+    "license": "GPL-3.0 OR commercial",
+    "version": "1.7.0",
+    "own": true,
+    "two_cores": {
+     "docs": "stated",
+     "where": "README.md:55, :126-133"
+    },
+    "notes": [
+     "N7"
+    ],
+    "mp": {
+     "modes": [
+      "MPSC",
+      "SPMC"
+     ],
+     "cores": 2,
+     "via": "Topology::MPSC or SPMC inside it, OneCoreLock: the several producers, or consumers, on one core (README.md:165-170, :358-360)",
+     "speed_from": {
+      "MPSC": "pxq Topology::CrossCore MPSC, OneCoreLock (C++)",
+      "SPMC": "pxq Topology::CrossCore SPMC, OneCoreLock (C++)"
+     }
+    }
+   }
+  ]
+ ]
+}

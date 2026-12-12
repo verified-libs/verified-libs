@@ -1,0 +1,186 @@
+{
+  "schema": "rb-mp-stress/0.1",
+  "mode": "MPSC: interrupts A (low prio) and B (high prio) produce, main consumes",
+  "transfers": 500000,
+  "params": {
+    "board": "Raspberry Pi Pico 2 H",
+    "clock_hz": 150000000,
+    "timer_prescaler": 3,
+    "main_seed": "0x0dc5b56d",
+    "seed_a": "0x762b4f63",
+    "seed_b": "0xa1df0e09",
+    "code_in_sram": false
+  },
+  "smp": false,
+  "order_check": "sequence (32-bit, reconstructed from the producer's count; seqcheck.h)",
+  "libs": [
+    {
+      "name": "FreeRTOS stream buffer in critical sections (C)",
+      "transferred": 500126,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 699109,
+      "full_or_empty_b": 1352154,
+      "irqs_a": 871511,
+      "irqs_b": 1679878,
+      "moved_a": 172402,
+      "moved_b": 327724,
+      "mismatch": 0,
+      "seq_outside_window": 0,
+      "seq_max_gap": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "control: an SPSC queue with two producers",
+      "transferred": 500128,
+      "errors": 24781,
+      "first_error_at": 31,
+      "first_error_got": 149,
+      "first_error_want": 148,
+      "full_or_empty_a": 554574,
+      "full_or_empty_b": 1064552,
+      "irqs_a": 728886,
+      "irqs_b": 1417404,
+      "moved_a": 174312,
+      "moved_b": 352852,
+      "mismatch": 27036,
+      "seq_outside_window": 0,
+      "seq_max_gap": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    }
+  ],
+  "time": "2026-12-12T02:33:46Z",
+  "host": "lib-lab1",
+  "board": "Raspberry Pi Pico 2 H",
+  "core": "RP2350 Cortex-M33, 150 MHz",
+  "build_flags": "-DCOVERAGE=1 -DSEQ_CHECK=1",
+  "params_at_runtime": true,
+  "run_params": "mode=1 transfers=500000 prescaler=3 main_seed=0x0dc5b56d seed_a=0x762b4f63 seed_b=0xa1df0e09",
+  "code_location": "flash",
+  "opt": "-O2",
+  "lto": false,
+  "compiler_libs": "gcc",
+  "fw_sha256": "6037eca4f00b1bb2d838b15ec1bcf3b896b475b6c9a53852717490a0e186e3fa",
+  "source_commit": "c318a15f9ea8",
+  "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+  "with_extra": false,
+  "only_lib": null,
+  "per_lib": {
+    "one_library_per_reset": true,
+    "control": "uart",
+    "results_read": "uart_dump",
+    "images": "per_lib",
+    "limit_s": 1800,
+    "libs_run": [
+      7,
+      10
+    ],
+    "unfinished": [],
+    "own": true,
+    "mpmc": true,
+    "drain_bound": true,
+    "bundle_libs": [
+      1,
+      4,
+      5,
+      7,
+      9,
+      10
+    ]
+  },
+  "images": {
+    "select_addr": "0x400d800c",
+    "bundles": [
+      {
+        "bundle": 0,
+        "sha256": "b6d2ec1b32f92c402770d76033944f25ae5e9213d2bc6b6c8765f161f70c7d18",
+        "boot_sha256": "60638a896209eeb553a036a5bd3f26ca3ea2aba5fc83f29b622557f1861df909",
+        "flash_bytes": 57980,
+        "libs": [
+          65,
+          68,
+          69,
+          71,
+          73,
+          74
+        ]
+      }
+    ],
+    "libs": {
+      "65": {
+        "sha256": "05ca1db6cdcd1c10bf859ed8471cd9a1231300802ec3ec035401a1755bded34a",
+        "image_sha256": "878fe275c60d7a94968c1b6372453461b8473b5cc59e6fdbd4732c9ae1d74766",
+        "base": "0x10001000",
+        "bytes": 7860,
+        "bundle": 0,
+        "dir": null
+      },
+      "68": {
+        "sha256": "35eeaae862128905ed9117155247f8088342cda47a9a983ffb7aa8f6728cd6a5",
+        "image_sha256": "cb3407166dae560a7ff878885a4b422654a993b9ed5ee27ac64923914a6e515b",
+        "base": "0x10003000",
+        "bytes": 7072,
+        "bundle": 0,
+        "dir": null
+      },
+      "69": {
+        "sha256": "5a17f2ccbc3e02f7da6ec33a7e7391e94a0c5ed46c5d025ef15410aa1be94053",
+        "image_sha256": "dcba60a298f2e07e4fcd8b8c53408bb708776dfc94cd40ea78031b8a4380ea9e",
+        "base": "0x10005000",
+        "bytes": 8784,
+        "bundle": 0,
+        "dir": null
+      },
+      "71": {
+        "sha256": "f558532b9c8288ec9a313dc32f7f32e359959a1a3094c108c61ce59c3d0aa4b6",
+        "image_sha256": "0e9968585576e241b09ded9f134e5b9ad54ff9128875d677fcadfe29a389a07f",
+        "base": "0x10008000",
+        "bytes": 7056,
+        "bundle": 0,
+        "dir": null
+      },
+      "73": {
+        "sha256": "4c83c6d5583db50597fb9c7a9a9c33256e474ccea4fb652f087238c8909a0fec",
+        "image_sha256": "0749c2ed6d173f780f9a514e43391afb23a68ca37024d10f04ce440a5456693f",
+        "base": "0x1000a000",
+        "bytes": 7940,
+        "bundle": 0,
+        "dir": null
+      },
+      "74": {
+        "sha256": "670e8950a0264606b2e9a79d079c2803f4e9745291c815d935382e3687ee31c2",
+        "image_sha256": "55acf89a49960201e35adea916cd6112dc5885ce3d31408514227aa25857284a",
+        "base": "0x1000c000",
+        "bytes": 8828,
+        "bundle": 0,
+        "dir": null
+      }
+    }
+  },
+  "toolchain_image": "verified-libs/toolchain:2026-11-13",
+  "toolchain": {
+    "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+    "ubuntu_snapshot": "20261105T000000Z",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+    "cbmc": "6.6.0 (cbmc-6.6.0)",
+    "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+    "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+    "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+    "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+  },
+  "mp_control": "tools",
+  "libs_pinned": [
+    "freertos-kernel 89592801dd8b"
+  ],
+  "record_form": 2
+}

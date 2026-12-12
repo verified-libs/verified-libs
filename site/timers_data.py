@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""The data of the timers comparison page (site/data/timers.json), its results page's tables (site/timers_tables.py)
+and the MCP server, from each configuration's own files (site/config_files.py): libs/<lib>/timers/<unit>/configs/<id>/
+and our own rows' kinds/timers/ours/configs/<id>/ (use.json and results/*.json, written from the records by the
+tools). Every number is a result file's; of the records the result files name, only the series' facts are read (the
+measure id), as site/gen_libdata.py reads the ring buffers' boards. The texts are those of the results page's tables
+(site/timers_tables.py): per board and configuration, each scenario of the interrupt sweep (S1, S2: its class and what
+was found or observed; "not applicable" with its use file's reason where the configuration has no result of it: a
+library is tested only in the use its documentation covers), the longest wait of an interrupt (where the
+configuration takes interrupts off as built: its use file's masks), the coverage and the record; the bytes of the
+one-context series (flash, static RAM, RAM per alarm, the kernel stubs counted apart); its cycles (per board,
+configuration and operation the six cells: 1, 10 and 100 pending alarms, cache on and off; the reference timed in the
+same images; the configurations not timed, with why). Beside the texts, the numbers the page's weights score: the
+bytes, and each cycle cell's range [lo, hi] before rounding.
+Usage: python3 -I site/timers_data.py [--write|--check]      (default: print it)
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import config_files   # noqa: E402
+import timers_tables as t   # noqa: E402
+import measure   # noqa: E402
+import tools_version   # noqa: E402
+
+OUT = os.path.join(HERE, "data/timers.json")
+
+
+def result(res, test, board, mode=None):
+    return res.get(f"{test}|{board}|{mode or ''}|1")
+
+
+def load(root=ROOT):
+    """[(id, use, {key: result}, ours)]: the libraries' configurations by name, then our own rows by name"""
+    def by_name(cs):
+        return sorted(cs, key=lambda x: x[1]["full_name"].lower())
+    out = []
+    for d, use, res in by_name(config_files.configs(root, "timers", config_files.as_written)):
+        use = dict(use, _lib=d.split(os.sep)[1])   # the library: its directory under libs/
+        if use.get("role"):
+            sys.exit(f"{d}: a library's configuration has no role")
+        out.append((use["id"], use, res, False))
+    for d, use, res in by_name(config_files.ours(root, "timers", config_files.as_written)):
+        if use.get("role") not in ("baseline", "row", "control"):
+            sys.exit(f"{d}: our own row's role must be baseline, row or control")
+        out.append((use["id"], use, res, True))
+    return out
+
+
+def series(path, cache={}):
+    """the measure id of a record a result names (site/measure.py)"""
+    if path not in cache:
+        cache[path] = measure.measure_id(json.load(open(os.path.join(ROOT, path), encoding="utf-8")))
+    return cache[path]
+
+
+def reading(v):
+    """a declared reading of a use file ({quote, where}, or {class, quote?, where?, note?}) as the data carries it"""
+    if not isinstance(v, dict):
+        return None
+    if v.get("text"):   # our words alone ({text, where}): a note
+        return {"note": {"text": v["text"], "where": v.get("where")}}
+    out = {k: v[k] for k in ("class", "quote", "where") if v.get(k)}
+    if isinstance(v.get("note"), dict):
+        out["note"] = {"text": v["note"]["text"], "where": v["note"].get("where")}
+    return out or None
+
+
+def why(v):
+    """the reason a reading gives, in the words of whoever wrote them: the library's own in quotes, ours as they are"""
+    v = v or {}
+    if v.get("text"):
+        return v["text"]
+    if v.get("note"):
+        return v["note"]["text"]
+    return f"“{v['quote']}”" if v.get("quote") else None
+
+
+def scen_na(use, scen):
+    """a scenario the configuration has no result of: its use file's reason ("not applicable", the reviewer's ruling
+    of 2026-12-12), or "not tested" where the use file gives none"""
+    r = why((use.get("scenarios") or {}).get(scen))
+    if not r:
+        return {"class": "na", "text": "not tested", "tone": "", "badge": None, "short": "not tested", "short_badge": None}
+    # "not applicable" is the cell's status, a neutral badge (tone "na"): a phone's compact table shows it alone
+    text, b = f"not applicable ({r})", [0, len("not applicable")]
+    return {"class": "na", "text": text, "tone": "na", "badge": b, "short": text, "short_badge": b}
+
+
+def board_of(run):
+    return t.board_name({"board": run["board"], "board_decoded": run.get("board_decoded")})[0]
+
+
+def data(root=ROOT):
+    cs = load(root)
+    rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
+    allres = [(i, use, r, mine) for i, use, res, mine in cs for r in res.values()]
+    # the boards: their facts from the cycles results' run (name, description, clock), the sweep's from its results
+    runs = {}
+    for _, _, r, _ in allres:
+        if r["test"] == "cycles":
+            runs.setdefault(r["board"], r["run"])
+    bname = {bid: board_of(run) for bid, run in runs.items()}
+    boards = {}
+    for _, _, r, _ in allres:
+        if r["test"] != "isr":
+            continue
+        run, v = runs[r["board"]], r["values"]
+        b = bname[r["board"]]
+        bd = boards.setdefault(b, {"name": b, "desc": run["board_decoded"], "mhz": round(run["clock_hz"] / 1e6),
+                                   "n_max": v["n_max"], "bundle": v["bundle"], "preview": False})
+        bd["n_max"] = max(bd["n_max"], v["n_max"])
+        bd["preview"] = bd["preview"] or v.get("run_mode") == "smoke"
+    order = [b for b in t.crc_tables.PAGE_ORDER if b in boards] + sorted(b for b in boards if b not in t.crc_tables.PAGE_ORDER)
+    shown = [(i, use, res, mine) for i, use, res, mine in cs]
+    cells = {}
+    for bid, b in bname.items():
+        if b not in boards:
+            continue
+        for i, use, res, mine in shown:
+            if not any(x["id"] == bid and not x.get("why") for x in use.get("boards") or []):
+                continue
+            rs = {sc: result(res, "isr", bid, sc) for sc in ("S1", "S2")}
+            if not any(rs.values()) and not use.get("scenarios"):
+                continue
+            cell = {}
+            for sc, r in rs.items():
+                if not r:
+                    cell[sc] = scen_na(use, sc)
+                    continue
+                v = r["values"]
+                text, tone, short = t.scen_cell(v, sc, None, use), t.scen_tone(v), t.scen_short(v, use)
+                cell[sc] = {"class": v["class"], "text": text, "tone": tone, "badge": t.verdicts.badge(text, tone),
+                            "short": short, "short_badge": t.verdicts.badge(short, tone)}
+            got = [r for r in rs.values() if r]
+            if got:
+                cell["wait"] = t.wait_cell([r["values"] for r in got]) if use.get("masks") else "–"
+                cell["coverage"] = t.cover_cell(got[0]["values"])
+                cell["record"] = got[0]["source"][0]
+            else:   # neither scenario applies: nothing of the sweep is shown for it
+                cell.update(wait="not applicable", coverage="not applicable", record=None)
+            cells.setdefault(b, {})[use["config"]] = cell
+    configs, claims = [], []
+    for i, use, res, mine in shown:
+        if mine and use["role"] == "baseline" and not any(r["test"] == "isr" for r in res.values()):
+            continue
+        c = {"adapter": use["config"], "id": i, "name": use["full_name"], "library": None if mine else use["_lib"],
+             "ours": mine, "masks": bool(use.get("masks")),
+             "tools": tools_version.tools_of(rel, lmap, "timers", use["config"])}
+        c["use"] = {k: reading(use.get(k)) for k in ("interrupts", "concurrent_contexts", "masks", "not_timed")}
+        c["use"]["contract"] = {k: reading(v) for k, v in (use.get("contract") or {}).items()}
+        c["use"]["scenarios"] = {k: reading(v) for k, v in (use.get("scenarios") or {}).items()}
+        c["use"]["boards"] = [{"id": x["id"], "why": x.get("why")} for x in use.get("boards") or []]
+        c["notes"] = [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
+                      for n in use.get("notes") or []]
+        configs.append(c)
+        if not mine:   # what each library documents of each point: the results page's table
+            for k, v in list((use.get("contract") or {}).items()) + list((use.get("scenarios") or {}).items()):
+                note = v.get("note") or {}
+                claims.append({"adapter": use["config"], "point": t.POINT_TEXT.get(k, k),
+                               "documented": note.get("text") or (f"“{v['quote']}”" if v.get("quote") else ""),
+                               "source": note.get("where") or v.get("where") or "", "class": v.get("class", "")})
+    return {"kind": "timers", "series": "the interrupt sweep (S1, S2), bundle 400",
+            "boards": [boards[b] for b in order], "configs": configs, "cells": cells, "claims": claims,
+            "sizes": sizes(cs, bname), "ops": [{"op": o, "name": n} for o, n in t.OPS], "ns": t.CYCLE_NS,
+            "ref_name": t.COST_REF_NAME, "cycles": cycles(cs, bname)}
+
+
+def sizes(cs, bname):
+    """{board: {cpu, opt, timer_n, record, preview, rows: {adapter: texts and their values}}} of the size results: the
+    libraries, our row, then the reference"""
+    out = {}
+    order = [x for x in cs if not x[3]] + [x for x in cs if x[3] and x[1]["role"] == "row"] + \
+            [x for x in cs if x[3] and x[1]["role"] == "baseline"]
+    for i, use, res, mine in order:
+        for r in res.values():
+            if r["test"] != "size":
+                continue
+            b = bname[r["board"]]
+            z = out.setdefault(b, {"cpu": r["run"]["cpu"], "opt": r["run"]["opt"], "timer_n": r["run"]["timer_n"],
+                                   "preview": False, "record": r["source"][0], "rows": {}})
+            z["rows"][use["config"]] = dict(t.size_cells(r["values"]), values=size_values(r["values"]))
+    return {b: out[b] for b in t.crc_tables.PAGE_ORDER if b in out}
+
+
+def size_values(z):
+    """the bytes the comparison page's weights score (compare-timers.js): flash, static RAM, and RAM per alarm with
+    our adapter's own storage per alarm, as the cell shows them together (and that storage alone, for the RAM at N
+    the page writes out); the kernel stubs counted apart are not in it"""
+    return {"flash": z["flash_bytes"], "ram_static": z["ram_static_bytes"],
+            "ram_per_alarm": z["ram_per_alarm_bytes"] + (z.get("adapter_per_alarm_bytes") or 0),
+            "adapter_per_alarm": z.get("adapter_per_alarm_bytes") or 0}
+
+
+def six(v, op):
+    """the six [lo, hi] of one operation (N = 1, 10, 100 with the cache on, then off), None where there is none"""
+    return [((v.get(op) or {}).get(c) or {}).get(str(n)) for c in ("on", "off") for n in t.CYCLE_NS]
+
+
+def cycles(cs, bname):
+    """{board: {desc, mhz, measure, preview, rows: {adapter: {record, ops: {op: six texts}, values: {op: six [lo, hi]}}},
+    reference: {op: six texts}, not_timed: {adapter: why}}} of the cycles results"""
+    out = {}
+    for i, use, res, mine in cs:
+        for r in res.values():
+            if r["test"] != "cycles":
+                continue
+            b = bname[r["board"]]
+            cb = out.setdefault(b, {"desc": r["run"]["board_decoded"], "mhz": round(r["run"]["clock_hz"] / 1e6),
+                                    "code": r["run"].get("code_location"),
+                                    "ids": set(), "preview": False, "rows": {}, "reference": {}, "not_timed": {}})
+            cb["ids"].update(series(s) for s in r["source"])
+            cb["preview"] = cb["preview"] or r["run"].get("mode") != "series"
+            v = r["values"]
+            if mine and use["role"] == "baseline":
+                cb["reference"] = {op: c for op, _ in t.OPS for c in [[t.range_text(x) for x in six(v, op)]]
+                                   if any(x != "–" for x in c)}
+            else:
+                cb["rows"][use["config"]] = {"record": r["source"][0],
+                                             "ops": {op: [t.range_text(x) for x in six(v, op)] for op in v},
+                                             "values": {op: six(v, op) for op in v}}
+    for i, use, res, mine in cs:   # a configuration declared on a board and not timed there, with why
+        if use.get("not_timed"):
+            for x in use.get("boards") or []:
+                b = bname.get(x["id"])
+                if b in out:
+                    out[b]["not_timed"][use["config"]] = why(use["not_timed"]) or ""
+    for b, cb in out.items():
+        ids = sorted(cb.pop("ids"))
+        if len(ids) != 1:
+            sys.exit(f"timers, board {b}: records of {len(ids)} measure ids: one table cannot hold them")
+        cb["measure"] = ids[0]
+    return {b: {k: out[b][k] for k in ("desc", "mhz", "code", "measure", "preview", "rows", "reference", "not_timed")}
+            for b in t.crc_tables.PAGE_ORDER if b in out}
+
+
+def text(root=ROOT):
+    return json.dumps(data(root), indent=1, ensure_ascii=False) + "\n"
+
+
+def main():
+    a = sys.argv[1:]
+    if a == ["--write"]:
+        open(OUT, "w").write(text())
+        return 0
+    if a == ["--check"]:
+        ok = os.path.exists(OUT) and open(OUT).read() == text()
+        print(f"{OUT}: " + ("up to date" if ok else "not up to date (python3 -I site/timers_data.py --write)"))
+        return 0 if ok else 1
+    if a:
+        sys.exit(__doc__)
+    print(text(), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
