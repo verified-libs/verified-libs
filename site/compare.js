@@ -147,9 +147,12 @@
   // the row's results in words, one line per result column (a phone shows the name, not the columns beside it)
   function resultWords(l) {
     var b = st.board;
-    function list(items) {   // [test, board, mode, cores] declared, each "MODE word"; else "not applicable"
+    // [test, board, mode, cores] declared, each "MODE word" (GenMC's with its cores named); else "not applicable"
+    function list(items) {
       var on = items.filter(function (x) { return declared(l, x[0], x[2], x[3]); });
-      return on.length ? on.map(function (x) { return (on.length > 1 || x[0] !== "isr" ? x[2] + " " : "") + word(l, x[0], x[1], x[2], x[3]); }).join(", ")
+      return on.length ? on.map(function (x) {
+        return (on.length > 1 || x[0] !== "isr" ? x[2] + (x[0] === "genmc" ? (x[3] === 2 ? " (two cores)" : " (one core)") : "") + " " : "") +
+          word(l, x[0], x[1], x[2], x[3]); }).join(", ")
         : "not applicable";
     }
     return ["ISR stress: " + list([["isr", b, "SPSC", 1]]),
@@ -324,7 +327,7 @@
       if (r.dma && rg.dma_w && rg.dma_r && (num(rg.dma_w[0]) !== num(rg.dma_w[1]) || num(rg.dma_r[0]) !== num(rg.dma_r[1])))
         dm.appendChild(el("div", num(rg.dma_w[0]) + "–" + num(rg.dma_w[1]) + " / " + num(rg.dma_r[0]) + "–" + num(rg.dma_r[1]), "sub"));
       tr.appendChild(dm);
-      var zc = el("td", r.z ? num(r.z.flash) + " / " + num(r.z.ram) : "–", "n");
+      var zc = el("td", r.z ? num(r.z.flash) + " / " + num(r.z.ram) : "not tested", "n");   // the size is always declared
       if (r.z && r.z.heap) zc.appendChild(el("div", "+ heap", "sub"));
       tr.appendChild(zc);
       var c1 = stressCell(l, [{ test: "isr", board: st.board, mode: "SPSC", cores: 1 }]);

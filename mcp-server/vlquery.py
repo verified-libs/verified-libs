@@ -443,7 +443,8 @@ def result_words(lib, st, D):
 
     def lst(items):
         on = [x for x in items if declared(lib, x[0], x[2], x[3])]
-        return (", ".join(((x[2] + " ") if len(on) > 1 or x[0] != "isr" else "") + word(lib, *x) for x in on)
+        return (", ".join(((x[2] + ((" (two cores)" if x[3] == 2 else " (one core)") if x[0] == "genmc" else "") + " ")
+                           if len(on) > 1 or x[0] != "isr" else "") + word(lib, *x) for x in on)
                 if on else "not applicable")
     return ["ISR stress: " + lst([("isr", b, "SPSC", 1)]),
             "two interrupts: " + lst([x[:4] for x in stress_items(lib, st, ["two-irq"], 1, True)]),
@@ -657,7 +658,7 @@ def page_cells(D, st, r):
         c.append(num(w[0]) + "–" + num(w[1]) + " / " + num(rd[0]) + "–" + num(rd[1]))
     cells.append(c)
     z = r["z"]
-    c = [num(z["flash"]) + " / " + num(z["ram"]) if z else "–"]
+    c = [num(z["flash"]) + " / " + num(z["ram"]) if z else "not tested"]   # compare.js: the size is always declared
     if z and z.get("heap"):
         c.append("+ heap")
     cells.append(c)
