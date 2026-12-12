@@ -60,7 +60,7 @@ def isr(tree, ids):
     c = next(iter(cores))
     out = {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(set(slots) | {ISR_CONTROL}))),
            "LIBS_BUNDLE": 1, "PER_LIB": 1, "OWN": int(any(42 <= s <= 44 for s in slots)), "NORDIC": int(40 in slots),
-           "BIP": int(any(45 <= s <= 46 for s in slots)),
+           "BIP": int(any(45 <= s <= 46 for s in slots)), "DQ": int(47 in slots),
            "ISR_ZERO_COPY": int(zc.pop()), "ISR_ONE_CORE": int("1" in c), "ISR_TWO_CORES": int("2" in c),
            "CONFIG_DIRS": " ".join(dirs)}
     if not out["ISR_ONE_CORE"]:
