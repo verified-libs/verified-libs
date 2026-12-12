@@ -3,7 +3,8 @@ adapter_atomic_pool	library	embassy-rs/atomic-pool	kinds/pools/README.md, The se
 adapter_atomic_pool	pin	2.0.1, ab88f3c (the head; no tag v2.0.1 exists)	kinds/pools/README.md, The set
 adapter_atomic_pool	licence	MIT OR Apache-2.0	kinds/pools/README.md, The set
 adapter_atomic_pool	lock	atomic bitmap; on Cortex-M0+ portable-atomic's unsafe-assume-single-core	kinds/pools/README.md, The set
-adapter_atomic_pool	documented	atomics through portable-atomic; on cores without CAS its critical-section or unsafe-assume-single-core feature	README.md:13-14 at ab88f3c
-adapter_atomic_pool	interrupts	atomics through portable-atomic; on cores without CAS its critical-section or unsafe-assume-single-core feature	README.md:13-14 at ab88f3c
-adapter_atomic_pool	masks	atomic bitmap; on Cortex-M0+ portable-atomic's unsafe-assume-single-core	kinds/pools/README.md, The set
-adapter_atomic_pool	masks-boards	sam-d20-xpro,nucleo-g0b1re	kinds/pools/README.md, The set
+adapter_atomic_pool	documented	unsafe impl<T, const N: usize, const K: usize> Sync for PoolStorageImpl<T, N, K> {}	src/lib.rs:35 at ab88f3c (code)
+adapter_atomic_pool	interrupts	unsafe impl<T, const N: usize, const K: usize> Sync for PoolStorageImpl<T, N, K> {}	src/lib.rs:35 at ab88f3c (code)
+adapter_atomic_pool	note	To use it, you must add a dependency on `portable-atomic` and enable one of its features to specify how the polyfilling is done. The feature is typically `unsafe-assume-single-core` for single-core chips running in supervisor mode, or `critical-section` otherwise.	README.md:12-15 at ab88f3c
+adapter_atomic_pool	masks	atomic bitmap; on Cortex-M0+ portable-atomic's unsafe-assume-single-core	kinds/pools/rust/Cargo.toml:33 (portable-atomic unsafe-assume-single-core, our build)
+adapter_atomic_pool	masks-boards	sam-d20-xpro,nucleo-g0b1re	kinds/pools/rust/Cargo.toml:33 (portable-atomic unsafe-assume-single-core, our build)
