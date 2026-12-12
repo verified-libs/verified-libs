@@ -1,0 +1,36 @@
+{
+ "board": "pico2",
+ "config": "broken-isr-alloc",
+ "cores": 1,
+ "date": "2026-11-27",
+ "mode": null,
+ "records_in_release": true,
+ "schema": "vl-result/1",
+ "source": [
+  "records/pools-isr/rp2350/adapter_broken_isr_alloc.json"
+ ],
+ "source_branch": [
+  "tools"
+ ],
+ "test": "isr",
+ "tools": "tools-v1.2",
+ "values": {
+  "class": "control",
+  "coverage": [
+   8,
+   37
+  ],
+  "faults": {
+   "afterwards fewer than 32 blocks: blocks lost": 5080,
+   "no order of the calls gives these answers: a block handed out while it is held (a block twice)": 10160,
+   "no order of the calls gives these answers: an alloc gave a block while all 32 were held": 2032
+  },
+  "inside": 373104,
+  "irq_wait_cycles": {
+   "off": 313,
+   "on": 13
+  },
+  "observed_trials": 17272,
+  "trials": 420440
+ }
+}
