@@ -134,7 +134,9 @@
 #define IRQ_CAP_PER_BYTE 60u
 #endif
 #define PHASE_LEN 4096u
-#if defined(WITH_OWN)  /* OWN=1: the rows of 2026-12-09 as libraries 42-44 (below); 40 and 41 are then slots */
+#if defined(WITH_BIP)  /* BIP=1 (tools-v1.9): the bipartite buffers as libraries 45-46 (below); 40-44 empty or OWN's */
+#define NLIBS 47u
+#elif defined(WITH_OWN)  /* OWN=1: the rows of 2026-12-09 as libraries 42-44 (below); 40 and 41 are then slots */
 #define NLIBS 45u
 #elif defined(WITH_NORDIC)   /* NORDIC=1, nRF5340 only: Nordic's nrf_ringbuf as library 40 */
 #define NLIBS 41u
@@ -201,11 +203,11 @@ extern const rb_adapter adapter_mut_count_nolock, adapter_mut_count_poplock,
     X(adapter_heapless) X(adapter_bbqueue) X(adapter_embassy_pipe) \
     X(adapter_broken) \
     X(adapter_mut_count_nolock) X(adapter_mut_count_poplock) X(adapter_mut_full_nowrap) \
-    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X) LIB_TABLE_OWN(X)
+    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X) LIB_TABLE_OWN(X) LIB_TABLE_BIP(X)
 #ifdef WITH_NORDIC
 extern const rb_adapter adapter_nrf_ringbuf;
 #define LIB_TABLE_NORDIC(X) X(adapter_nrf_ringbuf)
-#elif defined(WITH_OWN)
+#elif defined(WITH_OWN) || defined(WITH_BIP)
 #define LIB_TABLE_NORDIC(X) X(adapter_slot_empty)
 #else
 #define LIB_TABLE_NORDIC(X)
@@ -218,8 +220,22 @@ extern const rb_adapter adapter_nrf_ringbuf;
 extern const rb_adapter adapter_lwrb_lock, adapter_freertos_sb_crit, adapter_etl_lockable;
 extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
 #define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_lwrb_lock) X(adapter_freertos_sb_crit) X(adapter_etl_lockable)
+#elif defined(WITH_BIP)
+extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
+#define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty)
 #else
 #define LIB_TABLE_OWN(X)
+#endif
+/* BIP=1 (Makefile; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9, the
+ * reviewer's yes of 2026-12-10): the bipartite buffers declared on 2026-12-10, with the bench's adapters
+ * (../nrf5340-rb-bench/adapters_own; their zero-copy calls serve DMA_MODE), as libraries 45 DNedic lockfree
+ * spsc::BipartiteBuf and 46 ETL bip_buffer_spsc_atomic (decode.py LIBS). 40-44 are then OWN's or empty slots. Only
+ * per-library images are built with it; without BIP=1 nothing here is compiled, and every other image stays as it was. */
+#ifdef WITH_BIP
+extern const rb_adapter adapter_lockfree_bip, adapter_etl_bip;
+#define LIB_TABLE_BIP(X) X(adapter_lockfree_bip) X(adapter_etl_bip)
+#else
+#define LIB_TABLE_BIP(X)
 #endif
 #define LIB_ENTRY(a) &a,
 /* One firmware per library (ONLY_LIB=n, Makefile ONLY=n): only library n's
