@@ -1,0 +1,88 @@
+{
+ "schema": "stress-unit-summary/1",
+ "test": "two interrupts (MPSC/SPMC)",
+ "unit": "pxq-ringbuffer-cortex",
+ "board": "NUCLEO-G0B1RE",
+ "measured": "2026-12-01/02",
+ "tools": "archive/v1",
+ "campaigns": [
+  "mp-campaign-20261202T015237Z"
+ ],
+ "build_flags": [
+  "-DCOVERAGE=1"
+ ],
+ "order_check": [
+  "MPSC: each producer's values in its 7-bit sequence, exact; SPMC: each consumer's next value 1 to 127 ahead of its last, mod 256 (without SEQ_CHECK)"
+ ],
+ "valid_run_rule": "a record, the control caught (errors or lost + duplicated values), no library starved",
+ "rebuilt": "each record's build was rebuilt and compared on 2026-12-09: the same flash bytes and addresses (43 records)",
+ "records": "the runs' records are not in this release",
+ "modes": {
+  "mpsc": {
+   "runs": 22,
+   "with_record": 22,
+   "valid": 22,
+   "control_caught": 22,
+   "libraries": {
+    "pxq RingBuffer_PackedState, Topology::MPMC": {
+     "runs": 22,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "pxq RingBuffer_PackedState",
+     "form": "Topology::MPMC"
+    },
+    "pxq RingBuffer_PackedState, Topology::MPSC": {
+     "runs": 22,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "pxq RingBuffer_PackedState",
+     "form": "Topology::MPSC"
+    },
+    "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit": {
+     "runs": 22,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "pxq RingBuffer_PackedState",
+     "form": "Topology::MPSC, reserve/commit"
+    }
+   }
+  },
+  "spmc": {
+   "runs": 21,
+   "with_record": 21,
+   "valid": 21,
+   "control_caught": 21,
+   "libraries": {
+    "pxq RingBuffer_PackedState, Topology::MPMC": {
+     "runs": 21,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "pxq RingBuffer_PackedState",
+     "form": "Topology::MPMC"
+    },
+    "pxq RingBuffer_PackedState, Topology::SPMC": {
+     "runs": 21,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "pxq RingBuffer_PackedState",
+     "form": "Topology::SPMC"
+    }
+   }
+  }
+ }
+}

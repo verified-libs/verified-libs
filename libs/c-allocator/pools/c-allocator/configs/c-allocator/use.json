@@ -1,0 +1,47 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": null,
+ "config": "adapter_c_allocator",
+ "cores": {},
+ "documented": {
+  "quote": "Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt.",
+  "where": "README.md:390 at 497b465"
+ },
+ "full_name": "C_Allocator fb_allocator (C)",
+ "id": "c-allocator",
+ "interrupts": null,
+ "kind": "pools",
+ "lang": "C",
+ "library": "endurodave/C_Allocator",
+ "licence": "MIT",
+ "lock": "ALLOC_LOCK_NONE, the library's default without threads",
+ "name": "C_Allocator fb_allocator",
+ "notes": [
+  {
+   "text": "C_Allocator treats an exhausted pool as a fault and calls `FaultHandler()`; the adapter's handler counts the call and returns, and `ALLOC_Alloc` then gives NULL (scenario empty).",
+   "where": "kinds/pools/README.md"
+  }
+ ],
+ "own": false,
+ "pin": "v2.1.0, 497b465",
+ "schema": "vl-use/1"
+}
