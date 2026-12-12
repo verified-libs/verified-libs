@@ -1,32 +1,26 @@
 #!/usr/bin/env python3
-"""A test that site/data/pools.json gives, for every table of the two pools
-results pages, what site/pools_tables.py prints: per board the results
-page's one table (bytes, init, the pattern pair, the claims), and on the
-page of every pattern the bytes-and-init table and each pattern's table, every configuration's cells in the same
-order (the label of our row in its name cell), and the reference free list,
-the baseline, as the last row. Also that the committed file is up to date
-(pools_data.py), and that a synthetic record is refused under records/pools.
-
-It runs twice: on the committed records (none until the first series is
-published: then it checks the "not published yet" state) and on synthetic
-records made here by site/pools_synthetic.py in a temporary directory
-(made-up numbers, never written into the tree).
+"""A test that site/data/pools.json gives, for every table of the pools
+results page, what site/pools_tables.py prints: per board the results
+page's one table (bytes, init, the pattern pair, what each library
+documents), and on the page of every pattern the bytes-and-init table and
+each pattern's table, every configuration's cells in the same order (the
+label of our row in its name cell), and the reference free list, the
+baseline, as the last row; each board's fold-out "Use from interrupts" as the
+data says, "not applicable" for a library that documents no use from
+interrupts. Also that the committed file is up to date (pools_data.py).
 
 Usage: python3 -I site/test_pools_data.py      exit 0: every cell equal
 """
 import json
 import re
 import os
-import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import pools_data      # noqa: E402
 import pools_tables as t   # noqa: E402
-import pools_isr       # noqa: E402
 
 
 def cells(line):
@@ -146,84 +140,50 @@ def main():
     for pg in t.PAGES.values():
         if len(set(t.page_text(os.path.join(ROOT, pg)))) != 1:
             fails.append(f"{pg} is not up to date")
-    n0, f0 = compare(json.load(open(pools_data.OUT)), t.block(), t.block())
+    data = json.load(open(pools_data.OUT))
+    blk = t.block()
+    n0, f0 = compare(data, blk, blk)
     fails += f0
-    with tempfile.TemporaryDirectory() as d:
-        p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "pools_synthetic.py"), d], capture_output=True, text=True)
-        if p.returncode:
-            fails.append("pools_synthetic.py failed: " + p.stdout + p.stderr)
-            n1 = 0
-        else:
-            rd = os.path.join(d, "records")
-            data = pools_data.build(rd)
-            n1, f1 = compare(data, t.block(rd), t.block(rd))
-            fails += f1
-            if "SYNTHETIC" not in data or "SYNTHETIC" not in t.block(rd):
-                fails.append("synthetic data not marked SYNTHETIC")
-            if {r["adapter"] for r in data["rows"] if r["board"] in ("nucleo-g0b1re", "sam-d20-xpro")} & {"adapter_heapless"}:
-                fails.append("heapless on a Cortex-M0+ board")
-            # a synthetic record under records/pools is refused: load() with the tree's directory pointed at it
-            keep = t.RECORDS
-            try:
-                t.RECORDS = rd
-                t.load(rd)
-                fails.append("a synthetic record was taken as a record of the tree")
-            except SystemExit as e:
-                if "synthetic" not in str(e):
-                    fails.append(f"refused for another reason: {e}")
-            finally:
-                t.RECORDS = keep
-        # with synthetic records of the concurrency series too: the tables as before, and each board's fold-out
-        # "Use from interrupts" saying what the data says
-        p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "pools_isr_synthetic.py"), os.path.join(d, "isr")],
-                           capture_output=True, text=True)
-        if p.returncode:
-            fails.append("pools_isr_synthetic.py failed: " + p.stdout + p.stderr)
-        else:
-            idir = os.path.join(d, "isr")
-            data = pools_data.build(rd, isr_dir=idir)
-            blk = t.block(rd, isr_dir=idir)
-            n2, f2 = compare(data, blk, blk)
-            fails += f2
-            n1 += n2
-            sec = sections(blk)
-            names = {c["adapter"]: c["name"] for c in data["configurations"]}
-            for b in data["boards"]:
-                rows = sec.get(b["name"], {}).get("Use from interrupts", [])
-                want = []
-                for r in data["rows"]:
-                    if r["board"] == b["id"]:   # the row, then another build of its library (site/pools_isr.py VARIANTS)
-                        want += [(names[r["adapter"]], r["isr"]["text"], r["isr"]["tone"])] + [
-                            (v["name"], v["text"], v["tone"]) for v in r.get("isr_variants", [])]
-                base = next(x for x in data["baseline_isr"] if x["board"] == b["id"])
-                want.append((t.BASE_LABEL, base["text"], base["tone"]))
-                want += [(x["name"], x["text"], x["tone"]) for x in data["isr_controls"] if x["board"] == b["id"]]
-                if len(rows) != len(want):
-                    fails.append(f"{b['id']}: {len(rows)} rows in 'Use from interrupts', {len(want)} in the data")
-                    continue
-                for got, (name, text, tone) in zip(rows, want):
-                    n1 += 1
-                    # synthetic records lie outside the tree: the cell is the text, not linked; its colour (site/verdicts.py)
-                    # is a span around it, the data's tone
-                    m = re.search(r'<span class="v-(ok|note|bad)">([^<]*)</span>', got[2])
-                    cell, got_tone = (got[2][:m.start()] + m.group(2) + got[2][m.end():], m.group(1)) if m else (got[2], "")
-                    if m and not re.fullmatch(r"NOT CAUGHT|nothing observed|observed|caught|passed|FAILED", m.group(2)):
-                        fails.append(f"{b['id']} {name}: the badge {m.group(2)!r} is not a verdict's words")
-                    if not got[0].startswith(("[" + name + "]", name)) or cell != text.replace("|", "\\|"):
-                        fails.append(f"{b['id']} {name}: 'Use from interrupts' says {cell[:80]!r}, the data {text[:80]!r}")
-                    if got_tone != tone:
-                        fails.append(f"{b['id']} {name}: 'Use from interrupts' coloured {got_tone!r}, the data {tone!r}")
-            nvar = sum(len(r.get("isr_variants", [])) for r in data["rows"])
-            if nvar != len(data["boards"]) or pools_isr.VARIANT_NOTE not in blk:
-                fails.append(f"C_Allocator's lock build: {nvar} rows in the data for {len(data['boards'])} boards, "
-                             f"the note {'missing' if pools_isr.VARIANT_NOTE not in blk else 'there'}")
-            if "SYNTHETIC: every result of the concurrency series" not in blk or "SYNTHETIC_ISR" not in data:
-                fails.append("synthetic results of the concurrency series not marked SYNTHETIC")
-            if "Use from interrupts was tested" not in blk or t.ONE_CONTEXT_HTML in blk:
-                fails.append("with the concurrency series, the box above the tables is not reworded")
-            if [x for x in data["rows"] if x.get("isr") and x["isr"]["class"] == "outside"
-                    and any(w in x["isr"]["text"] for w in ("pass", "FAIL", "fail", "caught"))]:
-                fails.append("a verdict word for a library outside its documentation")
+    if {r["adapter"] for r in data["rows"] if r["board"] in ("nucleo-g0b1re", "sam-d20-xpro")} & {"adapter_heapless"}:
+        fails.append("heapless on a Cortex-M0+ board")
+    # each board's fold-out "Use from interrupts" says what the data says
+    if "isr_source" in data:
+        sec = sections(blk)
+        cfg = {c["adapter"]: c for c in data["configurations"]}
+        for b in data["boards"]:
+            rows = sec.get(b["name"], {}).get("Use from interrupts", [])
+            want = []
+            for r in data["rows"]:
+                if r["board"] == b["id"]:   # the row, then another build of its library (its use file's variant_of)
+                    c = cfg[r["adapter"]]
+                    want += [(c["name"], r["isr"]["text"], r["isr"]["tone"]) if r.get("isr") else
+                             (c["name"], "not applicable" if c["role"] == "library" and not c["use"]["interrupts"] else "–", "")]
+                    want += [(v["name"], v["text"], v["tone"]) for v in r.get("isr_variants", [])]
+            base = next(x for x in data["baseline_isr"] if x["board"] == b["id"])
+            want.append((t.BASE_LABEL, base["text"], base["tone"]))
+            want += [(x["name"], x["text"], x["tone"]) for x in data["isr_controls"] if x["board"] == b["id"]]
+            if len(rows) != len(want):
+                fails.append(f"{b['id']}: {len(rows)} rows in 'Use from interrupts', {len(want)} in the data")
+                continue
+            for got, (name, text, tone) in zip(rows, want):
+                n0 += 1
+                # the cell links to its record; its colour (site/verdicts.py) is a span inside the link, the data's tone
+                m = re.search(r'<span class="v-(ok|note|bad)">([^<]*)</span>', got[2])
+                cell, got_tone = (got[2][:m.start()] + m.group(2) + got[2][m.end():], m.group(1)) if m else (got[2], "")
+                cell = re.sub(r"^\[(.*)\]\([^)]*\)$", r"\1", cell)
+                if m and not re.fullmatch(r"NOT CAUGHT|nothing observed|observed|caught|passed|FAILED", m.group(2)):
+                    fails.append(f"{b['id']} {name}: the badge {m.group(2)!r} is not a verdict's words")
+                if not got[0].startswith(("[" + name + "]", name)) or cell != text.replace("|", "\\|"):
+                    fails.append(f"{b['id']} {name}: 'Use from interrupts' says {cell[:80]!r}, the data {text[:80]!r}")
+                if got_tone != tone:
+                    fails.append(f"{b['id']} {name}: 'Use from interrupts' coloured {got_tone!r}, the data {tone!r}")
+        for v in data.get("variants", []):
+            for n in v["notes"]:
+                if n["md"] not in blk:
+                    fails.append(f"{v['id']}: its note is not on the results page")
+        if [x for x in data["rows"] if x.get("isr") and x["isr"]["class"] == "outside"
+                and any(w in x["isr"]["text"] for w in ("pass", "FAIL", "fail", "caught"))]:
+            fails.append("a verdict word for a library outside its documentation")
     # the comparison page's short form (site/pools_isr.py short) carries the same verdict as the full text: the same
     # badge words, its class at the end where not within, "–"-free; in the committed data
     cd = json.load(open(pools_data.OUT))
@@ -242,7 +202,7 @@ def main():
     print(f"{ns} short forms checked")
     for f in fails:
         print("FAIL " + f)
-    print(f"committed records: {n0} cells compared; synthetic records: {n1} cells compared; {len(fails)} failed")
+    print(f"{n0} cells compared; {len(fails)} failed")
     return 1 if fails else 0
 
 

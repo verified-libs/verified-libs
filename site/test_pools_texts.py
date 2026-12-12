@@ -261,7 +261,7 @@ def check(d, rdir):
 
 def main():
     rdir = os.path.join(ROOT, "records/pools")
-    d = pools_data.build(rdir)
+    d = pools_data.build()
     if not d["published"]:
         print("no pools records: nothing to check")
         return 0

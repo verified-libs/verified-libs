@@ -714,16 +714,12 @@ def main():
     # The CRC kind's data (site/data/crc.json) is written from records/crc by site/crc_data.py.
     if open(os.path.join(SITE, "data/crc.json")).read() != crc_data.text():
         sys.exit("build refused: site/data/crc.json is not up to date (python3 -I site/crc_data.py --write)")
-    # The pools kind's data (site/data/pools.json) is written from records/pools by site/pools_data.py, and the
-    # tables of its results page by site/pools_tables.py; a synthetic record under records/pools stops both.
-    # A preview of the concurrency series' pages before its records exist (--preview and VL_POOLS_ISR_SYNTHETIC,
-    # a directory of site/pools_isr_synthetic.py outside the tree): the data and the results page must be those of
-    # the synthetic records, and every page says SYNTHETIC. Never without --preview.
-    isr_syn = os.environ.get("VL_POOLS_ISR_SYNTHETIC") if preview else None
-    if open(os.path.join(SITE, "data/pools.json")).read() != pools_data.text(isr_dir=isr_syn):
+    # The pools kind's data (site/data/pools.json) is written from each configuration's own files by
+    # site/pools_data.py, and the tables of its results page from that data by site/pools_tables.py.
+    if open(os.path.join(SITE, "data/pools.json")).read() != pools_data.text():
         sys.exit("build refused: site/data/pools.json is not up to date (python3 -I site/pools_data.py --write)")
     for pg in pools_data.t.PAGES.values():
-        if len(set(pools_data.t.page_text(os.path.join(ROOT, pg), isr_dir=isr_syn))) != 1:
+        if len(set(pools_data.t.page_text(os.path.join(ROOT, pg)))) != 1:
             sys.exit(f"build refused: {pg} is not up to date (python3 -I site/pools_tables.py --write {pg})")
     # The timers kind's data (site/data/timers.json, site/timers_data.py) and the tables of its results page
     # (site/timers_tables.py), from records/timers-isr. A preview from records outside the tree (the smoke runs'):
@@ -806,12 +802,12 @@ def main():
         "eight code placements, flash and RAM bytes, the reference as a row; no ranking.")
 
     # The pools kind's comparison: static controls, the data of site/data/pools.json (site/pools_data.py) and
-    # site/compare-pools.js, all inline, as for the other kinds.
+    # site/compare-pools.js after site/compare-core.js, all inline, as for the ring buffers.
     pdata = open(os.path.join(SITE, "data/pools.json")).read().replace("</", "<\\/")
     pages["compare-pools.html"] = page("compare-pools", "Compare fixed-block memory pools", (
         compare_page("compare-pools.html", open(os.path.join(SITE, "content/compare-pools.html")).read())
         + f'<script type="application/json" id="poolsdata">{pdata}</script>'
-        + f'<script>{open(os.path.join(SITE, "compare-pools.js")).read()}</script>'), "compare",
+        + f'<script>{page_script("compare-pools.js")}</script>'), "compare",
         "Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc "
         "and free as ranges over eight code placements, flash and RAM bytes, what each library documents about "
         "interrupts and what the concurrency series observed; no ranking.")
@@ -887,10 +883,6 @@ def main():
                   'PREVIEW - contains embargoed material, not for publication</div>')
         for name in {n for n, _ in bad}:
             pages[name] = pages[name].replace("<header>", banner + "<header>", 1)
-    if isr_syn:
-        banner = ('<div style="background:#b3261e;color:#fff;padding:10px 16px;font-weight:600">'
-                  'PREVIEW - SYNTHETIC results of the pools concurrency series (made up), not for publication</div>')
-        pages = {n: b.replace("<header>", banner + "<header>", 1) for n, b in pages.items()}
     if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1":   # only with --preview (refused above otherwise)
         banner = ('<div style="background:#b3261e;color:#fff;padding:10px 16px;font-weight:600">'
                   'INTERNAL PREVIEW — held libraries shown (Protocol Buffers), not for publication</div>')

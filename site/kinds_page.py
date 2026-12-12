@@ -19,13 +19,12 @@ One block per kind, the same fields in the same order, no ranking. The counts:
     configurations = the distinct adapters of the libraries, libraries =
     those with Zephyr's two queue backends as one, boards = the distinct
     "board"; our rows are not counted;
-  - fixed-block memory pools: the records under records/pools (schema
-    pools-bench/1, read by site/pools_tables.py): configurations = the
-    distinct adapters of the libraries, libraries = the distinct libraries
-    of those (the table "The set" of kinds/pools/README.md), boards = the
-    distinct "board"; our row with interrupts off is not a library and is
-    not counted. With no records the block says the first series is not
-    published yet.
+  - fixed-block memory pools: site/pools_data.py's data (each
+    configuration's own files): configurations = the libraries' rows,
+    libraries = the distinct libraries of those (their use files'
+    "library"), boards = the boards with results; our row with interrupts
+    off is not a library and is not counted. With no results the block says
+    the first series is not published yet.
 
   - Protocol Buffers: site/data/protobuf.json (site/protobuf_data.py, from
     records/protobuf, the held configurations left out): configurations =
@@ -258,13 +257,12 @@ def crc_counts():
 def pools_counts():
     import sys
     sys.path.insert(0, os.path.join(ROOT, "site"))
-    import pools_tables
-    recs, _ = pools_tables.load()
-    _, cfg, sets = pools_tables.kind_meta()
-    libs = [r for _, r in recs if pools_tables.role(r["adapter"]) == "library"]
-    return {"records": len(recs), "configurations": len({r["adapter"] for r in libs}),
-            "libraries": len({(sets.get(r["name"]) or {}).get("library") or r["adapter"] for r in libs}),
-            "boards": len({r["board"] for _, r in recs})}
+    import pools_data
+    D = pools_data.build()
+    libs = [c for c in D["configurations"] if c["role"] == "library"]
+    return {"records": len(D["rows"]), "configurations": len(libs),
+            "libraries": len({c["library"] or c["adapter"] for c in libs}),
+            "boards": len(D["boards"])}
 
 
 def pools_block(p):

@@ -140,25 +140,9 @@ def _read(path):
         return fh.read()
 
 
-_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
-
-
 def plain(md, base):
-    """A piece of markdown as one line of text, and its links: a link into the repository as its
-    path there (which must exist), any other as its address."""
-    links = []
-
-    def fix(m):
-        text, target = " ".join(m.group(1).replace("`", "").split()), m.group(2)
-        if re.match(r"^[a-z]+:", target):
-            links.append({"text": text, "url": target})
-        else:
-            path = os.path.normpath(os.path.join(base, target.split("#")[0]))
-            if not os.path.exists(os.path.join(ROOT, path)):
-                sys.exit(f"link to {target}: {path} is not in the tree")
-            links.append({"text": text, "path": path})
-        return text
-    return " ".join(_LINK.sub(fix, md).split()), links
+    """A piece of markdown as one line of text, and its links (site/config_files.py)."""
+    return config_files.plain(md, base, ROOT)
 
 
 def result_notes():

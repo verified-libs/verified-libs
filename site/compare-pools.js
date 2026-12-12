@@ -1,19 +1,22 @@
 // Interactive comparison of the pools kind (compare-pools.html). Data: the JSON
-// in #poolsdata, written by site/pools_data.py from records/pools. No external
-// code. State lives in the URL fragment, so a view can be linked. No ranking of
-// ours: without weights the rows are in the order of the configuration list (or
+// in #poolsdata, written by site/pools_data.py from each configuration's own
+// files (use.json and results/). The parts no kind owns are in site/compare-core.js
+// (VL), before this script. State lives in the URL fragment, so a view can be linked. No ranking of
+// ours: without weights the rows are the libraries by name, then our row (or
 // sorted by name or an exact column, flash or RAM bytes); with the reader's
 // weights they are ordered by a score that is a range, as the numbers are, and
 // a score that overlaps the one above it is marked. Our reference free list
 // with interrupts off (role "ours": not a library) is a row of the same table,
 // labelled in its name cell every time; with weights it is scored like any
 // row, and the filter on the kind of row leaves it out. What each library
-// documents about use from interrupts is shown as documented, and used in no
-// score. With records of the concurrency series (D.isr_source) a second column
+// documents about use from interrupts is in a row's "more", with its source, and used in no
+// score; a filter keeps the libraries that document it. With results of the concurrency series (D.isr_source) a column
 // says what that series observed, in its classes (passed, or a finding;
 // outside the library's documentation only what was observed; our controls
-// caught), and a filter keeps the rows that passed within their documentation;
-// it is never part of a score. Without them the page is as before. The reference free list, the baseline,
+// caught; a library that documents no use from interrupts is not tested in it: "not
+// applicable"), and a filter keeps the rows that passed within their documentation;
+// it is never part of a score. A configuration its use file declares on a board
+// without results there is a row "not tested". Without them the page is as before. The reference free list, the baseline,
 // stays apart, last. mcp-server/poolsquery.py is a port of this script, tested
 // against it.
 (function () {
@@ -60,18 +63,12 @@
     return n;
   }
   var ISR_FILTER = "use from interrupts: tested within its documentation, and passed";
+  var DOC_FILTER = "documented by the library";
+  var NA_TEXT = "no use from interrupts documented";
   var st;
 
   function $(id) { return document.getElementById(id); }
-  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
-  function el(tag, text, cls) {
-    var e = document.createElement(tag);
-    if (text != null) e.textContent = text;
-    if (cls) e.className = cls;
-    return e;
-  }
-  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); }
+  var el = VL.el, num = VL.num, toolsText = VL.toolsText;
   function dec1(n) { return n.toFixed(1); }
   // A range as shown: one number where both ends show the same.
   function rangeText(r, f) {
@@ -103,7 +100,7 @@
       else if (k === "cache" && (v === "on" || v === "off")) st.cache = v;
       else if (k === "lang" && LANGS.indexOf(v) >= 0) st.lang = v;
       else if (k === "kind" && KINDS.indexOf(v) >= 0) st.kind = v;
-      else if (k === "isr" && ISR && v === "passed") st.isr = v;
+      else if (k === "isr" && ((ISR && v === "passed") || v === "documented")) st.isr = v;
       else if (k === "sort") {
         var s = v.replace(/^-/, "");
         if (SORTS.indexOf(s) >= 0) { st.sort = s; st.dir = v.charAt(0) === "-" ? -1 : 1; }
@@ -135,7 +132,7 @@
     return null;
   }
   function weighted() { return WEIGHTS.some(function (m) { return st.w[m.id] > 0; }); }
-  function cyc(r, op) { return r.cycles[st.cache][op === "init" ? "init" : st.scen + "/" + op]; }
+  function cyc(r, op) { return r.cycles ? r.cycles[st.cache][op === "init" ? "init" : st.scen + "/" + op] : null; }
   function bytesOf(r) { return r.flash_bytes == null || r.ram_bytes == null ? null : r.flash_bytes + r.ram_bytes; }
   // A row's value of each weight as a range [lower end, upper end]; bytes are exact.
   function valuesOf(r) {
@@ -164,14 +161,23 @@
     });
   }
 
-  // The configurations measured on the chosen board, filtered, in list order or sorted.
+  // whether a configuration's use file declares the chosen board (a board with a "why" is one it does not apply to)
+  function declares(c) { return (c.use.boards || []).some(function (b) { return b.id === st.board && !b.why; }); }
+  function documents(c) { return c.role === "library" && !!c.use.interrupts; }
+  // The configurations measured on the chosen board, filtered, in list order or sorted; after them those its use
+  // file declares on the board without results there ("not tested")
   function shown() {
-    var all = [], out;
-    D.configurations.forEach(function (c, i) { var r = rowOf(st.board, c.adapter); if (r) all.push({ c: c, r: r, i: i }); });
+    var all = [], out, n = D.configurations.length;
+    D.configurations.forEach(function (c, i) {
+      var r = rowOf(st.board, c.adapter);
+      if (r) all.push({ c: c, r: r, i: i });
+      else if (declares(c)) all.push({ c: c, r: { board: st.board, adapter: c.adapter, flash_bytes: null, ram_bytes: null, cycles: null, isr: null }, i: n + i, nt: true });
+    });
     out = all.filter(function (x) {
       if (st.lang && x.c.lang !== st.lang) return false;
       if (st.kind && x.c.role !== st.kind) return false;
-      if (st.isr && !(x.r.isr && x.r.isr.passed)) return false;
+      if (st.isr === "passed" && !(x.r.isr && x.r.isr.passed)) return false;
+      if (st.isr === "documented" && !documents(x.c)) return false;
       return true;
     });
     if (weighted()) score(out);
@@ -199,21 +205,18 @@
     return [h("name", "Configuration")].concat(weighted() ? ["Score (your weights)"] : []).concat(
       ["Library", "Version", "Lang.", "Lock as built", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
        "Cycles, init", "Cycles, alloc (" + st.scen + ")", "Cycles, free (" + st.scen + ")"]).concat(
-      ISR ? ["Use from interrupts: documented", "Use from interrupts: observed (concurrency series)"]
-          : ["Documented use from interrupts (not tested)"]);
+      ISR ? ["Use from interrupts: observed (concurrency series)"] : []);
   }
-  function claimCell(td, c) {
-    var d = c.documented_interrupts;
-    td.appendChild(el("span", d ? d.text : "–"));
-    if (!d || !d.source) return;
-    // a source on the web is a short link (its address as the link and its title); a path in a repository stays text
-    var m = /https?:\/\/\S+/.exec(d.source), sub = el("div", null, "sub");
-    if (!m) { sub.textContent = "source: " + d.source; td.appendChild(sub); return; }
-    var a = el("a", "source"), rest = (d.source.slice(0, m.index) + d.source.slice(m.index + m[0].length)).trim();
-    a.href = m[0]; a.title = m[0];
-    sub.appendChild(a);
-    if (rest) sub.appendChild(document.createTextNode(" " + rest));
-    td.appendChild(sub);
+  // a row's "more": its licence, what its documentation says about use from interrupts and threads (the library's own
+  // sentence once, with where it says so), its notes
+  function moreLines(c) {
+    var out = [], u = c.use, seen = {};
+    if (c.licence) out.push(el("div", "licence " + c.licence, "sub"));
+    if (u.documented) out.push(el("div", VL.said([["documented", u.documented.where, u.documented.quote]], seen), "tag"));
+    if (c.role === "library") out.push(el("div", u.interrupts ? VL.said([["use from interrupts", u.interrupts.where, u.interrupts.quote]], seen) : NA_TEXT, "tag"));
+    if (u.concurrent) out.push(el("div", VL.said([["concurrent use", u.concurrent.where, u.concurrent.quote]], seen), "tag"));
+    (c.notes || []).forEach(function (n) { out.push(el("div", n.text + " (" + n.where + ")", "sub")); });
+    return out;
   }
 
   function render() {
@@ -250,9 +253,9 @@
     t.appendChild(thead);
     var tb = el("tbody");
     var cs = chosen && wd ? chosen.score : null, byScore = wd && !st.sort;
-    function numbers(tr, r, isChosen) {
+    function numbers(tr, r, isChosen, nt) {
       ["init", "alloc", "free"].forEach(function (op) {
-        var td = el("td", rangeText(cyc(r, op), num), "n");
+        var td = el("td", nt ? "not tested" : rangeText(cyc(r, op), num), "n");
         if (chosen && !isChosen && overlap(shownCycles(cyc(chosen.r, op)), shownCycles(cyc(r, op)))) td.appendChild(el("div", "overlaps", "sub"));
         tr.appendChild(td);
       });
@@ -263,13 +266,16 @@
       nb.type = "button";
       nb.addEventListener("click", function () { st.row = st.row === c.adapter ? "" : c.adapter; update(); });
       td.appendChild(nb);
-      var rec = el("div", null, "sub"), a = el("a", "record");
-      a.href = REPO + r.record;
-      rec.appendChild(a);
-      td.appendChild(rec);
+      if (r.record) {
+        var rec = el("div", null, "sub"), a = el("a", "record");
+        a.href = REPO + r.record;
+        rec.appendChild(a);
+        td.appendChild(rec);
+      } else td.appendChild(el("div", "supported, not tested", "sub"));
       if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));
       if (c.role === "ours") td.appendChild(el("div", OURS_LABEL, "sub"));
       if (isChosen) td.appendChild(el("div", "chosen", "sub"));
+      VL.moreIn(td, moreLines(c));
       tr.appendChild(td);
       if (wd) {
         var sc = el("td", scoreText(x.score), "n score");
@@ -281,14 +287,15 @@
       tr.appendChild(el("td", c.pin == null ? "–" : c.pin, "cap"));
       tr.appendChild(el("td", c.lang));
       tr.appendChild(el("td", c.lock == null ? "–" : c.lock, "cap"));
-      tr.appendChild(el("td", r.flash_bytes == null ? "–" : num(r.flash_bytes), "n"));
-      tr.appendChild(el("td", r.ram_bytes == null ? "–" : num(r.ram_bytes), "n"));
-      numbers(tr, r, isChosen);
-      var ct = el("td", null, "doc");
-      claimCell(ct, c);
-      tr.appendChild(ct);
+      tr.appendChild(el("td", x.nt ? "not tested" : r.flash_bytes == null ? "–" : num(r.flash_bytes), "n"));
+      tr.appendChild(el("td", x.nt ? "not tested" : r.ram_bytes == null ? "–" : num(r.ram_bytes), "n"));
+      numbers(tr, r, isChosen, x.nt);
       if (ISR) {
-        var it = verdict("td", "", shortOf(r.isr));
+        var it;
+        if (c.role === "library" && !c.use.interrupts) {   // a library is tested only in the use its documentation covers
+          it = el("td"); it.appendChild(el("span", "not applicable", "st st-na")); it.appendChild(el("div", NA_TEXT, "sub"));
+        } else if (!r.isr && c.role === "library") { it = el("td"); it.appendChild(el("span", "not tested", "st st-nt")); }
+        else it = verdict("td", "", shortOf(r.isr));
         // another build of the same library in the concurrency series (C_Allocator with its lock option)
         (r.isr_variants || []).forEach(function (v) { it.appendChild(verdict("div", v.name + ", " + VARIANT_TEXT, shortOf(v), "sub")); });
         tr.appendChild(it);
@@ -297,15 +304,12 @@
     });
     if (base) {
       var sep = el("tr", null, "sep"), std = el("td", BASE_TEXT);
-      std.colSpan = 11 + wd + (ISR ? 1 : 0);
+      std.colSpan = 10 + wd + (ISR ? 1 : 0);
       sep.appendChild(std);
       tb.appendChild(sep);
       var btr = el("tr");
       ["reference free list (ours)"].concat(wd ? ["–"] : []).concat(["–", "–", "C", "none", "–", "–"]).forEach(function (s) { btr.appendChild(el("td", s)); });
       numbers(btr, base, false);
-      var bc = el("td");
-      claimCell(bc, { documented_interrupts: D.baseline_documented });
-      btr.appendChild(bc);
       if (ISR) {
         var bi = (D.baseline_isr || []).filter(function (x) { return x.board === st.board; })[0];
         btr.appendChild(bi ? verdict("td", "our control without a lock: ", shortOf(bi)) : el("td", "–"));
@@ -316,13 +320,14 @@
     $("cmp-count").textContent = rs.length + " of " + v.all.length + " rows shown, " +
       (st.sort ? "sorted by " + SORT_TEXT[st.sort] + (st.dir < 0 ? ", descending" : "")
                : wd ? "ordered by the score of your weights, its highest end first; a score marked “overlaps above” is not told apart from the row above by this series"
-               : "in the order of the configuration list; this is not a ranking") +
+               : "the libraries by name, then our row; this is not a ranking") +
       (st.row && !chosen ? ". The chosen configuration is not shown: nothing is marked" : "") + ".";
     var bd = D.boards.filter(function (x) { return x.id === st.board; })[0];
     var sc = D.scenarios.filter(function (x) { return x.key === st.scen; })[0];
     $("cmp-note").textContent = [D.SYNTHETIC ? "SYNTHETIC: " + D.SYNTHETIC + "." : "",
       D.SYNTHETIC_ISR ? "SYNTHETIC: " + D.SYNTHETIC_ISR + "." : "",
-      st.isr ? "Shown: the rows that passed the concurrency series within their documentation (" + ISR_FILTER + "); not a score." : "",
+      st.isr === "passed" ? "Shown: the rows that passed the concurrency series within their documentation (" + ISR_FILTER + "); not a score." : "",
+      st.isr === "documented" ? "Shown: the libraries whose documentation states use from interrupts; not a score." : "",
       st.scen + ": " + sc.text + ".", st.scen === "empty" ? "No block is freed in this scenario." : "",
       st.cache === "off" && bd.note_cache_off ? bd.note_cache_off : ""]
       .filter(function (x) { return x; }).join(" ");
@@ -337,7 +342,7 @@
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = st.w[m.id]; $("wv-" + m.id).textContent = st.w[m.id]; });
     $("pools-board").value = st.board; $("pools-scen").value = st.scen; $("pools-cache").value = st.cache;
     $("pools-lang").value = st.lang; $("pools-kind").value = st.kind;
-    if (ISR) $("pools-isr").value = st.isr;
+    $("pools-isr").value = st.isr;
   }
   function update() { tidy(); syncControls(); history.replaceState(null, "", hashOf()); render(); }
 
@@ -348,13 +353,15 @@
      ["pools-kind", "kind"]].forEach(function (p) {
       $(p[0]).addEventListener("change", function (e) { st[p[1]] = e.target.value; update(); });
     });
-    if (ISR) {   // the filter on the concurrency series, beside the filter on the kind of row
-      var lab = el("label", "Use from interrupts "), sel = el("select");
-      sel.id = "pools-isr";
-      [["", "every row"], ["passed", ISR_FILTER]].forEach(function (o) { var op = el("option", o[1]); op.value = o[0]; sel.appendChild(op); });
-      sel.addEventListener("change", function (e) { st.isr = e.target.value; update(); });
-      lab.appendChild(sel);
-      $("pools-isr-box").appendChild(lab);
+    // the filter on use from interrupts (what the library documents; with the concurrency series, what passed),
+    // beside the filter on the kind of row
+    var lab = el("label", "Use from interrupts "), sel = el("select");
+    sel.id = "pools-isr";
+    [["", "every row"], ["documented", DOC_FILTER]].concat(ISR ? [["passed", ISR_FILTER]] : []).forEach(function (o) { var op = el("option", o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.addEventListener("change", function (e) { st.isr = e.target.value; update(); });
+    lab.appendChild(sel);
+    $("pools-isr-box").appendChild(lab);
+    if (ISR) {
       var bn = el("p");   // what one board's cells need beside them (site/pools_isr.py BOARD_NOTE)
       bn.id = "pools-isr-board-note";
 
@@ -367,8 +374,9 @@
         "on every board, with controls that must be caught ("));
       a.href = "method-pools.html#use-from-interrupts";
       box.appendChild(a);
-      box.appendChild(el("span", "). The last column says what it observed; a library used in a way it does not document " +
-        "is never called failing, and the column is part of no score. The cycles are of one context."));
+      box.appendChild(el("span", "). The last column says what it observed. A library is tested only in the use its " +
+        "documentation covers: where it documents no use from interrupts, the column says not applicable. The column is " +
+        "part of no score. The cycles are of one context."));
     }
     if (!ISR) $("pools-isr-legend").hidden = true;   // the colours are of the concurrency series' column
     var wbox = $("pools-weights");

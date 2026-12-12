@@ -9,12 +9,11 @@ seed. For each view the port must give the same header, the same rows in the
 same order with the same text in every cell (the overlap marks included), the
 same separators, count line, note, source line and address.
 
-Two data files: the committed site/data/pools.json (until the first series is
-published it holds no records, and the page says so), and SYNTHETIC data made
-in a temporary directory by site/pools_synthetic.py and site/pools_data.py
-(made-up numbers, never written into the tree), so that the views with rows
-are tested before the series exists. VL_PARITY_POOLS_DATA names another file
-instead of the synthetic one.
+Two data files: the committed site/data/pools.json, and a copy of it in a
+temporary directory with one library's results on one board taken out, so
+that its use file's declaration there gives a row "not tested" (never written
+into the tree). VL_PARITY_POOLS_DATA names another file instead of the
+committed one.
 
 Skipped if gjs is not installed.
 
@@ -35,32 +34,18 @@ sys.path.insert(0, os.path.dirname(HERE))
 import poolsquery as pq   # noqa: E402
 import vlquery   # noqa: E402  (split_source: the source line as the page lists it)
 
-COMPARE_JS = os.path.join(ROOT, "site", "compare-pools.js")
-# A claims file for the synthetic data (the columns of kinds/pools/claims.tsv): one row with a source, one
-# without, one missing, so that every form of the cell is drawn.
-CLAIMS = ("# a test file of the columns of kinds/pools/claims.tsv\nadapter\twho\tdocumented\tsource\n"
-          "adapter_ref\tours\tthe baseline (test text)\tkinds/pools/adapter_ref.c\n"
-          "adapter_threadx\tlibrary\tfrom ISRs with TX_NO_WAIT (test text)\ttest source, chapter 4\n"
-          "adapter_etl\tlibrary\tnothing about interrupts or threads (test text)\t–\n")
-
-
-def synthetic(tmp, isr=False):
-    """Make synthetic records and their pools.json in tmp; return the path of the file. isr: with synthetic records
-    of the concurrency series too (site/pools_isr_synthetic.py)."""
-    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "site", "pools_synthetic.py"), os.path.join(tmp, "syn")],
-                   check=True, capture_output=True)
-    with open(os.path.join(tmp, "claims.tsv"), "w") as fh:
-        fh.write(CLAIMS)
-    out = os.path.join(tmp, "pools-synthetic.json")
-    extra = []
-    if isr:
-        subprocess.run([sys.executable, "-I", os.path.join(ROOT, "site", "pools_isr_synthetic.py"), os.path.join(tmp, "isr")],
-                       check=True, capture_output=True)
-        extra = ["--isr", os.path.join(tmp, "isr")]
-    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "site", "pools_data.py"), "--records",
-                    os.path.join(tmp, "syn", "records"), "--out", out, "--claims", os.path.join(tmp, "claims.tsv")] + extra,
-                   check=True, capture_output=True)
-    return out
+# the page's script as site/build.py inlines it: site/compare-core.js, then site/compare-pools.js
+COMPARE_JS = os.path.join(ROOT, "site", "compare-core.js") + ":" + os.path.join(ROOT, "site", "compare-pools.js")
+def not_tested(tmp, P):
+    """A copy of the data without the first library's results on the first board, in tmp; returns (path, the
+    configuration's adapter, the board)."""
+    c = next(c for c in P["configurations"] if c["role"] == "library")
+    b = P["boards"][0]["id"]
+    Q = dict(P, rows=[r for r in P["rows"] if not (r["board"] == b and r["adapter"] == c["adapter"])])
+    out = os.path.join(tmp, "pools-not-tested.json")
+    with open(out, "w") as fh:
+        json.dump(Q, fh, ensure_ascii=False)
+    return out, c["adapter"], b
 
 
 def fragments(P, seed=20261126, random_views=1500):
@@ -90,10 +75,11 @@ def fragments(P, seed=20261126, random_views=1500):
             out += [base + "&w=" + w, base + "&w=" + w + "&cache=off&scen=mixed", base + "&w=" + w + "&scen=empty",
                     base + "&w=" + w + "&row=" + enc(ads[len(w) % len(ads)]) if ads else base,
                     base + "&w=" + w + "&sort=-flash"]
-    if pq.has_isr(P):   # the filter on the concurrency series, alone and with the others
-        out += ["#isr=passed", "#isr=nosuch", "#isr=passed&kind=library", "#isr=passed&w=3,3,3",
-                "#isr=passed&sort=-flash", "#isr=passed&row=adapter_etl"]
-        out += [f"#board={b}&isr=passed" + x for b in boards for x in ("", "&cache=off", "&w=10,0,0", "&kind=ours")]
+    isr = ["documented"] + (["passed"] if pq.has_isr(P) else [])
+    for f in isr:   # the filter on use from interrupts, alone and with the others
+        out += ["#isr=" + f, "#isr=nosuch", "#isr=" + f + "&kind=library", "#isr=" + f + "&w=3,3,3",
+                "#isr=" + f + "&sort=-flash", "#isr=" + f + "&row=adapter_etl"]
+        out += [f"#board={b}&isr=" + f + x for b in boards for x in ("", "&cache=off", "&w=10,0,0", "&kind=ours")]
     rnd = random.Random(seed)
     for _ in range(random_views if boards else 50):
         parts = ["board=" + (rnd.choice(boards) if boards else "x")]
@@ -101,7 +87,7 @@ def fragments(P, seed=20261126, random_views=1500):
                              ("kind", pq.KINDS, 0.2), ("row", ads or ["adapter_etl"], 0.5),
                              ("sort", [d + k for k in pq.SORTS for d in ("", "-")], 0.3),
                              ("w", [",".join(str(rnd.choice([0, 0, 1, 3, 5, 10])) for _ in range(3)) for _ in range(4)], 0.6),
-                             ("isr", ["passed"], 0.3 if pq.has_isr(P) else 0)):
+                             ("isr", isr, 0.3)):
             if rnd.random() < p:
                 parts.append(key + "=" + enc(rnd.choice(vals)))
         rnd.shuffle(parts)
@@ -141,7 +127,7 @@ class _Parity:
     def compare_all(self):
         frags = [f for f in self.frags if f != ""]
         self.assertEqual(len(self.page), len(frags))
-        stats = {"shown": set(), "marked": 0, "chosen": 0, "above": 0, "scored": 0, "claims": 0}
+        stats = {"shown": set(), "marked": 0, "chosen": 0, "above": 0, "scored": 0, "na": 0, "nt": 0, "more": 0}
         for frag, page in zip(frags, self.page):
             port = port_view(self.P, frag)
             for key in ("written", "header", "seps", "count", "note"):
@@ -155,9 +141,9 @@ class _Parity:
             stats["chosen"] += any("chosen" in r[0] for r in port["rows"])
             stats["above"] += sum(1 for r in port["rows"] for c in r if pq.ABOVE_TEXT in c)
             stats["scored"] += "Score (your weights)" in port["header"]
-            # the claims cell: the last, or before the concurrency series' two cells where the data has them
-            stats["claims"] += sum(1 for r in port["rows"]
-                                   if any(isinstance(c, list) and any(str(x).startswith("source: ") for x in c) for c in r))
+            stats["na"] += sum(1 for r in port["rows"] for c in r if c[:1] == ["not applicable"])
+            stats["nt"] += sum(1 for r in port["rows"] if "supported, not tested" in r[0])
+            stats["more"] += sum(1 for r in port["rows"] if "more" in r[0])
         return stats
 
     def test_address_round_trip(self):
@@ -169,28 +155,8 @@ class _Parity:
 
 @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed: the website's script cannot be run here")
 class ParityPoolsCommitted(_Parity, unittest.TestCase):
-    """The committed data: before the first series, no rows and the page's line that says so."""
-    data_path = pq.default_data_path()
-
-    def test_every_view_is_the_same(self):
-        stats = self.compare_all()
-        if not self.P["published"]:
-            self.assertEqual(stats["shown"], set())
-            self.assertTrue(all(p["count"] == pq.NOT_PUBLISHED for p in self.page))
-
-
-@unittest.skipUnless(shutil.which("gjs"), "gjs is not installed: the website's script cannot be run here")
-class ParityPoolsSynthetic(_Parity, unittest.TestCase):
-    """SYNTHETIC data (made-up numbers): every view with rows, marks, scores and claims."""
-    @classmethod
-    def setUpClass(cls):
-        cls._tmp = tempfile.TemporaryDirectory()
-        cls.data_path = os.environ.get("VL_PARITY_POOLS_DATA") or synthetic(cls._tmp.name)
-        super().setUpClass()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls._tmp.cleanup()
+    """The committed data: every view with rows, marks, scores, the concurrency series' column and the filters."""
+    data_path = os.environ.get("VL_PARITY_POOLS_DATA") or pq.default_data_path()
 
     def test_every_view_is_the_same(self):
         stats = self.compare_all()
@@ -200,18 +166,20 @@ class ParityPoolsSynthetic(_Parity, unittest.TestCase):
         self.assertGreater(stats["marked"], 100)
         self.assertGreater(stats["scored"], 300)
         self.assertGreater(stats["above"], 100)
+        self.assertGreater(stats["more"], 1000)
         if not os.environ.get("VL_PARITY_POOLS_DATA"):
-            self.assertGreater(stats["claims"], 50)
+            self.assertGreater(stats["na"], 50)
 
-    def test_ours_and_claims(self):
+    def test_ours_and_documented(self):
         """Our row is labelled in every row it has and scored like any row; 'library' leaves it out and gives the
-        scores of the data without it. The claims are in no filter and no score: the same views without any claim
-        give the same order and scores."""
+        scores of the data without it. What a library documents is in no score: the same views without it give the
+        same order and scores, the filter on it apart."""
         P = self.P
         ours = {c["adapter"] for c in P["configurations"] if c["role"] == "ours"}
         self.assertEqual(ours, {"adapter_ref_primask"})
         P2 = dict(P, configurations=[c for c in P["configurations"] if c["adapter"] not in ours])
-        P3 = dict(P, configurations=[dict(c, documented_interrupts=None) for c in P["configurations"]])
+        P3 = dict(P, configurations=[dict(c, documented_interrupts=None, use=dict(c["use"], documented=None))
+                                     for c in P["configurations"]])
         for frag in fragments(P, random_views=300):
             st = pq.state_from_hash(P, frag)
             _, rs = pq.shown(P, st)
@@ -227,7 +195,7 @@ class ParityPoolsSynthetic(_Parity, unittest.TestCase):
                 _, b = pq.shown(P2, dict(st, kind=""))
                 self.assertEqual([(x["c"]["adapter"], x["score"]) for x in a], [(x["c"]["adapter"], x["score"]) for x in b],
                                  frag)
-        # heapless is not on the two Cortex-M0+ boards, and a chosen heapless row is dropped there
+        # heapless is not on the two Cortex-M0+ boards (its use file gives why), and a chosen heapless row is dropped
         for b in ("nucleo-g0b1re", "sam-d20-xpro"):
             st = pq.state_from_hash(P, f"#board={b}&row=adapter_heapless")
             self.assertEqual(st["row"], "")
@@ -256,15 +224,40 @@ class ParityPoolsSynthetic(_Parity, unittest.TestCase):
             pq.score_overlap = raw
         self.assertGreater(differ, 0)
 
+    def test_isr_column_filters_and_no_score(self):
+        P = self.P
+        self.assertTrue(pq.has_isr(P))
+        P0 = dict(P, rows=[{k: v for k, v in r.items() if k != "isr"} for r in P["rows"]])
+        for frag in fragments(P, random_views=300):
+            st = pq.state_from_hash(P, frag)
+            v = pq.page_view(P, st)
+            self.assertEqual(v["header"][-1:], pq.ISR_HEADERS, frag)
+            _, rs = pq.shown(P, st)
+            if st["isr"] == "passed":
+                self.assertTrue(all(x["r"]["isr"]["passed"] for x in rs), frag)
+                self.assertTrue(all(x["r"]["isr"]["class"] in ("within", "ours") for x in rs), frag)
+            elif st["isr"] == "documented":
+                self.assertTrue(all(pq.documents(x["c"]) for x in rs), frag)
+            else:   # without a filter the series changes nothing of the order or the scores
+                _, r0 = pq.shown(P0, st)
+                self.assertEqual([(x["c"]["adapter"], x.get("score")) for x in rs],
+                                 [(x["c"]["adapter"], x.get("score")) for x in r0], frag)
+        # a library is tested only in the use its documentation covers: no result outside it
+        self.assertEqual([r["adapter"] for r in P["rows"] if r.get("isr") and r["isr"]["class"] == "outside"], [])
+        na = {c["adapter"] for c in P["configurations"] if c["role"] == "library" and not c["use"]["interrupts"]}
+        self.assertTrue(na)
+        self.assertEqual([r["adapter"] for r in P["rows"] if r["adapter"] in na and r.get("isr")], [])
+
 
 @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed: the website's script cannot be run here")
-class ParityPoolsIsrSynthetic(_Parity, unittest.TestCase):
-    """SYNTHETIC data with SYNTHETIC records of the concurrency series: the second column, the baseline's control,
-    the filter, and that the series' results are in no score."""
+class ParityPoolsNotTested(_Parity, unittest.TestCase):
+    """The committed data less one library's results on one board: its use file still declares the board, so the row
+    is "not tested" there, on the page as in the port."""
     @classmethod
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
-        cls.data_path = synthetic(cls._tmp.name, isr=True)
+        P, _ = pq.load()
+        cls.data_path, cls.adapter, cls.board = not_tested(cls._tmp.name, P)
         super().setUpClass()
 
     @classmethod
@@ -272,28 +265,12 @@ class ParityPoolsIsrSynthetic(_Parity, unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_every_view_is_the_same(self):
-        self.assertTrue(pq.has_isr(self.P))
         stats = self.compare_all()
-        self.assertEqual(stats["shown"], {c["name"] for c in self.P["configurations"]} | {pq.BASE_NAME})
-
-    def test_isr_column_filter_and_no_score(self):
-        P = self.P
-        P0 = dict(P, rows=[{k: v for k, v in r.items() if k != "isr"} for r in P["rows"]])
-        for frag in fragments(P, random_views=300):
-            st = pq.state_from_hash(P, frag)
-            v = pq.page_view(P, st)
-            self.assertEqual(v["header"][-2:], pq.ISR_HEADERS, frag)
-            _, rs = pq.shown(P, st)
-            if st["isr"]:
-                self.assertTrue(all(x["r"]["isr"]["passed"] for x in rs), frag)
-                self.assertTrue(all(x["r"]["isr"]["class"] in ("within", "ours") for x in rs), frag)
-            else:   # without the filter the series changes nothing of the order or the scores
-                _, r0 = pq.shown(P0, st)
-                self.assertEqual([(x["c"]["adapter"], x.get("score")) for x in rs],
-                                 [(x["c"]["adapter"], x.get("score")) for x in r0], frag)
-        outside = [r["isr"]["text"] for r in P["rows"] if r.get("isr") and r["isr"]["class"] == "outside"]
-        self.assertTrue(outside)
-        self.assertFalse([t for t in outside if any(w in t for w in ("pass", "FAIL", "fail", "caught"))])
+        self.assertGreater(stats["nt"], 10)
+        st = pq.state_from_hash(self.P, "#board=" + self.board)
+        v = pq.page_view(self.P, st)
+        row = next(r for r in v["rows"] if "supported, not tested" in r[0])
+        self.assertIn(["not tested"], row)
 
 
 if __name__ == "__main__":

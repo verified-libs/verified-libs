@@ -9,6 +9,7 @@ result file's values mean is the kind's (its generator's normal function); nothi
 import glob
 import json
 import os
+import re
 import sys
 
 
@@ -24,8 +25,18 @@ def newer(a, b):
 def configs(root, kind_dir, normal, merge=None):
     """[(directory, use, {key: result})] of every configuration under libs/*/<kind_dir>/*/configs/, its result files
     read by normal(raw, root, path); merge(res, key, result) may join a result into one already kept (True: joined)"""
+    return _read(root, os.path.join(root, "libs", "*", kind_dir, "*", "configs", "*", "use.json"), normal, merge)
+
+
+def ours(root, kind_dir, normal, merge=None):
+    """the same of our own rows (references, controls; not a library), kinds/<kind_dir>/ours/configs/<id>/ on the
+    tools branch: each is labelled "ours, not a library" wherever it is shown"""
+    return _read(root, os.path.join(root, "kinds", kind_dir, "ours", "configs", "*", "use.json"), normal, merge)
+
+
+def _read(root, pattern, normal, merge):
     out = []
-    for u in sorted(glob.glob(os.path.join(root, "libs", "*", kind_dir, "*", "configs", "*", "use.json"))):
+    for u in sorted(glob.glob(pattern)):
         d = os.path.dirname(u)
         use = json.load(open(u, encoding="utf-8"))
         if use.get("schema") != "vl-use/1":
@@ -45,3 +56,24 @@ def configs(root, kind_dir, normal, merge=None):
                 res[k] = r
         out.append((os.path.relpath(d, root), use, res))
     return out
+
+
+_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
+
+
+def plain(md, base, root):
+    """A piece of markdown as one line of text, and its links: a link into the repository as its path there (which
+    must exist; base: the directory the markdown's relative links start from), any other as its address."""
+    links = []
+
+    def fix(m):
+        text, target = " ".join(m.group(1).replace("`", "").split()), m.group(2)
+        if re.match(r"^[a-z]+:", target):
+            links.append({"text": text, "url": target})
+        else:
+            path = os.path.normpath(os.path.join(base, target.split("#")[0]))
+            if not os.path.exists(os.path.join(root, path)):
+                sys.exit(f"link to {target}: {path} is not in the tree")
+            links.append({"text": text, "path": path})
+        return text
+    return " ".join(_LINK.sub(fix, md).split()), links

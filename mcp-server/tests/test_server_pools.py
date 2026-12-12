@@ -2,13 +2,13 @@
 """The pools tools of the MCP server (poolstools.py): list_pool_configurations
 and compare_pools.
 
-- On the committed data (no records until the first series is published) both
-  tools say the series is not published, and still check their arguments.
-- On SYNTHETIC data made in a temporary directory (site/pools_synthetic.py and
-  site/pools_data.py; made-up numbers, never written into the tree): the rows
-  are the page's (poolsquery.py, tested against site/compare-pools.js), our
-  row is labelled, the claims are given as not tested, the baseline is last,
-  and bad arguments are refused.
+- Before the first series is published (data without results) both tools say
+  so, and still check their arguments.
+- On the committed data: the rows are the page's (poolsquery.py, tested
+  against site/compare-pools.js), our row is labelled, what a library
+  documents is given as not tested and with its use file's readings, a
+  library that documents no use from interrupts is "not applicable" in the
+  concurrency series, the baseline is last, and bad arguments are refused.
 - The other tools: their definitions are those of the server without the pools
   tools, and the pools tools come last.
 
@@ -27,7 +27,6 @@ import server   # noqa: E402
 import poolsquery as pq   # noqa: E402
 import poolstools as pt   # noqa: E402
 import vlquery as q   # noqa: E402
-from test_parity_pools import synthetic   # noqa: E402
 
 
 class PoolsUnpublished(unittest.TestCase):
@@ -75,11 +74,11 @@ class PoolsUnpublished(unittest.TestCase):
         self.assertEqual(len(with_pools), len(without) + 2)
 
 
-class PoolsSynthetic(unittest.TestCase):
+class PoolsCommitted(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
-        cls.path = synthetic(cls._tmp.name)
+        cls.path = pq.default_data_path()
         cls.D, cls.prov = q.load()
 
     @classmethod
@@ -133,6 +132,15 @@ class PoolsSynthetic(unittest.TestCase):
         mp = next(c for c in lst["configurations"] if c["library"] == "bertmelis/MemoryPool")
         self.assertIn("unreleased", mp["version"])
         self.assertEqual(len(lst["boards"]), 6)
+        for c in lst["configurations"]:   # the use file's readings: each with where the library says so
+            d = c["declared_use"]
+            self.assertTrue(d["boards"], c["name"])
+            for k in ("documented", "interrupts", "concurrent"):
+                if k in d:
+                    self.assertTrue(d[k]["where"], (c["name"], k))
+        hl = next(c for c in lst["configurations"] if c["library"] == "heapless")
+        self.assertEqual({b["id"] for b in hl["declared_use"]["boards"] if "not_applicable" in b},
+                         {"nucleo-g0b1re", "sam-d20-xpro"})
 
     def test_bad_arguments(self):
         for bad in ({"board": "nosuch"}, {"scenario": "init"}, {"cache": True}, {"kind": "hardware_unit"},
@@ -152,14 +160,13 @@ class PoolsSynthetic(unittest.TestCase):
         self.assertTrue(all("score" in r for r in every["rows"][:-1]))
 
 
-class PoolsIsrSynthetic(unittest.TestCase):
-    """With SYNTHETIC records of the concurrency series: the tools give what the page shows, the filter is the page's,
-    the classes' wording holds (no verdict word for a library outside its documentation), and the argument exists only
-    where the data has the series."""
+class PoolsIsr(unittest.TestCase):
+    """With the concurrency series: the tools give what the page shows, the filters are the page's, a library that
+    documents no use from interrupts is not applicable, and 'passed' is offered only where the data has the series."""
     @classmethod
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
-        cls.path = synthetic(cls._tmp.name, isr=True)
+        cls.path = pq.default_data_path()
         cls.D, cls.prov = q.load()
 
     @classmethod
@@ -175,10 +182,11 @@ class PoolsIsrSynthetic(unittest.TestCase):
 
     def test_observed_is_the_page(self):
         for args in ({}, {"use_from_interrupts": "passed"}, {"board": "pico2", "use_from_interrupts": "passed", "weights": {"alloc": 5}},
-                     {"board": "sam-d20-xpro", "kind": "library"}):
+                     {"board": "sam-d20-xpro", "kind": "library"}, {"use_from_interrupts": "documented"},
+                     {"board": "nucleo-h723zg", "use_from_interrupts": "documented", "weights": {"free": 5}}):
             out = self.tool("compare_pools", args)
             st = pq.state_from_hash(self.P, out["same_view_on_the_site"].split("#", 1)[1])
-            self.assertEqual(st["isr"], "passed" if args.get("use_from_interrupts") == "passed" else "", args)
+            self.assertEqual(st["isr"], args.get("use_from_interrupts", ""), args)
             view = pq.page_view(self.P, st)
             self.assertEqual([r["name"] for r in out["rows"]], [r[0][0] for r in view["rows"]], args)
             for r, cells in zip(out["rows"], view["rows"]):
@@ -186,22 +194,28 @@ class PoolsIsrSynthetic(unittest.TestCase):
                 # the page's cell: the result, its verdict's words in a badge (a piece of their own), then any
                 # variant of the same library
                 want = "".join(cells[-1])
+                if obs and obs.get("not_applicable"):
+                    self.assertTrue(want.startswith("not applicable" + obs["reason"]), (want, args))
+                    continue
                 got = "–" if obs is None else (("our control without a lock: " if r.get("reference_baseline_not_a_library") else "")
                                                 + obs["as_on_the_page"])
                 self.assertTrue(want.startswith(got), (got, want, args))
-                if obs and obs["class"] == "outside":
-                    self.assertFalse(any(w in obs["as_on_the_page"] for w in ("pass", "FAIL", "fail", "caught")))
+                self.assertNotEqual(obs and obs["class"], "outside")
             self.assertIn("concurrency series", out["notes"][0])
-            if st["isr"]:
+            if st["isr"] == "passed":
                 self.assertTrue(all(r["use_from_interrupts_observed"]["class"] in ("within", "ours")
                                     for r in out["rows"] if not r.get("reference_baseline_not_a_library")))
+            if st["isr"] == "documented":
+                self.assertTrue(all(r["declared_use"].get("interrupts") for r in out["rows"]
+                                    if not r.get("reference_baseline_not_a_library")))
 
-    def test_argument_only_with_the_series(self):
+    def test_passed_only_with_the_series(self):
         names = {t["name"]: t for t in server.tool_list(self.D)}
-        self.assertIn("use_from_interrupts", names["compare_pools"]["inputSchema"]["properties"])
+        self.assertEqual(names["compare_pools"]["inputSchema"]["properties"]["use_from_interrupts"]["enum"],
+                         ["any", "documented", "passed"])
         with self.assertRaises(server.ToolError):
             self.tool("compare_pools", {"use_from_interrupts": "yes"})
-        # data without the series (as before its records): no argument
+        # data without the series (as before its results): no 'passed'
         bare = json.load(open(pq.default_data_path()))
         bare.pop("isr_source", None)
         no_isr = os.path.join(self._tmp.name, "pools-no-isr.json")
@@ -210,7 +224,8 @@ class PoolsIsrSynthetic(unittest.TestCase):
         pt.pools_data(no_isr)
         try:
             names = {t["name"]: t for t in server.tool_list(self.D)}
-            self.assertNotIn("use_from_interrupts", names["compare_pools"]["inputSchema"]["properties"])
+            self.assertEqual(names["compare_pools"]["inputSchema"]["properties"]["use_from_interrupts"]["enum"],
+                             ["any", "documented"])
         finally:
             pt.pools_data(self.path)
 

@@ -63,9 +63,10 @@ each board's fold-out "Use from interrupts" on the
   three classes:
   - *within its documentation:* passed, or a finding;
   - *outside its documentation:* the library documents no use from
-    interrupts, or only with a lock it is not built with. It is run all
-    the same and only what was observed is reported; it is never called
-    failing;
+    interrupts, or only with a lock it is not built with. It was run all
+    the same and is never called failing. Its results are not shown: a
+    library is tested only in the use its documentation covers, and its
+    cell says "not applicable" ([change log](#log-2026-12-12-not-applicable));
   - *ours:* our reference with interrupts off.
 - **C_Allocator twice.** Its one-context numbers are of the build with no
   lock (`ALLOC_LOCK_NONE`, the library's default on a bare-metal
@@ -299,6 +300,16 @@ What the tables show, row by row, is on the
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12, Each library only in the use its documentation covers.**
+    - The concurrency series' results of the five libraries that document
+      no use from interrupts (ETL, RIOT memarray, Contiki-NG memb,
+      C_Allocator without its lock, MemoryPool) are no longer shown. Their
+      cells say "not applicable", and what each library documents is under
+      its name. Their records stay in the tree.
+    - Each configuration's documented use and its results are now read
+      from its own files on its library's branch, by the same rule as the
+      ring buffers'.
+    - No number changes.
 - <span id="log-2026-11-28-cal-lock"></span>**2026-11-28, C_Allocator with its interrupt-masking lock.**
     - A second C_Allocator row in the concurrency series, built with its
       documented `ALLOC_LOCK_CMSIS_RTOS2` option (PRIMASK masking, no kernel

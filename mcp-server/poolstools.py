@@ -31,7 +31,11 @@ ISR_CONTEXT = ("Use from interrupts was tested in a series of its own, the concu
                "in a way it does not document: only what was observed, never call it failing), and 'control' (our "
                "control, which must be caught); its as_on_the_page is the page's short form (the verdict and the few words it "
                "needs), full_text the results page's. It is part of no score; use_from_interrupts 'passed' keeps the rows that "
-               "passed within their documentation (and ours). documented_use_from_interrupts is each library's own words. "
+               "passed within their documentation (and ours). A library is tested only in the use its documentation covers: "
+               "where it documents no use from interrupts, use_from_interrupts_observed is {'not_applicable': true} with "
+               "the reason. documented_use_from_interrupts is each library's own words; declared_use is each reading of its "
+               "use file with the library's own sentence (quote) and where it says so; use_from_interrupts 'documented' "
+               "keeps the libraries that document use from interrupts. "
                "use_from_interrupts_other_builds, where a row has it, is another build of the same library that the series "
                "ran as a configuration of its own (C_Allocator with its lock option ALLOC_LOCK_CMSIS_RTOS2): not the build "
                "the row's cycles come from, and not part of the filter. The cycles are of one context.")
@@ -42,7 +46,8 @@ NOTES = [
     "shows the numbers: whole cycles).",
     "cycles: the mean of the scenario's calls (the first included) in CPU cycles, less the counter-read overhead; init "
     "is one call. One pool shape: 32 blocks of 32 bytes.",
-    "The rows are in the order of the configuration list (or sorted by name, flash or RAM bytes): this is not a ranking.",
+    "The rows are the libraries by name, then our row (or sorted by name, flash or RAM bytes): this is not a ranking. "
+    "A configuration its use file declares on the board without results there is a row with not_tested.",
     "flash_bytes: the library's and the adapter's code and constant data at -O2, measured in the board's images; "
     "ram_bytes: what the pool needs beyond the 32 blocks of 32 bytes and their canaries.",
     "A row with ours_not_a_library is our reference free list with interrupts off around each call: the price of the "
@@ -71,9 +76,10 @@ def pools_data(path=None):
 def tool_defs():
     P = pools_data()[0]
     isr_arg = {"use_from_interrupts": {
-        "type": "string", "enum": ["any", "passed"], "default": "any",
-        "description": "'passed': only the rows that passed the concurrency series within their documentation (and our "
-                       "row). A filter, never a score."}} if pq.has_isr(P) else {}
+        "type": "string", "enum": ["any", "documented"] + (["passed"] if pq.has_isr(P) else []), "default": "any",
+        "description": "'documented': only the libraries whose documentation states use from interrupts. "
+                       + ("'passed': only the rows that passed the concurrency series within their documentation (and our "
+                          "row). " if pq.has_isr(P) else "") + "A filter, never a score."}}
     boards = [b["id"] for b in P["boards"]]
     board = {"type": "string", "description": "The board whose numbers are shown; pick the one closest to the user's core. "
              + ("; ".join(f"{b['id']} = {b['name']}, {b['core']}" for b in P["boards"]) + f". Default: {boards[0]}."
@@ -150,6 +156,22 @@ def _documented(c):
     return {"text": d["text"], "source": d["source"], "tested": False} if d else None
 
 
+def _declared(c):
+    """each reading of the configuration's use file: the library's own sentence (quote) and where it says so; the boards
+    it declares (a board with a why: not applicable there, and why)"""
+    u = c["use"]
+    out = {k: u[k] for k in ("documented", "interrupts", "concurrent") if u.get(k)}
+    if u.get("masks"):
+        out["takes_interrupts_off"] = dict(u["masks"], **({"boards": u["masks_boards"]} if u.get("masks_boards") else {}))
+    out["boards"] = [dict({"id": b["id"]}, **({"not_applicable": b["why"]} if b.get("why") else {})) for b in u["boards"]]
+    return out
+
+
+def _not_applicable(c):
+    return {"not_applicable": True, "reason": pq.NA_TEXT,
+            "its_documentation": c["use"]["documented"]}
+
+
 def tool_list_pools(args, check_args):
     check_args(args, [])
     P, prov = pools_data()
@@ -162,11 +184,12 @@ def tool_list_pools(args, check_args):
     out.update({
         "count": len(libs),
         "what": "Configurations of fixed-block memory pool libraries: one pool of 32 blocks of 32 bytes each, behind "
-                "alloc and free. In the order of the configuration list; this is not a ranking.",
+                "alloc and free. The libraries by name; this is not a ranking.",
         "one_context": ISR_CONTEXT if pq.has_isr(P) else ONE_CONTEXT,
         "configurations": [{"name": c["name"], "library": c["library"], "language": c["lang"], "version": c["pin"],
                             "licence": c["licence"], "lock_as_built": c["lock"],
-                            "documented_use_from_interrupts": _documented(c)} for c in libs],
+                            "documented_use_from_interrupts": _documented(c), "declared_use": _declared(c),
+                            "notes": [{"text": n["text"], "where": n["where"]} for n in c.get("notes") or []]} for c in libs],
         "ours": {"what": "Our reference free list with interrupts off around each call; not a library. Measured as the "
                          "configurations are, and shown in the same table, labelled, and scored like any row.",
                  "rows": [{"name": c["name"], "lock_as_built": c["lock"]} for c in ours]},
@@ -179,8 +202,7 @@ def tool_list_pools(args, check_args):
 
 
 def _arg_names(P):
-    return ["board", "scenario", "cache", "language", "kind", "weights", "sort", "reverse"] + (
-        ["use_from_interrupts"] if pq.has_isr(P) else [])
+    return ["board", "scenario", "cache", "language", "kind", "weights", "sort", "reverse", "use_from_interrupts"]
 
 
 def state_from_args(P, args, check_args, choice, flag):
@@ -203,8 +225,8 @@ def state_from_args(P, args, check_args, choice, flag):
         if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 10:
             raise ToolError(f"Weight '{k}' must be a whole number from 0 to 10. Got {v!r}.")
         st["w"][WEIGHTS[k]] = v
-    if pq.has_isr(P):
-        st["isr"] = "" if choice(args, "use_from_interrupts", ["any", "passed"], "any") == "any" else "passed"
+    u = choice(args, "use_from_interrupts", ["any", "documented"] + (["passed"] if pq.has_isr(P) else []), "any")
+    st["isr"] = "" if u == "any" else u
     st["sort"] = SORTS[choice(args, "sort", list(SORTS), "list")]
     st["dir"] = -1 if flag(args, "reverse") else 1
     return st
@@ -230,8 +252,8 @@ def tool_compare_pools(args, check_args, choice, flag):
     def numbers(r):
         return {op: _rng(pq.cyc(st, r, op)) for op in ("init", "alloc", "free")}
 
-    def shown_text(r, x=None):
-        out = {op: pq.range_text(pq.cyc(st, r, op), q.num) for op in ("init", "alloc", "free")}
+    def shown_text(r, x=None, nt=False):
+        out = {op: "not tested" if nt else pq.range_text(pq.cyc(st, r, op), q.num) for op in ("init", "alloc", "free")}
         if x is not None:
             out["score"] = pq.score_text(x["score"])
         return out
@@ -245,20 +267,24 @@ def tool_compare_pools(args, check_args, choice, flag):
                   "lock_as_built": c["lock"], "flash_bytes": r["flash_bytes"], "ram_bytes": r["ram_bytes"]})
         if wd:
             o["score"] = {"min": round(x["score"][0], 2), "max": round(x["score"][1], 2)}
-        o.update({"cycles": numbers(r), "as_on_the_page": shown_text(r, x if wd else None),
+        if x.get("nt"):
+            o["not_tested"] = "declared on this board by its use file; no results here"
+        o.update({"cycles": numbers(r), "as_on_the_page": shown_text(r, x if wd else None, x.get("nt", False)),
                   "overlaps": {op: ov[op] for op in ("init", "alloc", "free")}})
         if wd:
             o["overlaps"]["score"] = ov["score"]
         if by_score and j > 0:
             o["score_not_told_apart_from_the_row_above"] = pq.score_overlap(rs[j - 1]["score"], x["score"])
         o["documented_use_from_interrupts"] = _documented(c)
+        o["declared_use"] = _declared(c)
         if pq.has_isr(P):
-            o["use_from_interrupts_observed"] = _observed(r.get("isr"))
+            o["use_from_interrupts_observed"] = (_not_applicable(c) if c["role"] == "library" and not c["use"]["interrupts"]
+                                                 else _observed(r.get("isr")))
             if r.get("isr_variants"):   # another build of the same library, a configuration of its own in that series
                 o["use_from_interrupts_other_builds"] = [
                     {"name": v["name"], "not_the_build_timed_here": True, "documented_use_from_interrupts": _documented(v),
                      "observed": _observed(v)} for v in r["isr_variants"]]
-        o["record"] = pq.REPO + r["record"]
+        o["record"] = pq.REPO + r["record"] if r.get("record") else None
         rows.append(o)
     if base:
         brows = [{"c": {"name": pq.BASE_NAME}, "r": base}] + rs

@@ -29,10 +29,12 @@ All numbers and how they were measured: <a href="results-pools.html">Memory pool
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
 <p><strong>Measured in one context.</strong> The cycles are timed with no interrupt calling the pool.
 Whether a pool stays correct when an interrupt calls it is tested by a series of its own, the
-concurrency series (<a href="method-pools.html#use-from-interrupts">method</a>). The column of what each
-library documents about use from interrupts gives its own words, with their source; no score uses it.</p>
+concurrency series (<a href="method-pools.html#use-from-interrupts">method</a>). What each library documents
+about use from interrupts is under its name's "more", in its own words with their source; no score uses it. A
+library is tested only in the use its documentation covers: where it documents no use from interrupts, the
+series' column says "not applicable".</p>
 <p>Pick a board, a scenario and the cache, and set weights for what you care about. There is no
-ranking of ours: without weights the rows are in the order of the configuration list, and any order
+ranking of ours: without weights the rows are the libraries by name, then our row, and any order
 is the result of your weights, which are stored in the address so the view can be linked. Every
 number is the range over eight placements of the code (min–max), first pass, and so is the score.
 Choose a configuration's name to mark the rows whose range overlaps its range. One pool shape: 32
@@ -74,8 +76,10 @@ a release itself (<a href="method-pools.html">why</a>).</li>
 <li><strong>Flash bytes</strong>: the library's and the adapter's code and constant data at <code>-O2</code>, in the
 board's images. <strong>RAM bytes</strong>: what the pool needs beyond the 32 blocks of 32 bytes and their
 canaries.</li>
-<li><strong>Documented use from interrupts</strong>: the library's own words, with their source; what the concurrency
-series observed is beside it. No score uses either.</li>
+<li><strong>"more"</strong> under a name: the licence, what the library documents about use from interrupts and
+threads in its own words with their source, and the notes. No score uses it.</li>
+<li><strong>Use from interrupts: observed</strong>: what the concurrency series observed; "not applicable" where the
+library documents no use from interrupts. No score uses it.</li>
 <li>"reference free list, interrupts off (ours)": our free list with interrupts off around each call, the price of
 the simplest lock on the core, not a library. The last row, apart, is the reference free list without a lock: the
 baseline.</li>
@@ -90,7 +94,7 @@ rows shown divided by the row's own, then the mean weighted by your weights, tim
 together. A value a row does not have (no free in the scenario <code>empty</code>) counts 0.</li>
 <li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
 shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
-<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+<li>The rows are ordered by the highest end of the score, ties in name order. A score whose range overlaps the one
 above is marked "overlaps above". Sorting by name, flash or RAM bytes overrides the score order.</li>
 <li>Our row with interrupts off is scored like any row; "library" under "Kind of row" gives the scores among the
 libraries only. The reference free list has no score, is never the value a score is taken against, and stays

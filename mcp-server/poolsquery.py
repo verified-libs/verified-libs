@@ -2,11 +2,11 @@
 """The pools comparison of verified-libs.org/compare-pools.html, in Python: a
 port of the page's own script (site/compare-pools.js), tested against it
 (tests/test_parity_pools.py), over the same data (site/data/pools.json,
-written by site/pools_data.py from records/pools). The MCP server's pools
-tools use it.
+written by site/pools_data.py from each configuration's own files). The MCP
+server's pools tools use it.
 
-No ranking of ours: without weights the rows are in the order of the
-configuration list (or sorted by name or an exact column, flash or RAM
+No ranking of ours: without weights the rows are the libraries by name, then
+our row (or sorted by name or an exact column, flash or RAM
 bytes); with the reader's weights they are ordered by a score that is a
 range. The cycles are ranges over eight placements of the code; two rows
 differ only where their ranges do not overlap (compared as the page shows
@@ -14,9 +14,12 @@ the numbers). Our reference free list with interrupts off (role "ours": not
 a library) is a row of the same table, labelled in its name cell every
 time; with weights it is scored like any row, and the filter on the kind of
 row leaves it out. What each library documents about use from interrupts is
-shown as documented and used in no score; what the concurrency series
-observed, where it has records, is beside it with a filter of its own. The
-reference free list, the baseline, stays apart, last.
+in a row's "more", with its source, and used in no score; a filter keeps the
+libraries that document it. What the concurrency series observed is a column
+with a filter of its own; a library that documents no use from interrupts is
+not tested in it ("not applicable"). A configuration its use file declares on
+a board without results there is a row "not tested". The reference free list,
+the baseline, stays apart, last.
 
 Python 3.9 or newer, standard library only.
 """
@@ -44,9 +47,10 @@ BASE_TEXT = "Reference free list (baseline), not a library"
 BASE_NAME = "reference free list (ours)"
 NOT_PUBLISHED = ("The first board series of this kind is not published yet: there are no records, so there is nothing "
                  "to compare.")
-CLAIM_HEADER = "Documented use from interrupts (not tested)"
-ISR_HEADERS = ["Use from interrupts: documented", "Use from interrupts: observed (concurrency series)"]
+ISR_HEADERS = ["Use from interrupts: observed (concurrency series)"]
 ISR_FILTER = "use from interrupts: tested within its documentation, and passed"
+DOC_FILTER = "documented by the library"
+NA_TEXT = "no use from interrupts documented"
 
 
 def default_data_path():
@@ -59,8 +63,8 @@ def load(path=None):
     with open(path, "rb") as fh:
         raw = fh.read()
     data = json.loads(raw.decode("utf-8"))
-    if data.get("schema") != "pools-data/1":
-        raise ValueError(f"{path}: not the pools data of site/pools_data.py (schema pools-data/1)")
+    if data.get("schema") != "pools-data/2":
+        raise ValueError(f"{path}: not the pools data of site/pools_data.py (schema pools-data/2)")
     prov = {"file": os.path.basename(path), "sha256": hashlib.sha256(raw).hexdigest()}
     # The tree's provenance: a release tree (the branch model) names its tools version and site commit in RELEASE;
     # a tree exported before it named its commit in EXPORTED_FROM (lab/tools/public-export.py), still read for one
@@ -116,10 +120,43 @@ def default_state(P):
 VARIANT_TEXT = "a build of its own, not the one timed here: "
 
 
-def isr_cell(r):
-    """The concurrency series' cell of a row, as compare-pools.js writes it: the row's result, then each variant's."""
-    return (q.verdict_pieces("", short_of(r.get("isr")))
-            + [p for v in r.get("isr_variants") or [] for p in q.verdict_pieces(v["name"] + ", " + VARIANT_TEXT, short_of(v))])
+def isr_cell(c, r):
+    """The concurrency series' cell of a row, as compare-pools.js writes it: the row's result ("not applicable" for a
+    library that documents no use from interrupts, "not tested" for one that does without a result), then each
+    variant's."""
+    if c.get("role") == "library" and not c["use"]["interrupts"]:
+        own = ["not applicable", NA_TEXT]
+    elif c.get("role") == "library" and not r.get("isr"):
+        own = ["not tested"]
+    else:
+        own = q.verdict_pieces("", short_of(r.get("isr")))
+    return own + [p for v in r.get("isr_variants") or [] for p in q.verdict_pieces(v["name"] + ", " + VARIANT_TEXT, short_of(v))]
+
+
+def declares(c, board):
+    """whether a configuration's use file declares the board (a board with a "why" is one it does not apply to)"""
+    return any(b["id"] == board and not b.get("why") for b in c["use"].get("boards") or [])
+
+
+def documents(c):
+    return c.get("role") == "library" and bool(c["use"]["interrupts"])
+
+
+def more_lines(c):
+    """a row's "more", as compare-pools.js moreLines: its licence, what its documentation says about use from
+    interrupts and threads (the library's own sentence once, with where it says so), its notes"""
+    out, u, seen = [], c["use"], set()
+    if c.get("licence"):
+        out.append("licence " + c["licence"])
+    if u.get("documented"):
+        out.append(q.said([("documented", u["documented"]["where"], u["documented"]["quote"])], seen))
+    if c.get("role") == "library":
+        out.append(q.said([("use from interrupts", u["interrupts"]["where"], u["interrupts"]["quote"])], seen)
+                   if u.get("interrupts") else NA_TEXT)
+    if u.get("concurrent"):
+        out.append(q.said([("concurrent use", u["concurrent"]["where"], u["concurrent"]["quote"])], seen))
+    out += [n["text"] + " (" + n["where"] + ")" for n in c.get("notes") or []]
+    return out
 
 
 def short_of(v):
@@ -176,7 +213,7 @@ def state_from_hash(P, fragment):
             st["lang"] = v
         elif k == "kind" and v in KINDS:
             st["kind"] = v
-        elif k == "isr" and has_isr(P) and v == "passed":
+        elif k == "isr" and ((has_isr(P) and v == "passed") or v == "documented"):
             st["isr"] = v
         elif k == "sort":
             s = v[1:] if v.startswith("-") else v
@@ -233,7 +270,7 @@ def board_of(P, st):
 
 
 def cyc(st, r, op):
-    return r["cycles"][st["cache"]]["init" if op == "init" else st["scen"] + "/" + op]
+    return r["cycles"][st["cache"]]["init" if op == "init" else st["scen"] + "/" + op] if r.get("cycles") else None
 
 
 def weighted(st):
@@ -270,16 +307,21 @@ def score(st, xs):
 
 
 def shown(P, st):
-    """(all, rows): the configurations measured on the chosen board, and those the filters keep, in list order or
-    sorted. Each item: {"c": configuration, "r": row, "i": list index}."""
-    every = []
+    """(all, rows): the configurations measured on the chosen board (after them those declared there without results,
+    "not tested"), and those the filters keep, in list order or sorted. Each item: {"c": configuration, "r": row,
+    "i": list index}, and "nt" for a row not tested."""
+    every, n = [], len(P["configurations"])
     for i, c in enumerate(P["configurations"]):
         r = row_of(P, st["board"], c["adapter"])
         if r:
             every.append({"c": c, "r": r, "i": i})
+        elif declares(c, st["board"]):
+            every.append({"c": c, "r": {"board": st["board"], "adapter": c["adapter"], "flash_bytes": None, "ram_bytes": None,
+                                        "cycles": None, "isr": None}, "i": n + i, "nt": True})
     out = [x for x in every if not (st["lang"] and x["c"]["lang"] != st["lang"])
            and not (st["kind"] and x["c"].get("role") != st["kind"])
-           and not (st.get("isr") and not ((x["r"].get("isr") or {}).get("passed")))]
+           and not (st.get("isr") == "passed" and not ((x["r"].get("isr") or {}).get("passed")))
+           and not (st.get("isr") == "documented" and not documents(x["c"]))]
     if weighted(st):
         score(st, out)
     if not st["sort"] and weighted(st):
@@ -334,22 +376,11 @@ def header(st, isr=False):
     return ([h("name", "Configuration")] + (["Score (your weights)"] if weighted(st) else [])
             + ["Library", "Version", "Lang.", "Lock as built", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
                "Cycles, init", "Cycles, alloc (" + st["scen"] + ")", "Cycles, free (" + st["scen"] + ")"]
-            + (ISR_HEADERS if isr else [CLAIM_HEADER]))
+            + (ISR_HEADERS if isr else []))
 
 
 def _nb(v):
     return "–" if v is None else q.num(v)
-
-
-def claim_cell(c):
-    d = c.get("documented_interrupts")
-    if not d or not d.get("source"):
-        return [d["text"] if d else "–"]
-    m = re.search(r"https?://\S+", d["source"])   # a source on the web: a short link, as compare-pools.js claimCell
-    if not m:
-        return [d["text"], "source: " + d["source"]]
-    rest = (d["source"][:m.start()] + d["source"][m.end():]).strip()
-    return [d["text"], "source"] + ([" " + rest] if rest else [])
 
 
 def scenario_text(P, st):
@@ -369,10 +400,10 @@ def page_view(P, st):
     cs = ch["score"] if ch and wd else None
     by_score = wd and not st["sort"]
 
-    def numbers(r, is_chosen):
+    def numbers(r, is_chosen, nt=False):
         out = []
         for op in ("init", "alloc", "free"):
-            cell = [range_text(cyc(st, r, op), q.num)]
+            cell = ["not tested" if nt else range_text(cyc(st, r, op), q.num)]
             if ch and not is_chosen and overlap(shown_cycles(cyc(st, ch["r"], op)), shown_cycles(cyc(st, r, op))):
                 cell.append("overlaps")
             out.append(cell)
@@ -381,8 +412,11 @@ def page_view(P, st):
     rows, seps = [], []
     for j, x in enumerate(rs):
         c, r = x["c"], x["r"]
-        first = ([c["name"], "record"] + ([q.tools_text(c["tools"])] if c.get("tools") else [])
-                 + ([OURS_LABEL] if is_ours(c) else []) + (["chosen"] if x is ch else []))
+        more = more_lines(c)
+        first = ([c["name"], "record" if r.get("record") else "supported, not tested"]
+                 + ([q.tools_text(c["tools"])] if c.get("tools") else [])
+                 + ([OURS_LABEL] if is_ours(c) else []) + (["chosen"] if x is ch else []) + (["more"] + more if more else []))
+        nt = x.get("nt", False)
         sc = []
         if wd:
             sc = [score_text(x["score"])]
@@ -392,24 +426,27 @@ def page_view(P, st):
                 sc.append("overlaps")
         rows.append([first] + ([sc] if wd else [])
                     + [["–" if c["library"] is None else c["library"]], ["–" if c["pin"] is None else c["pin"]], [c["lang"]],
-                       ["–" if c["lock"] is None else c["lock"]], [_nb(r["flash_bytes"])], [_nb(r["ram_bytes"])]]
-                    + numbers(r, x is ch) + [claim_cell(c)] + ([isr_cell(r)] if isr else []))
+                       ["–" if c["lock"] is None else c["lock"]], ["not tested" if nt else _nb(r["flash_bytes"])],
+                       ["not tested" if nt else _nb(r["ram_bytes"])]]
+                    + numbers(r, x is ch, nt) + ([isr_cell(c, r)] if isr else []))
     if base:
         seps.append([len(rows), BASE_TEXT])
         rows.append([[s] for s in (BASE_NAME,) + (("–",) if wd else ()) + ("–", "–", "C", "none", "–", "–")]
-                    + numbers(base, False) + [claim_cell({"documented_interrupts": P.get("baseline_documented")})]
+                    + numbers(base, False)
                     + ([q.verdict_pieces("our control without a lock: ", short_of(bi)) if bi else ["–"]] if isr else []))
     count = (f"{len(rs)} of {len(every)} rows shown, "
              + ("sorted by " + SORT_TEXT[st["sort"]] + (", descending" if st["dir"] < 0 else "") if st["sort"]
                 else "ordered by the score of your weights, its highest end first; a score marked “overlaps above” "
                      "is not told apart from the row above by this series" if wd
-                else "in the order of the configuration list; this is not a ranking")
+                else "the libraries by name, then our row; this is not a ranking")
              + (". The chosen configuration is not shown: nothing is marked" if st["row"] and not ch else "") + ".")
     bd = board_of(P, st)
     note = " ".join(t for t in ("SYNTHETIC: " + P["SYNTHETIC"] + "." if P.get("SYNTHETIC") else "",
                                 "SYNTHETIC: " + P["SYNTHETIC_ISR"] + "." if P.get("SYNTHETIC_ISR") else "",
                                 ("Shown: the rows that passed the concurrency series within their documentation ("
-                                 + ISR_FILTER + "); not a score.") if st.get("isr") else "",
+                                 + ISR_FILTER + "); not a score.") if st.get("isr") == "passed" else "",
+                                "Shown: the libraries whose documentation states use from interrupts; not a score."
+                                if st.get("isr") == "documented" else "",
                                 st["scen"] + ": " + scenario_text(P, st) + ".",
                                 "No block is freed in this scenario." if st["scen"] == "empty" else "",
                                 bd["note_cache_off"] if st["cache"] == "off" and bd.get("note_cache_off") else "") if t)
