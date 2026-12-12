@@ -91,7 +91,7 @@ rows shown divided by the row's own, then the mean weighted by your weights, tim
 <strong>decode</strong>: their cycles for the message and cache chosen.</li>
 <li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
 shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
-<li>The rows are ordered by the highest end of the score, ties in list order. A score whose range overlaps the one
+<li>The rows are ordered by the highest end of the score, ties in name order. A score whose range overlaps the one
 above is marked "overlaps above": this series does not tell the two apart.</li>
 <li>Our reference has no score, is never the value a score is taken against, and stays last.</li>
 <li>Not in the score: the checks, the licence, the language, which messages and features a library claims, the
@@ -8445,6 +8445,205 @@ API.</li>
  ],
  "configs": [
   {
+   "adapter": "pb_micropb_cpp",
+   "commit": "865a035673c0",
+   "host": {
+    "cases": 130,
+    "commit": "43ea4f0",
+    "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "differs": [
+     {
+      "case": "invalid UTF-8 in a proto3 string",
+      "documentation": "nothing stated",
+      "msg": "config",
+      "point": "U1",
+      "result": "accepted",
+      "set": "malformed",
+      "verdict": {
+       "badge": [
+        0,
+        8
+       ],
+       "class": "outside",
+       "text": "observed",
+       "tone": "note"
+      }
+     },
+     {
+      "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
+      "documentation": "nothing stated",
+      "msg": "config",
+      "point": "U1",
+      "result": "accepted",
+      "set": "malformed",
+      "verdict": {
+       "badge": [
+        0,
+        8
+       ],
+       "class": "outside",
+       "text": "observed",
+       "tone": "note"
+      }
+     }
+    ],
+    "fuzz": {
+     "commit": "15131ae",
+     "targets": [
+      {
+       "corpus_files": 222,
+       "coverage": 82,
+       "execs": 211166770,
+       "exit": 0,
+       "findings": "none",
+       "msg": "reading",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 165,
+       "coverage": 136,
+       "execs": 207996580,
+       "exit": 0,
+       "findings": "none",
+       "msg": "config",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 131,
+       "coverage": 112,
+       "execs": 283063013,
+       "exit": 0,
+       "findings": "none",
+       "msg": "nested",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 163,
+       "coverage": 113,
+       "execs": 174349825,
+       "exit": 0,
+       "findings": "none",
+       "msg": "choice",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 134,
+       "coverage": 117,
+       "execs": 250754713,
+       "exit": 0,
+       "findings": "none",
+       "msg": "table",
+       "seconds": 1201
+      }
+     ],
+     "text": "5 messages, 6005 s in all (1,127,330,901 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings"
+    },
+    "read": {
+     "badge": [
+      0,
+      6
+     ],
+     "class": "within",
+     "text": "passed: refused",
+     "tone": "ok"
+    },
+    "record": "records/protobuf/host/pb_micropb_cpp.json",
+    "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer: clean",
+    "sets": {
+     "accept": {
+      "accepted": null,
+      "as_reference": 20,
+      "cases": 20,
+      "cell": {
+       "badge": [
+        0,
+        6
+       ],
+       "class": "within",
+       "text": "passed: 20 cases",
+       "tone": "ok"
+      },
+      "not_claimed": 0,
+      "refused": null
+     },
+     "capacity": {
+      "accepted": 0,
+      "as_reference": 6,
+      "cases": 6,
+      "cell": {
+       "badge": [
+        0,
+        6
+       ],
+       "class": "within",
+       "text": "passed: 6 cases",
+       "tone": "ok"
+      },
+      "not_claimed": 0,
+      "refused": 6
+     },
+     "malformed": {
+      "accepted": 2,
+      "as_reference": 68,
+      "cases": 70,
+      "cell": {
+       "badge": [
+        0,
+        8
+       ],
+       "class": "outside",
+       "text": "observed: 2 cases; passed: 68 cases",
+       "tone": "note"
+      },
+      "not_claimed": 0,
+      "refused": 68
+     },
+     "valid": {
+      "accepted": null,
+      "as_reference": 29,
+      "cases": 34,
+      "cell": {
+       "badge": [
+        0,
+        6
+       ],
+       "class": "within",
+       "text": "passed: 29 cases; not claimed: 5 cases",
+       "tone": "ok"
+      },
+      "not_claimed": 5,
+      "refused": null
+     }
+    },
+    "summary": {
+     "badge": [
+      0,
+      8
+     ],
+     "class": "outside",
+     "text": "observed: 2 cases; passed: 123 cases; not claimed: 5 cases",
+     "tone": "note"
+    },
+    "wire": "the same bytes as the reference's in 29 of 29 encodings (not judged: its documentation does not promise the same bytes)"
+   },
+   "id": "micropb-cpp",
+   "lang": "C++",
+   "licence": "BSD-3-Clause",
+   "licence_note": "",
+   "method_notes": [
+    {
+     "md": "MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.",
+     "text": "MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.",
+     "where": "DETAILS.md:57 at 865a035"
+    }
+   ],
+   "name": "MicroPB 0.5.2 (C++23)",
+   "note": "",
+   "notes": [],
+   "tools": "tools-v1.1",
+   "url": "https://github.com/P-i-N/micropb"
+  },
+  {
    "adapter": "pb_nanopb",
    "commit": "93550bb52a62",
    "host": {
@@ -8661,11 +8860,20 @@ API.</li>
     },
     "wire": "the same bytes as the reference's in 31 of 34 encodings (not judged: its documentation does not promise the same bytes)"
    },
+   "id": "nanopb",
    "lang": "C",
    "licence": "Zlib",
    "licence_note": "",
+   "method_notes": [
+    {
+     "md": "nanopb checks UTF-8 in strings only with `PB_VALIDATE_UTF8`, which our build does not set (its `docs/reference.md`); its decode does no such check here.",
+     "text": "nanopb checks UTF-8 in strings only with PB_VALIDATE_UTF8, which our build does not set (its docs/reference.md); its decode does no such check here.",
+     "where": "docs/reference.md:23, :1101 at 93550bb (PB_VALIDATE_UTF8)"
+    }
+   ],
    "name": "nanopb 0.4.9.3 (C)",
    "note": "",
+   "notes": [],
    "tools": "tools-v1.1",
    "url": "https://github.com/nanopb/nanopb"
   },
@@ -8949,203 +9157,22 @@ API.</li>
     },
     "wire": "the same bytes as the reference's in 28 of 29 encodings (not judged: its documentation does not promise the same bytes)"
    },
+   "id": "pbview",
    "lang": "Rust",
    "licence": "Apache-2.0 OR MIT",
    "licence_note": "",
+   "method_notes": [
+    {
+     "md": "pbview takes the last of a singular message field that occurs more than once instead of merging the two (its README, a documented deviation): its own rule, never a failure here.",
+     "text": "pbview takes the last of a singular message field that occurs more than once instead of merging the two (its README, a documented deviation): its own rule, never a failure here.",
+     "where": "README.md:57-58 at b03fbf6"
+    }
+   ],
    "name": "pbview b03fbf6 (Rust)",
    "note": "",
+   "notes": [],
    "tools": "tools-v1.1",
    "url": "https://github.com/fughilli/pbview"
-  },
-  {
-   "adapter": "pb_micropb_cpp",
-   "commit": "865a035673c0",
-   "host": {
-    "cases": 130,
-    "commit": "43ea4f0",
-    "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
-    "differs": [
-     {
-      "case": "invalid UTF-8 in a proto3 string",
-      "documentation": "nothing stated",
-      "msg": "config",
-      "point": "U1",
-      "result": "accepted",
-      "set": "malformed",
-      "verdict": {
-       "badge": [
-        0,
-        8
-       ],
-       "class": "outside",
-       "text": "observed",
-       "tone": "note"
-      }
-     },
-     {
-      "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
-      "documentation": "nothing stated",
-      "msg": "config",
-      "point": "U1",
-      "result": "accepted",
-      "set": "malformed",
-      "verdict": {
-       "badge": [
-        0,
-        8
-       ],
-       "class": "outside",
-       "text": "observed",
-       "tone": "note"
-      }
-     }
-    ],
-    "fuzz": {
-     "commit": "15131ae",
-     "targets": [
-      {
-       "corpus_files": 222,
-       "coverage": 82,
-       "execs": 211166770,
-       "exit": 0,
-       "findings": "none",
-       "msg": "reading",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 165,
-       "coverage": 136,
-       "execs": 207996580,
-       "exit": 0,
-       "findings": "none",
-       "msg": "config",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 131,
-       "coverage": 112,
-       "execs": 283063013,
-       "exit": 0,
-       "findings": "none",
-       "msg": "nested",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 163,
-       "coverage": 113,
-       "execs": 174349825,
-       "exit": 0,
-       "findings": "none",
-       "msg": "choice",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 134,
-       "coverage": 117,
-       "execs": 250754713,
-       "exit": 0,
-       "findings": "none",
-       "msg": "table",
-       "seconds": 1201
-      }
-     ],
-     "text": "5 messages, 6005 s in all (1,127,330,901 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings"
-    },
-    "read": {
-     "badge": [
-      0,
-      6
-     ],
-     "class": "within",
-     "text": "passed: refused",
-     "tone": "ok"
-    },
-    "record": "records/protobuf/host/pb_micropb_cpp.json",
-    "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer: clean",
-    "sets": {
-     "accept": {
-      "accepted": null,
-      "as_reference": 20,
-      "cases": 20,
-      "cell": {
-       "badge": [
-        0,
-        6
-       ],
-       "class": "within",
-       "text": "passed: 20 cases",
-       "tone": "ok"
-      },
-      "not_claimed": 0,
-      "refused": null
-     },
-     "capacity": {
-      "accepted": 0,
-      "as_reference": 6,
-      "cases": 6,
-      "cell": {
-       "badge": [
-        0,
-        6
-       ],
-       "class": "within",
-       "text": "passed: 6 cases",
-       "tone": "ok"
-      },
-      "not_claimed": 0,
-      "refused": 6
-     },
-     "malformed": {
-      "accepted": 2,
-      "as_reference": 68,
-      "cases": 70,
-      "cell": {
-       "badge": [
-        0,
-        8
-       ],
-       "class": "outside",
-       "text": "observed: 2 cases; passed: 68 cases",
-       "tone": "note"
-      },
-      "not_claimed": 0,
-      "refused": 68
-     },
-     "valid": {
-      "accepted": null,
-      "as_reference": 29,
-      "cases": 34,
-      "cell": {
-       "badge": [
-        0,
-        6
-       ],
-       "class": "within",
-       "text": "passed: 29 cases; not claimed: 5 cases",
-       "tone": "ok"
-      },
-      "not_claimed": 5,
-      "refused": null
-     }
-    },
-    "summary": {
-     "badge": [
-      0,
-      8
-     ],
-     "class": "outside",
-     "text": "observed: 2 cases; passed: 123 cases; not claimed: 5 cases",
-     "tone": "note"
-    },
-    "wire": "the same bytes as the reference's in 29 of 29 encodings (not judged: its documentation does not promise the same bytes)"
-   },
-   "lang": "C++",
-   "licence": "BSD-3-Clause",
-   "licence_note": "",
-   "name": "MicroPB 0.5.2 (C++23)",
-   "note": "",
-   "tools": "tools-v1.1",
-   "url": "https://github.com/P-i-N/micropb"
   },
   {
    "adapter": "pb_roo_pb",
@@ -9309,11 +9336,14 @@ API.</li>
     },
     "wire": "the same bytes as the reference's in 31 of 34 encodings (not judged: its documentation does not promise the same bytes)"
    },
+   "id": "roo-pb",
    "lang": "C++",
    "licence": "MIT",
    "licence_note": "",
+   "method_notes": [],
    "name": "roo_pb 1.0.1 (C++17)",
    "note": "",
+   "notes": [],
    "tools": "tools-v1.2",
    "url": "https://github.com/dejwk/roo_pb"
   }
@@ -9431,11 +9461,126 @@ API.</li>
  ],
  "ref_name": "our reference (C)"
 }
-</script><script>// The comparison of the Protocol Buffers kind (compare-protobuf.html). Data: the JSON in #protobufdata, written by
-// site/protobuf_data.py from records/protobuf. No external code. One view: one board, one message, one cache; per
+</script><script>// The parts of a comparison page's script that no kind owns (site/build.py puts this file before the page's own
+// script, in the same <script>): making elements, numbers in words, a configuration's result by its key, the cell
+// rule's two words, a cell's "more", where a result comes from, the library's own sentences, the row's version line
+// and its commit and owner lines, a group's heading row, the phone's fold-out row under a row, and the source line in
+// short items. A row is a configuration of site/gen_libdata.py's form: its use, its results keyed
+// "test|board|mode|cores", its version, commit, tools and owner's mark. Nothing here names a library or a test.
+var VL = (function () {
+  "use strict";
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  // the configuration's result of (test, board, mode, cores), or null
+  function result(l, test, board, mode, cores) {
+    return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
+  }
+  // a cell's "more": a fold under the cell's own lines
+  function moreIn(td, items) {
+    if (!items.length) return td;
+    var det = el("details", null, "libmore"); det.appendChild(el("summary", "more"));
+    items.forEach(function (d) { det.appendChild(typeof d === "string" ? el("div", d, "sub") : d); });
+    td.appendChild(det); return td;
+  }
+  // where a result comes from: its file (a link into REPO), its date and tools, and that the runs' records are not in
+  // the release where so
+  function sourceLine(r, repo) {
+    var d = el("div", null, "sub"), a = el("a", r.file);
+    a.href = repo + "/" + r.file;
+    d.appendChild(document.createTextNode(r.date + (r.tools ? ", " + toolsText(r.tools) : "") + ": "));
+    d.appendChild(a);
+    if (r.records_in_release === false) d.appendChild(document.createTextNode(" (the runs' records are not in this release)"));
+    return d;
+  }
+  // the cell rule's words for a cell without a value: a test the use file does not declare, and one it declares
+  // without a result file
+  function na() { var td = el("td"); td.appendChild(el("span", "not applicable", "st st-na")); return td; }
+  function nt() { var td = el("td"); td.appendChild(el("span", "not tested", "st st-nt")); return td; }
+  // a line of a cell: its label, then its status
+  function cellLine(label) {
+    var line = el("div", null, "cl");
+    if (label) line.appendChild(el("span", label + ": ", "lb"));
+    return line;
+  }
+  // readings [label, where, quote] as "label (where)"; with the library's own sentence: label: “quote” (where), the
+  // labels of one sentence at one place together, "; " between them; a sentence once per row (seen), then where only
+  function said(items, seen) {
+    items = items.map(function (i) { var k = i[2] + "\u0000" + i[1], q = i[2] && !seen[k] ? i[2] : null; return [i[0], i[1], q, k]; });
+    items.forEach(function (i) { if (i[2]) seen[i[3]] = true; });
+    if (!items.some(function (i) { return i[2]; })) return items.map(function (i) { return i[0] + " (" + i[1] + ")"; }).join(", ");
+    var g = [];
+    items.forEach(function (i) {
+      var h = i[2] && g.filter(function (x) { return x.q === i[2] && x.w === i[1]; })[0];
+      if (h) h.n.push(i[0]); else g.push({ n: [i[0]], w: i[1], q: i[2] });
+    });
+    return g.map(function (x) { return x.n.join(", ") + (x.q ? ": “" + x.q + "”" : "") + " (" + x.w + ")"; }).join("; ");
+  }
+  // the line under the row's name: its version (else its commit), its tools, the owner's mark
+  function versionLine(l) {
+    var v = l.version ? l.version.split(", ")[0] : l.commit;
+    var d = el("div", v + (l.tools ? " · " + toolsText(l.tools) : "") + (l.own ? " · " : ""), "sub");
+    if (l.own) { var oa = el("a", "⚠ owner's library"); oa.href = "method.html#conflict-of-interest"; d.appendChild(oa); }
+    return d;
+  }
+  // in the row's "more": the commit and the version's notes, the owner's mark in full
+  function commitLines(l) {
+    var out = [], vn = l.version ? l.version.split(", ").slice(1) : [];
+    if (l.version) out.push(el("div", "commit " + l.commit + (vn.length ? "; " + vn.join(", ") : ""), "sub"));
+    if (l.own) {
+      var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
+      oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); out.push(own);
+    }
+    return out;
+  }
+  // a group's heading row: its text in a block that keeps to the visible width while the table scrolls sideways
+  function sepRow(text, span) {
+    var tr = el("tr", null, "sep"), td = el("td"), d = el("div", text);
+    d.setAttribute("style", "position:sticky;left:6px;max-width:calc(100vw - 48px);white-space:normal");
+    td.colSpan = span; td.appendChild(d); tr.appendChild(td);
+    return tr;
+  }
+  // a phone's compact table: the row's other cells in a row under it, each under its column's full name (cols[i][1]),
+  // but the name cell and the columns whose key (cols[i][0]) is in stay; then the lines of extra. foldOn: it opens
+  // with the "more" at the end of the name's line (vl).
+  function foldRow(tr, cols, stay, extra, span) {
+    var det = el("tr", null, "det"), dtd = el("td"), dl = el("div", null, "dl");
+    Array.prototype.forEach.call(tr.children, function (c, i) {
+      if (i === 0 || stay.indexOf(cols[i][0]) >= 0) return;
+      var row = el("div", null, "dr"), v = el("div", null, "dv");
+      row.appendChild(el("span", cols[i][1], "dk"));
+      Array.prototype.forEach.call(c.childNodes, function (n) { v.appendChild(n.cloneNode(true)); });
+      row.appendChild(v); dl.appendChild(row);
+    });
+    extra.forEach(function (d) { dl.appendChild(d); });
+    dtd.colSpan = span; dtd.appendChild(dl); det.appendChild(dtd);
+    return det;
+  }
+  function foldOn(vl, det) {
+    var lm = vl.children[vl.children.length - 1];
+    if (lm && lm.className === "libmore") lm.addEventListener("toggle", function () { det.classList.toggle("on", lm.open); });
+  }
+  // the source line as short items: at each sentence and before "small numbers" (mcp-server/vlquery.py source_items)
+  function srcItems(s) {
+    var p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), out = [];
+    for (var i = 0; i < p.length; i += 2) out.push(p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : ""));
+    return out;
+  }
+  return { el: el, num: num, toolsText: toolsText, result: result, moreIn: moreIn, sourceLine: sourceLine, na: na, nt: nt,
+           cellLine: cellLine, said: said, versionLine: versionLine, commitLines: commitLines, sepRow: sepRow,
+           foldRow: foldRow, foldOn: foldOn, srcItems: srcItems };
+})();
+// The comparison of the Protocol Buffers kind (compare-protobuf.html). Data: the JSON in #protobufdata, written by
+// site/protobuf_data.py from each configuration's own files (use.json and results/). The parts no kind owns are in
+// site/compare-core.js (VL), before this script. One view: one board, one message, one cache; per
 // configuration that claims the message, its licence, bytes, stack, the cycles of encode and of decode-then-read, and
 // the checks on the board. State lives in the URL fragment, so a view can be linked. No ranking of ours: without
-// weights the rows are in the order of the configuration list; with the reader's weights they are ordered by a score
+// weights the rows are the libraries by name; with the reader's weights they are ordered by a score
 // that is a range, as the numbers are, and a score that overlaps the one above it is marked, as on the other pages.
 // The checks are a column, never part of a score. Our reference has no score and stays last.
 // mcp-server/protobufquery.py is a port of this script, tested against it.
@@ -9462,7 +9607,7 @@ API.</li>
   var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
   var $ = function (id) { return document.getElementById(id); };
   // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  var toolsText = VL.toolsText;
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   // a check's cell: its text, the verdict's words in a badge of its colour (site/verdicts.py), never the colour alone
@@ -9575,6 +9720,9 @@ API.</li>
     name.appendChild(a);
     if (c.note) { var nd = el("div", c.note); nd.className = "sub"; name.appendChild(nd); }
     if (c.tools) { var tv = el("div", toolsText(c.tools)); tv.className = "sub"; name.appendChild(tv); }
+    // its "more": the method notes on its own documented rules, each with where
+    VL.moreIn(name, (c.method_notes || []).map(function (n) {
+      var d = el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")")); d.className = "sub"; return d; }));
     tr.appendChild(name);
     if (sc) tr.appendChild(sc);
     var lic = el("td", c.licence);
@@ -9648,7 +9796,7 @@ API.</li>
     $("cmp-count").textContent = b ? xs.length + " row" + (xs.length === 1 ? "" : "s") + " and our reference, " +
       (scored ? "ordered by the score of your weights, its highest end first; a score marked “overlaps above” is not " +
                 "told apart from the row above by this series" :
-                "in the order of the configuration list; this is not a ranking") + "." : "The series has no records yet.";
+                "the libraries by name; this is not a ranking") + "." : "The series has no records yet.";
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     setSrc(b ? "Rows from the records under records/protobuf (commit " + b.commits.join(", ") +
       (b.measure ? ", measure " + b.measure : "") +

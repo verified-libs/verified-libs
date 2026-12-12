@@ -8344,6 +8344,205 @@
  ],
  "configs": [
   {
+   "adapter": "pb_micropb_cpp",
+   "commit": "865a035673c0",
+   "host": {
+    "cases": 130,
+    "commit": "43ea4f0",
+    "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "differs": [
+     {
+      "case": "invalid UTF-8 in a proto3 string",
+      "documentation": "nothing stated",
+      "msg": "config",
+      "point": "U1",
+      "result": "accepted",
+      "set": "malformed",
+      "verdict": {
+       "badge": [
+        0,
+        8
+       ],
+       "class": "outside",
+       "text": "observed",
+       "tone": "note"
+      }
+     },
+     {
+      "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
+      "documentation": "nothing stated",
+      "msg": "config",
+      "point": "U1",
+      "result": "accepted",
+      "set": "malformed",
+      "verdict": {
+       "badge": [
+        0,
+        8
+       ],
+       "class": "outside",
+       "text": "observed",
+       "tone": "note"
+      }
+     }
+    ],
+    "fuzz": {
+     "commit": "15131ae",
+     "targets": [
+      {
+       "corpus_files": 222,
+       "coverage": 82,
+       "execs": 211166770,
+       "exit": 0,
+       "findings": "none",
+       "msg": "reading",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 165,
+       "coverage": 136,
+       "execs": 207996580,
+       "exit": 0,
+       "findings": "none",
+       "msg": "config",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 131,
+       "coverage": 112,
+       "execs": 283063013,
+       "exit": 0,
+       "findings": "none",
+       "msg": "nested",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 163,
+       "coverage": 113,
+       "execs": 174349825,
+       "exit": 0,
+       "findings": "none",
+       "msg": "choice",
+       "seconds": 1201
+      },
+      {
+       "corpus_files": 134,
+       "coverage": 117,
+       "execs": 250754713,
+       "exit": 0,
+       "findings": "none",
+       "msg": "table",
+       "seconds": 1201
+      }
+     ],
+     "text": "5 messages, 6005 s in all (1,127,330,901 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings"
+    },
+    "read": {
+     "badge": [
+      0,
+      6
+     ],
+     "class": "within",
+     "text": "passed: refused",
+     "tone": "ok"
+    },
+    "record": "records/protobuf/host/pb_micropb_cpp.json",
+    "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer: clean",
+    "sets": {
+     "accept": {
+      "accepted": null,
+      "as_reference": 20,
+      "cases": 20,
+      "cell": {
+       "badge": [
+        0,
+        6
+       ],
+       "class": "within",
+       "text": "passed: 20 cases",
+       "tone": "ok"
+      },
+      "not_claimed": 0,
+      "refused": null
+     },
+     "capacity": {
+      "accepted": 0,
+      "as_reference": 6,
+      "cases": 6,
+      "cell": {
+       "badge": [
+        0,
+        6
+       ],
+       "class": "within",
+       "text": "passed: 6 cases",
+       "tone": "ok"
+      },
+      "not_claimed": 0,
+      "refused": 6
+     },
+     "malformed": {
+      "accepted": 2,
+      "as_reference": 68,
+      "cases": 70,
+      "cell": {
+       "badge": [
+        0,
+        8
+       ],
+       "class": "outside",
+       "text": "observed: 2 cases; passed: 68 cases",
+       "tone": "note"
+      },
+      "not_claimed": 0,
+      "refused": 68
+     },
+     "valid": {
+      "accepted": null,
+      "as_reference": 29,
+      "cases": 34,
+      "cell": {
+       "badge": [
+        0,
+        6
+       ],
+       "class": "within",
+       "text": "passed: 29 cases; not claimed: 5 cases",
+       "tone": "ok"
+      },
+      "not_claimed": 5,
+      "refused": null
+     }
+    },
+    "summary": {
+     "badge": [
+      0,
+      8
+     ],
+     "class": "outside",
+     "text": "observed: 2 cases; passed: 123 cases; not claimed: 5 cases",
+     "tone": "note"
+    },
+    "wire": "the same bytes as the reference's in 29 of 29 encodings (not judged: its documentation does not promise the same bytes)"
+   },
+   "id": "micropb-cpp",
+   "lang": "C++",
+   "licence": "BSD-3-Clause",
+   "licence_note": "",
+   "method_notes": [
+    {
+     "md": "MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.",
+     "text": "MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.",
+     "where": "DETAILS.md:57 at 865a035"
+    }
+   ],
+   "name": "MicroPB 0.5.2 (C++23)",
+   "note": "",
+   "notes": [],
+   "tools": "tools-v1.1",
+   "url": "https://github.com/P-i-N/micropb"
+  },
+  {
    "adapter": "pb_nanopb",
    "commit": "93550bb52a62",
    "host": {
@@ -8560,11 +8759,20 @@
     },
     "wire": "the same bytes as the reference's in 31 of 34 encodings (not judged: its documentation does not promise the same bytes)"
    },
+   "id": "nanopb",
    "lang": "C",
    "licence": "Zlib",
    "licence_note": "",
+   "method_notes": [
+    {
+     "md": "nanopb checks UTF-8 in strings only with `PB_VALIDATE_UTF8`, which our build does not set (its `docs/reference.md`); its decode does no such check here.",
+     "text": "nanopb checks UTF-8 in strings only with PB_VALIDATE_UTF8, which our build does not set (its docs/reference.md); its decode does no such check here.",
+     "where": "docs/reference.md:23, :1101 at 93550bb (PB_VALIDATE_UTF8)"
+    }
+   ],
    "name": "nanopb 0.4.9.3 (C)",
    "note": "",
+   "notes": [],
    "tools": "tools-v1.1",
    "url": "https://github.com/nanopb/nanopb"
   },
@@ -8848,203 +9056,22 @@
     },
     "wire": "the same bytes as the reference's in 28 of 29 encodings (not judged: its documentation does not promise the same bytes)"
    },
+   "id": "pbview",
    "lang": "Rust",
    "licence": "Apache-2.0 OR MIT",
    "licence_note": "",
+   "method_notes": [
+    {
+     "md": "pbview takes the last of a singular message field that occurs more than once instead of merging the two (its README, a documented deviation): its own rule, never a failure here.",
+     "text": "pbview takes the last of a singular message field that occurs more than once instead of merging the two (its README, a documented deviation): its own rule, never a failure here.",
+     "where": "README.md:57-58 at b03fbf6"
+    }
+   ],
    "name": "pbview b03fbf6 (Rust)",
    "note": "",
+   "notes": [],
    "tools": "tools-v1.1",
    "url": "https://github.com/fughilli/pbview"
-  },
-  {
-   "adapter": "pb_micropb_cpp",
-   "commit": "865a035673c0",
-   "host": {
-    "cases": 130,
-    "commit": "43ea4f0",
-    "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
-    "differs": [
-     {
-      "case": "invalid UTF-8 in a proto3 string",
-      "documentation": "nothing stated",
-      "msg": "config",
-      "point": "U1",
-      "result": "accepted",
-      "set": "malformed",
-      "verdict": {
-       "badge": [
-        0,
-        8
-       ],
-       "class": "outside",
-       "text": "observed",
-       "tone": "note"
-      }
-     },
-     {
-      "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
-      "documentation": "nothing stated",
-      "msg": "config",
-      "point": "U1",
-      "result": "accepted",
-      "set": "malformed",
-      "verdict": {
-       "badge": [
-        0,
-        8
-       ],
-       "class": "outside",
-       "text": "observed",
-       "tone": "note"
-      }
-     }
-    ],
-    "fuzz": {
-     "commit": "15131ae",
-     "targets": [
-      {
-       "corpus_files": 222,
-       "coverage": 82,
-       "execs": 211166770,
-       "exit": 0,
-       "findings": "none",
-       "msg": "reading",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 165,
-       "coverage": 136,
-       "execs": 207996580,
-       "exit": 0,
-       "findings": "none",
-       "msg": "config",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 131,
-       "coverage": 112,
-       "execs": 283063013,
-       "exit": 0,
-       "findings": "none",
-       "msg": "nested",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 163,
-       "coverage": 113,
-       "execs": 174349825,
-       "exit": 0,
-       "findings": "none",
-       "msg": "choice",
-       "seconds": 1201
-      },
-      {
-       "corpus_files": 134,
-       "coverage": 117,
-       "execs": 250754713,
-       "exit": 0,
-       "findings": "none",
-       "msg": "table",
-       "seconds": 1201
-      }
-     ],
-     "text": "5 messages, 6005 s in all (1,127,330,901 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings"
-    },
-    "read": {
-     "badge": [
-      0,
-      6
-     ],
-     "class": "within",
-     "text": "passed: refused",
-     "tone": "ok"
-    },
-    "record": "records/protobuf/host/pb_micropb_cpp.json",
-    "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer: clean",
-    "sets": {
-     "accept": {
-      "accepted": null,
-      "as_reference": 20,
-      "cases": 20,
-      "cell": {
-       "badge": [
-        0,
-        6
-       ],
-       "class": "within",
-       "text": "passed: 20 cases",
-       "tone": "ok"
-      },
-      "not_claimed": 0,
-      "refused": null
-     },
-     "capacity": {
-      "accepted": 0,
-      "as_reference": 6,
-      "cases": 6,
-      "cell": {
-       "badge": [
-        0,
-        6
-       ],
-       "class": "within",
-       "text": "passed: 6 cases",
-       "tone": "ok"
-      },
-      "not_claimed": 0,
-      "refused": 6
-     },
-     "malformed": {
-      "accepted": 2,
-      "as_reference": 68,
-      "cases": 70,
-      "cell": {
-       "badge": [
-        0,
-        8
-       ],
-       "class": "outside",
-       "text": "observed: 2 cases; passed: 68 cases",
-       "tone": "note"
-      },
-      "not_claimed": 0,
-      "refused": 68
-     },
-     "valid": {
-      "accepted": null,
-      "as_reference": 29,
-      "cases": 34,
-      "cell": {
-       "badge": [
-        0,
-        6
-       ],
-       "class": "within",
-       "text": "passed: 29 cases; not claimed: 5 cases",
-       "tone": "ok"
-      },
-      "not_claimed": 5,
-      "refused": null
-     }
-    },
-    "summary": {
-     "badge": [
-      0,
-      8
-     ],
-     "class": "outside",
-     "text": "observed: 2 cases; passed: 123 cases; not claimed: 5 cases",
-     "tone": "note"
-    },
-    "wire": "the same bytes as the reference's in 29 of 29 encodings (not judged: its documentation does not promise the same bytes)"
-   },
-   "lang": "C++",
-   "licence": "BSD-3-Clause",
-   "licence_note": "",
-   "name": "MicroPB 0.5.2 (C++23)",
-   "note": "",
-   "tools": "tools-v1.1",
-   "url": "https://github.com/P-i-N/micropb"
   },
   {
    "adapter": "pb_roo_pb",
@@ -9208,11 +9235,14 @@
     },
     "wire": "the same bytes as the reference's in 31 of 34 encodings (not judged: its documentation does not promise the same bytes)"
    },
+   "id": "roo-pb",
    "lang": "C++",
    "licence": "MIT",
    "licence_note": "",
+   "method_notes": [],
    "name": "roo_pb 1.0.1 (C++17)",
    "note": "",
+   "notes": [],
    "tools": "tools-v1.2",
    "url": "https://github.com/dejwk/roo_pb"
   }
