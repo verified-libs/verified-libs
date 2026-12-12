@@ -3,5 +3,5 @@ adapter_memorypool	library	bertmelis/MemoryPool	kinds/pools/README.md, The set
 adapter_memorypool	pin	main 5073178 (unreleased; after v0.1.0)	kinds/pools/README.md, The set
 adapter_memorypool	licence	MIT	kinds/pools/README.md, The set
 adapter_memorypool	lock	none on the boards; std::mutex on the host	kinds/pools/README.md, The set
-adapter_memorypool	documented	without threads not thread safe (#warning); no lock on the boards	src/Fixed.h:16 at 5073178
+adapter_memorypool	documented	The memory pool is not thread safe	src/Fixed.h:16 at 5073178 (#warning)
 adapter_memorypool	note	MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), "MemoryPool: why the head, not the release").	kinds/pools/README.md
