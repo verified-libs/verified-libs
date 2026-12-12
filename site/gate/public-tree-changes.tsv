@@ -1,0 +1,32 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-26. The rows about held libraries' paths are on lab. New, not
+# listed (new paths are not): lab/tools/model/stays.py, lab/tools/model/test_stays.sh.
+# path	dropped|changed	reason
+RELEASE	changed	what went in: tools-v1.15, the site (what each Protocol Buffers library documents; the release gate's ledgers step), nanopb, pbview, MicroPB and roo_pb with what they document
+firmware/common/samd20/board.h	changed	tools-v1.15: the SAM D20's timer stop masks the interrupt first, then disables the timer
+lab/tools/model/check-lib.sh	changed	tools-v1.15: a record stays valid at the tools version it names (the owner's rule of 2026-12-12)
+lab/tools/model/ledger.py	changed	tools-v1.15: no ledger line for a record that stays at its earlier tag
+lab/tools/model/tag.sh	changed	tools-v1.15: runs the new test_stays among the model tools' tests
+lab/tools/model/test_ledger.sh	changed	tools-v1.15: a case for a record that stays
+lab/tools/model/test_write_configs_protobuf.sh	changed	tools-v1.15: a case for what a library documents of each point
+lab/tools/model/write_configs_protobuf.py	changed	tools-v1.15: writes what each library documents of each point of the host tests into its use file
+libs/micropb-cpp/protobuf/micropb-cpp/configs/micropb-cpp/use.json	changed	what MicroPB documents of each point of the host tests, with where
+libs/micropb-cpp/protobuf/micropb-cpp/use-read.tsv	changed	the rows of what it documents
+libs/nanopb/protobuf/nanopb/configs/nanopb/use.json	changed	what nanopb documents of each point of the host tests, with where
+libs/nanopb/protobuf/nanopb/use-read.tsv	changed	the rows of what it documents
+libs/pbview/protobuf/pbview/configs/pbview/use.json	changed	what pbview documents of each point of the host tests, with where
+libs/pbview/protobuf/pbview/use-read.tsv	changed	the rows of what it documents
+libs/roo_pb/protobuf/roo_pb/configs/roo-pb/use.json	changed	what roo_pb documents of each point of the host tests, with where
+libs/roo_pb/protobuf/roo_pb/use-read.tsv	changed	the rows of what it documents
+mcp-server/README.md	changed	the server's version, 0.24.0; declared_use of the Protocol Buffers tools
+mcp-server/protobufquery.py	changed	the port of the Protocol Buffers page as it now is: a row's "more" with what it documents; declared_use
+mcp-server/protobuftools.py	changed	declared_use on the list and compare tools, and its note
+mcp-server/server.py	changed	0.24.0
+site/compare-protobuf.js	changed	a row's "more": what the library documents of each point, its own words in quotation marks, ours after them
+site/content/method-protobuf.md	changed	a change-log entry, 2026-12-12, What each library documents; no number changes
+site/content/results-protobuf.md	changed	the table of what each library documents, under the libraries
+site/gate/ledgers.py	changed	the release gate's ledgers step: a record's last line may be at an older tag than RELEASE's (the owner's rule of 2026-12-12)
+site/gate/test_ledgers.py	changed	its cases for that rule
+site/protobuf_data.py	changed	each configuration's claims from its use file; the results page's table of them
+site/test_protobuf_data.py	changed	checks every point against its use file and the results page
+site/gate/public-tree-changes.tsv	changed	this list, for release-27 against release-26

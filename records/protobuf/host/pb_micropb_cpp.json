@@ -1,0 +1,134 @@
+{
+ "schema": "protobuf-host/1",
+ "kind": "protobuf",
+ "adapter": "pb_micropb_cpp",
+ "name": "MicroPB 0.5.2 (C++23)",
+ "lang": "cxx",
+ "licence": "BSD-3-Clause",
+ "commit": "43ea4f0",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "libs_pinned": [
+  "micropb_cpp 865a035673c0172baa5d458cfe03b3e23826332d"
+ ],
+ "gen_dirs": [
+  "micropb_cpp"
+ ],
+ "gen_sha256": "a7911944630b2ed4d3577ad7b1635d7c3bb8affdaa9ac2c3837939c9ded61c1a",
+ "sets": {
+  "valid": {
+   "cases": 34,
+   "not_claimed": 5,
+   "as_reference": 29,
+   "differs": []
+  },
+  "accept": {
+   "cases": 20,
+   "not_claimed": 0,
+   "as_reference": 20,
+   "differs": []
+  },
+  "malformed": {
+   "cases": 70,
+   "not_claimed": 0,
+   "as_reference": 68,
+   "differs": [
+    {
+     "case": "invalid UTF-8 in a proto3 string",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted",
+     "claim": "U1",
+     "verdict": "observed",
+     "claim_text": "nothing stated"
+    },
+    {
+     "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted",
+     "claim": "U1",
+     "verdict": "observed",
+     "claim_text": "nothing stated"
+    }
+   ],
+   "refused": 68,
+   "accepted": 2
+  },
+  "capacity": {
+   "cases": 6,
+   "not_claimed": 0,
+   "as_reference": 6,
+   "differs": [],
+   "refused": 6,
+   "accepted": 0
+  }
+ },
+ "stopped": [],
+ "wire_identical": {
+  "same_bytes": 29,
+  "of": 29,
+  "judged": false
+ },
+ "readcheck": 0,
+ "sanitizers": {
+  "asan_ubsan": "clean"
+ },
+ "fuzz": {
+  "targets": [
+   {
+    "msg": "reading",
+    "seconds": 1201,
+    "execs": 211166770,
+    "corpus_files": 222,
+    "corpus_sha256": "ee0bf764cd57c618e38f9456dd60f317657b400d20544fb58c325d0dd5cfaff1",
+    "coverage": 82,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "config",
+    "seconds": 1201,
+    "execs": 207996580,
+    "corpus_files": 165,
+    "corpus_sha256": "891f1618935823ea7db9751a932eb4dd5c999b2f0a57ecdf7d47d4ec5aa0be03",
+    "coverage": 136,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "nested",
+    "seconds": 1201,
+    "execs": 283063013,
+    "corpus_files": 131,
+    "corpus_sha256": "d946f6bbedbbaf6fb8bf41a6c416e9ea5fe0307b8f695cb77653b682ba9ddb1c",
+    "coverage": 112,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "choice",
+    "seconds": 1201,
+    "execs": 174349825,
+    "corpus_files": 163,
+    "corpus_sha256": "4d289fcc6eaa90a30f650598623fc1f8ef906dabd7876aebda1532e0d5e3d243",
+    "coverage": 113,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "table",
+    "seconds": 1201,
+    "execs": 250754713,
+    "corpus_files": 134,
+    "corpus_sha256": "c8d8c919cd96da71d623623677c4c4084363b870d806bcbc4a351a9b57ea6608",
+    "coverage": 117,
+    "exit": 0,
+    "findings": "none"
+   }
+  ],
+  "total_s": 6005,
+  "executions": 1127330901,
+  "commit": "15131ae"
+ }
+}

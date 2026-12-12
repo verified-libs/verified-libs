@@ -1,0 +1,22 @@
+# the configurations of the protobuf kind (2026-12-12): configuration (adapter), field, words, where; written once from kinds/protobuf/configs.txt and the pages' tables of release-22 (site/protobuf_data.py); no library quote yet (kinds/protobuf/claims.tsv waits for the owner's go); read by write_configs.py --kind protobuf
+pb_micropb_cpp	licence	BSD-3-Clause	kinds/protobuf/LICENSE-NOTES.md
+pb_micropb_cpp	repository	https://github.com/P-i-N/micropb	-
+pb_micropb_cpp	read-class	within	-
+pb_micropb_cpp	method-note	MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.	DETAILS.md:57 at 865a035
+# 2026-12-12, the owner's go: each point of the host tests, from kinds/protobuf/claims.tsv's shown rows read again at the pin: the library's own words (claim-<point>, where none: no row), the claims file's phrase as our note, and the class
+pb_micropb_cpp	claim-V1-note	a codec of the format: the minimum every codec claims	MicroPB README.md, DETAILS.md:57-58 at 865a035673c0
+pb_micropb_cpp	claim-V1-class	judged	-
+pb_micropb_cpp	claim-V2	Wire-identical to `protoc` & zero external dependencies: verified byte-for-byte against `protoc`	README.md:130 at 865a035673c0
+pb_micropb_cpp	claim-V2-note	its README states the wire output identical to protoc's	MicroPB README.md at 865a035673c0
+pb_micropb_cpp	claim-V2-class	judged	-
+pb_micropb_cpp	claim-A1	Unknown field numbers and known fields with unexpected wire types are skipped, preserving forward compatibility. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate `oneof` fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.	DETAILS.md:57-58 at 865a035673c0
+pb_micropb_cpp	claim-A1-class	judged	-
+pb_micropb_cpp	claim-M2-note	TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED	MicroPB DETAILS.md:197-206 at 865a035673c0
+pb_micropb_cpp	claim-M2-class	judged	-
+pb_micropb_cpp	claim-C1-note	CAPACITY_EXCEEDED	MicroPB DETAILS.md:206 at 865a035673c0
+pb_micropb_cpp	claim-C1-class	judged	-
+pb_micropb_cpp	claim-U1-note	nothing stated	its documentation at the pin
+pb_micropb_cpp	claim-U1-class	observed	-
+pb_micropb_cpp	claim-P1	no proto2	README.md:229 at 865a035673c0
+pb_micropb_cpp	claim-P1-note	not claimed	MicroPB README.md:230: "no proto2"
+pb_micropb_cpp	claim-P1-class	not applicable	-
