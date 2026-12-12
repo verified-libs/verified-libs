@@ -1,0 +1,5 @@
+# tools-v1.10.5: the host-side files changed since tools-v1.10.4, each with what changed, why it moves no number, and who
+# saw it (lab/tools/model/hostside.py). path	what changed	why it moves no number	seen by
+firmware/nrf5340-rb-stress/overnight.sh	the two-core passes of the removed copy overnight_xcore.sh (GROUP_PASSES, the second pass's two-core modes in DRY_LIST, XCORE=1: run_xcore.sh and decode_xcore's summary) behind ROTATION_SMP/XCORE	with them unset its commands are the same as before (a stubbed NUCLEO-G474RE run of 17: identical); with them set the same 34 commands as the copy gave; the image is built by run.sh or run_xcore.sh as before	review
+firmware/nrf5340-rb-bench/run-one.py	reads the board's option registers (read-options.py, zero-write) into the run directory before the first image; a failed reading stops the series	no build or measurement step changes; options.json is what callers already had to put there for method version 3	review
+firmware/common/use_modes.py	the refusal text for slot 41 names overnight.sh XCORE=1	a message only	review
