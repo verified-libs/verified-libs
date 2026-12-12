@@ -3,3 +3,26 @@ pb_pbview	licence	Apache-2.0 OR MIT	kinds/protobuf/LICENSE-NOTES.md
 pb_pbview	repository	https://github.com/fughilli/pbview	-
 pb_pbview	read-class	within	-
 pb_pbview	method-note	pbview takes the last of a singular message field that occurs more than once instead of merging the two (its README, a documented deviation): its own rule, never a failure here.	README.md:57-58 at b03fbf6
+# 2026-12-12, the owner's go: each point of the host tests, from kinds/protobuf/claims.tsv's shown rows read again at the pin: the library's own words (claim-<point>, where none: no row), the claims file's phrase as our note, and the class
+pb_pbview	claim-V1-note	a codec of the format: the minimum every codec claims	pbview README.md:32-40 at b03fbf6615e8
+pb_pbview	claim-V1-class	judged	-
+pb_pbview	claim-V2-note	nothing stated	its documentation at the pin
+pb_pbview	claim-V2-class	observed	-
+pb_pbview	claim-A1	last occurrence wins for singular scalars; packed and unpacked repeated encodings (and mixtures) are both accepted; unknown fields are skipped	README.md:38-40 at b03fbf6615e8
+pb_pbview	claim-A1-class	judged	-
+pb_pbview	claim-A2	Deliberate deviation: a singular _message_ field that occurs more than once is not merged (protobuf merges); the last occurrence wins.	README.md:57-58 at b03fbf6615e8
+pb_pbview	claim-A2-note	last wins, its own rule	pbview README.md:57 at b03fbf6615e8
+pb_pbview	claim-A2-class	judged (its own rule)	-
+pb_pbview	claim-M1	`parse` validates once (framing, wire types per the schema, UTF-8, packed runs, nesting depth ≤ `DEFAULT_MAX_DEPTH`) ... Nothing panics on any input (fuzz-tested).	README.md:32-36 at b03fbf6615e8
+pb_pbview	claim-M1-class	judged	-
+pb_pbview	claim-M3	Field number 0, or a group / reserved wire type.	pbview/src/lib.rs:40 at b03fbf6615e8
+pb_pbview	claim-M3-note	nothing on numbers above the largest	pbview pbview/src/lib.rs:39-40 at b03fbf6615e8
+pb_pbview	claim-M3-class	observed	-
+pb_pbview	claim-C1	No capacity limits. There is nothing to size, so nothing truncates.	README.md:37 at b03fbf6615e8
+pb_pbview	claim-C1-note	no capacities	pbview README.md:37: "No capacity limits"
+pb_pbview	claim-C1-class	not applicable	-
+pb_pbview	claim-U1	`parse` validates once (framing, wire types per the schema, UTF-8	README.md:32 at b03fbf6615e8
+pb_pbview	claim-U1-note	parse validates UTF-8	pbview README.md:32 at b03fbf6615e8
+pb_pbview	claim-U1-class	judged	-
+pb_pbview	claim-P1-note	not claimed	pbview: not generated here
+pb_pbview	claim-P1-class	not applicable	-

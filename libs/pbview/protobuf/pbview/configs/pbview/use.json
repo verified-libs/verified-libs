@@ -19,6 +19,75 @@
    "id": "sam-d20-xpro"
   }
  ],
+ "claims": {
+  "A1": {
+   "class": "judged",
+   "quote": "last occurrence wins for singular scalars; packed and unpacked repeated encodings (and mixtures) are both accepted; unknown fields are skipped",
+   "where": "README.md:38-40 at b03fbf6615e8"
+  },
+  "A2": {
+   "class": "judged (its own rule)",
+   "note": {
+    "text": "last wins, its own rule",
+    "where": "pbview README.md:57 at b03fbf6615e8"
+   },
+   "quote": "Deliberate deviation: a singular _message_ field that occurs more than once is not merged (protobuf merges); the last occurrence wins.",
+   "where": "README.md:57-58 at b03fbf6615e8"
+  },
+  "C1": {
+   "class": "not applicable",
+   "note": {
+    "text": "no capacities",
+    "where": "pbview README.md:37: \"No capacity limits\""
+   },
+   "quote": "No capacity limits. There is nothing to size, so nothing truncates.",
+   "where": "README.md:37 at b03fbf6615e8"
+  },
+  "M1": {
+   "class": "judged",
+   "quote": "`parse` validates once (framing, wire types per the schema, UTF-8, packed runs, nesting depth ≤ `DEFAULT_MAX_DEPTH`) ... Nothing panics on any input (fuzz-tested).",
+   "where": "README.md:32-36 at b03fbf6615e8"
+  },
+  "M3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing on numbers above the largest",
+    "where": "pbview pbview/src/lib.rs:39-40 at b03fbf6615e8"
+   },
+   "quote": "Field number 0, or a group / reserved wire type.",
+   "where": "pbview/src/lib.rs:40 at b03fbf6615e8"
+  },
+  "P1": {
+   "class": "not applicable",
+   "note": {
+    "text": "not claimed",
+    "where": "pbview: not generated here"
+   }
+  },
+  "U1": {
+   "class": "judged",
+   "note": {
+    "text": "parse validates UTF-8",
+    "where": "pbview README.md:32 at b03fbf6615e8"
+   },
+   "quote": "`parse` validates once (framing, wire types per the schema, UTF-8",
+   "where": "README.md:32 at b03fbf6615e8"
+  },
+  "V1": {
+   "class": "judged",
+   "note": {
+    "text": "a codec of the format: the minimum every codec claims",
+    "where": "pbview README.md:32-40 at b03fbf6615e8"
+   }
+  },
+  "V2": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "its documentation at the pin"
+   }
+  }
+ },
  "config": "pb_pbview",
  "full_name": "pbview b03fbf6 (Rust)",
  "id": "pbview",
