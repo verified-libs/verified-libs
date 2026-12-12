@@ -3,7 +3,7 @@
 // the configuration's result file of (test, board, mode, cores) gives its value; a test its use file declares
 // without a result file is "not tested"; a test its use file does not declare is "not applicable". The selectors
 // only filter rows by what each configuration declares. Nothing here names a library. State lives in the URL
-// fragment, so a view can be linked.
+// fragment, so a view can be linked. The parts no kind owns are in site/compare-core.js (VL), before this script.
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("libdata").textContent);
@@ -20,25 +20,16 @@
   var st = { board: D.boards[0].id, w: { push: 0, pop: 0, block: 0, dma: 0 }, f: { nosingle: true }, lang: "", topo: "", cores: "", sort: "name", dir: 1 };
 
   function $(id) { return document.getElementById(id); }
-  function el(tag, text, cls) {
-    var e = document.createElement(tag);
-    if (text != null) e.textContent = text;
-    if (cls) e.className = cls;
-    return e;
-  }
-  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  var el = VL.el, num = VL.num, toolsText = VL.toolsText, result = VL.result, moreIn = VL.moreIn, na = VL.na, nt = VL.nt,
+      cellLine = VL.cellLine, said = VL.said, versionLine = VL.versionLine;
   function dec1(n) { return n.toFixed(1); }
   function errorsText(n) { return num(n) + (n === 1 ? " error" : " errors"); }
   function runsText(x) { return errorsText(x.errors) + " in " + (x.errors ? x.runs_with_errors + " of " : "") + x.runs + " runs"; }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
 
   // --- what a configuration declares and what it has --------------------------------------------------------------
   function declaresMode(l, m) { return !!(l.use.modes || {})[m]; }
   function declaresCores(l, c) { return !!(l.use.cores || {})[String(c)]; }
   function interrupts(l) { return !!l.use.interrupts; }
-  function result(l, test, board, mode, cores) {
-    return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
-  }
   // whether the use file declares a test: the speed and size always; the ISR test where it declares interrupt use
   // with one producer and one consumer; the two-interrupt test where it declares interrupt use in that mode; a
   // two-core test where it declares two cores; GenMC where it declares the mode; the contract where it declares
@@ -76,29 +67,7 @@
   }
 
   // --- cells -------------------------------------------------------------------------------------------------------
-  function moreIn(td, items) {
-    if (!items.length) return td;
-    var det = el("details", null, "libmore"); det.appendChild(el("summary", "more"));
-    items.forEach(function (d) { det.appendChild(typeof d === "string" ? el("div", d, "sub") : d); });
-    td.appendChild(det); return td;
-  }
-  // where a result comes from: its file, its sources, and that the runs' records are not in the release where so
-  function sourceLine(r) {
-    var d = el("div", null, "sub"), a = el("a", r.file);
-    a.href = REPO + "/" + r.file;
-    d.appendChild(document.createTextNode(r.date + (r.tools ? ", " + toolsText(r.tools) : "") + ": "));
-    d.appendChild(a);
-    if (r.records_in_release === false) d.appendChild(document.createTextNode(" (the runs' records are not in this release)"));
-    return d;
-  }
-  function na() { var td = el("td"); td.appendChild(el("span", "not applicable", "st st-na")); return td; }
-  function nt() { var td = el("td"); td.appendChild(el("span", "not tested", "st st-nt")); return td; }
-  // a line of a cell: its label (a mode), then its status
-  function cellLine(label) {
-    var line = el("div", null, "cl");
-    if (label) line.appendChild(el("span", label + ": ", "lb"));
-    return line;
-  }
+  function sourceLine(r) { return VL.sourceLine(r, REPO); }
   // a stress count: the errors as a status (green for 0, red for errors), then the runs; the order check that ran
   // in the cell's "more"
   function countText(td, l, r, label, more) {
@@ -167,12 +136,6 @@
   }
 
   // --- the row's name cell ----------------------------------------------------------------------------------------
-  function versionLine(l) {
-    var v = l.version ? l.version.split(", ")[0] : l.commit;
-    var d = el("div", v + (l.tools ? " · " + toolsText(l.tools) : "") + (l.own ? " · " : ""), "sub");
-    if (l.own) { var oa = el("a", "⚠ owner's library"); oa.href = "method.html#conflict-of-interest"; d.appendChild(oa); }
-    return d;
-  }
   // a cell in words, for the list under the name: the count, "not tested" or "not applicable"
   function word(l, test, board, mode, cores) {
     var r = result(l, test, board, mode, cores);
@@ -198,26 +161,8 @@
   }
   // the row's "more": its results in words, the commit and the version's notes, the owner's mark in full, what its
   // documentation declares
-  // readings [label, where, quote] as "label (where)"; with the library's own sentence: label: “quote” (where), the
-  // labels of one sentence at one place together, "; " between them; a sentence once per row (seen), then where only
-  function said(items, seen) {
-    items = items.map(function (i) { var k = i[2] + "\u0000" + i[1], q = i[2] && !seen[k] ? i[2] : null; return [i[0], i[1], q, k]; });
-    items.forEach(function (i) { if (i[2]) seen[i[3]] = true; });
-    if (!items.some(function (i) { return i[2]; })) return items.map(function (i) { return i[0] + " (" + i[1] + ")"; }).join(", ");
-    var g = [];
-    items.forEach(function (i) {
-      var h = i[2] && g.filter(function (x) { return x.q === i[2] && x.w === i[1]; })[0];
-      if (h) h.n.push(i[0]); else g.push({ n: [i[0]], w: i[1], q: i[2] });
-    });
-    return g.map(function (x) { return x.n.join(", ") + (x.q ? ": \u201c" + x.q + "\u201d" : "") + " (" + x.w + ")"; }).join("; ");
-  }
   function moreLines(l) {
-    var out = resultWords(l).map(function (t) { return el("div", t, "sub"); }), vn = l.version ? l.version.split(", ").slice(1) : [], u = l.use;
-    if (l.version) out.push(el("div", "commit " + l.commit + (vn.length ? "; " + vn.join(", ") : ""), "sub"));
-    if (l.own) {
-      var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
-      oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); out.push(own);
-    }
+    var out = resultWords(l).map(function (t) { return el("div", t, "sub"); }).concat(VL.commitLines(l)), u = l.use;
     var Q = u.quotes || {}, seen = {}, modes = TOPOS.filter(function (m) { return declaresMode(l, m); });
     if (modes.length) out.push(el("div", "its documentation: " + said(modes.map(function (m) { return [m, u.modes[m], (Q.modes || {})[m]]; }), seen), "tag"));
     var cores = ["1", "2"].filter(function (c) { return (u.cores || {})[c]; });
@@ -392,21 +337,11 @@
       tr.appendChild(verdictCell(l, "contract"));
       Array.prototype.forEach.call(tr.children, function (td, i) { td.setAttribute("data-col", cols[i][3]); });
       // a phone's compact table: the marks, and the row's other cells in a row under it, opened with the name's "more"
-      var det = el("tr", null, "det"), dtd = el("td"), dl = el("div", null, "dl");
-      Array.prototype.forEach.call(tr.children, function (c, i) {
-        if (i === 0 || ["push", "pop", "score"].indexOf(cols[i][0]) >= 0) return;   // those stay in the row
-        var row = el("div", null, "dr"), v = el("div", null, "dv");
-        row.appendChild(el("span", cols[i][1], "dk"));
-        Array.prototype.forEach.call(c.childNodes, function (n) { v.appendChild(n.cloneNode(true)); });
-        row.appendChild(v); dl.appendChild(row);
-      });
-      moreLines(l).slice(5).forEach(function (d) { dl.appendChild(d); });
-      dtd.colSpan = cols.length + MARKS.length; dtd.appendChild(dl); det.appendChild(dtd);
+      var det = VL.foldRow(tr, cols, ["push", "pop", "score"], moreLines(l).slice(5), cols.length + MARKS.length);   // those stay in the row
       tr.appendChild(markCell(l, [{ test: "isr", board: st.board, mode: "SPSC", cores: 1 }], "mk-isr", false));
       tr.appendChild(markCell(l, stressItems(l, ["two-irq"], 1), "mk-two", true));
       tr.appendChild(markCell(l, boardCores() > 1 ? stressItems(l, ["isr", "two-irq"], 2) : [], "mk-xc", true));
-      var lm = vl.children[vl.children.length - 1];
-      if (lm && lm.className === "libmore") lm.addEventListener("toggle", function () { det.classList.toggle("on", lm.open); });
+      VL.foldOn(vl, det);
       tb.appendChild(tr); tb.appendChild(det);
     });
     $("cmp-count").textContent = countLine(rs.length);
@@ -436,24 +371,13 @@
     return n + " of " + D.libs.length + " configurations shown" +
       (hidden ? "; " + hidden + " hidden: no interrupt use documented (clear the box to show them)" : "");
   }
-  // a group's heading row: its text in a block that keeps to the visible width while the table scrolls sideways
-  function sepRow(text) {
-    var tr = el("tr", null, "sep"), td = el("td"), d = el("div", text);
-    d.setAttribute("style", "position:sticky;left:6px;max-width:calc(100vw - 48px);white-space:normal");
-    td.colSpan = COLS.length + 1 + MARKS.length; td.appendChild(d); tr.appendChild(td);
-    return tr;
-  }
+  function sepRow(text) { return VL.sepRow(text, COLS.length + 1 + MARKS.length); }
   function contractRuns() {
     var rr = D.contract.runs || [D.contract];
     return (rr.length > 1 ? "runs of " : "run of ") + rr.map(function (x) {
       return x.date + " at commit " + x.commit + " (" + num(x.trials) + " trials)"; }).join(" and ");
   }
-  // the source line as short items: at each sentence and before "small numbers" (mcp-server/vlquery.py source_items)
-  function srcItems(s) {
-    var p = s.split(/(\. (?=[A-Z])|; (?=small numbers))/), out = [];
-    for (var i = 0; i < p.length; i += 2) out.push(p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : ""));
-    return out;
-  }
+  var srcItems = VL.srcItems;
 
   // --- state in the address ---------------------------------------------------------------------------------------
   function readHash() {

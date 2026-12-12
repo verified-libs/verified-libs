@@ -24,6 +24,7 @@ import published   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
 from embargo_strip import strip_embargo   # noqa: E402
+import config_files   # noqa: E402
 
 BOARD_ORDER = ["nrf5340dk", "nucleo-g0b1re", "nucleo-g474re", "nucleo-h723zg", "sam-d20-xpro", "pico2"]
 # the boards with two cores a configuration can use (the nRF5340's application and network cores, the RP2350's two
@@ -206,15 +207,6 @@ def published_findings():
 
 
 
-def key(r):
-    return "|".join([r["test"], r.get("board") or "", r.get("mode") or "", str(r.get("cores", 1))])
-
-
-def newer(a, b):
-    """a counts over b for one key: the newer date; of one date, the exact order check over the earlier one"""
-    return (a.get("date", ""), a.get("order_check") == "exact") > (b.get("date", ""), b.get("order_check") == "exact")
-
-
 def where(v):
     """a declared field of use.json ({quote, where}) as the page shows it: its file and line"""
     return (v.get("where") or v.get("quote")) if isinstance(v, dict) else v
@@ -263,32 +255,19 @@ def normal_result(r, root, path):
     return out
 
 
+def merge_genmc(res, k, r):
+    """GenMC: one file per scenario of a mode; the cell is all of the newest date's scenarios"""
+    if r["test"] != "genmc" or res[k]["date"] != r["date"]:
+        return False
+    res[k]["scenarios"] += r["scenarios"]
+    res[k]["executions"] += r["executions"]
+    res[k]["verdict"] = "pass" if res[k]["verdict"] == r["verdict"] == "pass" else "fail"
+    return True
+
+
 def configs(root):
-    """[(directory, use, {key: result})] of every configuration under libs/*/rb/*/configs/"""
-    out = []
-    for u in sorted(glob.glob(os.path.join(root, "libs", "*", "rb", "*", "configs", "*", "use.json"))):
-        d = os.path.dirname(u)
-        use = json.load(open(u, encoding="utf-8"))
-        if use.get("schema") != "vl-use/1":
-            sys.exit(f"{u}: not a vl-use/1 file")
-        if not use.get("boards"):
-            sys.exit(f"{u}: no boards: the configuration would show on none")
-        res = {}
-        for f in sorted(glob.glob(os.path.join(d, "results", "*.json"))):
-            raw = json.load(open(f, encoding="utf-8"))
-            if raw.get("schema") != "vl-result/1" or raw.get("config") not in (use["config"], os.path.basename(d)):
-                sys.exit(f"{f}: not a vl-result/1 file of {use['config']!r}")
-            r = normal_result(raw, root, f)
-            k = key(r)
-            if r["test"] == "genmc" and k in res and res[k]["date"] == r["date"]:
-                # GenMC: one file per scenario of a mode; the cell is all of the newest date's scenarios
-                res[k]["scenarios"] += r["scenarios"]
-                res[k]["executions"] += r["executions"]
-                res[k]["verdict"] = "pass" if res[k]["verdict"] == r["verdict"] == "pass" else "fail"
-            elif k not in res or newer(r, res[k]):
-                res[k] = r
-        out.append((os.path.relpath(d, root), use, res))
-    return out
+    """[(directory, use, {key: result})] of every configuration under libs/*/rb/*/configs/ (site/config_files.py)"""
+    return config_files.configs(root, "rb", normal_result, merge_genmc)
 
 
 def main():

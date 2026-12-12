@@ -3,6 +3,8 @@
 // it asks for; after each load the table is read back as text.
 //
 //   gjs page_harness.js COMPARE_JS DATA_JSON FRAGMENTS_FILE
+//   (COMPARE_JS may be several files joined by ":", read one after the other: the ring buffers' page is
+//   site/compare-core.js:site/compare.js, as site/build.py puts them in one <script>)
 //   (compare.js with libs.json, compare-crc.js with crc.json, or compare-pools.js with pools.json)
 //
 // FRAGMENTS_FILE: one address fragment per line. Output: one JSON line per
@@ -92,7 +94,7 @@ function run(src, data, fragment) {
   };
 }
 
-const src = read(ARGV[0]), data = read(ARGV[1]);
+const src = ARGV[0].split(":").map(read).join(""), data = read(ARGV[1]);   // a.js:b.js: one after the other, as site/build.py inlines them
 const chars = [];
 for (let c = 32; c < 127; c++) chars.push(String.fromCharCode(c));
 chars.sort(function (a, b) { return a.localeCompare(b); });

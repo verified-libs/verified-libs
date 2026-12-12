@@ -464,6 +464,11 @@ DESCRIPTIONS = {
 }
 
 SITE_PAGES = {"reports.html", "findings.html", "capabilities.html", "wrap.html"}   # pages with no markdown source
+def page_script(name):
+    """a comparison page's own script after site/compare-core.js, the parts no kind owns (VL), in one <script>"""
+    return open(os.path.join(SITE, "compare-core.js")).read() + open(os.path.join(SITE, name)).read()
+
+
 SITE_FILES = {"data/libs.json": "data/libs.json", "data/crc.json": "data/crc.json", "data/pools.json": "data/pools.json",
               "data/timers.json": "data/timers.json", "data/protobuf.json": "data/protobuf.json"}   # served as they are: output path -> file under site/
 MISSING = []   # (page source, link target): links to files that are not in the tree
@@ -779,13 +784,14 @@ def main():
         "findings", "Defects found by the tests, published after the maintainer was told and the notice period is over.")
 
     # Interactive comparison: static controls, the data of site/data/libs.json
-    # (site/gen_libdata.py) and site/compare.js, all inline. The embargo check
-    # below covers the data like any other page text.
+    # (site/gen_libdata.py) and site/compare.js after site/compare-core.js (the
+    # parts no kind owns), all inline. The embargo check below covers the data
+    # like any other page text.
     data = open(os.path.join(SITE, "data/libs.json")).read().replace("</", "<\\/")
     pages["compare.html"] = page("compare", "Compare embedded ring buffers", (
         compare_page("compare.html", open(os.path.join(SITE, "content/compare.html")).read())
         + f'<script type="application/json" id="libdata" data-repo="{conf()["REPO_URL"]}">{data}</script>'
-        + f'<script>{open(os.path.join(SITE, "compare.js")).read()}</script>'), "compare",
+        + f'<script>{page_script("compare.js")}</script>'), "compare",
         "Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, "
         "with filters and your own weights.")
     # The CRC kind's comparison: static controls, the data of site/data/crc.json (site/crc_data.py) and

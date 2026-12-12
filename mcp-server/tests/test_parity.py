@@ -27,7 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 import vlquery as q   # noqa: E402
 
-COMPARE_JS = os.path.join(ROOT, "site", "compare.js")
+# the page's script as site/build.py inlines it: site/compare-core.js, then site/compare.js (page_harness.js reads a:b in turn)
+COMPARE_JS = os.path.join(ROOT, "site", "compare-core.js") + ":" + os.path.join(ROOT, "site", "compare.js")
 # VL_PARITY_DATA: another libs.json to run the comparison on (e.g. one with benchmark version 2 in it)
 DATA = os.environ.get("VL_PARITY_DATA") or q.default_data_path()
 FLAG_WORDS = [f for f in q.FLAGS if f != "nosingle"] + ["single", "two"]
