@@ -143,9 +143,16 @@
     name.appendChild(a);
     if (c.note) { var nd = el("div", c.note); nd.className = "sub"; name.appendChild(nd); }
     if (c.tools) { var tv = el("div", toolsText(c.tools)); tv.className = "sub"; name.appendChild(tv); }
-    // its "more": the method notes on its own documented rules, each with where
-    VL.moreIn(name, (c.method_notes || []).map(function (n) {
-      var d = el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")")); d.className = "sub"; return d; }));
+    // its "more": what it documents of each point, the library's own words in quotation marks and ours as they are,
+    // each with where; then the method notes on its own documented rules
+    var seen = {};
+    VL.moreIn(name, (c.claims || []).map(function (p) {
+      var lb = p.name + " (" + p["class"] + ")", d;
+      if (p.quote) d = el("div", VL.said([[lb, p.where, p.quote.replace(/`/g, "")]], seen) + (p.note ? "; ours: " + p.note.text : ""));
+      else d = el("div", lb + (p.note ? ": " + p.note.text + (p.note.where && p.note.text.indexOf(p.note.where) < 0 ? " (" + p.note.where + ")" : "") : ""));
+      d.className = "tag"; return d;
+    }).concat((c.method_notes || []).map(function (n) {
+      var d = el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")")); d.className = "sub"; return d; })));
     tr.appendChild(name);
     if (sc) tr.appendChild(sc);
     var lic = el("td", c.licence);

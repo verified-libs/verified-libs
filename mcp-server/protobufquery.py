@@ -10,6 +10,8 @@ import os
 import urllib.parse
 from decimal import ROUND_HALF_UP, Decimal
 
+import vlquery as q
+
 
 def tools_text(t):
     """The tools tag as the page shows it: "tools v1.0" for tools-v1.0 (compare-protobuf.js toolsText)."""
@@ -193,6 +195,33 @@ def rows(D, s):
     return out, nots
 
 
+def more_lines(c):
+    """a row's "more" (compare-protobuf.js): what it documents of each point, the library's own words in quotation
+    marks and ours as they are, each with where; then the method notes"""
+    out, seen = [], {}
+    for p in c.get("claims") or []:
+        lb = p["name"] + " (" + p["class"] + ")"
+        n = p.get("note")
+        if p.get("quote"):
+            out.append(q.said([(lb, p["where"], p["quote"].replace("`", ""))], seen) + ("; ours: " + n["text"] if n else ""))
+        else:
+            out.append(lb + (": " + n["text"] + (" (" + n["where"] + ")" if n["where"] and n["where"] not in n["text"] else "")
+                             if n else ""))
+    return out + [n["text"] + ("" if n["where"] in n["text"] else " (" + n["where"] + ")") for n in c.get("method_notes") or []]
+
+
+def declared_use(c):
+    """what the configuration's use file declares: each point of the host tests (its class, the library's own words
+    (quote) and where, or our note), its read check's class, the boards it declares"""
+    cl = {}
+    for p in c.get("claims") or []:
+        e = {k: p[k] for k in ("name", "class", "quote", "where") if p.get(k)}
+        if p.get("note"):
+            e["note"] = {"text": p["note"]["text"], "where": p["note"]["where"]}
+        cl[p["point"]] = e
+    return {"claims": cl, "read_class": c.get("read_class"), "boards": c.get("boards") or []}
+
+
 def page_view(D, s):
     """what the page shows for state s: address, header, rows (each cell's text), count, note, note_more, src"""
     b = board(D, s)
@@ -201,9 +230,9 @@ def page_view(D, s):
     rs, nots = rows(D, s)
     body = []
     for c, row, score_, ov in rs:
-        more = [n["text"] + ("" if n["where"] in n["text"] else " (" + n["where"] + ")") for n in c.get("method_notes") or []]
+        more = more_lines(c)
         name = c["name"] + (c["note"] or "") + (tools_text(c["tools"]) if c.get("tools") else "") + \
-            ("more" + "".join(more) if more else "")   # its "more": the method notes (compare-protobuf.js)
+            ("more" + "".join(more) if more else "")   # its "more" (compare-protobuf.js)
         lic = c["licence"] + (c["licence_note"] or "")
         g, r = row["checks"]["guards"], row["checks"]["read"]
         cells = [name] + ([score_text(score_) + ("overlaps above" if ov else "")] if sc else []) + [

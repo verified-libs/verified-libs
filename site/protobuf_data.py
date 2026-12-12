@@ -53,6 +53,14 @@ OWNERS = [("library", "library"), ("generated", "generated"), ("crate", "our cra
           ("ours", "ours"), ("rust_core", "Rust core"), ("toolchain", "toolchain's libraries")]
 METHOD_PAGE = os.path.join(HERE, "content/method-protobuf.md")
 METHOD_MARK = ("<!-- table:protobuf-method-notes -->\n", "<!-- /table:protobuf-method-notes -->")
+# the points of the host tests and the fuzzing (host/cases.py) a use file's "claims" are keyed by, in this order, and
+# what the pages call them
+POINTS = [("V1", "valid messages: round trip, and decode and encode against the reference"),
+          ("V2", "the same bytes as the reference's encoder"), ("A1", "what every parser must accept"),
+          ("A2", "a singular message field twice"), ("M1", "malformed input: memory safety, no panic"),
+          ("M2", "malformed input: refused or not, the error"), ("M3", "a field number above 2^29-1"),
+          ("C1", "input past a capacity"), ("U1", "invalid UTF-8 in a proto3 string"),
+          ("P1", "proto2 (required fields, defaults)")]
 SET_CASES = 130   # host/cases.py: valid, accept, malformed and capacity cases on the boards
 
 
@@ -236,6 +244,22 @@ def host_control(rel, r):
             "cell": cell(("caught: by " + "; ".join(r.get("caught_by") or [])) if ok else "NOT CAUGHT", "control", ok)}
 
 
+def claims(use):
+    """what a configuration's use file says it documents of each point: its class, the library's own words (quote) and
+    where, and our note (text, md, where), in the order of POINTS"""
+    cl, names = use.get("claims") or {}, dict(POINTS)
+    out = []
+    for p in [p for p, _ in POINTS if p in cl] + [p for p in cl if p not in names]:
+        v, n = cl[p], cl[p].get("note") or {}
+        e = {"point": p, "name": names.get(p, p), "class": v["class"]}
+        if v.get("quote"):
+            e.update(quote=v["quote"], where=v.get("where") or "")
+        if n:
+            e["note"] = {"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n.get("where") or ""}
+        out.append(e)
+    return out
+
+
 def data(root=ROOT):
     cs = load(root)
     libs = [x for x in cs if not x[3]]
@@ -258,6 +282,7 @@ def data(root=ROOT):
                       for n in use.get("notes") or []],
             "method_notes": [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
                              for n in use.get("method_notes") or []],
+            "claims": claims(use), "read_class": use.get("read_class"), "boards": [b["id"] for b in use.get("boards") or []],
             "host": host_row(h["source"][0], h["values"], use.get("read_class")) if h else None,
             "tools": tools_version.tools_of(rel, lmap, "protobuf", use["config"])})
     board_ctls = [x for x in ctls if any(r["board"] for r in x[2].values())]
@@ -319,7 +344,8 @@ MARKS = {"libs": ("<!-- table:protobuf-libs -->\n", "<!-- /table:protobuf-libs -
          "sizes": ("<!-- table:protobuf-sizes -->\n", "<!-- /table:protobuf-sizes -->"),
          "cycles": ("<!-- table:protobuf-cycles -->\n", "<!-- /table:protobuf-cycles -->"),
          "checks": ("<!-- table:protobuf-checks -->\n", "<!-- /table:protobuf-checks -->"),
-         "host": ("<!-- table:protobuf-host -->\n", "<!-- /table:protobuf-host -->")}
+         "host": ("<!-- table:protobuf-host -->\n", "<!-- /table:protobuf-host -->"),
+         "claims": ("<!-- table:protobuf-claims -->\n", "<!-- /table:protobuf-claims -->")}
 
 
 def anchor(s):
@@ -374,6 +400,30 @@ def libs_block(D, page_dir):
                              c["name"] + (f", `{c['commit']}`" if c["commit"] else ""), claimed(D, c["adapter"])]))
     notes = [f"- {c['name']}: {c['note']}" for c in D["configs"] if c["note"]]
     return "\n".join(lines + ([""] + notes if notes else [])) + "\n"
+
+
+def said_md(e):
+    """a point's words and source on the results page: the library's own in quotation marks with their where, then
+    our note after "ours:"; where it states nothing, our note with its where"""
+    n = e.get("note")
+    if e.get("quote"):
+        return f"“{e['quote']}”" + (f"; ours: {n['md']}" if n else ""), e["where"]
+    return (n["md"], n["where"]) if n else ("", "")
+
+
+def claims_block(D, page_dir):
+    """what each library documents of each point, its source and the class it gives (each configuration's use file)"""
+    rows = [(c, e) for c in D["configs"] for e in c["claims"]]
+    if not rows:
+        return ""
+    lines = ["Each point of the host tests is judged where the library documents it, and otherwise observed and "
+             "reported, never failed ([method](method-protobuf.md#the-host-tests)). The source of each row is at the "
+             "pinned version; the library's own words are in quotation marks, ours are not.", "",
+             md_row(["Configuration", "Point", "What it documents", "Source", "Class"]), "|---|---|---|---|---|"]
+    for c, e in rows:
+        said, where = said_md(e)
+        lines.append(md_row([c["name"], e["name"], said, where, e["class"]]))
+    return "\n".join(lines) + "\n"
 
 
 def sizes_block(D, page_dir):
@@ -536,7 +586,8 @@ def page_text(path=PAGE):
     s = open(path).read()
     D, page_dir = data(), os.path.dirname(os.path.abspath(path))
     new = s
-    for k, fn in (("libs", libs_block), ("sizes", sizes_block), ("cycles", cycles_block), ("checks", checks_block), ("host", host_block)):
+    for k, fn in (("libs", libs_block), ("sizes", sizes_block), ("cycles", cycles_block), ("checks", checks_block), ("host", host_block),
+                  ("claims", claims_block)):
         ma, mb = MARKS[k]
         i, j = new.index(ma) + len(ma), new.index(mb)
         new = new[:i] + "\n" + fn(D, page_dir) + "\n" + new[j:]

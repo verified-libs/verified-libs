@@ -5,6 +5,8 @@
   names a held configuration (site/data/protobuf-held.txt, on lab: its adapters and names);
 - every board's two controls are caught; every shown row's checks have a class where the read check is classed;
 - a cell the record flags in pass_agreement.outside carries the mark and both passes' means, and no other cell does;
+- what each library documents of each point is its use file's, every point once, and the results page has each: the
+  library's own words in quotation marks with their where, else our note with its where;
 - the held records are left out of the export (site/embargo-paths.txt).
 
     python3 -I site/test_protobuf_data.py
@@ -54,6 +56,20 @@ def main():
             check(not re.search(r"\b" + re.escape(a) + r"\b", t) and (not n or n not in t), f"{f} does not name the held {a}")
     D = json.loads(data)
     read_class = {use["config"]: use.get("read_class") for _, use, _, mine in pd.load() if not mine}
+    page = texts["results-protobuf.md"]
+    for _, use, _, mine in pd.load():
+        if mine:
+            continue
+        c = next(x for x in D["configs"] if x["adapter"] == use["config"])
+        cl = use.get("claims") or {}
+        check(sorted(e["point"] for e in c["claims"]) == sorted(cl), f"{c['name']}: every point of its use file once")
+        for e in c["claims"]:
+            v = cl[e["point"]]
+            check(e["class"] == v["class"] and e.get("quote") == v.get("quote"), f"{c['name']} {e['point']}: class and quote its use file's")
+            said, where = (f"“{v['quote']}”" + (f"; ours: {v['note']['text']}" if v.get("note") else ""), v["where"]) \
+                if v.get("quote") else (v["note"]["text"], v["note"]["where"])
+            row = pd.md_row([c["name"], e["name"], said, where, v["class"]])
+            check(row in page, f"{c['name']} {e['point']}: on the results page")
     for b in D["boards"]:
         check(len(b["controls"]) == 2 and all(c["tone"] == "ok" and c["text"].startswith("caught") for c in b["controls"].values()),
               f"{b['name']}: both controls caught")

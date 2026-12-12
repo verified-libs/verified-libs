@@ -33,6 +33,8 @@ NOTES = [
     "'passed' (as it documents, its own rule included), 'FAIL' (against what it documents), 'observed' (it promises "
     "nothing on the point: not a failure), 'not applicable'. The first verdict of a summary is the worst. Then "
     "libFuzzer on the decode of each message claimed. 'host_tests' has the counts, every difference and the fuzzing.",
+    "declared_use gives each point of the host tests as the configuration's use file declares it: its class, the "
+    "library's own words (quote) and where, or our note where it states nothing; and its read check's class and boards.",
     "Our reference is a plain C codec timed in the same images: for scale, no score.",
     "Licences differ: give the row's licence (and its note) with any recommendation.",
     "Method: " + SITE + "/method-protobuf.html; results: " + SITE + "/results-protobuf.html.",
@@ -129,6 +131,7 @@ def tool_list_protobuf(args, check_args):
                             "licence": c["licence"], "licence_note": c["licence_note"] or None,
                             "repository": c["url"], "commit": c["commit"],
                             "method_notes": [{"text": n["text"], "where": n["where"]} for n in c.get("method_notes") or []],
+                            "declared_use": pq.declared_use(c),
                             "messages_claimed": claims.get(c["adapter"], []), "note": c["note"] or None,
                             "host_tests": (c.get("host") or {}).get("summary", {}).get("text")}
                            for c in P["configs"]],
@@ -176,7 +179,7 @@ def tool_compare_protobuf(args, check_args, choice):
              "checks": {"host_cases": row["checks"]["host"], "guard_words": row["checks"]["guards"]["text"],
                         "read_check": row["checks"]["read"]["text"]},
              "record": pq.REPO + row["record"], "note": c["note"] or None,
-             "host_tests": host_out(c.get("host"))}
+             "host_tests": host_out(c.get("host")), "declared_use": pq.declared_use(c)}
         if score:
             o["score"] = pq.score_text(score)
             if ov:

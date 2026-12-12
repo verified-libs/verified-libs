@@ -231,6 +231,13 @@ not to read past its input.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-12-documented"></span>**2026-12-12, What each library documents.**
+    - What each library documents of each point of the host tests, and the
+      class that gives the point, is now read from its configuration's own
+      files: the library's own words in quotation marks with where, or our
+      note where it states nothing. It is shown on the results page under
+      the libraries, and on the comparison page under each library's name.
+    - No number changes.
 - <span id="log-2026-12-12-own-files"></span>**2026-12-12, Each configuration from its own files.**
     - Each configuration's licence, repository, read-check class, notes and
       results are now read from its own files on its library's branch, and

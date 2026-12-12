@@ -44,7 +44,7 @@ reference with one fault, must be caught. How: [method](method-protobuf.md).
 </details>
 
 <details id="the-libraries" markdown="1">
-<summary><strong>The libraries</strong>: versions, licences, what they claim</summary>
+<summary><strong>The libraries</strong>: versions, licences, what they claim and document</summary>
 
 <!-- table:protobuf-libs -->
 
@@ -59,6 +59,48 @@ reference with one fault, must be caught. How: [method](method-protobuf.md).
 
 The commits are in [`kinds/protobuf/libs.lock`](../../kinds/protobuf/libs.lock); our adapters, the options for the
 set's sizes and how each generator is run are in [`kinds/protobuf`](../../kinds/protobuf/README.md).
+
+**What each library documents** of each point of the host tests:
+
+<!-- table:protobuf-claims -->
+
+Each point of the host tests is judged where the library documents it, and otherwise observed and reported, never failed ([method](method-protobuf.md#the-host-tests)). The source of each row is at the pinned version; the library's own words are in quotation marks, ours are not.
+
+| Configuration | Point | What it documents | Source | Class |
+|---|---|---|---|---|
+| MicroPB 0.5.2 (C++23) | valid messages: round trip, and decode and encode against the reference | a codec of the format: the minimum every codec claims | MicroPB README.md, DETAILS.md:57-58 at 865a035673c0 | judged |
+| MicroPB 0.5.2 (C++23) | the same bytes as the reference's encoder | “Wire-identical to `protoc` & zero external dependencies: verified byte-for-byte against `protoc`”; ours: its README states the wire output identical to protoc's | README.md:130 at 865a035673c0 | judged |
+| MicroPB 0.5.2 (C++23) | what every parser must accept | “Unknown field numbers and known fields with unexpected wire types are skipped, preserving forward compatibility. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate `oneof` fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.” | DETAILS.md:57-58 at 865a035673c0 | judged |
+| MicroPB 0.5.2 (C++23) | malformed input: refused or not, the error | TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED | MicroPB DETAILS.md:197-206 at 865a035673c0 | judged |
+| MicroPB 0.5.2 (C++23) | input past a capacity | CAPACITY_EXCEEDED | MicroPB DETAILS.md:206 at 865a035673c0 | judged |
+| MicroPB 0.5.2 (C++23) | invalid UTF-8 in a proto3 string | nothing stated | its documentation at the pin | observed |
+| MicroPB 0.5.2 (C++23) | proto2 (required fields, defaults) | “no proto2”; ours: not claimed | README.md:229 at 865a035673c0 | not applicable |
+| nanopb 0.4.9.3 (C) | valid messages: round trip, and decode and encode against the reference | a codec of the format: the minimum every codec claims | nanopb docs at 93550bb52a62 | judged |
+| nanopb 0.4.9.3 (C) | the same bytes as the reference's encoder | nothing stated | its documentation at the pin | observed |
+| nanopb 0.4.9.3 (C) | what every parser must accept | nothing stated | its documentation at the pin | observed |
+| nanopb 0.4.9.3 (C) | malformed input: memory safety, no panic | “Invalid/malicious data in these will cause "garbage in, garbage out" behaviour. It will not cause buffer overflows, information disclosure or other security problems”; ours: untrusted data gives "garbage in, garbage out", never an overflow | docs/security.md:34-37 at 93550bb52a62 | judged |
+| nanopb 0.4.9.3 (C) | malformed input: refused or not, the error | nothing stated beyond the invariants | nanopb docs/security.md at 93550bb52a62 | observed |
+| nanopb 0.4.9.3 (C) | input past a capacity | fixed sizes from .options; decode fails past them | nanopb docs/reference.md (max_size, max_count) at 93550bb52a62 | judged |
+| nanopb 0.4.9.3 (C) | invalid UTF-8 in a proto3 string | “`PB_VALIDATE_UTF8`: Check whether incoming strings are valid UTF-8 sequences.”; ours: checked only with PB_VALIDATE_UTF8 (not set in our build) | docs/reference.md:23 at 93550bb52a62 | observed |
+| nanopb 0.4.9.3 (C) | proto2 (required fields, defaults) | proto2 supported | nanopb docs at 93550bb52a62 | judged |
+| pbview b03fbf6 (Rust) | valid messages: round trip, and decode and encode against the reference | a codec of the format: the minimum every codec claims | pbview README.md:32-40 at b03fbf6615e8 | judged |
+| pbview b03fbf6 (Rust) | the same bytes as the reference's encoder | nothing stated | its documentation at the pin | observed |
+| pbview b03fbf6 (Rust) | what every parser must accept | “last occurrence wins for singular scalars; packed and unpacked repeated encodings (and mixtures) are both accepted; unknown fields are skipped” | README.md:38-40 at b03fbf6615e8 | judged |
+| pbview b03fbf6 (Rust) | a singular message field twice | “Deliberate deviation: a singular _message_ field that occurs more than once is not merged (protobuf merges); the last occurrence wins.”; ours: last wins, its own rule | README.md:57-58 at b03fbf6615e8 | judged (its own rule) |
+| pbview b03fbf6 (Rust) | malformed input: memory safety, no panic | “`parse` validates once (framing, wire types per the schema, UTF-8, packed runs, nesting depth ≤ `DEFAULT_MAX_DEPTH`) ... Nothing panics on any input (fuzz-tested).” | README.md:32-36 at b03fbf6615e8 | judged |
+| pbview b03fbf6 (Rust) | a field number above 2^29-1 | “Field number 0, or a group / reserved wire type.”; ours: Error::BadTag: "Field number 0, or a group / reserved wire type"; nothing on numbers above the largest | pbview/src/lib.rs:40 at b03fbf6615e8 | observed |
+| pbview b03fbf6 (Rust) | input past a capacity | “No capacity limits. There is nothing to size, so nothing truncates.”; ours: no capacities | README.md:37 at b03fbf6615e8 | not applicable |
+| pbview b03fbf6 (Rust) | invalid UTF-8 in a proto3 string | “`parse` validates once (framing, wire types per the schema, UTF-8”; ours: parse validates UTF-8 | README.md:32 at b03fbf6615e8 | judged |
+| pbview b03fbf6 (Rust) | proto2 (required fields, defaults) | not claimed | pbview: not generated here | not applicable |
+| roo_pb 1.0.1 (C++17) | valid messages: round trip, and decode and encode against the reference | a codec of the format: the minimum every codec claims | roo_pb README.md:119, docs/validation.md:24-26 at 7b28c3a6c048 | judged |
+| roo_pb 1.0.1 (C++17) | the same bytes as the reference's encoder | nothing stated | its documentation at the pin | observed |
+| roo_pb 1.0.1 (C++17) | what every parser must accept | nothing stated | its documentation at the pin | observed |
+| roo_pb 1.0.1 (C++17) | malformed input: refused or not, the error | “No hardware timing, flash-size parity or exhaustive protocol conformance claim”; ours: tests of malformed input, "No ... exhaustive protocol conformance claim" | README.md:119 at 7b28c3a6c048 | observed |
+| roo_pb 1.0.1 (C++17) | input past a capacity | bounded inline storage (its compiler options); nothing stated on refusal | roo_pb docs at 7b28c3a6c048 | observed |
+| roo_pb 1.0.1 (C++17) | invalid UTF-8 in a proto3 string | “Scalar extrema, wire-type encodings and reserved-value rejection, signed encodings, UTF-8”; ours: UTF-8 among what its tests cover | docs/validation.md:24-25 at 7b28c3a6c048 | observed |
+| roo_pb 1.0.1 (C++17) | proto2 (required fields, defaults) | “defaults and explicit presence. ... Required-field merges”; ours: proto2 and explicit presence among what its tests cover | docs/validation.md:25-26 at 7b28c3a6c048 | judged |
+
+<!-- /table:protobuf-claims -->
 
 </details>
 
