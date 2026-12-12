@@ -3,7 +3,10 @@
 # configuration for the four cores at -Os and -O2, and the board's CRC unit for each board of boards.txt) in the
 # toolchain image of the benchmark, then sizes.py --records: one record per core, OUT/<core>.json (default
 # records/crc/sizes), with what built them. Host only: no board is touched.
-# Environment: LIBS (default ~/vl-next/kind-crc, fetched by ../fetch.sh from ../libs.lock).
+# Run it in a joined tree (tools and the CRC libraries' branches, lab/tools/model/join.py): libs.lock, configs.txt and the
+# Makefile's library lines exist only there. Environment: LIBS (default ~/vl-next/kind-crc, fetched by ../fetch.sh from
+# ../libs.lock); COMMITS: a file of the joined commits, one "<branch> <commit>" per line (the join's argument file), which
+# the records name as what built them (a joined tree has no .git).
 set -euo pipefail
 cd "$(dirname "$0")"
 export LC_ALL=C
@@ -12,7 +15,8 @@ IMG=verified-libs/toolchain:2026-11-13
 LIBS=${LIBS:-$HOME/vl-next/kind-crc}
 libs=$(LIBS="$LIBS" bash ../fetch.sh)
 toolchain=$(podman run --rm "$IMG" cat /etc/verified-libs/toolchain.json)
-commit=$(bash ../../../lab/tools/source-commit.sh ..)
+[ -n "${COMMITS:-}" ] && [ -s "$COMMITS" ] || { echo "crcsizes: COMMITS (the joined commits) is needed" >&2; exit 2; }
+commit=$(awk 'NF == 2 {printf "%s%s %s", (n++ ? ", " : ""), $1, $2}' "$COMMITS")
 rm -rf "${PWD:?}/../build/x"
 podman run --rm --network=none -v "$PWD/../../..":/work:Z -v "$LIBS":/libs:ro,Z -w /work/kinds/crc "$IMG" \
     sh -c "make --no-print-directory LIBS=/libs gen >/dev/null && make --no-print-directory LIBS=/libs cross" > ../build/cross.log 2>&1 \
