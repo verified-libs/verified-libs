@@ -23,8 +23,8 @@
  "config": "adapter_c_allocator",
  "cores": {},
  "documented": {
-  "quote": "may be called from an interrupt with an interrupt-masking lock option; without threads the default is no lock (as built here)",
-  "where": "README.md:390 and src/LockGuard.h:24-29 at 497b465"
+  "quote": "Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt.",
+  "where": "README.md:390 at 497b465"
  },
  "full_name": "C_Allocator fb_allocator (C)",
  "id": "c-allocator",
