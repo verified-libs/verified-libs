@@ -130,7 +130,7 @@ for bname, cy in D["cycles"].items():
            {op: [t.range_text(x[c][str(n)]) for c in ("on", "off") for n in t.CYCLE_NS] for op, x in r["values"].items()})
     for ad, why in cy["not_timed"].items():
         u = uses.get(ad) or {}
-        eq(f"cycles[{b}].not_timed[{ad}]", why, (u.get("not_timed") or {}).get("quote", ""))
+        eq(f"cycles[{b}].not_timed[{ad}]", why, (u.get("not_timed") or {}).get("text", ""))
         s = get(ad, "size", b)
         eq(f"cycles[{b}].not_timed[{ad}].on_boards", False, s["values"]["on_boards"] if s else None)
 extra = sorted(res[k][0] for k in res if k not in used)

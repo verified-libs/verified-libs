@@ -18,7 +18,7 @@ use.json (vl-use/1) from the unit's use-read.tsv alone:
   interrupts  the first scenario's statement whose class is "within its documentation", else null; concurrent_contexts
               and cores "1" the same
   masks       {quote, where}: takes interrupts off as built
-  not_timed   {quote, where}: why it has no cycles on the boards
+  not_timed   {text, where}: why it has no cycles on the boards (our words)
   role        ours only: baseline, row or control; own false (vl-use/1: the project owner's library)
 results/<test>-<board>-<mode>-1c-<date>.json (vl-result/1):
   cycles  records/timers/<board>/<adapter>.json (timers-bench/1): {op: {"on"|"off": {"1"|"10"|"100": [min, max]}}}, the
@@ -129,9 +129,10 @@ def use_files(tree, U):
         st = {"quote": within[0]["quote"], "where": within[0]["where"]} if within else None
         use["interrupts"] = use["concurrent_contexts"] = st
         use["cores"] = {"1": st} if st else {}
-        for k, f in (("masks", "masks"), ("not_timed", "not-timed")):
-            if rd.get(f):
-                use[k] = rd[f]
+        if rd.get("masks"):
+            use["masks"] = rd["masks"]
+        if rd.get("not-timed"):   # our words, why it has no cycles: a note {text, where}, never a quote (tools-v1.12.1)
+            use["not_timed"] = {"text": rd["not-timed"]["quote"], "where": rd["not-timed"]["where"]}
         use["boards"] = [{"id": x} for x in sorted(FW.values())]
         out[c] = use
     return out
@@ -243,7 +244,7 @@ def main(tree, out):
             if k == "na" or (k == "outside" and U[ad][0] != "ours"):
                 st = u["scenarios"].get(s) or {}
                 left.append((ad, "isr", b, f"{s}: {'not applicable' if k == 'na' else 'not declared'} at the pin: "
-                                           f"{st.get('quote')} ({st.get('where')}) ({rel})"))
+                                           f"{st.get('quote') or (st.get('note') or {}).get('text')} ({st.get('where') or (st.get('note') or {}).get('where')}) ({rel})"))
                 continue
             blocks = [c for c in rec["result"]["r"] if c["scenario"] == s]
             faults = {}
