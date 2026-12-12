@@ -150,9 +150,9 @@ class Parity(unittest.TestCase):
         return len(frags), n
 
     def test_hidden_is_hidden(self):
-        """the hidden attribute must win over the form's label display (site/build.py CSS)"""
-        css = open(os.path.join(ROOT, "site", "build.py")).read()
-        self.assertIn("form.cmp [hidden]{display:none}", css)
+        """the hidden attribute must win over the display of the form's rows (site/style.css)"""
+        css = open(os.path.join(ROOT, "site", "style.css")).read()
+        self.assertIn("[hidden]{display:none!important}", css)
 
     def test_committed(self):
         v, r = self.compare(tq.default_data_path())
