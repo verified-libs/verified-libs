@@ -1,29 +1,24 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-24. The rows about held libraries' paths are on lab. New, not
-# listed (new paths are not): kinds/protobuf (our rows, use-read files), lab/tools (the Protocol Buffers reader and its
-# test), the Protocol Buffers libraries' configurations under libs/.
+# drops or changes, and why. Previous tree: release-25. The rows about held libraries' paths are on lab. New, not
+# listed (new paths are not): none.
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools-v1.14 (the Protocol Buffers kind's configurations, ours under kinds/protobuf/ours), the site (the CRC pages on the configurations model), the Protocol Buffers libraries at their configurations commits, crcany and libcrc at their notes' corrected sources
-lab/tools/model/refscan-allow.tsv	changed	a row for write_configs_protobuf.py, which reads a held unit's configs file when present (tools-v1.14)
-libs/crcany/crc/crcany/configs/crcany-crc32-byte/use.json	changed	its note's source names the code it checks: build/gen/src/crc32iso_hdlc.c:29
-libs/crcany/crc/crcany/use-read.tsv	changed	the same note's source
-libs/libcrc/crc/libcrc/configs/libcrc-ccitt-ffff/use.json	changed	its note's source names the code it checks: kinds/crc/adapter_libcrc.c:12
-libs/libcrc/crc/libcrc/configs/libcrc-crc32/use.json	changed	its note's source names the code it checks: kinds/crc/adapter_libcrc.c:11, kinds/crc/bench/main.c:156
-libs/libcrc/crc/libcrc/use-read.tsv	changed	the same notes' sources
-mcp-server/README.md	changed	the server's version, 0.22.0
-mcp-server/crcquery.py	changed	the port of the CRC page as it now is: a row's "more" with its notes, name order
-mcp-server/server.py	changed	0.22.0: the CRC list tool gives notes and the build a table-in-RAM row copies; name order
-mcp-server/tests/test_parity_crc.py	changed	runs site/compare-core.js before site/compare-crc.js, as the page does
-site/build.py	changed	the CRC page on the shared part; the CRC data's source in its comment
-site/compare-crc.js	changed	the CRC page on the shared part: a "more" under a name with its notes, name order
-site/config_files.py	changed	note_text: a note as one line for a comparison page's "more", its code marks left out
-site/content/compare-crc.html	changed	the page's reading notes: name order
-site/content/method-crc.md	changed	the change-log entry log-2026-12-12-own-files
-site/content/results-crc.md	changed	the tables from the configurations' files, in name order
-site/crc_data.py	changed	the CRC data from each configuration's own files (use.json, results/), our rows from kinds/crc/ours; schema crc-data/3
-site/crc_tables.py	changed	the results page's tables from the CRC data; configs.txt's order, the README's tables, the notes and the records-only modes gone
-site/gate/public-tree-changes.tsv	changed	this list, for release-25 against release-24
-site/kinds_page.py	changed	the CRC counts from site/crc_data.py's data
-site/pools_data.py	changed	a note's text for the comparison page without its code marks
-site/test_crc_data.py	changed	the data from the configurations' files checked against the records and the results page
-site/timers_data.py	changed	a note's text for the comparison page without its code marks
+RELEASE	changed	what went in: the site (the Protocol Buffers pages on the configurations model), nanopb, pbview and MicroPB at their method notes' corrected sources
+libs/micropb-cpp/protobuf/micropb-cpp/configs/micropb-cpp/use.json	changed	its method note's source names what it reads: DETAILS.md:57 at the pin
+libs/micropb-cpp/protobuf/micropb-cpp/use-read.tsv	changed	the same note's source
+libs/nanopb/protobuf/nanopb/configs/nanopb/use.json	changed	its method note's source names what it reads: docs/reference.md:23, :1101 at the pin
+libs/nanopb/protobuf/nanopb/use-read.tsv	changed	the same note's source
+libs/pbview/protobuf/pbview/configs/pbview/use.json	changed	its method note's source names what it reads: README.md:57-58 at the pin
+libs/pbview/protobuf/pbview/use-read.tsv	changed	the same note's source
+mcp-server/README.md	changed	the server's version, 0.23.0
+mcp-server/protobufquery.py	changed	the port of the Protocol Buffers page as it now is: a row's "more" with its method notes, name order
+mcp-server/protobuftools.py	changed	the list tool gives method_notes; name order
+mcp-server/server.py	changed	0.23.0
+mcp-server/tests/test_parity_protobuf.py	changed	runs site/compare-core.js before site/compare-protobuf.js, as the page does; the held preview's case gone
+site/build.py	changed	the Protocol Buffers page on the shared part; the held preview and its banner gone
+site/compare-protobuf.js	changed	the Protocol Buffers page on the shared part: a "more" under a name with its method notes, name order
+site/content/compare-protobuf.html	changed	the page's reading notes: name order
+site/content/method-protobuf.md	changed	the change-log entry log-2026-12-12-own-files; the notes per library in name order
+site/content/results-protobuf.md	changed	the tables from the configurations' files, in name order
+site/gate/public-tree-changes.tsv	changed	this list, for release-26 against release-25
+site/protobuf_data.py	changed	the Protocol Buffers data from each configuration's own files (use.json, results/), our reference and controls from kinds/protobuf/ours; the lists that named configurations and the held preview gone
+site/test_protobuf_data.py	changed	the data from the configurations' files; the held preview's case gone
