@@ -1,0 +1,104 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "Call this in the interrupt handler of the hardware timer ... uses global critical sections",
+  "where": "rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb"
+ },
+ "config": "adapter_rtic",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "delay: \"Delay for at least some duration of time\" (one tick added)",
+    "where": "rtic-time/src/timer_queue.rs:176-186 at fdb6fdb"
+   },
+   "quote": "Delay for at least some duration of time",
+   "where": "rtic-time/src/timer_queue.rs:176-186 at fdb6fdb"
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "no bound on how late stated (delay waits \"one period longer\", by its comment)",
+    "where": "rtic-time/src/timer_queue.rs:176-186 at fdb6fdb"
+   },
+   "quote": "one period longer",
+   "where": "rtic-time/src/timer_queue.rs:176-186 at fdb6fdb"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated about the order of the wakes (\"The internal priority queue\")",
+    "where": "rtic-time/src/timer_queue.rs:48-50 at fdb6fdb"
+   },
+   "quote": "The internal priority queue",
+   "where": "rtic-time/src/timer_queue.rs:48-50 at fdb6fdb"
+  },
+  "stop": {
+   "class": "not applicable (no answer)",
+   "note": {
+    "text": "a stop is the drop of the future: no answer (\"The links are deallocated on `drop`\")",
+    "where": "rtic-time/src/timer_queue.rs:55-57 at fdb6fdb"
+   },
+   "quote": "The links are deallocated on `drop`",
+   "where": "rtic-time/src/timer_queue.rs:55-57 at fdb6fdb"
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "Call this in the interrupt handler of the hardware timer ... uses global critical sections",
+   "where": "rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb"
+  }
+ },
+ "full_name": "rtic-time timer queue (Rust)",
+ "id": "rtic",
+ "interrupts": {
+  "quote": "Call this in the interrupt handler of the hardware timer ... uses global critical sections",
+  "where": "rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb"
+ },
+ "kind": "timers",
+ "lang": "Rust",
+ "masks": {
+  "quote": "takes interrupts off as built (its port, driver or library)",
+  "where": "kinds/timers/rust/src/lib.rs:8 (our critical-section implementation: interrupts off)"
+ },
+ "name": "rtic-time timer queue",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "within its documentation",
+   "note": {
+    "text": "on_monotonic_interrupt: \"Call this in the interrupt handler of the hardware timer\"; the queue \"uses global critical sections\"",
+    "where": "rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb"
+   },
+   "quote": "Call this in the interrupt handler of the hardware timer ... uses global critical sections",
+   "where": "rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb"
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "note": {
+    "text": "nothing about awaiting or dropping a delay in an interrupt",
+    "where": "rtic-time/src/timer_queue.rs at fdb6fdb (no statement)"
+   }
+  }
+ },
+ "schema": "vl-use/1"
+}
