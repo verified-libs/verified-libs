@@ -1,33 +1,29 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-22. The rows about held libraries' paths are on lab. New, not
-# listed (new paths are not): kinds/pools/ours (our pools rows), lab/tools (the pools reader and its test), the ten
-# pools libraries' configurations under libs/, site/compare-core.js, site/config_files.py.
+# drops or changes, and why. Previous tree: release-23. The rows about held libraries' paths are on lab. New, not
+# listed (new paths are not): kinds/timers and kinds/crc (our rows, use-read files), lab/tools (the timers and CRC
+# readers and their tests), records/crc/sizes (the CRC sizes records), the timers and CRC libraries' configurations
+# under libs/.
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools-v1.11.1 (the pools kind's configurations, ours under kinds/pools/ours), the site (the shared comparison part, the pools pages on the configurations model), the ten pools libraries at their configurations commits
-lab/tools/model/refscan-allow.tsv	changed	eleven rows for generic campaign output names that a kept lab copy of a dropped campaign also holds (tools-v1.11)
-lab/tools/model/write_configs.py	changed	--kind pools: the pools kind in the configurations form, its reader write_configs_pools.py (tools-v1.11)
-mcp-server/README.md	changed	the server's version, 0.20.0, and the pools tools' new fields
-mcp-server/poolsquery.py	changed	the port of the pools page as it now is: the "more" fold, "not applicable", the filter "documented by the library", "not tested", name order
-mcp-server/poolstools.py	changed	declared_use, not_applicable, another_build_of, not_tested, use_from_interrupts "documented"
-mcp-server/server.py	changed	0.20.0
-mcp-server/tests/page_harness.js	changed	reads a page's script as several files in turn (site/compare-core.js, then the page's own)
-mcp-server/tests/test_parity.py	changed	runs site/compare-core.js before site/compare.js, as the page does
-mcp-server/tests/test_parity_pools.py	changed	on the committed data and a copy with one row taken out ("not tested"), the synthetic data gone
-mcp-server/tests/test_server_pools.py	changed	on the committed data, the synthetic data gone; the new fields and the filter
-site/build.py	changed	the comparison pages' shared part (site/compare-core.js) before the ring buffers' and the pools' scripts; the pools data's synthetic preview gone
-site/compare-pools.js	changed	the pools page on the shared part: a "more" fold under each name, "not applicable" where a library documents no use from interrupts, a filter on it, "not tested", name order
-site/compare.js	changed	the parts no kind owns moved to site/compare-core.js; the page unchanged
-site/content/compare-pools.html	changed	the page's reading notes: the "more" fold, "not applicable", name order
-site/content/kinds.md	changed	the pools count: 10 libraries in 11 configurations (C_Allocator's lock build a configuration of its own)
-site/content/method-pools.md	changed	a library is tested only in the use its documentation covers: the bullet and the change-log entry log-2026-12-12-not-applicable
-site/content/results-pools.md	changed	the tables from the configurations' files: name order, the notes from the use files, "not applicable" in the concurrency series' fold, the lock build on its own line
-site/gate/public-tree-changes.tsv	changed	this list, for release-23 against release-22
-site/gen_libdata.py	changed	the configurations' loop and plain() moved to site/config_files.py; libs.json unchanged
-site/kinds_page.py	changed	the pools counts from site/pools_data.py's data
-site/pools_data.py	changed	the pools data from each configuration's own files (use.json, results/), our rows from kinds/pools/ours; schema pools-data/2
-site/pools_isr.py	changed	a result's values summarised in place of a record; the lists that named configurations gone
-site/pools_isr_synthetic.py	dropped	the synthetic records of the concurrency series: the data is read from the configurations' files, not from records
-site/pools_synthetic.py	dropped	the synthetic timing records: the data is read from the configurations' files, not from records
-site/pools_tables.py	changed	the results page's tables from the pools data, not from the records; the lists that named configurations gone
-site/test_pools_data.py	changed	on the committed data only; "not applicable" in the concurrency series' fold
-site/test_pools_texts.py	changed	reads the data of the tree and its timed rows
+RELEASE	changed	what went in: tools-v1.13 (the timers and CRC kinds' configurations, ours under kinds/timers/ours and kinds/crc/ours, the CRC sizes records), the site (the timers pages on the configurations model), the timers and CRC libraries at their configurations commits
+kinds/crc/cross.sh	changed	also builds the board's CRC unit per board of boards.txt, with bench/onecrc.py's include path (tools-v1.13: the CRC sizes as records)
+kinds/crc/sizes.py	changed	--records writes one sizes record per core, crc-sizes/1 (tools-v1.13)
+mcp-server/README.md	changed	the server's version, 0.21.0, and the timers tools' new fields
+mcp-server/server.py	changed	0.21.0
+mcp-server/tests/test_parity_timers.py	changed	on the committed data with the shared part first, the preview data gone; every configuration's "more" and the "not applicable" cells
+mcp-server/tests/test_server_timers.py	changed	the class filter without "outside"; declared_use and "not applicable"
+mcp-server/timersquery.py	changed	the port of the timers page as it now is: the "more" fold, "not applicable", name order, the two record-level columns' titles
+mcp-server/timerstools.py	changed	declared_use, not_applicable, the class filter without "outside"
+mcp-server/vlquery.py	changed	a verdict cell's neutral badge ("not applicable") split as the page splits it
+site/build.py	changed	the timers page on the shared part; the compact table treats the neutral badge as a status; the timers data's preview paths gone
+site/compare-timers.js	changed	the timers page on the shared part: a "more" fold under each name, "not applicable" with the reason, name order, the class filter without "outside", the record-level columns' titles
+site/config_files.py	changed	as_written: the result reader the pools and timers data share
+site/content/compare-timers.html	changed	the page's reading notes: the classes, "not applicable", name order, the wait and coverage over the whole run
+site/content/method-timers.md	changed	a library is tested only in the use its documentation covers: the bullet and the change-log entry log-2026-12-12-not-applicable
+site/content/results-timers.md	changed	the tables from the configurations' files: "not applicable" with the reason, name order, the documented quotes in quotation marks, the wait and coverage over the whole run
+site/gate/public-tree-changes.tsv	changed	this list, for release-24 against release-23
+site/kinds_page.py	changed	the timers counts from site/timers_data.py's data
+site/pools_data.py	changed	its result reader moved to site/config_files.py (as_written); pools.json unchanged
+site/style.css	changed	the neutral badge ("not applicable") of the timers page looks as the ring buffers' "not applicable"
+site/test_timers_data.py	changed	the data from the configurations' files checked against the records; the preview and changed-record cases gone
+site/timers_data.py	changed	the timers data from each configuration's own files (use.json, results/), our rows from kinds/timers/ours
+site/timers_tables.py	changed	the results page's tables from the timers data, not from the records; the lists that named configurations gone
