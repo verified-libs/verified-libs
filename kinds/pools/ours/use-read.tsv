@@ -1,14 +1,14 @@
 # the declared use and page facts of the pools configurations (the pools trial, 2026-12-12): configuration (adapter), field, quoted words, where; written once from kinds/pools/README.md "The set", kinds/pools/claims.tsv and the pages' tables of release-22 (site/pools_isr.py, site/pools_tables.py); read by write_configs.py --kind pools
 adapter_ref_primask	lock	PRIMASK around each call: a row of ours, not a library	kinds/pools/README.md, The set
 adapter_ref_primask	documented	the reference with interrupts off (PRIMASK) around each call: a row of ours, not a library	kinds/pools/adapter_ref.c (POOL_PRIMASK)
-adapter_ref_primask	masks	PRIMASK around each call: a row of ours, not a library	kinds/pools/README.md, The set
+adapter_ref_primask	masks	PRIMASK around each call: a row of ours, not a library	kinds/pools/adapter_ref.c:49
 adapter_ref	name	reference free list (ours)	-
 adapter_ref	lock	none: the baseline	kinds/pools/README.md, The set
 adapter_ref	documented	the baseline: no lock; measured in one context only	kinds/pools/adapter_ref.c
 adapter_broken_isr_alloc	name	broken: interrupts on too early in alloc (our control)	-
-adapter_broken_isr_alloc	masks	broken: interrupts on too early in alloc (our control)	-
+adapter_broken_isr_alloc	masks	broken: interrupts on too early in alloc (our control)	kinds/pools-isr/broken_isr.c:43
 adapter_broken_isr_free	name	broken: interrupts on too early in free (our control)	-
-adapter_broken_isr_free	masks	broken: interrupts on too early in free (our control)	-
+adapter_broken_isr_free	masks	broken: interrupts on too early in free (our control)	kinds/pools-isr/broken_isr.c:43
 adapter_ref	role	baseline	-
 adapter_ref_primask	role	row	-
 adapter_broken_isr_alloc	role	control	-
