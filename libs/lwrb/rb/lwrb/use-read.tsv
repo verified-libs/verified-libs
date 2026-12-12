@@ -4,3 +4,11 @@ lwrb (C)	concurrent_contexts	Thread and interrupt safe when used as pipe with si
 lwrb, LWRB_DISABLE_ATOMIC (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
 lwrb + PRIMASK lock, LWRB_DISABLE_ATOMIC (C)	base	lwrb + PRIMASK lock (C)	-
 lwrb + PRIMASK lock, LWRB_DISABLE_ATOMIC (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+# 2026-12-12: cores-1 and cores-2 read at the pin (the reviewer's ruling of 2026-12-12: a documented statement that the queue may be used from two threads, not limited to one core, is the ground for cores-2, with that sentence as its quote; cores-1 is the concurrent-use statement, so cores 1 is unchanged)
+lwrb (C)	cores-1	Thread and interrupt safe when used as pipe with single write and single read entries	README.md:14
+lwrb (C)	cores-2	When buffer is used from 2 threads (or thread and interrupt), both can be called at the same time ... Safe while read context runs in parallel	docs/user-manual/events.rst:35, docs/user-manual/thread-safety.rst:109
+# 2026-12-12: rows for a configuration whose use file was written by hand (next-tools item 14; the reviewer's go of 2026-12-12): the quoted words and places as the hand file had them, read again at the pin; write_configs writes its use file from now on
+lwrb + PRIMASK lock (C)	concurrent_contexts	Two writers, two readers ... concurrently requires application locking.	lwrb/src/include/lwrb/lwrb.h:136-137
+lwrb + PRIMASK lock (C)	modes-MPSC	Two writers, two readers ... concurrently requires application locking.	lwrb/src/include/lwrb/lwrb.h:136-137
+lwrb + PRIMASK lock (C)	modes-SPMC	Two writers, two readers ... concurrently requires application locking.	lwrb/src/include/lwrb/lwrb.h:136-137
+lwrb + PRIMASK lock (C)	modes-MPMC	Two writers, two readers ... concurrently requires application locking.	lwrb/src/include/lwrb/lwrb.h:136-137
