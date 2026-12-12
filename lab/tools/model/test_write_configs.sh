@@ -52,6 +52,21 @@ else
     echo "FAIL the result does not name the ledger's tools"; fails=$((fails + 1))
 fi
 rm -r "$m/records"
+# (2c) tools-v1.17: a size record of the size step (records/rb-size/<board>/<adapter>.json) becomes the configuration's
+# size result on that board, naming the tools it is tested on (built_as) and the step's (measured_by); one not on
+# the core (available: false) gives none
+mkdir -p "$m/records/rb-size/stm32g474" "$m/records/rb-size/samd20"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-30T00:00:00Z", "built_as": "tools-v9.8", "measured_by": "tools-v9.9", "values": {"flash": 300, "ram": 200, "heap": false, "available": true}}\n' > "$m/records/rb-size/stm32g474/adapter_lwrb.json"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-30T00:00:00Z", "built_as": "tools-v9.8", "measured_by": "tools-v9.9", "values": {"flash": 4, "ram": 0, "heap": false, "available": false}}\n' > "$m/records/rb-size/samd20/adapter_lwrb.json"
+python3 -I "$H/write_configs.py" "$m" "$T/o3" > /dev/null || { echo "FAIL write_configs with a size record"; exit 1; }
+f=$(find "$T/o3" -path '*/configs/lwrb/results/size-nucleo-g474re-none-1c-2099-12-30.json')
+g=$(find "$T/o3" -path '*/configs/lwrb/results/size-sam-d20-xpro-*')
+if [ -n "$f" ] && [ -z "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if (d["values"], d["tools"], d["measured_by"]) == ({"flash": 300, "ram": 200, "heap": False}, "tools-v9.8", "tools-v9.9") else 1)' "$f"; then
+    echo "ok   a size record of the size step: the size result with its tools (built as, measured by); none where not on the core"
+else
+    echo "FAIL the size step's record: no or wrong size result ($f; $g)"; fails=$((fails + 1))
+fi
+rm -r "$m/records"
 # (3) a made-up unit: one measured configuration with page entries, one declared from use-read.tsv alone
 d=$T/d; u=$d/libs/y/rb/y; mkdir -p "$u/page" "$d/firmware" && ln -s "$R/firmware/nrf5340-rb-stress" "$d/firmware/nrf5340-rb-stress"
 printf '# unit\tkind\trepository\tconfigurations\tcomparison\nrb/y\tring buffers\t-\tq (C++);q, two cores (C++)\tshown\n' > "$u/unit.tsv"
