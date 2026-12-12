@@ -1,0 +1,15 @@
+# the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
+DNedic lockfree spsc::RingBuf (C++)	concurrent_contexts	whenever there is only one thread/interrupt pushing data and another one retrieving it	README.md:25
+# 2026-12-10: configurations declared before they are measured (read at the pin by the builder for the reviewer; fields cores-1/cores-2, zero-copy, boards: write_configs.py tools-v1.8; boards: the board ids where it can run, then why not on the others)
+DNedic lockfree spsc::Queue (C++)	concurrent_contexts	whenever there is only one thread/interrupt pushing data and another one retrieving it	README.md:25
+DNedic lockfree spsc::Queue (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+DNedic lockfree spsc::BipartiteBuf (C++)	concurrent_contexts	whenever there is only one thread/interrupt pushing data and another one retrieving it	README.md:25
+DNedic lockfree spsc::BipartiteBuf (C++)	zero-copy	To offload transfers to DMA increasing the transfer speed and freeing up CPU time	docs/spsc/bipartite_buf.md:5
+DNedic lockfree spsc::BipartiteBuf (C++)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+DNedic lockfree spsc::BipartiteBuf (C++)	note	A block call moves one contiguous region: pop_n at the end of the readable region moves fewer elements than asked and returns that count; the rest comes with the next call. push_n moves all n elements or none.	firmware/nrf5340-rb-bench/adapters_own/adapter_lockfree_bip.cpp:6-9 (the adapter)
+# 2026-12-12: mpmc::Queue's declared use as rows (its hand-written use.json's statements, as they were), and the boards where it builds (the reviewer's ruling, 2026-12-12)
+DNedic lockfree mpmc::Queue (C++)	concurrent_contexts	All data structures are thread and interrupt safe in their respective usecases	README.md:12
+DNedic lockfree mpmc::Queue (C++)	modes-MPSC	Multi-producer multi-consumer data structures ... Queue	README.md:27-28
+DNedic lockfree mpmc::Queue (C++)	modes-SPMC	Multi-producer multi-consumer data structures ... Queue	README.md:27-28
+DNedic lockfree mpmc::Queue (C++)	modes-MPMC	Multi-producer multi-consumer data structures ... Queue	README.md:27-28
+DNedic lockfree mpmc::Queue (C++)	boards	nrf5340dk,nucleo-g474re,nucleo-h723zg,pico2	on the Cortex-M0+ boards (G0B1, SAM D20) it does not link: Push and Pop need a 4-byte atomic compare-and-swap, which ARMv6-M has no instruction for, and the toolchain has no __atomic_compare_exchange_4 to call instead (lockfree/mpmc/queue_impl.hpp:66,100; arm-none-eabi-g++ 14.2.1, toolchain 2026-11-13, -mcpu=cortex-m0plus)
