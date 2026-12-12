@@ -3,3 +3,6 @@ bbqueue (Rust)	concurrent_contexts	a Single Producer Single Consumer, lockless, 
 # 2026-12-10: configurations declared before they are measured (read at the pin by the builder for the reviewer; fields cores-1/cores-2, zero-copy, boards: write_configs.py tools-v1.8; boards: the board ids where it can run, then why not on the others)
 bbqueue, critical-section coordination (Rust)	base	bbqueue (Rust)	-
 bbqueue, critical-section coordination (Rust)	boards	nrf5340dk,nucleo-g474re,nucleo-h723zg,pico2	on the Cortex-M0+ boards (G0B1, SAM D20: no compare-and-swap) the base configuration uses this coordination (firmware/rust-adapters/src/lib.rs:151-153)
+# 2026-12-12: cores-1 and cores-2 read at the pin (the reviewer's ruling of 2026-12-12: a documented statement that the queue may be used from two threads, not limited to one core, is the ground for cores-2, with that sentence as its quote; cores-1 is the concurrent-use statement, so cores 1 is unchanged)
+bbqueue (Rust)	cores-1	a Single Producer Single Consumer, lockless, no_std, thread safe, queue	bbqueue/src/lib.rs:3-4
+bbqueue (Rust)	cores-2	a Single Producer Single Consumer, lockless, no_std, thread safe, queue	bbqueue/src/lib.rs:3-4
