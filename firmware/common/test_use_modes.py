@@ -42,7 +42,8 @@ with tempfile.TemporaryDirectory() as t:
              "p": ("DNedic lockfree spsc::BipartiteBuf (C++)", ["SPSC"], ["1"], True, True),
              "q": ("ETL bip_buffer_spsc_atomic (C++)", ["SPSC"], ["1"], True, True),
              "z": ("pxq Topology::MPMC (C++)", ["MPSC", "SPMC", "MPMC"], ["1"], False, True),
-             "zz": ("pxq Topology::MPMC (C++)", ["MPSC", "SPMC"], ["1"], False, True)})
+             "zz": ("pxq Topology::MPMC (C++)", ["MPSC", "SPMC"], ["1"], False, True),
+             "l": ("lwrb + PRIMASK lock (C)", ["SPSC", "MPSC", "SPMC", "MPMC"], ["1"], False, True)})
     rc, v = run(t, "isr", "a")
     check("isr: the bundle is the configuration and the control, its zero-copy and two-core modes declared",
           rc == 0 and v["LIBS"] == "'1'" and v["BUNDLE_LIBS"] == "'1,35'" and v["ISR_ZERO_COPY"] == "'1'" and v["ISR_TWO_CORES"] == "'1'")
@@ -68,6 +69,20 @@ with tempfile.TemporaryDirectory() as t:
     del os.environ["CONFIGS_BUNDLE"]
     check("mp: CONFIGS_BUNDLE: the bundle holds the others, the campaign runs its own",
           rc == 0 and v["LIBS"] == "'2,7'" and v["BUNDLE_LIBS"] == "'0,2,7'" and v["MP_MODES"] == "'mpsc spmc'")
+    # tools-v1.10.3: with CONFIGS_BUNDLE the firmware's flags come from the bundle, so every campaign of one bundle
+    # builds the same bundle (one flash write); the modes run stay each campaign's own
+    os.environ["CONFIGS_BUNDLE"] = "z,l"
+    rz, vz = run(t, "mp", "z")
+    rl, vl = run(t, "mp", "l")
+    del os.environ["CONFIGS_BUNDLE"]
+    flags = ("OWN", "XLOCK", "MPMC", "BUNDLE_LIBS")
+    check("mp: CONFIGS_BUNDLE with an own form (lwrb + PRIMASK lock, slot 9): both campaigns build the same bundle "
+          "(OWN=1, MPMC=1 from the bundle), each runs its own (LIBS)",
+          rz == 0 and rl == 0 and all(vz[k] == vl[k] for k in flags) and vz["OWN"] == "'1'" and vz["MPMC"] == "'1'"
+          and vz["LIBS"] == "'1,7'" and vl["LIBS"] == "'7,9'")
+    rc, v = run(t, "mp", "z")
+    check("mp: without CONFIGS_BUNDLE the flags are the campaign's own, as before (pxq Topology::MPMC: OWN=0)",
+          rc == 0 and v["OWN"] == "'0'" and v["MPMC"] == "'1'" and v["BUNDLE_LIBS"] == "'1,7'")
     rc, v = run(t, "mp", "o")
     check("mp: two cores only: the OneCoreLock layout", rc == 0 and v["MP_LAYOUT"] == "'oc'" and v["MP_MODES"] == "'mpsc'")
     check("mp: the OneCoreLock slot: OWN=1, XLOCK=0", rc == 0 and v["OWN"] == "'1'" and v["XLOCK"] == "'0'")

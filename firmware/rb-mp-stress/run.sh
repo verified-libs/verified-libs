@@ -76,6 +76,9 @@ case "$OWN" in 0) NO=0 ;; 1) NO=3; [ "$WITH_EXTRA" = 0 ] || { echo "OWN=1 and WI
     *) echo "OWN must be 0 or 1" >&2; exit 3 ;; esac
 MPMC=${MPMC:-0}
 case "$MPMC" in 0|1) ;; *) echo "MPMC must be 0 or 1" >&2; exit 3 ;; esac
+# DRAIN_BOUND=1 (tools-v1.10.4): the bounded drain (main.c); set by campaign.sh for every new campaign, 0 rebuilds older records
+DRAIN_BOUND=${DRAIN_BOUND:-0}
+case "$DRAIN_BOUND" in 0|1) ;; *) echo "DRAIN_BOUND must be 0 or 1" >&2; exit 3 ;; esac
 # MPMC result slots (main.c NLIBS_MPMC): pxq MPMC, DNedic mpmc, heapless mpmc, the control; OWN's two; XLOCK's two
 NMP=4; [ "$OWN" = 1 ] && NMP=$((NMP + 2))
 XLOCK=${XLOCK:-0}
@@ -139,6 +142,7 @@ MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EX
 [ "$OWN" = 1 ] && MAKEARGS="$MAKEARGS OWN=1"
 [ "$XLOCK" = 1 ] && MAKEARGS="$MAKEARGS XLOCK=1"
 [ "$MPMC" = 1 ] && MAKEARGS="$MAKEARGS MPMC=1"
+[ "$DRAIN_BOUND" = 1 ] && MAKEARGS="$MAKEARGS DRAIN_BOUND=1"
 ONLY=${ONLY:-}
 if [ -n "$ONLY" ]; then
     case "$ONLY" in *[!0-9]*) echo "ONLY must be a library index" >&2; exit 3 ;; esac
@@ -230,10 +234,11 @@ if [ "$PER_LIB" = 1 ]; then
         || { echo "merging the result blocks failed" >&2; exit 2; }
     [ "$unf" = "[]" ] || rc_run=2
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg libs "$LIBS" --arg img "$IMAGES" \
-        --arg own "$OWN" --arg xlock "$XLOCK" --arg mpmc "$MPMC" --arg bl "${BUNDLE_LIBS:-}" \
+        --arg own "$OWN" --arg xlock "$XLOCK" --arg mpmc "$MPMC" --arg db "$DRAIN_BOUND" --arg bl "${BUNDLE_LIBS:-}" \
         '{one_library_per_reset: true, control: "uart", results_read: "uart_dump", images: $img, limit_s: $limit,
           libs_run: ($libs | split(",") | map(tonumber)), unfinished: $u} + (if $own == "1" then {own: true} else {} end)
           + (if $xlock == "1" then {xlock: true} else {} end) + (if $mpmc == "1" then {mpmc: true} else {} end)
+          + (if $db == "1" then {drain_bound: true} else {} end)
           + (if $bl != "" then {bundle_libs: ($bl | split(",") | map(tonumber))} else {} end)')
     if [ "$IMAGES" != one ]; then
         IMAGES_JSON=$(jq -c '{select_addr, bundles: [.bundles[] | {bundle, sha256, boot_sha256, flash_bytes, libs}],

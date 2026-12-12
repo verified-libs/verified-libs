@@ -126,6 +126,9 @@ CONF_LINE=$(awk -v b="$BOARD" '!/^#/ && NF >= 6 && $1 == b { print; exit }' ../.
 [ -n "$CONF_LINE" ] || { echo "board $BOARD not in lab/boards.conf (6 columns)"; exit 2; }
 read -r _ _ _ PROBE_VIDPID PROBE_SERIAL FW_BOARD _ <<< "$CONF_LINE"
 PROBE=$PROBE_VIDPID:$PROBE_SERIAL
+# a board fact (tools-v1.10.3): "no-cache-off" on the board's line runs the cache-off entries with the cache on, as
+# NO_CACHE_OFF=1 does (the Pico 2); a caller no longer has to remember it
+case " $CONF_LINE " in *" no-cache-off "*) NO_CACHE_OFF=1 ;; esac
 
 read -r -a FLAGS <<< "${FLAGS_ROTATION:--O2}"
 

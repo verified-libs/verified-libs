@@ -219,6 +219,8 @@ verify_one() {
                 [ "$(jq -r '.per_lib.xlock // false' "$rec")" = true ] && env+=(XLOCK=1)
                 # a bundle with mode 3 (per_lib.mpmc, MPMC=1 since tools-v1.9), whatever mode the record ran
                 [ "$(jq -r '.per_lib.mpmc // false' "$rec")" = true ] && env+=(MPMC=1)
+                # the bounded drain (per_lib.drain_bound, DRAIN_BOUND=1 since tools-v1.10.4); without it, as built before
+                [ "$(jq -r '.per_lib.drain_bound // false' "$rec")" = true ] && env+=(DRAIN_BOUND=1)
                 case "$mpims" in per_lib) elf=build/bundle.json ;; combined) elf=../nrf5340-rb-stress/build/bundle.json ;; esac
             fi ;;
     esac
