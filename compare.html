@@ -563,7 +563,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [
     {
@@ -900,7 +901,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -1229,7 +1231,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -1563,7 +1566,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue"
+     },
+     "cores": {
+      "1": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+      "2": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue"
+     },
+     "interrupts": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+     "concurrent": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue"
+    }
    },
    "notes": [],
    "findings": [],
@@ -2070,7 +2084,18 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "on the Cortex-M0+ boards (G0B1, SAM D20: no compare-and-swap) the base configuration uses this coordination (firmware/rust-adapters/src/lib.rs:151-153)"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue"
+     },
+     "cores": {
+      "1": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+      "2": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue"
+     },
+     "interrupts": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue",
+     "concurrent": "a Single Producer Single Consumer, lockless, no_std, thread safe, queue"
+    }
    },
    "notes": [],
    "findings": [],
@@ -2118,7 +2143,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "It is safe to call this function from an interrupt handler."
+     },
+     "cores": {
+      "1": "It is safe to call this function from an interrupt handler."
+     },
+     "interrupts": "It is safe to call this function from an interrupt handler.",
+     "concurrent": "It is safe to call this function from an interrupt handler."
+    }
    },
    "notes": [],
    "findings": [],
@@ -2538,7 +2573,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -2587,7 +2623,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions"
+     },
+     "cores": {
+      "1": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions",
+      "2": "Memory barriers are CRITICAL for correct lock-free behavior in concurrent environments. They enforce memory ordering and visibility between cores/threads."
+     },
+     "interrupts": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions",
+     "concurrent": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions"
+    }
    },
    "notes": [
     {
@@ -3083,7 +3130,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions"
+     },
+     "cores": {
+      "1": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions",
+      "2": "Memory barriers are CRITICAL for correct lock-free behavior in concurrent environments. They enforce memory ordering and visibility between cores/threads."
+     },
+     "interrupts": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions",
+     "concurrent": "One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions"
+    }
    },
    "notes": [
     {
@@ -3138,7 +3196,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [
     {
@@ -3202,7 +3261,20 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "on the Cortex-M0+ boards (G0B1, SAM D20) it does not link: Push and Pop need a 4-byte atomic compare-and-swap, which ARMv6-M has no instruction for, and the toolchain has no __atomic_compare_exchange_4 to call instead (lockfree/mpmc/queue_impl.hpp:66,100; arm-none-eabi-g++ 14.2.1, toolchain 2026-11-13, -mcpu=cortex-m0plus)"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "Multi-producer multi-consumer data structures ... Queue",
+      "MPSC": "Multi-producer multi-consumer data structures ... Queue",
+      "SPMC": "Multi-producer multi-consumer data structures ... Queue",
+      "SPSC": "All data structures are thread and interrupt safe in their respective usecases"
+     },
+     "cores": {
+      "1": "All data structures are thread and interrupt safe in their respective usecases"
+     },
+     "interrupts": "All data structures are thread and interrupt safe in their respective usecases",
+     "concurrent": "All data structures are thread and interrupt safe in their respective usecases"
+    }
    },
    "notes": [],
    "findings": [],
@@ -3611,7 +3683,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+     },
+     "cores": {
+      "1": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+     },
+     "interrupts": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+     "concurrent": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+    }
    },
    "notes": [
     {
@@ -3999,7 +4081,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+     },
+     "cores": {
+      "1": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+     },
+     "interrupts": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+     "concurrent": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+    }
    },
    "notes": [],
    "findings": [],
@@ -4048,7 +4140,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+     },
+     "cores": {
+      "1": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+      "2": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+     },
+     "interrupts": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+     "concurrent": "whenever there is only one thread/interrupt pushing data and another one retrieving it"
+    }
    },
    "notes": [],
    "findings": [],
@@ -4533,7 +4636,20 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)",
+      "MPSC": "It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)",
+      "SPMC": "It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)",
+      "SPSC": "It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)"
+     },
+     "cores": {
+      "1": "It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)"
+     },
+     "interrupts": "This mutex is safe to share between different executors and interrupts.",
+     "concurrent": "It can be used concurrently by multiple producers (senders) and multiple consumers (receivers)"
+    }
    },
    "notes": [
     {
@@ -4847,7 +4963,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+     },
+     "cores": {
+      "1": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+     },
+     "interrupts": "This mutex is safe to share between different executors and interrupts.",
+     "concurrent": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+    }
    },
    "notes": [],
    "findings": [],
@@ -5292,7 +5418,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+     },
+     "cores": {
+      "1": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+     },
+     "concurrent": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+    }
    },
    "notes": [],
    "findings": [],
@@ -5340,7 +5475,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+     },
+     "cores": {
+      "1": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+     },
+     "concurrent": "A bounded byte-oriented pipe for communicating between asynchronous tasks"
+    }
    },
    "notes": [],
    "findings": [],
@@ -5384,7 +5528,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -5728,7 +5873,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -5776,7 +5922,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This implementation is threadsafe for a single producer and single consumer"
+     },
+     "cores": {
+      "1": "This implementation is threadsafe for a single producer and single consumer"
+     },
+     "interrupts": "This implementation is threadsafe for a single producer and single consumer",
+     "concurrent": "This implementation is threadsafe for a single producer and single consumer"
+    }
    },
    "notes": [],
    "findings": [],
@@ -6214,7 +6370,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This buffer supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This buffer supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This buffer supports concurrent access by one producer and one consumer.",
+     "concurrent": "This buffer supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [
     {
@@ -6598,7 +6764,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -6642,7 +6809,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -7004,7 +7172,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7384,7 +7562,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7432,7 +7620,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7480,7 +7678,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7528,7 +7736,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7759,7 +7976,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7807,7 +8033,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7855,7 +8090,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7903,7 +8147,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7951,7 +8204,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -7999,7 +8261,16 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -8048,7 +8319,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer.",
+      "2": "Accurate from the 'pop' thread. 'Not empty' is a guess from the 'push' thread. ... This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -8544,7 +8826,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer.",
+      "2": "Accurate from the 'pop' thread. 'Not empty' is a guess from the 'push' thread. ... This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -8593,7 +8886,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer.",
+      "2": "Accurate from the 'pop' thread. 'Not empty' is a guess from the 'push' thread. ... This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -8642,7 +8946,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer.",
+      "2": "Accurate from the 'pop' thread. 'Not empty' is a guess from the 'push' thread. ... This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -8690,7 +9005,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9142,7 +9467,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9190,7 +9525,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9238,7 +9583,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9286,7 +9641,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9738,7 +10103,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9786,7 +10161,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9834,7 +10219,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "cores": {
+      "1": "This queue supports concurrent access by one producer and one consumer."
+     },
+     "interrupts": "This queue supports concurrent access by one producer and one consumer.",
+     "concurrent": "This queue supports concurrent access by one producer and one consumer."
+    }
    },
    "notes": [],
    "findings": [],
@@ -9882,7 +10277,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "It is safe for the writer and reader to be different tasks or interrupts"
+     },
+     "cores": {
+      "1": "It is safe for the writer and reader to be different tasks or interrupts"
+     },
+     "interrupts": "It is safe for the writer and reader to be different tasks or interrupts",
+     "concurrent": "It is safe for the writer and reader to be different tasks or interrupts"
+    }
    },
    "notes": [],
    "findings": [],
@@ -9934,7 +10339,21 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "place each API call inside a critical section and use a block time of 0",
+      "MPSC": "place each API call inside a critical section and use a block time of 0",
+      "SPMC": "place each API call inside a critical section and use a block time of 0",
+      "SPSC": "place each API call inside a critical section and use a block time of 0"
+     },
+     "cores": {
+      "1": "place each API call inside a critical section and use a block time of 0",
+      "2": "in single core or SMP kernel"
+     },
+     "interrupts": "place each API call inside a critical section and use a block time of 0",
+     "concurrent": "place each API call inside a critical section and use a block time of 0"
+    }
    },
    "notes": [],
    "findings": [],
@@ -9982,7 +10401,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "It is safe for the writer and reader to be different tasks or interrupts"
+     },
+     "cores": {
+      "1": "It is safe for the writer and reader to be different tasks or interrupts"
+     },
+     "interrupts": "It is safe for the writer and reader to be different tasks or interrupts",
+     "concurrent": "It is safe for the writer and reader to be different tasks or interrupts"
+    }
    },
    "notes": [],
    "findings": [],
@@ -10439,7 +10868,21 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "place each API call inside a critical section and use a block time of 0",
+      "MPSC": "place each API call inside a critical section and use a block time of 0",
+      "SPMC": "place each API call inside a critical section and use a block time of 0",
+      "SPSC": "place each API call inside a critical section and use a block time of 0"
+     },
+     "cores": {
+      "1": "place each API call inside a critical section and use a block time of 0",
+      "2": "in single core or SMP kernel"
+     },
+     "interrupts": "place each API call inside a critical section and use a block time of 0",
+     "concurrent": "place each API call inside a critical section and use a block time of 0"
+    }
    },
    "notes": [],
    "findings": [],
@@ -11022,7 +11465,20 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "A fixed capacity multiple-producer, multiple-consumer (MPMC) lock-free queue.",
+      "MPSC": "A fixed capacity multiple-producer, multiple-consumer (MPMC) lock-free queue.",
+      "SPMC": "A fixed capacity multiple-producer, multiple-consumer (MPMC) lock-free queue.",
+      "SPSC": "lets *all* contexts (interrupts/threads/main) safely enqueue and dequeue items"
+     },
+     "cores": {
+      "1": "lets *all* contexts (interrupts/threads/main) safely enqueue and dequeue items"
+     },
+     "interrupts": "lets *all* contexts (interrupts/threads/main) safely enqueue and dequeue items",
+     "concurrent": "lets *all* contexts (interrupts/threads/main) safely enqueue and dequeue items"
+    }
    },
    "notes": [
     {
@@ -11594,7 +12050,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "can be moved into different execution contexts, e.g. threads, interrupt handlers"
+     },
+     "cores": {
+      "1": "can be moved into different execution contexts, e.g. threads, interrupt handlers",
+      "2": "can be moved into different execution contexts, e.g. threads, interrupt handlers"
+     },
+     "interrupts": "can be moved into different execution contexts, e.g. threads, interrupt handlers",
+     "concurrent": "can be moved into different execution contexts, e.g. threads, interrupt handlers"
+    }
    },
    "notes": [
     {
@@ -12051,7 +12518,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Thread and interrupt safe when used as pipe with single write and single read entries"
+     },
+     "cores": {
+      "1": "Thread and interrupt safe when used as pipe with single write and single read entries",
+      "2": "When buffer is used from 2 threads (or thread and interrupt), both can be called at the same time ... Safe while read context runs in parallel"
+     },
+     "interrupts": "Thread and interrupt safe when used as pipe with single write and single read entries",
+     "concurrent": "Thread and interrupt safe when used as pipe with single write and single read entries"
+    }
    },
    "notes": [],
    "findings": [],
@@ -12600,7 +13078,20 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "Two writers, two readers ... concurrently requires application locking.",
+      "MPSC": "Two writers, two readers ... concurrently requires application locking.",
+      "SPMC": "Two writers, two readers ... concurrently requires application locking.",
+      "SPSC": "Two writers, two readers ... concurrently requires application locking."
+     },
+     "cores": {
+      "1": "Two writers, two readers ... concurrently requires application locking."
+     },
+     "interrupts": "Two writers, two readers ... concurrently requires application locking.",
+     "concurrent": "Two writers, two readers ... concurrently requires application locking."
+    }
    },
    "notes": [],
    "findings": [],
@@ -13168,7 +13659,20 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "Two writers, two readers ... concurrently requires application locking.",
+      "MPSC": "Two writers, two readers ... concurrently requires application locking.",
+      "SPMC": "Two writers, two readers ... concurrently requires application locking.",
+      "SPSC": "Two writers, two readers ... concurrently requires application locking."
+     },
+     "cores": {
+      "1": "Two writers, two readers ... concurrently requires application locking."
+     },
+     "interrupts": "Two writers, two readers ... concurrently requires application locking.",
+     "concurrent": "Two writers, two readers ... concurrently requires application locking."
+    }
    },
    "notes": [],
    "findings": [],
@@ -13212,7 +13716,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -13260,7 +13765,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "@note Synchronization level: Interrupt safe."
+     },
+     "cores": {
+      "1": "@note Synchronization level: Interrupt safe."
+     },
+     "interrupts": "@note Synchronization level: Interrupt safe.",
+     "concurrent": "@note Synchronization level: Interrupt safe."
+    }
    },
    "notes": [],
    "findings": [],
@@ -13703,7 +14218,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "@note Synchronization level: Interrupt safe."
+     },
+     "cores": {
+      "1": "@note Synchronization level: Interrupt safe."
+     },
+     "interrupts": "@note Synchronization level: Interrupt safe.",
+     "concurrent": "@note Synchronization level: Interrupt safe."
+    }
    },
    "notes": [],
    "findings": [],
@@ -13751,7 +14276,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "@note Synchronization level: Interrupt safe."
+     },
+     "cores": {
+      "1": "@note Synchronization level: Interrupt safe."
+     },
+     "interrupts": "@note Synchronization level: Interrupt safe.",
+     "concurrent": "@note Synchronization level: Interrupt safe."
+    }
    },
    "notes": [],
    "findings": [],
@@ -13799,7 +14334,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "@note Synchronization level: Interrupt safe."
+     },
+     "cores": {
+      "1": "@note Synchronization level: Interrupt safe."
+     },
+     "interrupts": "@note Synchronization level: Interrupt safe.",
+     "concurrent": "@note Synchronization level: Interrupt safe."
+    }
    },
    "notes": [],
    "findings": [],
@@ -13843,7 +14388,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -14195,7 +14741,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "configuration supports one producer and one consumer with release/acquire publication"
+     },
+     "cores": {
+      "1": "configuration supports one producer and one consumer with release/acquire publication"
+     },
+     "interrupts": "configuration supports one producer and one consumer with release/acquire publication",
+     "concurrent": "configuration supports one producer and one consumer with release/acquire publication"
+    }
    },
    "notes": [],
    "findings": [],
@@ -14670,7 +15226,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "It only supports a two-thread use case (one consuming, and one producing)."
+     },
+     "cores": {
+      "1": "It only supports a two-thread use case (one consuming, and one producing).",
+      "2": "It only supports a two-thread use case (one consuming, and one producing)."
+     },
+     "interrupts": "It only supports a two-thread use case (one consuming, and one producing).",
+     "concurrent": "It only supports a two-thread use case (one consuming, and one producing)."
+    }
    },
    "notes": [],
    "findings": [],
@@ -15132,7 +15699,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "It only supports a two-thread use case (one consuming, and one producing)."
+     },
+     "cores": {
+      "1": "It only supports a two-thread use case (one consuming, and one producing).",
+      "2": "It only supports a two-thread use case (one consuming, and one producing)."
+     },
+     "interrupts": "It only supports a two-thread use case (one consuming, and one producing).",
+     "concurrent": "It only supports a two-thread use case (one consuming, and one producing)."
+    }
    },
    "notes": [],
    "findings": [],
@@ -15181,7 +15759,8 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "Nordic's licence allows use with Nordic chips only; the nRF5 SDK is a zip from nordicsemi.com, pinned by SHA-256 (nrf5-sdk.lock)"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -15300,7 +15879,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A bounded queue for exactly one producing thread and one consuming thread."
+     },
+     "cores": {
+      "1": "A bounded queue for exactly one producing thread and one consuming thread.",
+      "2": "A bounded queue for exactly one producing thread and one consuming thread."
+     },
+     "interrupts": "A bounded queue for exactly one producing thread and one consuming thread.",
+     "concurrent": "A bounded queue for exactly one producing thread and one consuming thread."
+    }
    },
    "notes": [],
    "findings": [],
@@ -15780,7 +16370,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A bounded queue for exactly one producing thread and one consuming thread."
+     },
+     "cores": {
+      "1": "A bounded queue for exactly one producing thread and one consuming thread.",
+      "2": "A bounded queue for exactly one producing thread and one consuming thread."
+     },
+     "interrupts": "A bounded queue for exactly one producing thread and one consuming thread.",
+     "concurrent": "A bounded queue for exactly one producing thread and one consuming thread."
+    }
    },
    "notes": [],
    "findings": [],
@@ -15828,7 +16429,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "cores": {
+      "1": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "interrupts": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa",
+     "concurrent": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+    }
    },
    "notes": [
     {
@@ -16373,7 +16984,17 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "README.md:75: 0 is the default on Thumb-1 cores (the Cortex-M0+ of the G0B1 and SAM D20), where the base configuration is this code"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "cores": {
+      "1": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "interrupts": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa",
+     "concurrent": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+    }
    },
    "notes": [
     {
@@ -16459,7 +17080,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "cores": {
+      "1": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "interrupts": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa",
+     "concurrent": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+    }
    },
    "notes": [
     {
@@ -16545,7 +17176,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "cores": {
+      "1": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "interrupts": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa",
+     "concurrent": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+    }
    },
    "notes": [
     {
@@ -16631,7 +17272,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "cores": {
+      "1": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+     },
+     "interrupts": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa",
+     "concurrent": "Lock-free SPSC — e.g. ISR producer + main consumer, or vice versa"
+    }
    },
    "notes": [
     {
@@ -16717,7 +17368,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Topology::CrossCore<Topology::SPSC<>> for a producer and a consumer on different cores"
+     },
+     "cores": {
+      "2": "Topology::CrossCore<Topology::SPSC<>> for a producer and a consumer on different cores"
+     },
+     "interrupts": "Topology::CrossCore<Topology::SPSC<>> for a producer and a consumer on different cores",
+     "concurrent": "Topology::CrossCore<Topology::SPSC<>> for a producer and a consumer on different cores"
+    }
    },
    "notes": [
     {
@@ -17140,7 +17801,20 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "MPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPMC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... or an `LDREX`/`STREX` spinlock where the bus has a global exclusive monitor"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+    }
    },
    "notes": [
     {
@@ -17306,7 +17980,20 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "MPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPMC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: a hardware semaphore (e.g. STM32 HSEM)"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+    }
    },
    "notes": [
     {
@@ -17400,7 +18087,20 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "MPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPMC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... a hardware spinlock (e.g. RP2040 SIO; on RP2350 mind erratum RP2350-E2)"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+    }
    },
    "notes": [
     {
@@ -17564,7 +18264,18 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... or an `LDREX`/`STREX` spinlock where the bus has a global exclusive monitor"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+    }
    },
    "notes": [
     {
@@ -17671,7 +18382,18 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: a hardware semaphore (e.g. STM32 HSEM)"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+    }
    },
    "notes": [
     {
@@ -17763,7 +18485,18 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+      "SPSC": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... a hardware spinlock (e.g. RP2040 SIO; on RP2350 mind erratum RP2350-E2)"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores"
+    }
    },
    "notes": [
     {
@@ -17870,7 +18603,18 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "two cores with a lock between them: on the Pico 2 (RP2350); the nRF5340's two cores have no LDREX/STREX between them (firmware/nrf5340-net-probe/README.md:34-36); the other boards have one core"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core",
+      "SPSC": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... or an `LDREX`/`STREX` spinlock where the bus has a global exclusive monitor"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core"
+    }
    },
    "notes": [
     {
@@ -18006,7 +18750,18 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "the nRF5340's MUTEX peripheral, for \"locking a resource that is shared between different CPUs\" (nRF5340 PS v1.6, 7.19); no such lock on the other boards"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core",
+      "SPSC": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: a hardware semaphore (e.g. STM32 HSEM)"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core"
+    }
    },
    "notes": [
     {
@@ -18093,7 +18848,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "Several producers on core A (main and ISRs) and one consumer on core B — PRIMASK is enough",
+      "SPSC": "Several producers on core A (main and ISRs) and one consumer on core B — PRIMASK is enough"
+     },
+     "cores": {
+      "2": "Several producers on core A (main and ISRs) and one consumer on core B"
+     },
+     "interrupts": "Several producers on core A (main and ISRs) and one consumer on core B — PRIMASK is enough",
+     "concurrent": "Several producers on core A (main and ISRs) and one consumer on core B — PRIMASK is enough"
+    }
    },
    "notes": [
     {
@@ -18374,7 +19140,18 @@ in the repository gives this table as tools: the same rows in the same order, an
       "id": "sam-d20-xpro",
       "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core",
+      "SPSC": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core"
+     },
+     "cores": {
+      "2": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... a hardware spinlock (e.g. RP2040 SIO; on RP2350 mind erratum RP2350-E2)"
+     },
+     "interrupts": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+     "concurrent": "contexts on both cores | one context | `Topology::CrossCore<Topology::MPSC<CrossCoreLock>>` — a lock that excludes the other core"
+    }
    },
    "notes": [
     {
@@ -18505,7 +19282,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPMC": "or SPMC with every consumer on one core: ... PrimaskLock is enough",
+      "SPSC": "or SPMC with every consumer on one core: ... PrimaskLock is enough"
+     },
+     "cores": {
+      "2": "or SPMC with every consumer on one core"
+     },
+     "interrupts": "or SPMC with every consumer on one core: ... PrimaskLock is enough",
+     "concurrent": "or SPMC with every consumer on one core: ... PrimaskLock is enough"
+    }
    },
    "notes": [
     {
@@ -18783,7 +19571,20 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "ISR-safe — PRIMASK save/restore, multiple producers/consumers",
+      "MPSC": "ISR-safe — PRIMASK save/restore, multiple producers/consumers",
+      "SPMC": "ISR-safe — PRIMASK save/restore, multiple producers/consumers",
+      "SPSC": "ISR-safe — PRIMASK save/restore, multiple producers/consumers"
+     },
+     "cores": {
+      "1": "all on the same core, except with CrossCore"
+     },
+     "interrupts": "ISR-safe — PRIMASK save/restore, multiple producers/consumers",
+     "concurrent": "ISR-safe — PRIMASK save/restore, multiple producers/consumers"
+    }
    },
    "notes": [
     {
@@ -19387,7 +20188,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "several contexts (e.g. main + ISRs) | one context | Topology::MPSC<>",
+      "SPSC": "several contexts (e.g. main + ISRs) | one context | Topology::MPSC<>"
+     },
+     "cores": {
+      "1": "all on the same core, except with CrossCore"
+     },
+     "interrupts": "several contexts (e.g. main + ISRs) | one context | Topology::MPSC<>",
+     "concurrent": "several contexts (e.g. main + ISRs) | one context | Topology::MPSC<>"
+    }
    },
    "notes": [
     {
@@ -19823,7 +20635,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "Several producers — main, ISRs, DMA-complete handlers — can each reserve a block",
+      "SPSC": "Several producers — main, ISRs, DMA-complete handlers — can each reserve a block"
+     },
+     "cores": {
+      "1": "all on the same core, except with CrossCore"
+     },
+     "interrupts": "Several producers — main, ISRs, DMA-complete handlers — can each reserve a block",
+     "concurrent": "Several producers — main, ISRs, DMA-complete handlers — can each reserve a block"
+    }
    },
    "notes": [
     {
@@ -20002,7 +20825,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -20418,7 +21242,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPMC": "one context | several contexts | Topology::SPMC<>",
+      "SPSC": "one context | several contexts | Topology::SPMC<>"
+     },
+     "cores": {
+      "1": "all on the same core, except with CrossCore"
+     },
+     "interrupts": "one context | several contexts | Topology::SPMC<>",
+     "concurrent": "one context | several contexts | Topology::SPMC<>"
+    }
    },
    "notes": [
     {
@@ -20853,7 +21688,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Producer and consumer run in different contexts (e.g., main thread vs. interrupt handler)."
+     },
+     "cores": {
+      "1": "Producer and consumer run in different contexts (e.g., main thread vs. interrupt handler)."
+     },
+     "interrupts": "Producer and consumer run in different contexts (e.g., main thread vs. interrupt handler).",
+     "concurrent": "Producer and consumer run in different contexts (e.g., main thread vs. interrupt handler)."
+    }
    },
    "notes": [],
    "findings": [],
@@ -21310,7 +22155,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "These two roles may run concurrently."
+     },
+     "cores": {
+      "1": "These two roles may run concurrently.",
+      "2": "Use one producer thread to add items and one consumer thread to remove them. These threads can run at the same time."
+     },
+     "interrupts": "These two roles may run concurrently.",
+     "concurrent": "These two roles may run concurrently."
+    }
    },
    "notes": [],
    "findings": [],
@@ -21787,7 +22643,19 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPSC": "Thread-safe ringbuffer implementation",
+      "SPMC": "Thread-safe ringbuffer implementation",
+      "SPSC": "Thread-safe ringbuffer implementation"
+     },
+     "cores": {
+      "1": "Thread-safe ringbuffer implementation"
+     },
+     "interrupts": "Thread-safe ringbuffer implementation",
+     "concurrent": "Thread-safe ringbuffer implementation"
+    }
    },
    "notes": [],
    "findings": [],
@@ -22375,7 +23243,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -22423,7 +23292,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Safe to call from an ISR."
+     },
+     "cores": {
+      "1": "Safe to call from an ISR."
+     },
+     "interrupts": "Safe to call from an ISR.",
+     "concurrent": "Safe to call from an ISR."
+    }
    },
    "notes": [],
    "findings": [],
@@ -22869,7 +23748,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -23208,7 +24088,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [],
    "findings": [],
@@ -23551,7 +24432,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "feel free to do operations on the buffer inside of ISR's"
+     },
+     "cores": {
+      "1": "feel free to do operations on the buffer inside of ISR's"
+     },
+     "interrupts": "feel free to do operations on the buffer inside of ISR's",
+     "concurrent": "feel free to do operations on the buffer inside of ISR's"
+    }
    },
    "notes": [
     {
@@ -23991,7 +24882,8 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {}
    },
    "notes": [
     {
@@ -24347,7 +25239,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+     },
+     "cores": {
+      "1": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+     },
+     "interrupts": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently",
+     "concurrent": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+    }
    },
    "notes": [],
    "findings": [],
@@ -24838,7 +25740,19 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "MPMC": "Depending on usage (particularly with respect to number of concurrent readers/writers) applications may need to protect the ring buffer with mutexes",
+      "MPSC": "Depending on usage (particularly with respect to number of concurrent readers/writers) applications may need to protect the ring buffer with mutexes",
+      "SPMC": "Depending on usage (particularly with respect to number of concurrent readers/writers) applications may need to protect the ring buffer with mutexes",
+      "SPSC": "applications may need to protect the ring buffer with mutexes"
+     },
+     "cores": {
+      "1": "applications may need to protect the ring buffer with mutexes"
+     },
+     "concurrent": "applications may need to protect the ring buffer with mutexes"
+    }
    },
    "notes": [],
    "findings": [],
@@ -24886,7 +25800,17 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+     },
+     "cores": {
+      "1": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+     },
+     "interrupts": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently",
+     "concurrent": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+    }
    },
    "notes": [],
    "findings": [],
@@ -24935,7 +25859,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+     },
+     "cores": {
+      "1": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently",
+      "2": "When the producer and consumer run on different CPUs (SMP), the application must still ensure that data writes are visible before the index update that publishes them."
+     },
+     "interrupts": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently",
+     "concurrent": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+    }
    },
    "notes": [],
    "findings": [],
@@ -25467,7 +26402,18 @@ in the repository gives this table as tools: the same rows in the same order, an
      {
       "id": "sam-d20-xpro"
      }
-    ]
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+     },
+     "cores": {
+      "1": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently",
+      "2": "When the producer and consumer run on different CPUs (SMP), the application must still ensure that data writes are visible before the index update that publishes them."
+     },
+     "interrupts": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently",
+     "concurrent": "A single producer and a single consumer running in separate execution contexts (for example two threads, or one thread and one ISR) may use the same ring buffer concurrently"
+    }
    },
    "notes": [],
    "findings": [],
@@ -25674,6 +26620,19 @@ in the repository gives this table as tools: the same rows in the same order, an
   }
   // the row's "more": its results in words, the commit and the version's notes, the owner's mark in full, what its
   // documentation declares
+  // readings [label, where, quote] as "label (where)"; with the library's own sentence: label: “quote” (where), the
+  // labels of one sentence at one place together, "; " between them; a sentence once per row (seen), then where only
+  function said(items, seen) {
+    items = items.map(function (i) { var k = i[2] + "\u0000" + i[1], q = i[2] && !seen[k] ? i[2] : null; return [i[0], i[1], q, k]; });
+    items.forEach(function (i) { if (i[2]) seen[i[3]] = true; });
+    if (!items.some(function (i) { return i[2]; })) return items.map(function (i) { return i[0] + " (" + i[1] + ")"; }).join(", ");
+    var g = [];
+    items.forEach(function (i) {
+      var h = i[2] && g.filter(function (x) { return x.q === i[2] && x.w === i[1]; })[0];
+      if (h) h.n.push(i[0]); else g.push({ n: [i[0]], w: i[1], q: i[2] });
+    });
+    return g.map(function (x) { return x.n.join(", ") + (x.q ? ": \u201c" + x.q + "\u201d" : "") + " (" + x.w + ")"; }).join("; ");
+  }
   function moreLines(l) {
     var out = resultWords(l).map(function (t) { return el("div", t, "sub"); }), vn = l.version ? l.version.split(", ").slice(1) : [], u = l.use;
     if (l.version) out.push(el("div", "commit " + l.commit + (vn.length ? "; " + vn.join(", ") : ""), "sub"));
@@ -25681,12 +26640,12 @@ in the repository gives this table as tools: the same rows in the same order, an
       var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
       oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); out.push(own);
     }
-    var modes = TOPOS.filter(function (m) { return declaresMode(l, m); });
-    if (modes.length) out.push(el("div", "its documentation: " + modes.map(function (m) { return m + " (" + u.modes[m] + ")"; }).join(", "), "tag"));
+    var Q = u.quotes || {}, seen = {}, modes = TOPOS.filter(function (m) { return declaresMode(l, m); });
+    if (modes.length) out.push(el("div", "its documentation: " + said(modes.map(function (m) { return [m, u.modes[m], (Q.modes || {})[m]]; }), seen), "tag"));
     var cores = ["1", "2"].filter(function (c) { return (u.cores || {})[c]; });
-    if (cores.length) out.push(el("div", cores.map(function (c) { return (c === "1" ? "one core" : "two cores") + " (" + u.cores[c] + ")"; }).join(", "), "tag"));
-    if (u.concurrent) out.push(el("div", "concurrent use (" + u.concurrent + ")", "tag"));
-    out.push(el("div", u.interrupts ? "interrupt use (" + u.interrupts + ")" : "no interrupt use documented" +
+    if (cores.length) out.push(el("div", said(cores.map(function (c) { return [c === "1" ? "one core" : "two cores", u.cores[c], (Q.cores || {})[c]]; }), seen), "tag"));
+    if (u.concurrent) out.push(el("div", said([["concurrent use", u.concurrent, Q.concurrent]], seen), "tag"));
+    out.push(el("div", u.interrupts ? said([["interrupt use", u.interrupts, Q.interrupts]], seen) : "no interrupt use documented" +
       (u.interrupts_not ? " (" + u.interrupts_not + ")" : ""), "tag"));
     return out;
   }
