@@ -25,6 +25,13 @@ SERIES = [
 ]
 
 
+# kept builds of series that have no read inventory (built without -MD; LAYOUT.md, lab note): reported as such, never
+# a silent pass and never a failure of their own (the reviewer, 2026-12-09); a series with an inventory is checked as
+# before. The stress tests until they come apart per library.
+NO_INVENTORY = [('firmware/nrf5340-rb-stress/build/bundle.json', 'the ISR stress test (and the two-interrupt test\'s combined bundle)'),
+                ('firmware/rb-mp-stress/build/bundle.json', 'the two-interrupt stress test')]
+
+
 def parse_d(path):
     txt = open(path, errors='replace').read().replace('\\\n', ' ')
     tgt, _, deps = txt.partition(':')
@@ -48,9 +55,15 @@ def main(trees, parts):
     RECDIR = {'firmware/': 'records/bench-v2', 'kinds/crc/': 'records/crc', 'kinds/pools/': 'records/pools',
               'kinds/pools-isr/': 'records/pools-isr', 'kinds/timers/build/b400': 'records/timers-isr',
               'kinds/timers/build/c1work': 'records/timers', 'kinds/protobuf/': 'records/protobuf'}
-    images = reads = 0
+    images = reads = noinv = 0
     cross, unplaced = collections.defaultdict(set), collections.Counter()
     for tree in trees:
+        if not any(glob.glob(os.path.join(tree, s[0])) for s in SERIES):
+            what = [w for f, w in NO_INVENTORY if os.path.exists(os.path.join(tree, f))]
+            if what:
+                noinv += 1
+                print(f'no read inventory for this series (not built with -MD): {"; ".join(what)}: {os.path.basename(tree)}')
+            continue
         for mglob, cbase, workas, lock, _tables in SERIES:
             maps = glob.glob(os.path.join(tree, mglob))
             if not maps:
@@ -81,8 +94,9 @@ def main(trees, parts):
         print(f'cross read: an image of {mine} reads {dep} ({w}): {len(imgs)} images, e.g. {sorted(imgs)[0]}')
     for dep, n in unplaced.most_common(10):
         print(f'unplaced read: {dep} ({n})')
-    print(f'readinv: {images} images, {reads} reads, {len(cross)} cross reads, {len(unplaced)} unplaced')
-    return 1 if (cross or unplaced or not images) else 0
+    print(f'readinv: {images} images, {reads} reads, {len(cross)} cross reads, {len(unplaced)} unplaced'
+          + (f'; {noinv} builds of a series without a read inventory (the stress tests, not built with -MD)' if noinv else ''))
+    return 1 if (cross or unplaced or not (images or noinv)) else 0
 
 
 def place(o, dep, cbase, workas, lock):

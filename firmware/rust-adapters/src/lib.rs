@@ -341,3 +341,40 @@ pub extern "C" fn emb_pop_n(p: usize, n: usize) -> u32 {
     }
     done as u32
 }
+
+// ---- embassy-sync 0.8.0 Channel<CriticalSectionRawMutex, u8, RB_SLOTS - 1> (tools-v1.10.6): the two-interrupt
+// test's library 18 (rb-mp-stress EMBCH=1). An MPMC message queue whose state is guarded by a critical section
+// (interrupts masked on this core: src/cs.rs); try_send / try_receive are its non-async calls, one library call per
+// adapter call. Capacity RB_SLOTS - 1 messages, as the Pipe above. Compiled only with --cfg vl_embch (../common/rust.mk),
+// so every other build of this library is as before.
+#[cfg(vl_embch)]
+mod embch {
+    use super::{put, RB_SLOTS};
+    use core::ptr::{addr_of, addr_of_mut};
+    type Chan = embassy_sync::channel::Channel<embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex, u8, { RB_SLOTS - 1 }>;
+    static mut CHN: Chan = Chan::new();
+    fn chn() -> &'static Chan {
+        unsafe { &*addr_of!(CHN) }
+    }
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    pub extern "C" fn chn_reset() {
+        unsafe { addr_of_mut!(CHN).write(Chan::new()) }
+    }
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    pub extern "C" fn chn_push(v: usize, _: usize) -> u32 {
+        chn().try_send(v as u8).is_ok() as u32
+    }
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    pub extern "C" fn chn_pop(p: usize, _: usize) -> u32 {
+        match chn().try_receive() {
+            Ok(b) => {
+                unsafe { put(p, b) };
+                1
+            }
+            Err(_) => 0,
+        }
+    }
+}

@@ -28,7 +28,7 @@ heapless = { path = "../nrf5340-rb-bench/build/libs/heapless", default-features 
 # one codegen unit and debug info as in the usual embedded Rust templates.
 # opt-level is set by the Makefile from the C build's OPT (-O2 -> 2, -Os -> "s").
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(vl_two_cores)", "cfg(vl_host)"] }
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(vl_two_cores)", "cfg(vl_host)", "cfg(vl_embch)"] }
 
 [profile.release]
 panic = "abort"
