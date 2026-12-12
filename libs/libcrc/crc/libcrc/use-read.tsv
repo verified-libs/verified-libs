@@ -1,0 +1,9 @@
+# the configurations of the CRC kind (2026-12-12): configuration (adapter), field, words, where; written once from kinds/crc/configs.txt, kinds/crc/README.md step 2, kinds/crc/boards.txt and the pages' tables of release-22 (site/crc_tables.py); read by write_configs.py --kind crc
+adapter_libcrc_crc32	crc	CRC-32/ISO-HDLC	kinds/crc/README.md, step 2
+adapter_libcrc_crc32	class	table of 256	kinds/crc/README.md, step 2
+adapter_libcrc_crc32	table	RAM, built at the first call	kinds/crc/README.md, step 2
+adapter_libcrc_crc32	note	libcrc builds its table in RAM at its first call. The adapter's init() makes that call (kinds/crc/adapter_libcrc.c, lc32_init) and bench/main.c calls init() before the timed calls (line 156), so the 256 calls of a scenario find the table built; the building is not measured.	site/crc_tables.py NOTES (the code they name, checked 2026-11-24)
+adapter_libcrc_ccitt_ffff	crc	CRC-16/IBM-3740	kinds/crc/README.md, step 2
+adapter_libcrc_ccitt_ffff	class	table of 256	kinds/crc/README.md, step 2
+adapter_libcrc_ccitt_ffff	table	RAM, built at the first call	kinds/crc/README.md, step 2
+adapter_libcrc_ccitt_ffff	note	As libcrc crc_32: the table is built by init() (lc16_init) before the timed calls; the building is not measured.	site/crc_tables.py NOTES (the code they name, checked 2026-11-24)
