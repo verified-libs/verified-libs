@@ -1,0 +1,73 @@
+{
+ "board": null,
+ "config": "ctl1",
+ "cores": 1,
+ "date": null,
+ "mode": null,
+ "records_in_release": true,
+ "schema": "vl-result/1",
+ "source": [
+  "records/protobuf/host/pb_ctl1.json"
+ ],
+ "source_branch": [
+  "tools"
+ ],
+ "test": "host",
+ "tools": null,
+ "values": {
+  "caught": true,
+  "caught_by": [
+   "the sanitizers, in the malformed set (at \"config truncated to 2 of 19 bytes\")"
+  ],
+  "commit": "43ea4f0",
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "name": "control 1: the length check removed (caught by the read check)",
+  "readcheck": null,
+  "sanitizers": {
+   "asan_ubsan": "stopped (below)"
+  },
+  "sets": {
+   "accept": {
+    "as_reference": 20,
+    "cases": 20,
+    "differs": [],
+    "not_claimed": 0
+   },
+   "capacity": {
+    "accepted": 0,
+    "as_reference": 6,
+    "cases": 6,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 6
+   },
+   "malformed": {
+    "accepted": 0,
+    "as_reference": 35,
+    "cases": 35,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 35
+   },
+   "valid": {
+    "as_reference": 34,
+    "cases": 34,
+    "differs": [],
+    "not_claimed": 0
+   }
+  },
+  "stopped": [
+   {
+    "at_case": "config truncated to 2 of 19 bytes",
+    "exit": 1,
+    "part": "malformed",
+    "report": "==34==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x711452fe0212 at pc 0x599d079589df bp 0x7ffd87081d70 sp 0x7ffd87081d60"
+   }
+  ],
+  "wire_identical": {
+   "judged": false,
+   "of": 34,
+   "same_bytes": 31
+  }
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "board": null,
+ "config": "ctl4",
+ "cores": 1,
+ "date": null,
+ "mode": null,
+ "records_in_release": true,
+ "schema": "vl-result/1",
+ "source": [
+  "records/protobuf/host/pb_ctl4.json"
+ ],
+ "source_branch": [
+  "tools"
+ ],
+ "test": "host",
+ "tools": null,
+ "values": {
+  "caught": true,
+  "caught_by": [
+   "the valid set (2 cases)",
+   "the accept set (1 case)"
+  ],
+  "commit": "43ea4f0",
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "name": "control 4: a sign error in a decoded field (caught by the valid set)",
+  "readcheck": null,
+  "sanitizers": {
+   "asan_ubsan": "clean"
+  },
+  "sets": {
+   "accept": {
+    "as_reference": 19,
+    "cases": 20,
+    "differs": [
+     {
+      "case": "fields out of order",
+      "claim": "-",
+      "claim_text": null,
+      "msg": "reading",
+      "result": "differs",
+      "verdict": "caught",
+      "what": "differs"
+     }
+    ],
+    "not_claimed": 0
+   },
+   "capacity": {
+    "accepted": 0,
+    "as_reference": 6,
+    "cases": 6,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 6
+   },
+   "malformed": {
+    "accepted": 0,
+    "as_reference": 70,
+    "cases": 70,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 70
+   },
+   "valid": {
+    "as_reference": 32,
+    "cases": 34,
+    "differs": [
+     {
+      "case": "reading temp=-2147483648 delta=-2147483648 uptime=18446744073709551615 serial=4294967295 gain=bfc00000 offset=7e37e43c8800759c ok=1 mode=2",
+      "claim": "-",
+      "claim_text": null,
+      "msg": "reading",
+      "result": "FAIL: decode, round_trip",
+      "verdict": "caught",
+      "what": "FAIL: decode, round_trip"
+     },
+     {
+      "case": "reading temp=2147483647 delta=2147483647 uptime=1 serial=1 gain=7f800000 offset=8000000000000000 ok=1 mode=1",
+      "claim": "-",
+      "claim_text": null,
+      "msg": "reading",
+      "result": "FAIL: decode, round_trip",
+      "verdict": "caught",
+      "what": "FAIL: decode, round_trip"
+     }
+    ],
+    "not_claimed": 0
+   }
+  },
+  "stopped": [],
+  "wire_identical": {
+   "judged": false,
+   "of": 34,
+   "same_bytes": 31
+  }
+ }
+}

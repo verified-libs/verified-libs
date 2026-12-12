@@ -1,0 +1,73 @@
+{
+ "board": null,
+ "config": "ctl2",
+ "cores": 1,
+ "date": null,
+ "mode": null,
+ "records_in_release": true,
+ "schema": "vl-result/1",
+ "source": [
+  "records/protobuf/host/pb_ctl2.json"
+ ],
+ "source_branch": [
+  "tools"
+ ],
+ "test": "host",
+ "tools": null,
+ "values": {
+  "caught": true,
+  "caught_by": [
+   "the sanitizers, in the capacity set (at \"5 points (capacity 4)\")"
+  ],
+  "commit": "43ea4f0",
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "name": "control 2: a fifth Point written past Config's storage (caught by the guards)",
+  "readcheck": null,
+  "sanitizers": {
+   "asan_ubsan": "stopped (below)"
+  },
+  "sets": {
+   "accept": {
+    "as_reference": 20,
+    "cases": 20,
+    "differs": [],
+    "not_claimed": 0
+   },
+   "capacity": {
+    "accepted": 0,
+    "as_reference": 3,
+    "cases": 3,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 3
+   },
+   "malformed": {
+    "accepted": 0,
+    "as_reference": 70,
+    "cases": 70,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 70
+   },
+   "valid": {
+    "as_reference": 34,
+    "cases": 34,
+    "differs": [],
+    "not_claimed": 0
+   }
+  },
+  "stopped": [
+   {
+    "at_case": "5 points (capacity 4)",
+    "exit": 1,
+    "part": "capacity",
+    "report": "ref_codec.c:196:38: runtime error: store to address 0x5bcf28038a28 with insufficient space for an object of type 'struct vl_point'"
+   }
+  ],
+  "wire_identical": {
+   "judged": false,
+   "of": 34,
+   "same_bytes": 31
+  }
+ }
+}
