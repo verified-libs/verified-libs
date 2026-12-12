@@ -4,8 +4,9 @@ units' ledger.tsv files in WT (a worktree of the library branch): one line per r
 record that stays at its earlier tag (check-lib.sh "stays") gets none:
 record, image checksum, measured with (the record's own commit), rebuilds identical at COMMIT, TAG, MATCH, ELF
 same|differs, WALL (the check's seconds), date. A record is the unit's whose libs/<lib>/<kind>/<unit>/files/ (or
-common/files/) holds it. Refuses when any record of RESULTS is not MATCH, "stays" or "not checked: no image checksum"."""
-import datetime, glob, json, os, sys
+common/files/) holds it, or (tools-v1.17) a campaign's record under a configuration of the unit, named by its path
+libs/<lib>/<kind>/<unit>/configs/<id>/records/<campaign>/<file>.json. Refuses when any record of RESULTS is not MATCH, "stays" or "not checked: no image checksum"."""
+import datetime, glob, json, os, re, sys
 
 HEAD = "# record\timage checksum\tmeasured with\trebuilds identical at\ttools\tflash bytes\tELF file\twall s\tdate\n"
 
@@ -46,9 +47,15 @@ def main(wt, results, commit, tag, wall):
         if result != "MATCH":
             continue
         unit = where.get(rec_path)
+        recfile = os.path.join(wt, unit, "files", rec_path) if unit else None
+        # tools-v1.17: a campaign's record placed under a configuration (libs/<lib>/<kind>/<unit>/configs/<id>/
+        # records/<campaign>/<file>.json, place_records.sh), named by that path from the tree's root
+        m = re.match(r"^(libs/[^/]+/[^/]+/[^/]+)/configs/[^/]+/records/[^/]+/[^/]+\.json$", rec_path)
+        if unit is None and m and os.path.isfile(os.path.join(wt, rec_path)):
+            unit, recfile = os.path.join(wt, m.group(1)), os.path.join(wt, rec_path)
         if unit is None:
             sys.exit(f"{rec_path}: not a record of this branch")
-        rec = json.load(open(os.path.join(wt, unit, "files", rec_path)))
+        rec = json.load(open(recfile))
         elf = "differs" if "ELF file" in line and "differ" in line else "same"
         led = os.path.join(unit, "ledger.tsv")
         new = not os.path.exists(led)

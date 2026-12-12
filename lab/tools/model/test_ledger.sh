@@ -21,6 +21,16 @@ printf 'records/stress/d1/s.json\tMATCH\td1/s: MATCH 2 bundle(s) ...; ELF file d
 python3 -I -B $H/ledger.py $W/wt $W/r3.tsv 0123456789abcdef tools-v1.4 7 >/dev/null \
   && [ "$(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv | cut -f1,2,3,7)" = "$(printf 'records/stress/d1/s.json\tb0,b1\tabcdef012345\tdiffers')" ] \
   && ok "a stress record's line: its bundles' checksums" || bad "stress line: $(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv)"
+# tools-v1.17: a campaign's record placed under a configuration, named by its path from the tree's root
+mkdir -p $W/wt/libs/x/k/u/configs/c1/records/overnight-1
+echo '{"fw_sha256": "f", "source_commit": "1111222233334444", "images": {"bundles": [{"sha256": "cc"}], "libs": {}}}' \
+    > $W/wt/libs/x/k/u/configs/c1/records/overnight-1/r.json
+printf 'libs/x/k/u/configs/c1/records/overnight-1/r.json\tMATCH\tr: MATCH 1 bundle(s)\n' > $W/r5.tsv
+python3 -I -B $H/ledger.py $W/wt $W/r5.tsv 0123456789abcdef tools-v1.17 9 >/dev/null \
+  && [ "$(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv | cut -f1,2,3,5)" = "$(printf 'libs/x/k/u/configs/c1/records/overnight-1/r.json\tcc\t111122223333\ttools-v1.17')" ] \
+  && ok "a record under a configuration: its unit's ledger" || bad "configs record line: $(tail -n 1 $W/wt/libs/x/k/u/ledger.tsv)"
+printf 'libs/x/k/u/configs/c1/records/overnight-1/none.json\tMATCH\tx\n' > $W/r6.tsv
+python3 -I -B $H/ledger.py $W/wt $W/r6.tsv 0123456789abcdef tools-v1.17 9 >/dev/null 2>&1 && bad "a missing configs record taken" || ok "a missing record under a configuration refused"
 # the owner's rule of 2026-12-12: a record that stays at its earlier tag gets no new line, and the check still passes
 n0=$(grep -c . $W/wt/libs/x/k/u/ledger.tsv)
 printf 'records/k/b1/a.json\tstays\tstays at tools-v1.0; b1/a: DIFFERS\nrecords/k/b2/c.json\tMATCH\tb2/c: MATCH\n' > $W/r4.tsv

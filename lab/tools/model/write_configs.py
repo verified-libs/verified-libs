@@ -363,7 +363,7 @@ def ledger_tools(tree):
     return out
 
 
-def campaign_results(tree, known):
+def campaign_results(tree, known, LT=None):
     """the records a campaign placed under a configuration (configs/<id>/records/<campaign>/: overnight-* the ISR test,
     mp-campaign-* the two-interrupt test; tools-v1.6, ../../firmware/common/place_records.sh): per board, mode and cores
     the configuration's counts over the valid runs, by the tests' own rules (their summarize.py)"""
@@ -380,6 +380,13 @@ def campaign_results(tree, known):
         m = re.search(r"(\d{4})(\d\d)(\d\d)T", camp)
         date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
         tools = open(os.path.join(d, "tools.txt")).read().strip() if os.path.isfile(os.path.join(d, "tools.txt")) else None
+        # tools-v1.17: the tools of the records' ledger lines when they have them (as a bench result's), else the
+        # campaign's own tools.txt (what the measuring tree said it ran with)
+        led = {(LT or {}).get(os.path.relpath(f, tree)) for f in glob.glob(os.path.join(d, "*.json"))} - {None}
+        if len(led) > 1:
+            sys.exit(f"write_configs: {os.path.relpath(d, tree)}: its records' ledger lines name several tools: {sorted(led)}")
+        if led:
+            tools = led.pop()
         import csv
         acc = collections.defaultdict(lambda: collections.Counter())
         modes = collections.defaultdict(collections.Counter)
@@ -442,8 +449,8 @@ def campaign_results(tree, known):
 
 
 def results(tree, known, contract_runs, genmc_log):
-    R = campaign_results(tree, known)   # (config, test, board, mode, cores, date, dict)
     LT = ledger_tools(tree)
+    R = campaign_results(tree, known, LT)   # (config, test, board, mode, cores, date, dict)
     for f in sorted(glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))):
         rec = json.load(open(f))
         sp = speed_v2(rec)
