@@ -1,41 +1,38 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-19. The rows about held libraries' paths are on lab. New, not
-# listed (new paths are not): embassy-sync Channel's 18 two-interrupt result files and their records under
-# libs/embassy/rb/, and the proofs of tools-v1.10.5 to v1.10.7 under lab/tools/model/proofs/.
+# drops or changes, and why. Previous tree: release-20. The rows about held libraries' paths are on lab. New, not
+# listed (new paths are not): none.
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools-v1.10.7, the site, lib/embassy at its roll to tools-v1.10.7 with embassy-sync Channel's two-interrupt results
-RESULTS.md	changed	generated: embassy-sync Channel's one-core two-interrupt counts; embassy-sync Pipe's tools field (tools v1.10.7, its branch's roll)
-firmware/common/rust.mk	changed	tools-v1.10.6: EMBCH=1 compiles embassy-sync Channel's adapter in; unset, the build is as before
-firmware/common/use_modes.py	changed	tools-v1.10.5: the two-core configuration's message names overnight.sh XCORE=1; tools-v1.10.6: a configuration that declares embassy-sync Channel sets EMBCH
-firmware/nrf5340-rb-bench/run-one.py	changed	tools-v1.10.5: reads the board's option registers itself (zero-write) before the first image (method version 3)
-firmware/nrf5340-rb-stress/overnight.sh	changed	tools-v1.10.5: takes the two-core passes back from its copy (XCORE=1); unset, its commands are as before
-firmware/nrf5340-rb-stress/overnight_xcore.sh	dropped	tools-v1.10.5: the copy is merged back into overnight.sh (XCORE=1); one campaign script
-firmware/nrf5340-rb-stress/test_xcore.sh	changed	tools-v1.10.5: runs its two-core cases on overnight.sh
-firmware/nrf5340-rb-stress/xcore-diffs/overnight_xcore.sh.diff	dropped	tools-v1.10.5: the stored difference of the copy merged back into overnight.sh
-firmware/rb-mp-stress/Makefile	changed	tools-v1.10.6: EMBCH=1 builds embassy-sync Channel as MP library 18; unset, every image is as before
-firmware/rb-mp-stress/campaign.sh	changed	tools-v1.10.6: passes EMBCH on from the configuration
-firmware/rb-mp-stress/decode.py	changed	tools-v1.10.6: names MP library 18, embassy-sync Channel, when a run's images carry it
-firmware/rb-mp-stress/main.c	changed	tools-v1.10.6: embassy-sync Channel as MP library 18 with EMBCH=1; tools-v1.10.7: its selection limit takes library 18; unset, every image is as before
-firmware/rb-mp-stress/run.sh	changed	tools-v1.10.6: EMBCH passed to the build and into the run's records
-firmware/rust-adapters/Cargo.toml	changed	tools-v1.10.6: the vl_embch build option declared
-firmware/rust-adapters/adapters_rust.c	changed	tools-v1.10.6: embassy-sync Channel's adapter entry for the C test (single push and pop), with EMBCH=1 only
-firmware/rust-adapters/src/lib.rs	changed	tools-v1.10.6: embassy-sync Channel's adapter (Channel<CriticalSectionRawMutex, u8, 127>, try_send / try_receive), compiled only with EMBCH=1
-lab/tools/model/check-lib.sh	changed	tools-v1.10.5: the join's duplicate lines reach the summary for a branch name with a slash
-lab/tools/model/host-side.txt	changed	tools-v1.10.5: overnight_xcore.sh, merged back, leaves the list
-lab/tools/model/write_configs.py	changed	tools-v1.10.5: a result counted from records under a configuration names its library branch as source; tools-v1.10.6: a configuration keeps several note rows, each a note
-lab/tools/verify-build.sh	changed	tools-v1.10.6: a record's EMBCH setting passed to the rebuild
-libs/embassy/rb/embassy/configs/embassy-sync-channel/use.json	changed	two notes: the measured capacity (a queue of 127 one-byte messages) and the library's words on use from an interrupt handler
-libs/embassy/rb/embassy/configs/embassy-sync-pipe/results/speed-nrf5340dk-none-1c-2026-11-26.json	changed	the tools field: tools-v1.10.7, the branch's roll; the same numbers
-libs/embassy/rb/embassy/configs/embassy-sync-pipe/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json	changed	the tools field: tools-v1.10.7, the branch's roll; the same numbers
-libs/embassy/rb/embassy/configs/embassy-sync-pipe/results/speed-nucleo-g474re-none-1c-2026-11-23.json	changed	the tools field: tools-v1.10.7, the branch's roll; the same numbers
-libs/embassy/rb/embassy/configs/embassy-sync-pipe/results/speed-nucleo-h723zg-none-1c-2026-11-26.json	changed	the tools field: tools-v1.10.7, the branch's roll; the same numbers
-libs/embassy/rb/embassy/configs/embassy-sync-pipe/results/speed-pico2-none-1c-2026-11-23.json	changed	the tools field: tools-v1.10.7, the branch's roll; the same numbers
-libs/embassy/rb/embassy/configs/embassy-sync-pipe/results/speed-sam-d20-xpro-none-1c-2026-11-23.json	changed	the tools field: tools-v1.10.7, the branch's roll; the same numbers
-libs/embassy/rb/embassy/ledger.tsv	changed	the roll to tools-v1.10.7: each record rebuilds identical
-libs/embassy/rb/embassy/use-read.tsv	changed	embassy-sync Channel's two notes as read
-libs/embassy/timers/embassy-time-queue/ledger.tsv	changed	the roll to tools-v1.10.7: each record rebuilds identical
-records/ledger/libs/embassy/rb/embassy.tsv	changed	the copy of the unit's ledger: the roll to tools-v1.10.7
-records/ledger/libs/embassy/timers/embassy-time-queue.tsv	changed	the copy of the unit's ledger: the roll to tools-v1.10.7
-site/content/method.md	changed	change-log entry log-2026-12-12-embassy-channel
-site/content/results-timers.md	changed	generated: embassy-time-queue-utils' tools field (tools v1.10.7, its branch's roll); the same numbers
-site/gate/public-tree-changes.tsv	changed	this list, for release-20 against release-19
+RELEASE	changed	what went in: twelve library branches at configuration-only commits (cores-2 quotes; four use files written from use-read rows)
+libs/bbqueue/rb/bbqueue/configs/bbqueue-critical-section-coordination/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/bbqueue/rb/bbqueue/configs/bbqueue/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/bbqueue/rb/bbqueue/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/diffstorm-cb/rb/diffstorm-cb/configs/diffstorm-cb-c99-build/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/diffstorm-cb/rb/diffstorm-cb/configs/diffstorm-cb/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/diffstorm-cb/rb/diffstorm-cb/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/etl/rb/etl/configs/etl-queue-spsc-atomic-memory-model-huge/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/etl/rb/etl/configs/etl-queue-spsc-atomic-memory-model-medium/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/etl/rb/etl/configs/etl-queue-spsc-atomic-memory-model-small/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/etl/rb/etl/configs/etl-queue-spsc-atomic/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/etl/rb/etl/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/freertos-kernel/rb/freertos-kernel/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/heapless/rb/heapless/configs/heapless-mpmc-queue/use.json	changed	written from use-read rows (was by hand): SPSC use cites src/mpmc.rs:38-39
+libs/heapless/rb/heapless/configs/heapless-spsc-queue/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/heapless/rb/heapless/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/lockfree-dnedic/rb/lockfree-dnedic/configs/dnedic-lockfree-spsc-ringbuf/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/lockfree-dnedic/rb/lockfree-dnedic/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/lwrb/rb/lwrb/configs/lwrb/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/lwrb/rb/lwrb/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/moodycamel-rwq/rb/moodycamel-rwq/configs/moodycamel-readerwriterqueue-several-blocks/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/moodycamel-rwq/rb/moodycamel-rwq/configs/moodycamel-readerwriterqueue/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/moodycamel-rwq/rb/moodycamel-rwq/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/polycratia-spscring/rb/polycratia-spscring/configs/polycratia-spscring-heap-ring/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/polycratia-spscring/rb/polycratia-spscring/configs/polycratia-spscring/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/polycratia-spscring/rb/polycratia-spscring/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/configs/pxq-topology-crosscore/use.json	changed	written from use-read rows (was by hand): the zero-copy statement (README.md:57, :175-196) and note N7 from the library's page fragments
+libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/rigtorp-spscqueue/rb/rigtorp-spscqueue/configs/rigtorp-spscqueue/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/rigtorp-spscqueue/rb/rigtorp-spscqueue/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+libs/zephyr/rb/zephyr-ringbuf/configs/zephyr-ring-buf-config-smp-config-ring-buffer-large/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/zephyr/rb/zephyr-ringbuf/configs/zephyr-ring-buf-config-smp/use.json	changed	two-core use gains its quote; no configuration gains or loses two-core use
+libs/zephyr/rb/zephyr-ringbuf/use-read.tsv	changed	the documentation readings: two-core use with its quote; the use files written by hand before now as rows
+site/gate/public-tree-changes.tsv	changed	this list, for release-21 against release-20
