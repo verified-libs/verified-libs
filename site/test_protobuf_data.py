@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Checks of the Protocol Buffers kind's pages and data (site/protobuf_data.py):
 
-- the committed data and pages are what the generator writes, and none of them names a held configuration
-  (site/data/protobuf-held.txt): not its adapter, not its name;
-- with VL_PROTOBUF_SHOW_HELD=1 every configuration of kinds/protobuf/configs.txt is in the data (the internal preview);
+- the committed data and pages are what the generator writes (from each configuration's own files), and none of them
+  names a held configuration (site/data/protobuf-held.txt, on lab: its adapters and names);
 - every board's two controls are caught; every shown row's checks have a class where the read check is classed;
 - a cell the record flags in pass_agreement.outside carries the mark and both passes' means, and no other cell does;
 - the held records are left out of the export (site/embargo-paths.txt).
@@ -32,8 +31,15 @@ def check(ok, what):
 
 
 def held_rows():
-    held = {l.split()[0] for l in open(pd.HELD) if l.strip() and not l.startswith("#")} if os.path.exists(pd.HELD) else set()
-    return [(a, n) for a, k, n in pd.configs() if a in held]
+    """[(adapter, name or "")] of the lab's list of held configurations, where the tree has it"""
+    if not os.path.exists(pd.HELD):
+        return []
+    out = []
+    for l in open(pd.HELD):
+        if l.strip() and not l.startswith("#"):
+            f = l.rstrip("\n").split(None, 1)
+            out.append((f[0], f[1].strip() if len(f) > 1 else ""))
+    return out
 
 
 def main():
@@ -45,27 +51,21 @@ def main():
              "method-protobuf.md": open(pd.METHOD_PAGE).read()}
     for a, n in held_rows():
         for f, t in texts.items():
-            check(not re.search(r"\b" + re.escape(a) + r"\b", t) and n not in t, f"{f} does not name the held {a}")
-    env = dict(os.environ, VL_PROTOBUF_SHOW_HELD="1")
-    allc = json.loads(subprocess.run([sys.executable, "-I", os.path.join(HERE, "protobuf_data.py")], env=env,
-                                     capture_output=True, text=True, check=True).stdout)
-    want = [a for a, k, _ in pd.configs() if k != "control"]
-    check([c["adapter"] for c in allc["configs"]] == want, "with VL_PROTOBUF_SHOW_HELD=1 every configuration is in the data")
+            check(not re.search(r"\b" + re.escape(a) + r"\b", t) and (not n or n not in t), f"{f} does not name the held {a}")
     D = json.loads(data)
+    read_class = {use["config"]: use.get("read_class") for _, use, _, mine in pd.load() if not mine}
     for b in D["boards"]:
         check(len(b["controls"]) == 2 and all(c["tone"] == "ok" and c["text"].startswith("caught") for c in b["controls"].values()),
               f"{b['name']}: both controls caught")
         for a, row in b["rows"].items():
             check(row["checks"]["guards"]["class"] == "within", f"{b['name']} {a}: the guard words judged")
-            if a in pd.READ_CLASS:
-                check(row["checks"]["read"]["class"] == pd.READ_CLASS[a], f"{b['name']} {a}: the read check classed")
-    for bd, name in pd.BOARDS:
-        for f, r in pd.load().get(bd, {}).items():
-            r = r[1]
+            if read_class.get(a):
+                check(row["checks"]["read"]["class"] == read_class[a], f"{b['name']} {a}: the read check classed")
+    for b in D["boards"]:
+        name = b["name"]
+        for f, row in b["rows"].items():
+            r = json.load(open(os.path.join(ROOT, row["record"])))   # the record its results name
             out = {(o["key"]) for o in r["pass_agreement"]["outside"] if o["part"] == "cycles"}
-            row = next((b["rows"].get(f) for b in D["boards"] if b["name"] == name), None)
-            if not row:
-                continue
             for cache, ms in row["cycles"].items():
                 for m, ops in ms.items():
                     for op, c in ops.items():

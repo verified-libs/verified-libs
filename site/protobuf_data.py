@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""The data of the Protocol Buffers kind's pages, from its records (records/protobuf/<board>/<adapter>.json, schema
-protobuf-bench/1, written by kinds/protobuf/bench/pbrecords.py): site/data/protobuf.json for the comparison page
-(compare-protobuf.html, compare-protobuf.js) and the MCP server, and the tables of the results page
-(site/content/results-protobuf.md, between its <!-- table:protobuf-... --> marks).
+"""The data of the Protocol Buffers kind's pages, from each configuration's own files (site/config_files.py):
+libs/<lib>/protobuf/<unit>/configs/<id>/ and our own rows' kinds/protobuf/ours/configs/<id>/ (the reference, role
+baseline; the controls, role control): use.json and results/*.json, written from the records
+(records/protobuf/<board>/<adapter>.json, protobuf-bench/1; records/protobuf/host, protobuf-host/1) by the tools.
+site/data/protobuf.json for the comparison page (compare-protobuf.html, compare-protobuf.js) and the MCP server, and the
+tables of the results page (site/content/results-protobuf.md, between its <!-- table:protobuf-... --> marks) and the
+method page's notes per library. Every number is a result file's; of the records the result files name, only the
+series' facts are read (the commit measured at, the toolchain image, the measure id, the library's pin).
 
 Per board and configuration: the bytes (flash, with the library, the generated code, ours, the Rust core and the
 toolchain's libraries apart where the objects allow it; static RAM), the stack of each operation and message (stack
@@ -11,15 +15,13 @@ cache off and on (the range of the means over the eight placements, first pass, 
 and the checks on the board: the host tests' verdicts case for case (a record exists only where they are the same),
 the guard words, the read check; and the two controls, each caught or not.
 
-Held configurations: only the configurations of the released units are written here (the allow list, held()): the
-data, the tables and the counts; a held one is no released unit's (site/data/protobuf-held.txt, not exported, is read
-by site/test_protobuf_data.py only, as a check that none of its names is in the data). VL_PROTOBUF_SHOW_HELD=1 keeps them, for an internal preview only
-(site/build.py refuses it without --preview).
+Held configurations: a held unit's branch is in no release, so its files are never in the tree; nothing here names
+one. (site/data/protobuf-held.txt, not exported, is read by site/test_protobuf_data.py only, as a check that none of
+its names is in the data.)
 
-Usage: python3 -I site/protobuf_data.py [--records DIR] [--write|--check]      (default: print the data)
-       python3 -I site/protobuf_data.py --page [--records DIR] [--write|--check] (the results page's tables)
+Usage: python3 -I site/protobuf_data.py [--write|--check]      (default: print the data)
+       python3 -I site/protobuf_data.py --page [--write|--check] (the results page's tables)
 """
-import glob
 import json
 import os
 import sys
@@ -27,17 +29,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import config_files   # noqa: E402
 import verdicts   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
 
-RECORDS = os.path.join(ROOT, "records/protobuf")
-HOST_SCHEMA = "protobuf-host/1"
 OUT = os.path.join(HERE, "data/protobuf.json")
 PAGE = os.path.join(HERE, "content/results-protobuf.md")
 HELD = os.path.join(HERE, "data/protobuf-held.txt")   # read by site/test_protobuf_data.py only (a lab check)
-CONFIGS = os.path.join(ROOT, "kinds/protobuf/configs.txt")
-HELD_CONFIGS = os.path.join(ROOT, "kinds/protobuf/held/configs.txt")
 
 # the boards in the order of the other kinds' pages; the record directory of each
 BOARDS = [("nrf5340", "nRF5340 DK"), ("rp2350", "Raspberry Pi Pico 2 H"), ("stm32g474", "NUCLEO-G474RE"),
@@ -48,103 +47,46 @@ MSGS = [("reading", "M1 Reading"), ("config", "M2 Config"), ("nested", "M3 Neste
 OPS = [("encode", "encode"), ("decode", "decode, then read every field once")]
 LANG = {"c": "C", "cxx": "C++", "rust": "Rust"}
 REF_NAME = "our reference (C)"
-# each library's licence (kinds/protobuf/LICENSE-NOTES.md) and repository; the pin is in its record
-LIB = {
-    "pb_nanopb": ("Zlib", "", "https://github.com/nanopb/nanopb"),
-    "pb_pbview": ("Apache-2.0 OR MIT", "", "https://github.com/fughilli/pbview"),
-    "pb_micropb_cpp": ("BSD-3-Clause", "", "https://github.com/P-i-N/micropb"),
-    "pb_roo_pb": ("MIT", "", "https://github.com/dejwk/roo_pb"),
-}
-# The class of the read check (a length past the input, plan section 7) by what the library documents about
-# malformed input (lab/plans/2026-11-29-protobuf-kind.md, section 4): within its documentation where it promises no
-# read past the input (nanopb's invariants, MicroPB's errors and no out-of-bounds access, pbview's validation); our
-# reference is ours. A configuration not listed is not classed here: its cell has no colour.
-READ_CLASS = {"pb_nanopb": "within", "pb_micropb_cpp": "within", "pb_pbview": "within"}
 READ_TEXT = {0: "refused", 1: "accepted, the marker not read", 2: "read past the input (the marker seen)"}
 # what the records' by_owner groups are called on the pages, in their order
 OWNERS = [("library", "library"), ("generated", "generated"), ("crate", "our crate with its generated code"),
           ("ours", "ours"), ("rust_core", "Rust core"), ("toolchain", "toolchain's libraries")]
-NOTES = {}
-# What the method page says per library (its own documented rules, and how our adapter calls it), for the shown ones
-METHOD_NOTES = {
-    "pb_nanopb": "nanopb checks UTF-8 in strings only with `PB_VALIDATE_UTF8`, which our build does not set (its "
-                 "`docs/reference.md`); its decode does no such check here.",
-    "pb_pbview": "pbview takes the last of a singular message field that occurs more than once instead of merging the "
-                 "two (its README, a documented deviation): its own rule, never a failure here.",
-    "pb_micropb_cpp": "MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a "
-                      "failure here. It is proto3 only, so it runs M1 to M5.",
-}
-# the held configurations' licences, notes and method notes: in a file of their own, left out of the export
-HELD_INFO = os.path.join(HERE, "data/protobuf-held.json")
-if os.path.exists(HELD_INFO):
-    _h = json.load(open(HELD_INFO))
-    LIB.update({a: tuple(v) for a, v in _h["lib"].items()})
-    NOTES.update(_h["notes"])
-    METHOD_NOTES.update(_h["method_notes"])
 METHOD_PAGE = os.path.join(HERE, "content/method-protobuf.md")
 METHOD_MARK = ("<!-- table:protobuf-method-notes -->\n", "<!-- /table:protobuf-method-notes -->")
 SET_CASES = 130   # host/cases.py: valid, accept, malformed and capacity cases on the boards
 
 
-def pins():
-    """{adapter: the commit (12 digits) of its first library in libs.lock, or None (Rust: the crate's version is in
-    its name)}"""
-    out = {}
-    for lock in ("kinds/protobuf/libs.lock", "kinds/protobuf/held/libs.lock"):
-        if not os.path.exists(os.path.join(ROOT, lock)):
-            continue
-        for line in open(os.path.join(ROOT, lock)):
-            f = line.split()
-            if len(f) >= 3 and not line.startswith("#"):
-                out[f[0]] = f[2][:12]
-    return {a: out.get(libs.split(",")[0]) for a, _, libs, _ in config_lines()}
-
-
-def held():
-    """the adapters left out of every page and data file: by the allow list (the reviewer's ruling, 2026-12-07), every
-    configuration that is no released unit's (site/data/row-library.json, joined from the released units' unit.json)
-    and no control; no list of held names is read. VL_PROTOBUF_SHOW_HELD=1 keeps every one (an internal preview)."""
-    if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1":
-        return set()
-    allowed = set(tools_version.library_map(ROOT).get("protobuf", {}))
-    return {a for a, k, _, _ in config_lines() if k != "control" and a not in allowed}
-
-
-def config_lines():
-    """[(adapter, kind, its libraries in libs.lock or -, name)] of configs.txt, in its order, then of held/configs.txt
-    where that is there"""
+def load(root=ROOT):
+    """[(id, use, {key: result}, ours)]: the libraries' configurations by name, then our own rows by name"""
+    def by_name(cs):
+        return sorted(cs, key=lambda x: x[1]["full_name"].lower())
     out = []
-    for path in (CONFIGS, HELD_CONFIGS):
-        if not os.path.exists(path):
-            continue
-        for line in open(path):
-            if line.strip() and not line.startswith("#"):
-                a, k, libs, n = line.split(None, 3)
-                out.append((a, k, libs, n.strip()))
+    for d, use, res in by_name(config_files.configs(root, "protobuf", config_files.as_written)):
+        if use.get("role"):
+            sys.exit(f"{d}: a library's configuration has no role")
+        out.append((use["id"], use, res, False))
+    for d, use, res in by_name(config_files.ours(root, "protobuf", config_files.as_written)):
+        if use.get("role") not in ("baseline", "control"):
+            sys.exit(f"{d}: our own protobuf row's role must be baseline or control")
+        out.append((use["id"], use, res, True))
     return out
 
 
-def configs():
-    """[(adapter, kind, name)] of config_lines()"""
-    return [(a, k, n) for a, k, _, n in config_lines()]
+def record(path, cache={}):
+    """a record a result names, for the series' facts only"""
+    if path not in cache:
+        cache[path] = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
+    return cache[path]
 
 
-def load(rdir=None):
-    """{board dir: {adapter: (path, record)}} of the records, held configurations left out"""
-    rdir, hold, out = rdir or RECORDS, held(), {}
-    for d, _ in BOARDS:
-        for f in sorted(glob.glob(os.path.join(rdir, d, "*.json")) + glob.glob(os.path.join(rdir, "held", d, "*.json"))):
-            r = json.load(open(f))
-            if r.get("schema") != "protobuf-bench/1" or r.get("mode") != "series":
-                sys.exit(f"{f}: not a series record of protobuf-bench/1")
-            if r["adapter"] in hold:
-                continue
-            out.setdefault(d, {})[r["adapter"]] = (f, r)
-    return out
-
-
-def first_pass(r):
-    return [im for im in r["images"] if im["pass"] == 1]
+def pin(res):
+    """the library's commit (12 digits), from its records' libs_pinned (the first library's), or None"""
+    for r in res.values():
+        if r["board"] and r["source"]:
+            lp = record(r["source"][0]).get("libs_pinned") or []
+            if lp and len(lp[0].split()) > 1:
+                return lp[0].split()[1][:12]
+    return None
 
 
 def rng(vals):
@@ -157,50 +99,27 @@ def ctext(lohi):
     return str(a) if a == b else f"{a}–{b}"
 
 
-def supported(r):
-    return [m for i, (m, _) in enumerate(MSGS) if r["supported"] >> i & 1]
-
-
-def cycles(r, which="cycles"):
-    """{cache: {msg: {op: {text, range, flags}}}} over the first pass's placements; flags: the keys of the record's
-    pass_agreement.outside (both passes' means, the placement) -- shown with a mark, never chosen between"""
-    out, flags = {}, {}
-    if which == "cycles":
-        for o in r.get("pass_agreement", {}).get("outside", []):
-            if o.get("part") == "cycles":
-                flags.setdefault(o["key"], []).append({"place": o["place"], "means": o["means"]})
-    for cache in ("on", "off"):
-        for m in supported(r):
-            for op, _ in OPS:
-                key = f"{cache}/{m}/{op}"
-                vals = [im[which][key]["mean"] for im in first_pass(r) if key in im[which]]
-                if not vals:
-                    continue
-                lohi = rng(vals)
-                cell = {"text": ctext(lohi), "range": [round(lohi[0], 2), round(lohi[1], 2)]}
-                if key in flags:
-                    cell["flags"] = flags[key]
-                    cell["text"] += " ⚑ (" + "; ".join(
+def cycles(v, flagged=True):
+    """{cache: {msg: {op: {text, range, flags}}}} of a cycles result's values: the text from the unrounded range
+    (raw), the range to two places; flags: where the two passes disagree (pass_agreement.outside, both passes' means,
+    the placement) -- shown with a mark, never chosen between"""
+    out = {}
+    for cache, ms in v.items():
+        for m, ops in ms.items():
+            for op, x in ops.items():
+                cell = {"text": ctext(x["raw"]), "range": x["range"]}
+                if flagged and x.get("flags"):
+                    cell["flags"] = x["flags"]
+                    cell["text"] += " \u2691 (" + "; ".join(
                         f"placement {f['place']}: pass 1 {f['means'][0]:.1f}, pass 2 {f['means'][1]:.1f}"
-                        for f in flags[key]) + ")"
+                        for f in x["flags"]) + ")"
                 out.setdefault(cache, {}).setdefault(m, {})[op] = cell
     return out
 
 
-def stack(r, which="stack"):
-    """{msg: {op: bytes}}: the largest over the images (the same in every image of the series records)"""
-    out = {}
-    for im in r["images"]:
-        for k, v in im[which].items():
-            m, op = k.split("/")
-            out.setdefault(m, {})[op] = max(v, out.get(m, {}).get(op, 0))
-    return out
-
-
-def sizes(r):
-    z = r["sizes"]
-    own = {k: z["by_owner"][k]["flash"] for k, _ in OWNERS if z["by_owner"].get(k, {}).get("flash")}
-    return {"flash": z["flash_bytes"], "ram_static": z["ram_static_bytes"], "flash_by_owner": own,
+def sizes(z):
+    own = {k: z["flash_by_owner"][k] for k, _ in OWNERS if z["flash_by_owner"].get(k)}
+    return {"flash": z["flash"], "ram_static": z["ram_static"], "flash_by_owner": own,
             "flash_text": ", ".join(f"{label} {own[k]}" for k, label in OWNERS if k in own)}
 
 
@@ -210,29 +129,28 @@ def cell(text, cls, fine):
     return {"text": text, "tone": t, "badge": verdicts.badge(text, t), "class": cls or "na"}
 
 
-def checks(a, r):
-    v = r["verdicts"]
+def checks(v, read_class):
+    """the checks on a board: the host's verdicts case for case, the guard words, the read check (judged against the
+    library's documentation where its use file gives a read_class)"""
     g = v["guard_broken"]
     guards = cell("passed: no guard word broken" if not g else f"FAIL: {g} guard words broken", "within", not g)
     rc = v["readcheck"]
-    cls = READ_CLASS.get(a)
-    if cls:
-        read = cell(("passed: " if rc == 0 else "FAIL: ") + READ_TEXT[rc], cls, rc == 0)
+    if read_class:
+        read = cell(("passed: " if rc == 0 else "FAIL: ") + READ_TEXT[rc], read_class, rc == 0)
     else:
         read = cell(READ_TEXT[rc], None, True)
     return {"host": f"the same verdicts as on the host, case for case ({SET_CASES} cases)", "guards": guards,
             "read": read}
 
 
-def control(a, r):
-    v = r["verdicts"]
-    if a == "pb_ctl1":
-        ok = v["readcheck"] == 2
-        return cell("caught: the read check saw the marker (a read past the input)" if ok else
-                    "NOT CAUGHT: the read check did not see the marker", "control", ok)
-    ok = v["guard_broken"] > 0
-    return cell(f"caught: {v['guard_broken']} guard words broken in the capacity set" if ok else
-                "NOT CAUGHT: no guard word broken", "control", ok)
+def control(v):
+    """a control on a board, by what its checks saw: the read check the marker (a read past the input), or a guard
+    word broken; else not caught"""
+    if v["readcheck"] == 2:
+        return cell("caught: the read check saw the marker (a read past the input)", "control", True)
+    if v["guard_broken"] > 0:
+        return cell(f"caught: {v['guard_broken']} guard words broken in the capacity set", "control", True)
+    return cell("NOT CAUGHT: the read check did not see the marker and no guard word broke", "control", False)
 
 
 # ---- the host tests (records/protobuf/host/<adapter>.json, protobuf-host/1, kinds/protobuf/host/hostrecords.py) -------
@@ -271,19 +189,6 @@ def count_cell(as_reference, not_claimed, verdicts_):
     return cell("; ".join(parts), cls, fine)
 
 
-def load_host(rdir=None):
-    """{adapter: (path, record)} of the host records, held configurations left out"""
-    rdir, hold, out = rdir or RECORDS, held(), {}
-    for f in sorted(glob.glob(os.path.join(rdir, "host", "*.json")) + glob.glob(os.path.join(rdir, "held", "host", "*.json"))):
-        r = json.load(open(f))
-        if r.get("schema") != HOST_SCHEMA:
-            sys.exit(f"{f}: not a record of {HOST_SCHEMA}")
-        if r["adapter"] in hold:
-            continue
-        out[r["adapter"]] = (f, r)
-    return out
-
-
 def fuzz_text(fz):
     if not fz or not fz.get("targets"):
         return "not fuzzed"
@@ -293,7 +198,7 @@ def fuzz_text(fz):
             f"AddressSanitizer and UndefinedBehaviorSanitizer: " + ("; ".join(found) if found else "no findings"))
 
 
-def host_row(a, f, r):
+def host_row(rel, r, read_class):
     sets, diffs, allv, ref, nc = {}, [], [], 0, 0
     for sid, _ in SETS:
         v = r["sets"][sid]
@@ -310,11 +215,11 @@ def host_row(a, f, r):
                           "documentation": x["claim_text"], "verdict": cell(t, cls, fine)})
     w = r["wire_identical"]
     rc = r.get("readcheck")
-    cls = READ_CLASS.get(a)
+    cls = read_class
     read = (cell("–", None, True) if rc is None else
             cell(("passed: " if rc == 0 else "FAIL: ") + READ_TEXT[rc], cls, rc == 0) if cls else
             cell(READ_TEXT[rc], None, True))
-    return {"record": os.path.relpath(f, ROOT), "commit": r["commit"], "compiler": r["compiler"],
+    return {"record": rel, "commit": r["commit"], "compiler": r["compiler"],
             "cases": sum(r["sets"][s]["cases"] for s, _ in SETS), "summary": count_cell(ref, nc, allv), "sets": sets,
             "differs": diffs, "read": read,
             "wire": (f"the same bytes as the reference's in {w['same_bytes']} of {w['of']} encodings" +
@@ -325,80 +230,87 @@ def host_row(a, f, r):
                                                     "findings")} for x in (r.get("fuzz") or {}).get("targets", [])]}}
 
 
-def host_control(f, r):
+def host_control(rel, r):
     ok = bool(r.get("caught"))
-    return {"record": os.path.relpath(f, ROOT), "name": r["name"],
+    return {"record": rel, "name": r["name"],
             "cell": cell(("caught: by " + "; ".join(r.get("caught_by") or [])) if ok else "NOT CAUGHT", "control", ok)}
 
 
-def board_info(recs):
-    r = next(iter(recs.values()))[1]
-    return {"core": r["core"], "mhz": round(r["images"][0]["clock_hz"] / 1e6),
-            "toolchain_image": r["toolchain_image"], "commits": sorted({x["bench_commit"] for _, x in recs.values()})}
-
-
-def data(rdir=None):
-    recs, cfg, hrec = load(rdir), configs(), load_host(rdir)
-    hold = held()
-    shown = [(a, k, n) for a, k, n in cfg if k != "control" and a not in hold]
+def data(root=ROOT):
+    cs = load(root)
+    libs = [x for x in cs if not x[3]]
+    ctls = [x for x in cs if x[3] and x[1]["role"] == "control"]
+    ref = next((x for x in cs if x[3] and x[1]["role"] == "baseline"), None)
     out = {"kind": "protobuf", "ref_name": REF_NAME,
            "msgs": [{"id": m, "name": n} for m, n in MSGS], "ops": [{"id": o, "name": n} for o, n in OPS],
            "configs": [], "controls": [], "boards": []}
-    pin = pins()
-    for a, k, n in shown:
-        lic, note, url = LIB[a]
-        out["configs"].append({"adapter": a, "name": n, "lang": LANG[k], "licence": lic, "licence_note": note,
-                               "url": url, "commit": pin.get(a), "note": NOTES.get(a, ""),
-                               "host": host_row(a, *hrec[a]) if a in hrec else None})
-    # each configuration's tools version (RELEASE, site/tools_version.py)
     rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
-    for c in out["configs"]:
-        c["tools"] = tools_version.tools_of(rel, lmap, "protobuf", c["adapter"])
-    out["controls"] = [{"adapter": a, "name": n} for a, k, n in cfg if k == "control"]
-    out["host_controls"] = [host_control(*hrec[a]) for a in sorted(hrec) if a.startswith("pb_ctl")]
-    ref = hrec.get("pb_ref")
-    out["host_reference"] = {"record": os.path.relpath(ref[0], ROOT), "name": ref[1]["name"],
+
+    def res_of(res, test, board):
+        return res.get(f"{test}|{board or ''}||1")
+    for i, use, res, _ in libs:
+        h = res_of(res, "host", None)
+        out["configs"].append({
+            "adapter": use["config"], "id": i, "name": use["full_name"], "lang": use["lang"], "licence": use["licence"],
+            "licence_note": use.get("licence_note") or "", "url": use["repository"], "commit": pin(res),
+            "note": " ".join(n["text"] for n in use.get("notes") or []),
+            "notes": [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
+                      for n in use.get("notes") or []],
+            "method_notes": [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
+                             for n in use.get("method_notes") or []],
+            "host": host_row(h["source"][0], h["values"], use.get("read_class")) if h else None,
+            "tools": tools_version.tools_of(rel, lmap, "protobuf", use["config"])})
+    board_ctls = [x for x in ctls if any(r["board"] for r in x[2].values())]
+    out["controls"] = [{"adapter": use["config"], "name": use["full_name"]} for _, use, _, _ in board_ctls]
+    out["host_controls"] = [host_control(h["source"][0], h["values"]) for _, use, res, _ in
+                            sorted(ctls, key=lambda x: x[1]["config"]) for h in [res_of(res, "host", None)] if h]
+    rh = res_of(ref[2], "host", None) if ref else None
+    out["host_reference"] = {"record": rh["source"][0], "name": rh["values"]["name"],
                              "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer: " +
-                                           ref[1]["sanitizers"]["asan_ubsan"]} if ref else None
+                                           rh["values"]["sanitizers"]["asan_ubsan"]} if rh else None
+    bids = {}
+    for _, _, res, _ in cs:
+        for r in res.values():
+            if r["board"]:
+                bids.setdefault(r["source"][0].split("/")[2], r["board"])   # records/protobuf/<dir>/<adapter>.json
     for d, name in BOARDS:
-        if d not in recs:
+        if d not in bids:
             continue
-        b = dict(board_info(recs[d]), name=name, rows={}, controls={})
-        # one measure id per board's table (site/measure.py); the controls are no row of it
-        ids = sorted({measure.measure_id(r) for a, (_, r) in recs[d].items() if a not in {c["adapter"] for c in out["controls"]}})
+        bid = bids[d]
+        runs = [r for _, _, res, _ in libs + board_ctls for r in res.values() if r["board"] == bid and r.get("run")]
+        run = runs[0]["run"]
+        b = {"core": run["core"], "mhz": round(run["clock_hz"] / 1e6), "toolchain_image": run["toolchain_image"],
+             "commits": sorted({r["run"]["bench_commit"] for r in runs}), "name": name, "rows": {}, "controls": {}}
+        ids = sorted({measure.measure_id(record(r["source"][0])) for _, _, res, _ in libs for r in res.values()
+                      if r["board"] == bid})
         if len(ids) != 1:
             sys.exit(f"records/protobuf/{d}: records of {len(ids)} measure ids: one table cannot hold them")
         b["measure"] = ids[0]
-        ref_runs = {}
-        for a, (f, r) in recs[d].items():
-            rel = os.path.relpath(f, ROOT)
-            if a in {c["adapter"] for c in out["controls"]}:
-                b["controls"][a] = dict(control(a, r), record=rel)
+        for _, use, res, _ in board_ctls:
+            c = res_of(res, "checks", bid)
+            if c:
+                b["controls"][use["config"]] = dict(control(c["values"]), record=c["source"][0])
+        for _, use, res, _ in libs:
+            cy, sz, st, wi, ck = (res_of(res, t, bid) for t in ("cycles", "size", "stack", "wire", "checks"))
+            if not cy:
                 continue
-            first = first_pass(r)[0]
-            b["rows"][a] = {"record": rel, "supported": supported(r), "sizes": sizes(r), "stack": stack(r),
-                            "enc_len": first["enc_len"], "cycles": cycles(r), "checks": checks(a, r)}
-            for im in first_pass(r):
-                for key, c in im["reference_cycles"].items():
-                    ref_runs.setdefault(key, []).append(c["mean"])
-            ref_stack = stack(r, "reference_stack")
-            b.setdefault("reference_stack", {})
-            for m, ops in ref_stack.items():
-                for op, v in ops.items():
-                    b["reference_stack"].setdefault(m, {})[op] = max(v, b["reference_stack"].get(m, {}).get(op, 0))
-        b["reference"] = {}
-        for key, vals in ref_runs.items():
-            cache, m, op = key.split("/")
-            lohi = rng(vals)
-            b["reference"].setdefault(cache, {}).setdefault(m, {})[op] = {"text": ctext(lohi),
-                                                                         "range": [round(lohi[0], 2), round(lohi[1], 2)]}
+            b["rows"][use["config"]] = {"record": cy["source"][0], "supported": ck["values"]["supported"],
+                                        "sizes": sizes(sz["values"]), "stack": st["values"], "enc_len": wi["values"],
+                                        "cycles": cycles(cy["values"]),
+                                        "checks": checks(ck["values"], use.get("read_class"))}
+        if ref:
+            rc, rs = res_of(ref[2], "cycles", bid), res_of(ref[2], "stack", bid)
+            if rc:
+                b["reference"] = cycles(rc["values"], flagged=False)
+            if rs:
+                b["reference_stack"] = rs["values"]
         out["boards"].append(b)
-    out["not_measured"] = [name for d, name in BOARDS if d not in recs]
+    out["not_measured"] = [name for d, name in BOARDS if d not in bids]
     return out
 
 
-def text(rdir=None):
-    return json.dumps(data(rdir), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+def text():
+    return json.dumps(data(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
 
 
 # ---- the results page's tables -------------------------------------------------------------------------------------
@@ -609,21 +521,20 @@ def host_block(D, page_dir):
 
 
 def method_block(D):
-    notes = [f"- **{c['name'].rsplit(' (', 1)[0]}:** {METHOD_NOTES[c['adapter']]}" for c in D["configs"]
-             if c["adapter"] in METHOD_NOTES]
+    notes = [f"- **{c['name'].rsplit(' (', 1)[0]}:** {n['md']}" for c in D["configs"] for n in c["method_notes"]]
     return ("**Per library**, from its own documentation at the pin:\n\n" + "\n".join(notes) + "\n") if notes else ""
 
 
-def method_text(path=METHOD_PAGE, rdir=None):
+def method_text(path=METHOD_PAGE):
     s = open(path).read()
     ma, mb = METHOD_MARK
     i, j = s.index(ma) + len(ma), s.index(mb)
-    return s, s[:i] + "\n" + method_block(data(rdir)) + "\n" + s[j:]
+    return s, s[:i] + "\n" + method_block(data()) + "\n" + s[j:]
 
 
-def page_text(path=PAGE, rdir=None):
+def page_text(path=PAGE):
     s = open(path).read()
-    D, page_dir = data(rdir), os.path.dirname(os.path.abspath(path))
+    D, page_dir = data(), os.path.dirname(os.path.abspath(path))
     new = s
     for k, fn in (("libs", libs_block), ("sizes", sizes_block), ("cycles", cycles_block), ("checks", checks_block), ("host", host_block)):
         ma, mb = MARKS[k]
@@ -634,15 +545,11 @@ def page_text(path=PAGE, rdir=None):
 
 def main():
     a = sys.argv[1:]
-    rdir = None
-    if "--records" in a:
-        i = a.index("--records")
-        rdir, a = a[i + 1], a[:i] + a[i + 2:]
     page = "--page" in a
     a = [x for x in a if x != "--page"]
     if page:   # the results page's tables and the method page's notes per library
         bad = []
-        for path, (old, new) in ((PAGE, page_text(PAGE, rdir)), (METHOD_PAGE, method_text(METHOD_PAGE, rdir))):
+        for path, (old, new) in ((PAGE, page_text(PAGE)), (METHOD_PAGE, method_text(METHOD_PAGE))):
             if a == ["--write"]:
                 open(path, "w").write(new)
                 print(f"{os.path.relpath(path, ROOT)}: written")
@@ -654,7 +561,7 @@ def main():
         if bad:
             sys.exit(f"{', '.join(bad)} not up to date (python3 -I site/protobuf_data.py --page --write)")
         return
-    t = text(rdir)
+    t = text()
     if a == ["--write"]:
         open(OUT, "w").write(t)
         print(f"{os.path.relpath(OUT, ROOT)} written")

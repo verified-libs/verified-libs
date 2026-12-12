@@ -201,9 +201,9 @@ not to read past its input.
 
 **Per library**, from its own documentation at the pin:
 
+- **MicroPB 0.5.2:** MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.
 - **nanopb 0.4.9.3:** nanopb checks UTF-8 in strings only with `PB_VALIDATE_UTF8`, which our build does not set (its `docs/reference.md`); its decode does no such check here.
 - **pbview b03fbf6:** pbview takes the last of a singular message field that occurs more than once instead of merging the two (its README, a documented deviation): its own rule, never a failure here.
-- **MicroPB 0.5.2:** MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.
 
 <!-- /table:protobuf-method-notes -->
 
@@ -231,6 +231,13 @@ not to read past its input.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-12-own-files"></span>**2026-12-12, Each configuration from its own files.**
+    - Each configuration's licence, repository, read-check class, notes and
+      results are now read from its own files on its library's branch, and
+      our reference and controls from ours, by the same rule as the ring
+      buffers'. The rows are the libraries by name. A held library's files
+      are in no release.
+    - No number changes.
 - <span id="log-2026-12-03-roo-pb"></span>**2026-12-03, roo_pb 1.0.1.**
     - roo_pb is shown at its 1.0.1 pin, which fixes the
       [finding](../../verify/findings/roo-pb-float-zero/README.md) of 1.0.0

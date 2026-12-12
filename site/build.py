@@ -729,10 +729,7 @@ def main():
     if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE)))) != 1:
         sys.exit(f"build refused: {timers_data.t.PAGE} is not up to date (python3 -I site/timers_tables.py --write {timers_data.t.PAGE})")
     # The Protocol Buffers kind's data (site/data/protobuf.json) and the tables of its results and method pages
-    # (site/protobuf_data.py), from records/protobuf, without the configurations held in site/data/protobuf-held.txt.
-    # VL_PROTOBUF_SHOW_HELD=1 keeps them, for an internal preview only: never without --preview.
-    if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1" and not preview:
-        sys.exit("build refused: VL_PROTOBUF_SHOW_HELD=1 is for an internal preview only (--preview)")
+    # (site/protobuf_data.py), from each configuration's own files.
     if open(os.path.join(SITE, "data/protobuf.json")).read() != protobuf_data.text():
         sys.exit("build refused: site/data/protobuf.json is not up to date (python3 -I site/protobuf_data.py --write)")
     if (len(set(protobuf_data.page_text())) != 1 or len(set(protobuf_data.method_text())) != 1):
@@ -823,7 +820,7 @@ def main():
     pages["compare-protobuf.html"] = page("compare-protobuf", "Compare Protocol Buffers encoders and decoders", (
         compare_page("compare-protobuf.html", open(os.path.join(SITE, "content/compare-protobuf.html")).read())
         + f'<script type="application/json" id="protobufdata">{pbdata}</script>'
-        + f'<script>{open(os.path.join(SITE, "compare-protobuf.js")).read()}</script>'), "compare",
+        + f'<script>{page_script("compare-protobuf.js")}</script>'), "compare",
         "Compare Protocol Buffers encoders and decoders for microcontrollers by board and message: flash, RAM, stack, "
         "the cycles of encode and of decode, the licence and the checks on the board; no ranking.")
 
@@ -877,10 +874,6 @@ def main():
                   'PREVIEW - contains embargoed material, not for publication</div>')
         for name in {n for n, _ in bad}:
             pages[name] = pages[name].replace("<header>", banner + "<header>", 1)
-    if os.environ.get("VL_PROTOBUF_SHOW_HELD") == "1":   # only with --preview (refused above otherwise)
-        banner = ('<div style="background:#b3261e;color:#fff;padding:10px 16px;font-weight:600">'
-                  'INTERNAL PREVIEW — held libraries shown (Protocol Buffers), not for publication</div>')
-        pages = {n: b.replace("<header>", banner + "<header>", 1) for n, b in pages.items()}
     for name, body in {**pages, **files}.items():
         os.makedirs(os.path.dirname(os.path.join(out, name)), exist_ok=True)
         open(os.path.join(out, name), "w").write(body)

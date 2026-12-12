@@ -201,7 +201,9 @@ def page_view(D, s):
     rs, nots = rows(D, s)
     body = []
     for c, row, score_, ov in rs:
-        name = c["name"] + (c["note"] or "") + (tools_text(c["tools"]) if c.get("tools") else "")
+        more = [n["text"] + ("" if n["where"] in n["text"] else " (" + n["where"] + ")") for n in c.get("method_notes") or []]
+        name = c["name"] + (c["note"] or "") + (tools_text(c["tools"]) if c.get("tools") else "") + \
+            ("more" + "".join(more) if more else "")   # its "more": the method notes (compare-protobuf.js)
         lic = c["licence"] + (c["licence_note"] or "")
         g, r = row["checks"]["guards"], row["checks"]["read"]
         cells = [name] + ([score_text(score_) + ("overlaps above" if ov else "")] if sc else []) + [
@@ -221,7 +223,7 @@ def page_view(D, s):
         "count": (f"{n} row{'' if n == 1 else 's'} and our reference, " + (
             "ordered by the score of your weights, its highest end first; a score marked “overlaps above” is not "
             "told apart from the row above by this series" if sc else
-            "in the order of the configuration list; this is not a ranking") + ".") if b else
+            "the libraries by name; this is not a ranking") + ".") if b else
         "The series has no records yet.",
         "note": (f"{b['name']}, {b['core']}, at {b['mhz']} MHz; {msg_name(D, s['msg'])}, the cache {s['cache']}."
                  if b else ""),

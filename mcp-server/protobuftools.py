@@ -13,7 +13,7 @@ import protobufquery as pq
 SITE = pq.SITE
 _P = {}
 NOTES = [
-    "No ranking of ours: without weights the rows are in the order of the configuration list; do not present one. "
+    "No ranking of ours: without weights the rows are the libraries by name; do not present one. "
     "Only the caller's weights give a score, as the page does.",
     "A library is compared only on the messages its documentation claims; one that does not claim the message chosen "
     "is named in 'not_claimed_by', never scored down.",
@@ -123,11 +123,12 @@ def tool_list_protobuf(args, check_args):
             claims.setdefault(a, row["supported"])
     return {
         "published": bool(P["boards"]),
-        "what": "Protocol Buffers encoders and decoders without a heap, one configuration per library, in the order of "
-                "the configuration list; this is not a ranking.",
+        "what": "Protocol Buffers encoders and decoders without a heap, one configuration per library, the libraries "
+                "by name; this is not a ranking.",
         "configurations": [{"adapter": c["adapter"], "name": c["name"], "language": c["lang"],
                             "licence": c["licence"], "licence_note": c["licence_note"] or None,
                             "repository": c["url"], "commit": c["commit"],
+                            "method_notes": [{"text": n["text"], "where": n["where"]} for n in c.get("method_notes") or []],
                             "messages_claimed": claims.get(c["adapter"], []), "note": c["note"] or None,
                             "host_tests": (c.get("host") or {}).get("summary", {}).get("text")}
                            for c in P["configs"]],

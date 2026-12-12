@@ -4,8 +4,7 @@ test_parity_timers.py does for the timers kind: the script run as it is under gj
 (page_harness.js), for every board, message, cache and language, each weight alone, mixes, addresses written by hand
 and views drawn with a fixed seed. For each view the port must give the same address, header, rows in the same order
 with the same text in every cell (the score and its marks included), count, note and source line. On the committed
-site/data/protobuf.json, and on data written with the held configurations kept (VL_PROTOBUF_SHOW_HELD=1) in a
-temporary file. Skipped if gjs is not installed.
+site/data/protobuf.json (each configuration's own files). Skipped if gjs is not installed.
 
     python3 -m unittest discover -s mcp-server/tests
 """
@@ -24,7 +23,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 import protobufquery as pq   # noqa: E402
 import vlquery   # noqa: E402  (split_source: the source line as the page lists it)
 
-COMPARE_JS = os.path.join(ROOT, "site", "compare-protobuf.js")
+# the page's script as site/build.py inlines it: site/compare-core.js, then site/compare-protobuf.js
+COMPARE_JS = os.path.join(ROOT, "site", "compare-core.js") + ":" + os.path.join(ROOT, "site", "compare-protobuf.js")
 HARNESS = os.path.join(HERE, "page_harness.js")
 
 
@@ -84,17 +84,6 @@ class Parity(unittest.TestCase):
     @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
     def test_committed_data(self):
         self.check(os.path.join(ROOT, "site", "data", "protobuf.json"))
-
-    @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
-    def test_held_kept(self):
-        env = dict(os.environ, VL_PROTOBUF_SHOW_HELD="1")
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as t:
-            t.write(subprocess.run([sys.executable, "-I", os.path.join(ROOT, "site", "protobuf_data.py")], env=env,
-                                   capture_output=True, text=True, check=True).stdout)
-        try:
-            self.check(t.name)
-        finally:
-            os.unlink(t.name)
 
 
 if __name__ == "__main__":

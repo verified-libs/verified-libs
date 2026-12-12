@@ -1,8 +1,9 @@
 // The comparison of the Protocol Buffers kind (compare-protobuf.html). Data: the JSON in #protobufdata, written by
-// site/protobuf_data.py from records/protobuf. No external code. One view: one board, one message, one cache; per
+// site/protobuf_data.py from each configuration's own files (use.json and results/). The parts no kind owns are in
+// site/compare-core.js (VL), before this script. One view: one board, one message, one cache; per
 // configuration that claims the message, its licence, bytes, stack, the cycles of encode and of decode-then-read, and
 // the checks on the board. State lives in the URL fragment, so a view can be linked. No ranking of ours: without
-// weights the rows are in the order of the configuration list; with the reader's weights they are ordered by a score
+// weights the rows are the libraries by name; with the reader's weights they are ordered by a score
 // that is a range, as the numbers are, and a score that overlaps the one above it is marked, as on the other pages.
 // The checks are a column, never part of a score. Our reference has no score and stays last.
 // mcp-server/protobufquery.py is a port of this script, tested against it.
@@ -29,7 +30,7 @@
   var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
   var $ = function (id) { return document.getElementById(id); };
   // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  var toolsText = VL.toolsText;
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   // a check's cell: its text, the verdict's words in a badge of its colour (site/verdicts.py), never the colour alone
@@ -142,6 +143,9 @@
     name.appendChild(a);
     if (c.note) { var nd = el("div", c.note); nd.className = "sub"; name.appendChild(nd); }
     if (c.tools) { var tv = el("div", toolsText(c.tools)); tv.className = "sub"; name.appendChild(tv); }
+    // its "more": the method notes on its own documented rules, each with where
+    VL.moreIn(name, (c.method_notes || []).map(function (n) {
+      var d = el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")")); d.className = "sub"; return d; }));
     tr.appendChild(name);
     if (sc) tr.appendChild(sc);
     var lic = el("td", c.licence);
@@ -215,7 +219,7 @@
     $("cmp-count").textContent = b ? xs.length + " row" + (xs.length === 1 ? "" : "s") + " and our reference, " +
       (scored ? "ordered by the score of your weights, its highest end first; a score marked “overlaps above” is not " +
                 "told apart from the row above by this series" :
-                "in the order of the configuration list; this is not a ranking") + "." : "The series has no records yet.";
+                "the libraries by name; this is not a ranking") + "." : "The series has no records yet.";
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     setSrc(b ? "Rows from the records under records/protobuf (commit " + b.commits.join(", ") +
       (b.measure ? ", measure " + b.measure : "") +
