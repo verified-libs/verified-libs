@@ -74,7 +74,9 @@ for b in $(awk '!/^#/ && NF > 1 {for (i = 2; i <= NF; i++) print $i}' boards.txt
     BARCH=$(sed -n 's/^ARCH *= *//p' "$FW/$b/board.mk")
     d=build/x/board-$b/O2
     mkdir -p "$d/o"
-    BF="$BARCH -O2 -g -Wall -Wextra -Wno-unused-function -DNDEBUG -DCRC_ONESHOT_ONLY -ffreestanding -ffunction-sections -fdata-sections -I$FW/$b -I$FW $INC"
+    # the include path of bench/onecrc.py's flags(): the bench directory (bench.h, which board.h includes), the board's
+    # support, the common firmware, then the kind's and the libraries'
+    BF="$BARCH -O2 -g -Wall -Wextra -Wno-missing-field-initializers -Wno-unused-function -DNDEBUG -DCRC_ONESHOT_ONLY -ffreestanding -ffunction-sections -fdata-sections -Ibench -I$FW/$b -I$FW $INC"
     BLD="arm-none-eabi-g++ $BARCH -O2 --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections"
     arm-none-eabi-gcc $BF -std=c11 -w -c adapter_hw.c -o "$d/o/adapter_hw.o"
     arm-none-eabi-gcc $BF -std=c11 -c cross_main.c -o "$d/o/main_none.o"
