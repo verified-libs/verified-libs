@@ -10,7 +10,7 @@ kinds/protobuf/held/configs.txt where the tree has it); its second column the la
 
 use.json (vl-use/1) from the unit's use-read.tsv alone: licence, licence_note, repository, read_class (the class of the
 read check: within where the library promises no read past the input), notes and method_notes (our words), role (ours:
-baseline or control), own false. No library quote yet: the claims' quotes wait for the owner's go.
+baseline or control), own false; claims (tools-v1.15): {point: {class, quote, where, note}} of the host tests' points.
 results/<test>-<board|host>-none-1c-<date>.json (vl-result/1), from records/protobuf/<board>/<adapter>.json
 (protobuf-bench/1, series) and records/protobuf/host/<adapter>.json (protobuf-host/1):
   size    flash, ram_static, flash_by_owner {owner: bytes}
@@ -103,6 +103,25 @@ def use_files(tree, U):
         for k in ("notes", "method-notes"):
             if rd.get(k):
                 use[k.replace("-", "_")] = rd[k]
+        # tools-v1.15 (the owner's go of 2026-12-12): each point of the host tests the claims cover, by its id
+        # ("claim-<point>", "-class", "-note" rows): {class, quote, where, note}; the quote only the library's own words
+        # (no row where it states nothing), our words in the note; the point's readable name is page text
+        claims = {}
+        for f in sorted(rd):
+            if f.startswith("claim-") and f.endswith("-class"):
+                pt = f[len("claim-"):-len("-class")]
+                cl = {"class": rd[f]["quote"]}
+                if "claim-" + pt in rd:
+                    cl.update(rd["claim-" + pt])
+                if "claim-" + pt + "-note" in rd:
+                    cl["note"] = {"text": rd["claim-" + pt + "-note"]["quote"], "where": rd["claim-" + pt + "-note"]["where"]}
+                claims[pt] = cl
+        stray = [f for f in rd if f.startswith("claim-") and not f.endswith("-class")
+                 and re.sub(r"-note$", "", f[len("claim-"):]) not in claims]
+        if stray:
+            sys.exit(f"write_configs: {c}: claim rows without their class row: {sorted(stray)}")
+        if claims:
+            use["claims"] = claims
         use["boards"] = [{"id": x} for x in sorted(FW.values())]
         out[c] = use
     return out

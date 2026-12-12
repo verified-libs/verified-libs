@@ -40,6 +40,21 @@ if [ $rc = 1 ] && [ "$d" -ge 2 ] && [ "$m" -ge 1 ] && [ "$u" = 1 ]; then
 else
     echo "FAIL planted faults not all reported (exit $rc; $d differ, $m missing, $u unused)"; fails=$((fails + 1))
 fi
+# (3b) the claims (tools-v1.15): a point's quote, note and class rows become use.json's claims; a claim row without
+# its class row stops the run
+m=$T/m; mkdir -p "$m/libs/z/protobuf/z" "$m/kinds/protobuf"
+printf '# unit\tkind\trepository\tconfigurations\tcomparison\nprotobuf/z\tprotobuf\t-\tpb_z\tshown\n' > "$m/libs/z/protobuf/z/unit.tsv"
+printf 'pb_z  c  z  Z codec (C)\n' > "$m/kinds/protobuf/configs.txt"
+printf 'pb_z\tclaim-M1\tits words\tR.md:1\npb_z\tclaim-M1-note\tours\tR.md\npb_z\tclaim-M1-class\tjudged\t-\npb_z\tclaim-V2-note\tnothing stated\t-\npb_z\tclaim-V2-class\tobserved\t-\n' > "$m/libs/z/protobuf/z/use-read.tsv"
+python3 -I "$H/write_configs.py" "$m" "$T/mo" --kind protobuf > /dev/null 2>&1
+a=$(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1]))["claims"]; print("ok" if c["M1"] == {"class": "judged", "quote": "its words", "where": "R.md:1", "note": {"text": "ours", "where": "R.md"}} and c["V2"] == {"class": "observed", "note": {"text": "nothing stated", "where": "-"}} else "bad")' "$T/mo/libs/z/protobuf/z/configs/z/use.json" 2>/dev/null)
+printf 'pb_z\tclaim-M1\tits words\tR.md:1\n' > "$m/libs/z/protobuf/z/use-read.tsv"
+python3 -I "$H/write_configs.py" "$m" "$T/mo2" --kind protobuf > "$T/m2.txt" 2>&1; b=$?
+if [ "$a" = ok ] && [ $b != 0 ] && grep -q 'without their class row' "$T/m2.txt"; then
+    echo "ok   the claims: quote, note and class into use.json; a claim row without its class row stops the run"
+else
+    echo "FAIL the claims ($a; rc $b: $(tail -1 "$T/m2.txt"))"; fails=$((fails + 1))
+fi
 if [ -n "$held" ]; then
     python3 -I "$H/write_configs.py" "$held" "$T/h" --kind protobuf > /dev/null || { echo "FAIL the held tree"; exit 1; }
     extra=$(cd "$T/h" && find libs -type f | sort | comm -13 <(cd "$T/a" && find libs -type f | sort) - | cut -d/ -f2 | sort -u)
