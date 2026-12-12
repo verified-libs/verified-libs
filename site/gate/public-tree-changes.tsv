@@ -1,29 +1,29 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-23. The rows about held libraries' paths are on lab. New, not
-# listed (new paths are not): kinds/timers and kinds/crc (our rows, use-read files), lab/tools (the timers and CRC
-# readers and their tests), records/crc/sizes (the CRC sizes records), the timers and CRC libraries' configurations
-# under libs/.
+# drops or changes, and why. Previous tree: release-24. The rows about held libraries' paths are on lab. New, not
+# listed (new paths are not): kinds/protobuf (our rows, use-read files), lab/tools (the Protocol Buffers reader and its
+# test), the Protocol Buffers libraries' configurations under libs/.
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools-v1.13 (the timers and CRC kinds' configurations, ours under kinds/timers/ours and kinds/crc/ours, the CRC sizes records), the site (the timers pages on the configurations model), the timers and CRC libraries at their configurations commits
-kinds/crc/cross.sh	changed	also builds the board's CRC unit per board of boards.txt, with bench/onecrc.py's include path (tools-v1.13: the CRC sizes as records)
-kinds/crc/sizes.py	changed	--records writes one sizes record per core, crc-sizes/1 (tools-v1.13)
-mcp-server/README.md	changed	the server's version, 0.21.0, and the timers tools' new fields
-mcp-server/server.py	changed	0.21.0
-mcp-server/tests/test_parity_timers.py	changed	on the committed data with the shared part first, the preview data gone; every configuration's "more" and the "not applicable" cells
-mcp-server/tests/test_server_timers.py	changed	the class filter without "outside"; declared_use and "not applicable"
-mcp-server/timersquery.py	changed	the port of the timers page as it now is: the "more" fold, "not applicable", name order, the two record-level columns' titles
-mcp-server/timerstools.py	changed	declared_use, not_applicable, the class filter without "outside"
-mcp-server/vlquery.py	changed	a verdict cell's neutral badge ("not applicable") split as the page splits it
-site/build.py	changed	the timers page on the shared part; the compact table treats the neutral badge as a status; the timers data's preview paths gone
-site/compare-timers.js	changed	the timers page on the shared part: a "more" fold under each name, "not applicable" with the reason, name order, the class filter without "outside", the record-level columns' titles
-site/config_files.py	changed	as_written: the result reader the pools and timers data share
-site/content/compare-timers.html	changed	the page's reading notes: the classes, "not applicable", name order, the wait and coverage over the whole run
-site/content/method-timers.md	changed	a library is tested only in the use its documentation covers: the bullet and the change-log entry log-2026-12-12-not-applicable
-site/content/results-timers.md	changed	the tables from the configurations' files: "not applicable" with the reason, name order, the documented quotes in quotation marks, the wait and coverage over the whole run
-site/gate/public-tree-changes.tsv	changed	this list, for release-24 against release-23
-site/kinds_page.py	changed	the timers counts from site/timers_data.py's data
-site/pools_data.py	changed	its result reader moved to site/config_files.py (as_written); pools.json unchanged
-site/style.css	changed	the neutral badge ("not applicable") of the timers page looks as the ring buffers' "not applicable"
-site/test_timers_data.py	changed	the data from the configurations' files checked against the records; the preview and changed-record cases gone
-site/timers_data.py	changed	the timers data from each configuration's own files (use.json, results/), our rows from kinds/timers/ours
-site/timers_tables.py	changed	the results page's tables from the timers data, not from the records; the lists that named configurations gone
+RELEASE	changed	what went in: tools-v1.14 (the Protocol Buffers kind's configurations, ours under kinds/protobuf/ours), the site (the CRC pages on the configurations model), the Protocol Buffers libraries at their configurations commits, crcany and libcrc at their notes' corrected sources
+lab/tools/model/refscan-allow.tsv	changed	a row for write_configs_protobuf.py, which reads a held unit's configs file when present (tools-v1.14)
+libs/crcany/crc/crcany/configs/crcany-crc32-byte/use.json	changed	its note's source names the code it checks: build/gen/src/crc32iso_hdlc.c:29
+libs/crcany/crc/crcany/use-read.tsv	changed	the same note's source
+libs/libcrc/crc/libcrc/configs/libcrc-ccitt-ffff/use.json	changed	its note's source names the code it checks: kinds/crc/adapter_libcrc.c:12
+libs/libcrc/crc/libcrc/configs/libcrc-crc32/use.json	changed	its note's source names the code it checks: kinds/crc/adapter_libcrc.c:11, kinds/crc/bench/main.c:156
+libs/libcrc/crc/libcrc/use-read.tsv	changed	the same notes' sources
+mcp-server/README.md	changed	the server's version, 0.22.0
+mcp-server/crcquery.py	changed	the port of the CRC page as it now is: a row's "more" with its notes, name order
+mcp-server/server.py	changed	0.22.0: the CRC list tool gives notes and the build a table-in-RAM row copies; name order
+mcp-server/tests/test_parity_crc.py	changed	runs site/compare-core.js before site/compare-crc.js, as the page does
+site/build.py	changed	the CRC page on the shared part; the CRC data's source in its comment
+site/compare-crc.js	changed	the CRC page on the shared part: a "more" under a name with its notes, name order
+site/config_files.py	changed	note_text: a note as one line for a comparison page's "more", its code marks left out
+site/content/compare-crc.html	changed	the page's reading notes: name order
+site/content/method-crc.md	changed	the change-log entry log-2026-12-12-own-files
+site/content/results-crc.md	changed	the tables from the configurations' files, in name order
+site/crc_data.py	changed	the CRC data from each configuration's own files (use.json, results/), our rows from kinds/crc/ours; schema crc-data/3
+site/crc_tables.py	changed	the results page's tables from the CRC data; configs.txt's order, the README's tables, the notes and the records-only modes gone
+site/gate/public-tree-changes.tsv	changed	this list, for release-25 against release-24
+site/kinds_page.py	changed	the CRC counts from site/crc_data.py's data
+site/pools_data.py	changed	a note's text for the comparison page without its code marks
+site/test_crc_data.py	changed	the data from the configurations' files checked against the records and the results page
+site/timers_data.py	changed	a note's text for the comparison page without its code marks
