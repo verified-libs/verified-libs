@@ -34,8 +34,44 @@ GROUP_HEAD = ["Start (cycles)", "Stop (cycles)", "Expiry and poll (cycles)"]   #
 HEAD = (["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
          "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"] + S_HEAD + [""])
 LANGS = ["C", "Rust"]
-CLASSES = {"within": "within its documentation", "outside": "outside its documentation",
-           "ours": "ours and our controls"}
+CLASSES = {"within": "within its documentation", "ours": "ours and our controls"}
+POINT = {"stop": "stop's answer"}
+
+
+def more_lines(c):
+    """a configuration's "more", as compare-timers.js moreLines: what its documentation says of use from interrupts,
+    of each point of the contract and of each scenario (the library's own words in quotation marks, with where; ours
+    as they are), its notes"""
+    u, out, seen = c.get("use") or {}, [], set()
+
+    def reading(label, v):
+        if not v:
+            return
+        lb = label + (f" ({v['class']})" if v.get("class") else "")
+        if v.get("note"):
+            out.append(lb + ": " + v["note"]["text"] + (f" ({v['note']['where']})" if v["note"].get("where") not in (None, "", "-") else ""))
+        elif v.get("quote"):
+            out.append(q.said([(lb, v.get("where"), v["quote"])], seen))
+        else:
+            out.append(lb)
+    if not c.get("ours"):
+        out.append(q.said([("use from interrupts", u["interrupts"]["where"], u["interrupts"]["quote"])], seen)
+                   if u.get("interrupts") else "no use from interrupts documented")
+    if u.get("concurrent_contexts"):
+        v = u["concurrent_contexts"]
+        out.append(q.said([("concurrent use", v["where"], v["quote"])], seen))
+    for k, v in (u.get("contract") or {}).items():
+        reading(POINT.get(k, k), v)
+    for k, v in (u.get("scenarios") or {}).items():
+        reading(k, v)
+    out += [n["text"] + ("" if n["where"] in n["text"] else " (" + n["where"] + ")") for n in c.get("notes") or []]
+    return out
+
+
+def first_cell(first, c, named):
+    """the first cell: the name, and with a configuration's row its "more" (compare-timers.js nameCell)"""
+    more = more_lines(c) if named else []
+    return [first] + (["more"] + more if more else [])
 
 
 def default_data_path():
@@ -392,6 +428,7 @@ def page_view(T, st):
     sc_on = scored(st)
     for j, (first, c, b, cell, sc) in enumerate(rs):
         board = b["name"] if st["board"] == ALL else st["board"]
+        fc = first_cell(first, c, st["board"] != ALL)
         z = bytes_of(T, board, c["adapter"])
         zc = [[z["flash"] if z else "–"], [z["ram_static"] if z else "–"], [z["ram_per_alarm"] if z else "–"]]
         if st.get("view") == "cost":
@@ -401,18 +438,18 @@ def page_view(T, st):
             if sc_on:
                 sct = [[score_text(sc) if sc else "–"]
                        + (["overlaps above"] if sc and j > 0 and overlap(rs[j - 1][4], sc) else [])]
-            body.append([[first]] + sct + [[z["flash"] if z else "–"], [ram_text(z, st["n"])]]
+            body.append([fc] + sct + [[z["flash"] if z else "–"], [ram_text(z, st["n"])]]
                         + [group_cell(T, board, c["adapter"], st, parts) for _, _, parts in WEIGHTS[2:]]
                         + short_cells(T, board, c["adapter"]) + [(["record"] if rec else []) + tools_sub(c)])
         elif cost:
             y = cyc(T, board, c["adapter"], st)
             cb = (T.get("cycles") or {}).get(board)
             rec = cb["rows"][c["adapter"]]["record"] if cb and c["adapter"] in cb["rows"] else None
-            body.append([[first]] + zc
+            body.append([fc] + zc
                         + [["–" if y is None else y if isinstance(y, str) else y[i]] for i in range(3)]
                         + short_cells(T, board, c["adapter"]) + [(["record"] if rec else []) + tools_sub(c)])
         else:
-            body.append([[first]] + zc + [[cell["wait"] if cell else "–"], [cell["coverage"] if cell else "–"],
+            body.append([fc] + zc + [[cell["wait"] if cell else "–"], [cell["coverage"] if cell else "–"],
                                           q.verdict_pieces("", cell["S1"] if cell else None),
                                           q.verdict_pieces("", cell["S2"] if cell else None)]
                         + [(["record"] if cell and cell.get("record") else []) + tools_sub(c)])
@@ -430,7 +467,7 @@ def page_view(T, st):
     if cost and st["board"] != ALL:
         order = ", " + ("ordered by the score of your weights, its highest end first; a score marked “overlaps above” "
                         "is not told apart from the row above by this series" if sc_on else
-                        "in the order of the configuration list; this is not a ranking") + "."
+                        "the libraries by name, then ours; this is not a ranking") + "."
     return {"written": frag(st), "header": ["Board" if st["board"] == ALL else "Configuration"]
             + (["Score (your weights)"] if sc_on else []) + head, "rows": body,
             "count": (f"{n} row" + ("" if n == 1 else "s") + order) if T["boards"] else "The series has no records yet.",

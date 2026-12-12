@@ -89,13 +89,6 @@ ISR_ABOUT = {
 }
 
 
-def normal(raw, root, path):
-    """a pools result file as the data reads it: its keys, its values as they are, its file and its records"""
-    out = {k: raw.get(k) for k in ("test", "board", "mode", "cores", "date", "tools", "records_in_release", "run")}
-    out.update(file=os.path.relpath(path, root), source=list(raw.get("source") or []), values=raw.get("values"))
-    return out
-
-
 def reading(v):
     """a declared field of a use file ({quote, where}) as the data carries it, or None"""
     return {"quote": v.get("quote"), "where": v.get("where")} if isinstance(v, dict) and v.get("where") else None
@@ -119,8 +112,8 @@ def load(root=ROOT):
     """[(id, use, {key: result}, ours)]: the libraries' configurations by name, then our own rows by name"""
     def by_name(cs):
         return sorted(cs, key=lambda x: (x[1].get("full_name") or x[1]["name"]).lower())
-    libs = by_name(config_files.configs(root, "pools", normal))
-    mine = by_name(config_files.ours(root, "pools", normal))
+    libs = by_name(config_files.configs(root, "pools", config_files.as_written))
+    mine = by_name(config_files.ours(root, "pools", config_files.as_written))
     out = []
     for d, use, res in libs:
         if use.get("role"):

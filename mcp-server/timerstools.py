@@ -4,9 +4,10 @@ site/data/timers.json (site/timers_data.py), with timersquery.py, the port of th
 (site/compare-timers.js, tested against it). server.py registers them; the other tools do not change.
 
 What a row says is in the class the library's own documentation gives it: within its documentation (passed, or a
-finding), outside it (only what was observed, never failing), ours, our control (must be caught), a column and a
-filter, never part of a score. No ranking of ours: optional weights on the bytes and cycles of the one-context view
-of one board give a score range, as the page does; without them the rows are in list order. The time is virtual:
+finding), ours, our control (must be caught), a column and a filter, never part of a score; a library is tested only
+in the use its documentation covers, so a scenario it does not cover is "not applicable" with the reason. No ranking
+of ours: optional weights on the bytes and cycles of the one-context view of one board give a score range, as the
+page does; without them the rows are the libraries by name, then ours. The time is virtual:
 nothing says how accurate a timer is.
 Python 3.9 or newer, standard library only.
 """
@@ -14,14 +15,16 @@ import timersquery as tq
 
 SITE = tq.SITE
 _T = {}
-CLASS_ARG = {"any": "", "within": "within", "outside": "outside", "ours": "ours"}
+CLASS_ARG = {"any": "", "within": "within", "ours": "ours"}
 NOTES = [
-    "No ranking of ours: without weights the rows are in the order of the configuration list; do not present one. "
+    "No ranking of ours: without weights the rows are the libraries by name, then ours; do not present one. "
     "Only the caller's weights give a score (view 'one_context', one board), as the page does.",
-    "Each cell is in the class the library's own documentation gives it (kinds/timers/claims.tsv): 'within' its "
-    "documentation (passed, or a finding), 'outside' it (the library documents nothing about this use: only what was "
-    "observed is given; never call it failing), 'ours' (our reference with interrupts off), 'control' (a broken build "
-    "of ours that must be caught), 'na' (the scenario does not apply: the expiry runs in the main loop).",
+    "Each cell is in the class the library's own documentation gives it (each configuration's use file, its "
+    "declared_use): 'within' its documentation (passed, or a finding), 'ours' (our reference with interrupts off), "
+    "'control' (a broken build of ours that must be caught), 'na': not applicable, with the reason (a library is "
+    "tested only in the use its documentation covers; a library whose expiry runs in the main loop has no S1). "
+    "declared_use gives each point and scenario: its class, the library's own sentence (quote) and where, or our "
+    "note where it states nothing.",
     "S1: the timer interrupt runs the expiry while the main context starts or stops an alarm; S2: the interrupt starts "
     "or stops an alarm itself. An interrupt at every cycle of main's call, the cache off and on.",
     "The time is virtual: the test's own count, no board timer, so nothing here says how accurate a timer is.",
@@ -124,7 +127,7 @@ def tool_defs():
                                                "its highest end; leave out for no ranking. The S1/S2 classes and the "
                                                "kernel stubs counted apart are in no score."},
                     "class": {"type": "string", "enum": list(CLASS_ARG), "default": "any",
-                              "description": "Keep the rows with a scenario in this class: 'within' or 'outside' the "
+                              "description": "Keep the rows with a scenario in this class: 'within' the "
                                              "library's documentation, or 'ours' (our rows and controls). A filter, "
                                              "never a score."},
                 },
@@ -139,10 +142,11 @@ def tool_list_timers(args, check_args):
     return {
         "published": bool(T["boards"]),
         "what": "Configurations of software-timer libraries: many one-shot alarms on one hardware timer, checked with "
-                "an interrupt at every cycle of a start or a stop. In the order of the configuration list; this is not "
+                "an interrupt at every cycle of a start or a stop. The libraries by name, then ours; this is not "
                 "a ranking.",
         "configurations": [{"adapter": c["adapter"], "name": c["name"], "language": tq.lang(c),
-                            "ours_not_a_library": c["ours"], "takes_interrupts_off_as_built": c["masks"]}
+                            "ours_not_a_library": c["ours"], "takes_interrupts_off_as_built": c["masks"],
+                            "declared_use": _declared(c), "notes": [{"text": n["text"], "where": n["where"]} for n in c.get("notes") or []]}
                            for c in T["configs"]],
         "boards": [{"name": b["name"], "board": b["desc"], "clock_mhz": b["mhz"],
                     "sweep": tq.sweep(b), "preview_only": b["preview"]} for b in T["boards"]],
@@ -150,6 +154,16 @@ def tool_list_timers(args, check_args):
         "notes": NOTES,
         "data": prov,
     }
+
+
+def _declared(c):
+    """each reading of the configuration's use file: use from interrupts and concurrent use (quote, where), each point
+    of the contract and each scenario (class, the library's quote and where, or our note), the boards it declares"""
+    u = c.get("use") or {}
+    out = {k: u[k] for k in ("interrupts", "concurrent_contexts", "masks", "not_timed") if u.get(k)}
+    out.update(contract=u.get("contract") or {}, scenarios=u.get("scenarios") or {},
+               boards=[dict({"id": b["id"]}, **({"not_applicable": b["why"]} if b.get("why") else {})) for b in u.get("boards") or []])
+    return out
 
 
 def _config(T, v):
@@ -200,10 +214,13 @@ def tool_compare_timers(args, check_args, choice):
     for j, (first, c, bd, cell, sc) in enumerate(rs):
         o = {"board": bd["name"] if bd else None, "configuration": c["name"], "language": tq.lang(c),
              "ours_not_a_library": c["ours"]}
+        o["declared_use"] = _declared(c)
         if cell:
             for scen in ("S1", "S2"):
                 o[scen] = {"class": cell[scen]["class"], "as_on_the_page": cell[scen]["text"],
                            "short_as_on_the_page": cell[scen]["short"]}
+                if cell[scen]["class"] == "na":
+                    o[scen]["not_applicable"] = True
             o["longest_wait_of_an_interrupt_cycles_off_on"] = cell["wait"]
             o["instructions_reached_by_an_interrupt"] = cell["coverage"]
             o["record"] = tq.REPO + cell["record"] if cell.get("record") else None

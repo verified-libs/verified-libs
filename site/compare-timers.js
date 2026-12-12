@@ -1,14 +1,15 @@
 // The comparison of the software-timers kind (compare-timers.html). Data: the JSON in #timersdata, written by
-// site/timers_data.py from records/timers-isr and the one-context series' records (records/timers: its sizes and
-// cycles). No external code. Three views: the interrupt sweep (with the bytes); bytes and cycles in one context at the
+// site/timers_data.py from each configuration's own files (use.json and results/). The parts no kind owns are in
+// site/compare-core.js (VL), before this script. Three views: the interrupt sweep (with the bytes); bytes and cycles in one context at the
 // chosen pending alarms and cache, in the columns of the weights (flash, RAM at N, and the operations of start, stop,
 // and expiry and poll); and one operation in one context at 1, 10 and 100 pending alarms. State lives in the URL fragment, so a view can be
-// linked. No ranking of ours: without weights the rows are in the order of the configuration list; with the reader's
+// linked. No ranking of ours: without weights the rows are the libraries by name, then ours; with the reader's
 // weights the one-context view of one board orders them by a score that is a range, as the numbers are, and a score
 // that overlaps the one above it is marked, as on the pools page (compare-pools.js). The weights are on the measured
 // bytes and cycles only (the kernel stubs counted apart are in no score); a cell of the sweep keeps the class its
-// library's documentation gives it (within: passed or a finding; outside: only what was observed; ours; our
-// controls), a column and a filter, never part of a score. Our reference with interrupts off is scored like any row;
+// library's documentation gives it (within: passed or a finding; ours; our controls; "not applicable" with its use
+// file's reason where the library's documentation does not cover the scenario), a column and a filter, never part of
+// a score. Under each configuration's name a "more": what it documents, point by point, with where. Our reference with interrupts off is scored like any row;
 // the reference without a lock, the baseline, has no score and stays last. mcp-server/timersquery.py is a port of
 // this script, tested against it.
 (function () {
@@ -36,7 +37,7 @@
                  { id: "expiry", label: "Cycles, expiry and poll",
                    parts: ["expire_nothing_due", "expire_one_due", "poll_nothing_due", "poll_one_due"] }];
   var BASE = "adapter_ref";
-  var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad" };
+  var TONE = { ok: "v-ok", note: "v-note", bad: "v-bad", na: "v-na" };   // na: "not applicable", neutral
   // a verdict cell: its text, the verdict's words in a badge of its colour (site/verdicts.py, the data's badge),
   // never the colour alone; "–" where there is none
   function verdict(v) {
@@ -51,9 +52,30 @@
   }
   var $ = function (id) { return document.getElementById(id); };
 
-  // the tools tag as the page shows it: "tools v1.0" for tools-v1.0 (site/tools_version.py shown())
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  var toolsText = VL.toolsText;
   function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
+  // a configuration's "more": what its documentation says of use from interrupts, of each point of the contract and
+  // of each scenario (the library's own words in quotation marks, with where; ours as they are), its notes
+  var POINT = { stop: "stop's answer" };
+  function moreLines(c) {
+    var u = c.use || {}, out = [], seen = {};
+    function line(t) { var d = el("div", t); d.className = "tag"; out.push(d); }
+    function reading(label, v) {
+      if (!v) return;
+      var lb = label + (v["class"] ? " (" + v["class"] + ")" : "");
+      if (v.note) line(lb + ": " + v.note.text + (v.note.where && v.note.where !== "-" ? " (" + v.note.where + ")" : ""));
+      else if (v.quote) line(VL.said([[lb, v.where, v.quote]], seen));
+      else line(lb);
+    }
+    if (!c.ours) line(u.interrupts ? VL.said([["use from interrupts", u.interrupts.where, u.interrupts.quote]], seen) : "no use from interrupts documented");
+    if (u.concurrent_contexts) line(VL.said([["concurrent use", u.concurrent_contexts.where, u.concurrent_contexts.quote]], seen));
+    Object.keys(u.contract || {}).forEach(function (k) { reading(POINT[k] || k, u.contract[k]); });
+    Object.keys(u.scenarios || {}).forEach(function (k) { reading(k, u.scenarios[k]); });
+    (c.notes || []).forEach(function (n) { var d = el("div", n.text + (n.text.indexOf(n.where) >= 0 ? "" : " (" + n.where + ")")); d.className = "sub"; out.push(d); });
+    return out;
+  }
+  // the first cell of a configuration's row: its name and its "more"
+  function nameCell(text, c) { return VL.moreIn(el("td", text), c ? moreLines(c) : []); }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   D.boards.forEach(function (b) { opt($("tm-board"), b.name, b.name + (b.preview ? " (preview)" : "")); });
   opt($("tm-board"), ALL, "every board (one configuration)");
@@ -125,9 +147,9 @@
     if (!six) return cb.not_timed[adapter] !== undefined ? "not timed" : cb.rows[adapter] ? "not its operation" : null;
     return s.cache === "on" ? six.slice(0, 3) : six.slice(3, 6);
   }
-  function costRow(first, board, c, s, sc) {
+  function costRow(first, board, c, s, sc, named) {
     var tr = el("tr"), z = bytes(board, c.adapter), y = cyc(board, c.adapter, s);
-    tr.appendChild(el("td", first));
+    tr.appendChild(named ? nameCell(first, c) : el("td", first));
     if (sc) tr.appendChild(sc);
     tr.appendChild(el("td", z ? z.flash : "–"));
     tr.appendChild(el("td", z ? z.ram_static : "–"));
@@ -166,9 +188,9 @@
     if (!any) td.textContent = cb.not_timed[adapter] !== undefined ? "not timed" : "–";
     return td;
   }
-  function groupRow(first, board, c, s, sc) {
+  function groupRow(first, board, c, s, sc, named) {
     var tr = el("tr");
-    tr.appendChild(el("td", first));
+    tr.appendChild(named ? nameCell(first, c) : el("td", first));
     if (sc) tr.appendChild(sc);
     var z = bytes(board, c.adapter);
     tr.appendChild(el("td", z ? z.flash : "–"));
@@ -256,9 +278,9 @@
     var cb = (D.cycles || {})[board];
     return !!(bytes(board, adapter) || (cb && (cb.rows[adapter] || cb.not_timed[adapter] !== undefined)));
   }
-  function row(first, cell, z, c) {
+  function row(first, cell, z, c, named) {
     var tr = el("tr");
-    tr.appendChild(el("td", first));
+    tr.appendChild(named ? nameCell(first, c) : el("td", first));
     tr.appendChild(el("td", z ? z.flash : "–"));
     tr.appendChild(el("td", z ? z.ram_static : "–"));
     tr.appendChild(el("td", z ? z.ram_per_alarm : "–"));
@@ -371,9 +393,9 @@
             sc.appendChild(ov);
           }
         }
-        tbody.appendChild(groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc) :
-                          cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s) :
-                          row(c.name, x.cell, bytes(s.board, c.adapter), c));
+        tbody.appendChild(groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc, true) :
+                          cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, null, true) :
+                          row(c.name, x.cell, bytes(s.board, c.adapter), c, true));
       });
       shown.push(s.board);
       if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +
@@ -399,7 +421,7 @@
     $("cmp-count").textContent = D.boards.length ? n + " row" + (n === 1 ? "" : "s") + (cost && s.board !== ALL ?
       ", " + (scored(s) ? "ordered by the score of your weights, its highest end first; a score marked “overlaps above” " +
               "is not told apart from the row above by this series" :
-              "in the order of the configuration list; this is not a ranking") + "." : "") :
+              "the libraries by name, then ours; this is not a ranking") + "." : "") :
       "The series has no records yet.";
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     $("tm-wnote").textContent = groups && s.board !== ALL ? "" :

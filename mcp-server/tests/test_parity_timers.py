@@ -9,13 +9,9 @@ mixes with filters, weights outside the scored view, addresses written by hand, 
 For each view the port must give the same address, header, rows in the same order with the same text in every cell
 (the score and its marks included), count line, note and source line.
 
-Two data files: the committed site/data/timers.json, and data written by site/timers_data.py from other records
-in a temporary directory (VL_PARITY_TIMERS_RECORDS, default ~/vl-scratch/smoke-records: all six boards' smoke
-runs, marked preview), skipped if that directory does not exist. And the committed records with the bytes of
-record-shaped sizes files outside the tree (VL_PARITY_TIMERS_SIZES, default ~/vl-scratch/timers-sizes-preview:
-the host build's, marked preview), skipped if that directory does not exist; and with those and the cycle records
-of a directory outside the tree too (VL_PARITY_TIMERS_CYCLES, default ~/vl-scratch/timers-cost-a/records-preview),
-skipped if it does not exist. Every view also in the one-context view (every operation, both caches). Skipped if gjs is not installed.
+The committed site/data/timers.json (each configuration's own files): every view also in the one-context view
+(every operation, both caches), and every configuration's "more" and the "not applicable" cells. Skipped if gjs is not
+installed.
 
     python3 -m unittest discover -s mcp-server/tests
 """
@@ -35,11 +31,9 @@ sys.path.insert(0, os.path.join(ROOT, "site"))
 import timersquery as tq   # noqa: E402
 import vlquery   # noqa: E402  (split_source: the source line as the page lists it)
 
-COMPARE_JS = os.path.join(ROOT, "site", "compare-timers.js")
+# the page's script as site/build.py inlines it: site/compare-core.js, then site/compare-timers.js
+COMPARE_JS = os.path.join(ROOT, "site", "compare-core.js") + ":" + os.path.join(ROOT, "site", "compare-timers.js")
 HARNESS = os.path.join(HERE, "page_harness.js")
-OTHER = os.environ.get("VL_PARITY_TIMERS_RECORDS", os.path.expanduser("~/vl-scratch/smoke-records"))
-SIZES = os.environ.get("VL_PARITY_TIMERS_SIZES", os.path.expanduser("~/vl-scratch/timers-sizes-preview"))
-CYCLES = os.environ.get("VL_PARITY_TIMERS_CYCLES", os.path.expanduser("~/vl-scratch/timers-cost-a/records-preview"))
 
 
 def fragments(T, seed=20261129, random_views=600):
@@ -158,36 +152,19 @@ class Parity(unittest.TestCase):
         v, r = self.compare(tq.default_data_path())
         print(f"committed data: {v} views, {r} rows the same")
 
-    @unittest.skipUnless(os.path.isdir(OTHER), "no other records to make data from")
-    def test_other_records(self):
-        import timers_data
-        with tempfile.TemporaryDirectory() as t:
-            p = os.path.join(t, "timers.json")
-            open(p, "w").write(timers_data.text(OTHER))
-            v, r = self.compare(p)
-        print(f"data from {OTHER}: {v} views, {r} rows the same")
-
-    @unittest.skipUnless(os.path.isdir(SIZES), "no sizes files to make data from")
-    def test_with_sizes(self):
-        import timers_data
-        with tempfile.TemporaryDirectory() as t:
-            p = os.path.join(t, "timers.json")
-            open(p, "w").write(timers_data.text(None, SIZES))
-            T, _ = tq.load(p)
-            self.assertTrue(T["sizes"], "the sizes files give bytes")
-            v, r = self.compare(p)
-        print(f"data with the bytes of {SIZES}: {v} views, {r} rows the same")
-
-    @unittest.skipUnless(os.path.isdir(SIZES) and os.path.isdir(CYCLES), "no sizes and cycle records to make data from")
-    def test_with_cycles(self):
-        import timers_data
-        with tempfile.TemporaryDirectory() as t:
-            p = os.path.join(t, "timers.json")
-            open(p, "w").write(timers_data.text(None, SIZES, CYCLES))
-            T, _ = tq.load(p)
-            self.assertTrue(T["cycles"], "the cycle records give cycles")
-            v, r = self.compare(p)
-        print(f"data with the bytes of {SIZES} and the cycles of {CYCLES}: {v} views, {r} rows the same")
+    def test_more_and_not_applicable(self):
+        """every configuration's row carries its "more" on one board; the cells a library's documentation does not
+        cover say "not applicable", with the reason"""
+        T, _ = tq.load(tq.default_data_path())
+        st = tq.state_of(T, "#")
+        rows, rs = tq.page_view(T, st)["rows"], tq.rows(T, st)
+        self.assertTrue(all("more" in r[0] for r, x in zip(rows, rs) if not x[1]["ours"]))   # each library's
+        na = [c for cells in T["cells"].values() for cell in cells.values() for k, c in cell.items()
+              if k in ("S1", "S2") and c["class"] == "na"]
+        self.assertTrue(na)
+        self.assertTrue(all(c["text"].startswith("not applicable (") for c in na))
+        self.assertFalse([c for cells in T["cells"].values() for cell in cells.values() for k, c in cell.items()
+                          if k in ("S1", "S2") and c["class"] == "outside"])
 
 
 if __name__ == "__main__":

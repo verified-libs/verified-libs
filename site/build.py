@@ -317,7 +317,7 @@ COMPARE_SCRIPT = """<script>(function () {
           if (tail[2]) { a.appendChild(document.createTextNode(" ")); var nb = document.createElement("span"); nb.className = "nb"; nb.textContent = tail[2].slice(1); a.appendChild(nb); }
         }
         // a status cell's words beside its badge: shown with every column, left out of the compact form
-        tr.querySelectorAll(".v-ok, .v-note, .v-bad").forEach(function (b) {
+        tr.querySelectorAll(".v-ok, .v-note, .v-bad, .v-na").forEach(function (b) {
           var p = b.parentNode;
           if (p.getAttribute("data-vx")) return;
           p.setAttribute("data-vx", "1");
@@ -721,18 +721,11 @@ def main():
     for pg in pools_data.t.PAGES.values():
         if len(set(pools_data.t.page_text(os.path.join(ROOT, pg)))) != 1:
             sys.exit(f"build refused: {pg} is not up to date (python3 -I site/pools_tables.py --write {pg})")
-    # The timers kind's data (site/data/timers.json, site/timers_data.py) and the tables of its results page
-    # (site/timers_tables.py), from records/timers-isr. A preview from records outside the tree (the smoke runs'):
-    # --preview and VL_TIMERS_RECORDS; every page made from them says preview. Never without --preview. The same
-    # for the bytes of the one-context series (records/timers/sizes): a preview from sizes files outside the tree
-    # (the host build's), --preview and VL_TIMERS_SIZES; and for its cycles (records/timers/<board>), --preview
-    # and VL_TIMERS_CYCLES.
-    tm_dir = os.environ.get("VL_TIMERS_RECORDS") if preview else None
-    tz_dir = os.environ.get("VL_TIMERS_SIZES") if preview else None
-    tc_dir = os.environ.get("VL_TIMERS_CYCLES") if preview else None
-    if open(os.path.join(SITE, "data/timers.json")).read() != timers_data.text(tm_dir, tz_dir, tc_dir):
+    # The timers kind's data (site/data/timers.json) is written from each configuration's own files by
+    # site/timers_data.py, and the tables of its results page from that data by site/timers_tables.py.
+    if open(os.path.join(SITE, "data/timers.json")).read() != timers_data.text():
         sys.exit("build refused: site/data/timers.json is not up to date (python3 -I site/timers_data.py --write)")
-    if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE), tm_dir, tz_dir, tc_dir))) != 1:
+    if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE)))) != 1:
         sys.exit(f"build refused: {timers_data.t.PAGE} is not up to date (python3 -I site/timers_tables.py --write {timers_data.t.PAGE})")
     # The Protocol Buffers kind's data (site/data/protobuf.json) and the tables of its results and method pages
     # (site/protobuf_data.py), from records/protobuf, without the configurations held in site/data/protobuf-held.txt.
@@ -813,12 +806,12 @@ def main():
         "interrupts and what the concurrency series observed; no ranking.")
 
     # The timers kind's comparison: site/content/compare-timers.html with its data (site/data/timers.json) and
-    # site/compare-timers.js, all inline, as for the other kinds.
+    # site/compare-timers.js after site/compare-core.js, all inline, as for the ring buffers.
     tdata = open(os.path.join(SITE, "data/timers.json")).read().replace("</", "<\\/")
     pages["compare-timers.html"] = page("compare-timers", "Compare software timers", (
         compare_page("compare-timers.html", open(os.path.join(SITE, "content/compare-timers.html")).read())
         + f'<script type="application/json" id="timersdata">{tdata}</script>'
-        + f'<script>{open(os.path.join(SITE, "compare-timers.js")).read()}</script>'), "compare",
+        + f'<script>{page_script("compare-timers.js")}</script>'), "compare",
         "Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each "
         "library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; "
         "no ranking.")

@@ -16,7 +16,7 @@ the cycles of a call. There is no ranking unless you set weights. All rows and h
 </div>
 <div class="filters"><span class="pick-label">Filters</span>
 <label class="chip">Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
-<label class="chip">Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="outside">outside its documentation</option><option value="ours">ours and our controls</option></select></label>
+<label class="chip">Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="ours">ours and our controls</option></select></label>
 </div>
 <details class="weights" open><summary>Weights (0 = ignore, 10 = most important; per call, on one board)</summary>
 <p id="tm-wnote" class="mute"></p>
@@ -29,13 +29,15 @@ the cycles of a call. There is no ranking unless you set weights. All rows and h
 while the main context starts or stops an alarm; in S2 the interrupt starts or stops one itself. An interrupt lands
 at every cycle of main's call, with the cache off and on.</p>
 <p><strong>Classes.</strong> Each S1 and S2 cell is in the class the library's own documentation gives it: within
-its documentation (passed, or a finding), outside it (only what was observed, never called failing), ours, or our
-control, which must be caught. The classes are a column and a filter, never part of a score.</p>
+its documentation (passed, or a finding), ours, or our control, which must be caught. A library is tested only in the
+use its documentation covers: a scenario it does not cover says "not applicable", with the reason. The classes are a
+column and a filter, never part of a score. What each library documents, point by point, is under its name's
+"more", the library's own words in quotation marks.</p>
 <p><strong>Per call.</strong> The cost of a call, in "bytes and cycles per call", is that of one call nothing
 interrupts, as opposed to the interrupt sweep. Each cycle number is the range of the means over the eight placements
 of the code, first pass: two rows differ only where their ranges do not overlap.</p>
-<p><strong>Order.</strong> There is no ranking of ours: without weights the rows are in the order of the
-configuration list; with weights, the view of bytes and cycles per call on one board is ordered by the score of your
+<p><strong>Order.</strong> There is no ranking of ours: without weights the rows are the libraries by name, then
+ours; with weights, the view of bytes and cycles per call on one board is ordered by the score of your
 weights, which are stored in the address so the view can be linked.</p>
 <p><strong>Time.</strong> The time is virtual, so nothing here says how accurate a timer is.</p>
 <p class="mute" id="cmp-note-more-p"><strong>In this view:</strong> <span id="cmp-note-more"></span></p>
@@ -50,8 +52,7 @@ weights, which are stored in the address so the view can be linked.</p>
 <details id="colours"><summary><strong>Colours of S1 and S2</strong></summary>
 <ul>
 <li><span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span>:
-passed within its documentation, nothing observed outside it, or our control caught.</li>
-<li><span class="v-note">observed</span>: outside its documentation; something to know, not a failure.</li>
+passed within its documentation, or our control caught.</li>
 <li><span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span>: a failure within its documentation, or our
 control not caught.</li>
 <li>In every view. The text says the same. Numbers and scores are never coloured.</li>
@@ -89,7 +90,7 @@ queue code with interrupts off, where an interrupt could land at all.</li>
 <p><strong>S1 and S2 in the per-call views</strong></p>
 <ul>
 <li>The sweep's verdicts in short (the counts are in the sweep view), beside the numbers and never part of a score.
-What each library documents, point by point: the
+What each library documents, point by point: under its name's "more", and on the
 <a href="results-timers.html#what-each-library-documents">results page</a>.</li>
 </ul>
 </details>

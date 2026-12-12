@@ -14,11 +14,10 @@ One block per kind, the same fields in the same order, no ranking. The counts:
     "crc", boards = the distinct "board"; the board's CRC unit (the class of
     step 11 of kinds/crc/README.md, site/crc_tables.py) is not a library and
     is counted apart, by the boards that have one;
-  - software timers: the records under records/timers-isr (schema timers-isr/1,
-    read by site/timers_tables.py; a smoke's records are not counted):
-    configurations = the distinct adapters of the libraries, libraries =
-    those with Zephyr's two queue backends as one, boards = the distinct
-    "board"; our rows are not counted;
+  - software timers: site/timers_data.py's data (each configuration's own
+    files): configurations = the libraries' rows, libraries = their
+    directories under libs/, boards = the boards of the interrupt sweep;
+    our rows are not counted;
   - fixed-block memory pools: site/pools_data.py's data (each
     configuration's own files): configurations = the libraries' rows,
     libraries = the distinct libraries of those (their use files'
@@ -291,12 +290,11 @@ def pools_block(p):
 def timers_counts():
     import sys
     sys.path.insert(0, os.path.join(ROOT, "site"))
-    import timers_tables
-    recs = [r for _, r in timers_tables.load() if r.get("mode") != "smoke"]
-    libs = [r for r in recs if r["adapter"] in dict(timers_tables.LIBS)]
-    lib_of = lambda a: "zephyr" if a.startswith("adapter_zephyr") else a   # Zephyr's two queue backends: one library
-    return {"records": len(recs), "configurations": len({r["adapter"] for r in libs}),
-            "libraries": len({lib_of(r["adapter"]) for r in libs}), "boards": len({r["board"] for r in recs})}
+    import timers_data
+    D = timers_data.data()
+    libs = [c for c in D["configs"] if not c["ours"]]
+    return {"records": sum(len(v) for v in D["cells"].values()), "configurations": len(libs),
+            "libraries": len({c["library"] for c in libs}), "boards": len(D["boards"])}
 
 
 def timers_block(t):

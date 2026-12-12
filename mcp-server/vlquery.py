@@ -139,7 +139,7 @@ def verdict_pieces(prefix, v):
     with a colour and a badge (site/verdicts.py) the text before the verdict's words, the words, the rest; else the
     whole text. v: the data's {text, tone, badge}, or None ("–")."""
     text = prefix + (v["text"] if v else "–")
-    if not v or v.get("tone") not in ("ok", "note", "bad") or not v.get("badge"):
+    if not v or v.get("tone") not in ("ok", "note", "bad", "na") or not v.get("badge"):
         return [text]
     i, j = len(prefix) + v["badge"][0], len(prefix) + v["badge"][1]
     return ([text[:i]] if i > 0 else []) + [text[i:j]] + ([text[j:]] if j < len(text) else [])

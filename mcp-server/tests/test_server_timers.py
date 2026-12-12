@@ -3,7 +3,8 @@
 
 - The rows of compare_timers are the page's (timersquery.py, tested against site/compare-timers.js): the same
   count, the same text in every cell, and the address of the same view on the site.
-- A cell keeps its class; a library outside its documentation is never given a verdict word.
+- A cell keeps its class; a scenario a library's documentation does not cover is "not applicable" with the reason,
+  never a verdict word; each row gives its use file's readings (declared_use).
 - Bad arguments are refused; board 'every' needs a configuration.
 - With weights in view 'one_context' on one board, the rows, their order and their scores are the page's; outside
   that view there is no score.
@@ -46,18 +47,21 @@ class Timers(unittest.TestCase):
             self.assertEqual((out["published"], out["rows"]), (False, []))
             return
         for b in [x["name"] for x in self.T["boards"]]:
-            for k in ("any", "within", "outside", "ours"):
+            for k in ("any", "within", "ours"):
                 out = self.call("compare_timers", {"board": b, "class": k})
                 st = {"board": b, "config": self.T["configs"][0]["adapter"], "lang": "", "class": "" if k == "any" else k}
                 view = tq.page_view(self.T, st)
                 self.assertEqual(out["count"], view["count"])
-                self.assertEqual([[r["configuration"]] for r in out["rows"]], [v[0] for v in view["rows"]])
+                self.assertEqual([r["configuration"] for r in out["rows"]], [v[0][0] for v in view["rows"]])
+                self.assertTrue(all("declared_use" in r for r in out["rows"]))
                 for r, v in zip(out["rows"], view["rows"]):
                     if "S1" in r:
                         self.assertEqual(r["S1"]["as_on_the_page"], "".join(v[6]))
                         self.assertEqual(r["S2"]["as_on_the_page"], "".join(v[7]))
                         for scen in ("S1", "S2"):
-                            if r[scen]["class"] == "outside":
+                            self.assertNotEqual(r[scen]["class"], "outside")
+                            if r[scen]["class"] == "na":
+                                self.assertTrue(r[scen]["not_applicable"])
                                 self.assertNotRegex(r[scen]["as_on_the_page"], "passed|FAIL|caught")
                 self.assertEqual(out["same_view_on_the_site"], tq.view_url(st))
 

@@ -22,6 +22,14 @@ def newer(a, b):
     return (a.get("date", ""), a.get("order_check") == "exact") > (b.get("date", ""), b.get("order_check") == "exact")
 
 
+def as_written(raw, root, path):
+    """a result file as a kind's data reads it when its values need no reading of their own: its keys, its values as
+    they are, its file and its records"""
+    out = {k: raw.get(k) for k in ("test", "board", "mode", "cores", "date", "tools", "records_in_release", "run")}
+    out.update(file=os.path.relpath(path, root), source=list(raw.get("source") or []), values=raw.get("values"))
+    return out
+
+
 def configs(root, kind_dir, normal, merge=None):
     """[(directory, use, {key: result})] of every configuration under libs/*/<kind_dir>/*/configs/, its result files
     read by normal(raw, root, path); merge(res, key, result) may join a result into one already kept (True: joined)"""

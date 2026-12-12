@@ -127,7 +127,10 @@ the same calls, the same services afterwards, the same verdict.
   ThreadX, embassy-time (its driver's queue "protected by an appropriate mutex")
   and rtic-time; S2 is within the documentation of NuttX and ThreadX only. The
   expiry of MultiTimer, lwIP and Contiki-NG runs in the main loop, so they have
-  no S1.
+  no S1. A library is tested only in the use its documentation covers: a
+  scenario outside it was run all the same, but its results are not shown,
+  and its cell says "not applicable" with the reason
+  ([change log](#log-2026-12-12-not-applicable)).
 - **Controls.** On every board two builds of ours must be caught: the reference
   without a lock (S1 and S2), and the reference with interrupts on again one
   store too early (S1). A board whose controls were not all caught has no
@@ -256,6 +259,19 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12, Each library only in the use its documentation covers.**
+    - S2's results of the six libraries whose documentation does not cover
+      starting or stopping from an interrupt (MultiTimer, lwIP, RIOT ztimer,
+      Contiki-NG, embassy-time-queue-utils, rtic-time) are no longer shown:
+      their cells say "not applicable", with the reason from what each
+      library documents. Where neither scenario is shown (MultiTimer, lwIP,
+      Contiki-NG), neither are the longest wait and the coverage. Their
+      records stay in the tree.
+    - Each configuration's documented points, its results and their sources
+      are now read from its own files on its library's branch, by the same
+      rule as the ring buffers'; the library's own words are in quotation
+      marks, ours are not.
+    - No number changes.
 - <span id="log-2026-12-04-not-shown"></span>**2026-12-04, One library is not shown at
   present.** Its rows are out of the tables, the comparison and the counts.
   No other number changes.
