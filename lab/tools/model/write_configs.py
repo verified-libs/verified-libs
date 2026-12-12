@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""write_configs.py TREE OUT [--contract RUN_FILE LABEL DATE TOOLS]... [--genmc LOG LABEL DATE TOOLS]: the ring-buffer configurations' directories
+"""write_configs.py TREE OUT [--kind rb] [--contract RUN_FILE LABEL DATE TOOLS]... [--genmc LOG LABEL DATE TOOLS]
+   write_configs.py TREE OUT --kind KIND: another kind's configurations, by its reader write_configs_<KIND>.py beside
+   this file, in the same form (tools-v1.11: pools).
+The ring-buffer configurations' directories
 (the reviewer's design of 2026-12-09: one configuration = one row = one directory on its library's branch), written from
 the records and summaries that exist, nothing measured again and no record changed. Re-running it gives the same bytes.
 
@@ -578,6 +581,14 @@ def declared(use, test, mode, cores):
 
 def main(a):
     tree, out = a[1], a[2]
+    if a[3:4] == ["--kind"] and a[4:5] != ["rb"]:   # tools-v1.11: another kind, its own reader beside this file
+        if len(a) != 5 or not re.fullmatch(r"[a-z]+", a[4]):
+            sys.exit("write_configs: TREE OUT --kind KIND (and nothing else)")
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import importlib
+        return importlib.import_module("write_configs_" + a[4]).main(tree, out)
+    if a[3:4] == ["--kind"]:
+        a = a[:3] + a[5:]
     contract, genmc = [], None
     i = 3
     while i < len(a):
