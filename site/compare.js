@@ -198,6 +198,19 @@
   }
   // the row's "more": its results in words, the commit and the version's notes, the owner's mark in full, what its
   // documentation declares
+  // readings [label, where, quote] as "label (where)"; with the library's own sentence: label: “quote” (where), the
+  // labels of one sentence at one place together, "; " between them; a sentence once per row (seen), then where only
+  function said(items, seen) {
+    items = items.map(function (i) { var k = i[2] + "\u0000" + i[1], q = i[2] && !seen[k] ? i[2] : null; return [i[0], i[1], q, k]; });
+    items.forEach(function (i) { if (i[2]) seen[i[3]] = true; });
+    if (!items.some(function (i) { return i[2]; })) return items.map(function (i) { return i[0] + " (" + i[1] + ")"; }).join(", ");
+    var g = [];
+    items.forEach(function (i) {
+      var h = i[2] && g.filter(function (x) { return x.q === i[2] && x.w === i[1]; })[0];
+      if (h) h.n.push(i[0]); else g.push({ n: [i[0]], w: i[1], q: i[2] });
+    });
+    return g.map(function (x) { return x.n.join(", ") + (x.q ? ": \u201c" + x.q + "\u201d" : "") + " (" + x.w + ")"; }).join("; ");
+  }
   function moreLines(l) {
     var out = resultWords(l).map(function (t) { return el("div", t, "sub"); }), vn = l.version ? l.version.split(", ").slice(1) : [], u = l.use;
     if (l.version) out.push(el("div", "commit " + l.commit + (vn.length ? "; " + vn.join(", ") : ""), "sub"));
@@ -205,12 +218,12 @@
       var own = el("div", null, "tag warn"), oa = el("a", "⚠ written by the project owner");
       oa.href = "method.html#conflict-of-interest"; own.appendChild(oa); out.push(own);
     }
-    var modes = TOPOS.filter(function (m) { return declaresMode(l, m); });
-    if (modes.length) out.push(el("div", "its documentation: " + modes.map(function (m) { return m + " (" + u.modes[m] + ")"; }).join(", "), "tag"));
+    var Q = u.quotes || {}, seen = {}, modes = TOPOS.filter(function (m) { return declaresMode(l, m); });
+    if (modes.length) out.push(el("div", "its documentation: " + said(modes.map(function (m) { return [m, u.modes[m], (Q.modes || {})[m]]; }), seen), "tag"));
     var cores = ["1", "2"].filter(function (c) { return (u.cores || {})[c]; });
-    if (cores.length) out.push(el("div", cores.map(function (c) { return (c === "1" ? "one core" : "two cores") + " (" + u.cores[c] + ")"; }).join(", "), "tag"));
-    if (u.concurrent) out.push(el("div", "concurrent use (" + u.concurrent + ")", "tag"));
-    out.push(el("div", u.interrupts ? "interrupt use (" + u.interrupts + ")" : "no interrupt use documented" +
+    if (cores.length) out.push(el("div", said(cores.map(function (c) { return [c === "1" ? "one core" : "two cores", u.cores[c], (Q.cores || {})[c]]; }), seen), "tag"));
+    if (u.concurrent) out.push(el("div", said([["concurrent use", u.concurrent, Q.concurrent]], seen), "tag"));
+    out.push(el("div", u.interrupts ? said([["interrupt use", u.interrupts, Q.interrupts]], seen) : "no interrupt use documented" +
       (u.interrupts_not ? " (" + u.interrupts_not + ")" : ""), "tag"));
     return out;
   }

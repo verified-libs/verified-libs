@@ -220,13 +220,22 @@ def where(v):
     return (v.get("where") or v.get("quote")) if isinstance(v, dict) else v
 
 
+def quote(v):
+    """a declared field's own sentence from the library's documentation, when it has one beside its where"""
+    return v["quote"] if isinstance(v, dict) and v.get("quote") and v.get("where") else None
+
+
 def normal_use(use):
-    """the declared use as the page reads it: each declared field's file:line, or nothing where it is not declared"""
+    """the declared use as the page reads it: each declared field's file:line, or nothing where it is not declared;
+    "quotes": the library's own sentence of a mode, core, concurrent or interrupt reading, where it has one"""
+    q = {"modes": {m: quote(v) for m, v in (use.get("modes") or {}).items() if quote(v)},
+         "cores": {c: quote(v) for c, v in (use.get("cores") or {}).items() if quote(v)},
+         "interrupts": quote(use.get("interrupts")), "concurrent": quote(use.get("concurrent_contexts"))}
     return {"modes": {m: where(v) for m, v in (use.get("modes") or {}).items()},
             "cores": {c: where(v) for c, v in (use.get("cores") or {}).items()},
             "interrupts": where(use.get("interrupts")), "concurrent": where(use.get("concurrent_contexts")),
             "interrupts_not": where(use.get("interrupts_not")), "zero_copy": where(use.get("zero_copy")),
-            "boards": use.get("boards") or []}
+            "boards": use.get("boards") or [], "quotes": {k: v for k, v in q.items() if v}}
 
 
 def normal_result(r, root, path):

@@ -43,7 +43,7 @@ import timerstools as tt
 import vlquery as q
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.18.1"
+SERVER_VERSION = "0.19.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -464,7 +464,8 @@ def _use(lib):
             "zero_copy": bool(u.get("zero_copy")),
             "where": {k: v for k, v in (("modes", u.get("modes")), ("cores", u.get("cores")), ("interrupts", u.get("interrupts")),
                                         ("concurrent", u.get("concurrent")), ("not_for_interrupts", u.get("interrupts_not")))
-                      if v}}
+                      if v},
+            "quote": u.get("quotes") or {}}
 
 
 def _cells(D, lib, board, topo=""):

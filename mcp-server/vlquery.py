@@ -453,6 +453,23 @@ def result_words(lib, st, D):
             "one-core contract: " + word(lib, "contract", None, None, 1)]
 
 
+def said(items, seen):
+    """compare.js said: readings (label, where, quote); with quotes, the labels of one sentence at one place together;
+    a sentence once per row (seen), then its where only"""
+    items = [(n, w, q if q and (q, w) not in seen else None) for n, w, q in items]
+    seen.update((q, w) for _, w, q in items if q)
+    if not any(q for _, _, q in items):
+        return ", ".join(f"{n} ({w})" for n, w, _ in items)
+    g = []
+    for n, w, q in items:
+        h = next((x for x in g if q and x[2] == q and x[1] == w), None)
+        if h:
+            h[0].append(n)
+        else:
+            g.append(([n], w, q))
+    return "; ".join(", ".join(ns) + (f": \u201c{q}\u201d" if q else "") + f" ({w})" for ns, w, q in g)
+
+
 def more_lines(lib, st, D):
     """compare.js moreLines"""
     out, vn, u = result_words(lib, st, D), lib["version"].split(", ")[1:] if lib.get("version") else [], lib["use"]
@@ -460,15 +477,16 @@ def more_lines(lib, st, D):
         out.append("commit " + js_str(lib["commit"]) + ("; " + ", ".join(vn) if vn else ""))
     if lib.get("own"):
         out.append(OWN_TEXT)
+    Q, seen = u.get("quotes") or {}, set()
     modes = [m for m in TOPOS if declares_mode(lib, m)]
     if modes:
-        out.append("its documentation: " + ", ".join(m + " (" + u["modes"][m] + ")" for m in modes))
+        out.append("its documentation: " + said([(m, u["modes"][m], (Q.get("modes") or {}).get(m)) for m in modes], seen))
     cores = [c for c in ("1", "2") if (u.get("cores") or {}).get(c)]
     if cores:
-        out.append(", ".join(("one core" if c == "1" else "two cores") + " (" + u["cores"][c] + ")" for c in cores))
+        out.append(said([("one core" if c == "1" else "two cores", u["cores"][c], (Q.get("cores") or {}).get(c)) for c in cores], seen))
     if u.get("concurrent"):
-        out.append("concurrent use (" + u["concurrent"] + ")")
-    out.append("interrupt use (" + u["interrupts"] + ")" if u.get("interrupts") else "no interrupt use documented" +
+        out.append(said([("concurrent use", u["concurrent"], Q.get("concurrent"))], seen))
+    out.append(said([("interrupt use", u["interrupts"], Q.get("interrupts"))], seen) if u.get("interrupts") else "no interrupt use documented" +
                (" (" + u["interrupts_not"] + ")" if u.get("interrupts_not") else ""))
     return out
 
