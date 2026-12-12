@@ -5,7 +5,7 @@ its own slot in flash, and the bundles that are written to a board: the
 boot stub ../common/benchboot.c and the images behind it.
 Runs inside the toolchain image, in this directory (onebuild.sh does that).
 
-Usage: python3 -I onebundle.py table [--bundle N[,N...]] [--out DIR] -- MAKEARGS...
+Usage: python3 -I onebundle.py table [--bundle N[,N...]] [--leave-out ADAPTER[,ADAPTER...]] [--out DIR] -- MAKEARGS...
        python3 -I onebundle.py sizes [--out DIR] -- MAKEARGS...
        python3 -I onebundle.py layout FILE [--out DIR] -- MAKEARGS...
 
@@ -338,13 +338,17 @@ def main():
     cut = args.index("--")
     mode, opts, makeargs = args[0], args[1:cut], args[cut + 1:]
     layout = opts.pop(0) if mode == "layout" and opts else None
-    out, only = None, None
+    out, only, leave = None, None, set()
     while opts:
         o = opts.pop(0)
         if o == "--out" and opts:
             out = opts.pop(0)
         elif o == "--bundle" and opts and mode == "table":
             only = [int(n) for n in opts.pop(0).split(",")]
+        elif o == "--leave-out" and opts and mode == "table":
+            # tools-v1.9 (the reviewer's ruling, 2026-12-10): configurations whose use file gives this board a reason
+            # why it cannot run there (onebuild.sh reads them); their slots stay, their images are not in the bundles
+            leave = {a for a in opts.pop(0).split(",") if a}
         else:
             sys.exit(__doc__)
     if mode == "layout" and layout is None:
@@ -395,7 +399,7 @@ def main():
             if off % UNIT or length % UNIT or off < BOOT_LEN or off + length > SEG:
                 sys.exit(f"slots.txt: {a} p{place}: not a slot on {UNIT}-byte boundaries behind the first "
                          f"{BOOT_LEN} bytes of a segment")
-            if not on_board(kinds[a], board.name):
+            if not on_board(kinds[a], board.name) or a in leave:
                 continue
             b = seg // board.per_bundle
             if only is None or b in only:
