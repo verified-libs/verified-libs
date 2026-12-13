@@ -354,6 +354,19 @@ def not_counted(tree, campaigns):
     return out
 
 
+def placed_records(tree, kind, series):
+    """(tools-v1.18) a newer run of a configuration placed under it: libs/<lib>/<kind>/<unit>/configs/<id>/records/
+    <series>-<date>/<board>.json, as [(path, board)]"""
+    return [(f, os.path.basename(f)[:-5]) for f in
+            sorted(glob.glob(os.path.join(tree, f"libs/*/{kind}/*/configs/*/records/{series}-2*/*.json")))]
+
+
+def placed_tools(f):
+    """the tools a placed run's tree said it ran with (tools.txt beside it), or None for a record that is not placed"""
+    t = os.path.join(os.path.dirname(f), "tools.txt")
+    return open(t).read().strip() or None if os.path.isfile(t) else None
+
+
 def ledger_tools(tree):
     """record path -> the tools tag of its last ledger line (measured or last rebuilt with)"""
     out = {}
@@ -453,14 +466,19 @@ def campaign_results(tree, known, LT=None):
 def results(tree, known, contract_runs, genmc_log):
     LT = ledger_tools(tree)
     R = campaign_results(tree, known, LT)   # (config, test, board, mode, cores, date, dict)
-    for f in sorted(glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))):
+    # the bench's records: records/bench-v2/<board>/<adapter>.json, and (tools-v1.18, option B's riders) a newer run
+    # placed under its configuration, configs/<id>/records/bench-v2-<date>/<board>.json with the tools.txt of the tree
+    # it ran from; each gives its own result file (its date in the name), the newest per key is the one shown
+    for f, fw in sorted([(f, f.split(os.sep)[-2]) for f in glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))] +
+                        placed_records(tree, "rb", "bench-v2")):
         rec = json.load(open(f))
         sp = speed_v2(rec)
         if sp and rec["name"] in known:
+            rel = os.path.relpath(f, tree)
             date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
-            R.append((rec["name"], "speed", FW[f.split(os.sep)[-2]], None, 1, date,
-                      {"values": sp, "source": [os.path.relpath(f, tree)], "records_in_release": True,
-                       "tools": LT.get(os.path.relpath(f, tree))}))
+            R.append((rec["name"], "speed", FW[fw], None, 1, date,
+                      {"values": sp, "source": [rel], "records_in_release": True,
+                       "tools": LT.get(rel) or placed_tools(f)}))
     for fw, b in sorted(FW.items()):
         fs = sorted(glob.glob(os.path.join(tree, f"records/size/{fw}-rb-size-*.json")))
         if not fs:

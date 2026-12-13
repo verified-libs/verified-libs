@@ -78,6 +78,22 @@ else
     echo "FAIL the placed size record: no or wrong size result ($f)"; fails=$((fails + 1))
 fi
 rm -r "$u/configs/lwrb/records/rb-size"
+# (2e) tools-v1.18: a newer bench run placed under its configuration (configs/<id>/records/bench-v2-<date>/<board>.json
+# with the tools.txt of its tree) gives a speed result of its own date and tools
+pd="$u/configs/lwrb/records/bench-v2-2099-01-02"; mkdir -p "$pd"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1]))
+for im in d["images"]:
+    for r in im["runs"]: r["time"] = "2099-01-02" + r["time"][10:]
+open(sys.argv[2], "w").write(json.dumps(d))' "$tree/records/bench-v2/nrf5340/adapter_lwrb.json" "$pd/nrf5340.json"
+echo tools-v9.11 > "$pd/tools.txt"
+python3 -I "$H/write_configs.py" "$m" "$T/o5" > /dev/null || { echo "FAIL write_configs with a placed bench record"; exit 1; }
+f=$(find "$T/o5" -path '*/configs/lwrb/results/speed-nrf5340dk-none-1c-2099-01-02.json')
+if [ -n "$f" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d["tools"] == "tools-v9.11" and d["source"] == ["libs/x/rb/x/configs/lwrb/records/bench-v2-2099-01-02/nrf5340.json"] else 1)' "$f"; then
+    echo "ok   a newer bench run placed under its configuration: a speed result of its own date, its tree's tools"
+else
+    echo "FAIL the placed bench run: no or wrong speed result ($f)"; fails=$((fails + 1))
+fi
+rm -r "$u/configs/lwrb/records/bench-v2-2099-01-02"
 # (3) a made-up unit: one measured configuration with page entries, one declared from use-read.tsv alone
 d=$T/d; u=$d/libs/y/rb/y; mkdir -p "$u/page" "$d/firmware" && ln -s "$R/firmware/nrf5340-rb-stress" "$d/firmware/nrf5340-rb-stress"
 printf '# unit\tkind\trepository\tconfigurations\tcomparison\nrb/y\tring buffers\t-\tq (C++);q, two cores (C++)\tshown\n' > "$u/unit.tsv"

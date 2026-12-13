@@ -40,6 +40,24 @@ if [ $rc = 1 ] && [ "$d" -ge 2 ] && [ "$m" -ge 1 ] && [ "$u" = 1 ]; then
 else
     echo "FAIL planted faults not all reported (exit $rc; $d differ, $m missing, $u unused)"; fails=$((fails + 1))
 fi
+# (3c) tools-v1.18: a newer board run placed under its configuration (configs/<id>/records/protobuf-<date>/<board>.json
+# with its tree's tools.txt) gives results of its own date and tools; the reference row takes it in place of the older one
+tq=$T/tq; mkdir -p "$tq"; for e in "$tree"/*; do [ "$(basename "$e")" = libs ] || ln -s "$e" "$tq/"; done; cp -a "$tree/libs" "$tq/"
+qd="$tq/libs/micropb-cpp/protobuf/micropb-cpp/configs/micropb-cpp/records/protobuf-2099-01-02"; mkdir -p "$qd"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1]))
+for im in d["images"]: im["time"] = "2099-01-02" + im["time"][10:]
+open(sys.argv[2], "w").write(json.dumps(d))' "$tree/records/protobuf/nrf5340/pb_micropb_cpp.json" "$qd/nrf5340.json"
+echo tools-v9.13 > "$qd/tools.txt"
+python3 -I "$H/write_configs.py" "$tq" "$T/q" --kind protobuf > /dev/null 2>&1 || { echo "FAIL write_configs with a placed protobuf record"; exit 1; }
+f=$(find "$T/q" -path '*/configs/micropb-cpp/results/checks-nrf5340dk-none-1c-2099-01-02.json')
+g=$(find "$T/q" -path '*/results/cycles-nrf5340dk-*' -path '*ref*' | head -1)
+if [ -n "$f" ] && [ -n "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=json.load(open(sys.argv[2]))
+p="libs/micropb-cpp/protobuf/micropb-cpp/configs/micropb-cpp/records/protobuf-2099-01-02/nrf5340.json"
+sys.exit(0 if d["tools"] == "tools-v9.13" and p in r["source"] and "records/protobuf/nrf5340/pb_micropb_cpp.json" not in r["source"] else 1)' "$f" "$g"; then
+    echo "ok   a newer protobuf run placed under its configuration: its own dated results and tools; the reference takes the newest"
+else
+    echo "FAIL the placed protobuf run ($f; $g)"; fails=$((fails + 1))
+fi
 # (3b) the claims (tools-v1.15): a point's quote, note and class rows become use.json's claims; a claim row without
 # its class row stops the run
 m=$T/m; mkdir -p "$m/libs/z/protobuf/z" "$m/kinds/protobuf"

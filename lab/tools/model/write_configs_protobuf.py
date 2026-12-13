@@ -188,6 +188,18 @@ def stack(images, which="stack"):
     return out
 
 
+def placed_records(tree):
+    """(tools-v1.18) a newer run of a configuration placed under it: libs/<lib>/protobuf/<unit>/configs/<id>/records/
+    protobuf-<date>/<board|host>.json, as [(path, board or "host")]"""
+    return [(f, os.path.basename(f)[:-5]) for f in
+            sorted(glob.glob(os.path.join(tree, "libs/*/protobuf/*/configs/*/records/protobuf-2*/*.json")))]
+
+
+def placed_tools(f):
+    t = os.path.join(os.path.dirname(f), "tools.txt")
+    return open(t).read().strip() or None if os.path.isfile(t) else None
+
+
 def main(tree, out):
     U = units(tree)
     uses = use_files(tree, U)
@@ -195,9 +207,21 @@ def main(tree, out):
     tools = lambda rel: LT.get(rel) or PT.get(rel)   # noqa: E731
     R, left, ref = [], [], {}
     held = lambda rel: "/held/" in rel   # noqa: E731
+    # tools-v1.18: a newer run placed under its configuration (configs/<id>/records/protobuf-<date>/<board>.json, its
+    # tree's tools.txt beside it) gives its own result files; the reference row takes each adapter's newest record only
+    placed = placed_records(tree)
+    newest = {}
     for d in sorted(FW):
         for f in sorted(glob.glob(os.path.join(tree, "records/protobuf", d, "*.json")) +
-                        glob.glob(os.path.join(tree, "records/protobuf/held", d, "*.json"))):
+                        glob.glob(os.path.join(tree, "records/protobuf/held", d, "*.json"))) + [f for f, fw in placed if fw == d]:
+            rec = json.load(open(f))
+            if rec.get("schema") == "protobuf-bench/1" and rec.get("mode") == "series":
+                t, k = min(im["time"] for im in rec["images"]), (rec["adapter"], d)
+                if k not in newest or t > newest[k][0]:
+                    newest[k] = (t, f)
+    for d in sorted(FW):
+        for f in sorted(glob.glob(os.path.join(tree, "records/protobuf", d, "*.json")) +
+                        glob.glob(os.path.join(tree, "records/protobuf/held", d, "*.json"))) + [f for f, fw in placed if fw == d]:
             rec, rel = json.load(open(f)), os.path.relpath(f, tree)
             if rec.get("schema") != "protobuf-bench/1" or rec.get("mode") != "series":
                 continue
@@ -208,7 +232,7 @@ def main(tree, out):
             date = min(im["time"] for im in rec["images"])[:10]
             run = {"core": rec["core"], "clock_hz": rec["images"][0]["clock_hz"], "toolchain_image": rec["toolchain_image"],
                    "bench_commit": rec["bench_commit"]}
-            common = {"source": [rel], "records_in_release": not held(rel), "tools": tools(rel), "run": run}
+            common = {"source": [rel], "records_in_release": not held(rel), "tools": tools(rel) or placed_tools(f), "run": run}
             checks = {"supported": supported(rec), "guard_broken": rec["verdicts"]["guard_broken"],
                       "readcheck": rec["verdicts"]["readcheck"]}
             R.append((ad, "checks", b, date, dict(common, values=checks)))
@@ -221,7 +245,7 @@ def main(tree, out):
             R.append((ad, "stack", b, date, dict(common, values=stack(rec["images"]))))
             R.append((ad, "cycles", b, date, dict(common, values=cycles(rec))))
             R.append((ad, "wire", b, date, dict(common, values=fp[0]["enc_len"])))
-            if not held(rel):   # our reference, timed in every shown record's images (as the page: none of a held one)
+            if not held(rel) and newest.get((ad, d), (0, None))[1] == f:   # our reference, timed in every shown record's images (as the page: none of a held one)
                 x = ref.setdefault(b, {"vals": {}, "stack": [], "src": [], "dates": [], "run": run})
                 for im in fp:
                     for key, c in im["reference_cycles"].items():
@@ -240,7 +264,7 @@ def main(tree, out):
             R.append(("pb_ref", "cycles", b, min(x["dates"]), dict(body, values=cyc)))
             R.append(("pb_ref", "stack", b, min(x["dates"]), dict(body, values=stack(x["stack"], "reference_stack"))))
     for f in sorted(glob.glob(os.path.join(tree, "records/protobuf/host/*.json")) +
-                    glob.glob(os.path.join(tree, "records/protobuf/held/host/*.json"))):
+                    glob.glob(os.path.join(tree, "records/protobuf/held/host/*.json"))) + [f for f, fw in placed if fw == "host"]:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != "protobuf-host/1":
             continue
@@ -251,7 +275,7 @@ def main(tree, out):
                 "caught_by", "stopped")
         date = (rec.get("fuzz") or {}).get("date") or rec.get("date") or None
         R.append((ad, "host", None, date, {"values": {k: rec[k] for k in keep if k in rec}, "source": [rel],
-                                           "records_in_release": not held(rel), "tools": tools(rel)}))
+                                           "records_in_release": not held(rel), "tools": tools(rel) or placed_tools(f)}))
     for c, u in sorted(uses.items()):
         dump(os.path.join(out, U[c][1], "configs", u["id"], "use.json"), u)
     counts = {}

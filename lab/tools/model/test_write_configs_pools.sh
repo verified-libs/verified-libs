@@ -22,6 +22,25 @@ if python3 -I "$H/compare_pools.py" "$tree" "$T/a" "$pj" > "$T/c.txt"; then
 else
     echo "FAIL the compare: $(tail -1 "$T/c.txt")"; fails=$((fails + 1))
 fi
+# (2b) tools-v1.18: a newer run placed under its configuration (configs/<id>/records/pools-<date>/<board>.json with its
+# tree's tools.txt) gives cycles of its own date and tools, and the baseline row takes it in place of the older record
+tp=$T/tp; mkdir -p "$tp"; for e in "$tree"/*; do [ "$(basename "$e")" = libs ] || ln -s "$e" "$tp/"; done; cp -a "$tree/libs" "$tp/"
+pd="$tp/libs/heapless/pools/heapless-pool/configs/heapless/records/pools-2099-01-02"; mkdir -p "$pd"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1]))
+for im in d["images"]:
+    for r in im["runs"]: r["time"] = "2099-01-02" + r["time"][10:]
+open(sys.argv[2], "w").write(json.dumps(d))' "$tree/records/pools/nrf5340/adapter_heapless.json" "$pd/nrf5340.json"
+echo tools-v9.12 > "$pd/tools.txt"
+python3 -I "$H/write_configs.py" "$tp" "$T/p" --kind pools > /dev/null || { echo "FAIL write_configs with a placed pools record"; exit 1; }
+f=$(find "$T/p" -path '*/configs/heapless/results/cycles-nrf5340dk-none-1c-2099-01-02.json')
+g=$(find "$T/p" -path '*/results/cycles-nrf5340dk-*' -path '*ref*' | head -1)
+if [ -n "$f" ] && [ -n "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=json.load(open(sys.argv[2]))
+p="libs/heapless/pools/heapless-pool/configs/heapless/records/pools-2099-01-02/nrf5340.json"
+sys.exit(0 if d["tools"] == "tools-v9.12" and p in r["source"] and "records/pools/nrf5340/adapter_heapless.json" not in r["source"] else 1)' "$f" "$g"; then
+    echo "ok   a newer pools run placed under its configuration: its own dated cycles and tools; the baseline takes the newest record"
+else
+    echo "FAIL the placed pools run ($f; $g)"; fails=$((fails + 1))
+fi
 # (3) four planted faults, each must be reported
 cp -r "$T/a" "$T/n"
 python3 -I - "$T/n" <<'EOF'
