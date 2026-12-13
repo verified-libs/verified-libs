@@ -417,6 +417,27 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-13-size-step"></span>**2026-12-13, Code / RAM from one size step.** Every configuration's
+  code and RAM bytes are now measured by one size step (tools v1.17.1, `firmware/nrf5340-rb-bench/rbsize.sh` and
+  `rbsize.py`): the benchmark's main of version 2 with that one configuration beside the baseline, against the same
+  main with an empty entry, built with `SIZE=1` (no function alignment padding) and the board's flash linker script.
+  Flash is text + data; RAM is data + bss less our allocator's arena. Each configuration is built as the tools version
+  it is tested with builds it; its record names that version and the step's. Until now the bytes came from the size
+  records of 2026-11-30, made with version 1's main per set and an empty image per set; those results stay in the tree,
+  and the newest result per board is the one shown.
+    - 15 configurations get a size for the first time (63 cells). Four measured configurations still have none, as
+      they have no benchmark adapter (embassy-sync `Channel`, pxq `Topology::MPSC` reserve/commit and its two
+      cross-core forms): their Code / RAM reads "not tested".
+    - Of the 39 configurations with an earlier size, 33 are the same on every board. Six move, in 18 cells:
+      rigtorp `SPSCQueue` on all six boards (RAM 444 → 380, on the SAM D20 440 → 376; flash nRF5340 400 → 412,
+      G0B1 412 → 460, G474 392 → 420, H723 392 → 428, SAM D20 412 → 460, Pico 2 400 → 412); polycratia spscring
+      flash +4 on the nRF5340, G0B1, H723, SAM D20 and Pico 2; heapless `spsc::Queue` flash −4 on the G474 and +4 on
+      the G0B1, H723 and SAM D20; heapless `mpmc::Queue`, bbqueue and embassy-sync `Pipe` flash +4 on the H723.
+    - Why: the libraries' objects are built as before (the same pins, compiler image and flags); what changed is
+      what they are linked into. rigtorp's RAM moves by the padding in front of our allocator's 64-byte-aligned arena,
+      which depends on the empty image's bss (rigtorp uses our allocator; its own RAM symbols are unchanged). The flash
+      moves come from the link of the new main and empty image; which part of the link accounts for each cell is not
+      established.
 - <span id="log-2026-12-12-embassy-channel"></span>**2026-12-12, embassy-sync `Channel` on one core.** The
   two-interrupt stress test ran on one core for embassy-sync `Channel` in MPSC, SPMC and MPMC, on all six boards, 8
   runs per board and mode (tools v1.10.7, 2026-12-12). It is measured as a queue of 127 one-byte messages, written
