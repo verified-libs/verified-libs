@@ -1,0 +1,64 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000360",
+   "embassy-sync Pipe (Rust)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "src/blocking_mutex/raw.rs:35-41, :100-102",
+     "text": "cores not named: CriticalSectionRawMutex is “safe to share between different executors and interrupts” (:35-41)"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "channel::Channel (another class: “an MPMC channel”)",
+     "where": "src/channel.rs:1-4"
+    },
+    "overwrite": {
+     "value": "no",
+     "where": "src/pipe.rs:237, :396",
+     "text": "when full, write waits and try_write returns Full"
+    },
+    "blocking": {
+     "value": "this configuration",
+     "where": "src/pipe.rs:237, :379, :416",
+     "text": "async write and read wait for space and data"
+    },
+    "element_types": {
+     "value": "another configuration",
+     "where": "src/channel.rs:1-4, :818",
+     "config": "channel::Channel<M, T, N> (another class)"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "src/pipe.rs:113-128",
+     "text": "the reader's fill_buf/try_fill_buf and consume read in place (the read side only)"
+    },
+    "library": "embassy-sync Pipe",
+    "also_offers": [
+     {
+      "what": "ThreadModeRawMutex (single-core systems) and NoopRawMutex (one executor)",
+      "kind": "another configuration",
+      "where": "src/blocking_mutex/raw.rs:64-70, :96-103",
+      "tested": "none"
+     },
+     {
+      "what": "async write and read",
+      "kind": "blocking or async",
+      "where": "src/pipe.rs:233-239",
+      "tested": "none"
+     },
+     {
+      "what": "in-place read (try_fill_buf, consume)",
+      "kind": "other calls",
+      "where": "src/pipe.rs:122-127",
+      "tested": "none"
+     }
+    ]
+   }
+  ]
+ ]
+}

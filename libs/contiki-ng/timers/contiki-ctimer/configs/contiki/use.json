@@ -1,0 +1,81 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": null,
+ "config": "adapter_contiki",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "timer_expired: (clock_time() - start) >= interval; ctimer \"calls a specified C function when a ctimer expires\"",
+    "where": "os/sys/ctimer.h:49-50 at 4ccd1a3"
+   },
+   "quote": "calls a specified C function when a ctimer expires",
+   "where": "os/sys/ctimer.h:49-50 at 4ccd1a3"
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "no bound on how late stated",
+    "where": "os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)"
+   }
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated (etimer_process posts expired timers in its list's order, the last set first: os/sys/etimer.c:170-171)",
+    "where": "os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)"
+   }
+  },
+  "stop": {
+   "class": "not applicable (no answer)",
+   "note": {
+    "text": "ctimer_stop returns nothing",
+    "where": "os/sys/ctimer.h at 4ccd1a3"
+   }
+  }
+ },
+ "cores": {},
+ "full_name": "Contiki-NG ctimer (C)",
+ "id": "contiki",
+ "interrupts": null,
+ "kind": "timers",
+ "lang": "C",
+ "name": "Contiki-NG ctimer",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "not applicable",
+   "note": {
+    "text": "the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the \"Functions called from timer interrupts\"",
+    "where": "os/sys/etimer.h:221-230 at 4ccd1a3"
+   },
+   "quote": "Functions called from timer interrupts",
+   "where": "os/sys/etimer.h:221-230 at 4ccd1a3"
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "quote": "It is not safe to manipulate callback timers within an interrupt context",
+   "where": "os/sys/ctimer.h:52 at 4ccd1a3"
+  }
+ },
+ "schema": "vl-use/1"
+}
