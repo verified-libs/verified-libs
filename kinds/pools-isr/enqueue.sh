@@ -9,10 +9,10 @@
 # rows (the three controls and the interrupts-off reference); the series job (x1) runs every image and
 # writes nothing.
 set -eu
-W=$HOME/vl-wt-pools-isr-series
+W=${W:-$HOME/vl-wt-pools-isr-series}   # W, OUT: the environment may name another series (a library update; the reviewer, 2026-12-13)
 C="${C:?set C to the series commit (40 hex digits)}"
 BQ="python3 -I ${VL_LAB:-$HOME/vl-wt-kind-pools}/lab/tools/boardqueue.py"   # the lab's checkout (VL_LAB)
-OUT=$HOME/vl-wt-pools-isr-runs
+OUT=${OUT:-$HOME/vl-wt-pools-isr-runs}
 OK="${OK:?set OK to who gave it}"
 OURS=adapter_ref,adapter_broken_isr_alloc,adapter_broken_isr_free,adapter_ref_primask
 job() {   # JOB LAB BOARD WRITES RUNS WAIT TIMEOUT EXTRA
