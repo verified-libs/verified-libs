@@ -1,33 +1,9 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-27. The rows about held libraries' paths are on lab. New, not
-# listed (new paths are not): deaod spsc_queue's unit (libs/deaod-spsc-queue, 142 files), its bench records
-# (records/bench-v2/*/adapter_deaod.json, 6) and ledger (records/ledger/libs/deaod-spsc-queue/...), its finding
-# (verify/findings/deaod-read: README.md and repro/, 5 files), its bench adapter
-# (firmware/nrf5340-rb-bench/adapters_own/adapter_deaod.cpp), the ring-buffer size step of tools-v1.17
-# (firmware/nrf5340-rb-bench/rbsize.sh, rbsize.py, rbsize_none.c), and tools-v1.16's and tools-v1.17's host-side proofs
-# (lab/tools/model/proofs/).
+# drops or changes, and why. Previous tree: release-28. The rows about held libraries' paths are on lab. New, not
+# listed (new paths are not): the ring-buffer size step's records and results, 295 of each, under each
+# configuration of the 26 ring-buffer libraries (libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json and
+# results/size-<board>-none-1c-2026-12-1[23].json).
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools-v1.17.1, the site (two compare-page texts), deaod spsc_queue shown with its finding
-RESULTS.md	changed	deaod spsc_queue's rows (speed, stress, contract)
-firmware/common/place_records.sh	changed	tools-v1.17: reads RELEASE and TOOLS each on its own, so a stress result knows its tools
-firmware/common/use_modes.py	changed	tools-v1.16: the opt-in configuration index 47 (DQ=1)
-firmware/nrf5340-rb-bench/Makefile	changed	deaod spsc_queue's bench build (its unit's fragment)
-firmware/nrf5340-rb-bench/configs.txt	changed	deaod spsc_queue's bench configuration (its unit's fragment)
-firmware/nrf5340-rb-bench/libs.lock	changed	deaod spsc_queue's pin, 16aaae9 (its unit's fragment)
-firmware/nrf5340-rb-bench/slots.txt	changed	deaod spsc_queue's bench slots (its unit's fragment)
-firmware/nrf5340-rb-stress/Makefile	changed	tools-v1.16: the opt-in configuration index 47 (DQ=1); without it every image unchanged
-firmware/nrf5340-rb-stress/decode.py	changed	tools-v1.16: decodes index 47
-firmware/nrf5340-rb-stress/libpins.py	changed	tools-v1.16: index 47's pin
-firmware/nrf5340-rb-stress/main.c	changed	tools-v1.16: WITH_DQ, index 47
-firmware/nrf5340-rb-stress/overnight.sh	changed	tools-v1.16: DQ=1
-firmware/nrf5340-rb-stress/run.sh	changed	tools-v1.16: DQ=1
-lab/tools/model/ledger.py	changed	tools-v1.17: a campaign's stress record takes its tools from its ledger line
-lab/tools/model/test_ledger.sh	changed	tools-v1.17: its case
-lab/tools/model/test_write_configs.sh	changed	tools-v1.17.1: a size record under its configuration
-lab/tools/model/write_configs.py	changed	tools-v1.17.1: reads a size record placed under its configuration
-lab/tools/verify-build.sh	changed	tools-v1.16: a stress record with per_lib.dq is rebuilt with DQ=1; no image changes
-mcp-server/vlquery.py	changed	the compare page's texts: a missing size reads "not tested"; the GenMC line names the cores
-site/compare.js	changed	a configuration without a size result reads "not tested" in Code / RAM; the GenMC line in "more" names the cores
-site/content/kinds.md	changed	the counts with deaod spsc_queue: 27 ring-buffer libraries, 105 configurations
-verify/findings/register.tsv	changed	the finding deaod-read: found, reported by mail, fixed at 16aaae9
-site/gate/public-tree-changes.tsv	changed	this list, for release-28 against release-27
+RELEASE	changed	what went in: the site (the size step's change-log entry), the 26 ring-buffer libraries with their size results
+site/content/method.md	changed	a change-log entry, 2026-12-13, Code / RAM from one size step
+site/gate/public-tree-changes.tsv	changed	this list, for release-29 against release-28
