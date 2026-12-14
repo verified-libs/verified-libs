@@ -1,0 +1,8 @@
+# tools-v1.16: the host-side files changed since tools-v1.15, each with what changed, why it moves no number, and who
+# saw it (lab/tools/model/hostside.py). path	what changed	why it moves no number	seen by
+firmware/common/use_modes.py	"DQ": 1 for a configuration whose slots hold 47, as BIP for 45-46	for every configuration without slot 47 the derived flags are the same (DQ 0, which run.sh takes as before); only deaod's configuration has 47	review
+firmware/nrf5340-rb-stress/decode.py	library 47's name "deaod spsc_queue (C++)" appended to the result names (only in the DQ=1 firmware)	names 0-46 unchanged in order and text; a record without library 47 decodes as before	review
+firmware/nrf5340-rb-stress/libpins.py	the name of library 47 mapped to its lock name deaod-spsc-queue	one entry added; every other name maps as before	review
+firmware/nrf5340-rb-stress/overnight.sh	DQ exported with the other configuration flags	without DQ=1 from use_modes.py nothing changes; every stored campaign ran without it	review
+firmware/nrf5340-rb-stress/run.sh	DQ=1: library 47 (NL 48), with PER_LIB, LIBS and LIBS_BUNDLE only, alone of NORDIC/OWN/BIP; DQ=1 to make; "dq": true in per_lib	without DQ=1 nothing changes: four libraries' ISR images on six boards rebuild identical to tools-v1.14's (24 of 24, 2026-12-12)	review
+lab/tools/verify-build.sh	a record with per_lib.dq is rebuilt with DQ=1	no stored record but deaod's has per_lib.dq; deaod's 11 stress images rebuild MATCH at their commit with it	review
