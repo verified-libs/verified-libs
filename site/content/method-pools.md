@@ -301,6 +301,36 @@ What the tables show, row by row, is on the
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-14-heapless-094"></span>**2026-12-14, heapless pool 0.9.4; our adapter changed with it.**
+    - heapless moves from 0.9.1 to 0.9.4.
+    - **The change in these numbers comes from our adapter, not from the library.**
+        - At 0.9.4 a heapless `Box` can be turned into a raw pointer and back. Our adapter therefore no longer keeps
+          a table of the live boxes, which it had to at 0.9.1. The earlier numbers included that table's work on
+          every alloc and free.
+        - The pool's own code costs the same at both versions: the same instructions in pop and push.
+    - **Cycles.**
+        - Alloc and free are 13 to 41 % faster per call on our boards.
+        - `init` is slower with the cache on: up to +68 % on single runs on the NUCLEO-H723ZG. On the Raspberry Pi
+          Pico 2 it is 8 % faster.
+        - Why `init` moved: the adapter now hands all 32 blocks to a fresh pool on every `init`. The old one, after
+          its first call, only cleared its table. So the old `init` number was the table's, not the pool's.
+    - **Size.** Flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132.
+        - The table's code is gone from the flash.
+        - The table's 128 bytes are gone from the RAM, but the library's block is 4 bytes longer at 0.9.4, which
+          takes the same 128 bytes for 32 blocks. The RAM moves by the old adapter's 4-byte flag.
+    - **The concurrency series.** It still passes.
+        - The new adapter is shorter, so the test has fewer instructions to interrupt (91, not 143) and fewer trials
+          inside a call: e.g. 57528 trials on the G474, where 67052 were shown.
+    - **"What the placements show"** now takes heapless pool's figures from its 0.9.4 records. Four of its numbers
+      move:
+        - on the Pico 2, 111 of 4224 means differ between the passes, by at most 7.4 % (heapless, `mixed` free);
+        - the shortest call is the same in 110 of the 111;
+        - the nRF5340's largest spread with the cache on is 11 %.
+    - **The other configurations measured in the same runs (tools v1.18.1).**
+        - They are the same on the G474 (3), H723 (9) and nRF5340 (9). On the Pico 2 (9) they move by −4.6 to +5.5 %.
+        - Each concurrency verdict is the same as before on all four boards.
+        - Beside such a board's record link, the page now shows that record's own date and tools. The row's tools
+          stays its library's last passed check.
 - <span id="log-2026-12-12-not-applicable"></span>**2026-12-12, Each library only in the use its documentation covers.**
     - The concurrency series' results of the five libraries that document
       no use from interrupts (ETL, RIOT memarray, Contiki-NG memb,

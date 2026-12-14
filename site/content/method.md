@@ -417,6 +417,78 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-14-updates"></span>**2026-12-14, Two libraries updated; the configurations built with them
+  measured again.**
+    - **polycratia spscring:** moves from commit 2cf940c to f6e9d97.
+        - Its images are built byte for byte the same as at the old pin on every board, so its numbers are the same.
+        - Its quotes were read again; only their line numbers moved.
+        - The new call `try_emplace` is listed under "also offers", not tested.
+    - **embassy-sync:** moves from 0.8.0 to 0.9.0 (`Pipe`, `Channel`).
+        - `Pipe` is slower at 0.9.0. Median change per board, with the range:
+
+          | Board | Median | Range |
+          |---|---|---|
+          | G474 | +40.2 % | +28.7 to +74.7 |
+          | G0B1 | +25.6 % | +10.7 to +36.7 |
+          | H723 | +36.9 % | +18.3 to +52.2 |
+          | SAM D20 | +22.8 % | +10.5 to +31.1 |
+          | nRF5340 | +42.1 % | +33.6 to +56.2 |
+          | Pico 2 | +26.2 % | +20.1 to +33.9 |
+
+          Why: at 0.9.0 its raw mutexes are built on mutex-traits, a blocking mutex that cannot be entered twice.
+          Each enter and leave costs four calls and a lock flag. Our builds do not use link-time optimisation. A
+          build that uses it may inline those calls; that is not measured here.
+        - `Pipe`'s code is much smaller at 0.9.0; RAM is the same (160 bytes).
+
+          | Board | Flash at 0.8.0 | Flash at 0.9.0 |
+          |---|---|---|
+          | G474 | 6424 | 1448 |
+          | G0B1 | 6268 | 1300 |
+          | H723 | 6460 | 1484 |
+          | SAM D20 | 6268 | 1300 |
+          | nRF5340 | 6452 | 1448 |
+          | Pico 2 | 6860 | 1644 |
+
+          Why: at 0.8.0, `Pipe` locked through a `RefCell`. The `RefCell`'s panic path for a second borrow brought
+          core's formatting code into the image (about 1.8 KB). At 0.9.0 the raw mutex is a plain flag with no such
+          panic, so that code is gone. With it went the merged string constants of our Rust adapter library
+          (about 3.3 KB, mostly other adapters' strings), which the size image carried whole. That part of the old
+          number was not `Pipe`'s own: it was ours. `Pipe`'s own lock code changed little: about 0.66 KB now, 0.82 KB
+          before. We are checking the other Rust rows' sizes for the same effect.
+        - In the ISR stress test, `Pipe` now has one starved run on the G0B1, the SAM D20 and the nRF5340, each time
+          at the densest interrupt setting.
+            - A starved run is one where the interrupt load leaves the other side no time to finish. It is not an
+              error, and it is not counted.
+            - At 0.8.0 `Pipe` starved on the SAM D20 only. The likely reason for the new ones is the slower lock.
+            - Every counted run has 0 errors, and the control is caught.
+        - `Channel` passes the two-interrupt stress test on six boards in MPSC, SPMC and MPMC with no errors, the
+          control caught. In SPMC on the SAM D20, 2 of its 8 runs starved; at 0.8.0 none did. Its note quotes
+          0.9.0's own sentence.
+        - The configuration `Pipe` with `ThreadModeRawMutex` is gone. It had no results, so only its "supported,
+          not tested" line under the filter goes. The ring buffers now count 104 configurations.
+        - `Pipe` now lists `try_write_all` and `wait_full` under "also offers", not tested. Its two-cores reading
+          stays "not stated".
+    - **Measured again with them (tools v1.18.1):** configurations that shared a written image with these updates
+      ran in the same runs. Their library code did not change.
+        - Speed: the same, to 0.0 %, on the G474 (5 configurations), G0B1 (5), H723 (10), SAM D20 (1) and nRF5340
+          (11). On the Pico 2 (50) they move by −1.0 to +1.4 %, its usual spread with the cache on.
+        - Size: 77 of 83 are the same. bbqueue's flash is 68 bytes smaller on its five boards; RAM is the same.
+          Why: bbqueue's own code is the same size, but its size image carries our Rust adapter library's merged
+          string constants whole. With embassy-sync 0.9.0 one string left that section: the source path of
+          embassy-sync's `pipe.rs`, a panic location of 67 bytes (68 with alignment).
+        - ISR stress (spscring's and `Pipe`'s groups): every counted run has 0 errors, and the control is caught.
+        - Each such cell shows its newest result, with its date and tools version under "more". The older results
+          stay in the tree.
+        - Where the newest result has fewer runs, the cell shows that number: pxq `RingBuffer_PackedState` and
+          Zephyr `ring_buf` on the Pico 2 show 17 runs, where 21 were shown before.
+
+- <span id="log-2026-12-13-genmc-labels"></span>**2026-12-13, GenMC results named an older commit in their label.**
+    - The GenMC results of 2026-12-09 for rigtorp SPSCQueue, polycratia spscring and QuantumLeaps LFRB named in their
+      "check" label a commit older than the one checked (59a6a938, 9d2445a5 and 0d6354a1). They were made at the pins
+      of that day: cd49c7cb, 2cf940c and eff2f103.
+    - They were run again on 2026-12-13 with each label taken from the pin. Every verdict is the same: pass, with
+      1136, 6132 and 7118 executions as before. polycratia spscring ran at its new pin f6e9d97.
+    - The results of 2026-12-09 stay in the tree.
 - <span id="log-2026-12-13-size-step"></span>**2026-12-13, Code / RAM from one size step.** Every configuration's
   code and RAM bytes are now measured by one size step (tools v1.17.1, `firmware/nrf5340-rb-bench/rbsize.sh` and
   `rbsize.py`): the benchmark's main of version 2 with that one configuration beside the baseline, against the same

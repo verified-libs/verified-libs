@@ -231,6 +231,23 @@ not to read past its input.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-14-micropb-092"></span>**2026-12-14, MicroPB 0.9.2.**
+    - MicroPB (C++) moves from 0.5.2 to 0.9.2 (commit 335441064aa7) and is now named "MicroPB 0.9.2 (C++23)".
+    - **What it refuses.**
+        - It refuses a negative int32 written as 5 bytes (a truncated sign extension) with `OUT_OF_RANGE`, as its
+          documentation says (DETAILS.md:80). 0.5.2 accepted it. The host tests count this as passed by a rule of
+          its own documentation.
+        - It refuses a known field with an unexpected wire type with `WIRE_TYPE_MISMATCH`, a new error.
+    - **Read again at the new pin.** Its claims. Its feature sets are listed under "also offers", not tested.
+    - **Numbers that move with the new code.**
+        - Flash 8108–9268 bytes, from 9056–10128; static RAM 640, the same.
+        - Encode stack smaller, decode stack a little larger.
+        - Cycles, median per board: G474 −2.8 %, G0B1 −4.4 %, H723 −4.7 %, SAM D20 −4.3 %, nRF5340 −6.4 %,
+          Pico 2 −3.6 %.
+        - Its host tests and fuzzing were run again.
+    - **Measured again in the same runs (tools v1.18.1).** nanopb and pbview on the Pico 2: −0.7 to +0.7 %. Beside
+      such a board's record link, the page now shows that record's own date and tools. The row's tools stays its
+      library's last passed check.
 - <span id="log-2026-12-12-documented"></span>**2026-12-12, What each library documents.**
     - What each library documents of each point of the host tests, and the
       class that gives the point, is now read from its configuration's own
