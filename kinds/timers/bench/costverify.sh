@@ -14,9 +14,9 @@
 # name, with the libraries at the pins of kinds/timers/libs.lock (fetched, or copied from VL_TIMERS_LIBS_FROM and
 # checked out again; a library with changed files is refused). Then:
 #   - a cycle record: each of its images (placement, address, flash bytes: image_sha256 decides), the fixed part,
-#     the boot stub and the toolchain must be the rebuilt ones, and every pin this tree builds with must be one of
-#     the record's (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh; the record's other pins are
-#     reported, not deciding); the ELF file (fw_sha256) is
+#     the boot stub and the toolchain must be the rebuilt ones, and the configuration's own pins (lab/tools/ownpins.py:
+#     the lock lines of its unit's repository) must be the record's (the reviewer's ruling of 2026-12-14, as
+#     protoverify.sh; every other pin is reported, not deciding); the ELF file (fw_sha256) is
 #     reported if it differs (debug information can change without a changed byte in flash);
 #   - a sizes record: every configuration's images and numbers (bytes, the counted sections, what was counted
 #     apart), the reference's, the null image, the fixed part, the toolchain and the pins must be the rebuilt ones.
@@ -84,6 +84,9 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     grep -qx "IMG=$img" "$kind/bench/costbuild.sh" || { fail "costbuild.sh of $src builds in another image than $img"; rm -rf "${tree:?}"; continue; }
     rm -rf "${kind:?}/build"   # a tree without history may carry a build: never compare with that, only with this one
     libs=$tree/libs
+    # a release-style tree has a libs/ of its own (the libraries' files, release.sh): the libraries' copies go beside it
+    # (a copy into it would nest, and the fetch would go to the network; the reviewer, 2026-12-14)
+    [ ! -e "$libs" ] || libs=$tree/vl-check-libs
     if [ -n "${VL_TIMERS_LIBS_FROM:-}" ] && [ -d "$VL_TIMERS_LIBS_FROM" ]; then cp -a "$VL_TIMERS_LIBS_FROM" "$libs"; fi
     # tools-v1.1: a copied library that this tree does not pin is taken out, so the build reads pinned libraries only
     # (a record's own pin missing from the tree stops its check: the build cannot find its library)
@@ -103,7 +106,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     fi
     while read -r rec; do
         [ -n "$rec" ] || continue
-        python3 -I - "$rec" "$kind/build/c1/$board" "$src, $img" <<'EOF'
+        python3 -I - "$rec" "$kind/build/c1/$board" "$src, $img" "$tree" "$HERE/../../../lab/tools" "${VL_UNITS:-}" <<'EOF'
 import glob, json, os, sys
 rec, built, src = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 bj = json.load(open(os.path.join(built, "build.json")))
@@ -112,13 +115,34 @@ mans = [json.load(open(m)) for m in sorted(glob.glob(os.path.join(built, "bundle
 bad, note = [], ""
 if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
-# the pins (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh): every pin this tree built with must be one
-# of the record's, same commit; the record's other pins (other libraries of its bundle) are reported, not deciding
 have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
-if have - want:
-    bad.append(f"pins of this tree that are not the record's: {', '.join(sorted(have - want)[:4])}")
-elif want - have:
-    note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
+if "adapter" not in rec:
+    # a sizes record (every configuration's numbers in one record): every pin this tree builds with must be one of the
+    # record's (tools-v1.1, the owner's yes of 2026-12-07), the record's other pins reported
+    if have - want:
+        bad.append(f"pins of this tree that are not the record's: {', '.join(sorted(have - want)[:4])}")
+    elif want - have:
+        note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
+else:
+    # the configuration's own pins decide (the reviewer's ruling of 2026-12-14, as protoverify.sh): those of the lock lines
+    # whose repository is its unit's (lab/tools/ownpins.py, the units' unit.tsv in this tree's libs/ or VL_UNITS); every
+    # other pin of the tree or of the record (other libraries, the tools' dependencies) is reported, not deciding. A row
+    # of the tools' own (no unit declares it) has no pin of its own.
+    sys.path.insert(0, sys.argv[5])
+    import ownpins
+    own = ownpins.own([sys.argv[4]] + [x for x in sys.argv[6].split(":") if x], "timers", rec["adapter"],
+                      [os.path.join(sys.argv[4], "kinds/timers/libs.lock")])
+    mine = {p for p in have if own and p.split()[0] in own}
+    if own and not mine:
+        bad.append(f"its own library ({', '.join(sorted(own))}) is not pinned in this tree")
+    elif mine - want:
+        bad.append(f"its own pins in this tree are not the record's: {', '.join(sorted(mine - want))}")
+    if (have - want) - mine:
+        note += f"; {len((have - want) - mine)} pins of this tree not the record's (other libraries or the tools'), reported"
+    if want - have:
+        note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
+    if own is None:
+        note += "; a row of the tools' own: no pin of its own"
 if s["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes",

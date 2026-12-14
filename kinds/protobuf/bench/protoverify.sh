@@ -89,6 +89,9 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     grep -qx "IMG=$img" "$kind/bench/pbbuild.sh" || { fail "pbbuild.sh of $src builds in another image than $img"; rm -rf "${tree:?}"; continue; }
     rm -rf "${kind:?}/build"   # a tree without history may carry a build: never compare with that, only with this one
     libs=$tree/libs
+    # a release-style tree has a libs/ of its own (the libraries' files, release.sh): the libraries' copies go beside it
+    # (a copy into it would nest, and the fetch would go to the network; the reviewer, 2026-12-14)
+    [ ! -e "$libs" ] || libs=$tree/vl-check-libs
     if [ -n "${VL_PROTOBUF_LIBS_FROM:-}" ] && [ -d "$VL_PROTOBUF_LIBS_FROM" ]; then cp -a "$VL_PROTOBUF_LIBS_FROM" "$libs"; fi
     mkdir -p "$libs"
     # fetch.sh checks out every pinned commit, fetch-py.sh checks every wheel's sha256; a copied library with changed

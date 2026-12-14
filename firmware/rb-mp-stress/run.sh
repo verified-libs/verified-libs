@@ -193,7 +193,14 @@ if [ "$PER_LIB" = 1 ]; then
                  [ "$EMBCH" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
                  # BUNDLE_LIBS (tools-v1.6: CONFIGS): the bundle holds those, with or without OWN
                  [ -n "${BUNDLE_LIBS:-}" ] && blibs=$BUNDLE_LIBS
-                 MAKECMD="python3 -I ../common/bundle.py --libs $blibs --index-base 64 $SEL_OPT -- $MAKEARGS" ;;
+                 # AT_BASES (lab/tools/verify-build.sh only, the reviewer's ruling of 2026-12-14): a record's images
+                 # rebuilt each at its recorded base and bundle (common/bundle.py --at), never on a board
+                 if [ -n "${AT_BASES:-}" ]; then
+                     blibs=$(tr ',' '\n' <<<"$AT_BASES" | cut -d= -f1 | awk '{print $1 - 64}' | paste -sd,)
+                     MAKECMD="python3 -I ../common/bundle.py --libs $blibs --index-base 64 --at $AT_BASES ${AT_WHOLE:+--at-whole} $SEL_OPT -- $MAKEARGS"
+                 else
+                 MAKECMD="python3 -I ../common/bundle.py --libs $blibs --index-base 64 $SEL_OPT -- $MAKEARGS"
+                 fi ;;
         combined)
                  case " $BFLAGS " in "  "|" -DCOVERAGE=1 "|" -DSEQ_CHECK=1 "|" -DCOVERAGE=1 -DSEQ_CHECK=1 ") ok=1 ;; *) ok=0 ;; esac
                  [ $ok = 1 ] && [ -z "$SMPF" ] && [ "$WITH_EXTRA" = 0 ] \
@@ -209,7 +216,7 @@ if [ "$PER_LIB" = 1 ]; then
         if [ $MODE = 1 ]; then LIBS=$(seq -s, 0 $((NIDX - 1))); else LIBS=0,1,2,3,4,5,7; fi
     fi
 fi
-key=$( { echo "$IMG|$MAKEARGS|$libs|$IMAGES"
+key=$( { echo "$IMG|$MAKEARGS|$libs|$IMAGES${AT_BASES:+|at:$AT_BASES${AT_WHOLE:+:whole}}"
          ( cd .. && find . \( -name build -o -name target -o -name __pycache__ \) -prune -o -type f \
              \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.ld' -o -name '*.mk' \
                 -o -name Makefile -o -name '*.rs' -o -name 'Cargo.*' -o -name bundle.py \) -print0 | sort -z | xargs -0 sha256sum ); } \

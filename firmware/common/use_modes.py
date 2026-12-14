@@ -68,7 +68,9 @@ def isr(tree, ids):
     return out
 
 
-def mp(tree, ids, bundle_ids=None):
+def mp_tables():
+    """the two-interrupt test's slot tables: name -> {mode: slot}, and (mode, slot) -> name (mode 1 MPSC, 2 SPMC,
+    3 MPMC; ../rb-mp-stress/decode.py and main.c)"""
     sys.path.insert(0, os.path.join(HERE, "..", "rb-mp-stress"))
     import decode
     # the slot of each mode's table entry (main.c MP_IDX_MPSC / MP_IDX_SPMC): table position -> index
@@ -82,12 +84,20 @@ def mp(tree, ids, bundle_ids=None):
         for n, s in zip(tab, idx):
             names.setdefault(n, {})[m] = s
             at[(m, s)] = n
-    alias = {"RIOT tsrb (C)": "RIOT tsrb", "wizard97 + PRIMASK macros (C++)": "wizard97 + PRIMASK macros",
-             "DNedic lockfree mpmc::Queue (C++)": "DNedic lockfree mpmc::Queue",
-             "pxq Topology::MPSC (C++)": "pxq RingBuffer_PackedState, Topology::MPSC",
-             "pxq Topology::SPMC (C++)": "pxq RingBuffer_PackedState, Topology::SPMC",
-             "pxq Topology::MPMC (C++)": "pxq RingBuffer_PackedState, Topology::MPMC",
-             "pxq Topology::MPSC, reserve/commit (C++)": "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit"}
+    return names, at
+
+
+MP_ALIAS = {"RIOT tsrb (C)": "RIOT tsrb", "wizard97 + PRIMASK macros (C++)": "wizard97 + PRIMASK macros",
+            "DNedic lockfree mpmc::Queue (C++)": "DNedic lockfree mpmc::Queue",
+            "pxq Topology::MPSC (C++)": "pxq RingBuffer_PackedState, Topology::MPSC",
+            "pxq Topology::SPMC (C++)": "pxq RingBuffer_PackedState, Topology::SPMC",
+            "pxq Topology::MPMC (C++)": "pxq RingBuffer_PackedState, Topology::MPMC",
+            "pxq Topology::MPSC, reserve/commit (C++)": "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit"}
+
+
+def mp(tree, ids, bundle_ids=None):
+    names, at = mp_tables()
+    alias = MP_ALIAS
     slots, dirs, modes, layout, entries = set(), [], set(), set(), []
     for i in ids:
         u, d = use_of(tree, i)
