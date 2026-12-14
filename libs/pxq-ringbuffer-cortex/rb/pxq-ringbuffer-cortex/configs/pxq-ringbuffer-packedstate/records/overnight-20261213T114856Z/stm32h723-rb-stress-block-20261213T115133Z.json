@@ -1,275 +1,167 @@
 {
-  "schema": "nrf5340-rb-stress/0.2",
-  "transfers": 300000,
-  "params": {
-    "main_seed": "0x338fa7fc",
-    "isr_seed": "0x69c29b54",
-    "timer_prescaler": 1,
-    "isr_period_cycles": [
-      320,
-      1336
-    ],
-    "cache_on": true,
-    "code_in_sram": false,
-    "board_id": 4,
-    "board_decoded": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
-    "clock_hz": 520000000
-  },
-  "libs": [
-    {
-      "name": "pxq RingBuffer_PackedState (C++)",
-      "isr_to_main": {
-        "transferred": 300007,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 49645,
-        "empty_events": 416930,
-        "irqs": 174289
-      },
-      "main_to_isr": {
-        "transferred": 300004,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 290474,
-        "empty_events": 49992,
-        "irqs": 174787
-      },
-      "n/a": false
-    },
-    {
-      "name": "Zephyr ring_buf (C)",
-      "isr_to_main": {
-        "transferred": 300000,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 50488,
-        "empty_events": 429137,
-        "irqs": 175313
-      },
-      "main_to_isr": {
-        "transferred": 300002,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 290511,
-        "empty_events": 49651,
-        "irqs": 174541
-      },
-      "n/a": false
-    },
-    {
-      "name": "embassy-sync Pipe (Rust)",
-      "isr_to_main": {
-        "transferred": 300006,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 77052,
-        "empty_events": 84058,
-        "irqs": 202587
-      },
-      "main_to_isr": {
-        "transferred": 300002,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 63125,
-        "empty_events": 77008,
-        "irqs": 202497
-      },
-      "n/a": false
-    },
-    {
-      "name": "broken (negative control)",
-      "isr_to_main": {
-        "transferred": 300001,
-        "errors": 214,
-        "first_error_at": 4365,
-        "first_error_got": 141,
-        "first_error_want": 13,
-        "full_events": 45983,
-        "empty_events": 648718,
-        "irqs": 170629
-      },
-      "main_to_isr": {
-        "transferred": 300000,
-        "errors": 308,
-        "first_error_at": 4460,
-        "first_error_got": 236,
-        "first_error_want": 108,
-        "full_events": 386355,
-        "empty_events": 44946,
-        "irqs": 169506
-      },
-      "n/a": false
-    }
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 300000,
+ "params": {
+  "main_seed": "0x338fa7fc",
+  "isr_seed": "0x69c29b54",
+  "timer_prescaler": 1,
+  "isr_period_cycles": [
+   320,
+   1336
   ],
-  "time": "2026-12-13T11:51:33Z",
-  "host": "lib-lab1",
-  "board": "NUCLEO-H723ZG",
-  "core": "Cortex-M7, 520 MHz (VOS0, 3 wait states; board.h BOARD_CLOCK_FAST, method version 3)",
-  "per_lib": {
-    "one_library_per_reset": true,
-    "control": "uart",
-    "results_read": "uart_dump",
-    "limit_s": 1800,
-    "unfinished": [],
-    "not_run": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      21,
-      22,
-      23,
-      24,
-      25,
-      26,
-      27,
-      28,
-      29,
-      30,
-      31,
-      32,
-      33,
-      36,
-      37,
-      38,
-      39
-    ],
-    "bundle_of_libs": true,
-    "bundle_libs": [
-      0,
-      20,
-      34,
-      35
-    ]
+  "cache_on": true,
+  "code_in_sram": false,
+  "board_id": 4,
+  "board_decoded": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
+  "clock_hz": 520000000
+ },
+ "libs": [
+  {
+   "name": "pxq RingBuffer_PackedState (C++)",
+   "isr_to_main": {
+    "transferred": 300007,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 49645,
+    "empty_events": 416930,
+    "irqs": 174289
+   },
+   "main_to_isr": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 290474,
+    "empty_events": 49992,
+    "irqs": 174787
+   },
+   "n/a": false
   },
-  "params_at_runtime": true,
-  "run_params": "go mode=2 sweep=0 smp=0 main_seed=0x338fa7fc isr_seed=0x69c29b54 prescaler=1 cache=1 transfers=300000",
-  "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000000 smp=0x00000000 main_seed=0x338fa7fc isr_seed=0x69c29b54 prescaler=0x00000001 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
-  "images": {
-    "kind": "per_library",
-    "select_addr": "0x2001fff0",
-    "align": 4096,
-    "boot_len": 4096,
-    "bundles": [
-      {
-        "bundle": 0,
-        "sha256": "eaa81c8b844e47a47bccbbd91f8635d9b2d029ce67d1336a50900140e4e1adbb",
-        "boot_sha256": "688a6dd11d7aa1fd25e4c4e175c9db34dbe40cca464b13fba00ec182656829e1",
-        "flash_bytes": 58596,
-        "libs": [
-          0,
-          20,
-          34,
-          35
-        ]
-      }
-    ],
-    "libs": {
-      "0": {
-        "sha256": "15b105d556b469f0abe2370a86bd5400a198cb88b7522e2442ee0f9e30baf01a",
-        "image_sha256": "e04de0f4d2262285b4b1dca616c99464476c6d6bf6317110c9b6ce01af0f0ab5",
-        "base": "0x08001000",
-        "bytes": 9352,
-        "bundle": 0,
-        "dir": null
-      },
-      "20": {
-        "sha256": "320d39c3571dc4e682171f6190dc84a2f106e0a9f8688a958e2e0508b1c926d6",
-        "image_sha256": "11622c61314524b6754176f21dbea103e1590794cd003616f811adfe46b4a5ca",
-        "base": "0x08004000",
-        "bytes": 9520,
-        "bundle": 0,
-        "dir": null
-      },
-      "34": {
-        "sha256": "c99d2c5de512551fbe05fb4bf8e376ea207bdc7d25c055c76148a35d2d482a75",
-        "image_sha256": "d19b2fb47d7ca3001e850643f9fa04ab226771daf8c6dc84a1d5e115d1a6010a",
-        "base": "0x08007000",
-        "bytes": 18952,
-        "bundle": 0,
-        "dir": null
-      },
-      "35": {
-        "sha256": "f1fa28742fbbad9404adbc34e6a06283ee5d2300f7026a9730b720d097951d17",
-        "image_sha256": "4cac9efd221e3e8f8d017475e5b1a0e12337e4df1d61e816af59b0a6d60000aa",
-        "base": "0x0800c000",
-        "bytes": 9444,
-        "bundle": 0,
-        "dir": null
-      }
-    }
-  },
-  "build_flags": "",
-  "code_location": "flash",
-  "opt": "-O2",
-  "lto": false,
-  "compiler_libs": "gcc",
-  "fw_sha256": "8f24044a365f4b9722b941deba9cd8a7e260ac01c9bd52ee7d9bca6c49dc2a18",
-  "source_commit": "fbe87f85304d",
-  "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
-  "toolchain_image": "verified-libs/toolchain:2026-11-13",
-  "toolchain": {
-    "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
-    "ubuntu_snapshot": "20261105T000000Z",
-    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
-    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
-    "cbmc": "6.6.0 (cbmc-6.6.0)",
-    "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
-    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
-    "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
-    "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
-    "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
-    "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
-  },
-  "libs_pinned": [
-    "pxq-ringbuffer-cortex 6cd6a76fe8d6",
-    "zephyr-ringbuf 41d10b597304",
-    "embassy 5b9fb268e6ca",
-    "rs-hash32 d44eb33a01be",
-    "rs-byteorder ec068eefa042",
-    "rs-stable-deref-trait 30002b4228f7",
-    "rs-const-init ea0c87a3a2a4",
-    "rs-critical-section ed0f84c5ca36",
-    "rs-portable-atomic e4595528211f",
-    "rs-futures 705e6b5c0f06",
-    "rs-cfg-if 8b0a2b0fc1fa",
-    "rs-embedded-io 21e547acd5c8",
-    "rs-mutex-traits 545a521cc176"
-  ],
-  "record_form": 2,
-  "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR)",
-  "smp": false,
-  "starved": [],
-  "did_not_finish": [],
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 300001,
+    "errors": 214,
+    "first_error_at": 4365,
+    "first_error_got": 141,
+    "first_error_want": 13,
+    "full_events": 45983,
+    "empty_events": 648718,
+    "irqs": 170629
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 308,
+    "first_error_at": 4460,
+    "first_error_got": 236,
+    "first_error_want": 108,
+    "full_events": 386355,
+    "empty_events": 44946,
+    "irqs": 169506
+   },
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-13T11:51:33Z",
+ "host": "lib-lab1",
+ "board": "NUCLEO-H723ZG",
+ "core": "Cortex-M7, 520 MHz (VOS0, 3 wait states; board.h BOARD_CLOCK_FAST, method version 3)",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
   "not_run": [],
-  "partial": false,
-  "mutants_caught": {}
+  "bundle_of_libs": true,
+  "bundle_libs": [
+   0,
+   35
+  ]
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=2 sweep=0 smp=0 main_seed=0x338fa7fc isr_seed=0x69c29b54 prescaler=1 cache=1 transfers=300000",
+ "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000000 smp=0x00000000 main_seed=0x338fa7fc isr_seed=0x69c29b54 prescaler=0x00000001 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
+ "images": {
+  "kind": "per_library",
+  "select_addr": "0x2001fff0",
+  "align": 4096,
+  "boot_len": 4096,
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "eaa81c8b844e47a47bccbbd91f8635d9b2d029ce67d1336a50900140e4e1adbb",
+    "boot_sha256": "688a6dd11d7aa1fd25e4c4e175c9db34dbe40cca464b13fba00ec182656829e1",
+    "flash_bytes": 58596,
+    "libs": [
+     0,
+     35
+    ]
+   }
+  ],
+  "libs": {
+   "0": {
+    "sha256": "15b105d556b469f0abe2370a86bd5400a198cb88b7522e2442ee0f9e30baf01a",
+    "image_sha256": "e04de0f4d2262285b4b1dca616c99464476c6d6bf6317110c9b6ce01af0f0ab5",
+    "base": "0x08001000",
+    "bytes": 9352,
+    "bundle": 0,
+    "dir": null
+   },
+   "35": {
+    "sha256": "f1fa28742fbbad9404adbc34e6a06283ee5d2300f7026a9730b720d097951d17",
+    "image_sha256": "4cac9efd221e3e8f8d017475e5b1a0e12337e4df1d61e816af59b0a6d60000aa",
+    "base": "0x0800c000",
+    "bytes": 9444,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "build_flags": "",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "8f24044a365f4b9722b941deba9cd8a7e260ac01c9bd52ee7d9bca6c49dc2a18",
+ "source_commit": "fbe87f85304d",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "pxq-ringbuffer-cortex 6cd6a76fe8d6"
+ ],
+ "record_form": 2,
+ "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR)",
+ "smp": false,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {},
+ "member_copy": {
+  "of": "stm32h723-rb-stress-block-20261213T115133Z.json",
+  "of_sha256": "7df451813c82733da7030785a02abb3c975950c61cc9dd6724ec24bc5a0ed5b6",
+  "kept": [
+   0,
+   35
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
 }

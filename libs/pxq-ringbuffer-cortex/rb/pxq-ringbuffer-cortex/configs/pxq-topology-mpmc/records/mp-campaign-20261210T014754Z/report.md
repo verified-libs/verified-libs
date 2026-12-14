@@ -10,10 +10,8 @@ Runs: 16; valid: 16; invalid: 0; failed: 0.
 |---|---|---|---|---|---|---|---|
 | control: an SPSC queue with two producers | mpsc | 8 | 5,600,513 | 41,608,520 | 220,668 | 242,074 | 8 of 8 |
 | pxq RingBuffer_PackedState, Topology::MPMC | mpsc | 8 | 5,600,507 | 36,941,201 | 0 | 0 | 8 of 8 |
-| pxq RingBuffer_PackedState, Topology::MPSC | mpsc | 8 | 5,600,505 | 36,903,551 | 0 | 0 | 8 of 8 |
 | control: an SPSC queue with two consumers | spmc | 8 | 5,600,007 | 41,585,480 | 1,475 | 226,026 | 8 of 8 |
 | pxq RingBuffer_PackedState, Topology::MPMC | spmc | 8 | 5,600,002 | 39,351,932 | 0 | 0 | 8 of 8 |
-| pxq RingBuffer_PackedState, Topology::SPMC | spmc | 8 | 5,600,002 | 39,288,082 | 0 | 0 | 8 of 8 |
 
 Control caught: random interrupts 8 of 8 runs; aimed interrupts 8 of 8 runs.
 
@@ -24,10 +22,8 @@ Where the interrupts landed (cov_report.py): the share in the library's code, an
 | Library | Mode | Interrupts | Runs | In library code | Boundaries >= 10x (weakest run) | Median per boundary | Never-interrupted blocks (boundaries) |
 |---|---|---|---|---|---|---|---|
 | pxq RingBuffer_PackedState, Topology::MPMC | mpsc | aimed | 4 | 4.0 % | 5 of 5 | 17,946 | 4 |
-| pxq RingBuffer_PackedState, Topology::MPSC | mpsc | aimed | 4 | 7.9 % | 14 of 18 | 4,738 | 4 |
 | slot 7 | mpsc | aimed | 4 | 27.6 % | 59 of 62 | 6,637 | 0 |
 | pxq RingBuffer_PackedState, Topology::MPMC | spmc | aimed | 4 | 5.3 % | 17 of 17 | 1,403 | 10 |
-| pxq RingBuffer_PackedState, Topology::SPMC | spmc | aimed | 4 | 8.8 % | 25 of 26 | 4,028 | 10 |
 | slot 6 | spmc | aimed | 4 | 27.4 % | 71 of 74 | 5,144 | 6 |
 
 ## Runs
