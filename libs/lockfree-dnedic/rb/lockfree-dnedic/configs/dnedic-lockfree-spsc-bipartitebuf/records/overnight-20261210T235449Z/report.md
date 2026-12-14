@@ -9,9 +9,7 @@ Runs started: 17; valid: 17; no record (run failed on the board): 0; invalid (co
 | Library | Runs | Bytes | Interrupts | Errors | Starved parts | Did not finish | Full reached isr→main / main→isr | Empty reached isr→main / main→isr |
 |---|---|---|---|---|---|---|---|---|
 | DNedic lockfree spsc::BipartiteBuf (C++) | 11 | 5,800,075 | 11,465,983 | 0 | 0 | 0 | 11 / 11 | 11 / 11 |
-| ETL bip_buffer_spsc_atomic (C++) | 11 | 5,800,058 | 11,059,052 | 0 | 0 | 0 | 11 / 11 | 11 / 11 |
 | DNedic lockfree spsc::BipartiteBuf (C++) [sweep] | 6 | 20,988,748 | 3,154,968 | 0 | 0 | 0 | 6 / 6 | 6 / 6 |
-| ETL bip_buffer_spsc_atomic (C++) [sweep] | 6 | 20,510,520 | 2,986,540 | 0 | 0 | 0 | 6 / 6 | 6 / 6 |
 
 ## Runs
 
