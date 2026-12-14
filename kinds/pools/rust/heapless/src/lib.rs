@@ -122,3 +122,4 @@ mod tests {
         exercise(vl_heapless_init, vl_heapless_alloc, vl_heapless_free);
     }
 
+}
