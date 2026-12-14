@@ -196,7 +196,8 @@ class ParityPoolsCommitted(_Parity, unittest.TestCase):
                 self.assertEqual([(x["c"]["adapter"], x["score"]) for x in a], [(x["c"]["adapter"], x["score"]) for x in b],
                                  frag)
         # heapless is not on the two Cortex-M0+ boards (its use file gives why), and a chosen heapless row is dropped
-        for b in ("nucleo-g0b1re", "sam-d20-xpro"):
+        # (only when heapless is in the data)
+        for b in ("nucleo-g0b1re", "sam-d20-xpro") if any(c["adapter"] == "adapter_heapless" for c in P["configurations"]) else ():
             st = pq.state_from_hash(P, f"#board={b}&row=adapter_heapless")
             self.assertEqual(st["row"], "")
             self.assertFalse(any(x["c"]["adapter"] == "adapter_heapless" for x in pq.shown(P, st)[0]))

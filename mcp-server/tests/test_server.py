@@ -130,6 +130,11 @@ class Protocol(unittest.TestCase):
                     self.assertEqual(json.loads(r["content"][0]["text"]), r["structuredContent"])
 
 
+def other_lib(D):
+    """a library not written by the project owner, from the data (no shown library is named here: any may leave)"""
+    return next(lib["name"] for lib in D["libs"] if not lib.get("own"))
+
+
 class Answers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -215,7 +220,7 @@ class Answers(unittest.TestCase):
         own_libs = {l["library"] for l in self.D["libs"] if l.get("own")}
         self.assertEqual({l["library"] for l in caps["libraries"] if l["written_by_project_owner"]}, own_libs)
         self.assertIn("conflict_of_interest", caps)
-        other = self.tool("get_ring_buffer", {"name": "lwrb"})["configurations"][0]
+        other = self.tool("get_ring_buffer", {"name": other_lib(self.D)})["configurations"][0]
         self.assertFalse(other["written_by_project_owner"])
         self.assertNotIn("conflict_of_interest", other)
 
@@ -227,7 +232,7 @@ class Answers(unittest.TestCase):
         self.assertEqual(self.tool("list_ring_buffers")["count"], len(self.D["libs"]))
 
     def test_answers_name_their_data(self):
-        for name, args in (("about", {}), ("list_ring_buffers", {}), ("compare_ring_buffers", {}), ("get_ring_buffer", {"name": "lwrb"}),
+        for name, args in (("about", {}), ("list_ring_buffers", {}), ("compare_ring_buffers", {}), ("get_ring_buffer", {"name": other_lib(self.D)}),
                            ("list_findings", {})):
             self.assertEqual(len(self.tool(name, args)["data"]["sha256"]), 64)
 
@@ -239,7 +244,7 @@ class Answers(unittest.TestCase):
         if os.path.isfile(rel):
             lines = [l.split() for l in open(rel) if l.strip()]
             want = {"tools": next(l[1] for l in lines if l[0] == "tools"), "site": next(l[1] for l in lines if l[0] == "site")}
-        for name, args in (("about", {}), ("get_ring_buffer", {"name": "lwrb"})):
+        for name, args in (("about", {}), ("get_ring_buffer", {"name": other_lib(self.D)})):
             self.assertEqual(self.tool(name, args)["data"].get("release"), want)
             self.assertEqual("exported_from_commit" in self.tool(name, args)["data"],
                              os.path.isfile(os.path.join(ROOT, "EXPORTED_FROM")))

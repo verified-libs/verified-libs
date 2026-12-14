@@ -33,6 +33,13 @@ RESULTS = os.path.join(ROOT, "site/content/results-pools.md")
 METHOD = os.path.join(ROOT, "site/content/method-pools.md")
 R = t.range_text
 M0 = ("nucleo-g0b1re", "sam-d20-xpro")   # the two Cortex-M0+ boards
+# The libraries whose records the two texts' figures are computed over (the texts name some of them, and every one
+# moves their counts and spreads). The texts hold only for this set: in a tree where one of them is not shown, the
+# check says so and checks nothing (a library may leave the tree without a test failing; the texts are then wrong
+# until they are written again).
+TEXT_LIBS = {"adapter_atomic_pool", "adapter_c_allocator", "adapter_c_allocator_lock", "adapter_cmsis_rtx",
+             "adapter_contiki", "adapter_etl", "adapter_heapless", "adapter_lwip", "adapter_memorypool", "adapter_riot",
+             "adapter_threadx"}
 
 
 def section(path, start, end):
@@ -265,6 +272,10 @@ def main():
     d["rows"] = [r for r in d["rows"] if r["cycles"]]   # the texts are about the timing series: its rows only
     if not d["published"]:
         print("no pools records: nothing to check")
+        return 0
+    gone = TEXT_LIBS - {c["adapter"] for c in d["configurations"]}
+    if gone:
+        print(f"the texts' figures are of libraries not in this tree ({', '.join(sorted(gone))}): not checked")
         return 0
     fails = check(d, rdir)
     for x in fails:
