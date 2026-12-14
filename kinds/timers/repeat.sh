@@ -108,7 +108,7 @@ OUT=${OUT:-$HOME/verified-libs-repeat/timers-$BOARD-$STAMP}
 mkdir -p "$OUT/logs" && OUT=$(cd "$OUT" && pwd)
 : > "$OUT/summary.txt"
 note() { say "$*"; printf '%s\n' "$*" >> "$OUT/summary.txt"; }
-note "verified-libs repeat, timers kind, on $BOARD, level $LEVEL, $STAMP; from $(git -C "$REPO" rev-parse --short=12 HEAD 2>/dev/null || cut -c1-12 "$REPO/EXPORTED_FROM" 2>/dev/null || echo unknown)"
+note "verified-libs repeat, timers kind, on $BOARD, level $LEVEL, $STAMP; from $(git -C "$REPO" rev-parse --short=12 HEAD 2>/dev/null || cut -c1-12 "$REPO/EXPORTED_FROM" 2>/dev/null || echo unknown)$([ -f "$REPO/RELEASE" ] && awk '$1 == "tools" {printf ", a release on %s (the ground of each record: its ledger, records/ledger/libs)", $2}' "$REPO/RELEASE")"
 
 say "building bundle 400 (once: fetching the pinned libraries) ..."
 SRC=$(src_kind) || exit 2
