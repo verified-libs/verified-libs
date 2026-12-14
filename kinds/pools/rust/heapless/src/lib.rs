@@ -1,4 +1,4 @@
-//! The C interface of the Rust pool heapless (one crate per library) (../adapter_rust.c builds the pool_adapter
+//! The C interface of the Rust pool heapless (one crate per library) (adapter_heapless.c beside it builds the pool_adapter
 //! of each from these functions). One pool of POOL_BLOCKS blocks of
 //! POOL_BLOCK_SIZE bytes each, as pool.h; the block type is
 //! `MaybeUninit<[u8; 32]>`, so that neither library copies a value into a block

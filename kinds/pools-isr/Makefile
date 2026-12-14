@@ -44,7 +44,7 @@ TX_OBJS := $(addprefix $(B)/lib_tx_,block_allocate.o block_release.o block_pool_
 OBJS := $(addprefix $(B)/,contract.o adapter_ref.o adapter_ref_primask.o broken_isr_alloc.o broken_isr_free.o \
         adapter_etl.o adapter_riot.o lib_memarray.o adapter_threadx.o tx_kernel_stubs.o adapter_cmsis_rtx.o \
         rtx_mempool_pool.o adapter_contiki.o lib_memb.o adapter_c_allocator.o lib_fb_allocator.o lib_LockGuard.o \
-        adapter_lwip.o sys_arch.o lib_memp.o adapter_memorypool.o adapter_rust.o) $(TX_OBJS)
+        adapter_lwip.o sys_arch.o lib_memp.o adapter_memorypool.o adapter_rust_heapless.o adapter_rust_atomic-pool.o) $(TX_OBJS)
 
 check: $(B)/contract $(B)/contract_rtx_excl $(B)/contract_rtx_excl_broken $(B)/contract_cal_lock $(B)/contract_cal_lock_broken
 	./$(B)/contract; a=$$?; ./$(B)/contract_rtx_excl; b=$$?; ./$(B)/contract_rtx_excl_broken; c=$$?; \
@@ -131,7 +131,9 @@ $(B)/lib_memp.o: | $(B)
 # MemoryPool as on the boards: no std::mutex (no_gthreads.h)
 $(B)/adapter_memorypool.o: $(K)/adapter_memorypool.cpp no_gthreads.h | $(B)
 	$(CXX) -include no_gthreads.h -I$(MPOOL) -c $< -o $@
-$(B)/adapter_rust.o: $(K)/adapter_rust.c | $(B)
+$(B)/adapter_rust_heapless.o: $(K)/rust/heapless/adapter_heapless.c $(K)/rust/rust_adapter.h | $(B)
+	$(CC) -c $< -o $@
+$(B)/adapter_rust_atomic-pool.o: $(K)/rust/atomic-pool/adapter_atomic_pool.c $(K)/rust/rust_adapter.h | $(B)
 	$(CC) -c $< -o $@
 
 $(B)/contract: $(OBJS) $(RUST_LIB)

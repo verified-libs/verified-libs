@@ -52,7 +52,8 @@
 000520	               "cortex-m7": "thumbv7em-none-eabi", "cortex-m33": "thumbv8m.main-none-eabi"}
 000530	
 000540	OWN_C = [
-000620	    "adapter_rust.c",
+000620	    "rust/heapless/adapter_heapless.c",          # each Rust pool's C side, in its crate
+000625	    "rust/atomic-pool/adapter_atomic_pool.c",
 000630	]
 000640	OWN_CXX = [
 000670	]
@@ -235,11 +236,11 @@
 002690	    return cflags, cxxflags
 002700	
 002710	
-002700	def rust_crates():
-002702	    """the Rust configurations' crates (rust/crates.txt: adapter, crate; one crate per library)"""
-002704	    return {w[0]: w[1] for w in (l.split() for l in open(f"{KIND}/rust/crates.txt") if not l.startswith("#")) if len(w) == 2}
-002706	
-002708	
+002710-tools-01	def rust_crates():
+002710-tools-02	    """the Rust configurations' crates (rust/crates.txt: adapter, crate; one crate per library)"""
+002710-tools-03	    return {w[0]: w[1] for w in (l.split() for l in open(f"{KIND}/rust/crates.txt") if not l.startswith("#")) if len(w) == 2}
+002710-tools-04	
+002710-tools-05	
 002720	def objects(board, work):
 002730	    """Everything an image links but main.o, once per board: startup.o,
 002740	    ref_pool.o (the reference), the archive of adapters (the PRIMASK row too) and libraries, the Rust library."""

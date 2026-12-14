@@ -67,19 +67,19 @@
 000530	RUST_TARGET = {"cortex-m0plus": "thumbv6m-none-eabi", "cortex-m4": "thumbv7em-none-eabi",
 000540	               "cortex-m7": "thumbv7em-none-eabi", "cortex-m33": "thumbv8m.main-none-eabi"}
 000550	
-000560	
-000570	
-000580	def rust_libs(board, work, adapters):
-000582	    """each Rust configuration's own crate (rust/<crate>, rust/crates.txt: adapter, crate; one crate per library, the
-000584	    reviewer's ruling of 2026-12-14), built for the core's target: {adapter: its static library}"""
-000586	    crate_of = {w[0]: w[1] for w in (l.split() for l in open(os.path.join(KIND, "rust", "crates.txt"))
-000588	                                     if not l.startswith("#")) if len(w) == 2}
-000590	    rt = RUST_TARGET[board.cpu]
-000592	    env = dict(os.environ, RUSTFLAGS=f"-C target-cpu={board.cpu} --cap-lints warn")
-000594	    for c in sorted({crate_of[a] for a in adapters}):
-000596	        sh(["cargo", "build", "-q", "--offline", "--release", "--target", rt, "--target-dir", f"{work}/rust/{c}"],
-000598	           cwd=os.path.join(KIND, "rust", c), env=env)
-000600	    return {a: f"{work}/rust/{crate_of[a]}/{rt}/release/libvl_timers_{crate_of[a].replace('-', '_')}.a" for a in adapters}
+000550-tools-01	
+000550-tools-02	
+000550-tools-03	def rust_libs(board, work, adapters):
+000550-tools-04	    """each Rust configuration's own crate (rust/<crate>, rust/crates.txt: adapter, crate; one crate per library, the
+000550-tools-05	    reviewer's ruling of 2026-12-14), built for the core's target: {adapter: its static library}"""
+000550-tools-06	    crate_of = {w[0]: w[1] for w in (l.split() for l in open(os.path.join(KIND, "rust", "crates.txt"))
+000550-tools-07	                                     if not l.startswith("#")) if len(w) == 2}
+000550-tools-08	    rt = RUST_TARGET[board.cpu]
+000550-tools-09	    env = dict(os.environ, RUSTFLAGS=f"-C target-cpu={board.cpu} --cap-lints warn")
+000550-tools-10	    for c in sorted({crate_of[a] for a in adapters}):
+000550-tools-11	        sh(["cargo", "build", "-q", "--offline", "--release", "--target", rt, "--target-dir", f"{work}/rust/{c}"],
+000550-tools-12	           cwd=os.path.join(KIND, "rust", c), env=env)
+000550-tools-13	    return {a: f"{work}/rust/{crate_of[a]}/{rt}/release/libvl_timers_{crate_of[a].replace('-', '_')}.a" for a in adapters}
 000610	
 000620	# the configurations in the order of the bundle: the controls and ours, then the libraries.
 000630	# (adapter symbol, objects: [(name, source, extra flags)], rust)

@@ -15,7 +15,7 @@ INC_LIB="-Ishims/riot -I$LIBS/riot/sys/include -I$LIBS/threadx/common/inc -Ishim
      -Ishims -I$LIBS/cmsis-rtx/Include -I$LIBS/cmsis-rtx/Source -I$LIBS/cmsis-rtx/Config
      -I$LIBS/cmsis6/CMSIS/Core/Include -I$LIBS/cmsis6/CMSIS/RTOS2/Include -DOS_EVR_MEMORY=0"
 OWN_C="adapter_riot.c adapter_threadx.c tx_kernel_stubs.c adapter_cmsis_rtx.c adapter_contiki.c adapter_c_allocator.c
-       adapter_lwip.c shims/lwip/sys_arch.c adapter_rust.c"
+       adapter_lwip.c shims/lwip/sys_arch.c rust/heapless/adapter_heapless.c rust/atomic-pool/adapter_atomic_pool.c"
 OWN_CXX="adapter_etl.cpp adapter_memorypool.cpp"
 LIB_C="$LIBS/riot/sys/memarray/memarray.c $LIBS/contiki-ng/os/lib/memb.c $LIBS/c-allocator/src/fb_allocator.c
        $LIBS/lwip/src/core/memp.c $LIBS/cmsis-rtx/Source/rtx_mempool.c
@@ -83,8 +83,8 @@ for core in m0plus m4 m7 m33; do
                 c_allocator) own="$o/adapter_c_allocator.c.o $o/${L}_c-allocator_src_fb_allocator.c.o $o/${L}_c-allocator_src_LockGuard.cpp.o" ;;
                 lwip)        own="$o/adapter_lwip.c.o $o/shims_lwip_sys_arch.c.o $o/${L}_lwip_src_core_memp.c.o" ;;
                 memorypool)  own="$o/adapter_memorypool.cpp.o" ;;
-                heapless)    own="$o/adapter_rust.c.o $rlib_heapless" ;;
-                atomic_pool) own="$o/adapter_rust.c.o $rlib_atomic_pool" ;;
+                heapless)    own="$o/rust_heapless_adapter_heapless.c.o $rlib_heapless" ;;
+                atomic_pool) own="$o/rust_atomic-pool_adapter_atomic_pool.c.o $rlib_atomic_pool" ;;
             esac
             q=const; case " $rust_configs " in *" $c "*) q= ;; esac
             arm-none-eabi-gcc $COMMONF -std=c11 -DONE="adapter_$c" -DADAPTER_CONST=$q -c cross_main.c -o "$d/o/main_$c.o"

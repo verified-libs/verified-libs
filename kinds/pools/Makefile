@@ -75,7 +75,9 @@ $(1)/sys_arch.o: shims/lwip/sys_arch.c pool.h | $(1)
 	gcc -O2 -g $(WARN) $(2) -I. $(INC_LWIP) -c $$< -o $$@
 $(1)/lib_memp.o: | $(1)
 	gcc -O2 -g $(2) -w -I. $(INC_LWIP) -c $(LWIP)/core/memp.c -o $$@
-$(1)/adapter_rust.o: adapter_rust.c pool.h | $(1)
+$(1)/adapter_rust_heapless.o: rust/heapless/adapter_heapless.c rust/rust_adapter.h pool.h | $(1)
+	gcc -O2 -g $(WARN) $(2) -I. -c $$< -o $$@
+$(1)/adapter_rust_atomic-pool.o: rust/atomic-pool/adapter_atomic_pool.c rust/rust_adapter.h pool.h | $(1)
 	gcc -O2 -g $(WARN) $(2) -I. -c $$< -o $$@
 $(1)/adapter_cmsis_rtx.o: adapter_cmsis_rtx.c pool.h | $(1)
 	gcc -O2 -g $(WARN) $(2) -I. $(HOST_RTX) -c $$< -o $$@
@@ -93,7 +95,7 @@ $(1)/lib_fb_allocator.o: | $(1)
 	gcc -O2 -g $(2) -w -I. $(INC_CAL) -c $(CAL_SRC) -o $$@
 $(1)/lib_LockGuard.o: | $(1)
 	g++ -std=c++17 -O2 -g $(2) -w -I. $(INC_CAL) -c $(CAL_CXX) -o $$@
-$(1)/test_pool: $(addprefix $(1)/,$(HOST_OBJS)) $(if $(RUST_WITH),$(1)/adapter_rust.o $(RUST_HOST_LIB))
+$(1)/test_pool: $(addprefix $(1)/,$(HOST_OBJS)) $(if $(RUST_WITH),$(1)/adapter_rust_heapless.o $(1)/adapter_rust_atomic-pool.o $(RUST_HOST_LIB))
 	g++ $(2) -o $$@ $$^ -lpthread -ldl
 $(1):
 	mkdir -p $$@
