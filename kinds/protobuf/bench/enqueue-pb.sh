@@ -1,6 +1,7 @@
 #!/bin/bash
 # The Protocol Buffers kind's board jobs (lab/plans/2026-11-29-protobuf-kind.md, steps C and D): enqueues ONE job given
 # by its name, so that each job is enqueued only with the reviewer's OK, as the timers kind's enqueue-cost.sh.
+# Lab-run: the job queue (lab/tools/boardqueue.py) is in the lab's checkout (VL_LAB), not in this tree; a reader runs run-pb.py directly.
 #   OK="who gave it" C=<series commit, 40 hex> bash kinds/protobuf/bench/enqueue-pb.sh JOB
 # Every job: worktree ~/vl-wt-protobuf-series at the series commit (detached, clean, built there with
 # kinds/protobuf/bench/pbbuild.sh table); read-options.py first, into the job's run directory; then run-pb.py.
@@ -22,7 +23,7 @@ W=${W:-$HOME/vl-wt-protobuf-series}   # the series worktree (W= another one, for
 # the lab's pre-flight gate (2026-12-04): run only where lab/tools/preflight-gate.sh is, so a tree without it (the public one) runs as before
 G="$(cd "$(dirname "$0")/../../.." && pwd)/lab/tools/preflight-gate.sh"; [ ! -f "$G" ] || bash "$G" "$W" "$(basename "$0")" ${NO_PREFLIGHT:+--no-preflight "$NO_PREFLIGHT"} || exit 3
 C="${C:?set C to the series commit (40 hex digits)}"
-BQ="python3 -I $HOME/vl-wt-kind-pools/lab/tools/boardqueue.py"
+BQ="python3 -I ${VL_LAB:-$HOME/vl-wt-kind-pools}/lab/tools/boardqueue.py"   # the lab's checkout (VL_LAB)
 OUT=$HOME/vl-wt-protobuf-runs
 OK="${OK:?set OK to who gave it}"
 MAN() { echo "$W/kinds/protobuf/build/p1/$1/bundle$2.json"; }

@@ -21,11 +21,13 @@
 # files is refused). Per record, its one image is compared:
 #   - the bytes in flash (image_sha256) decide;
 #   - the address of the image, the boot stub and the toolchain must be the
-#     record's too, and every pin this tree builds with must be one of the
-#     record's (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh);
+#     record's too, and the configuration's own pins (lab/tools/ownpins.py:
+#     the lock lines of its unit's repository, found by the units' unit.tsv
+#     in this tree's libs/ or in VL_UNITS) must be the record's (the
+#     reviewer's ruling of 2026-12-14, as protoverify.sh);
 #   - the bundle (its number and checksum: every image of the board, as it
-#     was on the board, other libraries' too) and the record's pins that are
-#     not in this tree are reported if they differ, not deciding;
+#     was on the board, other libraries' too) and every other pin of the
+#     tree or the record are reported if they differ, not deciding;
 #   - the ELF file (fw_sha256) is reported if it differs: its debug
 #     information can change without a changed byte in flash.
 # Environment:
@@ -43,6 +45,8 @@ export LC_ALL=C
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=${VL_REPO:-$(cd "$HERE/../../.." && pwd)}
 [ $# -ge 1 ] || { sed -n '2,37p' "$0"; exit 2; }
+# a library branch's checkout is joined first, a tree of no known form refused (lab/tools/ground.sh)
+if [ -f "$REPO/lab/tools/ground.sh" ]; then . "$REPO/lab/tools/ground.sh"; ground_enter kinds/pools-isr/bench/isrverify.sh "$@"; fi
 command -v jq >/dev/null && command -v podman >/dev/null && command -v git >/dev/null || { echo "needs jq, git and podman" >&2; exit 2; }
 TMPROOT=${TMPDIR:-/tmp}
 worst=0
@@ -83,6 +87,10 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     elif { [ -f "$REPO/EXPORTED_FROM" ] && [ "$(cut -c1-12 "$REPO/EXPORTED_FROM")" = "${commit:0:12}" ]; } \
          || { [ -f "$REPO/SAME_SOURCES_POOLS_ISR" ] && grep -qx "${commit:0:12}" "$REPO/SAME_SOURCES_POOLS_ISR"; }; then
         cp -a "$REPO/." "$tree/"
+    elif [ ! -f "$REPO/EXPORTED_FROM" ] && declare -F ground_here >/dev/null && ground_here; then
+        # repeat by the ledger: each record's ground printed (its ledger line, or the tools' proof), or it stops
+        [ -n "$recs" ] || { rm -rf "${tree:?}"; continue; }
+        ground_copy "$tree"; src="this tree, records made at $commit"
     else
         fail "commit $commit is not in $REPO"; rm -rf "${tree:?}"; continue
     fi
@@ -92,6 +100,9 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     grep -qx "IMG=$img" "$kind/onebuild.sh" || { fail "onebuild.sh of $src builds in another image than $img"; rm -rf "${tree:?}"; continue; }
     rm -rf "${kind:?}/build"   # a tree without history may carry a build: never compare with that, only with this one
     libs=$tree/libs
+    # a release-style tree has a libs/ of its own (the libraries' files, release.sh): the libraries' copies go beside it
+    # (a copy into it would nest, and the fetch would go to the network; the reviewer, 2026-12-14)
+    [ ! -e "$libs" ] || libs=$tree/vl-check-libs
     if [ -n "${VL_LIBS_FROM:-}" ] && [ -d "$VL_LIBS_FROM" ]; then cp -a "$VL_LIBS_FROM" "$libs"; fi
     # tools-v1.1: a copied library that this tree does not pin is taken out, so the build reads pinned libraries only
     # (a record's own pin missing from the tree stops its check: the build cannot find its library)
@@ -111,7 +122,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     fi
     while read -r rec; do
         [ -n "$rec" ] || continue
-        python3 -I - "$rec" "$kind/build/$out/$board" "$src, $img" <<'EOF'
+        python3 -I - "$rec" "$kind/build/$out/$board" "$src, $img" "$tree" "$HERE/../../../lab/tools" "${VL_UNITS:-}" <<'EOF'
 import glob, json, os, sys
 rec, built, src = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + os.path.basename(sys.argv[1])[:-5]
@@ -141,13 +152,18 @@ else:
         bad.append("the boot stub differs")
 if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
-# the pins (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh): every pin this tree built with must be one
-# of the record's, same commit; the record's other pins (other libraries of its bundle) are reported, not deciding
 have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
-if have - want:
-    bad.append(f"pins of this tree that are not the record's: {', '.join(sorted(have - want)[:4])}")
-elif want - have:
-    note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
+# the configuration's own pins decide (the reviewer's ruling of 2026-12-14, as protoverify.sh): those of the lock lines
+# whose repository is its unit's (lab/tools/ownpins.py, the units' unit.tsv in this tree's libs/ or VL_UNITS); every
+# other pin of the tree or of the record (other libraries, the tools' dependencies) is reported, not deciding. A row
+# of the tools' own (no unit declares it) has no pin of its own.
+sys.path.insert(0, sys.argv[5])
+import ownpins
+own = ownpins.own([sys.argv[4]] + [x for x in sys.argv[6].split(":") if x], "pools", rec["adapter"],
+                  [os.path.join(sys.argv[4], "kinds/pools/libs.lock")])
+b_, n_ = ownpins.decide(have, want, own)
+bad += b_
+note += "".join("; " + x for x in n_)
 if bad:
     print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
