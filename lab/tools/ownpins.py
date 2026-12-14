@@ -38,3 +38,23 @@ def own(roots, kind, config, locks):
             if len(w) >= 3 and not w[0].startswith("#") and _url(w[1]) in repos:
                 names.add(w[0])
     return names
+
+
+def decide(have, want, own):
+    """The rule (the reviewer's ruling of 2026-12-14): have = the pins this tree built with, want = the record's pins
+    ("name commit" each), own = own()'s set or None. Returns (bad, notes): bad when the configuration's own library is
+    not pinned in this tree or one of its own pins is not the record's; every other difference is a note."""
+    have, want = set(have) - {""}, set(want) - {""}
+    mine = {p for p in have if own and p.split()[0] in own}
+    bad, notes = [], []
+    if own and not mine:
+        bad.append(f"its own library ({', '.join(sorted(own))}) is not pinned in this tree")
+    elif mine - want:
+        bad.append(f"its own pins in this tree are not the record's: {', '.join(sorted(mine - want))}")
+    if (have - want) - mine:
+        notes.append(f"{len((have - want) - mine)} pins of this tree not the record's (other libraries or the tools'), reported")
+    if want - have:
+        notes.append(f"{len(want - have)} of the record's pins not in this tree (other libraries), reported")
+    if own is None:
+        notes.append("a row of the tools' own: no pin of its own")
+    return bad, notes

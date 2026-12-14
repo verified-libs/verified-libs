@@ -132,17 +132,9 @@ else:
     import ownpins
     own = ownpins.own([sys.argv[4]] + [x for x in sys.argv[6].split(":") if x], "timers", rec["adapter"],
                       [os.path.join(sys.argv[4], "kinds/timers/libs.lock")])
-    mine = {p for p in have if own and p.split()[0] in own}
-    if own and not mine:
-        bad.append(f"its own library ({', '.join(sorted(own))}) is not pinned in this tree")
-    elif mine - want:
-        bad.append(f"its own pins in this tree are not the record's: {', '.join(sorted(mine - want))}")
-    if (have - want) - mine:
-        note += f"; {len((have - want) - mine)} pins of this tree not the record's (other libraries or the tools'), reported"
-    if want - have:
-        note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
-    if own is None:
-        note += "; a row of the tools' own: no pin of its own"
+    b_, n_ = ownpins.decide(have, want, own)
+    bad += b_
+    note += "".join("; " + x for x in n_)
 if s["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes",

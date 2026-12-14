@@ -63,6 +63,67 @@ def control(name):
     return name == "broken (negative control)" or name.startswith("control:")
 
 
+def write(out, mode_of, pos_of, names, slots, test, src, dst):
+    """OUT_DIR's files (main's description)"""
+    for n, k in out.items():
+        with open(os.path.join(dst, n), "w") as fh:
+            json.dump(k, fh, indent=1, ensure_ascii=False)
+            fh.write("\n")
+        cov = os.path.join(src, n[:-5] + ".cov.json")
+        if os.path.isfile(cov):
+            # a coverage file's "slot" is the position in its mode's firmware table (use_modes.mp_tables): the entries
+            # of the configuration's and the control's positions
+            c = json.load(open(cov))
+            kp = pos_of[n]
+            c["libs"] = [x for x in c.get("libs") or [] if x.get("slot") in kp]
+            with open(os.path.join(dst, n[:-5] + ".cov.json"), "w") as fh:
+                json.dump(c, fh, indent=1, ensure_ascii=False)
+                fh.write("\n")
+    for f in ("options.json", "tools.txt"):
+        if os.path.isfile(os.path.join(src, f)):
+            shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
+    # runs.tsv: the record column as the file's name (as place_records.sh always wrote it); a run whose record is not
+    # kept (another configuration's run of the campaign) is left out, a run without a record ("-") stays
+    rows = open(os.path.join(src, "runs.tsv")).read().split("\n")
+    head = rows[0].split("\t")
+    k_ = head.index("record") if "record" in head else None
+    keep = [rows[0]]
+    for row in rows[1:]:
+        if not row:
+            continue
+        f = row.split("\t")
+        if k_ is not None and k_ < len(f) and f[k_] != "-":
+            f[k_] = os.path.basename(f[k_])
+            if f[k_] not in out:
+                continue
+        keep.append("\t".join(f))
+    with open(os.path.join(dst, "runs.tsv"), "w") as fh:
+        fh.write("\n".join(keep) + "\n")
+    if os.path.isfile(os.path.join(src, "libs.txt")):
+        with open(os.path.join(dst, "libs.txt"), "w") as fh:
+            fh.write(",".join(str(s) for s in sorted(slots - {ISR_CONTROL_SLOT if test == "isr" else MP_CONTROL_SLOT})) + "\n")
+    fw = os.path.join(HERE, "..", "nrf5340-rb-stress" if test == "isr" else "rb-mp-stress")
+    with open(os.path.join(dst, "report.md"), "w") as fh:
+        subprocess.run(["python3", "summarize.py", os.path.abspath(dst)], cwd=fw, stdout=fh,
+                       stderr=subprocess.STDOUT, check=True)
+    if os.path.isfile(os.path.join(src, "coverage.txt")):
+        # the two-interrupt test's coverage text, cut to the kept records' sections and in them to the configuration's
+        # and the control's tables ("### <name>" or "### slot <position>"); it cannot be made again here (cov_report.py
+        # needs the images, which are not placed)
+        keep, rec_on, sub_on, m, kp = [], False, True, None, set()
+        for ln in open(os.path.join(src, "coverage.txt")).read().splitlines(keepends=True):
+            if ln.startswith("## "):
+                rec_on, sub_on = ln[3:].strip() in out, True
+                m, kp = mode_of.get(ln[3:].strip()), pos_of.get(ln[3:].strip(), set())
+            elif ln.startswith("### ") and rec_on:
+                h = ln[4:].strip()
+                sub_on = h in names.get(m, set()) or (h.startswith("slot ") and h[5:].isdigit() and int(h[5:]) in kp)
+            if rec_on and sub_on:
+                keep.append(ln)
+        with open(os.path.join(dst, "coverage.txt"), "w") as fh:
+            fh.write("".join(keep))
+
+
 def main(a):
     if len(a) != 6 or a[1] not in ("isr", "mp"):
         print(__doc__, file=sys.stderr)
@@ -123,65 +184,22 @@ def main(a):
             pos_of[os.path.basename(f)] = positions(slots, m, r.get("per_lib") or {})
     if not out:
         die(f"{cid}: no record of {src} holds its result")
+    # written under a new directory beside dst, with dst's own name (report.md's title is the directory's name), and
+    # moved to dst when complete: a failure leaves nothing at dst
+    fin = os.path.abspath(dst)
+    part = os.path.join(os.path.dirname(fin), ".member_record." + os.path.basename(fin))
+    if os.path.exists(part):
+        die(f"{part} exists")
+    dst = os.path.join(part, os.path.basename(fin))
     os.makedirs(dst)
-    for n, k in out.items():
-        with open(os.path.join(dst, n), "w") as fh:
-            json.dump(k, fh, indent=1, ensure_ascii=False)
-            fh.write("\n")
-        cov = os.path.join(src, n[:-5] + ".cov.json")
-        if os.path.isfile(cov):
-            # a coverage file's "slot" is the position in its mode's firmware table (use_modes.mp_tables): the entries
-            # of the configuration's and the control's positions
-            c = json.load(open(cov))
-            kp = pos_of[n]
-            c["libs"] = [x for x in c.get("libs") or [] if x.get("slot") in kp]
-            with open(os.path.join(dst, n[:-5] + ".cov.json"), "w") as fh:
-                json.dump(c, fh, indent=1, ensure_ascii=False)
-                fh.write("\n")
-    for f in ("options.json", "tools.txt"):
-        if os.path.isfile(os.path.join(src, f)):
-            shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
-    # runs.tsv: the record column as the file's name (as place_records.sh always wrote it); a run whose record is not
-    # kept (another configuration's run of the campaign) is left out, a run without a record ("-") stays
-    rows = open(os.path.join(src, "runs.tsv")).read().split("\n")
-    head = rows[0].split("\t")
-    k_ = head.index("record") if "record" in head else None
-    keep = [rows[0]]
-    for row in rows[1:]:
-        if not row:
-            continue
-        f = row.split("\t")
-        if k_ is not None and k_ < len(f) and f[k_] != "-":
-            f[k_] = os.path.basename(f[k_])
-            if f[k_] not in out:
-                continue
-        keep.append("\t".join(f))
-    with open(os.path.join(dst, "runs.tsv"), "w") as fh:
-        fh.write("\n".join(keep) + "\n")
-    if os.path.isfile(os.path.join(src, "libs.txt")):
-        with open(os.path.join(dst, "libs.txt"), "w") as fh:
-            fh.write(",".join(str(s) for s in sorted(slots - {ISR_CONTROL_SLOT if test == "isr" else MP_CONTROL_SLOT})) + "\n")
-    fw = os.path.join(HERE, "..", "nrf5340-rb-stress" if test == "isr" else "rb-mp-stress")
-    with open(os.path.join(dst, "report.md"), "w") as fh:
-        subprocess.run(["python3", "summarize.py", os.path.abspath(dst)], cwd=fw, stdout=fh,
-                       stderr=subprocess.STDOUT, check=True)
-    if os.path.isfile(os.path.join(src, "coverage.txt")):
-        # the two-interrupt test's coverage text, cut to the kept records' sections and in them to the configuration's
-        # and the control's tables ("### <name>" or "### slot <position>"); it cannot be made again here (cov_report.py
-        # needs the images, which are not placed)
-        keep, rec_on, sub_on, m, kp = [], False, True, None, set()
-        for ln in open(os.path.join(src, "coverage.txt")).read().splitlines(keepends=True):
-            if ln.startswith("## "):
-                rec_on, sub_on = ln[3:].strip() in out, True
-                m, kp = mode_of.get(ln[3:].strip()), pos_of.get(ln[3:].strip(), set())
-            elif ln.startswith("### ") and rec_on:
-                h = ln[4:].strip()
-                sub_on = h in names.get(m, set()) or (h.startswith("slot ") and h[5:].isdigit() and int(h[5:]) in kp)
-            if rec_on and sub_on:
-                keep.append(ln)
-        with open(os.path.join(dst, "coverage.txt"), "w") as fh:
-            fh.write("".join(keep))
-    print(f"member_record: {cid}: {len(out)} of {len(recs)} records of {os.path.basename(os.path.normpath(src))} -> {dst}")
+    try:
+        write(out, mode_of, pos_of, names, slots, test, src, dst)
+    except BaseException:
+        shutil.rmtree(part, ignore_errors=True)
+        raise
+    os.rename(dst, fin)
+    os.rmdir(part)
+    print(f"member_record: {cid}: {len(out)} of {len(recs)} records of {os.path.basename(os.path.normpath(src))} -> {fin}")
 
 
 if __name__ == "__main__":
