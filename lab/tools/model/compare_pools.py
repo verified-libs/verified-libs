@@ -19,9 +19,15 @@ DIRS = ("libs/*/pools/*/configs/*", "kinds/pools/ours/configs/*")   # the pools 
 for f in [g for d in DIRS for g in glob.glob(os.path.join(out, d, "use.json"))]:
     u = json.load(open(f))
     uses[u["config"]] = u
-for f in [g for d in DIRS for g in glob.glob(os.path.join(out, d, "results", "*.json"))]:
+every = {}
+for f in sorted(g for d in DIRS for g in glob.glob(os.path.join(out, d, "results", "*.json"))):
     r = json.load(open(f))
-    res[(r["config"], r["test"], r["board"])] = (os.path.relpath(f, out), r)
+    k = (r["config"], r["test"], r["board"])
+    every.setdefault(k, []).append(os.path.relpath(f, out))
+    # a configuration with a newer record placed beside the published one (option B's riders, tools-v1.18) has two
+    # dated result files of a key: the page shows the newest, so the compare takes it (by date, then the file's name)
+    if k not in res or (r.get("date") or "", os.path.basename(f)) > (res[k][1].get("date") or "", os.path.basename(res[k][0])):
+        res[k] = (os.path.relpath(f, out), r)
 used, bad, missing, notappl = set(), [], [], []
 
 
@@ -81,13 +87,21 @@ for b in D["boards"]:
 for row in D["rows"]:
     ad, b = row["adapter"], row["board"]
     p = f"rows[{b},{ad}]"
-    cy, sz = get(ad, "cycles", b), get(ad, "size", b)
-    if cy is None or sz is None:
+    nt = set(row.get("not_tested") or [])   # a row the page shows with tests not done (e.g. a variant with its ISR result only)
+    cy = None if "cycles" in nt else get(ad, "cycles", b)
+    sz = None if "size" in nt else get(ad, "size", b)
+    if ("cycles" not in nt and cy is None) or ("size" not in nt and sz is None):
         missing.append(p); continue
-    eq(p + ".cycles", row["cycles"], cy["values"])
-    eq(p + ".flash_bytes", row["flash_bytes"], sz["values"]["flash_bytes"])
-    eq(p + ".ram_bytes", row["ram_bytes"], sz["values"]["ram_bytes"])
-    eq(p + ".record", row["record"], cy["source"][0])
+    if cy is not None:
+        eq(p + ".cycles", row["cycles"], cy["values"])
+        eq(p + ".record", row["record"], cy["source"][0])
+    else:
+        eq(p + ".cycles", row["cycles"], None)
+        ir = get(ad, "isr", b)
+        eq(p + ".record", row["record"], ir["source"][0] if ir else None)
+    if sz is not None:
+        eq(p + ".flash_bytes", row["flash_bytes"], sz["values"]["flash_bytes"])
+        eq(p + ".ram_bytes", row["ram_bytes"], sz["values"]["ram_bytes"])
     if row.get("isr") is not None and row["isr"]["class"] == "outside" and not uses[ad].get("interrupts") \
             and get(ad, "isr", b) is None:   # tools-v1.11: tested only in the documented use; the page says "not applicable"
         notappl.append((p + ".isr", row["isr"]["result"]))

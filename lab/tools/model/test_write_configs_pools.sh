@@ -44,14 +44,23 @@ fi
 # (3) four planted faults, each must be reported
 cp -r "$T/a" "$T/n"
 python3 -I - "$T/n" <<'EOF'
-import glob, json, os, sys
-fs = sorted(glob.glob(sys.argv[1] + "/libs/*/pools/*/configs/*/results/cycles-*.json"))
-d = json.load(open(fs[0])); d["values"]["on"]["init"] = [-1, -1]; json.dump(d, open(fs[0], "w"))
-fs = sorted(glob.glob(sys.argv[1] + "/libs/*/pools/*/configs/*/results/size-*.json"))
-d = json.load(open(fs[0])); d["source"] = ["records/pools/x.json"]; d["values"]["flash_bytes"] = -1; json.dump(d, open(fs[0], "w"))
-fs = sorted(glob.glob(sys.argv[1] + "/libs/*/pools/*/configs/*/results/isr-*.json"))
-os.remove(fs[0])
-d = dict(json.load(open(fs[1])), test="speed"); json.dump(d, open(os.path.join(os.path.dirname(fs[1]), "speed-extra.json"), "w"))
+import glob, json, os, re, sys
+def keys(test):
+    """the result files of each key (configuration, test, board), oldest first: a key with a newer dated record (option
+    B's riders) has several, and the compare reads the newest (as the page shows it)"""
+    k = {}
+    for f in sorted(glob.glob(sys.argv[1] + f"/libs/*/pools/*/configs/*/results/{test}-*.json")):
+        k.setdefault(re.sub(r"-[0-9]{4}-[0-9]{2}-[0-9]{2}(-[^/]*)?[.]json$", "", f), []).append(f)
+    return [v for _, v in sorted(k.items())]
+f = keys("cycles")[0][-1]
+d = json.load(open(f)); d["values"]["on"]["init"] = [-1, -1]; json.dump(d, open(f, "w"))
+f = keys("size")[0][-1]
+d = json.load(open(f)); d["source"] = ["records/pools/x.json"]; d["values"]["flash_bytes"] = -1; json.dump(d, open(f, "w"))
+ks = keys("isr")
+for f in ks[0]:
+    os.remove(f)   # every dated file of the key: the key is missing
+f = ks[1][-1]
+d = dict(json.load(open(f)), test="speed"); json.dump(d, open(os.path.join(os.path.dirname(f), "speed-extra.json"), "w"))
 EOF
 python3 -I "$H/compare_pools.py" "$tree" "$T/n" "$pj" > "$T/n.txt"; rc=$?
 d=$(grep -c '^DIFFERS' "$T/n.txt"); m=$(grep -c '^MISSING' "$T/n.txt"); u=$(grep -c '^UNUSED' "$T/n.txt")

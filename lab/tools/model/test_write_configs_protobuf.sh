@@ -1,9 +1,9 @@
 #!/bin/bash
 # test_write_configs_protobuf.sh TREE PROTOBUF_JSON [HELD_TREE]: write_configs.py --kind protobuf on a release tree with
-# the protobuf units' use-read.tsv: (1) twice the same bytes; (2) compare_protobuf.py finds every value of
-# PROTOBUF_JSON (the published site/data/protobuf.json of the same release) in the output, no result file unused;
-# (3) the compare is not blind: a changed cycle range, a changed host count, a missing and an extra result file, each in
-# another configuration, are each reported; (4) with HELD_TREE (TREE with the held units' branches joined): the shown
+# the protobuf units' use-read.tsv: (1) twice the same bytes; (2) the written use and result files are the tree's, byte
+# for byte (same_as_tree.py; PROTOBUF_JSON is no longer read, kept for the callers); (3) that check is not blind: a
+# changed cycle range, a changed host count, a missing and an extra result file, each in another configuration, are
+# each reported; (4) with HELD_TREE (TREE with the held units' branches joined): the shown
 # configurations' output is byte for byte the same, and every board result of a held unit comes from a held/ path.
 # Usage from a tools checkout; exit 0: as expected.
 set -uo pipefail
@@ -17,10 +17,12 @@ if diff -r "$T/a" "$T/b" > /dev/null && cmp -s "$T/a.txt" "$T/b.txt"; then
 else
     echo "FAIL two runs differ"; fails=$((fails + 1))
 fi
-if python3 -I "$H/compare_protobuf.py" "$tree" "$T/a" "$pj" > "$T/c.txt"; then
+# (2) the writer's files are the tree's, byte for byte (same_as_tree.py; until 2026-12-14 a compare with the published
+# page data through the pages' own code, which stopped running when that code changed)
+if python3 -I "$H/same_as_tree.py" "$T/a" "$tree" protobuf > "$T/c.txt"; then
     echo "ok   $(tail -1 "$T/c.txt")"
 else
-    echo "FAIL the compare: $(tail -1 "$T/c.txt")"; fails=$((fails + 1))
+    echo "FAIL the writer's files are not the tree's: $(tail -1 "$T/c.txt")"; head -n 5 "$T/c.txt" | sed 's/^/     /'; fails=$((fails + 1))
 fi
 cp -r "$T/a" "$T/n"
 python3 -I - "$T/n" <<'EOF'
@@ -33,12 +35,14 @@ os.remove(sorted(glob.glob(d0[2] + "/results/wire-*.json"))[0])
 f = sorted(glob.glob(d0[3] + "/results/size-*.json"))[0]
 d = dict(json.load(open(f)), test="speed"); json.dump(d, open(os.path.join(os.path.dirname(f), "speed-extra.json"), "w"))
 EOF
-python3 -I "$H/compare_protobuf.py" "$tree" "$T/n" "$pj" > "$T/n.txt"; rc=$?
-d=$(grep -c '^DIFFERS' "$T/n.txt"); m=$(grep -c '^MISSING' "$T/n.txt"); u=$(grep -c '^UNUSED' "$T/n.txt")
+# (3) the check is not blind: the planted faults against the writer's own files (a changed number, a missing and an
+# extra result file)
+python3 -I "$H/same_as_tree.py" "$T/n" "$T/a" protobuf > "$T/n.txt"; rc=$?
+d=$(grep -c '^DIFFERS' "$T/n.txt"); m=$(grep -c '^GONE' "$T/n.txt"); u=$(grep -c '^NEW' "$T/n.txt")
 if [ $rc = 1 ] && [ "$d" -ge 2 ] && [ "$m" -ge 1 ] && [ "$u" = 1 ]; then
-    echo "ok   planted faults reported: $d differ, $m missing, $u unused"
+    echo "ok   planted faults reported: $d differ, $m gone, $u new"
 else
-    echo "FAIL planted faults not all reported (exit $rc; $d differ, $m missing, $u unused)"; fails=$((fails + 1))
+    echo "FAIL planted faults not all reported (exit $rc; $d differ, $m gone, $u new)"; fails=$((fails + 1))
 fi
 # (3c) tools-v1.18: a newer board run placed under its configuration (configs/<id>/records/protobuf-<date>/<board>.json
 # with its tree's tools.txt) gives results of its own date and tools; the reference row takes it in place of the older one

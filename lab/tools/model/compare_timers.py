@@ -15,7 +15,10 @@ import timers_data as td    # noqa: E402
 
 FW = {"nrf5340": "nrf5340dk", "rp2350": "pico2", "samd20": "sam-d20-xpro", "stm32g0b1": "nucleo-g0b1re",
       "stm32g474": "nucleo-g474re", "stm32h723": "nucleo-h723zg"}
-BID = {name: FW[d] for d, name in t.SIZE_BOARD.items()}
+# the boards by the name the records and the page give them (timers_tables.SIZE_BOARD until the pages moved to the
+# configurations model, site adcc78d9; since then this compare did not run)
+BID = {"nRF5340 DK": "nrf5340dk", "NUCLEO-G0B1RE": "nucleo-g0b1re", "NUCLEO-G474RE": "nucleo-g474re",
+       "NUCLEO-H723ZG": "nucleo-h723zg", "Raspberry Pi Pico 2 H": "pico2", "SAM D20 Xplained Pro": "sam-d20-xpro"}
 D = json.load(open(tj))
 DIRS = ("libs/*/timers/*/configs/*", "kinds/timers/ours/configs/*")
 uses, res = {}, {}
