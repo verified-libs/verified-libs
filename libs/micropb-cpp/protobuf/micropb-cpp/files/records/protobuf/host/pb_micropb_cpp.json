@@ -2,19 +2,19 @@
  "schema": "protobuf-host/1",
  "kind": "protobuf",
  "adapter": "pb_micropb_cpp",
- "name": "MicroPB 0.5.2 (C++23)",
+ "name": "MicroPB 0.9.2 (C++23)",
  "lang": "cxx",
  "licence": "BSD-3-Clause",
- "commit": "43ea4f0",
+ "commit": "fbe87f85304deb99cc70fb50cda49accca69ab5c",
  "toolchain_image": "verified-libs/toolchain:2026-11-29",
  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
  "libs_pinned": [
-  "micropb_cpp 865a035673c0172baa5d458cfe03b3e23826332d"
+  "micropb_cpp 335441064aa71771482e63d8ed2127798928c449"
  ],
  "gen_dirs": [
   "micropb_cpp"
  ],
- "gen_sha256": "a7911944630b2ed4d3577ad7b1635d7c3bb8affdaa9ac2c3837939c9ded61c1a",
+ "gen_sha256": "70bef060022e88249dfc66a64eaae4d6bd1f0b928f2ab902e3b57c60df8de2e1",
  "sets": {
   "valid": {
    "cases": 34,
@@ -25,8 +25,18 @@
   "accept": {
    "cases": 20,
    "not_claimed": 0,
-   "as_reference": 20,
-   "differs": []
+   "as_reference": 19,
+   "differs": [
+    {
+     "case": "a negative int32 as 5 bytes (truncated sign extension)",
+     "msg": "reading",
+     "result": "differs",
+     "what": "refused with OUT_OF_RANGE (its documented rule, DETAILS.md:80)",
+     "claim": "A1",
+     "verdict": "pass",
+     "claim_text": "Unknown field numbers are skipped, preserving forward compatibility. Known field numbers arriving with an unexpected wire type fail with `pb::error::WIRE_TYPE_MISMATCH`. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate `oneof` fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings."
+    }
+   ]
   },
   "malformed": {
    "cases": 70,
@@ -79,56 +89,56 @@
    {
     "msg": "reading",
     "seconds": 1201,
-    "execs": 211166770,
-    "corpus_files": 222,
-    "corpus_sha256": "ee0bf764cd57c618e38f9456dd60f317657b400d20544fb58c325d0dd5cfaff1",
-    "coverage": 82,
+    "execs": 277249663,
+    "corpus_files": 188,
+    "corpus_sha256": "bab4249b8ed433cbcd7210a3c8ff3be8afd6d9afa894c3495a71d060fae565fd",
+    "coverage": 81,
     "exit": 0,
     "findings": "none"
    },
    {
     "msg": "config",
     "seconds": 1201,
-    "execs": 207996580,
-    "corpus_files": 165,
-    "corpus_sha256": "891f1618935823ea7db9751a932eb4dd5c999b2f0a57ecdf7d47d4ec5aa0be03",
-    "coverage": 136,
+    "execs": 263154025,
+    "corpus_files": 161,
+    "corpus_sha256": "6f549032963a3e6a4b62e8cda9a02fe2e65ace16b98839715a39065f256e4662",
+    "coverage": 125,
     "exit": 0,
     "findings": "none"
    },
    {
     "msg": "nested",
     "seconds": 1201,
-    "execs": 283063013,
-    "corpus_files": 131,
-    "corpus_sha256": "d946f6bbedbbaf6fb8bf41a6c416e9ea5fe0307b8f695cb77653b682ba9ddb1c",
-    "coverage": 112,
+    "execs": 314955515,
+    "corpus_files": 126,
+    "corpus_sha256": "8ddba6943a22c86cdd98e19457af769d62b07166446cc9309b75e0e1d42270f4",
+    "coverage": 94,
     "exit": 0,
     "findings": "none"
    },
    {
     "msg": "choice",
     "seconds": 1201,
-    "execs": 174349825,
-    "corpus_files": 163,
-    "corpus_sha256": "4d289fcc6eaa90a30f650598623fc1f8ef906dabd7876aebda1532e0d5e3d243",
-    "coverage": 113,
+    "execs": 294782547,
+    "corpus_files": 127,
+    "corpus_sha256": "f721a724542cf87cc79e041ca78d60b5a9a4f6378eeaffd920d1cc7cfe943357",
+    "coverage": 99,
     "exit": 0,
     "findings": "none"
    },
    {
     "msg": "table",
     "seconds": 1201,
-    "execs": 250754713,
-    "corpus_files": 134,
-    "corpus_sha256": "c8d8c919cd96da71d623623677c4c4084363b870d806bcbc4a351a9b57ea6608",
-    "coverage": 117,
+    "execs": 300726782,
+    "corpus_files": 103,
+    "corpus_sha256": "c0a9883342b0e585ad156344187b13c8a7656d7c57b0fb258d5053c0a1569fba",
+    "coverage": 116,
     "exit": 0,
     "findings": "none"
    }
   ],
   "total_s": 6005,
-  "executions": 1127330901,
-  "commit": "15131ae"
+  "executions": 1450868532,
+  "commit": "c058cb4fb34c7fc46438dfd5bd2541e77fc5cb7b"
  }
 }

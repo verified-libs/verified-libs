@@ -1,4 +1,4 @@
-// MicroPB (C++) (v0.5.2, libs.lock) for the proto3 part of the message set (M1-M5; it has no proto2): fixed
+// MicroPB (C++) (v0.9.2, libs.lock) for the proto3 part of the message set (M1-M5; it has no proto2): fixed
 // capacities from options/micropb_cpp/*.options (pb::string<32>, pb::bytes<32>, pb::repeated, pb::map), no views
 // into the input and no scratch memory. The generated headers (vl.pb.hpp, vl_table.pb.hpp) are made in the toolchain
 // image by protoc-gen-micropb (gen/protoc-gen-micropb) and never committed. Errors: pb::encode and pb::decode return
