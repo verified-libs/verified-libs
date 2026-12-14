@@ -1,0 +1,76 @@
+{
+ "board": null,
+ "config": "ctl3",
+ "cores": 1,
+ "date": null,
+ "mode": null,
+ "records_in_release": true,
+ "schema": "vl-result/1",
+ "source": [
+  "records/protobuf/host/pb_ctl3.json"
+ ],
+ "source_branch": [
+  "tools"
+ ],
+ "test": "host",
+ "tools": null,
+ "values": {
+  "caught": true,
+  "caught_by": [
+   "the malformed set (1 case)"
+  ],
+  "commit": "43ea4f0",
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "name": "control 3: a varint of 11 bytes accepted (caught by the malformed set)",
+  "readcheck": null,
+  "sanitizers": {
+   "asan_ubsan": "clean"
+  },
+  "sets": {
+   "accept": {
+    "as_reference": 20,
+    "cases": 20,
+    "differs": [],
+    "not_claimed": 0
+   },
+   "capacity": {
+    "accepted": 0,
+    "as_reference": 6,
+    "cases": 6,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 6
+   },
+   "malformed": {
+    "accepted": 1,
+    "as_reference": 69,
+    "cases": 70,
+    "differs": [
+     {
+      "case": "an 11-byte varint",
+      "claim": "-",
+      "claim_text": null,
+      "msg": "reading",
+      "result": "accepted",
+      "verdict": "caught",
+      "what": "accepted"
+     }
+    ],
+    "not_claimed": 0,
+    "refused": 69
+   },
+   "valid": {
+    "as_reference": 34,
+    "cases": 34,
+    "differs": [],
+    "not_claimed": 0
+   }
+  },
+  "stopped": [],
+  "wire_identical": {
+   "judged": false,
+   "of": 34,
+   "same_bytes": 31
+  }
+ }
+}

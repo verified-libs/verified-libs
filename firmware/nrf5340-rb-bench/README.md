@@ -193,7 +193,7 @@ pinned versions; workarounds are in the adapters and `libs.mk`.
 the 37 of the default set (`SET=spsc`); both do not fit in the SAM D20's 32 KB
 of RAM at once. It times, with the same scenarios, the modes that
 [`../rb-mp-stress`](../rb-mp-stress) tests with two interrupts:
-- pxq `Topology::MPSC`, `SPMC` and `MPMC` ([`adapters_mp/adapter_pxq_mp.cpp`](adapters_mp/adapter_pxq_mp.cpp));
+- pxq `Topology::MPSC`, `SPMC` and `MPMC` (its adapter in `adapters_mp/` comes with its library's branch);
 - DNedic lockfree `mpmc::Queue` (the adapter of rb-mp-stress; needs
   compare-and-swap, so on Cortex-M0+ the entry is empty and the record says
   "not available on this core");

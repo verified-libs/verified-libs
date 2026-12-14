@@ -1,0 +1,7 @@
+# tools-v1.10.6: the host-side files changed since tools-v1.10.5, each with what changed, why it moves no number, and who
+# saw it (lab/tools/model/hostside.py). path	what changed	why it moves no number	seen by
+firmware/rb-mp-stress/run.sh	EMBCH (0 or 1, default 0): one more result slot in every mode, NIDX 19, make EMBCH=1, per_lib.embch	without it the build, the word count and the record are as before; 0 by default, which rebuilds the stored records	review
+firmware/rb-mp-stress/campaign.sh	exports EMBCH as use_modes.py derives it	0 for every configuration but embassy-sync Channel's slot, so every other campaign is as before	review
+firmware/rb-mp-stress/decode.py	the EMBCH table, embassy-sync Channel at index 18, appended only for a record with per_lib.embch	no stored record has it; its tables and names are as before	review
+firmware/common/use_modes.py	slot 18 in the two-interrupt tables and "EMBCH" in its output	the other slots and settings are as before (test_use_modes; step (iii)'s configurations give the same settings)	review
+lab/tools/verify-build.sh	a record with per_lib.embch is rebuilt with EMBCH=1	no stored record has it, so their rebuilds are unchanged (720 MP and 24 Rust bench records MATCH; the stress proof)	review

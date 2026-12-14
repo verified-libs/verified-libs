@@ -1,0 +1,79 @@
+--- main.c
++++ main_xcore.c
+@@ -1,3 +1,8 @@
++/* The two-core copy of main.c (2026-12-03, the reviewer's ruling): main.c as of 3fd09d8 (its bytes on main since;
++ * blob 6e4a64376a48), with the additions for library 41, pxq's two-core form on the RP2350 (LIB_XCORE), that were
++ * in main.c itself at e093749 (without its #line directives, which kept main.c's other images unchanged). Only
++ * library 41's image is built from it (Makefile_xcore, ONLY=41); every other image, also in the two-core bundle,
++ * from main.c. Its difference from main.c is kept in xcore-diffs/ and checked by test_xcore.sh. */
+ /*
+  * nrf5340-rb-stress: ISR <-> main loop stress test of SPSC ring buffers on
+  * one Cortex-M33 core (the nRF5340 application core), i.e. exactly the use
+@@ -134,12 +139,18 @@
+ #define IRQ_CAP_PER_BYTE 60u
+ #endif
+ #define PHASE_LEN 4096u
+-#if defined(WITH_BIP)  /* BIP=1 (tools-v1.9): the bipartite buffers as libraries 45-46 (below); 40-44 empty or OWN's */
+-#define NLIBS 47u
+-#elif defined(WITH_OWN)  /* OWN=1: the rows of 2026-12-09 as libraries 42-44 (below); 40 and 41 are then slots */
+-#define NLIBS 45u
+-#elif defined(WITH_NORDIC)   /* NORDIC=1, nRF5340 only: Nordic's nrf_ringbuf as library 40 */
++#ifdef WITH_NORDIC   /* NORDIC=1, nRF5340 only: Nordic's nrf_ringbuf as library 40 */
+ #define NLIBS 41u
++#elif defined(ONLY_LIB) && defined(BOARD_HAS_CORE1)
++#if ONLY_LIB == 41u
++/* pxq's two-core form (Topology::CrossCore, adapter_pxq_xcore.cpp) as library 41, the RP2350 only (2026-12-02),
++ * in its own image only (built from this file; the other images from main.c, so none of them changes: the same-image
++ * rule); run_xcore.sh XCORE=1 reads this image's longer block. Library 40 (Nordic's) is not in it. */
++#define LIB_XCORE 1
++#define NLIBS 42u
++#else
++#define NLIBS 40u
++#endif
+ #else
+ #define NLIBS 40u
+ #endif
+@@ -203,40 +214,15 @@
+     X(adapter_heapless) X(adapter_bbqueue) X(adapter_embassy_pipe) \
+     X(adapter_broken) \
+     X(adapter_mut_count_nolock) X(adapter_mut_count_poplock) X(adapter_mut_full_nowrap) \
+-    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X) LIB_TABLE_OWN(X) LIB_TABLE_BIP(X)
++    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X)
+ #ifdef WITH_NORDIC
+ extern const rb_adapter adapter_nrf_ringbuf;
+ #define LIB_TABLE_NORDIC(X) X(adapter_nrf_ringbuf)
+-#elif defined(WITH_OWN) || defined(WITH_BIP)
+-#define LIB_TABLE_NORDIC(X) X(adapter_slot_empty)
++#elif defined(LIB_XCORE)   /* the RP2350's image of library 41 (above): library 40 absent (null), 41 pxq CrossCore */
++#define LIB_TABLE_NORDIC(X) X(adapter_no_library_40) X(adapter_pxq_xcore)
+ #else
+ #define LIB_TABLE_NORDIC(X)
+ #endif
+-/* OWN=1 (Makefile, run.sh; the owner's yes of 2026-12-09): the bench's own rows that had no stress result of their
+- * own, with the bench's adapters (../nrf5340-rb-bench/adapters_own), as libraries 42-44 (decode.py LIBS). 40 is
+- * Nordic's (NORDIC=1) or an empty slot, 41 the two-core copy's (main_xcore.c), an empty slot here. Only per-library
+- * images are built with it; without OWN=1 nothing here is compiled, and every other image stays as it was. */
+-#ifdef WITH_OWN
+-extern const rb_adapter adapter_lwrb_lock, adapter_freertos_sb_crit, adapter_etl_lockable;
+-extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
+-#define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_lwrb_lock) X(adapter_freertos_sb_crit) X(adapter_etl_lockable)
+-#elif defined(WITH_BIP)
+-extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
+-#define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty)
+-#else
+-#define LIB_TABLE_OWN(X)
+-#endif
+-/* BIP=1 (Makefile; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9, the
+- * reviewer's yes of 2026-12-10): the bipartite buffers declared on 2026-12-10, with the bench's adapters
+- * (../nrf5340-rb-bench/adapters_own; their zero-copy calls serve DMA_MODE), as libraries 45 DNedic lockfree
+- * spsc::BipartiteBuf and 46 ETL bip_buffer_spsc_atomic (decode.py LIBS). 40-44 are then OWN's or empty slots. Only
+- * per-library images are built with it; without BIP=1 nothing here is compiled, and every other image stays as it was. */
+-#ifdef WITH_BIP
+-extern const rb_adapter adapter_lockfree_bip, adapter_etl_bip;
+-#define LIB_TABLE_BIP(X) X(adapter_lockfree_bip) X(adapter_etl_bip)
+-#else
+-#define LIB_TABLE_BIP(X)
+-#endif
+ #define LIB_ENTRY(a) &a,
+ /* One firmware per library (ONLY_LIB=n, Makefile ONLY=n): only library n's
+  * objects are linked. Every adapter is then a weak reference, so the others
