@@ -1,0 +1,4 @@
+# tools-v1.7: the host-side files changed since tools-v1.6.1, each with what changed, why it moves no number, and who
+# saw it (lab/tools/model/hostside.py). path	what changed	why it moves no number	seen by
+firmware/rb-mp-stress/run.sh	MP_CONTROL (tools or earlier, default tools) goes to make and into the record as mp_control: the two-interrupt control is the tools' own SPSC queue (adapter_control.c) from this version	it changes the images of new runs only; a stored record has no mp_control and verify-build.sh rebuilds it with MP_CONTROL=earlier, the control it was built with (the stress proof of this version rebuilds every one)	the reviewer
+firmware/nrf5340-rb-stress/run.sh	the combined bundle's two-interrupt images get MP_CONTROL (default tools), as ../rb-mp-stress/run.sh	as above: stored combined records are rebuilt with MP_CONTROL=earlier (the stress proof of this version)	the reviewer
