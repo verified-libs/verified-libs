@@ -21,7 +21,8 @@ declare -A FROM=( [pools-isr]=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} [t
   [timers]=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs} )
 declare -A LOCK=( [pools-isr]=kinds/pools/libs.lock [timers-isr]=kinds/timers/libs.lock [timers]=kinds/timers/libs.lock )
 for series in pools-isr timers-isr timers; do
-    rec=$(cd "$W/tree" && find "records/$series" -path "*/$board/*.json" ! -path '*/held/*' | head -n 1)
+    # the library's own record (not a control's: a control sits first in a bundle and moves with nothing)
+    rec=$(cd "$W/lib" && find libs -path "*/files/records/$series/*" -path "*/$board/*.json" | sed -E 's#^libs/[^/]+/(common|[^/]+/[^/]+)/files/##' | head -n 1)
     [ -n "$rec" ] || { bad "$series: no record of $br on $board"; continue; }
     d=$(dirname "$rec"); mod="$d/zz_$(basename "$rec")"
     python3 -I - "$W/tree/$rec" "$W/tree/$mod" <<'PY'

@@ -9,6 +9,7 @@ pb_nanopb	malformed	invalid UTF-8 in a proto3 string	U1	observed	accepted
 pb_nanopb	malformed	a lone surrogate in a proto3 string (UTF-8 of U+D800)	U1	observed	accepted
 pb_micropb_cpp	malformed	invalid UTF-8 in a proto3 string	U1	observed	accepted
 pb_micropb_cpp	malformed	a lone surrogate in a proto3 string (UTF-8 of U+D800)	U1	observed	accepted
+pb_micropb_cpp	accept	a negative int32 as 5 bytes (truncated sign extension)	A1	pass	refused with OUT_OF_RANGE (its documented rule, DETAILS.md:80)
 pb_pbview	accept	an embedded message twice: merged	A2	pass	the last occurrence kept, not merged (its documented rule)
 pb_pbview	accept	a map key twice: the last wins	A1	observed	the value read back is the first one (61), not the last (62)
 pb_pbview	malformed	field number 2^29 (above the largest)	M3	observed	accepted
