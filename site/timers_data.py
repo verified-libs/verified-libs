@@ -91,6 +91,18 @@ def scen_na(use, scen):
     return {"class": "na", "text": text, "tone": "na", "badge": b, "short": text, "short_badge": b}
 
 
+def board_facts(root=ROOT):
+    """{board id: run}: our reference's stored cycles results, which hold the board's facts (name, description, clock)
+    whether or not its row is shown (site/ref_rows.py drops the row on a board where no configuration's record is)"""
+    out = {}
+    for _, use, res in config_files.ours(root, "timers", config_files.as_written):
+        if use.get("role") == "baseline":
+            for r in res.values():
+                if r["test"] == "cycles":
+                    out.setdefault(r["board"], r["run"])
+    return out
+
+
 def board_of(run):
     return t.board_name({"board": run["board"], "board_decoded": run.get("board_decoded")})[0]
 
@@ -99,11 +111,14 @@ def data(root=ROOT):
     cs = load(root)
     rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
     allres = [(i, use, r, mine) for i, use, res, mine in cs for r in res.values()]
-    # the boards: their facts from the cycles results' run (name, description, clock), the sweep's from its results
+    # the boards: their facts from the cycles results' run (name, description, clock), else from our reference's
+    # stored result; the sweep's from its results
     runs = {}
     for _, _, r, _ in allres:
         if r["test"] == "cycles":
             runs.setdefault(r["board"], r["run"])
+    for b, run in board_facts(root).items():
+        runs.setdefault(b, run)
     bname = {bid: board_of(run) for bid, run in runs.items()}
     boards = {}
     for _, _, r, _ in allres:
