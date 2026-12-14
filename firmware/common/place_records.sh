@@ -10,7 +10,8 @@ set -euo pipefail
 out=$1 to=$2; shift 2
 camp=$(basename "$out")
 tree=$(cd "$(dirname "$0")/../.." && pwd)
-tools=$(awk '$1 == "tools" {print $2; exit}' "$tree/RELEASE" "$tree/TOOLS" 2>/dev/null || true)
+# each file read on its own: an awk given a missing RELEASE stops there (mawk), and a measuring tree may have only TOOLS
+tools=$(for f in "$tree/RELEASE" "$tree/TOOLS"; do [ -f "$f" ] && awk '$1 == "tools" {print $2; exit}' "$f"; done | head -n 1 || true)
 for d in "$@"; do
     rel=libs/${d#*/libs/}
     lib=$(cut -d/ -f2 <<<"$rel")

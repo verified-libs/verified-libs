@@ -34,7 +34,7 @@ again on 2026-11-26.
 | C_Allocator `fb_allocator` (C) | endurodave/C_Allocator | v2.1.0, `497b465` | MIT | `ALLOC_LOCK_NONE`, the library's default without threads |
 | lwIP `memp` (C) | lwIP | STABLE-2_2_1_RELEASE, `77dcd25` | BSD-3-Clause | `SYS_ARCH_PROTECT`: our port, interrupts off (`shims/lwip/sys_arch.c`) |
 | MemoryPool `Fixed` (C++) | bertmelis/MemoryPool | **main `5073178` (unreleased; after v0.1.0)** | MIT | none on the boards; `std::mutex` on the host (below) |
-| heapless pool, `BoxPool` (Rust) | heapless | `1918822` (the ring buffers' pin, version 0.9.1) | MIT OR Apache-2.0 | lock-free: LL/SC on the boards, a tagged CAS on the host; not on Cortex-M0+ |
+| heapless pool, `BoxPool` (Rust) | heapless | `e1b4a3f` (the ring buffers' pin, version 0.9.4) | MIT OR Apache-2.0 | lock-free: LL/SC on the boards, a tagged CAS on the host; not on Cortex-M0+ |
 | atomic-pool (Rust) | embassy-rs/atomic-pool | 2.0.1, `ab88f3c` (the head; no tag v2.0.1 exists) | MIT OR Apache-2.0 | atomic bitmap; on Cortex-M0+ portable-atomic's `unsafe-assume-single-core` |
 
 **Left out, with the reason:**
@@ -125,9 +125,11 @@ adapter adds around its library:
   `ALLOC_Alloc` then gives NULL.
 - *lwIP.* One private pool, as `memp.h` documents (`LWIP_MEMPOOL_DECLARE`
   spelled out inside the guard, with its descriptor filled in `init`).
-- *heapless.* A heapless `Box` cannot be made from a raw pointer, so the
-  adapter keeps the live boxes in a table indexed by the block's place.
-  That costs a few instructions per call, and 128 bytes of the RAM below.
+- *heapless.* Since 0.9.4 its `Box::into_raw`/`from_raw` carry a block across
+  the C interface (until 0.9.1 a heapless `Box` could not be made from a raw
+  pointer, and the adapter kept the live boxes in a table: the records made at
+  0.9.1 are of that adapter). `init` gives the pool a new singleton and every
+  block to it again.
 - *atomic-pool.* Its `Box::into_raw`/`from_raw` carry a block across the C
   interface. It has no reset, so the test gives every block back after
   each run.

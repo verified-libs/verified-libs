@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""write_configs.py TREE OUT [--contract RUN_FILE LABEL DATE TOOLS]... [--genmc LOG LABEL DATE TOOLS]: the ring-buffer configurations' directories
+"""write_configs.py TREE OUT [--kind rb] [--contract RUN_FILE LABEL DATE TOOLS]... [--genmc LOG LABEL DATE TOOLS]
+   write_configs.py TREE OUT --kind KIND: another kind's configurations, by its reader write_configs_<KIND>.py beside
+   this file, in the same form (tools-v1.11: pools).
+The ring-buffer configurations' directories
 (the reviewer's design of 2026-12-09: one configuration = one row = one directory on its library's branch), written from
 the records and summaries that exist, nothing measured again and no record changed. Re-running it gives the same bytes.
 
@@ -20,7 +23,9 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
              reads itself replaces the base's (the reviewer's ruling, 2026-12-10)
   results/<test>-<board|host>-<mode|none>-<cores>c-<date>.json   one per measured result inside the declared use:
              speed    records/bench-v2/<board>/ (the page's numbers: placement 0, first pass; range over all)
-             size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library)
+             size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library),
+                      records/rb-size/<board>/<adapter>.json (tools-v1.17: one per configuration and board), or
+                      libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json (tools-v1.17.1)
              isr      the ISR stress test's campaign summaries (records/campaign/<board>.json, 2026-12-02/,
                       2026-12-03-two-core/, 2026-12-09/<unit>/): one core = every mode but smp*, two cores = smp*
              two-irq  records/campaign/mp-*/<unit>/<board>.json (oc-*: two cores)
@@ -349,6 +354,19 @@ def not_counted(tree, campaigns):
     return out
 
 
+def placed_records(tree, kind, series):
+    """(tools-v1.18) a newer run of a configuration placed under it: libs/<lib>/<kind>/<unit>/configs/<id>/records/
+    <series>-<date>/<board>.json, as [(path, board)]"""
+    return [(f, os.path.basename(f)[:-5]) for f in
+            sorted(glob.glob(os.path.join(tree, f"libs/*/{kind}/*/configs/*/records/{series}-2*/*.json")))]
+
+
+def placed_tools(f):
+    """the tools a placed run's tree said it ran with (tools.txt beside it), or None for a record that is not placed"""
+    t = os.path.join(os.path.dirname(f), "tools.txt")
+    return open(t).read().strip() or None if os.path.isfile(t) else None
+
+
 def ledger_tools(tree):
     """record path -> the tools tag of its last ledger line (measured or last rebuilt with)"""
     out = {}
@@ -360,7 +378,7 @@ def ledger_tools(tree):
     return out
 
 
-def campaign_results(tree, known):
+def campaign_results(tree, known, LT=None):
     """the records a campaign placed under a configuration (configs/<id>/records/<campaign>/: overnight-* the ISR test,
     mp-campaign-* the two-interrupt test; tools-v1.6, ../../firmware/common/place_records.sh): per board, mode and cores
     the configuration's counts over the valid runs, by the tests' own rules (their summarize.py)"""
@@ -377,6 +395,13 @@ def campaign_results(tree, known):
         m = re.search(r"(\d{4})(\d\d)(\d\d)T", camp)
         date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
         tools = open(os.path.join(d, "tools.txt")).read().strip() if os.path.isfile(os.path.join(d, "tools.txt")) else None
+        # tools-v1.17: the tools of the records' ledger lines when they have them (as a bench result's), else the
+        # campaign's own tools.txt (what the measuring tree said it ran with)
+        led = {(LT or {}).get(os.path.relpath(f, tree)) for f in glob.glob(os.path.join(d, "*.json"))} - {None}
+        if len(led) > 1:
+            sys.exit(f"write_configs: {os.path.relpath(d, tree)}: its records' ledger lines name several tools: {sorted(led)}")
+        if led:
+            tools = led.pop()
         import csv
         acc = collections.defaultdict(lambda: collections.Counter())
         modes = collections.defaultdict(collections.Counter)
@@ -439,16 +464,21 @@ def campaign_results(tree, known):
 
 
 def results(tree, known, contract_runs, genmc_log):
-    R = campaign_results(tree, known)   # (config, test, board, mode, cores, date, dict)
     LT = ledger_tools(tree)
-    for f in sorted(glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))):
+    R = campaign_results(tree, known, LT)   # (config, test, board, mode, cores, date, dict)
+    # the bench's records: records/bench-v2/<board>/<adapter>.json, and (tools-v1.18, option B's riders) a newer run
+    # placed under its configuration, configs/<id>/records/bench-v2-<date>/<board>.json with the tools.txt of the tree
+    # it ran from; each gives its own result file (its date in the name), the newest per key is the one shown
+    for f, fw in sorted([(f, f.split(os.sep)[-2]) for f in glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))] +
+                        placed_records(tree, "rb", "bench-v2")):
         rec = json.load(open(f))
         sp = speed_v2(rec)
         if sp and rec["name"] in known:
+            rel = os.path.relpath(f, tree)
             date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
-            R.append((rec["name"], "speed", FW[f.split(os.sep)[-2]], None, 1, date,
-                      {"values": sp, "source": [os.path.relpath(f, tree)], "records_in_release": True,
-                       "tools": LT.get(os.path.relpath(f, tree))}))
+            R.append((rec["name"], "speed", FW[fw], None, 1, date,
+                      {"values": sp, "source": [rel], "records_in_release": True,
+                       "tools": LT.get(rel) or placed_tools(f)}))
     for fw, b in sorted(FW.items()):
         fs = sorted(glob.glob(os.path.join(tree, f"records/size/{fw}-rb-size-*.json")))
         if not fs:
@@ -461,6 +491,23 @@ def results(tree, known, contract_runs, genmc_log):
                 R.append((c, "size", b, None, 1, f"{t[:4]}-{t[4:6]}-{t[6:8]}" if t[4] != "-" else t[:10],
                           {"values": {"flash": x["flash"], "ram": x["ram"], "heap": bool(x.get("heap"))},
                            "source": [os.path.relpath(fs[-1], tree)], "records_in_release": True, "tools": "archive/size"}))
+    # tools-v1.17 (next-tools item 24): the size step's records, records/rb-size/<board>/<adapter>.json, one per
+    # configuration and board; the result names the tools the configuration is tested on (built_as); a configuration
+    # that is not on the core (available: false) gets none
+    # tools-v1.17.1: or placed under its configuration, libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json
+    # (so that a library's size commit changes its configuration directories only, as a campaign's records do)
+    for f in sorted(glob.glob(os.path.join(tree, "records/rb-size/*/*.json")) +
+                    glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/rb-size/*.json"))):
+        d = json.load(open(f))
+        c = canon(d["name"], known)
+        placed = "/configs/" in os.path.relpath(f, tree)
+        b = FW.get(os.path.basename(f)[:-5] if placed else f.split(os.sep)[-2])
+        if c and b and d["values"].get("available"):
+            v = d["values"]
+            R.append((c, "size", b, None, 1, d["time"][:10],
+                      {"values": {"flash": v["flash"], "ram": v["ram"], "heap": bool(v.get("heap"))},
+                       "source": [os.path.relpath(f, tree)], "records_in_release": True, "tools": d["built_as"],
+                       "measured_by": d["measured_by"]}))
     sums = ([(f, "2026-11-22") for f in glob.glob(os.path.join(tree, "records/campaign/*.json"))] +
             [(f, "2026-12-02") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-02/*.json"))] +
             [(f, "2026-12-03") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-03-two-core/*.json"))] +
@@ -578,6 +625,14 @@ def declared(use, test, mode, cores):
 
 def main(a):
     tree, out = a[1], a[2]
+    if a[3:4] == ["--kind"] and a[4:5] != ["rb"]:   # tools-v1.11: another kind, its own reader beside this file
+        if len(a) != 5 or not re.fullmatch(r"[a-z]+", a[4]):
+            sys.exit("write_configs: TREE OUT --kind KIND (and nothing else)")
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import importlib
+        return importlib.import_module("write_configs_" + a[4]).main(tree, out)
+    if a[3:4] == ["--kind"]:
+        a = a[:3] + a[5:]
     contract, genmc = [], None
     i = 3
     while i < len(a):

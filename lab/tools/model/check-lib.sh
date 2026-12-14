@@ -5,8 +5,9 @@
 #   that tree (VL_TREE=1) by its series' verify script and compared as that script does; then readinv.py on those
 #   builds (no image reads another library's file: a cross read or an unplaced read fails the check).
 # Output, in WORK (default a new directory under ${TMPDIR:-/tmp}): verify-*.log, results.tsv (record, MATCH|DIFFERS|
-#   not checked, the verify line), and one summary line on stdout. Exit 0 when every record with an image checksum
-#   is MATCH, 1 when one is not, 2 when the check could not run.
+#   stays|not checked, the verify line), and one summary line on stdout. Exit 0 when every record with an image
+#   checksum is MATCH or stays at the tag of its earlier MATCH line (stays.py; the owner's rule of 2026-12-12), 1 when
+#   one is neither, 2 when the check could not run.
 # Environment: WORK; VL_LIB_MIRROR (a library mirror, lab/tools/lib-mirror.py); the kinds' VL_*_LIBS_FROM as the
 #   verify scripts read them; NRF5_SDK for the nRF5340's Nordic configurations.
 # The series -> verify script table is the tools' own (no library is named here).
@@ -69,7 +70,12 @@ for g in $groups; do
         line=$(python3 -I -B "$W/parts/tools/lab/tools/model/verifyline.py" "$log" "$r" || true)   # "<dir>/<name>: " or the bare "<name>: "
         case $line in
             *": MATCH"*) printf '%s\tMATCH\t%s\n' "$r" "$line" >> "$W/results.tsv" ;;
-            *": DIFFERS"*) printf '%s\tDIFFERS\t%s\n' "$r" "$line" >> "$W/results.tsv"; worst=1 ;;
+            *": DIFFERS"*)
+                # the owner's rule (2026-12-12): a record stays valid at the tools version it names; one with an
+                # earlier MATCH line stays at that tag (no new ledger line); one with no MATCH line anywhere fails
+                at=$(python3 -I -B "$W/parts/tools/lab/tools/model/stays.py" "$W/parts" "$r")
+                if [ -n "$at" ]; then printf '%s\tstays\tstays at %s; %s\n' "$r" "$at" "$line" >> "$W/results.tsv"
+                else printf '%s\tDIFFERS\t%s\n' "$r" "$line" >> "$W/results.tsv"; worst=1; fi ;;
             *) printf '%s\tnot checked\t%s\n' "$r" "$(grep -m1 "$name" "$log" || tail -n 1 "$log")" >> "$W/results.tsv"; worst=1 ;;
         esac
     done
@@ -85,6 +91,7 @@ else
     echo "readinv: no build kept" > "$W/readinv.txt"
 fi
 m=$(grep -c $'\tMATCH\t' "$W/results.tsv"); k=$(grep -c $'\tnot checked\tno image checksum' "$W/results.tsv")
-echo "check $br: $m of $((n - k)) MATCH ($k without an image checksum); $(tail -n 1 "$W/readinv.txt"); wall $((SECONDS - t0)) s (work $W)" >> "$W/summary.txt"
+st=$(grep -c $'\tstays\t' "$W/results.tsv")
+echo "check $br: $m of $((n - k)) MATCH, $st stay at their earlier tag ($k without an image checksum); $(tail -n 1 "$W/readinv.txt"); wall $((SECONDS - t0)) s (work $W)" >> "$W/summary.txt"
 cat "$W/summary.txt"
 exit $worst

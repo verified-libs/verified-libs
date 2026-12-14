@@ -87,6 +87,15 @@ build/own_lockfree_bip.o: $(BENCH)/adapters_own/adapter_lockfree_bip.cpp $(BENCH
 build/own_etl_bip.o: $(BENCH)/adapters_own/adapter_etl_bip.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 endif
+# DQ=1 (main.c WITH_DQ; derived by ../common/use_modes.py from the configuration's slot, never typed): deaod
+# spsc_queue as library 47, with the bench's adapter (adapters_own, compiled as the bench compiles it). Per-library
+# images only (ONLY=n). Without it the firmware of every board is unchanged.
+ifeq ($(DQ),1)
+COMMONF += -DWITH_DQ
+LIB_47 = build/own_deaod.o
+build/own_deaod.o: $(BENCH)/adapters_own/adapter_deaod.cpp $(BENCH)/bench.h | build
+	$(CXX_LIB) $(CXXW2) -I$(L)/deaod-spsc-queue/include -c $< -o $@
+endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
 include ../common/rust.mk
 
@@ -140,7 +149,7 @@ LINK_RUST = $(RUST_LINK)
 ELF = build/fw.elf
 else
 ifeq ($(LIB_$(ONLY)),)
-$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1))
+$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1; 47 with DQ=1))
 endif
 # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
 # SLOT_LEN: the flash region the image is linked for (bundle.sh: several
