@@ -22,31 +22,31 @@
  "claims": {
   "A1": {
    "class": "judged",
-   "quote": "Unknown field numbers and known fields with unexpected wire types are skipped, preserving forward compatibility. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate `oneof` fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.",
-   "where": "DETAILS.md:57-58 at 865a035673c0"
+   "quote": "Unknown field numbers are skipped, preserving forward compatibility. Known field numbers arriving with an unexpected wire type fail with `pb::error::WIRE_TYPE_MISMATCH`. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate `oneof` fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.",
+   "where": "DETAILS.md:78-79 at 335441064aa7"
   },
   "C1": {
    "class": "judged",
    "note": {
     "text": "CAPACITY_EXCEEDED",
-    "where": "MicroPB DETAILS.md:206 at 865a035673c0"
+    "where": "MicroPB DETAILS.md:254 at 335441064aa7"
    }
   },
   "M2": {
    "class": "judged",
    "note": {
-    "text": "TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED",
-    "where": "MicroPB DETAILS.md:197-206 at 865a035673c0"
+    "text": "TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, WIRE_TYPE_MISMATCH, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED, OUT_OF_RANGE",
+    "where": "MicroPB DETAILS.md:249-256 at 335441064aa7"
    }
   },
   "P1": {
    "class": "not applicable",
    "note": {
     "text": "not claimed",
-    "where": "MicroPB README.md:230: \"no proto2\""
+    "where": "MicroPB README.md:366: \"no proto2\""
    },
    "quote": "no proto2",
-   "where": "README.md:229 at 865a035673c0"
+   "where": "README.md:366 at 335441064aa7"
   },
   "U1": {
    "class": "observed",
@@ -59,29 +59,35 @@
    "class": "judged",
    "note": {
     "text": "a codec of the format: the minimum every codec claims",
-    "where": "MicroPB README.md, DETAILS.md:57-58 at 865a035673c0"
+    "where": "MicroPB README.md, DETAILS.md:78-79 at 335441064aa7"
    }
   },
   "V2": {
    "class": "judged",
    "note": {
     "text": "its README states the wire output identical to protoc's",
-    "where": "MicroPB README.md at 865a035673c0"
+    "where": "MicroPB README.md at 335441064aa7"
    },
    "quote": "Wire-identical to `protoc` & zero external dependencies: verified byte-for-byte against `protoc`",
-   "where": "README.md:130 at 865a035673c0"
+   "where": "README.md:134 at 335441064aa7"
   }
  },
  "config": "pb_micropb_cpp",
- "full_name": "MicroPB 0.5.2 (C++23)",
+ "full_name": "MicroPB 0.9.2 (C++23)",
  "id": "micropb-cpp",
  "kind": "protobuf",
  "lang": "C++",
  "licence": "BSD-3-Clause",
  "method_notes": [
   {
-   "text": "MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.",
-   "where": "DETAILS.md:57 at 865a035"
+   "text": "MicroPB refuses a known field with an unexpected wire type (WIRE_TYPE_MISMATCH) and a varint outside its member's range (OUT_OF_RANGE), as its DETAILS.md says since 0.8.0. It is proto3 only, so it runs M1 to M5.",
+   "where": "DETAILS.md:78, :80 at 335441064aa7"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Also offers, not tested: feature sets (pb::feature_set: .fast, .reject_unknown, .copy_view) through pb::codec<F>, which strip or add codec paths at compile time; measured here is pb::default_features (the free pb::encode/pb::decode).",
+   "where": "README.md:228-247 at 335441064aa7"
   }
  ],
  "own": false,
