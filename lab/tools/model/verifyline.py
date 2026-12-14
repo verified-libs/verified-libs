@@ -15,10 +15,16 @@ def find(log, rec):
     name = os.path.splitext(os.path.basename(rec))[0]
     full = os.path.basename(os.path.dirname(rec)) + "/" + name
     pat = re.compile(r"^(\S*/)?(" + re.escape(full) + "|" + re.escape(name) + r"): (MATCH|DIFFERS)")
-    for l in open(log, errors="replace"):
-        if pat.match(l):
-            return l.rstrip("\n")
-    return None
+    lines = [l.rstrip("\n") for l in open(log, errors="replace") if pat.match(l)]
+    # a configuration's record (libs/.../configs/<id>/records/...): its configuration's own line first, where the
+    # script names it ("<id>/...", as costverify.sh and crcsizecheck.sh name a configuration's copy), so that another
+    # configuration's line of the same board or core is never taken
+    m = re.search(r"/configs/([^/]+)/records/", rec)
+    if m:
+        own = [l for l in lines if l.startswith(m.group(1) + "/")]
+        if own:
+            return own[0]
+    return lines[0] if lines else None
 
 
 def log_path(d, series, group):

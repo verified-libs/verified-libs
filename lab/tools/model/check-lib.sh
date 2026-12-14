@@ -39,17 +39,7 @@ python3 -I -B "$W/parts/tools/lab/tools/model/join.py" "$W/tree" "${dirs[@]}" > 
 # this branch's records, by their series: "<series>\t<group>\t<record>" (a verify script names a record by its last two
 # parts: records of a deeper directory go in a call of their own). A unit's files/records/<series>/...: its tree path;
 # a configuration's configs/<id>/records/<dir>/<file>.json: its path under libs/ (the file is read from the branch part)
-listing=$(cd "$W/parts/branch" && {
-    find libs -path '*/files/records/*' -name '*.json' | sed -E 's#^libs/[^/]+/(common|[^/]+/[^/]+)/files/##' \
-        | awk -F/ '{g = $0; sub(/\/[^\/]*\/[^\/]*$/, "", g); print $2 "\t" g "\t" $0}'
-    find libs -path '*/configs/*/records/*/*.json' ! -name '*.cov.json' ! -name options.json ! -name summary.json \
-        | awk -F/ '{d = $(NF - 1); f = $NF
-            if (d ~ /^(overnight|mp-campaign)-/) { if (f !~ /-stress-/) next; s = "stress-campaigns" }
-            else if (d ~ /^rb-size/) s = "rb-size"
-            else if (d ~ /-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) { s = d; sub(/-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/, "", s) }
-            else s = "unknown:" d
-            g = $0; sub(/\/[^\/]*\/[^\/]*$/, "", g); print s "\t" g "\t" $0}'
-    } | sort -t$'\t' -k3)
+listing=$(bash "$W/parts/tools/lab/tools/model/listing.sh" "$W/parts/branch")   # by series (listing.sh)
 recs=$(cut -f3 <<<"$listing")
 [ -n "$listing" ] || recs=""
 n=$(wc -w <<<"$recs")
@@ -60,7 +50,8 @@ declare -A script=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kind
   [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
   [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
   [protobuf]=kinds/protobuf/bench/protoverify.sh
-  [stress]=lab/tools/verify-build.sh [stress-campaigns]=lab/tools/verify-build.sh )
+  [stress]=lab/tools/verify-build.sh [stress-campaigns]=lab/tools/verify-build.sh
+  [crc-sizes]=kinds/crc/bench/crcsizecheck.sh )
 : > "$W/results.tsv"; worst=0
 # the file a record is read from: a tree path in this tree, a configuration's record in the branch part
 src_of() { case $1 in libs/*) echo "$W/parts/branch/$1" ;; *) echo "$1" ;; esac; }
@@ -78,7 +69,7 @@ for sg in $(cut -f1,2 <<<"$listing" | sort -u | tr '\t' '|'); do
     log="$W/verify-${series}-${g//\//_}.log"
     # the libraries' copies a series' script may take (as lab/tools/image-ledger.py gave them), when there
     case $series in
-        crc) from=${VL_CRC_LIBS_FROM:-$HOME/vl-next/kind-crc} ;;
+        crc|crc-sizes) from=${VL_CRC_LIBS_FROM:-$HOME/vl-next/kind-crc} ;;
         pools|pools-isr) from=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} ;;
         timers|timers-isr) from=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs} ;;
         protobuf) from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs} ;;
