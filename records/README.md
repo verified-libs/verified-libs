@@ -47,6 +47,20 @@ the date), written each time a library takes a new tools version. The verify scr
   (made by `firmware/nrf5340-rb-stress/reference.py make`; `reference.py
   compare` and `repeat.sh` compare a run on your own board with it).
 
+Four of these files hold the results of several libraries in one record: `campaign/<board>.json` and
+`campaign/2026-12-02/<board>.json`, the size extract `size/<board>-rb-size-20261130T*.json`, `timers/sizes/<board>.json`
+and `crc/sizes/<core>.json`. Each configuration holds its own copy of each one its results come from, under its
+library: `libs/<lib>/<kind>/<unit>/configs/<id>/records/` `campaign-20261122/`, `campaign-20261201/`,
+`size-extract-20261130/`, `timers-sizes/` and `crc-sizes/` (the tools' own rows, the reference and the boards' CRC
+units, under `kinds/<kind>/ours/configs/<id>/records/`). A copy is the original with its library fields cut to the
+one configuration, and names the original in `member_copy` (its path and SHA-256); a campaign copy of 2026-12-01 also
+holds the runs left out of the counts (`not_counted`), counted from that campaign's records, which it names with their
+SHA-256 (made by [`lab/tools/model/shared_copies.py`](../lab/tools/model/shared_copies.py)). The results name the
+copies. `reference.py merge` puts one board's campaign copies together again as one reference, of the libraries a
+tree holds (`repeat.sh` does so where a tree has no `campaign/<board>.json`); `kinds/timers/bench/costverify.sh` checks
+a timers sizes copy by its own row, and `kinds/crc/bench/crcsizecheck.sh` a CRC sizes copy by building its
+configuration alone.
+
 Each record names its source commit (`bench_commit` or `source_commit`),
 toolchain image, flags, pinned library commits and, where a firmware ran,
 its SHA-256 (`fw_sha256`).

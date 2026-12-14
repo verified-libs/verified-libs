@@ -47,6 +47,7 @@ PINS = {
     "DNedic lockfree mpmc::Queue": ["lockfree-dnedic"], "heapless mpmc::Queue (Rust)": ["heapless"],
     # tools-v1.9: the ISR test's BIP=1 slots 45-46 and the two-interrupt test's XLOCK=1 slots 12-17
     "DNedic lockfree spsc::BipartiteBuf (C++)": ["lockfree-dnedic"], "ETL bip_buffer_spsc_atomic (C++)": ["etl"],
+    "deaod spsc_queue (C++)": ["deaod-spsc-queue"],   # DQ=1 slot 47
     "pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)": ["pxq-ringbuffer-cortex"],
     "pxq Topology::CrossCore MPSC, SIO spinlock (C++)": ["pxq-ringbuffer-cortex"],
     "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)": ["pxq-ringbuffer-cortex"],

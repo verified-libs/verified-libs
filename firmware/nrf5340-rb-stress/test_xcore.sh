@@ -1,9 +1,9 @@
 #!/bin/bash
 # A test of the host side of library 41, pxq's two-core form on the RP2350 (2026-12-02; run_xcore.sh XCORE=1), on
-# the two-core copies (2026-12-03: run_xcore.sh, decode_xcore.py, merge_words_xcore.py, overnight_xcore.sh,
-# uart_host_xcore.py, main_xcore.c, Makefile_xcore; the shared run.sh, decode.py, merge_words.py, overnight.sh,
-# ../common/uart_host.py, main.c and Makefile as on main):
-#   - overnight_xcore.sh GROUP_PASSES=1 (with ROTATION_SMP=1, 34 runs): the same 34 runs as the two passes in their own
+# the two-core copies (2026-12-03: run_xcore.sh, decode_xcore.py, merge_words_xcore.py, uart_host_xcore.py,
+# main_xcore.c, Makefile_xcore; the shared run.sh, decode.py, merge_words.py, ../common/uart_host.py, main.c and
+# Makefile as on main) and overnight.sh's two-core passes (tools-v1.10.5: the campaign driver's copy merged back):
+#   - overnight.sh GROUP_PASSES=1 (with ROTATION_SMP=1, 34 runs): the same 34 runs as the two passes in their own
 #     order (mode and code location of each, the second pass's two-core modes included), grouped by code location
 #     over both passes: flash, then SRAM (GROUP_ORDER=reverse: SRAM, then flash); refused without ROTATION_SMP;
 #   - merge_words_xcore.py: on blocks of 40 libraries (made up, sweep and not) the same result as merge_words.py of
@@ -20,7 +20,7 @@ fails=0
 list() {   # BOARD [ENV...]: overnight.sh's order.tsv of a dry listing
     local board=$1; shift
     local h=$T/home-$RANDOM; mkdir -p "$h/vl-dev" "$h/lab-runs"
-    env HOME="$h" BOARD="$board" DRY_LIST=1 "$@" bash overnight_xcore.sh 1 > /dev/null 2>&1
+    env HOME="$h" BOARD="$board" DRY_LIST=1 "$@" bash overnight.sh 1 > /dev/null 2>&1
     cat "$h"/lab-runs/*/order.tsv 2>/dev/null
 }
 check() {   # NAME COND
@@ -41,7 +41,7 @@ check "GROUP_PASSES: the same 34 runs (mode, code) as the two passes" \
 check "GROUP_PASSES: within a group the first pass, then the second, each in rotation order" \
     '[ "$(awk -F"\t" "\$4==\"flash\"" <<<"$g" | cut -f2-)" = "$(awk -F"\t" "\$4==\"flash\"" <<<"$d" | cut -f2-)" ]'
 h=$T/home-n; mkdir -p "$h/vl-dev" "$h/lab-runs"
-env HOME="$h" BOARD=pico2 DRY_LIST=1 GROUP_PASSES=1 MAX_RUNS=34 bash overnight_xcore.sh 1 > "$T/o" 2>&1; rc=$?
+env HOME="$h" BOARD=pico2 DRY_LIST=1 GROUP_PASSES=1 MAX_RUNS=34 bash overnight.sh 1 > "$T/o" 2>&1; rc=$?
 check "GROUP_PASSES without ROTATION_SMP refused (exit $rc)" '[ $rc = 2 ] && cat "$T/o" "$h"/lab-runs/*/campaign.log 2>/dev/null | grep -q "needs ROTATION_SMP"'
 BOARD=stm32g474 XCORE=1 bash run_xcore.sh single > "$T/o" 2>&1; rc=$?
 check "run.sh XCORE=1 on another board refused (exit $rc)" '[ $rc = 3 ] && grep -q "RP2350 only" "$T/o"'
@@ -128,7 +128,7 @@ EOF
 # each two-core copy against its shared original: the difference must be the one kept in xcore-diffs/ (so a change to
 # the original or to the copy shows here, the reviewer's ruling 2026-12-03)
 for p in "run.sh run_xcore.sh" "decode.py decode_xcore.py" "merge_words.py merge_words_xcore.py" \
-         "overnight.sh overnight_xcore.sh" "../common/uart_host.py uart_host_xcore.py" "main.c main_xcore.c" \
+         "../common/uart_host.py uart_host_xcore.py" "main.c main_xcore.c" \
          "Makefile Makefile_xcore"; do
     set -- $p; orig=$1 copy=$2
     diff -u --label "$orig" --label "$copy" "$orig" "$copy" > "$T/now.diff"
