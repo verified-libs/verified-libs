@@ -22,11 +22,12 @@
 000270	GCC_INC := $(shell $(CC) -print-file-name=include)
 000280	INC_NX := -nostdinc -isystem $(GCC_INC) -Ishims/nuttx -I$(B)/nuttx_inc -isystem $(NX)/include -I$(NX)/sched
 000320	CFLAGS := -O2 -g $(WARN) -I.
-000330	# the Rust timers (rust/: embassy-time-queue-utils and rtic-time), a static library with a C interface (adapter_embassy.c, adapter_rtic.c); cargo
-000340	# --offline, the crates by path from LIBS (rust/Cargo.toml). --cap-lints warn: path dependencies are not capped.
-000350	RUST_LIB := $(B)/rust/release/libvl_timers_rust.a
-000360	$(RUST_LIB): rust/Cargo.toml rust/src/lib.rs rust/src/rtic.rs
-000370		cd rust && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/$(B)/rust
+000330	# the Rust timers (one crate per library: rust/embassy-time-queue, rust/rtic-time), linked here as one static library through
+000335	# rust/host, with a C interface (adapter_embassy.c, adapter_rtic.c); cargo --offline, the crates by path from LIBS.
+000340	# --cap-lints warn: path dependencies are not capped.
+000350	RUST_LIB := $(B)/rust/release/libvl_timers_host.a
+000360	$(RUST_LIB): rust/host/Cargo.toml rust/host/src/lib.rs $(wildcard rust/*/Cargo.toml rust/*/src/lib.rs)
+000370		cd rust/host && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/$(B)/rust
 000380	SAN := -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
 000390	
 000400	REF := ref ref_primask broken_modular broken_early broken_stop broken_past broken_unmask
