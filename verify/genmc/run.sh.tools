@@ -89,6 +89,8 @@
 000850	open(p, "w").write(s.replace(old, "      /* mutant: does not lock */"))
 000860	PY
 000870	
+000870-tools-01	# each label names the commit libs.lock pins (the reviewer, 2026-12-13: a result made at a new pin must not carry an old one)
+000870-tools-02	pin() { awk -v n="$1" '$1 == n {print substr($3, 1, 8)}' ../../firmware/nrf5340-rb-bench/libs.lock; }
 000880	podman run --rm -v "$PWD/../..":/work:Z -w /work "$IMG" bash -c "
 000890	  check() {  # name, expect (pass|fail), test file, extra args...
 000900	    name=\$1; expect=\$2; file=\$3; shift 3
@@ -132,14 +134,14 @@
 001280	    check \"control: \$low acquire -> relaxed\" fail \$file \$flags -DLIB_\$def -I\$M/\$low-acq \"\$@\" || ok=1
 001290	  }
 001300	  echo '== atomics-based SPSC libraries'
-001330	  lib 'rigtorp SPSCQueue 59a6a938'        RIGTORP    spsc_cxx.cpp -I$LIBS/rigtorp-spscqueue/include
+001330	  lib 'rigtorp SPSCQueue $(pin rigtorp-spscqueue)'        RIGTORP    spsc_cxx.cpp -I$LIBS/rigtorp-spscqueue/include
 001340	  lib 'ETL queue_spsc_atomic 20.49.0'    ETL        spsc_cxx.cpp -I$LIBS/etl/include
-001350	  lib 'polycratia spscring 9d2445a5'     POLYCRATIA spsc_cxx.cpp -I$LIBS/polycratia-spscring/include
-001360	  lib 'rt-spsc 5454de55'                 RTSPSC     spsc_cxx.cpp -I$LIBS/rt-spsc/include
-001370	  lib 'kostyk348 lf_spsc 38649b8f'       KOSTYK     spsc_c.c     -I$LIBS/kostyk-lockfree/include
-001380	  lib 'QuantumLeaps LFRB 0d6354a1'       QP         spsc_c.c     -I$LIBS/qp-lfrb/src
+001350	  lib 'polycratia spscring $(pin polycratia-spscring)'     POLYCRATIA spsc_cxx.cpp -I$LIBS/polycratia-spscring/include
+001360	  lib 'rt-spsc $(pin rt-spsc)'                 RTSPSC     spsc_cxx.cpp -I$LIBS/rt-spsc/include
+001370	  lib 'kostyk348 lf_spsc $(pin kostyk-lockfree)'       KOSTYK     spsc_c.c     -I$LIBS/kostyk-lockfree/include
+001380	  lib 'QuantumLeaps LFRB $(pin qp-lfrb)'       QP         spsc_c.c     -I$LIBS/qp-lfrb/src
 001390	  # micoring: generated SPSC-mode config (fetch-libs.sh) next to mring.h.
-001400	  lib 'micoring a6f91ee2 (SPSC mode)'    MICORING   spsc_c.c     -Ifirmware/nrf5340-rb-bench/build/gen/micoring -I$LIBS/micoring/src
+001400	  lib 'micoring $(pin micoring) (SPSC mode)'    MICORING   spsc_c.c     -Ifirmware/nrf5340-rb-bench/build/gen/micoring -I$LIBS/micoring/src
 001410	  lib 'Zephyr ring_buf v4.5.0 (CONFIG_SMP)' ZEPHYR   spsc_c.c     -Ifirmware/nrf5340-rb-bench/shims/zephyr -I$LIBS/zephyr-ringbuf/include
 001420	  lib 'DNedic lockfree 3.0.1 spsc::RingBuf' LOCKFREE  spsc_cxx.cpp -I$LIBS/lockfree-dnedic
 001420-tools-01	  lib 'DNedic lockfree 3.0.1 spsc::BipartiteBuf' LOCKFREE_BIP spsc_cxx.cpp -I$LIBS/lockfree-dnedic
