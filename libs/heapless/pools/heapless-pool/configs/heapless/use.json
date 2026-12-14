@@ -23,24 +23,24 @@
  ],
  "concurrent_contexts": {
   "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-  "where": "src/pool/boxed.rs:1 at 1918822"
+  "where": "src/pool/boxed.rs:1 at e1b4a3f"
  },
  "config": "adapter_heapless",
  "cores": {
   "1": {
    "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-   "where": "src/pool/boxed.rs:1 at 1918822"
+   "where": "src/pool/boxed.rs:1 at e1b4a3f"
   }
  },
  "documented": {
   "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-  "where": "src/pool/boxed.rs:1 at 1918822"
+  "where": "src/pool/boxed.rs:1 at e1b4a3f"
  },
  "full_name": "heapless pool, BoxPool (Rust)",
  "id": "heapless",
  "interrupts": {
   "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-  "where": "src/pool/boxed.rs:1 at 1918822"
+  "where": "src/pool/boxed.rs:1 at e1b4a3f"
  },
  "kind": "pools",
  "lang": "Rust",
@@ -50,11 +50,11 @@
  "name": "heapless pool, BoxPool",
  "notes": [
   {
-   "text": "A heapless `Box` cannot be made from a raw pointer, so the adapter keeps the live boxes in a table indexed by the block's place: a few instructions per call, and 128 of the RAM bytes. heapless is not built for the Cortex-M0+ (its documentation).",
+   "text": "The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw, where at 0.9.1 it kept the live boxes in a table (a few instructions per call, 128 bytes of RAM); the cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).",
    "where": "kinds/pools/README.md"
   }
  ],
  "own": false,
- "pin": "1918822 (the ring buffers' pin, version 0.9.1)",
+ "pin": "e1b4a3f (the ring buffers' pin, version 0.9.4)",
  "schema": "vl-use/1"
 }
