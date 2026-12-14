@@ -102,9 +102,13 @@ ifeq ($(WITH_EXTRA),1)
 $(error EMBCH=1 and WITH_EXTRA=1: one at a time)
 endif
 COMMONF += -DWITH_EMBCH
-LIB_18 = $(RUST_OBJS)
+LIB_18 = build/rust_embassy.o
 endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
+# one Rust crate per library (../rust-adapters/<crate>, the reviewer's ruling of 2026-12-14): an image's crate by its index
+RUST_CRATE_5 = heapless
+RUST_CRATE_18 = embassy
+RUST_CRATE ?= $(RUST_CRATE_$(ONLY))
 include ../common/rust.mk
 
 # One firmware per library: ONLY=n links the harness with library n's objects
@@ -117,7 +121,7 @@ LIB_1 = build/adapters_mp.o
 LIB_2 = build/w2_riot_tsrb.o build/riot_tsrb.o
 LIB_3 = build/w2_wizard97_primask.o
 LIB_4 = build/adapter_lockfree_mpmc.o
-LIB_5 = $(RUST_OBJS)
+LIB_5 = build/rust_heapless.o
 LIB_6 = build/adapters_mp.o
 # the control, index 7 (tools-v1.7, the reviewer, 2026-12-10): the tools' own SPSC queue (adapter_control.c);
 # MP_CONTROL=earlier only to rebuild the records made before tools-v1.7 with the SPSC queue they used (its source is

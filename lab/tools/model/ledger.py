@@ -2,7 +2,8 @@
 """ledger.py WT RESULTS COMMIT TAG WALL: append the ledger lines of a passed check (check-lib.sh's results.tsv) to the
 units' ledger.tsv files in WT (a worktree of the library branch): one line per record that is MATCH (LAYOUT.md); a
 record that stays at its earlier tag (check-lib.sh "stays") gets none:
-record, image checksum, measured with (the record's own commit), rebuilds identical at COMMIT, TAG, MATCH, ELF
+record, image checksum (a configuration's copy of a campaign record: its own images' and the control's flash bytes),
+measured with (the record's own commit), rebuilds identical at COMMIT, TAG, MATCH, ELF
 same|differs, WALL (the check's seconds), date. A record is the unit's whose libs/<lib>/<kind>/<unit>/files/ (or
 common/files/) holds it, or (tools-v1.17) a campaign's record under a configuration of the unit, named by its path
 libs/<lib>/<kind>/<unit>/configs/<id>/records/<campaign>/<file>.json. Refuses when any record of RESULTS is not MATCH, "stays" or "not checked: no image checksum"."""
@@ -15,6 +16,11 @@ def checksum(rec):
     for k in ("image_sha256", "images_sha256"):
         if k in rec:
             return rec[k]
+    # a configuration's copy of a campaign record (firmware/common/member_record.py, the reviewer's ruling of
+    # 2026-12-14): what its check compares, its own images' flash bytes (image_sha256, by image index), joined by commas
+    if isinstance(rec.get("member_copy"), dict) and isinstance(rec.get("images"), dict):
+        ims = rec["images"].get("libs") or {}
+        return ",".join(ims[g]["image_sha256"] for g in sorted(ims, key=int) if "image_sha256" in ims[g]) or "-"
     # a stress record: its bundles' checksums (each bundle's ELF is one loadable segment, the boot stub and every
     # image at its address: the flashed bytes and addresses), joined by commas
     b = (rec.get("images") or {}).get("bundles") if isinstance(rec.get("images"), dict) else None

@@ -49,6 +49,9 @@ for rec in "$@"; do
         || { echo "$base: not a record of the Protocol Buffers kind (protobuf-bench/1)"; note 2; continue; }
     commit=$(jq -r '.bench_commit // empty' "$rec"); img=$(jq -r '.toolchain_image // empty' "$rec")
     board=$(jq -r '.build.board // empty' "$rec"); [ -n "$board" ] || board=$(basename "$(dirname "$rec")")   # <board>/<adapter>.json
+    # a dated record placed under its configuration (configs/<id>/records/protobuf-<date>/<board>.json, option B's riders;
+    # check-lib.sh checks them from the tools and the branch alone, the reviewer's ruling of 2026-12-14): its file's name
+    case $board in protobuf-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]) board=$(basename "$rec" .json) ;; esac
     case "$commit" in ""|unknown|*+dirty) echo "$base: commit '$commit' cannot be rebuilt (unknown, or uncommitted changes)"; note 2; continue ;; esac
     case "$BOARDS" in *" $board "*) ;; *) echo "$base: no board of the kind ('$board')"; note 2; continue ;; esac
     [ -n "$img" ] || { echo "$base: no toolchain image"; note 2; continue; }
@@ -89,6 +92,9 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     grep -qx "IMG=$img" "$kind/bench/pbbuild.sh" || { fail "pbbuild.sh of $src builds in another image than $img"; rm -rf "${tree:?}"; continue; }
     rm -rf "${kind:?}/build"   # a tree without history may carry a build: never compare with that, only with this one
     libs=$tree/libs
+    # a release-style tree has a libs/ of its own (the libraries' files, release.sh): the libraries' copies go beside it
+    # (a copy into it would nest, and the fetch would go to the network; the reviewer, 2026-12-14)
+    [ ! -e "$libs" ] || libs=$tree/vl-check-libs
     if [ -n "${VL_PROTOBUF_LIBS_FROM:-}" ] && [ -d "$VL_PROTOBUF_LIBS_FROM" ]; then cp -a "$VL_PROTOBUF_LIBS_FROM" "$libs"; fi
     mkdir -p "$libs"
     # fetch.sh checks out every pinned commit, fetch-py.sh checks every wheel's sha256; a copied library with changed
@@ -121,7 +127,7 @@ bj = json.load(open(os.path.join(built, "build.json")))
 s = json.load(open(os.path.join(built, "sizes-p1.json")))
 mans = [json.load(open(m)) for m in sorted(glob.glob(os.path.join(built, "bundle*.json")))]
 gen = open(os.path.join(kind, "build", "gen", "gen.sha256")).read().splitlines()
-base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + rec["adapter"]
+base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + os.path.basename(sys.argv[1])[:-5]   # <board>/<adapter> or <series-date>/<board>
 bad, note = [], ""
 part = lambda dirs: hashlib.sha256("".join(ln + "\n" for ln in gen
                                            if any(ln.split("  ", 1)[1].startswith(d + "/") for d in dirs)).encode()).hexdigest()
