@@ -203,20 +203,24 @@ def six(v, op):
 
 def cycles(cs, bname):
     """{board: {desc, mhz, measure, preview, rows: {adapter: {record, ops: {op: six texts}, values: {op: six [lo, hi]}}},
-    reference: {op: six texts}, not_timed: {adapter: why}}} of the cycles results"""
+    reference: {op: six texts}, not_timed: {adapter: why}}} of the cycles results; the reference gives its row's numbers
+    only (its stored run holds the board's facts alone): the code location and preview come from the configurations' own
+    results, the code location from the first of them"""
     out = {}
     for i, use, res, mine in cs:
+        ref = mine and use["role"] == "baseline"
         for r in res.values():
             if r["test"] != "cycles":
                 continue
             b = bname[r["board"]]
             cb = out.setdefault(b, {"desc": r["run"]["board_decoded"], "mhz": round(r["run"]["clock_hz"] / 1e6),
-                                    "code": r["run"].get("code_location"),
                                     "ids": set(), "preview": False, "rows": {}, "reference": {}, "not_timed": {}})
             cb["ids"].update(series(s) for s in r["source"])
-            cb["preview"] = cb["preview"] or r["run"].get("mode") != "series"
+            if not ref:
+                cb.setdefault("code", r["run"].get("code_location"))
+                cb["preview"] = cb["preview"] or r["run"].get("mode") != "series"
             v = r["values"]
-            if mine and use["role"] == "baseline":
+            if ref:
                 cb["reference"] = {op: c for op, _ in t.OPS for c in [[t.range_text(x) for x in six(v, op)]]
                                    if any(x != "–" for x in c)}
             else:
@@ -234,6 +238,7 @@ def cycles(cs, bname):
         if len(ids) != 1:
             sys.exit(f"timers, board {b}: records of {len(ids)} measure ids: one table cannot hold them")
         cb["measure"] = ids[0]
+        cb.setdefault("code", None)
     return {b: {k: out[b][k] for k in ("desc", "mhz", "code", "measure", "preview", "rows", "reference", "not_timed")}
             for b in t.crc_tables.PAGE_ORDER if b in out}
 
