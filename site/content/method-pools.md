@@ -245,15 +245,16 @@ README lists every such difference per row.
 
 The figures in this section are those of the first series
 ([report](../../reports/2026-11-26-pools-first-series.md)), from the
-records under [`records/pools`](../../records/README.md).
+records under [`records/pools`](../../records/README.md); heapless pool's are from
+its 0.9.4 records of 2026-12-13.
 
 **The measurement repeats, but for one board.** On five of the six boards
 every mean of the series is the same in both passes, and the baseline
 measures the same in every image of a board. On the Raspberry Pi Pico 2 H,
-116 of 4224 means differ between the passes, all of them a
-configuration's and with the cache on, by at most 6.3 % (heapless,
-`init`, one call); the shortest call is the same in both passes in 115 of
-the 116. The tables show the first pass.
+111 of 4224 means differ between the passes, all of them a
+configuration's and with the cache on, by at most 7.4 % (heapless,
+`mixed` free); the shortest call is the same in both passes in 110 of
+the 111. The tables show the first pass.
 
 **A mean includes the first call.** Each scenario's mean is over all its
 calls, the first included. Per image the baseline runs first, then the
@@ -271,7 +272,7 @@ the eight placements, `init` aside, is 61 % on the nRF5340 DK, 37 % on
 the NUCLEO-G474RE, 15 % on the NUCLEO-G0B1RE, 7 % on the Raspberry Pi
 Pico 2 H and 352 % on the NUCLEO-H723ZG (Contiki-NG, `pair_full` free:
 250–1132); on the SAM D20 Xplained Pro it is 0, every figure the same at
-all eight placements. With the cache on it is at most 5 % on the nRF5340
+all eight placements. With the cache on it is at most 11 % on the nRF5340
 DK, 6 % on the Raspberry Pi Pico 2 H, 9 % on the SAM D20 Xplained Pro,
 12 % on the NUCLEO-G0B1RE, 35 % on the NUCLEO-H723ZG and 44 % on the
 NUCLEO-G474RE. The CRC kind's numbers move with the placement in the

@@ -16,6 +16,7 @@ and compare_pools.
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -120,10 +121,12 @@ class PoolsCommitted(unittest.TestCase):
                     self.assertIs(r["documented_use_from_interrupts"]["tested"], False)
             self.assertTrue(out["rows"][-1]["reference_baseline_not_a_library"])
             # a row's record: its timing record, or for a configuration run in the concurrency series only its record there
+            # or its dated placed record, libs/<lib>/pools/<unit>/configs/<id>/records/pools[-isr]-<date>/<board>.json
+            dated = re.escape(server.REPO) + r"libs/[^/]+/pools/[^/]+/configs/[^/]+/records/pools%s-\d{4}-\d{2}-\d{2}/[^/]+\.json$"
             self.assertTrue(all(r["record"].startswith((server.REPO + "records/pools/", server.REPO + "records/pools-isr/"))
-                                for r in out["rows"][:-1]))
-            self.assertTrue(all(r["record"].startswith(server.REPO + "records/pools/") for r in out["rows"][:-1]
-                                if not r.get("not_tested")))
+                                or re.match(dated % "(-isr)?", r["record"]) for r in out["rows"][:-1]))
+            self.assertTrue(all(r["record"].startswith(server.REPO + "records/pools/") or re.match(dated % "", r["record"])
+                                for r in out["rows"][:-1] if not r.get("not_tested")))
             self.assertIn("one context", out["notes"][0])
             if args.get("scenario") == "empty":
                 self.assertTrue(all(r["cycles"]["free"] is None for r in out["rows"]))

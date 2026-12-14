@@ -175,7 +175,7 @@ def method_facts(d, f, rdir):
     ds = diff["rp2350"]
     worst = max(ds)
     f.hold(all(x[2] == "results" and x[3].endswith("cache_on") for x in ds), "the Pico 2's differences: configurations, cache on")
-    f.hold(worst[1] == "adapter_heapless" and worst[3].startswith("init/"), "the largest is heapless's init")
+    f.hold(worst[1] == "adapter_heapless" and worst[3].startswith("mixed/free/"), "the largest is heapless's mixed free")
     f.say(f"{len(ds)} of {total['rp2350']} means differ between the passes")
     f.say(f"by at most {worst[0]:.1f} % (heapless")
     f.say(f"the shortest call is the same in both passes in {sum(x[4] for x in ds)} of\nthe {len(ds)}")
@@ -225,7 +225,7 @@ def method_facts(d, f, rdir):
 
 # Numbers in the sections that are not measurements: board names, the shape of the series, the placements' steps.
 NOT_NUMBERS = [r"Raspberry Pi Pico 2 H", r"Pico 2", r"nRF5340 DK", r"NUCLEO-[GH]\w+", r"SAM D20", r"Cortex-M0\+",
-               r"`[^`]*`", r"\]\([^)]*\)", r"0, 4 \.\.\. 28", r"first series", r'markdown="1"']
+               r"`[^`]*`", r"\]\([^)]*\)", r"0, 4 \.\.\. 28", r"first series", r"\d+\.\d+\.\d+ records of \d{4}-\d{2}-\d{2}", r'markdown="1"']
 
 
 def uncovered(text, frags):
