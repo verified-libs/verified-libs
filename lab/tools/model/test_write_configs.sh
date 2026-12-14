@@ -185,4 +185,28 @@ sys.exit(0 if all(w.order_check(*k) == v for k, v in want.items()) else 1)' "$H/
 else
     echo "FAIL the order check's words"; fails=$((fails + 1))
 fi
+# (9) two configurations of one slug in two units ("lwrb (C)" in x, "lwrb (C++)" in y), each a size record of the same
+# board and day: both results written, each in its own unit (until 2026-12-14 the test for an existing result looked in
+# the previous result's unit, and stopped here); a second size record of that day in y stops the writer, naming y's file
+n=$T/n; mkdir -p "$n/firmware" && ln -s "$R/firmware/nrf5340-rb-stress" "$n/firmware/nrf5340-rb-stress"
+for x in "x:lwrb (C)" "y:lwrb (C++)"; do
+    un=${x%%:*}; nm=${x#*:}; uu=$n/libs/$un/rb/$un; mkdir -p "$uu/configs/lwrb/records/rb-size"
+    printf '# unit\tkind\trepository\tconfigurations\tcomparison\nrb/%s\tring buffers\t-\t%s\tshown\n' "$un" "$nm" > "$uu/unit.tsv"
+    printf '{"schema": "vl-use/1", "config": "%s", "concurrent_contexts": %s, "interrupts": %s, "modes": {"SPSC": %s}, "cores": {"1": %s}, "zero_copy": null, "boards": []}\n' "$nm" "$q" "$q" "$q" "$q" > "$uu/configs/lwrb/use.json"
+    printf '{"schema": "rb-size/1", "name": "%s", "time": "2099-12-31T00:00:00Z", "built_as": "tools-v9.9", "measured_by": "tools-v9.9", "values": {"available": true, "flash": 100, "ram": 10, "heap": false}}\n' "$nm" > "$uu/configs/lwrb/records/rb-size/stm32g474.json"
+done
+r9=$(python3 -I "$H/write_configs.py" "$n" "$T/n9" 2>&1); rc9=$?
+if [ $rc9 = 0 ] && [ -f "$T/n9/libs/x/rb/x/configs/lwrb/results/size-nucleo-g474re-none-1c-2099-12-31.json" ] \
+     && [ -f "$T/n9/libs/y/rb/y/configs/lwrb/results/size-nucleo-g474re-none-1c-2099-12-31.json" ]; then
+    echo "ok   one slug in two units, the same result name: both written, each in its own unit"
+else
+    echo "FAIL one slug in two units: rc $rc9, $(tail -1 <<<"$r9")"; fails=$((fails + 1))
+fi
+mkdir -p "$n/libs/y/rb/y/configs/lwrb/records/rb-size-2099-12-31" && cp "$n/libs/y/rb/y/configs/lwrb/records/rb-size/stm32g474.json" "$n/libs/y/rb/y/configs/lwrb/records/rb-size-2099-12-31/"
+r9=$(python3 -I "$H/write_configs.py" "$n" "$T/n9b" 2>&1); rc9=$?
+if [ $rc9 != 0 ] && grep -q "two results for libs/y/rb/y/configs/lwrb/results/size-nucleo-g474re-none-1c-2099-12-31.json" <<<"$r9"; then
+    echo "ok   two size records of one day in one unit: the writer stops, naming that unit's file"
+else
+    echo "FAIL a same-day second size record: rc $rc9, $(tail -1 <<<"$r9")"; fails=$((fails + 1))
+fi
 echo "test_write_configs: $fails cases not as expected"; [ $fails = 0 ]

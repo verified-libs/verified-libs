@@ -688,9 +688,9 @@ def main(a):
             tag += "-" + re.sub(r"^.*?(\d{8}T\d{6}Z).*$", r"\1", body["campaign"])
         body = {k: v for k, v in body.items() if k not in ("_n", "_seq")}
         name = f"{test}-{b}-{mode or 'none'}-{cores}c-{date}{tag}.json"
+        lib, ud = U[c]   # this result's unit, before the test (until 2026-12-14 the test used the previous result's unit)
         if os.path.exists(os.path.join(out, ud, "configs", slug(c), "results", name)):
-            sys.exit(f"write_configs: two results for {slug(c)}/results/{name}")
-        lib, ud = U[c]
+            sys.exit(f"write_configs: two results for {ud}/configs/{slug(c)}/results/{name}")
         body = dict(body, source_branch=sorted({owner(x) for x in body["source"]}))
         dump(os.path.join(out, ud, "configs", slug(c), "results", name),
              {"schema": "vl-result/1", "config": slug(c), "test": test, "board": None if b == "host" else b,
