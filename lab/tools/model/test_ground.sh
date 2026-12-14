@@ -1,8 +1,14 @@
 #!/bin/bash
-# test_ground.sh RELEASE_TREE REPO LIB_BRANCH: repeat by the ledger (lab/tools/ground.py, ground.sh), no VL_TREE:
+# test_ground.sh RELEASE_TREE REPO LIB_BRANCH TIMERS_TREE: repeat by the ledger (lab/tools/ground.py, ground.sh), no
+# VL_TREE:
 #   1-7  a release tree with these tools (RELEASE_TREE, its changed tools files replaced by this checkout's): one record
 #        of each series, rebuilt by its verify script on its ground (ledger, or the tools' proof for a library on an
-#        older tag): MATCH;
+#        older tag): MATCH; the timers and timers-isr series in TIMERS_TREE instead, a release-style tree at these
+#        tools (from tools-v1.19.0: costverify and timersverify build with the tree's own build.py and Rust crate,
+#        files joined from the tools' part and the libraries' lines, which the overlay of changed tools files cannot
+#        bring into an older tree; the reviewer, 2026-12-14); except a series whose shared pins these tools moved (MOVED below, the owner's rule of
+#        2026-12-12: a record stays valid at its own ledger tag): its old record does not build in the overlaid tree,
+#        so exit 2, its ledger ground named and the printed command of its own check at the library's commit;
 #   8    a public-style clone of LIB_BRANCH from REPO (one branch), these tools merged in as a roll would: one of its
 #        records by its path under libs/: joined, ground "ledger", MATCH;
 #   9    the release tree without the record's ledger line and proof line: it stops (exit 2, "not known to rebuild");
@@ -17,8 +23,8 @@
 # of tools (case 10 refuses it). The verify scripts' own environment (VL_*_LIBS_FROM, the library mirror) is passed
 # through. Builds in podman.
 H=$(cd "$(dirname "$0")/../../.." && pwd)
-[ $# = 3 ] || { sed -n '2,13p' "$0"; exit 2; }
-rel=$(cd "$1" && pwd); repo=$2; lib=$3
+[ $# = 4 ] || { sed -n '2,17p' "$0"; exit 2; }
+rel=$(cd "$1" && pwd); repo=$2; lib=$3; ttree=$(cd "$4" && pwd)
 T=$(mktemp -d "${TMPDIR:-/tmp}/test-ground.XXXXXX"); trap 'rm -rf "${T:?}"' EXIT
 tag=$(awk '$1 == "tools" {print $2}' "$rel/RELEASE")
 # the release's tools with or without a proof file (tools-v1.3 on: none, a tag rests on tag.sh): the ground of a library
@@ -27,10 +33,15 @@ NOPROOF="ground: ledger: MATCH at [0-9a-f]+ \(tools-v[0-9.]+\); this tree's tool
 # a proof speaks only for the series it rebuilt (ground.py, 2026-12-09): "the release's tools prove series S" is a line
 # of records/S/ in their proof file, not the file's being there
 proves() { [ -f "$rel/lab/tools/model/proofs/$tag.tsv" ] && grep -q "^records/$1/" "$rel/lab/tools/model/proofs/$tag.tsv"; }
-cp -a "$rel" "$T/rel"
-for f in $(git -C "$H" diff --name-only "$tag" HEAD -- . ':!*.tools' ':!libs'); do
-    if [ -f "$H/$f" ]; then mkdir -p "$(dirname "$T/rel/$f")"; cp "$H/$f" "$T/rel/$f"; else rm -f "$T/rel/$f"; fi
-done
+# a tree with this checkout's changed tools files laid over the ones its RELEASE names (BASE: that tools tag or commit)
+overlay() {   # SRC DST BASE
+    cp -a "$1" "$2" || exit 2
+    for f in $(git -C "$H" diff --name-only "$3" HEAD -- . ':!*.tools' ':!libs') ; do
+        if [ -f "$H/$f" ]; then mkdir -p "$(dirname "$2/$f")"; cp "$H/$f" "$2/$f"; else rm -f "$2/$f"; fi
+    done
+}
+overlay "$rel" "$T/rel" "$tag"
+overlay "$ttree" "$T/new" "$(awk '$1 == "tools" {print $3}' "$ttree/RELEASE")"
 ok=0; n=0
 case_() {   # NAME EXPECTED_RC GREP... -- CMD...
     local name=$1 want=$2; shift 2; local pats=()
@@ -50,14 +61,25 @@ declare -A S=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc
   [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
   [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
   [protobuf]=kinds/protobuf/bench/protoverify.sh )
+# the series whose shared pins moved at tools-v1.18 (embassy-sync 0.9.0 and mutex-traits in the bench's lock and the
+# Rust adapters' Cargo.lock; heapless 0.9.4 in the pools' lock and the pools' Rust crate): their records stand on their
+# own ledger tags and are not rebuilt with these tools; every other series must still MATCH (carrying by a byte-identical
+# image is kept)
+MOVED=" bench-v2 pools pools-isr "
 for s in bench-v2 crc pools pools-isr timers-isr timers protobuf; do
+    t=$T/rel; case $s in timers|timers-isr) t=$T/new ;; esac
     # one record of the series with a MATCH line; for protobuf one of a library on an older tag than the release's
-    r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v s="records/$s/" -v t="$tag" -v p="$s" \
+    r=$(cat "$t"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v s="records/$s/" -v t="$tag" -v p="$s" \
         'index($1, s) == 1 && $6 == "MATCH" && (p != "protobuf" || $5 != t) {print $1; exit}')
     [ -n "$r" ] || { n=$((n+1)); echo "FAIL $s: no record with a ledger line"; continue; }
     g="ground: ledger: MATCH at"
     if [ "$s" = protobuf ]; then proves protobuf && g="ground: proof of $tag: MATCH for this record; the library stands on" || g=${NOPROOF//TAG/$tag}; fi
-    case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE $(from "$s") VL_REPO="$T/rel" bash "$T/rel/${S[$s]}" "$T/rel/$r"
+    if [[ $MOVED == *" $s "* ]]; then
+        case_ "$s (pins moved): $r" 2 "ground: ledger: MATCH at" "the record's own check, at the library's commit: git -C" \
+            -- env -u VL_TREE $(from "$s") VL_REPO="$t" bash "$t/${S[$s]}" "$t/$r"
+    else
+        case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE $(from "$s") VL_REPO="$t" bash "$t/${S[$s]}" "$t/$r"
+    fi
 done
 # 8: a library branch's clone, these tools merged in (as roll.sh does), a record by its path under libs/
 git clone -q --single-branch --branch "$lib" "$repo" "$T/lib" && git -C "$T/lib" fetch -q "$H" HEAD --tags \

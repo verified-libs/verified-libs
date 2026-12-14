@@ -87,7 +87,21 @@ build/own_lockfree_bip.o: $(BENCH)/adapters_own/adapter_lockfree_bip.cpp $(BENCH
 build/own_etl_bip.o: $(BENCH)/adapters_own/adapter_etl_bip.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 endif
+# DQ=1 (main.c WITH_DQ; derived by ../common/use_modes.py from the configuration's slot, never typed): deaod
+# spsc_queue as library 47, with the bench's adapter (adapters_own, compiled as the bench compiles it). Per-library
+# images only (ONLY=n). Without it the firmware of every board is unchanged.
+ifeq ($(DQ),1)
+COMMONF += -DWITH_DQ
+LIB_47 = build/own_deaod.o
+build/own_deaod.o: $(BENCH)/adapters_own/adapter_deaod.cpp $(BENCH)/bench.h | build
+	$(CXX_LIB) $(CXXW2) -I$(L)/deaod-spsc-queue/include -c $< -o $@
+endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
+# one Rust crate per library (../rust-adapters/<crate>, the reviewer's ruling of 2026-12-14): an image's crate by its index
+RUST_CRATE_32 = heapless
+RUST_CRATE_33 = bbqueue
+RUST_CRATE_34 = embassy
+RUST_CRATE ?= $(RUST_CRATE_$(ONLY))
 include ../common/rust.mk
 
 # One firmware per library: ONLY=n (an index into decode.py's LIBS) links
@@ -126,9 +140,9 @@ LIB_28 = build/w2_rtthread_plain.o build/rtthread_ringbuffer.o
 LIB_29 = build/w2_rtthread_locked.o build/rtthread_ringbuffer.o
 LIB_30 = build/w2_mbed_cb.o
 LIB_31 = build/w2_moodycamel.o
-LIB_32 = $(RUST_OBJS)
-LIB_33 = $(RUST_OBJS)
-LIB_34 = $(RUST_OBJS)
+LIB_32 = build/rust_heapless.o
+LIB_33 = build/rust_bbqueue.o
+LIB_34 = build/rust_embassy.o
 LIB_35 = build/broken.o
 LIB_36 = build/mutants.o
 LIB_37 = build/mutants.o
@@ -140,7 +154,7 @@ LINK_RUST = $(RUST_LINK)
 ELF = build/fw.elf
 else
 ifeq ($(LIB_$(ONLY)),)
-$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1))
+$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1; 47 with DQ=1))
 endif
 # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
 # SLOT_LEN: the flash region the image is linked for (bundle.sh: several

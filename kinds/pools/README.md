@@ -32,9 +32,9 @@ again on 2026-11-26.
 | CMSIS-RTX `osRtxMemoryPool` (C) | CMSIS-RTX | v5.9.1, `b566de4` (with CMSIS 6 `af1b110`, Cortex_DFP `cd38dbb`) | Apache-2.0 | LDREX/STREX on Armv7-M and Armv8-M; interrupts off on Armv6-M |
 | Contiki-NG `memb` (C) | Contiki-NG | release/v5.2, `4ccd1a3` | BSD-3-Clause | none (cooperative processes) |
 | C_Allocator `fb_allocator` (C) | endurodave/C_Allocator | v2.1.0, `497b465` | MIT | `ALLOC_LOCK_NONE`, the library's default without threads |
-| lwIP `memp` (C) | lwIP | STABLE-2_2_1_RELEASE, `77dcd25` | BSD-3-Clause | `SYS_ARCH_PROTECT`: our port, interrupts off (`shims/lwip/sys_arch.c`) |
+| lwIP `memp` (C) | lwIP | STABLE-2_2_1_RELEASE, `77dcd25` | BSD-3-Clause | `SYS_ARCH_PROTECT`: our port, interrupts off (it comes with lwIP's branch) |
 | MemoryPool `Fixed` (C++) | bertmelis/MemoryPool | **main `5073178` (unreleased; after v0.1.0)** | MIT | none on the boards; `std::mutex` on the host (below) |
-| heapless pool, `BoxPool` (Rust) | heapless | `1918822` (the ring buffers' pin, version 0.9.1) | MIT OR Apache-2.0 | lock-free: LL/SC on the boards, a tagged CAS on the host; not on Cortex-M0+ |
+| heapless pool, `BoxPool` (Rust) | heapless | `e1b4a3f` (the ring buffers' pin, version 0.9.4) | MIT OR Apache-2.0 | lock-free: LL/SC on the boards, a tagged CAS on the host; not on Cortex-M0+ |
 | atomic-pool (Rust) | embassy-rs/atomic-pool | 2.0.1, `ab88f3c` (the head; no tag v2.0.1 exists) | MIT OR Apache-2.0 | atomic bitmap; on Cortex-M0+ portable-atomic's `unsafe-assume-single-core` |
 
 **Left out, with the reason:**
@@ -64,8 +64,8 @@ again on 2026-11-26.
   `#if _GLIBCXX_HAS_GTHREADS` ("Disable mutex when not available", `63056f9`,
   2024-05-15).
 - **No release since**, so the kind measures the head.
-- **What we saw.** Our host check of v0.1.0 (`make memorypool-v010`,
-  `checks/memorypool_v010.cpp`) printed:
+- **What we saw.** Our host check of v0.1.0 (`make memorypool-v010`; the
+  check comes with MemoryPool's branch) printed:
 
   ```
   sizeof(pool) = 80 (4 blocks of 32 would need at least 128)
@@ -125,9 +125,11 @@ adapter adds around its library:
   `ALLOC_Alloc` then gives NULL.
 - *lwIP.* One private pool, as `memp.h` documents (`LWIP_MEMPOOL_DECLARE`
   spelled out inside the guard, with its descriptor filled in `init`).
-- *heapless.* A heapless `Box` cannot be made from a raw pointer, so the
-  adapter keeps the live boxes in a table indexed by the block's place.
-  That costs a few instructions per call, and 128 bytes of the RAM below.
+- *heapless.* Since 0.9.4 its `Box::into_raw`/`from_raw` carry a block across
+  the C interface (until 0.9.1 a heapless `Box` could not be made from a raw
+  pointer, and the adapter kept the live boxes in a table: the records made at
+  0.9.1 are of that adapter). `init` gives the pool a new singleton and every
+  block to it again.
 - *atomic-pool.* Its `Box::into_raw`/`from_raw` carry a block across the C
   interface. It has no reset, so the test gives every block back after
   each run.

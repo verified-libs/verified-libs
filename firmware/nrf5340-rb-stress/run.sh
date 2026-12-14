@@ -120,6 +120,12 @@ case "$OWN" in 0) ;; 1) NL=45 ;;
 BIP=${BIP:-0}
 case "$BIP" in 0) ;; 1) NL=47 ;;
     *) echo "BIP must be 0 or 1" >&2; exit 3 ;; esac
+# DQ=1 (set by overnight.sh from the configuration, ../common/use_modes.py, never typed): deaod spsc_queue as library
+# 47 (main.c WITH_DQ); with PER_LIB=1, LIBS and LIBS_BUNDLE=1 only; records say "dq": true
+DQ=${DQ:-0}
+case "$DQ" in 0) ;; 1) [ "$BIP" = 0 ] && [ "$OWN" = 0 ] && [ "$NORDIC" = 0 ] || { echo "DQ=1 goes with no other of NORDIC, OWN, BIP" >&2; exit 3; }
+                      NL=48 ;;
+    *) echo "DQ must be 0 or 1" >&2; exit 3 ;; esac
 NWORDS=$((6 + NL * 2 * 8 + 5 + 2))
 HDR_DONE="564c5331 00000001"
 MODE=${1:-single}
@@ -168,6 +174,7 @@ if [ -n "$LIBS" ]; then
             || { echo "LIBS: $l is an empty slot with OWN=1" >&2; exit 3; }
         [ "$BIP" = 0 ] || [ "$l" -lt 40 ] || [ "$l" -gt 44 ] || { [ "$l" = 40 ] && [ "$NORDIC" = 1 ]; } \
             || { [ "$l" -ge 42 ] && [ "$OWN" = 1 ]; } || { echo "LIBS: $l is an empty slot with BIP=1" >&2; exit 3; }
+        [ "$DQ" = 0 ] || [ "$l" -lt 40 ] || [ "$l" -gt 46 ] || { echo "LIBS: $l is an empty slot with DQ=1" >&2; exit 3; }
     done
 fi
 BUNDLE_LIBS=${BUNDLE_LIBS:-}
@@ -180,6 +187,8 @@ fi
     || { echo "OWN=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
 [ "$BIP" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "$LIBS" ] && [ "$LIBS_BUNDLE" = 1 ]; } \
     || { echo "BIP=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
+[ "$DQ" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "$LIBS" ] && [ "$LIBS_BUNDLE" = 1 ]; } \
+    || { echo "DQ=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
 PAR_DEFAULT=0; [ "$CONTROL" = uart ] && PAR_DEFAULT=1
 PARAMS_AT_RUNTIME=${PARAMS_AT_RUNTIME:-$PAR_DEFAULT}
 case "$PARAMS_AT_RUNTIME" in 0|1) ;; *) echo "PARAMS_AT_RUNTIME must be 0 or 1" >&2; exit 3 ;; esac
@@ -247,6 +256,7 @@ MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER EXTRA='
 [ "$NORDIC" = 1 ] && MAKEARGS="$MAKEARGS NORDIC=1"
 [ "$OWN" = 1 ] && MAKEARGS="$MAKEARGS OWN=1"
 [ "$BIP" = 1 ] && MAKEARGS="$MAKEARGS BIP=1"
+[ "$DQ" = 1 ] && MAKEARGS="$MAKEARGS DQ=1"
 key=$( { echo "$IMG|$MAKEARGS|$libs"
          ( cd .. && find . \( -name build -o -name target -o -name __pycache__ \) -prune -o -type f \
              \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.ld' -o -name '*.mk' \
@@ -258,6 +268,7 @@ key=$( { echo "$IMG|$MAKEARGS|$libs"
 # takes fw.elf's place here.
 key=$(echo "$key $IMAGES" | sha256sum | cut -d' ' -f1)
 [ "$LIBS_BUNDLE" = 1 ] && key=$(echo "$key libs:${BUNDLE_LIBS:-$LIBS}" | sha256sum | cut -d' ' -f1)   # a part's bundle has its own key
+[ -n "${AT_BASES:-}" ] && key=$(echo "$key at:$AT_BASES${AT_WHOLE:+:whole}" | sha256sum | cut -d' ' -f1)   # a check's images at recorded bases
 OUTF=build/fw.elf; [ "$IMAGES" != one ] && OUTF=build/bundle.json
 SEL_OPT="--sel-symbol vl_select --sel-from-end 16"   # common/select.h: the last 16 bytes of RAM
 [ "$BOARD" = rp2350 ] && SEL_OPT="--sel-addr 0x400D800C"   # common/rp2350/board_uart.h BOARD_SELECT_ADDR
@@ -269,6 +280,12 @@ else
     if [ "$IMAGES" = per_lib ]; then
         blibs="0-$((NL - 1))"; [ "$LIBS_BUNDLE" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
         cmd="python3 -I ../common/bundle.py --libs $blibs $SEL_OPT -- $MAKEARGS"
+        # AT_BASES (lab/tools/verify-build.sh only, the reviewer's ruling of 2026-12-14): a record's images rebuilt
+        # each at its recorded base and bundle (../common/bundle.py --at), never on a board
+        if [ -n "${AT_BASES:-}" ]; then
+            blibs=$(tr ',' '\n' <<<"$AT_BASES" | cut -d= -f1 | paste -sd,)
+            cmd="python3 -I ../common/bundle.py --libs $blibs --at $AT_BASES ${AT_WHOLE:+--at-whole} $SEL_OPT -- $MAKEARGS"
+        fi
     elif [ "$IMAGES" = combined ]; then
         # this test's images as with per_lib (the same, at the same places),
         # then the MP stress test's (../rb-mp-stress, selection indices 64..71,
@@ -355,11 +372,12 @@ if [ "$PER_LIB" = 1 ] && [ "$CONTROL" = uart ]; then
     rread=debug_port; [ "$UART_DUMP" = 1 ] && rread=uart_dump
     notrun=$(for l in $(seq 0 $((NL - 1))); do [ -z "$LIBS" ] || [[ ",$LIBS," == *",$l,"* ]] || echo $l; done | jq -cs .)
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg rr "$rread" --argjson nr "$notrun" \
-        --arg part "${CAMPAIGN_PART:-}" --arg lb "$LIBS_BUNDLE" --arg own "$OWN" --arg bip "$BIP" --arg bl "$BUNDLE_LIBS" --arg nordic "$NORDIC" \
+        --arg part "${CAMPAIGN_PART:-}" --arg lb "$LIBS_BUNDLE" --arg own "$OWN" --arg bip "$BIP" --arg dq "$DQ" --arg bl "$BUNDLE_LIBS" --arg nordic "$NORDIC" \
         '{one_library_per_reset: true, control: "uart", results_read: $rr, limit_s: $limit, unfinished: $u, not_run: $nr}
          + (if $part != "" then {part: $part} else {} end) + (if $lb == "1" then {bundle_of_libs: true} else {} end)
          + (if $own == "1" then {own: true} else {} end)
          + (if $bip == "1" then {bip: true} else {} end)
+         + (if $dq == "1" then {dq: true} else {} end)
          + (if $bl != "" then {bundle_libs: ($bl | split(",") | map(tonumber))} else {} end)
          + (if $nordic == "1" then {nordic: true} else {} end)')
 elif [ "$PER_LIB" = 1 ]; then

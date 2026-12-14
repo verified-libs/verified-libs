@@ -37,7 +37,9 @@ LIBS = ["pxq RingBuffer_PackedState (C++)", "lwrb (C)", "AndersKaloer Ring-Buffe
         "lwrb + PRIMASK lock (C)", "FreeRTOS stream buffer in critical sections (C)",
         "ETL queue_lockable + PRIMASK lock (C++)",
         # 45-46: only in the BIP=1 firmware (tools-v1.9, the bipartite buffers of 2026-12-10), by their bench names
-        "DNedic lockfree spsc::BipartiteBuf (C++)", "ETL bip_buffer_spsc_atomic (C++)"]
+        "DNedic lockfree spsc::BipartiteBuf (C++)", "ETL bip_buffer_spsc_atomic (C++)",
+        # 47: only in the DQ=1 firmware, by its bench name
+        "deaod spsc_queue (C++)"]
 # Mutants (mutants.c): other bug classes, reported per direction as caught or
 # not; they do not decide whether a run counts (the control does).
 MUTANTS = {n for n in LIBS if n.startswith("mutant: ")}

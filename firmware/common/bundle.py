@@ -34,6 +34,18 @@ Usage:
                   (its firmware's VLS_SEL_BASE: rb-mp-stress 64) and its make
                   arguments (one string). Its images keep their place in
                   flash only as long as everything before them does.
+  --at G=BASE:K,...  (a check, lab/tools/verify-build.sh; the reviewer's
+                  ruling of 2026-12-14) instead of the layout: build only
+                  these images, each at the base and in the bundle a record
+                  names. An image whose sources are not in this tree (make:
+                  "No rule to make target", or the compiler: "No such file or
+                  directory", e.g. a library's header not fetched) is named
+                  absent, not built; any other build failure stops as before.
+                  (A member's copy names its own image, and verify-build.sh
+                  fails it when that one is absent.) A bundle is put
+                  together only with --at-whole (the record names every image
+                  of its bundles) and when every image of it was built.
+  --at-whole      see --at
 
 Layout: the images in index order, each at the next multiple of --align
 after the one before; when flash is full a new bundle starts (the SAM D20's
@@ -127,6 +139,8 @@ def main():
     ap.add_argument("--index-base", type=int, default=0)
     ap.add_argument("--with", dest="also", nargs=4, action="append", default=[],
                     metavar=("DIR", "LIBS", "BASE", "MAKEARGS"))
+    ap.add_argument("--at")
+    ap.add_argument("--at-whole", action="store_true")
     ap.add_argument("make", nargs="*")
     a = ap.parse_args()
     make = ["make", "-s"] + a.make
@@ -159,23 +173,61 @@ def main():
         sh(mk + [f"ONLY={n}", f"SLOT_BASE={base:#x}", f"SLOT_LEN={end - base}"], cwd=pd)
         return f"{d}/fw.elf"
 
-    # 1. sizes (every image linked at the first slot), 2. layout, 3. link at the slot
-    size = {l: len(image(build(l, first), first)) for l in libs}
-    up = lambda x: (x + a.align - 1) // a.align * a.align
-    bundles, cur, at = [], [], first
-    for l in libs:
-        if at + size[l] > end:
-            if not cur:
-                sys.exit(f"library {l}: {size[l]} bytes do not fit in flash")
-            bundles.append(cur); cur, at = [], first
-        cur.append((l, at)); at = up(at + size[l])
-    bundles.append(cur)
+    def built_or_absent(l, base):
+        # --at: the image of library l at base, or None when its sources are not in this tree
+        pd, mk, n = where[l]
+        d = os.path.normpath(f"{pd}/build/lib{n}")
+        for f in ("slot.ld", "fw.elf"):
+            if os.path.exists(f"{d}/{f}"):
+                os.remove(f"{d}/{f}")
+        cmd = mk + [f"ONLY={n}", f"SLOT_BASE={base:#x}", f"SLOT_LEN={end - base}"]
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=pd)
+        if r.returncode == 0:
+            return f"{d}/fw.elf"
+        if "No rule to make target" in r.stdout + r.stderr or "No such file or directory" in r.stdout + r.stderr:
+            return None
+        sys.stderr.write(r.stdout[-4000:] + r.stderr[-4000:])
+        sys.exit(f"failed: {' '.join(cmd)}")
+
+    absent = []
+    if a.at:
+        # a check: the images a record names, each at its recorded base and bundle; no layout of our own
+        want = []
+        for x in a.at.split(","):
+            g, _, rest = x.partition("=")
+            base, _, k = rest.partition(":")
+            want.append((int(g), int(base, 0), int(k)))
+        unknown = [g for g, _, _ in want if g not in where]
+        if unknown:
+            sys.exit(f"--at: {unknown} not in --libs")
+        bundles = []
+        for k in sorted({k for _, _, k in want}):
+            bundles.append((k, sorted([(g, base) for g, base, kk in want if kk == k], key=lambda t: t[1])))
+        size = None
+    else:
+        # 1. sizes (every image linked at the first slot), 2. layout, 3. link at the slot
+        size = {l: len(image(build(l, first), first)) for l in libs}
+        up = lambda x: (x + a.align - 1) // a.align * a.align
+        lay, cur, at = [], [], first
+        for l in libs:
+            if at + size[l] > end:
+                if not cur:
+                    sys.exit(f"library {l}: {size[l]} bytes do not fit in flash")
+                lay.append(cur); cur, at = [], first
+            cur.append((l, at)); at = up(at + size[l])
+        lay.append(cur)
+        bundles = list(enumerate(lay))
     info, sel = {}, None
-    for k, b in enumerate(bundles):
+    for k, b in bundles:
         for l, base in b:
-            elf = build(l, base)
+            if size is None:
+                elf = built_or_absent(l, base)
+                if elf is None:
+                    absent.append(l); continue
+            else:
+                elf = build(l, base)
             img = image(elf, base)
-            if len(img) != size[l]:
+            if size is not None and len(img) != size[l]:
                 sys.exit(f"library {l}: {len(img)} bytes at its slot, {size[l]} at the first")
             if a.sel_symbol:
                 s, n = symbol(elf, a.sel_symbol)
@@ -189,11 +241,16 @@ def main():
                 info[l].update({"dir": where[l][0], "only": where[l][2]})
     if a.sel_addr:
         sel = int(a.sel_addr, 0)
+    if a.at and not info:
+        sys.exit(f"--at: no image built: libraries {sorted(absent)} are not in this tree")
     if sel is None:
         sys.exit("--sel-addr or --sel-symbol needed")
 
     out = []
-    for k, b in enumerate(bundles):
+    if a.at:
+        # a bundle is put together only when the record names all of it and every image of it was built
+        bundles = [(k, b) for k, b in bundles if a.at_whole and all(l in info for l, _ in b)]
+    for k, b in bundles:
         stub_ld = f"build/boot{k}.ld"
         with open(stub_ld, "w") as fh:
             fh.write(f"MEMORY {{ FLASH (rx) : ORIGIN = {fbase:#x}, LENGTH = {a.boot_len}\n"
@@ -236,7 +293,9 @@ def main():
         out.append({"bundle": k, "elf": elf, "sha256": sha256(elf), "boot_elf": boot, "boot_sha256": sha256(boot),
                     "flash_bytes": len(blob), "libs": [l for l, _ in b]})
     manifest = {"board": board, "flash": [f"{fbase:#010x}", flen], "boot_len": a.boot_len, "align": a.align,
-                "select_addr": f"{sel:#010x}", "bundles": out, "libs": {str(l): info[l] for l in libs}}
+                "select_addr": f"{sel:#010x}", "bundles": out, "libs": {str(l): info[l] for l in libs if l in info}}
+    if a.at:
+        manifest["at"] = {"absent": sorted(absent), "whole": a.at_whole}
     json.dump(manifest, open("build/bundle.json", "w"), indent=1)
     for o in out:
         print(f"bundle {o['bundle']}: {len(o['libs'])} images, {o['flash_bytes']} bytes, {o['elf']}")

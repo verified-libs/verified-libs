@@ -50,7 +50,7 @@ def isr(tree, ids):
             die(f"{i}: {n!r} is not in the ISR test's table")
         s = decode.LIBS.index(n)
         if s == 41:
-            die(f"{i}: the two-core copy's configuration (slot 41) runs with overnight_xcore.sh")
+            die(f"{i}: the two-core copy's configuration (slot 41) runs with overnight.sh XCORE=1")
         slots.append(s); dirs.append(d)
         zc.add(bool(u.get("zero_copy"))); cores.add(tuple(sorted((u.get("cores") or {}).keys())))
     if len(zc) > 1:
@@ -60,7 +60,7 @@ def isr(tree, ids):
     c = next(iter(cores))
     out = {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(set(slots) | {ISR_CONTROL}))),
            "LIBS_BUNDLE": 1, "PER_LIB": 1, "OWN": int(any(42 <= s <= 44 for s in slots)), "NORDIC": int(40 in slots),
-           "BIP": int(any(45 <= s <= 46 for s in slots)),
+           "BIP": int(any(45 <= s <= 46 for s in slots)), "DQ": int(47 in slots),
            "ISR_ZERO_COPY": int(zc.pop()), "ISR_ONE_CORE": int("1" in c), "ISR_TWO_CORES": int("2" in c),
            "CONFIG_DIRS": " ".join(dirs)}
     if not out["ISR_ONE_CORE"]:
@@ -68,26 +68,41 @@ def isr(tree, ids):
     return out
 
 
-def mp(tree, ids, bundle_ids=None):
+def mp_tables(pos=False, own=True, xlock=True, embch=True):
+    """the two-interrupt test's slot tables: name -> {mode: slot}, and (mode, slot) -> name (mode 1 MPSC, 2 SPMC,
+    3 MPMC; ../rb-mp-stress/decode.py and main.c); with pos=True also (mode, slot) -> the position in that mode's
+    firmware table (what a coverage file calls "slot"), a table that holds the OWN, XLOCK and EMBCH slots only when
+    the firmware was built with them (own, xlock, embch: a record's per_lib flags; all by default)"""
     sys.path.insert(0, os.path.join(HERE, "..", "rb-mp-stress"))
     import decode
     # the slot of each mode's table entry (main.c MP_IDX_MPSC / MP_IDX_SPMC): table position -> index
-    names, at = {}, {}   # name -> {mode: slot}; (mode, slot) -> name
+    names, at, where = {}, {}, {}   # name -> {mode: slot}; (mode, slot) -> name; (mode, slot) -> table position
     xl_idx = {1: [12, 13, 14, 15, 16, 17], 2: [16, 17], 3: [16, 17]}   # main.c MP_XLOCK_*_IDX
     # mode 3 (MPMC, tools-v1.9): its own table of the MPMC slots (main.c MP_IDX_MPMC)
     base = {1: list(range(len(decode.LIBS[1]) - 1)), 2: list(range(len(decode.LIBS[2]) - 1)), 3: [1, 4, 5]}
     for m in (1, 2, 3):
-        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m]
-        idx = base[m] + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [MP_CONTROL]
-        for n, s in zip(tab, idx):
+        tab = list(decode.LIBS[m])
+        tab[-1:-1] = (decode.OWN[m] if own else []) + (decode.XLOCK[m] if xlock else []) + (decode.EMBCH[m] if embch else [])
+        idx = (base[m] + ([9, 10, 11][:len(decode.OWN[m])] if own else []) + (xl_idx[m] if xlock else [])
+               + ([18] if embch else []) + [MP_CONTROL])   # 18: EMBCH (tools-v1.10.6)
+        for i, (n, s) in enumerate(zip(tab, idx)):
             names.setdefault(n, {})[m] = s
             at[(m, s)] = n
-    alias = {"RIOT tsrb (C)": "RIOT tsrb", "wizard97 + PRIMASK macros (C++)": "wizard97 + PRIMASK macros",
-             "DNedic lockfree mpmc::Queue (C++)": "DNedic lockfree mpmc::Queue",
-             "pxq Topology::MPSC (C++)": "pxq RingBuffer_PackedState, Topology::MPSC",
-             "pxq Topology::SPMC (C++)": "pxq RingBuffer_PackedState, Topology::SPMC",
-             "pxq Topology::MPMC (C++)": "pxq RingBuffer_PackedState, Topology::MPMC",
-             "pxq Topology::MPSC, reserve/commit (C++)": "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit"}
+            where[(m, s)] = i
+    return (names, at, where) if pos else (names, at)
+
+
+MP_ALIAS = {"RIOT tsrb (C)": "RIOT tsrb", "wizard97 + PRIMASK macros (C++)": "wizard97 + PRIMASK macros",
+            "DNedic lockfree mpmc::Queue (C++)": "DNedic lockfree mpmc::Queue",
+            "pxq Topology::MPSC (C++)": "pxq RingBuffer_PackedState, Topology::MPSC",
+            "pxq Topology::SPMC (C++)": "pxq RingBuffer_PackedState, Topology::SPMC",
+            "pxq Topology::MPMC (C++)": "pxq RingBuffer_PackedState, Topology::MPMC",
+            "pxq Topology::MPSC, reserve/commit (C++)": "pxq RingBuffer_PackedState, Topology::MPSC, reserve/commit"}
+
+
+def mp(tree, ids, bundle_ids=None):
+    names, at = mp_tables()
+    alias = MP_ALIAS
     slots, dirs, modes, layout, entries = set(), [], set(), set(), []
     for i in ids:
         u, d = use_of(tree, i)
@@ -109,12 +124,14 @@ def mp(tree, ids, bundle_ids=None):
     # from one flash write, one library's configurations at a time): each must be declared for the modes run, by the
     # same rule; the campaign runs and records only its own (LIBS)
     bslots = set(slots)
+    bmpmc = "mpmc" in modes
     for i in bundle_ids or []:
         u = use_of(tree, i)[0]
         n = alias.get(u["config"], u["config"])
         if n not in names:
             die(f"{i}: {n!r} is not in the two-interrupt test's table")
         bslots |= set(names[n].values())
+        bmpmc = bmpmc or (3 in names[n] and "MPMC" in (u.get("modes") or {}))
     named = {alias.get(use_of(tree, i)[0]["config"], use_of(tree, i)[0]["config"]) for i in ids + list(bundle_ids or [])}
     for m in modes:   # a run of a mode runs every slot of the bundle: each slot's configuration in that mode must be named
         k = {"mpsc": 1, "spmc": 2, "mpmc": 3}[m]
@@ -129,8 +146,12 @@ def mp(tree, ids, bundle_ids=None):
         die("configurations of different layouts (one core, OneCoreLock, roles on both cores): one campaign each")
     # the control runs in every run (a run counts only when it is caught), so it is in LIBS as well as the bundle
     return {"LIBS": ",".join(map(str, sorted(slots | {MP_CONTROL}))), "BUNDLE_LIBS": ",".join(map(str, sorted(bslots | {MP_CONTROL}))),
-            "OWN": int(any(9 <= s <= 11 for s in slots)), "XLOCK": int(any(12 <= s <= 17 for s in slots)),
-            "MPMC": int("mpmc" in modes), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
+            # the firmware's flags from the bundle's slots (tools-v1.10.3): every campaign of a bundle builds the same
+            # bundle, so the board is written once; without CONFIGS_BUNDLE the bundle is the campaign's, as before.
+            # The modes run stay the campaign's own (MP_MODES; campaign.sh keeps only those of its rotation)
+            "OWN": int(any(9 <= s <= 11 for s in bslots)), "XLOCK": int(any(12 <= s <= 17 for s in bslots)),
+            "EMBCH": int(18 in bslots),
+            "MPMC": int(bmpmc), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 
 
