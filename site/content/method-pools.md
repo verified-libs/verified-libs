@@ -228,47 +228,8 @@ README lists every such difference per row.
 
 ## What the placements show
 
-The figures in this section are those of the first series
-([report](../../reports/2026-11-26-pools-first-series.md)), from the
-records under [`records/pools`](../../records/README.md); heapless pool's are from
-its 0.9.4 records of 2026-12-13.
-
-**The measurement repeats, but for one board.** On five of the six boards
-every mean of the series is the same in both passes, and the baseline
-measures the same in every image of a board. On the Raspberry Pi Pico 2 H,
-111 of 4224 means differ between the passes, all of them a
-configuration's and with the cache on, by at most 7.4 % (heapless,
-`mixed` free); the shortest call is the same in both passes in 110 of
-the 111. The tables show the first pass.
-
-**A mean includes the first call.** Each scenario's mean is over all its
-calls, the first included. Per image the baseline runs first, then the
-configuration; each with the cache off, then on; each time `init`, then
-the six scenarios in the order of the table under "What is
-measured" (`kinds/pools/bench/main.c`, `run_all`). The first call adds at most
-12.6 % to a mean on the Raspberry Pi Pico 2 H (C_Allocator, `pair` alloc
-with the cache on: a first call of 1760 cycles in a mean of 60), at most
-2.0 % on the NUCLEO-H723ZG, and less than 1 % on the other four boards.
-
-**Where the code lies moves the numbers more than repetition does.** The
-same configuration, built eight times with its code moved by 0, 4 ... 28
-bytes, gives different means. With the cache off the largest spread over
-the eight placements, `init` aside, is 61 % on the nRF5340 DK, 37 % on
-the NUCLEO-G474RE, 15 % on the NUCLEO-G0B1RE, 7 % on the Raspberry Pi
-Pico 2 H and 352 % on the NUCLEO-H723ZG (Contiki-NG, `pair_full` free:
-250–1132); on the SAM D20 Xplained Pro it is 0, every figure the same at
-all eight placements. With the cache on it is at most 11 % on the nRF5340
-DK, 6 % on the Raspberry Pi Pico 2 H, 9 % on the SAM D20 Xplained Pro,
-12 % on the NUCLEO-G0B1RE, 35 % on the NUCLEO-H723ZG and 44 % on the
-NUCLEO-G474RE. The CRC kind's numbers move with the placement in the
-same way ([CRC method](method-crc.md), "What the placements show").
-
-**What this means for the tables.** A difference between two
-configurations is a difference only where their ranges over the eight
-placements do not overlap. Every table therefore shows the range, and
-a single placement says little on the NUCLEO-H723ZG with the cache off.
-What the tables show, row by row, is on the
-[results page](results-pools.md#what-the-tables-show).
+<!-- text:pools-placements -->
+<!-- /text:pools-placements -->
 
 ## What is not measured
 

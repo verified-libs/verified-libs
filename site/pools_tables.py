@@ -25,7 +25,11 @@ ranges do not overlap. A configuration's notes (its use file's) are numbered
 in the order they first appear.
 
 --write PAGE: replaces the text between <!-- table:pools --> and
-<!-- /table:pools --> with the block; --check PAGE: exit 1 if it differs.
+<!-- /table:pools --> with the block, the text between <!-- text:pools-tables -->
+and <!-- /text:pools-tables --> with "What the tables show" (site/pools_texts.py),
+and in the method page beside it (method-pools.md) the text between
+<!-- text:pools-placements --> and <!-- /text:pools-placements --> with "What the
+placements show"; --check PAGE: exit 1 if one of them differs.
 """
 import os
 import re
@@ -270,24 +274,43 @@ def block(page_dir=None):
 PAGES = {"results": "site/content/results-pools.md"}
 
 
-def page_text(path):
-    """(the page as it is, the page with the block written from the data between its markers)"""
-    s = open(path).read()
-    a, b = "<!-- table:pools -->\n", "<!-- /table:pools -->"
+def between(s, name, body):
+    """s with body between <!-- name --> and <!-- /name -->"""
+    a, b = f"<!-- {name} -->\n", f"<!-- /{name} -->"
     i, j = s.index(a) + len(a), s.index(b)
-    return s, s[:i] + "\n" + block(os.path.dirname(os.path.abspath(path))) + "\n" + s[j:]
+    return s[:i] + body + s[j:]
+
+
+def page_text(path):
+    """(the page as it is, the page with the block and the text written from the data between their markers)"""
+    import pools_data
+    import pools_texts
+    s = open(path).read()
+    new = between(s, "table:pools", "\n" + block(os.path.dirname(os.path.abspath(path))) + "\n")
+    return s, between(new, "text:pools-tables", "\n" + pools_texts.tables_md(pools_data.build()) + "\n")
+
+
+def method_text(path):
+    """(the method page as it is, the method page with "What the placements show" written from the data)"""
+    import pools_data
+    import pools_texts
+    s = open(path).read()
+    return s, between(s, "text:pools-placements", "\n" + pools_texts.placements_md(pools_data.build(), pools_texts.records(ROOT)) + "\n")
 
 
 def write_page(path, check):
-    s, new = page_text(path)
-    if check:
-        if new != s:
-            print(f"{path}: not up to date (python3 -I site/pools_tables.py --write {path})")
-            return 1
-        print(f"{path}: up to date")
-        return 0
-    open(path, "w").write(new)
-    return 0
+    bad = 0
+    for p, (s, new) in ((path, page_text(path)),
+                        (os.path.join(os.path.dirname(path), "method-pools.md"), method_text(os.path.join(os.path.dirname(path), "method-pools.md")))):
+        if check:
+            if new != s:
+                print(f"{p}: not up to date (python3 -I site/pools_tables.py --write {path})")
+                bad = 1
+            else:
+                print(f"{p}: up to date")
+        elif new != s:
+            open(p, "w").write(new)
+    return bad
 
 
 def main():

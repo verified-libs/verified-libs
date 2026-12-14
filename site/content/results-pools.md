@@ -1197,54 +1197,7 @@ above (open a board). Cycles are quoted as the tables give them, in whole
 cycles, alloc before free; whether two ranges overlap is judged on the
 records' unrounded means.
 
-- **Not told apart from the reference free list.** In `pair`, the alloc
-  range of RIOT `memarray` overlaps the baseline's on all six boards, with
-  the cache on and off (cache on: nRF5340 DK 10 against 10, Raspberry Pi
-  Pico 2 H 10–11 against 11, NUCLEO-G474RE 17 against 17, NUCLEO-H723ZG
-  11–14 against 11, NUCLEO-G0B1RE 22 against 22, SAM D20 Xplained Pro 19
-  against 19); its free does not (nRF5340 DK, cache on: 57 against 9).
-  MemoryPool `Fixed` overlaps the baseline in both `pair` figures on the
-  NUCLEO-G474RE, with the cache on (13–17 and 13–17 against 17 and 17) and
-  off (32–34 and 30–33 against 33 and 31); in `pair` alloc on the
-  NUCLEO-H723ZG, with the cache on (11 against 11) and off (44–64 against
-  54); and in `pair` alloc on the nRF5340 DK with the cache off (39–51
-  against 49). No other library's `pair` figure overlaps the baseline's.
-- **Interrupts off around the reference.** Our row "reference free list,
-  interrupts off" is the baseline's free list with interrupts off
-  (PRIMASK) around each call; the two rows differ by that lock and by
-  where their code lies (the baseline is in every image's fixed part).
-  With the cache on, in `pair`, our row gives 14 and 12 against the
-  baseline's 10 and 9 on the nRF5340 DK, 15–16 and 13 against 11 and 10 on
-  the Raspberry Pi Pico 2 H, 24 and 25 against 11 and 11 on the
-  NUCLEO-H723ZG, 28–31 and 28 against 22 and 21 on the NUCLEO-G0B1RE, and
-  26–27 and 25 against 19 and 18 on the SAM D20 Xplained Pro. On the
-  NUCLEO-G474RE its alloc range begins 0.02 cycles above the baseline's
-  (17–21 against 17), and its free range overlaps the baseline's (16–20
-  against 17).
-- **A library's own lock is not measured apart.** ThreadX and lwIP take
-  interrupts off around a call, and CMSIS-RTX does on the two Cortex-M0+
-  boards (the column "Lock as built"). No build of a library without its
-  lock was run, so a library's lock is in its figures together with the
-  rest of its code, and two libraries with different locks differ in both.
-- **The cache.** With the cache off, every `pair` figure, the baseline's
-  included, is higher than with the cache on on the nRF5340 DK, the
-  Raspberry Pi Pico 2 H, the NUCLEO-G474RE and the NUCLEO-H723ZG. On the
-  Raspberry Pi Pico 2 H, whose code is then read from the external QSPI
-  flash on every fetch ([CRC method](method-crc.md), "What is measured"),
-  each is 22 to 54 times its figure with the cache on (the baseline's
-  alloc: 493 against 11). On the NUCLEO-G0B1RE and the SAM D20 Xplained Pro
-  a cache-off figure is at most 1.28 and 1.19 times its cache-on figure,
-  and the baseline's free is the same in both (21 and 18).
-- **The two Cortex-M0+ boards** (NUCLEO-G0B1RE, SAM D20 Xplained Pro).
-  heapless is not built for them: its pool needs LDREX and STREX, which the
-  Cortex-M0+ does not have (its `src/pool.rs`). atomic-pool takes 948 flash
-  bytes there against 560–608 on the other four boards; there it uses
-  portable-atomic's `unsafe-assume-single-core`, interrupts off around each
-  atomic operation ([the kind's README](../../kinds/pools/README.md)). On
-  the SAM D20 Xplained Pro every figure with the cache off is the same at
-  all eight placements.
-- **The bytes.** A configuration's RAM bytes are the same on all six
-  boards. Its flash bytes differ between the boards by at most 60 (ThreadX:
-  720–780), but for atomic-pool's (560–948, above).
+<!-- text:pools-tables -->
+<!-- /text:pools-tables -->
 
 </details>
