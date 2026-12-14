@@ -8,34 +8,10 @@ Runs started: 26; valid: 26; no record (run failed on the board): 0; invalid (co
 
 | Library | Runs | Bytes | Interrupts | Errors | Starved parts | Did not finish | Full reached isr→main / main→isr | Empty reached isr→main / main→isr |
 |---|---|---|---|---|---|---|---|---|
-| ETL queue_spsc_atomic (C++) | 8 | 4,200,027 | 9,668,675 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| diffstorm cb (C) | 8 | 4,200,034 | 10,925,751 | 0 | 0 | 0 | 8 / 6 | 7 / 8 |
 | rigtorp SPSCQueue (C++) | 8 | 4,200,038 | 10,011,428 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| polycratia spscring (C++) | 8 | 4,200,044 | 9,554,717 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| DNedic lockfree spsc::RingBuf (C++) | 8 | 4,200,057 | 10,412,078 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| moodycamel ReaderWriterQueue (C++) | 8 | 4,200,048 | 10,548,439 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| heapless spsc::Queue (Rust) | 8 | 4,200,044 | 9,824,277 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| ETL queue_spsc_atomic (C++) [sweep] | 5 | 25,126,630 | 3,411,185 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| diffstorm cb (C) [sweep] | 5 | 46,689,310 | 6,190,010 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
 | rigtorp SPSCQueue (C++) [sweep] | 5 | 31,521,965 | 4,218,955 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| polycratia spscring (C++) [sweep] | 5 | 17,663,539 | 2,498,087 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| DNedic lockfree spsc::RingBuf (C++) [sweep] | 5 | 17,481,844 | 2,800,614 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| moodycamel ReaderWriterQueue (C++) [sweep] | 5 | 38,068,622 | 5,114,590 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| heapless spsc::Queue (Rust) [sweep] | 5 | 30,248,258 | 4,041,350 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| ETL queue_spsc_atomic (C++) [SMP] | 8 | 4,200,054 | 15,057,174 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| diffstorm cb (C) [SMP] | 8 | 4,200,027 | 13,959,623 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
 | rigtorp SPSCQueue (C++) [SMP] | 8 | 4,200,041 | 14,624,494 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| polycratia spscring (C++) [SMP] | 8 | 4,200,047 | 15,024,902 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| DNedic lockfree spsc::RingBuf (C++) [SMP] | 8 | 4,200,037 | 14,011,308 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| moodycamel ReaderWriterQueue (C++) [SMP] | 8 | 4,200,045 | 14,061,440 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| heapless spsc::Queue (Rust) [SMP] | 8 | 4,200,033 | 14,865,902 | 0 | 0 | 0 | 8 / 8 | 8 / 8 |
-| ETL queue_spsc_atomic (C++) [sweep, SMP] | 5 | 50,017,260 | 8,875,727 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| diffstorm cb (C) [sweep, SMP] | 5 | 76,356,908 | 12,270,914 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
 | rigtorp SPSCQueue (C++) [sweep, SMP] | 5 | 59,643,376 | 10,181,655 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| polycratia spscring (C++) [sweep, SMP] | 5 | 42,579,070 | 8,047,948 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| DNedic lockfree spsc::RingBuf (C++) [sweep, SMP] | 5 | 40,517,327 | 8,178,690 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| moodycamel ReaderWriterQueue (C++) [sweep, SMP] | 5 | 65,541,383 | 10,899,630 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
-| heapless spsc::Queue (Rust) [sweep, SMP] | 5 | 58,324,689 | 10,004,949 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
 
 ## Runs
 
