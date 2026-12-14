@@ -2,6 +2,7 @@
 # The timers concurrency series' board jobs (lab/plans/2026-11-28-timers-step2-boards.md, section 4): enqueues
 # ONE job given by its name, so that each job is enqueued only with the reviewer's OK. As
 # kinds/pools-isr/enqueue.sh.
+# Lab-run: the job queue (lab/tools/boardqueue.py) is in the lab's checkout (VL_LAB), not in this tree; a reader runs run-timers.py directly.
 #   OK="who gave it" C=<series commit, 40 hex> bash kinds/timers/bench/enqueue.sh JOB     JOB e.g. GS
 # Every job: worktree ~/vl-wt-timers-series at the series commit (detached, clean, built there with
 # kinds/timers/bench/onebuild.sh); read-options.py first, into the job's run directory; then run-timers.py.
@@ -16,7 +17,7 @@ W=$HOME/vl-wt-timers-series
 # the lab's pre-flight gate (2026-12-04): run only where lab/tools/preflight-gate.sh is, so a tree without it (the public one) runs as before
 G="$(cd "$(dirname "$0")/../../.." && pwd)/lab/tools/preflight-gate.sh"; [ ! -f "$G" ] || bash "$G" "$W" "$(basename "$0")" ${NO_PREFLIGHT:+--no-preflight "$NO_PREFLIGHT"} || exit 3
 C="${C:?set C to the series commit (40 hex digits)}"
-BQ="python3 -I $HOME/vl-wt-kind-pools/lab/tools/boardqueue.py"
+BQ="python3 -I ${VL_LAB:-$HOME/vl-wt-kind-pools}/lab/tools/boardqueue.py"   # the lab's checkout (VL_LAB)
 OUT=$HOME/vl-wt-timers-runs
 OK="${OK:?set OK to who gave it}"
 SMOKE=adapter_ref,adapter_broken_unmask,adapter_ref_primask,adapter_nuttx,adapter_embassy

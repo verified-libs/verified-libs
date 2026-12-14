@@ -14,9 +14,9 @@
 # name, with the libraries at the pins of kinds/timers/libs.lock (fetched, or copied from VL_TIMERS_LIBS_FROM and
 # checked out again; a library with changed files is refused). Then:
 #   - a cycle record: each of its images (placement, address, flash bytes: image_sha256 decides), the fixed part,
-#     the boot stub and the toolchain must be the rebuilt ones, and every pin this tree builds with must be one of
-#     the record's (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh; the record's other pins are
-#     reported, not deciding); the ELF file (fw_sha256) is
+#     the boot stub and the toolchain must be the rebuilt ones, and the configuration's own pins (lab/tools/ownpins.py:
+#     the lock lines of its unit's repository) must be the record's (the reviewer's ruling of 2026-12-14, as
+#     protoverify.sh; every other pin is reported, not deciding); the ELF file (fw_sha256) is
 #     reported if it differs (debug information can change without a changed byte in flash);
 #   - a sizes record: every configuration's images and numbers (bytes, the counted sections, what was counted
 #     apart), the reference's, the null image, the fixed part, the toolchain and the pins must be the rebuilt ones.
@@ -27,6 +27,8 @@ export LC_ALL=C
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=${VL_REPO:-$(cd "$HERE/../../.." && pwd)}
 [ $# -ge 1 ] || { sed -n '2,23p' "$0"; exit 2; }
+# a library branch's checkout is joined first, a tree of no known form refused (lab/tools/ground.sh)
+if [ -f "$REPO/lab/tools/ground.sh" ]; then . "$REPO/lab/tools/ground.sh"; ground_enter kinds/timers/bench/costverify.sh "$@"; fi
 command -v jq >/dev/null && command -v podman >/dev/null && command -v git >/dev/null || { echo "needs jq, git and podman" >&2; exit 2; }
 TMPROOT=${TMPDIR:-/tmp}
 worst=0
@@ -69,6 +71,10 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     elif { [ -f "$REPO/EXPORTED_FROM" ] && [ "$(cut -c1-12 "$REPO/EXPORTED_FROM")" = "${commit:0:12}" ]; } \
          || { [ -f "$REPO/SAME_SOURCES_TIMERS" ] && grep -qx "${commit:0:12}" "$REPO/SAME_SOURCES_TIMERS"; }; then
         cp -a "$REPO/." "$tree/"
+    elif [ ! -f "$REPO/EXPORTED_FROM" ] && declare -F ground_here >/dev/null && ground_here; then
+        # repeat by the ledger: each record's ground printed (its ledger line, or the tools' proof), or it stops
+        [ -n "$recs" ] || { rm -rf "${tree:?}"; continue; }
+        ground_copy "$tree"; src="this tree, records made at $commit"
     else
         fail "commit $commit is not in $REPO"; rm -rf "${tree:?}"; continue
     fi
@@ -78,6 +84,9 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     grep -qx "IMG=$img" "$kind/bench/costbuild.sh" || { fail "costbuild.sh of $src builds in another image than $img"; rm -rf "${tree:?}"; continue; }
     rm -rf "${kind:?}/build"   # a tree without history may carry a build: never compare with that, only with this one
     libs=$tree/libs
+    # a release-style tree has a libs/ of its own (the libraries' files, release.sh): the libraries' copies go beside it
+    # (a copy into it would nest, and the fetch would go to the network; the reviewer, 2026-12-14)
+    [ ! -e "$libs" ] || libs=$tree/vl-check-libs
     if [ -n "${VL_TIMERS_LIBS_FROM:-}" ] && [ -d "$VL_TIMERS_LIBS_FROM" ]; then cp -a "$VL_TIMERS_LIBS_FROM" "$libs"; fi
     # tools-v1.1: a copied library that this tree does not pin is taken out, so the build reads pinned libraries only
     # (a record's own pin missing from the tree stops its check: the build cannot find its library)
@@ -97,7 +106,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     fi
     while read -r rec; do
         [ -n "$rec" ] || continue
-        python3 -I - "$rec" "$kind/build/c1/$board" "$src, $img" <<'EOF'
+        python3 -I - "$rec" "$kind/build/c1/$board" "$src, $img" "$tree" "$HERE/../../../lab/tools" "${VL_UNITS:-}" <<'EOF'
 import glob, json, os, sys
 rec, built, src = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 bj = json.load(open(os.path.join(built, "build.json")))
@@ -106,13 +115,29 @@ mans = [json.load(open(m)) for m in sorted(glob.glob(os.path.join(built, "bundle
 bad, note = [], ""
 if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
-# the pins (tools-v1.1, the owner's yes of 2026-12-07, as protoverify.sh): every pin this tree built with must be one
-# of the record's, same commit; the record's other pins (other libraries of its bundle) are reported, not deciding
 have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
-if have - want:
-    bad.append(f"pins of this tree that are not the record's: {', '.join(sorted(have - want)[:4])}")
-elif want - have:
-    note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
+copy = "member_copy" in rec   # a configuration's copy of a sizes record (lab/tools/model/shared_copies.py)
+if "adapter" not in rec and not copy:
+    # a sizes record (every configuration's numbers in one record): every pin this tree builds with must be one of the
+    # record's (tools-v1.1, the owner's yes of 2026-12-07), the record's other pins reported
+    if have - want:
+        bad.append(f"pins of this tree that are not the record's: {', '.join(sorted(have - want)[:4])}")
+    elif want - have:
+        note += f"; {len(want - have)} of the record's pins not in this tree (other libraries), reported"
+else:
+    # the configuration's own pins decide (the reviewer's ruling of 2026-12-14, as protoverify.sh): those of the lock lines
+    # whose repository is its unit's (lab/tools/ownpins.py, the units' unit.tsv in this tree's libs/ or VL_UNITS); every
+    # other pin of the tree or of the record (other libraries, the tools' dependencies) is reported, not deciding. A row
+    # of the tools' own (no unit declares it) has no pin of its own.
+    # A configuration's copy of a sizes record: its one row's configuration (the reference's copy: none, the tools').
+    sys.path.insert(0, sys.argv[5])
+    import ownpins
+    ad = rec["adapter"] if "adapter" in rec else next(iter(rec["rows"]), None)
+    own = ownpins.own([sys.argv[4]] + [x for x in sys.argv[6].split(":") if x], "timers", ad,
+                      [os.path.join(sys.argv[4], "kinds/timers/libs.lock")]) if ad else None
+    b_, n_ = ownpins.decide(have, want, own)
+    bad += b_
+    note += "".join("; " + x for x in n_)
 if s["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes",
@@ -120,12 +145,20 @@ NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_
 if rec["schema"] == "timers-sizes/1":
     base = "sizes/" + rec["board"]
     what = f"{len(rec['rows'])} configurations and the reference"
+    if copy:
+        base = sys.argv[1].split("/configs/")[1].split("/")[0] + "/" + base
+        what = (f"its configuration ({', '.join(rec['rows'])})" if rec["rows"] else "the reference") + " (a configuration's copy)"
     if s["null"]["sha256"] != rec["null"]["sha256"]:
-        bad.append("the null image differs")
+        if copy:   # the null image is built with the board's whole table: another library's presence moves its ELF
+            note += "; the null image's ELF differs (built with this tree's table of configurations), reported"
+        else:
+            bad.append("the null image differs")
     ref = s["null"]["ref"]
     if any(ref[k] != rec["reference"][k] for k in NUM) or ref["sections"] != rec["reference"]["sections"]:
         bad.append("the reference's sizes differ")
-    if set(s["configurations"]) != set(rec["rows"]):
+    if copy and set(rec["rows"]) - set(s["configurations"]):
+        bad.append("its configuration was not built in this tree")
+    elif not copy and set(s["configurations"]) != set(rec["rows"]):
         bad.append("not the same configurations")
     for a, row in sorted(rec["rows"].items()):
         c = s["configurations"].get(a)
