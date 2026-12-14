@@ -36,12 +36,14 @@ INC_RTX  := -Ishims -I$(RTX)/Include -I$(RTX)/Source -I$(RTX)/Config -I$(CMSIS)/
 # variant (interrupts off; the LDREX/STREX variant is Arm inline assembly), the host device header.
 HOST_RTX := $(INC_RTX) -Ishims/host -D__ARM_ARCH_6M__=1 -DCMSIS_device_header=\"ARMCM_host.h\"
 
-RUST_WITH := $(if $(wildcard rust/Cargo.toml),-DPOOL_WITH_RUST,)
-RUST_HOST_LIB := build/rust/release/libvl_pools_rust.a
-$(RUST_HOST_LIB): rust/Cargo.toml rust/src/lib.rs
+# The Rust pools: one crate per library (rust/heapless, rust/atomic-pool; the reviewer's ruling of 2026-12-14); the host
+# test links both through rust/host, one static library.
+RUST_WITH := $(if $(wildcard rust/heapless/Cargo.toml),$(if $(wildcard rust/atomic-pool/Cargo.toml),-DPOOL_WITH_RUST,),)
+RUST_HOST_LIB := build/rust/release/libvl_pools_host.a
+$(RUST_HOST_LIB): rust/host/Cargo.toml rust/host/src/lib.rs rust/common.rs $(wildcard rust/*/Cargo.toml rust/*/src/lib.rs)
 	# --cap-lints warn: the dependencies come in by path, so cargo does not cap their lints as it does for
 	# crates from crates.io; as-slice 0.1.5 denies warnings, and this rustc warns on its old cfg values.
-	cd rust && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/build/rust
+	cd rust/host && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/build/rust
 
 define host_rules
 # $(1) = build directory, $(2) = extra flags (sanitizers)
@@ -73,7 +75,9 @@ $(1)/sys_arch.o: shims/lwip/sys_arch.c pool.h | $(1)
 	gcc -O2 -g $(WARN) $(2) -I. $(INC_LWIP) -c $$< -o $$@
 $(1)/lib_memp.o: | $(1)
 	gcc -O2 -g $(2) -w -I. $(INC_LWIP) -c $(LWIP)/core/memp.c -o $$@
-$(1)/adapter_rust.o: adapter_rust.c pool.h | $(1)
+$(1)/adapter_rust_heapless.o: rust/heapless/adapter_heapless.c rust/rust_adapter.h pool.h | $(1)
+	gcc -O2 -g $(WARN) $(2) -I. -c $$< -o $$@
+$(1)/adapter_rust_atomic-pool.o: rust/atomic-pool/adapter_atomic_pool.c rust/rust_adapter.h pool.h | $(1)
 	gcc -O2 -g $(WARN) $(2) -I. -c $$< -o $$@
 $(1)/adapter_cmsis_rtx.o: adapter_cmsis_rtx.c pool.h | $(1)
 	gcc -O2 -g $(WARN) $(2) -I. $(HOST_RTX) -c $$< -o $$@
@@ -91,7 +95,7 @@ $(1)/lib_fb_allocator.o: | $(1)
 	gcc -O2 -g $(2) -w -I. $(INC_CAL) -c $(CAL_SRC) -o $$@
 $(1)/lib_LockGuard.o: | $(1)
 	g++ -std=c++17 -O2 -g $(2) -w -I. $(INC_CAL) -c $(CAL_CXX) -o $$@
-$(1)/test_pool: $(addprefix $(1)/,$(HOST_OBJS)) $(if $(RUST_WITH),$(1)/adapter_rust.o $(RUST_HOST_LIB))
+$(1)/test_pool: $(addprefix $(1)/,$(HOST_OBJS)) $(if $(RUST_WITH),$(1)/adapter_rust_heapless.o $(1)/adapter_rust_atomic-pool.o $(RUST_HOST_LIB))
 	g++ $(2) -o $$@ $$^ -lpthread -ldl
 $(1):
 	mkdir -p $$@
@@ -124,8 +128,10 @@ clean:
 # Miri's default provenance: the C interface passes block addresses as integers (as time_call does),
 # which -Zmiri-strict-provenance does not allow.
 miri:
-	cd rust && MIRI_SYSROOT=/root/.cache/miri RUSTFLAGS="--cap-lints warn" \
-	    cargo +nightly-2026-11-05 miri test -q --offline --locked --target-dir $(CURDIR)/build/miri
+	for k in heapless atomic-pool; do \
+	    ( cd rust/$$k && MIRI_SYSROOT=/root/.cache/miri RUSTFLAGS="--cap-lints warn" \
+	        cargo +nightly-2026-11-05 miri test -q --offline --locked --target-dir $(CURDIR)/build/miri/$$k ) || exit 1; \
+	done
 .PHONY: miri
 
 # CBMC on the reference pool, and on two broken builds of it that it must refute.
