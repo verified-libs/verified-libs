@@ -290,14 +290,15 @@ README lists every such difference per row.</p>
 <h2 id="what-the-placements-show">What the placements show</h2>
 <p>The figures in this section are those of the first series
 (<a href="report-2026-11-26-pools-first-series.html">report</a>), from the
-records under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>.</p>
+records under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>; heapless pool's are from
+its 0.9.4 records of 2026-12-13.</p>
 <p><strong>The measurement repeats, but for one board.</strong> On five of the six boards
 every mean of the series is the same in both passes, and the baseline
 measures the same in every image of a board. On the Raspberry Pi Pico 2 H,
-116 of 4224 means differ between the passes, all of them a
-configuration's and with the cache on, by at most 6.3 % (heapless,
-<code>init</code>, one call); the shortest call is the same in both passes in 115 of
-the 116. The tables show the first pass.</p>
+111 of 4224 means differ between the passes, all of them a
+configuration's and with the cache on, by at most 7.4 % (heapless,
+<code>mixed</code> free); the shortest call is the same in both passes in 110 of
+the 111. The tables show the first pass.</p>
 <p><strong>A mean includes the first call.</strong> Each scenario's mean is over all its
 calls, the first included. Per image the baseline runs first, then the
 configuration; each with the cache off, then on; each time <code>init</code>, then
@@ -313,7 +314,7 @@ the eight placements, <code>init</code> aside, is 61 % on the nRF5340 DK, 37 % o
 the NUCLEO-G474RE, 15 % on the NUCLEO-G0B1RE, 7 % on the Raspberry Pi
 Pico 2 H and 352 % on the NUCLEO-H723ZG (Contiki-NG, <code>pair_full</code> free:
 250–1132); on the SAM D20 Xplained Pro it is 0, every figure the same at
-all eight placements. With the cache on it is at most 5 % on the nRF5340
+all eight placements. With the cache on it is at most 11 % on the nRF5340
 DK, 6 % on the Raspberry Pi Pico 2 H, 9 % on the SAM D20 Xplained Pro,
 12 % on the NUCLEO-G0B1RE, 35 % on the NUCLEO-H723ZG and 44 % on the
 NUCLEO-G474RE. The CRC kind's numbers move with the placement in the
@@ -339,6 +340,50 @@ What the tables show, row by row, is on the
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-14-heapless-094"></span><strong>2026-12-14, heapless pool 0.9.4; our adapter changed with it.</strong><ul>
+<li>heapless moves from 0.9.1 to 0.9.4.</li>
+<li><strong>The change in these numbers comes from our adapter, not from the library.</strong><ul>
+<li>At 0.9.4 a heapless <code>Box</code> can be turned into a raw pointer and back. Our adapter therefore no longer keeps
+    a table of the live boxes, which it had to at 0.9.1. The earlier numbers included that table's work on
+    every alloc and free.</li>
+<li>The pool's own code costs the same at both versions: the same instructions in pop and push.</li>
+</ul>
+</li>
+<li><strong>Cycles.</strong><ul>
+<li>Alloc and free are 13 to 41 % faster per call on our boards.</li>
+<li><code>init</code> is slower with the cache on: up to +68 % on single runs on the NUCLEO-H723ZG. On the Raspberry Pi
+    Pico 2 it is 8 % faster.</li>
+<li>Why <code>init</code> moved: the adapter now hands all 32 blocks to a fresh pool on every <code>init</code>. The old one, after
+    its first call, only cleared its table. So the old <code>init</code> number was the table's, not the pool's.</li>
+</ul>
+</li>
+<li><strong>Size.</strong> Flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132.<ul>
+<li>The table's code is gone from the flash.</li>
+<li>The table's 128 bytes are gone from the RAM, but the library's block is 4 bytes longer at 0.9.4, which
+    takes the same 128 bytes for 32 blocks. The RAM moves by the old adapter's 4-byte flag.</li>
+</ul>
+</li>
+<li><strong>The concurrency series.</strong> It still passes.<ul>
+<li>The new adapter is shorter, so the test has fewer instructions to interrupt (91, not 143) and fewer trials
+    inside a call: e.g. 57528 trials on the G474, where 67052 were shown.</li>
+</ul>
+</li>
+<li><strong>"What the placements show"</strong> now takes heapless pool's figures from its 0.9.4 records. Four of its numbers
+    move:<ul>
+<li>on the Pico 2, 111 of 4224 means differ between the passes, by at most 7.4 % (heapless, <code>mixed</code> free);</li>
+<li>the shortest call is the same in 110 of the 111;</li>
+<li>the nRF5340's largest spread with the cache on is 11 %.</li>
+</ul>
+</li>
+<li><strong>The other configurations measured in the same runs (tools v1.18.1).</strong><ul>
+<li>They are the same on the G474 (3), H723 (9) and nRF5340 (9). On the Pico 2 (9) they move by −4.6 to +5.5 %.</li>
+<li>Each concurrency verdict is the same as before on all four boards.</li>
+<li>Beside such a board's record link, the page now shows that record's own date and tools. The row's tools
+    stays its library's last passed check.</li>
+</ul>
+</li>
+</ul>
+</li>
 <li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12, Each library only in the use its documentation covers.</strong><ul>
 <li>The concurrency series' results of the five libraries that document
     no use from interrupts (ETL, RIOT memarray, Contiki-NG memb,

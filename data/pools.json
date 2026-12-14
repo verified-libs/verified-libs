@@ -6,12 +6,12 @@
   "scenarios": "the scenarios of kinds/pools/README.md (\"The image\"), with what is timed, in one line each; 'init' is one call",
   "configurations": "per configuration (libs/<lib>/pools/<unit>/configs/<id>/use.json; our row of role 'row' from kinds/pools/ours/configs/), the libraries by name, then our row: adapter, id, its name (full_name), language, library, pin, licence and the lock as built; role: 'library', or 'ours' for our reference free list with interrupts off (not a library, labelled in its name cell every time; scored like any row; a filter on the kind of row leaves it out); documented_interrupts: what the library documents about use from interrupts and threads (its use file's 'documented'), with its source: shown as documented (the timing series is one context; whether it holds is tested by the concurrency series, each row's 'isr'), and used in no score; a filter keeps the libraries whose 'interrupts' is declared; use: its use file's readings, each {quote, where} (documented, interrupts, concurrent, masks with masks_boards: the boards it takes interrupts off on, null for every board) and the boards it declares (a board with a why: not applicable there); notes: its use file's notes, text as one line, md as written, where; variant_of: the id of the configuration it is another build of",
   "baseline_documented": "the baseline's (our row of role 'baseline') 'documented', shown in the baseline's row",
-  "rows": "per board and configuration with a result there: flash_bytes and ram_bytes (its size result: code and constant data; RAM beyond the 1056 bytes of blocks and canaries; kinds/pools/README.md, \"Sizes\"), the record its first result names (cycles, else size, else isr), cycles (the result's values, or null); not_tested: the tests it has no result of there (cycles, size), which the pages show as \"not tested\" (C_Allocator's lock build: a configuration of its own, run in the concurrency series only)",
+  "rows": "per board and configuration with a result there: flash_bytes and ram_bytes (its size result: code and constant data; RAM beyond the 1056 bytes of blocks and canaries; kinds/pools/README.md, \"Sizes\"), the record its first result names (cycles, else size, else isr), dated {date, tools} where that record is a dated placed one (the pages show them beside its link; the configuration's tools is its library's last passed check), cycles (the result's values, or null); not_tested: the tests it has no result of there (cycles, size), which the pages show as \"not tested\" (C_Allocator's lock build: a configuration of its own, run in the concurrency series only)",
   "cycles": "cycles[cache][key]: [min, max] over the eight placements, first pass, of the mean of the scenario's calls (the first call included), in cycles, the counter-read overhead subtracted; key 'init' (one call) or '<scenario>/<alloc|free>'; null where the scenario has no such call (empty/free)",
   "baseline": "per board: the reference free list (ours, not a library; our row of role 'baseline'), timed in the same images, cycles over all images of the board's library configurations (its cycles result)",
   "ranges": "a difference between two rows is a difference only where their ranges do not overlap (method-crc.html#log-2026-11-25-ranges); the rows are the libraries by name, then our row, not ranked",
   "not_here": "the second pass and the minimum, maximum and first call of each scenario: in the records",
-  "isr": "per row: the concurrency series (its isr result, from records/pools-isr, method-pools.html#log-2026-11-27-isr): class ('within' its documentation, 'ours', 'outside' its documentation, 'control'); result: for 'within' and 'ours' passed or what was observed, for 'outside' only what was observed (never a verdict: the library was used in a way it does not document), for a control caught or not; trials; observed (kinds); irq_wait_cycles {off, on}, where the configuration takes interrupts off as built: the longest time an interrupt waited; coverage [instructions reached, instructions]; record. Used in no score; the comparison page offers a filter on it. null where the row has no isr result: a library is tested only in the use its documentation covers, so one that declares no use from interrupts has none (\"not applicable\", method-pools.html#log-2026-12-12-not-applicable)",
+  "isr": "per row: the concurrency series (its isr result, from records/pools-isr, method-pools.html#log-2026-11-27-isr): class ('within' its documentation, 'ours', 'outside' its documentation, 'control'); result: for 'within' and 'ours' passed or what was observed, for 'outside' only what was observed (never a verdict: the library was used in a way it does not document), for a control caught or not; trials; observed (kinds); irq_wait_cycles {off, on}, where the configuration takes interrupts off as built: the longest time an interrupt waited; coverage [instructions reached, instructions]; record; dated {date, tools} where the record is a dated placed one. Used in no score; the comparison page offers a filter on it. null where the row has no isr result: a library is tested only in the use its documentation covers, so one that declares no use from interrupts has none (\"not applicable\", method-pools.html#log-2026-12-12-not-applicable)",
   "baseline_isr": "per board: the reference free list without a lock, which the concurrency series runs as a control (it must be caught), in the form of 'isr'",
   "isr_controls": "per board: our two broken interrupts-off builds of the reference, the series' other controls"
  },
@@ -19,7 +19,8 @@
  "source": {
   "records": "records/pools",
   "commits": [
-   "f12caf72e130"
+   "f12caf72e130",
+   "fbe87f85304d"
   ],
   "toolchain_image": [
    "verified-libs/toolchain:2026-11-13"
@@ -513,27 +514,27 @@
    "name": "heapless pool, BoxPool (Rust)",
    "lang": "Rust",
    "library": "heapless",
-   "pin": "1918822 (the ring buffers' pin, version 0.9.1)",
+   "pin": "e1b4a3f (the ring buffers' pin, version 0.9.4)",
    "licence": "MIT OR Apache-2.0",
    "lock": "lock-free: LL/SC on the boards, a tagged CAS on the host; not on Cortex-M0+",
    "role": "library",
    "documented_interrupts": {
     "text": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-    "source": "src/pool/boxed.rs:1 at 1918822"
+    "source": "src/pool/boxed.rs:1 at e1b4a3f"
    },
-   "tools": "tools-v1.10.4",
+   "tools": "tools-v1.18.1",
    "use": {
     "documented": {
      "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-     "where": "src/pool/boxed.rs:1 at 1918822"
+     "where": "src/pool/boxed.rs:1 at e1b4a3f"
     },
     "interrupts": {
      "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-     "where": "src/pool/boxed.rs:1 at 1918822"
+     "where": "src/pool/boxed.rs:1 at e1b4a3f"
     },
     "concurrent": {
      "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
-     "where": "src/pool/boxed.rs:1 at 1918822"
+     "where": "src/pool/boxed.rs:1 at e1b4a3f"
     },
     "masks": null,
     "masks_boards": null,
@@ -544,7 +545,7 @@
      },
      {
       "id": "nucleo-g0b1re",
-      "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at 1918822); the Cortex-M0+ boards have none"
+      "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at e1b4a3f); the Cortex-M0+ boards have none"
      },
      {
       "id": "nucleo-g474re",
@@ -560,15 +561,15 @@
      },
      {
       "id": "sam-d20-xpro",
-      "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at 1918822); the Cortex-M0+ boards have none"
+      "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at e1b4a3f); the Cortex-M0+ boards have none"
      }
     ]
    },
    "notes": [
     {
-     "text": "A heapless Box cannot be made from a raw pointer, so the adapter keeps the live boxes in a table indexed by the block's place: a few instructions per call, and 128 of the RAM bytes. heapless is not built for the Cortex-M0+ (its documentation).",
-     "md": "A heapless `Box` cannot be made from a raw pointer, so the adapter keeps the live boxes in a table indexed by the block's place: a few instructions per call, and 128 of the RAM bytes. heapless is not built for the Cortex-M0+ (its documentation).",
-     "where": "kinds/pools/README.md"
+     "text": "The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw; at 0.9.1 it kept the live boxes in a table, about twenty more instructions per call and a 128-byte table, both in that pin's numbers. At 0.9.4 each block is 4 bytes longer, which takes the table's 128 bytes back, so the RAM moves by 4 bytes only. The cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).",
+     "md": "The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw; at 0.9.1 it kept the live boxes in a table, about twenty more instructions per call and a 128-byte table, both in that pin's numbers. At 0.9.4 each block is 4 bytes longer, which takes the table's 128 bytes back, so the RAM moves by 4 bytes only. The cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).",
+     "where": "kinds/pools/rust/src/lib.rs (tools-v1.18); src/pool/boxed.rs at e1b4a3f"
     }
    ]
   },
@@ -889,7 +890,7 @@
    "adapter": "adapter_atomic_pool",
    "flash_bytes": 560,
    "ram_bytes": 4,
-   "record": "records/pools/nrf5340/adapter_atomic_pool.json",
+   "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -994,13 +995,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 63736,
     "inside": 52512,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/nrf5340/adapter_atomic_pool.json",
+    "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-isr-2026-12-13/nrf5340.json",
     "result": "passed: nothing observed in 63736 trials",
     "coverage": [
      47,
@@ -1017,7 +1022,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -1025,7 +1034,7 @@
    "adapter": "adapter_c_allocator",
    "flash_bytes": 336,
    "ram_bytes": 45,
-   "record": "records/pools/nrf5340/adapter_c_allocator.json",
+   "record": "libs/c-allocator/pools/c-allocator/configs/c-allocator/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -1130,6 +1139,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -1178,7 +1191,7 @@
    "adapter": "adapter_cmsis_rtx",
    "flash_bytes": 288,
    "ram_bytes": 24,
-   "record": "records/pools/nrf5340/adapter_cmsis_rtx.json",
+   "record": "libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/configs/cmsis-rtx/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -1283,13 +1296,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 67708,
     "inside": 56484,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/nrf5340/adapter_cmsis_rtx.json",
+    "record": "libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/configs/cmsis-rtx/records/pools-isr-2026-12-13/nrf5340.json",
     "result": "passed: nothing observed in 67708 trials",
     "coverage": [
      50,
@@ -1306,7 +1323,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -1314,7 +1335,7 @@
    "adapter": "adapter_contiki",
    "flash_bytes": 232,
    "ram_bytes": 44,
-   "record": "records/pools/nrf5340/adapter_contiki.json",
+   "record": "libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -1419,6 +1440,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -1426,7 +1451,7 @@
    "adapter": "adapter_etl",
    "flash_bytes": 176,
    "ram_bytes": 25,
-   "record": "records/pools/nrf5340/adapter_etl.json",
+   "record": "libs/etl/pools/etl-pool/configs/etl/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -1531,131 +1556,135 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
    "board": "nrf5340dk",
    "adapter": "adapter_heapless",
-   "flash_bytes": 404,
-   "ram_bytes": 136,
+   "flash_bytes": 262,
+   "ram_bytes": 132,
    "record": "records/pools/nrf5340/adapter_heapless.json",
    "cycles": {
     "off": {
      "empty/alloc": [
-      71.0,
-      85.0
+      70.0,
+      77.0
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      96.0,
-      104.0
+      64.0,
+      72.0
      ],
      "fill_drain_fifo/free": [
-      101.0,
-      108.0
+      82.0,
+      93.0
      ],
      "fill_drain_lifo/alloc": [
-      96.0,
-      104.0
+      64.0,
+      72.0
      ],
      "fill_drain_lifo/free": [
-      101.0,
-      108.0
+      82.0,
+      93.0
      ],
      "init": [
-      1553.0,
-      1775.0
+      1162.0,
+      1237.0
      ],
      "mixed/alloc": [
-      96.0,
-      104.0
+      64.0,
+      72.0
      ],
      "mixed/free": [
-      101.0,
-      108.0
+      82.0,
+      93.0
      ],
      "pair/alloc": [
-      96.0,
-      104.0
+      64.0,
+      72.0
      ],
      "pair/free": [
-      101.0,
-      108.0
+      82.0,
+      93.0
      ],
      "pair_full/alloc": [
-      96.0,
-      104.0
+      64.0,
+      72.0
      ],
      "pair_full/free": [
-      101.0,
-      108.0
+      82.0,
+      93.0
      ]
     },
     "on": {
      "empty/alloc": [
-      29.004,
-      29.043
+      28.0,
+      28.004
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      43.031,
-      44.027
+      30.031,
+      30.996
      ],
      "fill_drain_fifo/free": [
-      47.0,
-      47.0
+      35.0,
+      35.969
      ],
      "fill_drain_lifo/alloc": [
-      43.0,
-      43.0
+      30.0,
+      30.0
      ],
      "fill_drain_lifo/free": [
-      47.0,
-      47.0
+      35.0,
+      35.0
      ],
      "init": [
-      369.0,
-      388.0
+      475.0,
+      486.0
      ],
      "mixed/alloc": [
-      43.004,
-      45.0
+      30.0,
+      30.0
      ],
      "mixed/free": [
-      48.0,
-      49.0
+      35.008,
+      39.0
      ],
      "pair/alloc": [
-      43.055,
-      43.082
+      30.02,
+      30.027
      ],
      "pair/free": [
-      47.031,
-      47.082
+      35.008,
+      35.059
      ],
      "pair_full/alloc": [
-      43.0,
-      43.0
+      30.0,
+      30.0
      ],
      "pair_full/free": [
-      47.0,
-      47.0
+      35.0,
+      35.0
      ]
     }
    },
    "isr": {
     "class": "within",
-    "trials": 63105,
-    "inside": 51881,
+    "trials": 54108,
+    "inside": 42884,
     "observed": [],
     "observed_trials": 0,
     "record": "records/pools-isr/nrf5340/adapter_heapless.json",
-    "result": "passed: nothing observed in 63105 trials",
+    "result": "passed: nothing observed in 54108 trials",
     "coverage": [
-     54,
-     143
+     34,
+     91
     ],
-    "text": "passed: nothing observed in 63105 trials",
+    "text": "passed: nothing observed in 54108 trials",
     "passed": true,
     "tone": "ok",
     "badge": [
@@ -1674,7 +1703,7 @@
    "adapter": "adapter_lwip",
    "flash_bytes": 236,
    "ram_bytes": 20,
-   "record": "records/pools/nrf5340/adapter_lwip.json",
+   "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -1779,13 +1808,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 77936,
     "inside": 66712,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/nrf5340/adapter_lwip.json",
+    "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-isr-2026-12-13/nrf5340.json",
     "result": "passed: nothing observed in 77936 trials",
     "irq_wait_cycles": {
      "off": 60,
@@ -1806,7 +1839,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -1814,7 +1851,7 @@
    "adapter": "adapter_memorypool",
    "flash_bytes": 124,
    "ram_bytes": 5,
-   "record": "records/pools/nrf5340/adapter_memorypool.json",
+   "record": "libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -1919,6 +1956,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -1926,7 +1967,7 @@
    "adapter": "adapter_riot",
    "flash_bytes": 128,
    "ram_bytes": 8,
-   "record": "records/pools/nrf5340/adapter_riot.json",
+   "record": "libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -2031,6 +2072,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -2038,7 +2083,7 @@
    "adapter": "adapter_threadx",
    "flash_bytes": 732,
    "ram_bytes": 192,
-   "record": "records/pools/nrf5340/adapter_threadx.json",
+   "record": "libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -2143,13 +2188,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 74384,
     "inside": 63160,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/nrf5340/adapter_threadx.json",
+    "record": "libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/nrf5340.json",
     "result": "passed: nothing observed in 74384 trials",
     "irq_wait_cycles": {
      "off": 44,
@@ -2170,7 +2219,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -2318,7 +2371,7 @@
    "adapter": "adapter_atomic_pool",
    "flash_bytes": 560,
    "ram_bytes": 4,
-   "record": "records/pools/rp2350/adapter_atomic_pool.json",
+   "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -2379,11 +2432,11 @@
      "empty/free": null,
      "fill_drain_fifo/alloc": [
       39.0,
-      39.406
+      39.469
      ],
      "fill_drain_fifo/free": [
       33.0,
-      33.0
+      34.719
      ],
      "fill_drain_lifo/alloc": [
       39.0,
@@ -2398,8 +2451,8 @@
       1192.0
      ],
      "mixed/alloc": [
-      39.0,
-      41.238
+      39.453,
+      41.02
      ],
      "mixed/free": [
       33.0,
@@ -2407,11 +2460,11 @@
      ],
      "pair/alloc": [
       41.25,
-      41.715
+      41.543
      ],
      "pair/free": [
-      34.75,
-      36.07
+      35.184,
+      36.531
      ],
      "pair_full/alloc": [
       39.0,
@@ -2423,13 +2476,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 472892,
     "inside": 425556,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/rp2350/adapter_atomic_pool.json",
+    "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-isr-2026-12-13/rp2350.json",
     "result": "passed: nothing observed in 472892 trials",
     "coverage": [
      50,
@@ -2446,7 +2503,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -2454,7 +2515,7 @@
    "adapter": "adapter_c_allocator",
    "flash_bytes": 336,
    "ram_bytes": 45,
-   "record": "records/pools/rp2350/adapter_c_allocator.json",
+   "record": "libs/c-allocator/pools/c-allocator/configs/c-allocator/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -2519,7 +2580,7 @@
      ],
      "fill_drain_fifo/free": [
       49.0,
-      50.43
+      50.0
      ],
      "fill_drain_lifo/alloc": [
       53.0,
@@ -2534,20 +2595,20 @@
       840.0
      ],
      "mixed/alloc": [
-      53.0,
-      55.758
+      53.418,
+      55.57
      ],
      "mixed/free": [
       49.0,
-      50.414
+      50.0
      ],
      "pair/alloc": [
       59.129,
       59.668
      ],
      "pair/free": [
-      51.984,
-      53.727
+      51.945,
+      53.414
      ],
      "pair_full/alloc": [
       53.047,
@@ -2558,6 +2619,10 @@
       50.0
      ]
     }
+   },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
    },
    "isr": null
   },
@@ -2607,7 +2672,7 @@
    "adapter": "adapter_cmsis_rtx",
    "flash_bytes": 288,
    "ram_bytes": 24,
-   "record": "records/pools/rp2350/adapter_cmsis_rtx.json",
+   "record": "libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/configs/cmsis-rtx/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -2663,7 +2728,7 @@
     "on": {
      "empty/alloc": [
       21.0,
-      21.469
+      21.938
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
@@ -2672,7 +2737,7 @@
      ],
      "fill_drain_fifo/free": [
       49.0,
-      49.852
+      50.703
      ],
      "fill_drain_lifo/alloc": [
       31.0,
@@ -2688,11 +2753,11 @@
      ],
      "mixed/alloc": [
       31.0,
-      31.469
+      32.355
      ],
      "mixed/free": [
       49.0,
-      49.426
+      49.0
      ],
      "pair/alloc": [
       33.281,
@@ -2712,13 +2777,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 605152,
     "inside": 557816,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/rp2350/adapter_cmsis_rtx.json",
+    "record": "libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/configs/cmsis-rtx/records/pools-isr-2026-12-13/rp2350.json",
     "result": "passed: nothing observed in 605152 trials",
     "coverage": [
      52,
@@ -2735,7 +2804,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -2743,7 +2816,7 @@
    "adapter": "adapter_contiki",
    "flash_bytes": 232,
    "ram_bytes": 44,
-   "record": "records/pools/rp2350/adapter_contiki.json",
+   "record": "libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -2799,7 +2872,7 @@
     "on": {
      "empty/alloc": [
       276.0,
-      276.426
+      276.43
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
@@ -2824,7 +2897,7 @@
      ],
      "mixed/alloc": [
       101.219,
-      102.293
+      103.047
      ],
      "mixed/free": [
       98.352,
@@ -2848,6 +2921,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -2855,7 +2932,7 @@
    "adapter": "adapter_etl",
    "flash_bytes": 176,
    "ram_bytes": 25,
-   "record": "records/pools/rp2350/adapter_etl.json",
+   "record": "libs/etl/pools/etl-pool/configs/etl/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -2960,131 +3037,135 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
    "board": "pico2",
    "adapter": "adapter_heapless",
-   "flash_bytes": 404,
-   "ram_bytes": 136,
+   "flash_bytes": 262,
+   "ram_bytes": 132,
    "record": "records/pools/rp2350/adapter_heapless.json",
    "cycles": {
     "off": {
      "empty/alloc": [
-      711.0,
-      711.0
+      684.0,
+      684.0
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      954.0,
-      954.0
+      614.0,
+      614.0
      ],
      "fill_drain_fifo/free": [
-      965.0,
-      965.0
+      803.0,
+      803.0
      ],
      "fill_drain_lifo/alloc": [
-      954.0,
-      954.0
+      614.0,
+      614.0
      ],
      "fill_drain_lifo/free": [
-      965.0,
-      965.0
+      803.0,
+      803.0
      ],
      "init": [
-      16320.0,
-      16322.0
+      11369.0,
+      11371.0
      ],
      "mixed/alloc": [
-      954.0,
-      954.0
+      614.0,
+      614.0
      ],
      "mixed/free": [
-      965.0,
-      965.0
+      803.0,
+      803.0
      ],
      "pair/alloc": [
-      954.0,
-      954.0
+      614.0,
+      614.0
      ],
      "pair/free": [
-      965.0,
-      965.0
+      803.0,
+      803.0
      ],
      "pair_full/alloc": [
-      954.0,
-      954.0
+      614.0,
+      614.0
      ],
      "pair_full/free": [
-      965.0,
-      965.0
+      803.0,
+      803.0
      ]
     },
     "on": {
      "empty/alloc": [
-      21.43,
-      21.809
+      20.0,
+      20.469
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      35.0,
-      35.469
+      22.0,
+      22.0
      ],
      "fill_drain_fifo/free": [
-      39.0,
-      40.695
+      27.0,
+      27.0
      ],
      "fill_drain_lifo/alloc": [
-      35.0,
-      35.0
+      22.0,
+      22.0
      ],
      "fill_drain_lifo/free": [
-      39.0,
-      39.0
+      27.0,
+      27.0
      ],
      "init": [
-      1784.0,
-      1975.0
+      1691.0,
+      1807.0
      ],
      "mixed/alloc": [
-      35.0,
-      37.227
+      22.0,
+      23.344
      ],
      "mixed/free": [
-      39.0,
-      39.422
+      27.0,
+      28.039
      ],
      "pair/alloc": [
-      37.156,
-      37.691
+      22.992,
+      23.035
      ],
      "pair/free": [
-      41.148,
-      41.152
+      28.391,
+      28.582
      ],
      "pair_full/alloc": [
-      35.0,
-      35.0
+      22.0,
+      22.0
      ],
      "pair_full/free": [
-      39.0,
-      39.0
+      27.0,
+      27.0
      ]
     }
    },
    "isr": {
     "class": "within",
-    "trials": 489480,
-    "inside": 442144,
+    "trials": 422280,
+    "inside": 374944,
     "observed": [],
     "observed_trials": 0,
     "record": "records/pools-isr/rp2350/adapter_heapless.json",
-    "result": "passed: nothing observed in 489480 trials",
+    "result": "passed: nothing observed in 422280 trials",
     "coverage": [
-     56,
-     143
+     35,
+     91
     ],
-    "text": "passed: nothing observed in 489480 trials",
+    "text": "passed: nothing observed in 422280 trials",
     "passed": true,
     "tone": "ok",
     "badge": [
@@ -3103,7 +3184,7 @@
    "adapter": "adapter_lwip",
    "flash_bytes": 236,
    "ram_bytes": 20,
-   "record": "records/pools/rp2350/adapter_lwip.json",
+   "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -3159,7 +3240,7 @@
     "on": {
      "empty/alloc": [
       32.0,
-      32.469
+      32.0
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
@@ -3184,7 +3265,7 @@
      ],
      "mixed/alloc": [
       36.0,
-      36.0
+      36.43
      ],
      "mixed/free": [
       44.0,
@@ -3208,13 +3289,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 626024,
     "inside": 578688,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/rp2350/adapter_lwip.json",
+    "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-isr-2026-12-13/rp2350.json",
     "result": "passed: nothing observed in 626024 trials",
     "irq_wait_cycles": {
      "off": 478,
@@ -3235,7 +3320,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -3243,7 +3332,7 @@
    "adapter": "adapter_memorypool",
    "flash_bytes": 124,
    "ram_bytes": 5,
-   "record": "records/pools/rp2350/adapter_memorypool.json",
+   "record": "libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -3348,6 +3437,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -3355,7 +3448,7 @@
    "adapter": "adapter_riot",
    "flash_bytes": 128,
    "ram_bytes": 8,
-   "record": "records/pools/rp2350/adapter_riot.json",
+   "record": "libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -3460,6 +3553,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -3467,7 +3564,7 @@
    "adapter": "adapter_threadx",
    "flash_bytes": 732,
    "ram_bytes": 192,
-   "record": "records/pools/rp2350/adapter_threadx.json",
+   "record": "libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -3523,7 +3620,7 @@
     "on": {
      "empty/alloc": [
       43.605,
-      44.738
+      44.27
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
@@ -3532,7 +3629,7 @@
      ],
      "fill_drain_fifo/free": [
       32.0,
-      32.43
+      32.461
      ],
      "fill_drain_lifo/alloc": [
       46.0,
@@ -3548,11 +3645,11 @@
      ],
      "mixed/alloc": [
       46.0,
-      47.758
+      47.762
      ],
      "mixed/free": [
       32.0,
-      32.0
+      32.422
      ],
      "pair/alloc": [
       48.699,
@@ -3560,7 +3657,7 @@
      ],
      "pair/free": [
       34.32,
-      35.414
+      35.215
      ],
      "pair_full/alloc": [
       46.0,
@@ -3572,13 +3669,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 542468,
     "inside": 495132,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/rp2350/adapter_threadx.json",
+    "record": "libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/rp2350.json",
     "result": "passed: nothing observed in 542468 trials",
     "irq_wait_cycles": {
      "off": 380,
@@ -3599,7 +3700,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -3747,7 +3852,7 @@
    "adapter": "adapter_atomic_pool",
    "flash_bytes": 604,
    "ram_bytes": 4,
-   "record": "records/pools/stm32g474/adapter_atomic_pool.json",
+   "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-2026-12-13/stm32g474.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -3852,13 +3957,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 68156,
     "inside": 53516,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32g474/adapter_atomic_pool.json",
+    "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-isr-2026-12-13/stm32g474.json",
     "result": "passed: nothing observed in 68156 trials",
     "coverage": [
      56,
@@ -3875,7 +3984,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -4147,7 +4260,7 @@
     "inside": 58448,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32g474/adapter_cmsis_rtx.json",
+    "record": "libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/configs/cmsis-rtx/records/pools-isr-2026-12-13/stm32g474.json",
     "result": "passed: nothing observed in 73088 trials",
     "coverage": [
      54,
@@ -4164,7 +4277,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -4394,126 +4511,126 @@
   {
    "board": "nucleo-g474re",
    "adapter": "adapter_heapless",
-   "flash_bytes": 404,
-   "ram_bytes": 136,
+   "flash_bytes": 262,
+   "ram_bytes": 132,
    "record": "records/pools/stm32g474/adapter_heapless.json",
    "cycles": {
     "off": {
      "empty/alloc": [
-      53.0,
-      62.0
+      52.0,
+      57.0
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      79.0,
-      88.0
+      48.0,
+      52.0
      ],
      "fill_drain_fifo/free": [
-      84.0,
-      99.0
+      69.0,
+      69.0
      ],
      "fill_drain_lifo/alloc": [
-      79.0,
-      88.0
+      48.0,
+      52.0
      ],
      "fill_drain_lifo/free": [
-      84.0,
-      99.0
+      69.0,
+      69.0
      ],
      "init": [
-      1475.0,
-      1541.0
+      1070.0,
+      1136.0
      ],
      "mixed/alloc": [
-      79.0,
-      88.0
+      48.0,
+      52.0
      ],
      "mixed/free": [
-      84.0,
-      99.0
+      69.0,
+      69.0
      ],
      "pair/alloc": [
-      79.0,
-      88.0
+      48.0,
+      52.0
      ],
      "pair/free": [
-      84.0,
-      99.0
+      69.0,
+      69.0
      ],
      "pair_full/alloc": [
-      79.0,
-      88.0
+      48.0,
+      52.0
      ],
      "pair_full/free": [
-      84.0,
-      99.0
+      69.0,
+      69.0
      ]
     },
     "on": {
      "empty/alloc": [
-      29.059,
-      29.059
+      28.0,
+      28.0
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      44.52,
-      44.844
+      29.191,
+      29.328
      ],
      "fill_drain_fifo/free": [
-      49.531,
-      49.844
+      36.0,
+      36.0
      ],
      "fill_drain_lifo/alloc": [
-      44.074,
-      44.844
+      29.0,
+      29.0
      ],
      "fill_drain_lifo/free": [
-      49.066,
-      49.762
+      36.0,
+      36.0
      ],
      "init": [
-      392.0,
-      406.0
+      543.0,
+      550.0
      ],
      "mixed/alloc": [
-      44.0,
-      57.816
+      29.0,
+      29.0
      ],
      "mixed/free": [
-      49.066,
-      62.922
+      36.043,
+      36.078
      ],
      "pair/alloc": [
-      44.059,
-      45.055
+      29.0,
+      29.0
      ],
      "pair/free": [
-      49.051,
-      49.074
+      36.027,
+      36.047
      ],
      "pair_full/alloc": [
-      44.0,
-      45.0
+      29.0,
+      29.0
      ],
      "pair_full/free": [
-      49.0,
-      49.105
+      36.0,
+      36.0
      ]
     }
    },
    "isr": {
     "class": "within",
-    "trials": 67052,
-    "inside": 52412,
+    "trials": 57528,
+    "inside": 42888,
     "observed": [],
     "observed_trials": 0,
     "record": "records/pools-isr/stm32g474/adapter_heapless.json",
-    "result": "passed: nothing observed in 67052 trials",
+    "result": "passed: nothing observed in 57528 trials",
     "coverage": [
-     56,
-     143
+     36,
+     91
     ],
-    "text": "passed: nothing observed in 67052 trials",
+    "text": "passed: nothing observed in 57528 trials",
     "passed": true,
     "tone": "ok",
     "badge": [
@@ -4532,7 +4649,7 @@
    "adapter": "adapter_lwip",
    "flash_bytes": 236,
    "ram_bytes": 20,
-   "record": "records/pools/stm32g474/adapter_lwip.json",
+   "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-2026-12-13/stm32g474.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -4637,13 +4754,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 74236,
     "inside": 59596,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32g474/adapter_lwip.json",
+    "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-isr-2026-12-13/stm32g474.json",
     "result": "passed: nothing observed in 74236 trials",
     "irq_wait_cycles": {
      "off": 35,
@@ -4664,7 +4785,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -4672,7 +4797,7 @@
    "adapter": "adapter_memorypool",
    "flash_bytes": 120,
    "ram_bytes": 5,
-   "record": "records/pools/stm32g474/adapter_memorypool.json",
+   "record": "libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/stm32g474.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -4776,6 +4901,10 @@
       17.0
      ]
     }
+   },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
    },
    "isr": null
   },
@@ -5007,7 +5136,7 @@
     "inside": 58632,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32g474/adapter_threadx.json",
+    "record": "libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/stm32g474.json",
     "result": "passed: nothing observed in 73272 trials",
     "irq_wait_cycles": {
      "off": 30,
@@ -5028,7 +5157,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -5176,7 +5309,7 @@
    "adapter": "adapter_atomic_pool",
    "flash_bytes": 608,
    "ram_bytes": 4,
-   "record": "records/pools/stm32h723/adapter_atomic_pool.json",
+   "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -5281,13 +5414,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 79104,
     "inside": 65440,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32h723/adapter_atomic_pool.json",
+    "record": "libs/atomic-pool/pools/atomic-pool/configs/atomic-pool/records/pools-isr-2026-12-13/stm32h723.json",
     "result": "passed: nothing observed in 79104 trials",
     "coverage": [
      45,
@@ -5304,7 +5441,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -5312,7 +5453,7 @@
    "adapter": "adapter_c_allocator",
    "flash_bytes": 336,
    "ram_bytes": 45,
-   "record": "records/pools/stm32h723/adapter_c_allocator.json",
+   "record": "libs/c-allocator/pools/c-allocator/configs/c-allocator/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -5417,6 +5558,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -5465,7 +5610,7 @@
    "adapter": "adapter_cmsis_rtx",
    "flash_bytes": 292,
    "ram_bytes": 24,
-   "record": "records/pools/stm32h723/adapter_cmsis_rtx.json",
+   "record": "libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/configs/cmsis-rtx/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -5570,13 +5715,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 94062,
     "inside": 79892,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32h723/adapter_cmsis_rtx.json",
+    "record": "libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/configs/cmsis-rtx/records/pools-isr-2026-12-13/stm32h723.json",
     "result": "passed: nothing observed in 94062 trials",
     "coverage": [
      47,
@@ -5593,7 +5742,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -5601,7 +5754,7 @@
    "adapter": "adapter_contiki",
    "flash_bytes": 232,
    "ram_bytes": 44,
-   "record": "records/pools/stm32h723/adapter_contiki.json",
+   "record": "libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -5706,6 +5859,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -5713,7 +5870,7 @@
    "adapter": "adapter_etl",
    "flash_bytes": 172,
    "ram_bytes": 25,
-   "record": "records/pools/stm32h723/adapter_etl.json",
+   "record": "libs/etl/pools/etl-pool/configs/etl/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -5818,131 +5975,135 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
    "board": "nucleo-h723zg",
    "adapter": "adapter_heapless",
-   "flash_bytes": 412,
-   "ram_bytes": 136,
+   "flash_bytes": 262,
+   "ram_bytes": 132,
    "record": "records/pools/stm32h723/adapter_heapless.json",
    "cycles": {
     "off": {
      "empty/alloc": [
-      74.297,
-      92.156
+      70.055,
+      76.195
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      96.625,
-      107.445
+      69.945,
+      79.117
      ],
      "fill_drain_fifo/free": [
-      98.984,
-      113.75
+      80.25,
+      104.781
      ],
      "fill_drain_lifo/alloc": [
-      96.438,
-      106.805
+      70.383,
+      78.805
      ],
      "fill_drain_lifo/free": [
-      98.578,
-      113.75
+      80.125,
+      104.617
      ],
      "init": [
-      820.0,
-      1700.0
+      674.0,
+      1370.0
      ],
      "mixed/alloc": [
-      102.102,
-      117.242
+      78.109,
+      92.422
      ],
      "mixed/free": [
-      98.141,
-      121.414
+      80.0,
+      113.312
      ],
      "pair/alloc": [
-      108.055,
-      128.164
+      85.906,
+      105.984
      ],
      "pair/free": [
-      98.141,
-      130.148
+      80.141,
+      122.062
      ],
      "pair_full/alloc": [
-      107.914,
-      127.883
+      85.859,
+      105.953
      ],
      "pair_full/free": [
-      98.0,
-      130.133
+      80.0,
+      122.0
      ]
     },
     "on": {
      "empty/alloc": [
-      21.066,
-      21.09
+      21.059,
+      21.059
      ],
      "empty/free": null,
      "fill_drain_fifo/alloc": [
-      34.484,
-      34.484
+      26.293,
+      26.293
      ],
      "fill_drain_fifo/free": [
-      39.391,
-      39.469
+      29.312,
+      29.332
      ],
      "fill_drain_lifo/alloc": [
-      34.176,
-      34.176
+      26.176,
+      26.18
      ],
      "fill_drain_lifo/free": [
-      39.273,
-      39.312
+      29.156,
+      29.176
      ],
      "init": [
-      344.0,
-      392.0
+      534.0,
+      578.0
      ],
      "mixed/alloc": [
-      36.605,
-      36.742
+      28.578,
+      28.578
      ],
      "mixed/free": [
-      41.578,
-      41.598
+      31.578,
+      31.598
      ],
      "pair/alloc": [
-      39.133,
-      40.18
+      31.035,
+      32.031
      ],
      "pair/free": [
-      44.066,
-      45.133
+      34.062,
+      35.07
      ],
      "pair_full/alloc": [
-      39.0,
-      39.0
+      31.0,
+      31.0
      ],
      "pair_full/free": [
-      44.0,
-      45.02
+      34.0,
+      35.0
      ]
     }
    },
    "isr": {
     "class": "within",
-    "trials": 77186,
-    "inside": 63522,
+    "trials": 73333,
+    "inside": 59500,
     "observed": [],
     "observed_trials": 0,
     "record": "records/pools-isr/stm32h723/adapter_heapless.json",
-    "result": "passed: nothing observed in 77186 trials",
+    "result": "passed: nothing observed in 73333 trials",
     "coverage": [
-     44,
-     147
+     31,
+     91
     ],
-    "text": "passed: nothing observed in 77186 trials",
+    "text": "passed: nothing observed in 73333 trials",
     "passed": true,
     "tone": "ok",
     "badge": [
@@ -5961,7 +6122,7 @@
    "adapter": "adapter_lwip",
    "flash_bytes": 236,
    "ram_bytes": 20,
-   "record": "records/pools/stm32h723/adapter_lwip.json",
+   "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -6066,13 +6227,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 94516,
     "inside": 80757,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32h723/adapter_lwip.json",
+    "record": "libs/lwip/pools/lwip-memp/configs/lwip/records/pools-isr-2026-12-13/stm32h723.json",
     "result": "passed: nothing observed in 94516 trials",
     "irq_wait_cycles": {
      "off": 77,
@@ -6093,7 +6258,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -6101,7 +6270,7 @@
    "adapter": "adapter_memorypool",
    "flash_bytes": 124,
    "ram_bytes": 5,
-   "record": "records/pools/stm32h723/adapter_memorypool.json",
+   "record": "libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -6206,6 +6375,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -6213,7 +6386,7 @@
    "adapter": "adapter_riot",
    "flash_bytes": 128,
    "ram_bytes": 8,
-   "record": "records/pools/stm32h723/adapter_riot.json",
+   "record": "libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -6318,6 +6491,10 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": null
   },
   {
@@ -6325,7 +6502,7 @@
    "adapter": "adapter_threadx",
    "flash_bytes": 720,
    "ram_bytes": 192,
-   "record": "records/pools/stm32h723/adapter_threadx.json",
+   "record": "libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json",
    "cycles": {
     "off": {
      "empty/alloc": [
@@ -6430,13 +6607,17 @@
      ]
     }
    },
+   "dated": {
+    "date": "2026-12-13",
+    "tools": "tools-v1.18.1"
+   },
    "isr": {
     "class": "within",
     "trials": 86024,
     "inside": 72024,
     "observed": [],
     "observed_trials": 0,
-    "record": "records/pools-isr/stm32h723/adapter_threadx.json",
+    "record": "libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/stm32h723.json",
     "result": "passed: nothing observed in 86024 trials",
     "irq_wait_cycles": {
      "off": 66,
@@ -6457,7 +6638,11 @@
     "short_badge": [
      0,
      6
-    ]
+    ],
+    "dated": {
+     "date": "2026-12-13",
+     "tools": "tools-v1.18.1"
+    }
    }
   },
   {
@@ -9855,7 +10040,8 @@
   "records": "records/pools-isr",
   "commits": [
    "c7d0f33ce3c7",
-   "f344730728a6"
+   "f344730728a6",
+   "fbe87f85304d"
   ],
   "board_notes": {
    "pico2": "On this board with the cache off, a call longer than about 2,900 cycles is interrupted only in its first part: the sweep moves the interrupt up to 4,096 cycles after it is armed, and about 1,200 of those come before the call. The record's coverage per function names the instructions no interrupt landed on."

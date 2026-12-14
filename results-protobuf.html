@@ -89,10 +89,10 @@ reference with one fault, must be caught. How: <a href="method-protobuf.html">me
 <tbody>
 <tr>
 <td><a href="https://github.com/P-i-N/micropb">MicroPB</a></td>
-<td>tools v1.1</td>
+<td>tools v1.18.1</td>
 <td>C++</td>
 <td>BSD-3-Clause</td>
-<td>MicroPB 0.5.2 (C++23), <code>865a035673c0</code></td>
+<td>MicroPB 0.9.2 (C++23), <code>335441064aa7</code></td>
 <td>M1 to M5</td>
 </tr>
 <tr>
@@ -121,6 +121,9 @@ reference with one fault, must be caught. How: <a href="method-protobuf.html">me
 </tr>
 </tbody>
 </table></div>
+<ul>
+<li>MicroPB 0.9.2 (C++23): Also offers, not tested: feature sets (pb::feature_set: .fast, .reject_unknown, .copy_view) through pb::codec<F>, which strip or add codec paths at compile time; measured here is pb::default_features (the free pb::encode/pb::decode).</li>
+</ul>
 <!-- /table:protobuf-libs -->
 <p>The commits are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/libs.lock"><code>kinds/protobuf/libs.lock</code></a>; our adapters, the options for the
 set's sizes and how each generator is run are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/README.md"><code>kinds/protobuf</code></a>.</p>
@@ -139,52 +142,52 @@ set's sizes and how each generator is run are in <a href="https://github.com/ver
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>valid messages: round trip, and decode and encode against the reference</td>
 <td>a codec of the format: the minimum every codec claims</td>
-<td>MicroPB README.md, DETAILS.md:57-58 at 865a035673c0</td>
+<td>MicroPB README.md, DETAILS.md:78-79 at 335441064aa7</td>
 <td>judged</td>
 </tr>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>the same bytes as the reference's encoder</td>
 <td>“Wire-identical to <code>protoc</code> &amp; zero external dependencies: verified byte-for-byte against <code>protoc</code>”; ours: its README states the wire output identical to protoc's</td>
-<td>README.md:130 at 865a035673c0</td>
+<td>README.md:134 at 335441064aa7</td>
 <td>judged</td>
 </tr>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>what every parser must accept</td>
-<td>“Unknown field numbers and known fields with unexpected wire types are skipped, preserving forward compatibility. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate <code>oneof</code> fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.”</td>
-<td>DETAILS.md:57-58 at 865a035673c0</td>
+<td>“Unknown field numbers are skipped, preserving forward compatibility. Known field numbers arriving with an unexpected wire type fail with <code>pb::error::WIRE_TYPE_MISMATCH</code>. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate <code>oneof</code> fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.”</td>
+<td>DETAILS.md:78-79 at 335441064aa7</td>
 <td>judged</td>
 </tr>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>malformed input: refused or not, the error</td>
-<td>TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED</td>
-<td>MicroPB DETAILS.md:197-206 at 865a035673c0</td>
+<td>TRUNCATED, INVALID_VARINT, INVALID_WIRE_TYPE, WIRE_TYPE_MISMATCH, INVALID_TAG (0 or above 2^29-1), CAPACITY_EXCEEDED, OUT_OF_RANGE</td>
+<td>MicroPB DETAILS.md:249-256 at 335441064aa7</td>
 <td>judged</td>
 </tr>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>input past a capacity</td>
 <td>CAPACITY_EXCEEDED</td>
-<td>MicroPB DETAILS.md:206 at 865a035673c0</td>
+<td>MicroPB DETAILS.md:254 at 335441064aa7</td>
 <td>judged</td>
 </tr>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>invalid UTF-8 in a proto3 string</td>
 <td>nothing stated</td>
 <td>its documentation at the pin</td>
 <td>observed</td>
 </tr>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>proto2 (required fields, defaults)</td>
 <td>“no proto2”; ours: not claimed</td>
-<td>README.md:229 at 865a035673c0</td>
+<td>README.md:366 at 335441064aa7</td>
 <td>not applicable</td>
 </tr>
 <tr>
@@ -382,11 +385,11 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>BSD-3-Clause</td>
-<td>9336</td>
-<td>ours 9336</td>
+<td>8328</td>
+<td>ours 8328</td>
 <td>640</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/nrf5340/pb_micropb_cpp.json">record</a></td>
 </tr>
@@ -437,11 +440,11 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>BSD-3-Clause</td>
-<td>9336</td>
-<td>ours 9336</td>
+<td>8328</td>
+<td>ours 8328</td>
 <td>640</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_micropb_cpp.json">record</a></td>
 </tr>
@@ -452,7 +455,7 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 <td>8990</td>
 <td>library 7056, generated 570, ours 1364</td>
 <td>808</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_nanopb.json">record</a></td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/nanopb/protobuf/nanopb/configs/nanopb/records/protobuf-2026-12-13/rp2350.json">record</a> (2026-12-13, tools v1.18.1)</td>
 </tr>
 <tr>
 <td>pbview b03fbf6 (Rust)</td>
@@ -461,7 +464,7 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 <td>18753</td>
 <td>library 6922, our crate with its generated code 8241, ours 148, Rust core 3442</td>
 <td>376</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_pbview.json">record</a></td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/pbview/protobuf/pbview/configs/pbview/records/protobuf-2026-12-13/rp2350.json">record</a> (2026-12-13, tools v1.18.1)</td>
 </tr>
 <tr>
 <td>roo_pb 1.0.1 (C++17)</td>
@@ -492,11 +495,11 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>BSD-3-Clause</td>
-<td>9272</td>
-<td>ours 9272</td>
+<td>8388</td>
+<td>ours 8388</td>
 <td>640</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g474/pb_micropb_cpp.json">record</a></td>
 </tr>
@@ -547,11 +550,11 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>BSD-3-Clause</td>
-<td>9056</td>
-<td>ours 9056</td>
+<td>8108</td>
+<td>ours 8108</td>
 <td>640</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32h723/pb_micropb_cpp.json">record</a></td>
 </tr>
@@ -602,11 +605,11 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>BSD-3-Clause</td>
-<td>10128</td>
-<td>ours 10128</td>
+<td>9268</td>
+<td>ours 9268</td>
 <td>640</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/stm32g0b1/pb_micropb_cpp.json">record</a></td>
 </tr>
@@ -657,11 +660,11 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>BSD-3-Clause</td>
-<td>10128</td>
-<td>ours 10128</td>
+<td>9268</td>
+<td>ours 9268</td>
 <td>640</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/samd20/pb_micropb_cpp.json">record</a></td>
 </tr>
@@ -720,13 +723,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>2035–2038 / 4547–4559</td>
-<td>5167–5172 / 8893–8909</td>
-<td>3470–3482 / 4001–4015</td>
-<td>702–705 / 1452–1460</td>
-<td>5502–5519 / 9758–9816</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>1901–1908 / 4060–4070</td>
+<td>4948–4982 / 8489–8501</td>
+<td>3235–3246 / 3616–3645</td>
+<td>584–595 / 1360–1367</td>
+<td>5018–5031 / 9979–10008</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -793,13 +796,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>3687–3778 / 10181–10862</td>
-<td>10318–10596 / 19404–20094</td>
-<td>6399–6563 / 8314–8607</td>
-<td>1549–1623 / 3153–3300</td>
-<td>10362–10542 / 18670–19255</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>3641–3729 / 9160–9865</td>
+<td>10423–10797 / 18905–19528</td>
+<td>6238–6396 / 7574–7777</td>
+<td>1336–1373 / 2877–2945</td>
+<td>9703–10064 / 19409–19853</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -866,13 +869,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>196 / 308</td>
-<td>404 / 628</td>
-<td>524 / 660</td>
-<td>252 / 308</td>
-<td>460 / 956</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>144 / 316</td>
+<td>328 / 644</td>
+<td>384 / 668</td>
+<td>144 / 316</td>
+<td>328 / 1052</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -943,35 +946,35 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>1290–1292 / 3367–3386</td>
-<td>3381–3391 / 6117–6131</td>
-<td>2115–2119 / 2747–2766</td>
-<td>456–464 / 1037–1306</td>
-<td>3382–3389 / 6306–6537</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>1268–1271 / 3053–3073</td>
+<td>3354–3363 / 6067–6101</td>
+<td>2045–2053 / 2517–2853</td>
+<td>387–394 / 990–1285</td>
+<td>3157–3168 / 6486–6646</td>
 <td>–</td>
 <td>–</td>
 </tr>
 <tr>
 <td>nanopb 0.4.9.3 (C)</td>
 <td>tools v1.1</td>
-<td>3760–3775 / 5336–5366</td>
-<td>8210–8215 / 8609–8620</td>
-<td>6008–6012 / 4559–4563</td>
-<td>1032–1040 / 1557–1563</td>
-<td>9899–9934 / 8596–8634</td>
-<td>1905–2908 / 4066–6218</td>
-<td>2796–4139 ⚑ (placement 0: pass 1 2921.4, pass 2 2959.9) / 3826–5495 ⚑ (placement 16: pass 1 4936.8, pass 2 4886.2)</td>
+<td>3759–3773 / 5339–5361</td>
+<td>8209–8215 / 8612–8617</td>
+<td>6008–6013 / 4560–4564</td>
+<td>1032–1037 / 1556–1563</td>
+<td>9901–9939 / 8597–8632</td>
+<td>1906–2892 / 4065–6215</td>
+<td>2769–4171 ⚑ (placement 8: pass 1 3314.4, pass 2 3274.3) / 3842–5474</td>
 </tr>
 <tr>
 <td>pbview b03fbf6 (Rust)</td>
 <td>tools v1.1</td>
-<td>663–666 / 7652–7659</td>
-<td>2250–2315 / 6578–6593</td>
-<td>800–804 / 3196–3201</td>
-<td>328–330 / 1069–1070</td>
-<td>1673–1679 / 5755–5760</td>
+<td>662–667 / 7652–7659</td>
+<td>2244–2318 / 6574–6591</td>
+<td>801–804 / 3195–3200</td>
+<td>328–331 / 1069–1070</td>
+<td>1673–1679 / 5756–5758</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1016,13 +1019,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>33771–33841 / 109582–110286</td>
-<td>98815–99627 / 193959–195051</td>
-<td>59584–60636 / 83887–84579</td>
-<td>15328–15960 / 32095–32266</td>
-<td>95581–97314 / 177002–177613</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>34481–34693 / 98928–99037</td>
+<td>102768–103392 / 185064–186222</td>
+<td>59959–60440 / 74879–75023</td>
+<td>13578–14284 / 28225–28540</td>
+<td>92962–95331 / 182336–183633</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1089,13 +1092,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>196 / 308</td>
-<td>404 / 628</td>
-<td>524 / 660</td>
-<td>252 / 308</td>
-<td>460 / 956</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>144 / 316</td>
+<td>328 / 644</td>
+<td>384 / 668</td>
+<td>144 / 316</td>
+<td>328 / 1052</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1166,13 +1169,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>1870–1904 / 4702–5120</td>
-<td>4805–4954 / 10200–10370</td>
-<td>3515–3767 / 4973–5339</td>
-<td>763–793 / 1893–1905</td>
-<td>5838–6001 / 11352–11574</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>1851–1907 / 4411–5348</td>
+<td>4896–5208 / 9873–10498</td>
+<td>3496–3662 / 4789–5091</td>
+<td>676–742 / 1783–1795</td>
+<td>5629–5741 / 12078–12570</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1239,13 +1242,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>2994–3111 / 8862–9120</td>
-<td>8299–8449 / 15577–15631</td>
-<td>4939–5211 / 7011–7061</td>
-<td>1134–1163 / 2461–2490</td>
-<td>7976–8182 / 15698–15816</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>3122–3321 / 7943–8164</td>
+<td>8773–8922 / 14957–15120</td>
+<td>5094–5261 / 6367–6422</td>
+<td>981–984 / 2354–2373</td>
+<td>7952–7984 / 16148–16194</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1312,13 +1315,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>196 / 300</td>
-<td>404 / 620</td>
-<td>524 / 652</td>
-<td>252 / 300</td>
-<td>460 / 964</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>144 / 316</td>
+<td>328 / 644</td>
+<td>384 / 668</td>
+<td>144 / 316</td>
+<td>328 / 1052</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1389,13 +1392,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>1034–1058 / 2279–2295</td>
-<td>2583–2604 / 4892–4904</td>
-<td>1822–1831 / 2340–2355</td>
-<td>406–416 / 995–1000</td>
-<td>2949–2994 / 5789–5797</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>969–984 / 2050–2058</td>
+<td>2548–2565 / 4675–4707</td>
+<td>1760–1783 / 2125–2144</td>
+<td>387–409 / 908–912</td>
+<td>2894–2943 / 5759–5772</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1462,13 +1465,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>3902–4254 / 9824–10944</td>
-<td>11221–12260 / 19078–20072</td>
-<td>7103–7590 / 8836–9230</td>
-<td>1725–1889 / 3524–3718</td>
-<td>11730–12386 / 19720–21196</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>3555–3988 / 8479–9603</td>
+<td>11136–11646 / 17774–19582</td>
+<td>6954–7300 / 7561–8128</td>
+<td>1507–1670 / 3015–3153</td>
+<td>11014–11742 / 19658–21499</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1535,13 +1538,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>188 / 260</td>
-<td>396 / 580</td>
-<td>516 / 656</td>
-<td>244 / 304</td>
-<td>452 / 968</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>144 / 260</td>
+<td>328 / 572</td>
+<td>384 / 620</td>
+<td>144 / 300</td>
+<td>328 / 1020</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1612,13 +1615,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>3602–3662 / 8186–8288</td>
-<td>9268–9309 / 15007–15022</td>
-<td>5066–5137 / 6235–6289</td>
-<td>878–913 / 2114–2117</td>
-<td>7762–7874 / 13617–13688</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>3447–3457 / 6805–6907</td>
+<td>9247–9388 / 13350–13359</td>
+<td>4898–4916 / 5446–5498</td>
+<td>829–861 / 1948–1958</td>
+<td>7515–7522 / 14002–14011</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1685,13 +1688,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>4314–4332 / 9995–10047</td>
-<td>11098–11194 / 18295–18377</td>
-<td>6078–6092 / 7667–7687</td>
-<td>1081–1115 / 2678–2692</td>
-<td>9401–9439 / 17039–17059</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>4148–4160 / 8387–8389</td>
+<td>11043–11145 / 16372–16452</td>
+<td>5893–5909 / 6760–6766</td>
+<td>1019–1059 / 2500–2514</td>
+<td>9075–9099 / 17467–17573</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1758,13 +1761,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>304 / 352</td>
-<td>552 / 696</td>
-<td>624 / 736</td>
-<td>304 / 352</td>
-<td>552 / 1184</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>240 / 376</td>
+<td>464 / 744</td>
+<td>528 / 776</td>
+<td>240 / 376</td>
+<td>464 / 1240</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1835,13 +1838,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>3592–3606 / 8025–8086</td>
-<td>9072–9131 / 14696–14722</td>
-<td>5042–5049 / 6215–6251</td>
-<td>853–868 / 2083–2086</td>
-<td>7758–7770 / 13706–13816</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>3443–3452 / 6742–6753</td>
+<td>9016–9077 / 13203–13251</td>
+<td>4877–4878 / 5499–5534</td>
+<td>803–823 / 1953–1962</td>
+<td>7485–7506 / 14121–14152</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1908,13 +1911,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>4041 / 9316</td>
-<td>10365 / 16888</td>
-<td>5709 / 7142</td>
-<td>987 / 2441</td>
-<td>8799 / 15969</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>3887 / 7889</td>
+<td>10279 / 15315</td>
+<td>5494 / 6347</td>
+<td>930 / 2305</td>
+<td>8433 / 16405</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -1981,13 +1984,13 @@ core and the toolchain's libraries apart where the objects allow it; static RAM 
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td>304 / 352</td>
-<td>552 / 696</td>
-<td>624 / 736</td>
-<td>304 / 352</td>
-<td>552 / 1184</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td>240 / 376</td>
+<td>464 / 744</td>
+<td>528 / 776</td>
+<td>240 / 376</td>
+<td>464 / 1240</td>
 <td>–</td>
 <td>–</td>
 </tr>
@@ -2067,11 +2070,11 @@ harness run on the host, under both sanitizers. How:
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
-<td><span class="v-note">observed</span>: 2 cases; passed: 123 cases; not claimed: 5 cases</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
+<td><span class="v-note">observed</span>: 2 cases; passed: 123 cases (1 by a rule of its own documentation); not claimed: 5 cases</td>
 <td><span class="v-ok">passed</span>: refused</td>
-<td>5 messages, 6005 s in all (1,127,330,901 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings</td>
+<td>5 messages, 6005 s in all (1,450,868,532 inputs), libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer: no findings</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/host/pb_micropb_cpp.json">record</a></td>
 </tr>
 <tr>
@@ -2100,8 +2103,8 @@ harness run on the host, under both sanitizers. How:
 </tr>
 </tbody>
 </table></div>
-<details id="micropb-0-5-2-c-23-host">
-<summary><strong>MicroPB 0.5.2 (C++23)</strong>: every set, every difference, the fuzzing<strong></strong></summary>
+<details id="micropb-0-9-2-c-23-host">
+<summary><strong>MicroPB 0.9.2 (C++23)</strong>: every set, every difference, the fuzzing<strong></strong></summary>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -2121,7 +2124,7 @@ harness run on the host, under both sanitizers. How:
 <tr>
 <td>what every parser must accept</td>
 <td>20</td>
-<td><span class="v-ok">passed</span>: 20 cases</td>
+<td><span class="v-ok">passed</span>: 20 cases (1 by a rule of its own documentation)</td>
 <td>–</td>
 </tr>
 <tr>
@@ -2138,7 +2141,7 @@ harness run on the host, under both sanitizers. How:
 </tr>
 </tbody>
 </table></div>
-<p>Every case where the result is not the reference's (2):</p>
+<p>Every case where the result is not the reference's (3):</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -2151,6 +2154,14 @@ harness run on the host, under both sanitizers. How:
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>what every parser must accept</td>
+<td>a negative int32 as 5 bytes (truncated sign extension)</td>
+<td>M1 Reading</td>
+<td>refused with OUT_OF_RANGE (its documented rule, DETAILS.md:80)</td>
+<td>Unknown field numbers are skipped, preserving forward compatibility. Known field numbers arriving with an unexpected wire type fail with <code>pb::error::WIRE_TYPE_MISMATCH</code>. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate <code>oneof</code> fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.</td>
+<td><span class="v-ok">passed</span></td>
+</tr>
 <tr>
 <td>malformed input</td>
 <td>invalid UTF-8 in a proto3 string</td>
@@ -2169,8 +2180,8 @@ harness run on the host, under both sanitizers. How:
 </tr>
 </tbody>
 </table></div>
-<p>Encoding: the same bytes as the reference's in 29 of 29 encodings (not judged: its documentation does not promise the same bytes). AddressSanitizer and UndefinedBehaviorSanitizer: clean. Built with Ubuntu clang version 21.1.8 (6ubuntu1), cases run at commit <code>43ea4f0</code>.</p>
-<p>Fuzzing (commit <code>15131ae</code>), each message's decode:</p>
+<p>Encoding: the same bytes as the reference's in 29 of 29 encodings (not judged: its documentation does not promise the same bytes). AddressSanitizer and UndefinedBehaviorSanitizer: clean. Built with Ubuntu clang version 21.1.8 (6ubuntu1), cases run at commit <code>fbe87f85304deb99cc70fb50cda49accca69ab5c</code>.</p>
+<p>Fuzzing (commit <code>c058cb4</code>), each message's decode:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -2187,45 +2198,45 @@ harness run on the host, under both sanitizers. How:
 <tr>
 <td>M1 Reading</td>
 <td>1201</td>
-<td>211,166,770</td>
-<td>222</td>
-<td>82</td>
+<td>277,249,663</td>
+<td>188</td>
+<td>81</td>
 <td>0</td>
 <td>none</td>
 </tr>
 <tr>
 <td>M2 Config</td>
 <td>1201</td>
-<td>207,996,580</td>
-<td>165</td>
-<td>136</td>
+<td>263,154,025</td>
+<td>161</td>
+<td>125</td>
 <td>0</td>
 <td>none</td>
 </tr>
 <tr>
 <td>M3 Nested</td>
 <td>1201</td>
-<td>283,063,013</td>
-<td>131</td>
-<td>112</td>
+<td>314,955,515</td>
+<td>126</td>
+<td>94</td>
 <td>0</td>
 <td>none</td>
 </tr>
 <tr>
 <td>M4 Choice (oneof)</td>
 <td>1201</td>
-<td>174,349,825</td>
-<td>163</td>
-<td>113</td>
+<td>294,782,547</td>
+<td>127</td>
+<td>99</td>
 <td>0</td>
 <td>none</td>
 </tr>
 <tr>
 <td>M5 Table (map)</td>
 <td>1201</td>
-<td>250,754,713</td>
-<td>134</td>
-<td>117</td>
+<td>300,726,782</td>
+<td>103</td>
+<td>116</td>
 <td>0</td>
 <td>none</td>
 </tr>
@@ -2757,8 +2768,8 @@ within its documentation, or our control not caught. The text says the same.</p>
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
@@ -2822,8 +2833,8 @@ within its documentation, or our control not caught. The text says the same.</p>
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
@@ -2835,7 +2846,7 @@ within its documentation, or our control not caught. The text says the same.</p>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_nanopb.json">record</a></td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/nanopb/protobuf/nanopb/configs/nanopb/records/protobuf-2026-12-13/rp2350.json">record</a> (2026-12-13, tools v1.18.1)</td>
 </tr>
 <tr>
 <td>pbview b03fbf6 (Rust)</td>
@@ -2843,7 +2854,7 @@ within its documentation, or our control not caught. The text says the same.</p>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/protobuf/rp2350/pb_pbview.json">record</a></td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/pbview/protobuf/pbview/configs/pbview/records/protobuf-2026-12-13/rp2350.json">record</a> (2026-12-13, tools v1.18.1)</td>
 </tr>
 <tr>
 <td>roo_pb 1.0.1 (C++17)</td>
@@ -2887,8 +2898,8 @@ within its documentation, or our control not caught. The text says the same.</p>
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
@@ -2952,8 +2963,8 @@ within its documentation, or our control not caught. The text says the same.</p>
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
@@ -3017,8 +3028,8 @@ within its documentation, or our control not caught. The text says the same.</p>
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
@@ -3082,8 +3093,8 @@ within its documentation, or our control not caught. The text says the same.</p>
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
-<td>tools v1.1</td>
+<td>MicroPB 0.9.2 (C++23)</td>
+<td>tools v1.18.1</td>
 <td>the same verdicts as on the host, case for case (130 cases)</td>
 <td><span class="v-ok">passed</span>: no guard word broken</td>
 <td><span class="v-ok">passed</span>: refused</td>
@@ -3148,7 +3159,7 @@ within its documentation, or our control not caught. The text says the same.</p>
 </thead>
 <tbody>
 <tr>
-<td>MicroPB 0.5.2 (C++23)</td>
+<td>MicroPB 0.9.2 (C++23)</td>
 <td>32</td>
 <td>63</td>
 <td>21</td>

@@ -221,7 +221,7 @@ not to read past its input.</p>
 
 <p><strong>Per library</strong>, from its own documentation at the pin:</p>
 <ul>
-<li><strong>MicroPB 0.5.2:</strong> MicroPB skips known fields with an unexpected wire type (its DETAILS.md): its own rule, never a failure here. It is proto3 only, so it runs M1 to M5.</li>
+<li><strong>MicroPB 0.9.2:</strong> MicroPB refuses a known field with an unexpected wire type (WIRE_TYPE_MISMATCH) and a varint outside its member's range (OUT_OF_RANGE), as its DETAILS.md says since 0.8.0. It is proto3 only, so it runs M1 to M5.</li>
 <li><strong>nanopb 0.4.9.3:</strong> nanopb checks UTF-8 in strings only with <code>PB_VALIDATE_UTF8</code>, which our build does not set (its <code>docs/reference.md</code>); its decode does no such check here.</li>
 <li><strong>pbview b03fbf6:</strong> pbview takes the last of a singular message field that occurs more than once instead of merging the two (its README, a documented deviation): its own rule, never a failure here.</li>
 </ul>
@@ -250,6 +250,29 @@ not to read past its input.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-14-micropb-092"></span><strong>2026-12-14, MicroPB 0.9.2.</strong><ul>
+<li>MicroPB (C++) moves from 0.5.2 to 0.9.2 (commit 335441064aa7) and is now named "MicroPB 0.9.2 (C++23)".</li>
+<li><strong>What it refuses.</strong><ul>
+<li>It refuses a negative int32 written as 5 bytes (a truncated sign extension) with <code>OUT_OF_RANGE</code>, as its
+    documentation says (DETAILS.md:80). 0.5.2 accepted it. The host tests count this as passed by a rule of
+    its own documentation.</li>
+<li>It refuses a known field with an unexpected wire type with <code>WIRE_TYPE_MISMATCH</code>, a new error.</li>
+</ul>
+</li>
+<li><strong>Read again at the new pin.</strong> Its claims. Its feature sets are listed under "also offers", not tested.</li>
+<li><strong>Numbers that move with the new code.</strong><ul>
+<li>Flash 8108–9268 bytes, from 9056–10128; static RAM 640, the same.</li>
+<li>Encode stack smaller, decode stack a little larger.</li>
+<li>Cycles, median per board: G474 −2.8 %, G0B1 −4.4 %, H723 −4.7 %, SAM D20 −4.3 %, nRF5340 −6.4 %,
+    Pico 2 −3.6 %.</li>
+<li>Its host tests and fuzzing were run again.</li>
+</ul>
+</li>
+<li><strong>Measured again in the same runs (tools v1.18.1).</strong> nanopb and pbview on the Pico 2: −0.7 to +0.7 %. Beside
+    such a board's record link, the page now shows that record's own date and tools. The row's tools stays its
+    library's last passed check.</li>
+</ul>
+</li>
 <li><span id="log-2026-12-12-documented"></span><strong>2026-12-12, What each library documents.</strong><ul>
 <li>What each library documents of each point of the host tests, and the
     class that gives the point, is now read from its configuration's own
