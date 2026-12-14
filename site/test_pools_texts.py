@@ -47,7 +47,8 @@ def data():
     base = {b["id"]: cyc([10, 10], [9, 9]) for b in boards}
     rows = []
     for b in ("b1", "b2", "b3"):
-        rows.append({"board": b, "adapter": "a_x", "cycles": cyc([10, 10], [30, 31]), "flash_bytes": 100, "ram_bytes": 8})
+        rows.append({"board": b, "adapter": "a_x", "cycles": cyc([10, 10], [30, 31]),
+                     "flash_bytes": 150 if b == "b3" else 100, "ram_bytes": 8})
         rows.append({"board": b, "adapter": "a_y", "cycles": cyc([40, 41] if b != "b2" else [9.5, 12], [40, 40]),
                      "flash_bytes": 200 + (10 if b == "b2" else 0), "ram_bytes": 8})
         if b != "b3":
@@ -83,7 +84,10 @@ check("a configuration that overlaps on one board: that board and cache only",
       "(30–32 against 30)." in t, t)
 check("the closing sentence", "No other library's `pair` figure overlaps the baseline's." in t, t)
 check("the Cortex-M0+ board: the configuration not built for it, in its use file's words",
-      "Zpool is not built for it: in its documentation's words, \"it needs LDREX\"." in t, t)
+      "Zpool is not built for it; its row says why." in t, t)
+check("the configuration whose flash there exceeds its figure elsewhere by the most: its figures and its lock",
+      "Xpool takes 150 flash bytes there against 100 on the other two boards (its lock as built: none)." in t, t)
+check("the bytes: that one set apart", "but for Xpool's (100–150, above)" in t, t)
 check("the bytes: the largest spread between the boards", "differ between the boards by at most 10 (Ypool: 200–210)" in t, t)
 
 t2 = flat(pools_texts.tables_md(without(without(d, "a_x"), "a_y")))

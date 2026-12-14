@@ -198,16 +198,20 @@ def tables_md(d):
         notb = [c for c in d["configurations"] if c["role"] != "ours"
                 and all(any(x["id"] == b and x.get("why") for x in c["use"]["boards"]) for b in m0)]
         for c in notb:
-            why = next(x["why"] for x in c["use"]["boards"] if x["id"] == m0[0])
-            s.append(f"{short(c)} is not built for {'them' if len(m0) > 1 else 'it'}: in its documentation's words, \"{why}\".")
-        if by_spread:
-            a = by_spread[0]
+            s.append(f"{short(c)} is not built for {'them' if len(m0) > 1 else 'it'}; its row says why.")
+        # the configuration whose flash on the Cortex-M0+ boards exceeds its largest figure on the other boards by the most
+        over = {}
+        for a in ads:
             v0 = [fl[(b, a)] for b in m0 if (b, a) in fl]
             v1 = [fl[(b, a)] for b in boards if b not in m0 and (b, a) in fl]
-            if v0 and v1 and len(set(v0)) == 1 and v0[0] > max(v1):
-                m0_big = a
-                s.append(f"{short(conf[a])} takes {v0[0]} flash bytes there against {R([min(v1), max(v1)])} on the other "
-                         f"{word(len(v1))} boards (its lock as built: {conf[a].get('lock')}).")
+            if v0 and v1 and max(v0) > max(v1):
+                over[a] = (max(v0) - max(v1), v0, v1)
+        if over:
+            a = max(over, key=lambda x: (over[x][0], x))
+            _, v0, v1 = over[a]
+            m0_big = a
+            s.append(f"{short(conf[a])} takes {R([min(v0), max(v0)])} flash bytes there against {R([min(v1), max(v1)])} on "
+                     f"the other {word(len(v1))} boards (its lock as built: {conf[a].get('lock')}).")
         same = [b for b in m0 if all(v[0] == v[1] for cy in rws(b) for v in cy["off"].values() if v)]
         for b in same:
             s.append(f"On the {name(b)} every figure with the cache off is the same at all eight placements.")
