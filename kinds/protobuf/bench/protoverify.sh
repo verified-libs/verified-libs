@@ -49,6 +49,9 @@ for rec in "$@"; do
         || { echo "$base: not a record of the Protocol Buffers kind (protobuf-bench/1)"; note 2; continue; }
     commit=$(jq -r '.bench_commit // empty' "$rec"); img=$(jq -r '.toolchain_image // empty' "$rec")
     board=$(jq -r '.build.board // empty' "$rec"); [ -n "$board" ] || board=$(basename "$(dirname "$rec")")   # <board>/<adapter>.json
+    # a dated record placed under its configuration (configs/<id>/records/protobuf-<date>/<board>.json, option B's riders;
+    # check-lib.sh checks them from the tools and the branch alone, the reviewer's ruling of 2026-12-14): its file's name
+    case $board in protobuf-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]) board=$(basename "$rec" .json) ;; esac
     case "$commit" in ""|unknown|*+dirty) echo "$base: commit '$commit' cannot be rebuilt (unknown, or uncommitted changes)"; note 2; continue ;; esac
     case "$BOARDS" in *" $board "*) ;; *) echo "$base: no board of the kind ('$board')"; note 2; continue ;; esac
     [ -n "$img" ] || { echo "$base: no toolchain image"; note 2; continue; }
