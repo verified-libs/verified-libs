@@ -12,19 +12,25 @@ import os, re, sys
 
 
 def find(log, rec):
+    """the record's own line, in this order: a configuration's record (libs/.../configs/<id>/records/...) its
+    configuration's line ("<id>/...", as costverify.sh and crcsizecheck.sh name a configuration's copy); then
+    "<dir>/<name>" with any path before it (oneverify.sh and the kinds' scripts: "<board>/<adapter>", timersverify.sh
+    "400/<board>/<adapter>"); then the bare "<name>" with nothing before it (verify-build.sh). A name after another
+    directory is never taken: "nrf5340/adapter_x" is not the line of records/pools/samd20/adapter_x.json (tools-v1.4 to
+    1.19: the bare name was taken after any path, so a board's record could get the first board's line)."""
     name = os.path.splitext(os.path.basename(rec))[0]
     full = os.path.basename(os.path.dirname(rec)) + "/" + name
-    pat = re.compile(r"^(\S*/)?(" + re.escape(full) + "|" + re.escape(name) + r"): (MATCH|DIFFERS)")
-    lines = [l.rstrip("\n") for l in open(log, errors="replace") if pat.match(l)]
-    # a configuration's record (libs/.../configs/<id>/records/...): its configuration's own line first, where the
-    # script names it ("<id>/...", as costverify.sh and crcsizecheck.sh name a configuration's copy), so that another
-    # configuration's line of the same board or core is never taken
+    lines = [l.rstrip("\n") for l in open(log, errors="replace") if re.match(r"^\S+: (MATCH|DIFFERS)", l)]
     m = re.search(r"/configs/([^/]+)/records/", rec)
     if m:
-        own = [l for l in lines if l.startswith(m.group(1) + "/")]
+        own = [l for l in lines if l.startswith(m.group(1) + "/") and re.match(r"^\S*/(" + re.escape(name) + r"): ", l)]
         if own:
             return own[0]
-    return lines[0] if lines else None
+    for pat in (r"^(\S*/)?" + re.escape(full) + r": ", r"^" + re.escape(name) + r": "):
+        hit = [l for l in lines if re.match(pat, l)]
+        if hit:
+            return hit[0]
+    return None
 
 
 def log_path(d, series, group):
