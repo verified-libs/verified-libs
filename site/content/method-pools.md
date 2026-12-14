@@ -206,21 +206,6 @@ the libraries are fetched at the commits in
 [`kinds/pools/libs.lock`](../../kinds/pools/libs.lock), never copied into
 this repository.
 
-**MemoryPool is measured at a commit that is not a release.**
-- The project's only release, v0.1.0, spaces the blocks of
-  `MemoryPool::Fixed` by the size of a pointer, whatever the block size, so
-  blocks of 32 bytes overlap; our host check of v0.1.0 shows filling block
-  0 changing 24 of block 1's 32 bytes
-  ([`checks/memorypool_v010.cpp`](../../kinds/pools/checks/memorypool_v010.cpp)).
-  v0.1.0 also does not build for arm-none-eabi.
-- The author fixed the spacing in pull request
-  [#4](https://github.com/bertmelis/MemoryPool/pull/4), merged
-  2024-05-14, and made the mutex optional where threads are not available
-  (2024-05-15). There has been no release since.
-- So the kind measures the main branch at `5073178`, and says so wherever
-  the pin is shown. On the boards its mutex is compiled out, so the pool
-  has no lock there.
-
 ## Checked on the host
 
 Before any board, on the host ([README](../../kinds/pools/README.md),

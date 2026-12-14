@@ -263,11 +263,11 @@ not to read past its input.
       are in no release.
     - No number changes.
 - <span id="log-2026-12-03-roo-pb"></span>**2026-12-03, roo_pb 1.0.1.**
-    - roo_pb is shown at its 1.0.1 pin, which fixes the
-      [finding](../../verify/findings/roo-pb-float-zero/README.md) of 1.0.0
-      (a `float` or `double` of -0.0 was not written). Its verdicts are those
+    - roo_pb is shown at its 1.0.1 pin, which fixes the finding
+      of 1.0.0 (the [findings overview](findings.html)): a `float` or `double`
+      of -0.0 was not written. Its verdicts are those
       of 1.0.1, from step A's host tests at that pin, and its records are of
-      a series on the six boards at 1.0.1 (`records/protobuf/<board>/pb_roo_pb.json`).
+      a series on the six boards at 1.0.1.
       Every other configuration's verdicts and numbers are unchanged.
     - Our reference is timed in every image, so its ranges now take in
       roo_pb's images too: on the Pico 2 and the NUCLEO-H723ZG with the cache
