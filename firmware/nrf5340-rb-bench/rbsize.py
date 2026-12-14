@@ -7,7 +7,7 @@ Usage: python3 -I rbsize.py --out DIR --prov FILE [--only ADAPTER[,ADAPTER...]] 
 How, as the size records of 2026-11-30 were made (archive/size, firmware/nrf5340-rb-bench/size.sh), on the image of
 version 2 (main.c BENCH_ONE): for each configuration of configs.txt (or --only) the benchmark's main is linked with
 that one configuration beside the baseline, on the board's flash linker script (no slot, no placement gap), and so is
-the same main with an empty entry (size_none.c, adapter_none) and the same tail (the Rust archive for a Rust
+the same main with an empty entry (rbsize_none.c, adapter_none) and the same tail (the Rust archive for a Rust
 configuration, Nordic's for Nordic's). The objects are built with SIZE=1 (no 32-byte alignment of the adapters'
 functions, so no padding is counted). --gc-sections keeps what the configuration needs: the library's code, our
 adapter, the buffer and whatever it pulls in.
@@ -64,37 +64,54 @@ def main(argv):
     if only is not None and len(cfgs) != len(set(only)):
         sys.exit(f"rbsize: not in configs.txt: {sorted(set(only) - {c[0] for c in cfgs})}")
     make = ["make", "-s"] + makeargs + ["SIZE=1", "ONE=x"]
-    v = {k: sh(make + [f"print-{k}"]).strip() for k in ("BOARD", "LD_FLASH", "CFLAGS", "LDBASE", "ONE_U", "RUST_LIB")}
+    v = {k: sh(make + [f"print-{k}"]).strip() for k in ("BOARD", "LD_FLASH", "CFLAGS", "LDBASE", "ONE_U")}
     kinds = {k for _, k, _ in cfgs}
     tails = {k: sh(make + extra + ["print-ONE_TAIL"]).strip()
-             for k, extra in (("c", []), ("rust", ["ONE_RUST=1"]), ("nordic", ["ONE_NORDIC=1"])) if k in kinds}
+             for k, extra in (("c", []), ("nordic", ["ONE_NORDIC=1"])) if k in kinds}
     sh(make + ["build/one/objs.a", "build/startup.o"])
-    if "rust" in kinds:
-        sh(make + ["ONE_RUST=1", v["RUST_LIB"]])
+    # a Rust configuration's tail is its own crate's archive (one per library, ../rust-adapters/<crate>; the reviewer's
+    # ruling of 2026-12-14), built once per crate: tails_of[adapter]
+    tails_of = {}
+    for a, k, _ in cfgs:
+        if k == "rust":
+            mk = make[:-1] + [f"ONE={a}"]   # make ends in ONE=x
+            lib = sh(mk + ["print-RUST_LIB"]).strip()
+            if not lib:
+                sys.exit(f"rbsize: {a}: no crate in ../rust-adapters/crates.txt")
+            if not os.path.exists(lib) or lib not in {t.split()[-1] for t in tails_of.values()}:
+                sh(mk + ["ONE_RUST=1", lib])
+            tails_of[a] = sh(mk + ["ONE_RUST=1", "print-ONE_TAIL"]).strip()
     if "nordic" in kinds:
         sh(make + ["ONE_NORDIC=1", "build/one/nordic.a"])
     w = "build/rbsize"
     os.makedirs(w, exist_ok=True)
     os.makedirs(out, exist_ok=True)
-    sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + ["-c", "size_none.c", "-o", f"{w}/none.o"])
+    sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + ["-c", "rbsize_none.c", "-o", f"{w}/none.o"])
 
-    def link(sym, kind):
+    def tail_of(sym, kind):
+        return tails_of[sym] if kind == "rust" else tails[kind]
+
+    def link(sym, kind, tail, tag):
         sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + [f"-DBENCH_ONE={sym}", "-c", "main.c", "-o", f"{w}/main_{sym}.o"])
         nord = ["build/one/nordic.a"] if kind == "nordic" else []
-        elf = f"{w}/{sym}-{kind}.elf"
+        elf = f"{w}/{sym}-{tag}.elf"
         sh(["arm-none-eabi-g++"] + v["LDBASE"].split() + ["-T", v["LD_FLASH"]] + v["ONE_U"].split()
-           + [f"-Wl,-Map={w}/{sym}-{kind}.map", f"{w}/main_{sym}.o", "build/startup.o", f"{w}/none.o",
-              "-Wl,--start-group", "build/one/objs.a"] + nord + ["-Wl,--end-group"] + tails[kind].split() + ["-o", elf])
+           + [f"-Wl,-Map={w}/{sym}-{tag}.map", f"{w}/main_{sym}.o", "build/startup.o", f"{w}/none.o",
+              "-Wl,--start-group", "build/one/objs.a"] + nord + ["-Wl,--end-group"] + tail.split() + ["-o", elf])
         return elf
 
+    # the empty image of the same build: per kind, and for a Rust configuration with its own crate's archive
     none = {}
-    for kind in sorted(kinds):
-        e = link("adapter_none", kind)
-        none[kind] = {"elf": e, "size": size(e), "nm": nm(e)}
+    for sym, kind, _ in cfgs:
+        tail = tail_of(sym, kind)
+        if tail not in none:
+            e = link("adapter_none", kind, tail, f"{kind}{len(none)}")
+            none[tail] = {"elf": e, "size": size(e), "nm": nm(e)}
     for sym, kind, name in cfgs:
-        e = link(sym, kind)
+        tail = tail_of(sym, kind)
+        e = link(sym, kind, tail, kind)
         t, d, b = size(e)
-        t0, d0, b0 = none[kind]["size"]
+        t0, d0, b0 = none[tail]["size"]
         syms = nm(e)
         arena = syms.get("arena", 0)
         rec = dict(prov)

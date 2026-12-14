@@ -24,7 +24,9 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
   results/<test>-<board|host>-<mode|none>-<cores>c-<date>.json   one per measured result inside the declared use:
              speed    records/bench-v2/<board>/ (the page's numbers: placement 0, first pass; range over all)
              size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library),
-                      records/rb-size/<board>/<adapter>.json (tools-v1.17: one per configuration and board)
+                      records/rb-size/<board>/<adapter>.json (tools-v1.17: one per configuration and board), or
+                      libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json (tools-v1.17.1), or
+                      .../configs/<id>/records/rb-size-<date>/<board>.json (tools-v1.18.2: a newer one beside it)
              isr      the ISR stress test's campaign summaries (records/campaign/<board>.json, 2026-12-02/,
                       2026-12-03-two-core/, 2026-12-09/<unit>/): one core = every mode but smp*, two cores = smp*
              two-irq  records/campaign/mp-*/<unit>/<board>.json (oc-*: two cores)
@@ -353,6 +355,19 @@ def not_counted(tree, campaigns):
     return out
 
 
+def placed_records(tree, kind, series):
+    """(tools-v1.18) a newer run of a configuration placed under it: libs/<lib>/<kind>/<unit>/configs/<id>/records/
+    <series>-<date>/<board>.json, as [(path, board)]"""
+    return [(f, os.path.basename(f)[:-5]) for f in
+            sorted(glob.glob(os.path.join(tree, f"libs/*/{kind}/*/configs/*/records/{series}-2*/*.json")))]
+
+
+def placed_tools(f):
+    """the tools a placed run's tree said it ran with (tools.txt beside it), or None for a record that is not placed"""
+    t = os.path.join(os.path.dirname(f), "tools.txt")
+    return open(t).read().strip() or None if os.path.isfile(t) else None
+
+
 def ledger_tools(tree):
     """record path -> the tools tag of its last ledger line (measured or last rebuilt with)"""
     out = {}
@@ -452,47 +467,74 @@ def campaign_results(tree, known, LT=None):
 def results(tree, known, contract_runs, genmc_log):
     LT = ledger_tools(tree)
     R = campaign_results(tree, known, LT)   # (config, test, board, mode, cores, date, dict)
-    for f in sorted(glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))):
+    # the bench's records: records/bench-v2/<board>/<adapter>.json, and (tools-v1.18, option B's riders) a newer run
+    # placed under its configuration, configs/<id>/records/bench-v2-<date>/<board>.json with the tools.txt of the tree
+    # it ran from; each gives its own result file (its date in the name), the newest per key is the one shown
+    for f, fw in sorted([(f, f.split(os.sep)[-2]) for f in glob.glob(os.path.join(tree, "records/bench-v2/*/*.json"))] +
+                        placed_records(tree, "rb", "bench-v2")):
         rec = json.load(open(f))
         sp = speed_v2(rec)
         if sp and rec["name"] in known:
+            rel = os.path.relpath(f, tree)
             date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
-            R.append((rec["name"], "speed", FW[f.split(os.sep)[-2]], None, 1, date,
-                      {"values": sp, "source": [os.path.relpath(f, tree)], "records_in_release": True,
-                       "tools": LT.get(os.path.relpath(f, tree))}))
-    for fw, b in sorted(FW.items()):
-        fs = sorted(glob.glob(os.path.join(tree, f"records/size/{fw}-rb-size-*.json")))
-        if not fs:
-            continue
-        d = json.load(open(fs[-1]))
+            R.append((rec["name"], "speed", FW[fw], None, 1, date,
+                      {"values": sp, "source": [rel], "records_in_release": True,
+                       "tools": LT.get(rel) or placed_tools(f)}))
+    # the 2026-11-30 size extract: the configurations' copies (configs/<id>/records/size-extract-20261130/<board>.json, one
+    # configuration each, lab/tools/model/shared_copies.py; the reviewer's ruling of 2026-12-14), or, in a tree without
+    # them, the newest extract of each board (records/size/<board>-rb-size-*.json, every library)
+    copies = sorted(glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/size-extract-20261130/*.json")))
+    ext = [(f, FW.get(json.load(open(f))["board"])) for f in copies]
+    if not copies:
+        for fw, b in sorted(FW.items()):
+            fs = sorted(glob.glob(os.path.join(tree, f"records/size/{fw}-rb-size-*.json")))
+            if fs:
+                ext.append((fs[-1], b))
+    for f, b in ext:
+        d = json.load(open(f))
         for x in d["libs"]:
             c = canon(x["name"], known)
             if c and x.get("available") and x.get("flash") is not None:
                 t = d["time"]
                 R.append((c, "size", b, None, 1, f"{t[:4]}-{t[4:6]}-{t[6:8]}" if t[4] != "-" else t[:10],
                           {"values": {"flash": x["flash"], "ram": x["ram"], "heap": bool(x.get("heap"))},
-                           "source": [os.path.relpath(fs[-1], tree)], "records_in_release": True, "tools": "archive/size"}))
+                           "source": [os.path.relpath(f, tree)], "records_in_release": True, "tools": "archive/size"}))
     # tools-v1.17 (next-tools item 24): the size step's records, records/rb-size/<board>/<adapter>.json, one per
     # configuration and board; the result names the tools the configuration is tested on (built_as); a configuration
     # that is not on the core (available: false) gets none
-    for f in sorted(glob.glob(os.path.join(tree, "records/rb-size/*/*.json"))):
+    # tools-v1.17.1: or placed under its configuration, libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json
+    # (so that a library's size commit changes its configuration directories only, as a campaign's records do)
+    # tools-v1.18.2: or a newer size record placed beside it, configs/<id>/records/rb-size-<date>/<board>.json (a rider
+    # measured again on a newer tools version, the published record untouched); its own result file of its own date,
+    # the newest per key is the one shown
+    for f in sorted(glob.glob(os.path.join(tree, "records/rb-size/*/*.json")) +
+                    glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/rb-size/*.json")) +
+                    glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/rb-size-2*/*.json"))):
         d = json.load(open(f))
         c = canon(d["name"], known)
-        b = FW.get(f.split(os.sep)[-2])
+        placed = "/configs/" in os.path.relpath(f, tree)
+        b = FW.get(os.path.basename(f)[:-5] if placed else f.split(os.sep)[-2])
         if c and b and d["values"].get("available"):
             v = d["values"]
             R.append((c, "size", b, None, 1, d["time"][:10],
                       {"values": {"flash": v["flash"], "ram": v["ram"], "heap": bool(v.get("heap"))},
                        "source": [os.path.relpath(f, tree)], "records_in_release": True, "tools": d["built_as"],
                        "measured_by": d["measured_by"]}))
-    sums = ([(f, "2026-11-22") for f in glob.glob(os.path.join(tree, "records/campaign/*.json"))] +
-            [(f, "2026-12-02") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-02/*.json"))] +
+    # the campaign indexes of 2026-11-22 and 2026-12-01: the configurations' copies (configs/<id>/records/campaign-<date>/
+    # <board>.json, lab/tools/model/shared_copies.py, with their not_counted), or, in a tree without them, the shared ones
+    cp22 = glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/campaign-20261122/*.json"))
+    cp01 = glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/campaign-20261201/*.json"))
+    sums = ([(f, "2026-11-22") for f in (cp22 or glob.glob(os.path.join(tree, "records/campaign/*.json")))] +
+            [(f, "2026-12-02") for f in (cp01 or glob.glob(os.path.join(tree, "records/campaign/2026-12-02/*.json")))] +
             [(f, "2026-12-03") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-03-two-core/*.json"))] +
             [(f, "2026-12-09") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-09/*/*.json"))])
     for f, date in sorted(sums):
         d = json.load(open(f))
         b = board_id(d["board"])
-        nc = not_counted(tree, d.get("campaigns") or [])
+        if "member_copy" in d:   # a copy: its own count (absent: none of its runs was left out)
+            nc = collections.Counter({(k.rsplit("|", 1)[0], int(k.rsplit("|", 1)[1])): v for k, v in (d.get("not_counted") or {}).items()})
+        else:
+            nc = not_counted(tree, d.get("campaigns") or [])
         acc = collections.defaultdict(lambda: {"runs": 0, "errors": 0, "runs_with_errors": 0, "did_not_finish": 0,
                                                "starved": 0, "modes": {}})
         for m, v in sorted(d["modes"].items()):
@@ -515,7 +557,7 @@ def results(tree, known, contract_runs, genmc_log):
                 a["not_counted"] = k   # among a["runs"]: valid runs in which it was starved or did not finish, no errors
             R.append((c, "isr", b, "SPSC", cores, date,
                       {"values": dict(a), "source": [rel], "records_in_release": "/2026-12-09/" not in rel,
-                       "tools": d.get("tools") or owner(rel)}))
+                       "tools": d.get("tools") or owner(d["member_copy"]["of"] if "member_copy" in d else rel)}))
     for f in sorted(glob.glob(os.path.join(tree, "records/campaign/mp-*/*/*.json"))):
         d = json.load(open(f))
         b = board_id(d["board"])
@@ -646,9 +688,9 @@ def main(a):
             tag += "-" + re.sub(r"^.*?(\d{8}T\d{6}Z).*$", r"\1", body["campaign"])
         body = {k: v for k, v in body.items() if k not in ("_n", "_seq")}
         name = f"{test}-{b}-{mode or 'none'}-{cores}c-{date}{tag}.json"
+        lib, ud = U[c]   # this result's unit, before the test (until 2026-12-14 the test used the previous result's unit)
         if os.path.exists(os.path.join(out, ud, "configs", slug(c), "results", name)):
-            sys.exit(f"write_configs: two results for {slug(c)}/results/{name}")
-        lib, ud = U[c]
+            sys.exit(f"write_configs: two results for {ud}/configs/{slug(c)}/results/{name}")
         body = dict(body, source_branch=sorted({owner(x) for x in body["source"]}))
         dump(os.path.join(out, ud, "configs", slug(c), "results", name),
              {"schema": "vl-result/1", "config": slug(c), "test": test, "board": None if b == "host" else b,

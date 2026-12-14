@@ -153,6 +153,32 @@ def use_files(tree, U):
     return out
 
 
+def placed_records(tree, series):
+    """(tools-v1.18) a newer run of a configuration placed under it: libs/<lib>/pools/<unit>/configs/<id>/records/
+    <series>-<date>/<board>.json, as [(path, board)]"""
+    return [(f, os.path.basename(f)[:-5]) for f in
+            sorted(glob.glob(os.path.join(tree, f"libs/*/pools/*/configs/*/records/{series}-2*/*.json")))]
+
+
+def placed_tools(f):
+    t = os.path.join(os.path.dirname(f), "tools.txt")
+    return open(t).read().strip() or None if os.path.isfile(t) else None
+
+
+def newest_per(files, schema):
+    """(adapter, board) -> the path of its newest record of that schema (by the earliest run time in it)"""
+    best = {}
+    for f, fw in files:
+        rec = json.load(open(f))
+        if rec.get("schema") != schema:
+            continue
+        t = min(r["time"] for im in rec["images"] for r in im["runs"])
+        k = (rec["adapter"], FW[fw])
+        if k not in best or t > best[k][0]:
+            best[k] = (t, f)
+    return {k: f for k, (t, f) in best.items()}
+
+
 def ledger_tools(tree):
     out = {}
     for f in sorted(glob.glob(os.path.join(tree, "records/ledger/libs/*/*/*.tsv"))):
@@ -217,22 +243,27 @@ def main(tree, out):
     tools = lambda rel: LT.get(rel) or PT.get(rel)   # noqa: E731
     R, left = [], []   # R: (adapter, test, board, date, body)
     base = {}          # board -> {(adapter, place): baseline results}, and the records
-    for f in sorted(glob.glob(os.path.join(tree, "records/pools/*/*.json"))):
+    # tools-v1.18: a newer run placed under its configuration (configs/<id>/records/pools-<date>/<board>.json, its
+    # tree's tools.txt beside it) gives its own result files; the baseline row takes each adapter's newest record only
+    cyc = [(f, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools/*/*.json")))] + \
+        placed_records(tree, "pools")
+    newest = newest_per(cyc, ONE)
+    for f, fw in cyc:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != ONE:
             continue
-        ad, b = rec["adapter"], FW[f.split(os.sep)[-2]]
+        ad, b = rec["adapter"], FW[fw]
         if ad not in U:
             left.append((ad, "cycles", b, f"no unit names this adapter ({rel})")); continue
         pp = per_place(rec)
         date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
         run = {k: rec[k] for k in ("board", "board_decoded", "core", "clock_hz")}
-        common = {"source": [rel], "records_in_release": True, "tools": tools(rel)}
+        common = {"source": [rel], "records_in_release": True, "tools": tools(rel) or placed_tools(f)}
         R.append((ad, "cycles", b, date, dict(common, values=ranges({p: x["results"] for p, x in pp.items()}), run=run)))
         s = rec.get("sizes") or {}
         R.append((ad, "size", b, date, dict(common, values={"flash_bytes": s.get("flash_bytes"),
                                                             "ram_bytes": s.get("ram_overhead_bytes")})))
-        if U[ad][0] != "ours":
+        if U[ad][0] != "ours" and newest.get((ad, b)) == f:
             d = base.setdefault(b, {"res": {}, "src": [], "dates": [], "run": run})
             d["res"].update({(ad, p): x["baseline"] for p, x in pp.items()})
             d["src"].append(rel); d["dates"].append(date)
@@ -242,13 +273,14 @@ def main(tree, out):
                       {"source": sorted(d["src"]), "records_in_release": True, "values": ranges(d["res"]), "run": d["run"],
                        "tools": None, "baseline": "timed inside the libraries' images: the range over every image above"}))
     variants = {c for c, u in uses.items() if u.get("variant_of")}
-    isr_files = [(f, False) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/*/*.json")))] + \
-                [(f, True) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/b[0-9]*/*/*.json")))]
-    for f, bundle in isr_files:
+    isr_files = [(f, False, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/*/*.json")))] + \
+                [(f, True, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/b[0-9]*/*/*.json")))] + \
+                [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")]
+    for f, bundle, fw in isr_files:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != ISR:
             continue
-        ad, b = rec["adapter"], FW[f.split(os.sep)[-2]]
+        ad, b = rec["adapter"], FW[fw]
         if bundle and ad not in variants:
             left.append((ad, "isr", b, f"a bundle's own run of a configuration shown from bundle 300 ({rel})")); continue
         if ad not in U:
@@ -262,7 +294,7 @@ def main(tree, out):
             left.append((ad, "isr", b, f"no use from interrupts declared at the pin: {d.get('quote')} ({d.get('where')}) ({rel})"))
             continue
         R.append((ad, "isr", b, rec["time"][:10],
-                  {"values": v, "source": [rel], "records_in_release": True, "tools": tools(rel)}))
+                  {"values": v, "source": [rel], "records_in_release": True, "tools": tools(rel) or placed_tools(f)}))
     for c, u in sorted(uses.items()):
         dump(os.path.join(out, U[c][1], "configs", u["id"], "use.json"), u)
     counts = {}
@@ -275,8 +307,21 @@ def main(tree, out):
         if os.path.exists(p):
             sys.exit(f"write_configs: two results for {u['id']}/results/{name}")
         src = sorted({"tools" if U[ad][0] == "ours" else "the configuration's library branch"})
-        dump(p, {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": None, "cores": 1,
-                 "date": date, **body, "source_branch": src})
+        doc = {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": None, "cores": 1,
+               "date": date, **body, "source_branch": src}
+        if U[ad][0] == "ours" and u.get("role") == "baseline" and test in ("cycles", "stack"):
+            # our reference (timed inside the libraries' images): the page makes its range from the records in the tree
+            # (site/ref_rows.py), so its stored result keeps no number, source or date of other libraries' records
+            # (the reviewer's ruling of 2026-12-14)
+            for k in ("values", "source", "date", "baseline"):
+                doc.pop(k, None)
+            # the board's facts only (the reviewer's ruling of 2026-12-14): no bench commit or other field of another
+            # library's record, and a name without a date
+            doc["run"] = {k: v for k, v in (doc.get("run") or {}).items() if k in ("board", "board_decoded", "core", "clock_hz")}
+            p = os.path.join(os.path.dirname(p), f"{test}-{b}-none-1c.json")
+            if os.path.exists(p):
+                sys.exit(f"write_configs: two results for {u['id']}/results/{os.path.basename(p)}")
+        dump(p, doc)
         counts[test] = counts.get(test, 0) + 1
     with open(os.path.join(out, "not-migrated-pools.tsv"), "w") as fh:
         fh.write("config\ttest\tboard\twhy (source)\n")

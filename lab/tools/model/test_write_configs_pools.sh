@@ -22,17 +22,45 @@ if python3 -I "$H/compare_pools.py" "$tree" "$T/a" "$pj" > "$T/c.txt"; then
 else
     echo "FAIL the compare: $(tail -1 "$T/c.txt")"; fails=$((fails + 1))
 fi
+# (2b) tools-v1.18: a newer run placed under its configuration (configs/<id>/records/pools-<date>/<board>.json with its
+# tree's tools.txt) gives cycles of its own date and tools, and the baseline row takes it in place of the older record
+tp=$T/tp; mkdir -p "$tp"; for e in "$tree"/*; do [ "$(basename "$e")" = libs ] || ln -s "$e" "$tp/"; done; cp -a "$tree/libs" "$tp/"
+pd="$tp/libs/heapless/pools/heapless-pool/configs/heapless/records/pools-2099-01-02"; mkdir -p "$pd"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1]))
+for im in d["images"]:
+    for r in im["runs"]: r["time"] = "2099-01-02" + r["time"][10:]
+open(sys.argv[2], "w").write(json.dumps(d))' "$tree/records/pools/nrf5340/adapter_heapless.json" "$pd/nrf5340.json"
+echo tools-v9.12 > "$pd/tools.txt"
+python3 -I "$H/write_configs.py" "$tp" "$T/p" --kind pools > /dev/null || { echo "FAIL write_configs with a placed pools record"; exit 1; }
+f=$(find "$T/p" -path '*/configs/heapless/results/cycles-nrf5340dk-none-1c-2099-01-02.json')
+g=$(find "$T/p" -path '*/results/cycles-nrf5340dk-*' -path '*ref*' | head -1)
+if [ -n "$f" ] && [ -n "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=json.load(open(sys.argv[2]))
+p="libs/heapless/pools/heapless-pool/configs/heapless/records/pools-2099-01-02/nrf5340.json"
+sys.exit(0 if d["tools"] == "tools-v9.12" and not {"values", "source", "date", "baseline"} & set(r) else 1)' "$f" "$g"; then
+    echo "ok   a newer pools run placed under its configuration: its own dated cycles and tools; the baseline's stored result holds no values, source or date (the page makes its range from the records)"
+else
+    echo "FAIL the placed pools run ($f; $g)"; fails=$((fails + 1))
+fi
 # (3) four planted faults, each must be reported
 cp -r "$T/a" "$T/n"
 python3 -I - "$T/n" <<'EOF'
-import glob, json, os, sys
-fs = sorted(glob.glob(sys.argv[1] + "/libs/*/pools/*/configs/*/results/cycles-*.json"))
-d = json.load(open(fs[0])); d["values"]["on"]["init"] = [-1, -1]; json.dump(d, open(fs[0], "w"))
-fs = sorted(glob.glob(sys.argv[1] + "/libs/*/pools/*/configs/*/results/size-*.json"))
-d = json.load(open(fs[0])); d["source"] = ["records/pools/x.json"]; d["values"]["flash_bytes"] = -1; json.dump(d, open(fs[0], "w"))
-fs = sorted(glob.glob(sys.argv[1] + "/libs/*/pools/*/configs/*/results/isr-*.json"))
-os.remove(fs[0])
-d = dict(json.load(open(fs[1])), test="speed"); json.dump(d, open(os.path.join(os.path.dirname(fs[1]), "speed-extra.json"), "w"))
+import glob, json, os, re, sys
+def keys(test):
+    """the result files of each key (configuration, test, board), oldest first: a key with a newer dated record (option
+    B's riders) has several, and the compare reads the newest (as the page shows it)"""
+    k = {}
+    for f in sorted(glob.glob(sys.argv[1] + f"/libs/*/pools/*/configs/*/results/{test}-*.json")):
+        k.setdefault(re.sub(r"-[0-9]{4}-[0-9]{2}-[0-9]{2}(-[^/]*)?[.]json$", "", f), []).append(f)
+    return [v for _, v in sorted(k.items())]
+f = keys("cycles")[0][-1]
+d = json.load(open(f)); d["values"]["on"]["init"] = [-1, -1]; json.dump(d, open(f, "w"))
+f = keys("size")[0][-1]
+d = json.load(open(f)); d["source"] = ["records/pools/x.json"]; d["values"]["flash_bytes"] = -1; json.dump(d, open(f, "w"))
+ks = keys("isr")
+for f in ks[0]:
+    os.remove(f)   # every dated file of the key: the key is missing
+f = ks[1][-1]
+d = dict(json.load(open(f)), test="speed"); json.dump(d, open(os.path.join(os.path.dirname(f), "speed-extra.json"), "w"))
 EOF
 python3 -I "$H/compare_pools.py" "$tree" "$T/n" "$pj" > "$T/n.txt"; rc=$?
 d=$(grep -c '^DIFFERS' "$T/n.txt"); m=$(grep -c '^MISSING' "$T/n.txt"); u=$(grep -c '^UNUSED' "$T/n.txt")

@@ -1,8 +1,8 @@
 #!/bin/bash
 # test_write_configs_timers.sh TREE TIMERS_JSON [HELD_TREE]: write_configs.py --kind timers on a release tree with the
-# timers units' use-read.tsv: (1) twice the same bytes; (2) compare_timers.py finds every value of TIMERS_JSON (the
-# published site/data/timers.json of the same release) in the output, no result file unused; (3) the compare is not
-# blind: a changed number, a changed text-making value, a missing and an extra result file are each reported; (4) a
+# timers units' use-read.tsv: (1) twice the same bytes; (2) the written use and result files are the tree's, byte for
+# byte (same_as_tree.py; TIMERS_JSON is no longer read, kept for the callers); (3) that check is not blind: a changed
+# number, a missing and an extra result file are each reported; (4) a
 # concurrency record whose scenario class and the use file's disagree stops the run; (5) with HELD_TREE (TREE with a
 # held unit's branch joined): the shown configurations' output is byte for byte the same, the held unit's configurations
 # are written there only, and every one of its results comes from a held/ path; (4b) a scenario within its
@@ -19,10 +19,12 @@ if diff -r "$T/a" "$T/b" > /dev/null && cmp -s "$T/a.txt" "$T/b.txt"; then
 else
     echo "FAIL two runs differ"; fails=$((fails + 1))
 fi
-if python3 -I "$H/compare_timers.py" "$tree" "$T/a" "$tj" > "$T/c.txt"; then
+# (2) the writer's files are the tree's, byte for byte (same_as_tree.py; until 2026-12-14 a compare with the published
+# page data through the pages' own code, which stopped running when that code changed)
+if python3 -I "$H/same_as_tree.py" "$T/a" "$tree" timers > "$T/c.txt"; then
     echo "ok   $(tail -1 "$T/c.txt")"
 else
-    echo "FAIL the compare: $(tail -1 "$T/c.txt")"; fails=$((fails + 1))
+    echo "FAIL the writer's files are not the tree's: $(tail -1 "$T/c.txt")"; head -n 5 "$T/c.txt" | sed 's/^/     /'; fails=$((fails + 1))
 fi
 cp -r "$T/a" "$T/n"
 python3 -I - "$T/n" <<'EOF'
@@ -34,12 +36,14 @@ f = sorted(glob.glob(L + "isr-*.json"))[0]; d = json.load(open(f)); d["values"][
 fs = sorted(glob.glob(L + "size-*.json")); os.remove(fs[0])
 d = dict(json.load(open(fs[1])), test="speed"); json.dump(d, open(os.path.join(os.path.dirname(fs[1]), "speed-extra.json"), "w"))
 EOF
-python3 -I "$H/compare_timers.py" "$tree" "$T/n" "$tj" > "$T/n.txt"; rc=$?
-d=$(grep -c '^DIFFERS' "$T/n.txt"); m=$(grep -c '^MISSING' "$T/n.txt"); u=$(grep -c '^UNUSED' "$T/n.txt")
+# (3) the check is not blind: the planted faults against the writer's own files (a changed number, a missing and an
+# extra result file)
+python3 -I "$H/same_as_tree.py" "$T/n" "$T/a" timers > "$T/n.txt"; rc=$?
+d=$(grep -c '^DIFFERS' "$T/n.txt"); m=$(grep -c '^GONE' "$T/n.txt"); u=$(grep -c '^NEW' "$T/n.txt")
 if [ $rc = 1 ] && [ "$d" -ge 2 ] && [ "$m" -ge 1 ] && [ "$u" = 1 ]; then
-    echo "ok   planted faults reported: $d differ, $m missing, $u unused"
+    echo "ok   planted faults reported: $d differ, $m gone, $u new"
 else
-    echo "FAIL planted faults not all reported (exit $rc; $d differ, $m missing, $u unused)"; fails=$((fails + 1))
+    echo "FAIL planted faults not all reported (exit $rc; $d differ, $m gone, $u new)"; fails=$((fails + 1))
 fi
 m=$T/m; mkdir -p "$m/libs/z/timers/z" "$m/kinds/timers" "$m/records/timers-isr/400/nrf5340"
 printf '# unit\tkind\trepository\tconfigurations\tcomparison\ntimers/z\ttimers\t-\tadapter_z\tshown\n' > "$m/libs/z/timers/z/unit.tsv"
