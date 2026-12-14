@@ -37,7 +37,7 @@
  "name": "MemoryPool Fixed",
  "notes": [
   {
-   "text": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), \"MemoryPool: why the head, not the release\").",
+   "text": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap (our host check of v0.1.0 shows filling block 0 changing 24 of block 1's 32 bytes, [checks/memorypool_v010.cpp](../../kinds/pools/checks/memorypool_v010.cpp)), and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), \"MemoryPool: why the head, not the release\").",
    "where": "kinds/pools/README.md"
   }
  ],
