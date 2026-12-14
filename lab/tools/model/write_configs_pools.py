@@ -312,9 +312,15 @@ def main(tree, out):
         if U[ad][0] == "ours" and u.get("role") == "baseline" and test in ("cycles", "stack"):
             # our reference (timed inside the libraries' images): the page makes its range from the records in the tree
             # (site/ref_rows.py), so its stored result keeps no number, source or date of other libraries' records
-            # (the reviewer's ruling of 2026-12-14); the file's name keeps the date it was first written with
+            # (the reviewer's ruling of 2026-12-14)
             for k in ("values", "source", "date", "baseline"):
                 doc.pop(k, None)
+            # the board's facts only (the reviewer's ruling of 2026-12-14): no bench commit or other field of another
+            # library's record, and a name without a date
+            doc["run"] = {k: v for k, v in (doc.get("run") or {}).items() if k in ("board", "board_decoded", "core", "clock_hz")}
+            p = os.path.join(os.path.dirname(p), f"{test}-{b}-none-1c.json")
+            if os.path.exists(p):
+                sys.exit(f"write_configs: two results for {u['id']}/results/{os.path.basename(p)}")
         dump(p, doc)
         counts[test] = counts.get(test, 0) + 1
     with open(os.path.join(out, "not-migrated-pools.tsv"), "w") as fh:
