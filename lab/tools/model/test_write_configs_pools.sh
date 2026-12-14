@@ -36,8 +36,8 @@ f=$(find "$T/p" -path '*/configs/heapless/results/cycles-nrf5340dk-none-1c-2099-
 g=$(find "$T/p" -path '*/results/cycles-nrf5340dk-*' -path '*ref*' | head -1)
 if [ -n "$f" ] && [ -n "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=json.load(open(sys.argv[2]))
 p="libs/heapless/pools/heapless-pool/configs/heapless/records/pools-2099-01-02/nrf5340.json"
-sys.exit(0 if d["tools"] == "tools-v9.12" and p in r["source"] and "records/pools/nrf5340/adapter_heapless.json" not in r["source"] else 1)' "$f" "$g"; then
-    echo "ok   a newer pools run placed under its configuration: its own dated cycles and tools; the baseline takes the newest record"
+sys.exit(0 if d["tools"] == "tools-v9.12" and not {"values", "source", "date", "baseline"} & set(r) else 1)' "$f" "$g"; then
+    echo "ok   a newer pools run placed under its configuration: its own dated cycles and tools; the baseline's stored result holds no values, source or date (the page makes its range from the records)"
 else
     echo "FAIL the placed pools run ($f; $g)"; fails=$((fails + 1))
 fi

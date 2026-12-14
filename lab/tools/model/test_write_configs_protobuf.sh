@@ -53,8 +53,8 @@ f=$(find "$T/q" -path '*/configs/micropb-cpp/results/checks-nrf5340dk-none-1c-20
 g=$(find "$T/q" -path '*/results/cycles-nrf5340dk-*' -path '*ref*' | head -1)
 if [ -n "$f" ] && [ -n "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=json.load(open(sys.argv[2]))
 p="libs/micropb-cpp/protobuf/micropb-cpp/configs/micropb-cpp/records/protobuf-2099-01-02/nrf5340.json"
-sys.exit(0 if d["tools"] == "tools-v9.13" and p in r["source"] and "records/protobuf/nrf5340/pb_micropb_cpp.json" not in r["source"] else 1)' "$f" "$g"; then
-    echo "ok   a newer protobuf run placed under its configuration: its own dated results and tools; the reference takes the newest"
+sys.exit(0 if d["tools"] == "tools-v9.13" and not {"values", "source", "date", "baseline"} & set(r) else 1)' "$f" "$g"; then
+    echo "ok   a newer protobuf run placed under its configuration: its own dated results and tools; the reference's stored result holds no values, source or date (the page makes its range from the records)"
 else
     echo "FAIL the placed protobuf run ($f; $g)"; fails=$((fails + 1))
 fi

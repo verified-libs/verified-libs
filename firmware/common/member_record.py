@@ -12,12 +12,13 @@ OUT_DIR (new) gets, from the campaign and nothing else:
     other field (the run's settings, the bundles' checksums, the run-level facts the validity rules read: the
     control's result, smp, mode, code location, time) as the campaign record has it; and "member_copy": the campaign
     record's file name and sha256, the image indices kept, this tool;
-  - each coverage file (*.cov.json, the two-interrupt test) of such a record as it is, when that record's run ran only
-    the configuration's libraries and the control (libs_run; else exit 2);
+  - each coverage file (*.cov.json, the two-interrupt test) of such a record, cut to the configuration's and the
+    control's entries (its "slot": the position in the mode's firmware table, use_modes.mp_tables);
   - runs.tsv with the record column as the file's name, without the runs whose record is not kept (another
     configuration's runs); options.json and tools.txt as they are; libs.txt as the configuration's own slots;
   - report.md made again from OUT_DIR by the test's own summarize.py, run as the campaign scripts run it (python3 in
-    the test's directory); coverage.txt (mp) cut to the kept records' sections.
+    the test's directory); coverage.txt (mp) cut to the kept records' sections and
+    the configuration's and the control's tables.
 No other library's result, name, pin or image entry is in OUT_DIR. The same campaign and ID give the same OUT_DIR.
 Exit 2 (nothing written) when the configuration is not in the campaign's records or a record does not hold the form."""
 import glob, hashlib, json, os, shutil, subprocess, sys
@@ -49,6 +50,15 @@ def tables(test, tree, cid):
     return slots, {MP_BASE + s for s in slots}, names
 
 
+def positions(slots, m, pl):
+    """the firmware-table positions (a coverage file's "slot") of slots in mode m, for a record built with pl's flags"""
+    sys.path.insert(0, HERE)
+    import use_modes
+    _, _, where = use_modes.mp_tables(pos=True, own=bool(pl.get("own")), xlock=bool(pl.get("xlock")),
+                                      embch=bool(pl.get("embch")))
+    return {where[(m, s)] for s in slots if (m, s) in where}
+
+
 def control(name):
     return name == "broken (negative control)" or name.startswith("control:")
 
@@ -65,7 +75,7 @@ def main(a):
     import libpins
     recs = sorted(f for f in glob.glob(os.path.join(src, "*.json"))
                   if "-stress-" in os.path.basename(f) and not f.endswith(".cov.json"))
-    out = {}
+    out, mode_of, pos_of = {}, {}, {}
     for f in recs:
         raw = open(f, "rb").read()
         r = json.loads(raw)
@@ -108,6 +118,9 @@ def main(a):
         k["member_copy"] = {"of": os.path.basename(f), "of_sha256": hashlib.sha256(raw).hexdigest(),
                             "kept": sorted(sel), "made_by": "firmware/common/member_record.py"}
         out[os.path.basename(f)] = k
+        mode_of[os.path.basename(f)] = m
+        if test == "mp":
+            pos_of[os.path.basename(f)] = positions(slots, m, r.get("per_lib") or {})
     if not out:
         die(f"{cid}: no record of {src} holds its result")
     os.makedirs(dst)
@@ -117,13 +130,14 @@ def main(a):
             fh.write("\n")
         cov = os.path.join(src, n[:-5] + ".cov.json")
         if os.path.isfile(cov):
-            # a coverage file is of its run's images (its "slot" is the image's own numbering, not the bundle's): it
-            # goes along as it is when the run ran only kept libraries, which is the case for every two-interrupt
-            # run (one library and the control per record)
-            ran = (k.get("per_lib") or {}).get("libs_run")
-            if ran is None or not set(json.load(open(os.path.join(src, n))).get("per_lib", {}).get("libs_run") or []) <= slots:
-                die(f"{os.path.basename(cov)}: a coverage file of a run that ran other libraries too")
-            shutil.copy2(cov, os.path.join(dst, n[:-5] + ".cov.json"))
+            # a coverage file's "slot" is the position in its mode's firmware table (use_modes.mp_tables): the entries
+            # of the configuration's and the control's positions
+            c = json.load(open(cov))
+            kp = pos_of[n]
+            c["libs"] = [x for x in c.get("libs") or [] if x.get("slot") in kp]
+            with open(os.path.join(dst, n[:-5] + ".cov.json"), "w") as fh:
+                json.dump(c, fh, indent=1, ensure_ascii=False)
+                fh.write("\n")
     for f in ("options.json", "tools.txt"):
         if os.path.isfile(os.path.join(src, f)):
             shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
@@ -152,13 +166,18 @@ def main(a):
         subprocess.run(["python3", "summarize.py", os.path.abspath(dst)], cwd=fw, stdout=fh,
                        stderr=subprocess.STDOUT, check=True)
     if os.path.isfile(os.path.join(src, "coverage.txt")):
-        # the two-interrupt test's coverage text, cut to the kept records' sections (it cannot be made again here:
-        # cov_report.py needs the images, which are not placed; each kept record's run ran only kept libraries, above)
-        keep, rec_on = [], False
+        # the two-interrupt test's coverage text, cut to the kept records' sections and in them to the configuration's
+        # and the control's tables ("### <name>" or "### slot <position>"); it cannot be made again here (cov_report.py
+        # needs the images, which are not placed)
+        keep, rec_on, sub_on, m, kp = [], False, True, None, set()
         for ln in open(os.path.join(src, "coverage.txt")).read().splitlines(keepends=True):
             if ln.startswith("## "):
-                rec_on = ln[3:].strip() in out
-            if rec_on:
+                rec_on, sub_on = ln[3:].strip() in out, True
+                m, kp = mode_of.get(ln[3:].strip()), pos_of.get(ln[3:].strip(), set())
+            elif ln.startswith("### ") and rec_on:
+                h = ln[4:].strip()
+                sub_on = h in names.get(m, set()) or (h.startswith("slot ") and h[5:].isdigit() and int(h[5:]) in kp)
+            if rec_on and sub_on:
                 keep.append(ln)
         with open(os.path.join(dst, "coverage.txt"), "w") as fh:
             fh.write("".join(keep))

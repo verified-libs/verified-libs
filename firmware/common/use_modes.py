@@ -68,23 +68,28 @@ def isr(tree, ids):
     return out
 
 
-def mp_tables():
+def mp_tables(pos=False, own=True, xlock=True, embch=True):
     """the two-interrupt test's slot tables: name -> {mode: slot}, and (mode, slot) -> name (mode 1 MPSC, 2 SPMC,
-    3 MPMC; ../rb-mp-stress/decode.py and main.c)"""
+    3 MPMC; ../rb-mp-stress/decode.py and main.c); with pos=True also (mode, slot) -> the position in that mode's
+    firmware table (what a coverage file calls "slot"), a table that holds the OWN, XLOCK and EMBCH slots only when
+    the firmware was built with them (own, xlock, embch: a record's per_lib flags; all by default)"""
     sys.path.insert(0, os.path.join(HERE, "..", "rb-mp-stress"))
     import decode
     # the slot of each mode's table entry (main.c MP_IDX_MPSC / MP_IDX_SPMC): table position -> index
-    names, at = {}, {}   # name -> {mode: slot}; (mode, slot) -> name
+    names, at, where = {}, {}, {}   # name -> {mode: slot}; (mode, slot) -> name; (mode, slot) -> table position
     xl_idx = {1: [12, 13, 14, 15, 16, 17], 2: [16, 17], 3: [16, 17]}   # main.c MP_XLOCK_*_IDX
     # mode 3 (MPMC, tools-v1.9): its own table of the MPMC slots (main.c MP_IDX_MPMC)
     base = {1: list(range(len(decode.LIBS[1]) - 1)), 2: list(range(len(decode.LIBS[2]) - 1)), 3: [1, 4, 5]}
     for m in (1, 2, 3):
-        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m] + decode.EMBCH[m]
-        idx = base[m] + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [18] + [MP_CONTROL]   # 18: EMBCH (tools-v1.10.6)
-        for n, s in zip(tab, idx):
+        tab = list(decode.LIBS[m])
+        tab[-1:-1] = (decode.OWN[m] if own else []) + (decode.XLOCK[m] if xlock else []) + (decode.EMBCH[m] if embch else [])
+        idx = (base[m] + ([9, 10, 11][:len(decode.OWN[m])] if own else []) + (xl_idx[m] if xlock else [])
+               + ([18] if embch else []) + [MP_CONTROL])   # 18: EMBCH (tools-v1.10.6)
+        for i, (n, s) in enumerate(zip(tab, idx)):
             names.setdefault(n, {})[m] = s
             at[(m, s)] = n
-    return names, at
+            where[(m, s)] = i
+    return (names, at, where) if pos else (names, at)
 
 
 MP_ALIAS = {"RIOT tsrb (C)": "RIOT tsrb", "wizard97 + PRIMASK macros (C++)": "wizard97 + PRIMASK macros",

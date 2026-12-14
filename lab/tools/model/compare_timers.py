@@ -125,7 +125,7 @@ for bname, cy in D["cycles"].items():
     r = get("adapter_ref", "cycles", b)
     if r is None:
         missing.append(f"cycles[{b}].reference")
-    else:
+    elif "values" in r:   # our reference's range is the page's own, made from the records in the tree (site/ref_rows.py): its stored result has no values
         eq(f"cycles[{b}].reference", cy["reference"],
            {op: [t.range_text(x[c][str(n)]) for c in ("on", "off") for n in t.CYCLE_NS] for op, x in r["values"].items()})
     for ad, why in cy["not_timed"].items():
