@@ -9,7 +9,7 @@ OUT/libs/<lib>/<kind>/<unit>/configs/<id>/records/<dir>/<file>.json:
   d  records/campaign/<board>.json, records/campaign/2026-12-02/<board>.json (the campaign indexes)
                                                                  -> campaign-20261122/ or campaign-20261201/<board>.json
 A copy is a plain filter of its original: the original's fields unchanged but the multi-library ones, cut to the
-configuration (a, b: rows, libs_pinned; c: libs, libraries, sets; d: modes' libs, mutants dropped), plus member_copy
+configuration (a, b: rows, libs_pinned; c: libs, libraries, sets; d: modes' libs; the mutants, the tools' controls, kept), plus member_copy
 {of, of_sha256, kept, made_by}. One derived field (the reviewer's ruling, d): a copy of the 2026-12-01 campaign's index
 carries not_counted per (name, cores), counted as write_configs.py's not_counted() counts it from the campaign's own
 records, which member_copy.records names with their sha256. The configuration's names are its unit.tsv's, matched by
@@ -94,6 +94,16 @@ for r in sorted(glob.glob(os.path.join(TREE, "libs/*/*/*/configs/*/results/*.jso
         if f:
             cdir = os.path.dirname(os.path.dirname(r))
             jobs[(os.path.relpath(cdir, TREE), s)] = f
+# d also for a configuration of the tree that the index names but no result uses (no concurrent use declared): repeat.sh
+# compares a stress run with the whole reference, library by library (firmware/nrf5340-rb-stress/reference.py merge)
+U = wc.units(TREE)
+for s in sorted(glob.glob(os.path.join(TREE, "records/campaign/*.json")) + glob.glob(os.path.join(TREE, "records/campaign/2026-12-02/*.json"))):
+    s = os.path.relpath(s, TREE)
+    for m in json.load(open(os.path.join(TREE, s)))["modes"].values():
+        for n in (m.get("libs") or m.get("libraries") or {}):
+            c = wc.canon(n, known)
+            if c and os.path.isdir(os.path.join(TREE, U[c][1], "configs", wc.slug(c))):
+                jobs.setdefault((os.path.join(U[c][1], "configs", wc.slug(c)), s), "d")
 made = {}
 for (cdir, s), f in sorted(jobs.items()):
     unit = cdir.split("/configs/")[0]
@@ -145,7 +155,7 @@ for (cdir, s), f in sorted(jobs.items()):
         modes = {}
         for m, v in orig["modes"].items():
             key = "libs" if "libs" in v else "libraries"
-            nv = {k: x for k, x in v.items() if k != "mutants"}
+            nv = dict(v)                  # runs, transfers and the mutants (the tools' controls) as they are
             nv[key] = {n: x for n, x in (v.get(key) or {}).items() if n in ns}
             modes[m] = nv
         copy["modes"] = modes
