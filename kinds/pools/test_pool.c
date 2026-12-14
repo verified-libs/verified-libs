@@ -42,7 +42,7 @@ extern const pool_adapter adapter_ref, adapter_ref_primask, adapter_broken_doubl
 extern const pool_adapter adapter_etl, adapter_riot, adapter_threadx, adapter_cmsis_rtx, adapter_contiki,
     adapter_c_allocator, adapter_memorypool;
 #ifdef POOL_WITH_RUST
-extern pool_adapter adapter_heapless, adapter_atomic_pool;   /* filled in by their init (adapter_rust.c) */
+extern pool_adapter adapter_heapless, adapter_atomic_pool;   /* filled in by their init (rust/<crate>/adapter_<name>.c) */
 #endif
 #ifdef POOL_WITH_ZEPHYR
 extern const pool_adapter adapter_zephyr;

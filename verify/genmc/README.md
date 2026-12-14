@@ -86,8 +86,8 @@ inline assembly). Results 2026-11-06, all as expected:
 | overwrite-flag load made 1-byte (library's own `CB_ATOMIC_LOAD_OW`) | fail | fail: non-atomic race on the buffer |
 | + one barrier after the consumer's index loads | pass | pass, 686 executions |
 
-Two defects, documented in
-[`../findings/diffstorm-cb-overwrite-padding`](../findings/diffstorm-cb-overwrite-padding/README.md).
+Two defects, documented in the
+[findings overview](https://verified-libs.org/findings.html).
 **Reported to the maintainer on 2026-11-08; fixed upstream the same day
 (`91ae20b`); the maintainer agreed to earlier publication on 2026-11-09.**
 

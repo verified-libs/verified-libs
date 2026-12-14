@@ -12,7 +12,10 @@ count like the others. The adapter's own descriptor (adapter_*, a constant
 struct of ours), main() and its buffer (buf) are not counted. "flash" is the growth of text + data of `size`
 against none.elf: what the configuration adds to an image in flash.
 Columns: core opt config code table ram flash symbols(name:type:size,...)
+With --records OUTDIR PROV (tools-v1.13): the same counts as one record per core, records/crc/sizes/<core>.json,
+and the board's CRC unit per board (cross.sh's build/x/board-<board>/O2/).
 """
+import json
 import os
 import subprocess
 import sys
@@ -62,7 +65,72 @@ def flash(elf):
     return total
 
 
+def counted(base, s):
+    """(code, table, ram, [name:type:size]) of the symbols an ELF adds to its empty program's"""
+    code = table = ram = 0
+    names = []
+    for (name, typ), size in sorted(s.items()):
+        if (name, typ) in base or name.startswith("adapter_") or name in ("main", "buf") or size == 0:
+            continue
+        if typ == "t":
+            code += size
+        elif typ == "r":
+            table += size
+        else:
+            ram += size
+        names.append(f"{name}:{typ}:{size}")
+    return code, table, ram, names
+
+
+CPU = {"m0plus": "cortex-m0plus", "m4": "cortex-m4", "m7": "cortex-m7", "m33": "cortex-m33"}
+
+
+def records(root, outdir, prov):
+    """tools-v1.13: one sizes record per core (records/crc/sizes/<core>.json, schema crc-sizes/1, the form of the timers
+    kind's sizes records): every configuration at -Os and -O2 (rows), and the board's CRC unit of each board of that
+    core (boards: board-<board>/O2/ of cross.sh), with what each counts (code, table, ram, flash, symbols); PROV: a JSON
+    file of what built them (toolchain image, library pins, the sources' commit, the time)."""
+    boards = {}
+    for d in sorted(os.listdir(root)):
+        if d.startswith("board-"):
+            mk = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../firmware/common",
+                                   d[6:], "board.mk")).read()
+            cpu = [w.split("=")[1] for w in mk.split() if w.startswith("-mcpu=")][0]
+            boards.setdefault(cpu, []).append(d[6:])
+    pv = json.load(open(prov))
+    os.makedirs(outdir, exist_ok=True)
+    for core, cpu in CPU.items():
+        rec = dict({"schema": "crc-sizes/1", "kind": "crc", "core": core, "cpu": cpu,
+                    "what": "the bytes each configuration adds to the empty program of the same build (cross.sh, "
+                            "sizes.py): code (functions), table (constant objects in flash), ram (objects in .data or "
+                            ".bss), flash (text + data of size, against the empty program)"}, **pv)
+        rows = {}
+        for opt in ("Os", "O2"):
+            d = os.path.join(root, core, opt)
+            base, bf = syms(os.path.join(d, "none.elf")), flash(os.path.join(d, "none.elf"))
+            for f in sorted(os.listdir(d)):
+                if f.endswith(".elf") and f != "none.elf":
+                    code, table, ram, names = counted(base, syms(os.path.join(d, f)))
+                    rows.setdefault(f[:-4], {})[opt] = {"code": code, "table": table, "ram": ram,
+                                                        "flash": flash(os.path.join(d, f)) - bf, "symbols": names}
+        rec["rows"] = rows
+        rec["boards"] = {}
+        for b in boards.get(cpu, []):
+            d = os.path.join(root, "board-" + b, "O2")
+            base, bf = syms(os.path.join(d, "none.elf")), flash(os.path.join(d, "none.elf"))
+            for f in sorted(os.listdir(d)):
+                if f.endswith(".elf") and f != "none.elf":
+                    code, table, ram, names = counted(base, syms(os.path.join(d, f)))
+                    rec["boards"].setdefault(b, {})["adapter_" + f[:-4]] = {
+                        "code": code, "table": table, "ram": ram, "flash": flash(os.path.join(d, f)) - bf, "symbols": names}
+        with open(os.path.join(outdir, core + ".json"), "w") as fh:
+            json.dump(rec, fh, indent=1, sort_keys=True)
+            fh.write("\n")
+
+
 def main():
+    if len(sys.argv) == 5 and sys.argv[2] == "--records":   # sizes.py ROOT --records OUTDIR PROV
+        return records(sys.argv[1], sys.argv[3], sys.argv[4])
     root = sys.argv[1]
     print("core\topt\tconfig\tcode\ttable\tram\tflash\tsymbols")
     for core in ("m0plus", "m4", "m7", "m33"):
