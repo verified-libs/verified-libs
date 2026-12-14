@@ -136,7 +136,7 @@
 001370	        sh(["arm-none-eabi-g++"] + board.arch.split() + [op.OPT, "-nostartfiles", "--specs=nano.specs", "--specs=nosys.specs",
 001380	            "-Wl,--gc-sections", "-Wl,-n", "-T", f"{d}/slot.ld", f"-Wl,-Map={d}/fw.map", f"{d}/main.o", f"{work}/startup.o",
 001390	            f"{work}/ref_pool.o"] + ([broken[a]] if a in broken else []) + ([variant[a]] if a in variant else []) +
-001400	           ["-Wl,--start-group", objs["lib"], "-Wl,--end-group", "-Wl,-lc_nano"] + ([objs["rust"]] if kind == "rust" else []) +
+001400	           ["-Wl,--start-group", objs["lib"], "-Wl,--end-group", "-Wl,-lc_nano"] + ([objs["rust"][a]] if kind == "rust" else []) +
 001410	           ["-o", elf])
 001420	        img = op.ob.image(elf, base)
 001430	        if len(img) > SLOT:

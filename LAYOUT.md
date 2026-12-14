@@ -115,6 +115,9 @@ tools tag  flash bytes MATCH  ELF same|differs  wall s  date`. A DIFFERS check i
 - A rebuild of every record (`lab/tools/model/prove.sh`, writing `proofs/tools-vX.Y.tsv`) is an option run on
   demand, e.g. before bringing every library up to a version; tools-v1.0 to v1.2 have one, and their proof files
   stay as they are.
+- A version that changes no build input of a series an earlier version proved carries that proof by a line of
+  `proofs/tools-vX.Y-carried.tsv` (the series, the tag whose proof it carries, why no build input changed);
+  `lab/tools/ground.py` follows it. Without such a line a series has no proof in the new version.
 - STILL THE OWNER'S WORD (through the reviewer): a change of what a check decides on, or one that moves an image or
   a number (which shows at the roll); in doubt whether a check got weaker, it is his. Published record files never
   change a byte.
