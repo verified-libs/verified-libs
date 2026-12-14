@@ -36,5 +36,12 @@ fi
 c=$(git -C "$wt" rev-parse HEAD)
 python3 -I -B "$HERE/ledger.py" "$wt" "$WORK/results.tsv" "$c" "$use" "$((SECONDS - t0))" || exit 2
 git -C "$wt" add -A libs
-git -C "$wt" commit -qm "$br: ledger: each record rebuilds identical at ${c:0:12} ($use)"
+# no new line (the reviewer, 2026-12-14): every record stays at its earlier tag or has no image checksum; the roll passes
+# with the merge alone, no ledger commit
+if git -C "$wt" diff --cached --quiet -- libs; then
+    echo "roll $br: on $use, no new ledger lines (every record stays at its earlier tag or has no image checksum), $((SECONDS - t0)) s"
+    exit 0
+fi
+git -C "$wt" commit -qm "$br: ledger: each record rebuilds identical at ${c:0:12} ($use)" \
+    || { echo "roll $br: the ledger commit failed (its lines are staged in $wt)"; exit 2; }
 echo "roll $br: on $use, rebuilds identical at ${c:0:12}, $((SECONDS - t0)) s"
