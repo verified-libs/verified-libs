@@ -14,6 +14,14 @@
 //! - init writes a new queue and empty slots in place, without dropping the
 //!   old ones, so that a trial of the concurrency check that broke the list
 //!   does not reach the next one.
+#![cfg_attr(target_os = "none", no_std)]
+
+#[cfg(target_os = "none")]
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo) -> ! {
+    loop {}
+}
+
 use core::pin::Pin;
 use core::ptr::addr_of_mut;
 use core::task::{Context, Poll, RawWaker, RawWakerVTable, Waker};

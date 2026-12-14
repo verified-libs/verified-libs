@@ -53,11 +53,16 @@ for core in m0plus m4 m7 m33; do
                 -I$LIBS/etl/include -I$LIBS/memorypool-head/src -c "$f" -o "$o"
             objs="$objs $o"
         done
-        # The Rust pools: the crate for the core's soft-float target, opt-level from the C build's
-        # (-Os -> s, -O2 -> 2), as common/rust.mk; heapless's pool not on the Cortex-M0+.
-        ( cd rust && CARGO_PROFILE_RELEASE_OPT_LEVEL=${opt#-O} RUSTFLAGS="-C target-cpu=$cpu --cap-lints warn" \
-            cargo build -q --offline --locked --release $feat --target $rt --target-dir "$OLDPWD/$d/rust" )
-        rlib=$d/rust/$rt/release/libvl_pools_rust.a
+        # The Rust pools: each its own library's crate (rust/<crate>, one per library, the reviewer's ruling of
+        # 2026-12-14) for the core's soft-float target, opt-level from the C build's (-Os -> s, -O2 -> 2), as
+        # common/rust.mk; heapless's pool not on the Cortex-M0+.
+        crates="atomic-pool"; [ $core = m0plus ] || crates="heapless $crates"
+        for k in $crates; do
+            ( cd rust/$k && CARGO_PROFILE_RELEASE_OPT_LEVEL=${opt#-O} RUSTFLAGS="-C target-cpu=$cpu --cap-lints warn" \
+                cargo build -q --offline --locked --release --target $rt --target-dir "$OLDPWD/$d/rust/$k" )
+        done
+        rlib_heapless=$d/rust/heapless/$rt/release/libvl_pools_heapless.a
+        rlib_atomic_pool=$d/rust/atomic-pool/$rt/release/libvl_pools_atomic_pool.a
         LD="arm-none-eabi-g++ $ARCH $opt --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections"
         arm-none-eabi-gcc $COMMONF -std=c11 -c cross_main.c -o "$d/o/main_none.o"
         $LD -Wl,-Map="$d/none.map" -o "$d/none.elf" "$d/o/main_none.o"
@@ -78,7 +83,8 @@ for core in m0plus m4 m7 m33; do
                 c_allocator) own="$o/adapter_c_allocator.c.o $o/${L}_c-allocator_src_fb_allocator.c.o $o/${L}_c-allocator_src_LockGuard.cpp.o" ;;
                 lwip)        own="$o/adapter_lwip.c.o $o/shims_lwip_sys_arch.c.o $o/${L}_lwip_src_core_memp.c.o" ;;
                 memorypool)  own="$o/adapter_memorypool.cpp.o" ;;
-                heapless|atomic_pool) own="$o/adapter_rust.c.o $rlib" ;;
+                heapless)    own="$o/adapter_rust.c.o $rlib_heapless" ;;
+                atomic_pool) own="$o/adapter_rust.c.o $rlib_atomic_pool" ;;
             esac
             q=const; case " $rust_configs " in *" $c "*) q= ;; esac
             arm-none-eabi-gcc $COMMONF -std=c11 -DONE="adapter_$c" -DADAPTER_CONST=$q -c cross_main.c -o "$d/o/main_$c.o"

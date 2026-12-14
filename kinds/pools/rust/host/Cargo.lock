@@ -88,10 +88,24 @@ name = "version_check"
 version = "0.9.5"
 
 [[package]]
-name = "vl-pools-rust"
+name = "vl-pools-atomic-pool"
 version = "0.0.0"
 dependencies = [
  "atomic-pool",
- "heapless",
  "portable-atomic",
+]
+
+[[package]]
+name = "vl-pools-heapless"
+version = "0.0.0"
+dependencies = [
+ "heapless",
+]
+
+[[package]]
+name = "vl-pools-host"
+version = "0.0.0"
+dependencies = [
+ "vl-pools-atomic-pool",
+ "vl-pools-heapless",
 ]

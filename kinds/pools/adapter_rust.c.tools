@@ -5,13 +5,15 @@
 000050	 * the two Cortex-M0+ boards. */
 000060	#include "pool.h"
 000070	
+000072	/* One crate per library (rust/<crate>, the reviewer's ruling of 2026-12-14): an image links its own crate alone, so
+000074	 * the other crate's functions are declared weak: their table is never referenced there and the linker drops it. */
 000080	#define RUST_ADAPTER(sym, pfx, label)                                                          \
-000090	    void pfx##_init(void);                                                                    \
-000100	    uintptr_t pfx##_alloc(uintptr_t a, uintptr_t b);                                          \
-000110	    uint32_t pfx##_free(uintptr_t a, uintptr_t b);                                            \
-000120	    void pfx##_region(uintptr_t *lo, uintptr_t *hi);                                          \
-000130	    uint32_t pfx##_align(void);                                                               \
-000140	    void pfx##_canaries(uint32_t **lo, uint32_t **hi);                                        \
+000090	    __attribute__((weak)) void pfx##_init(void);                                                                    \
+000100	    __attribute__((weak)) uintptr_t pfx##_alloc(uintptr_t a, uintptr_t b);                                          \
+000110	    __attribute__((weak)) uint32_t pfx##_free(uintptr_t a, uintptr_t b);                                            \
+000120	    __attribute__((weak)) void pfx##_region(uintptr_t *lo, uintptr_t *hi);                                          \
+000130	    __attribute__((weak)) uint32_t pfx##_align(void);                                                               \
+000140	    __attribute__((weak)) void pfx##_canaries(uint32_t **lo, uint32_t **hi);                                        \
 000150	    pool_adapter sym;                                                                         \
 000160	    /* C wrappers, so that the descriptor names functions of the adapter's own code (the      \
 000170	     * bench's check puts them before the far gap, as the CRC kind's Rust adapter does) */    \

@@ -24,8 +24,6 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
     loop {}
 }
 
-pub mod rtic;
-
 use core::cell::UnsafeCell;
 use core::task::{RawWaker, RawWakerVTable, Waker};
 

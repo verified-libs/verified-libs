@@ -94,10 +94,24 @@ name = "stable_deref_trait"
 version = "1.2.0"
 
 [[package]]
-name = "vl-timers-rust"
+name = "vl-timers-embassy-time-queue"
+version = "0.0.0"
+dependencies = [
+ "embassy-time-queue-utils",
+]
+
+[[package]]
+name = "vl-timers-host"
+version = "0.0.0"
+dependencies = [
+ "vl-timers-embassy-time-queue",
+ "vl-timers-rtic-time",
+]
+
+[[package]]
+name = "vl-timers-rtic-time"
 version = "0.0.0"
 dependencies = [
  "critical-section",
- "embassy-time-queue-utils",
  "rtic-time",
 ]

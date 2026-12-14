@@ -36,12 +36,14 @@ INC_RTX  := -Ishims -I$(RTX)/Include -I$(RTX)/Source -I$(RTX)/Config -I$(CMSIS)/
 # variant (interrupts off; the LDREX/STREX variant is Arm inline assembly), the host device header.
 HOST_RTX := $(INC_RTX) -Ishims/host -D__ARM_ARCH_6M__=1 -DCMSIS_device_header=\"ARMCM_host.h\"
 
-RUST_WITH := $(if $(wildcard rust/Cargo.toml),-DPOOL_WITH_RUST,)
-RUST_HOST_LIB := build/rust/release/libvl_pools_rust.a
-$(RUST_HOST_LIB): rust/Cargo.toml rust/src/lib.rs
+# The Rust pools: one crate per library (rust/heapless, rust/atomic-pool; the reviewer's ruling of 2026-12-14); the host
+# test links both through rust/host, one static library.
+RUST_WITH := $(if $(wildcard rust/heapless/Cargo.toml),$(if $(wildcard rust/atomic-pool/Cargo.toml),-DPOOL_WITH_RUST,),)
+RUST_HOST_LIB := build/rust/release/libvl_pools_host.a
+$(RUST_HOST_LIB): rust/host/Cargo.toml rust/host/src/lib.rs rust/common.rs $(wildcard rust/*/Cargo.toml rust/*/src/lib.rs)
 	# --cap-lints warn: the dependencies come in by path, so cargo does not cap their lints as it does for
 	# crates from crates.io; as-slice 0.1.5 denies warnings, and this rustc warns on its old cfg values.
-	cd rust && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/build/rust
+	cd rust/host && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/build/rust
 
 define host_rules
 # $(1) = build directory, $(2) = extra flags (sanitizers)
@@ -124,8 +126,10 @@ clean:
 # Miri's default provenance: the C interface passes block addresses as integers (as time_call does),
 # which -Zmiri-strict-provenance does not allow.
 miri:
-	cd rust && MIRI_SYSROOT=/root/.cache/miri RUSTFLAGS="--cap-lints warn" \
-	    cargo +nightly-2026-11-05 miri test -q --offline --locked --target-dir $(CURDIR)/build/miri
+	for k in heapless atomic-pool; do \
+	    ( cd rust/$$k && MIRI_SYSROOT=/root/.cache/miri RUSTFLAGS="--cap-lints warn" \
+	        cargo +nightly-2026-11-05 miri test -q --offline --locked --target-dir $(CURDIR)/build/miri/$$k ) || exit 1; \
+	done
 .PHONY: miri
 
 # CBMC on the reference pool, and on two broken builds of it that it must refute.

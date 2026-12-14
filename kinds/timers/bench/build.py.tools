@@ -67,6 +67,19 @@
 000530	RUST_TARGET = {"cortex-m0plus": "thumbv6m-none-eabi", "cortex-m4": "thumbv7em-none-eabi",
 000540	               "cortex-m7": "thumbv7em-none-eabi", "cortex-m33": "thumbv8m.main-none-eabi"}
 000550	
+000560	
+000570	
+000580	def rust_libs(board, work, adapters):
+000582	    """each Rust configuration's own crate (rust/<crate>, rust/crates.txt: adapter, crate; one crate per library, the
+000584	    reviewer's ruling of 2026-12-14), built for the core's target: {adapter: its static library}"""
+000586	    crate_of = {w[0]: w[1] for w in (l.split() for l in open(os.path.join(KIND, "rust", "crates.txt"))
+000588	                                     if not l.startswith("#")) if len(w) == 2}
+000590	    rt = RUST_TARGET[board.cpu]
+000592	    env = dict(os.environ, RUSTFLAGS=f"-C target-cpu={board.cpu} --cap-lints warn")
+000594	    for c in sorted({crate_of[a] for a in adapters}):
+000596	        sh(["cargo", "build", "-q", "--offline", "--release", "--target", rt, "--target-dir", f"{work}/rust/{c}"],
+000598	           cwd=os.path.join(KIND, "rust", c), env=env)
+000600	    return {a: f"{work}/rust/{crate_of[a]}/{rt}/release/libvl_timers_{crate_of[a].replace('-', '_')}.a" for a in adapters}
 000610	
 000620	# the configurations in the order of the bundle: the controls and ours, then the libraries.
 000630	# (adapter symbol, objects: [(name, source, extra flags)], rust)
@@ -120,12 +133,8 @@
 001320	                sh(["arm-none-eabi-objcopy", "--localize-hidden", f"{work}/{name}.o.full", f"{work}/{name}.o"])
 001330	            else:
 001340	                os.replace(f"{work}/{name}.o.full", f"{work}/{name}.o")
-001350	    # the Rust library for the core's target (soft float, as the pools kind)
-001360	    rt = RUST_TARGET[board.cpu]
-001370	    env = dict(os.environ, RUSTFLAGS=f"-C target-cpu={board.cpu} --cap-lints warn")
-001380	    sh(["cargo", "build", "-q", "--offline", "--release", "--target", rt, "--target-dir", f"{work}/rust"],
-001390	       cwd=os.path.join(KIND, "rust"), env=env)
-001400	    rustlib = f"{work}/rust/{rt}/release/libvl_timers_rust.a"
+001350	    # the Rust libraries for the core's target (soft float, as the pools kind): each configuration its own crate
+001400	    rustlib = rust_libs(board, work, [a for a, _o, r in cfgs if r])
 001410	
 001420	    # link each image at offset 0 first, to learn the sizes; the slot is the largest, in units of 16 KB
 001430	    imgs = []
@@ -148,7 +157,7 @@
 001600	        elf = f"{d}/fw.elf"
 001610	        sh(["arm-none-eabi-gcc"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs", "--specs=nosys.specs",
 001620	            "-Wl,--gc-sections", "-Wl,-n", "-T", f"{d}/slot.ld", f"-Wl,-Map={d}/fw.map", f"{d}/main.o", f"{work}/startup.o",
-001630	            f"{work}/ref.o"] + objs + ([rustlib] if rust else []) + ["-Wl,-lc_nano", "-o", elf])
+001630	            f"{work}/ref.o"] + objs + ([rustlib[a]] if rust else []) + ["-Wl,-lc_nano", "-o", elf])
 001640	        return elf
 001650	
 001660	    sizes = {}

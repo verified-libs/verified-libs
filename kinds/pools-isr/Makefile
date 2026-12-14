@@ -39,7 +39,7 @@ CC  := gcc -O2 -g $(WARN) -I. -I$(K)
 CXX := g++ -std=c++17 -O2 -g $(WARN) -I. -I$(K)
 LIBCC := gcc -O2 -g -w -I. -I$(K)
 
-RUST_LIB := $(B)/rust/release/libvl_pools_rust.a
+RUST_LIB := $(B)/rust/release/libvl_pools_host.a   # both Rust pools (../pools/rust/host; one crate per library)
 TX_OBJS := $(addprefix $(B)/lib_tx_,block_allocate.o block_release.o block_pool_create.o block_pool_delete.o)
 OBJS := $(addprefix $(B)/,contract.o adapter_ref.o adapter_ref_primask.o broken_isr_alloc.o broken_isr_free.o \
         adapter_etl.o adapter_riot.o lib_memarray.o adapter_threadx.o tx_kernel_stubs.o adapter_cmsis_rtx.o \
@@ -61,8 +61,8 @@ test-board-side:
 
 $(B):
 	mkdir -p $@
-$(RUST_LIB): $(K)/rust/Cargo.toml $(K)/rust/src/lib.rs | $(B)
-	cd $(K)/rust && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/$(B)/rust
+$(RUST_LIB): $(K)/rust/host/Cargo.toml $(K)/rust/common.rs $(wildcard $(K)/rust/*/Cargo.toml $(K)/rust/*/src/lib.rs) | $(B)
+	cd $(K)/rust/host && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/$(B)/rust
 
 $(B)/contract.o: contract.c verdict.h excl_host.h $(K)/pool.h | $(B)
 	$(CC) -DPOOL_WITH_RUST -c $< -o $@
