@@ -148,7 +148,7 @@ The controls are caught as before, after each correction.
 
 ## NuttX added (2026-11-28)
 
-**How it is built** (`adapter_nuttx.c`, `shims/nuttx`). NuttX's watchdog
+**How it is built** (its adapter and shims come with NuttX's branch). NuttX's watchdog
 (`sched/wdog`: `wd_start.c`, `wd_cancel.c`, `wd_initialize.c`) is built alone,
 compiled unchanged inside the adapter:
 - the configuration is ours, tickless with an alarm, plus a few options that
@@ -177,7 +177,7 @@ observed too.
 
 ## ThreadX added (2026-11-28)
 
-**How it is built** (`adapter_threadx.c`, `ports/host/tx_port.h`). ThreadX's
+**How it is built** (its adapter and host port come with ThreadX's branch). ThreadX's
 timer files (`common/src/tx_timer_*.c`) are built alone, compiled unchanged
 inside the adapter:
 - `TX_TIMER_PROCESS_IN_ISR`: expired timers are processed in the timer
@@ -209,12 +209,12 @@ gives such a library no delay below its `min_delay`.
 
 ## Contiki-NG added (2026-11-28)
 
-**How it is built** (`adapter_contiki.c`, `shims/contiki`). Contiki-NG's
+**How it is built** (its adapter and shims come with Contiki-NG's branch). Contiki-NG's
 callback timers (`os/sys/ctimer.c`) are built alone, with what they run on:
 its event timers (`etimer.c`), its timers (`timer.c`), its process loop
 (`process.c`) and its list (`lib/list.c`). All are compiled unchanged inside
 the adapter. The platform part is ours:
-- `clock_time()` is the test's time, 32 bits (`shims/contiki/contiki-conf.h`);
+- `clock_time()` is the test's time, 32 bits (in its configuration header, which comes with Contiki-NG's branch);
 - a periodic clock interrupt calls `etimer_request_poll()` at every tick
   ("Typically, this function would be called from the timer interrupt
   handler when the clock has ticked", `etimer.h`);
@@ -245,7 +245,7 @@ ASan and UBSan (C1, C2 and C4 judged). Observed, not judged:
 
 ## embassy-time and rtic-time added (2026-11-28)
 
-**How they are built** (`rust/`, `adapter_embassy.c`, `adapter_rtic.c`). One
+**How they are built** (`rust/`; the two adapters come with embassy's and rtic-time's branches). One
 static library with a C interface, built with cargo `--offline` in the
 toolchain image; every crate comes by path from a pin of `libs.lock` (heapless
 and its dependencies at the pools kind's pins; critical-section and
