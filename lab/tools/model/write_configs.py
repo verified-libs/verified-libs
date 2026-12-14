@@ -25,7 +25,8 @@ For each configuration of each ring-buffer unit (unit.tsv), in configs/<id>/:
              speed    records/bench-v2/<board>/ (the page's numbers: placement 0, first pass; range over all)
              size     records/size/<board>-rb-size-*.json (the newest per board; a file of every library),
                       records/rb-size/<board>/<adapter>.json (tools-v1.17: one per configuration and board), or
-                      libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json (tools-v1.17.1)
+                      libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json (tools-v1.17.1), or
+                      .../configs/<id>/records/rb-size-<date>/<board>.json (tools-v1.18.2: a newer one beside it)
              isr      the ISR stress test's campaign summaries (records/campaign/<board>.json, 2026-12-02/,
                       2026-12-03-two-core/, 2026-12-09/<unit>/): one core = every mode but smp*, two cores = smp*
              two-irq  records/campaign/mp-*/<unit>/<board>.json (oc-*: two cores)
@@ -496,8 +497,12 @@ def results(tree, known, contract_runs, genmc_log):
     # that is not on the core (available: false) gets none
     # tools-v1.17.1: or placed under its configuration, libs/<lib>/rb/<unit>/configs/<id>/records/rb-size/<board>.json
     # (so that a library's size commit changes its configuration directories only, as a campaign's records do)
+    # tools-v1.18.2: or a newer size record placed beside it, configs/<id>/records/rb-size-<date>/<board>.json (a rider
+    # measured again on a newer tools version, the published record untouched); its own result file of its own date,
+    # the newest per key is the one shown
     for f in sorted(glob.glob(os.path.join(tree, "records/rb-size/*/*.json")) +
-                    glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/rb-size/*.json"))):
+                    glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/rb-size/*.json")) +
+                    glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/rb-size-2*/*.json"))):
         d = json.load(open(f))
         c = canon(d["name"], known)
         placed = "/configs/" in os.path.relpath(f, tree)

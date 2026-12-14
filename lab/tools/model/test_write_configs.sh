@@ -78,6 +78,20 @@ else
     echo "FAIL the placed size record: no or wrong size result ($f)"; fails=$((fails + 1))
 fi
 rm -r "$u/configs/lwrb/records/rb-size"
+# (2d2) tools-v1.18.2: a newer size record placed beside it (configs/<id>/records/rb-size-<date>/<board>.json) gives
+# its own size result of its own date; the older one's result is still written
+mkdir -p "$u/configs/lwrb/records/rb-size" "$u/configs/lwrb/records/rb-size-2099-12-31"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-29T00:00:00Z", "built_as": "tools-v9.7", "measured_by": "tools-v9.9", "values": {"flash": 310, "ram": 210, "heap": true, "available": true}}\n' > "$u/configs/lwrb/records/rb-size/stm32h723.json"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-31T00:00:00Z", "built_as": "tools-v9.10", "measured_by": "tools-v9.10", "values": {"flash": 312, "ram": 210, "heap": true, "available": true}}\n' > "$u/configs/lwrb/records/rb-size-2099-12-31/stm32h723.json"
+python3 -I "$H/write_configs.py" "$m" "$T/o4b" > /dev/null || { echo "FAIL write_configs with a dated placed size record"; exit 1; }
+f=$(find "$T/o4b" -path '*/configs/lwrb/results/size-nucleo-h723zg-none-1c-2099-12-31.json')
+g=$(find "$T/o4b" -path '*/configs/lwrb/results/size-nucleo-h723zg-none-1c-2099-12-29.json')
+if [ -n "$f" ] && [ -n "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if (d["values"], d["tools"], d["measured_by"], d["source"]) == ({"flash": 312, "ram": 210, "heap": True}, "tools-v9.10", "tools-v9.10", ["libs/x/rb/x/configs/lwrb/records/rb-size-2099-12-31/stm32h723.json"]) else 1)' "$f"; then
+    echo "ok   a newer size record placed beside the older: its own dated size result, the older one's kept"
+else
+    echo "FAIL the dated placed size record: no or wrong size result ($f; $g)"; fails=$((fails + 1))
+fi
+rm -r "$u/configs/lwrb/records/rb-size" "$u/configs/lwrb/records/rb-size-2099-12-31"
 # (2e) tools-v1.18: a newer bench run placed under its configuration (configs/<id>/records/bench-v2-<date>/<board>.json
 # with the tools.txt of its tree) gives a speed result of its own date and tools
 pd="$u/configs/lwrb/records/bench-v2-2099-01-02"; mkdir -p "$pd"
