@@ -9,8 +9,8 @@
    {
     "two_cores": {
      "value": "not stated",
-     "where": "src/blocking_mutex/raw.rs:35-41, :100-102",
-     "text": "cores not named: CriticalSectionRawMutex is “safe to share between different executors and interrupts” (:35-41)"
+     "where": "src/blocking_mutex/raw.rs:36-41",
+     "text": "cores not named: CriticalSectionRawMutex is “safe to share between different executors and interrupts” (:36-41)"
     },
     "several": {
      "value": "another configuration",
@@ -19,42 +19,48 @@
     },
     "overwrite": {
      "value": "no",
-     "where": "src/pipe.rs:237, :396",
+     "where": "src/pipe.rs:244, :401",
      "text": "when full, write waits and try_write returns Full"
     },
     "blocking": {
      "value": "this configuration",
-     "where": "src/pipe.rs:237, :379, :416",
+     "where": "src/pipe.rs:244, :384, :436",
      "text": "async write and read wait for space and data"
     },
     "element_types": {
      "value": "another configuration",
-     "where": "src/channel.rs:1-4, :818",
+     "where": "src/channel.rs:1-4, :824",
      "config": "channel::Channel<M, T, N> (another class)"
     },
     "zero_copy": {
      "value": "this configuration",
-     "where": "src/pipe.rs:113-128",
+     "where": "src/pipe.rs:120-135",
      "text": "the reader's fill_buf/try_fill_buf and consume read in place (the read side only)"
     },
     "library": "embassy-sync Pipe",
     "also_offers": [
      {
-      "what": "ThreadModeRawMutex (single-core systems) and NoopRawMutex (one executor)",
+      "what": "NoopRawMutex (one executor)",
       "kind": "another configuration",
-      "where": "src/blocking_mutex/raw.rs:64-70, :96-103",
+      "where": "src/blocking_mutex/raw.rs:189-195",
       "tested": "none"
      },
      {
       "what": "async write and read",
       "kind": "blocking or async",
-      "where": "src/pipe.rs:233-239",
+      "where": "src/pipe.rs:240-246",
       "tested": "none"
      },
      {
       "what": "in-place read (try_fill_buf, consume)",
       "kind": "other calls",
-      "where": "src/pipe.rs:122-127",
+      "where": "src/pipe.rs:129-134",
+      "tested": "none"
+     },
+     {
+      "what": "all-or-nothing write try_write_all, and wait_full",
+      "kind": "other calls",
+      "where": "src/pipe.rs:414, :458",
       "tested": "none"
      }
     ]
