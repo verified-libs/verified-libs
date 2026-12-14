@@ -109,7 +109,9 @@ def main():
         bad, why = refused(dirs[:2])
         check(f"refused: a part missing ({why})", bad and "not all of" in why)
         two = [set(s) for s in thirds]
-        two[1].add(next(iter(two[0])))
+        # a library of part 1 that moved bytes in the source campaign, the first in name order (not next(iter(...)):
+        # a set's order follows the string hash seed, and a library that did not run there shows nothing to refuse)
+        two[1].add(min(n for n in two[0] if agg_w.get(n, {}).get("bytes", 0) > 0))
         bad, why = refused(split(SRC, os.path.join(t, "two"), two))
         check(f"refused: a library in two parts ({why})", bad and "ran in part" in why)
         bad, why = refused(split(SRC, os.path.join(t, "commit"), thirds,

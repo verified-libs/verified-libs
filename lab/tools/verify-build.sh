@@ -63,6 +63,18 @@ trap 'rm -rf "${STUB:?}"' EXIT
 worst=0
 note() { [ "$1" -gt "$worst" ] && worst=$1; }
 
+# One image per library (images.kind per_library, both stress tests; the reviewer's ruling of 2026-12-14): every image
+# the record names is rebuilt alone, at the base and in the bundle the record gives it (run.sh AT_BASES, common/bundle.py
+# --at), from whatever this tree holds: a library whose sources are not here is named absent. A bundle (boot stub and
+# images) is put together and compared only when the record names every image of it (AT_WHOLE: a campaign's own record,
+# not a member's copy, firmware/common/member_record.py) and all of them were built; otherwise it is reported.
+atbases() {
+    env+=(AT_BASES="$(jq -r '.images.libs | to_entries | sort_by(.key | tonumber)
+                            | map("\(.key)=\(.value.base):\(.value.bundle)") | join(",")' "$rec")")
+    [ "$(jq -r '(.member_copy == null) and (([.images.bundles[].libs[] | tostring] - (.images.libs | keys)) | length == 0)' "$rec")" = true ] \
+        && env+=(AT_WHOLE=1)
+}
+
 verify_one() {
     local rec=$1 base kind board mode commit img tree fwdir elf want got code runsh=run.sh
     base=$(basename "$rec" .json)
@@ -186,14 +198,19 @@ verify_one() {
             # the bench's own rows (per_lib.own, OWN=1 since 2026-12-09) and Nordic's library (its records
             # *-rb-nordic-stress-*, NORDIC=1, the nRF5 SDK from NRF5_SDK as run.sh takes it)
             [ "$(jq -r '.per_lib.own // false' "$rec")" = true ] && env+=(OWN=1)
+            # the bipartite buffers (per_lib.bip, BIP=1 since tools-v1.9): libraries 45-46
+            [ "$(jq -r '.per_lib.bip // false' "$rec")" = true ] && env+=(BIP=1)
+            # one more configuration (per_lib.dq, DQ=1 since the version after tools-v1.15): library 47
+            [ "$(jq -r '.per_lib.dq // false' "$rec")" = true ] && env+=(DQ=1)
             { case "$base" in *-rb-nordic-stress-*) true ;; *) false ;; esac || [ "$(jq -r '.per_lib.nordic // false' "$rec")" = true ]; } \
                 && env+=(NORDIC=1 NRF5_SDK="${NRF5_SDK:-}")
+            [ "$ims" = per_lib ] && [ "$runsh" = run.sh ] && atbases
             fwdir=firmware/nrf5340-rb-stress ;;
         mp)
             mode=${base#*-rb-mp-stress-}; mode=${mode%-*}
             # the name goes on after the mode: -extra, -lib<n>, -perlib,
             # -combined, and since 2026-11-17 -cov, -aim<a>w<n>, -norec
-            mode=$(echo "$mode" | sed -E 's/^((smp-|oc-)?(mpsc|spmc)).*$/\1/')
+            mode=$(echo "$mode" | sed -E 's/^((smp-|oc-)?(mpsc|spmc|mpmc)).*$/\1/')
             env=(CODE="$loc" MP_PARAMS="$flags" WITH_EXTRA="$(jq -r 'if .with_extra == true then 1 else 0 end' "$rec")"); arg=$mode
             fwdir=firmware/rb-mp-stress; elf=build/fw.elf
             local only mpims
@@ -213,7 +230,15 @@ verify_one() {
                 [ "$(jq -r '.per_lib.own // false' "$rec")" != true ] && [ -n "$(jq -r '.per_lib.bundle_libs // empty' "$rec")" ] \
                     && env+=(LIBS="$(jq -r '.per_lib.libs_run | map(tostring) | join(",")' "$rec")"
                              BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs | map(tostring) | join(",")' "$rec")")
-                case "$mpims" in per_lib) elf=build/bundle.json ;; combined) elf=../nrf5340-rb-stress/build/bundle.json ;; esac
+                # pxq's cross-core-lock forms (per_lib.xlock, XLOCK=1 since tools-v1.9): their MP library indices
+                [ "$(jq -r '.per_lib.xlock // false' "$rec")" = true ] && env+=(XLOCK=1)
+                # embassy-sync Channel (per_lib.embch, EMBCH=1 since tools-v1.10.6): MP library 18
+                [ "$(jq -r '.per_lib.embch // false' "$rec")" = true ] && env+=(EMBCH=1)
+                # a bundle with mode 3 (per_lib.mpmc, MPMC=1 since tools-v1.9), whatever mode the record ran
+                [ "$(jq -r '.per_lib.mpmc // false' "$rec")" = true ] && env+=(MPMC=1)
+                # the bounded drain (per_lib.drain_bound, DRAIN_BOUND=1 since tools-v1.10.4); without it, as built before
+                [ "$(jq -r '.per_lib.drain_bound // false' "$rec")" = true ] && env+=(DRAIN_BOUND=1)
+                case "$mpims" in per_lib) elf=build/bundle.json; atbases ;; combined) elf=../nrf5340-rb-stress/build/bundle.json ;; esac
             fi ;;
     esac
 
@@ -240,11 +265,56 @@ verify_one() {
     # bundle (and its image_sha256, the bytes it puts in flash, where the record has it) must be the record's. The
     # libraries whose ELF differs are named.
     if [ "$got" != "$want" ] && [ "${elf##*/}" = bundle.json ]; then
-        flash=$(python3 -I - "$rec" "$tree/$fwdir/$elf" <<'PY'
+        flash=$(python3 -I - "$rec" "$tree/$fwdir/$elf" "$kind" <<'PY'
 import json, sys
-rec, b = json.load(open(sys.argv[1]))["images"], json.load(open(sys.argv[2]))
+whole, b = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+rec = whole["images"]
 bad, elf = [], []
 rb, gb = rec.get("bundles") or [], b.get("bundles") or []
+if "at" in b:
+    # rebuilt image by image at the record's bases (bundle.py --at): every image the record names that this tree
+    # holds must be the record's; a member's copy names its own image and the control, and both must be here; a
+    # bundle is compared when it was put together, reported otherwise
+    control = {"stress": "35", "mp": "71"}[sys.argv[3]]
+    absent = {str(x) for x in b["at"]["absent"]}
+    copy = whole.get("member_copy") is not None
+    seen = []
+    for l, x in sorted((rec.get("libs") or {}).items(), key=lambda t: int(t[0])):
+        if l in absent:
+            if copy:
+                bad.append(f"library {l}: not in this tree (a member's copy: its images must be)")
+            continue
+        y = (b.get("libs") or {}).get(l)
+        if y is None:
+            bad.append(f"library {l}: not rebuilt"); continue
+        for k in ("base", "bytes", "bundle") + (("image_sha256",) if "image_sha256" in x else ()):
+            if x.get(k) != y.get(k):
+                bad.append(f"library {l}: {k}")
+        if x.get("sha256") != y.get("sha256"):
+            elf.append(f"library {l}")
+        if l != control:
+            seen.append(l)
+    if not seen and not bad:
+        bad.append("no library of the record is in this tree")
+    done = {y.get("bundle"): y for y in gb}
+    told = []
+    for x in rb:
+        y = done.get(x.get("bundle"))
+        if y is None:
+            told.append(str(x.get("bundle"))); continue
+        for k in ("sha256", "flash_bytes", "libs"):
+            if x.get(k) != y.get(k):
+                bad.append(f"bundle {x.get('bundle')}: {k}")
+        if x.get("boot_sha256") != y.get("boot_sha256"):
+            elf.append(f"boot stub {x.get('bundle')}")
+    if bad:
+        print("DIFFERS " + "; ".join(bad))
+    else:
+        why = "a member's copy" if copy else ("absent: libraries " + ",".join(sorted(absent, key=int)) if absent else "")
+        print(f"MATCH {len(seen)} library image(s) ({','.join(seen)}) and the control at their recorded addresses: the same flash "
+              f"bytes; {len(rb) - len(told)} bundle(s) compared" + (f", bundle(s) {','.join(told)} reported, not put together ({why})" if told else "")
+              + "; ELF file " + (f"differs outside the flashed bytes: {len(elf)} of them" if elf else "same"))
+    sys.exit(0)
 if not rb or len(rb) != len(gb):
     bad.append(f"bundles: {len(rb)} in the record, {len(gb)} rebuilt")
 for x, y in zip(rb, gb):

@@ -60,7 +60,7 @@ check("zero-copy, form 1: n/a by the list, as before", by(z1, 2)["n/a"] is True)
 names = set(decode.LIBS)
 spec = importlib.util.spec_from_file_location("mpdecode", os.path.join(H, "..", "rb-mp-stress", "decode.py"))
 mpd = importlib.util.module_from_spec(spec); spec.loader.exec_module(mpd)
-names |= {n for m in mpd.LIBS.values() for n in m} | {n for m in mpd.OWN.values() for n in m}
+names |= {n for m in mpd.LIBS.values() for n in m} | {n for m in mpd.OWN.values() for n in m} | {n for m in mpd.XLOCK.values() for n in m}
 names |= {mpd.control_form2(n) for m in mpd.LIBS.values() for n in m}
 spec = importlib.util.spec_from_file_location("xdecode", os.path.join(H, "decode_xcore.py"))
 xd = importlib.util.module_from_spec(spec); spec.loader.exec_module(xd)

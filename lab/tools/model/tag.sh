@@ -9,7 +9,7 @@
 #     has a reviewed row in proofs/TAG-host-side.tsv; VL_HOSTSIDE_BASE_TREE: since a whole tree instead, once),
 #     carried.py (each proof proofs/TAG-carried.tsv carries: no build input of its series changed since, but reviewed
 #     host-side files; tools-v1.4.2);
-#   the model tools' own tests (no builds): test_split_join, test_ledger, test_linescan, test_readinv, test_refscan,
+#   the model tools' own tests (no builds): test_split_join, test_ledger, test_stays, test_linescan, test_readinv, test_refscan,
 #     test_hostside, test_verifyline, test_carried;
 #   each TEST given after "--" (a changed check or build script's test on real builds, e.g. test_ground.sh ...), run
 #     from TOOLS_REF's checkout (the current directory); test_ground.sh must be one of them (from tools-v1.3.3).
@@ -61,7 +61,7 @@ else
 fi
 run carried python3 -I -B "$M/carried.py" "$repo" "$tag" "$ref" "$M/proofs/$tag-carried.tsv" "$M/proofs/$tag-host-side.tsv" \
     "$M/build-inputs.tsv"
-for t in test_split_join test_ledger test_linescan test_readinv test_refscan test_hostside test_verifyline test_carried; do run "$t" bash "$M/$t.sh"; done
+for t in test_split_join test_ledger test_stays test_linescan test_readinv test_refscan test_hostside test_verifyline test_carried; do run "$t" bash "$M/$t.sh"; done
 i=0
 while [ $# -gt 0 ]; do
     cmd=(); while [ $# -gt 0 ] && [ "$1" != -- ]; do cmd+=("$1"); shift; done; [ "${1:-}" = -- ] && shift

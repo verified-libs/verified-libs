@@ -99,6 +99,7 @@ if [ $SET = 2 ]; then
   \$CXX \$ET -c \$H/adapter_etl.cpp -o o/adapter_etl.o
   \$CXX \$ET -c \$H/adapters_wave2/adapter_etl_locked.cpp -o o/adapter_etl_locked.o
   \$CXX \$ET -c /v/wrap/adapters/etl_grid.cpp -o o/etl_grid.o
+  \$CXX \$ET -c /v/wrap/adapters/etl_bip_grid.cpp -o o/etl_bip_grid.o
   QS=\$L/qp-lfrb/src
   \$CC -I\$QS -c \$H/adapters_wave2/adapter_qp_lfrb.c -o o/adapter_qp_lfrb.o
   \$CC -I\$QS -c \$QS/ring_buf.c -o o/qp_ring_buf.o
@@ -131,6 +132,7 @@ if [ $SET = 4 ]; then
   \$CXX \$LF -DLOCKFREE_CACHE_COHERENT=false -DLOCKFREE_CACHELINE_LENGTH=64 -c \$H/adapters_wave2/adapter_lockfree.cpp -o o/adapter_lockfree.o
   \$CXX \$LF -DLF_COHERENT=0 -c /v/wrap/adapters/dnedic_grid.cpp -o o/dnedic_nc.o
   \$CXX \$LF -DLF_COHERENT=1 -c /v/wrap/adapters/dnedic_grid.cpp -o o/dnedic_c.o
+  \$CXX \$LF -c /v/wrap/adapters/dnedic_bip_grid.cpp -o o/dnedic_bip.o
   ZR=\"-I\$H/shims/zephyr -I\$L/zephyr-ringbuf/include -Wno-deprecated-declarations\"
   \$CC \$ZR -c \$H/adapters_wave2/adapter_zephyr.c -o o/adapter_zephyr.o
   \$CC \$ZR -DZEPHYR_RB_SMP=1 -c \$H/adapters_wave2/adapter_zephyr.c -o o/adapter_zephyr_smp.o

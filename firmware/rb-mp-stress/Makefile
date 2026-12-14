@@ -66,7 +66,49 @@ build/own_freertos_sb_crit.o: $(BENCH)/adapters_own/adapter_freertos_sb_crit.c $
 build/own_pxq_xcore_mp.o: $(BENCH)/adapters_own/adapter_pxq_crosscore_mp.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 endif
+# XLOCK=1 (main.c WITH_XLOCK; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9):
+# pxq's two-core forms with a lock that excludes the other core, as MP library indices 12-17, from the bench's adapter
+# (adapters_own, compiled as the bench compiles it: the SIO spinlock on the RP2350 only). Per-library images only.
+# Without it the firmware of every board is unchanged.
+# MPMC=1 (main.c WITH_MPMC; derived by ../common/use_modes.py from the configurations' declared MPMC use, never typed;
+# tools-v1.9): mode 3 (two producers and two consumers, the multiset check) and its table. Without it the firmware of
+# every board is unchanged.
+ifeq ($(MPMC),1)
+COMMONF += -DWITH_MPMC
+endif
+# DRAIN_BOUND=1 (main.c; tools-v1.10.4): the bounded drain; campaign.sh sets it for every new campaign
+ifeq ($(DRAIN_BOUND),1)
+COMMONF += -DDRAIN_BOUND=1
+endif
+ifeq ($(XLOCK),1)
+ifeq ($(WITH_EXTRA),1)
+$(error XLOCK=1 and WITH_EXTRA=1: one at a time)
+endif
+COMMONF += -DWITH_XLOCK
+LIB_12 = build/own_pxq_xcl.o
+LIB_13 = build/own_pxq_xcl.o
+LIB_14 = build/own_pxq_xcl.o
+LIB_15 = build/own_pxq_xcl.o
+LIB_16 = build/own_pxq_xcl.o
+LIB_17 = build/own_pxq_xcl.o
+build/own_pxq_xcl.o: $(BENCH)/adapters_own/adapter_pxq_crosscore_lock.cpp $(BENCH)/bench.h | build
+	$(CXX_LIB) $(CXXFLAGS) -DPXQ_SIO=$(if $(filter rp2350,$(BOARD)),1,0) -c $< -o $@
+endif
+# EMBCH=1 (main.c WITH_EMBCH; derived by ../common/use_modes.py from the configuration's slot, never typed;
+# tools-v1.10.6): embassy-sync Channel as MP library 18, from ../rust-adapters built with --cfg vl_embch
+# (../common/rust.mk). Per-library images only. Without it the firmware of every board is unchanged.
+ifeq ($(EMBCH),1)
+ifeq ($(WITH_EXTRA),1)
+$(error EMBCH=1 and WITH_EXTRA=1: one at a time)
+endif
+COMMONF += -DWITH_EMBCH
+LIB_18 = build/rust_embassy.o
+endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
+# one Rust crate per library (../rust-adapters/<crate>, the reviewer's ruling of 2026-12-14): an image's crate by its index
+RUST_CRATE_5 = heapless
+RUST_CRATE_18 = embassy
+RUST_CRATE ?= $(RUST_CRATE_$(ONLY))
 include ../common/rust.mk
 
 # One firmware per library: ONLY=n links the harness with library n's objects
@@ -79,7 +121,7 @@ LIB_1 = build/adapters_mp.o
 LIB_2 = build/w2_riot_tsrb.o build/riot_tsrb.o
 LIB_3 = build/w2_wizard97_primask.o
 LIB_4 = build/adapter_lockfree_mpmc.o
-LIB_5 = $(RUST_OBJS)
+LIB_5 = build/rust_heapless.o
 LIB_6 = build/adapters_mp.o
 # the control, index 7 (tools-v1.7, the reviewer, 2026-12-10): the tools' own SPSC queue (adapter_control.c);
 # MP_CONTROL=earlier only to rebuild the records made before tools-v1.7 with the SPSC queue they used (its source is
@@ -103,7 +145,7 @@ LINK_RUST = $(RUST_LINK)
 ELF = build/fw.elf
 else
 ifeq ($(LIB_$(ONLY)),)
-$(error ONLY=$(ONLY) is not an MP library index (0..7, 8 with WITH_EXTRA=1, 9-11 with OWN=1))
+$(error ONLY=$(ONLY) is not an MP library index (0..7, 8 with WITH_EXTRA=1, 9-11 with OWN=1, 12-17 with XLOCK=1))
 endif
 # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
 # SLOT_LEN: the flash region the image is linked for (../common/bundle.py);
