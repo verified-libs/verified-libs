@@ -9,10 +9,10 @@ adapters (`adapters_rust.c`), so the timing and the stress code are the same.
 
 | Configuration | Crate (pinned in `../nrf5340-rb-bench/libs.lock`) | What the adapter uses |
 |---|---|---|
-| heapless spsc::Queue (Rust) | heapless 0.9.1 | `spsc::Queue<u8, 128>` split into `Producer` / `Consumer`; no block call, so push_n/pop_n loop over push/pop |
-| heapless mpmc::Queue (Rust) | heapless 0.9.1 | `mpmc::Queue<u8, 128>` (size a power of two, capacity 128); on Cortex-M0+ with `portable-atomic-critical-section`, as heapless documents for cores without compare-and-swap |
+| heapless spsc::Queue (Rust) | heapless 0.9.4 | `spsc::Queue<u8, 128>` split into `Producer` / `Consumer`; no block call, so push_n/pop_n loop over push/pop |
+| heapless mpmc::Queue (Rust) | heapless 0.9.4 | `mpmc::Queue<u8, 128>` (size a power of two, capacity 128); on Cortex-M0+ with `portable-atomic-critical-section`, as heapless documents for cores without compare-and-swap |
 | bbqueue (Rust) | bbqueue 0.6.1 | stream producer/consumer, inline storage, polling; `Churrasco` (atomics) where the core has compare-and-swap, `Jerk` (critical sections) on Cortex-M0+; zero-copy API = its grants |
-| embassy-sync Pipe (Rust) | embassy-sync 0.8.0 | `Pipe<CriticalSectionRawMutex, 127>`, `try_write` / `try_read` |
+| embassy-sync Pipe (Rust) | embassy-sync 0.9.0 | `Pipe<CriticalSectionRawMutex, 127>`, `try_write` / `try_read` |
 
 Capacity: 127 bytes usable, as the other adapters (RB_SLOTS - 1), except
 heapless's mpmc::Queue (128, a power of two).
