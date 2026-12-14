@@ -104,7 +104,7 @@ def tool_defs():
                            "cache: every configuration with cycles of init, alloc and free as ranges over eight code "
                            "placements, flash and RAM bytes, the lock as built, what the library documents about "
                            "interrupts and, where the concurrency series has records, what it observed (never a score), "
-                           "and the link to its record; our row with interrupts off labelled; the reference free list "
+                           "and the link to its record (with its own date and tools where it is a dated placed record); our row with interrupts off labelled; the reference free list "
                            "(baseline) last. Cycles measured in one context. Overlaps name the rows not "
                            "told apart. Optional weights give a score range; without them there is no ranking.",
             "inputSchema": {
@@ -146,6 +146,8 @@ def _observed(s):
     out = {"class": s["class"], "as_on_the_page": s["short"], "full_text": s["text"], "trials": s["trials"],
            "observed": s["observed"],
            "record": pq.REPO + s["record"]}
+    if s.get("dated"):
+        out["record_dated"] = s["dated"]
     if s.get("irq_wait_cycles"):
         out["longest_wait_of_an_interrupt_cycles"] = s["irq_wait_cycles"]
     return out
@@ -286,6 +288,8 @@ def tool_compare_pools(args, check_args, choice, flag):
             o["use_from_interrupts_observed"] = (_not_applicable(c) if c["role"] == "library" and not c["use"]["interrupts"]
                                                  else _observed(r.get("isr")))
         o["record"] = pq.REPO + r["record"] if r.get("record") else None
+        if r.get("dated"):
+            o["record_dated"] = r["dated"]
         rows.append(o)
     if base:
         brows = [{"c": {"name": pq.BASE_NAME}, "r": base}] + rs

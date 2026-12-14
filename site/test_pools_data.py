@@ -21,6 +21,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import pools_data      # noqa: E402
 import pools_tables as t   # noqa: E402
+import tools_version   # noqa: E402
 
 
 def cells(line):
@@ -156,7 +157,10 @@ def main():
             for r in data["rows"]:
                 if r["board"] == b["id"]:   # every configuration with a result on the board, in the data's order
                     c = cfg[r["adapter"]]
-                    want += [(c["name"], r["isr"]["text"], r["isr"]["tone"]) if r.get("isr") else
+                    # a dated placed record's own date and tools follow its link (tools_version.dated_text)
+                    want += [(c["name"], r["isr"]["text"] + (f" ({tools_version.dated_text(r['isr']['dated'])})"
+                                                             if r["isr"].get("dated") else ""), r["isr"]["tone"])
+                             if r.get("isr") else
                              (c["name"], "not applicable" if c["role"] == "library" and not c["use"]["interrupts"] else "–", "")]
             base = next(x for x in data["baseline_isr"] if x["board"] == b["id"])
             want.append((t.BASE_LABEL, base["text"], base["tone"]))
@@ -169,7 +173,7 @@ def main():
                 # the cell links to its record; its colour (site/verdicts.py) is a span inside the link, the data's tone
                 m = re.search(r'<span class="v-(ok|note|bad)">([^<]*)</span>', got[2])
                 cell, got_tone = (got[2][:m.start()] + m.group(2) + got[2][m.end():], m.group(1)) if m else (got[2], "")
-                cell = re.sub(r"^\[(.*)\]\([^)]*\)$", r"\1", cell)
+                cell = re.sub(r"^\[(.*)\]\([^)]*\)( \(\d{4}-\d\d-\d\d, tools v[\d.]+\))?$", r"\1\2", cell)
                 if m and not re.fullmatch(r"NOT CAUGHT|nothing observed|observed|caught|passed|FAILED", m.group(2)):
                     fails.append(f"{b['id']} {name}: the badge {m.group(2)!r} is not a verdict's words")
                 if not got[0].startswith(("[" + name + "]", name)) or cell != text.replace("|", "\\|"):

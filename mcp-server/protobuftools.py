@@ -91,7 +91,7 @@ def tool_defs():
             "description": "The table of verified-libs.org/compare-protobuf.html: on one board and one message, every "
                            "configuration that claims the message with its licence, flash and static RAM, the stack of "
                            "encode and decode, the cycles of encode and of decode-then-read (cache on or off), the "
-                           "checks on the board, the host tests and fuzzing, and the link to the record; our reference beside them. Optional "
+                           "checks on the board, the host tests and fuzzing, and the link to the record (with its own date and tools where it is a dated placed record); our reference beside them. Optional "
                            "weights give a score range, as the page; without them there is no ranking.",
             "inputSchema": {
                 "type": "object", "additionalProperties": False,
@@ -178,7 +178,7 @@ def tool_compare_protobuf(args, check_args, choice):
              "encoded_bytes": row["enc_len"].get(st["msg"]),
              "checks": {"host_cases": row["checks"]["host"], "guard_words": row["checks"]["guards"]["text"],
                         "read_check": row["checks"]["read"]["text"]},
-             "record": pq.REPO + row["record"], "note": c["note"] or None,
+             "record": pq.REPO + row["record"], "record_dated": row.get("dated"), "note": c["note"] or None,
              "host_tests": host_out(c.get("host")), "declared_use": pq.declared_use(c)}
         if score:
             o["score"] = pq.score_text(score)

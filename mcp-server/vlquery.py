@@ -358,6 +358,11 @@ def tools_text(t):
     return "tools " + t[len("tools-"):] if t.startswith("tools-") else t
 
 
+def dated_text(d):
+    """A dated placed record's own date and tools as the page shows them beside its link (compare-core.js datedText)."""
+    return d["date"] + ", " + tools_text(d["tools"])
+
+
 def source_line(r):
     """compare.js sourceLine: a result's date, tools, file, and that its runs' records are not in the release"""
     return ([r["date"] + (", " + tools_text(r["tools"]) if r.get("tools") else "") + ": ", r["file"]] +

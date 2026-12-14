@@ -14,6 +14,8 @@ var VL = (function () {
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
   function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  // a dated placed record's own date and tools, beside its link: "2026-12-13, tools v1.18.1" (tools_version.dated_text)
+  function datedText(d) { return d.date + ", " + toolsText(d.tools); }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
@@ -108,7 +110,7 @@ var VL = (function () {
     for (var i = 0; i < p.length; i += 2) out.push(p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : ""));
     return out;
   }
-  return { el: el, num: num, toolsText: toolsText, result: result, moreIn: moreIn, sourceLine: sourceLine, na: na, nt: nt,
+  return { el: el, num: num, toolsText: toolsText, datedText: datedText, result: result, moreIn: moreIn, sourceLine: sourceLine, na: na, nt: nt,
            cellLine: cellLine, said: said, versionLine: versionLine, commitLines: commitLines, sepRow: sepRow,
            foldRow: foldRow, foldOn: foldOn, srcItems: srcItems };
 })();

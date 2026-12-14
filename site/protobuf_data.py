@@ -323,6 +323,8 @@ def data(root=ROOT):
                                         "sizes": sizes(sz["values"]), "stack": st["values"], "enc_len": wi["values"],
                                         "cycles": cycles(cy["values"]),
                                         "checks": checks(ck["values"], use.get("read_class"))}
+            if tools_version.dated(cy):
+                b["rows"][use["config"]]["dated"] = tools_version.dated(cy)
         if ref:
             rc, rs = res_of(ref[2], "cycles", bid), res_of(ref[2], "stack", bid)
             if rc:
@@ -358,6 +360,12 @@ def md_row(cells):
 
 def link(rel, page_dir, text_="record"):
     return f"[{text_}]({os.path.relpath(os.path.join(ROOT, rel), page_dir)})"
+
+
+def row_link(row, page_dir):
+    """a board row's record link, with the record's own date and tools where it is a dated placed one"""
+    d = row.get("dated")
+    return link(row["record"], page_dir) + (f" ({tools_version.dated_text(d)})" if d else "")
 
 
 def names(D):
@@ -441,7 +449,7 @@ def sizes_block(D, page_dir):
                 continue
             z = row["sizes"]
             lines.append(md_row([c["name"]] + tv(c["adapter"]) + [c["licence"], z["flash"], z["flash_text"], z["ram_static"],
-                                 link(row["record"], page_dir)]))
+                                 row_link(row, page_dir)]))
         out.append(fold(anchor(b["name"]) + "-bytes", f"{b['name']}</strong>: flash and RAM<strong>", "\n".join(lines)))
     return "\n".join(out)
 
@@ -497,7 +505,7 @@ def checks_block(D, page_dir):
             if row:
                 k = row["checks"]
                 lines.append(md_row([c["name"]] + tv(c["adapter"]) + [k["host"], verdicts.md(k["guards"]["text"], k["guards"]["tone"]),
-                                     verdicts.md(k["read"]["text"], k["read"]["tone"]), link(row["record"], page_dir)]))
+                                     verdicts.md(k["read"]["text"], k["read"]["tone"]), row_link(row, page_dir)]))
         for c in D["controls"]:
             k = b["controls"].get(c["adapter"])
             if k:
@@ -548,7 +556,7 @@ def host_block(D, page_dir):
         body += ["", f"Encoding: {h['wire']}. {h['sanitizers']}. Built with {h['compiler']}, cases run at commit "
                      f"`{h['commit']}`.", ""]
         if h["fuzz"]["targets"]:
-            body += [f"Fuzzing (commit `{h['fuzz']['commit']}`), each message's decode:", "",
+            body += [f"Fuzzing (commit `{h['fuzz']['commit'][:7]}`), each message's decode:", "",
                      md_row(["Message", "Seconds", "Inputs", "Corpus files", "Coverage (libFuzzer's points)", "Exit",
                              "Findings"]), "|---|---|---|---|---|---|---|"]
             for t in h["fuzz"]["targets"]:

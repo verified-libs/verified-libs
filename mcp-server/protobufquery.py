@@ -239,7 +239,7 @@ def page_view(D, s):
             lic, str(row["sizes"]["flash"]), str(row["sizes"]["ram_static"]), stack_text(row["stack"].get(s["msg"])),
             cyc(row, s, "encode"), cyc(row, s, "decode"), "guard words: " + g["text"] + "read check: " + r["text"] +
             ("host tests: " + c["host"]["summary"]["text"] if c.get("host") else ""),
-            "record" if row.get("record") else ""]
+            ("record" + (" (" + q.dated_text(row["dated"]) + ")" if row.get("dated") else "")) if row.get("record") else ""]
         body.append(cells)
     if b:
         r = (b.get("reference") or {}).get(s["cache"], {}).get(s["msg"], {})
