@@ -22,7 +22,9 @@ debug = true
 lto = false
 
 [patch.crates-io]
-heapless = { path = "../../nrf5340-rb-bench/build/libs/heapless" }
+# embassy-sync's own dependency heapless 0.9, at a pin of embassy's (rs-heapless in libs.lock), not the heapless library's:
+# a heapless update moves its own crate only (the reviewer's ruling of 2026-12-14)
+heapless = { path = "../../nrf5340-rb-bench/build/libs/rs-heapless" }
 hash32 = { path = "../../nrf5340-rb-bench/build/libs/rs-hash32" }
 byteorder = { path = "../../nrf5340-rb-bench/build/libs/rs-byteorder" }
 stable_deref_trait = { path = "../../nrf5340-rb-bench/build/libs/rs-stable-deref-trait" }
