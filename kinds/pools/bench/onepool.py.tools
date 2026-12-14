@@ -52,7 +52,6 @@
 000520	               "cortex-m7": "thumbv7em-none-eabi", "cortex-m33": "thumbv8m.main-none-eabi"}
 000530	
 000540	OWN_C = [
-000620	    "adapter_rust.c",
 000630	]
 000640	OWN_CXX = [
 000670	]
@@ -175,8 +174,8 @@
 001950	    out = dict(objs)
 001960	    found = ram_archive(objs["lib"], f"{d}/objs.a", names, f"{d}/lib")
 001970	    if kind == "rust":
-001980	        out["rust"] = f"{d}/libvl_crc_rust.a"
-001990	        found |= ram_archive(objs["rust"], out["rust"], names, f"{d}/rust")
+001980	        out["rust"] = dict(objs["rust"], **{cfg: f"{d}/libvl_crc_rust.a"})
+001990	        found |= ram_archive(objs["rust"][cfg], out["rust"][cfg], names, f"{d}/rust")
 002000	    out["lib"] = f"{d}/objs.a"
 002010	    missing = [n for n in names if n not in found]
 002020	    if missing:
@@ -227,7 +226,7 @@
 002610	        f'-DCMSIS_device_header="{dev}.h"',
 002620	    ]
 002630	    # the flags of the version 2 benchmark (firmware/nrf5340-rb-bench/Makefile COMMONF)
-002640	    common = board.arch.split() + [OPT, "-g", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
+002640	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 002650	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections"] + inc
 002660	    cflags = common + ["-ffreestanding", "-std=c11"]
 002670	    # C++ without -ffreestanding, as the bench builds its C++ adapters
@@ -235,6 +234,11 @@
 002690	    return cflags, cxxflags
 002700	
 002710	
+002710-tools-01	def rust_crates():
+002710-tools-02	    """the Rust configurations' crates (rust/crates.txt: adapter, crate; one crate per library)"""
+002710-tools-03	    return {w[0]: w[1] for w in (l.split() for l in open(f"{KIND}/rust/crates.txt") if not l.startswith("#")) if len(w) == 2}
+002710-tools-04	
+002710-tools-05	
 002720	def objects(board, work):
 002730	    """Everything an image links but main.o, once per board: startup.o,
 002740	    ref_pool.o (the reference), the archive of adapters (the PRIMASK row too) and libraries, the Rust library."""
@@ -269,13 +273,19 @@
 003050	    if os.path.exists(lib):
 003060	        os.remove(lib)
 003070	    ob.sh(["arm-none-eabi-ar", "rcs", lib] + arch)
-003080	    # the Rust configuration: the crate for the core's soft-float target, opt-level 2 (-O2), as common/rust.mk
+003080	    # the Rust configurations: each its own library's crate (rust/<crate>, rust/crates.txt; one crate per library,
+003085	    # the reviewer's ruling of 2026-12-14), for the core's soft-float target, opt-level 2 (-O2), as common/rust.mk;
+003088	    # a crate is built where one of its configurations runs (heapless's pool needs LDREX/STREX: not the Cortex-M0+)
 003090	    rt = RUST_TARGET[board.cpu]
 003100	    env = dict(os.environ, CARGO_PROFILE_RELEASE_OPT_LEVEL="2", RUSTFLAGS=f"-C target-cpu={board.cpu} --cap-lints warn")
-003110	    feat = ["--no-default-features"] if board.cpu == "cortex-m0plus" else []   # heapless's pool needs LDREX/STREX
-003120	    subprocess.run(["cargo", "build", "-q", "--offline", "--locked", "--release", "--target", rt] + feat +
-003130	                   ["--target-dir", f"{work}/rust"], cwd=f"{KIND}/rust", env=env, check=True)
-003140	    return {"lib": lib, "rust": f"{work}/rust/{rt}/release/libvl_pools_rust.a"}
+003110	    crate_of = rust_crates()
+003115	    on = {a for a, kind, _ in read_configs() if kind == "rust" and on_board(a, board.name, read_boards())}
+003120	    rust = {}
+003125	    for c in sorted({crate_of[a] for a in on}):
+003130	        subprocess.run(["cargo", "build", "-q", "--offline", "--locked", "--release", "--target", rt, "--target-dir",
+003132	                        f"{work}/rust/{c}"], cwd=f"{KIND}/rust/{c}", env=env, check=True)
+003134	        rust.update({a: f"{work}/rust/{c}/{rt}/release/libvl_pools_{c.replace('-', '_')}.a" for a in on if crate_of[a] == c})
+003140	    return {"lib": lib, "rust": rust}
 003150	
 003160	
 003170	def link_one(board, objs, j, work):
@@ -297,7 +307,7 @@
 003330	    ob.sh(["arm-none-eabi-g++"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs",
 003340	           "--specs=nosys.specs", "-Wl,--gc-sections", "-Wl,-n", "-T", f"{od}/slot.ld", f"-Wl,-Map={od}/fw.map"] + us +
 003350	          [f"{od}/main.o", f"{work}/startup.o", f"{work}/ref_pool.o", "-Wl,--start-group", objs["lib"], "-Wl,--end-group",
-003360	           "-Wl,-lc_nano"] + ([objs["rust"]] if j["kind"] == "rust" else []) + ["-o", f"{od}/fw.elf"])
+003360	           "-Wl,-lc_nano"] + ([objs["rust"][j["adapter"]]] if j["kind"] == "rust" else []) + ["-o", f"{od}/fw.elf"])
 003370	    return f"{od}/fw.elf"
 003380	
 003390	

@@ -98,9 +98,6 @@
 001020	OWN_CXX = [
 001060	]
 001070	LIB_C = [
-001140	    f"{GEN}/crc32iso_hdlc.c",
-001150	    f"{GEN}/crc16ibm_3740.c",
-001160	    f"{GEN}/crc8smbus.c",
 001170	]
 001180	LIB_CXX = [
 001200	]
@@ -259,10 +256,9 @@
 002730	        f"-I{board.common}",
 002740	        f"-I{FW}/common",
 002750	        f"-I{KIND}",
-002760	        f"-I{GEN}",
 002850	    ]
 002860	    # the flags of the version 2 benchmark (firmware/nrf5340-rb-bench/Makefile COMMONF)
-002870	    common = board.arch.split() + [OPT, "-g", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
+002870	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 002880	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections",
 002890	                                   "-DCRC_ONESHOT_ONLY"] + inc
 002900	    cflags = common + ["-ffreestanding", "-std=c11"]

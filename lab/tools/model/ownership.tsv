@@ -1,0 +1,28 @@
+# The ownership checks' table (ownership.py, linescan.py, readinv.py): no library is named here.
+# script	PATH	the directory its relative names start from	its lock file
+script	firmware/nrf5340-rb-bench/Makefile	firmware/nrf5340-rb-bench	firmware/nrf5340-rb-bench/libs.lock
+script	firmware/nrf5340-rb-bench/libs.mk	firmware/nrf5340-rb-bench	firmware/nrf5340-rb-bench/libs.lock
+script	firmware/nrf5340-rb-bench/fetch-libs.sh	firmware/nrf5340-rb-bench	firmware/nrf5340-rb-bench/libs.lock
+script	kinds/crc/bench/onecrc.py	kinds/crc	kinds/crc/libs.lock
+script	kinds/crc/bench/onebuild.sh	kinds/crc	kinds/crc/libs.lock
+script	kinds/pools/bench/onepool.py	kinds/pools	kinds/pools/libs.lock
+script	kinds/pools-isr/build.py	kinds/pools-isr	kinds/pools/libs.lock
+script	kinds/timers/bench/build.py	kinds/timers	kinds/timers/libs.lock
+script	kinds/timers/bench/onetimer.py	kinds/timers	kinds/timers/libs.lock
+script	kinds/protobuf/bench/onepb.py	kinds/protobuf	kinds/protobuf/libs.lock
+script	kinds/protobuf/gen/gen-all.sh	kinds/protobuf	kinds/protobuf/libs.lock
+# gen	DIRECTORY	the file of the rule that makes it	a regular expression of that rule's line (its owner owns the directory)
+gen	kinds/crc/build/gen	kinds/crc/Makefile	^build/gen/ok:
+gen	firmware/nrf5340-rb-bench/build/gen/micoring	firmware/nrf5340-rb-bench/fetch-libs.sh	^mkdir -p build/gen/micoring
+gen	kinds/timers/build/zgen	kinds/timers/Makefile	^\$\(B\)/zgen/ok:
+gen	kinds/timers/build/nuttx_inc	kinds/timers/Makefile	^\$\(B\)/nuttx_inc/arch:
+gen	kinds/protobuf/build/gen/nanopb	kinds/protobuf/gen/gen-all.sh	^mkdir -p "\$out/nanopb"
+gen	kinds/protobuf/build/gen/micropb_cpp	kinds/protobuf/gen/gen-all.sh	^mkdir -p "\$out/micropb_cpp"
+gen	kinds/protobuf/build/gen/roo	kinds/protobuf/gen/gen-all.sh	^mkdir -p "\$out/roo/src"
+gen	kinds/protobuf/build/gen/eams	kinds/protobuf/held/gen.sh	^mkdir -p "\$out/eams/out"
+# var	SCRIPT	a name's spelling in it	the generated directory it stands for
+var	kinds/crc/bench/onecrc.py	{GEN}	kinds/crc/build/gen/src
+var	kinds/protobuf/bench/onepb.py	{G}	kinds/protobuf/build/gen
+# allow	SCRIPT	a regular expression of the line	why a line of one owner may name another's (reviewed; each is printed)
+allow	firmware/nrf5340-rb-bench/Makefile	^include nordic\.mk$	entered only with SET=nordic or ONE_NORDIC=1: only when the library's nordic rows exist
+allow	kinds/protobuf/gen/gen-all.sh	held/gen\.sh	runs only when that file is there (its library is joined)

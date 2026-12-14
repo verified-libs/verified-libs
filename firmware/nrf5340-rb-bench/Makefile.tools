@@ -58,7 +58,7 @@
 000630	ifeq ($(SIZE),1)
 000640	SETF    += -DBENCH_NO_ALIGN
 000650	endif
-000660	COMMONF  = $(ARCH) $(OPT) $(LTOF) $(SETF) $(EXTRA) -g $(WARN) -DNDEBUG -ffreestanding -ffunction-sections -fdata-sections \
+000660	COMMONF  = $(ARCH) $(OPT) $(LTOF) $(SETF) $(EXTRA) -g -MD $(WARN) -DNDEBUG -ffreestanding -ffunction-sections -fdata-sections \
 000670	           -I. -I$(COMMON)
 000680	CFLAGS   = $(COMMONF) -std=c11
 000700	CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics
@@ -79,6 +79,8 @@
 000970	include nordic.mk
 000980	OBJS += $(NORDIC_OBJS) build/nordic_parts.o
 001010	endif
+001018	# one Rust crate per library (the reviewer's ruling of 2026-12-14): a Rust configuration's crate, by its adapter
+001019	RUST_CRATE ?= $(if $(ONE),$(shell awk '!/^\#/ && $$1 == "$(ONE)" {print $$2}' ../rust-adapters/crates.txt 2>/dev/null))
 001020	include ../common/rust.mk
 001030	include ../common/libc.mk
 001040	ifneq ($(filter $(SET),mp rust),)
@@ -179,9 +181,9 @@
 002140	ifneq ($(ONE),)
 002150	PLACE ?= 0
 002160	FAR ?= 6144
-002170	ONE_NEAR = *(.text.bench_adapter*) *libvl_rust_adapters.a:*(.text.hl_* .text.hlm_* .text.bbq_* .text.emb_*) _bench_near_end = .;
+002170	ONE_NEAR = *(.text.bench_adapter*) *libvl_rust_*.a:*(.text.hl_* .text.hlm_* .text.bbq_* .text.emb_*) _bench_near_end = .;
 002180	OD = build/one/$(ONE)-p$(PLACE)-$(SLOT_BASE)
-002190	ONE_OBJS = $(filter-out build/main.o build/startup.o,$(OBJS)) $(RUST_OBJS)
+002190	ONE_OBJS = $(filter-out build/main.o build/startup.o,$(OBJS)) $(RUST_ALL_OBJS)
 002200	ifeq ($(ONE_NORDIC),1)   # an archive of its own: the other images' archive is the same with and without it
 002210	ifneq ($(SET),nordic)
 002220	include nordic.mk
