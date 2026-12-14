@@ -206,7 +206,12 @@ def main(tree, out):
             R.append(("adapter_ref", "cycles", b, None, min(d["dates"]),
                       {"values": v, "run": d["run"], "source": sorted(d["src"]), "records_in_release": True, "tools": None,
                        "baseline": "timed inside the configurations' images: the range over every image above"}))
-    for f in sorted(glob.glob(os.path.join(tree, "records/timers/sizes/*.json"))):
+    # the configurations' copies of the sizes records (configs/<id>/records/timers-sizes/<board>.json, one configuration
+    # each, lab/tools/model/shared_copies.py; the reviewer's ruling of 2026-12-14), or, in a tree without copies, the
+    # shared records (records/timers/sizes/<board>.json, every configuration of a board)
+    copies = sorted(glob.glob(os.path.join(tree, "libs/*/timers/*/configs/*/records/timers-sizes/*.json")) +
+                    glob.glob(os.path.join(tree, "kinds/timers/ours/configs/*/records/timers-sizes/*.json")))
+    for f in copies or sorted(glob.glob(os.path.join(tree, "records/timers/sizes/*.json"))):
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != "timers-sizes/1":
             continue
@@ -217,7 +222,13 @@ def main(tree, out):
         if not same:
             sys.exit(f"write_configs: {rel}: no cycle record of its bench commit on {b} to date it by")
         date = min(r[4] for r in same)
-        for ad, z in sorted(list(rec["rows"].items()) + [("adapter_ref", rec["reference"])]):
+        if not copies:                   # the shared record: every row and the reference
+            items = list(rec["rows"].items()) + [("adapter_ref", rec["reference"])]
+        elif rec["rows"]:                # a configuration's copy: its one row
+            items = list(rec["rows"].items())
+        else:                            # the reference's copy: no row, the reference
+            items = [("adapter_ref", rec["reference"])]
+        for ad, z in sorted(items):
             if ad not in U:
                 left.append((ad, "size", b, f"no unit names this adapter in this tree ({rel})")); continue
             keep = ("flash_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes", "stub_code_bytes",
@@ -271,8 +282,21 @@ def main(tree, out):
         if os.path.exists(p):
             sys.exit(f"write_configs: two results for {u['id']}/results/{name}")
         src = ["tools"] if U[ad][0] == "ours" else ["archive/kinds"] if test == "size" else ["the configuration's library branch"]
-        dump(p, {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": mode, "cores": 1,
-                 "date": date, **body, "source_branch": src})
+        doc = {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": mode, "cores": 1,
+               "date": date, **body, "source_branch": src}
+        if U[ad][0] == "ours" and u.get("role") == "baseline" and test in ("cycles", "stack"):
+            # our reference (timed inside the libraries' images): the page makes its range from the records in the tree
+            # (site/ref_rows.py), so its stored result keeps no number, source or date of other libraries' records
+            # (the reviewer's ruling of 2026-12-14)
+            for k in ("values", "source", "date", "baseline"):
+                doc.pop(k, None)
+            # the board's facts only (the reviewer's ruling of 2026-12-14): no bench commit or other field of another
+            # library's record, and a name without a date
+            doc["run"] = {k: v for k, v in (doc.get("run") or {}).items() if k in ("board", "board_decoded", "core", "clock_hz")}
+            p = os.path.join(os.path.dirname(p), f"{test}-{b}-none-1c.json")
+            if os.path.exists(p):
+                sys.exit(f"write_configs: two results for {u['id']}/results/{os.path.basename(p)}")
+        dump(p, doc)
         counts[test] = counts.get(test, 0) + 1
     with open(os.path.join(out, "not-migrated-timers.tsv"), "w") as fh:
         fh.write("config\ttest\tboard\twhy (source)\n")

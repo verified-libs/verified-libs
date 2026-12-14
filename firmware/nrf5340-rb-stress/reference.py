@@ -3,6 +3,8 @@
 
   reference.py make CAMPAIGN_DIR ... --out records/campaign/BOARD.json
   reference.py compare records/campaign/BOARD.json RECORD.json
+  reference.py merge OUT COPY.json ...   (the configurations' copies of one board's reference, configs/<id>/records/
+                                          campaign-20261122/BOARD.json: one reference again, of the libraries present)
 
 make: per mode (runs.tsv) and library, over the valid runs of the campaigns
 (summarize.py's rules: finished, negative control caught), the number of runs,
@@ -149,8 +151,28 @@ def compare(ref_file, rec_file):
     return 1 if new else 0
 
 
+def merge(out, copies):
+    """the configurations' copies of one reference (lab/tools/model/shared_copies.py; each the original with its
+    modes' libs cut to one configuration) as one reference of the libraries present"""
+    ref = None
+    for f in copies:
+        c = json.load(open(f))
+        c.pop("member_copy", None)
+        if ref is None:
+            ref = c
+            continue
+        if {k: v for k, v in c.items() if k != "modes"} != {k: v for k, v in ref.items() if k != "modes"}:
+            sys.exit(f"{f}: not a copy of the same reference")
+        for m, v in c["modes"].items():
+            ref["modes"][m]["libs"].update(v["libs"])
+    with open(out, "w") as fh:
+        json.dump(ref, fh, indent=1, sort_keys=True)
+
+
 def main():
     a = sys.argv[1:]
+    if len(a) >= 3 and a[0] == "merge":
+        return merge(a[1], a[2:])
     if len(a) >= 4 and a[0] == "make" and a[-2] == "--out":
         make(a[1:-2], a[-1])
     elif len(a) == 3 and a[0] == "compare":

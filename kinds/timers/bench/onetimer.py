@@ -145,11 +145,8 @@ def objects(board, work, configs):
         list(pool.map(tb.sh, jobs))
     for o in fixups:   # one object per Zephyr backend: its own names local (as ../Makefile and build.py)
         tb.sh(["arm-none-eabi-objcopy", "--localize-hidden", o + ".full", o])
-    rt = tb.RUST_TARGET[board.cpu]
-    env = dict(os.environ, RUSTFLAGS=f"-C target-cpu={board.cpu} --cap-lints warn")
-    tb.sh(["cargo", "build", "-q", "--offline", "--release", "--target", rt, "--target-dir", f"{work}/rust"],
-          cwd=os.path.join(KIND, "rust"), env=env)
-    return {"per": per, "rust": f"{work}/rust/{rt}/release/libvl_timers_rust.a", "work": work, "flags": base_flags}
+    rust = tb.rust_libs(board, work, [a for a, k, _n in configs if k == "rust"])   # each its own crate
+    return {"per": per, "rust": rust, "work": work, "flags": base_flags}
 
 
 def link_one(board, objs, j):
@@ -171,7 +168,7 @@ def link_one(board, objs, j):
     tb.sh(["arm-none-eabi-gcc"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs",
            "--specs=nosys.specs", "-Wl,--gc-sections", "-Wl,-n", "-T", f"{od}/slot.ld", f"-Wl,-Map={od}/fw.map"] + us +
           [f"{od}/main.o", f"{work}/startup.o", f"{work}/ref_timer.o"] + mine + ["-Wl,-lc_nano"] +
-          ([objs["rust"]] if j["kind"] == "rust" else []) + ["-o", f"{od}/fw.elf"])   # the C library's memory
+          ([objs["rust"][j["adapter"]]] if j["kind"] == "rust" else []) + ["-o", f"{od}/fw.elf"])   # the C library's memory
     # functions before the Rust library's (compiler_builtins), as onepool.py
     return f"{od}/fw.elf"
 

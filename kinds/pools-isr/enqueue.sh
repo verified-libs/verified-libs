@@ -9,10 +9,10 @@
 # rows (the three controls and the interrupts-off reference); the series job (x1) runs every image and
 # writes nothing.
 set -eu
-W=$HOME/vl-wt-pools-isr-series
+W=${W:-$HOME/vl-wt-pools-isr-series}   # W, OUT: the environment may name another series (a library update; the reviewer, 2026-12-13)
 C="${C:?set C to the series commit (40 hex digits)}"
 BQ="python3 -I ${VL_LAB:-$HOME/vl-wt-kind-pools}/lab/tools/boardqueue.py"   # the lab's checkout (VL_LAB)
-OUT=$HOME/vl-wt-pools-isr-runs
+OUT=${OUT:-$HOME/vl-wt-pools-isr-runs}
 OK="${OK:?set OK to who gave it}"
 OURS=adapter_ref,adapter_broken_isr_alloc,adapter_broken_isr_free,adapter_ref_primask
 job() {   # JOB LAB BOARD WRITES RUNS WAIT TIMEOUT EXTRA
@@ -36,7 +36,14 @@ case "${1:?job}" in
   H1) job H1 nucleo-h723zg stm32h723 0 14 60  3000  "" ;;
   NS) job NS nrf5340dk     nrf5340   1 4  60  1500  "--adapter $OURS" ;;
   N1) job N1 nrf5340dk     nrf5340   0 14 60  3000  "" ;;
-  PS) job PS pico2         rp2350    1 4  480 5000  "--adapter $OURS" ;;
-  P1) job P1 pico2         rp2350    0 14 480 15000 "" ;;
+  # The Pico 2 as its jobs of 2026-11-27 ran (the queue ledger; the reviewer, 2026-12-13): the smoke as PS2 (bundle 300
+  # already on the board: no write; --wait the runner's default, 10 s; --max-wait 7200), the series one job per adapter
+  # (P1-<adapter>) with those jobs' timeouts, contiki with --max-wait 18000.
+  PS2) job PS2 pico2       rp2350    0 4  10  9000  "--adapter $OURS --max-wait 7200" ;;
+  P1)  for x in memorypool:4200 etl:4800 atomic_pool:5400 heapless:5400 threadx:6000 riot:6600 lwip:6600 \
+              cmsis_rtx:6600 c_allocator:10200 contiki:17400; do
+           a=${x%%:*}; to=${x##*:}; mw=; [ $a = contiki ] && mw="--max-wait 18000"
+           job P1-$a pico2 rp2350 0 1 10 $to "--adapter adapter_$a $mw"
+       done ;;
   *) echo "no job $1"; exit 2 ;;
 esac

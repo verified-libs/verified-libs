@@ -268,6 +268,7 @@ key=$( { echo "$IMG|$MAKEARGS|$libs"
 # takes fw.elf's place here.
 key=$(echo "$key $IMAGES" | sha256sum | cut -d' ' -f1)
 [ "$LIBS_BUNDLE" = 1 ] && key=$(echo "$key libs:${BUNDLE_LIBS:-$LIBS}" | sha256sum | cut -d' ' -f1)   # a part's bundle has its own key
+[ -n "${AT_BASES:-}" ] && key=$(echo "$key at:$AT_BASES${AT_WHOLE:+:whole}" | sha256sum | cut -d' ' -f1)   # a check's images at recorded bases
 OUTF=build/fw.elf; [ "$IMAGES" != one ] && OUTF=build/bundle.json
 SEL_OPT="--sel-symbol vl_select --sel-from-end 16"   # common/select.h: the last 16 bytes of RAM
 [ "$BOARD" = rp2350 ] && SEL_OPT="--sel-addr 0x400D800C"   # common/rp2350/board_uart.h BOARD_SELECT_ADDR
@@ -279,6 +280,12 @@ else
     if [ "$IMAGES" = per_lib ]; then
         blibs="0-$((NL - 1))"; [ "$LIBS_BUNDLE" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
         cmd="python3 -I ../common/bundle.py --libs $blibs $SEL_OPT -- $MAKEARGS"
+        # AT_BASES (lab/tools/verify-build.sh only, the reviewer's ruling of 2026-12-14): a record's images rebuilt
+        # each at its recorded base and bundle (../common/bundle.py --at), never on a board
+        if [ -n "${AT_BASES:-}" ]; then
+            blibs=$(tr ',' '\n' <<<"$AT_BASES" | cut -d= -f1 | paste -sd,)
+            cmd="python3 -I ../common/bundle.py --libs $blibs --at $AT_BASES ${AT_WHOLE:+--at-whole} $SEL_OPT -- $MAKEARGS"
+        fi
     elif [ "$IMAGES" = combined ]; then
         # this test's images as with per_lib (the same, at the same places),
         # then the MP stress test's (../rb-mp-stress, selection indices 64..71,
