@@ -5,7 +5,7 @@ its own slot in flash, and the bundles that are written to a board: the
 boot stub ../common/benchboot.c and the images behind it.
 Runs inside the toolchain image, in this directory (onebuild.sh does that).
 
-Usage: python3 -I onebundle.py table [--bundle N[,N...]] [--out DIR] -- MAKEARGS...
+Usage: python3 -I onebundle.py table [--bundle N[,N...]] [--leave-out ADAPTER[,ADAPTER...]] [--out DIR] -- MAKEARGS...
        python3 -I onebundle.py sizes [--out DIR] -- MAKEARGS...
        python3 -I onebundle.py layout FILE [--out DIR] -- MAKEARGS...
 
@@ -146,8 +146,8 @@ def on_board(kind, board):
 class Board:
     def __init__(self, makeargs):
         self.make = ["make", "-s"] + makeargs
-        ld, self.arch, self.name, common, self.rust_lib = (
-            sh(self.make + ["ONE=x", f"print-{v}"]).strip() for v in ("LD_FLASH", "ARCH", "BOARD", "COMMON", "RUST_LIB"))
+        ld, self.arch, self.name, common = (
+            sh(self.make + ["ONE=x", f"print-{v}"]).strip() for v in ("LD_FLASH", "ARCH", "BOARD", "COMMON"))
         self.fbase, self.flen = region(ld, "FLASH")
         self.rbase, self.rlen = region(ld, "RAM")
         self.per_bundle = self.flen // SEG
@@ -164,8 +164,17 @@ def build(board, jobs, out):
     make = board.make
     # what every image is linked from, once, before the images are built side by side
     sh(make + ["ONE=x", "build/one/objs.a", "build/startup.o"])
-    if any(j["kind"] == "rust" for j in jobs):
-        sh(make + ["ONE=x", "ONE_RUST=1", board.rust_lib])
+    # each Rust configuration's own crate (one per library, ../rust-adapters/<crate>; the reviewer's ruling of
+    # 2026-12-14), once per crate, before the images are built side by side
+    libs = {}
+    for j in jobs:
+        if j["kind"] == "rust":
+            lib = sh(make + [f"ONE={j['adapter']}", "print-RUST_LIB"]).strip()
+            if not lib:
+                sys.exit(f"{j['adapter']}: no crate in ../rust-adapters/crates.txt")
+            libs.setdefault(lib, j["adapter"])
+    for lib, ad in sorted(libs.items()):
+        sh(make + [f"ONE={ad}", "ONE_RUST=1", lib])
     if any(j["kind"] == "nordic" for j in jobs):
         sh(make + ["ONE=x", "ONE_NORDIC=1", "build/one/nordic.a"])
 
@@ -338,13 +347,17 @@ def main():
     cut = args.index("--")
     mode, opts, makeargs = args[0], args[1:cut], args[cut + 1:]
     layout = opts.pop(0) if mode == "layout" and opts else None
-    out, only = None, None
+    out, only, leave = None, None, set()
     while opts:
         o = opts.pop(0)
         if o == "--out" and opts:
             out = opts.pop(0)
         elif o == "--bundle" and opts and mode == "table":
             only = [int(n) for n in opts.pop(0).split(",")]
+        elif o == "--leave-out" and opts and mode == "table":
+            # tools-v1.9 (the reviewer's ruling, 2026-12-10): configurations whose use file gives this board a reason
+            # why it cannot run there (onebuild.sh reads them); their slots stay, their images are not in the bundles
+            leave = {a for a in opts.pop(0).split(",") if a}
         else:
             sys.exit(__doc__)
     if mode == "layout" and layout is None:
@@ -395,7 +408,7 @@ def main():
             if off % UNIT or length % UNIT or off < BOOT_LEN or off + length > SEG:
                 sys.exit(f"slots.txt: {a} p{place}: not a slot on {UNIT}-byte boundaries behind the first "
                          f"{BOOT_LEN} bytes of a segment")
-            if not on_board(kinds[a], board.name):
+            if not on_board(kinds[a], board.name) or a in leave:
                 continue
             b = seg // board.per_bundle
             if only is None or b in only:
