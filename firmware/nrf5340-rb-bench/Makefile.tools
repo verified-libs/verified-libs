@@ -58,7 +58,7 @@
 000630	ifeq ($(SIZE),1)
 000640	SETF    += -DBENCH_NO_ALIGN
 000650	endif
-000660	COMMONF  = $(ARCH) $(OPT) $(LTOF) $(SETF) $(EXTRA) -g $(WARN) -DNDEBUG -ffreestanding -ffunction-sections -fdata-sections \
+000660	COMMONF  = $(ARCH) $(OPT) $(LTOF) $(SETF) $(EXTRA) -g -MD $(WARN) -DNDEBUG -ffreestanding -ffunction-sections -fdata-sections \
 000670	           -I. -I$(COMMON)
 000680	CFLAGS   = $(COMMONF) -std=c11
 000700	CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics

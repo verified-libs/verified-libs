@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """ledger.py WT RESULTS COMMIT TAG WALL: append the ledger lines of a passed check (check-lib.sh's results.tsv) to the
-units' ledger.tsv files in WT (a worktree of the library branch): one line per record that is MATCH (LAYOUT.md):
+units' ledger.tsv files in WT (a worktree of the library branch): one line per record that is MATCH (LAYOUT.md); a
+record that stays at its earlier tag (check-lib.sh "stays") gets none:
 record, image checksum, measured with (the record's own commit), rebuilds identical at COMMIT, TAG, MATCH, ELF
 same|differs, WALL (the check's seconds), date. A record is the unit's whose libs/<lib>/<kind>/<unit>/files/ (or
-common/files/) holds it. Refuses when any record of RESULTS is not MATCH or "not checked: no image checksum"."""
-import datetime, glob, json, os, sys
+common/files/) holds it, or (tools-v1.17) a campaign's record under a configuration of the unit, named by its path
+libs/<lib>/<kind>/<unit>/configs/<id>/records/<campaign>/<file>.json. Refuses when any record of RESULTS is not MATCH, "stays" or "not checked: no image checksum"."""
+import datetime, glob, json, os, re, sys
 
 HEAD = "# record\timage checksum\tmeasured with\trebuilds identical at\ttools\tflash bytes\tELF file\twall s\tdate\n"
 
@@ -13,6 +15,11 @@ def checksum(rec):
     for k in ("image_sha256", "images_sha256"):
         if k in rec:
             return rec[k]
+    # a stress record: its bundles' checksums (each bundle's ELF is one loadable segment, the boot stub and every
+    # image at its address: the flashed bytes and addresses), joined by commas
+    b = (rec.get("images") or {}).get("bundles") if isinstance(rec.get("images"), dict) else None
+    if b:
+        return ",".join(x["sha256"] for x in b)
     return "-"
 
 
@@ -25,7 +32,9 @@ def measured(rec):
 
 def main(wt, results, commit, tag, wall):
     rows = [l.rstrip("\n").split("\t", 2) for l in open(results) if l.strip()]
-    bad = [r for r in rows if r[1] != "MATCH" and not (r[1] == "not checked" and r[2] == "no image checksum")]
+    # "stays": a record that keeps the tag of its earlier MATCH line (check-lib.sh, stays.py; the owner's rule of
+    # 2026-12-12): no new line, its old one stands
+    bad = [r for r in rows if r[1] not in ("MATCH", "stays") and not (r[1] == "not checked" and r[2] == "no image checksum")]
     if bad:
         sys.exit(f"not a passed check: {bad[0][0]} {bad[0][1]}")
     where = {}
@@ -38,9 +47,15 @@ def main(wt, results, commit, tag, wall):
         if result != "MATCH":
             continue
         unit = where.get(rec_path)
+        recfile = os.path.join(wt, unit, "files", rec_path) if unit else None
+        # tools-v1.17: a campaign's record placed under a configuration (libs/<lib>/<kind>/<unit>/configs/<id>/
+        # records/<campaign>/<file>.json, place_records.sh), named by that path from the tree's root
+        m = re.match(r"^(libs/[^/]+/[^/]+/[^/]+)/configs/[^/]+/records/[^/]+/[^/]+\.json$", rec_path)
+        if unit is None and m and os.path.isfile(os.path.join(wt, rec_path)):
+            unit, recfile = os.path.join(wt, m.group(1)), os.path.join(wt, rec_path)
         if unit is None:
             sys.exit(f"{rec_path}: not a record of this branch")
-        rec = json.load(open(os.path.join(wt, unit, "files", rec_path)))
+        rec = json.load(open(recfile))
         elf = "differs" if "ELF file" in line and "differ" in line else "same"
         led = os.path.join(unit, "ledger.tsv")
         new = not os.path.exists(led)

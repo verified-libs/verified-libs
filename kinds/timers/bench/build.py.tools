@@ -41,6 +41,20 @@
 000410	L = os.environ.get("LIBS", "/libs")
 000420	BUNDLE = 400
 000430	SLOT_UNIT = 16 * 1024
+000430-tools-01	
+000430-tools-02	
+000430-tools-03	def isr_slots():
+000430-tools-04	    """The fixed slots (tools-v1.2; ../isr-slots.txt): {(adapter, board): (bundle, base)} and {board: slot bytes}."""
+000430-tools-05	    t, s = {}, {}
+000430-tools-06	    for line in open(os.path.join(KIND, "isr-slots.txt")):
+000430-tools-07	        f = line.split()
+000430-tools-08	        if not f or line.startswith("#"):
+000430-tools-09	            continue
+000430-tools-10	        if f[0] == "slot":
+000430-tools-11	            s[f[1]] = int(f[3])
+000430-tools-12	        else:
+000430-tools-13	            t[(f[0], f[1])] = (int(f[2]), int(f[3], 16))
+000430-tools-14	    return t, s
 000440	# Where the images begin, from the start of flash. Every board holds the pools concurrency series' bundle 301 now
 000450	# (its boot stub and five images up to 0x15000, 11 units of 4 KB); bundle 400 lies beside it, so that a repeat of
 000460	# a bundle 301 record stays zero-write. On the NUCLEO-H723ZG the flash is erased in sectors of 128 KB, and bundle 301
@@ -88,7 +102,7 @@
 001140	    os.makedirs(out)
 001150	    os.makedirs(work)
 001160	    cls = classes()
-001170	    base_flags = board.arch.split() + [OPT, "-g", "-ffunction-sections", "-fdata-sections", "-I.", f"-I{HERE}",
+001170	    base_flags = board.arch.split() + [OPT, "-g", "-MD", "-ffunction-sections", "-fdata-sections", "-I.", f"-I{HERE}",
 001180	                                       f"-I{board.common}", f"-I{op.FW}/common"]
 001190	    # the objects every image links: the board's startup, the reference (the latency's calibration)
 001200	    jobs = [["arm-none-eabi-gcc"] + base_flags + ["-fno-tree-loop-distribute-patterns", "-c", f"{board.common}/startup.c",
@@ -145,17 +159,24 @@
 001710	        sec = {m.group(1): int(m.group(2)) for m in re.finditer(r"^(\.\S+)\s+(\d+)\s+\d+", sz, re.M)}
 001720	        sizes[a] = {"bytes": len(op.ob.image(elf, board.fbase + op.BOOT_LEN)),
 001730	                    "bss": sec.get(".bss", 0), "data": sec.get(".data", 0)}
-001740	    slot = -(-max(s["bytes"] for s in sizes.values()) // SLOT_UNIT) * SLOT_UNIT
+001740	    table, slot_of = isr_slots()
+001740-tools-01	    if bname not in slot_of:
+001740-tools-02	        sys.exit(f"{bname}: no slot size (isr-slots.txt)")
+001740-tools-03	    slot = slot_of[bname]
 001750	
 001760	    # the bundles: as many images as the flash holds behind the stub, in order
 001770	    start = START.get(bname, START_DEFAULT)
 001780	    per_bundle = (board.flen - start) // slot
-001790	    groups = [imgs[i:i + per_bundle] for i in range(0, len(imgs), per_bundle)]
+001790	    missing = [i[0] for i in imgs if (i[0], bname) not in table]
+001790-tools-01	    if missing:
+001790-tools-02	        sys.exit(f"{bname}: no slot for {missing} (isr-slots.txt)")
+001790-tools-03	    groups = [[i for i in imgs if table[(i[0], bname)][0] == b] for b in sorted({table[(i[0], bname)][0] for i in imgs})]
 001800	    manifests = []
 001810	    for g, group in enumerate(groups):
 001820	        jobs, sel = [], set()
-001830	        base = board.fbase + start
+001830	        bno = table[(group[0][0], bname)][0]
 001840	        for a, d, objs, rust, s1, s2 in group:
+001840-tools-01	            base = table[(a, bname)][1]
 001850	            elf = link(a, d, objs, rust, base, slot)
 001860	            img = op.ob.image(elf, base)
 001870	            if len(img) > slot:
@@ -177,14 +198,13 @@
 002030	            jobs.append({"adapter": a, "kind": "rust" if rust else "c", "name": a, "place": 0, "base": base,
 002040	                         "slot_bytes": slot, "elf": elf, "bytes": len(img), "sha256": op.ob.sha256(open(elf, "rb").read()),
 002050	                         "image_sha256": op.ob.sha256(img), "s1_class": s1, "s2_class": s2})
-002060	            base += slot
 002070	        if len(sel) != 1 or None in sel:
 002080	            sys.exit(f"{bname}: the selection words are not at one place in every image ({sel})")
 002090	        info = {"select_addr": sel.pop(), "fixed_bytes": 0, "fixed_sha256": op.ob.sha256(b"")}
-002100	        extra = {"kind": "timers-isr", "bundle": BUNDLE + g, "results_addr": f"{board.rbase:#010x}", "slot_bytes": slot,
+002100	        extra = {"kind": "timers-isr", "bundle": bno, "results_addr": f"{board.rbase:#010x}", "slot_bytes": slot,
 002110	                 "result_bytes": 4 * decode.words_needed()}
-002120	        bundle_images(board, jobs, info, out, f"bundle{BUNDLE + g}", extra)
-002130	        manifests.append(json.load(open(f"{out}/bundle{BUNDLE + g}.json")))
+002120	        bundle_images(board, jobs, info, out, f"bundle{bno}", extra)
+002130	        manifests.append(json.load(open(f"{out}/bundle{bno}.json")))
 002140	    summary = {"board": bname, "cpu": board.cpu, "flash_bytes": board.flen, "ram_bytes": board.rlen, "slot_bytes": slot,
 002150	               "start": f"{board.fbase + start:#010x}", "images_per_bundle": per_bundle, "bundles": [m["bundle"] for m in manifests],
 002160	               "pages_written": [m["flash_pages_written"] for m in manifests], "sizes": sizes}
