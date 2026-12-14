@@ -127,7 +127,7 @@ bj = json.load(open(os.path.join(built, "build.json")))
 s = json.load(open(os.path.join(built, "sizes-p1.json")))
 mans = [json.load(open(m)) for m in sorted(glob.glob(os.path.join(built, "bundle*.json")))]
 gen = open(os.path.join(kind, "build", "gen", "gen.sha256")).read().splitlines()
-base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + rec["adapter"]
+base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + os.path.basename(sys.argv[1])[:-5]   # <board>/<adapter> or <series-date>/<board>
 bad, note = [], ""
 part = lambda dirs: hashlib.sha256("".join(ln + "\n" for ln in gen
                                            if any(ln.split("  ", 1)[1].startswith(d + "/") for d in dirs)).encode()).hexdigest()
