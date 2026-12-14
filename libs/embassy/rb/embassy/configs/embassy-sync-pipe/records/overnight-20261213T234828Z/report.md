@@ -8,11 +8,7 @@ Runs started: 17; valid: 17; no record (run failed on the board): 0; invalid (co
 
 | Library | Runs | Bytes | Interrupts | Errors | Starved parts | Did not finish | Full reached isr→main / main→isr | Empty reached isr→main / main→isr |
 |---|---|---|---|---|---|---|---|---|
-| pxq RingBuffer_PackedState (C++) | 11 | 5,800,051 | 11,000,224 | 0 | 0 | 0 | 11 / 11 | 11 / 11 |
-| Zephyr ring_buf (C) | 11 | 5,800,099 | 11,600,009 | 0 | 0 | 0 | 11 / 11 | 11 / 11 |
 | embassy-sync Pipe (Rust) | 8 | 4,200,040 | 19,975,126 | 0 | 0 | 0 | 8 / 5 | 6 / 8 |
-| pxq RingBuffer_PackedState (C++) [sweep] | 6 | 20,474,640 | 2,937,654 | 0 | 0 | 0 | 6 / 6 | 6 / 6 |
-| Zephyr ring_buf (C) [sweep] | 6 | 21,616,107 | 3,269,959 | 0 | 0 | 0 | 6 / 6 | 6 / 6 |
 | embassy-sync Pipe (Rust) [sweep] | 5 | 28,125,622 | 5,245,449 | 0 | 0 | 0 | 5 / 5 | 5 / 5 |
 
 ## Runs
