@@ -480,18 +480,25 @@ def results(tree, known, contract_runs, genmc_log):
             R.append((rec["name"], "speed", FW[fw], None, 1, date,
                       {"values": sp, "source": [rel], "records_in_release": True,
                        "tools": LT.get(rel) or placed_tools(f)}))
-    for fw, b in sorted(FW.items()):
-        fs = sorted(glob.glob(os.path.join(tree, f"records/size/{fw}-rb-size-*.json")))
-        if not fs:
-            continue
-        d = json.load(open(fs[-1]))
+    # the 2026-11-30 size extract: the configurations' copies (configs/<id>/records/size-extract-20261130/<board>.json, one
+    # configuration each, lab/tools/model/shared_copies.py; the reviewer's ruling of 2026-12-14), or, in a tree without
+    # them, the newest extract of each board (records/size/<board>-rb-size-*.json, every library)
+    copies = sorted(glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/size-extract-20261130/*.json")))
+    ext = [(f, FW.get(json.load(open(f))["board"])) for f in copies]
+    if not copies:
+        for fw, b in sorted(FW.items()):
+            fs = sorted(glob.glob(os.path.join(tree, f"records/size/{fw}-rb-size-*.json")))
+            if fs:
+                ext.append((fs[-1], b))
+    for f, b in ext:
+        d = json.load(open(f))
         for x in d["libs"]:
             c = canon(x["name"], known)
             if c and x.get("available") and x.get("flash") is not None:
                 t = d["time"]
                 R.append((c, "size", b, None, 1, f"{t[:4]}-{t[4:6]}-{t[6:8]}" if t[4] != "-" else t[:10],
                           {"values": {"flash": x["flash"], "ram": x["ram"], "heap": bool(x.get("heap"))},
-                           "source": [os.path.relpath(fs[-1], tree)], "records_in_release": True, "tools": "archive/size"}))
+                           "source": [os.path.relpath(f, tree)], "records_in_release": True, "tools": "archive/size"}))
     # tools-v1.17 (next-tools item 24): the size step's records, records/rb-size/<board>/<adapter>.json, one per
     # configuration and board; the result names the tools the configuration is tested on (built_as); a configuration
     # that is not on the core (available: false) gets none
@@ -513,14 +520,21 @@ def results(tree, known, contract_runs, genmc_log):
                       {"values": {"flash": v["flash"], "ram": v["ram"], "heap": bool(v.get("heap"))},
                        "source": [os.path.relpath(f, tree)], "records_in_release": True, "tools": d["built_as"],
                        "measured_by": d["measured_by"]}))
-    sums = ([(f, "2026-11-22") for f in glob.glob(os.path.join(tree, "records/campaign/*.json"))] +
-            [(f, "2026-12-02") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-02/*.json"))] +
+    # the campaign indexes of 2026-11-22 and 2026-12-01: the configurations' copies (configs/<id>/records/campaign-<date>/
+    # <board>.json, lab/tools/model/shared_copies.py, with their not_counted), or, in a tree without them, the shared ones
+    cp22 = glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/campaign-20261122/*.json"))
+    cp01 = glob.glob(os.path.join(tree, "libs/*/rb/*/configs/*/records/campaign-20261201/*.json"))
+    sums = ([(f, "2026-11-22") for f in (cp22 or glob.glob(os.path.join(tree, "records/campaign/*.json")))] +
+            [(f, "2026-12-02") for f in (cp01 or glob.glob(os.path.join(tree, "records/campaign/2026-12-02/*.json")))] +
             [(f, "2026-12-03") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-03-two-core/*.json"))] +
             [(f, "2026-12-09") for f in glob.glob(os.path.join(tree, "records/campaign/2026-12-09/*/*.json"))])
     for f, date in sorted(sums):
         d = json.load(open(f))
         b = board_id(d["board"])
-        nc = not_counted(tree, d.get("campaigns") or [])
+        if "member_copy" in d:   # a copy: its own count (absent: none of its runs was left out)
+            nc = collections.Counter({(k.rsplit("|", 1)[0], int(k.rsplit("|", 1)[1])): v for k, v in (d.get("not_counted") or {}).items()})
+        else:
+            nc = not_counted(tree, d.get("campaigns") or [])
         acc = collections.defaultdict(lambda: {"runs": 0, "errors": 0, "runs_with_errors": 0, "did_not_finish": 0,
                                                "starved": 0, "modes": {}})
         for m, v in sorted(d["modes"].items()):
@@ -543,7 +557,7 @@ def results(tree, known, contract_runs, genmc_log):
                 a["not_counted"] = k   # among a["runs"]: valid runs in which it was starved or did not finish, no errors
             R.append((c, "isr", b, "SPSC", cores, date,
                       {"values": dict(a), "source": [rel], "records_in_release": "/2026-12-09/" not in rel,
-                       "tools": d.get("tools") or owner(rel)}))
+                       "tools": d.get("tools") or owner(d["member_copy"]["of"] if "member_copy" in d else rel)}))
     for f in sorted(glob.glob(os.path.join(tree, "records/campaign/mp-*/*/*.json"))):
         d = json.load(open(f))
         b = board_id(d["board"])

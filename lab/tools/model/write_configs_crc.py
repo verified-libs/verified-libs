@@ -158,20 +158,28 @@ def ranges(per):
 
 
 def sizes(tree):
-    """core -> its sizes record (records/crc/sizes/<core>.json), and its path"""
+    """(core, configuration id) -> the configuration's copy of the core's sizes record (configs/<id>/records/crc-sizes/
+    <core>.json, lab/tools/model/shared_copies.py: one library per file, the reviewer's ruling of 2026-12-14), and its
+    path; (core, None) -> the shared record (records/crc/sizes/<core>.json) where a tree still holds it"""
     out = {}
     for f in sorted(glob.glob(os.path.join(tree, "records/crc/sizes/*.json"))):
         r = json.load(open(f))
         if r.get("schema") == "crc-sizes/1":
-            out[r["core"]] = (r, os.path.relpath(f, tree))
+            out[(r["core"], None)] = (r, os.path.relpath(f, tree))
+    for f in sorted(glob.glob(os.path.join(tree, "libs/*/crc/*/configs/*/records/crc-sizes/*.json")) +
+                    glob.glob(os.path.join(tree, "kinds/crc/ours/configs/*/records/crc-sizes/*.json"))):
+        r = json.load(open(f))
+        if r.get("schema") == "crc-sizes/1":
+            out[(r["core"], f.split(os.sep)[-4])] = (r, os.path.relpath(f, tree))
     return out
 
 
 def size_values(S, core, board_dir, ad, use, uses):
     """{flash_bytes, ram_bytes} of a configuration on a board's core, or None where the sizes records hold none"""
-    if core not in S:
+    key = (core, use.get("id")) if (core, use.get("id")) in S else (core, None)
+    if key not in S:
         return None, None
-    r, rel = S[core]
+    r, rel = S[key]
     if use.get("role") == "row":   # a board's CRC unit: the board's own entry
         z = ((r.get("boards") or {}).get(board_dir) or {}).get(ad)
         return (None, None) if not z else ({"flash_bytes": z["table"] + z["code"], "ram_bytes": z["ram"]}, rel)

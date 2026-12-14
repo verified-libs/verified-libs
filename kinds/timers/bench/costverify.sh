@@ -116,7 +116,8 @@ bad, note = [], ""
 if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
 have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
-if "adapter" not in rec:
+copy = "member_copy" in rec   # a configuration's copy of a sizes record (lab/tools/model/shared_copies.py)
+if "adapter" not in rec and not copy:
     # a sizes record (every configuration's numbers in one record): every pin this tree builds with must be one of the
     # record's (tools-v1.1, the owner's yes of 2026-12-07), the record's other pins reported
     if have - want:
@@ -128,10 +129,12 @@ else:
     # whose repository is its unit's (lab/tools/ownpins.py, the units' unit.tsv in this tree's libs/ or VL_UNITS); every
     # other pin of the tree or of the record (other libraries, the tools' dependencies) is reported, not deciding. A row
     # of the tools' own (no unit declares it) has no pin of its own.
+    # A configuration's copy of a sizes record: its one row's configuration (the reference's copy: none, the tools').
     sys.path.insert(0, sys.argv[5])
     import ownpins
-    own = ownpins.own([sys.argv[4]] + [x for x in sys.argv[6].split(":") if x], "timers", rec["adapter"],
-                      [os.path.join(sys.argv[4], "kinds/timers/libs.lock")])
+    ad = rec["adapter"] if "adapter" in rec else next(iter(rec["rows"]), None)
+    own = ownpins.own([sys.argv[4]] + [x for x in sys.argv[6].split(":") if x], "timers", ad,
+                      [os.path.join(sys.argv[4], "kinds/timers/libs.lock")]) if ad else None
     b_, n_ = ownpins.decide(have, want, own)
     bad += b_
     note += "".join("; " + x for x in n_)
@@ -142,12 +145,20 @@ NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_
 if rec["schema"] == "timers-sizes/1":
     base = "sizes/" + rec["board"]
     what = f"{len(rec['rows'])} configurations and the reference"
+    if copy:
+        base = sys.argv[1].split("/configs/")[1].split("/")[0] + "/" + base
+        what = (f"its configuration ({', '.join(rec['rows'])})" if rec["rows"] else "the reference") + " (a configuration's copy)"
     if s["null"]["sha256"] != rec["null"]["sha256"]:
-        bad.append("the null image differs")
+        if copy:   # the null image is built with the board's whole table: another library's presence moves its ELF
+            note += "; the null image's ELF differs (built with this tree's table of configurations), reported"
+        else:
+            bad.append("the null image differs")
     ref = s["null"]["ref"]
     if any(ref[k] != rec["reference"][k] for k in NUM) or ref["sections"] != rec["reference"]["sections"]:
         bad.append("the reference's sizes differ")
-    if set(s["configurations"]) != set(rec["rows"]):
+    if copy and set(rec["rows"]) - set(s["configurations"]):
+        bad.append("its configuration was not built in this tree")
+    elif not copy and set(s["configurations"]) != set(rec["rows"]):
         bad.append("not the same configurations")
     for a, row in sorted(rec["rows"].items()):
         c = s["configurations"].get(a)

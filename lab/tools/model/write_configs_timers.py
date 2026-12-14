@@ -206,7 +206,12 @@ def main(tree, out):
             R.append(("adapter_ref", "cycles", b, None, min(d["dates"]),
                       {"values": v, "run": d["run"], "source": sorted(d["src"]), "records_in_release": True, "tools": None,
                        "baseline": "timed inside the configurations' images: the range over every image above"}))
-    for f in sorted(glob.glob(os.path.join(tree, "records/timers/sizes/*.json"))):
+    # the configurations' copies of the sizes records (configs/<id>/records/timers-sizes/<board>.json, one configuration
+    # each, lab/tools/model/shared_copies.py; the reviewer's ruling of 2026-12-14), or, in a tree without copies, the
+    # shared records (records/timers/sizes/<board>.json, every configuration of a board)
+    copies = sorted(glob.glob(os.path.join(tree, "libs/*/timers/*/configs/*/records/timers-sizes/*.json")) +
+                    glob.glob(os.path.join(tree, "kinds/timers/ours/configs/*/records/timers-sizes/*.json")))
+    for f in copies or sorted(glob.glob(os.path.join(tree, "records/timers/sizes/*.json"))):
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != "timers-sizes/1":
             continue
@@ -217,7 +222,13 @@ def main(tree, out):
         if not same:
             sys.exit(f"write_configs: {rel}: no cycle record of its bench commit on {b} to date it by")
         date = min(r[4] for r in same)
-        for ad, z in sorted(list(rec["rows"].items()) + [("adapter_ref", rec["reference"])]):
+        if not copies:                   # the shared record: every row and the reference
+            items = list(rec["rows"].items()) + [("adapter_ref", rec["reference"])]
+        elif rec["rows"]:                # a configuration's copy: its one row
+            items = list(rec["rows"].items())
+        else:                            # the reference's copy: no row, the reference
+            items = [("adapter_ref", rec["reference"])]
+        for ad, z in sorted(items):
             if ad not in U:
                 left.append((ad, "size", b, f"no unit names this adapter in this tree ({rel})")); continue
             keep = ("flash_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes", "stub_code_bytes",
