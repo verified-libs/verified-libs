@@ -64,8 +64,10 @@ for x in D["baseline"]:
     r = get(refs.get(x["crc"]), "cycles", x["board"]) if x["crc"] in refs else None
     if r is None:
         missing.append(p); continue
-    eq(p + ".cycles", x["cycles"], r["values"]["cycles"])
-    eq(p + ".per_byte", x["per_byte"], r["values"]["per_byte"])
+    # our reference's range is the page's own, made from the records in the tree (site/ref_rows.py): its stored result has no values
+    if "values" in r:
+        eq(p + ".cycles", x["cycles"], r["values"]["cycles"])
+        eq(p + ".per_byte", x["per_byte"], r["values"]["per_byte"])
 for b in D["boards"]:
     runs = {json.dumps([r["run"]["board"], r["run"]["board_decoded"], r["run"]["core"], r["run"]["clock_hz"]])
             for (cid, t, bb), (_, r) in res.items() if bb == b["id"] and t == "cycles"}

@@ -146,8 +146,8 @@ def on_board(kind, board):
 class Board:
     def __init__(self, makeargs):
         self.make = ["make", "-s"] + makeargs
-        ld, self.arch, self.name, common, self.rust_lib = (
-            sh(self.make + ["ONE=x", f"print-{v}"]).strip() for v in ("LD_FLASH", "ARCH", "BOARD", "COMMON", "RUST_LIB"))
+        ld, self.arch, self.name, common = (
+            sh(self.make + ["ONE=x", f"print-{v}"]).strip() for v in ("LD_FLASH", "ARCH", "BOARD", "COMMON"))
         self.fbase, self.flen = region(ld, "FLASH")
         self.rbase, self.rlen = region(ld, "RAM")
         self.per_bundle = self.flen // SEG
@@ -164,8 +164,17 @@ def build(board, jobs, out):
     make = board.make
     # what every image is linked from, once, before the images are built side by side
     sh(make + ["ONE=x", "build/one/objs.a", "build/startup.o"])
-    if any(j["kind"] == "rust" for j in jobs):
-        sh(make + ["ONE=x", "ONE_RUST=1", board.rust_lib])
+    # each Rust configuration's own crate (one per library, ../rust-adapters/<crate>; the reviewer's ruling of
+    # 2026-12-14), once per crate, before the images are built side by side
+    libs = {}
+    for j in jobs:
+        if j["kind"] == "rust":
+            lib = sh(make + [f"ONE={j['adapter']}", "print-RUST_LIB"]).strip()
+            if not lib:
+                sys.exit(f"{j['adapter']}: no crate in ../rust-adapters/crates.txt")
+            libs.setdefault(lib, j["adapter"])
+    for lib, ad in sorted(libs.items()):
+        sh(make + [f"ONE={ad}", "ONE_RUST=1", lib])
     if any(j["kind"] == "nordic" for j in jobs):
         sh(make + ["ONE=x", "ONE_NORDIC=1", "build/one/nordic.a"])
 

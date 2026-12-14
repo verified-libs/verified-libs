@@ -158,20 +158,28 @@ def ranges(per):
 
 
 def sizes(tree):
-    """core -> its sizes record (records/crc/sizes/<core>.json), and its path"""
+    """(core, configuration id) -> the configuration's copy of the core's sizes record (configs/<id>/records/crc-sizes/
+    <core>.json, lab/tools/model/shared_copies.py: one library per file, the reviewer's ruling of 2026-12-14), and its
+    path; (core, None) -> the shared record (records/crc/sizes/<core>.json) where a tree still holds it"""
     out = {}
     for f in sorted(glob.glob(os.path.join(tree, "records/crc/sizes/*.json"))):
         r = json.load(open(f))
         if r.get("schema") == "crc-sizes/1":
-            out[r["core"]] = (r, os.path.relpath(f, tree))
+            out[(r["core"], None)] = (r, os.path.relpath(f, tree))
+    for f in sorted(glob.glob(os.path.join(tree, "libs/*/crc/*/configs/*/records/crc-sizes/*.json")) +
+                    glob.glob(os.path.join(tree, "kinds/crc/ours/configs/*/records/crc-sizes/*.json"))):
+        r = json.load(open(f))
+        if r.get("schema") == "crc-sizes/1":
+            out[(r["core"], f.split(os.sep)[-4])] = (r, os.path.relpath(f, tree))
     return out
 
 
 def size_values(S, core, board_dir, ad, use, uses):
     """{flash_bytes, ram_bytes} of a configuration on a board's core, or None where the sizes records hold none"""
-    if core not in S:
+    key = (core, use.get("id")) if (core, use.get("id")) in S else (core, None)
+    if key not in S:
         return None, None
-    r, rel = S[core]
+    r, rel = S[key]
     if use.get("role") == "row":   # a board's CRC unit: the board's own entry
         z = ((r.get("boards") or {}).get(board_dir) or {}).get(ad)
         return (None, None) if not z else ({"flash_bytes": z["table"] + z["code"], "ram_bytes": z["ram"]}, rel)
@@ -233,8 +241,21 @@ def main(tree, out):
         if os.path.exists(p):
             sys.exit(f"write_configs: two results for {u['id']}/results/{name}")
         src = ["tools"] if U[ad][0] == "ours" or test == "size" else ["the configuration's library branch"]
-        dump(p, {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": None, "cores": 1,
-                 "date": date, **body, "source_branch": src})
+        doc = {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": None, "cores": 1,
+               "date": date, **body, "source_branch": src}
+        if U[ad][0] == "ours" and u.get("role") == "baseline" and test in ("cycles", "stack"):
+            # our reference (timed inside the libraries' images): the page makes its range from the records in the tree
+            # (site/ref_rows.py), so its stored result keeps no number, source or date of other libraries' records
+            # (the reviewer's ruling of 2026-12-14)
+            for k in ("values", "source", "date", "baseline"):
+                doc.pop(k, None)
+            # the board's facts only (the reviewer's ruling of 2026-12-14): no bench commit or other field of another
+            # library's record, and a name without a date
+            doc["run"] = {k: v for k, v in (doc.get("run") or {}).items() if k in ("board", "board_decoded", "core", "clock_hz")}
+            p = os.path.join(os.path.dirname(p), f"{test}-{b}-none-1c.json")
+            if os.path.exists(p):
+                sys.exit(f"write_configs: two results for {u['id']}/results/{os.path.basename(p)}")
+        dump(p, doc)
         counts[test] = counts.get(test, 0) + 1
     with open(os.path.join(out, "not-migrated-crc.tsv"), "w") as fh:
         fh.write("config\ttest\tboard\twhy (source)\n")

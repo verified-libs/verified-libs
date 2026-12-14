@@ -8,7 +8,12 @@
 #   opt-level:  from the C build's OPT (-O2 -> 2, -Os -> s, ...)
 #   functions:  aligned to 32 bytes, as BENCH_ALIGN does for the C adapters
 #   VL_RB_SLOTS: the C build's RB_SLOTS (bench.h; -DRB_SLOTS=... in EXTRA)
-RUST_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../rust-adapters)
+RUST_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../rust-adapters)
+# one crate per library (the reviewer's ruling of 2026-12-14): ../rust-adapters/<crate>, each its own static library,
+# so that an image holds one library's Rust code and constants only. RUST_CRATE: the image's crate (set by the firmware's
+# Makefile from the image's library); RUST_CRATES: every crate (their C tables go into an archive of all adapters)
+RUST_CRATES := $(sort $(notdir $(patsubst %/Cargo.toml,%,$(wildcard $(RUST_ROOT)/*/Cargo.toml))))
+RUST_DIR := $(RUST_ROOT)/$(RUST_CRATE)
 ifneq ($(filter $(BOARD),samd20 stm32g0b1),)
 RUST_TARGET = thumbv6m-none-eabi
 RUST_CPU    = cortex-m0plus
@@ -28,8 +33,9 @@ RUST_CFG     = $(if $(filter rp2350,$(BOARD)), --cfg vl_two_cores)
 RUST_CFG    += $(if $(filter 1,$(EMBCH)), --cfg vl_embch)
 RUST_OPT     = $(or $(patsubst -O%,%,$(lastword $(filter -O%,$(OPT)))),2)
 RUST_SLOTS   = $(or $(patsubst -DRB_SLOTS=%,%,$(lastword $(filter -DRB_SLOTS=%,$(EXTRA) $(CFLAGS)))),128)
-RUST_LIB     = build/rust/$(RUST_TARGET)/release/libvl_rust_adapters.a
-RUST_OBJS    = build/rust_adapters.o
+RUST_LIB     = $(if $(RUST_CRATE),build/rust/$(RUST_CRATE)/$(RUST_TARGET)/release/libvl_rust_$(RUST_CRATE).a)
+RUST_OBJS    = $(if $(RUST_CRATE),build/rust_$(RUST_CRATE).o)
+RUST_ALL_OBJS = $(patsubst %,build/rust_%.o,$(RUST_CRATES))
 # Link tail: the C library before the Rust archive, so that memcpy & co. come
 # from the C library (newlib-nano) for the C and the Rust code alike;
 # compiler_builtins' weak copies in the archive are then not used.
@@ -48,11 +54,14 @@ comma := ,
 RUST_LINK_OWN = $(RUST_LIB)
 
 # cargo decides itself whether anything changed
-$(RUST_LIB): FORCE | build
-	cd $(RUST_DIR) && VL_RB_SLOTS=$(RUST_SLOTS) CARGO_PROFILE_RELEASE_OPT_LEVEL=$(RUST_OPT) \
-	    RUSTFLAGS="-C target-cpu=$(RUST_CPU) $(if $(filter 1,$(SIZE)),,-C llvm-args=-align-all-functions=5)$(RUST_CFG)" \
-	    cargo build -q --offline --locked --release --target $(RUST_TARGET) --target-dir $(CURDIR)/build/rust
-build/rust_adapters.o: $(RUST_DIR)/adapters_rust.c $(BENCH)/bench.h | build
+define RUST_CRATE_RULE
+build/rust/$(1)/$(RUST_TARGET)/release/libvl_rust_$(1).a: FORCE | build
+	cd $$(RUST_ROOT)/$(1) && VL_RB_SLOTS=$$(RUST_SLOTS) CARGO_PROFILE_RELEASE_OPT_LEVEL=$$(RUST_OPT) \
+	    RUSTFLAGS="-C target-cpu=$$(RUST_CPU) $$(if $$(filter 1,$$(SIZE)),,-C llvm-args=-align-all-functions=5)$$(RUST_CFG)" \
+	    cargo build -q --offline --locked --release --target $$(RUST_TARGET) --target-dir $$(CURDIR)/build/rust/$(1)
+endef
+$(foreach c,$(RUST_CRATES),$(eval $(call RUST_CRATE_RULE,$(c))))
+build/rust_%.o: $(RUST_ROOT)/%/adapters.c $(BENCH)/bench.h | build
 	arm-none-eabi-gcc $(CFLAGS) -I$(BENCH) -c $< -o $@
 FORCE:
 .PHONY: FORCE
