@@ -33,6 +33,7 @@ import config_files   # noqa: E402
 import verdicts   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
+import ref_rows   # noqa: E402  (our reference's range, from the records in this tree)
 
 OUT = os.path.join(HERE, "data/protobuf.json")
 PAGE = os.path.join(HERE, "content/results-protobuf.md")
@@ -77,7 +78,7 @@ def load(root=ROOT):
         if use.get("role") not in ("baseline", "control"):
             sys.exit(f"{d}: our own protobuf row's role must be baseline or control")
         out.append((use["id"], use, res, True))
-    return out
+    return ref_rows.remake(out, "protobuf", root)   # our reference: its range from the records in this tree
 
 
 def record(path, cache={}):

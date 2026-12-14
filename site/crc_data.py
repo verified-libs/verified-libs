@@ -27,6 +27,7 @@ import crc_tables   # noqa: E402
 import series_info   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
+import ref_rows   # noqa: E402  (our reference's range, from the records in this tree)
 
 OUT = os.path.join(ROOT, "site/data/crc.json")
 LENS = (1, 4, 16, 64, 256, 1024)
@@ -89,7 +90,7 @@ def load(root=ROOT):
         if use.get("role") not in ("baseline", "row"):
             sys.exit(f"{d}: our own CRC row's role must be baseline or row")
         out.append((use["id"], use, res, True))
-    return out
+    return ref_rows.remake(out, "crc", root)   # our reference: its range from the records in this tree
 
 
 def record(path, cache={}):

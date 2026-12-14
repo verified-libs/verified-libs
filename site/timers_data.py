@@ -25,6 +25,7 @@ import config_files   # noqa: E402
 import timers_tables as t   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
+import ref_rows   # noqa: E402  (our reference's range, from the records in this tree)
 
 OUT = os.path.join(HERE, "data/timers.json")
 
@@ -47,7 +48,7 @@ def load(root=ROOT):
         if use.get("role") not in ("baseline", "row", "control"):
             sys.exit(f"{d}: our own row's role must be baseline, row or control")
         out.append((use["id"], use, res, True))
-    return out
+    return ref_rows.remake(out, "timers", root)   # our reference: its range from the records in this tree
 
 
 def series(path, cache={}):
