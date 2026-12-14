@@ -450,11 +450,13 @@ useful. This is how we handle it, and where it is not even:
           | Pico 2 | 6860 | 1644 |
 
           Why: at 0.8.0, `Pipe` locked through a `RefCell`. The `RefCell`'s panic path for a second borrow brought
-          core's formatting code into the image (about 1.8 KB). At 0.9.0 the raw mutex is a plain flag with no such
-          panic, so that code is gone. With it went the merged string constants of our Rust adapter library
-          (about 3.3 KB, mostly other adapters' strings), which the size image carried whole. That part of the old
-          number was not `Pipe`'s own: it was ours. `Pipe`'s own lock code changed little: about 0.66 KB now, 0.82 KB
-          before. We are checking the other Rust rows' sizes for the same effect.
+          core's formatting code into the image (about 1.8 KB on the Pico 2), and with it core's own strings: its
+          source paths and its panic and formatting messages (about 3.5 KB). At 0.9.0 the raw mutex is a plain flag
+          with no such panic, so that code and those strings are gone. The old number was what using `Pipe` 0.8.0
+          cost in this build. `Pipe`'s own lock code changed little: about 0.66 KB now, 0.82 KB before.
+
+          Corrected 2026-12-15: this entry first said those strings were mostly other adapters' and so our doing.
+          They were core's own.
         - In the ISR stress test, `Pipe` now has one starved run on the G0B1, the SAM D20 and the nRF5340, each time
           at the densest interrupt setting.
             - A starved run is one where the interrupt load leaves the other side no time to finish. It is not an
