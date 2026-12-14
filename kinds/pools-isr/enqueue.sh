@@ -11,7 +11,7 @@
 set -eu
 W=$HOME/vl-wt-pools-isr-series
 C="${C:?set C to the series commit (40 hex digits)}"
-BQ="python3 -I $HOME/vl-wt-kind-pools/lab/tools/boardqueue.py"
+BQ="python3 -I ${VL_LAB:-$HOME/vl-wt-kind-pools}/lab/tools/boardqueue.py"   # the lab's checkout (VL_LAB)
 OUT=$HOME/vl-wt-pools-isr-runs
 OK="${OK:?set OK to who gave it}"
 OURS=adapter_ref,adapter_broken_isr_alloc,adapter_broken_isr_free,adapter_ref_primask

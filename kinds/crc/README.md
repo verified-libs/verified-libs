@@ -579,8 +579,7 @@ there are no CRC records yet: every check below ran on test values.
 | [`bench/crcrecords.py`](bench/crcrecords.py) | the record writer, as version 2's `onerecords.py`: one record per board and configuration (`records/crc/<board>/<adapter>.json`, schema `crc-bench/1`) with its eight images and every run of each; made only if the configuration is whole and every run agrees on what it ran |
 | [`bench/test_crcrecords.py`](bench/test_crcrecords.py) | its test: made-up run files, one whole set and fourteen broken ones (step 9) |
 | [`bench/crcverify.sh`](bench/crcverify.sh) | the check of a record, as version 2's `oneverify.sh`: the record's commit rebuilds its eight images, compared by their bytes in flash, address, fixed part, boot stub, toolchain and layout |
-| [`../../lab/tools/public-export.py`](../../lab/tools/public-export.py) | the export check, with the kind's own test sources (below) |
-| [`../../lab/tools/test-public-export.sh`](../../lab/tools/test-public-export.sh) | its test, in a throwaway clone |
+| [`../../lab/tools/ground.py`](../../lab/tools/ground.py) | since the branch-per-library model (2026-12): the ground on which `crcverify.sh` builds a release tree for a record, its ledger line (below); the export check of this step and its test (`lab/tools/public-export.py`, `lab/tools/test-public-export.sh`) are kept as they were on the archive branch `archive/v1` |
 
 Two differences from version 2. A run of a tree with uncommitted changes
 gives no record: its image cannot be rebuilt (version 2's writer takes it,
@@ -589,7 +588,7 @@ adapter, far, library`, step 7) is written into every bundle's manifest
 and from there into every run file and record, so a record of the layout
 before step 7's change cannot be mistaken for one after it.
 
-**The export check.** The ring-buffer records keep their test sources
+**The export check (until 2026-12; replaced by the ledger).** The ring-buffer records kept their test sources
 (`firmware`, `lab/boards.conf`, `lab/tools/source-commit.sh`,
 `lab/tools/boardpower.sh`). A CRC record is held against its own:
 `kinds/crc` but for its host tests and proofs, `firmware/common` (the
@@ -600,11 +599,14 @@ and at HEAD (`.md` files aside) or the same but for additions that cannot
 change an image (`lab/tools/append-safe.txt`, since 2026-12-06), or, since 2026-11-24, if the rebuild
 ledger says this tree still builds its images
 ([change log](../../site/content/method.md#log-2026-11-22-same-image);
-`lab/tools/image-ledger.py`). The export writes the records' commits to `SAME_SOURCES_CRC`,
-which `crcverify.sh` reads in an exported tree. The test:
+`lab/tools/image-ledger.py`). The export wrote the records' commits to `SAME_SOURCES_CRC`,
+which `crcverify.sh` read in an exported tree. A release has no export files: `crcverify.sh` takes a
+record's ground from its ledger line (`records/ledger/libs/<library>/crc/<unit>.tsv`, MATCH on the
+release's tools) or from the tools' proof (`lab/tools/model/proofs/<tag>.tsv`), and prints it per
+record (`lab/tools/ground.py`). The export check's test, as it ran on 2026-11-24 (on `archive/v1`):
 
 ```
-$ bash lab/tools/test-public-export.sh
+(archive/v1) $ bash lab/tools/test-public-export.sh
 ok   nothing changed: CRC records stopped: no, ring-buffer records stopped: no
 ok   a file of the CRC kind (kinds/crc/ref_crc.c): CRC records stopped: yes, ring-buffer records stopped: no
 ok   a proof of the CRC kind (kinds/crc/proof/): CRC records stopped: no, ring-buffer records stopped: no

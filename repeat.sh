@@ -176,7 +176,7 @@ src_at() {   # a worktree of the commit (made once), printed
             rm -rf "${w:?}/firmware/nrf5340-rb-bench/build"
             echo "$c" > "$w/COMMIT"
         else
-            die "our record of this test was made at $c, which is neither in this clone nor a commit this tree has the sources of (EXPORTED_FROM, SAME_SOURCES): update the clone"
+            die "our record of this test was made at $c, which is neither in this clone nor a commit this tree has the sources of (EXPORTED_FROM, SAME_SOURCES of an export; a release is checked by the ledger: run the verify scripts on its records): update the clone"
         fi
         # the pinned libraries: fetched once into this clone, then copied as
         # hard links (the build container sees only firmware/, so no symlink);
@@ -236,6 +236,13 @@ stress() {   # MODE
     local mode=$1 c w m mine rc reps=16
     c=$(jq -r '.stress.commit // empty' <<< "$bj")
     [ -n "$c" ] || { note "stress $mode: no campaign of ours for $BOARD, skipped"; return; }
+    # a release tree has no ground for the stress test (it is not a library's record and has no ledger): its sources are
+    # the archive's frozen tree, checked there by the archive's own verify-build.sh (LAYOUT.md, repeat by the ledger)
+    if ! git -C "$REPO" cat-file -e "$c^{commit}" 2>/dev/null && [ ! -f "$REPO/EXPORTED_FROM" ] && [ -f "$REPO/RELEASE" ]; then
+        local a; a=$(awk '$1 == "archive" && $2 == "v1" {print $3}' "$REPO/RELEASE")
+        note "stress $mode: not run: our campaign was measured at $c, whose sources are archive v1 ${a:-(not named in RELEASE)}, not this tree; there: git -C $REPO worktree add ../vl-archive-v1 ${a:-ARCHIVE} && cd ../vl-archive-v1 && VL_TREE=1 bash lab/tools/verify-build.sh records/stress/2026-12-02/$FWB-rb-stress-*.json"
+        return
+    fi
     w=$(src_at "$c") || exit 2
     m=$OUT/.mark-stress-$mode; touch "$m"
     say "stress $mode at $c ..."
@@ -258,7 +265,7 @@ stress() {   # MODE
                *) note "  against our campaign: not compared: $(head -1 "$OUT/compare-stress-$mode.txt")" ;; esac
 }
 
-note "verified-libs repeat on $BOARD, level $LEVEL, $STAMP; repeat.sh from $(git -C "$REPO" rev-parse --short=12 HEAD 2>/dev/null || cut -c1-12 "$REPO/EXPORTED_FROM" 2>/dev/null || echo unknown)"
+note "verified-libs repeat on $BOARD, level $LEVEL, $STAMP; repeat.sh from $(git -C "$REPO" rev-parse --short=12 HEAD 2>/dev/null || cut -c1-12 "$REPO/EXPORTED_FROM" 2>/dev/null || echo unknown)$([ -f "$REPO/RELEASE" ] && awk '$1 == "tools" {printf ", a release on %s (the ground of each record: its ledger, records/ledger/libs)", $2}' "$REPO/RELEASE")"
 [ "$ONLY" = stress ] || bench
 [ "$ONLY" = bench ] && stress() { :; }
 stress single

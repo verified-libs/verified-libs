@@ -31,10 +31,12 @@ pub struct Guarded<T> {
 //
 // heapless's BoxPool, with its singleton (BoxPoolImpl) and its blocks in a
 // guarded static of ours instead of the one `box_pool!` declares: the macro
-// expands to exactly this impl (src/pool/boxed.rs, `box_pool!`). A heapless Box
-// cannot be made from a raw pointer, so the live Boxes are kept in a table
-// indexed by the block's place in the array; the index is the adapter's cost,
-// not heapless's, and is a few instructions on every call.
+// expands to exactly this impl (src/pool/boxed.rs, `box_pool!`). Since 0.9.4 a
+// heapless Box can be turned into a raw pointer and back (Box::into_raw,
+// Box::from_raw, src/pool/boxed.rs:188 and :200): alloc hands out the pointer,
+// free takes it back; no table of live Boxes (tools-v1.18, the adapter changed
+// with the pin). init gives the pool a new singleton and every block to it
+// again, so that a run starts with all blocks free whatever the last one held.
 
 #[cfg(feature = "heapless-pool")]
 mod hl {
@@ -46,16 +48,12 @@ mod hl {
     pub struct State {
         pub pool: BoxPoolImpl<Block>,
         pub blocks: [BoxBlock<Block>; POOL_BLOCKS],
-        pub live: [Option<Box<HlPool>>; POOL_BLOCKS],
-        pub managed: bool,
     }
     pub static mut G: Guarded<State> = Guarded {
         canary_lo: [0; CANARY_WORDS],
         v: State {
             pool: BoxPoolImpl::new(),
             blocks: [const { BoxBlock::new() }; POOL_BLOCKS],
-            live: [const { None }; POOL_BLOCKS],
-            managed: false,
         },
         canary_hi: [0; CANARY_WORDS],
     };
@@ -65,49 +63,29 @@ mod hl {
             unsafe { &(*core::ptr::addr_of!(G)).v.pool }
         }
     }
-    fn index_of(p: usize) -> usize {
-        let base = unsafe { core::ptr::addr_of!(G.v.blocks) } as usize;
-        (p - base) / core::mem::size_of::<BoxBlock<Block>>()
-    }
     pub fn init() {
         unsafe {
             let g = &mut *core::ptr::addr_of_mut!(G);
-            for slot in g.v.live.iter_mut() {
-                drop(slot.take()); // a held block goes back to the pool
-            }
-            if !g.v.managed {
-                for b in g.v.blocks.iter_mut() {
-                    HlPool::manage(&mut *(b as *mut BoxBlock<Block>));
-                }
-                g.v.managed = true;
+            g.v.pool = BoxPoolImpl::new();
+            for b in g.v.blocks.iter_mut() {
+                HlPool::manage(&mut *(b as *mut BoxBlock<Block>));
             }
         }
     }
     pub fn alloc() -> usize {
         match HlPool::alloc(MaybeUninit::uninit()) {
-            Ok(mut b) => {
-                let p = (&mut *b) as *mut Block as usize;
-                // get_mut, not indexing: no panic path (and no formatting code) in the adapter
-                match unsafe { (*core::ptr::addr_of_mut!(G)).v.live.get_mut(index_of(p)) } {
-                    Some(slot) => {
-                        *slot = Some(b);
-                        p
-                    }
-                    None => 0,
-                }
-            }
+            Ok(b) => Box::into_raw(b) as usize,
             Err(_) => 0,
         }
     }
     pub fn free(p: usize) -> u32 {
-        let base = unsafe { core::ptr::addr_of!(G.v.blocks) } as usize;
-        if p < base {
+        let (lo, hi) = region();
+        if p < lo || p >= hi {
             return 0;
         }
-        unsafe { (*core::ptr::addr_of_mut!(G)).v.live.get_mut(index_of(p)) }.and_then(|s| s.take()).map_or(0, |b| {
-            drop(b);
-            1
-        })
+        // SAFETY: the harness frees only what alloc handed out, once
+        drop(unsafe { Box::<HlPool>::from_raw(p as *mut Block) });
+        1
     }
     pub fn region() -> (usize, usize) {
         let lo = unsafe { core::ptr::addr_of!(G.v.blocks) } as usize;

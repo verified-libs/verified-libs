@@ -1,6 +1,7 @@
 #!/bin/bash
 # The timers cost series' board jobs (lab/plans/2026-11-28-timers-cost.md, sections 4 and 5): enqueues ONE job given
 # by its name, so that each job is enqueued only with the reviewer's OK. As enqueue.sh for the concurrency series.
+# Lab-run: the job queue (lab/tools/boardqueue.py) is in the lab's checkout (VL_LAB), not in this tree; a reader runs run-cost.py directly.
 #   OK="who gave it" C=<series commit, 40 hex> bash kinds/timers/bench/enqueue-cost.sh JOB      JOB e.g. GC0S
 # Every job: worktree ~/vl-wt-timers-cost-series at the series commit (detached, clean, built there with
 # kinds/timers/bench/costbuild.sh table); read-options.py first, into the job's run directory; then run-cost.py.
@@ -13,7 +14,7 @@ W=$HOME/vl-wt-timers-cost-series
 # the lab's pre-flight gate (2026-12-04): run only where lab/tools/preflight-gate.sh is, so a tree without it (the public one) runs as before
 G="$(cd "$(dirname "$0")/../../.." && pwd)/lab/tools/preflight-gate.sh"; [ ! -f "$G" ] || bash "$G" "$W" "$(basename "$0")" ${NO_PREFLIGHT:+--no-preflight "$NO_PREFLIGHT"} || exit 3
 C="${C:?set C to the series commit (40 hex digits)}"
-BQ="python3 -I $HOME/vl-wt-kind-pools/lab/tools/boardqueue.py"
+BQ="python3 -I ${VL_LAB:-$HOME/vl-wt-kind-pools}/lab/tools/boardqueue.py"   # the lab's checkout (VL_LAB)
 OUT=$HOME/vl-wt-timers-cost-runs
 OK="${OK:?set OK to who gave it}"
 job() {   # JOB LAB BOARD WRITES RUNS WAIT TIMEOUT RUNNER-ARGS AFTER EXPECT2

@@ -34,7 +34,9 @@ the run number to the start of RAM. A run file is written only if address
 and run number are the ones asked for.
 
 OUTDIR gets run.log, build.json and bundle<N>.json (what was built and
-flashed) and <adapter>-p<placement>-pass<P>.json for each run.
+flashed), options.json (the board's option registers, read zero-write by
+lab/tools/read-options.py before the first image, method version 3) and
+<adapter>-p<placement>-pass<P>.json for each run.
 Environment: PROBE (probe-rs selector; default: the board's probe in
 lab/boards.conf); VL_BOARD_LOCKED=1 if the caller holds the board's lock
 (~/vl-dev/<lab name>.lock), which this script otherwise takes.
@@ -164,6 +166,19 @@ def main():
         json.dump(built, fh, indent=1)
     state = {"wait": wait, "waits": {}, "bad": 0, "runs": 0, "writes": 0}
     say(f"{board}: bundles {bundles} from {src} ({built['bench_commit']}), {passes} passes, {probe_rs}")
+    # Method version 3: the board's option registers, read zero-write before the series into the run directory
+    # (options.json, which onerecords.py puts into every record); read here, so a caller need not remember it
+    # (tools-v1.10.5). A run directory that already holds a reading (a second call into it) keeps its first one.
+    opt = os.path.join(outdir, "options.json")
+    if not os.path.exists(opt):
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "../../lab/tools/read-options.py"), board, opt],
+                           env=dict(os.environ, VL_BOARD_LOCKED="1"), capture_output=True, text=True)
+        if r.returncode != 0:
+            say(f"{board}: the option registers could not be read: {(r.stdout + r.stderr).strip()[-300:]}")
+            if os.path.exists(opt):   # not kept: a later call into this directory reads again
+                os.rename(opt, opt + ".failed")
+            sys.exit(2)
+        say(f"{board}: option registers read -> options.json")
     try:
         for man in mans:
             images = [im for im in man["images"] if adapters is None or im["adapter"] in adapters]
