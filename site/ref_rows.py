@@ -4,8 +4,8 @@ A reference is timed inside the configurations' own images: its range on a board
 records the configurations on that board show. The tools write it as a result file of ours; that file names the
 records of every library of its day. Here its numbers are made again from the records of the configurations in this
 tree, each library's from its own branch's files, so a library not in the tree is not in the range, and no record
-outside the tree is read. The tools' result gives the board and its facts (run, layout); its numbers and sources are
-replaced. The same rules as the tools' writers (lab/tools/model/write_configs_<kind>.py):
+outside the tree is read. The tools' result gives the board and its facts (run); its numbers, sources and date are
+made here (the pools layout from the configurations' own results). The same rules as the tools' writers (lab/tools/model/write_configs_<kind>.py):
 - pools: every library configuration's shown cycles record; per placement its first pass's baseline;
 - CRC: the same, of the library configurations of the reference's CRC;
 - timers: every other configuration's shown cycles record (ours too); per placement its first pass's baseline;
@@ -116,7 +116,7 @@ def remake(cs, kind, root):
                 continue
             srcs = sorted({x["source"][0] for x in shown})
             # keys in the order of the tools' files (written with sorted keys), so the data reads as theirs
-            made = json.loads(json.dumps(MAKE[kind](root, srcs, r["values"]), sort_keys=True))
+            made = json.loads(json.dumps(MAKE[kind](root, srcs, shown[0]["values"]), sort_keys=True))
             date = min(x["date"] for x in shown)
             for t, values in made.items():
                 kt = k.replace("cycles|", t + "|", 1)
