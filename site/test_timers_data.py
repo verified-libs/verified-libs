@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A test that the timers pages say what the records say: every cell of site/data/timers.json (and so of the
 comparison page) and every row of the results page, computed again here from the records' own fields
-(records/timers-isr, schema timers-isr/1; records/timers/sizes; records/timers/<board>), not with
+(records/timers-isr, schema timers-isr/1; each row's size record; records/timers/<board>), not with
 site/timers_tables.py's code, while the data itself is read from each configuration's own files:
   - each scenario's class is the record's class, and its words fit it: "passed" only where the verdict is pass
     within its documentation or ours; "caught" only for a control the verdict caught; a scenario the library's
@@ -12,7 +12,7 @@ site/timers_tables.py's code, while the data itself is read from each configurat
     scenarios), where the configuration takes interrupts off, and "–" where not; the coverage is the record's; a configuration
     with neither scenario shown says "not applicable" for both;
   - every record has its cell in the data, and the results page links each one shown; nothing else is there.
-The bytes of the one-context series: every row of every board's sizes record that the data shows is the record's
+The bytes of the one-context series: every row of every board that the data shows is its size record's
 (flash, static RAM, RAM per alarm with our adapter's own storage named apart, the kernel stubs counted apart), on
 the results page too. Its cycles: every operation of every record has its six cells as the record's first pass gives
 them (per cache and N, the lowest and highest mean over the placements), the reference's from the baselines of all
@@ -32,7 +32,6 @@ import timers_data   # noqa: E402
 import timers_tables as t   # noqa: E402
 
 RECORDS = os.path.join(ROOT, "records/timers-isr")
-SIZES = os.path.join(ROOT, "records/timers/sizes")
 CYCLES = os.path.join(ROOT, "records/timers")
 fails = []
 cells = 0
@@ -132,25 +131,23 @@ def size_texts(z):
 
 size_cells = 0
 sizes_part = page[page.index(t.MARK_SA):page.index(t.MARK_SB)]
-size_recs = {}
-for f in sorted(glob.glob(os.path.join(SIZES, "*.json"))):
-    r = json.load(open(f))
-    b = next((k for k, z in data["sizes"].items() if z["record"] == os.path.relpath(f, ROOT)), None)
-    check(b is not None, f"{f}: its board in the data")
-    if b is None:
-        continue
-    size_recs[b] = r
-    zb = data["sizes"][b]
+size_recs = {}   # board: {configuration: its row} over the records the board's rows name
+for b, zb in data["sizes"].items():
     fold = sizes_part[sizes_part.index(f'<details id="{t.slug(b)}-bytes"'):]
     fold = fold[:fold.index("</details>")]
+    rows = size_recs.setdefault(b, {})
     for a, got in zb["rows"].items():
+        f = os.path.join(ROOT, got["record"])
+        r = json.load(open(f))
+        rows.update(r["rows"])
         z = r["reference"] if a == "adapter_ref" else r["rows"][a]
         want = size_texts(z)
         check([got[k] for k in ("flash", "ram_static", "ram_per_alarm", "stubs")] == want, f"{f} {a}: the data's bytes are the record's {want}")
         name = t.SIZE_REF_NAME if a == "adapter_ref" else cfg[a]["name"]
-        check(f"| {name} |{t.tc(a)} " + " | ".join(want) + " |" in fold, f"{f} {a}: the page's row is the record's")
+        link = os.path.relpath(f, os.path.join(ROOT, "site/content"))
+        check(f"| [{name}]({link}) |{t.tc(a)} " + " | ".join(want) + " |" in fold, f"{f} {a}: the page's row is the record's, linked to it")
         size_cells += 4
-    check(fold.count("\n| ") - 1 == len(zb["rows"]), f"{f}: the page's table has the data's rows only")
+    check(fold.count("\n| ") - 1 == len(zb["rows"]), f"{b}: the page's table has the data's rows only")
 
 
 def six(runs, part, op):
@@ -202,7 +199,7 @@ for b, rs in by.items():
             continue
         check(cb["reference"].get(op) == want, f"{b} reference {op}: {cb['reference'].get(op)} is {want}")
         cycle_cells += 6
-    off = sorted(a for a, z in (size_recs.get(b, {}).get("rows") or {}).items() if z.get("on_boards") is False and a in cfg)
+    off = sorted(a for a, z in size_recs.get(b, {}).items() if z.get("on_boards") is False and a in cfg)
     check(sorted(cb["not_timed"]) == off and all(cb["not_timed"].values()), f"{b}: not timed {sorted(cb['not_timed'])} as the sizes say ({off}), each with why")
     for a in off:
         check("Not timed: " + cb["not_timed"][a] in fold, f"{b}: the page says why {a} is not timed")

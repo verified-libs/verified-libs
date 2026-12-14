@@ -244,7 +244,7 @@ def tool_compare_timers(args, check_args, choice):
         if z:
             o["bytes"] = {"flash": z["flash"], "ram_static": z["ram_static"], "ram_per_alarm": z["ram_per_alarm"],
                           "kernel_stubs_counted_apart": z["stubs"], "preview": zb.get("preview"),
-                          "record": tq.REPO + zb["record"] if zb.get("record") else None}
+                          "record": tq.REPO + z["record"] if z.get("record") else None}
         if tq.scored(st):
             if sc:
                 o["score"] = {"min": round(sc[0], 2), "max": round(sc[1], 2), "as_on_the_page": tq.score_text(sc)}

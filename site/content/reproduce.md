@@ -225,13 +225,16 @@ rebuilds their firmware like the benchmark's, in the archive of version 1
 (level 1).
 
 The comparison page's stress counts come from night campaigns of many runs.
-[`records/campaign/`](../../records/README.md) has them per board, mode and
-library (valid runs, runs with errors), and `reference.py` compares one run
-of yours with them:
+Each configuration has its summary of a campaign per board and mode (valid
+runs, runs with errors) under its own records (`campaign-<date>/<board>.json`).
+`reference.py merge` joins a board's summaries into one, and
+`reference.py compare` compares one run of yours with it:
 
 ```sh
+python3 firmware/nrf5340-rb-stress/reference.py merge $HOME/my-runs/reference-nucleo-g474re.json \
+    libs/*/rb/*/configs/*/records/campaign-20261122/nucleo-g474re.json
 python3 firmware/nrf5340-rb-stress/reference.py compare \
-    records/campaign/nucleo-g474re.json $HOME/my-runs/stm32g474-rb-stress-single-<time>.json
+    $HOME/my-runs/reference-nucleo-g474re.json $HOME/my-runs/stm32g474-rb-stress-single-<time>.json
 ```
 
 It marks a library NEW if it showed errors, or did not finish, where none of

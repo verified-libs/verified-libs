@@ -177,9 +177,9 @@ run on the boards (the results and comparison pages call it the cost per call).
   has the kernel. A stub the linker leaves out is listed in the record as not
   linked.
 
-Every counted section is in the board's record under
-[`records/timers/sizes`](../../records/README.md), with the sha256 of each image and
-of the null image, so each number can be traced and the images built again.
+Every counted section is in the configuration's size record for the board (`timers-sizes/` under its
+own records), with the sha256 of each image and of the null image, so each number can be traced and the
+images built again.
 
 **The cycles.** Each image runs on its board with no interrupt enabled. The board's
 `time_call()` counts the cycles of every call, less the board's counter-read

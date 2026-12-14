@@ -186,8 +186,8 @@ def data(root=ROOT):
 
 
 def sizes(cs, bname):
-    """{board: {cpu, opt, timer_n, record, preview, rows: {adapter: texts and their values}}} of the size results: the
-    libraries, our row, then the reference"""
+    """{board: {cpu, opt, timer_n, preview, rows: {adapter: texts, their values and the record}}} of the size results:
+    the libraries, our row, then the reference; each row's record is the one its size result names"""
     out = {}
     order = [x for x in cs if not x[3]] + [x for x in cs if x[3] and x[1]["role"] == "row"] + \
             [x for x in cs if x[3] and x[1]["role"] == "baseline"]
@@ -197,8 +197,9 @@ def sizes(cs, bname):
                 continue
             b = bname[r["board"]]
             z = out.setdefault(b, {"cpu": r["run"]["cpu"], "opt": r["run"]["opt"], "timer_n": r["run"]["timer_n"],
-                                   "preview": False, "record": r["source"][0], "rows": {}})
-            z["rows"][use["config"]] = dict(t.size_cells(r["values"]), values=size_values(r["values"]))
+                                   "preview": False, "rows": {}})
+            z["rows"][use["config"]] = dict(t.size_cells(r["values"]), values=size_values(r["values"]),
+                                            record=r["source"][0])
     return {b: out[b] for b in t.crc_tables.PAGE_ORDER if b in out}
 
 

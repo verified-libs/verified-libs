@@ -334,7 +334,7 @@
     if (!z.length) return " Bytes: not measured yet.";
     return z.some(function (x) { return x.preview; }) ?
       " Bytes: preview, from the host build of the per-call images, before their records exist." :
-      " Bytes from the records under records/timers/sizes (the series of cycles per call).";
+      " Bytes from each configuration's size record (the series of cycles per call).";
   }
   function sweep(bd) {
     return bd.n_max === 100 ? "1, 10 and 100 pending alarms" : bd.n_max === 1 ? "1 pending alarm only" : "up to " + bd.n_max + " pending alarms";

@@ -183,7 +183,7 @@ def bytes_src(T, shown):
     if not z:
         return " Bytes: not measured yet."
     return (" Bytes: preview, from the host build of the per-call images, before their records exist."
-            if any(x["preview"] for x in z) else " Bytes from the records under records/timers/sizes (the series of cycles per call).")
+            if any(x["preview"] for x in z) else " Bytes from each configuration's size record (the series of cycles per call).")
 
 
 def op_name(T, op):

@@ -60,7 +60,7 @@ ABOUT = {
                       "leaves it out. table 'RAM (copied at start by the image)': a library's table moved from flash to RAM "
                       "by our build (step 11), told apart from libraries that build their table in RAM themselves",
     "rows": "per board and configuration with a cycles result: flash_bytes (the table in flash plus the code at -O2 for "
-            "the board's core) and ram_bytes (its size result, records/crc/sizes; a table copied to RAM counts in both), "
+            "the board's core) and ram_bytes (its size result, from the configuration's crc-sizes record; a table copied to RAM counts in both), "
             "the record its cycles result names, cycles and per_byte (its values); hardware rows only on the boards "
             "that have the unit",
     "baseline": "per board and CRC: the reference of that CRC (our row of role 'baseline'), timed in the same images, "

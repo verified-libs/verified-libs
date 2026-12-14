@@ -168,13 +168,12 @@ def sizes_block(D, page_dir):
         return "*The bytes have not been measured yet.*\n"
     names, lines = _names(D), []
     for board, z in D["sizes"].items():
-        src = f"[`records/timers/sizes/{os.path.basename(z['record'])}`]({os.path.relpath(z['record'], page_dir)})"
-        body = [f"{board}, built for `{z['cpu']}` at `{z['opt']}`; RAM per alarm from {z['timer_n']} alarm objects; {src}.\n",
+        body = [f"{board}, built for `{z['cpu']}` at `{z['opt']}`; RAM per alarm from {z['timer_n']} alarm objects.\n",
                 f"| Configuration |{th()[0]} Flash (bytes) | RAM, static (bytes) | RAM per alarm (bytes) | Kernel stubs, counted apart (bytes) |",
                 "|---|" + th()[1] + "---:|---:|---:|---:|"]
         for a, c in z["rows"].items():
             name = SIZE_REF_NAME if a == "adapter_ref" else names[a]
-            body.append(f"| {name} |{tc(a)} {c['flash']} | {c['ram_static']} | {c['ram_per_alarm']} | {c['stubs']} |")
+            body.append(f"| [{name}]({os.path.relpath(c['record'], page_dir)}) |{tc(a)} {c['flash']} | {c['ram_static']} | {c['ram_per_alarm']} | {c['stubs']} |")
         body.append("")
         lines += fold(slug(board) + "-bytes", f"<strong>{board}</strong>: flash and RAM", body)
     return "\n".join(lines)

@@ -349,9 +349,9 @@ own reset, with the run's parameters set at run time. The comparison page
 shows the campaign of 2026-12-01/02, the second below, and for the
 configurations first tested on 2026-12-09 that night, the first below; the
 records of 2026-12-01/02 are in
-[`records/stress/2026-12-02/`](records/stress/2026-12-02/) and
-[`records/campaign/2026-12-02/`](records/campaign/2026-12-02/). The records
-directly in `records/stress/` and `records/campaign/` are those of the
+[`records/stress/2026-12-02/`](records/stress/2026-12-02/) and, per
+configuration, in its records' `campaign-20261201/`. The records directly in
+`records/stress/` and each configuration's `campaign-20261122/` are those of the
 re-run with lwrb v3.4.0, the second campaign below, and stay as they are.
 The publication re-run is the same method with lwrb v3.3.0; the campaigns
 after that used the method before, at earlier commits.
