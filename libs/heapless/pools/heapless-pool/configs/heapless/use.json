@@ -5,7 +5,7 @@
   },
   {
    "id": "nucleo-g0b1re",
-   "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at 1918822); the Cortex-M0+ boards have none"
+   "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at e1b4a3f); the Cortex-M0+ boards have none"
   },
   {
    "id": "nucleo-g474re"
@@ -18,7 +18,7 @@
   },
   {
    "id": "sam-d20-xpro",
-   "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at 1918822); the Cortex-M0+ boards have none"
+   "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at e1b4a3f); the Cortex-M0+ boards have none"
   }
  ],
  "concurrent_contexts": {
@@ -50,8 +50,8 @@
  "name": "heapless pool, BoxPool",
  "notes": [
   {
-   "text": "The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw, where at 0.9.1 it kept the live boxes in a table (a few instructions per call, 128 bytes of RAM); the cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).",
-   "where": "kinds/pools/README.md"
+   "text": "The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw; at 0.9.1 it kept the live boxes in a table, about twenty more instructions per call and a 128-byte table, both in that pin's numbers. At 0.9.4 each block is 4 bytes longer (its free-list link no longer shares the block's data: the library's fix of a race in allocation), which takes the table's 128 bytes back, so the RAM moves by 4 bytes only. The cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).",
+   "where": "kinds/pools/rust/src/lib.rs (tools-v1.18); src/pool/boxed.rs at e1b4a3f"
   }
  ],
  "own": false,
