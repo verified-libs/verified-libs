@@ -1,0 +1,181 @@
+<!-- kind chooser -->
+<h1>Compare embedded ring buffers by what matters to you</h1>
+<p>Ring buffer libraries side by side: their speed on each board, the bytes each takes, and what the stress tests
+and the contract check found. There is no ranking unless you set weights. All numbers and how they were measured:
+<a href="results.html">Results</a> and <a href="method.html">Method</a>. What each library's documentation offers
+(two cores, several producers or consumers, overwrite, more), library by library: the
+<a href="capabilities.html">capability matrix</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
+<a href="results.html">Results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="cmp-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="cmp-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cores">Cores</span><div class="seg" data-for="cmp-cores" role="group" aria-labelledby="pl-cores"></div><label class="vh">Cores <select id="cmp-cores"><option value="">any</option>
+<option value="1">one core (interrupt and main loop)</option>
+<option value="2">two cores (documented for it)</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-topo">Producers and consumers</span><div class="seg" data-for="cmp-topo" role="group" aria-labelledby="pl-topo"></div><label class="vh">Producers and consumers <select id="cmp-topo"><option value="">any</option>
+<option value="SPSC">SPSC: one producer, one consumer</option>
+<option value="MPSC">MPSC: several producers, one consumer</option>
+<option value="SPMC">SPMC: one producer, several consumers</option>
+<option value="MPMC">MPMC: several of both</option></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Requirements</span>
+<label class="chip"><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
+<label class="chip"><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
+<label class="chip"><input type="checkbox" id="f-permissive"> permissive license (MIT, BSD, Apache-2.0, CC0)</label>
+<label class="chip"><input type="checkbox" id="f-block"> block API measured</label>
+<label class="chip"><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
+<label class="chip"><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
+<label class="chip"><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
+<label class="chip">Language <select id="cmp-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="cmp-weights"></div>
+<button type="button" id="cmp-reset">Reset weights and filters</button>
+</details>
+</form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<ul>
+<li>Pick a board, filter on what you need, and set weights for the speeds that matter to you. Without weights there is
+no ranking: the order is the column you sort by. The view is kept in the address, so it can be linked.</li>
+<li>One row is one configuration as it was measured: a library used another way (with a lock, another class, another
+layout) is a row of its own.</li>
+<li>Every cell is that configuration's own result: its value; "not tested" where its documentation declares that use
+and there is no result yet; "not applicable" where its documentation does not declare it. The cell's "more" names the
+result's file.</li>
+<li>Correctness is not a weight. Whatever the order, the table is in groups: 0 errors in the stress tests, not
+stress-tested yet, no interrupt use documented, errors, supported but not tested. With cores or a mode chosen, the
+groups count only the stress results of that choice on this board.</li>
+<li>Under each name: its version and tools version, and "more" with what its documentation declares, with file and
+line.</li>
+<li>Configurations without documented interrupt use are hidden until you clear that box.</li>
+<li>Column names in short (each in full when you point at it): Push and Pop, cycles of a 1-byte push and pop; Block,
+cycles per byte of a 64-byte block; DMA w / r, cycles of a zero-copy write and read; Code / RAM, bytes; ISR, the ISR
+stress test on this board; 2 IRQ, two interrupts on this board; 2 cores, two cores on this board; Contract, the
+one-core contract check at every instruction.</li>
+<li>On a phone the table is compact: the name, the two speeds and a mark per stress test; "All columns" above the
+table shows every column, and a row's "more" opens its other cells under it.</li>
+</ul>
+</details>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<p class="mklegend"><span class="mk mk-ok"><i></i>0 errors</span><span class="mk mk-bad"><i></i>errors</span><span class="mk mk-nt"><i></i>not tested</span><span class="mk"><span class="mk-na">–</span>&nbsp;not applicable</span><span>· “more” under a name: the counts, licence, sizes</span></p>
+<div class="tw wide"><table id="cmp-table" class="cmp shorth wide1" data-compact="name|?score|push|pop|mk-isr|mk-two|mk-xc"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="producers-consumers-and-cores"><summary><strong>Producers, consumers and cores</strong></summary>
+<ul>
+<li>"Producers and consumers" and "Cores" keep the configurations whose documentation declares that use; two cores
+only on a board that has two (the nRF5340, the Pico 2). With a mode chosen, the stress cells show that mode only.
+They change no number.</li>
+<li>Every speed is one caller at a time: for a configuration with several producers or consumers, the cost of its
+protection without contention, not throughput. Zero-copy calls are timed only where the configuration has them.</li>
+<li>Two interrupts: the stress test with two interrupts at different priorities as the producers (MPSC), the
+consumers (SPMC) or both (MPMC), for the configurations that declare that mode
+(<a href="results.html#concurrency-modes-what-each-library-promises">results</a>); each count names the order check
+that ran: an exact successor per producer (MPSC), increasing or exact per consumer (SPMC on one core), or none beyond
+every value being taken exactly as often as it was put (SPMC on two cores, MPMC).</li>
+<li>Two cores, this board: the stress tests with the two sides on the chosen board's two cores (the nRF5340, the
+Pico 2), for the configurations whose documentation names two cores; a count measured on one board is shown on that
+board only.</li>
+</ul>
+</details>
+<details id="the-result-columns"><summary><strong>The result columns</strong></summary>
+<p><strong>ISR stress</strong></p>
+<ul>
+<li>The count is the configuration's newest campaign on the board: the valid runs, less those in which it was starved
+or did not finish without an error ("not counted"). Its file is in the cell's "more".</li>
+<li>"not tested" is not the same as 0 errors (<a href="method.html#isr-stress-test">method</a>).</li>
+</ul>
+<p><strong>GenMC and the one-core contract check</strong></p>
+<ul>
+<li>GenMC judges C11 and C++ atomics between threads, so it cannot judge libraries that rely on one core (volatile
+indices, compiler barriers, interrupt masking). The contract check tests that contract: the interrupt's call is made
+at every instruction, and every pair, of main's call, from every start position and fill level of an eight-slot
+buffer, with interrupt masking honoured.</li>
+<li>A configuration passes if every result is one the calls give one after the other. The negative control and four
+deliberately broken ring buffers fail in every run.</li>
+<li>It runs on the lab host and is the same for every board. It does not check what a compiler for the target makes
+of the code (the ISR stress test does that on the boards), or two cores.</li>
+<li>One check per configuration (<a href="method.html#one-core-contract-check">method</a>). GenMC's cell names each
+mode checked.</li>
+</ul>
+<p><strong>Colours and the ⚠ mark</strong></p>
+<ul>
+<li>Colour says a status only, never that one library is better: <span class="st st-ok">0 errors</span> or
+<span class="v-ok">pass</span> green, <span class="st st-bad">errors</span> or a failed verdict red,
+<span class="st st-nt">not tested</span> outlined. The words say the same.</li>
+<li>⚠ owner's library: written by the project owner, tested with the same suite as every other library and more
+(every documented mode and topology); its numbers can be repeated outside the project
+(<a href="reproduce.html">Reproduce</a>, <a href="method.html#conflict-of-interest">conflict of interest</a>).</li>
+</ul>
+</details>
+<details id="the-speeds"><summary><strong>The speeds</strong></summary>
+<p><strong>One image per configuration</strong></p>
+<ul>
+<li>Each configuration is measured in a firmware image of its own, next to a fixed part with the timing code that is
+the same bytes in every image of a board. Adding or updating a library changes no other library's number.</li>
+<li>On a core with a cache this is the best case: in an application other code competes for the cache.</li>
+<li>This is benchmark version 2. Version 1, with all libraries in one firmware, is archived
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">records/README.md</a>;
+<a href="method.html#benchmark">method</a>).</li>
+<li>The Rust libraries are compiled with rustc (same optimisation level, the core's soft-float target) into a static library linked into the
+same C firmware, called and timed through the same code as the C and C++ libraries, with the C library's memcpy.</li>
+</ul>
+<p><strong>What a call costs</strong></p>
+<ul>
+<li>A library the compiler can see where it is used (header-only, a template, a <code>static inline</code> function) is
+inlined and pays no call. A library compiled on its own is called.</li>
+<li>So that every called library pays the same, its code lies at least 6144 bytes from its caller. For a single byte
+that distance costs nothing on the NUCLEO-G0B1RE and NUCLEO-G474RE, -2 to +6 cycles on the nRF5340 DK and SAM D20,
+less than a cycle on the Pico 2 with its cache on, and 3 to 15 cycles (median 6) on the NUCLEO-H723ZG with the cache
+on (<a href="https://github.com/verified-libs/verified-libs/blob/main/reports/2026-11-23-bench-v2-far-call.md">report</a>).</li>
+<li>Inlined whole, with no call: ETL's three queues, heapless spsc::Queue and mpmc::Queue, DNedic lockfree
+mpmc::Queue, Mbed CE CircularBuffer, polycratia spscring, rt-spsc and Zephyr ring_buf. pxq &#9888;: its single-byte
+push and pop contain no call, its block operations do.</li>
+<li>Whether your firmware gets the same depends on how you build the library.</li>
+</ul>
+<p><strong>The small numbers under a speed: placement</strong></p>
+<ul>
+<li>The same machine code can take different cycles depending on where it lies in memory (alignment to the flash
+accelerator's or the cache's lines and to the core's fetch).</li>
+<li>Each configuration is built eight times, moved by 0, 4, 8 ... 28 bytes, and each image runs in two passes. The
+table shows the value at 0; under it the lowest and highest mean of all sixteen runs, where they differ.</li>
+<li>Ranges that overlap are not measurably different on that board. A range is a lower bound: another build can land
+outside it. The score uses the value at 0.</li>
+</ul>
+</details>
+<details id="code-and-ram"><summary><strong>Code and RAM</strong></summary>
+<ul>
+<li>What the configuration adds to a firmware on the chosen board, in bytes: flash (code, constants and initial
+values) and RAM (static data). Measured by linking the benchmark firmware with that configuration alone and with no
+library, and taking the difference.</li>
+<li>It is for our use of the library: the benchmark's calls, our small adapter, a buffer of 127 or 128 bytes, and what
+the library pulls in (division or atomic helpers, a critical section, for the FreeRTOS stream buffer our minimal
+kernel stand-in). memcpy, memmove and memset are in every firmware and not counted. The compiler and flags are the
+speeds', without the 32-byte alignment of the timed functions.</li>
+<li>Rust: bbqueue and embassy-sync Pipe bring Rust's panic and formatting code (several kilobytes), which a firmware
+written in Rust has already.</li>
+<li>"+ heap": the buffer is allocated at start-up and is not in the RAM number. Another use of the API, element type or
+size will differ.</li>
+</ul>
+</details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>For each speed with a weight, a configuration gets the board's fastest value divided by its own: 1 for the
+fastest, 0.5 for twice the cycles, 0 without such an API. The score is the weighted mean of these, times 100; higher
+is better.</li>
+<li>Speeds are mean cycles per call with the code in flash and the cache or flash accelerator on. "64-byte block":
+cycles per byte, the mean of write and read. "Zero-copy": the cycles of the library's own calls around a 64-byte
+transfer, the mean of write and read.</li>
+<li>The score says nothing about correctness, code size, RAM, API or licence: use the filters and the other
+columns.</li>
+</ul>
+</details>
+<details id="the-same-table-without-a-browser"><summary><strong>The same table without a browser</strong></summary>
+<p>The data of this page is one file: <a href="data/libs.json">data/libs.json</a>. For AI agents the
+<a href="https://github.com/verified-libs/verified-libs/blob/main/mcp-server/README.md">MCP server</a>
+in the repository gives this table as tools: the same rows in the same order, and a link back to the same view here.</p>
+</details>
+</div>

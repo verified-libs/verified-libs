@@ -1,0 +1,18 @@
+# the declared use and page facts of the timers configurations (2026-12-12): configuration (adapter), field, quoted words, where; written once from kinds/timers/claims.tsv (each point: the documented words and source, then its class) and the pages' tables of release-22 (site/timers_tables.py); read by write_configs.py --kind timers
+adapter_threadx	contract-C2	could be up to one tick early	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md (Application Timers, Timer Accuracy)
+adapter_threadx	contract-C2-class	judged (one tick early allowed)	-
+adapter_threadx	contract-C2a-note	no bound on how late stated	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md, https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (no statement)
+adapter_threadx	contract-C2a-class	observed	-
+adapter_threadx	contract-C3	The expiration routines of timers that expire at the same time are executed in the order they were activated	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)
+adapter_threadx	contract-C3-note	"The expiration routines of timers that expire at the same time are executed in the order they were activated"; across expiration times nothing stated	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)
+adapter_threadx	contract-C3-class	judged for the same time; observed across times	-
+adapter_threadx	contract-stop	If the timer is already deactivated, this service has no effect	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)
+adapter_threadx	contract-stop-note	tx_timer_deactivate: "If the timer is already deactivated, this service has no effect"; TX_SUCCESS either way	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)
+adapter_threadx	contract-stop-class	not applicable (no answer)	-
+adapter_threadx	scenario-S1	Allowed From: Initialization, threads, timers, and ISRs	common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)
+adapter_threadx	scenario-S1-note	TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate "Allowed From: Initialization, threads, timers, and ISRs"	common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)
+adapter_threadx	scenario-S1-class	within its documentation	-
+adapter_threadx	scenario-S2	Threads, timers, and ISRs	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)
+adapter_threadx	scenario-S2-note	activate and deactivate allowed from ISRs; tx_timer_change "Threads, timers, and ISRs"	https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)
+adapter_threadx	scenario-S2-class	within its documentation	-
+adapter_threadx	masks	takes interrupts off as built (its port, driver or library)	common/src/tx_timer_activate.c, common/src/tx_timer_deactivate.c (TX_DISABLE)

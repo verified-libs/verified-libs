@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""The tables of the timers results page (site/content/results-timers.md, between its markers), from the kind's
+data (site/timers_data.py: each configuration's own files, use.json and results/*.json, the same files as the
+comparison page's), and the texts both write (the cells of the interrupt sweep, the bytes, the cycles).
+
+What a row shows, per scenario (S1: the timer interrupt runs the expiry while main starts or stops; S2: the
+interrupt starts or stops), in the class the library's documentation gives it, never as a score:
+  - within its documentation, and ours: "passed" with the trials, or what failed (a finding);
+  - a control of ours: caught, or not;
+  - not applicable, with the reason its use file gives: a library is tested only in the use its documentation
+    covers (the reviewer's ruling, 2026-12-12), and one whose expiry runs in the main loop has no S1;
+and, where the configuration takes interrupts off as built (its use file's masks), the longest time an interrupt
+waited (cache off and on), and how many of the configuration's instructions an interrupt landed on.
+
+And the bytes of the one-context series (between the page's second pair of markers): per board and configuration,
+flash, static RAM and RAM per alarm against a null image, and the kernel stubs counted apart. And its cycles (between
+the third pair): per board and operation, each configuration's cycles per call at 1, 10 and 100 pending alarms, cache
+on and off, as the range of the means over the eight placements, first pass, and our reference without a lock timed
+in the same images as the last row. And what each library documents of each point (its use file's contract and
+scenarios). The rows: the libraries by name, then ours.
+Usage: python3 -I site/timers_tables.py [--write|--check site/content/results-timers.md]
+"""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import crc_tables   # noqa: E402  (the board order)
+import verdicts   # noqa: E402  (the colour of a verdict cell)
+import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
+
+
+def tc(adapter):
+    """A results table's Tools cell for a timers configuration ("" when the tree has no RELEASE: no column)."""
+    v = tools_version.cell(ROOT, "timers", adapter)
+    return "" if v is None else f" {v} |"
+
+
+def th():
+    """The Tools column's head and its separator part ("" without a RELEASE)."""
+    return ("", "") if tools_version.cell(ROOT, "timers", "adapter_ref") is None else (" Tools |", "---|")
+
+MARK_A, MARK_B = "<!-- table:timers -->\n", "<!-- /table:timers -->"
+PAGE = "site/content/results-timers.md"
+MARK_SA, MARK_SB = "<!-- table:timers-sizes -->\n", "<!-- /table:timers-sizes -->"
+MARK_CA, MARK_CB = "<!-- table:timers-cycles -->\n", "<!-- /table:timers-cycles -->"
+SIZE_REF_NAME = "reference sorted list, no lock (ours; the baseline in every image)"
+# the operations of the one-context series (kinds/timers/bench/costdecode.py OPS), in the page's order; a
+# configuration has only its own
+OPS = [("start_first", "start: the new alarm due first"), ("start_middle", "start: the new alarm due in the middle"),
+       ("start_last", "start: the new alarm due last"), ("stop_first", "stop: of the alarm due first"),
+       ("stop_middle", "stop: of the alarm in the middle"), ("stop_last", "stop: of the alarm due last"),
+       ("expire_nothing_due", "expiry: a tick with nothing due (a periodic tick)"),
+       ("expire_one_due", "expiry: one alarm due"),
+       ("poll_nothing_due", "poll: nothing due (an expiry in the main loop)"), ("poll_one_due", "poll: one alarm due")]
+CYCLE_NS = [1, 10, 100]
+CYCLE_REF_NAME = "reference sorted list, no lock (ours; timed in the same images)"
+COST_REF_NAME = "reference sorted list, no lock (ours; in every image)"   # the comparison page's one-context view
+CLASS_TEXT = {"within": "within its documentation", "ours": "ours", "control": "our control",
+              "outside": "outside its documentation"}
+# the points of a use file's contract as the page names them
+POINT_TEXT = {"stop": "stop's answer"}
+
+
+def size_cells(z):
+    """the texts of one row's bytes: flash, static RAM, RAM per alarm (with our adapter's own storage per alarm
+    named apart), and the kernel stubs counted apart: their bytes; "named, not linked" for stubs the library names
+    that the linker left out (apart_not_linked); "–" only where it names none"""
+    per = str(z["ram_per_alarm_bytes"]) + (f" + {z['adapter_per_alarm_bytes']} (our adapter)"
+                                           if z.get("adapter_per_alarm_bytes") else "")
+    stubs = [f"{z[k]} {w}" for k, w in (("stub_code_bytes", "code"), ("stub_ram_bytes", "RAM")) if z.get(k)]
+    unlinked = any(w == "stub" for w, _ in z.get("apart_not_linked") or [])
+    text = ", ".join(stubs) + ("; others named, not linked" if unlinked else "") if stubs else \
+        "named, not linked" if unlinked else "–"
+    return {"flash": str(z["flash_bytes"]), "ram_static": str(z["ram_static_bytes"]), "ram_per_alarm": per,
+            "stubs": text}
+
+
+def range_text(rg):
+    if not rg:
+        return "–"
+    lo, hi = f"{rg[0]:.0f}", f"{rg[1]:.0f}"
+    return lo if lo == hi else f"{lo}–{hi}"
+
+
+def slug(text):
+    t = re.sub(r"[^\w\s-]", "", text).strip().lower()
+    return re.sub(r"[-\s]+", "-", t)
+
+
+def fold(fid, summary, lines):
+    return [f'<details id="{fid}" markdown="1">', f"<summary>{summary}</summary>\n"] + lines + ["</details>\n"]
+
+
+def board_name(r):
+    """the page's name of a board (crc_tables.PAGE_ORDER) and its longer description"""
+    d = r.get("board_decoded") or r["board"]
+    for b in crc_tables.PAGE_ORDER:
+        if d.startswith(b):
+            return b, d
+    return d, d
+
+
+def _seen(v):
+    return {k: n for k, n in (v.get("faults") or {}).items() if n}
+
+
+def scen_tone(v):
+    """the colour of one scenario's cell (site/verdicts.py), from its result's values: passed, nothing observed or
+    caught; observed outside the documentation; a failure or a control not caught"""
+    k, verdict = v["class"], v.get("verdict", "–")
+    return verdicts.tone(k, not _seen(v) if k == "outside" else verdict == "caught" if k == "control" else verdict == "pass")
+
+
+def scen_short(v, use=None):
+    """the short form of a scenario's cell, for the comparison page's one-context view (as compare-pools' last
+    column): the verdict and the few words it needs, no trial counts; the class where it is not within"""
+    k, verdict, seen = v["class"], v.get("verdict", "–"), sorted(_seen(v))
+    if k == "outside":
+        return (f"observed: {'; '.join(seen)}" if seen else "nothing observed") + f" ({CLASS_TEXT[k]})"
+    if k == "control":
+        return ("caught" if verdict == "caught" else "NOT CAUGHT") + f" ({CLASS_TEXT[k]})"
+    text = "passed" if verdict == "pass" else "FAIL: " + "; ".join(seen)
+    return text + (f" ({CLASS_TEXT[k]})" if k == "ours" or verdict != "pass" else "")
+
+
+def scen_body(v):
+    """the cell of one scenario without its class: its verdict, its trials"""
+    k, verdict, trials, seen = v["class"], v.get("verdict", "–"), v["trials"], _seen(v)
+    if k == "outside":
+        return (f"observed in {sum(seen.values())} of {trials} trials: " + "; ".join(sorted(seen))) if seen else \
+            f"nothing observed in {trials} trials"
+    if k == "control":
+        return f"caught in {sum(seen.values())} of {trials} trials" if verdict == "caught" else "NOT CAUGHT"
+    return f"passed, {trials} trials" if verdict == "pass" else \
+        f"FAIL: {sum(seen.values())} of {trials} trials: " + "; ".join(sorted(seen))
+
+
+def scen_cell(v, scen, rel, use=None):
+    """the cell of one scenario: its verdict in its class, linked to the record where rel is given"""
+    body = scen_body(v)
+    return f"[{body}]({rel}) ({CLASS_TEXT[v['class']]})" if rel else f"{body} ({CLASS_TEXT[v['class']]})"
+
+
+def wait_cell(vs):
+    """the longest wait of an interrupt because the configuration had interrupts off, cache off / on, over its
+    scenarios' results"""
+    out = []
+    for cache in ("off", "on"):
+        w = [v["irq_wait_cycles"][cache] for v in vs if (v.get("irq_wait_cycles") or {}).get(cache) is not None]
+        out.append(str(max(w)) if w else "–")
+    return " / ".join(out)
+
+
+def cover_cell(v):
+    c = v.get("coverage")
+    return f"{c[0]} of {c[1]}" if c and c[1] else "–"
+
+
+def _names(D):
+    return {c["adapter"]: c["name"] for c in D["configs"]}
+
+
+def sizes_block(D, page_dir):
+    if not D["sizes"]:
+        return "*The bytes have not been measured yet.*\n"
+    names, lines = _names(D), []
+    for board, z in D["sizes"].items():
+        src = f"[`records/timers/sizes/{os.path.basename(z['record'])}`]({os.path.relpath(z['record'], page_dir)})"
+        body = [f"{board}, built for `{z['cpu']}` at `{z['opt']}`; RAM per alarm from {z['timer_n']} alarm objects; {src}.\n",
+                f"| Configuration |{th()[0]} Flash (bytes) | RAM, static (bytes) | RAM per alarm (bytes) | Kernel stubs, counted apart (bytes) |",
+                "|---|" + th()[1] + "---:|---:|---:|---:|"]
+        for a, c in z["rows"].items():
+            name = SIZE_REF_NAME if a == "adapter_ref" else names[a]
+            body.append(f"| {name} |{tc(a)} {c['flash']} | {c['ram_static']} | {c['ram_per_alarm']} | {c['stubs']} |")
+        body.append("")
+        lines += fold(slug(board) + "-bytes", f"<strong>{board}</strong>: flash and RAM", body)
+    return "\n".join(lines)
+
+
+def cycles_block(D, page_dir):
+    if not D["cycles"]:
+        return "*The cycles have not been measured yet.*\n"
+    names, lines = _names(D), []
+    rows_order = [c["adapter"] for c in D["configs"] if not c["ours"]] + \
+                 [c["adapter"] for c in D["configs"] if c["ours"] and c["adapter"] in
+                  {a for cb in D["cycles"].values() for a in list(cb["rows"]) + list(cb["not_timed"])}]
+    for board, cb in D["cycles"].items():
+        body = [f"{cb['desc']} at {cb['mhz']} MHz, code in {cb['code']}. "
+                "Cycles per call: the range of the means over the eight placements, first pass, the counter-read "
+                "overhead subtracted. Two rows differ only where their ranges do not overlap.\n"]
+        for op, text in OPS:
+            rows = [a for a in rows_order if a in cb["rows"] and op in cb["rows"][a]["ops"]]
+            if not rows:
+                continue
+            body += [f"**{text}** (`{op}`)\n",
+                     f"| Configuration |{th()[0]} N = 1, cache on | N = 10, cache on | N = 100, cache on | "
+                     "N = 1, cache off | N = 10, cache off | N = 100, cache off |",
+                     "|---|" + th()[1] + "---:|---:|---:|---:|---:|---:|"]
+            for a in rows:
+                r = cb["rows"][a]
+                body.append(f"| [{names[a]}]({os.path.relpath(r['record'], page_dir)}) |{tc(a)} " + " | ".join(r["ops"][op]) + " |")
+            if op in cb["reference"]:
+                body.append(f"| {CYCLE_REF_NAME} |{tc('adapter_ref')} " + " | ".join(cb["reference"][op]) + " |")
+            body.append("")
+        for a in [a for a in rows_order if a in cb["not_timed"]]:
+            body.append(f"Not timed: {cb['not_timed'][a] or names[a] + ' is not timed per call'}.\n")
+        missing = [names[a] for a in rows_order if a not in cb["rows"] and a not in cb["not_timed"]]
+        if missing:
+            body.append("Not measured on this board yet: " + "; ".join(missing) + ".\n")
+        lines += fold(slug(board) + "-cycles", f"<strong>{board}</strong>: cycles per call", body)
+    return "\n".join(lines)
+
+
+def scen_md(cell, scen, page_dir):
+    """a sweep cell on the results page: linked to its record, in its colour; "not applicable" with its reason as it is"""
+    s = cell[scen]
+    if s["class"] == "na" or not cell.get("record"):
+        return s["text"]
+    suffix = f" ({CLASS_TEXT[s['class']]})"
+    body = s["text"][:-len(suffix)] if s["text"].endswith(suffix) else s["text"]
+    return verdicts.md(f"[{body}]({os.path.relpath(cell['record'], page_dir)}){suffix}", s["tone"])
+
+
+def board_fold(bd, D, page_dir):
+    """the fold-out of one board's interrupt sweep"""
+    board, n_max = bd["name"], bd["n_max"]
+    pending = "1, 10 and 100 pending alarms" if n_max == 100 else "1 pending alarm only" if n_max == 1 else f"up to {n_max} pending alarms"
+    lines = [f"{bd['desc']} at {bd['mhz']} MHz; the sweep at {pending}, the cache off and on; bundle {bd['bundle']}.\n"]
+    if bd["preview"]:
+        lines.append("*PREVIEW: these rows are from the smoke runs (1 pending alarm, the check before the series), "
+                     "not from the series.*\n")
+    if board == "Raspberry Pi Pico 2 H" and n_max == 1 and not bd["preview"]:
+        lines.append("On this board the sweep is at 1 pending alarm only: with the cache off its code runs from the "
+                     "QSPI flash, and the full sweep would take days ([method](method-timers.md)).\n")
+    lines.append("The longest wait of an interrupt and the instructions reached are over all trials of the series' "
+                 "run on this board, the trials of a scenario not shown for that library included.\n")
+    lines += [f"| Configuration |{th()[0]} S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | "
+              "Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |",
+              "|---|" + th()[1] + "---|---|---:|---:|"]
+    cells = D["cells"].get(board, {})
+    for c in D["configs"]:
+        a, cell = c["adapter"], cells.get(c["adapter"])
+        if not cell:
+            lines.append(f"| {c['name']} |{tc(a)} – | – | – | – |")
+            continue
+        lines.append(f"| {c['name']} |{tc(a)} {scen_md(cell, 'S1', page_dir)} | {scen_md(cell, 'S2', page_dir)} | "
+                     f"{cell['wait']} | {cell['coverage']} |")
+    lines += ["", f"<p class=\"mute\">Colours: {verdicts.LEGEND}</p>", ""]
+    return fold(slug(board), f"<strong>{board}</strong>: the interrupt sweep", lines)
+
+
+def claims_fold(D):
+    """what each library documents of each point, and the class that gives it (each configuration's use file)"""
+    names = _names(D)
+    lines = ["Each point of the contract is judged where the library documents it, and otherwise observed and "
+             "reported, never failed ([method](method-timers.md#the-contract)). The source of each row is at the "
+             "pinned version; the library's own words are in quotation marks, ours are not.\n",
+             "| Configuration | Point | What it documents | Source | Class |", "|---|---|---|---|---|"]
+    esc = lambda s: s.replace("|", "\\|")   # noqa: E731
+    for r in D["claims"]:
+        lines.append(f"| {names[r['adapter']]} | {r['point']} | {esc(r['documented'])} | {esc(r['source'])} | {r['class']} |")
+    lines.append("")
+    return fold("what-each-library-documents", "<strong>What each library documents</strong>: the point, the "
+                "source, the class", lines)
+
+
+def block(D, page_dir):
+    lines = []
+    for bd in D["boards"]:
+        lines += board_fold(bd, D, page_dir)
+    if not D["boards"]:
+        lines.append("*The series has not run yet.*\n")
+    lines += claims_fold(D)
+    return "\n".join(lines)
+
+
+def page_text(path):
+    import timers_data
+    D = timers_data.data()
+    s = open(path).read()
+    page_dir = os.path.relpath(os.path.dirname(os.path.abspath(path)), ROOT)
+    new = s
+    for (ma, mb), text in (((MARK_A, MARK_B), lambda: block(D, page_dir)),
+                           ((MARK_SA, MARK_SB), lambda: sizes_block(D, page_dir)),
+                           ((MARK_CA, MARK_CB), lambda: cycles_block(D, page_dir))):
+        i, j = new.index(ma) + len(ma), new.index(mb)
+        new = new[:i] + "\n" + text() + "\n" + new[j:]
+    return s, new
+
+
+def main():
+    a = sys.argv[1:]
+    if a[:1] in (["--write"], ["--check"]) and len(a) == 2:
+        s, new = page_text(a[1])
+        if a[0] == "--check":
+            print(f"{a[1]}: " + ("up to date" if new == s else "not up to date (python3 -I site/timers_tables.py --write)"))
+            return 0 if new == s else 1
+        open(a[1], "w").write(new)
+        return 0
+    if a:
+        sys.exit(__doc__)
+    import timers_data
+    print(block(timers_data.data(), "site/content"), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
