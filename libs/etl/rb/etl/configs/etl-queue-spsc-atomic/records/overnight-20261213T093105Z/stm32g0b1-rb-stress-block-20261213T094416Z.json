@@ -1,412 +1,167 @@
 {
-  "schema": "nrf5340-rb-stress/0.2",
-  "transfers": 300000,
-  "params": {
-    "main_seed": "0x6bb7a8b7",
-    "isr_seed": "0x1df33412",
-    "timer_prescaler": 0,
-    "isr_period_cycles": [
-      160,
-      668
-    ],
-    "cache_on": true,
-    "code_in_sram": false,
-    "board_id": 2,
-    "board_decoded": "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
-    "clock_hz": 64000000
-  },
-  "libs": [
-    {
-      "name": "ETL queue_spsc_atomic (C++)",
-      "isr_to_main": {
-        "transferred": 300008,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 791354,
-        "empty_events": 4,
-        "irqs": 938641
-      },
-      "main_to_isr": {
-        "transferred": 300012,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 0,
-        "empty_events": 708920,
-        "irqs": 856152
-      },
-      "n/a": false
-    },
-    {
-      "name": "diffstorm cb (C)",
-      "isr_to_main": {
-        "transferred": 300000,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 2466581,
-        "empty_events": 2,
-        "irqs": 2725826
-      },
-      "main_to_isr": {
-        "transferred": 300003,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 0,
-        "empty_events": 1512712,
-        "irqs": 1754203
-      },
-      "n/a": false
-    },
-    {
-      "name": "rigtorp SPSCQueue (C++)",
-      "isr_to_main": {
-        "transferred": 300000,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 1028573,
-        "empty_events": 3,
-        "irqs": 1212878
-      },
-      "main_to_isr": {
-        "transferred": 300007,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 0,
-        "empty_events": 829176,
-        "irqs": 1002135
-      },
-      "n/a": false
-    },
-    {
-      "name": "polycratia spscring (C++)",
-      "isr_to_main": {
-        "transferred": 300001,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 659265,
-        "empty_events": 124,
-        "irqs": 786547
-      },
-      "main_to_isr": {
-        "transferred": 300021,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 72,
-        "empty_events": 619761,
-        "irqs": 747158
-      },
-      "n/a": false
-    },
-    {
-      "name": "DNedic lockfree spsc::RingBuf (C++)",
-      "isr_to_main": {
-        "transferred": 300007,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 676401,
-        "empty_events": 4,
-        "irqs": 810377
-      },
-      "main_to_isr": {
-        "transferred": 300012,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 0,
-        "empty_events": 577811,
-        "irqs": 710871
-      },
-      "n/a": false
-    },
-    {
-      "name": "moodycamel ReaderWriterQueue (C++)",
-      "isr_to_main": {
-        "transferred": 300004,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 1452498,
-        "empty_events": 2,
-        "irqs": 1650920
-      },
-      "main_to_isr": {
-        "transferred": 300007,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 0,
-        "empty_events": 1014782,
-        "irqs": 1209455
-      },
-      "n/a": false
-    },
-    {
-      "name": "heapless spsc::Queue (Rust)",
-      "isr_to_main": {
-        "transferred": 300000,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 1142265,
-        "empty_events": 3,
-        "irqs": 1324961
-      },
-      "main_to_isr": {
-        "transferred": 300007,
-        "errors": 0,
-        "first_error_at": 0,
-        "first_error_got": 0,
-        "first_error_want": 0,
-        "full_events": 0,
-        "empty_events": 964567,
-        "irqs": 1143098
-      },
-      "n/a": false
-    },
-    {
-      "name": "broken (negative control)",
-      "isr_to_main": {
-        "transferred": 300000,
-        "errors": 4592,
-        "first_error_at": 4360,
-        "first_error_got": 136,
-        "first_error_want": 8,
-        "full_events": 634121,
-        "empty_events": 362,
-        "irqs": 761415
-      },
-      "main_to_isr": {
-        "transferred": 300008,
-        "errors": 6332,
-        "first_error_at": 4117,
-        "first_error_got": 149,
-        "first_error_want": 21,
-        "full_events": 777,
-        "empty_events": 531809,
-        "irqs": 658759
-      },
-      "n/a": false
-    }
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 300000,
+ "params": {
+  "main_seed": "0x6bb7a8b7",
+  "isr_seed": "0x1df33412",
+  "timer_prescaler": 0,
+  "isr_period_cycles": [
+   160,
+   668
   ],
-  "time": "2026-12-13T09:44:16Z",
-  "host": "lib-lab1",
-  "board": "NUCLEO-G0B1RE",
-  "core": "Cortex-M0+, 64 MHz",
-  "per_lib": {
-    "one_library_per_reset": true,
-    "control": "uart",
-    "results_read": "uart_dump",
-    "limit_s": 1800,
-    "unfinished": [],
-    "not_run": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      6,
-      7,
-      8,
-      9,
-      10,
-      12,
-      13,
-      15,
-      16,
-      18,
-      19,
-      20,
-      21,
-      23,
-      24,
-      25,
-      26,
-      27,
-      28,
-      29,
-      30,
-      33,
-      34,
-      36,
-      37,
-      38,
-      39
-    ],
-    "bundle_of_libs": true,
-    "bundle_libs": [
-      5,
-      11,
-      14,
-      17,
-      22,
-      31,
-      32,
-      35
-    ]
+  "cache_on": true,
+  "code_in_sram": false,
+  "board_id": 2,
+  "board_decoded": "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
+  "clock_hz": 64000000
+ },
+ "libs": [
+  {
+   "name": "ETL queue_spsc_atomic (C++)",
+   "isr_to_main": {
+    "transferred": 300008,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 791354,
+    "empty_events": 4,
+    "irqs": 938641
+   },
+   "main_to_isr": {
+    "transferred": 300012,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 0,
+    "empty_events": 708920,
+    "irqs": 856152
+   },
+   "n/a": false
   },
-  "params_at_runtime": true,
-  "run_params": "go mode=2 sweep=0 smp=0 main_seed=0x6bb7a8b7 isr_seed=0x1df33412 prescaler=0 cache=1 transfers=300000",
-  "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000000 smp=0x00000000 main_seed=0x6bb7a8b7 isr_seed=0x1df33412 prescaler=0x00000000 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
-  "images": {
-    "kind": "per_library",
-    "select_addr": "0x2001fff0",
-    "align": 4096,
-    "boot_len": 4096,
-    "bundles": [
-      {
-        "bundle": 0,
-        "sha256": "0dc0d4e6d80d7270b29f24b6fb44aa1e0126dc9cc2ebe8c6dc257bc7291345ca",
-        "boot_sha256": "219a3c9c2e0f1c21c0f295ce2a72608737547cf71fcf948271907853de09e826",
-        "flash_bytes": 108264,
-        "libs": [
-          5,
-          11,
-          14,
-          17,
-          22,
-          31,
-          32,
-          35
-        ]
-      }
-    ],
-    "libs": {
-      "5": {
-        "sha256": "ca747b9313b295f25ef0429db46e61ffb31c85cbf8a78e0da3d1de1f54c7de77",
-        "image_sha256": "c79814c72556a243896a4dad6318dca47c0290f33f7a3c01f2465df2668c4fb9",
-        "base": "0x08001000",
-        "bytes": 10244,
-        "bundle": 0,
-        "dir": null
-      },
-      "11": {
-        "sha256": "0443268b02e075d552b7e644f860d59f538bd5613aa22f9e745a1709fe8692b1",
-        "image_sha256": "653a77b97e701cde7bd3f57df1e915cb1f8afc6201014cf0ff2ad799d696329d",
-        "base": "0x08004000",
-        "bytes": 9712,
-        "bundle": 0,
-        "dir": null
-      },
-      "14": {
-        "sha256": "0d00b9c1c0ed1f2375c7c818018bb08eea6f703a61b2a58eedb66f9363b082f8",
-        "image_sha256": "42e81b9d52f9638c2bfe6f65c2d2d3afc30220576ccbe4c6d101b71544524850",
-        "base": "0x08007000",
-        "bytes": 9848,
-        "bundle": 0,
-        "dir": null
-      },
-      "17": {
-        "sha256": "a893ce34c7b531b810c4d00b75b20c5894d9ccf9c43774654dd921b60bfcffa8",
-        "image_sha256": "9a47c51ada7d1b361ec07bb40ab39e1252bf8b30dce2ac2d90137bc1ac30ad3c",
-        "base": "0x0800a000",
-        "bytes": 9700,
-        "bundle": 0,
-        "dir": null
-      },
-      "22": {
-        "sha256": "5cb12aa9915016bea6a0960a77799fba408de8a2b57a2bc0dc9916c37a6b93dd",
-        "image_sha256": "290630e64a5a72ffe7c04e73e2ee484b7d00c6158fd42ef0041a1b49e0835c40",
-        "base": "0x0800d000",
-        "bytes": 9712,
-        "bundle": 0,
-        "dir": null
-      },
-      "31": {
-        "sha256": "0215f6ed8c973b76d86343310aa9d36ac1098c47f7f05c60cd14112f4fc49311",
-        "image_sha256": "62bf9077a2ed6f9f6b3e9a3b44a61077df1235e036a81dc96f4be5cc8bc183d2",
-        "base": "0x08010000",
-        "bytes": 9736,
-        "bundle": 0,
-        "dir": null
-      },
-      "32": {
-        "sha256": "6700ef6bb5fa5f287b59e8cc76dab3b818f2588db686f1700ad5b5b95f3ccbb0",
-        "image_sha256": "e9799c1b6c8b31f1ce606bcb2eac06e4de8d7f645acb698023254c784c4ad5dd",
-        "base": "0x08013000",
-        "bytes": 19200,
-        "bundle": 0,
-        "dir": null
-      },
-      "35": {
-        "sha256": "a738f3cb5a25a62f224df5474ebcb2248f7e9cf96d61dc71bd886dd9595056e2",
-        "image_sha256": "9b6ec178bcc6667275a3400b6130684616cbadfdee527f64260d1bcec2caca7c",
-        "base": "0x08018000",
-        "bytes": 9960,
-        "bundle": 0,
-        "dir": null
-      }
-    }
-  },
-  "build_flags": "",
-  "code_location": "flash",
-  "opt": "-O2",
-  "lto": false,
-  "compiler_libs": "gcc",
-  "fw_sha256": "f37029339d0da7ba77b628d21636b34af4cddd1e460b03115c1a5800d1a5ca11",
-  "source_commit": "fbe87f85304d",
-  "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
-  "toolchain_image": "verified-libs/toolchain:2026-11-13",
-  "toolchain": {
-    "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
-    "ubuntu_snapshot": "20261105T000000Z",
-    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
-    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
-    "cbmc": "6.6.0 (cbmc-6.6.0)",
-    "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
-    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
-    "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
-    "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
-    "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
-    "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
-  },
-  "libs_pinned": [
-    "etl 7d604f2e4f7f",
-    "rigtorp-spscqueue cd49c7cb430f",
-    "polycratia-spscring f6e9d97b3fca",
-    "diffstorm-cb 11e05d60462a",
-    "diffstorm-cb-547d0812 547d0812f30d",
-    "lockfree-dnedic ae6c4df12453",
-    "moodycamel-rwq 8b2176698e9b",
-    "heapless e1b4a3f3cf37",
-    "rs-hash32 d44eb33a01be",
-    "rs-byteorder ec068eefa042",
-    "rs-stable-deref-trait 30002b4228f7",
-    "rs-const-init ea0c87a3a2a4",
-    "rs-critical-section ed0f84c5ca36",
-    "rs-portable-atomic e4595528211f",
-    "rs-futures 705e6b5c0f06",
-    "rs-cfg-if 8b0a2b0fc1fa",
-    "rs-embedded-io 21e547acd5c8",
-    "rs-mutex-traits 545a521cc176"
-  ],
-  "record_form": 2,
-  "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR)",
-  "smp": false,
-  "starved": [],
-  "did_not_finish": [],
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 4592,
+    "first_error_at": 4360,
+    "first_error_got": 136,
+    "first_error_want": 8,
+    "full_events": 634121,
+    "empty_events": 362,
+    "irqs": 761415
+   },
+   "main_to_isr": {
+    "transferred": 300008,
+    "errors": 6332,
+    "first_error_at": 4117,
+    "first_error_got": 149,
+    "first_error_want": 21,
+    "full_events": 777,
+    "empty_events": 531809,
+    "irqs": 658759
+   },
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-13T09:44:16Z",
+ "host": "lib-lab1",
+ "board": "NUCLEO-G0B1RE",
+ "core": "Cortex-M0+, 64 MHz",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
   "not_run": [],
-  "partial": false,
-  "mutants_caught": {}
+  "bundle_of_libs": true,
+  "bundle_libs": [
+   5,
+   35
+  ]
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=2 sweep=0 smp=0 main_seed=0x6bb7a8b7 isr_seed=0x1df33412 prescaler=0 cache=1 transfers=300000",
+ "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000000 smp=0x00000000 main_seed=0x6bb7a8b7 isr_seed=0x1df33412 prescaler=0x00000000 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
+ "images": {
+  "kind": "per_library",
+  "select_addr": "0x2001fff0",
+  "align": 4096,
+  "boot_len": 4096,
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "0dc0d4e6d80d7270b29f24b6fb44aa1e0126dc9cc2ebe8c6dc257bc7291345ca",
+    "boot_sha256": "219a3c9c2e0f1c21c0f295ce2a72608737547cf71fcf948271907853de09e826",
+    "flash_bytes": 108264,
+    "libs": [
+     5,
+     35
+    ]
+   }
+  ],
+  "libs": {
+   "5": {
+    "sha256": "ca747b9313b295f25ef0429db46e61ffb31c85cbf8a78e0da3d1de1f54c7de77",
+    "image_sha256": "c79814c72556a243896a4dad6318dca47c0290f33f7a3c01f2465df2668c4fb9",
+    "base": "0x08001000",
+    "bytes": 10244,
+    "bundle": 0,
+    "dir": null
+   },
+   "35": {
+    "sha256": "a738f3cb5a25a62f224df5474ebcb2248f7e9cf96d61dc71bd886dd9595056e2",
+    "image_sha256": "9b6ec178bcc6667275a3400b6130684616cbadfdee527f64260d1bcec2caca7c",
+    "base": "0x08018000",
+    "bytes": 9960,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "build_flags": "",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "f37029339d0da7ba77b628d21636b34af4cddd1e460b03115c1a5800d1a5ca11",
+ "source_commit": "fbe87f85304d",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "etl 7d604f2e4f7f"
+ ],
+ "record_form": 2,
+ "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR)",
+ "smp": false,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {},
+ "member_copy": {
+  "of": "stm32g0b1-rb-stress-block-20261213T094416Z.json",
+  "of_sha256": "6ffb8d724fe56211bc2afef715271b10a81232ddbe79d68af50c55b9b73da768",
+  "kept": [
+   5,
+   35
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
 }
