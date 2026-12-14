@@ -273,7 +273,7 @@ else
         # this test's images as with per_lib (the same, at the same places),
         # then the MP stress test's (../rb-mp-stress, selection indices 64..71,
         # its default build; its run.sh IMAGES=combined uses this bundle)
-        MPARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=0 EXTRA=''"
+        MPARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=0 EXTRA='' MP_CONTROL=${MP_CONTROL:-tools}"
         cmd="(cd ../rb-mp-stress && make clean >/dev/null); python3 -I ../common/bundle.py --libs 0-$((NL - 1)) $SEL_OPT --with ../rb-mp-stress 0-7 64 \"$MPARGS\" -- $MAKEARGS"
     else
         cmd="make $MAKEARGS"

@@ -257,8 +257,17 @@ stress() {   # MODE
     esac
     # library by library against our night campaign (records/campaign)
     mine=$(newest_after "$OUT/records/$FWB-rb-stress-$mode-2*.json" "$m")
-    [ -n "$mine" ] && [ -f "$REPO/records/campaign/$BOARD.json" ] || return
-    python3 "$REPO/firmware/nrf5340-rb-stress/reference.py" compare "$REPO/records/campaign/$BOARD.json" "$mine" \
+    # (the configurations' copies of it, configs/<id>/records/campaign-20261122/<board>.json, merged into one, where
+    # this tree holds no shared reference: lab/tools/model/shared_copies.py)
+    [ -n "$mine" ] || return
+    ref=$REPO/records/campaign/$BOARD.json
+    if [ ! -f "$ref" ]; then
+        set -- "$REPO"/libs/*/rb/*/configs/*/records/campaign-20261122/"$BOARD".json
+        [ -f "$1" ] || return
+        ref=$OUT/reference-$BOARD.json
+        python3 "$REPO/firmware/nrf5340-rb-stress/reference.py" merge "$ref" "$@" || return
+    fi
+    python3 "$REPO/firmware/nrf5340-rb-stress/reference.py" compare "$ref" "$mine" \
         > "$OUT/compare-stress-$mode.txt" 2>&1
     case $? in 0) note "  against our campaign: as ours (compare-stress-$mode.txt)" ;;
                1) note "  against our campaign: DIFFERS: $(tail -1 "$OUT/compare-stress-$mode.txt"), see compare-stress-$mode.txt" ;;
