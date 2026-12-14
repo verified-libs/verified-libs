@@ -134,7 +134,9 @@
 #define IRQ_CAP_PER_BYTE 60u
 #endif
 #define PHASE_LEN 4096u
-#if defined(WITH_BIP)  /* BIP=1 (tools-v1.9): the bipartite buffers as libraries 45-46 (below); 40-44 empty or OWN's */
+#if defined(WITH_DQ)  /* DQ=1: deaod spsc_queue as library 47 (below); 40-46 empty slots */
+#define NLIBS 48u
+#elif defined(WITH_BIP)  /* BIP=1 (tools-v1.9): the bipartite buffers as libraries 45-46 (below); 40-44 empty or OWN's */
 #define NLIBS 47u
 #elif defined(WITH_OWN)  /* OWN=1: the rows of 2026-12-09 as libraries 42-44 (below); 40 and 41 are then slots */
 #define NLIBS 45u
@@ -203,11 +205,11 @@ extern const rb_adapter adapter_mut_count_nolock, adapter_mut_count_poplock,
     X(adapter_heapless) X(adapter_bbqueue) X(adapter_embassy_pipe) \
     X(adapter_broken) \
     X(adapter_mut_count_nolock) X(adapter_mut_count_poplock) X(adapter_mut_full_nowrap) \
-    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X) LIB_TABLE_OWN(X) LIB_TABLE_BIP(X)
+    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X) LIB_TABLE_OWN(X) LIB_TABLE_BIP(X) LIB_TABLE_DQ(X)
 #ifdef WITH_NORDIC
 extern const rb_adapter adapter_nrf_ringbuf;
 #define LIB_TABLE_NORDIC(X) X(adapter_nrf_ringbuf)
-#elif defined(WITH_OWN) || defined(WITH_BIP)
+#elif defined(WITH_OWN) || defined(WITH_BIP) || defined(WITH_DQ)
 #define LIB_TABLE_NORDIC(X) X(adapter_slot_empty)
 #else
 #define LIB_TABLE_NORDIC(X)
@@ -220,7 +222,7 @@ extern const rb_adapter adapter_nrf_ringbuf;
 extern const rb_adapter adapter_lwrb_lock, adapter_freertos_sb_crit, adapter_etl_lockable;
 extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
 #define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_lwrb_lock) X(adapter_freertos_sb_crit) X(adapter_etl_lockable)
-#elif defined(WITH_BIP)
+#elif defined(WITH_BIP) || defined(WITH_DQ)
 extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
 #define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty)
 #else
@@ -234,8 +236,20 @@ extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never def
 #ifdef WITH_BIP
 extern const rb_adapter adapter_lockfree_bip, adapter_etl_bip;
 #define LIB_TABLE_BIP(X) X(adapter_lockfree_bip) X(adapter_etl_bip)
+#elif defined(WITH_DQ)
+#define LIB_TABLE_BIP(X) X(adapter_slot_empty) X(adapter_slot_empty)
 #else
 #define LIB_TABLE_BIP(X)
+#endif
+/* DQ=1 (Makefile; derived by ../common/use_modes.py from the configuration's slot, never typed): deaod spsc_queue,
+ * with the bench's adapter (../nrf5340-rb-bench/adapters_own/adapter_deaod.cpp), as library 47 (decode.py LIBS);
+ * 40-46 are then empty slots. Only per-library images are built with it; without DQ=1 nothing here is compiled, and
+ * every other image stays as it was. */
+#ifdef WITH_DQ
+extern const rb_adapter adapter_deaod;
+#define LIB_TABLE_DQ(X) X(adapter_deaod)
+#else
+#define LIB_TABLE_DQ(X)
 #endif
 #define LIB_ENTRY(a) &a,
 /* One firmware per library (ONLY_LIB=n, Makefile ONLY=n): only library n's

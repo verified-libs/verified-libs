@@ -41,6 +41,59 @@ if [ -n "$f" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1]))
 else
     echo "FAIL no result file from the placed records, or not 1 valid run"; fails=$((fails + 1))
 fi
+# (2b) tools-v1.17: the same campaign with its records' ledger lines: the result names the ledger's tools, not tools.txt
+mkdir -p "$m/records/ledger/libs/x/rb"
+for r in a b; do printf 'libs/x/rb/x/configs/lwrb/records/overnight-20991231T000000Z-nucleo-g474re/%s.json\t-\t-\t-\ttools-v9.10\tMATCH\tsame\t1\t2099-12-31\n' $r; done > "$m/records/ledger/libs/x/rb/x.tsv"
+python3 -I "$H/write_configs.py" "$m" "$T/o2" > /dev/null || { echo "FAIL write_configs with the ledger lines"; exit 1; }
+f=$(find "$T/o2" -path '*/configs/lwrb/results/isr-nucleo-g474re-SPSC-1c-2099-12-31-*.json')
+if [ -n "$f" ] && python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["tools"] == "tools-v9.10" else 1)' "$f"; then
+    echo "ok   a placed campaign's result names its records' ledger tools when they have lines"
+else
+    echo "FAIL the result does not name the ledger's tools"; fails=$((fails + 1))
+fi
+rm -r "$m/records"
+# (2c) tools-v1.17: a size record of the size step (records/rb-size/<board>/<adapter>.json) becomes the configuration's
+# size result on that board, naming the tools it is tested on (built_as) and the step's (measured_by); one not on
+# the core (available: false) gives none
+mkdir -p "$m/records/rb-size/stm32g474" "$m/records/rb-size/samd20"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-30T00:00:00Z", "built_as": "tools-v9.8", "measured_by": "tools-v9.9", "values": {"flash": 300, "ram": 200, "heap": false, "available": true}}\n' > "$m/records/rb-size/stm32g474/adapter_lwrb.json"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-30T00:00:00Z", "built_as": "tools-v9.8", "measured_by": "tools-v9.9", "values": {"flash": 4, "ram": 0, "heap": false, "available": false}}\n' > "$m/records/rb-size/samd20/adapter_lwrb.json"
+python3 -I "$H/write_configs.py" "$m" "$T/o3" > /dev/null || { echo "FAIL write_configs with a size record"; exit 1; }
+f=$(find "$T/o3" -path '*/configs/lwrb/results/size-nucleo-g474re-none-1c-2099-12-30.json')
+g=$(find "$T/o3" -path '*/configs/lwrb/results/size-sam-d20-xpro-*')
+if [ -n "$f" ] && [ -z "$g" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if (d["values"], d["tools"], d["measured_by"]) == ({"flash": 300, "ram": 200, "heap": False}, "tools-v9.8", "tools-v9.9") else 1)' "$f"; then
+    echo "ok   a size record of the size step: the size result with its tools (built as, measured by); none where not on the core"
+else
+    echo "FAIL the size step's record: no or wrong size result ($f; $g)"; fails=$((fails + 1))
+fi
+rm -r "$m/records"
+# (2d) tools-v1.17.1: the same size record placed under its configuration (configs/<id>/records/rb-size/<board>.json)
+mkdir -p "$u/configs/lwrb/records/rb-size"
+printf '{"schema": "rb-size/1", "name": "lwrb (C)", "time": "2099-12-29T00:00:00Z", "built_as": "tools-v9.7", "measured_by": "tools-v9.9", "values": {"flash": 310, "ram": 210, "heap": true, "available": true}}\n' > "$u/configs/lwrb/records/rb-size/stm32h723.json"
+python3 -I "$H/write_configs.py" "$m" "$T/o4" > /dev/null || { echo "FAIL write_configs with a placed size record"; exit 1; }
+f=$(find "$T/o4" -path '*/configs/lwrb/results/size-nucleo-h723zg-none-1c-2099-12-29.json')
+if [ -n "$f" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if (d["values"], d["tools"], d["source"]) == ({"flash": 310, "ram": 210, "heap": True}, "tools-v9.7", ["libs/x/rb/x/configs/lwrb/records/rb-size/stm32h723.json"]) else 1)' "$f"; then
+    echo "ok   a size record placed under its configuration: the size result on its board, its source that path"
+else
+    echo "FAIL the placed size record: no or wrong size result ($f)"; fails=$((fails + 1))
+fi
+rm -r "$u/configs/lwrb/records/rb-size"
+# (2e) tools-v1.18: a newer bench run placed under its configuration (configs/<id>/records/bench-v2-<date>/<board>.json
+# with the tools.txt of its tree) gives a speed result of its own date and tools
+pd="$u/configs/lwrb/records/bench-v2-2099-01-02"; mkdir -p "$pd"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1]))
+for im in d["images"]:
+    for r in im["runs"]: r["time"] = "2099-01-02" + r["time"][10:]
+open(sys.argv[2], "w").write(json.dumps(d))' "$tree/records/bench-v2/nrf5340/adapter_lwrb.json" "$pd/nrf5340.json"
+echo tools-v9.11 > "$pd/tools.txt"
+python3 -I "$H/write_configs.py" "$m" "$T/o5" > /dev/null || { echo "FAIL write_configs with a placed bench record"; exit 1; }
+f=$(find "$T/o5" -path '*/configs/lwrb/results/speed-nrf5340dk-none-1c-2099-01-02.json')
+if [ -n "$f" ] && python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d["tools"] == "tools-v9.11" and d["source"] == ["libs/x/rb/x/configs/lwrb/records/bench-v2-2099-01-02/nrf5340.json"] else 1)' "$f"; then
+    echo "ok   a newer bench run placed under its configuration: a speed result of its own date, its tree's tools"
+else
+    echo "FAIL the placed bench run: no or wrong speed result ($f)"; fails=$((fails + 1))
+fi
+rm -r "$u/configs/lwrb/records/bench-v2-2099-01-02"
 # (3) a made-up unit: one measured configuration with page entries, one declared from use-read.tsv alone
 d=$T/d; u=$d/libs/y/rb/y; mkdir -p "$u/page" "$d/firmware" && ln -s "$R/firmware/nrf5340-rb-stress" "$d/firmware/nrf5340-rb-stress"
 printf '# unit\tkind\trepository\tconfigurations\tcomparison\nrb/y\tring buffers\t-\tq (C++);q, two cores (C++)\tshown\n' > "$u/unit.tsv"

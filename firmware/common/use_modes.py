@@ -50,7 +50,7 @@ def isr(tree, ids):
             die(f"{i}: {n!r} is not in the ISR test's table")
         s = decode.LIBS.index(n)
         if s == 41:
-            die(f"{i}: the two-core copy's configuration (slot 41) runs with overnight_xcore.sh")
+            die(f"{i}: the two-core copy's configuration (slot 41) runs with overnight.sh XCORE=1")
         slots.append(s); dirs.append(d)
         zc.add(bool(u.get("zero_copy"))); cores.add(tuple(sorted((u.get("cores") or {}).keys())))
     if len(zc) > 1:
@@ -60,7 +60,7 @@ def isr(tree, ids):
     c = next(iter(cores))
     out = {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(set(slots) | {ISR_CONTROL}))),
            "LIBS_BUNDLE": 1, "PER_LIB": 1, "OWN": int(any(42 <= s <= 44 for s in slots)), "NORDIC": int(40 in slots),
-           "BIP": int(any(45 <= s <= 46 for s in slots)),
+           "BIP": int(any(45 <= s <= 46 for s in slots)), "DQ": int(47 in slots),
            "ISR_ZERO_COPY": int(zc.pop()), "ISR_ONE_CORE": int("1" in c), "ISR_TWO_CORES": int("2" in c),
            "CONFIG_DIRS": " ".join(dirs)}
     if not out["ISR_ONE_CORE"]:
@@ -77,8 +77,8 @@ def mp(tree, ids, bundle_ids=None):
     # mode 3 (MPMC, tools-v1.9): its own table of the MPMC slots (main.c MP_IDX_MPMC)
     base = {1: list(range(len(decode.LIBS[1]) - 1)), 2: list(range(len(decode.LIBS[2]) - 1)), 3: [1, 4, 5]}
     for m in (1, 2, 3):
-        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m]
-        idx = base[m] + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [MP_CONTROL]
+        tab = list(decode.LIBS[m]); tab[-1:-1] = decode.OWN[m] + decode.XLOCK[m] + decode.EMBCH[m]
+        idx = base[m] + [9, 10, 11][:len(decode.OWN[m])] + xl_idx[m] + [18] + [MP_CONTROL]   # 18: EMBCH (tools-v1.10.6)
         for n, s in zip(tab, idx):
             names.setdefault(n, {})[m] = s
             at[(m, s)] = n
@@ -135,6 +135,7 @@ def mp(tree, ids, bundle_ids=None):
             # bundle, so the board is written once; without CONFIGS_BUNDLE the bundle is the campaign's, as before.
             # The modes run stay the campaign's own (MP_MODES; campaign.sh keeps only those of its rotation)
             "OWN": int(any(9 <= s <= 11 for s in bslots)), "XLOCK": int(any(12 <= s <= 17 for s in bslots)),
+            "EMBCH": int(18 in bslots),
             "MPMC": int(bmpmc), "MP_MODES": " ".join(sorted(modes)), "MP_LAYOUT": layout.pop(),
             "CONFIG_DIRS": " ".join(dirs)}
 

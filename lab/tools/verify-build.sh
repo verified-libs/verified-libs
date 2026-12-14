@@ -188,6 +188,8 @@ verify_one() {
             [ "$(jq -r '.per_lib.own // false' "$rec")" = true ] && env+=(OWN=1)
             # the bipartite buffers (per_lib.bip, BIP=1 since tools-v1.9): libraries 45-46
             [ "$(jq -r '.per_lib.bip // false' "$rec")" = true ] && env+=(BIP=1)
+            # one more configuration (per_lib.dq, DQ=1 since the version after tools-v1.15): library 47
+            [ "$(jq -r '.per_lib.dq // false' "$rec")" = true ] && env+=(DQ=1)
             { case "$base" in *-rb-nordic-stress-*) true ;; *) false ;; esac || [ "$(jq -r '.per_lib.nordic // false' "$rec")" = true ]; } \
                 && env+=(NORDIC=1 NRF5_SDK="${NRF5_SDK:-}")
             fwdir=firmware/nrf5340-rb-stress ;;
@@ -217,6 +219,8 @@ verify_one() {
                              BUNDLE_LIBS="$(jq -r '.per_lib.bundle_libs | map(tostring) | join(",")' "$rec")")
                 # pxq's cross-core-lock forms (per_lib.xlock, XLOCK=1 since tools-v1.9): their MP library indices
                 [ "$(jq -r '.per_lib.xlock // false' "$rec")" = true ] && env+=(XLOCK=1)
+                # embassy-sync Channel (per_lib.embch, EMBCH=1 since tools-v1.10.6): MP library 18
+                [ "$(jq -r '.per_lib.embch // false' "$rec")" = true ] && env+=(EMBCH=1)
                 # a bundle with mode 3 (per_lib.mpmc, MPMC=1 since tools-v1.9), whatever mode the record ran
                 [ "$(jq -r '.per_lib.mpmc // false' "$rec")" = true ] && env+=(MPMC=1)
                 # the bounded drain (per_lib.drain_bound, DRAIN_BOUND=1 since tools-v1.10.4); without it, as built before

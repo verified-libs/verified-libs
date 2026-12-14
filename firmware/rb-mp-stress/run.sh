@@ -23,6 +23,8 @@
 #   XLOCK=1 (tools-v1.9; set by campaign.sh from the configurations, ../common/use_modes.py, never typed): pxq's
 #   two-core forms with a cross-core lock as MP libraries 12-17 (main.c WITH_XLOCK; with PER_LIB=1 and LIBS only);
 #   records get "xlock": true in per_lib.
+#   EMBCH=1 (tools-v1.10.6; set by campaign.sh from the configurations, never typed): embassy-sync Channel as MP
+#   library 18 in every mode (main.c WITH_EMBCH; with PER_LIB=1 and LIBS only); records get "embch": true in per_lib.
 #   The bundle holds the libraries of LIBS, or of BUNDLE_LIBS (a superset, for
 #   several configurations' campaigns from one bundle; per_lib.bundle_libs).
 #   ONLY=n: the image of MP library n alone (main.c MP_IDX_*; flashed at the
@@ -84,10 +86,14 @@ NMP=4; [ "$OWN" = 1 ] && NMP=$((NMP + 2))
 XLOCK=${XLOCK:-0}
 case "$XLOCK" in 0) NXM=0; NXS=0 ;; 1) NXM=6; NXS=2; [ "$WITH_EXTRA" = 0 ] || { echo "XLOCK=1 and WITH_EXTRA=1: one at a time" >&2; exit 3; } ;;
     *) echo "XLOCK must be 0 or 1" >&2; exit 3 ;; esac
-case ${1:-mpsc} in mpsc) MODE=1; NL=$((8 + NX + NO + NXM)) ;; spmc) MODE=2; NL=$((7 + NO + NXS)) ;;
-    smp-mpsc) MODE=1; NL=$((8 + NX + NO + NXM)); SMPF="-DSMP_MODE=1" ;; smp-spmc) MODE=2; NL=$((7 + NO + NXS)); SMPF="-DSMP_MODE=1" ;;
-    oc-mpsc) MODE=1; NL=$((8 + NX + NO + NXM)); SMPF="-DSMP_MODE=2" ;; oc-spmc) MODE=2; NL=$((7 + NO + NXS)); SMPF="-DSMP_MODE=2" ;;
-    mpmc) MODE=3; NL=$((NMP + NXS)) ;; smp-mpmc) MODE=3; NL=$((NMP + NXS)); SMPF="-DSMP_MODE=1" ;;
+# EMBCH=1 (tools-v1.10.6): one more result slot in every mode (main.c MP_EMBCH_N)
+EMBCH=${EMBCH:-0}
+case "$EMBCH" in 0) NE=0 ;; 1) NE=1; [ "$WITH_EXTRA" = 0 ] || { echo "EMBCH=1 and WITH_EXTRA=1: one at a time" >&2; exit 3; } ;;
+    *) echo "EMBCH must be 0 or 1" >&2; exit 3 ;; esac
+case ${1:-mpsc} in mpsc) MODE=1; NL=$((8 + NX + NO + NXM + NE)) ;; spmc) MODE=2; NL=$((7 + NO + NXS + NE)) ;;
+    smp-mpsc) MODE=1; NL=$((8 + NX + NO + NXM + NE)); SMPF="-DSMP_MODE=1" ;; smp-spmc) MODE=2; NL=$((7 + NO + NXS + NE)); SMPF="-DSMP_MODE=1" ;;
+    oc-mpsc) MODE=1; NL=$((8 + NX + NO + NXM + NE)); SMPF="-DSMP_MODE=2" ;; oc-spmc) MODE=2; NL=$((7 + NO + NXS + NE)); SMPF="-DSMP_MODE=2" ;;
+    mpmc) MODE=3; NL=$((NMP + NXS + NE)) ;; smp-mpmc) MODE=3; NL=$((NMP + NXS + NE)); SMPF="-DSMP_MODE=1" ;;
     *) echo "mode: mpsc|spmc|mpmc|smp-mpsc|smp-spmc|smp-mpmc|oc-mpsc|oc-spmc (smp-*, oc-*: RP2350, two cores)" >&2; exit 3 ;; esac
 [ "$MODE" != 3 ] || [ "$MPMC" = 1 ] || { echo "mode ${1}: needs MPMC=1 (the configurations' use, campaign.sh)" >&2; exit 3; }
 case ${1:-mpsc} in smp-*|oc-*) [ "$BOARD" = rp2350 ] || { echo "mode ${1}: RP2350 only" >&2; exit 3; } ;; esac
@@ -141,6 +147,7 @@ case $MP_CONTROL in tools|earlier) ;; *) echo "MP_CONTROL must be tools or earli
 MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER WITH_EXTRA=$WITH_EXTRA EXTRA='$SMPF $BFLAGS' MP_CONTROL=$MP_CONTROL"
 [ "$OWN" = 1 ] && MAKEARGS="$MAKEARGS OWN=1"
 [ "$XLOCK" = 1 ] && MAKEARGS="$MAKEARGS XLOCK=1"
+[ "$EMBCH" = 1 ] && MAKEARGS="$MAKEARGS EMBCH=1"
 [ "$MPMC" = 1 ] && MAKEARGS="$MAKEARGS MPMC=1"
 [ "$DRAIN_BOUND" = 1 ] && MAKEARGS="$MAKEARGS DRAIN_BOUND=1"
 ONLY=${ONLY:-}
@@ -167,6 +174,8 @@ NIDX=$((8 + NX))                         # MP library indices (main.c MP_NIDX)
 [ "$OWN" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "${LIBS:-}" ]; } || { echo "OWN=1 needs PER_LIB=1 and LIBS" >&2; exit 3; }
 [ "$XLOCK" = 1 ] && NIDX=18              # XLOCK=1: 0-7 and 12-17 (9-11 with OWN=1)
 [ "$XLOCK" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "${LIBS:-}" ]; } || { echo "XLOCK=1 needs PER_LIB=1 and LIBS" >&2; exit 3; }
+[ "$EMBCH" = 1 ] && NIDX=19              # EMBCH=1: index 18 (and those below it that are built)
+[ "$EMBCH" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "${LIBS:-}" ]; } || { echo "EMBCH=1 needs PER_LIB=1 and LIBS" >&2; exit 3; }
 for l in ${BUNDLE_LIBS:+${LIBS//,/ }}; do [[ ",$BUNDLE_LIBS," == *",$l,"* ]] || { echo "LIBS: $l is not in BUNDLE_LIBS" >&2; exit 3; }; done
 IMAGES_ENV=${IMAGES:-}; IMAGES=one; OUTF=$ELF; MAKECMD="make $MAKEARGS"
 if [ "$PER_LIB" = 1 ]; then
@@ -181,6 +190,7 @@ if [ "$PER_LIB" = 1 ]; then
                  # OWN=1: the bundle holds the libraries of LIBS only (its own records; nothing else changes)
                  [ "$OWN" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
                  [ "$XLOCK" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
+                 [ "$EMBCH" = 1 ] && blibs=${BUNDLE_LIBS:-$LIBS}
                  # BUNDLE_LIBS (tools-v1.6: CONFIGS): the bundle holds those, with or without OWN
                  [ -n "${BUNDLE_LIBS:-}" ] && blibs=$BUNDLE_LIBS
                  MAKECMD="python3 -I ../common/bundle.py --libs $blibs --index-base 64 $SEL_OPT -- $MAKEARGS" ;;
@@ -234,10 +244,11 @@ if [ "$PER_LIB" = 1 ]; then
         || { echo "merging the result blocks failed" >&2; exit 2; }
     [ "$unf" = "[]" ] || rc_run=2
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg libs "$LIBS" --arg img "$IMAGES" \
-        --arg own "$OWN" --arg xlock "$XLOCK" --arg mpmc "$MPMC" --arg db "$DRAIN_BOUND" --arg bl "${BUNDLE_LIBS:-}" \
+        --arg own "$OWN" --arg xlock "$XLOCK" --arg mpmc "$MPMC" --arg db "$DRAIN_BOUND" --arg bl "${BUNDLE_LIBS:-}" --arg embch "$EMBCH" \
         '{one_library_per_reset: true, control: "uart", results_read: "uart_dump", images: $img, limit_s: $limit,
           libs_run: ($libs | split(",") | map(tonumber)), unfinished: $u} + (if $own == "1" then {own: true} else {} end)
           + (if $xlock == "1" then {xlock: true} else {} end) + (if $mpmc == "1" then {mpmc: true} else {} end)
+          + (if $embch == "1" then {embch: true} else {} end)
           + (if $db == "1" then {drain_bound: true} else {} end)
           + (if $bl != "" then {bundle_libs: ($bl | split(",") | map(tonumber))} else {} end)')
     if [ "$IMAGES" != one ]; then

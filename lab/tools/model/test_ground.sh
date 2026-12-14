@@ -2,7 +2,9 @@
 # test_ground.sh RELEASE_TREE REPO LIB_BRANCH: repeat by the ledger (lab/tools/ground.py, ground.sh), no VL_TREE:
 #   1-7  a release tree with these tools (RELEASE_TREE, its changed tools files replaced by this checkout's): one record
 #        of each series, rebuilt by its verify script on its ground (ledger, or the tools' proof for a library on an
-#        older tag): MATCH;
+#        older tag): MATCH; except a series whose shared pins these tools moved (MOVED below, the owner's rule of
+#        2026-12-12: a record stays valid at its own ledger tag): its old record does not build in the overlaid tree,
+#        so exit 2, its ledger ground named and the printed command of its own check at the library's commit;
 #   8    a public-style clone of LIB_BRANCH from REPO (one branch), these tools merged in as a roll would: one of its
 #        records by its path under libs/: joined, ground "ledger", MATCH;
 #   9    the release tree without the record's ledger line and proof line: it stops (exit 2, "not known to rebuild");
@@ -50,6 +52,11 @@ declare -A S=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc
   [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
   [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
   [protobuf]=kinds/protobuf/bench/protoverify.sh )
+# the series whose shared pins moved at tools-v1.18 (embassy-sync 0.9.0 and mutex-traits in the bench's lock and the
+# Rust adapters' Cargo.lock; heapless 0.9.4 in the pools' lock and the pools' Rust crate): their records stand on their
+# own ledger tags and are not rebuilt with these tools; every other series must still MATCH (carrying by a byte-identical
+# image is kept)
+MOVED=" bench-v2 pools pools-isr "
 for s in bench-v2 crc pools pools-isr timers-isr timers protobuf; do
     # one record of the series with a MATCH line; for protobuf one of a library on an older tag than the release's
     r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v s="records/$s/" -v t="$tag" -v p="$s" \
@@ -57,7 +64,12 @@ for s in bench-v2 crc pools pools-isr timers-isr timers protobuf; do
     [ -n "$r" ] || { n=$((n+1)); echo "FAIL $s: no record with a ledger line"; continue; }
     g="ground: ledger: MATCH at"
     if [ "$s" = protobuf ]; then proves protobuf && g="ground: proof of $tag: MATCH for this record; the library stands on" || g=${NOPROOF//TAG/$tag}; fi
-    case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE $(from "$s") VL_REPO="$T/rel" bash "$T/rel/${S[$s]}" "$T/rel/$r"
+    if [[ $MOVED == *" $s "* ]]; then
+        case_ "$s (pins moved): $r" 2 "ground: ledger: MATCH at" "the record's own check, at the library's commit: git -C" \
+            -- env -u VL_TREE $(from "$s") VL_REPO="$T/rel" bash "$T/rel/${S[$s]}" "$T/rel/$r"
+    else
+        case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE $(from "$s") VL_REPO="$T/rel" bash "$T/rel/${S[$s]}" "$T/rel/$r"
+    fi
 done
 # 8: a library branch's clone, these tools merged in (as roll.sh does), a record by its path under libs/
 git clone -q --single-branch --branch "$lib" "$repo" "$T/lib" && git -C "$T/lib" fetch -q "$H" HEAD --tags \
