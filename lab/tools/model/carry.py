@@ -12,6 +12,7 @@ keys unchanged, in the file's order) and libs/<lib>/UNIT/files/PATH: laid over t
 over its part (release.sh TREE_ONLY), they give the joined tree exactly the lines and files the tools gave up.
 --onto DIR (the library's worktree or part): a frag it already has at the same PATH is merged with the carried
 lines (sorted by key as text, as join.py orders them), so laying OUT over DIR keeps the library's own lines.
+Environment: VL_CARRY_REF, the tools commit to read the spec from before TAG exists (release.sh TREE_ONLY).
 Exit 0 written (or nothing to carry for BRANCH: nothing written, said so), 1 a key or file missing, 2 usage."""
 import os
 import subprocess
@@ -60,7 +61,8 @@ def main():
     if len(args) != 4:
         sys.stderr.write(__doc__); sys.exit(2)
     repo, tag, branch, out = args
-    spec = git(repo, "show", f"{tag}:lab/tools/model/moves/{tag}.carry.tsv")
+    ref = os.environ.get("VL_CARRY_REF") or tag   # before TAG exists (a trial tree): the tools commit to read
+    spec = git(repo, "show", f"{ref}:lab/tools/model/moves/{tag}.carry.tsv")
     src, rows = None, []
     for line in spec.split("\n"):
         if line.startswith("# from "):

@@ -138,7 +138,7 @@ else
         done
         line=${line//\{RELEASE\}/$W/t/RELEASE/tree}; line=${line//\{TIPS\}/$W/t/TIPS/tree}; line=${line//\{HELD\}/$W/t/HELD/tree}; line=${line//\{REPO\}/$repo}
         read -r -a cmd <<< "$line"
-        i=$((i + 1)); run "test$i-$(basename "${cmd[0]}" .sh)" bash "$M/${cmd[0]}" "${cmd[@]:1}"
+        i=$((i + 1)); run "test$i-$(basename "${cmd[0]}" .sh)" bash "$here/lab/tools/model/${cmd[0]}" "${cmd[@]:1}"   # from the checkout (a test diffs its git history)
     done < "$M/tag-tests.tsv"
 fi
 summary="$tag: $([ $worst = 0 ] && echo "tagged" || echo "NOT tagged"), $(git -C "$repo" rev-parse --short=12 "$ref"), wall $((SECONDS - t0)) s (work $W)"

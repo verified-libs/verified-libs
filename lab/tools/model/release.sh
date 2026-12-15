@@ -78,6 +78,15 @@ releasable() { local l c f; [ -z "${TIPS:-}" ] || { g rev-parse "refs/heads/$1";
     g rev-parse "refs/heads/$1"; }
 # the newest tag's owner moves to a library: that library must have rolled to the tag first (moves/<tag>.txt)
 mv="$out/parts/tools/lab/tools/model/moves/$tag.txt"
+# a test tree (TREE_ONLY with MOVES_TAG): a library that has not rolled to MOVES_TAG's moves gets its carry laid over its
+# part below (carry.py), so the tree is the one the rolls will give; no wait
+overlay=()
+if [ -n "${TREE_ONLY:-}" ] && [ -n "${MOVES_TAG:-}" ] && [ -f "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" ]; then
+    for b in $(grep -v '^#' "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" | cut -f1 | sort -u); do
+        g merge-base --is-ancestor "$tc" "refs/heads/$b" 2>/dev/null || overlay+=("$b")
+    done
+    mv=/nonexistent
+fi
 if [ -f "$mv" ]; then
     for b in $(grep -v '^#' "$mv" | cut -f1); do
         r=$(releasable "$b")
@@ -93,6 +102,12 @@ for b in "${libs[@]}"; do
     l=$(ledgercommit "$b"); [ "$ref" = "$l" ] || echo "release: $b at its tip ${ref:0:12}: page fragments only since its ledger commit ${l:0:12}"
     d=$(g describe --tags --abbrev=0 --match 'tools-v*' "$ref")
     x "${b//\//_}" "$ref" libs; dirs+=("$out/parts/${b//\//_}"); parents+=(-p "$ref")
+    if printf '%s\n' "${overlay[@]}" | grep -qx "$b"; then
+        cy=$(mktemp -d "$out/carry.XXXXXX")
+        VL_CARRY_REF=$tc python3 -I -B "$out/parts/tools/lab/tools/model/carry.py" "$repo" "$MOVES_TAG" "$b" "$cy" --onto "$out/parts/${b//\//_}" \
+            || { echo "release: the carry of $MOVES_TAG for $b failed" >&2; exit 2; }
+        cp -a "$cy/." "$out/parts/${b//\//_}/"; echo "release: tree only: $b gets $MOVES_TAG's carry (not rolled yet)"
+    fi
     manifest="$manifest
 lib $(g ls-tree --name-only "$ref" libs/ | sed 's|^libs/||' | head -n 1) ${ref:0:12} $d"; n=$((n+1))
 done

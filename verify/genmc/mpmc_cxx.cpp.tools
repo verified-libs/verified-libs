@@ -55,60 +55,6 @@
 000550	#endif
 000560	
 000565	#if 0   /* one block per library below, each "#elif" (tools-v1.20.0: each block is its library's) */
-000570	#elif defined(LIB_ETL_MPMC)
-000580	#include <type_traits>
-000590	#include <new>
-000600	#include "etl/queue_mpmc_mutex.h"
-000610	#if !ETL_HAS_MUTEX
-000620	#error "ETL selected no mutex implementation"
-000630	#endif
-000640	/* Placement new: a static object with a destructor needs __dso_handle,
-000650	 * which GenMC does not provide (as in spsc_cxx.cpp). */
-000660	using Q = etl::queue_mpmc_mutex<uint8_t, CAP>;
-000670	alignas(Q) static unsigned char q_mem[sizeof(Q)];
-000680	static Q *q;
-000690	static void q_init() { q = new (q_mem) Q(); }
-000700	static bool q_push_lib(uint8_t v) { return q->push(v); }
-000710	static bool q_pop_lib(uint8_t *v) { return q->pop(*v); }
-000720	#elif defined(LIB_LOCKFREE_MPMC)
-000730	/* DNedic/lockfree 3.0.1 lockfree::mpmc::Queue (lock-free, CAS), with the
-000740	 * settings its README gives for embedded systems. */
-000750	#include <new>
-000760	#define LOCKFREE_CACHE_COHERENT false
-000770	#define LOCKFREE_CACHELINE_LENGTH 64
-000780	#include "lockfree/mpmc/queue.hpp"
-000790	using Q = lockfree::mpmc::Queue<uint8_t, CAP>;
-000800	alignas(Q) static unsigned char q_mem[sizeof(Q)];
-000810	static Q *q;
-000820	static void q_init() { q = new (q_mem) Q(); }
-000830	static bool q_push_lib(uint8_t v) { return q->Push(v); }
-000840	static bool q_pop_lib(uint8_t *v) { return q->Pop(*v); }
-000850	#elif defined(LIB_PXQ_MP)
-000860	#include "pxq_genmc.h"
-000870	constinit static RingBuffer_PackedState<uint8_t, CAP, PxqTopo> q_obj;
-000880	static void q_init() {}
-000890	#if defined(PXQ_RESERVE)
-000900	#ifdef PROBE_TWO_OPEN
-000910	static int open_res;   /* reservations open now (test only) */
-000920	#endif
-000930	static bool q_push_lib(uint8_t v)
-000940	{
-000950	    auto r = q_obj.reserve(1);
-000960	    if (!r.count) return false;
-000970	#ifdef PROBE_TWO_OPEN
-000980	    assert(__atomic_add_fetch(&open_res, 1, __ATOMIC_RELAXED) < 2);   /* fails if reached */
-000990	#endif
-001000	    r.ptr[0] = v;          /* filled outside the lock, as the README shows */
-001010	#ifdef PROBE_TWO_OPEN
-001020	    __atomic_sub_fetch(&open_res, 1, __ATOMIC_RELAXED);
-001030	#endif
-001040	    q_obj.commit(r);
-001050	    return true;
-001060	}
-001070	#else
-001080	static bool q_push_lib(uint8_t v) { return q_obj.push(v); }
-001090	#endif
-001100	static bool q_pop_lib(uint8_t *v) { return q_obj.pop(*v); }
 001110	#else
 001120	#error "define LIB_ETL_MPMC, LIB_LOCKFREE_MPMC or LIB_PXQ_MP"
 001130	#endif
