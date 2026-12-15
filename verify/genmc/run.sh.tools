@@ -33,6 +33,7 @@
 000470	    ! cmp -s "../../$3" "$d/$(basename "$4")" || { echo "mutant $1-$2: no change" >&2; exit 1; }
 000480	}
 000490	for k in rel acq; do
+000500	    true   # each library's mutants are its own lines (tools-v1.20.0); the loop is never empty
 000510	    mut rigtorp $k $LIBS/rigtorp-spscqueue/include/rigtorp/SPSCQueue.h rigtorp/SPSCQueue.h
 000520	    # ETL headers include each other by relative path: copy the whole tree.
 000530	    mkdir -p $M/etl-$k && cp -r ../../$LIBS/etl/include/etl $M/etl-$k/

@@ -1,0 +1,258 @@
+000010	/*
+000020	 * GenMC model check: block and zero-copy APIs of C SPSC queues between two
+000030	 * threads. Same scheme as spsc_c.c, but the data moves in chunks:
+000040	 *
+000050	 *   producer: sends the bytes 1..N in calls of up to PCHUNK bytes;
+000060	 *   consumer: receives in calls of up to CCHUNK bytes and asserts every byte
+000070	 *             arrives in order and intact.
+000080	 *
+000090	 * A call may move fewer bytes than asked (buffer full/empty, or the linear
+000100	 * block ends at the wrap); the rest goes in a later call. Each thread makes
+000110	 * at most MAXCALLS calls; executions that need more are pruned with
+000120	 * __VERIFIER_assume (this bounds the search; full, empty, partial transfers
+000130	 * and the split at the wrap are all still reached with CAP = 4 and N = 5).
+000140	 *
+000150	 * The variant is chosen with -DLIB_<NAME>:
+000160	 *   LWRB_BLOCK     lwrb_write / lwrb_read with several bytes per call
+000170	 *   LWRB_ZC        zero-copy: lwrb_get_linear_block_{write,read}_{address,length},
+000180	 *                  data written/read in place, then lwrb_advance / lwrb_skip
+000190	 *   MICORING_MANY  mring_push_many / mring_pop_many (SPSC mode)
+000200	 *   MICORING_PEEK  consumer: mring_peek, then mring_pop(ring, NULL) to discard
+000210	 *   ZEPHYR_BLOCK   Zephyr ring_buf_put / ring_buf_get, CONFIG_SMP code
+000220	 *   ZEPHYR_ZC      Zephyr zero-copy: ring_buf_put_ptr / ring_buf_commit and
+000230	 *                  ring_buf_get_ptr / ring_buf_consume, CONFIG_SMP code
+000240	 */
+000250	#include <assert.h>
+000260	#include <pthread.h>
+000270	#include <stdbool.h>
+000280	#include <stddef.h>
+000290	#include <stdint.h>
+000300	#include <string.h>
+000310	#include <genmc.h>
+000320	
+000330	#ifndef N
+000340	#define N 5
+000350	#endif
+000360	#ifndef PCHUNK
+000370	#define PCHUNK 3
+000380	#endif
+000390	#ifndef CCHUNK
+000400	#define CCHUNK 2
+000410	#endif
+000420	/* Enough calls to finish with some failed (full/empty) attempts in between.
+000430	 * The single-element peek variant moves one byte per call, so it needs more.
+000440	 * run.sh rejects a pass with 0 complete executions (bound too tight: every
+000450	 * execution pruned, nothing checked). */
+000460	#ifndef MAXCALLS
+000470	#if defined(LIB_MICORING_PEEK)
+000480	#define MAXCALLS (N + 1)
+000490	#else
+000500	#define MAXCALLS 4
+000510	#endif
+000520	#endif
+000530	#define CAP 4
+000540	
+000550	/* GenMC cannot track memcpy/memmove with a run-time length, which would hide
+000560	 * the buffer accesses from the race check; byte loops with the same semantics
+000570	 * replace them in the library code (as in lwrb_spsc.c and spsc_c.c). */
+000580	static void *model_memcpy(void *dst, const void *src, size_t n)
+000590	{
+000600	    uint8_t *d = dst;
+000610	    const uint8_t *s = src;
+000620	    for (size_t i = 0; i < n; i++) d[i] = s[i];
+000630	    return dst;
+000640	}
+000650	static void *model_memmove(void *dst, const void *src, size_t n)
+000660	{
+000670	    uint8_t *d = dst;
+000680	    const uint8_t *s = src;
+000690	    if (d < s) for (size_t i = 0; i < n; i++) d[i] = s[i];
+000700	    else for (size_t i = n; i-- > 0;) d[i] = s[i];
+000710	    return dst;
+000720	}
+000730	
+000735	#if 0   /* one block per library below, each "#elif" (tools-v1.20.0: each block is its library's) */
+000740	#elif defined(LIB_LWRB_BLOCK) || defined(LIB_LWRB_ZC)
+000750	#include "lwrb/lwrb.h"
+000760	/* lwrb_init (from v3.4.0) clears the whole structure with memset, which
+000770	 * GenMC cannot model over atomic objects ("Invalid call to memset()"). The
+000780	 * structure here is a static object, zero from the start, and lwrb_init runs
+000790	 * before the threads exist: clearing it to zero changes nothing, so the model
+000800	 * leaves the write out and only checks that zero is the value asked for. */
+000810	static void *model_memset(void *dst, int c, size_t n)
+000820	{
+000830	    (void)n;
+000840	    assert(c == 0);
+000850	    return dst;
+000860	}
+000870	#define memcpy model_memcpy
+000880	#define memset model_memset
+000890	#include "lwrb/lwrb.c" /* GenMC checks one translation unit */
+000900	#undef memcpy
+000910	#undef memset
+000920	static lwrb_t rb;
+000930	static uint8_t storage[CAP];
+000940	static void q_init(void) { lwrb_init(&rb, storage, CAP); }
+000950	
+000960	#if defined(LIB_LWRB_BLOCK)
+000970	static size_t q_write(const uint8_t *src, size_t n) { return lwrb_write(&rb, src, n); }
+000980	static size_t q_read(uint8_t *dst, size_t n) { return lwrb_read(&rb, dst, n); }
+000990	#else
+001000	/* The DMA pattern: ask for the linear block, fill/drain it in place, then
+001010	 * publish with lwrb_advance / release with lwrb_skip. */
+001020	static size_t q_write(const uint8_t *src, size_t n)
+001030	{
+001040	    uint8_t *a = lwrb_get_linear_block_write_address(&rb);
+001050	    size_t len = lwrb_get_linear_block_write_length(&rb);
+001060	    if (len > n) len = n;
+001070	    for (size_t i = 0; i < len; i++) a[i] = src[i];
+001080	    return lwrb_advance(&rb, len);
+001090	}
+001100	static size_t q_read(uint8_t *dst, size_t n)
+001110	{
+001120	    const uint8_t *a = lwrb_get_linear_block_read_address(&rb);
+001130	    size_t len = lwrb_get_linear_block_read_length(&rb);
+001140	    if (len > n) len = n;
+001150	    for (size_t i = 0; i < len; i++) dst[i] = a[i];
+001160	    return lwrb_skip(&rb, len);
+001170	}
+001180	#endif
+001190	
+001200	#elif defined(LIB_ZEPHYR_BLOCK) || defined(LIB_ZEPHYR_ZC)
+001210	/* Zephyr ring_buf v4.5.0 in its CONFIG_SMP code (see spsc_c.c). Capacity
+001220	 * CAP (Zephyr reserves no slot). */
+001230	#define CONFIG_SMP 1
+001240	#define CONFIG_MP_MAX_NUM_CPUS 2
+001250	#define memcpy model_memcpy
+001260	#include <zephyr/sys/ring_buffer.h>
+001270	#undef memcpy
+001280	static struct ring_buf rb;
+001290	static uint8_t storage[CAP];
+001300	static void q_init(void) { ring_buf_init(&rb, CAP, storage); }
+001310	#if defined(LIB_ZEPHYR_BLOCK)
+001320	static size_t q_write(const uint8_t *src, size_t n) { return ring_buf_put(&rb, src, (uint32_t)n); }
+001330	static size_t q_read(uint8_t *dst, size_t n) { return ring_buf_get(&rb, dst, (uint32_t)n); }
+001340	#else
+001350	static size_t q_write(const uint8_t *src, size_t n)
+001360	{
+001370	    uint8_t *a;
+001380	    size_t len = ring_buf_put_ptr(&rb, &a, 0);
+001390	    if (len > n) len = n;
+001400	    for (size_t i = 0; i < len; i++) a[i] = src[i];
+001410	    ring_buf_commit(&rb, len);
+001420	    return len;
+001430	}
+001440	static size_t q_read(uint8_t *dst, size_t n)
+001450	{
+001460	    uint8_t *a;
+001470	    size_t len = ring_buf_get_ptr(&rb, &a, 0);
+001480	    if (len > n) len = n;
+001490	    for (size_t i = 0; i < len; i++) dst[i] = a[i];
+001500	    ring_buf_consume(&rb, len);
+001510	    return len;
+001520	}
+001530	#endif
+001540	
+001550	#elif defined(LIB_MICORING_MANY) || defined(LIB_MICORING_PEEK)
+001560	/* Built in its documented SPSC mode (generated mring_config.h, see
+001570	 * fetch-libs.sh), as in spsc_c.c. */
+001580	#define memcpy model_memcpy
+001590	#define memmove model_memmove
+001600	#include "mring.h"
+001610	#include "mring.c" /* GenMC checks one translation unit */
+001620	#undef memcpy
+001630	#undef memmove
+001640	static mring_t q;
+001650	static uint8_t storage[CAP];
+001660	static void q_init(void) { mring_init(&q, storage, sizeof storage, CAP, 1); }
+001670	
+001680	#if defined(LIB_MICORING_MANY)
+001690	static size_t q_write(const uint8_t *src, size_t n)
+001700	{
+001710	    size_t done = 0;
+001720	    mring_err_t e = mring_push_many(&q, src, n, &done);
+001730	    assert(e == MRING_OK);
+001740	    return done;
+001750	}
+001760	static size_t q_read(uint8_t *dst, size_t n)
+001770	{
+001780	    size_t done = 0;
+001790	    mring_err_t e = mring_pop_many(&q, dst, n, &done);
+001800	    assert(e == MRING_OK);
+001810	    return done;
+001820	}
+001830	#else
+001840	static size_t q_write(const uint8_t *src, size_t n)
+001850	{
+001860	    (void)n;
+001870	    return mring_push(&q, src) == MRING_OK ? 1 : 0;
+001880	}
+001890	static size_t q_read(uint8_t *dst, size_t n)
+001900	{
+001910	    (void)n;
+001920	    if (mring_peek(&q, dst) != MRING_OK) return 0;
+001930	    mring_err_t e = mring_pop(&q, NULL);   /* discard the peeked element */
+001940	    assert(e == MRING_OK);
+001950	    return 1;
+001960	}
+001970	#endif
+001980	
+001990	#else
+002000	#error "define LIB_LWRB_BLOCK, LIB_LWRB_ZC, LIB_MICORING_MANY or LIB_MICORING_PEEK"
+002010	#endif
+002020	
+002030	#include "block_probe.h"
+002040	
+002050	static void *producer(void *arg)
+002060	{
+002070	    (void)arg;
+002080	    uint8_t src[N];
+002090	    for (size_t i = 0; i < N; i++) src[i] = (uint8_t)(i + 1);
+002100	    size_t sent = 0;
+002110	    for (int k = 0; k < MAXCALLS && sent < N; k++) {
+002120	        size_t want = N - sent < PCHUNK ? N - sent : PCHUNK;
+002130	#if defined(PROBE_WRAP) && (defined(LIB_LWRB_BLOCK) || defined(LIB_LWRB_ZC))
+002140	        /* w_ptr is producer-owned: a relaxed read of it is not a race */
+002150	        size_t wp = atomic_load_explicit(&rb.w_ptr, memory_order_relaxed);
+002160	#endif
+002170	        size_t w = q_write(src + sent, want);
+002180	        assert(w <= want);
+002190	        PROBE_PRODUCER(w, want);
+002200	#if defined(PROBE_WRAP) && defined(LIB_LWRB_BLOCK)
+002210	        assert(!(wp + w > CAP));        /* reachable: one lwrb_write split at the wrap */
+002220	#elif defined(PROBE_WRAP) && defined(LIB_LWRB_ZC)
+002230	        assert(!(w > 0 && w < want && wp + w == CAP)); /* reachable: linear block ended at the wrap */
+002240	#endif
+002250	        sent += w;
+002260	    }
+002270	    __VERIFIER_assume(sent == N);
+002280	    return 0;
+002290	}
+002300	
+002310	static void *consumer(void *arg)
+002320	{
+002330	    (void)arg;
+002340	    uint8_t dst[CCHUNK];
+002350	    size_t got = 0;
+002360	    for (int k = 0; k < MAXCALLS && got < N; k++) {
+002370	        size_t want = N - got < CCHUNK ? N - got : CCHUNK;
+002380	        size_t r = q_read(dst, want);
+002390	        assert(r <= want);
+002400	        PROBE_CONSUMER(r, want);
+002410	        for (size_t i = 0; i < r; i++) assert(dst[i] == (uint8_t)(got + i + 1));
+002420	        got += r;
+002430	    }
+002440	    __VERIFIER_assume(got == N);
+002450	    return 0;
+002460	}
+002470	
+002480	int main(void)
+002490	{
+002500	    pthread_t p, c;
+002510	    q_init();
+002520	    pthread_create(&p, 0, producer, 0);
+002530	    pthread_create(&c, 0, consumer, 0);
+002540	    pthread_join(p, 0);
+002550	    pthread_join(c, 0);
+002560	    return 0;
+002570	}

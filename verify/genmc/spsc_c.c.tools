@@ -1,0 +1,151 @@
+000010	/*
+000020	 * GenMC model check: a C SPSC queue between two threads, same scheme as
+000030	 * lwrb_spsc.c and spsc_cxx.cpp. Library chosen with -DLIB_<NAME>.
+000040	 */
+000050	#include <assert.h>
+000060	#include <pthread.h>
+000070	#include <stdbool.h>
+000080	#include <stdint.h>
+000090	#include <genmc.h>
+000100	
+000110	#ifndef N
+000120	#define N 5
+000130	#endif
+000140	#define CAP 4
+000150	
+000155	#if 0   /* one block per library below, each "#elif" (tools-v1.20.0: each block is its library's) */
+000160	#elif defined(LIB_KOSTYK)
+000170	/* lf_spsc copies items with memcpy and a run-time element size, which GenMC
+000180	 * cannot track; a byte loop with the same semantics replaces it (as for lwrb
+000190	 * in lwrb_spsc.c). string.h first, so its declaration keeps its name. */
+000200	#include <string.h>
+000210	static void *model_memcpy(void *dst, const void *src, size_t n)
+000220	{
+000230	    uint8_t *d = dst;
+000240	    const uint8_t *s = src;
+000250	    for (size_t i = 0; i < n; i++) d[i] = s[i];
+000260	    return dst;
+000270	}
+000280	#define memcpy model_memcpy
+000290	#include "lockfree.h"   /* header-only */
+000300	#undef memcpy
+000310	static lf_spsc_ring_t q;
+000320	static uint8_t storage[CAP];
+000330	static void q_init(void) { lf_spsc_init(&q, storage, CAP, 1); }
+000340	static bool q_push(uint8_t v) { return lf_spsc_push(&q, &v); }
+000350	static bool q_pop(uint8_t *v) { return lf_spsc_pop(&q, v); }
+000360	
+000370	#elif defined(LIB_QP)
+000380	#include "ring_buf.h"
+000390	#include "ring_buf.c"   /* GenMC checks one translation unit */
+000400	static RingBuf q;
+000410	static RingBufElement sto[CAP];
+000420	static void q_init(void) { RingBuf_ctor(&q, sto, CAP); }
+000430	static bool q_push(uint8_t v) { return RingBuf_put(&q, (RingBufElement)v); }
+000440	static bool q_pop(uint8_t *v)
+000450	{
+000460	    RingBufElement e;
+000470	    if (!RingBuf_get(&q, &e)) return false;
+000480	    *v = (uint8_t)e;
+000490	    return true;
+000500	}
+000510	
+000520	#elif defined(LIB_MICORING)
+000530	/* Built in its documented SPSC mode: the generated mring_config.h (see
+000540	 * fetch-libs.sh) selects MRING_CONCURRENCY_SPSC_ATOMIC, which uses the GCC
+000550	 * __atomic builtins with acquire/release. Items are copied with memcpy and
+000560	 * memmove and a run-time size: byte loops as for kostyk (memmove one handles
+000570	 * overlap in both directions). */
+000580	#include <string.h>
+000590	static void *model_memcpy(void *dst, const void *src, size_t n)
+000600	{
+000610	    uint8_t *d = dst;
+000620	    const uint8_t *s = src;
+000630	    for (size_t i = 0; i < n; i++) d[i] = s[i];
+000640	    return dst;
+000650	}
+000660	static void *model_memmove(void *dst, const void *src, size_t n)
+000670	{
+000680	    uint8_t *d = dst;
+000690	    const uint8_t *s = src;
+000700	    if (d < s) for (size_t i = 0; i < n; i++) d[i] = s[i];
+000710	    else for (size_t i = n; i-- > 0;) d[i] = s[i];
+000720	    return dst;
+000730	}
+000740	#define memcpy model_memcpy
+000750	#define memmove model_memmove
+000760	#include "mring.h"
+000770	#include "mring.c"   /* GenMC checks one translation unit */
+000780	#undef memcpy
+000790	#undef memmove
+000800	static mring_t q;
+000810	static uint8_t storage[CAP];
+000820	static void q_init(void) { mring_init(&q, storage, sizeof storage, CAP, 1); }
+000830	static bool q_push(uint8_t v) { return mring_push(&q, &v) == MRING_OK; }
+000840	static bool q_pop(uint8_t *v) { return mring_pop(&q, v) == MRING_OK; }
+000850	
+000860	#elif defined(LIB_ZEPHYR)
+000870	/* Zephyr ring_buf (v4.5.0, header only) in its SMP configuration
+000880	 * (CONFIG_SMP=y, 2 CPUs: __atomic acquire/release on the indices); the
+000890	 * default single-core configuration uses plain accesses with compiler
+000900	 * barriers, a data race under C11 by definition, so it is not checked here.
+000910	 * Built with the minimal Zephyr header shims of the benchmark. */
+000920	#define CONFIG_SMP 1
+000930	#define CONFIG_MP_MAX_NUM_CPUS 2
+000940	/* ring_buf_put/get copy with memcpy and a run-time length, which GenMC
+000950	 * cannot track: a byte loop with the same semantics (as for kostyk). */
+000960	#include <string.h>
+000970	static void *model_memcpy(void *dst, const void *src, size_t n)
+000980	{
+000990	    uint8_t *d = dst;
+001000	    const uint8_t *s = src;
+001010	    for (size_t i = 0; i < n; i++) d[i] = s[i];
+001020	    return dst;
+001030	}
+001040	#define memcpy model_memcpy
+001050	#include <zephyr/sys/ring_buffer.h>
+001060	#undef memcpy
+001070	static struct ring_buf q;
+001080	static uint8_t storage[CAP];
+001090	static void q_init(void) { ring_buf_init(&q, CAP, storage); }
+001100	static bool q_push(uint8_t v) { return ring_buf_put(&q, &v, 1) == 1; }
+001110	static bool q_pop(uint8_t *v) { return ring_buf_get(&q, v, 1) == 1; }
+001120	
+001130	#else
+001140	#error "define LIB_KOSTYK, LIB_QP, LIB_MICORING or LIB_ZEPHYR"
+001150	#endif
+001160	
+001170	static void *producer(void *arg)
+001180	{
+001190	    (void)arg;
+001200	    for (uint8_t v = 1; v <= N; v++) {
+001210	        bool ok = q_push(v);
+001220	        if (!ok) ok = q_push(v);
+001230	        __VERIFIER_assume(ok);
+001240	    }
+001250	    return 0;
+001260	}
+001270	
+001280	static void *consumer(void *arg)
+001290	{
+001300	    (void)arg;
+001310	    for (uint8_t expect = 1; expect <= N; expect++) {
+001320	        uint8_t v = 0;
+001330	        bool ok = q_pop(&v);
+001340	        if (!ok) ok = q_pop(&v);
+001350	        __VERIFIER_assume(ok);
+001360	        assert(v == expect);
+001370	    }
+001380	    return 0;
+001390	}
+001400	
+001410	int main(void)
+001420	{
+001430	    pthread_t p, c;
+001440	    q_init();
+001450	    pthread_create(&p, 0, producer, 0);
+001460	    pthread_create(&c, 0, consumer, 0);
+001470	    pthread_join(p, 0);
+001480	    pthread_join(c, 0);
+001490	    return 0;
+001500	}
