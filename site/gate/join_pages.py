@@ -91,6 +91,12 @@ def fill(note, text, entries):
     return re.sub(r"\{(version|pin|genmc)\}", one, text)
 
 
+def twice(notes):
+    """the note numbers that more than one note carries (each note needs its own number; a join keeps both, never one)"""
+    seen = [n for _, n, _ in notes]
+    return sorted({n for n in seen if seen.count(n) > 1}, key=lambda n: int(n[1:]))
+
+
 def join(dirs):
     out, entries, notes, finds, off, row_lib = {}, {}, [], [], [], {}
     for d in dirs:
@@ -137,6 +143,8 @@ def join(dirs):
     # RESULTS.md: the notes section between its summary and </details>
     path = os.path.join(ROOT, "RESULTS.md")
     text = open(path, encoding="utf-8").read()
+    if twice(notes):
+        sys.exit(f"RESULTS.md: notes numbered twice: {', '.join(twice(notes))} (page/notes.md of the units; a number is never reused)")
     notes = [(pos, n, fill(n, b, entries)) for pos, n, b in notes]
     notes.sort()
     nums = sorted(int(n[1:]) for _, n, _ in notes)
