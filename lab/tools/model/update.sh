@@ -254,9 +254,10 @@ if [ ! -f "$W/host.done" ]; then
     # the boards stage does not (each board's runner is its own)
     if [ -n "${VL_HOST_LOCK:-}" ]; then exec 8>"$VL_HOST_LOCK"; log "host: waiting for the host lock"; flock 8; fi
     H=$W/host; rm -rf "${H:?}"; mkdir -p "$H"
-    git -C "$REPO" show refs/heads/lab:lab/model/pushable.txt | sed "s#^$BR\$#$UB#" > "$H/pushable.txt"
-    libs=$(grep '^lib/\|^update/' "$H/pushable.txt")
-    TREE_ONLY=1 TIPS=1 bash "$HERE/release.sh" "$REPO" "$H/m" "$H/pushable.txt" refs/scratch/unused $libs > "$H/tree.log" 2>&1 || die "the measuring tree ($H/tree.log)"
+    # the library under its own name at update/<lib>'s commit (TIPS_MAP), so the site's lists see it as they see it now
+    git -C "$REPO" show refs/heads/lab:lab/model/pushable.txt > "$H/pushable.txt"
+    grep -qx "$BR" "$H/pushable.txt" || echo "$BR" >> "$H/pushable.txt"   # a held library is measured as well
+    TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:refs/heads/$UB" bash "$HERE/release.sh" "$REPO" "$H/m" "$H/pushable.txt" refs/scratch/unused > "$H/tree.log" 2>&1 || die "the measuring tree ($H/tree.log)"
     T=$H/m/tree
     # the measuring commit, so that every result names a commit
     git -C "$T" init -q && git -C "$T" add -A >/dev/null && git -C "$T" "${PROJ[@]}" commit -q -m "measuring tree for $LIB at $P8: $TOOLS_TAG and every pushable library's tip" || die "measuring commit"
@@ -296,7 +297,7 @@ for b in ("nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"):
     fi
     if grep -rqs . "$WT/libs/$LIB"/*/*/frag/verify/genmc/run.sh; then
         # in a tree of the tools and this library alone (its own checks and the tools' controls only)
-        TREE_ONLY=1 TIPS=1 bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$UB" > "$H/one.log" 2>&1
+        TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:refs/heads/$UB" bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$BR" > "$H/one.log" 2>&1
         [ -d "$H/one/tree/verify/genmc" ] || die "the one-library tree ($H/one.log)"
         (cd "$H/one/tree/verify/genmc" && J 14400 "$H/genmc.log" bash run.sh) || { grep -q 'got fail' "$H/genmc.log" || stop a "GenMC does not build at $P8 ($H/genmc.log)"; }
     fi
