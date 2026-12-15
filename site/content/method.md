@@ -450,6 +450,19 @@ useful. This is how we handle it, and where it is not even:
       on every board, and their records keep the tools version they were made with.
     - Each cell shows its newest result, with its date and tools version under "more". The older results stay in the
       tree.
+- <span id="log-2026-12-15-record-copies"></span>**2026-12-15, Each configuration's records under its own
+  library.**
+    - Some records hold several libraries' results in one file: the stress campaigns' records, the size records of
+      2026-11-30, the timers' and the CRC kind's size records, and the campaign summaries of 2026-11-22 and
+      2026-12-01.
+    - Each configuration now has its own copy of each one its results come from, under its library
+      (`libs/<library>/<kind>/<unit>/configs/<id>/records/`). A copy holds that configuration's part only. Its
+      `member_copy` field names the whole record and its SHA-256, so the copy can be checked against it. The
+      configuration's results name its copy.
+    - The stress campaigns' copies were there before, but each held the whole campaign. Now each holds its own part.
+    - No number changes. The whole records stay in the tree. [The records' README](../../records/README.md) says
+      where each copy is and what checks it.
+    - Why: each library's records can then be rebuilt and checked from the tools and that library's own files.
 - <span id="log-2026-12-14-updates"></span>**2026-12-14, Two libraries updated; the configurations built with them
   measured again.**
     - **polycratia spscring:** moves from commit 2cf940c to f6e9d97.
