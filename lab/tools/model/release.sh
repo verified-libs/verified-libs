@@ -2,7 +2,7 @@
 # release.sh REPO OUT PUSHABLE BRANCH_REF [LIB_BRANCH...]: assemble a release (LAYOUT.md) into OUT/tree and commit it.
 #   - tools: the newest tools-v* tag (a version with its proof); site: its tip; the archives: the paths each lists in
 #     its ARCHIVE-OWNS; each LIB_BRANCH (default: every lib/* branch PUSHABLE names) at its last passed check: the newest
-#     first-parent commit whose message says "rebuilds identical at" its own parent, i.e. a ledger commit of roll.sh; a
+#     first-parent commit whose message says "rebuilds identical at" (or "the check passed at") its own parent, i.e. a ledger commit of roll.sh; a
 #     branch without one is left out and said so; the branch's tip instead when every first-parent commit after that
 #     ledger commit changes only page fragments or configuration directories (libs/<lib>/<kind>/<unit>/page/,
 #     .../configs/, .../use-read.tsv and .../unit.tsv: never a build input; the reviewer, 2026-12-08 and 2026-12-09): its ledger lines
@@ -27,7 +27,12 @@
 set -u
 PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
 export GIT_AUTHOR_NAME=$PROJ_NAME GIT_AUTHOR_EMAIL=$PROJ_EMAIL GIT_COMMITTER_NAME=$PROJ_NAME GIT_COMMITTER_EMAIL=$PROJ_EMAIL
+# Test trees (tag.sh's, never a release): TREE_ONLY=1 stops after regenerate.sh (no commit, ref or tag; RELEASE_TAG is
+#   refused); with it, TOOLS_REF (a tools commit instead of the newest tools-v* tag) and TIPS=1 (every library branch at
+#   its tip instead of its last passed check). Without TREE_ONLY both are refused (tools-v1.20.0).
 [ $# -ge 4 ] || { sed -n '2,21p' "$0" >&2; exit 2; }
+if [ -z "${TREE_ONLY:-}" ] && [ -n "${TOOLS_REF:-}${TIPS:-}" ]; then echo "release: TOOLS_REF and TIPS only with TREE_ONLY=1" >&2; exit 2; fi
+[ -z "${TREE_ONLY:-}" ] || [ -z "${RELEASE_TAG:-}" ] || { echo "release: TREE_ONLY makes no tag" >&2; exit 2; }
 repo=$1; out=$2; pushable=$3; bref=$4; shift 4
 [ ! -e "$out" ] || { echo "release: $out exists" >&2; exit 2; }
 rtag=${RELEASE_TAG:-}
@@ -37,7 +42,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); t0=$SECONDS
 g() { git -C "$repo" "$@"; }
 libs=("$@"); [ ${#libs[@]} -gt 0 ] || mapfile -t libs < <(grep '^lib/' "$pushable")
 for b in "${libs[@]}"; do grep -qx "$b" "$pushable" || { echo "release: $b is not pushable; never in a release" >&2; exit 3; }; done
-tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); tc=$(g rev-parse "$tag^{commit}")
+if [ -n "${TOOLS_REF:-}" ]; then tag=$TOOLS_REF; else tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); fi
+tc=$(g rev-parse "$tag^{commit}")
 mkdir -p "$out/parts"
 x() { mkdir -p "$out/parts/$1"; g archive "$2" ${3:-} | tar -x -C "$out/parts/$1"; }
 x tools "$tc"; x site refs/heads/site
@@ -51,14 +57,20 @@ for a in $(g for-each-ref --format='%(refname:short)' refs/heads/archive); do
     manifest="$manifest
 archive ${a#archive/} $(g rev-parse --short=12 "refs/heads/$a")"
 done
-# a library's last passed check: a ledger commit whose message names its own parent as "rebuilds identical at"
+# a library's last passed check: a ledger commit whose message names its own parent as "rebuilds identical at", or
+# roll.sh's commit of a passed check with no new line, which names its own parent as "the check passed at" (a bare
+# merge is never one: roll.sh writes that commit only after the passed check; the reviewer, 2026-12-15)
 ledgercommit() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | while IFS=$'\t' read -r hp s; do
-    set -- $hp; case $s in *": ledger: each record rebuilds identical at "*)
-        [ "$(cut -c1-12 <<<"${s#*identical at }")" = "${2:0:12}" ] && { echo "$1"; break; } ;; esac; done; }
+    set -- $hp; case $s in
+        *": ledger: each record rebuilds identical at "*) a=${s#*identical at } ;;
+        *": ledger: no new line; the check passed at "*) a=${s#*the check passed at } ;;
+        *) continue ;; esac
+    [ "$(cut -c1-12 <<<"$a")" = "${2:0:12}" ] && { echo "$1"; break; }; done; }
 # the commit released: the ledger commit, or the tip when every first-parent commit after it changes page fragments or
 # configuration directories only (configs/<id>/use.json and results/, written from records; use-read.tsv)
 # (each against its first parent; a merge counts by its first parent too, so a tools merge is never page-only)
-releasable() { local l c f; l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
+releasable() { local l c f; [ -z "${TIPS:-}" ] || { g rev-parse "refs/heads/$1"; return 0; }
+    l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
     for c in $(g rev-list --first-parent "$l..refs/heads/$1"); do
         f=$(g diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -cvE '^libs/[^/]+/[^/]+/[^/]+/(page/|configs/|use-read\.tsv$|unit\.tsv$)')
         [ "$f" = 0 ] || { echo "$l"; return 0; }
@@ -66,6 +78,15 @@ releasable() { local l c f; l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
     g rev-parse "refs/heads/$1"; }
 # the newest tag's owner moves to a library: that library must have rolled to the tag first (moves/<tag>.txt)
 mv="$out/parts/tools/lab/tools/model/moves/$tag.txt"
+# a test tree (TREE_ONLY with MOVES_TAG): a library that has not rolled to MOVES_TAG's moves gets its carry laid over its
+# part below (carry.py), so the tree is the one the rolls will give; no wait
+overlay=()
+if [ -n "${TREE_ONLY:-}" ] && [ -n "${MOVES_TAG:-}" ] && [ -f "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" ]; then
+    for b in $(grep -v '^#' "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" | cut -f1 | sort -u); do
+        g merge-base --is-ancestor "$tc" "refs/heads/$b" 2>/dev/null || overlay+=("$b")
+    done
+    mv=/nonexistent
+fi
 if [ -f "$mv" ]; then
     for b in $(grep -v '^#' "$mv" | cut -f1); do
         r=$(releasable "$b")
@@ -81,6 +102,12 @@ for b in "${libs[@]}"; do
     l=$(ledgercommit "$b"); [ "$ref" = "$l" ] || echo "release: $b at its tip ${ref:0:12}: page fragments only since its ledger commit ${l:0:12}"
     d=$(g describe --tags --abbrev=0 --match 'tools-v*' "$ref")
     x "${b//\//_}" "$ref" libs; dirs+=("$out/parts/${b//\//_}"); parents+=(-p "$ref")
+    if printf '%s\n' "${overlay[@]}" | grep -qx "$b"; then
+        cy=$(mktemp -d "$out/carry.XXXXXX")
+        VL_CARRY_REF=$tc python3 -I -B "$out/parts/tools/lab/tools/model/carry.py" "$repo" "$MOVES_TAG" "$b" "$cy" --onto "$out/parts/${b//\//_}" \
+            || { echo "release: the carry of $MOVES_TAG for $b failed" >&2; exit 2; }
+        cp -a "$cy/." "$out/parts/${b//\//_}/"; echo "release: tree only: $b gets $MOVES_TAG's carry (not rolled yet)"
+    fi
     manifest="$manifest
 lib $(g ls-tree --name-only "$ref" libs/ | sed 's|^libs/||' | head -n 1) ${ref:0:12} $d"; n=$((n+1))
 done
@@ -102,6 +129,9 @@ mkdir -p "$out/lab" "$out/tmp"; g archive refs/heads/lab | tar -x -C "$out/lab" 
 TMPDIR=${TMPDIR:-$out/tmp} bash "$out/tree/site/gate/regenerate.sh" "$out/tree" --lab "$out/lab" > "$out/regenerate.log" 2>&1 \
     || { tail -n 5 "$out/regenerate.log" >&2; echo "release: regenerate.sh failed; nothing committed (log $out/regenerate.log)" >&2; exit 1; }
 sed 's/^/release: regenerate: /' "$out/regenerate.log"
+if [ -n "${TREE_ONLY:-}" ]; then
+    echo "release: tree only: $out/tree, $tag, $n libraries, $(cd "$out/tree" && find . -type f | wc -l) files, $((SECONDS - t0)) s"; exit 0
+fi
 prev=$(g rev-parse -q --verify "$bref" || true); [ -z "$prev" ] || parents+=(-p "$prev")
 ix=$(mktemp "$out/ix.XXXXXX"); rm -f "$ix"
 GIT_INDEX_FILE=$ix g --work-tree="$out/tree" add -A -f . >/dev/null
