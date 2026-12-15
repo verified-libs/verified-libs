@@ -1,0 +1,32 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-31. The rows about held libraries' paths are on lab (none
+# against release-31). New, not listed (new paths are not): diffstorm cb's records and results at 1.5, its two
+# performance-mode configurations and their adapters, its second finding's files, tools-v1.19.2's new files (the
+# contract check's per-crate helper and its tests, the GenMC block check), the wrap results of 2026-12-15 and
+# site/bench_records.py.
+# path	dropped|changed	reason
+RELEASE	changed	what went in: tools-v1.19.3, the site (both pages read each configuration's newest benchmark record; three change-log entries), and every library at its roll: diffstorm cb at tools-v1.19.2, the others as in release-31
+RESULTS.md	changed	written again: diffstorm cb's speed row and its GenMC row at 1.5; the speed table and the board lines from each configuration's newest record (three Pico 2 cells, the records' commits, the configurations measured again on 2026-12-13)
+firmware/nrf5340-rb-bench/adapters_wave2/adapter_diffstorm.c	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: a block transfer through the library's block calls (cb_insert_bulk, cb_remove_bulk)
+firmware/nrf5340-rb-bench/configs.txt	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: its two performance-mode configurations, CB_PERFORMANCE_MODE 1 and 2 (size only)
+firmware/nrf5340-rb-bench/libs.lock	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: its pin, 11e05d60 before
+firmware/nrf5340-rb-bench/libs.mk	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: the build lines of its two performance-mode configurations
+libs/diffstorm-cb/rb/diffstorm-cb/configs/diffstorm-cb-c99-build/use.json	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: the quoted lines' places at 1.5
+libs/diffstorm-cb/rb/diffstorm-cb/configs/diffstorm-cb/use.json	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: the quoted lines' places at 1.5; its second finding named
+libs/diffstorm-cb/rb/diffstorm-cb/ledger.tsv	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: the roll's lines added (every earlier line kept)
+libs/diffstorm-cb/rb/diffstorm-cb/page/capabilities.json	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: the quoted lines' places and calls at 1.5
+libs/diffstorm-cb/rb/diffstorm-cb/page/findings.tsv	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: its second findings row
+libs/diffstorm-cb/rb/diffstorm-cb/page/meta.json	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: its version, GenMC result and findings
+libs/diffstorm-cb/rb/diffstorm-cb/page/notes.md	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: note N3 names the row at 1.5
+libs/diffstorm-cb/rb/diffstorm-cb/unit.tsv	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: its two performance-mode configurations named
+libs/diffstorm-cb/rb/diffstorm-cb/use-read.tsv	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: the quoted lines' places at 1.5; the two performance-mode configurations' lines
+records/ledger/libs/diffstorm-cb/rb/diffstorm-cb.tsv	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: the roll's lines added (every earlier line kept)
+site/content/kinds.md	changed	written again: 106 configurations, with diffstorm cb's two performance-mode configurations (size only)
+site/content/method.md	changed	change-log entries of 2026-12-15: diffstorm cb updated from 1.3 to 1.5; the results page reads the same records as the comparison page; the host contract check builds each Rust library from its own crate
+site/gate/public-tree-changes.tsv	changed	this list, for release-32 against release-31
+site/gen_libdata.py	changed	a board's records: the archive's, each replaced by its configuration's newest own copy (site/bench_records.py), as RESULTS.md's speed table reads them
+site/results_tables.py	changed	a board's records: the archive's, each replaced by its configuration's newest own copy (site/bench_records.py), as the comparison page reads them
+verify/contract/run.sh	changed	tools-v1.19.2: each library's Rust crate built from its own directory, as the boards' builds do since tools-v1.19.0
+verify/findings/register.tsv	changed	diffstorm cb at 1.5 (3a3df1c6), rolled at tools-v1.19.2: its second findings row, shown with 1.5
+verify/genmc/run.sh	changed	tools-v1.19.2: diffstorm cb's lines (its source paths, variants and checks) move to its library branch
+verify/wrap/configs.tsv	changed	tools-v1.19.2: diffstorm cb's two rows quote 1.5's lines

@@ -1,0 +1,60 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re",
+   "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at e1b4a3f); the Cortex-M0+ boards have none"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro",
+   "why": "This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at e1b4a3f); the Cortex-M0+ boards have none"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
+  "where": "src/pool/boxed.rs:1 at e1b4a3f"
+ },
+ "config": "adapter_heapless",
+ "cores": {
+  "1": {
+   "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
+   "where": "src/pool/boxed.rs:1 at e1b4a3f"
+  }
+ },
+ "documented": {
+  "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
+  "where": "src/pool/boxed.rs:1 at e1b4a3f"
+ },
+ "full_name": "heapless pool, BoxPool (Rust)",
+ "id": "heapless",
+ "interrupts": {
+  "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
+  "where": "src/pool/boxed.rs:1 at e1b4a3f"
+ },
+ "kind": "pools",
+ "lang": "Rust",
+ "library": "heapless",
+ "licence": "MIT OR Apache-2.0",
+ "lock": "lock-free: LL/SC on the boards, a tagged CAS on the host; not on Cortex-M0+",
+ "name": "heapless pool, BoxPool",
+ "notes": [
+  {
+   "text": "The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw; at 0.9.1 it kept the live boxes in a table, about twenty more instructions per call and a 128-byte table, both in that pin's numbers. At 0.9.4 each block is 4 bytes longer, which takes the table's 128 bytes back, so the RAM moves by 4 bytes only. The cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).",
+   "where": "kinds/pools/rust/src/lib.rs (tools-v1.18); src/pool/boxed.rs at e1b4a3f"
+  }
+ ],
+ "own": false,
+ "pin": "e1b4a3f (the ring buffers' pin, version 0.9.4)",
+ "schema": "vl-use/1"
+}

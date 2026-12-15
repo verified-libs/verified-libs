@@ -1,0 +1,29 @@
+== 073139bb
+g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+uint8_t read(count, ptr): wrote 3, read returned 3, dst equal to the written: no, empty after: yes
+uint8_t read(beg, end): read returned 3, dst equal to the written: no
+uint8_t after read: 3 popped, equal to the second write: yes; the read's buffer now equal to the first write: no
+uint8_t pop one by one: 3, equal: yes
+struct W (8 bytes, trivially copyable) read(count, ptr): wrote 3, read returned 3, dst equal to the written: no, empty after: yes
+struct W (8 bytes, trivially copyable) read(beg, end): read returned 3, dst equal to the written: no
+struct W (8 bytes, trivially copyable) after read: 3 popped, equal to the second write: yes; the read's buffer now equal to the first write: no
+struct W (8 bytes, trivially copyable) pop one by one: 3, equal: yes
+failed comparisons: 4
+exit 1
+nt.cpp compile exit 1
+In file included from /c/check/nt.cpp:4:
+/c/src-073139bb/include/deaod/spsc_queue.hpp: In instantiation of ‘deaod::spsc_queue<T, queue_size, align_log2>::size_type deaod::spsc_queue<T, queue_size, align_log2>::read_copy(size_type, Iterator) [with Iterator = std::__cxx11::basic_string<char>*; T = std::__cxx11::basic_string<char>; long unsigned int queue_size = 8; int align_log2 = 7; size_type = long unsigned int]’:
+/c/src-073139bb/include/deaod/spsc_queue.hpp:1157:31:   required from ‘deaod::spsc_queue<T, queue_size, align_log2>::size_type deaod::spsc_queue<T, queue_size, align_log2>::read_fwd(readwrite_tag<true, false>, size_type, Iterator) [with Iterator = std::__cxx11::basic_string<char>*; T = std::__cxx11::basic_string<char>; long unsigned int queue_size = 8; int align_log2 = 7; size_type = long unsigned int]’
+== 16aaae9
+g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+uint8_t read(count, ptr): wrote 3, read returned 3, dst equal to the written: yes, empty after: yes
+uint8_t read(beg, end): read returned 3, dst equal to the written: yes
+uint8_t after read: 3 popped, equal to the second write: yes; the read's buffer now equal to the first write: yes
+uint8_t pop one by one: 3, equal: yes
+struct W (8 bytes, trivially copyable) read(count, ptr): wrote 3, read returned 3, dst equal to the written: yes, empty after: yes
+struct W (8 bytes, trivially copyable) read(beg, end): read returned 3, dst equal to the written: yes
+struct W (8 bytes, trivially copyable) after read: 3 popped, equal to the second write: yes; the read's buffer now equal to the first write: yes
+struct W (8 bytes, trivially copyable) pop one by one: 3, equal: yes
+failed comparisons: 0
+exit 0
+nt.cpp compile exit 0

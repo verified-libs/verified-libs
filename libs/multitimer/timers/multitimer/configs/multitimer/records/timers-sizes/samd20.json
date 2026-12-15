@@ -1,0 +1,226 @@
+{
+ "bench_commit": "287f9a96b3f7",
+ "board": "samd20",
+ "cpu": "cortex-m0plus",
+ "fixed_bytes": 5692,
+ "fixed_sha256": "f659f71c4a0aac607abed82107db4c181553022544071908e2029f7d2482dcf0",
+ "kind": "timers",
+ "libs_pinned": [
+  "multitimer 78a829ff49d0192cceb5a10bbc69f9db00f61a1f"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py",
+  "of": "records/timers/sizes/samd20.json",
+  "of_sha256": "e146ef357b6a1709aa27893ce42aed752afe2e40f53732fe06d7fe56356e0838"
+ },
+ "null": {
+  "base": "0x00001000",
+  "place": 0,
+  "sha256": "dedcd9efca9e2b2835c2204478a79c73dab6e46ae3494a1ab42ea2a4521b583d"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 472,
+  "const_bytes": 0,
+  "flash_bytes": 472,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    112,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    44,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    196,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_multitimer": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 392,
+   "const_bytes": 0,
+   "flash_bytes": 392,
+   "images": [
+    {
+     "base": "0x00001000",
+     "image_sha256": "aefb5f1b505786fab959cb4db63d2614efe5adb5a0644f07cf99d50d0e96d174",
+     "place": 0,
+     "sha256": "31fc76717c89c93b49129c8d0967c65e5763c2162703d02a1d682a47cb1ef835"
+    },
+    {
+     "base": "0x00005000",
+     "image_sha256": "da53dbadf8aa8fd40a25a8435cb8d35c7a2ce0f7a15bd817e5cddd12ca265d9f",
+     "place": 4,
+     "sha256": "74bb1dcbe966c1f7895c9be5fba2602d184e2df16cf2716b8b8431ce8dfc1dc1"
+    },
+    {
+     "base": "0x00009000",
+     "image_sha256": "dfa23c2a5dd5fbb5edd0bc6999fa610d6873d15d57add6de5e893ff982b79c3e",
+     "place": 8,
+     "sha256": "72d8b24b145ec9357909b7a1755e70c8605b4410dbcf1027f9a3823531b34b8b"
+    },
+    {
+     "base": "0x0000d000",
+     "image_sha256": "b12a88e8ae02ba5e6026fdabf2f1eadba6f429a6de2e4706b201fd24a05619bc",
+     "place": 12,
+     "sha256": "0708cd8b5fda9faafbf8e79ef0df6bd127cdab8034dac360daa4947a7da1d6ff"
+    },
+    {
+     "base": "0x00011000",
+     "image_sha256": "eafda3cf5cd2a04c29b41bde36d6e17d25a8fb4ba863f1ad532a9264e3edef88",
+     "place": 16,
+     "sha256": "365371a8da2a543387a6fa775a14cc838709c657ed65c336fff847b7df85b7a3"
+    },
+    {
+     "base": "0x00015000",
+     "image_sha256": "4066346420fe41a3b3037cdc73966dbbfbdacc163fad194cb704d7fbf41f4253",
+     "place": 20,
+     "sha256": "844191a8e40118206d4b0e0d6cdeb257567ddfcdf638f8f9e7edb87b16934c38"
+    },
+    {
+     "base": "0x00019000",
+     "image_sha256": "9bd628da42b460f25ae037de0a77f7c5bb9a2b505b391cc28b77b87f66a17236",
+     "place": 24,
+     "sha256": "a9ec80e02e0998bd747712784180ce1221d137623175c07844defc70257ea2dd"
+    },
+    {
+     "base": "0x0001d000",
+     "image_sha256": "f07133dedce8504ef6e2a3db35091fbbe62fc886ad50ff4364b0d255dcfc8e24",
+     "place": 28,
+     "sha256": "10f492f88e94788ddebc29445bd8b455c6581cdaabdc3d5d028c5f827b3c537a"
+    }
+   ],
+   "kind": "c",
+   "name": "MultiTimer (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 24,
+   "ram_static_bytes": 8,
+   "sections": [
+    [
+     "adapter_multitimer.o",
+     ".bss.platformTicksFunction",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".bss.t",
+     3072,
+     "alarm"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".bss.timerList",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.cb",
+     12,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_init",
+     44,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_poll",
+     8,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_start",
+     44,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_stop",
+     56,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.multiTimerStart",
+     124,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.multiTimerYield",
+     96,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.ticks",
+     8,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}
