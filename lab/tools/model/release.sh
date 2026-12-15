@@ -2,7 +2,7 @@
 # release.sh REPO OUT PUSHABLE BRANCH_REF [LIB_BRANCH...]: assemble a release (LAYOUT.md) into OUT/tree and commit it.
 #   - tools: the newest tools-v* tag (a version with its proof); site: its tip; the archives: the paths each lists in
 #     its ARCHIVE-OWNS; each LIB_BRANCH (default: every lib/* branch PUSHABLE names) at its last passed check: the newest
-#     first-parent commit whose message says "rebuilds identical at" its own parent, i.e. a ledger commit of roll.sh; a
+#     first-parent commit whose message says "rebuilds identical at" (or "the check passed at") its own parent, i.e. a ledger commit of roll.sh; a
 #     branch without one is left out and said so; the branch's tip instead when every first-parent commit after that
 #     ledger commit changes only page fragments or configuration directories (libs/<lib>/<kind>/<unit>/page/,
 #     .../configs/, .../use-read.tsv and .../unit.tsv: never a build input; the reviewer, 2026-12-08 and 2026-12-09): its ledger lines
@@ -51,10 +51,15 @@ for a in $(g for-each-ref --format='%(refname:short)' refs/heads/archive); do
     manifest="$manifest
 archive ${a#archive/} $(g rev-parse --short=12 "refs/heads/$a")"
 done
-# a library's last passed check: a ledger commit whose message names its own parent as "rebuilds identical at"
+# a library's last passed check: a ledger commit whose message names its own parent as "rebuilds identical at", or
+# roll.sh's commit of a passed check with no new line, which names its own parent as "the check passed at" (a bare
+# merge is never one: roll.sh writes that commit only after the passed check; the reviewer, 2026-12-15)
 ledgercommit() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | while IFS=$'\t' read -r hp s; do
-    set -- $hp; case $s in *": ledger: each record rebuilds identical at "*)
-        [ "$(cut -c1-12 <<<"${s#*identical at }")" = "${2:0:12}" ] && { echo "$1"; break; } ;; esac; done; }
+    set -- $hp; case $s in
+        *": ledger: each record rebuilds identical at "*) a=${s#*identical at } ;;
+        *": ledger: no new line; the check passed at "*) a=${s#*the check passed at } ;;
+        *) continue ;; esac
+    [ "$(cut -c1-12 <<<"$a")" = "${2:0:12}" ] && { echo "$1"; break; }; done; }
 # the commit released: the ledger commit, or the tip when every first-parent commit after it changes page fragments or
 # configuration directories only (configs/<id>/use.json and results/, written from records; use-read.tsv)
 # (each against its first parent; a merge counts by its first parent too, so a tools merge is never page-only)
