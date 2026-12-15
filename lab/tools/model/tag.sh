@@ -22,7 +22,8 @@
 #     of them, from tools-v1.3.3), run from the checkout, with their trees made here: {RELEASE} the newest release-*
 #     tag's tree, {TIPS} a release-style tree of TOOLS_REF with every pushable library branch at its tip, {HELD} the
 #     same with every library and held helper branch (release.sh TREE_ONLY=1; a library that has not rolled to TAG's
-#     owner moves gets them laid over, moves/TAG.carry.tsv), {REPO} the repository; the library mirror's environment
+#     owner moves gets them laid over, moves/TAG.carry.tsv), {FIX:<name>} a frozen test tree (refs/fixtures/<name>:
+#     the trees the tests were written against, kept in the repository), {REPO} the repository; the library mirror's environment
 #     from the joined tree (lib-mirror.py env);
 #   short path: when every path TOOLS_REF changes since PREV_TAG matches data-paths.txt (results, proofs, text), the
 #     tests of tag-tests.tsv are not run, and the message says so.
@@ -130,6 +131,11 @@ else
     while IFS= read -r line; do
         case $line in \#*|"") continue ;; esac
         for n in RELEASE TIPS HELD; do [[ $line == *"{$n}"* ]] && mk $n; done
+        for fx in $(grep -o '{FIX:[A-Za-z0-9_.-]*}' <<< "$line" | sort -u); do   # a frozen test tree, refs/fixtures/<name>
+            n=${fx#\{FIX:}; n=${n%\}}
+            if [ ! -d "$W/fix/$n" ]; then mkdir -p "$W/fix/$n"; git -C "$repo" archive "refs/fixtures/$n" | tar -x -C "$W/fix/$n" || { echo "tag: no fixture refs/fixtures/$n"; exit 2; }; fi
+            line=${line//"$fx"/$W/fix/$n}
+        done
         line=${line//\{RELEASE\}/$W/t/RELEASE/tree}; line=${line//\{TIPS\}/$W/t/TIPS/tree}; line=${line//\{HELD\}/$W/t/HELD/tree}; line=${line//\{REPO\}/$repo}
         read -r -a cmd <<< "$line"
         i=$((i + 1)); run "test$i-$(basename "${cmd[0]}" .sh)" bash "$M/${cmd[0]}" "${cmd[@]:1}"

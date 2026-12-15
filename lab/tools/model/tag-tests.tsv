@@ -1,15 +1,17 @@
-# The tests tag.sh runs for a tools version (tools-v1.20.0: the list that each per-tag wrapper carried, kept here).
-# One per line: a script of lab/tools/model and its arguments, space-separated. tag.sh makes the trees:
+# The tests tag.sh runs for a tools version (tools-v1.20.0: the list each per-tag wrapper carried, with the same inputs).
+# One per line: a script of lab/tools/model and its arguments, space-separated. tag.sh provides the trees:
+#   {FIX:<name>} a frozen test tree, refs/fixtures/<name> (rel22, tree111, ctree: release-22's tree as the pools and
+#   CRC tests were written against it; t2, th: the writers' rehearsal tree at tools-v1.19.1 and its held-joined tree);
 #   {RELEASE} the newest release-* tag's tree; {TIPS} a release-style tree of the tools ref with every pushable library
 #   branch at its tip; {HELD} the same with every library and held helper branch; {REPO} the repository.
 # test_ground.sh must be one of them (the release gate's repeat step reads its line from the tag).
-test_ground.sh {RELEASE} {REPO} lib/crcany {TIPS}
-test_write_configs.sh {RELEASE}
-test_write_configs_pools.sh {RELEASE} {RELEASE}/site/data/pools.json
-test_write_configs_timers.sh {TIPS} {TIPS}/site/data/timers.json {HELD}
-test_write_configs_crc.sh {RELEASE} {RELEASE}/site/data/crc.json
-test_write_configs_protobuf.sh {TIPS} {TIPS}/site/data/protobuf.json {HELD}
+test_ground.sh {FIX:rel22} {REPO} lib/crcany {FIX:t2}
+test_write_configs.sh {FIX:rel22}
+test_write_configs_pools.sh {FIX:tree111} {FIX:rel22}/site/data/pools.json
+test_write_configs_timers.sh {FIX:t2} {FIX:t2}/site/data/timers.json {FIX:th}
+test_write_configs_crc.sh {FIX:ctree} {FIX:rel22}/site/data/crc.json
+test_write_configs_protobuf.sh {FIX:t2} {FIX:t2}/site/data/protobuf.json {FIX:th}
 test_check_lib_copies.sh
 test_roll_nolines.sh
 test_rust_shared.sh
-test_contract.sh {TIPS}
+test_contract.sh {FIX:t2}
