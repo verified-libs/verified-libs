@@ -1,0 +1,3 @@
+000080	RIOT tsrb	size	tsrb.h:45, :54 "The size of the buffer ... must be a power of two."; capacity = size (free-running unsigned reads/writes, tsrb.h:38-39)	1, 2, 128, 4096	larger sizes: the same code, the wrap is that of the counters
+000090	RIOT tsrb	index	tsrb.h:38-39 `unsigned reads`, `unsigned writes` (free-running; 32 bits on the boards and on the host)	2^16 and 2^32 bands, every byte checked by the pump	—
+000100	RIOT tsrb	optional calls	tsrb.h:77 tsrb_clear; :103 tsrb_avail; :130 tsrb_free; :170 tsrb_peek; :178 tsrb_drop; :49 TSRB_INIT (static initializer)	all of them; a second object made with TSRB_INIT	—
