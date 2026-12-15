@@ -20,13 +20,20 @@ W=$1 LB=$2 FB=$3 ADS=$4 CFGS=$5 CODES=$6 MPCFGS=${7:--} MPCODES=${8:--}
 WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
 log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
 stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
+STATE=$HOME/.cache/verified-libs/flash
+# the flash writes of this board between two snapshots: its state file (the one whose elf lies in this board's worktree,
+# W/m-LABBOARD, or names it) changed. Item 53: whole-bundle writes print nothing, so the state file is the count.
+snap() { mkdir -p "$STATE"; (cd "$STATE" && for f in *.json; do [ -e "$f" ] && echo "$f $(sha256sum < "$f" | cut -c1-16)"; done) > "$1"; }
+writes() {  # BEFORE AFTER: how many of this board's state files changed
+    comm -13 "$1" "$2" | while read -r f _; do grep -q "/m-$LB/" "$STATE/$f" 2>/dev/null && echo "$f"; done | grep -c .; }
 halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
 eval "$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
 log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
 if [ -n "$ADS" ]; then
     n=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt")
     [ -n "$n" ] || stop "no bench bundle for $FB"
-    cp -a "$W/host/m/tree/firmware/nrf5340-rb-bench/build/v2" "$WT/firmware/nrf5340-rb-bench/build/" 2>/dev/null
+    mkdir -p "$WT/firmware/nrf5340-rb-bench/build/v2"
+    [ -d "$WT/firmware/nrf5340-rb-bench/build/v2/$FB" ] || cp -a "$W/host/m/tree/firmware/nrf5340-rb-bench/build/v2/$FB" "$WT/firmware/nrf5340-rb-bench/build/v2/" 2>/dev/null
     cd "$WT/firmware/nrf5340-rb-bench" || exit 2
     FLASH=--flash
     if [ "$FB" = rp2350 ]; then
@@ -39,10 +46,13 @@ if [ -n "$ADS" ]; then
         FLASH=
     fi
     halted
+    snap "$O/state-0"
     timeout 1800 python3 -I run-one.py "$FB" "$O/rb-smoke" --bundle "$n" $FLASH --adapter "$ADS" --passes 1 --only 1 > "$O/log/rb-smoke.out" 2>&1 || stop "bench smoke (rc $?)"
     grep -qE 'errors [1-9]' "$O/log/rb-smoke.out" && stop "bench smoke: errors"
     halted
+    snap "$O/state-1"; log "bench smoke: $(writes "$O/state-0" "$O/state-1") writes"
     timeout 7200 python3 -I run-one.py "$FB" "$O/rb" --bundle "$n" --adapter "$ADS" --passes 2 > "$O/log/rb.out" 2>&1 || stop "bench real (rc $?)"
+    snap "$O/state-2"; [ "$(writes "$O/state-1" "$O/state-2")" = 0 ] || stop "bench real: it wrote (the board's flash state changed)"
     grep -qE 'errors [1-9]' "$O/log/rb.out" && stop "bench real: a run with errors"
     grep -qE 'FLASH WRITE [0-9]' "$O/log/rb.out" && stop "bench real: it wrote (the bundle should be on the board after the smoke)"
     python3 -I onerecords.py --out "$O/rb-records" "$O/rb" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
@@ -53,7 +63,7 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
     cd "$WT/firmware/nrf5340-rb-stress" || exit 2
     opt=$O/log/options.json
     [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
-    tag=$(basename "$W")-$(date -u +%H%M%S)
+    tag=$(basename "$W")-$LB-$(date -u +%H%M%S)   # the board in the tag: boards start in parallel (overnight.sh names by second)
     for C in $CODES; do
         # the order's entries for this location (the dry list), as the campaign of the records it replaces ran them
         timeout 300 env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" DRY_LIST=1 OPTIONS="$opt" OUTDIR_TAG="$tag-$C-dry" bash overnight.sh 16 > /dev/null 2>&1
@@ -64,6 +74,7 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
             halted
             R=$O/isr/$C-$PHASE; mkdir -p "$R"
             sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2)
+            snap "$O/state-isr-$C-$PHASE-0"
             # overnight.sh ends itself after its HOURS (16); the hard timeout an hour later, so that update.sh's wait ends
             timeout -k 60 61200 env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
                 OUTDIR_TAG="$tag-$C-$PHASE" "${ex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$C-$PHASE.out" 2>&1; rc=$?
@@ -77,7 +88,9 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
             grep -q 'build failed' "$d/campaign.log" && stop "ISR $C $PHASE: a build failed"
             grep -q 'error-free: False' "$d/campaign.log" && stop "ISR $C $PHASE: errors ($(grep -m1 'error-free: False' "$d/campaign.log" | cut -c1-120))"
             grep -q 'negative control caught: False' "$d/campaign.log" && stop "ISR $C $PHASE: the control was not caught"
+            snap "$O/state-isr-$C-$PHASE-1"; nw=$(writes "$O/state-isr-$C-$PHASE-0" "$O/state-isr-$C-$PHASE-1"); log "ISR $C $PHASE: $nw writes"
             if [ $PHASE = real ]; then
+                [ "$nw" = 0 ] || stop "ISR $C real: it wrote (the board's flash state changed)"
                 [ "$reused" = "$built" ] || stop "ISR $C real: $((built - reused)) builds (the image may have changed under the run)"
                 grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "ISR $C real: it wrote"
             fi
@@ -93,11 +106,13 @@ if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
             halted
             R=$O/mp/$C-$PHASE; mkdir -p "$R"
             sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=20000)
-            before=$(ls -d "$HOME"/lab-runs/mp-campaign-* 2>/dev/null | sort | tail -n 1)
+            mtag=$(basename "$W")-$LB-mp-$C-$PHASE-$(date -u +%H%M%S); snap "$O/state-mp-$C-$PHASE-0"
             timeout -k 60 61200 env BOARD="$LB" CONFIGS="$MPCFGS" CODE_ONLY="$C" MAX_RUNS="$N" OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
-                "${sm[@]}" bash campaign.sh 16 >> "$O/log/mp-$C-$PHASE.out" 2>&1; rc=$?
-            d=$(ls -d "$HOME"/lab-runs/mp-campaign-* 2>/dev/null | sort | tail -n 1)
-            [ -n "$d" ] && [ "$d" != "$before" ] || stop "MP $C $PHASE: no campaign directory"
+                OUTDIR_TAG="$mtag" "${sm[@]}" bash campaign.sh 16 >> "$O/log/mp-$C-$PHASE.out" 2>&1; rc=$?
+            d=$(ls -d "$HOME"/lab-runs/mp-campaign-*-"$mtag" 2>/dev/null | sort | tail -n 1)
+            [ -n "$d" ] || stop "MP $C $PHASE: no campaign directory (campaign.sh must take OUTDIR_TAG: tools-v1.21.1)"
+            snap "$O/state-mp-$C-$PHASE-1"; nw=$(writes "$O/state-mp-$C-$PHASE-0" "$O/state-mp-$C-$PHASE-1"); log "MP $C $PHASE: $nw writes"
+            [ $PHASE = real ] && [ "$nw" != 0 ] && stop "MP $C real: it wrote (the board's flash state changed)"
             nr=$(($(wc -l < "$d/runs.tsv" 2>/dev/null || echo 1) - 1))
             log "MP $C $PHASE: rc $rc, $nr runs ($d)"
             [ $rc = 0 ] || stop "MP $C $PHASE rc $rc"

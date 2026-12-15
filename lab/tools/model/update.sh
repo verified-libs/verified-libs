@@ -11,7 +11,7 @@
 #                   configs.tsv rows still at the same place with the same words at PIN (stop d), and no public symbol
 #                   or documented mode new at PIN that no configuration covers (stop e);
 #         host      a release-style tree of every pushable library's tip with update/LIB for lib/LIB (release.sh
-#                   TREE_ONLY), committed as the measuring commit refs/measure/<date>-LIB-<pin8>; there: the library's
+#                   TREE_ONLY), committed as the measuring commit refs/measure/<date>-LIB-<pin8>-a<n>; there: the library's
 #                   bench images build (stop a), its wrap unit in the three flavours, its contract rows, its size
 #                   records; its GenMC lines in a tree of the tools and the library alone (release.sh's regenerate
 #                   step may fail there: it needs every library's data; the tree is used as joined);
@@ -261,7 +261,10 @@ if [ ! -f "$W/host.done" ]; then
     T=$H/m/tree
     # the measuring commit, so that every result names a commit
     git -C "$T" init -q && git -C "$T" add -A >/dev/null && git -C "$T" "${PROJ[@]}" commit -q -m "measuring tree for $LIB at $P8: $TOOLS_TAG and every pushable library's tip" || die "measuring commit"
-    MC=$(git -C "$T" rev-parse HEAD); git -C "$REPO" fetch -q "$T" "HEAD:refs/measure/$(date -u +%F)-$LIB-$P8" || die "measuring ref"
+    MC=$(git -C "$T" rev-parse HEAD)
+    # the measuring ref: <date>-<lib>-<pin8>-a<attempt>, the first attempt number not taken (nothing is overwritten)
+    a=1; while git -C "$REPO" rev-parse -q --verify "refs/measure/$(date -u +%F)-$LIB-$P8-a$a" >/dev/null; do a=$((a + 1)); done
+    git -C "$REPO" fetch -q "$T" "HEAD:refs/measure/$(date -u +%F)-$LIB-$P8-a$a" || die "measuring ref"
     savevar MC "$MC"; savevar T "$T"
     eval "$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || die "lib-mirror env"
     (cd "$T/firmware/nrf5340-rb-bench" && bash fetch-libs.sh > "$H/fetch.log" 2>&1) || die "fetch-libs ($H/fetch.log)"
@@ -450,12 +453,16 @@ PY
     echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"
     cat "$W/writes.txt" | tee -a "$W/update.log"
     [ "$total" -le "$MAXW" ] || die "the plan can make $total writes, above the cap of $MAXW ($W/writes.txt): --max-writes N to raise it"
-    rm -f "$W/STOP"
+    rm -f "$W/STOP"; rm -rf "${W:?}/boards"   # an earlier attempt's runs never reach the place stage
     pids=()
     while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
         BW=$W/boards/$LB; mkdir -p "$BW"
         git -C "$REPO" worktree add -q --detach "$W/m-$LB" "$MC" 2>/dev/null || git -C "$W/m-$LB" checkout -q --detach "$MC" || die "worktree m-$LB"
-        cp -a "$T/firmware/nrf5340-rb-bench/build" "$W/m-$LB/firmware/nrf5340-rb-bench/" 2>/dev/null
+        # only the library checkout and this board's bench bundles: no other board's build state (item 54)
+        BB=$W/m-$LB/firmware/nrf5340-rb-bench/build; rm -rf "${BB:?}"; mkdir -p "$BB/v2"
+        cp -a "$T/firmware/nrf5340-rb-bench/build/libs" "$BB/" || die "the library checkout for $LB"
+        [ -d "$T/firmware/nrf5340-rb-bench/build/gen" ] && cp -a "$T/firmware/nrf5340-rb-bench/build/gen" "$BB/"
+        [ -d "$T/firmware/nrf5340-rb-bench/build/v2/$FB" ] && cp -a "$T/firmware/nrf5340-rb-bench/build/v2/$FB" "$BB/v2/"
         setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" "$MPCFGS" "$MPCODES" > "$BW/run.out" 2>&1 &
         pids+=($!)
     done < "$W/boards.plan"
@@ -490,7 +497,8 @@ PY
         for rb in "$r"rb-records/*/*.json; do [ -f "$rb" ] || continue
             ad=$(basename "$rb" .json); fb=$(basename "$(dirname "$rb")"); cfg=$(cfgdir "$ad")
             [ -n "$cfg" ] || die "no configuration for $ad"
-            mkdir -p "$cfg/records/bench-v2-$D"; cp "$rb" "$cfg/records/bench-v2-$D/$fb.json"
+            RD=$(python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['images'][0]['runs'][0]['time'][:10])" "$rb" 2>/dev/null || echo "$D")
+            mkdir -p "$cfg/records/bench-v2-$RD"; cp "$rb" "$cfg/records/bench-v2-$RD/$fb.json"
         done
     done
     for s in "$W"/host/size/*/*.json; do [ -f "$s" ] || continue
@@ -508,10 +516,14 @@ if [ ! -f "$W/writers.done" ]; then
     GA=(); [ -f "$W/host/genmc.log" ] && GA=(--genmc "$W/host/genmc.log" "verify/genmc/run.sh, its log of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
     CA=(); [ -f "$W/host/contract.log" ] && CA=(--contract "$W/host/contract.log" "verify/contract/run.sh, its run of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
     rm -rf "$W/wout"
-    python3 -I "$T/lab/tools/model/write_configs.py" "$T" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
+    # the writers on a tree joined after the place stage, with the records just laid (TIPS_MAP: update/<lib> as lib/<lib>)
+    WTREE=$W/wtree; rm -rf "${WTREE:?}"
+    TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:refs/heads/$UB" bash "$HERE/release.sh" "$REPO" "$WTREE" "$W/host/pushable.txt" refs/scratch/unused > "$W/wtree.log" 2>&1 \
+        || die "the writers' tree ($W/wtree.log)"
+    python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
     # a byte-identical image measured again must give the same shown numbers (the reviewer, 2026-12-15): each new speed
     # result against the same board's previous one, where every image its records name has the same sha256
-    python3 -I - "$W/wout" "$WT" "$T" "$LIB" > "$W/same-image.txt" <<'PY'; src=$?
+    python3 -I - "$W/wout" "$WT" "$WTREE/tree" "$LIB" > "$W/same-image.txt" <<'PY'; src=$?
 import glob, json, os, re, sys
 out, wt, tree, lib = sys.argv[1:]
 def shas(res, root):
@@ -539,19 +551,30 @@ for n in glob.glob(os.path.join(out, "libs", lib, "*", "*", "configs", "*", "res
 sys.exit(3 if bad else 0)
 PY
     [ $src = 0 ] || { [ $src = 3 ] && stop c "the same images measured again give other numbers ($W/same-image.txt): nothing committed, not rolled"; die "the same-image compare failed"; }
-    rsync -a "$W/wout/libs/$LIB/" "$WT/libs/$LIB/" 2>/dev/null || cp -a "$W/wout/libs/$LIB/." "$WT/libs/$LIB/"
+    # only result files the branch does not have, and use.json where the writers changed it; an existing result file
+    # is never rewritten (a record keeps its tools version: no restamping; the reviewer, 2026-12-15)
+    : > "$W/writers-taken.txt"
+    (cd "$W/wout" && find "libs/$LIB" -type f) | while read -r f; do
+        case $f in
+            */results/*) [ -e "$WT/$f" ] || { mkdir -p "$(dirname "$WT/$f")"; cp "$W/wout/$f" "$WT/$f"; echo "new $f" >> "$W/writers-taken.txt"; } ;;
+            */use.json) cmp -s "$W/wout/$f" "$WT/$f" || { cp "$W/wout/$f" "$WT/$f"; echo "changed $f" >> "$W/writers-taken.txt"; } ;;
+        esac
+    done
     git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: the writers' results at ${P8} (write_configs.py)" || die "writers commit"
     done_ writers
 fi
 if [ ! -f "$W/roll.done" ]; then
     rw=$HOME/vl-dev/newmodel-roll/lib_$LIB
     [ -z "$(git -C "$rw" status --porcelain)" ] || die "$rw not clean"
+    git -C "$REPO" merge-base --is-ancestor "refs/heads/$BR" "refs/heads/$UB" \
+        || die "$BR moved during the update: merge it into $UB by hand ($WT), then update.sh update $LIB $PIN --from writers"
     git -C "$REPO" update-ref "refs/heads/$BR" "$(git -C "$WT" rev-parse HEAD)" "$(git -C "$REPO" rev-parse "refs/heads/$BR")" || die "$BR moved"
     git -C "$rw" checkout -q -f "$BR" 2>/dev/null; git -C "$rw" reset -q --hard "refs/heads/$BR"
     tag=$TOOLS_TAG; git -C "$rw" merge-base --is-ancestor "$tag" HEAD && tag=-
     WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
     git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
     git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" branch -q -D "$UB"
+    for m in "$W"/m-*; do [ -d "$m" ] && git -C "$REPO" worktree remove --force "$m"; done
     done_ roll
     echo "updated: $BR at ${P8}, rolled ($(tail -n 1 "$W/roll.log" | cut -c1-120)), pushed"
 fi
