@@ -1,0 +1,54 @@
+000010	/*
+000020	 * GenMC model check: a C SPSC queue between two threads, same scheme as
+000030	 * lwrb_spsc.c and spsc_cxx.cpp. Library chosen with -DLIB_<NAME>.
+000040	 */
+000050	#include <assert.h>
+000060	#include <pthread.h>
+000070	#include <stdbool.h>
+000080	#include <stdint.h>
+000090	#include <genmc.h>
+000100	
+000110	#ifndef N
+000120	#define N 5
+000130	#endif
+000140	#define CAP 4
+000150	
+000155	#if 0   /* one block per library below, each "#elif" (tools-v1.20.0: each block is its library's) */
+001130	#else
+001140	#error "define LIB_KOSTYK, LIB_QP, LIB_MICORING or LIB_ZEPHYR"
+001150	#endif
+001160	
+001170	static void *producer(void *arg)
+001180	{
+001190	    (void)arg;
+001200	    for (uint8_t v = 1; v <= N; v++) {
+001210	        bool ok = q_push(v);
+001220	        if (!ok) ok = q_push(v);
+001230	        __VERIFIER_assume(ok);
+001240	    }
+001250	    return 0;
+001260	}
+001270	
+001280	static void *consumer(void *arg)
+001290	{
+001300	    (void)arg;
+001310	    for (uint8_t expect = 1; expect <= N; expect++) {
+001320	        uint8_t v = 0;
+001330	        bool ok = q_pop(&v);
+001340	        if (!ok) ok = q_pop(&v);
+001350	        __VERIFIER_assume(ok);
+001360	        assert(v == expect);
+001370	    }
+001380	    return 0;
+001390	}
+001400	
+001410	int main(void)
+001420	{
+001430	    pthread_t p, c;
+001440	    q_init();
+001450	    pthread_create(&p, 0, producer, 0);
+001460	    pthread_create(&c, 0, consumer, 0);
+001470	    pthread_join(p, 0);
+001480	    pthread_join(c, 0);
+001490	    return 0;
+001500	}
