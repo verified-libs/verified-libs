@@ -1,7 +1,7 @@
 #!/bin/bash
 # update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
 #
-#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--boards B,B...] [--max-writes N]
+#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--max-writes N]
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
@@ -150,15 +150,15 @@ esac
 
 # ---------------------------------------------------------------- update
 [ $# -ge 1 ] || die "update LIB PIN"
-PIN=$1; shift; NAME=$LIB; FROM=; BOARDS=; MAXW=20
+PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; MAXW=20
 while [ $# -gt 0 ]; do case $1 in
-    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
+    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
     *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
                     rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
 WT=$W/wt; UB=update/$LIB
-done_() { touch "$W/$1.done"; log "stage $1 done"; }
+done_() { touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
 need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
 . "$W/vars.sh" 2>/dev/null || true
 savevar() { echo "$1=$(printf %q "$2")" >> "$W/vars.sh"; eval "$1=$(printf %q "$2")"; }
@@ -269,11 +269,8 @@ if [ ! -f "$W/host.done" ]; then
     ADS=$(cat "$WT"/libs/"$LIB"/*/*/frag/firmware/nrf5340-rb-bench/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | tr '\n' ',' | sed 's/,$//')
     savevar ADS "$ADS"
     J() { if declare -F hostjob >/dev/null; then hostjob "$@"; else local t=$1 l=$2; shift 2; timeout "$t" "$@" > "$l" 2>&1; fi; }
-    if [ -n "$ADS" ]; then
-        awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
-        (cd "$T/firmware/nrf5340-rb-bench" && ONLY=$ADS OUT=$H/size BUILT_AS=$TOOLS_TAG MEASURED_BY=$TOOLS_TAG COMMITS=$H/commits.txt \
-            J 3600 "$H/size.log" bash rbsize.sh) || stop a "the size build of $ADS failed at $P8 ($H/size.log)"
-    fi
+    # the bundle numbers first, in a clean build/: onebundle.py's Board asks make for each board's flash, and make
+    # refuses while build/ holds another board's objects (a build below leaves them)
     if [ -n "$ADS" ]; then
         # the bench v2 bundles that hold the library's images, per board (segment / the board's segments per bundle)
         (cd "$T/firmware/nrf5340-rb-bench" && python3 -I -c '
@@ -283,6 +280,13 @@ segs = {s for a, p, s, o, n in ob.read_slots() if a in ads}
 for b in ("nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"):
     per = ob.Board([f"BOARD={b}"]).per_bundle
     print(b, ",".join(str(x) for x in sorted({s // per for s in segs})))' "$ADS") > "$H/bundles.txt" || die "the bundle numbers"
+    fi
+    if [ -n "$ADS" ]; then
+        awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
+        (cd "$T/firmware/nrf5340-rb-bench" && ONLY=$ADS OUT=$H/size BUILT_AS=$TOOLS_TAG MEASURED_BY=$TOOLS_TAG COMMITS=$H/commits.txt \
+            J 3600 "$H/size.log" bash rbsize.sh) || stop a "the size build of $ADS failed at $P8 ($H/size.log)"
+    fi
+    if [ -n "$ADS" ]; then
         while read -r b n; do
             [ -n "$n" ] || continue
             (cd "$T/firmware/nrf5340-rb-bench" && BUNDLE=$n J 3600 "$H/bench-$b.log" bash onebuild.sh table "$b") || stop a "the bench images of $ADS do not build for $b at $P8 ($H/bench-$b.log)"
