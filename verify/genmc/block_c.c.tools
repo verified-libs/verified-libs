@@ -1,0 +1,124 @@
+000010	/*
+000020	 * GenMC model check: block and zero-copy APIs of C SPSC queues between two
+000030	 * threads. Same scheme as spsc_c.c, but the data moves in chunks:
+000040	 *
+000050	 *   producer: sends the bytes 1..N in calls of up to PCHUNK bytes;
+000060	 *   consumer: receives in calls of up to CCHUNK bytes and asserts every byte
+000070	 *             arrives in order and intact.
+000080	 *
+000090	 * A call may move fewer bytes than asked (buffer full/empty, or the linear
+000100	 * block ends at the wrap); the rest goes in a later call. Each thread makes
+000110	 * at most MAXCALLS calls; executions that need more are pruned with
+000120	 * __VERIFIER_assume (this bounds the search; full, empty, partial transfers
+000130	 * and the split at the wrap are all still reached with CAP = 4 and N = 5).
+000140	 *
+000150	 * The variant is chosen with -DLIB_<NAME>:
+000160	 *   LWRB_BLOCK     lwrb_write / lwrb_read with several bytes per call
+000170	 *   LWRB_ZC        zero-copy: lwrb_get_linear_block_{write,read}_{address,length},
+000180	 *                  data written/read in place, then lwrb_advance / lwrb_skip
+000190	 *   MICORING_MANY  mring_push_many / mring_pop_many (SPSC mode)
+000200	 *   MICORING_PEEK  consumer: mring_peek, then mring_pop(ring, NULL) to discard
+000210	 *   ZEPHYR_BLOCK   Zephyr ring_buf_put / ring_buf_get, CONFIG_SMP code
+000220	 *   ZEPHYR_ZC      Zephyr zero-copy: ring_buf_put_ptr / ring_buf_commit and
+000230	 *                  ring_buf_get_ptr / ring_buf_consume, CONFIG_SMP code
+000240	 */
+000250	#include <assert.h>
+000260	#include <pthread.h>
+000270	#include <stdbool.h>
+000280	#include <stddef.h>
+000290	#include <stdint.h>
+000300	#include <string.h>
+000310	#include <genmc.h>
+000320	
+000330	#ifndef N
+000340	#define N 5
+000350	#endif
+000360	#ifndef PCHUNK
+000370	#define PCHUNK 3
+000380	#endif
+000390	#ifndef CCHUNK
+000400	#define CCHUNK 2
+000410	#endif
+000420	/* Enough calls to finish with some failed (full/empty) attempts in between.
+000430	 * The single-element peek variant moves one byte per call, so it needs more.
+000440	 * run.sh rejects a pass with 0 complete executions (bound too tight: every
+000450	 * execution pruned, nothing checked). */
+000460	#ifndef MAXCALLS
+000470	#if defined(LIB_MICORING_PEEK)
+000480	#define MAXCALLS (N + 1)
+000490	#else
+000500	#define MAXCALLS 4
+000510	#endif
+000520	#endif
+000530	#define CAP 4
+000540	
+000550	/* GenMC cannot track memcpy/memmove with a run-time length, which would hide
+000560	 * the buffer accesses from the race check; byte loops with the same semantics
+000570	 * replace them in the library code (as in lwrb_spsc.c and spsc_c.c). */
+000580	static void *model_memcpy(void *dst, const void *src, size_t n)
+000590	{
+000600	    uint8_t *d = dst;
+000610	    const uint8_t *s = src;
+000620	    for (size_t i = 0; i < n; i++) d[i] = s[i];
+000630	    return dst;
+000640	}
+000650	static void *model_memmove(void *dst, const void *src, size_t n)
+000660	{
+000670	    uint8_t *d = dst;
+000680	    const uint8_t *s = src;
+000690	    if (d < s) for (size_t i = 0; i < n; i++) d[i] = s[i];
+000700	    else for (size_t i = n; i-- > 0;) d[i] = s[i];
+000710	    return dst;
+000720	}
+000730	
+000735	#if 0   /* one block per library below, each "#elif" (tools-v1.20.0: each block is its library's) */
+001990	#else
+002000	#error "define LIB_LWRB_BLOCK, LIB_LWRB_ZC, LIB_MICORING_MANY or LIB_MICORING_PEEK"
+002010	#endif
+002020	
+002030	#include "block_probe.h"
+002040	
+002050	static void *producer(void *arg)
+002060	{
+002070	    (void)arg;
+002080	    uint8_t src[N];
+002090	    for (size_t i = 0; i < N; i++) src[i] = (uint8_t)(i + 1);
+002100	    size_t sent = 0;
+002110	    for (int k = 0; k < MAXCALLS && sent < N; k++) {
+002120	        size_t want = N - sent < PCHUNK ? N - sent : PCHUNK;
+002170	        size_t w = q_write(src + sent, want);
+002180	        assert(w <= want);
+002190	        PROBE_PRODUCER(w, want);
+002250	        sent += w;
+002260	    }
+002270	    __VERIFIER_assume(sent == N);
+002280	    return 0;
+002290	}
+002300	
+002310	static void *consumer(void *arg)
+002320	{
+002330	    (void)arg;
+002340	    uint8_t dst[CCHUNK];
+002350	    size_t got = 0;
+002360	    for (int k = 0; k < MAXCALLS && got < N; k++) {
+002370	        size_t want = N - got < CCHUNK ? N - got : CCHUNK;
+002380	        size_t r = q_read(dst, want);
+002390	        assert(r <= want);
+002400	        PROBE_CONSUMER(r, want);
+002410	        for (size_t i = 0; i < r; i++) assert(dst[i] == (uint8_t)(got + i + 1));
+002420	        got += r;
+002430	    }
+002440	    __VERIFIER_assume(got == N);
+002450	    return 0;
+002460	}
+002470	
+002480	int main(void)
+002490	{
+002500	    pthread_t p, c;
+002510	    q_init();
+002520	    pthread_create(&p, 0, producer, 0);
+002530	    pthread_create(&c, 0, consumer, 0);
+002540	    pthread_join(p, 0);
+002550	    pthread_join(c, 0);
+002560	    return 0;
+002570	}
