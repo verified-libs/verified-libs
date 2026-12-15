@@ -417,6 +417,39 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-15-rust-crates"></span>**2026-12-15, Each Rust library built as its own crate; bbqueue's and
+  `Pipe`'s flash.**
+    - Until now our Rust adapters for bbqueue, heapless and embassy-sync were built as one crate, which every Rust
+      configuration's image linked. Now each Rust library is built as its own crate, with its own pins, under its
+      library (`libs/<library>/`), and an image links its own library's crate.
+    - The ring buffers' Rust configurations (bbqueue, heapless `spsc::Queue` and `mpmc::Queue`, embassy-sync `Pipe`)
+      were measured again with the size step on this build. Flash, shown until now → now:
+
+      | Board | bbqueue | embassy-sync `Pipe` |
+      |---|---|---|
+      | G474 | 7548 → 7476 | 1448 → 1436 |
+      | G0B1 | 7656 → 7584 | 1300 → 1288 |
+      | H723 | 7596 → 7524 | 1484 → 1472 |
+      | SAM D20 | 7724 → 7584 | 1300 → 1288 |
+      | nRF5340 | 7492 → 7420 | 1448 → 1436 |
+      | Pico 2 | 7492 → 7420 | 1644 → 1632 |
+
+    - bbqueue is 72 bytes smaller on every board. Its image held a panic-location string of embassy-sync, the source
+      path of its `ring_buffer.rs` (74 bytes with its terminating NUL); with alignment, flash falls by 72. In the one
+      crate, the libraries' string constants were merged into one section that the linker keeps whole, so one
+      library's string was in another's image.
+    - On the SAM D20 the number shown until now was from 2026-12-12, as bbqueue was not measured again there on
+      2026-12-14 ([that entry](#log-2026-12-14-updates)); its build fell by the 68 bytes of that entry too, so the
+      shown number moves by 140.
+    - `Pipe` is 12 bytes smaller on every board: an 11-byte panic-location string, `src/lib.rs`, and 1 byte of
+      alignment.
+    - heapless `spsc::Queue` and `mpmc::Queue` are the same on every board. RAM is the same everywhere. No other row
+      moves.
+    - The pools' and the timers' Rust adapters are split the same way (heapless pool, atomic-pool;
+      embassy-time-queue-utils, rtic-time). Their numbers are the same: the new build gives the same flash and RAM
+      on every board, and their records keep the tools version they were made with.
+    - Each cell shows its newest result, with its date and tools version under "more". The older results stay in the
+      tree.
 - <span id="log-2026-12-14-updates"></span>**2026-12-14, Two libraries updated; the configurations built with them
   measured again.**
     - **polycratia spscring:** moves from commit 2cf940c to f6e9d97.
