@@ -250,6 +250,9 @@ fi
 
 # ---- host
 if [ ! -f "$W/host.done" ]; then
+    # the host stage is one heavy job: it holds the host lock (lab/model/host-env.sh's VL_HOST_LOCK) until its end;
+    # the boards stage does not (each board's runner is its own)
+    if [ -n "${VL_HOST_LOCK:-}" ]; then exec 8>"$VL_HOST_LOCK"; log "host: waiting for the host lock"; flock 8; fi
     H=$W/host; rm -rf "${H:?}"; mkdir -p "$H"
     git -C "$REPO" show refs/heads/lab:lab/model/pushable.txt | sed "s#^$BR\$#$UB#" > "$H/pushable.txt"
     libs=$(grep '^lib/\|^update/' "$H/pushable.txt")
@@ -303,6 +306,7 @@ for b in ("nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"):
         (cd "$T/verify/contract" && J 3600 "$H/contract.log" bash run.sh "${na[@]}") || stop a "the contract check does not build at $P8 ($H/contract.log)"
     fi
     done_ host
+    [ -z "${VL_HOST_LOCK:-}" ] || exec 8>&-
 fi
 
 # ---- compare (b): every host verdict against the result it replaces
