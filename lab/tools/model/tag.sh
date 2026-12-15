@@ -67,7 +67,7 @@ git -C "$repo" show refs/heads/lab:lab/model/pushable.txt > "$pushable" || { ech
 # the history check first: a commit message the release gate would refuse refuses the tag (it was tagwrap's)
 mkdir -p "$W/hist/lab"; git -C "$repo" archive refs/heads/lab | tar -x -C "$W/hist/lab" || exit 2
 git -C "$repo" show refs/heads/site:site/gate/history.py > "$W/hist/history.py" || { echo "tag: no site/gate/history.py on the site branch" >&2; exit 2; }
-git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads | grep -vxF -f "$pushable" > "$W/hist/held.txt"
+git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/lab refs/heads/lib 'refs/heads/held+*' | grep -vxF -f "$pushable" > "$W/hist/held.txt"
 python3 -I "$W/hist/history.py" "$repo" "$W/hist/lab" "$W/hist/held.txt" --no-branches --tip "$ref" --public "$prevtag" > "$W/history.txt" 2>&1 \
     || { tail -n 5 "$W/history.txt"; echo "tag: the history check failed on $prevtag..$ref: no tag"; exit 1; }
 res+=("history: ok: $(tail -n 1 "$W/history.txt")")
