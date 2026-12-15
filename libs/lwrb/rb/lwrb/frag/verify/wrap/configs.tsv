@@ -1,0 +1,3 @@
+000140	lwrb	size	lwrb.c:79 "Maximum number of bytes buffer can hold is `size - 1`"; :86 size 0 refused	2, 3, 128, 1000, 65536	size 1 (capacity 0: nothing ever fits; the driver needs a capacity of 1 or more)
+000150	lwrb	block calls	lwrb.c:209 "LWRB_FLAG_WRITE_ALL: Request to write all data (up to btw)"; :302 READ_ALL; lwrb_write/lwrb_read move what fits	write/read ('p', with the linear-block zero-copy calls, peek, skip, get_free/get_full, reset); write_ex/read_ex with the ALL flags ('a') at 3, 128, 1000	
+000160	lwrb	atomics	lwrb.h:41-72: C11 atomics by default, LWRB_DISABLE_ATOMIC for plain variables	both builds, every row	lwrb_overwrite: lwrb_ex.c:38 "Do not build if development mode isn't enabled" (LWRB_DEV only)
