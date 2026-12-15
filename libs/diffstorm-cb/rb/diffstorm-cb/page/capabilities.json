@@ -9,58 +9,58 @@
    {
     "two_cores": {
      "value": "this configuration",
-     "where": "README.md:202-206"
+     "where": "README.md:206-209"
     },
     "several": {
      "value": "no",
-     "where": "API_REFERENCE.md:756-760"
+     "where": "API_REFERENCE.md:756-769"
     },
     "overwrite": {
      "value": "this configuration",
-     "where": "README.md:34, :216; src/cb.h:29",
-     "text": "cb_set_overwrite",
-     "tested": "wrap check"
+     "where": "README.md:34, :212; src/cb.h:42-45",
+     "text": "cb_set_overwrite, in the same context or locked only: “Use it only when producer and consumer run in the same thread/context, or lock both sides”",
+     "tested": "wrap check (one context)"
     },
     "blocking": {
      "value": "this configuration",
-     "where": "API_REFERENCE.md:423-438; src/cb.h:31-32, :176-179",
+     "where": "API_REFERENCE.md:425-440; src/cb.h:36-37, :255-258",
      "text": "cb_insert_timeout and cb_remove_timeout wait up to a timeout"
     },
     "element_types": {
      "value": "this configuration",
-     "where": "src/cb.h:15, :73-76",
+     "where": "src/cb.h:21, :110-113",
      "text": "CB_ITEM_TYPE",
      "tested": "wrap check"
     },
     "zero_copy": {
      "value": "not stated",
-     "where": "src/cb.h:19-31",
+     "where": "src/cb.h:25-37",
      "text": "its calls copy items in and out"
     },
     "library": "diffstorm cb",
     "also_offers": [
      {
-      "what": "overwrite mode (cb_set_overwrite)",
+      "what": "overwrite mode (cb_set_overwrite; same context or locked only)",
       "kind": "overwrite",
-      "where": "README.md:34, :216",
-      "tested": "wrap check"
+      "where": "README.md:34, :212",
+      "tested": "wrap check (one context)"
      },
      {
       "what": "CB_USE_MEMORY_BARRIERS 0 (single-core systems)",
       "kind": "cost option",
-      "where": "API_REFERENCE.md:710-714, :774",
+      "where": "API_REFERENCE.md:717-722, :831",
       "tested": "none"
      },
      {
       "what": "a C99 build (no C11 atomics)",
       "kind": "cost option",
-      "where": "src/cb.h:56-62",
+      "where": "src/cb.h:71-75, :208-214",
       "tested": "wrap check"
      },
      {
       "what": "CB_ITEM_TYPE (element types beyond bytes)",
       "kind": "element types",
-      "where": "src/cb.h:73-76",
+      "where": "src/cb.h:110-113",
       "tested": "wrap check"
      }
     ]
