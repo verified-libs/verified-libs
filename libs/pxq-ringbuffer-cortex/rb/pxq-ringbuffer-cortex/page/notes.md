@@ -68,7 +68,7 @@
   pxq's own table (nRF5340, 64 one-byte elements, newlib-nano) gives 366
   cycles with the loop and 381 with `memcpy`, about 4 %. No number here is
   changed; the build is listed for the next method version.
-<!-- vl-note 000080 N9 -->
-- **[N9]** The MPSC, SPMC and MPMC modes and the reserve/commit calls were also
+<!-- vl-note 000080 N10 -->
+- **[N10]** The MPSC, SPMC and MPMC modes and the reserve/commit calls were also
   model-checked with GenMC (2026-12-13, two threads), with an ideal lock in place
   of the configuration's lock; a lock's own implementation is not model-checked.
