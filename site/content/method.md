@@ -417,6 +417,30 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-15-diffstorm-cb"></span>**2026-12-15, diffstorm cb updated from 1.3 to 1.5; its block transfers
+  now use the library's block calls.**
+    - Until now our adapter for diffstorm cb made a block transfer as a loop over the library's element calls
+      (`cb_insert`/`cb_remove`), although the library has block calls (`cb_insert_bulk`/`cb_remove_bulk`). From 1.5 on
+      the adapter calls them. For this library that changes: the "block" speed cell on every board, in cycles per
+      byte (nRF5340 DK 82.1 → 4.0; Pico 2 62.3 → 3.1; SAM D20 131.5 → 13.0; G0B1 141.4 → 13.2; G474 77.9 → 4.2;
+      H723 57.8 → 3.5); the block modes of the interrupt stress test, on the Pico 2 also the two-core block modes;
+      and flash, which now includes the block calls (nRF5340 DK and Pico 2: 472 → 932 bytes; SAM D20 and G0B1:
+      756 → 1248; G474: 464 → 928; H723: 476 → 948). RAM is unchanged (164 bytes). The "push" and "pop" cells and
+      the single-element modes mean the same as before.
+    - Why: the numbers should show the library's own block path, which is what a user of block transfers calls.
+- <span id="log-2026-12-15-results-records"></span>**2026-12-15, The results page reads the same records as the
+  comparison page.** Since the records of 2026-12-13 were added, the comparison page has shown each configuration's
+  newest speed record, while the results page's speed table and the board lines under it still read an older set of
+  records. Where a configuration had been measured again on 2026-12-13, the two pages could differ. Three cells on
+  the Pico 2 did, by one cycle after rounding: DNedic lockfree spsc::RingBuf (C++) push (83, now 84), FreeRTOS
+  stream buffer (C) push and pop (209 / 172, now 210 / 171) and RT-Thread rt_ringbuffer + interrupt lock (C) push
+  (58, now 59). The board lines now also name the configurations measured again on 2026-12-13. Both pages now read
+  each configuration's newest record. No measurement changed.
+- <span id="log-2026-12-15-contract-crates"></span>**2026-12-15, The host contract check builds each Rust library
+  from its own crate.** Since the change of 2026-12-15 ([that entry](#log-2026-12-15-rust-crates)) the contract
+  script stopped before checking any library, because it still looked for the Rust adapters in one shared
+  directory. It now builds each library's crate from its own directory. No shown result changes: every contract
+  result shown was made before that change or with the corrected script.
 - <span id="log-2026-12-15-rust-crates"></span>**2026-12-15, Each Rust library built as its own crate; bbqueue's and
   `Pipe`'s flash.**
     - Until now our Rust adapters for bbqueue, heapless and embassy-sync were built as one crate, which every Rust

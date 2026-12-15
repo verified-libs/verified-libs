@@ -180,7 +180,7 @@ code size and placement ranges.
 
 | Library | Result |
 |---|---|
-| diffstorm cb (`11e05d60`, v1.3) | **pass (636)** [N3] |
+| diffstorm cb (`3a3df1c6`, v1.5) | **pass (624)** [N3] |
 | DNedic lockfree spsc::RingBuf (3.0.1) | **pass (7118) + block** |
 | ETL queue_spsc_atomic | **pass (6132) + block** |
 | kostyk348 lf_spsc | **pass (6132)** |
