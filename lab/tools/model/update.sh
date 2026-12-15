@@ -183,6 +183,9 @@ if [ ! -f "$W/pin.done" ]; then
     full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
     git -C "$mr" update-ref "refs/pins/$full" "$full"
     savevar PINFULL "$full"
+    if [ "$old" = "$full" ]; then
+        savevar SAMEPIN 1; log "the same pin ${full:0:8}: measured again (the bench cells of byte-identical images must come out equal)"
+    else
     python3 -I - "$WT/$lock" "$NAME" "$old" "$full" <<'PY' || die "the lock line was not changed"
 import sys
 p, n, old, new = sys.argv[1:]
@@ -195,6 +198,7 @@ if k != 1: sys.exit(f"{k} lines of {n} at {old}")
 open(p, "w").write("\n".join(rows))
 PY
     git -C "$WT" add "$lock" && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: pinned at ${full:0:8} (was ${old:0:8})" || die "commit of the pin"
+    fi
     done_ pin
 fi
 . "$W/vars.sh"
@@ -351,55 +355,99 @@ fi
 # ---- boards (c): the records it replaces, at the same code locations; one worktree and build directory per board
 if [ ! -f "$W/boards.done" ]; then
     . "$W/vars.sh"
-    python3 -I - "$WT" "$LIB" "$BOARDS" > "$W/boards.plan" <<'PY' || die "the board plan"
-import glob, json, os, re, sys
-wt, lib, only = sys.argv[1:]
+    # the plan: what the records it replaces measured, read from every record form (an update writes the newest form
+    # only, so a library leaves the older ones at its first update; the reviewer, 2026-12-15)
+    python3 -I - "$WT" "$LIB" "$BOARDS" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$ADS" > "$W/boards.plan" <<'PY' || die "the board plan"
+import csv, glob, json, os, sys
+wt, lib, only, runs, ads = sys.argv[1:]; ads = set(ads.split(",")) - {""}
 LAB = {"nRF5340 DK": "nrf5340dk", "NUCLEO-G0B1RE": "nucleo-g0b1re", "NUCLEO-G474RE": "nucleo-g474re",
        "NUCLEO-H723ZG": "nucleo-h723zg", "SAM D20 Xplained Pro": "sam-d20-xpro", "Raspberry Pi Pico 2 H": "pico2"}
 FW = {"nrf5340dk": "nrf5340", "nucleo-g0b1re": "stm32g0b1", "nucleo-g474re": "stm32g474", "nucleo-h723zg": "stm32h723",
       "sam-d20-xpro": "samd20", "pico2": "rp2350"}
-plan = {}   # lab board -> {"bench": [adapters], "stress": {config id: {code: runs}}}
-for cfg in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "configs", "*")):
+OF = {v: k for k, v in FW.items()}
+P = {b: {"bench": set(), "isr": {}, "mp": {}} for b in FW}   # isr/mp: config id -> {code: runs}
+U = os.path.join(wt, "libs", lib)
+def add(kind, b, cid, code, n):
+    d = P[b][kind].setdefault(cid, {}); d[code] = max(d.get(code, 0), n)
+# bench v2: configs/<id>/records/bench-v2-<date>/<fwboard>.json and the unit's files/records/bench-v2/<fwboard>/<adapter>.json
+for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "records", "bench-v2-*", "*.json")):
+    a = json.load(open(f)).get("adapter"); b = OF.get(os.path.basename(f)[:-5])
+    if b and a: P[b]["bench"].add(a)
+for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "bench-v2", "*", "*.json")):
+    b = OF.get(os.path.basename(os.path.dirname(f))); a = os.path.basename(f)[:-5]
+    if b and (not ads or a in ads): P[b]["bench"].add(a)
+for cfg in glob.glob(os.path.join(U, "*", "*", "configs", "*")):
     cid = os.path.basename(cfg)
-    benches = sorted(glob.glob(os.path.join(cfg, "records", "bench-v2-*")))
-    if benches:
-        for f in glob.glob(os.path.join(benches[-1], "*.json")):
-            d = json.load(open(f)); b = LAB.get(d.get("board_decoded") or d.get("board"), None) or next((k for k, v in FW.items() if v == os.path.basename(f)[:-5]), None)
-            if b: plan.setdefault(b, {"bench": set(), "stress": {}})["bench"].add(d["adapter"])
-    camps = {}
+    # ISR stress, the newest form: each record names its board and code location; the newest campaign per (board, code)
+    camp = {}
     for f in glob.glob(os.path.join(cfg, "records", "overnight-*", "*-stress-*.json")):
-        d = json.load(open(f)); b = LAB.get(d.get("board")); loc = d.get("code_location")
-        if not b or not loc: continue
-        camps.setdefault((b, loc), set()).add(os.path.basename(os.path.dirname(f)))
-    for (b, loc), dirs in camps.items():
-        newest = sorted(dirs)[-1]   # the campaign these records came from last; its run count is the order's entries
-        n = len(glob.glob(os.path.join(cfg, "records", newest, "*-stress-*.json")))
-        plan.setdefault(b, {"bench": set(), "stress": {}})["stress"].setdefault(cid, {})[loc] = n
-for b in sorted(plan):
+        d = json.load(open(f)); b = LAB.get(d.get("board"))
+        if b and d.get("code_location"): camp.setdefault((b, d["code_location"]), {}).setdefault(os.path.dirname(f), 0)
+    for (b, c), ds in camp.items():
+        newest = sorted(ds)[-1]
+        n = sum(1 for f in glob.glob(os.path.join(newest, "*-stress-*.json")) if json.load(open(f)).get("code_location") == c)
+        add("isr", b, cid, c, n)
+    # ISR stress, the older forms (a shared image's campaign): per-board summaries naming their campaign directories;
+    # the code locations and run counts from those directories' runs.tsv (the lab's run archive)
+    olds = sorted(glob.glob(os.path.join(cfg, "records", "campaign-*")))
+    for f in (glob.glob(os.path.join(olds[-1], "*.json")) if olds else []):
+        b = os.path.basename(f)[:-5]
+        if b not in FW: continue
+        for c in json.load(open(f)).get("campaigns", []):
+            rt = os.path.join(runs, c, "runs.tsv")
+            if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
+            for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
+                add("isr", b, cid, code, n)
+    # MP stress (rb-mp-stress/campaign.sh): records with board and code location; the newest campaign per (board, code)
+    camp = {}
+    for f in glob.glob(os.path.join(cfg, "records", "mp-campaign-*", "*-rb-mp-stress-*.json")):
+        if f.endswith(".cov.json"): continue
+        d = json.load(open(f)); b = LAB.get(d.get("board"))
+        if b and d.get("code_location"): camp.setdefault((b, d["code_location"]), set()).add(os.path.dirname(f))
+    for (b, c), ds in camp.items():
+        newest = sorted(ds)[-1]
+        n = sum(1 for f in glob.glob(os.path.join(newest, "*-rb-mp-stress-*.json"))
+                if not f.endswith(".cov.json") and json.load(open(f)).get("code_location") == c)
+        add("mp", b, cid, c, n)
+# a unit's files/records/campaign/<date>/<lib>/<board>.json (the shared image's member summaries): their configurations
+for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "campaign", "*", "*", "*.json")):
+    b = os.path.basename(f)[:-5]
+    if b not in FW: continue
+    d = json.load(open(f)); cids = {v.get("configuration") for m in d.get("modes", {}).values() for v in m.get("libraries", {}).values()}
+    for c in d.get("campaigns", []):
+        rt = os.path.join(runs, c, "runs.tsv")
+        if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
+        for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
+            for cid in cids - {None}: add("isr", b, cid, code, n)
+for b in sorted(P):
     if only and b not in only.split(","): continue
-    st = plan[b]["stress"]
-    codes = sorted({loc for c in st.values() for loc in c})
-    print("\t".join([b, FW[b], ",".join(sorted(plan[b]["bench"])), ",".join(sorted(st)), " ".join(codes)]))
+    v = P[b]
+    if not (v["bench"] or v["isr"] or v["mp"]): continue
+    codes = sorted({c for d in v["isr"].values() for c in d}); mpc = sorted({c for d in v["mp"].values() for c in d})
+    mpn = ",".join(f"{c}:{max(d.get(c, 0) for d in v['mp'].values())}" for c in mpc)
+    print("\t".join([b, FW[b], ",".join(sorted(v["bench"])), ",".join(sorted(v["isr"])), " ".join(codes) or "-",
+                     ",".join(sorted(v["mp"])) or "-", mpn or "-"]))
 PY
     [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
     # the wear budget: the writes this plan can make (each bench bundle and each code location's stress bundle, once
     # per board, if the board does not hold it already), printed into status before any write; refused above the cap
     total=0; : > "$W/writes.txt"
-    while IFS=$'\t' read -r LB FB BADS CFGS CODES; do
+    while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
+        [ "$CODES" = - ] && CODES=; [ "$MPCODES" = - ] && MPCODES=
         nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt" | tr ',' '\n' | grep -c .)
-        nc=$(echo $CODES | wc -w); n=$((nb + nc)); total=$((total + n))
-        echo "$LB: up to $n writes (bench bundles ${nb}, stress code locations: ${CODES:-none})" >> "$W/writes.txt"
+        nc=$(echo $CODES | wc -w); nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
+        echo "$LB: up to $n writes (bench bundles ${nb}; ISR stress at ${CODES:-none}; MP stress at ${MPCODES:-none})" >> "$W/writes.txt"
     done < "$W/boards.plan"
     echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"
     cat "$W/writes.txt" | tee -a "$W/update.log"
     [ "$total" -le "$MAXW" ] || die "the plan can make $total writes, above the cap of $MAXW ($W/writes.txt): --max-writes N to raise it"
     rm -f "$W/STOP"
     pids=()
-    while IFS=$'\t' read -r LB FB BADS CFGS CODES; do
+    while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
         BW=$W/boards/$LB; mkdir -p "$BW"
         git -C "$REPO" worktree add -q --detach "$W/m-$LB" "$MC" 2>/dev/null || git -C "$W/m-$LB" checkout -q --detach "$MC" || die "worktree m-$LB"
         cp -a "$T/firmware/nrf5340-rb-bench/build" "$W/m-$LB/firmware/nrf5340-rb-bench/" 2>/dev/null
-        setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" > "$BW/run.out" 2>&1 &
+        setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" "$MPCFGS" "$MPCODES" > "$BW/run.out" 2>&1 &
         pids+=($!)
     done < "$W/boards.plan"
     for p in "${pids[@]}"; do wait "$p"; done
@@ -452,6 +500,36 @@ if [ ! -f "$W/writers.done" ]; then
     CA=(); [ -f "$W/host/contract.log" ] && CA=(--contract "$W/host/contract.log" "verify/contract/run.sh, its run of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
     rm -rf "$W/wout"
     python3 -I "$T/lab/tools/model/write_configs.py" "$T" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
+    # a byte-identical image measured again must give the same shown numbers (the reviewer, 2026-12-15): each new speed
+    # result against the same board's previous one, where every image its records name has the same sha256
+    python3 -I - "$W/wout" "$WT" "$T" "$LIB" > "$W/same-image.txt" <<'PY'; src=$?
+import glob, json, os, re, sys
+out, wt, tree, lib = sys.argv[1:]
+def shas(res, root):
+    s = set()
+    for r in res.get("source", []):
+        p = os.path.join(root, r) if not os.path.isabs(r) else r
+        if not os.path.exists(p): p = os.path.join(tree, r)
+        if os.path.exists(p):
+            d = json.load(open(p)); s |= {i.get("image_sha256") for i in d.get("images", [])}
+    return s
+bad = 0
+for n in glob.glob(os.path.join(out, "libs", lib, "*", "*", "configs", "*", "results", "speed-*.json")):
+    rel = os.path.relpath(n, out); cdir = os.path.dirname(os.path.join(wt, rel))
+    m = re.match(r"speed-(.+)-(\d{4}-\d\d-\d\d)\.json$", os.path.basename(n))
+    if not m: continue
+    olds = sorted(f for f in glob.glob(os.path.join(cdir, f"speed-{m[1]}-*.json")) if f != os.path.join(wt, rel))
+    if not olds: continue
+    o, w = json.load(open(olds[-1])), json.load(open(n))
+    so, sn = shas(o, tree), shas(w, out)
+    if not so or so != sn: continue
+    if o.get("values") != w.get("values"):
+        bad += 1
+        for k in sorted(set(o.get("values", {})) | set(w.get("values", {}))):
+            if o["values"].get(k) != w["values"].get(k): print(f"{rel}: {k}: {o['values'].get(k)} -> {w['values'].get(k)}")
+sys.exit(3 if bad else 0)
+PY
+    [ $src = 0 ] || { [ $src = 3 ] && stop c "the same images measured again give other numbers ($W/same-image.txt): nothing committed, not rolled"; die "the same-image compare failed"; }
     rsync -a "$W/wout/libs/$LIB/" "$WT/libs/$LIB/" 2>/dev/null || cp -a "$W/wout/libs/$LIB/." "$WT/libs/$LIB/"
     git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: the writers' results at ${P8} (write_configs.py)" || die "writers commit"
     done_ writers

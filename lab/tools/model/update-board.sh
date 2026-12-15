@@ -1,5 +1,5 @@
 #!/bin/bash
-# update-board.sh W LABBOARD FWBOARD ADAPTERS CONFIGS CODES: one board's runs of an update (update.sh, stage boards;
+# update-board.sh W LABBOARD FWBOARD ADAPTERS CONFIGS CODES MPCONFIGS MPCODES: one board's runs of an update (update.sh, stage boards;
 # made from the hand scripts of diffstorm cb 1.5, 2026-12-15). In its own worktree of the measuring commit (W/m-LABBOARD,
 # decision rule 8) and build directories:
 #   bench v2 (ADAPTERS, comma list; empty: none): the bundles that hold them (W/host/bundles.txt); the Pico 2's bundle
@@ -9,10 +9,14 @@
 #     location a shrunk smoke over every entry of the order (TRANSFERS_OVERRIDE=2000, SWEEP_REPS_OVERRIDE=2), which
 #     writes the location's bundle if the board does not hold it, then the real campaign, which must build and write
 #     nothing; records to W/boards/LABBOARD/isr/<code>-real/lib_<lib>.
-# Any fault: this board stops and writes W/STOP; a board that finds W/STOP stops before its next step.
+#   MP stress (MPCONFIGS, comma list; MPCODES, code:runs pairs from the records it replaces): firmware/rb-mp-stress's
+#     campaign.sh per code location (CODE_ONLY), MAX_RUNS the runs the replaced campaign had there: a shrunk smoke
+#     (TRANSFERS_OVERRIDE=20000) over them, then the real campaign, which must build and write nothing.
+# "-" stands for an empty field. Any fault: this board stops and writes W/STOP; a board that finds W/STOP stops before its next step.
 # Exit 0 done, 2 stopped.
 set -u
-W=$1 LB=$2 FB=$3 ADS=$4 CFGS=$5 CODES=$6
+W=$1 LB=$2 FB=$3 ADS=$4 CFGS=$5 CODES=$6 MPCFGS=${7:--} MPCODES=${8:--}
+[ "$CODES" = - ] && CODES=; [ "$MPCFGS" = - ] && MPCFGS=; [ "$MPCODES" = - ] && MPCODES=
 WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
 log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
 stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
@@ -44,7 +48,7 @@ if [ -n "$ADS" ]; then
     python3 -I onerecords.py --out "$O/rb-records" "$O/rb" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
     log "bench: $(grep -E 'done:' "$O/log/rb.out" | tail -n 1 | cut -c1-120)"
 fi
-if [ -n "$CFGS" ]; then
+if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
     ex=(); [ "$FB" = rp2350 ] && ex=(GROUP_PASSES=1 NO_CACHE_OFF=1)
     cd "$WT/firmware/nrf5340-rb-stress" || exit 2
     opt=$O/log/options.json
@@ -77,6 +81,30 @@ if [ -n "$CFGS" ]; then
                 [ "$reused" = "$built" ] || stop "ISR $C real: $((built - reused)) builds (the image may have changed under the run)"
                 grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "ISR $C real: it wrote"
             fi
+        done
+    done
+fi
+if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
+    cd "$WT/firmware/rb-mp-stress" || exit 2
+    opt=$O/log/options.json
+    [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
+    for cn in ${MPCODES//,/ }; do C=${cn%:*}; N=${cn#*:}
+        for PHASE in smoke real; do
+            halted
+            R=$O/mp/$C-$PHASE; mkdir -p "$R"
+            sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=20000)
+            before=$(ls -d "$HOME"/lab-runs/mp-campaign-* 2>/dev/null | sort | tail -n 1)
+            timeout -k 60 61200 env BOARD="$LB" CONFIGS="$MPCFGS" CODE_ONLY="$C" MAX_RUNS="$N" OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
+                "${sm[@]}" bash campaign.sh 16 >> "$O/log/mp-$C-$PHASE.out" 2>&1; rc=$?
+            d=$(ls -d "$HOME"/lab-runs/mp-campaign-* 2>/dev/null | sort | tail -n 1)
+            [ -n "$d" ] && [ "$d" != "$before" ] || stop "MP $C $PHASE: no campaign directory"
+            nr=$(($(wc -l < "$d/runs.tsv" 2>/dev/null || echo 1) - 1))
+            log "MP $C $PHASE: rc $rc, $nr runs ($d)"
+            [ $rc = 0 ] || stop "MP $C $PHASE rc $rc"
+            [ "$nr" = "$N" ] || stop "MP $C $PHASE: $nr runs, not $N"
+            grep -qE 'CAMPAIGN STOPPED|build failed' "$d/campaign.log" && stop "MP $C $PHASE: $(grep -m1 -E 'CAMPAIGN STOPPED|build failed' "$d/campaign.log" | cut -c1-120)"
+            grep -qiE 'errors: [1-9]|control caught: False|starved: [1-9]' "$d/campaign.log" && stop "MP $C $PHASE: errors, a starved run or the control not caught"
+            [ $PHASE = real ] && grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "MP $C real: it wrote"
         done
     done
 fi
