@@ -285,9 +285,10 @@ the core divider /1, the bus divider /2).</p>
     which cost one core cycle before and two now. So the cycles with the
     cache off rise by that overhead per flash access, times the number of
     accesses.</li>
-<li><em>What the numbers show</em> (ETL <code>crc32_t256</code>,
-    <a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_etl_crc32_t256.json">its record</a> of
-    method version 3 against the archived one, first pass, cache off): per byte 32 → 38
+<li><em>What the numbers show</em> (a CRC-32 with a
+    256-entry table on the NUCLEO-H723ZG, method version 3 against the
+    archived series, first pass, cache off; the records are on the
+    <a href="results-crc.html">CRC results page</a>): per byte 32 → 38
     cycles at placement 0 and 34 → 42 at placement 4. The step between the
     two placements doubles, from 2 to 4 cycles per byte: one extra bus
     access per byte, caused by where the code lies, costs twice as many core

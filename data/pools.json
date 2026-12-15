@@ -142,7 +142,7 @@
     "text": "unsafe impl<T, const N: usize, const K: usize> Sync for PoolStorageImpl<T, N, K> {}",
     "source": "src/lib.rs:35 at ab88f3c (code)"
    },
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "unsafe impl<T, const N: usize, const K: usize> Sync for PoolStorageImpl<T, N, K> {}",
@@ -214,7 +214,7 @@
     "text": "Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt.",
     "source": "README.md:390 at 497b465"
    },
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt.",
@@ -274,7 +274,7 @@
     "text": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
     "source": "src/LockGuard.h:20-21, :30-32 at 497b465"
    },
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
@@ -348,7 +348,7 @@
     "text": "May be called from Interrupt Service Routines if the parameter timeout is set to 0. ... This function may be called from Interrupt Service Routines.",
     "source": "https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)"
    },
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "May be called from Interrupt Service Routines if the parameter timeout is set to 0. ... This function may be called from Interrupt Service Routines.",
@@ -411,7 +411,7 @@
    "lock": "none (cooperative processes)",
    "role": "library",
    "documented_interrupts": null,
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": null,
     "interrupts": null,
@@ -465,7 +465,7 @@
    "lock": "none (the header documents none)",
    "role": "library",
    "documented_interrupts": null,
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": null,
     "interrupts": null,
@@ -522,7 +522,7 @@
     "text": "`std::boxed::Box`-like API on top of a lock-free memory pool",
     "source": "src/pool/boxed.rs:1 at e1b4a3f"
    },
-   "tools": "tools-v1.18.1",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
@@ -588,7 +588,7 @@
     "text": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
     "source": "src/include/lwip/sys.h:486-488 at 77dcd25"
    },
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
@@ -657,7 +657,7 @@
     "text": "The memory pool is not thread safe",
     "source": "src/Fixed.h:16 at 5073178 (#warning)"
    },
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "The memory pool is not thread safe",
@@ -696,8 +696,8 @@
    },
    "notes": [
     {
-     "text": "MemoryPool is measured at its main branch, commit 5073178, which is not a release. The project's only release, v0.1.0, spaces the blocks of MemoryPool::Fixed by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since (kinds/pools/README.md, \"MemoryPool: why the head, not the release\").",
-     "md": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap, and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), \"MemoryPool: why the head, not the release\").",
+     "text": "MemoryPool is measured at its main branch, commit 5073178, which is not a release. The project's only release, v0.1.0, spaces the blocks of MemoryPool::Fixed by the size of a pointer, so blocks of 32 bytes overlap (our host check of v0.1.0 shows filling block 0 changing 24 of block 1's 32 bytes, checks/memorypool_v010.cpp), and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since (kinds/pools/README.md, \"MemoryPool: why the head, not the release\").",
+     "md": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap (our host check of v0.1.0 shows filling block 0 changing 24 of block 1's 32 bytes, [checks/memorypool_v010.cpp](../../kinds/pools/checks/memorypool_v010.cpp)), and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), \"MemoryPool: why the head, not the release\").",
      "where": "kinds/pools/README.md"
     }
    ]
@@ -714,7 +714,7 @@
    "lock": "none",
    "role": "library",
    "documented_interrupts": null,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": null,
     "interrupts": null,
@@ -771,7 +771,7 @@
     "text": "Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR.",
     "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option)"
    },
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "documented": {
      "quote": "Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR.",
@@ -1141,7 +1141,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -1298,7 +1298,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -1326,7 +1326,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -1442,7 +1442,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -1558,7 +1558,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -1810,7 +1810,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -1842,7 +1842,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -1958,7 +1958,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -2074,7 +2074,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -2190,7 +2190,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -2222,7 +2222,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -2622,7 +2622,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -2779,7 +2779,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -2807,7 +2807,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -2923,7 +2923,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -3039,7 +3039,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -3291,7 +3291,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -3323,7 +3323,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -3439,7 +3439,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -3555,7 +3555,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -3671,7 +3671,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -3703,7 +3703,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -4280,7 +4280,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -4756,7 +4756,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -4788,7 +4788,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -4904,7 +4904,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -5160,7 +5160,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -5560,7 +5560,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -5717,7 +5717,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -5745,7 +5745,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -5861,7 +5861,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -5977,7 +5977,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -6229,7 +6229,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -6261,7 +6261,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },
@@ -6377,7 +6377,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -6493,7 +6493,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -6609,7 +6609,7 @@
    },
    "dated": {
     "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
+    "tools": "tools-v1.19.0"
    },
    "isr": {
     "class": "within",
@@ -6641,7 +6641,7 @@
     ],
     "dated": {
      "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
+     "tools": "tools-v1.19.0"
     }
    }
   },

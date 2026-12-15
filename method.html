@@ -456,9 +456,90 @@ useful. This is how we handle it, and where it is not even:</p>
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 <ul>
 <li>
-<p><span id="log-2026-12-14-updates"></span><strong>2026-12-14, Two libraries updated; the configurations built with them
-    measured again.</strong></p>
+<p><span id="log-2026-12-15-rust-crates"></span><strong>2026-12-15, Each Rust library built as its own crate; bbqueue's and
+    <code>Pipe</code>'s flash.</strong></p>
 <ul>
+<li>Until now our Rust adapters for bbqueue, heapless and embassy-sync were built as one crate, which every Rust
+    configuration's image linked. Now each Rust library is built as its own crate, with its own pins, under its
+    library (<code>libs/&lt;library&gt;/</code>), and an image links its own library's crate.</li>
+<li>
+<p>The ring buffers' Rust configurations (bbqueue, heapless <code>spsc::Queue</code> and <code>mpmc::Queue</code>, embassy-sync <code>Pipe</code>)
+    were measured again with the size step on this build. Flash, shown until now → now:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>bbqueue</th>
+<th>embassy-sync <code>Pipe</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G474</td>
+<td>7548 → 7476</td>
+<td>1448 → 1436</td>
+</tr>
+<tr>
+<td>G0B1</td>
+<td>7656 → 7584</td>
+<td>1300 → 1288</td>
+</tr>
+<tr>
+<td>H723</td>
+<td>7596 → 7524</td>
+<td>1484 → 1472</td>
+</tr>
+<tr>
+<td>SAM D20</td>
+<td>7724 → 7584</td>
+<td>1300 → 1288</td>
+</tr>
+<tr>
+<td>nRF5340</td>
+<td>7492 → 7420</td>
+<td>1448 → 1436</td>
+</tr>
+<tr>
+<td>Pico 2</td>
+<td>7492 → 7420</td>
+<td>1644 → 1632</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>bbqueue is 72 bytes smaller on every board. Its image held a panic-location string of embassy-sync, the source
+    path of its <code>ring_buffer.rs</code> (74 bytes with its terminating NUL); with alignment, flash falls by 72. In the one
+    crate, the libraries' string constants were merged into one section that the linker keeps whole, so one
+    library's string was in another's image.</p>
+</li>
+<li>On the SAM D20 the number shown until now was from 2026-12-12, as bbqueue was not measured again there on
+    2026-12-14 (<a href="#log-2026-12-14-updates">that entry</a>); its build fell by the 68 bytes of that entry too, so the
+    shown number moves by 140.</li>
+<li><code>Pipe</code> is 12 bytes smaller on every board: an 11-byte panic-location string, <code>src/lib.rs</code>, and 1 byte of
+    alignment.</li>
+<li>heapless <code>spsc::Queue</code> and <code>mpmc::Queue</code> are the same on every board. RAM is the same everywhere. No other row
+    moves.</li>
+<li>The pools' and the timers' Rust adapters are split the same way (heapless pool, atomic-pool;
+    embassy-time-queue-utils, rtic-time). Their numbers are the same: the new build gives the same flash and RAM
+    on every board, and their records keep the tools version they were made with.</li>
+<li>Each cell shows its newest result, with its date and tools version under "more". The older results stay in the
+    tree.</li>
+<li><span id="log-2026-12-15-record-copies"></span><strong>2026-12-15, Each configuration's records under its own
+library.</strong></li>
+<li>Some records hold several libraries' results in one file: the stress campaigns' records, the size records of
+    2026-11-30, the timers' and the CRC kind's size records, and the campaign summaries of 2026-11-22 and
+    2026-12-01.</li>
+<li>Each configuration now has its own copy of each one its results come from, under its library
+    (<code>libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;/configs/&lt;id&gt;/records/</code>). A copy holds that configuration's part only. Its
+    <code>member_copy</code> field names the whole record and its SHA-256, so the copy can be checked against it. The
+    configuration's results name its copy.</li>
+<li>The stress campaigns' copies were there before, but each held the whole campaign. Now each holds its own part.</li>
+<li>No number changes. The whole records stay in the tree. <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">The records' README</a> says
+    where each copy is and what checks it.</li>
+<li>Why: each library's records can then be rebuilt and checked from the tools and that library's own files.</li>
+<li><span id="log-2026-12-14-updates"></span><strong>2026-12-14, Two libraries updated; the configurations built with them
+measured again.</strong></li>
 <li><strong>polycratia spscring:</strong> moves from commit 2cf940c to f6e9d97.<ul>
 <li>Its images are built byte for byte the same as at the old pin on every board, so its numbers are the same.</li>
 <li>Its quotes were read again; only their line numbers moved.</li>
@@ -559,11 +640,12 @@ build that uses it may inline those calls; that is not measured here.</p>
 </tbody>
 </table></div>
 <p>Why: at 0.8.0, <code>Pipe</code> locked through a <code>RefCell</code>. The <code>RefCell</code>'s panic path for a second borrow brought
-core's formatting code into the image (about 1.8 KB). At 0.9.0 the raw mutex is a plain flag with no such
-panic, so that code is gone. With it went the merged string constants of our Rust adapter library
-(about 3.3 KB, mostly other adapters' strings), which the size image carried whole. That part of the old
-number was not <code>Pipe</code>'s own: it was ours. <code>Pipe</code>'s own lock code changed little: about 0.66 KB now, 0.82 KB
-before. We are checking the other Rust rows' sizes for the same effect.</p>
+core's formatting code into the image (about 1.8 KB on the Pico 2), and with it core's own strings: its
+source paths and its panic and formatting messages (about 3.5 KB). At 0.9.0 the raw mutex is a plain flag
+with no such panic, so that code and those strings are gone. The old number was what using <code>Pipe</code> 0.8.0
+cost in this build. <code>Pipe</code>'s own lock code changed little: about 0.66 KB now, 0.82 KB before.</p>
+<p>Corrected 2026-12-15: this entry first said those strings were mostly other adapters' and so our doing.
+They were core's own.</p>
 </li>
 <li>
 <p>In the ISR stress test, <code>Pipe</code> now has one starved run on the G0B1, the SAM D20 and the nRF5340, each time

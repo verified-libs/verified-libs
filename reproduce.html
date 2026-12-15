@@ -224,11 +224,14 @@ are in <a href="https://github.com/verified-libs/verified-libs/blob/main/records
 rebuilds their firmware like the benchmark's, in the archive of version 1
 (level 1).</p>
 <p>The comparison page's stress counts come from night campaigns of many runs.
-<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/campaign/</code></a> has them per board, mode and
-library (valid runs, runs with errors), and <code>reference.py</code> compares one run
-of yours with them:</p>
-<pre><code class="language-sh">python3 firmware/nrf5340-rb-stress/reference.py compare \
-    records/campaign/nucleo-g474re.json $HOME/my-runs/stm32g474-rb-stress-single-&lt;time&gt;.json
+Each configuration has its summary of a campaign per board and mode (valid
+runs, runs with errors) under its own records (<code>campaign-&lt;date&gt;/&lt;board&gt;.json</code>).
+<code>reference.py merge</code> joins a board's summaries into one, and
+<code>reference.py compare</code> compares one run of yours with it:</p>
+<pre><code class="language-sh">python3 firmware/nrf5340-rb-stress/reference.py merge $HOME/my-runs/reference-nucleo-g474re.json \
+    libs/*/rb/*/configs/*/records/campaign-20261122/nucleo-g474re.json
+python3 firmware/nrf5340-rb-stress/reference.py compare \
+    $HOME/my-runs/reference-nucleo-g474re.json $HOME/my-runs/stm32g474-rb-stress-single-&lt;time&gt;.json
 </code></pre>
 <p>It marks a library NEW if it showed errors, or did not finish, where none of
 our runs of that mode did; errors that our runs showed too are listed, not

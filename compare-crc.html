@@ -114,7 +114,7 @@ are for you to judge, with the filters and the records.</li>
   "boards": "per board with a cycles result (records_dir: its records' directory under records/crc): id (the board's id in libs.json and in kinds/crc/repeat.sh), and the result's run: board, board_decoded, core and clock_hz; of the records the results name: method_version (3 for the records of crc-bench/2, with the board's option registers; 2 for crc-bench/1), archived (the series of records/archived.json that held this board's records before method version 3, where the present records replaced them; with its public commit), method_text (the sentence the pages put under the board's numbers; site/series_info.py); note_cache_off: the sentence the results page puts above the board's cache-off tables (site/crc_tables.py, before_off: by the board and the clock its records ran at), or null; note_hw_unit: the sentence about the board's CRC unit that the pages show where its row is shown (site/crc_tables.py, hw_unit_note: by the board and the clock), or null",
   "crcs": "the CRCs of the configurations, the widest first",
   "configurations": "per configuration (libs/<lib>/crc/<unit>/configs/<id>/use.json; the board's CRC units, our rows of role 'row', from kinds/crc/ours/configs/), the libraries by name, then the board's CRC units: adapter, id, variant_of (the configuration whose table this one copies to RAM), its name (full_name), language, library, its CRC, class and table place (the use file's, from steps 2 and 11 of kinds/crc/README.md), notes (text as one line, md as written, where), boards; role: 'library', or 'hardware' for the board's CRC unit, driven by our code and not a library (its library is null and its note says so, in its name cell every time); a hardware row is a row of the same table, after the libraries of its CRC, and with weights it is scored like any row (method-crc.html#log-2026-11-25-series-2); a filter on the kind of row leaves it out. table 'RAM (copied at start by the image)': a library's table moved from flash to RAM by our build (step 11), told apart from libraries that build their table in RAM themselves",
-  "rows": "per board and configuration with a cycles result: flash_bytes (the table in flash plus the code at -O2 for the board's core) and ram_bytes (its size result, records/crc/sizes; a table copied to RAM counts in both), the record its cycles result names, cycles and per_byte (its values); hardware rows only on the boards that have the unit",
+  "rows": "per board and configuration with a cycles result: flash_bytes (the table in flash plus the code at -O2 for the board's core) and ram_bytes (its size result, from the configuration's crc-sizes record; a table copied to RAM counts in both), the record its cycles result names, cycles and per_byte (its values); hardware rows only on the boards that have the unit",
   "baseline": "per board and CRC: the reference of that CRC (our row of role 'baseline'), timed in the same images, cycles and per_byte over all images of the board's configurations of that CRC (its cycles result)",
   "cycles": "cycles[cache][offset][length]: [min, max] over the eight placements, first pass, of the mean of the scenario's 256 calls (the first call included), in cycles; cache on/off, offset 0 (an 8-byte boundary) or 1, length 1 to 1024 bytes (the record's results, len<N>/offset<K>/cache_<off|on>)",
   "per_byte": "per_byte[cache][offset]: [min, max] over the eight placements, first pass, of (mean at 1024 bytes - mean at 256 bytes) / 768",
@@ -262,7 +262,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -302,7 +302,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -342,7 +342,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash, computed at compile time",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -382,7 +382,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -422,7 +422,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -462,7 +462,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -502,7 +502,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "bitwise",
    "table": "none",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -542,7 +542,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [
     {
      "text": "crcany's generated crc32iso_hdlc.c defines table_byte as table_word[0] (#define table_byte table_word[0], build/gen/src/crc32iso_hdlc.c line 29): the byte code reads the first row of the word table, so the whole word table (4 x 256 x 4 = 4096 bytes, one symbol table_word in the image) is linked in. The flash bytes count it.",
@@ -588,7 +588,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -628,7 +628,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "slicing by 4",
    "table": "flash (4 KB)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -668,7 +668,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "slicing by 4",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -708,7 +708,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -748,7 +748,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -788,7 +788,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM, built by the table's constructor",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -828,7 +828,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -868,7 +868,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -908,7 +908,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -948,7 +948,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -988,7 +988,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1028,7 +1028,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1068,7 +1068,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1108,7 +1108,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1148,7 +1148,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1188,7 +1188,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1228,7 +1228,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1268,7 +1268,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.10.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1308,7 +1308,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM, built at the first call",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [
     {
      "text": "libcrc builds its table in RAM at its first call. The adapter's init() makes that call (kinds/crc/adapter_libcrc.c, lc32_init) and bench/main.c calls init() before the timed calls (line 156), so the 256 calls of a scenario find the table built; the building is not measured.",
@@ -1354,7 +1354,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM, built at the first call",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [
     {
      "text": "As libcrc crc_32: the table is built by init() (lc16_init) before the timed calls; the building is not measured.",
@@ -1400,7 +1400,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: shifts and XORs",
    "table": "none",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1440,7 +1440,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1480,7 +1480,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1520,7 +1520,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1560,7 +1560,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1600,7 +1600,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: \"braided\" words",
    "table": "flash",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {
@@ -1640,7 +1640,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: \"braided\" words",
    "table": "RAM (copied at start by the image)",
    "role": "library",
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
     {

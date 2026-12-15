@@ -252,22 +252,6 @@ and the filter "Kind of row" takes it out.</p>
 the libraries are fetched at the commits in
 <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/libs.lock"><code>kinds/pools/libs.lock</code></a>, never copied into
 this repository.</p>
-<p><strong>MemoryPool is measured at a commit that is not a release.</strong></p>
-<ul>
-<li>The project's only release, v0.1.0, spaces the blocks of
-    <code>MemoryPool::Fixed</code> by the size of a pointer, whatever the block size, so
-    blocks of 32 bytes overlap; our host check of v0.1.0 shows filling block
-    0 changing 24 of block 1's 32 bytes
-    (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/checks/memorypool_v010.cpp"><code>checks/memorypool_v010.cpp</code></a>).
-    v0.1.0 also does not build for arm-none-eabi.</li>
-<li>The author fixed the spacing in pull request
-    <a href="https://github.com/bertmelis/MemoryPool/pull/4">#4</a>, merged
-    2024-05-14, and made the mutex optional where threads are not available
-    (2024-05-15). There has been no release since.</li>
-<li>So the kind measures the main branch at <code>5073178</code>, and says so wherever
-    the pin is shown. On the boards its mutex is compiled out, so the pool
-    has no lock there.</li>
-</ul>
 <h2 id="checked-on-the-host">Checked on the host</h2>
 <p>Before any board, on the host (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/README.md">README</a>,
 "The host test, and that it can fail"):</p>
@@ -288,43 +272,46 @@ test: CMSIS-RTX's LDREX/STREX variant (Cortex-M4, M7 and M33), heapless's
 LL/SC stack, and atomic-pool's single-core path on the Cortex-M0+. The
 README lists every such difference per row.</p>
 <h2 id="what-the-placements-show">What the placements show</h2>
+<!-- text:pools-placements -->
+
 <p>The figures in this section are those of the first series
-(<a href="report-2026-11-26-pools-first-series.html">report</a>), from the
-records under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>; heapless pool's are from
-its 0.9.4 records of 2026-12-13.</p>
+(<a href="report-2026-11-26-pools-first-series.html">report</a>), from the records
+under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>; heapless pool, BoxPool's
+are from its records of 2026-12-13.</p>
 <p><strong>The measurement repeats, but for one board.</strong> On five of the six boards
 every mean of the series is the same in both passes, and the baseline
 measures the same in every image of a board. On the Raspberry Pi Pico 2 H,
-111 of 4224 means differ between the passes, all of them a
-configuration's and with the cache on, by at most 7.4 % (heapless,
-<code>mixed</code> free); the shortest call is the same in both passes in 110 of
-the 111. The tables show the first pass.</p>
+111 of 4224 means differ between the passes, all of them a configuration's
+and with the cache on, by at most 7.4 % (heapless pool, BoxPool, <code>mixed</code>
+free); the shortest call is the same in both passes in 110 of the 111. The
+tables show the first pass.</p>
 <p><strong>A mean includes the first call.</strong> Each scenario's mean is over all its
 calls, the first included. Per image the baseline runs first, then the
-configuration; each with the cache off, then on; each time <code>init</code>, then
-the six scenarios in the order of the table under "What is
-measured" (<code>kinds/pools/bench/main.c</code>, <code>run_all</code>). The first call adds at most
-12.6 % to a mean on the Raspberry Pi Pico 2 H (C_Allocator, <code>pair</code> alloc
-with the cache on: a first call of 1760 cycles in a mean of 60), at most
-2.0 % on the NUCLEO-H723ZG, and less than 1 % on the other four boards.</p>
+configuration; each with the cache off, then on; each time <code>init</code>, then the
+six scenarios in the order of the table under "What is measured"
+(<code>kinds/pools/bench/main.c</code>, <code>run_all</code>). The first call adds at most 12.6 %
+to a mean on the Raspberry Pi Pico 2 H (C_Allocator fb_allocator, <code>pair</code>
+alloc with the cache on: a first call of 1760 cycles in a mean of 60), at
+most 2.0 % on the NUCLEO-H723ZG, and less than 1 % on the other four boards.</p>
 <p><strong>Where the code lies moves the numbers more than repetition does.</strong> The
 same configuration, built eight times with its code moved by 0, 4 ... 28
-bytes, gives different means. With the cache off the largest spread over
-the eight placements, <code>init</code> aside, is 61 % on the nRF5340 DK, 37 % on
-the NUCLEO-G474RE, 15 % on the NUCLEO-G0B1RE, 7 % on the Raspberry Pi
-Pico 2 H and 352 % on the NUCLEO-H723ZG (Contiki-NG, <code>pair_full</code> free:
-250–1132); on the SAM D20 Xplained Pro it is 0, every figure the same at
-all eight placements. With the cache on it is at most 11 % on the nRF5340
-DK, 6 % on the Raspberry Pi Pico 2 H, 9 % on the SAM D20 Xplained Pro,
-12 % on the NUCLEO-G0B1RE, 35 % on the NUCLEO-H723ZG and 44 % on the
-NUCLEO-G474RE. The CRC kind's numbers move with the placement in the
-same way (<a href="method-crc.html">CRC method</a>, "What the placements show").</p>
-<p><strong>What this means for the tables.</strong> A difference between two
-configurations is a difference only where their ranges over the eight
-placements do not overlap. Every table therefore shows the range, and
-a single placement says little on the NUCLEO-H723ZG with the cache off.
-What the tables show, row by row, is on the
-<a href="results-pools.html#what-the-tables-show">results page</a>.</p>
+bytes, gives different means. With the cache off the largest spread over the
+eight placements, <code>init</code> aside, is 61 % on the nRF5340 DK, 7 % on the
+Raspberry Pi Pico 2 H, 37 % on the NUCLEO-G474RE, 15 % on the NUCLEO-G0B1RE
+and 352 % on the NUCLEO-H723ZG (Contiki-NG memb, <code>pair_full</code> free:
+250–1132); on the SAM D20 Xplained Pro it is 0, every figure the same at all
+eight placements. With the cache on it is at most 11 % on the nRF5340 DK, 6
+% on the Raspberry Pi Pico 2 H, 44 % on the NUCLEO-G474RE, 35 % on the
+NUCLEO-H723ZG, 12 % on the NUCLEO-G0B1RE and 9 % on the SAM D20 Xplained
+Pro. The CRC kind's numbers move with the placement in the same way (<a href="method-crc.html">CRC
+method</a>, "What the placements show").</p>
+<p><strong>What this means for the tables.</strong> A difference between two configurations
+is a difference only where their ranges over the eight placements do not
+overlap. Every table therefore shows the range, and a single placement says
+little on the NUCLEO-H723ZG with the cache off. What the tables show, row by
+row, is on the <a href="results-pools.html#what-the-tables-show">results page</a>.</p>
+<!-- /text:pools-placements -->
+
 <h2 id="what-is-not-measured">What is not measured</h2>
 <ul>
 <li>Use from interrupts or from several threads (above), and the time a

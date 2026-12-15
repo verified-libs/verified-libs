@@ -250,7 +250,53 @@ not to read past its input.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
-<li><span id="log-2026-12-14-micropb-092"></span><strong>2026-12-14, MicroPB 0.9.2.</strong><ul>
+<li>
+<p><span id="log-2026-12-15-reference"></span><strong>2026-12-15, Our reference made from the records shown.</strong></p>
+<ul>
+<li>Our reference is timed inside every configuration's images. Its range was written once, by the tools on 2026-12-12,
+    and was not written again when MicroPB moved to 0.9.2 and nanopb and pbview were measured again on
+    the Raspberry Pi Pico 2 H. So its range there was still that of the older records.</li>
+<li>It is now made when the pages are built, from the records of the configurations shown, so it follows the
+    libraries shown.</li>
+<li>
+<p>On the Raspberry Pi Pico 2 H, with the cache on, four of its cells move (encode / decode, cycles per call):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Before</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M2 Config</td>
+<td>1431–1432 / 1883–1891</td>
+<td>1431–1432 / 1882–1887</td>
+</tr>
+<tr>
+<td>M3 Nested</td>
+<td>402–407 / 1199–1203</td>
+<td>402–407 / 1200–1204</td>
+</tr>
+<tr>
+<td>M5 Table (map)</td>
+<td>981 / 2290–2293</td>
+<td>981–982 / 2290–2294</td>
+</tr>
+<tr>
+<td>M2b Config, proto2</td>
+<td>353–356 / 1107–1110</td>
+<td>354–356 / 1107–1111</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Nothing else on the pages moves. On the nRF5340 DK, for the same reason, values in the data file move by at
+    most 0.1 cycle, and no cell the pages show changes.</p>
+</li>
+<li><span id="log-2026-12-14-micropb-092"></span><strong>2026-12-14, MicroPB 0.9.2.</strong></li>
 <li>MicroPB (C++) moves from 0.5.2 to 0.9.2 (commit 335441064aa7) and is now named "MicroPB 0.9.2 (C++23)".</li>
 <li><strong>What it refuses.</strong><ul>
 <li>It refuses a negative int32 written as 5 bytes (a truncated sign extension) with <code>OUT_OF_RANGE</code>, as its
@@ -271,32 +317,26 @@ not to read past its input.</p>
 <li><strong>Measured again in the same runs (tools v1.18.1).</strong> nanopb and pbview on the Pico 2: −0.7 to +0.7 %. Beside
     such a board's record link, the page now shows that record's own date and tools. The row's tools stays its
     library's last passed check.</li>
-</ul>
-</li>
-<li><span id="log-2026-12-12-documented"></span><strong>2026-12-12, What each library documents.</strong><ul>
+<li><span id="log-2026-12-12-documented"></span><strong>2026-12-12, What each library documents.</strong></li>
 <li>What each library documents of each point of the host tests, and the
     class that gives the point, is now read from its configuration's own
     files: the library's own words in quotation marks with where, or our
     note where it states nothing. It is shown on the results page under
     the libraries, and on the comparison page under each library's name.</li>
 <li>No number changes.</li>
-</ul>
-</li>
-<li><span id="log-2026-12-12-own-files"></span><strong>2026-12-12, Each configuration from its own files.</strong><ul>
+<li><span id="log-2026-12-12-own-files"></span><strong>2026-12-12, Each configuration from its own files.</strong></li>
 <li>Each configuration's licence, repository, read-check class, notes and
     results are now read from its own files on its library's branch, and
     our reference and controls from ours, by the same rule as the ring
     buffers'. The rows are the libraries by name. A held library's files
     are in no release.</li>
 <li>No number changes.</li>
-</ul>
-</li>
-<li><span id="log-2026-12-03-roo-pb"></span><strong>2026-12-03, roo_pb 1.0.1.</strong><ul>
-<li>roo_pb is shown at its 1.0.1 pin, which fixes the
-    <a href="finding-roo-pb-float-zero.html">finding</a> of 1.0.0
-    (a <code>float</code> or <code>double</code> of -0.0 was not written). Its verdicts are those
+<li><span id="log-2026-12-03-roo-pb"></span><strong>2026-12-03, roo_pb 1.0.1.</strong></li>
+<li>roo_pb is shown at its 1.0.1 pin, which fixes the finding
+    of 1.0.0 (the <a href="findings.html">findings overview</a>): a <code>float</code> or <code>double</code>
+    of -0.0 was not written. Its verdicts are those
     of 1.0.1, from step A's host tests at that pin, and its records are of
-    a series on the six boards at 1.0.1 (<code>records/protobuf/&lt;board&gt;/pb_roo_pb.json</code>).
+    a series on the six boards at 1.0.1.
     Every other configuration's verdicts and numbers are unchanged.</li>
 <li>Our reference is timed in every image, so its ranges now take in
     roo_pb's images too: on the Pico 2 and the NUCLEO-H723ZG with the cache
@@ -308,15 +348,11 @@ not to read past its input.</p>
     1.0.0; the library built is the 1.0.1 pin (<code>libs.lock</code>, the image
     ledger), and the string is corrected with the configuration's next
     series.</li>
-</ul>
-</li>
-<li><span id="log-2026-12-01-samd20"></span><strong>2026-12-01, The SAM D20 Xplained Pro.</strong><ul>
+<li><span id="log-2026-12-01-samd20"></span><strong>2026-12-01, The SAM D20 Xplained Pro.</strong></li>
 <li>The first series on a sixth board, the SAM D20 Xplained Pro (Cortex-M0+,
     48 MHz), with the same method and the same configurations; its cache is
     the NVM controller's, as in the other kinds.</li>
-</ul>
-</li>
-<li><span id="log-2026-11-30-first-series"></span><strong>2026-11-30, The first series.</strong><ul>
+<li><span id="log-2026-11-30-first-series"></span><strong>2026-11-30, The first series.</strong></li>
 <li>The kind's first series on five boards (the NUCLEO-G474RE, NUCLEO-G0B1RE,
     NUCLEO-H723ZG, nRF5340 DK and Raspberry Pi Pico 2), under method version 3.</li>
 <li>Soft float in every language, Rust included (<a href="#the-build">above</a>).</li>

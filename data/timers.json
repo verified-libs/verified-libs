@@ -59,7 +59,7 @@
    "library": "contiki-ng",
    "ours": false,
    "masks": false,
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "interrupts": null,
     "concurrent_contexts": null,
@@ -149,7 +149,7 @@
    "library": "embassy",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.18.1",
+   "tools": "tools-v1.19.0",
    "use": {
     "interrupts": {
      "quote": "protected by an appropriate mutex (e.g. critical_section::Mutex)",
@@ -250,7 +250,7 @@
    "library": "lwip",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "interrupts": null,
     "concurrent_contexts": null,
@@ -343,7 +343,7 @@
    "library": "multitimer",
    "ours": false,
    "masks": false,
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "interrupts": null,
     "concurrent_contexts": null,
@@ -435,7 +435,7 @@
    "library": "nuttx",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "interrupts": {
      "quote": "will be called from the interrupt level",
@@ -538,7 +538,7 @@
    "library": "riot",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.7.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "interrupts": {
      "quote": "the callback will be called in interrupt context",
@@ -637,7 +637,7 @@
    "library": "rtic-time",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.1",
    "use": {
     "interrupts": {
      "quote": "Call this in the interrupt handler of the hardware timer ... uses global critical sections",
@@ -744,7 +744,7 @@
    "library": "threadx",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.2",
+   "tools": "tools-v1.19.0",
    "use": {
     "interrupts": {
      "quote": "Allowed From: Initialization, threads, timers, and ISRs",
@@ -3528,7 +3528,6 @@
    "opt": "-O2",
    "timer_n": 128,
    "preview": false,
-   "record": "records/timers/sizes/nrf5340.json",
    "rows": {
     "adapter_contiki": {
      "flash": "1804",
@@ -3540,7 +3539,8 @@
       "ram_static": 441,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/nrf5340.json"
     },
     "adapter_embassy": {
      "flash": "953",
@@ -3552,7 +3552,8 @@
       "ram_static": 8,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/nrf5340.json"
     },
     "adapter_lwip": {
      "flash": "512",
@@ -3564,7 +3565,8 @@
       "ram_static": 25,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/nrf5340.json"
     },
     "adapter_multitimer": {
      "flash": "376",
@@ -3576,7 +3578,8 @@
       "ram_static": 8,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/nrf5340.json"
     },
     "adapter_nuttx": {
      "flash": "652",
@@ -3588,7 +3591,8 @@
       "ram_static": 17,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/nrf5340.json"
     },
     "adapter_riot_ztimer": {
      "flash": "844",
@@ -3600,7 +3604,8 @@
       "ram_static": 24,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/riot/timers/riot-ztimer/configs/riot-ztimer/records/timers-sizes/nrf5340.json"
     },
     "adapter_rtic": {
      "flash": "4497",
@@ -3612,7 +3617,8 @@
       "ram_static": 8,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/nrf5340.json"
     },
     "adapter_threadx": {
      "flash": "1056",
@@ -3624,7 +3630,8 @@
       "ram_static": 172,
       "ram_per_alarm": 44,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/nrf5340.json"
     },
     "adapter_ref_primask": {
      "flash": "484",
@@ -3636,7 +3643,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref-primask/records/timers-sizes/nrf5340.json"
     },
     "adapter_ref": {
      "flash": "456",
@@ -3648,7 +3656,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref/records/timers-sizes/nrf5340.json"
     }
    }
   },
@@ -3657,7 +3666,6 @@
    "opt": "-O2",
    "timer_n": 128,
    "preview": false,
-   "record": "records/timers/sizes/rp2350.json",
    "rows": {
     "adapter_contiki": {
      "flash": "1804",
@@ -3669,7 +3677,8 @@
       "ram_static": 441,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/rp2350.json"
     },
     "adapter_embassy": {
      "flash": "953",
@@ -3681,7 +3690,8 @@
       "ram_static": 8,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/rp2350.json"
     },
     "adapter_lwip": {
      "flash": "512",
@@ -3693,7 +3703,8 @@
       "ram_static": 25,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/rp2350.json"
     },
     "adapter_multitimer": {
      "flash": "376",
@@ -3705,7 +3716,8 @@
       "ram_static": 8,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/rp2350.json"
     },
     "adapter_nuttx": {
      "flash": "652",
@@ -3717,7 +3729,8 @@
       "ram_static": 17,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/rp2350.json"
     },
     "adapter_riot_ztimer": {
      "flash": "844",
@@ -3729,7 +3742,8 @@
       "ram_static": 24,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/riot/timers/riot-ztimer/configs/riot-ztimer/records/timers-sizes/rp2350.json"
     },
     "adapter_rtic": {
      "flash": "4497",
@@ -3741,7 +3755,8 @@
       "ram_static": 8,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/rp2350.json"
     },
     "adapter_threadx": {
      "flash": "1056",
@@ -3753,7 +3768,8 @@
       "ram_static": 172,
       "ram_per_alarm": 44,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/rp2350.json"
     },
     "adapter_ref_primask": {
      "flash": "484",
@@ -3765,7 +3781,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref-primask/records/timers-sizes/rp2350.json"
     },
     "adapter_ref": {
      "flash": "456",
@@ -3777,7 +3794,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref/records/timers-sizes/rp2350.json"
     }
    }
   },
@@ -3786,7 +3804,6 @@
    "opt": "-O2",
    "timer_n": 128,
    "preview": false,
-   "record": "records/timers/sizes/stm32g474.json",
    "rows": {
     "adapter_contiki": {
      "flash": "1800",
@@ -3798,7 +3815,8 @@
       "ram_static": 441,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/stm32g474.json"
     },
     "adapter_embassy": {
      "flash": "953",
@@ -3810,7 +3828,8 @@
       "ram_static": 8,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32g474.json"
     },
     "adapter_lwip": {
      "flash": "516",
@@ -3822,7 +3841,8 @@
       "ram_static": 25,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/stm32g474.json"
     },
     "adapter_multitimer": {
      "flash": "368",
@@ -3834,7 +3854,8 @@
       "ram_static": 8,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32g474.json"
     },
     "adapter_nuttx": {
      "flash": "656",
@@ -3846,7 +3867,8 @@
       "ram_static": 17,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/stm32g474.json"
     },
     "adapter_riot_ztimer": {
      "flash": "844",
@@ -3858,7 +3880,8 @@
       "ram_static": 24,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/riot/timers/riot-ztimer/configs/riot-ztimer/records/timers-sizes/stm32g474.json"
     },
     "adapter_rtic": {
      "flash": "4475",
@@ -3870,7 +3893,8 @@
       "ram_static": 8,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/stm32g474.json"
     },
     "adapter_threadx": {
      "flash": "1056",
@@ -3882,7 +3906,8 @@
       "ram_static": 172,
       "ram_per_alarm": 44,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g474.json"
     },
     "adapter_ref_primask": {
      "flash": "484",
@@ -3894,7 +3919,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref-primask/records/timers-sizes/stm32g474.json"
     },
     "adapter_ref": {
      "flash": "456",
@@ -3906,7 +3932,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref/records/timers-sizes/stm32g474.json"
     }
    }
   },
@@ -3915,7 +3942,6 @@
    "opt": "-O2",
    "timer_n": 128,
    "preview": false,
-   "record": "records/timers/sizes/stm32h723.json",
    "rows": {
     "adapter_contiki": {
      "flash": "1784",
@@ -3927,7 +3953,8 @@
       "ram_static": 441,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/stm32h723.json"
     },
     "adapter_embassy": {
      "flash": "987",
@@ -3939,7 +3966,8 @@
       "ram_static": 8,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32h723.json"
     },
     "adapter_lwip": {
      "flash": "512",
@@ -3951,7 +3979,8 @@
       "ram_static": 25,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/stm32h723.json"
     },
     "adapter_multitimer": {
      "flash": "376",
@@ -3963,7 +3992,8 @@
       "ram_static": 8,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32h723.json"
     },
     "adapter_nuttx": {
      "flash": "664",
@@ -3975,7 +4005,8 @@
       "ram_static": 17,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/stm32h723.json"
     },
     "adapter_riot_ztimer": {
      "flash": "812",
@@ -3987,7 +4018,8 @@
       "ram_static": 24,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/riot/timers/riot-ztimer/configs/riot-ztimer/records/timers-sizes/stm32h723.json"
     },
     "adapter_rtic": {
      "flash": "4511",
@@ -3999,7 +4031,8 @@
       "ram_static": 8,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/stm32h723.json"
     },
     "adapter_threadx": {
      "flash": "1060",
@@ -4011,7 +4044,8 @@
       "ram_static": 172,
       "ram_per_alarm": 44,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32h723.json"
     },
     "adapter_ref_primask": {
      "flash": "488",
@@ -4023,7 +4057,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref-primask/records/timers-sizes/stm32h723.json"
     },
     "adapter_ref": {
      "flash": "464",
@@ -4035,7 +4070,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref/records/timers-sizes/stm32h723.json"
     }
    }
   },
@@ -4044,7 +4080,6 @@
    "opt": "-O2",
    "timer_n": 128,
    "preview": false,
-   "record": "records/timers/sizes/stm32g0b1.json",
    "rows": {
     "adapter_contiki": {
      "flash": "1876",
@@ -4056,7 +4091,8 @@
       "ram_static": 441,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_embassy": {
      "flash": "1319",
@@ -4068,7 +4104,8 @@
       "ram_static": 8,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_lwip": {
      "flash": "568",
@@ -4080,7 +4117,8 @@
       "ram_static": 25,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_multitimer": {
      "flash": "392",
@@ -4092,7 +4130,8 @@
       "ram_static": 8,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_nuttx": {
      "flash": "720",
@@ -4104,7 +4143,8 @@
       "ram_static": 17,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_riot_ztimer": {
      "flash": "804",
@@ -4116,7 +4156,8 @@
       "ram_static": 24,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/riot/timers/riot-ztimer/configs/riot-ztimer/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_rtic": {
      "flash": "4545",
@@ -4128,7 +4169,8 @@
       "ram_static": 8,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_threadx": {
      "flash": "1188",
@@ -4140,7 +4182,8 @@
       "ram_static": 172,
       "ram_per_alarm": 44,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_ref_primask": {
      "flash": "504",
@@ -4152,7 +4195,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref-primask/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_ref": {
      "flash": "472",
@@ -4164,7 +4208,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref/records/timers-sizes/stm32g0b1.json"
     }
    }
   },
@@ -4173,7 +4218,6 @@
    "opt": "-O2",
    "timer_n": 128,
    "preview": false,
-   "record": "records/timers/sizes/samd20.json",
    "rows": {
     "adapter_contiki": {
      "flash": "1876",
@@ -4185,7 +4229,8 @@
       "ram_static": 441,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/samd20.json"
     },
     "adapter_embassy": {
      "flash": "1319",
@@ -4197,7 +4242,8 @@
       "ram_static": 8,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/samd20.json"
     },
     "adapter_lwip": {
      "flash": "568",
@@ -4209,7 +4255,8 @@
       "ram_static": 25,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/samd20.json"
     },
     "adapter_multitimer": {
      "flash": "392",
@@ -4221,7 +4268,8 @@
       "ram_static": 8,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/samd20.json"
     },
     "adapter_nuttx": {
      "flash": "720",
@@ -4233,7 +4281,8 @@
       "ram_static": 17,
       "ram_per_alarm": 24,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/samd20.json"
     },
     "adapter_riot_ztimer": {
      "flash": "804",
@@ -4245,7 +4294,8 @@
       "ram_static": 24,
       "ram_per_alarm": 16,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/riot/timers/riot-ztimer/configs/riot-ztimer/records/timers-sizes/samd20.json"
     },
     "adapter_rtic": {
      "flash": "4545",
@@ -4257,7 +4307,8 @@
       "ram_static": 8,
       "ram_per_alarm": 32,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/samd20.json"
     },
     "adapter_threadx": {
      "flash": "1188",
@@ -4269,7 +4320,8 @@
       "ram_static": 172,
       "ram_per_alarm": 44,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/samd20.json"
     },
     "adapter_ref_primask": {
      "flash": "504",
@@ -4281,7 +4333,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref-primask/records/timers-sizes/samd20.json"
     },
     "adapter_ref": {
      "flash": "472",
@@ -4293,7 +4346,8 @@
       "ram_static": 4,
       "ram_per_alarm": 12,
       "adapter_per_alarm": 0
-     }
+     },
+     "record": "kinds/timers/ours/configs/ref/records/timers-sizes/samd20.json"
     }
    }
   }

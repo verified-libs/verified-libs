@@ -191,9 +191,9 @@ run on the boards (the results and comparison pages call it the cost per call).<
     has the kernel. A stub the linker leaves out is listed in the record as not
     linked.</li>
 </ul>
-<p>Every counted section is in the board's record under
-<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/timers/sizes</code></a>, with the sha256 of each image and
-of the null image, so each number can be traced and the images built again.</p>
+<p>Every counted section is in the configuration's size record for the board (<code>timers-sizes/</code> under its
+own records), with the sha256 of each image and of the null image, so each number can be traced and the
+images built again.</p>
 <p><strong>The cycles.</strong> Each image runs on its board with no interrupt enabled. The board's
 <code>time_call()</code> counts the cycles of every call, less the board's counter-read
 overhead, as in the <a href="method-pools.html#what-is-measured">pools kind</a>. Ten
