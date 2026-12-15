@@ -2,7 +2,7 @@
 # roll.sh REPO WT TAG [BRANCH...]: roll a tools version into one library (LAYOUT.md): in WT, a worktree of the library's
 # branch in REPO, merge TAG (a real merge), check the branch alone from a clean clone (check-lib.sh; BRANCH...: the
 # branches it joins, e.g. a held helper), and on a pass commit the ledger's new lines (each record "rebuilds identical
-# at" the merge commit, on TAG). On a failure the merge is undone, the branch stays on its old tools, and the check's
+# at" the merge commit, on TAG), or with no new line an empty commit "the check passed at" it. On a failure the merge is undone, the branch stays on its old tools, and the check's
 # lines are left in the work directory for lab/model/checks.tsv (a DIFFERS check is logged there, never on the branch).
 # With TAG "-" nothing is merged: the branch as it is gets its check and ledger lines (the first check of a branch).
 set -u
@@ -37,9 +37,13 @@ c=$(git -C "$wt" rev-parse HEAD)
 python3 -I -B "$HERE/ledger.py" "$wt" "$WORK/results.tsv" "$c" "$use" "$((SECONDS - t0))" || exit 2
 git -C "$wt" add -A libs
 # no new line (the reviewer, 2026-12-14): every record stays at its earlier tag or has no image checksum; the roll passes
-# with the merge alone, no ledger commit
+# with an empty commit of its own over the merge, written only after the passed check, so that release.sh knows a
+# passed roll from a bare merge (a roll killed before its check's end); it says the check passed, not that records
+# rebuilt identical (the reviewer, 2026-12-15)
 if git -C "$wt" diff --cached --quiet -- libs; then
-    echo "roll $br: on $use, no new ledger lines (every record stays at its earlier tag or has no image checksum), $((SECONDS - t0)) s"
+    git -C "$wt" commit -q --allow-empty -m "$br: ledger: no new line; the check passed at ${c:0:12} ($use): every record stays at its earlier tag or has no image checksum" \
+        || { echo "roll $br: the commit of the passed check failed"; exit 2; }
+    echo "roll $br: on $use, no new ledger lines (every record stays at its earlier tag or has no image checksum), the check passed at ${c:0:12}, $((SECONDS - t0)) s"
     exit 0
 fi
 git -C "$wt" commit -qm "$br: ledger: each record rebuilds identical at ${c:0:12} ($use)" \
