@@ -63,7 +63,7 @@ ALIAS = {
 # verify/genmc/run.sh's check labels -> (configuration, mode, cores, scenario): the run's own words, matched from the start;
 # a label not here is listed in not-migrated.tsv (a control, a probe, a variant that is not a shown configuration)
 GENMC = [
-    (r"lwrb v3\.4\.0 \(C11 atomics\)$", "lwrb (C)", "SPSC", 1, "lwrb_write/lwrb_read, 1 byte"),
+    (r"lwrb v3\.4\.0 \(C11 atomics\)$", "lwrb (C)", "SPSC", 1, "single"),
     (r"lwrb v3\.4\.0 lwrb_write_byte/lwrb_read_byte$", "lwrb (C)", "SPSC", 1, "lwrb_write_byte/lwrb_read_byte"),
     (r"lwrb write/read, multi-byte$", "lwrb (C)", "SPSC", 1, "block"),
     (r"lwrb zero-copy \(linear block\)$", "lwrb (C)", "SPSC", 1, "zero-copy"),
