@@ -231,6 +231,23 @@ not to read past its input.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-15-reference"></span>**2026-12-15, Our reference made from the records shown.**
+    - Our reference is timed inside every configuration's images. Its range was written once, by the tools on 2026-12-12,
+      and was not written again when MicroPB moved to 0.9.2 and nanopb and pbview were measured again on
+      the Raspberry Pi Pico 2 H. So its range there was still that of the older records.
+    - It is now made when the pages are built, from the records of the configurations shown, so it follows the
+      libraries shown.
+    - On the Raspberry Pi Pico 2 H, with the cache on, four of its cells move (encode / decode, cycles per call):
+
+      | Message | Before | Now |
+      |---|---|---|
+      | M2 Config | 1431–1432 / 1883–1891 | 1431–1432 / 1882–1887 |
+      | M3 Nested | 402–407 / 1199–1203 | 402–407 / 1200–1204 |
+      | M5 Table (map) | 981 / 2290–2293 | 981–982 / 2290–2294 |
+      | M2b Config, proto2 | 353–356 / 1107–1110 | 354–356 / 1107–1111 |
+
+    - Nothing else on the pages moves. On the nRF5340 DK, for the same reason, values in the data file move by at
+      most 0.1 cycle, and no cell the pages show changes.
 - <span id="log-2026-12-14-micropb-092"></span>**2026-12-14, MicroPB 0.9.2.**
     - MicroPB (C++) moves from 0.5.2 to 0.9.2 (commit 335441064aa7) and is now named "MicroPB 0.9.2 (C++23)".
     - **What it refuses.**
