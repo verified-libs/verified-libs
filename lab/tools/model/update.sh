@@ -456,12 +456,21 @@ for cfg in glob.glob(os.path.join(U, "*", "*", "configs", "*")):
 for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "campaign", "*", "*", "*.json")):
     b = os.path.basename(f)[:-5]
     if b not in FW: continue
-    d = json.load(open(f)); cids = {v.get("configuration") for m in d.get("modes", {}).values() for v in m.get("libraries", {}).values()}
+    d = json.load(open(f)); names = {v.get("configuration") for m in d.get("modes", {}).values() for v in m.get("libraries", {}).values()} - {None}
+    # the summaries name a configuration by its display name or its id: the id of the use file whose name is or begins with it
+    ids = {}
+    for u in glob.glob(os.path.join(U, "*", "*", "configs", "*", "use.json")):
+        ids[os.path.basename(os.path.dirname(u))] = json.load(open(u)).get("config", "")
+    cids = set()
+    for n in names:
+        hit = [i for i, c in ids.items() if n == i or c == n or c.startswith(n + " ")]
+        if len(hit) != 1: sys.exit(f"{f}: configuration {n!r}: {len(hit)} use files match")
+        cids.add(hit[0])
     for c in d.get("campaigns", []):
         rt = os.path.join(runs, c, "runs.tsv")
         if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
         for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
-            for cid in cids - {None}: add("isr", b, cid, code, n)
+            for cid in cids: add("isr", b, cid, code, n)
 for b in sorted(P):
     if only and b not in only.split(","): continue
     v = P[b]
