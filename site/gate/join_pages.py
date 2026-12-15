@@ -146,7 +146,7 @@ def join(dirs):
     if twice(notes):
         sys.exit(f"RESULTS.md: notes numbered twice: {', '.join(twice(notes))} (page/notes.md of the units; a number is never reused)")
     notes = [(pos, n, fill(n, b, entries)) for pos, n, b in notes]
-    notes.sort()
+    notes.sort(key=lambda x: int(x[1][1:]))   # by number: N1, N2, ... (the reviewer, 2026-12-16)
     nums = sorted(int(n[1:]) for _, n, _ in notes)
     gaps = [f"[N{i}]" for i in range(nums[0], nums[-1] + 1) if i not in nums] if nums else []
     summary = (f"<summary><strong>Notes per library</strong> [N{nums[0]}] to [N{nums[-1]}]"
