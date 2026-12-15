@@ -17,7 +17,7 @@ WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
 log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
 stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
 halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
-eval "$(python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
+eval "$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
 log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
 if [ -n "$ADS" ]; then
     n=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt")
@@ -48,11 +48,11 @@ if [ -n "$CFGS" ]; then
     ex=(); [ "$FB" = rp2350 ] && ex=(GROUP_PASSES=1 NO_CACHE_OFF=1)
     cd "$WT/firmware/nrf5340-rb-stress" || exit 2
     opt=$O/log/options.json
-    [ -s "$opt" ] || ( cd "$WT" && python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
+    [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
     tag=$(basename "$W")-$(date -u +%H%M%S)
     for C in $CODES; do
         # the order's entries for this location (the dry list), as the campaign of the records it replaces ran them
-        env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" DRY_LIST=1 OPTIONS="$opt" OUTDIR_TAG="$tag-$C-dry" bash overnight.sh 16 > /dev/null 2>&1
+        timeout 300 env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" DRY_LIST=1 OPTIONS="$opt" OUTDIR_TAG="$tag-$C-dry" bash overnight.sh 16 > /dev/null 2>&1
         dl=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-dry" 2>/dev/null | sort | tail -n 1)
         N=$(grep -c . "$dl/order.tsv" 2>/dev/null || echo 0)   # order.tsv has no header line
         [ "$N" -gt 0 ] || stop "ISR $C: the order has no entry"
@@ -60,7 +60,8 @@ if [ -n "$CFGS" ]; then
             halted
             R=$O/isr/$C-$PHASE; mkdir -p "$R"
             sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2)
-            env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
+            # overnight.sh ends itself after its HOURS (16); the hard timeout an hour later, so that update.sh's wait ends
+            timeout -k 60 61200 env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
                 OUTDIR_TAG="$tag-$C-$PHASE" "${ex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$C-$PHASE.out" 2>&1; rc=$?
             d=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-$PHASE" 2>/dev/null | sort | tail -n 1)
             [ -n "$d" ] || stop "ISR $C $PHASE: no campaign directory"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
 #
-#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--boards B,B...]
+#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--boards B,B...] [--max-writes N]
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
@@ -79,6 +79,8 @@ labtree() {     # a lab worktree at the lab tip, $LW
 case $cmd in
 status)
     ls "$W"/*.done 2>/dev/null | sed 's#.*/##; s#\.done$##' | tr '\n' ' '; echo
+    [ -f "$W/writes.txt" ] && cat "$W/writes.txt"
+    for b in "$W"/boards/*/log/run.log; do [ -f "$b" ] && tail -n 1 "$b"; done
     [ -f "$W/stops.log" ] && tail -n 1 "$W/stops.log"; exit 0 ;;
 
 hold|show)
@@ -87,19 +89,22 @@ hold|show)
         --until) until=$2; shift 2 ;; --pointer) pointer=$2; shift 2 ;;
         --word) words+=("$2"); shift 2 ;; *) die "unknown argument $1" ;; esac; done
     labtree
+    # the branch's units, as units/status.tsv names them: <kind>/<unit> of libs/<lib>/<kind>/<unit>/
+    UNITS=$(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- "libs/$LIB" | awk -F/ 'NF > 4 && $3 != "common" {print $3"/"$4}' | sort -u | tr '\n' ' ')
+    [ -n "$UNITS" ] || die "$BR has no units"
     if [ "$cmd" = hold ]; then
         [ -n "$until" ] && [ -n "$pointer" ] || die "hold needs --until and --pointer"
-        python3 -I - "$LW/units/status.tsv" "$LIB" held "$until" "$pointer" <<'PY' || die "units/status.tsv"
+        python3 -I - "$LW/units/status.tsv" "$UNITS" held "$until" "$pointer" <<'PY' || die "units/status.tsv"
 import sys
-p, lib, status, until, pointer = sys.argv[1:]
+p, units, status, until, pointer = sys.argv[1:]; units = units.split()
 rows = open(p).read().split("\n"); n = 0
 cols = ["unit", "kind", "repo", "configs", "status", "until", "pointer", "held", "embargo", "note"]
 for i, r in enumerate(rows):
     f = r.split("\t")
     if r.startswith("#") or len(f) < 7: continue
-    if f[0] == lib or f[0].startswith(lib + "/") or f[2].rstrip("/").endswith("/" + lib):
+    if f[0] in units:
         f[4], f[5], f[6] = status, until, pointer; rows[i] = "\t".join(f); n += 1
-if not n: sys.exit(f"units/status.tsv: no unit of {lib}")
+if n != len(units): sys.exit(f"units/status.tsv: {n} of the units {units} found")
 open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units held")
 PY
         grep -vx "$BR" "$LW/lab/model/pushable.txt" > "$W/pushable.new" && mv "$W/pushable.new" "$LW/lab/model/pushable.txt"
@@ -120,16 +125,16 @@ PY
                     || die "$BR: finding $id named by $f has no entry on the branch"
             done
         done
-        python3 -I - "$LW/units/status.tsv" "$LIB" <<'PY' || die "units/status.tsv"
+        python3 -I - "$LW/units/status.tsv" "$UNITS" <<'PY' || die "units/status.tsv"
 import sys
-p, lib = sys.argv[1:]
+p, units = sys.argv[1:]; units = units.split()
 rows = open(p).read().split("\n"); n = 0
 for i, r in enumerate(rows):
     f = r.split("\t")
     if r.startswith("#") or len(f) < 7: continue
-    if f[0] == lib or f[0].startswith(lib + "/") or f[2].rstrip("/").endswith("/" + lib):
-        f[4], f[5], f[6] = "shown", "", ""; rows[i] = "\t".join(f); n += 1
-if not n: sys.exit(f"units/status.tsv: no unit of {lib}")
+    if f[0] in units:
+        f[4], f[5], f[6] = "shown", "-", "-"; rows[i] = "\t".join(f); n += 1
+if n != len(units): sys.exit(f"units/status.tsv: {n} of the units {units} found")
 open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units shown")
 PY
         grep -qx "$BR" "$LW/lab/model/pushable.txt" || echo "$BR" >> "$LW/lab/model/pushable.txt"
@@ -145,9 +150,10 @@ esac
 
 # ---------------------------------------------------------------- update
 [ $# -ge 1 ] || die "update LIB PIN"
-PIN=$1; shift; NAME=$LIB; FROM=; BOARDS=
+PIN=$1; shift; NAME=$LIB; FROM=; BOARDS=; MAXW=20
 while [ $# -gt 0 ]; do case $1 in
-    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; *) die "unknown argument $1" ;; esac; done
+    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
+    *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
                     rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
@@ -376,6 +382,17 @@ for b in sorted(plan):
     print("\t".join([b, FW[b], ",".join(sorted(plan[b]["bench"])), ",".join(sorted(st)), " ".join(codes)]))
 PY
     [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
+    # the wear budget: the writes this plan can make (each bench bundle and each code location's stress bundle, once
+    # per board, if the board does not hold it already), printed into status before any write; refused above the cap
+    total=0; : > "$W/writes.txt"
+    while IFS=$'\t' read -r LB FB BADS CFGS CODES; do
+        nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt" | tr ',' '\n' | grep -c .)
+        nc=$(echo $CODES | wc -w); n=$((nb + nc)); total=$((total + n))
+        echo "$LB: up to $n writes (bench bundles ${nb}, stress code locations: ${CODES:-none})" >> "$W/writes.txt"
+    done < "$W/boards.plan"
+    echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"
+    cat "$W/writes.txt" | tee -a "$W/update.log"
+    [ "$total" -le "$MAXW" ] || die "the plan can make $total writes, above the cap of $MAXW ($W/writes.txt): --max-writes N to raise it"
     rm -f "$W/STOP"
     pids=()
     while IFS=$'\t' read -r LB FB BADS CFGS CODES; do
