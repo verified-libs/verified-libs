@@ -14,6 +14,13 @@ before=$(git -C "$wt" rev-parse HEAD); t0=$SECONDS
 # an owner move of the tag (LAYOUT.md): CARRY (a directory laid over the worktree: the lines and files the library
 # takes over) and CARRY_RM (a file of paths it gives up) go into the merge commit itself, so the branch goes in one step
 # from the old tools with the old owners to the new tools with the new ones
+# From tools-v1.20.0 the carry is made from the tools (carry.py, moves/TAG.carry.tsv) when none is given
+if [ "$tag" != - ] && [ -z "${CARRY:-}" ] && git -C "$repo" cat-file -e "$tag:lab/tools/model/moves/$tag.carry.tsv" 2>/dev/null \
+   && git -C "$repo" show "$tag:lab/tools/model/moves/$tag.carry.tsv" | cut -f1 | grep -qx "$br"; then
+    CARRY=$(mktemp -d "${TMPDIR:-/tmp}/carry.XXXXXX") || exit 2
+    git -C "$repo" show "$tag:lab/tools/model/carry.py" > "$CARRY.py" || exit 2
+    python3 -I "$CARRY.py" "$repo" "$tag" "$br" "$CARRY" --onto "$wt" || { echo "roll $br: carry.py failed"; exit 2; }
+fi
 if [ "$tag" != - ]; then
     if [ -n "${CARRY:-}${CARRY_RM:-}" ]; then
         git -C "$wt" merge -q --no-commit --no-ff "$tag" || { git -C "$wt" merge --abort; echo "roll $br: the merge of $tag failed"; exit 2; }
