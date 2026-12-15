@@ -1,6 +1,7 @@
 """The wrap check's page (wrap.html) and its line on each library's page, from the results files.
 
-The results files are verify/wrap/results/*.tsv, machine-written by verify/wrap/results.py from a run's log: one row
+The results files are verify/wrap/results/<date>-<library>-<arch>-<flavour>.tsv, one per library (on the library's
+branch), machine-written by verify/wrap/results.py from a run's log, each with its run's control rows: one row
 per configuration or control, with its verdict, set, architecture, flags, image, commit and the run's gate. Held
 rows are never in them (results.py writes those to verify/wrap/held). A row is shown only for a library that
 libs.json shows. Every row of a results file must belong to a control or to a library in LIBRARY below, so that a
@@ -47,15 +48,16 @@ def library_of(full):
 
 
 def read(root):
-    """[(file name, kind (arch, flavour), [rows])], the newest file of each set, architecture and flavour."""
+    """[(file name, kind (arch, flavour), [rows])], the newest results file of each library, architecture and flavour
+    (verify/wrap/results/<date>-<library>-<arch>-<flavour>.tsv, each library's file from its branch)."""
     newest = {}
     for path in sorted(glob.glob(os.path.join(root, "verify/wrap/results/*.tsv"))):
-        m = re.match(r"(\d{4}-\d\d-\d\d)-set(\d+)-(x86_64|i386)-(plain|asan)\.tsv$", os.path.basename(path))
+        m = re.match(r"(\d{4}-\d\d-\d\d)-(.+)-(x86_64|i386)-(plain|asan)\.tsv$", os.path.basename(path))
         if not m:
-            raise SystemExit(f"wrap_pages: a results file not named date-setN-arch-flavour.tsv: {path}")
+            raise SystemExit(f"wrap_pages: a results file not named date-library-arch-flavour.tsv: {path}")
         newest[(m.group(2), m.group(3), m.group(4))] = path   # sorted by date: the last one wins
     out = []
-    for (st, arch, flav), path in sorted(newest.items()):
+    for (_, arch, flav), path in sorted(newest.items()):
         with open(path, encoding="utf-8") as f:
             lines = [l for l in f if not l.startswith("#")]
         rows = list(csv.DictReader(lines, delimiter="\t"))
@@ -141,14 +143,19 @@ def page(root, shown, repo):
                             else cell(d.get((a, f)), f) for a, f, _ in KINDS) + "</tr>")
     head = ("<tr><th>Library</th><th>Configurations</th><th>Capacities</th>"
             + "".join(f"<th>{e(t)}</th>" for _, _, t in KINDS) + "</tr>")
-    files = []
+    runs_ = {}   # a run (its date, set and build) -> its libraries' files and its control rows (each file carries them)
     for name, (arch, flav), rs in runs:
         r0 = rs[0]
-        ctl = [r for r in rs if r["library"] == "control"]
-        files.append(f'<tr><td><a href="{e(repo)}/verify/wrap/results/{e(name)}"><code>{e(name)}</code></a></td>'
-                     f'<td>{e(r0["set"])}</td><td>{e(arch)}, {e(r0["flags"])}</td><td><code>{e(r0["commit"])}</code></td>'
-                     f'<td>{e(r0["gate"])}</td><td class="n">{len(ctl)}</td></tr>')
-    fhead = "<tr><th>Results file</th><th>Set</th><th>Build</th><th>Commit</th><th>Controls gate</th><th>Control rows</th></tr>"
+        k = (r0["set"], arch, flav, name[:10], r0["flags"], r0["commit"], r0["gate"])
+        d = runs_.setdefault(k, {"files": [], "ctl": set()})
+        d["files"].append(name)
+        d["ctl"] |= {tuple(r.values()) for r in rs if r["library"] == "control"}
+    files = []
+    for (st, arch, flav, date, flags, commit, gate), d in sorted(runs_.items()):
+        links = ", ".join(f'<a href="{e(repo)}/verify/wrap/results/{e(n)}"><code>{e(n)}</code></a>' for n in sorted(d["files"]))
+        files.append(f'<tr><td>{e(date)}</td><td>{e(st)}</td><td>{e(arch)}, {e(flags)}</td><td><code>{e(commit)}</code></td>'
+                     f'<td>{e(gate)}</td><td class="n">{len(d["ctl"])}</td><td>{links}</td></tr>')
+    fhead = "<tr><th>Date</th><th>Set</th><th>Build</th><th>Commit</th><th>Controls gate</th><th>Control rows</th><th>Results files</th></tr>"
     return ("The wrap check: every ring buffer across its counters' wrap",
             f"""<h1>The wrap check: every ring buffer across its counters' wrap</h1>
 <p>Each configuration a library documents is driven on the lab host through the whole range of its indices and
@@ -163,8 +170,9 @@ documented capacity held (exactly, or within the range a library documents where
 <code>verify/wrap/configs.tsv</code> lists them with the documentation's words). The sanitizer run is the fast form:
 it stops after the 16-bit crossings and leaves the 2<sup>32</sup> crossings to the plain runs.</p>
 <h2>The runs</h2>
-<p>The newest results file of each set and build. A run counts only if its controls gate is met: the reference
-FIFOs pass and every planted defect is caught where it must be.</p>
+<p>The newest results file of each library and build, by the run that wrote them (each file carries its run's
+control rows). A run counts only if its controls gate is met: the reference FIFOs pass and every planted defect is
+caught where it must be.</p>
 <div class="tw"><table><thead>{fhead}</thead><tbody>{"".join(files)}</tbody></table></div>""",
             "The wrap check of embedded ring buffer libraries: every documented configuration driven across its "
             "counters' wrap on x86_64 and i386, with a sanitizer run; results per library, no ranking.")
