@@ -7,7 +7,9 @@ as the lab's).
 Fragments, under libs/<lib>/<kind>/<unit>/page/:
   *.json        {"schema": "vl-page-frag/1", "file": <target>, "at": <key of the target's object or null>,
                  "entries": [[pos, key, value], ...]}: the unit's entries of <target>
-  notes.md      items of RESULTS.md's "Notes per library", each after a line "<!-- vl-note <pos> <Nxx> -->"
+  notes.md      items of RESULTS.md's "Notes per library", each after a line "<!-- vl-note <pos> <Nxx> -->"; in an
+                item {version}, {pin} and {genmc} are the shown row's (the first configuration, by pos, whose
+                libs-meta entry lists the note): its "version", its libs.lock pin (8 hex) and its "genmc"
   findings.tsv  "<pos>\t<line of verify/findings/register.tsv>"
   unit.json     {"schema": "vl-page-unit/1", "unit", "comparison": shown | off, "configurations"}: this clone's
                 interim form of the unit's facts; the split's unit.tsv beside page/ (unit, kind, repository,
@@ -66,6 +68,29 @@ def render(target, obj):
     return text if form == "indent1-nonl" else text + "\n"
 
 
+def fill(note, text, entries):
+    """{version}, {pin}, {genmc} in a note's text: the shown row's (the reviewer and the builder, 2026-12-15)"""
+    if not re.search(r"\{(version|pin|genmc)\}", text):
+        return text
+    rows = sorted((pos, v) for (t, at), es in entries.items() if t == "site/data/libs-meta.json" and at is None
+                  for pos, k, v, _ in es if isinstance(v, dict) and note in (v.get("notes") or []))
+    if not rows:
+        sys.exit(f"note {note}: a placeholder, but no configuration lists the note")
+    m = rows[0][1]
+    pins = {}
+    lock = os.path.join(ROOT, "firmware/nrf5340-rb-bench/libs.lock")
+    for l in open(lock, encoding="utf-8") if os.path.exists(lock) else []:
+        f = l.split()
+        if len(f) >= 3 and not l.startswith("#"):
+            pins[f[0]] = f[2][:8]
+    vals = {"version": m.get("version"), "genmc": m.get("genmc"), "pin": pins.get(m.get("lock"))}
+    def one(x):
+        if not vals[x.group(1)]:
+            sys.exit(f"note {note}: no value for {{{x.group(1)}}}")
+        return vals[x.group(1)]
+    return re.sub(r"\{(version|pin|genmc)\}", one, text)
+
+
 def join(dirs):
     out, entries, notes, finds, off, row_lib = {}, {}, [], [], [], {}
     for d in dirs:
@@ -112,6 +137,7 @@ def join(dirs):
     # RESULTS.md: the notes section between its summary and </details>
     path = os.path.join(ROOT, "RESULTS.md")
     text = open(path, encoding="utf-8").read()
+    notes = [(pos, n, fill(n, b, entries)) for pos, n, b in notes]
     notes.sort()
     nums = sorted(int(n[1:]) for _, n, _ in notes)
     gaps = [f"[N{i}]" for i in range(nums[0], nums[-1] + 1) if i not in nums] if nums else []

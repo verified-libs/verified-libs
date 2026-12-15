@@ -169,6 +169,11 @@ OTHER_KIND_FINDINGS = {k: tuple(v) for k, v in
                        json.load(open(os.path.join(HERE, "data/kind-findings.json"), encoding="utf-8")).items()}
 
 
+# one fixed set of fields for a findings entry, whatever its table's row says (the reviewer, 2026-12-15): library,
+# affected, fixed_in, defect, found_by (and kind, in_the_comparison for another kind's finding)
+FINDING_LABELS = {"defects": "defect", "what": "defect"}
+
+
 def published_findings():
     """Name -> the published finding: heading, the facts of the table at its top, path; for a finding of another
     kind (OTHER_KIND_FINDINGS) also the kind and its configuration in that kind's comparison, with its commit."""
@@ -179,7 +184,8 @@ def published_findings():
         title = re.search(r"^# (.+)$", text, re.M).group(1).strip()
         o = {"id": f, "title": re.sub(r"^Finding:\s*", "", title), "path": rel}
         for row in re.finditer(r"^\| ([^|\n]+?) \| (.+?) \|$", text.split("\n## ")[0], re.M):
-            o[row.group(1).strip().lower().replace(" ", "_")] = plain(row.group(2), os.path.dirname(rel))[0]
+            label = row.group(1).strip().lower().replace(" ", "_")
+            o[FINDING_LABELS.get(label, label)] = plain(row.group(2), os.path.dirname(rel))[0]
         if f in OTHER_KIND_FINDINGS:
             kind, data, adapter = OTHER_KIND_FINDINGS[f]
             cfgs = [c for c in json.load(open(os.path.join(HERE, data), encoding="utf-8"))["configs"] if c["adapter"] == adapter]
