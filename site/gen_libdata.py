@@ -14,7 +14,7 @@ applicable". Nothing here names a library. Licence, version, repository and comm
 (the units' meta fragments) and the lock files; the boards: benchmark version 2's records (records/bench-v2).
 
 Usage: site/gen_libdata.py [--out FILE]   (reads the repository only; the output is committed)"""
-import argparse, glob, json, os, re, sys
+import argparse, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -25,6 +25,7 @@ import measure   # noqa: E402
 import tools_version   # noqa: E402
 from embargo_strip import strip_embargo   # noqa: E402
 import config_files   # noqa: E402
+import bench_records   # noqa: E402
 
 BOARD_ORDER = ["nrf5340dk", "nucleo-g0b1re", "nucleo-g474re", "nucleo-h723zg", "sam-d20-xpro", "pico2"]
 # the boards with two cores a configuration can use (the nRF5340's application and network cores, the RP2350's two
@@ -58,12 +59,13 @@ def speed_v2(rec):
     return out
 
 
-def bench_v2(d):
-    """lab board -> ({record name: speed}, what the series is), from the records under d."""
+def bench_v2(root):
+    """lab board -> ({record name: speed}, what the series is), from the board's records (site/bench_records.py: the
+    archive's records/bench-v2, each replaced by its configuration's newest own copy)."""
     out = {}
     for b, fw in FW.items():
         speeds, info = {}, None
-        for f in sorted(glob.glob(os.path.join(d, fw, "*.json"))):
+        for f in bench_records.files(root, fw):
             rec = json.load(open(f))
             if rec.get("schema") not in ("rb-bench/2", "rb-bench/3"):   # /3: with option registers (method version 3)
                 sys.exit(f"{f}: not a record of benchmark version 2")
@@ -263,7 +265,7 @@ def main():
     off = set(json.load(open(os.path.join(HERE, "data/off-comparison.json"), encoding="utf-8")))
     rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
     lock = lock_entries()
-    two = bench_v2(os.path.join(ROOT, "records/bench-v2"))
+    two = bench_v2(ROOT)
     boards = []
     for b in BOARD_ORDER:
         if b in two:
