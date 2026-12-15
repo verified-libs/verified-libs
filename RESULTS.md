@@ -173,25 +173,30 @@ code size and placement ranges.
 </details>
 
 <details id="model-checking-genmc-c11-memory-model" markdown="1">
-<summary><strong>Model checking</strong> (GenMC, C11 memory model): 12 libraries pass, pxq in its atomics build only</summary>
+<summary><strong>Model checking</strong> (GenMC, C11 memory model): 16 configurations, all pass</summary>
 
-2026-11-08 (DNedic lockfree and Zephyr 2026-11-12; pxq, and rigtorp and polycratia at their present pins, 2026-12-01), single-byte push/pop between two threads;
-"+ block": the block and zero-copy APIs pass too.
+<!-- table:genmc -->
+Results of 2026-12-09 (DNedic lockfree mpmc::Queue (C++), MPSC, DNedic lockfree mpmc::Queue (C++), SPMC, DNedic lockfree spsc::RingBuf (C++), ETL queue_spsc_atomic (C++), lwrb (C), micoring SPSC mode (C), pxq Topology::CrossCore (C++), two cores, rt-spsc (C++), Zephyr ring_buf, CONFIG_SMP (C)); 2026-12-10 (DNedic lockfree spsc::BipartiteBuf (C++), ETL bip_buffer_spsc_atomic (C++)); 2026-12-13 (kostyk348 lf_spsc (C), polycratia spscring (C++), QuantumLeaps LFRB (C), rigtorp SPSCQueue (C++)); 2026-12-15 (diffstorm cb (C)), each at the commit its row names. The count is the executions of the single-byte scenario; "also": the result's further scenarios, with their executions.
 
-| Library | Result |
-|---|---|
-| diffstorm cb (`3a3df1c6`, v1.5) | **pass (624)** [N3] |
-| DNedic lockfree spsc::RingBuf (3.0.1) | **pass (7118) + block** |
-| ETL queue_spsc_atomic | **pass (6132) + block** |
-| kostyk348 lf_spsc | **pass (6132)** |
-| lwrb | **pass (7118) + block** |
-| micoring (SPSC mode) | **pass (6132) + block** |
-| polycratia spscring | **pass (6132) + block** |
-| QuantumLeaps LFRB | **pass (7118)** |
-| rigtorp SPSCQueue | **pass (1136)** |
-| rt-spsc | **pass (6132)** |
-| Zephyr ring_buf, CONFIG_SMP (v4.5.0) | **pass (34927) + block** (put/get of several bytes, and the zero-copy claim/finish calls) |
-| pxq RingBuffer_PackedState ⚠ | **pass (7118) + block** [N1]: atomics build (Thumb-2, hosts), in its thread-analysis read mode; the volatile build on M0/M0+/M23 is not model-checked, it passes the one-core contract check below (N1). As two cores (`CrossCore`); its MPSC, SPMC, MPMC and reservations pass too |
+| Configuration | Version · commit | Tools | Result |
+|---|---|---|---|
+| diffstorm cb (C) | v1.5 · `3a3df1c6` | tools v1.19.2 | **pass (624)** [N3] |
+| DNedic lockfree mpmc::Queue (C++), MPSC | 3.0.1 · `ae6c4df1` | tools v1.4.2 | **pass**; also 2 producers, 1 consumer (63488) |
+| DNedic lockfree mpmc::Queue (C++), SPMC | 3.0.1 · `ae6c4df1` | tools v1.4.2 | **pass**; also 1 producer, 2 consumers (83968) |
+| DNedic lockfree spsc::BipartiteBuf (C++) | 3.0.1 · `ae6c4df1` | tools v1.10 | **pass (11292)** |
+| DNedic lockfree spsc::RingBuf (C++) | 3.0.1 · `ae6c4df1` | tools v1.4.2 | **pass (7118)**; also block (2663) |
+| ETL bip_buffer_spsc_atomic (C++) | 20.49.0 · `7d604f2e` | tools v1.10 | **pass (81300)** |
+| ETL queue_spsc_atomic (C++) | 20.49.0 · `7d604f2e` | tools v1.4.2 | **pass (6132)**; also empty() + front() + pop() (10820), front(value) + pop() (10820) |
+| kostyk348 lf_spsc (C) | `38649b8f` | tools v1.18 | **pass (6132)** |
+| lwrb (C) | v3.4.0 · `b8534fd1` | tools v1.4.2 | **pass (7118)**; also block (730), lwrb_write_byte/lwrb_read_byte (7118), zero-copy (8988) |
+| micoring SPSC mode (C) | v1.0.0 · `a6f91ee2` | tools v1.4.2 | **pass (6132)**; also block (5133), peek + pop (10820) |
+| polycratia spscring (C++) | `f6e9d97b` | tools v1.18 | **pass (6132)**; also block (1124) |
+| pxq Topology::CrossCore (C++), two cores | 1.7.0 · `6cd6a76f` | tools v1.4.2 | **pass (7118)**; also block (13448), block, without signal fences (13448), peek (10294), peek, without signal fences (10294), single, without signal fences (7118), zero-copy (8988), zero-copy, without signal fences (8988) [N1] [N7] [N9] |
+| QuantumLeaps LFRB (C) | 4.0.2, src unchanged since 4.0.0 · `eff2f103` | tools v1.18 | **pass (7118)** |
+| rigtorp SPSCQueue (C++) | v2.0.1 · `cd49c7cb` | tools v1.18 | **pass (1136)** |
+| rt-spsc (C++) | `5454de55` | tools v1.4.2 | **pass (6132)** |
+| Zephyr ring_buf, CONFIG_SMP (C) | v4.5.0 · `41d10b59` | tools v1.4.2 | **pass (34927)**; also block (36790), zero-copy (10648) |
+<!-- /table:genmc -->
 
 Libraries without atomics (they rely on a single-core contract, such as
 masking interrupts) cannot be judged by the plain C11 check; they are
