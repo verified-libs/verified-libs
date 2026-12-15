@@ -285,8 +285,8 @@ for b in ("nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"):
     # make marks build/ for the board of any call, a print too (Makefile: build/.board): clean before each board
     subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)
     per = ob.Board([f"BOARD={b}"]).per_bundle
-subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)
-    print(b, ",".join(str(x) for x in sorted({s // per for s in segs})))' "$ADS") > "$H/bundles.txt" || die "the bundle numbers"
+    print(b, ",".join(str(x) for x in sorted({s // per for s in segs})))
+subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS") > "$H/bundles.txt" || die "the bundle numbers"
     fi
     if [ -n "$ADS" ]; then
         awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
