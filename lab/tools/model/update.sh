@@ -312,7 +312,7 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
         [ -d "$H/one/tree/verify/genmc" ] || die "the one-library tree ($H/one.log)"
         (cd "$H/one/tree/verify/genmc" && J 14400 "$H/genmc.log" bash run.sh) || { grep -q 'got fail' "$H/genmc.log" || stop a "GenMC does not build at $P8 ($H/genmc.log)"; }
     fi
-    names=$(grep -h "adapter_\(${ADS//,/\\|}\)\b" "$T/verify/contract/contract.cpp" 2>/dev/null | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
+    names=$(grep -h "&\(${ADS//,/\\|}\)\b" "$T/verify/contract/contract.cpp" 2>/dev/null | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
     if [ -n "$names" ]; then
         mapfile -t na <<< "$names"
         (cd "$T/verify/contract" && J 3600 "$H/contract.log" bash run.sh "${na[@]}") || stop a "the contract check does not build at $P8 ($H/contract.log)"
@@ -321,49 +321,76 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
     [ -z "${VL_HOST_LOCK:-}" ] || exec 8>&-
 fi
 
-# ---- compare (b): every host verdict against the result it replaces
+# ---- compare (b): driven from the results the update replaces (the reviewer, 2026-12-16): every stored host result of
+# the library (wrap rows, GenMC checks, contract rows) must have a new verdict, the same, or it is stop (b) ("no new
+# result for <row>": a step that matched nothing cannot pass); a same-pin wrap file of today counts as the new result
 if [ ! -f "$W/compare.done" ]; then
-    python3 -I - "$W" "$WT" "$LIB" > "$W/compare.txt" <<'PY'; rc=$?
-import csv, glob, json, os, re, sys
-w, wt, lib = sys.argv[1:]
-H = os.path.join(w, "host"); bad = []
+    python3 -I - "$W" "$WT" "$LIB" "$REPO" "$NAME" "$PINFULL" > "$W/compare.txt" <<'PY'; rc=$?
+import csv, glob, json, os, re, subprocess, sys
+w, wt, lib, repo, lockname, pin = sys.argv[1:]
+def pinned_at(commit):
+    """the library's pin in a measuring commit's lock (its joined libs.lock), or None"""
+    r = subprocess.run(["git", "-C", repo, "show", f"{commit}:firmware/nrf5340-rb-bench/libs.lock"], capture_output=True, text=True)
+    for l in r.stdout.split("\n"):
+        f = l.split()
+        if len(f) >= 3 and f[0] == lockname: return f[2]
+    return None
+H = os.path.join(w, "host"); bad, ok = [], []
 def strip(s): return re.sub(r"\b[0-9a-f]{8,40}\b", "<pin>", s)
-# wrap: the newest stored file of each arch/flavour on the branch, row by row: the verdict and cap
-for new in glob.glob(os.path.join(H, "*-" + lib + "-*-*.tsv")):
-    m = re.search(r"-(x86_64|i386)-(plain|asan)\.tsv$", new); arch, fl = m.groups()
-    old = sorted(glob.glob(os.path.join(wt, "libs", lib, "*", "*", "files/verify/wrap/results", f"*-{lib}-{arch}-{fl}.tsv")))
-    if not old: continue
-    rd = lambda p: {(r["library"], strip(r["configuration"])): r for r in csv.DictReader([l for l in open(p) if not l.startswith("#")], delimiter="\t")}
-    o, n = rd(old[-1]), rd(new)
+U = os.path.join(wt, "libs", lib)
+# wrap: per arch and flavour, the newest stored file's rows against the host run's file (or, at the same pin, a file of today)
+stored = {}
+for f in glob.glob(os.path.join(U, "*", "*", "files", "verify", "wrap", "results", f"*-{lib}-*-*.tsv")):
+    m = re.match(r"(\d{4}-\d\d-\d\d)-.+-(x86_64|i386)-(plain|asan)\.tsv$", os.path.basename(f))
+    if m: stored.setdefault((m[2], m[3]), []).append((m[1], f))
+rd = lambda p: {(r["library"], strip(r["configuration"])): r for r in csv.DictReader([l for l in open(p) if not l.startswith("#")], delimiter="\t") if r["library"] != "control"}
+for (arch, fl), fs in sorted(stored.items()):
+    fs.sort(); od, of = fs[-1]
+    new = glob.glob(os.path.join(H, f"*-{lib}-{arch}-{fl}.tsv"))
+    if new: nf = new[0]
+    elif (lambda c: c and (pinned_at(c) or "").startswith(pin[:12]))(next(iter(csv.DictReader([l for l in open(of) if not l.startswith("#")], delimiter="\t")), {}).get("commit", "").removesuffix("+dirty")):
+        ok.append(f"wrap {arch} {fl}: the stored {os.path.basename(of)} was measured at this pin (its commit's lock): it counts as the new result"); continue
+    else:
+        bad.append(f"wrap {arch} {fl}: no new result for its {len(rd(of))} rows ({os.path.basename(of)})"); continue
+    base = of
+    o, n = rd(base), rd(nf)
     for k in o:
-        if k not in n: bad.append(f"wrap {arch} {fl}: {k[1]}: no row at the new pin")
+        if k not in n: bad.append(f"wrap {arch} {fl}: no new result for {k[1]}")
         elif (o[k]["verdict"], o[k]["cap"]) != (n[k]["verdict"], n[k]["cap"]):
             bad.append(f"wrap {arch} {fl}: {k[1]}: {o[k]['verdict']} cap {o[k]['cap']} -> {n[k]['verdict']} cap {n[k]['cap']}")
-# GenMC: the stored result files' checks (by label, the pin masked) against the new log
-gl = os.path.join(H, "genmc.log")
+    ok.append(f"wrap {arch} {fl}: {len(o)} rows compared")
+# GenMC: every stored check (by label, the pin masked) needs a line of the new run
+gl = os.path.join(H, "genmc.log"); got = {}
 if os.path.exists(gl):
-    got = {}
     for l in open(gl, errors="replace"):
         m = re.match(r"^(.+?)\s+expect (\S+)\s+got (\S+)", l)
-        if m: got[strip(m.group(1).strip())] = (m.group(2), m.group(3))
-    for f in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "configs", "*", "results", "genmc-*.json")):
-        v = json.load(open(f))["values"]; k = strip(v.get("check", ""))
-        if k not in got: bad.append(f"GenMC: {v.get('check')}: not in the new run")
-        elif got[k][1] != v["verdict"]: bad.append(f"GenMC: {v.get('check')}: {v['verdict']} -> {got[k][1]}")
-    for k, (e, g) in got.items():
-        if e != g: bad.append(f"GenMC: {k}: expected {e}, got {g}")
-# contract: every row of the new run against the configuration's stored contract result
-cl = os.path.join(H, "contract.log")
+        if m:
+            got[strip(m.group(1).strip())] = (m.group(2), m.group(3))
+            if m.group(2) != m.group(3): bad.append(f"GenMC: {m.group(1).strip()}: expected {m.group(2)}, got {m.group(3)}")
+for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "results", "genmc-*.json")):
+    v = json.load(open(f))["values"]; k = strip(v.get("check", ""))
+    if k not in got: bad.append(f"GenMC: no new result for {v.get('check')} ({os.path.basename(f)})")
+    elif got[k][1] != v["verdict"]: bad.append(f"GenMC: {v.get('check')}: {v['verdict']} -> {got[k][1]}")
+    else: ok.append(f"GenMC: {v.get('check')}: {got[k][1]}")
+# contract: every configuration with a stored contract result needs its row in the new run, the same verdict
+cl = os.path.join(H, "contract.log"); rows = {}
 if os.path.exists(cl):
     for l in open(cl, errors="replace"):
-        m = re.match(r"^(.+?)\s+capacity\s+\d+\s+\d+ trials\s+(\S+)", l)
-        if m and m.group(2) not in ("pass",): bad.append(f"contract: {m.group(1).strip()}: {m.group(2)}")
-for b in bad: print(b)
+        m = re.match(r"^(.+?)\s+capacity\s+\d+\s+(\d+) trials\s+(\S+)", l)
+        if m: rows[m.group(1).strip()] = (m.group(3), m.group(2))
+for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "results", "contract-*.json")):
+    name = json.load(open(os.path.join(os.path.dirname(os.path.dirname(f)), "use.json")))["config"]
+    v = json.load(open(f))["values"]
+    if name not in rows: bad.append(f"contract: no new result for {name} ({os.path.basename(f)})")
+    elif rows[name][0] != v["verdict"]: bad.append(f"contract: {name}: {v['verdict']} -> {rows[name][0]}")
+    else: ok.append(f"contract: {name}: {rows[name][0]} ({rows[name][1]} trials; stored {v.get('trials')})")
+for o in ok: print("ok", o)
+for b in bad: print("DIFF", b)
 sys.exit(3 if bad else 0)
 PY
     case $rc in
-        0) done_ compare ;;
-        3) stop b "$(wc -l < "$W/compare.txt") host verdicts differ from the results they replace ($W/compare.txt): a finding to read, or an expected change to name; then --from boards" ;;
+        0) cat "$W/compare.txt" | tee -a "$W/update.log"; done_ compare ;;
+        3) stop b "$(grep -c '^DIFF' "$W/compare.txt") host results differ from or have no successor to the results they replace ($W/compare.txt): a finding to read, an expected change to name, or a step that ran nothing; then --from boards or --from host" ;;
         *) die "the compare step failed" ;;
     esac
 fi
