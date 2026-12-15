@@ -1,0 +1,82 @@
+#!/bin/bash
+# update-board.sh W LABBOARD FWBOARD ADAPTERS CONFIGS CODES: one board's runs of an update (update.sh, stage boards;
+# made from the hand scripts of diffstorm cb 1.5, 2026-12-15). In its own worktree of the measuring commit (W/m-LABBOARD,
+# decision rule 8) and build directories:
+#   bench v2 (ADAPTERS, comma list; empty: none): the bundles that hold them (W/host/bundles.txt); the Pico 2's bundle
+#     written in parts first (lab/tools/pico2-write.py); a smoke (--only 1, --passes 1, --flash: its write is the run's),
+#     then --passes 2, which must write nothing; onerecords.py;
+#   ISR stress (CONFIGS, comma list; CODES, the code locations of the records it replaces, decision rule 3): for each
+#     location a shrunk smoke over every entry of the order (TRANSFERS_OVERRIDE=2000, SWEEP_REPS_OVERRIDE=2), which
+#     writes the location's bundle if the board does not hold it, then the real campaign, which must build and write
+#     nothing; records to W/boards/LABBOARD/isr/<code>-real/lib_<lib>.
+# Any fault: this board stops and writes W/STOP; a board that finds W/STOP stops before its next step.
+# Exit 0 done, 2 stopped.
+set -u
+W=$1 LB=$2 FB=$3 ADS=$4 CFGS=$5 CODES=$6
+WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
+log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
+stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
+halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
+eval "$(python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
+log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
+if [ -n "$ADS" ]; then
+    n=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt")
+    [ -n "$n" ] || stop "no bench bundle for $FB"
+    cp -a "$W/host/m/tree/firmware/nrf5340-rb-bench/build/v2" "$WT/firmware/nrf5340-rb-bench/build/" 2>/dev/null
+    cd "$WT/firmware/nrf5340-rb-bench" || exit 2
+    FLASH=--flash
+    if [ "$FB" = rp2350 ]; then
+        git -C "${VL_REPO:-$HOME/vl-dev/newmodel}" show refs/heads/lab:lab/tools/pico2-write.py > "$O/pico2-write.py" || stop "no lab/tools/pico2-write.py"
+        for b in ${n//,/ }; do
+            halted
+            (cd "$WT" && timeout 1500 python3 -I "$O/pico2-write.py" "firmware/nrf5340-rb-bench/build/v2/rp2350/bundle$b.elf") >> "$O/log/write-bench.log" 2>&1 \
+                || stop "the Pico 2's bench write in parts failed (bundle $b)"
+        done
+        FLASH=
+    fi
+    halted
+    timeout 1800 python3 -I run-one.py "$FB" "$O/rb-smoke" --bundle "$n" $FLASH --adapter "$ADS" --passes 1 --only 1 > "$O/log/rb-smoke.out" 2>&1 || stop "bench smoke (rc $?)"
+    grep -qE 'errors [1-9]' "$O/log/rb-smoke.out" && stop "bench smoke: errors"
+    halted
+    timeout 7200 python3 -I run-one.py "$FB" "$O/rb" --bundle "$n" --adapter "$ADS" --passes 2 > "$O/log/rb.out" 2>&1 || stop "bench real (rc $?)"
+    grep -qE 'errors [1-9]' "$O/log/rb.out" && stop "bench real: a run with errors"
+    grep -qE 'FLASH WRITE [0-9]' "$O/log/rb.out" && stop "bench real: it wrote (the bundle should be on the board after the smoke)"
+    python3 -I onerecords.py --out "$O/rb-records" "$O/rb" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
+    log "bench: $(grep -E 'done:' "$O/log/rb.out" | tail -n 1 | cut -c1-120)"
+fi
+if [ -n "$CFGS" ]; then
+    ex=(); [ "$FB" = rp2350 ] && ex=(GROUP_PASSES=1 NO_CACHE_OFF=1)
+    cd "$WT/firmware/nrf5340-rb-stress" || exit 2
+    opt=$O/log/options.json
+    [ -s "$opt" ] || ( cd "$WT" && python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
+    tag=$(basename "$W")-$(date -u +%H%M%S)
+    for C in $CODES; do
+        # the order's entries for this location (the dry list), as the campaign of the records it replaces ran them
+        env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" DRY_LIST=1 OPTIONS="$opt" OUTDIR_TAG="$tag-$C-dry" bash overnight.sh 16 > /dev/null 2>&1
+        dl=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-dry" 2>/dev/null | sort | tail -n 1)
+        N=$(grep -c . "$dl/order.tsv" 2>/dev/null || echo 0)   # order.tsv has no header line
+        [ "$N" -gt 0 ] || stop "ISR $C: the order has no entry"
+        for PHASE in smoke real; do
+            halted
+            R=$O/isr/$C-$PHASE; mkdir -p "$R"
+            sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2)
+            env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
+                OUTDIR_TAG="$tag-$C-$PHASE" "${ex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$C-$PHASE.out" 2>&1; rc=$?
+            d=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-$PHASE" 2>/dev/null | sort | tail -n 1)
+            [ -n "$d" ] || stop "ISR $C $PHASE: no campaign directory"
+            nr=$(($(wc -l < "$d/runs.tsv") - 1)); built=$(grep -c '^=== run' "$d/campaign.log"); reused=$(grep -c 'build: unchanged' "$d/campaign.log")
+            log "ISR $C $PHASE: rc $rc, $nr runs, builds $((built - reused)) of $built ($d)"
+            grep -q 'CAMPAIGN STOPPED' "$d/campaign.log" && stop "ISR $C $PHASE stopped: $(grep 'CAMPAIGN STOPPED' "$d/campaign.log" | head -n 1)"
+            [ $rc = 0 ] || stop "ISR $C $PHASE rc $rc"
+            [ "$nr" = "$N" ] || stop "ISR $C $PHASE: $nr runs, not $N"
+            grep -q 'build failed' "$d/campaign.log" && stop "ISR $C $PHASE: a build failed"
+            grep -q 'error-free: False' "$d/campaign.log" && stop "ISR $C $PHASE: errors ($(grep -m1 'error-free: False' "$d/campaign.log" | cut -c1-120))"
+            grep -q 'negative control caught: False' "$d/campaign.log" && stop "ISR $C $PHASE: the control was not caught"
+            if [ $PHASE = real ]; then
+                [ "$reused" = "$built" ] || stop "ISR $C real: $((built - reused)) builds (the image may have changed under the run)"
+                grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "ISR $C real: it wrote"
+            fi
+        done
+    done
+fi
+log "done"

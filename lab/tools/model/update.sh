@@ -1,0 +1,453 @@
+#!/bin/bash
+# update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
+#
+#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--boards B,B...]
+#       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
+#       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
+#       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
+#       one done; --from STAGE starts there again):
+#         pin       a work branch update/LIB from lib/LIB with the lock line at PIN (the library mirror fetches PIN);
+#         read      what a reader would check by hand: every quote of the library's own text in its use-read.tsv and
+#                   configs.tsv rows still at the same place with the same words at PIN (stop d), and no public symbol
+#                   or documented mode new at PIN that no configuration covers (stop e);
+#         host      a release-style tree of every pushable library's tip with update/LIB for lib/LIB (release.sh
+#                   TREE_ONLY), committed as the measuring commit refs/measure/<date>-LIB-<pin8>; there: the library's
+#                   bench images build (stop a), its wrap unit in the three flavours, its contract rows, its size
+#                   records; its GenMC lines in a tree of the tools and the library alone (release.sh's regenerate
+#                   step may fail there: it needs every library's data; the tree is used as joined);
+#         compare   every host verdict against the result it replaces (wrap rows, GenMC checks, contract rows): the
+#                   same verdict, or stop b (a changed count is no stop: it is the new pin's);
+#         boards    the records it replaces, at the same code locations (decision rule 3): for each board, the bench
+#                   v2 record's board and the stress campaigns' code locations; one worktree and build directory per
+#                   board (rule 8); a shrunk smoke over every entry, then the real run, which must write nothing; the
+#                   first fault on any board stops every board (stop c);
+#         place     the records into the library's configurations (the campaigns as overnight.sh placed them, the
+#                   bench records of onerecords.py, the size records, the wrap results);
+#         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs; the library's
+#                   own result and use files only (same_as_tree.py for every other library);
+#         roll      lib/LIB fast-forwarded to update/LIB, roll.sh onto the newest tools tag, pushed by name.
+#       It stops only at these five, printed as "STOP (x): ..." with what it found, exit 3:
+#         (a) the adapter or a harness no longer builds at PIN;
+#         (b) a host verdict differs from the result it replaces;
+#         (c) a board fault (a run with errors, a control not caught, a write in a real run, a build in a real run);
+#         (d) a line of the library's text that a configuration quotes is not at its place with its words at PIN;
+#         (e) a public symbol or a documented mode new at PIN that no configuration covers.
+#       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
+#
+#   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
+#       the library held (LAYOUT.md; RUNBOOK 4.2): its units held in units/status.tsv (until, pointer), its branch out
+#       of lab/model/pushable.txt, its words into lab/held/held-tokens.tsv; one lab commit, pushed by name. Nothing
+#       else changes: no other branch, no record. The next release leaves it out (release.sh refuses an unpushable
+#       branch); the site's held lists follow from units/status.tsv at that release (lab/tools/units.py write).
+#
+#   update.sh show LIB
+#       the hold undone (RUNBOOK 4.3): the branch must have a passed check at its tip (release.sh's releasable), and
+#       every findings entry its configurations name must be on the branch; its units shown, its branch back in
+#       pushable.txt, its words out of held-tokens.tsv; one lab commit, pushed by name.
+#
+#   update.sh status LIB      the stages done, and the last stop.
+#
+# Host: the lab branch's lab/model/host-env.sh (paths, the host lock, the capped hostjob), as tag.sh. Boards: the lab
+# board runner of firmware/nrf5340-rb-stress (overnight.sh) and firmware/nrf5340-rb-bench (run-one.py).
+set -u
+export LC_ALL=C
+PROJ=(-c user.name=verified-libs -c user.email=contact@verified-libs.org -c core.hooksPath=/dev/null)
+HERE=$(cd "$(dirname "$0")" && pwd)
+die() { echo "update: $*" >&2; exit 2; }
+stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
+log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
+[ $# -ge 2 ] || { sed -n '2,52p' "$0" >&2; exit 2; }
+cmd=$1 LIB=$2; shift 2
+REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
+BR=lib/$LIB
+git -C "$REPO" rev-parse -q --verify "refs/heads/$BR" >/dev/null || die "no branch $BR"
+if env_text=$(git -C "$REPO" show refs/heads/lab:lab/model/host-env.sh 2>/dev/null); then eval "$env_text"; fi
+W=${VL_UPDATE_DIR:-$HOME/vl-scratch/update}/$LIB; mkdir -p "$W"
+labcommit() {   # MESSAGE: commit lab's changed files from the lab worktree $LW, push by name
+    git -C "$LW" add -A lab units 2>/dev/null
+    git -C "$LW" "${PROJ[@]}" commit -q -m "$1" || die "lab commit failed"
+    local n; n=$(git -C "$LW" rev-parse HEAD)
+    git -C "$REPO" update-ref refs/heads/lab "$n" "$LAB0" || die "lab moved under the change; nothing pushed"
+    git -C "$REPO" push -q private refs/heads/lab:refs/heads/lab || die "push of lab refused"
+}
+labtree() {     # a lab worktree at the lab tip, $LW
+    LW=$W/lab; LAB0=$(git -C "$REPO" rev-parse refs/heads/lab)
+    [ -d "$LW" ] || git -C "$REPO" worktree add -q --detach "$LW" refs/heads/lab || die "lab worktree"
+    git -C "$LW" checkout -q --detach "$LAB0" || die "lab worktree checkout"
+}
+
+case $cmd in
+status)
+    ls "$W"/*.done 2>/dev/null | sed 's#.*/##; s#\.done$##' | tr '\n' ' '; echo
+    [ -f "$W/stops.log" ] && tail -n 1 "$W/stops.log"; exit 0 ;;
+
+hold|show)
+    until= pointer= words=()
+    while [ $# -gt 0 ]; do case $1 in
+        --until) until=$2; shift 2 ;; --pointer) pointer=$2; shift 2 ;;
+        --word) words+=("$2"); shift 2 ;; *) die "unknown argument $1" ;; esac; done
+    labtree
+    if [ "$cmd" = hold ]; then
+        [ -n "$until" ] && [ -n "$pointer" ] || die "hold needs --until and --pointer"
+        python3 -I - "$LW/units/status.tsv" "$LIB" held "$until" "$pointer" <<'PY' || die "units/status.tsv"
+import sys
+p, lib, status, until, pointer = sys.argv[1:]
+rows = open(p).read().split("\n"); n = 0
+cols = ["unit", "kind", "repo", "configs", "status", "until", "pointer", "held", "embargo", "note"]
+for i, r in enumerate(rows):
+    f = r.split("\t")
+    if r.startswith("#") or len(f) < 7: continue
+    if f[0] == lib or f[0].startswith(lib + "/") or f[2].rstrip("/").endswith("/" + lib):
+        f[4], f[5], f[6] = status, until, pointer; rows[i] = "\t".join(f); n += 1
+if not n: sys.exit(f"units/status.tsv: no unit of {lib}")
+open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units held")
+PY
+        grep -vx "$BR" "$LW/lab/model/pushable.txt" > "$W/pushable.new" && mv "$W/pushable.new" "$LW/lab/model/pushable.txt"
+        for w in "${words[@]}"; do printf '%s\t%s\n' "$w" "$LIB" >> "$LW/lab/held/held-tokens.tsv"; done
+        labcommit "lab: $LIB held until $until ($pointer): its units held, its branch out of the pushable list, its words held (update.sh hold)"
+        echo "held: $LIB; the next release leaves it out" ;
+    else
+        # a passed check at the tip, and every findings entry its configurations name on the branch
+        led=$(git -C "$REPO" log --first-parent --format='%H%x09%s' "refs/heads/$BR" | awk -F'\t' '/: ledger: (each record rebuilds identical at|no new line; the check passed at)/ {print $1; exit}')
+        [ -n "$led" ] || die "$BR has no passed check; roll it first (update.sh update ... --from roll)"
+        for c in $(git -C "$REPO" rev-list --first-parent "$led..refs/heads/$BR"); do
+            git -C "$REPO" diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -qvE '^libs/[^/]+/[^/]+/[^/]+/(page/|configs/|use-read\.tsv$|unit\.tsv$)' \
+                && die "$BR: a commit after its last passed check changes more than page files ($c); roll it first"
+        done
+        for f in $(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- libs | grep '/configs/.*/use.json$'); do
+            for id in $(git -C "$REPO" show "refs/heads/$BR:$f" | python3 -I -c "import json,sys; print(' '.join(json.load(sys.stdin).get('findings') or []))"); do
+                git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- libs | grep -q "files/verify/findings/$id/README.md$" \
+                    || die "$BR: finding $id named by $f has no entry on the branch"
+            done
+        done
+        python3 -I - "$LW/units/status.tsv" "$LIB" <<'PY' || die "units/status.tsv"
+import sys
+p, lib = sys.argv[1:]
+rows = open(p).read().split("\n"); n = 0
+for i, r in enumerate(rows):
+    f = r.split("\t")
+    if r.startswith("#") or len(f) < 7: continue
+    if f[0] == lib or f[0].startswith(lib + "/") or f[2].rstrip("/").endswith("/" + lib):
+        f[4], f[5], f[6] = "shown", "", ""; rows[i] = "\t".join(f); n += 1
+if not n: sys.exit(f"units/status.tsv: no unit of {lib}")
+open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units shown")
+PY
+        grep -qx "$BR" "$LW/lab/model/pushable.txt" || echo "$BR" >> "$LW/lab/model/pushable.txt"
+        awk -F'\t' -v l="$LIB" '$2 != l' "$LW/lab/held/held-tokens.tsv" > "$W/tokens.new" && mv "$W/tokens.new" "$LW/lab/held/held-tokens.tsv"
+        labcommit "lab: $LIB shown again: its units shown, its branch back in the pushable list, its words no longer held (update.sh show)"
+        echo "shown: $LIB; the next release takes it at its tip ($(git -C "$REPO" rev-parse --short "refs/heads/$BR"))"
+    fi
+    exit 0 ;;
+
+update) ;;
+*) die "unknown command $cmd" ;;
+esac
+
+# ---------------------------------------------------------------- update
+[ $# -ge 1 ] || die "update LIB PIN"
+PIN=$1; shift; NAME=$LIB; FROM=; BOARDS=
+while [ $# -gt 0 ]; do case $1 in
+    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; *) die "unknown argument $1" ;; esac; done
+STAGES=(pin read host compare boards place writers roll)
+[ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
+                    rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
+WT=$W/wt; UB=update/$LIB
+done_() { touch "$W/$1.done"; log "stage $1 done"; }
+need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
+. "$W/vars.sh" 2>/dev/null || true
+savevar() { echo "$1=$(printf %q "$2")" >> "$W/vars.sh"; eval "$1=$(printf %q "$2")"; }
+TOOLS_TAG=$(git -C "$REPO" tag -l 'tools-v*' --sort=-v:refname | head -n 1)
+
+# ---- pin
+if [ ! -f "$W/pin.done" ]; then
+    : > "$W/vars.sh"
+    git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
+    git -C "$REPO" worktree add -q -b "$UB" "$WT" "refs/heads/$BR" || die "worktree $WT"
+    lock=$(cd "$WT" && git ls-files 'libs/*/frag/firmware/nrf5340-rb-bench/libs.lock' 'libs/*/frag/kinds/*/libs.lock' | head -n 1)
+    [ -n "$lock" ] || die "$BR has no libs.lock line"
+    old=$(awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[3]}' "$WT/$lock")
+    [ -n "$old" ] || die "$lock: no line named $NAME (--name)"
+    url=$(awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[2]}' "$WT/$lock")
+    savevar OLD "$old"; savevar URL "$url"; savevar LOCK "$lock"; savevar PIN "$PIN"
+    # the mirror gets the new pin the ordinary way (lib-mirror.py fill's fetch)
+    mr=$(ls -d "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}"/*-"$(basename "$url" .git)".git 2>/dev/null | head -n 1)
+    [ -n "$mr" ] || die "no mirror repository for $url"
+    savevar MR "$mr"
+    git -C "$mr" fetch -q --depth 1 "$url" "$PIN" || die "fetch of $PIN from $url"
+    full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
+    git -C "$mr" update-ref "refs/pins/$full" "$full"
+    savevar PINFULL "$full"
+    python3 -I - "$WT/$lock" "$NAME" "$old" "$full" <<'PY' || die "the lock line was not changed"
+import sys
+p, n, old, new = sys.argv[1:]
+rows = open(p).read().split("\n"); k = 0
+for i, r in enumerate(rows):
+    key, _, c = r.partition("\t"); f = c.split()
+    if len(f) >= 3 and f[0] == n and f[2] == old:
+        rows[i] = key + "\t" + c.replace(old, new, 1); k += 1
+if k != 1: sys.exit(f"{k} lines of {n} at {old}")
+open(p, "w").write("\n".join(rows))
+PY
+    git -C "$WT" add "$lock" && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: pinned at ${full:0:8} (was ${old:0:8})" || die "commit of the pin"
+    done_ pin
+fi
+. "$W/vars.sh"
+P8=${PINFULL:0:8}
+
+# ---- read: quotes (d) and new symbols or modes (e)
+if [ ! -f "$W/read.done" ]; then
+    python3 -I - "$WT" "$LIB" "$MR" "$OLD" "$PINFULL" > "$W/read.txt" <<'PY'; rc=$?
+import os, re, subprocess, sys
+wt, lib, mr, old, new = sys.argv[1:]
+def show(rev, path):
+    r = subprocess.run(["git", "-C", mr, "show", f"{rev}:{path}"], capture_output=True)
+    return r.stdout.decode("utf-8", "replace").split("\n") if r.returncode == 0 else None
+quotes = []
+for root, _, fs in os.walk(os.path.join(wt, "libs", lib)):
+    for f in fs:
+        if f in ("use-read.tsv", "configs.tsv") or root.endswith("frag/verify/wrap"):
+            p = os.path.join(root, f)
+            for n, line in enumerate(open(p, errors="replace"), 1):
+                for m in re.finditer(r"([\w./-]+\.(?:md|h|hpp|c|cpp|rs|txt)):(\d+)(?:-(\d+))?", line):
+                    quotes.append((os.path.relpath(p, wt), n, m.group(1), int(m.group(2)), int(m.group(3) or m.group(2))))
+moved = []
+for src, n, path, a, b in sorted(set(quotes)):
+    o, w = show(old, path), show(new, path)
+    if o is None: continue                       # not a file of this repository (a quote of another source)
+    if w is None: moved.append(f"{src}:{n}: {path} is gone at the new pin"); continue
+    if o[a - 1:b] != w[a - 1:b]: moved.append(f"{src}:{n}: {path}:{a}-{b} changed at the new pin")
+def syms(rev):
+    files = subprocess.run(["git", "-C", mr, "ls-tree", "-r", "--name-only", rev], capture_output=True, text=True).stdout.split()
+    out = set()
+    for f in files:
+        if not re.search(r"\.(h|hpp)$", f) or re.search(r"(^|/)(test|tests|example|examples|benchmark)s?/", f): continue
+        for l in show(rev, f) or []:
+            m = re.match(r"^\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_][\w:<>,* ]*\s+\**)([a-z_][\w]*)\s*\(", l)
+            if m and not l.strip().startswith(("#", "//", "*", "return")): out.add(m.group(1))
+    return out
+newsyms = sorted(syms(new) - syms(old))
+for m in moved: print("quote:", m)
+for s in newsyms: print("symbol:", s)
+sys.exit(3 if moved or newsyms else 0)
+PY
+    case $rc in
+        0) done_ read ;;
+        3) grep -q '^quote:' "$W/read.txt" && stop d "$(grep -c '^quote:' "$W/read.txt") quoted lines moved or changed ($W/read.txt): read them and change the quotes, then --from read"
+           stop e "$(grep -c '^symbol:' "$W/read.txt") public symbols new at ${P8} ($W/read.txt): a configuration for them, or none, then touch $W/read.done and --from host" ;;
+        *) die "the read step failed" ;;
+    esac
+fi
+
+# ---- host
+if [ ! -f "$W/host.done" ]; then
+    H=$W/host; rm -rf "${H:?}"; mkdir -p "$H"
+    git -C "$REPO" show refs/heads/lab:lab/model/pushable.txt | sed "s#^$BR\$#$UB#" > "$H/pushable.txt"
+    libs=$(grep '^lib/\|^update/' "$H/pushable.txt")
+    TREE_ONLY=1 TIPS=1 bash "$HERE/release.sh" "$REPO" "$H/m" "$H/pushable.txt" refs/scratch/unused $libs > "$H/tree.log" 2>&1 || die "the measuring tree ($H/tree.log)"
+    T=$H/m/tree
+    # the measuring commit, so that every result names a commit
+    git -C "$T" init -q && git -C "$T" add -A >/dev/null && git -C "$T" "${PROJ[@]}" commit -q -m "measuring tree for $LIB at $P8: $TOOLS_TAG and every pushable library's tip" || die "measuring commit"
+    MC=$(git -C "$T" rev-parse HEAD); git -C "$REPO" fetch -q "$T" "HEAD:refs/measure/$(date -u +%F)-$LIB-$P8" || die "measuring ref"
+    savevar MC "$MC"; savevar T "$T"
+    eval "$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || die "lib-mirror env"
+    (cd "$T/firmware/nrf5340-rb-bench" && bash fetch-libs.sh > "$H/fetch.log" 2>&1) || die "fetch-libs ($H/fetch.log)"
+    # the library's adapters (its configs.txt lines) and configurations
+    ADS=$(cat "$WT"/libs/"$LIB"/*/*/frag/firmware/nrf5340-rb-bench/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | tr '\n' ',' | sed 's/,$//')
+    savevar ADS "$ADS"
+    J() { if declare -F hostjob >/dev/null; then hostjob "$@"; else local t=$1 l=$2; shift 2; timeout "$t" "$@" > "$l" 2>&1; fi; }
+    if [ -n "$ADS" ]; then
+        awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
+        (cd "$T/firmware/nrf5340-rb-bench" && ONLY=$ADS OUT=$H/size BUILT_AS=$TOOLS_TAG MEASURED_BY=$TOOLS_TAG COMMITS=$H/commits.txt \
+            J 3600 "$H/size.log" bash rbsize.sh) || stop a "the size build of $ADS failed at $P8 ($H/size.log)"
+    fi
+    if [ -n "$ADS" ]; then
+        # the bench v2 bundles that hold the library's images, per board (segment / the board's segments per bundle)
+        (cd "$T/firmware/nrf5340-rb-bench" && python3 -I -c '
+import sys; sys.path.insert(0, "."); import onebundle as ob
+ads = set(sys.argv[1].split(","))
+segs = {s for a, p, s, o, n in ob.read_slots() if a in ads}
+for b in ("nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"):
+    per = ob.Board([f"BOARD={b}"]).per_bundle
+    print(b, ",".join(str(x) for x in sorted({s // per for s in segs})))' "$ADS") > "$H/bundles.txt" || die "the bundle numbers"
+        while read -r b n; do
+            [ -n "$n" ] || continue
+            (cd "$T/firmware/nrf5340-rb-bench" && BUNDLE=$n J 3600 "$H/bench-$b.log" bash onebuild.sh table "$b") || stop a "the bench images of $ADS do not build for $b at $P8 ($H/bench-$b.log)"
+        done < "$H/bundles.txt"
+    fi
+    if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then
+        for af in x86_64:plain i386:plain x86_64:asan; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
+            (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$LIB")
+            grep -q 'gate met' "$H/wrap-$a-$f/$LIB.log" 2>/dev/null || { grep -qiE 'error:|failed' "$H/wrap-$a-$f/$LIB.log" && stop a "the wrap unit does not build at $P8 ($H/wrap-$a-$f/$LIB.log)"; die "wrap $a $f: no gate line ($H/wrap-$a-$f/$LIB.log)"; }
+            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/$LIB.log" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" "$H/wrap-$a-$f.held.tsv" > /dev/null || die "results.py $a $f"
+        done
+    fi
+    if grep -rqs . "$WT/libs/$LIB"/*/*/frag/verify/genmc/run.sh; then
+        # in a tree of the tools and this library alone (its own checks and the tools' controls only)
+        TREE_ONLY=1 TIPS=1 bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$UB" > "$H/one.log" 2>&1
+        [ -d "$H/one/tree/verify/genmc" ] || die "the one-library tree ($H/one.log)"
+        (cd "$H/one/tree/verify/genmc" && J 14400 "$H/genmc.log" bash run.sh) || { grep -q 'got fail' "$H/genmc.log" || stop a "GenMC does not build at $P8 ($H/genmc.log)"; }
+    fi
+    names=$(grep -h "adapter_\(${ADS//,/\\|}\)\b" "$T/verify/contract/contract.cpp" 2>/dev/null | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
+    if [ -n "$names" ]; then
+        mapfile -t na <<< "$names"
+        (cd "$T/verify/contract" && J 3600 "$H/contract.log" bash run.sh "${na[@]}") || stop a "the contract check does not build at $P8 ($H/contract.log)"
+    fi
+    done_ host
+fi
+
+# ---- compare (b): every host verdict against the result it replaces
+if [ ! -f "$W/compare.done" ]; then
+    python3 -I - "$W" "$WT" "$LIB" > "$W/compare.txt" <<'PY'; rc=$?
+import csv, glob, json, os, re, sys
+w, wt, lib = sys.argv[1:]
+H = os.path.join(w, "host"); bad = []
+def strip(s): return re.sub(r"\b[0-9a-f]{8,40}\b", "<pin>", s)
+# wrap: the newest stored file of each arch/flavour on the branch, row by row: the verdict and cap
+for new in glob.glob(os.path.join(H, "*-" + lib + "-*-*.tsv")):
+    m = re.search(r"-(x86_64|i386)-(plain|asan)\.tsv$", new); arch, fl = m.groups()
+    old = sorted(glob.glob(os.path.join(wt, "libs", lib, "*", "*", "files/verify/wrap/results", f"*-{lib}-{arch}-{fl}.tsv")))
+    if not old: continue
+    rd = lambda p: {(r["library"], strip(r["configuration"])): r for r in csv.DictReader([l for l in open(p) if not l.startswith("#")], delimiter="\t")}
+    o, n = rd(old[-1]), rd(new)
+    for k in o:
+        if k not in n: bad.append(f"wrap {arch} {fl}: {k[1]}: no row at the new pin")
+        elif (o[k]["verdict"], o[k]["cap"]) != (n[k]["verdict"], n[k]["cap"]):
+            bad.append(f"wrap {arch} {fl}: {k[1]}: {o[k]['verdict']} cap {o[k]['cap']} -> {n[k]['verdict']} cap {n[k]['cap']}")
+# GenMC: the stored result files' checks (by label, the pin masked) against the new log
+gl = os.path.join(H, "genmc.log")
+if os.path.exists(gl):
+    got = {}
+    for l in open(gl, errors="replace"):
+        m = re.match(r"^(.+?)\s+expect (\S+)\s+got (\S+)", l)
+        if m: got[strip(m.group(1).strip())] = (m.group(2), m.group(3))
+    for f in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "configs", "*", "results", "genmc-*.json")):
+        v = json.load(open(f))["values"]; k = strip(v.get("check", ""))
+        if k not in got: bad.append(f"GenMC: {v.get('check')}: not in the new run")
+        elif got[k][1] != v["verdict"]: bad.append(f"GenMC: {v.get('check')}: {v['verdict']} -> {got[k][1]}")
+    for k, (e, g) in got.items():
+        if e != g: bad.append(f"GenMC: {k}: expected {e}, got {g}")
+# contract: every row of the new run against the configuration's stored contract result
+cl = os.path.join(H, "contract.log")
+if os.path.exists(cl):
+    for l in open(cl, errors="replace"):
+        m = re.match(r"^(.+?)\s+capacity\s+\d+\s+\d+ trials\s+(\S+)", l)
+        if m and m.group(2) not in ("pass",): bad.append(f"contract: {m.group(1).strip()}: {m.group(2)}")
+for b in bad: print(b)
+sys.exit(3 if bad else 0)
+PY
+    case $rc in
+        0) done_ compare ;;
+        3) stop b "$(wc -l < "$W/compare.txt") host verdicts differ from the results they replace ($W/compare.txt): a finding to read, or an expected change to name; then --from boards" ;;
+        *) die "the compare step failed" ;;
+    esac
+fi
+
+# ---- boards (c): the records it replaces, at the same code locations; one worktree and build directory per board
+if [ ! -f "$W/boards.done" ]; then
+    . "$W/vars.sh"
+    python3 -I - "$WT" "$LIB" "$BOARDS" > "$W/boards.plan" <<'PY' || die "the board plan"
+import glob, json, os, re, sys
+wt, lib, only = sys.argv[1:]
+LAB = {"nRF5340 DK": "nrf5340dk", "NUCLEO-G0B1RE": "nucleo-g0b1re", "NUCLEO-G474RE": "nucleo-g474re",
+       "NUCLEO-H723ZG": "nucleo-h723zg", "SAM D20 Xplained Pro": "sam-d20-xpro", "Raspberry Pi Pico 2 H": "pico2"}
+FW = {"nrf5340dk": "nrf5340", "nucleo-g0b1re": "stm32g0b1", "nucleo-g474re": "stm32g474", "nucleo-h723zg": "stm32h723",
+      "sam-d20-xpro": "samd20", "pico2": "rp2350"}
+plan = {}   # lab board -> {"bench": [adapters], "stress": {config id: {code: runs}}}
+for cfg in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "configs", "*")):
+    cid = os.path.basename(cfg)
+    benches = sorted(glob.glob(os.path.join(cfg, "records", "bench-v2-*")))
+    if benches:
+        for f in glob.glob(os.path.join(benches[-1], "*.json")):
+            d = json.load(open(f)); b = LAB.get(d.get("board_decoded") or d.get("board"), None) or next((k for k, v in FW.items() if v == os.path.basename(f)[:-5]), None)
+            if b: plan.setdefault(b, {"bench": set(), "stress": {}})["bench"].add(d["adapter"])
+    camps = {}
+    for f in glob.glob(os.path.join(cfg, "records", "overnight-*", "*-stress-*.json")):
+        d = json.load(open(f)); b = LAB.get(d.get("board")); loc = d.get("code_location")
+        if not b or not loc: continue
+        camps.setdefault((b, loc), set()).add(os.path.basename(os.path.dirname(f)))
+    for (b, loc), dirs in camps.items():
+        newest = sorted(dirs)[-1]   # the campaign these records came from last; its run count is the order's entries
+        n = len(glob.glob(os.path.join(cfg, "records", newest, "*-stress-*.json")))
+        plan.setdefault(b, {"bench": set(), "stress": {}})["stress"].setdefault(cid, {})[loc] = n
+for b in sorted(plan):
+    if only and b not in only.split(","): continue
+    st = plan[b]["stress"]
+    codes = sorted({loc for c in st.values() for loc in c})
+    print("\t".join([b, FW[b], ",".join(sorted(plan[b]["bench"])), ",".join(sorted(st)), " ".join(codes)]))
+PY
+    [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
+    rm -f "$W/STOP"
+    pids=()
+    while IFS=$'\t' read -r LB FB BADS CFGS CODES; do
+        BW=$W/boards/$LB; mkdir -p "$BW"
+        git -C "$REPO" worktree add -q --detach "$W/m-$LB" "$MC" 2>/dev/null || git -C "$W/m-$LB" checkout -q --detach "$MC" || die "worktree m-$LB"
+        cp -a "$T/firmware/nrf5340-rb-bench/build" "$W/m-$LB/firmware/nrf5340-rb-bench/" 2>/dev/null
+        setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" > "$BW/run.out" 2>&1 &
+        pids+=($!)
+    done < "$W/boards.plan"
+    for p in "${pids[@]}"; do wait "$p"; done
+    [ -e "$W/STOP" ] && stop c "$(head -n 1 "$W/STOP") ($W/boards/*/log/run.log); every board stopped"
+    done_ boards
+fi
+
+# ---- place, writers, roll
+if [ ! -f "$W/place.done" ]; then
+    D=$(date -u +%F)
+    for r in "$W"/boards/*/; do LB=$(basename "$r")
+        # the real campaigns' records, as overnight.sh placed them (RECORDS_TO, place_records.sh): the tree's layout
+        for cf in "$r"isr/*-real; do [ -d "$cf/lib_$LIB/libs" ] || continue
+            cp -a "$cf/lib_$LIB/libs/." "$WT/libs/" || die "placing $cf"
+        done
+    done
+    # a configuration's directory for an adapter: its configs.txt line's name is the use file's "config"
+    cfgdir() { python3 -I - "$WT" "$LIB" "$1" <<'PY'
+import glob, json, os, sys
+wt, lib, ad = sys.argv[1:]
+name = None
+for f in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "frag", "firmware", "nrf5340-rb-bench", "configs.txt")):
+    for l in open(f):
+        c = l.split("\t", 1)[-1].split(None, 2)
+        if len(c) == 3 and c[0] == ad: name = c[2].strip()
+for u in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "configs", "*", "use.json")):
+    if name and json.load(open(u)).get("config") == name: print(os.path.dirname(u)); break
+PY
+    }
+    for r in "$W"/boards/*/; do
+        for rb in "$r"rb-records/*/*.json; do [ -f "$rb" ] || continue
+            ad=$(basename "$rb" .json); fb=$(basename "$(dirname "$rb")"); cfg=$(cfgdir "$ad")
+            [ -n "$cfg" ] || die "no configuration for $ad"
+            mkdir -p "$cfg/records/bench-v2-$D"; cp "$rb" "$cfg/records/bench-v2-$D/$fb.json"
+        done
+    done
+    for s in "$W"/host/size/*/*.json; do [ -f "$s" ] || continue
+        ad=$(basename "$s" .json); b=$(basename "$(dirname "$s")"); cfg=$(cfgdir "$ad")
+        [ -n "$cfg" ] || die "no configuration for $ad"
+        mkdir -p "$cfg/records/rb-size-$D"; cp "$s" "$cfg/records/rb-size-$D/$b.json"
+    done
+    for s in "$W"/host/*-"$LIB"-*-*.tsv; do [ -f "$s" ] || continue
+        u=$(ls -d "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results 2>/dev/null | head -n 1); [ -n "$u" ] && cp "$s" "$u/"
+    done
+    git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
+    done_ place
+fi
+if [ ! -f "$W/writers.done" ]; then
+    GA=(); [ -f "$W/host/genmc.log" ] && GA=(--genmc "$W/host/genmc.log" "verify/genmc/run.sh, its log of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
+    CA=(); [ -f "$W/host/contract.log" ] && CA=(--contract "$W/host/contract.log" "verify/contract/run.sh, its run of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
+    rm -rf "$W/wout"
+    python3 -I "$T/lab/tools/model/write_configs.py" "$T" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
+    rsync -a "$W/wout/libs/$LIB/" "$WT/libs/$LIB/" 2>/dev/null || cp -a "$W/wout/libs/$LIB/." "$WT/libs/$LIB/"
+    git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: the writers' results at ${P8} (write_configs.py)" || die "writers commit"
+    done_ writers
+fi
+if [ ! -f "$W/roll.done" ]; then
+    rw=$HOME/vl-dev/newmodel-roll/lib_$LIB
+    [ -z "$(git -C "$rw" status --porcelain)" ] || die "$rw not clean"
+    git -C "$REPO" update-ref "refs/heads/$BR" "$(git -C "$WT" rev-parse HEAD)" "$(git -C "$REPO" rev-parse "refs/heads/$BR")" || die "$BR moved"
+    git -C "$rw" checkout -q -f "$BR" 2>/dev/null; git -C "$rw" reset -q --hard "refs/heads/$BR"
+    tag=$TOOLS_TAG; git -C "$rw" merge-base --is-ancestor "$tag" HEAD && tag=-
+    WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
+    git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
+    git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" branch -q -D "$UB"
+    done_ roll
+    echo "updated: $BR at ${P8}, rolled ($(tail -n 1 "$W/roll.log" | cut -c1-120)), pushed"
+fi
