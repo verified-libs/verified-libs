@@ -27,7 +27,12 @@
 set -u
 PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
 export GIT_AUTHOR_NAME=$PROJ_NAME GIT_AUTHOR_EMAIL=$PROJ_EMAIL GIT_COMMITTER_NAME=$PROJ_NAME GIT_COMMITTER_EMAIL=$PROJ_EMAIL
+# Test trees (tag.sh's, never a release): TREE_ONLY=1 stops after regenerate.sh (no commit, ref or tag; RELEASE_TAG is
+#   refused); with it, TOOLS_REF (a tools commit instead of the newest tools-v* tag) and TIPS=1 (every library branch at
+#   its tip instead of its last passed check). Without TREE_ONLY both are refused (tools-v1.20.0).
 [ $# -ge 4 ] || { sed -n '2,21p' "$0" >&2; exit 2; }
+if [ -z "${TREE_ONLY:-}" ] && [ -n "${TOOLS_REF:-}${TIPS:-}" ]; then echo "release: TOOLS_REF and TIPS only with TREE_ONLY=1" >&2; exit 2; fi
+[ -z "${TREE_ONLY:-}" ] || [ -z "${RELEASE_TAG:-}" ] || { echo "release: TREE_ONLY makes no tag" >&2; exit 2; }
 repo=$1; out=$2; pushable=$3; bref=$4; shift 4
 [ ! -e "$out" ] || { echo "release: $out exists" >&2; exit 2; }
 rtag=${RELEASE_TAG:-}
@@ -37,7 +42,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); t0=$SECONDS
 g() { git -C "$repo" "$@"; }
 libs=("$@"); [ ${#libs[@]} -gt 0 ] || mapfile -t libs < <(grep '^lib/' "$pushable")
 for b in "${libs[@]}"; do grep -qx "$b" "$pushable" || { echo "release: $b is not pushable; never in a release" >&2; exit 3; }; done
-tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); tc=$(g rev-parse "$tag^{commit}")
+if [ -n "${TOOLS_REF:-}" ]; then tag=$TOOLS_REF; else tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); fi
+tc=$(g rev-parse "$tag^{commit}")
 mkdir -p "$out/parts"
 x() { mkdir -p "$out/parts/$1"; g archive "$2" ${3:-} | tar -x -C "$out/parts/$1"; }
 x tools "$tc"; x site refs/heads/site
@@ -63,7 +69,8 @@ ledgercommit() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | w
 # the commit released: the ledger commit, or the tip when every first-parent commit after it changes page fragments or
 # configuration directories only (configs/<id>/use.json and results/, written from records; use-read.tsv)
 # (each against its first parent; a merge counts by its first parent too, so a tools merge is never page-only)
-releasable() { local l c f; l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
+releasable() { local l c f; [ -z "${TIPS:-}" ] || { g rev-parse "refs/heads/$1"; return 0; }
+    l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
     for c in $(g rev-list --first-parent "$l..refs/heads/$1"); do
         f=$(g diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -cvE '^libs/[^/]+/[^/]+/[^/]+/(page/|configs/|use-read\.tsv$|unit\.tsv$)')
         [ "$f" = 0 ] || { echo "$l"; return 0; }
@@ -107,6 +114,9 @@ mkdir -p "$out/lab" "$out/tmp"; g archive refs/heads/lab | tar -x -C "$out/lab" 
 TMPDIR=${TMPDIR:-$out/tmp} bash "$out/tree/site/gate/regenerate.sh" "$out/tree" --lab "$out/lab" > "$out/regenerate.log" 2>&1 \
     || { tail -n 5 "$out/regenerate.log" >&2; echo "release: regenerate.sh failed; nothing committed (log $out/regenerate.log)" >&2; exit 1; }
 sed 's/^/release: regenerate: /' "$out/regenerate.log"
+if [ -n "${TREE_ONLY:-}" ]; then
+    echo "release: tree only: $out/tree, $tag, $n libraries, $(cd "$out/tree" && find . -type f | wc -l) files, $((SECONDS - t0)) s"; exit 0
+fi
 prev=$(g rev-parse -q --verify "$bref" || true); [ -z "$prev" ] || parents+=(-p "$prev")
 ix=$(mktemp "$out/ix.XXXXXX"); rm -f "$ix"
 GIT_INDEX_FILE=$ix g --work-tree="$out/tree" add -A -f . >/dev/null
