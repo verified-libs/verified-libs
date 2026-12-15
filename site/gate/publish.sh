@@ -18,6 +18,8 @@
 # (site/gate/history.py, on what is pushed: the release commit's history); every ref the public repository has must be an
 # ancestor of what is pushed to it (no forced push, no + refspec, no --force anywhere); nothing is pushed if a step
 # fails. --go needs the release's own tag name as its argument and an explicit --public: there is no default address.
+# --name release-N: the release's name when the commit has no release-N tag yet (a candidate of site/gate/release-run.sh,
+# whose tag is made only after the publication); a tag of that name elsewhere is refused.
 # The commits it makes carry the project's name and address (GIT_NAME, GIT_EMAIL), not a person's.
 set -euo pipefail
 export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
@@ -29,10 +31,10 @@ case $mode in
     --go) GO_TAG=${1:-}; shift || true; [[ $GO_TAG == release-* ]] || { echo "--go needs the release's tag name (release-N)"; exit 2; } ;;
     *) sed -n '2,22p' "$0"; exit 2 ;;
 esac
-REPO= REL= GLOG= GTREE= GOUT= LAB= HELD= WORK= PUBLIC=
+REPO= REL= GLOG= GTREE= GOUT= LAB= HELD= WORK= PUBLIC= NAME=
 while [ $# -gt 0 ]; do case $1 in
     --repo) REPO=$2;; --release) REL=$2;; --gate-log) GLOG=$2;; --gate-tree) GTREE=$2;; --gate-out) GOUT=$2;;
-    --lab) LAB=$2;; --held) HELD=$2;; --work) WORK=$2;; --public) PUBLIC=$2;;
+    --lab) LAB=$2;; --held) HELD=$2;; --work) WORK=$2;; --public) PUBLIC=$2;; --name) NAME=$2;;
     *) echo "unknown option $1"; exit 2;; esac; shift 2; done
 for v in REPO REL GLOG GTREE GOUT LAB HELD; do [ -n "${!v}" ] || { echo "--${v,,} is needed"; exit 2; }; done
 DOMAIN=${DOMAIN:-verified-libs.org}; GIT_NAME=${GIT_NAME:-verified-libs}; GIT_EMAIL=${GIT_EMAIL:-contact@verified-libs.org}
@@ -51,6 +53,13 @@ grep -qE '^0 step\(s\) failed; ' "$GLOG" || { echo "the gate's log has failures"
 cmp -s <(git -C "$REPO" show "$commit:RELEASE") "$GTREE/RELEASE" || { echo "the gate's tree is not this release's (RELEASE differs)"; exit 1; }
 [ -s "$GOUT/site/index.html" ] || { echo "the gate's site ($GOUT/site) is missing"; exit 1; }
 tag=$(git -C "$REPO" tag --points-at "$commit" -l 'release-*' | head -n 1)
+if [ -n "$NAME" ]; then
+    [[ $NAME == release-[0-9]* ]] || { echo "--name $NAME is not release-N"; exit 2; }
+    t2=$(git -C "$REPO" rev-parse -q --verify "refs/tags/$NAME^{commit}" || true)
+    [ -z "$t2" ] || [ "$t2" = "$commit" ] || { echo "a tag $NAME exists at another commit (${t2:0:12})"; exit 1; }
+    [ -z "$tag" ] || [ "$tag" = "$NAME" ] || { echo "--name $NAME, but $c12 is tagged $tag"; exit 1; }
+    tag=$NAME
+fi
 [ -n "$tag" ] || { echo "no release-N tag at $c12"; exit 1; }
 [ -z "$GO_TAG" ] || [ "$GO_TAG" = "$tag" ] || { echo "--go $GO_TAG, but the release is $tag"; exit 2; }
 echo "1 gate: a full pass of $tag ($c12), $okn steps"
@@ -75,7 +84,8 @@ fi
 # what the public repository has, fetched into a work clone (never into REPO's refs)
 W=$WORK/repo.git
 git init -q --bare "$W"
-git -C "$W" fetch -q "$REPO" "+refs/heads/*:refs/local/heads/*" "+refs/tags/release-*:refs/local/tags/release-*"
+git -C "$W" fetch -q "$REPO" "+refs/heads/*:refs/local/heads/*" "+refs/tags/release-*:refs/local/tags/release-*" \
+    "+refs/work/rc/*:refs/local/rc/*" "+refs/proof/rc/*:refs/local/proof/*"   # a candidate of release-run.sh is on one of these
 timeout 600 git -C "$W" fetch -q "$PUBLIC" "+refs/heads/*:refs/public/heads/*" "+refs/tags/*:refs/public/tags/*"
 
 # 4. gh-pages: one commit on top of the public one, the gate's site, CNAME and .nojekyll
