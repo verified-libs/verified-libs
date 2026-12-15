@@ -120,14 +120,14 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 </tr>
 <tr>
 <td>diffstorm cb (C)</td>
-<td>v1.3 · <code>11e05d60</code></td>
-<td>tools v1.19.0</td>
-<td>79 / 74 · 82.1</td>
-<td>56 / 56 · 62.3</td>
-<td>72 / 69 · 77.9</td>
-<td>53 / 67 · 57.8</td>
-<td>122 / 131 · 141.4</td>
-<td>114 / 128 · 131.5</td>
+<td>v1.5 · <code>3a3df1c6</code></td>
+<td>tools v1.19.2</td>
+<td>81 / 70 · 4.0</td>
+<td>58 / 54 · 3.1</td>
+<td>73 / 66 · 4.2</td>
+<td>57 / 58 · 3.5</td>
+<td>124 / 124 · 13.2</td>
+<td>116 / 118 · 13.0</td>
 </tr>
 <tr>
 <td>DNedic lockfree spsc::BipartiteBuf (C++)</td>
@@ -145,7 +145,7 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 <td>3.0.1 · <code>ae6c4df1</code></td>
 <td>tools v1.19.0</td>
 <td>128 / 129 · 3.5</td>
-<td>83 / 83 · 2.8</td>
+<td>84 / 83 · 2.8</td>
 <td>98 / 88 · 3.5</td>
 <td>69 / 67 · 3.1</td>
 <td>165 / 157 · 12.4</td>
@@ -266,7 +266,7 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 <td><code>89592801</code></td>
 <td>tools v1.19.0</td>
 <td>307 / 257 · 5.4</td>
-<td>209 / 172 · 4.0</td>
+<td>210 / 171 · 4.0</td>
 <td>325 / 273 · 6.5</td>
 <td>224 / 172 · 4.6</td>
 <td>373 / 325 · 13.2</td>
@@ -486,7 +486,7 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 <td><code>99428a1e</code></td>
 <td>tools v1.19.0</td>
 <td>76 / 54 · 3.4</td>
-<td>58 / 43 · 2.9</td>
+<td>59 / 43 · 2.9</td>
 <td>73 / 54 · 3.5</td>
 <td>54 / 47 · 3.1</td>
 <td>100 / 78 · 12.2</td>
@@ -552,15 +552,15 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 <p>¹ Not interrupt-safe by its own documentation or maintainers; measured for comparison only.
 ² Its documentation makes no statement on concurrency; the stress and contract results are
 observed, not verdicts.</p>
-<p>Records: one per board and configuration in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/bench-v2/</code></a>, made at commit <code>4032f809fd8d</code>, <code>62ea8ce7a80e</code>, <code>90fa299ae7f6</code>, <code>9ce89215af1b</code>, <code>a34514524e43</code>, <code>b578a70b435e</code>, <code>cd51695c5951</code>, <code>d06180e914ab</code>, <code>fbe87f85304d</code>.</p>
+<p>Records: one per board and configuration in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/bench-v2/</code></a>, made at commit <code>23f53fa0a824</code>, <code>4032f809fd8d</code>, <code>62ea8ce7a80e</code>, <code>90fa299ae7f6</code>, <code>a34514524e43</code>, <code>b578a70b435e</code>, <code>cd51695c5951</code>, <code>d06180e914ab</code>, <code>fbe87f85304d</code>.</p>
 <p>The method version and the clock of each board's records (<a href="method.html#method-version-3">method version 3</a>, 2026-11-26):</p>
 <ul>
 <li>nRF5340 DK: Method version 3, at 64 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/nrf5340">"version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</li>
-<li>Raspberry Pi Pico 2 H: Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), embassy-sync Pipe (Rust), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).</li>
-<li>NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++).</li>
+<li>Raspberry Pi Pico 2 H: Method version 3, at 150 MHz, with the board's option registers in every record.</li>
+<li>NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C).</li>
 <li>NUCLEO-H723ZG: Method version 3, at 520 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/stm32h723">"version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</li>
-<li>NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++).</li>
-<li>SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++).</li>
+<li>NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C).</li>
+<li>SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++), wizard97 + PRIMASK macros (C++).</li>
 </ul>
 <!-- /table:speed -->
 </details>
@@ -678,8 +678,8 @@ code size and placement ranges.</p>
 </thead>
 <tbody>
 <tr>
-<td>diffstorm cb (<code>11e05d60</code>, v1.3)</td>
-<td><strong>pass (636)</strong> [N3]</td>
+<td>diffstorm cb (<code>3a3df1c6</code>, v1.5)</td>
+<td><strong>pass (624)</strong> [N3]</td>
 </tr>
 <tr>
 <td>DNedic lockfree spsc::RingBuf (3.0.1)</td>
@@ -788,8 +788,9 @@ configuration: the contract-check column of the
     and the consumer lacked acquire ordering (matters across cores). The stress
     test passed only because the test object is in zeroed memory. Reported on
     2026-11-08; the maintainer fixed both the same day (<code>91ae20b</code>). The row is
-    <code>11e05d60</code>: GenMC passes, the reproducer gives the correct result, and the
-    board stress (single, block, flash and SRAM, 2026-11-09) has 0 errors.
+    <code>3a3df1c6</code> (v1.5): GenMC passes (624), the reproducer gives the correct
+    result, and the board stress (single and block, flash and SRAM,
+    2026-12-15) has 0 errors.
     The maintainer agreed on 2026-11-09 to publication before the 90 days were
     over.
     See <a href="finding-diffstorm-cb-overwrite-padding.html">the finding</a>.</li>
