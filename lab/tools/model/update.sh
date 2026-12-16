@@ -96,7 +96,11 @@ hold|show)
     [ -n "$UNITS" ] || die "$BR has no units"
     if [ "$cmd" = hold ]; then
         [ -n "$until" ] && [ -n "$pointer" ] || die "hold needs --until and --pointer"
-        python3 -I - "$LW/units/status.tsv" "$UNITS" held "$until" "$pointer" <<'PY' || die "units/status.tsv"
+        # a branch that was pushable (in a release, or about to be): "held, was shown", so that only the finding's words
+        # (--word) are held, never the names already public (history.py, the output lock); a unit held before it was
+        # ever shown stays "held" (the reviewer, 2026-12-16)
+        hs=held; grep -qx "$BR" "$LW/lab/model/pushable.txt" && hs="held, was shown"
+        python3 -I - "$LW/units/status.tsv" "$UNITS" "$hs" "$until" "$pointer" <<'PY' || die "units/status.tsv"
 import sys
 p, units, status, until, pointer = sys.argv[1:]; units = units.split()
 rows = open(p).read().split("\n"); n = 0
@@ -111,7 +115,7 @@ open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units held")
 PY
         grep -vx "$BR" "$LW/lab/model/pushable.txt" > "$W/pushable.new" && mv "$W/pushable.new" "$LW/lab/model/pushable.txt"
         for w in "${words[@]}"; do printf '%s\t%s\n' "$w" "$LIB" >> "$LW/lab/held/held-tokens.tsv"; done
-        labcommit "lab: $LIB held until $until ($pointer): its units held, its branch out of the pushable list, its words held (update.sh hold)"
+        labcommit "lab: $LIB held until $until ($pointer): its units $hs, its branch out of the pushable list, its words held (update.sh hold)"
         echo "held: $LIB; the next release leaves it out" ;
     else
         # a passed check at the tip, and every findings entry its configurations name on the branch

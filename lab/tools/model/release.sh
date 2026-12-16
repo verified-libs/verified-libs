@@ -86,7 +86,7 @@ mv="$out/parts/tools/lab/tools/model/moves/$tag.txt"
 # part below (carry.py), so the tree is the one the rolls will give; no wait
 overlay=()
 if [ -n "${TREE_ONLY:-}" ] && [ -n "${MOVES_TAG:-}" ] && [ -f "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" ]; then
-    for b in $(grep -v '^#' "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" | cut -f1 | sort -u); do
+    for b in $({ grep -v '^#' "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv"; git -C "$repo" show "refs/heads/lab:lab/model/moves/$MOVES_TAG.carry.tsv" 2>/dev/null | grep -v '^#'; } | cut -f1 | sort -u); do
         g merge-base --is-ancestor "$tc" "refs/heads/$b" 2>/dev/null || overlay+=("$b")
     done
     mv=/nonexistent
