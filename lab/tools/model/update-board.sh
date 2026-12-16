@@ -5,10 +5,10 @@
 #   bench v2 (ADAPTERS, comma list; empty: none): the bundles that hold them (W/host/bundles.txt); the Pico 2's bundle
 #     written in parts first (lab/tools/pico2-write.py); a smoke (--only 1, --passes 1, --flash: its write is the run's),
 #     then --passes 2, which must write nothing; onerecords.py;
-#   ISR stress (CONFIGS, comma list; CODES, the code locations of the records it replaces, decision rule 3): for each
-#     location a shrunk smoke over every entry of the order (TRANSFERS_OVERRIDE=2000, SWEEP_REPS_OVERRIDE=2), which
-#     writes the location's bundle if the board does not hold it, then the real campaign, which must build and write
-#     nothing; records to W/boards/LABBOARD/isr/<code>-real/lib_<lib>.
+#   ISR stress (CONFIGS, comma list; CODES, the code locations of the records it replaces, decision rule 3): one
+#     campaign over all of them, as the replaced campaign ran: a shrunk smoke over every entry of the order
+#     (TRANSFERS_OVERRIDE=2000, SWEEP_REPS_OVERRIDE=2), which writes the bundles the board does not hold, then the
+#     real campaign, which must build and write nothing; records to W/boards/LABBOARD/isr/all-real/lib_<lib>.
 #   MP stress (MPCONFIGS, comma list; MPCODES, code:runs pairs from the records it replaces): firmware/rb-mp-stress's
 #     campaign.sh per code location (CODE_ONLY), MAX_RUNS the runs the replaced campaign had there: a shrunk smoke
 #     (TRANSFERS_OVERRIDE=20000) over them, then the real campaign, which must build and write nothing.
@@ -94,48 +94,50 @@ elif [ -n "$ADS" ]; then
     python3 -I onerecords.py --out "$O/rb-records" "${dirs[@]}" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
     mark bench
 fi
-if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
+if [ -n "$CFGS" ] && [ -n "$CODES" ] && sdone isr; then
+    log "ISR: done earlier at ${MCW:0:8}"
+elif [ -n "$CFGS" ] && [ -n "$CODES" ]; then
     ex=(); [ "$FB" = rp2350 ] && ex=(GROUP_PASSES=1 NO_CACHE_OFF=1)
     cd "$WT/firmware/nrf5340-rb-stress" || exit 2
     opt=$O/log/options.json
     [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
+    rm -rf "${O:?}/isr"
     tag=$(basename "$W")-$LB-$(date -u +%H%M%S)   # the board in the tag: boards start in parallel (overnight.sh names by second)
-    for C in $CODES; do
-        sdone "isr-$C" && { log "ISR $C: done earlier at ${MCW:0:8}"; continue; }
-        rm -rf "${O:?}/isr/$C-smoke" "${O:?}/isr/$C-real"
-        # the order's entries for this location (the dry list), as the campaign of the records it replaces ran them
-        timeout 300 env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" DRY_LIST=1 OPTIONS="$opt" OUTDIR_TAG="$tag-$C-dry" bash overnight.sh 16 > /dev/null 2>&1
-        dl=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-dry" 2>/dev/null | sort | tail -n 1)
-        N=$(grep -c . "$dl/order.tsv" 2>/dev/null || echo 0)   # order.tsv has no header line
-        [ "$N" -gt 0 ] || stop "ISR $C: the order has no entry"
-        for PHASE in smoke real; do
-            halted
-            R=$O/isr/$C-$PHASE; mkdir -p "$R"
-            sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2)
-            snap "$O/state-isr-$C-$PHASE-0"
-            # overnight.sh ends itself after its HOURS (16); the hard timeout an hour later, so that update.sh's wait ends
-            timeout -k 60 61200 env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
-                OUTDIR_TAG="$tag-$C-$PHASE" "${ex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$C-$PHASE.out" 2>&1; rc=$?
-            d=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-$PHASE" 2>/dev/null | sort | tail -n 1)
-            [ -n "$d" ] || stop "ISR $C $PHASE: no campaign directory"
-            nr=$(($(wc -l < "$d/runs.tsv") - 1)); built=$(grep -c '^=== run' "$d/campaign.log"); reused=$(grep -c 'build: unchanged' "$d/campaign.log")
-            snap "$O/state-isr-$C-$PHASE-1"; nw=$(writes "$O/state-isr-$C-$PHASE-0" "$O/state-isr-$C-$PHASE-1")
-            log "ISR $C $PHASE: rc $rc, $nr runs, builds $((built - reused)) of $built, $nw writes ($d)"
-            grep -q 'CAMPAIGN STOPPED' "$d/campaign.log" && stop "ISR $C $PHASE stopped: $(grep 'CAMPAIGN STOPPED' "$d/campaign.log" | head -n 1)"
-            [ $rc = 0 ] || stop "ISR $C $PHASE rc $rc"
-            [ "$nr" = "$N" ] || stop "ISR $C $PHASE: $nr runs, not $N"
-            grep -q 'build failed' "$d/campaign.log" && stop "ISR $C $PHASE: a build failed"
-            grep -q 'error-free: False' "$d/campaign.log" && stop "ISR $C $PHASE: errors ($(grep -m1 'error-free: False' "$d/campaign.log" | cut -c1-120))"
-            if [ $PHASE = real ]; then
-                # the control: in the real phase only (a shrunk smoke gives it too few chances: 2 of 9 caught, 2026-12-16)
-                grep -q 'negative control caught: False' "$d/campaign.log" && stop "ISR $C real: the control was not caught"
-                [ "$nw" = 0 ] || stop "ISR $C real: it wrote (the board's flash state changed)"
-                [ "$reused" = "$built" ] || stop "ISR $C real: $((built - reused)) builds (the image may have changed under the run)"
-                grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "ISR $C real: it wrote"
-            fi
-        done
-        mark "isr-$C"
+    # One campaign over all the record's code locations, as the campaign it replaces ran (the reviewer, 2026-12-16: an
+    # update repeats a campaign in its own shape). Its order from the dry list, run with the board's own settings (ex):
+    # without them the Pico 2's two-core passes were cut off by MAX_RUNS (heapless, 2026-12-16).
+    timeout 300 env BOARD="$LB" CONFIGS="$CFGS" CODES="$CODES" DRY_LIST=1 OPTIONS="$opt" OUTDIR_TAG="$tag-dry" "${ex[@]}" bash overnight.sh 16 > /dev/null 2>&1
+    dl=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-dry" 2>/dev/null | sort | tail -n 1)
+    N=$(grep -c . "$dl/order.tsv" 2>/dev/null || echo 0)   # order.tsv has no header line
+    [ "$N" -gt 0 ] || stop "ISR: the order has no entry"
+    log "ISR: one campaign over ${CODES// /, }: $N runs ($(cut -f4 "$dl/order.tsv" 2>/dev/null | sort | uniq -c | awk '{printf "%s%s %s", s, $2, $1; s=", "}'))"
+    for PHASE in smoke real; do
+        halted
+        R=$O/isr/all-$PHASE; mkdir -p "$R"
+        sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2)
+        snap "$O/state-isr-$PHASE-0"
+        # overnight.sh ends itself after its HOURS (16); the hard timeout an hour later, so that update.sh's wait ends
+        timeout -k 60 61200 env BOARD="$LB" CONFIGS="$CFGS" CODES="$CODES" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
+            OUTDIR_TAG="$tag-$PHASE" "${ex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$PHASE.out" 2>&1; rc=$?
+        d=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$PHASE" 2>/dev/null | sort | tail -n 1)
+        [ -n "$d" ] || stop "ISR $PHASE: no campaign directory"
+        nr=$(($(wc -l < "$d/runs.tsv") - 1)); built=$(grep -c '^=== run' "$d/campaign.log"); reused=$(grep -c 'build: unchanged' "$d/campaign.log")
+        snap "$O/state-isr-$PHASE-1"; nw=$(writes "$O/state-isr-$PHASE-0" "$O/state-isr-$PHASE-1")
+        log "ISR $PHASE: rc $rc, $nr runs, builds $((built - reused)) of $built, $nw writes ($d)"
+        grep -q 'CAMPAIGN STOPPED' "$d/campaign.log" && stop "ISR $PHASE stopped: $(grep 'CAMPAIGN STOPPED' "$d/campaign.log" | head -n 1)"
+        [ $rc = 0 ] || stop "ISR $PHASE rc $rc"
+        [ "$nr" = "$N" ] || stop "ISR $PHASE: $nr runs, not $N"
+        grep -q 'build failed' "$d/campaign.log" && stop "ISR $PHASE: a build failed"
+        grep -q 'error-free: False' "$d/campaign.log" && stop "ISR $PHASE: errors ($(grep -m1 'error-free: False' "$d/campaign.log" | cut -c1-120))"
+        if [ $PHASE = real ]; then
+            # the control: in the real phase only (a shrunk smoke gives it too few chances: 2 of 9 caught, 2026-12-16)
+            grep -q 'negative control caught: False' "$d/campaign.log" && stop "ISR real: the control was not caught"
+            [ "$nw" = 0 ] || stop "ISR real: it wrote (the board's flash state changed)"
+            [ "$reused" = "$built" ] || stop "ISR real: $((built - reused)) builds (the image may have changed under the run)"
+            grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "ISR real: it wrote"
+        fi
     done
+    mark isr
 fi
 if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
     cd "$WT/firmware/rb-mp-stress" || exit 2
