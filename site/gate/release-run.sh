@@ -93,9 +93,18 @@ if [ "$MODE" = --publish ]; then
     g "${PROJ[@]}" tag -a "$REL" "$C" -m "$REL: $tools, $nl libraries (RELEASE names each commit)" || die "the tag $REL not made"
     say "refs/heads/release and the tag $REL at ${C:0:12}"
     rm -rf "$W/site"; cp -a "$A/out/site" "$W/site"
+    # the live check: wait for the deploy until every file that changed against the previous built site is live as
+    # built (one unchanged file, e.g. index.html, says nothing about the deploy), then every built file
+    changed=$(cd "$A/out/site" && find . -type f | sed 's|^\./||' | sort | while IFS= read -r f; do
+        cmp -s "$f" "$W/prev/site/$f" || echo "$f"; done)
     ok=0
-    for i in $(seq 1 50); do   # the live check: wait for the deploy, then every built file
-        if curl -s -A 'Mozilla/5.0 (site check)' "https://$DOMAIN/index.html?r=${C:0:12}-$i" | cmp -s - "$A/out/site/index.html"; then ok=1; break; fi
+    for i in $(seq 1 50); do
+        ok=1
+        while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            curl -s -A 'Mozilla/5.0 (site check)' "https://$DOMAIN/$f?r=${C:0:12}-$i" | cmp -s - "$A/out/site/$f" || { ok=0; break; }
+        done <<< "$changed"
+        [ $ok = 1 ] && break
         sleep 30
     done
     [ $ok = 1 ] || die "the live site does not show $REL after 25 minutes; nothing else done"
