@@ -295,8 +295,9 @@ for b in ("nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"):
     print(b, ",".join(str(x) for x in sorted({s // per for s in segs})))
 subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS") > "$H/bundles.txt" || die "the bundle numbers"
     fi
+    # the measuring tree's commits (the place stage's tools tag reads it): for every library, adapters or none
+    awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
     if [ -n "$ADS" ]; then
-        awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
         (cd "$T/firmware/nrf5340-rb-bench" && ONLY=$ADS OUT=$H/size BUILT_AS=$TOOLS_TAG MEASURED_BY=$TOOLS_TAG COMMITS=$H/commits.txt \
             J 3600 "$H/size.log" bash rbsize.sh) || stop a "the size build of $ADS failed at $P8 ($H/size.log)"
     fi
