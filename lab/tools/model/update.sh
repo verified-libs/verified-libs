@@ -449,6 +449,13 @@ FW = {"nrf5340dk": "nrf5340", "nucleo-g0b1re": "stm32g0b1", "nucleo-g474re": "st
       "sam-d20-xpro": "samd20", "pico2": "rp2350"}
 OF = {v: k for k, v in FW.items()}
 P = {b: {"bench": set(), "isr": {}, "mp": {}} for b in FW}   # isr/mp: config id -> {code: runs}
+# ISR's source campaigns (the reviewer, 2026-12-16: one campaign per stored source campaign; a shared-image source becomes
+# the library's own campaign of the same configurations and code locations): (board, config id) -> [(stamp, source, codes)]
+SRC = {}
+def src(b, cid, key, codes):
+    import re as _re
+    st = max(_re.findall(r"\d{8}T\d{6}Z", key) or _re.findall(r"\d{8}", key) or [""])
+    SRC.setdefault((b, cid), []).append((st, key, set(codes)))
 U = os.path.join(wt, "libs", lib)
 def add(kind, b, cid, code, n):
     d = P[b][kind].setdefault(cid, {}); d[code] = max(d.get(code, 0), n)
@@ -469,7 +476,7 @@ for cfg in glob.glob(os.path.join(U, "*", "*", "configs", "*")):
     for (b, c), ds in camp.items():
         newest = sorted(ds)[-1]
         n = sum(1 for f in glob.glob(os.path.join(newest, "*-stress-*.json")) if json.load(open(f)).get("code_location") == c)
-        add("isr", b, cid, c, n)
+        add("isr", b, cid, c, n); src(b, cid, os.path.basename(newest), [c])
     # ISR stress, the older forms (a shared image's campaign): per-board summaries naming their campaign directories;
     # the code locations and run counts from those directories' runs.tsv (the lab's run archive)
     olds = sorted(glob.glob(os.path.join(cfg, "records", "campaign-*")))
@@ -480,7 +487,7 @@ for cfg in glob.glob(os.path.join(U, "*", "*", "configs", "*")):
             rt = os.path.join(runs, c, "runs.tsv")
             if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
             for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
-                add("isr", b, cid, code, n)
+                add("isr", b, cid, code, n); src(b, cid, "+".join(sorted(json.load(open(f)).get("campaigns", []))), [code])
     # MP stress (rb-mp-stress/campaign.sh): records with board and code location; the newest campaign per (board, code)
     camp = {}
     for f in glob.glob(os.path.join(cfg, "records", "mp-campaign-*", "*-rb-mp-stress-*.json")):
@@ -517,14 +524,23 @@ for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "campaign", "*"
         rt = os.path.join(runs, c, "runs.tsv")
         if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
         for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
-            for cid in cids: add("isr", b, cid, code, n)
+            for cid in cids: add("isr", b, cid, code, n); src(b, cid, "+".join(sorted(d.get("campaigns", []))), [code])
 for b in sorted(P):
     if only and b not in only.split(","): continue
     v = P[b]
     if not (v["bench"] or v["isr"] or v["mp"]): continue
     codes = sorted({c for d in v["isr"].values() for c in d}); mpc = sorted({c for d in v["mp"].values() for c in d})
     mpn = ",".join(f"{c}:{max(d.get(c, 0) for d in v['mp'].values())}" for c in mpc)
-    print("\t".join([b, FW[b], ",".join(sorted(v["bench"])), ",".join(sorted(v["isr"])), " ".join(codes) or "-",
+    # the ISR field: one group per source campaign, "cid,cid@code+code;..." (each configuration in its newest source only)
+    grp = {}
+    for cid in v["isr"]:
+        ss = SRC.get((b, cid), [])
+        if not ss: sys.exit(f"{b} {cid}: an ISR configuration without a source campaign")
+        st = max(s[0] for s in ss); keys = {s[1] for s in ss if s[0] == st}
+        codes_c = set().union(*[s[2] for s in ss if s[1] in keys])
+        g = grp.setdefault("+".join(sorted(keys)), [set(), set()]); g[0].add(cid); g[1] |= codes_c
+    isrf = ";".join(",".join(c) + "@" + "+".join(k) for c, k in sorted((sorted(c), sorted(k)) for c, k in grp.values()))
+    print("\t".join([b, FW[b], ",".join(sorted(v["bench"])), isrf, " ".join(codes) or "-",
                      ",".join(sorted(v["mp"])) or "-", mpn or "-"]))
 PY
     [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
@@ -536,7 +552,7 @@ PY
         bdone "$LB" && { echo "$LB: done earlier at ${MC:0:8}: not run again" >> "$W/writes.txt"; continue; }
         [ "$CODES" = - ] && CODES=; [ "$MPCODES" = - ] && MPCODES=
         nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt" | tr ',' '\n' | grep -c .)
-        nc=$(echo $CODES | wc -w); nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
+        nc=0; for g in ${CFGS//;/ }; do [ "$g" = "${g#*@}" ] || nc=$((nc + $(echo "${g#*@}" | tr '+' ' ' | wc -w))); done; nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
         echo "$LB: up to $n writes (bench bundles ${nb}; ISR stress at ${CODES:-none}; MP stress at ${MPCODES:-none})" >> "$W/writes.txt"
     done < "$W/boards.plan"
     echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"
