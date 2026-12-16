@@ -339,7 +339,8 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
         [ -d "$H/one/tree/verify/genmc" ] || die "the one-library tree ($H/one.log)"
         (cd "$H/one/tree/verify/genmc" && J 14400 "$H/genmc.log" bash run.sh) || { grep -q 'got fail' "$H/genmc.log" || stop a "GenMC does not build at $P8 ($H/genmc.log)"; }
     fi
-    names=$(grep -h "&\(${ADS//,/\\|}\)\b" "$T/verify/contract/contract.cpp" 2>/dev/null | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
+    # no adapter (a library of other kinds only): no contract row is its, none runs (an empty pattern matched every row)
+    names=; [ -n "$ADS" ] && names=$(grep -h "&\(${ADS//,/\\|}\)\b" "$T/verify/contract/contract.cpp" 2>/dev/null | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
     if [ -n "$names" ]; then
         mapfile -t na <<< "$names"
         (cd "$T/verify/contract" && J 3600 "$H/contract.log" bash run.sh "${na[@]}") || stop a "the contract check does not build at $P8 ($H/contract.log)"
@@ -347,7 +348,7 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
     # the contract's own tables (verify/contract/own, own2: contract.cpp with another table, their own run.sh): their
     # rows of the library's adapters too (lwrb + PRIMASK lock is in own2's), each run's lines added to contract.log
     for od in own own2; do
-        [ -f "$T/verify/contract/$od/targets.inc" ] || continue
+        [ -n "$ADS" ] && [ -f "$T/verify/contract/$od/targets.inc" ] || continue
         on=$(grep -h "&\(${ADS//,/\\|}\)\b" "$T/verify/contract/$od/targets.inc" | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
         [ -n "$on" ] || continue
         mapfile -t oa <<< "$on"
