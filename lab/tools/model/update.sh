@@ -717,7 +717,10 @@ PY
     for s in "$W"/host/*-"$LIB"-*-*.tsv; do [ -f "$s" ] || continue
         u=$(ls -d "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results 2>/dev/null | head -n 1); [ -n "$u" ] && cp "$s" "$u/"
     done
-    git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR and MP stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
+    git -C "$WT" add -A libs
+    if git -C "$WT" diff --cached --quiet; then log "place: nothing to lay (every record carried)"; else
+    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR and MP stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
+    fi
     done_ place
 fi
 if [ ! -f "$W/writers.done" ]; then
@@ -771,7 +774,10 @@ PY
             */use.json) cmp -s "$W/wout/$f" "$WT/$f" || { cp "$W/wout/$f" "$WT/$f"; echo "changed $f" >> "$W/writers-taken.txt"; } ;;
         esac
     done
-    git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: the writers' results at ${P8} (write_configs.py)" || die "writers commit"
+    git -C "$WT" add -A libs
+    if git -C "$WT" diff --cached --quiet; then log "writers: nothing new (every result carried)"; else
+    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: the writers' results at ${P8} (write_configs.py)" || die "writers commit"
+    fi
     done_ writers
 fi
 if [ ! -f "$W/roll.done" ]; then
