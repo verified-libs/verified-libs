@@ -1,0 +1,29 @@
+# One crate per library (the reviewer's ruling of 2026-12-14): heapless alone, built as the one pools crate was.
+[package]
+name = "vl-pools-heapless"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+heapless = { path = "/libs/heapless", default-features = false }
+
+[target.'cfg(target_arch = "x86_64")'.dependencies]
+heapless = { path = "/libs/heapless", default-features = false, features = ["portable-atomic"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+heapless = { path = "/libs/heapless" }
+hash32 = { path = "/libs/rs-hash32" }
+byteorder = { path = "/libs/rs-byteorder" }
+stable_deref_trait = { path = "/libs/rs-stable-deref-trait" }
+portable-atomic = { path = "/libs/rs-portable-atomic" }

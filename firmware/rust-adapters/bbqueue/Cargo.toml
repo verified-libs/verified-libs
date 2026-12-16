@@ -1,0 +1,29 @@
+[package]
+name = "vl-rust-bbqueue"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+bbqueue = { path = "../../nrf5340-rb-bench/build/libs/bbqueue/bbqueue", default-features = false, features = ["critical-section"] }
+critical-section = { path = "../../nrf5340-rb-bench/build/libs/rs-critical-section", features = ["restore-state-bool"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(vl_two_cores)", "cfg(vl_host)", "cfg(vl_embch)"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+const-init = { path = "../../nrf5340-rb-bench/build/libs/rs-const-init" }
+critical-section = { path = "../../nrf5340-rb-bench/build/libs/rs-critical-section" }
+# Optional dependencies that no feature here enables: cargo still resolves
+# them, so each is a placeholder that fails to compile if it is ever used.
+maitake-sync = { path = "../stubs/maitake-sync" }
