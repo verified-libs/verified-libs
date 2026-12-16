@@ -548,7 +548,7 @@ if [ ! -f "$W/place.done" ]; then
     D=$(date -u +%F)
     for r in "$W"/boards/*/; do LB=$(basename "$r")
         # the real campaigns' records, as overnight.sh placed them (RECORDS_TO, place_records.sh): the tree's layout
-        for cf in "$r"isr/*-real; do [ -d "$cf/lib_$LIB/libs" ] || continue
+        for cf in "$r"isr/*-real "$r"mp/*-real; do [ -d "$cf/lib_$LIB/libs" ] || continue   # ISR and MP (campaign.sh: RECORDS_TO too)
             cp -a "$cf/lib_$LIB/libs/." "$WT/libs/" || die "placing $cf"
         done
     done
@@ -581,7 +581,7 @@ PY
     for s in "$W"/host/*-"$LIB"-*-*.tsv; do [ -f "$s" ] || continue
         u=$(ls -d "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results 2>/dev/null | head -n 1); [ -n "$u" ] && cp "$s" "$u/"
     done
-    git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
+    git -C "$WT" add -A libs && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR and MP stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
     done_ place
 fi
 if [ ! -f "$W/writers.done" ]; then
