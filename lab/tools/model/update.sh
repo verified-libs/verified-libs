@@ -653,6 +653,9 @@ def shas(res, root):
 bad = 0
 for n in glob.glob(os.path.join(out, "libs", lib, "*", "*", "configs", "*", "results", "speed-*.json")):
     rel = os.path.relpath(n, out); cdir = os.path.dirname(os.path.join(wt, rel))
+    # only a result this update adds: a stored pair that already differs is no finding of this update (lwrb's Pico 2,
+    # 2026-12-08 and -13; the reviewer, 2026-12-16: a stored result carries with its image)
+    if os.path.exists(os.path.join(wt, rel)): continue
     m = re.match(r"speed-(.+)-(\d{4}-\d\d-\d\d)\.json$", os.path.basename(n))
     if not m: continue
     olds = sorted(f for f in glob.glob(os.path.join(cdir, f"speed-{m[1]}-*.json")) if f != os.path.join(wt, rel))
