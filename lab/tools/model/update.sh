@@ -480,15 +480,22 @@ for cfg in glob.glob(os.path.join(U, "*", "*", "configs", "*")):
 for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "campaign", "*", "*", "*.json")):
     b = os.path.basename(f)[:-5]
     if b not in FW: continue
-    d = json.load(open(f)); names = {v.get("configuration") for m in d.get("modes", {}).values() for v in m.get("libraries", {}).values()} - {None}
+    d = json.load(open(f))
+    # only the ISR summaries: the MP ones ("two interrupts (MPSC/SPMC)", campaign/mp-<date>/) are read from the
+    # configurations' mp-campaign records above
+    if not str(d.get("test", "")).startswith("ISR"): continue
+    # each entry: its key the configuration's full name (a use file's "config", exact), its "configuration" an older
+    # short name (lwrb's summaries: "lwrb" for "lwrb + PRIMASK lock (C)"): the full name first
+    names = {(k, v.get("configuration")) for m in d.get("modes", {}).values() for k, v in m.get("libraries", {}).items()}
     # the summaries name a configuration by its display name or its id: the id of the use file whose name is or begins with it
     ids = {}
     for u in glob.glob(os.path.join(U, "*", "*", "configs", "*", "use.json")):
         ids[os.path.basename(os.path.dirname(u))] = json.load(open(u)).get("config", "")
     cids = set()
-    for n in names:
-        hit = [i for i, c in ids.items() if n == i or c == n or c.startswith(n + " ")]
-        if len(hit) != 1: sys.exit(f"{f}: configuration {n!r}: {len(hit)} use files match")
+    for k, n in names:
+        hit = [i for i, c in ids.items() if c == k]
+        if not hit and n: hit = [i for i, c in ids.items() if n == i or c == n or c.startswith(n + " ")]
+        if len(hit) != 1: sys.exit(f"{f}: configuration {k!r} ({n!r}): {len(hit)} use files match")
         cids.add(hit[0])
     for c in d.get("campaigns", []):
         rt = os.path.join(runs, c, "runs.tsv")
