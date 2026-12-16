@@ -44,9 +44,12 @@ if sdone isr; then log "isr: done earlier"; else
     for PHASE in smoke real; do
         halted
         R=$O/isr-$PHASE; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
-        if [ $PHASE = smoke ]; then a=(--flash --smoke); to=$ITS; else a=($NX); to=$ITR; fi
+        # --boot: the runner writes the shared boot stub only where the board's is not the bundle's (its zero-write
+        # verify first): a change of kind on a board costs one stub write (the reviewer, 2026-12-16)
+        if [ $PHASE = smoke ]; then a=(--flash --boot --smoke); to=$ITS; else a=($NX); to=$ITR; fi
         timeout -k 60 "$to" python3 -I bench/run-timers.py "$FB" "$R" --wait "$IW" --adapter "$AD" "${a[@]}" > "$O/log/isr-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/isr-$PHASE.out"); nf=$(nofile_of "$O/log/isr-$PHASE.out")
+        [ $PHASE = smoke ] && log "boot stub: $(grep -c 'boot stub: FLASH WRITE' "$O/log/isr-$PHASE.out")"
         log "isr $PHASE: rc $rc, ${nw:-?} writes, ${nf:-?} without a file ($(grep -m1 -E 'done:' "$O/log/isr-$PHASE.out" | cut -c1-80))"
         [ $rc = 0 ] && [ -n "$nw" ] || stop "isr $PHASE: rc $rc or no done line ($O/log/isr-$PHASE.out)"
         bad "$O/log/isr-$PHASE.out" && stop "isr $PHASE: $(grep -m1 -E 'STOPPED|NOT AS EXPECTED|NOT CAUGHT|stopped at|FAIL|NO RUN FILE' "$O/log/isr-$PHASE.out" | cut -c1-120)"
