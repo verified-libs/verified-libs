@@ -9,11 +9,11 @@ a configuration by its name in the data.
 Overlap is judged on the unrounded means, as on the comparison page; the cycles are written as the tables write them
 (whole cycles, pools_tables.range_text).
 """
-import glob
 import json
 import os
 import textwrap
 
+import config_records
 import pools_tables as t
 
 R = t.range_text
@@ -238,10 +238,13 @@ def tables_md(d):
 # "What the placements show" (method page)
 
 def records(root):
-    """board directory -> the records under records/pools (the libraries' and ours, as the tree has them)"""
+    """board directory -> the records of records/pools, each replaced by its configuration's newest own copy
+    (site/config_records.py: the libraries' and ours, as the pools tables read them)"""
     recs = {}
-    for p in sorted(glob.glob(os.path.join(root, "records/pools", "*", "*.json"))):
-        recs.setdefault(os.path.basename(os.path.dirname(p)), []).append(json.load(open(p, encoding="utf-8")))
+    top = os.path.join(root, "records/pools")
+    for d in sorted(x for x in os.listdir(top) if os.path.isdir(os.path.join(top, x))):
+        for p in config_records.files(root, "pools", d):
+            recs.setdefault(d, []).append(json.load(open(p, encoding="utf-8")))
     return recs
 
 
@@ -258,15 +261,25 @@ def placements_md(d, recs):
     for x in dirs:
         for r in recs[x]:
             commits.setdefault(r["bench_commit"], []).append(r)
-    main = max(commits, key=lambda c: len(commits[c]))
-    later = {}
-    for c, rs in commits.items():
-        if c != main:
-            for r in rs:
-                later.setdefault(r["adapter"], set()).add(min(x["time"] for im in r["images"] for x in im["runs"])[:10])
+    start = lambda r: min(x["time"] for im in r["images"] for x in im["runs"])   # noqa: E731  (a record's first run)
+    main = min(commits, key=lambda c: min(start(r) for r in commits[c]))   # the first series: the oldest run
+    later = {}   # a configuration -> {(date, board directory)} of its records of another run
+    for x in dirs:
+        for r in recs[x]:
+            if r["bench_commit"] != main:
+                later.setdefault(r["adapter"], set()).add((start(r)[:10], x))
+    groups = {}   # the configurations with the same dates on the same boards, named in one clause
+    for a, v in later.items():
+        groups.setdefault(frozenset(v), []).append(a)
     s = (f"The figures in this section are those of the first series ({REPORT}), from the records under "
          "[`records/pools`](../../records/README.md)")
-    extra = [f"{nm(a)}'s are from its records of {series(sorted(v))}" for a, v in sorted(later.items(), key=lambda x: nm(x[0]).lower())]
+    extra = []
+    for v, ads in sorted(groups.items(), key=lambda g: min(nm(a).lower() for a in g[1])):
+        ads = sorted(ads, key=lambda a: nm(a).lower())
+        bds = [x for x in dirs if any(b == x for _, b in v)]
+        who = series([f"{nm(a)}'s" for a in ads])
+        extra.append(f"{who} are from {'their' if len(ads) > 1 else 'its'} records of "
+                     f"{series(sorted({dt for dt, _ in v}))} on {series(['the ' + name(x) for x in bds])}")
     paras.append(wrap(s + ("; " + "; ".join(extra) if extra else "") + "."))
 
     # the passes
