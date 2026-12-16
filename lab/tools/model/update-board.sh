@@ -41,7 +41,6 @@ log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none};
 if [ -n "$ADS" ] && sdone bench; then
     log "bench: done earlier at ${MCW:0:8}"
 elif [ -n "$ADS" ]; then
-    rm -rf "${O:?}"/rb-*
     n=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt")
     [ -n "$n" ] || stop "no bench bundle for $FB"
     mkdir -p "$WT/firmware/nrf5340-rb-bench/build/v2"
@@ -55,15 +54,20 @@ elif [ -n "$ADS" ]; then
     P2=$O/lab/tools/pico2-write.py
     [ "$FB" = rp2350 ] && { mkdir -p "$O/lab/tools" && cp "$WT/lab/boards.conf" "$O/lab/boards.conf" \
         && git -C "${VL_REPO:-$HOME/vl-dev/newmodel}" show refs/heads/lab:lab/tools/pico2-write.py > "$P2" || stop "no lab/tools/pico2-write.py or lab/boards.conf"; }
-    held=; rest=
+    # a bundle done at this measuring commit (bench-<b>) is not run again; only the others' directories are emptied
+    held=; rest=; dirs=(); todo=
     for b in ${n//,/ }; do
+        if sdone "bench-$b"; then dirs+=("$O/rb-$b"); log "bench bundle $b: done earlier at ${MCW:0:8}"
+        else todo="$todo $b"; rm -rf "${O:?}/rb-$b" "${O:?}/rb-smoke-$b" "${O:?}/rb-held-$b"; fi
+    done
+    for b in $todo; do
         halted
         if timeout 900 python3 -I run-one.py "$FB" "$O/rb-held-$b" --bundle "$b" --adapter "$ADS" --passes 1 --only 1 > "$O/log/rb-held-$b.out" 2>&1; then held="$held $b"
         elif grep -q 'is not on the board' "$O/log/rb-held-$b.out"; then rest="$rest $b"
         else stop "bench: the board check of bundle $b failed ($O/log/rb-held-$b.out)"; fi
     done
-    log "bench: the board holds bundle(s) ${held:- none}; to write:${rest:- none}"
-    dirs=(); bw=0
+    [ -n "$todo" ] && log "bench: the board holds bundle(s) ${held:- none}; to write:${rest:- none}"
+    bw=0
     for b in $held $rest; do
         halted
         FLASH=--flash
@@ -82,10 +86,11 @@ elif [ -n "$ADS" ]; then
         timeout 7200 python3 -I run-one.py "$FB" "$O/rb-$b" --bundle "$b" --adapter "$ADS" --passes 2 > "$O/log/rb-$b.out" 2>&1 || stop "bench real, bundle $b (rc $?)"
         grep -qE 'errors [1-9]' "$O/log/rb-$b.out" && stop "bench real, bundle $b: a run with errors"
         grep -qE 'FLASH WRITE [0-9]' "$O/log/rb-$b.out" && stop "bench real, bundle $b: it wrote (the bundle should be on the board after its smoke)"
-        dirs+=("$O/rb-$b")
+        dirs+=("$O/rb-$b"); mark "bench-$b"
         log "bench bundle $b: $(grep -E 'done:' "$O/log/rb-$b.out" | tail -n 1 | cut -c1-110)"
     done
     log "bench: $bw writes"
+    rm -rf "${O:?}/rb-records"
     python3 -I onerecords.py --out "$O/rb-records" "${dirs[@]}" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
     mark bench
 fi

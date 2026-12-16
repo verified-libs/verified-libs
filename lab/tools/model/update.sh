@@ -530,6 +530,9 @@ PY
         cp -a "$T/firmware/nrf5340-rb-bench/build/libs" "$BB/" || die "the library checkout for $LB"
         [ -d "$T/firmware/nrf5340-rb-bench/build/gen" ] && cp -a "$T/firmware/nrf5340-rb-bench/build/gen" "$BB/"
         [ -d "$T/firmware/nrf5340-rb-bench/build/v2/$FB" ] && cp -a "$T/firmware/nrf5340-rb-bench/build/v2/$FB" "$BB/v2/"
+        # 30 s between the boards' starts: their probes do not all open in the same second (the G474's option read
+        # timed out once with five starting together, 2026-12-16)
+        [ ${#pids[@]} -gt 0 ] && sleep 30
         setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" "$MPCFGS" "$MPCODES" > "$BW/run.out" 2>&1 &
         pids+=($!)
     done < "$W/boards.plan"
