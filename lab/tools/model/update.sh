@@ -1,7 +1,7 @@
 #!/bin/bash
 # update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
 #
-#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--skip-isr B:GROUP,...] [--max-writes N]
+#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--skip-isr B:GROUP,...] [--bench-all] [--max-writes N]
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
@@ -152,9 +152,9 @@ esac
 
 # ---------------------------------------------------------------- update
 [ $# -ge 1 ] || die "update LIB PIN"
-PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; SKIPISR=; MAXW=20
+PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; SKIPISR=; BENCHALL=; MAXW=20
 while [ $# -gt 0 ]; do case $1 in
-    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --skip-isr) SKIPISR=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
+    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --skip-isr) SKIPISR=$2; shift 2 ;; --bench-all) BENCHALL=1; shift ;; --max-writes) MAXW=$2; shift 2 ;;
     *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
@@ -544,6 +544,48 @@ for b in sorted(P):
                      ",".join(sorted(v["mp"])) or "-", mpn or "-"]))
 PY
     [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
+    # a bench image byte-identical to the one its stored record names is carried, not measured again (the reviewer,
+    # 2026-12-16: a result carries with its image): per board, an adapter whose every placement's image_sha256, and the
+    # bundle's fixed and boot images, equal its newest stored record's leaves the plan; bundles-run.txt lists the
+    # bundles holding the adapters still to measure. --bench-all measures them anyway.
+    python3 -I - "$WT" "$LIB" "$T/firmware/nrf5340-rb-bench/build/v2" "$W/boards.plan" "$W/host/bundles-run.txt" "${BENCHALL:-}" > "$W/host/bench-carried.txt" <<'PY' || die "the bench carry"
+import glob, json, os, sys
+wt, lib, v2, plan, out, everything = sys.argv[1:]
+U = os.path.join(wt, "libs", lib)
+def stored(fb, ad):
+    c = []
+    for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "records", "bench-v2-*", fb + ".json")):
+        d = json.load(open(f))
+        if d.get("adapter") == ad: c.append((os.path.basename(os.path.dirname(f)), f, d))
+    f = glob.glob(os.path.join(U, "*", "*", "files", "records", "bench-v2", fb, ad + ".json"))
+    if f: c.append(("bench-v2-0000", f[0], json.load(open(f[0]))))
+    return sorted(c, key=lambda x: x[0])[-1] if c else None
+rows, keep = [], []
+for l in open(plan):
+    w = l.rstrip("\n").split("\t")
+    lb, fb, ads = w[0], w[1], [a for a in w[2].split(",") if a]
+    built = {}
+    for bj in glob.glob(os.path.join(v2, fb, "bundle*.json")):
+        b = json.load(open(bj))
+        for im in b.get("images", []):
+            if im.get("adapter") in ads:
+                e = built.setdefault(im["adapter"], {"places": {}, "fixed": b.get("fixed_sha256"), "boot": b.get("boot_image_sha256"), "bundles": set()})
+                e["places"][im["place"]] = im["image_sha256"]; e["bundles"].add(b["bundle"])
+    run = []
+    for ad in ads:
+        s = stored(fb, ad); e = built.get(ad)
+        if e is None: sys.exit(f"{lb} {ad}: no built bench image")
+        same = s is not None and {i["place"]: i["image_sha256"] for i in s[2].get("images", [])} == e["places"] \
+            and s[2].get("fixed_sha256") == e["fixed"] and s[2].get("boot_image_sha256") == e["boot"]
+        print(f"{lb} {ad}: {'carried, byte-identical to ' + os.path.relpath(s[1], wt) if same else 'to measure' + ('' if s else ' (no stored record)')}")
+        if not same or everything: run.append(ad)
+    bundles = sorted({n for ad in run for n in built[ad]["bundles"]})
+    keep.append(f"{fb} {','.join(str(n) for n in bundles)}")
+    w[2] = ",".join(run); rows.append("\t".join(w))
+open(plan, "w").write("".join(r + "\n" for r in rows))
+open(out, "w").write("".join(k + "\n" for k in keep))
+PY
+    cat "$W/host/bench-carried.txt" | tee -a "$W/update.log"
     # the wear budget: the writes this plan can make (each bench bundle and each code location's stress bundle, once
     # per board, if the board does not hold it already), printed into status before any write; refused above the cap
     total=0; : > "$W/writes.txt"
@@ -551,7 +593,7 @@ PY
         bsel "$LB" || continue
         bdone "$LB" && { echo "$LB: done earlier at ${MC:0:8}: not run again" >> "$W/writes.txt"; continue; }
         [ "$CODES" = - ] && CODES=; [ "$MPCODES" = - ] && MPCODES=
-        nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt" | tr ',' '\n' | grep -c .)
+        nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles-run.txt" | tr ',' '\n' | grep -c .)
         nc=0; for g in ${CFGS//;/ }; do gn=${g%@*}; case " ${SKIPISR//,/ } " in *" $LB:${gn//,/_} "*) continue ;; esac; [ "$g" = "${g#*@}" ] || nc=$((nc + $(echo "${g#*@}" | tr '+' ' ' | wc -w))); done; nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
         echo "$LB: up to $n writes (bench bundles ${nb}; ISR stress at ${CODES:-none}; MP stress at ${MPCODES:-none})" >> "$W/writes.txt"
     done < "$W/boards.plan"

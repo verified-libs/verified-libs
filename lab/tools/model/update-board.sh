@@ -20,28 +20,13 @@ W=$1 LB=$2 FB=$3 ADS=$4 CFGS=$5 CODES=$6 MPCFGS=${7:--} MPCODES=${8:--}
 WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
 log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
 stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
-STATE=$HOME/.cache/verified-libs/flash
-# the flash writes of this board between two snapshots: its state file (the one whose elf lies in this board's worktree,
-# W/m-LABBOARD, or names it) changed. Item 53: whole-bundle writes print nothing, so the state file is the count.
-# the bundle each state file names ("sha256"), not the file's content: uart_host.py rewrites the file (a new "time") at
-# every flash_bundle call, also when its --preverify download writes nothing (2026-12-16)
-snap() { mkdir -p "$STATE"; (cd "$STATE" && for f in *.json; do [ -e "$f" ] && echo "$f $(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("sha256", "-")[:16])' "$f" 2>/dev/null || echo unreadable)"; done) > "$1"; }
-writes() {  # BEFORE AFTER: this board's state files whose bundle changed (a gone file counts too): a write. For a
-    # smoke an upper bound only; a same-bundle rewrite after another writer (the bench) is not seen
-    { comm -13 "$1" "$2" | while read -r f _; do grep -q "/m-$LB/" "$STATE/$f" 2>/dev/null && echo "$f"; done
-      comm -23 <(cut -d' ' -f1 "$1") <(cut -d' ' -f1 "$2") | while read -r f; do echo "$f gone"; done; } | grep -c .; }
-# step markers (the reviewer, 2026-12-16): bench, isr-<code>, mp-<code>, each done at this worktree's measuring commit;
-# a restart skips a done step and empties only the directories of the steps it runs
-MCW=$(git -C "$WT" rev-parse HEAD)
-sdone() { [ "$(cat "$O/$1.done" 2>/dev/null)" = "$MCW" ]; }
-mark() { echo "$MCW" > "$O/$1.done"; }
 halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
 eval "$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
 log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
 if [ -n "$ADS" ] && sdone bench; then
     log "bench: done earlier at ${MCW:0:8}"
 elif [ -n "$ADS" ]; then
-    n=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt")
+    n=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles-run.txt")   # the bundles of the adapters not carried (update.sh)
     [ -n "$n" ] || stop "no bench bundle for $FB"
     mkdir -p "$WT/firmware/nrf5340-rb-bench/build/v2"
     [ -d "$WT/firmware/nrf5340-rb-bench/build/v2/$FB" ] || cp -a "$W/host/m/tree/firmware/nrf5340-rb-bench/build/v2/$FB" "$WT/firmware/nrf5340-rb-bench/build/v2/" 2>/dev/null
@@ -138,14 +123,14 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
             # the smoke runs the code locations backwards (GROUP_ORDER=reverse), so it ends where the real campaign
             # begins and the real phase switches location once (the reviewer, 2026-12-16)
             sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2 GROUP_ORDER=reverse)
-            snap "$O/state-isr-$GN-$PHASE-0"; rc=0
+            rc=0
             # overnight.sh ends itself after its HOURS (16); the hard timeout an hour later, so that update.sh's wait ends
             [ -n "$again" ] || timeout -k 60 61200 env BOARD="$LB" CONFIGS="$GC" CODES="$GCODES" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
                 OUTDIR_TAG="$tag-$PHASE" "${gex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$GN-$PHASE.out" 2>&1 || rc=$?
             d=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$PHASE" 2>/dev/null | sort | tail -n 1)
             [ -n "$d" ] || stop "ISR $GN $PHASE: no campaign directory"
             nr=$(($(wc -l < "$d/runs.tsv") - 1)); built=$(grep -c '^=== run' "$d/campaign.log"); reused=$(grep -c 'build: unchanged' "$d/campaign.log")
-            snap "$O/state-isr-$GN-$PHASE-1"; nw=$(writes "$O/state-isr-$GN-$PHASE-0" "$O/state-isr-$GN-$PHASE-1")
+            nw=$(grep -c '^FLASH WRITE' "$d/campaign.log")   # uart_host.py says each real write (tools-v1.21.3)
             log "ISR $GN $PHASE: rc $rc, $nr runs, builds $((built - reused)) of $built, $nw writes ($d)"
             grep -q 'CAMPAIGN STOPPED' "$d/campaign.log" && stop "ISR $GN $PHASE stopped: $(grep 'CAMPAIGN STOPPED' "$d/campaign.log" | head -n 1)"
             [ $rc = 0 ] || stop "ISR $GN $PHASE rc $rc"
@@ -187,12 +172,12 @@ if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
             halted
             R=$O/mp/$C-$PHASE; mkdir -p "$R"
             sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=20000)
-            mtag=$(basename "$W")-$LB-mp-$C-$PHASE-$(date -u +%H%M%S); snap "$O/state-mp-$C-$PHASE-0"
+            mtag=$(basename "$W")-$LB-mp-$C-$PHASE-$(date -u +%H%M%S)
             timeout -k 60 61200 env BOARD="$LB" CONFIGS="$MPCFGS" CODE_ONLY="$C" MAX_RUNS="$N" OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
                 OUTDIR_TAG="$mtag" "${sm[@]}" bash campaign.sh 16 >> "$O/log/mp-$C-$PHASE.out" 2>&1; rc=$?
-            snap "$O/state-mp-$C-$PHASE-1"; nw=$(writes "$O/state-mp-$C-$PHASE-0" "$O/state-mp-$C-$PHASE-1"); log "MP $C $PHASE: $nw writes"
             d=$(ls -d "$HOME"/lab-runs/mp-campaign-*-"$mtag" 2>/dev/null | sort | tail -n 1)
             [ -n "$d" ] || stop "MP $C $PHASE: no campaign directory (campaign.sh must take OUTDIR_TAG: tools-v1.21.1)"
+            nw=$(grep -c '^FLASH WRITE' "$d/campaign.log"); log "MP $C $PHASE: $nw writes"   # uart_host.py's own lines
             [ $PHASE = real ] && [ "$nw" != 0 ] && stop "MP $C real: it wrote (the board's flash state changed)"
             nr=$(($(wc -l < "$d/runs.tsv" 2>/dev/null || echo 1) - 1))
             log "MP $C $PHASE: rc $rc, $nr runs ($d)"
