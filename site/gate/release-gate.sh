@@ -129,7 +129,8 @@ same_as() {   # once, on the full release: the file as the pages had it before t
     # byte-identical to it: what was there is unchanged, only the later runs' configurations are added
     [ -n "$SAME" ] || return 0
     git -C "$REPO" show "$SAME:site/data/contract.json" > "$OUT/contract-same-as.json" || return 1
-    python3 -I site/gate/contract_same.py site/data/contract.json "$OUT/contract-same-as.json" "$SAME"
+    python3 -I site/gate/contract_same.py site/data/contract.json "$OUT/contract-same-as.json" "$SAME" \
+        ${PREV:+--left "$PREV" RELEASE}
 }
 prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --write \
           && VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }
@@ -171,7 +172,7 @@ step release-file release_file
 step lists lists
 step repeat repeat_case
 step ground python3 -I site/gate/ground_sample.py "$TREE"
-if [ $LEDGERS = 1 ]; then step ledgers python3 -I site/gate/ledgers.py .; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
+if [ $LEDGERS = 1 ]; then step ledgers python3 -I site/gate/ledgers.py . "${REPO:-no --repo}"; else note ledgers "not run: --no-ledgers (a tree without the libraries' ledgers)"; fi
 if [ -n "$REPO" ] && [ -n "$COMMIT" ] && [ -n "$HELD" ]; then step parents parents
 else note parents "not run: no --repo/--commit/--held-branches (no release commit)"; fi
 # the committed files as the release made them, before the generators write into the tree (step generated-same)

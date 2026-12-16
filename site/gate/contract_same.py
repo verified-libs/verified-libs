@@ -4,12 +4,15 @@ pages had it before the model (OLD, bbfebf3's) must be what the release's file (
 stored runs (tools-v1.3.5: contract.json "runs", the reviewer, 2026-12-09) NEW less "runs" and less the entries of
 every run after the first must be byte-identical to OLD: what was there is unchanged, only the later runs'
 configurations are added. Written as verify/contract/summary.py writes it (indent 1, UTF-8, no final newline).
-Usage: contract_same.py NEW OLD LABEL   exit 1 if not"""
-import json, sys
+--left PREV_TREE RELEASE: a configuration of a library not in this release (RELEASE's "lib" lines; its use.json "name"
+under PREV_TREE/libs/<lib>/) may leave: OLD less its entry and its trials (the reviewer, 2026-12-16).
+Usage: contract_same.py NEW OLD LABEL [--left PREV_TREE RELEASE]   exit 1 if not"""
+import glob, json, os, sys
 
-if len(sys.argv) != 4:
+a = sys.argv[1:]
+if len(a) not in (3, 6) or (len(a) == 6 and a[3] != "--left"):
     sys.exit(__doc__)
-new, old, label = sys.argv[1:]
+new, old, label = a[:3]
 d = json.load(open(new, encoding="utf-8"))
 runs = d.pop("runs", None)
 added = [n for r in (runs or [])[1:] for n in r["configs"]]
@@ -19,7 +22,21 @@ for n in added:
     if n not in d["configs"]:
         sys.exit(f"{new}: {n!r} of a later run has no entry")
     del d["configs"][n]
-if json.dumps(d, indent=1, ensure_ascii=False).encode("utf-8") != open(old, "rb").read():
+want, left = open(old, "rb").read(), []
+if len(a) == 6:   # the configurations of a library not in this release may leave
+    prev, rel = a[4], a[5]
+    libs = {l.split()[1] for l in open(rel, encoding="utf-8") if l.startswith("lib ")}
+    gone = {json.load(open(u, encoding="utf-8")).get("name")
+            for u in glob.glob(os.path.join(prev, "libs", "*", "*", "*", "configs", "*", "use.json"))
+            if os.path.relpath(u, os.path.join(prev, "libs")).split(os.sep)[0] not in libs}
+    o = json.loads(want.decode("utf-8"))
+    left = [n for n in o["configs"] if n in gone and n not in d["configs"]]
+    for n in left:
+        o["trials"] -= o["configs"].pop(n)["trials"]
+    if left:
+        want = json.dumps(o, indent=1, ensure_ascii=False).encode("utf-8")
+if json.dumps(d, indent=1, ensure_ascii=False).encode("utf-8") != want:
     sys.exit(f"site/data/contract.json differs from {label}'s" + (" (less the later runs' configurations)" if added else ""))
 print(f"site/data/contract.json is byte-identical to {label}'s" +
-      (f" less the later runs' {len(added)} configuration(s): " + ", ".join(added) if added else ""))
+      (f" less the later runs' {len(added)} configuration(s): " + ", ".join(added) if added else "") +
+      (f"; {len(left)} configuration(s) of a library not in this release left" if left else ""))

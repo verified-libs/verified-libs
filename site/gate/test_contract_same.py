@@ -4,6 +4,9 @@ contract.json written as verify/contract/summary.py writes it. Usage: site/gate/
 is not as expected"""
 import copy, json, os, subprocess, sys, tempfile
 
+BASE = os.environ.get("TMPDIR") or os.path.expanduser("~/vl-scratch/tmp")
+os.makedirs(BASE, exist_ok=True)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 bad = 0
 OLD = {"commit": "e075234", "date": "2026-12-06", "source": "full-double.txt", "interrupts_per_call": 2,
@@ -22,13 +25,21 @@ def two_runs(old):
     return d
 
 
-def case(label, new, want, grep):
+def case(label, new, want, grep, release=None):
+    """release: the RELEASE's lib lines; a previous tree is made with library l's configuration named "lwrb" """
     global bad
-    with tempfile.TemporaryDirectory() as w:
+    with tempfile.TemporaryDirectory(dir=BASE) as w:
+        extra = []
+        if release is not None:
+            u = os.path.join(w, "prev/libs/l/rb/l/configs/lwrb")
+            os.makedirs(u)
+            json.dump({"name": "lwrb"}, open(os.path.join(u, "use.json"), "w"))
+            open(os.path.join(w, "RELEASE"), "w").write("tools tools-v1 abc\nsite def\n" + release)
+            extra = ["--left", os.path.join(w, "prev"), os.path.join(w, "RELEASE")]
         n, o = os.path.join(w, "new.json"), os.path.join(w, "old.json")
         json.dump(new, open(n, "w"), indent=1, ensure_ascii=False)
         json.dump(OLD, open(o, "w"), indent=1, ensure_ascii=False)
-        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "contract_same.py"), n, o, "bbfebf3"],
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "contract_same.py"), n, o, "bbfebf3", *extra],
                            capture_output=True, text=True)
         out = r.stdout + r.stderr
         ok = r.returncode == want and grep in out
@@ -51,5 +62,12 @@ d = two_runs(OLD); d["runs"][1]["configs"].append("missing")
 case("a later run's name without an entry", d, 1, "has no entry")
 d = copy.deepcopy(OLD); d["runs"] = [RUN1]
 case("a runs list without a later run", d, 1, "without a later run")
+d = copy.deepcopy(OLD); del d["configs"]["lwrb"]; d["trials"] = 106838
+case("a configuration of a library not in this release left, its trials with it", d, 0,
+     "1 configuration(s) of a library not in this release left", release="lib p 123 tools-v1\n")
+case("the same, its library in this release", d, 1, "differs from bbfebf3's", release="lib l 123 tools-v1\nlib p 1 tools-v1\n")
+d = copy.deepcopy(OLD); del d["configs"]["lwrb"]
+case("a configuration of a library not in this release left, the total unchanged", d, 1, "differs", release="lib p 123 tools-v1\n")
+case("the same file with --left: nothing left", OLD, 0, "byte-identical to bbfebf3's\n", release="lib p 123 tools-v1\n")
 print(f"{bad} case(s) not as expected")
 sys.exit(1 if bad else 0)
