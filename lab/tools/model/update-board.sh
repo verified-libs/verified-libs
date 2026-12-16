@@ -105,8 +105,17 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
         GC=${g%@*}; GCODES=${g#*@}; GCODES=${GCODES//+/ }; GN=${GC//,/_}
         [ "$g" != "$GC" ] || stop "ISR: the plan's group $g names no code location"
         sdone "isr-$GN" && { log "ISR $GN: done earlier at ${MCW:0:8}"; continue; }
-        rm -rf "${O:?}/isr/$GN-smoke" "${O:?}/isr/$GN-real"
-        tag=$(basename "$W")-$LB-$GN-$(date -u +%H%M%S)   # the board and the group in the tag (overnight.sh names by second)
+        case " ${VL_SKIP_ISR:-} " in *" $LB:$GN "*) log "ISR $GN: left at its stored date (update.sh --skip-isr)"; continue ;; esac
+        # a finished real campaign of an earlier attempt (its smoke and real directories, one tag) is checked again, not run again
+        prev=$(ls -d "$HOME"/lab-runs/overnight-*-"$(basename "$W")-$LB-$GN-"[0-9][0-9][0-9][0-9][0-9][0-9]-real 2>/dev/null | sort | tail -n 1)
+        ptag=${prev##*/overnight-????????T??????Z-}; ptag=${ptag%-real}
+        if [ -n "$prev" ] && ls -d "$HOME"/lab-runs/overnight-*-"$ptag-smoke" > /dev/null 2>&1 && ls -d "$O/isr/$GN-real"/lib_* > /dev/null 2>&1 && grep -q '^=== run' "$prev/campaign.log"; then
+            tag=$ptag; again=1
+            log "ISR $GN: the finished campaign $(basename "$prev") checked again, not run again"
+        else
+            again=; rm -rf "${O:?}/isr/$GN-smoke" "${O:?}/isr/$GN-real"
+            tag=$(basename "$W")-$LB-$GN-$(date -u +%H%M%S)   # the board and the group in the tag (overnight.sh names by second)
+        fi
         # One campaign over all the record's code locations, as the campaign it replaces ran (the reviewer, 2026-12-16: an
         # update repeats a campaign in its own shape). Its order from the dry list, run with the board's own settings (ex):
         # without them the Pico 2's two-core passes were cut off by MAX_RUNS (heapless, 2026-12-16).
@@ -126,11 +135,13 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
         for PHASE in smoke real; do
             halted
             R=$O/isr/$GN-$PHASE; mkdir -p "$R"
-            sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2)
-            snap "$O/state-isr-$GN-$PHASE-0"
+            # the smoke runs the code locations backwards (GROUP_ORDER=reverse), so it ends where the real campaign
+            # begins and the real phase switches location once (the reviewer, 2026-12-16)
+            sm=(); [ $PHASE = smoke ] && sm=(TRANSFERS_OVERRIDE=2000 SWEEP_REPS_OVERRIDE=2 GROUP_ORDER=reverse)
+            snap "$O/state-isr-$GN-$PHASE-0"; rc=0
             # overnight.sh ends itself after its HOURS (16); the hard timeout an hour later, so that update.sh's wait ends
-            timeout -k 60 61200 env BOARD="$LB" CONFIGS="$GC" CODES="$GCODES" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
-                OUTDIR_TAG="$tag-$PHASE" "${gex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$GN-$PHASE.out" 2>&1; rc=$?
+            [ -n "$again" ] || timeout -k 60 61200 env BOARD="$LB" CONFIGS="$GC" CODES="$GCODES" MAX_RUNS="$N" NO_RETRY=1 OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
+                OUTDIR_TAG="$tag-$PHASE" "${gex[@]}" "${sm[@]}" bash overnight.sh 16 >> "$O/log/isr-$GN-$PHASE.out" 2>&1 || rc=$?
             d=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$PHASE" 2>/dev/null | sort | tail -n 1)
             [ -n "$d" ] || stop "ISR $GN $PHASE: no campaign directory"
             nr=$(($(wc -l < "$d/runs.tsv") - 1)); built=$(grep -c '^=== run' "$d/campaign.log"); reused=$(grep -c 'build: unchanged' "$d/campaign.log")
@@ -144,9 +155,22 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
             if [ $PHASE = real ]; then
                 # the control: in the real phase only (a shrunk smoke gives it too few chances: 2 of 9 caught, 2026-12-16)
                 grep -q 'negative control caught: False' "$d/campaign.log" && stop "ISR $GN real: the control was not caught"
-                [ "$nw" = 0 ] || stop "ISR $GN real: it wrote (the board's flash state changed)"
-                [ "$reused" = "$built" ] || stop "ISR $GN real: $((built - reused)) builds (the image may have changed under the run)"
-                grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "ISR $GN real: it wrote"
+                # per code location, the real records' bundles are the smoke's (an image that changed under the run is
+                # caught); a rebuild or a write at a location switch is allowed and logged (the reviewer, 2026-12-16)
+                python3 -I - "$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-smoke" | sort | tail -n 1)" "$d" > "$O/log/isr-$GN-bundles.txt" <<'PY' || stop "ISR $GN real: its bundles are not the smoke's ($O/log/isr-$GN-bundles.txt)"
+import glob, json, os, sys
+def bundles(d):
+    out = {}
+    for f in glob.glob(os.path.join(d, "*.json")):
+        try: r = json.load(open(f))
+        except ValueError: continue
+        if r.get("code_location"): out.setdefault(r["code_location"], set()).update(b["sha256"] for b in r.get("images", {}).get("bundles", []))
+    return out
+s, r = bundles(sys.argv[1]), bundles(sys.argv[2])
+for c in sorted(r): print(f"{c}: real {sorted(x[:16] for x in r[c])} smoke {sorted(x[:16] for x in s.get(c, []))}")
+sys.exit(1 if not r or any(r[c] != s.get(c) for c in r) else 0)
+PY
+                log "ISR $GN real: bundles equal to the smoke's per code location ($(cut -d: -f1 "$O/log/isr-$GN-bundles.txt" | paste -sd,)); builds $((built - reused)), writes at location switches allowed"
             fi
         done
         mark "isr-$GN"

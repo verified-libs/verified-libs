@@ -1,7 +1,7 @@
 #!/bin/bash
 # update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
 #
-#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--max-writes N]
+#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--skip-isr B:GROUP,...] [--max-writes N]
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
@@ -152,9 +152,9 @@ esac
 
 # ---------------------------------------------------------------- update
 [ $# -ge 1 ] || die "update LIB PIN"
-PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; MAXW=20
+PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; SKIPISR=; MAXW=20
 while [ $# -gt 0 ]; do case $1 in
-    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
+    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --skip-isr) SKIPISR=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
     *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
@@ -552,7 +552,7 @@ PY
         bdone "$LB" && { echo "$LB: done earlier at ${MC:0:8}: not run again" >> "$W/writes.txt"; continue; }
         [ "$CODES" = - ] && CODES=; [ "$MPCODES" = - ] && MPCODES=
         nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt" | tr ',' '\n' | grep -c .)
-        nc=0; for g in ${CFGS//;/ }; do [ "$g" = "${g#*@}" ] || nc=$((nc + $(echo "${g#*@}" | tr '+' ' ' | wc -w))); done; nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
+        nc=0; for g in ${CFGS//;/ }; do gn=${g%@*}; case " ${SKIPISR//,/ } " in *" $LB:${gn//,/_} "*) continue ;; esac; [ "$g" = "${g#*@}" ] || nc=$((nc + $(echo "${g#*@}" | tr '+' ' ' | wc -w))); done; nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
         echo "$LB: up to $n writes (bench bundles ${nb}; ISR stress at ${CODES:-none}; MP stress at ${MPCODES:-none})" >> "$W/writes.txt"
     done < "$W/boards.plan"
     echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"
@@ -572,7 +572,8 @@ PY
         # 30 s between the boards' starts: their probes do not all open in the same second (the G474's option read
         # timed out once with five starting together, 2026-12-16)
         [ ${#pids[@]} -gt 0 ] && sleep 30
-        setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" "$MPCFGS" "$MPCODES" > "$BW/run.out" 2>&1 &
+        # --skip-isr B:group,...: these boards' ISR groups stay at their stored dates (the reviewer, lwrb 2026-12-16)
+        VL_SKIP_ISR="${SKIPISR//,/ }" setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" "$MPCFGS" "$MPCODES" > "$BW/run.out" 2>&1 &
         pids+=($!)
     done < "$W/boards.plan"
     for p in "${pids[@]}"; do wait "$p"; done
