@@ -247,6 +247,10 @@ README lists every such difference per row.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-16-pools-records"></span>**2026-12-16, The pools method page reads the same records as the pools tables.**
+  Its section 'What the placements show' read the archive's records only, so since 2026-12-13 it named fewer
+  configurations than the tables show and gave the pass figures of the older records (111 of 4224 means differ, by at
+  most 7.4 %). It now reads each configuration's newest records: 105 of 4224, by at most 9.1 %. No measurement changed.
 - <span id="log-2026-12-14-heapless-094"></span>**2026-12-14, heapless pool 0.9.4; our adapter changed with it.**
     - heapless moves from 0.9.1 to 0.9.4.
     - **The change in these numbers comes from our adapter, not from the library.**
