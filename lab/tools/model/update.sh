@@ -1,7 +1,7 @@
 #!/bin/bash
 # update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
 #
-#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--max-writes N]
+#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--max-writes N]
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
@@ -152,9 +152,9 @@ esac
 
 # ---------------------------------------------------------------- update
 [ $# -ge 1 ] || die "update LIB PIN"
-PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; MAXW=20
+PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; MAXW=20
 while [ $# -gt 0 ]; do case $1 in
-    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
+    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
     *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
@@ -424,7 +424,9 @@ if [ ! -f "$W/boards.done" ]; then
     # the plan: what the records it replaces measured, read from every record form (an update writes the newest form
     # only, so a library leaves the older ones at its first update; the reviewer, 2026-12-15)
     # the whole plan; --boards and the per-board done markers choose which of its boards run now
-    python3 -I - "$WT" "$LIB" "" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$ADS" > "$W/boards.plan" <<'PY' || die "the board plan"
+    # --only LIST: the update covers these boards alone (the others' records stay at their dates; the reviewer, lwrb
+    # 2026-12-16); give it at every start of the boards stage
+    python3 -I - "$WT" "$LIB" "$ONLY" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$ADS" > "$W/boards.plan" <<'PY' || die "the board plan"
 import csv, glob, json, os, sys
 wt, lib, only, runs, ads = sys.argv[1:]; ads = set(ads.split(",")) - {""}
 LAB = {"nRF5340 DK": "nrf5340dk", "NUCLEO-G0B1RE": "nucleo-g0b1re", "NUCLEO-G474RE": "nucleo-g474re",
