@@ -50,7 +50,11 @@ elif [ -n "$ADS" ]; then
     # One board holds one bench bundle at a time (the reviewer, 2026-12-16): smoke then real per bundle, the bundle the
     # board holds first. Which one it holds: run-one.py without --flash compares each (probe-rs verify, zero-write) and
     # stops on one it does not hold. Bench writes are counted from run-one.py's own lines (it keeps no flash state file).
-    [ "$FB" = rp2350 ] && { git -C "${VL_REPO:-$HOME/vl-dev/newmodel}" show refs/heads/lab:lab/tools/pico2-write.py > "$O/pico2-write.py" || stop "no lab/tools/pico2-write.py"; }
+    # pico2-write.py reads ../boards.conf beside itself (lab/tools/ -> lab/boards.conf): its own lab/ directory, with the
+    # measuring tree's boards.conf
+    P2=$O/lab/tools/pico2-write.py
+    [ "$FB" = rp2350 ] && { mkdir -p "$O/lab/tools" && cp "$WT/lab/boards.conf" "$O/lab/boards.conf" \
+        && git -C "${VL_REPO:-$HOME/vl-dev/newmodel}" show refs/heads/lab:lab/tools/pico2-write.py > "$P2" || stop "no lab/tools/pico2-write.py or lab/boards.conf"; }
     held=; rest=
     for b in ${n//,/ }; do
         halted
@@ -66,7 +70,7 @@ elif [ -n "$ADS" ]; then
         if [ "$FB" = rp2350 ]; then
             FLASH=
             case " $rest " in *" $b "*)
-                (cd "$WT" && timeout 1500 python3 -I "$O/pico2-write.py" "firmware/nrf5340-rb-bench/build/v2/rp2350/bundle$b.elf") >> "$O/log/write-bench.log" 2>&1 \
+                (cd "$WT" && timeout 1500 python3 -I "$P2" "firmware/nrf5340-rb-bench/build/v2/rp2350/bundle$b.elf") >> "$O/log/write-bench.log" 2>&1 \
                     || stop "the Pico 2's bench write in parts failed (bundle $b)"
                 bw=$((bw + 1)) ;;
             esac
