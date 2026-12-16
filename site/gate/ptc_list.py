@@ -164,6 +164,12 @@ def main(repo, prev, rel, lab, n, out_site, out_lab):
                 lbl = next(l2 for l2, c in parts(ra) if p in sources(repo, l2, c))
                 if key(lbl) not in new_of:
                     why = f"{lbl}: the part is no longer in the release"
+        if not why:   # a library not in this release: its files, and its lines in a shared file, left with it
+            gone = [(l2, c) for l2, c in parts(ra) if l2.startswith("lib ") and key(l2) not in {key(x) for x, _ in parts(rb)}]
+            for l2, c in gone:
+                if p in sources(repo, l2, c) or p.startswith(f"records/ledger/libs/{l2[4:]}/"):
+                    why = f"{l2}: not in this release: the library's files and its lines in shared files"
+                    break
         if not why:
             bad.append(f"{kind}\t{p}")
             continue
