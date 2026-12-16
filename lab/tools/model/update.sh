@@ -546,6 +546,9 @@ fi
 # ---- place, writers, roll
 if [ ! -f "$W/place.done" ]; then
     D=$(date -u +%F)
+    # the measuring tree's tools tag (its RELEASE's tools commit): a placed bench record's tools.txt
+    MT=$(git -C "$REPO" tag --points-at "$(git -C "$REPO" rev-parse "$(awk '$1=="tools"{print $2}' "$W/host/commits.txt")^{commit}")" -l 'tools-v*' | sort -V | tail -n 1)
+    [ -n "$MT" ] || die "the measuring tree's tools commit has no tools tag ($W/host/commits.txt)"
     for r in "$W"/boards/*/; do LB=$(basename "$r")
         # the real campaigns' records, as overnight.sh placed them (RECORDS_TO, place_records.sh): the tree's layout
         for cf in "$r"isr/*-real "$r"mp/*-real; do [ -d "$cf/lib_$LIB/libs" ] || continue   # ISR and MP (campaign.sh: RECORDS_TO too)
@@ -571,6 +574,7 @@ PY
             [ -n "$cfg" ] || die "no configuration for $ad"
             RD=$(python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['images'][0]['runs'][0]['time'][:10])" "$rb" 2>/dev/null || echo "$D")
             mkdir -p "$cfg/records/bench-v2-$RD"; cp "$rb" "$cfg/records/bench-v2-$RD/$fb.json"
+            echo "$MT" > "$cfg/records/bench-v2-$RD/tools.txt"   # the writers' placed_tools(): the tools the run's tree had
         done
     done
     for s in "$W"/host/size/*/*.json; do [ -f "$s" ] || continue
