@@ -23,9 +23,13 @@ stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
 STATE=$HOME/.cache/verified-libs/flash
 # the flash writes of this board between two snapshots: its state file (the one whose elf lies in this board's worktree,
 # W/m-LABBOARD, or names it) changed. Item 53: whole-bundle writes print nothing, so the state file is the count.
-snap() { mkdir -p "$STATE"; (cd "$STATE" && for f in *.json; do [ -e "$f" ] && echo "$f $(sha256sum < "$f" | cut -c1-16)"; done) > "$1"; }
-writes() {  # BEFORE AFTER: how many of this board's state files changed
-    comm -13 "$1" "$2" | while read -r f _; do grep -q "/m-$LB/" "$STATE/$f" 2>/dev/null && echo "$f"; done | grep -c .; }
+# the bundle each state file names ("sha256"), not the file's content: uart_host.py rewrites the file (a new "time") at
+# every flash_bundle call, also when its --preverify download writes nothing (2026-12-16)
+snap() { mkdir -p "$STATE"; (cd "$STATE" && for f in *.json; do [ -e "$f" ] && echo "$f $(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("sha256", "-")[:16])' "$f" 2>/dev/null || echo unreadable)"; done) > "$1"; }
+writes() {  # BEFORE AFTER: this board's state files whose bundle changed (a gone file counts too): a write. For a
+    # smoke an upper bound only; a same-bundle rewrite after another writer (the bench) is not seen
+    { comm -13 "$1" "$2" | while read -r f _; do grep -q "/m-$LB/" "$STATE/$f" 2>/dev/null && echo "$f"; done
+      comm -23 <(cut -d' ' -f1 "$1") <(cut -d' ' -f1 "$2") | while read -r f; do echo "$f gone"; done; } | grep -c .; }
 # step markers (the reviewer, 2026-12-16): bench, isr-<code>, mp-<code>, each done at this worktree's measuring commit;
 # a restart skips a done step and empties only the directories of the steps it runs
 MCW=$(git -C "$WT" rev-parse HEAD)
