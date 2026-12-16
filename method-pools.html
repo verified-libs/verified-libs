@@ -276,15 +276,20 @@ README lists every such difference per row.</p>
 
 <p>The figures in this section are those of the first series
 (<a href="report-2026-11-26-pools-first-series.html">report</a>), from the records
-under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>; heapless pool, BoxPool's
-are from its records of 2026-12-13.</p>
+under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>; atomic-pool's, heapless
+pool, BoxPool's, lwIP memp's and MemoryPool Fixed's are from their records
+of 2026-12-13 on the nRF5340 DK, the Raspberry Pi Pico 2 H, the
+NUCLEO-G474RE and the NUCLEO-H723ZG; C_Allocator fb_allocator's, CMSIS-RTX
+osRtxMemoryPool's, Contiki-NG memb's, ETL etl::pool's, RIOT memarray's and
+ThreadX block pool's are from their records of 2026-12-13 on the nRF5340 DK,
+the Raspberry Pi Pico 2 H and the NUCLEO-H723ZG.</p>
 <p><strong>The measurement repeats, but for one board.</strong> On five of the six boards
 every mean of the series is the same in both passes, and the baseline
 measures the same in every image of a board. On the Raspberry Pi Pico 2 H,
-111 of 4224 means differ between the passes, all of them a configuration's
-and with the cache on, by at most 7.4 % (heapless pool, BoxPool, <code>mixed</code>
-free); the shortest call is the same in both passes in 110 of the 111. The
-tables show the first pass.</p>
+105 of 4224 means differ between the passes, all of them a configuration's
+and with the cache on, by at most 9.1 % (CMSIS-RTX osRtxMemoryPool, <code>init</code>);
+the shortest call is the same in both passes in 103 of the 105. The tables
+show the first pass.</p>
 <p><strong>A mean includes the first call.</strong> Each scenario's mean is over all its
 calls, the first included. Per image the baseline runs first, then the
 configuration; each with the cache off, then on; each time <code>init</code>, then the
@@ -327,6 +332,10 @@ row, is on the <a href="results-pools.html#what-the-tables-show">results page</a
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-16-pools-records"></span><strong>2026-12-16, The pools method page reads the same records as the pools tables.</strong>
+    Its section 'What the placements show' read the archive's records only, so since 2026-12-13 it named fewer
+    configurations than the tables show and gave the pass figures of the older records (111 of 4224 means differ, by at
+    most 7.4 %). It now reads each configuration's newest records: 105 of 4224, by at most 9.1 %. No measurement changed.</li>
 <li><span id="log-2026-12-14-heapless-094"></span><strong>2026-12-14, heapless pool 0.9.4; our adapter changed with it.</strong><ul>
 <li>heapless moves from 0.9.1 to 0.9.4.</li>
 <li><strong>The change in these numbers comes from our adapter, not from the library.</strong><ul>
