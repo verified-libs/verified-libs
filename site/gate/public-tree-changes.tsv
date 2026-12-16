@@ -2,17 +2,10 @@
 # drops or changes, and why. Previous tree: release-32. Made by site/gate/ptc_list.py from the trees'
 # RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools tools-v1.21.4, the site 469c5f3e67f3, libraries at a new commit: anders-ringbuffer at tools-v1.20.0, arduino at tools-v1.20.0, bbqueue at tools-v1.20.0, contiki-ng at tools-v1.20.0, diffstorm-cb at tools-v1.20.0, embassy at tools-v1.20.0, etl at tools-v1.20.0, freertos-kernel at tools-v1.20.0, heapless at tools-v1.21.1, kostyk-lockfree at tools-v1.20.0, lockfree-dnedic at tools-v1.20.0, lwrb at tools-v1.21.2, mbed-ce at tools-v1.20.0, micoring at tools-v1.20.0, moodycamel-rwq at tools-v1.20.0, nrf5-sdk at tools-v1.20.0, polycratia-spscring at tools-v1.20.0, pxq-ringbuffer-cortex at tools-v1.20.0, qp-lfrb at tools-v1.20.0, rigtorp-spscqueue at tools-v1.20.0, riot at tools-v1.20.0, rt-spsc at tools-v1.20.0, rt-thread at tools-v1.20.0, wizard97-ringbuf at tools-v1.20.0, zephyr at tools-v1.20.0; libraries gone: embeddedartistry; the others as in release-32
+RELEASE	changed	what went in: tools tools-v1.21.4, the site 15bcc55e1b2b, libraries at a new commit: anders-ringbuffer at tools-v1.20.0, arduino at tools-v1.20.0, bbqueue at tools-v1.20.0, contiki-ng at tools-v1.20.0, diffstorm-cb at tools-v1.20.0, embassy at tools-v1.20.0, embeddedartistry at tools-v1.20.0, etl at tools-v1.20.0, freertos-kernel at tools-v1.20.0, heapless at tools-v1.21.1, kostyk-lockfree at tools-v1.20.0, lockfree-dnedic at tools-v1.20.0, lwrb at tools-v1.21.2, mbed-ce at tools-v1.20.0, micoring at tools-v1.20.0, moodycamel-rwq at tools-v1.20.0, nrf5-sdk at tools-v1.20.0, polycratia-spscring at tools-v1.20.0, pxq-ringbuffer-cortex at tools-v1.20.0, qp-lfrb at tools-v1.20.0, rigtorp-spscqueue at tools-v1.20.0, riot at tools-v1.20.0, rt-spsc at tools-v1.20.0, rt-thread at tools-v1.20.0, wizard97-ringbuf at tools-v1.20.0, zephyr at tools-v1.20.0; the others as in release-32
 RESULTS.md	changed	site: RESULTS.md's GenMC table and its summary line written by site/genmc_table.py; written again by the generators from the records (site/gate/regenerate.sh)
 firmware/common/samd20/bin/probe-rs	changed	tools tools-v1.21.4: update.sh: a bench image byte-identical to its stored record's is carried, not measured (--bench-all to measure anyway); uart_host.py and the SAM D20 stand-in say each real write in one line, the state file keeps its time when nothing was written; update-board.sh counts writes from the runners' ...
 firmware/common/uart_host.py	changed	tools tools-v1.21.4: update.sh: a bench image byte-identical to its stored record's is carried, not measured (--bench-all to measure anyway); uart_host.py and the SAM D20 stand-in say each real write in one line, the state file keeps its time when nothing was written; update-board.sh counts writes from the runners' ...
-firmware/nrf5340-rb-bench/adapters_sc/adapter_ea_cbuf_plain.c	dropped	lib embeddedartistry: the part is no longer in the release
-firmware/nrf5340-rb-bench/adapters_wave2/adapter_ea_cbuf.c	dropped	lib embeddedartistry: the part is no longer in the release
-firmware/nrf5340-rb-bench/bench.h	changed	lib embeddedartistry: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/configs.txt	changed	lib embeddedartistry: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/libs.lock	changed	lib embeddedartistry: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/libs.mk	changed	lib embeddedartistry: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/slots.txt	changed	lib embeddedartistry: not in this release: the library's files and its lines in shared files
 firmware/rb-mp-stress/campaign.sh	changed	tools tools-v1.21.4: update.sh, update-board.sh: the read-through's faults (the reviewer, 2026-12-16): the measuring ref takes an attempt number; each board's campaign tag names the board, the MP campaign too (campaign.sh takes OUTDIR_TAG); every board run reads the flash state files before and after (whole-bundle ...
 lab/tools/model/refscan-allow.tsv	changed	tools tools-v1.21.4: update.sh: the plan reads only the ISR summaries of files/records/campaign (the MP ones are read from the mp-campaign records), and a summary's configuration by its full name first; refscan-allow: the place stage's tools.txt is not a reference (and 2 more commits)
 lab/tools/model/release.sh	changed	tools tools-v1.21.4: moves: the rows that name a held unit leave the tools files for lab (lab/model/moves; carry.py, roll.sh and release.sh read them beside the tools' spec); update.sh hold: a branch that was pushable is held as "held, was shown" (only the finding's words held; the reviewer, 2026-12-16) (and 3 more commits)
@@ -27,109 +20,7 @@ libs/contiki-ng/rb/contiki-ng/ledger.tsv	changed	lib contiki-ng: the roll's line
 libs/contiki-ng/timers/contiki-ctimer/ledger.tsv	changed	lib contiki-ng: the roll's lines added (every earlier line kept)
 libs/diffstorm-cb/rb/diffstorm-cb/ledger.tsv	changed	lib diffstorm-cb: the roll's lines added (every earlier line kept)
 libs/embassy/timers/embassy-time-queue/ledger.tsv	changed	lib embassy: the roll's lines added (every earlier line kept)
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/bench-v2-2026-12-13/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/bench-v2-2026-12-13/tools.txt	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/rb-size-2026-12-14/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/rb-size/nrf5340.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/rb-size/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/rb-size/samd20.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/rb-size/stm32g0b1.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/rb-size/stm32g474.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/rb-size/stm32h723.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/size-extract-20261130/nrf5340.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/size-extract-20261130/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/size-extract-20261130/samd20.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/size-extract-20261130/stm32g0b1.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/size-extract-20261130/stm32g474.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/records/size-extract-20261130/stm32h723.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nrf5340dk-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nrf5340dk-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nucleo-g0b1re-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nucleo-g0b1re-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nucleo-g474re-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nucleo-g474re-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nucleo-h723zg-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-nucleo-h723zg-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-pico2-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-pico2-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-pico2-none-1c-2026-12-14.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-sam-d20-xpro-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/size-sam-d20-xpro-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/speed-nrf5340dk-none-1c-2026-11-26.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/speed-nucleo-g474re-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/speed-nucleo-h723zg-none-1c-2026-11-26.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/speed-pico2-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/speed-pico2-none-1c-2026-12-13.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/results/speed-sam-d20-xpro-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-basic-single-context/use.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-no-modulo/use.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/bench-v2-2026-12-13/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/bench-v2-2026-12-13/tools.txt	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261122/nrf5340dk.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261122/nucleo-g0b1re.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261122/nucleo-g474re.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261122/nucleo-h723zg.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261122/pico2.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261122/sam-d20-xpro.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261201/nrf5340dk.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261201/nucleo-g0b1re.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261201/nucleo-g474re.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261201/nucleo-h723zg.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261201/pico2.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/campaign-20261201/sam-d20-xpro.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/rb-size-2026-12-14/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/rb-size/nrf5340.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/rb-size/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/rb-size/samd20.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/rb-size/stm32g0b1.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/rb-size/stm32g474.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/rb-size/stm32h723.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/size-extract-20261130/nrf5340.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/size-extract-20261130/rp2350.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/size-extract-20261130/samd20.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/size-extract-20261130/stm32g0b1.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/size-extract-20261130/stm32g474.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/records/size-extract-20261130/stm32h723.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/contract-host-none-1c-2026-12-06.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nrf5340dk-SPSC-1c-2026-11-22.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nrf5340dk-SPSC-1c-2026-12-02.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nucleo-g0b1re-SPSC-1c-2026-11-22.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nucleo-g0b1re-SPSC-1c-2026-12-02.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nucleo-g474re-SPSC-1c-2026-11-22.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nucleo-g474re-SPSC-1c-2026-12-02.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nucleo-h723zg-SPSC-1c-2026-11-22.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-nucleo-h723zg-SPSC-1c-2026-12-02.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-pico2-SPSC-1c-2026-11-22.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-pico2-SPSC-1c-2026-12-02.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-sam-d20-xpro-SPSC-1c-2026-11-22.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/isr-sam-d20-xpro-SPSC-1c-2026-12-02.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nrf5340dk-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nrf5340dk-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nucleo-g0b1re-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nucleo-g0b1re-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nucleo-g474re-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nucleo-g474re-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nucleo-h723zg-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-nucleo-h723zg-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-pico2-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-pico2-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-pico2-none-1c-2026-12-14.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-sam-d20-xpro-none-1c-2026-11-30.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/size-sam-d20-xpro-none-1c-2026-12-12.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/speed-nrf5340dk-none-1c-2026-11-26.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/speed-nucleo-g474re-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/speed-nucleo-h723zg-none-1c-2026-11-26.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/speed-pico2-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/speed-pico2-none-1c-2026-12-13.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/results/speed-sam-d20-xpro-none-1c-2026-11-23.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/configs/embeddedartistry-cbuf-threadsafe/use.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/ledger.tsv	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/page/capabilities.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/page/meta.json	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/unit.tsv	dropped	lib embeddedartistry: the part is no longer in the release
-libs/embeddedartistry/rb/embeddedartistry/use-read.tsv	dropped	lib embeddedartistry: the part is no longer in the release
+libs/embeddedartistry/rb/embeddedartistry/ledger.tsv	changed	lib embeddedartistry: the roll's lines added (every earlier line kept)
 libs/etl/crc/etl-crc/ledger.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
 libs/etl/pools/etl-pool/ledger.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
 libs/etl/rb/etl/ledger.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
@@ -159,18 +50,6 @@ libs/zephyr/crc/zephyr-crc/ledger.tsv	changed	lib zephyr: the roll's lines added
 libs/zephyr/rb/zephyr-ringbuf/ledger.tsv	changed	lib zephyr: the roll's lines added (every earlier line kept)
 mcp-server/README.md	changed	site: Findings entries with one set of fields, note placeholders, MCP 0.26.0
 mcp-server/server.py	changed	site: Findings entries with one set of fields, note placeholders, MCP 0.26.0
-records/bench-v2/nrf5340/adapter_ea_cbuf.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/nrf5340/adapter_ea_cbuf_plain.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/rp2350/adapter_ea_cbuf.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/rp2350/adapter_ea_cbuf_plain.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/samd20/adapter_ea_cbuf.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/samd20/adapter_ea_cbuf_plain.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/stm32g0b1/adapter_ea_cbuf.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/stm32g0b1/adapter_ea_cbuf_plain.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/stm32g474/adapter_ea_cbuf.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/stm32g474/adapter_ea_cbuf_plain.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/stm32h723/adapter_ea_cbuf.json	dropped	lib embeddedartistry: the part is no longer in the release
-records/bench-v2/stm32h723/adapter_ea_cbuf_plain.json	dropped	lib embeddedartistry: the part is no longer in the release
 records/ledger/libs/anders-ringbuffer/rb/anders-ringbuffer.tsv	changed	lib anders-ringbuffer: the roll's lines added (every earlier line kept)
 records/ledger/libs/arduino/rb/arduino-api.tsv	changed	lib arduino: the roll's lines added (every earlier line kept)
 records/ledger/libs/arduino/rb/arduino-renesas.tsv	changed	lib arduino: the roll's lines added (every earlier line kept)
@@ -179,7 +58,7 @@ records/ledger/libs/contiki-ng/rb/contiki-ng.tsv	changed	lib contiki-ng: the rol
 records/ledger/libs/contiki-ng/timers/contiki-ctimer.tsv	changed	lib contiki-ng: the roll's lines added (every earlier line kept)
 records/ledger/libs/diffstorm-cb/rb/diffstorm-cb.tsv	changed	lib diffstorm-cb: the roll's lines added (every earlier line kept)
 records/ledger/libs/embassy/timers/embassy-time-queue.tsv	changed	lib embassy: the roll's lines added (every earlier line kept)
-records/ledger/libs/embeddedartistry/rb/embeddedartistry.tsv	dropped	lib embeddedartistry: not in this release: the library's files and its lines in shared files
+records/ledger/libs/embeddedartistry/rb/embeddedartistry.tsv	changed	lib embeddedartistry: the roll's lines added (every earlier line kept)
 records/ledger/libs/etl/crc/etl-crc.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
 records/ledger/libs/etl/pools/etl-pool.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
 records/ledger/libs/etl/rb/etl.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
@@ -204,12 +83,10 @@ records/ledger/libs/wizard97-ringbuf/rb/wizard97-ringbuf.tsv	changed	lib wizard9
 records/ledger/libs/zephyr/crc/zephyr-crc.tsv	changed	lib zephyr: the roll's lines added (every earlier line kept)
 records/ledger/libs/zephyr/rb/zephyr-ringbuf.tsv	changed	lib zephyr: the roll's lines added (every earlier line kept)
 site/bench_records.py	dropped	site: site/config_records.py: one reader of a record family's files per board (the archive's, each replaced by its configuration's newest own copy), bench_records.py made general and removed; protobuf_data takes a board's records directory from its id, not from the result's source path (a configuration's ...
-site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-pools.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-pools.md	changed	site: site/content/method-pools.md: change-log entry 2026-12-16, the pools method page reads the same records as the pools tables (the owner's yes, 2026-12-16); written again by the generators from the records (site/gate/regenerate.sh)
 site/content/results-crc.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
 site/content/results-pools.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
 site/content/results-timers.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/data/contract.json	changed	written again by the generators from the records (site/gate/regenerate.sh)
 site/gate/contract_same.py	changed	site: site/gate: the ledgers step knows a tools tag as any tools-v* tag that is an ancestor of the tools commit RELEASE names (the MATCH line is the proof; no proofs file needed); the contract step lets the configurations of a library not in this release leave (--left, with --previous), less their ...
 site/gate/history.py	changed	site: site/gate/history.py: a ring-buffer unit 'held, was shown' (held after it was shown in a release) keeps its configuration names out of the held words; only its finding's words are held. site/gate/test_history.py: both cases
 site/gate/join_pages.py	changed	site: join_pages.py: RESULTS.md's notes per library in the order of their numbers (N1, N2, ...), not of the units' positions; page build of a TIPS=1 tree: results.html the same lines, N10 after N9 (and 2 more commits)
@@ -228,11 +105,6 @@ verify/genmc/block_c.c	changed	lib lwrb (its lines in the joined file): lib/lwrb
 verify/genmc/mpmc_cxx.cpp	changed	lib etl (its lines in the joined file): lib/etl: tools-v1.20.0 merged in, with its owner moves
 verify/genmc/run.sh	changed	lib etl (its lines in the joined file): lib/etl: tools-v1.20.0 merged in, with its owner moves
 verify/genmc/spsc_c.c	changed	lib kostyk-lockfree (its lines in the joined file): lib/kostyk-lockfree: tools-v1.20.0 merged in, with its owner moves
-verify/wrap/adapters/ea_grid.inc	dropped	tools tools-v1.19.3: tools-v1.20.0, step B: the owner moves (moves/tools-v1.20.0.txt and .carry.tsv): each library's wrap unit, grids and configs.tsv rows, its GenMC lines, harness blocks and files, the wrap results carried by library (the set files leave the tools) leave the tools for its branch (the CRC kind's Rust ...
-verify/wrap/adapters/ea_grid_mod.c	dropped	tools tools-v1.19.3: tools-v1.20.0, step B: the owner moves (moves/tools-v1.20.0.txt and .carry.tsv): each library's wrap unit, grids and configs.tsv rows, its GenMC lines, harness blocks and files, the wrap results carried by library (the set files leave the tools) leave the tools for its branch (the CRC kind's Rust ...
-verify/wrap/adapters/ea_grid_nomod.c	dropped	tools tools-v1.19.3: tools-v1.20.0, step B: the owner moves (moves/tools-v1.20.0.txt and .carry.tsv): each library's wrap unit, grids and configs.tsv rows, its GenMC lines, harness blocks and files, the wrap results carried by library (the set files leave the tools) leave the tools for its branch (the CRC kind's Rust ...
-verify/wrap/adapters/ea_grid_ts.c	dropped	tools tools-v1.19.3: tools-v1.20.0, step B: the owner moves (moves/tools-v1.20.0.txt and .carry.tsv): each library's wrap unit, grids and configs.tsv rows, its GenMC lines, harness blocks and files, the wrap results carried by library (the set files leave the tools) leave the tools for its branch (the CRC kind's Rust ...
-verify/wrap/configs.tsv	changed	lib anders-ringbuffer (its lines in the joined file): lib/anders-ringbuffer: tools-v1.20.0 merged in, with its owner moves
 verify/wrap/results.py	changed	tools tools-v1.21.4: verify/wrap/results.py: split=NAME:LIB,... writes a run of several libraries (the Rust unit) as one file per library, each with the run's controls (the form agreed with the pages session, tools-v1.20.0; left out of that tag by mistake); write_configs.py: lwrb's one-byte GenMC scenario is "single", ...
 verify/wrap/results/2026-12-05-set1-i386-plain.tsv	dropped	tools tools-v1.19.3: tools-v1.20.0, step B: the owner moves (moves/tools-v1.20.0.txt and .carry.tsv): each library's wrap unit, grids and configs.tsv rows, its GenMC lines, harness blocks and files, the wrap results carried by library (the set files leave the tools) leave the tools for its branch (the CRC kind's Rust ...
 verify/wrap/results/2026-12-05-set1-x86_64-asan.tsv	dropped	tools tools-v1.19.3: tools-v1.20.0, step B: the owner moves (moves/tools-v1.20.0.txt and .carry.tsv): each library's wrap unit, grids and configs.tsv rows, its GenMC lines, harness blocks and files, the wrap results carried by library (the set files leave the tools) leave the tools for its branch (the CRC kind's Rust ...
