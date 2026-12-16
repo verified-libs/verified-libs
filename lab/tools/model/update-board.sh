@@ -26,10 +26,18 @@ STATE=$HOME/.cache/verified-libs/flash
 snap() { mkdir -p "$STATE"; (cd "$STATE" && for f in *.json; do [ -e "$f" ] && echo "$f $(sha256sum < "$f" | cut -c1-16)"; done) > "$1"; }
 writes() {  # BEFORE AFTER: how many of this board's state files changed
     comm -13 "$1" "$2" | while read -r f _; do grep -q "/m-$LB/" "$STATE/$f" 2>/dev/null && echo "$f"; done | grep -c .; }
+# step markers (the reviewer, 2026-12-16): bench, isr-<code>, mp-<code>, each done at this worktree's measuring commit;
+# a restart skips a done step and empties only the directories of the steps it runs
+MCW=$(git -C "$WT" rev-parse HEAD)
+sdone() { [ "$(cat "$O/$1.done" 2>/dev/null)" = "$MCW" ]; }
+mark() { echo "$MCW" > "$O/$1.done"; }
 halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
 eval "$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
 log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
-if [ -n "$ADS" ]; then
+if [ -n "$ADS" ] && sdone bench; then
+    log "bench: done earlier at ${MCW:0:8}"
+elif [ -n "$ADS" ]; then
+    rm -rf "${O:?}"/rb-*
     n=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt")
     [ -n "$n" ] || stop "no bench bundle for $FB"
     mkdir -p "$WT/firmware/nrf5340-rb-bench/build/v2"
@@ -71,6 +79,7 @@ if [ -n "$ADS" ]; then
     done
     log "bench: $bw writes"
     python3 -I onerecords.py --out "$O/rb-records" "${dirs[@]}" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
+    mark bench
 fi
 if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
     ex=(); [ "$FB" = rp2350 ] && ex=(GROUP_PASSES=1 NO_CACHE_OFF=1)
@@ -79,6 +88,8 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
     [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
     tag=$(basename "$W")-$LB-$(date -u +%H%M%S)   # the board in the tag: boards start in parallel (overnight.sh names by second)
     for C in $CODES; do
+        sdone "isr-$C" && { log "ISR $C: done earlier at ${MCW:0:8}"; continue; }
+        rm -rf "${O:?}/isr/$C-smoke" "${O:?}/isr/$C-real"
         # the order's entries for this location (the dry list), as the campaign of the records it replaces ran them
         timeout 300 env BOARD="$LB" CONFIGS="$CFGS" CODES="$C" DRY_LIST=1 OPTIONS="$opt" OUTDIR_TAG="$tag-$C-dry" bash overnight.sh 16 > /dev/null 2>&1
         dl=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-dry" 2>/dev/null | sort | tail -n 1)
@@ -95,20 +106,22 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
             d=$(ls -d "$HOME"/lab-runs/overnight-*-"$tag-$C-$PHASE" 2>/dev/null | sort | tail -n 1)
             [ -n "$d" ] || stop "ISR $C $PHASE: no campaign directory"
             nr=$(($(wc -l < "$d/runs.tsv") - 1)); built=$(grep -c '^=== run' "$d/campaign.log"); reused=$(grep -c 'build: unchanged' "$d/campaign.log")
-            log "ISR $C $PHASE: rc $rc, $nr runs, builds $((built - reused)) of $built ($d)"
+            snap "$O/state-isr-$C-$PHASE-1"; nw=$(writes "$O/state-isr-$C-$PHASE-0" "$O/state-isr-$C-$PHASE-1")
+            log "ISR $C $PHASE: rc $rc, $nr runs, builds $((built - reused)) of $built, $nw writes ($d)"
             grep -q 'CAMPAIGN STOPPED' "$d/campaign.log" && stop "ISR $C $PHASE stopped: $(grep 'CAMPAIGN STOPPED' "$d/campaign.log" | head -n 1)"
             [ $rc = 0 ] || stop "ISR $C $PHASE rc $rc"
             [ "$nr" = "$N" ] || stop "ISR $C $PHASE: $nr runs, not $N"
             grep -q 'build failed' "$d/campaign.log" && stop "ISR $C $PHASE: a build failed"
             grep -q 'error-free: False' "$d/campaign.log" && stop "ISR $C $PHASE: errors ($(grep -m1 'error-free: False' "$d/campaign.log" | cut -c1-120))"
-            grep -q 'negative control caught: False' "$d/campaign.log" && stop "ISR $C $PHASE: the control was not caught"
-            snap "$O/state-isr-$C-$PHASE-1"; nw=$(writes "$O/state-isr-$C-$PHASE-0" "$O/state-isr-$C-$PHASE-1"); log "ISR $C $PHASE: $nw writes"
             if [ $PHASE = real ]; then
+                # the control: in the real phase only (a shrunk smoke gives it too few chances: 2 of 9 caught, 2026-12-16)
+                grep -q 'negative control caught: False' "$d/campaign.log" && stop "ISR $C real: the control was not caught"
                 [ "$nw" = 0 ] || stop "ISR $C real: it wrote (the board's flash state changed)"
                 [ "$reused" = "$built" ] || stop "ISR $C real: $((built - reused)) builds (the image may have changed under the run)"
                 grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "ISR $C real: it wrote"
             fi
         done
+        mark "isr-$C"
     done
 fi
 if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
@@ -116,6 +129,8 @@ if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
     opt=$O/log/options.json
     [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
     for cn in ${MPCODES//,/ }; do C=${cn%:*}; N=${cn#*:}
+        sdone "mp-$C" && { log "MP $C: done earlier at ${MCW:0:8}"; continue; }
+        rm -rf "${O:?}/mp/$C-smoke" "${O:?}/mp/$C-real"
         for PHASE in smoke real; do
             halted
             R=$O/mp/$C-$PHASE; mkdir -p "$R"
@@ -123,18 +138,22 @@ if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
             mtag=$(basename "$W")-$LB-mp-$C-$PHASE-$(date -u +%H%M%S); snap "$O/state-mp-$C-$PHASE-0"
             timeout -k 60 61200 env BOARD="$LB" CONFIGS="$MPCFGS" CODE_ONLY="$C" MAX_RUNS="$N" OPTIONS="$opt" RECORDS_TO="$R/lib_{lib}" \
                 OUTDIR_TAG="$mtag" "${sm[@]}" bash campaign.sh 16 >> "$O/log/mp-$C-$PHASE.out" 2>&1; rc=$?
+            snap "$O/state-mp-$C-$PHASE-1"; nw=$(writes "$O/state-mp-$C-$PHASE-0" "$O/state-mp-$C-$PHASE-1"); log "MP $C $PHASE: $nw writes"
             d=$(ls -d "$HOME"/lab-runs/mp-campaign-*-"$mtag" 2>/dev/null | sort | tail -n 1)
             [ -n "$d" ] || stop "MP $C $PHASE: no campaign directory (campaign.sh must take OUTDIR_TAG: tools-v1.21.1)"
-            snap "$O/state-mp-$C-$PHASE-1"; nw=$(writes "$O/state-mp-$C-$PHASE-0" "$O/state-mp-$C-$PHASE-1"); log "MP $C $PHASE: $nw writes"
             [ $PHASE = real ] && [ "$nw" != 0 ] && stop "MP $C real: it wrote (the board's flash state changed)"
             nr=$(($(wc -l < "$d/runs.tsv" 2>/dev/null || echo 1) - 1))
             log "MP $C $PHASE: rc $rc, $nr runs ($d)"
             [ $rc = 0 ] || stop "MP $C $PHASE rc $rc"
             [ "$nr" = "$N" ] || stop "MP $C $PHASE: $nr runs, not $N"
             grep -qE 'CAMPAIGN STOPPED|build failed' "$d/campaign.log" && stop "MP $C $PHASE: $(grep -m1 -E 'CAMPAIGN STOPPED|build failed' "$d/campaign.log" | cut -c1-120)"
-            grep -qiE 'errors: [1-9]|control caught: False|starved: [1-9]' "$d/campaign.log" && stop "MP $C $PHASE: errors, a starved run or the control not caught"
-            [ $PHASE = real ] && grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "MP $C real: it wrote"
+            grep -qiE 'errors: [1-9]|starved: [1-9]' "$d/campaign.log" && stop "MP $C $PHASE: errors or a starved run"
+            if [ $PHASE = real ]; then
+                grep -qi 'control caught: False' "$d/campaign.log" && stop "MP $C real: the control was not caught"
+                grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "MP $C real: it wrote"
+            fi
         done
+        mark "mp-$C"
     done
 fi
 git -C "$WT" rev-parse HEAD > "$O/done"   # update.sh: a board done at this measuring commit is not run again

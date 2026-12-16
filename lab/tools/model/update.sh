@@ -523,7 +523,7 @@ PY
     pids=()
     while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
         bsel "$LB" || continue; bdone "$LB" && continue
-        BW=$W/boards/$LB; rm -rf "${BW:?}"; mkdir -p "$BW"
+        BW=$W/boards/$LB; mkdir -p "$BW"   # update-board.sh empties only the steps it reruns (its step markers)
         git -C "$REPO" worktree add -q --detach "$W/m-$LB" "$MC" 2>/dev/null || git -C "$W/m-$LB" checkout -q --detach "$MC" || die "worktree m-$LB"
         # only the library checkout and this board's bench bundles: no other board's build state (item 54)
         BB=$W/m-$LB/firmware/nrf5340-rb-bench/build; rm -rf "${BB:?}"; mkdir -p "$BB/v2"
