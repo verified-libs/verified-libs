@@ -37,6 +37,9 @@ def lines(path):
     return [l.rstrip("\n") for l in open(path, encoding="utf-8") if l.strip() and not l.startswith("#")]
 
 
+WAS_SHOWN = "held, was shown"   # units/status.tsv: held after it was shown in a release (update.sh hold; the reviewer, 2026-12-16)
+
+
 def patterns(lab):
     pats = []   # (list, number, compiled)
     held = set()
@@ -44,7 +47,7 @@ def patterns(lab):
         f = l.split("\t")
         if len(f) < 9 or f[4] in ("shown", "off comparison"):
             continue
-        if f[1] == "ring buffers":
+        if f[1] == "ring buffers" and f[4] != WAS_SHOWN:   # a unit shown in a release before: its names stay public
             held |= {re.escape(c.strip()) for c in f[3].split(";") if c.strip() not in ("", "-")}
         held |= {w.strip() for w in f[7].split(";") if w.strip() not in ("", "-")}
         held |= {re.escape(w.strip()) for w in f[8].split(";") if w.strip() not in ("", "-")}
