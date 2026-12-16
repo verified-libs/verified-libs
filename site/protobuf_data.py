@@ -30,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
+import crc_data   # noqa: E402
 import verdicts   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
@@ -294,11 +295,12 @@ def data(root=ROOT):
     out["host_reference"] = {"record": rh["source"][0], "name": rh["values"]["name"],
                              "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer: " +
                                            rh["values"]["sanitizers"]["asan_ubsan"]} if rh else None
+    site_dir = {v: k for k, v in crc_data.SITE_ID.items()}   # board id -> records directory
     bids = {}
     for _, _, res, _ in cs:
         for r in res.values():
             if r["board"]:
-                bids.setdefault(r["source"][0].split("/")[2], r["board"])   # records/protobuf/<dir>/<adapter>.json
+                bids.setdefault(site_dir[r["board"]], r["board"])   # the board's records directory, by its id
     for d, name in BOARDS:
         if d not in bids:
             continue

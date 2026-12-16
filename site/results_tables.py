@@ -6,7 +6,7 @@ Usage: python3 site/results_tables.py [--check]
 
 Reads the records of benchmark version 2 (records/bench-v2/<board>/, one
 record per configuration, each replaced by its configuration's newest own copy:
-site/bench_records.py; site/gen_libdata.py reads the same files for the
+site/config_records.py; site/gen_libdata.py reads the same files for the
 comparison page and its speed_v2() gives the numbers here too): the value
 with the image at placement 0, first pass. Unlike the comparison page it
 lists every SPSC configuration of those records, also the ones held off the
@@ -32,7 +32,7 @@ sys.path.insert(0, HERE)
 import gen_libdata   # noqa: E402
 import tools_version   # noqa: E402
 import series_info   # noqa: E402
-import bench_records   # noqa: E402
+import config_records   # noqa: E402
 
 SHORT = {"nrf5340dk": "nRF5340", "pico2": "Pico 2", "nucleo-g474re": "G474", "nucleo-h723zg": "H723",
          "nucleo-g0b1re": "G0B1", "sam-d20-xpro": "SAM D20"}
@@ -99,9 +99,9 @@ def table():
     own = {l["record_name"] for l in data["libs"] if l.get("own")} | {n for n, m in META.items() if isinstance(m, dict) and m.get("own")}
     rows, commits, method = {}, set(), {}
     for bid in ORDER:
-        # the board's records as the comparison page reads them (site/bench_records.py): a configuration's newest
+        # the board's records as the comparison page reads them (site/config_records.py): a configuration's newest
         # own copy in place of the archive's record
-        for f in bench_records.files(ROOT, gen_libdata.FW[bid]):
+        for f in config_records.files(ROOT, "bench-v2", gen_libdata.FW[bid]):
             r = json.load(open(f))
             m = method.setdefault(bid, {"v": {}, "clock": set(), "commits": set(), "name": r["board"]})
             m["v"][r["name"]] = series_info.method_version(r["schema"]); m["clock"].add(r["clock_hz"]); m["commits"].add(r["bench_commit"])
