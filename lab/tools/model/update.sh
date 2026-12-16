@@ -31,7 +31,8 @@
 #         (b) a host verdict differs from the result it replaces;
 #         (c) a board fault (a run with errors, a control not caught, a write in a real run, a build in a real run);
 #         (d) a line of the library's text that a configuration quotes is not at its place with its words at PIN;
-#         (e) a public symbol or a documented mode new at PIN that no configuration covers.
+#         (e) a public symbol or a documented mode new at PIN that no configuration covers;
+#         (f) a kind's images changed at PIN where that kind's board path does not exist yet (timers, until app_timer).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
 #   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
@@ -353,6 +354,46 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
         (cd "$T/verify/contract" && J 3600 "$H/contract-$od.log" bash "$od/run.sh" "${oa[@]}") || stop a "the contract check's $od table does not build at $P8 ($H/contract-$od.log)"
         cat "$H/contract-$od.log" >> "$H/contract.log"
     done
+    # the timers kind (the reviewer, 2026-12-16; its board path follows with app_timer): the library's timers images
+    # rebuilt in the measuring tree (both series, every board: bench/onebuild.sh and bench/costbuild.sh table, the
+    # libraries fetched at the tree's pins); an adapter whose every image is byte-identical to its stored records' is
+    # carried (no board measures it); one that differs stops here (f), until the timers board path exists
+    TAD=$(cd "$WT" && cat libs/"$LIB"/timers/*/frag/kinds/timers/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | paste -sd,)
+    if [ -n "$TAD" ]; then
+        TL=$H/timers-libs; rm -rf "${TL:?}"; cp -a "${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs}" "$TL" || die "the timers libraries"
+        (cd "$T/kinds/timers" && LIBS=$TL bash fetch.sh > "$H/timers-fetch.log" 2>&1) || die "timers fetch ($H/timers-fetch.log)"
+        (cd "$T/kinds/timers" && LIBS=$TL J 7200 "$H/timers-onebuild.log" bash bench/onebuild.sh) || stop a "the timers concurrency images do not build at $P8 ($H/timers-onebuild.log)"
+        (cd "$T/kinds/timers" && LIBS=$TL J 7200 "$H/timers-costbuild.log" bash bench/costbuild.sh table) || stop a "the timers cost images do not build at $P8 ($H/timers-costbuild.log)"
+        python3 -I - "$T" "$TAD" > "$H/timers-carry.txt" <<'PY'; tc=$?
+import glob, json, os, sys
+tree, ads = sys.argv[1], sys.argv[2].split(",")
+def shas(x, out):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == "image_sha256": out.add(v)
+            else: shas(v, out)
+    elif isinstance(x, list):
+        for v in x: shas(v, out)
+    return out
+bad = 0
+for ad in ads:
+    seen = 0
+    for series, rd in (("b400", "records/timers-isr/*"), ("c1", "records/timers")):
+        for f in sorted(glob.glob(os.path.join(tree, rd, "*", ad + ".json"))):
+            fb = f.split("/")[-2]; r = shas(json.load(open(f)), set()); n = set()
+            for bj in glob.glob(os.path.join(tree, "kinds/timers/build", series, fb, "bundle*.json")):
+                for im in json.load(open(bj)).get("images", []):
+                    if im.get("adapter") == ad: n.add(im.get("image_sha256"))
+            same = bool(r) and r == n; bad += not same; seen += 1
+            print(f"{ad} {series} {fb}: {len(r)} recorded, {len(n)} built: {'carried, byte-identical' if same else 'DIFFERS'}")
+    if not seen:
+        bad += 1; print(f"{ad}: no stored record to carry")
+sys.exit(3 if bad else 0)
+PY
+        cat "$H/timers-carry.txt" | tee -a "$W/update.log"
+        [ $tc = 0 ] || stop f "timers images that differ from their records ($H/timers-carry.txt): the timers board path is not built yet"
+        touch "$H/kind-carried"
+    fi
     done_ host
     [ -z "${VL_HOST_LOCK:-}" ] || exec 8>&-
 fi
@@ -547,7 +588,10 @@ for b in sorted(P):
     print("\t".join([b, FW[b], ",".join(sorted(v["bench"])), isrf, " ".join(codes) or "-",
                      ",".join(sorted(v["mp"])) or "-", mpn or "-"]))
 PY
-    [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
+    if [ ! -s "$W/boards.plan" ] && [ -f "$W/host/kind-carried" ]; then
+        log "boards: none (no ring-buffer records; the kind's images carried: $W/host/timers-carry.txt)"; done_ boards
+    fi
+    [ -f "$W/boards.done" ] || [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
     # a bench image byte-identical to the one its stored record names is carried, not measured again (the reviewer,
     # 2026-12-16: a result carries with its image): per board, an adapter whose every placement's image_sha256, and the
     # bundle's fixed and boot images, equal its newest stored record's leaves the plan; bundles-run.txt lists the
