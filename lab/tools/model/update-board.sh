@@ -35,28 +35,42 @@ if [ -n "$ADS" ]; then
     mkdir -p "$WT/firmware/nrf5340-rb-bench/build/v2"
     [ -d "$WT/firmware/nrf5340-rb-bench/build/v2/$FB" ] || cp -a "$W/host/m/tree/firmware/nrf5340-rb-bench/build/v2/$FB" "$WT/firmware/nrf5340-rb-bench/build/v2/" 2>/dev/null
     cd "$WT/firmware/nrf5340-rb-bench" || exit 2
-    FLASH=--flash
-    if [ "$FB" = rp2350 ]; then
-        git -C "${VL_REPO:-$HOME/vl-dev/newmodel}" show refs/heads/lab:lab/tools/pico2-write.py > "$O/pico2-write.py" || stop "no lab/tools/pico2-write.py"
-        for b in ${n//,/ }; do
-            halted
-            (cd "$WT" && timeout 1500 python3 -I "$O/pico2-write.py" "firmware/nrf5340-rb-bench/build/v2/rp2350/bundle$b.elf") >> "$O/log/write-bench.log" 2>&1 \
-                || stop "the Pico 2's bench write in parts failed (bundle $b)"
-        done
-        FLASH=
-    fi
-    halted
-    snap "$O/state-0"
-    timeout 1800 python3 -I run-one.py "$FB" "$O/rb-smoke" --bundle "$n" $FLASH --adapter "$ADS" --passes 1 --only 1 > "$O/log/rb-smoke.out" 2>&1 || stop "bench smoke (rc $?)"
-    grep -qE 'errors [1-9]' "$O/log/rb-smoke.out" && stop "bench smoke: errors"
-    halted
-    snap "$O/state-1"; log "bench smoke: $(writes "$O/state-0" "$O/state-1") writes"
-    timeout 7200 python3 -I run-one.py "$FB" "$O/rb" --bundle "$n" --adapter "$ADS" --passes 2 > "$O/log/rb.out" 2>&1 || stop "bench real (rc $?)"
-    snap "$O/state-2"; [ "$(writes "$O/state-1" "$O/state-2")" = 0 ] || stop "bench real: it wrote (the board's flash state changed)"
-    grep -qE 'errors [1-9]' "$O/log/rb.out" && stop "bench real: a run with errors"
-    grep -qE 'FLASH WRITE [0-9]' "$O/log/rb.out" && stop "bench real: it wrote (the bundle should be on the board after the smoke)"
-    python3 -I onerecords.py --out "$O/rb-records" "$O/rb" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
-    log "bench: $(grep -E 'done:' "$O/log/rb.out" | tail -n 1 | cut -c1-120)"
+    # One board holds one bench bundle at a time (the reviewer, 2026-12-16): smoke then real per bundle, the bundle the
+    # board holds first. Which one it holds: run-one.py without --flash compares each (probe-rs verify, zero-write) and
+    # stops on one it does not hold. Bench writes are counted from run-one.py's own lines (it keeps no flash state file).
+    [ "$FB" = rp2350 ] && { git -C "${VL_REPO:-$HOME/vl-dev/newmodel}" show refs/heads/lab:lab/tools/pico2-write.py > "$O/pico2-write.py" || stop "no lab/tools/pico2-write.py"; }
+    held=; rest=
+    for b in ${n//,/ }; do
+        halted
+        if timeout 900 python3 -I run-one.py "$FB" "$O/rb-held-$b" --bundle "$b" --adapter "$ADS" --passes 1 --only 1 > "$O/log/rb-held-$b.out" 2>&1; then held="$held $b"
+        elif grep -q 'is not on the board' "$O/log/rb-held-$b.out"; then rest="$rest $b"
+        else stop "bench: the board check of bundle $b failed ($O/log/rb-held-$b.out)"; fi
+    done
+    log "bench: the board holds bundle(s) ${held:- none}; to write:${rest:- none}"
+    dirs=(); bw=0
+    for b in $held $rest; do
+        halted
+        FLASH=--flash
+        if [ "$FB" = rp2350 ]; then
+            FLASH=
+            case " $rest " in *" $b "*)
+                (cd "$WT" && timeout 1500 python3 -I "$O/pico2-write.py" "firmware/nrf5340-rb-bench/build/v2/rp2350/bundle$b.elf") >> "$O/log/write-bench.log" 2>&1 \
+                    || stop "the Pico 2's bench write in parts failed (bundle $b)"
+                bw=$((bw + 1)) ;;
+            esac
+        fi
+        timeout 1800 python3 -I run-one.py "$FB" "$O/rb-smoke-$b" --bundle "$b" $FLASH --adapter "$ADS" --passes 1 --only 1 > "$O/log/rb-smoke-$b.out" 2>&1 || stop "bench smoke, bundle $b (rc $?)"
+        grep -qE 'errors [1-9]' "$O/log/rb-smoke-$b.out" && stop "bench smoke, bundle $b: errors"
+        bw=$((bw + $(grep -c 'FLASH WRITE [0-9]' "$O/log/rb-smoke-$b.out")))
+        halted
+        timeout 7200 python3 -I run-one.py "$FB" "$O/rb-$b" --bundle "$b" --adapter "$ADS" --passes 2 > "$O/log/rb-$b.out" 2>&1 || stop "bench real, bundle $b (rc $?)"
+        grep -qE 'errors [1-9]' "$O/log/rb-$b.out" && stop "bench real, bundle $b: a run with errors"
+        grep -qE 'FLASH WRITE [0-9]' "$O/log/rb-$b.out" && stop "bench real, bundle $b: it wrote (the bundle should be on the board after its smoke)"
+        dirs+=("$O/rb-$b")
+        log "bench bundle $b: $(grep -E 'done:' "$O/log/rb-$b.out" | tail -n 1 | cut -c1-110)"
+    done
+    log "bench: $bw writes"
+    python3 -I onerecords.py --out "$O/rb-records" "${dirs[@]}" > "$O/log/rb-records.out" 2>&1 || stop "onerecords: $(tail -n 1 "$O/log/rb-records.out")"
 fi
 if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
     ex=(); [ "$FB" = rp2350 ] && ex=(GROUP_PASSES=1 NO_CACHE_OFF=1)
@@ -123,4 +137,5 @@ if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
         done
     done
 fi
+git -C "$WT" rev-parse HEAD > "$O/done"   # update.sh: a board done at this measuring commit is not run again
 log "done"

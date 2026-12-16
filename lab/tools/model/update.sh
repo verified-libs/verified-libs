@@ -54,6 +54,8 @@ export LC_ALL=C
 PROJ=(-c user.name=verified-libs -c user.email=contact@verified-libs.org -c core.hooksPath=/dev/null)
 HERE=$(cd "$(dirname "$0")" && pwd)
 die() { echo "update: $*" >&2; exit 2; }
+bsel() { [ -z "$BOARDS" ] || case ",$BOARDS," in *",$1,"*) true ;; *) false ;; esac; }   # chosen by --boards
+bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC:-}" ]; }        # finished clean at this measuring commit
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
 [ $# -ge 2 ] || { sed -n '2,52p' "$0" >&2; exit 2; }
@@ -421,7 +423,8 @@ if [ ! -f "$W/boards.done" ]; then
     . "$W/vars.sh"
     # the plan: what the records it replaces measured, read from every record form (an update writes the newest form
     # only, so a library leaves the older ones at its first update; the reviewer, 2026-12-15)
-    python3 -I - "$WT" "$LIB" "$BOARDS" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$ADS" > "$W/boards.plan" <<'PY' || die "the board plan"
+    # the whole plan; --boards and the per-board done markers choose which of its boards run now
+    python3 -I - "$WT" "$LIB" "" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$ADS" > "$W/boards.plan" <<'PY' || die "the board plan"
 import csv, glob, json, os, sys
 wt, lib, only, runs, ads = sys.argv[1:]; ads = set(ads.split(",")) - {""}
 LAB = {"nRF5340 DK": "nrf5340dk", "NUCLEO-G0B1RE": "nucleo-g0b1re", "NUCLEO-G474RE": "nucleo-g474re",
@@ -506,6 +509,8 @@ PY
     # per board, if the board does not hold it already), printed into status before any write; refused above the cap
     total=0; : > "$W/writes.txt"
     while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
+        bsel "$LB" || continue
+        bdone "$LB" && { echo "$LB: done earlier at ${MC:0:8}: not run again" >> "$W/writes.txt"; continue; }
         [ "$CODES" = - ] && CODES=; [ "$MPCODES" = - ] && MPCODES=
         nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles.txt" | tr ',' '\n' | grep -c .)
         nc=$(echo $CODES | wc -w); nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
@@ -514,10 +519,11 @@ PY
     echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"
     cat "$W/writes.txt" | tee -a "$W/update.log"
     [ "$total" -le "$MAXW" ] || die "the plan can make $total writes, above the cap of $MAXW ($W/writes.txt): --max-writes N to raise it"
-    rm -f "$W/STOP"; rm -rf "${W:?}/boards"   # an earlier attempt's runs never reach the place stage
+    rm -f "$W/STOP"   # a board's directory is emptied only when that board runs (below); a done board's stays
     pids=()
     while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
-        BW=$W/boards/$LB; mkdir -p "$BW"
+        bsel "$LB" || continue; bdone "$LB" && continue
+        BW=$W/boards/$LB; rm -rf "${BW:?}"; mkdir -p "$BW"
         git -C "$REPO" worktree add -q --detach "$W/m-$LB" "$MC" 2>/dev/null || git -C "$W/m-$LB" checkout -q --detach "$MC" || die "worktree m-$LB"
         # only the library checkout and this board's bench bundles: no other board's build state (item 54)
         BB=$W/m-$LB/firmware/nrf5340-rb-bench/build; rm -rf "${BB:?}"; mkdir -p "$BB/v2"
@@ -529,6 +535,8 @@ PY
     done < "$W/boards.plan"
     for p in "${pids[@]}"; do wait "$p"; done
     [ -e "$W/STOP" ] && stop c "$(head -n 1 "$W/STOP") ($W/boards/*/log/run.log); every board stopped"
+    left=$(while IFS=$'\t' read -r LB _; do bdone "$LB" || echo "$LB"; done < "$W/boards.plan" | paste -sd,)
+    if [ -n "$left" ]; then echo "$(date -u +%FT%TZ) boards done so far; still to run: $left (--boards, or none for all)" | tee -a "$W/update.log"; exit 0; fi
     done_ boards
 fi
 
