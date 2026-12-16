@@ -36,6 +36,17 @@ case $FB in
     *) stop "unknown board $FB" ;;
 esac
 cd "$WT/kinds/timers" || exit 2
+IMG=$(sed -n 's/^IMG=//p' run.sh | head -n 1 | tr -d '"')
+# the concurrency series runs the configuration with the two controls: a board's records need them caught in the same
+# run (bench/records.py; the reviewer, 2026-12-16: app_timer's first runs had none)
+ISRAD=$AD,adapter_ref,adapter_broken_unmask
+# every smoke's output through the kind's records tool before the real run (the reviewer, 2026-12-16: a smoke runs
+# every step shrunk, the records step too); a smoke that yields no record stops here
+isr_records_check() {   # RUNDIR LOG: bench/records.py --check in the toolchain image (the coverage needs its objdump)
+    podman run --rm --network none -v "$WT":/work:Z -v "$1":/run:ro,Z -w /work/kinds/timers "$IMG" \
+        python3 -I bench/records.py --check --images build/b400 /run > "$2" 2>&1
+    grep -qE '^[1-9][0-9]* records, 0 problems' "$2" && grep -q "$AD" "$2"
+}
 opt=$O/log/options.json
 [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
 log "start: worktree ${MCW:0:9}; $AD"
@@ -47,7 +58,7 @@ if sdone isr; then log "isr: done earlier"; else
         # --boot: the runner writes the shared boot stub only where the board's is not the bundle's (its zero-write
         # verify first): a change of kind on a board costs one stub write (the reviewer, 2026-12-16)
         if [ $PHASE = smoke ]; then a=(--flash --boot --smoke); to=$ITS; else a=($NX); to=$ITR; fi
-        timeout -k 60 "$to" python3 -I bench/run-timers.py "$FB" "$R" --wait "$IW" --adapter "$AD" "${a[@]}" > "$O/log/isr-$PHASE.out" 2>&1; rc=$?
+        timeout -k 60 "$to" python3 -I bench/run-timers.py "$FB" "$R" --wait "$IW" --adapter "$ISRAD" "${a[@]}" > "$O/log/isr-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/isr-$PHASE.out"); nf=$(nofile_of "$O/log/isr-$PHASE.out")
         [ $PHASE = smoke ] && log "boot stub: $(grep -c 'boot stub: FLASH WRITE' "$O/log/isr-$PHASE.out")"
         log "isr $PHASE: rc $rc, ${nw:-?} writes, ${nf:-?} without a file ($(grep -m1 -E 'done:' "$O/log/isr-$PHASE.out" | cut -c1-80))"
@@ -55,6 +66,8 @@ if sdone isr; then log "isr: done earlier"; else
         bad "$O/log/isr-$PHASE.out" && stop "isr $PHASE: $(grep -m1 -E 'STOPPED|NOT AS EXPECTED|NOT CAUGHT|stopped at|FAIL|NO RUN FILE' "$O/log/isr-$PHASE.out" | cut -c1-120)"
         [ "$nf" = 0 ] || stop "isr $PHASE: $nf runs without a file"
         [ $PHASE = real ] && [ "$nw" != 0 ] && stop "isr real: it wrote ($nw)"
+        if [ $PHASE = smoke ]; then isr_records_check "$R" "$O/log/isr-smoke-records.out" || stop "isr smoke: no record from it ($O/log/isr-smoke-records.out)"
+            log "isr smoke records: $(grep -E 'records, ' "$O/log/isr-smoke-records.out" | tail -n 1)"; fi
     done
     mark isr
 fi
@@ -83,6 +96,10 @@ for b in $BS; do
         [ "$nr" = "$want" ] || stop "cost $b $PHASE: $nr runs, not $want"
         if [ $PHASE = smoke ]; then
             bash bench/smoke-cost.sh "$R" 1 > "$O/log/cost-$b-smoke-check.out" 2>&1 || stop "cost $b smoke check ($O/log/cost-$b-smoke-check.out)"
+            [ -d "$O/sizes" ] || python3 -I bench/costrecords.py sizes --out "$O/sizes" "build/c1/$FB" > "$O/log/sizes.out" 2>&1 || stop "cost sizes record"
+            python3 -I bench/costrecords.py --check --smoke --sizes "$O/sizes" "$R" > "$O/log/cost-$b-smoke-records.out" 2>&1
+            grep -qE '^[1-9][0-9]* records .* 0 configurations left out, 0 other problems' "$O/log/cost-$b-smoke-records.out" \
+                || stop "cost $b smoke: no record from it ($O/log/cost-$b-smoke-records.out)"
             grep -q 'smoke check: as expected' "$O/log/cost-$b-smoke-check.out" || stop "cost $b smoke check: not as expected"
         else
             [ "$nw" = 0 ] || stop "cost $b real: it wrote ($nw)"
