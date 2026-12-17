@@ -1,0 +1,45 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000170",
+   "RIOT tsrb (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "sys/include/tsrb.h:9-17"
+    },
+    "several": {
+     "value": "this configuration",
+     "where": "sys/tsrb/tsrb.c:21-73 (every call masks interrupts; one core)"
+    },
+    "overwrite": {
+     "value": "no",
+     "where": "sys/include/tsrb.h:180-187",
+     "by": "calls",
+     "text": "its calls refuse a write on a full buffer"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "sys/include/tsrb.h:139-142, :180-187",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "sys/include/tsrb.h:36, :139-161",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "sys/include/tsrb.h"
+    },
+    "library": "RIOT tsrb",
+    "also_offers": []
+   }
+  ]
+ ]
+}
