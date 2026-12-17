@@ -30,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
+import lock_pin   # noqa: E402  (a library's commit: its pin in kinds/protobuf/libs.lock)
 import crc_data   # noqa: E402
 import verdicts   # noqa: E402
 import measure   # noqa: E402
@@ -89,14 +90,11 @@ def record(path, cache={}):
     return cache[path]
 
 
-def pin(res):
-    """the library's commit (12 digits), from its records' libs_pinned (the first library's), or None"""
-    for r in res.values():
-        if r["board"] and r["source"]:
-            lp = record(r["source"][0]).get("libs_pinned") or []
-            if lp and len(lp[0].split()) > 1:
-                return lp[0].split()[1][:12]
-    return None
+def pin(use, root=ROOT):
+    """the library's commit (12 digits): its pin at this release (kinds/protobuf/libs.lock, the line of its repository),
+    never a record's measuring commit (the reviewer's ruling, 2026-12-17); None if the lock has no line for it"""
+    c = lock_pin.commit(root, "protobuf", use.get("repository"))
+    return c[:12] if c else None
 
 
 def rng(vals):
@@ -278,7 +276,7 @@ def data(root=ROOT):
         h = res_of(res, "host", None)
         out["configs"].append({
             "adapter": use["config"], "id": i, "name": use["full_name"], "lang": use["lang"], "licence": use["licence"],
-            "licence_note": use.get("licence_note") or "", "url": use["repository"], "commit": pin(res),
+            "licence_note": use.get("licence_note") or "", "url": use["repository"], "commit": pin(use, root),
             "note": " ".join(n["text"] for n in use.get("notes") or []),
             "notes": [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
                       for n in use.get("notes") or []],

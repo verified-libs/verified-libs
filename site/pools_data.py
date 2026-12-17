@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
+import lock_pin       # noqa: E402  (a library's commit: its pin in kinds/pools/libs.lock)
 import crc_data      # noqa: E402  (the board ids of the site)
 import crc_tables    # noqa: E402  (the board order, the sentence above a board's cache-off numbers)
 import pools_isr     # noqa: E402
@@ -182,7 +183,8 @@ def build(root=ROOT):
         if mine and use["role"] != "row":
             continue
         c = {"adapter": use["config"], "id": i, "variant_of": use.get("variant_of"), "name": use["full_name"], "lang": use.get("lang"),
-             "library": use.get("library"), "pin": use.get("pin"), "licence": use.get("licence"), "lock": use.get("lock"),
+             "library": use.get("library"), "pin": None if mine else lock_pin.label(use.get("pin"), lock_pin.commit(
+                 root, "pools", lock_pin.unit_repo(root, "pools", use["config"]), use.get("pin"))), "licence": use.get("licence"), "lock": use.get("lock"),
              "role": "ours" if mine else "library", "documented_interrupts": documented(use),
              "tools": tools_version.tools_of(rel, lmap, "pools", use["config"])}
         if mine:
