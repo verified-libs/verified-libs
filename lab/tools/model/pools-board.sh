@@ -67,7 +67,7 @@ elif sdone isr; then log "isr: done earlier"; else
     log "isr real: $tr runs, 0 writes"
     podman run --rm --network none -v "$WT":/work:Z -v "$R":/run:ro,Z -w /work/kinds/pools-isr "$IMG" \
         python3 -I isrrecords.py --check --images build/v1 /run > "$O/log/isr-real-records.out" 2>&1
-    grep -qE '^[1-9][0-9]* records, 0 problems' "$O/log/isr-real-records.out" || stop "isr real: records not clean ($O/log/isr-real-records.out)"
+    grep -qE '^[1-9][0-9]* records.*, 0 problems' "$O/log/isr-real-records.out" || stop "isr real: records not clean ($O/log/isr-real-records.out)"
     log "isr real records: $(grep -E 'records, ' "$O/log/isr-real-records.out" | tail -n 1)"
     mark isr
 fi
