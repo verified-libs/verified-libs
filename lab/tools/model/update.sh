@@ -1,12 +1,13 @@
 #!/bin/bash
 # update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
 #
-#   update.sh update LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--skip-isr B:GROUP,...] [--bench-all] [--max-writes N]
+#   update.sh update LIB PIN --version V [--old-version V] [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--skip-isr B:GROUP,...] [--bench-all] [--max-writes N]
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
 #       one done; --from STAGE starts there again):
-#         pin       a work branch update/LIB from lib/LIB with the lock line at PIN (the library mirror fetches PIN);
+#         pin       a work branch update/LIB from lib/LIB with the lock lines at PIN (the library mirror fetches PIN) and
+#                   every hand text naming the old pin moved to it (repin_texts.py: the quotes' commit, the version text V);
 #         read      what a reader would check by hand: every quote of the library's own text in its use-read.tsv and
 #                   configs.tsv rows still at the same place with the same words at PIN (stop d), and no public symbol
 #                   or documented mode new at PIN that no configuration covers (stop e);
@@ -158,9 +159,10 @@ esac
 
 # ---------------------------------------------------------------- update
 [ $# -ge 1 ] || die "update LIB PIN"
-PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; SKIPISR=; BENCHALL=; MAXW=20
+PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; SKIPISR=; BENCHALL=; MAXW=20; VERSION=; OLDVERSION=
 while [ $# -gt 0 ]; do case $1 in
     --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --skip-isr) SKIPISR=$2; shift 2 ;; --bench-all) BENCHALL=1; shift ;; --max-writes) MAXW=$2; shift 2 ;;
+    --version) VERSION=$2; shift 2 ;; --old-version) OLDVERSION=$2; shift 2 ;;
     *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
@@ -212,7 +214,13 @@ open(p, "w").write("\n".join(rows))
 PY
     git -C "$WT" add "$lk" || die "git add $lk"
     done
-    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: pinned at ${full:0:8} (was ${old:0:8})" || die "commit of the pin"
+    # every hand text of the branch that names the old pin names the new one (the reviewer, 2026-12-17: ThreadX's and
+    # NuttX's quotes and version stayed at the old pin): the commit in the quotes' locations, the version text
+    [ -n "$VERSION" ] || die "the pin moves: --version (the version text of $PIN, as the page shows it) is required"
+    python3 -I "$HERE/repin_texts.py" "$WT/libs/$LIB" "$old" "$full" "$VERSION" ${OLDVERSION:+--old-version "$OLDVERSION"} \
+        | tee -a "$W/update.log" || die "repin_texts.py"
+    git -C "$WT" add -A "libs/$LIB" || die "git add libs/$LIB"
+    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: pinned at ${full:0:8} (was ${old:0:8}), version $VERSION" || die "commit of the pin"
     fi
     done_ pin
 fi
