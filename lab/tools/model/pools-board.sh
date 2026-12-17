@@ -102,8 +102,15 @@ print(sum(1 for i in json.load(open('../build/v2/$FB/bundle$b.json'))['images'] 
         [ "$nf" = 0 ] || stop "cost $b $PHASE: $nf runs without a file"
         [ "$nr" = "$want" ] || stop "cost $b $PHASE: $nr runs, not $want"
         ( cd "$B" && python3 -I poolrecords.py --check "$R" ) > "$O/log/cost-$b-$PHASE-records.out" 2>&1
-        grep -qE '^[1-9][0-9]* records' "$O/log/cost-$b-$PHASE-records.out" && ! grep -qiE '[1-9][0-9]* (other )?problems' "$O/log/cost-$b-$PHASE-records.out" \
-            || stop "cost $b $PHASE: records not clean ($O/log/cost-$b-$PHASE-records.out)"
+        ro=$O/log/cost-$b-$PHASE-records.out
+        if [ $PHASE = smoke ]; then
+            # a record needs every placement in both passes (poolrecords.py PLACES, PASSES): the smoke's one run makes
+            # none; the tool must read it and find nothing but that it is not whole
+            grep -qE ', 0 other problems$' "$ro" && ! grep 'left out:' "$ro" | grep -qvE 'left out: (passes \[1\], a series has \[1, 2\]|placement [0-9]+: passes)' \
+                || stop "cost $b smoke: the records tool found a problem ($ro)"
+        else
+            grep -qE '^[1-9][0-9]* records.*, 0 configurations left out, 0 other problems$' "$ro" || stop "cost $b real: records not clean ($ro)"
+        fi
         [ $PHASE = real ] && [ "$nw" != 0 ] && stop "cost $b real: it wrote ($nw)"
     done
     mark "cost-$b"
