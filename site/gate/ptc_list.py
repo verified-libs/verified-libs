@@ -170,6 +170,12 @@ def main(repo, prev, rel, lab, n, out_site, out_lab):
                 if p in sources(repo, l2, c) or p.startswith(f"records/ledger/libs/{l2[4:]}/"):
                     why = f"{l2}: not in this release: the library's files and its lines in shared files"
                     break
+        if not why and kind == "changed":   # a library in this release that was not in the previous one: its lines
+            came = [(l2, c) for l2, c in parts(rb) if l2.startswith("lib ") and key(l2) not in old_of]
+            for l2, c in came:
+                if p in sources(repo, l2, c):
+                    why = f"{l2}: in this release: the library's files and its lines in shared files"
+                    break
         if not why:
             bad.append(f"{kind}\t{p}")
             continue
