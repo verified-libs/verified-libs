@@ -642,15 +642,15 @@
    "library": "nuttx",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.21.5",
+   "tools": "tools-v1.21.7",
    "use": {
     "interrupts": {
      "quote": "will be called from the interrupt level",
-     "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+     "where": "include/nuttx/wdog.h:152-153 at 4268617"
     },
     "concurrent_contexts": {
      "quote": "will be called from the interrupt level",
-     "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+     "where": "include/nuttx/wdog.h:152-153 at 4268617"
     },
     "masks": {
      "quote": "takes interrupts off as built (its port, driver or library)",
@@ -661,35 +661,35 @@
      "C2": {
       "class": "judged",
       "quote": "after the specified number of ticks has elapsed",
-      "where": "include/nuttx/wdog.h:151-153 at 2b5c0de",
+      "where": "include/nuttx/wdog.h:151-153 at 4268617",
       "note": {
        "text": "wd_start: called \"after the specified number of ticks has elapsed\"",
-       "where": "include/nuttx/wdog.h:151-153 at 2b5c0de"
+       "where": "include/nuttx/wdog.h:151-153 at 4268617"
       }
      },
      "C2a": {
       "class": "observed",
       "note": {
        "text": "no bound on how late stated",
-       "where": "include/nuttx/wdog.h at 2b5c0de (no statement)"
+       "where": "include/nuttx/wdog.h at 4268617 (no statement)"
       }
      },
      "C3": {
       "class": "observed",
       "quote": "sorted in increasing order of expiration absolute time",
-      "where": "include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172",
+      "where": "include/nuttx/wdog.h at 4268617 (no statement); sched/wdog/wd_start.c:172",
       "note": {
        "text": "nothing stated in the interface (wd_insert, internal: \"sorted in increasing order of expiration absolute time\")",
-       "where": "include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172"
+       "where": "include/nuttx/wdog.h at 4268617 (no statement); sched/wdog/wd_start.c:172"
       }
      },
      "stop": {
       "class": "observed",
       "quote": "Zero (OK) is returned on success",
-      "where": "sched/wdog/wd_cancel.c:56 at 2b5c0de",
+      "where": "sched/wdog/wd_cancel.c:56 at 4268617",
       "note": {
        "text": "wd_cancel: \"Zero (OK) is returned on success\"; not what it returns for an idle watchdog",
-       "where": "sched/wdog/wd_cancel.c:56 at 2b5c0de"
+       "where": "sched/wdog/wd_cancel.c:56 at 4268617"
       }
      }
     },
@@ -697,16 +697,16 @@
      "S1": {
       "class": "within its documentation",
       "quote": "will be called from the interrupt level",
-      "where": "include/nuttx/wdog.h:152-153 at 2b5c0de",
+      "where": "include/nuttx/wdog.h:152-153 at 4268617",
       "note": {
        "text": "the function \"will be called from the interrupt level\"",
-       "where": "include/nuttx/wdog.h:152-153 at 2b5c0de"
+       "where": "include/nuttx/wdog.h:152-153 at 4268617"
       }
      },
      "S2": {
       "class": "within its documentation",
       "quote": "Watchdog timers may be started from the interrupt level ... may be canceled from the interrupt level",
-      "where": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 2b5c0de"
+      "where": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 4268617"
      }
     },
     "boards": [
@@ -951,15 +951,15 @@
    "library": "threadx",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.21.6",
+   "tools": "tools-v1.21.7",
    "use": {
     "interrupts": {
      "quote": "Allowed From: Initialization, threads, timers, and ISRs",
-     "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+     "where": "common/inc/tx_timer.h at b2868c3; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
     },
     "concurrent_contexts": {
      "quote": "Allowed From: Initialization, threads, timers, and ISRs",
-     "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+     "where": "common/inc/tx_timer.h at b2868c3; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
     },
     "masks": {
      "quote": "takes interrupts off as built (its port, driver or library)",
@@ -1002,10 +1002,10 @@
      "S1": {
       "class": "within its documentation",
       "quote": "Allowed From: Initialization, threads, timers, and ISRs",
-      "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)",
+      "where": "common/inc/tx_timer.h at b2868c3; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)",
       "note": {
        "text": "TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate \"Allowed From: Initialization, threads, timers, and ISRs\"",
-       "where": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
+       "where": "common/inc/tx_timer.h at b2868c3; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)"
       }
      },
      "S2": {
@@ -4336,42 +4336,42 @@
    "adapter": "adapter_nuttx",
    "point": "C2",
    "documented": "wd_start: called \"after the specified number of ticks has elapsed\"",
-   "source": "include/nuttx/wdog.h:151-153 at 2b5c0de",
+   "source": "include/nuttx/wdog.h:151-153 at 4268617",
    "class": "judged"
   },
   {
    "adapter": "adapter_nuttx",
    "point": "C2a",
    "documented": "no bound on how late stated",
-   "source": "include/nuttx/wdog.h at 2b5c0de (no statement)",
+   "source": "include/nuttx/wdog.h at 4268617 (no statement)",
    "class": "observed"
   },
   {
    "adapter": "adapter_nuttx",
    "point": "C3",
    "documented": "nothing stated in the interface (wd_insert, internal: \"sorted in increasing order of expiration absolute time\")",
-   "source": "include/nuttx/wdog.h at 2b5c0de (no statement); sched/wdog/wd_start.c:172",
+   "source": "include/nuttx/wdog.h at 4268617 (no statement); sched/wdog/wd_start.c:172",
    "class": "observed"
   },
   {
    "adapter": "adapter_nuttx",
    "point": "stop's answer",
    "documented": "wd_cancel: \"Zero (OK) is returned on success\"; not what it returns for an idle watchdog",
-   "source": "sched/wdog/wd_cancel.c:56 at 2b5c0de",
+   "source": "sched/wdog/wd_cancel.c:56 at 4268617",
    "class": "observed"
   },
   {
    "adapter": "adapter_nuttx",
    "point": "S1",
    "documented": "the function \"will be called from the interrupt level\"",
-   "source": "include/nuttx/wdog.h:152-153 at 2b5c0de",
+   "source": "include/nuttx/wdog.h:152-153 at 4268617",
    "class": "within its documentation"
   },
   {
    "adapter": "adapter_nuttx",
    "point": "S2",
    "documented": "“Watchdog timers may be started from the interrupt level ... may be canceled from the interrupt level”",
-   "source": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 2b5c0de",
+   "source": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 4268617",
    "class": "within its documentation"
   },
   {
@@ -4490,7 +4490,7 @@
    "adapter": "adapter_threadx",
    "point": "S1",
    "documented": "TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate \"Allowed From: Initialization, threads, timers, and ISRs\"",
-   "source": "common/inc/tx_timer.h at 93387b0; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)",
+   "source": "common/inc/tx_timer.h at b2868c3; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)",
    "class": "within its documentation"
   },
   {
