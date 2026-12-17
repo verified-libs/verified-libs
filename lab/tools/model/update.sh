@@ -32,7 +32,8 @@
 #         (c) a board fault (a run with errors, a control not caught, a write in a real run, a build in a real run);
 #         (d) a line of the library's text that a configuration quotes is not at its place with its words at PIN;
 #         (e) a public symbol or a documented mode new at PIN that no configuration covers;
-#         (f) a kind's images changed at PIN where that kind's board path does not exist yet (timers, until app_timer).
+#         (f) a kind's images changed at PIN where that kind's board path does not exist yet (timers, until app_timer;
+#             pools: both series rebuilt and compared in the host stage).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
 #   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
@@ -176,10 +177,14 @@ if [ ! -f "$W/pin.done" ]; then
     : > "$W/vars.sh"
     git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
     git -C "$REPO" worktree add -q -b "$UB" "$WT" "refs/heads/$BR" || die "worktree $WT"
-    lock=$(cd "$WT" && git ls-files 'libs/*/frag/firmware/nrf5340-rb-bench/libs.lock' 'libs/*/frag/kinds/*/libs.lock' | head -n 1)
-    [ -n "$lock" ] || die "$BR has no libs.lock line"
-    old=$(awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[3]}' "$WT/$lock")
-    [ -n "$old" ] || die "$lock: no line named $NAME (--name)"
+    # every lock file of the branch with a line named NAME: a library in several kinds has one per kind (ThreadX:
+    # pools and timers), all at one pin, all moved together (the reviewer, 2026-12-17)
+    locks=$(cd "$WT" && for f in $(git ls-files 'libs/*/frag/firmware/nrf5340-rb-bench/libs.lock' 'libs/*/frag/kinds/*/libs.lock'); do
+        awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) {print FILENAME; exit}}' "$f"; done)
+    [ -n "$locks" ] || die "$BR has no libs.lock line named $NAME (--name)"
+    lock=$(echo "$locks" | head -n 1)
+    old=$(cd "$WT" && for f in $locks; do awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[3]}' "$f"; done | sort -u)
+    [ "$(echo "$old" | wc -l)" = 1 ] || die "the lock lines named $NAME are at different pins: $(echo $old)"
     url=$(awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[2]}' "$WT/$lock")
     savevar OLD "$old"; savevar URL "$url"; savevar LOCK "$lock"; savevar PIN "$PIN"
     # the mirror gets the new pin the ordinary way (lib-mirror.py fill's fetch)
@@ -193,7 +198,8 @@ if [ ! -f "$W/pin.done" ]; then
     if [ "$old" = "$full" ]; then
         savevar SAMEPIN 1; log "the same pin ${full:0:8}: measured again (the bench cells of byte-identical images must come out equal)"
     else
-    python3 -I - "$WT/$lock" "$NAME" "$old" "$full" <<'PY' || die "the lock line was not changed"
+    for lk in $locks; do
+    python3 -I - "$WT/$lk" "$NAME" "$old" "$full" <<'PY' || die "the lock line was not changed ($lk)"
 import sys
 p, n, old, new = sys.argv[1:]
 rows = open(p).read().split("\n"); k = 0
@@ -204,7 +210,9 @@ for i, r in enumerate(rows):
 if k != 1: sys.exit(f"{k} lines of {n} at {old}")
 open(p, "w").write("\n".join(rows))
 PY
-    git -C "$WT" add "$lock" && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: pinned at ${full:0:8} (was ${old:0:8})" || die "commit of the pin"
+    git -C "$WT" add "$lk" || die "git add $lk"
+    done
+    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: pinned at ${full:0:8} (was ${old:0:8})" || die "commit of the pin"
     fi
     done_ pin
 fi
@@ -394,6 +402,61 @@ sys.exit(3 if bad else 0)
 PY
         cat "$H/timers-carry.txt" | tee -a "$W/update.log"
         [ $tc = 0 ] || stop f "timers images that differ from their records ($H/timers-carry.txt): the timers board path is not built yet"
+        touch "$H/kind-carried"
+    fi
+    # the pools kind (the reviewer, 2026-12-17; ThreadX's hotfix as the sample): the library's pools images rebuilt in
+    # the measuring tree, both series (kinds/pools/bench/onebuild.sh table: the one-context bundles; kinds/pools-isr/
+    # onebuild.sh: the concurrency bundles 300 and 301), the libraries fetched at the tree's pins; an adapter whose
+    # every image is byte-identical to its stored records' is carried (no board measures it); one that differs stops
+    # here (f): update.sh has no pools board path
+    PAD=$(cd "$WT" && cat libs/"$LIB"/pools/*/frag/kinds/pools/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | paste -sd,)
+    if [ -n "$PAD" ]; then
+        PL=$H/pools-libs; rm -rf "${PL:?}"; cp -a "${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools}" "$PL" || die "the pools libraries"
+        (cd "$T/kinds/pools" && LIBS=$PL bash fetch.sh > "$H/pools-fetch.log" 2>&1) || die "pools fetch ($H/pools-fetch.log)"
+        (cd "$T/kinds/pools/bench" && LIBS=$PL J 7200 "$H/pools-onebuild.log" bash onebuild.sh table) || stop a "the pools images do not build at $P8 ($H/pools-onebuild.log)"
+        for pb in 300 301; do
+            (cd "$T/kinds/pools-isr" && LIBS=$PL BUNDLE=$pb J 7200 "$H/pools-isr-$pb.log" bash onebuild.sh) || stop a "the pools concurrency images (bundle $pb) do not build at $P8 ($H/pools-isr-$pb.log)"
+        done
+        python3 -I - "$T" "$PAD" > "$H/pools-carry.txt" <<'PY'; pc=$?
+import glob, json, os, sys
+tree, ads = sys.argv[1], sys.argv[2].split(",")
+def shas(x, out):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == "image_sha256": out.add(v)
+            else: shas(v, out)
+    elif isinstance(x, list):
+        for v in x: shas(v, out)
+    return out
+# (series, its build directories, its records): the one-context series and the concurrency series (bundle 300 in
+# build/v1 and records/pools-isr/<board>/, bundle 301 in build/b301 and records/pools-isr/b301/<board>/)
+SERIES = (("pools", ["kinds/pools/build/v2/{b}"], ["records/pools/{b}/{a}.json"]),
+          ("pools-isr 300", ["kinds/pools-isr/build/v1/{b}"], ["records/pools-isr/{b}/{a}.json"]),
+          ("pools-isr 301", ["kinds/pools-isr/build/b301/{b}"], ["records/pools-isr/b301/{b}/{a}.json"]))
+BOARDS = ("nrf5340", "rp2350", "samd20", "stm32g0b1", "stm32g474", "stm32h723")
+bad = 0
+for ad in ads:
+    seen = 0
+    for name, builds, recs in SERIES:
+        for b in BOARDS:
+            r = set()
+            for g in recs:
+                f = os.path.join(tree, g.format(b=b, a=ad))
+                if os.path.isfile(f): shas(json.load(open(f)), r)
+            if not r: continue
+            n = set()
+            for g in builds:
+                for bj in glob.glob(os.path.join(tree, g.format(b=b), "bundle*.json")):
+                    for im in json.load(open(bj)).get("images", []):
+                        if im.get("adapter") == ad: n.add(im.get("image_sha256"))
+            same = r == n; bad += not same; seen += 1
+            print(f"{ad} {name} {b}: {len(r)} recorded, {len(n)} built: {'carried, byte-identical' if same else 'DIFFERS'}")
+    if not seen:
+        bad += 1; print(f"{ad}: no stored record to carry")
+sys.exit(3 if bad else 0)
+PY
+        cat "$H/pools-carry.txt" | tee -a "$W/update.log"
+        [ $pc = 0 ] || stop f "pools images that differ from their records ($H/pools-carry.txt): update.sh has no pools board path"
         touch "$H/kind-carried"
     fi
     done_ host
@@ -591,7 +654,7 @@ for b in sorted(P):
                      ",".join(sorted(v["mp"])) or "-", mpn or "-"]))
 PY
     if [ ! -s "$W/boards.plan" ] && [ -f "$W/host/kind-carried" ]; then
-        log "boards: none (no ring-buffer records; the kind's images carried: $W/host/timers-carry.txt)"; done_ boards
+        log "boards: none (no ring-buffer records; the kinds' images carried: $(cd "$W/host" && ls timers-carry.txt pools-carry.txt 2>/dev/null | paste -sd' '))"; done_ boards
     fi
     [ -f "$W/boards.done" ] || [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
     # a bench image byte-identical to the one its stored record names is carried, not measured again (the reviewer,
