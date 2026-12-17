@@ -42,7 +42,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-LOCKS = ["firmware/nrf5340-rb-bench/libs.lock", "kinds/crc/libs.lock", "kinds/pools/libs.lock"]
+LOCKS = ["firmware/nrf5340-rb-bench/libs.lock", "kinds/crc/libs.lock", "kinds/pools/libs.lock", "kinds/timers/libs.lock"]
 TRIES = 3
 REPO_CONFIG = (("uploadpack.allowFilter", "false"), ("uploadpack.allowAnySHA1InWant", "true"),
                ("uploadpack.allowReachableSHA1InWant", "true"))
