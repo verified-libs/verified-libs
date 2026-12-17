@@ -225,8 +225,8 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "quote": "may cause future timer instances to expire at unexpected times",
       "where": "app_timer_api.h:282-283 at 9c98573",
       "note": {
-       "text": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\"",
-       "where": "app_timer_api.h:279-283 at 9c98573"
+       "text": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\". Our reading: the counter is stopped while a start, a stop or an expiry is handled (app_timer.c:291-293, 341-359, 475-477, 535-537), and the time it is stopped is not counted. Each such operation makes the running timers later by that time, and it adds up.",
+       "where": "app_timer_api.h:279-283, app_timer.c:291-293, 341-359, 475-477, 535-537 at 9c98573"
       }
      },
      "C3": {
@@ -454,6 +454,108 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "note": {
        "text": "nothing about calling schedule_wake from an interrupt",
        "where": "embassy-time-driver/src/lib.rs at 58979ca (no statement)"
+      }
+     }
+    },
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "adapter": "adapter_equeue",
+   "id": "equeue",
+   "name": "equeue (C)",
+   "library": "equeue",
+   "ours": false,
+   "masks": false,
+   "tools": "tools-v1.21.7",
+   "use": {
+    "interrupts": {
+     "quote": "The equeue_cancel function is irq safe.",
+     "where": "equeue.h:177 at 3a8a8b1"
+    },
+    "concurrent_contexts": {
+     "quote": "The equeue_cancel function is irq safe.",
+     "where": "equeue.h:177 at 3a8a8b1"
+    },
+    "masks": null,
+    "not_timed": null,
+    "contract": {
+     "C2": {
+      "class": "judged",
+      "note": {
+       "text": "nothing stated: never early is judged",
+       "where": "equeue.h at 3a8a8b1 (no statement)"
+      }
+     },
+     "C2a": {
+      "class": "observed",
+      "quote": "Post an event after a specified time in milliseconds",
+      "where": "equeue.h:115 at 3a8a8b1",
+      "note": {
+       "text": "equeue_call_in: \"Post an event after a specified time in milliseconds\"; no bound on how late",
+       "where": "equeue.h:115 at 3a8a8b1"
+      }
+     },
+     "C3": {
+      "class": "observed",
+      "note": {
+       "text": "nothing stated",
+       "where": "equeue.h, README.md at 3a8a8b1 (no statement)"
+      }
+     },
+     "stop": {
+      "class": "not applicable (the adapter gives no answer)",
+      "quote": "Attempts to cancel an event referenced by the unique id returned from",
+      "where": "equeue.h:173 at 3a8a8b1",
+      "note": {
+       "text": "equeue_cancel returns nothing: \"Attempts to cancel an event referenced by the unique id returned from equeue_call or equeue_post\"",
+       "where": "equeue.h:173-174, 182 at 3a8a8b1"
+      }
+     }
+    },
+    "scenarios": {
+     "S1": {
+      "class": "not applicable",
+      "quote": "The specified callback will be executed in the context of the event queue's",
+      "where": "equeue.h:111 at 3a8a8b1",
+      "note": {
+       "text": "\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop)",
+       "where": "equeue.h:111-112 at 3a8a8b1"
+      }
+     },
+     "S2": {
+      "class": "within its documentation",
+      "quote": "The equeue_cancel function is irq safe.",
+      "where": "equeue.h:177 at 3a8a8b1",
+      "note": {
+       "text": "\"All equeue_call functions are irq safe\"; \"The equeue_cancel function is irq safe\"; the port's mutex \"simply disabling interrupts is acceptable\"",
+       "where": "equeue.h:118, 177; equeue_platform.h:68-70 at 3a8a8b1"
       }
      }
     },
@@ -987,7 +1089,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "threadx",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.6",
    "use": {
     "interrupts": {
      "quote": "Allowed From: Initialization, threads, timers, and ISRs",
@@ -1051,6 +1153,100 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "note": {
        "text": "activate and deactivate allowed from ISRs; tx_timer_change \"Threads, timers, and ISRs\"",
        "where": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)"
+      }
+     }
+    },
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "adapter": "adapter_timeout",
+   "id": "timeout",
+   "name": "timeout.c, timing wheel (C)",
+   "library": "timeout",
+   "ours": false,
+   "masks": false,
+   "tools": "tools-v1.21.6",
+   "use": {
+    "interrupts": null,
+    "concurrent_contexts": null,
+    "masks": null,
+    "not_timed": null,
+    "contract": {
+     "C2": {
+      "class": "judged",
+      "note": {
+       "text": "nothing stated: never early is judged",
+       "where": "timeout.h at 671d204 (no statement)"
+      }
+     },
+     "C2a": {
+      "class": "observed",
+      "quote": "return any expired timeout (caller should loop until NULL-return)",
+      "where": "timeout.h:190 at 671d204",
+      "note": {
+       "text": "timeouts_get: \"return any expired timeout (caller should loop until NULL-return)\"; no bound on how late",
+       "where": "timeout.h:189-190 at 671d204"
+      }
+     },
+     "C3": {
+      "class": "observed",
+      "note": {
+       "text": "nothing stated",
+       "where": "timeout.h, timeout.c at 671d204 (no statement)"
+      }
+     },
+     "stop": {
+      "class": "not applicable (the adapter gives no answer)",
+      "quote": "remove timeout from any timing wheel or expired queue (okay if on neither)",
+      "where": "timeout.h:187 at 671d204",
+      "note": {
+       "text": "timeouts_del returns nothing: \"remove timeout from any timing wheel or expired queue (okay if on neither)\"",
+       "where": "timeout.h:186-187 at 671d204"
+      }
+     }
+    },
+    "scenarios": {
+     "S1": {
+      "class": "not applicable",
+      "quote": "return any expired timeout (caller should loop until NULL-return)",
+      "where": "timeout.h:190 at 671d204",
+      "note": {
+       "text": "the expired timeouts are taken by timeouts_get, which the caller runs (the main loop)",
+       "where": "timeout.h:174-175, 189-190 at 671d204"
+      }
+     },
+     "S2": {
+      "class": "outside its documentation",
+      "note": {
+       "text": "nothing about interrupts",
+       "where": "timeout.h, timeout.c at 671d204 (no statement)"
       }
      }
     },
@@ -1336,6 +1532,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "coverage": "12 of 317",
     "record": "records/timers-isr/400/nrf5340/adapter_embassy.json"
    },
+   "adapter_equeue": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 284724 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "–",
+    "coverage": "91 of 442",
+    "record": "records/timers-isr/400/nrf5340/adapter_equeue.json"
+   },
    "adapter_lwip": {
     "S1": {
      "class": "na",
@@ -1533,6 +1762,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "wait": "226 / 73",
     "coverage": "25 of 381",
     "record": "records/timers-isr/400/nrf5340/adapter_threadx.json"
+   },
+   "adapter_timeout": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "na",
+     "text": "not applicable (nothing about interrupts)",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (nothing about interrupts)",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "wait": "not applicable",
+    "coverage": "not applicable",
+    "record": null
    },
    "adapter_broken_unmask": {
     "S1": {
@@ -1734,6 +1996,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "coverage": "12 of 370",
     "record": "records/timers-isr/400/stm32g0b1/adapter_embassy.json"
    },
+   "adapter_equeue": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 251280 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "–",
+    "coverage": "117 of 535",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_equeue.json"
+   },
    "adapter_lwip": {
     "S1": {
      "class": "na",
@@ -1931,6 +2226,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "wait": "157 / 131",
     "coverage": "31 of 489",
     "record": "records/timers-isr/400/stm32g0b1/adapter_threadx.json"
+   },
+   "adapter_timeout": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "na",
+     "text": "not applicable (nothing about interrupts)",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (nothing about interrupts)",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "wait": "not applicable",
+    "coverage": "not applicable",
+    "record": null
    },
    "adapter_broken_unmask": {
     "S1": {
@@ -2132,6 +2460,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "coverage": "11 of 317",
     "record": "records/timers-isr/400/stm32g474/adapter_embassy.json"
    },
+   "adapter_equeue": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 272664 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "–",
+    "coverage": "90 of 443",
+    "record": "records/timers-isr/400/stm32g474/adapter_equeue.json"
+   },
    "adapter_lwip": {
     "S1": {
      "class": "na",
@@ -2329,6 +2690,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "wait": "197 / 122",
     "coverage": "25 of 381",
     "record": "records/timers-isr/400/stm32g474/adapter_threadx.json"
+   },
+   "adapter_timeout": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "na",
+     "text": "not applicable (nothing about interrupts)",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (nothing about interrupts)",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "wait": "not applicable",
+    "coverage": "not applicable",
+    "record": null
    },
    "adapter_broken_unmask": {
     "S1": {
@@ -2530,6 +2924,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "coverage": "8 of 332",
     "record": "records/timers-isr/400/stm32h723/adapter_embassy.json"
    },
+   "adapter_equeue": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 309984 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "–",
+    "coverage": "71 of 446",
+    "record": "records/timers-isr/400/stm32h723/adapter_equeue.json"
+   },
    "adapter_lwip": {
     "S1": {
      "class": "na",
@@ -2727,6 +3154,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "wait": "298 / 76",
     "coverage": "19 of 384",
     "record": "records/timers-isr/400/stm32h723/adapter_threadx.json"
+   },
+   "adapter_timeout": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "na",
+     "text": "not applicable (nothing about interrupts)",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (nothing about interrupts)",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "wait": "not applicable",
+    "coverage": "not applicable",
+    "record": null
    },
    "adapter_broken_unmask": {
     "S1": {
@@ -2928,6 +3388,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "coverage": "12 of 317",
     "record": "records/timers-isr/400/rp2350/adapter_embassy.json"
    },
+   "adapter_equeue": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 528900 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "–",
+    "coverage": "91 of 442",
+    "record": "records/timers-isr/400/rp2350/adapter_equeue.json"
+   },
    "adapter_lwip": {
     "S1": {
      "class": "na",
@@ -3125,6 +3618,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "wait": "2219 / 162",
     "coverage": "25 of 381",
     "record": "records/timers-isr/400/rp2350/adapter_threadx.json"
+   },
+   "adapter_timeout": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "na",
+     "text": "not applicable (nothing about interrupts)",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (nothing about interrupts)",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "wait": "not applicable",
+    "coverage": "not applicable",
+    "record": null
    },
    "adapter_broken_unmask": {
     "S1": {
@@ -3326,6 +3852,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "coverage": "12 of 370",
     "record": "records/timers-isr/400/samd20/adapter_embassy.json"
    },
+   "adapter_equeue": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 233748 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "–",
+    "coverage": "117 of 535",
+    "record": "records/timers-isr/401/samd20/adapter_equeue.json"
+   },
    "adapter_lwip": {
     "S1": {
      "class": "na",
@@ -3524,6 +4083,39 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
     "coverage": "31 of 489",
     "record": "records/timers-isr/400/samd20/adapter_threadx.json"
    },
+   "adapter_timeout": {
+    "S1": {
+     "class": "na",
+     "text": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "S2": {
+     "class": "na",
+     "text": "not applicable (nothing about interrupts)",
+     "tone": "na",
+     "badge": [
+      0,
+      14
+     ],
+     "short": "not applicable (nothing about interrupts)",
+     "short_badge": [
+      0,
+      14
+     ]
+    },
+    "wait": "not applicable",
+    "coverage": "not applicable",
+    "record": null
+   },
    "adapter_broken_unmask": {
     "S1": {
      "class": "control",
@@ -3636,8 +4228,8 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
   {
    "adapter": "adapter_app_timer",
    "point": "C2a",
-   "documented": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\"",
-   "source": "app_timer_api.h:279-283 at 9c98573",
+   "documented": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\". Our reading: the counter is stopped while a start, a stop or an expiry is handled (app_timer.c:291-293, 341-359, 475-477, 535-537), and the time it is stopped is not counted. Each such operation makes the running timers later by that time, and it adds up.",
+   "source": "app_timer_api.h:279-283, app_timer.c:291-293, 341-359, 475-477, 535-537 at 9c98573",
    "class": "observed"
   },
   {
@@ -3751,6 +4343,48 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "documented": "nothing about calling schedule_wake from an interrupt",
    "source": "embassy-time-driver/src/lib.rs at 58979ca (no statement)",
    "class": "outside its documentation"
+  },
+  {
+   "adapter": "adapter_equeue",
+   "point": "C2",
+   "documented": "nothing stated: never early is judged",
+   "source": "equeue.h at 3a8a8b1 (no statement)",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_equeue",
+   "point": "C2a",
+   "documented": "equeue_call_in: \"Post an event after a specified time in milliseconds\"; no bound on how late",
+   "source": "equeue.h:115 at 3a8a8b1",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_equeue",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "equeue.h, README.md at 3a8a8b1 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_equeue",
+   "point": "stop's answer",
+   "documented": "equeue_cancel returns nothing: \"Attempts to cancel an event referenced by the unique id returned from equeue_call or equeue_post\"",
+   "source": "equeue.h:173-174, 182 at 3a8a8b1",
+   "class": "not applicable (the adapter gives no answer)"
+  },
+  {
+   "adapter": "adapter_equeue",
+   "point": "S1",
+   "documented": "\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop)",
+   "source": "equeue.h:111-112 at 3a8a8b1",
+   "class": "not applicable"
+  },
+  {
+   "adapter": "adapter_equeue",
+   "point": "S2",
+   "documented": "\"All equeue_call functions are irq safe\"; \"The equeue_cancel function is irq safe\"; the port's mutex \"simply disabling interrupts is acceptable\"",
+   "source": "equeue.h:118, 177; equeue_platform.h:68-70 at 3a8a8b1",
+   "class": "within its documentation"
   },
   {
    "adapter": "adapter_lwip",
@@ -4003,6 +4637,48 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "documented": "activate and deactivate allowed from ISRs; tx_timer_change \"Threads, timers, and ISRs\"",
    "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)",
    "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_timeout",
+   "point": "C2",
+   "documented": "nothing stated: never early is judged",
+   "source": "timeout.h at 671d204 (no statement)",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_timeout",
+   "point": "C2a",
+   "documented": "timeouts_get: \"return any expired timeout (caller should loop until NULL-return)\"; no bound on how late",
+   "source": "timeout.h:189-190 at 671d204",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_timeout",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "timeout.h, timeout.c at 671d204 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_timeout",
+   "point": "stop's answer",
+   "documented": "timeouts_del returns nothing: \"remove timeout from any timing wheel or expired queue (okay if on neither)\"",
+   "source": "timeout.h:186-187 at 671d204",
+   "class": "not applicable (the adapter gives no answer)"
+  },
+  {
+   "adapter": "adapter_timeout",
+   "point": "S1",
+   "documented": "the expired timeouts are taken by timeouts_get, which the caller runs (the main loop)",
+   "source": "timeout.h:174-175, 189-190 at 671d204",
+   "class": "not applicable"
+  },
+  {
+   "adapter": "adapter_timeout",
+   "point": "S2",
+   "documented": "nothing about interrupts",
+   "source": "timeout.h, timeout.c at 671d204 (no statement)",
+   "class": "outside its documentation"
   }
  ],
  "sizes": {
@@ -4050,6 +4726,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "adapter_per_alarm": 0
      },
      "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/nrf5340.json"
+    },
+    "adapter_equeue": {
+     "flash": "1152",
+     "ram_static": "60",
+     "ram_per_alarm": "44 + 4 (our adapter)",
+     "stubs": "–",
+     "values": {
+      "flash": 1152,
+      "ram_static": 60,
+      "ram_per_alarm": 48,
+      "adapter_per_alarm": 4
+     },
+     "record": "libs/equeue/timers/equeue/configs/equeue/records/timers-sizes/nrf5340.json"
     },
     "adapter_lwip": {
      "flash": "512",
@@ -4129,6 +4818,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
      },
      "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/nrf5340.json"
     },
+    "adapter_timeout": {
+     "flash": "2604",
+     "ram_static": "2104",
+     "ram_per_alarm": "56",
+     "stubs": "–",
+     "values": {
+      "flash": 2604,
+      "ram_static": 2104,
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/nrf5340.json"
+    },
     "adapter_ref_primask": {
      "flash": "484",
      "ram_static": "4",
@@ -4201,6 +4903,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "adapter_per_alarm": 0
      },
      "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/rp2350.json"
+    },
+    "adapter_equeue": {
+     "flash": "1152",
+     "ram_static": "60",
+     "ram_per_alarm": "44 + 4 (our adapter)",
+     "stubs": "–",
+     "values": {
+      "flash": 1152,
+      "ram_static": 60,
+      "ram_per_alarm": 48,
+      "adapter_per_alarm": 4
+     },
+     "record": "libs/equeue/timers/equeue/configs/equeue/records/timers-sizes/rp2350.json"
     },
     "adapter_lwip": {
      "flash": "512",
@@ -4280,6 +4995,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
      },
      "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/rp2350.json"
     },
+    "adapter_timeout": {
+     "flash": "2604",
+     "ram_static": "2104",
+     "ram_per_alarm": "56",
+     "stubs": "–",
+     "values": {
+      "flash": 2604,
+      "ram_static": 2104,
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/rp2350.json"
+    },
     "adapter_ref_primask": {
      "flash": "484",
      "ram_static": "4",
@@ -4352,6 +5080,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "adapter_per_alarm": 0
      },
      "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32g474.json"
+    },
+    "adapter_equeue": {
+     "flash": "1152",
+     "ram_static": "60",
+     "ram_per_alarm": "44 + 4 (our adapter)",
+     "stubs": "–",
+     "values": {
+      "flash": 1152,
+      "ram_static": 60,
+      "ram_per_alarm": 48,
+      "adapter_per_alarm": 4
+     },
+     "record": "libs/equeue/timers/equeue/configs/equeue/records/timers-sizes/stm32g474.json"
     },
     "adapter_lwip": {
      "flash": "516",
@@ -4431,6 +5172,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
      },
      "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g474.json"
     },
+    "adapter_timeout": {
+     "flash": "2516",
+     "ram_static": "2104",
+     "ram_per_alarm": "56",
+     "stubs": "–",
+     "values": {
+      "flash": 2516,
+      "ram_static": 2104,
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/stm32g474.json"
+    },
     "adapter_ref_primask": {
      "flash": "484",
      "ram_static": "4",
@@ -4503,6 +5257,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "adapter_per_alarm": 0
      },
      "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32h723.json"
+    },
+    "adapter_equeue": {
+     "flash": "1164",
+     "ram_static": "60",
+     "ram_per_alarm": "44 + 4 (our adapter)",
+     "stubs": "–",
+     "values": {
+      "flash": 1164,
+      "ram_static": 60,
+      "ram_per_alarm": 48,
+      "adapter_per_alarm": 4
+     },
+     "record": "libs/equeue/timers/equeue/configs/equeue/records/timers-sizes/stm32h723.json"
     },
     "adapter_lwip": {
      "flash": "512",
@@ -4582,6 +5349,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
      },
      "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32h723.json"
     },
+    "adapter_timeout": {
+     "flash": "2544",
+     "ram_static": "2104",
+     "ram_per_alarm": "56",
+     "stubs": "–",
+     "values": {
+      "flash": 2544,
+      "ram_static": 2104,
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/stm32h723.json"
+    },
     "adapter_ref_primask": {
      "flash": "488",
      "ram_static": "4",
@@ -4654,6 +5434,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "adapter_per_alarm": 0
      },
      "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32g0b1.json"
+    },
+    "adapter_equeue": {
+     "flash": "1184",
+     "ram_static": "60",
+     "ram_per_alarm": "44 + 4 (our adapter)",
+     "stubs": "–",
+     "values": {
+      "flash": 1184,
+      "ram_static": 60,
+      "ram_per_alarm": 48,
+      "adapter_per_alarm": 4
+     },
+     "record": "libs/equeue/timers/equeue/configs/equeue/records/timers-sizes/stm32g0b1.json"
     },
     "adapter_lwip": {
      "flash": "568",
@@ -4733,6 +5526,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
      },
      "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g0b1.json"
     },
+    "adapter_timeout": {
+     "flash": "3056",
+     "ram_static": "2104",
+     "ram_per_alarm": "56",
+     "stubs": "–",
+     "values": {
+      "flash": 3056,
+      "ram_static": 2104,
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/stm32g0b1.json"
+    },
     "adapter_ref_primask": {
      "flash": "504",
      "ram_static": "4",
@@ -4805,6 +5611,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "adapter_per_alarm": 0
      },
      "record": "libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/samd20.json"
+    },
+    "adapter_equeue": {
+     "flash": "1184",
+     "ram_static": "60",
+     "ram_per_alarm": "44 + 4 (our adapter)",
+     "stubs": "–",
+     "values": {
+      "flash": 1184,
+      "ram_static": 60,
+      "ram_per_alarm": 48,
+      "adapter_per_alarm": 4
+     },
+     "record": "libs/equeue/timers/equeue/configs/equeue/records/timers-sizes/samd20.json"
     },
     "adapter_lwip": {
      "flash": "568",
@@ -4883,6 +5702,19 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
       "adapter_per_alarm": 0
      },
      "record": "libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/samd20.json"
+    },
+    "adapter_timeout": {
+     "flash": "3056",
+     "ram_static": "2104",
+     "ram_per_alarm": "56",
+     "stubs": "–",
+     "values": {
+      "flash": 3056,
+      "ram_static": 2104,
+      "ram_per_alarm": 56,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/samd20.json"
     },
     "adapter_ref_primask": {
      "flash": "504",
@@ -5700,6 +6532,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        [
         6011.0,
         6870.0
+       ]
+      ]
+     }
+    },
+    "adapter_equeue": {
+     "record": "records/timers/nrf5340/adapter_equeue.json",
+     "ops": {
+      "poll_nothing_due": [
+       "144",
+       "144",
+       "144",
+       "345–365",
+       "345–365",
+       "345–365"
+      ],
+      "poll_one_due": [
+       "291–293",
+       "292–294",
+       "292–294",
+       "688–732",
+       "677–718",
+       "677–718"
+      ],
+      "start_first": [
+       "251–253",
+       "251–252",
+       "251–252",
+       "574–590",
+       "574–590",
+       "574–590"
+      ],
+      "start_last": [
+       "257–259",
+       "356–357",
+       "1346–1347",
+       "602–626",
+       "800–901",
+       "2696–3691"
+      ],
+      "start_middle": [
+       "251–253",
+       "306–307",
+       "801–802",
+       "574–590",
+       "684–736",
+       "1640–2130"
+      ],
+      "stop_first": [
+       "176",
+       "176",
+       "176",
+       "382–414",
+       "385–415",
+       "385–415"
+      ],
+      "stop_last": [
+       "176",
+       "176",
+       "176",
+       "382–414",
+       "382–414",
+       "382–414"
+      ],
+      "stop_middle": [
+       "176",
+       "176",
+       "176",
+       "382–414",
+       "385–415",
+       "385–415"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        144.0,
+        144.0
+       ],
+       [
+        144.0,
+        144.0
+       ],
+       [
+        144.0,
+        144.0
+       ],
+       [
+        345.0,
+        365.0
+       ],
+       [
+        345.0,
+        365.0
+       ],
+       [
+        345.0,
+        365.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        291.0,
+        293.0
+       ],
+       [
+        292.0,
+        294.0
+       ],
+       [
+        292.0,
+        294.0
+       ],
+       [
+        688.0,
+        732.0
+       ],
+       [
+        677.0,
+        718.0
+       ],
+       [
+        677.0,
+        718.0
+       ]
+      ],
+      "start_first": [
+       [
+        251.031,
+        253.027
+       ],
+       [
+        251.0,
+        252.0
+       ],
+       [
+        251.0,
+        252.0
+       ],
+       [
+        574.0,
+        590.0
+       ],
+       [
+        574.0,
+        590.0
+       ],
+       [
+        574.0,
+        590.0
+       ]
+      ],
+      "start_last": [
+       [
+        257.0,
+        259.0
+       ],
+       [
+        356.0,
+        357.0
+       ],
+       [
+        1346.0,
+        1347.0
+       ],
+       [
+        602.0,
+        626.0
+       ],
+       [
+        800.0,
+        901.0
+       ],
+       [
+        2696.0,
+        3691.0
+       ]
+      ],
+      "start_middle": [
+       [
+        251.0,
+        253.0
+       ],
+       [
+        306.0,
+        307.0
+       ],
+       [
+        801.0,
+        802.0
+       ],
+       [
+        574.0,
+        590.0
+       ],
+       [
+        684.0,
+        736.0
+       ],
+       [
+        1640.0,
+        2130.0
+       ]
+      ],
+      "stop_first": [
+       [
+        176.16,
+        176.199
+       ],
+       [
+        176.0,
+        176.0
+       ],
+       [
+        176.0,
+        176.0
+       ],
+       [
+        382.0,
+        414.0
+       ],
+       [
+        385.0,
+        415.0
+       ],
+       [
+        385.0,
+        415.0
+       ]
+      ],
+      "stop_last": [
+       [
+        176.0,
+        176.0
+       ],
+       [
+        176.0,
+        176.0
+       ],
+       [
+        176.0,
+        176.0
+       ],
+       [
+        382.0,
+        414.0
+       ],
+       [
+        382.0,
+        414.0
+       ],
+       [
+        382.0,
+        414.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        176.0,
+        176.0
+       ],
+       [
+        176.0,
+        176.0
+       ],
+       [
+        176.0,
+        176.0
+       ],
+       [
+        382.0,
+        414.0
+       ],
+       [
+        385.0,
+        415.0
+       ],
+       [
+        385.0,
+        415.0
        ]
       ]
      }
@@ -7275,6 +8386,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        ]
       ]
      }
+    },
+    "adapter_timeout": {
+     "record": "records/timers/nrf5340/adapter_timeout.json",
+     "ops": {
+      "poll_nothing_due": [
+       "1056–1058",
+       "1589–1590",
+       "1831–1832",
+       "1854–1871",
+       "2937–3020",
+       "3439–3566"
+      ],
+      "poll_one_due": [
+       "1285–1288",
+       "1817–1820",
+       "2059–2062",
+       "2295–2321",
+       "3399–3493",
+       "3901–4039"
+      ],
+      "start_first": [
+       "171–172",
+       "171–172",
+       "171–172",
+       "379–398",
+       "379–398",
+       "379–398"
+      ],
+      "start_last": [
+       "171–172",
+       "171–172",
+       "171–172",
+       "379–398",
+       "379–398",
+       "379–398"
+      ],
+      "start_middle": [
+       "171–172",
+       "171–172",
+       "171–172",
+       "379–398",
+       "379–398",
+       "379–398"
+      ],
+      "stop_first": [
+       "98",
+       "98",
+       "98",
+       "220–227",
+       "220–227",
+       "220–227"
+      ],
+      "stop_last": [
+       "98",
+       "74",
+       "74",
+       "220–227",
+       "147–154",
+       "147–154"
+      ],
+      "stop_middle": [
+       "98",
+       "98",
+       "74",
+       "220–227",
+       "220–227",
+       "147–154"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        1056.0,
+        1058.0
+       ],
+       [
+        1589.0,
+        1590.0
+       ],
+       [
+        1831.0,
+        1832.0
+       ],
+       [
+        1854.0,
+        1871.0
+       ],
+       [
+        2937.0,
+        3020.0
+       ],
+       [
+        3439.0,
+        3566.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        1285.0,
+        1288.0
+       ],
+       [
+        1817.0,
+        1820.0
+       ],
+       [
+        2059.0,
+        2062.0
+       ],
+       [
+        2295.0,
+        2321.0
+       ],
+       [
+        3399.0,
+        3493.0
+       ],
+       [
+        3901.0,
+        4039.0
+       ]
+      ],
+      "start_first": [
+       [
+        171.0,
+        172.0
+       ],
+       [
+        171.0,
+        172.0
+       ],
+       [
+        171.0,
+        172.0
+       ],
+       [
+        379.0,
+        398.0
+       ],
+       [
+        379.0,
+        398.0
+       ],
+       [
+        379.0,
+        398.0
+       ]
+      ],
+      "start_last": [
+       [
+        171.0,
+        172.0
+       ],
+       [
+        171.0,
+        172.0
+       ],
+       [
+        171.0,
+        172.0
+       ],
+       [
+        379.0,
+        398.0
+       ],
+       [
+        379.0,
+        398.0
+       ],
+       [
+        379.0,
+        398.0
+       ]
+      ],
+      "start_middle": [
+       [
+        171.0,
+        172.0
+       ],
+       [
+        171.0,
+        172.0
+       ],
+       [
+        171.0,
+        172.0
+       ],
+       [
+        379.0,
+        398.0
+       ],
+       [
+        379.0,
+        398.0
+       ],
+       [
+        379.0,
+        398.0
+       ]
+      ],
+      "stop_first": [
+       [
+        98.141,
+        98.172
+       ],
+       [
+        98.012,
+        98.02
+       ],
+       [
+        98.012,
+        98.02
+       ],
+       [
+        220.0,
+        227.0
+       ],
+       [
+        220.0,
+        227.0
+       ],
+       [
+        220.0,
+        227.0
+       ]
+      ],
+      "stop_last": [
+       [
+        98.012,
+        98.016
+       ],
+       [
+        74.0,
+        74.004
+       ],
+       [
+        74.0,
+        74.004
+       ],
+       [
+        220.0,
+        227.0
+       ],
+       [
+        147.0,
+        154.0
+       ],
+       [
+        147.0,
+        154.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        98.012,
+        98.016
+       ],
+       [
+        98.012,
+        98.016
+       ],
+       [
+        74.0,
+        74.004
+       ],
+       [
+        220.0,
+        227.0
+       ],
+       [
+        220.0,
+        227.0
+       ],
+       [
+        147.0,
+        154.0
+       ]
+      ]
+     }
     }
    },
    "reference": {
@@ -8077,6 +9467,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        [
         61696.0,
         61764.0
+       ]
+      ]
+     }
+    },
+    "adapter_equeue": {
+     "record": "records/timers/rp2350/adapter_equeue.json",
+     "ops": {
+      "poll_nothing_due": [
+       "110",
+       "110",
+       "110",
+       "4022–4023",
+       "4022–4023",
+       "4022–4023"
+      ],
+      "poll_one_due": [
+       "228",
+       "229",
+       "229",
+       "7965–7966",
+       "7798–7799",
+       "7798–7799"
+      ],
+      "start_first": [
+       "186–188",
+       "185–187",
+       "185–187",
+       "5972–5975",
+       "5972–5975",
+       "5972–5975"
+      ],
+      "start_last": [
+       "191–193",
+       "290–292",
+       "1280–1282",
+       "6344–6347",
+       "8675–8678",
+       "31985–31988"
+      ],
+      "start_middle": [
+       "185–187",
+       "240–242",
+       "735–737",
+       "5972–5975",
+       "7267–7270",
+       "18922–18925"
+      ],
+      "stop_first": [
+       "138–139",
+       "132–133",
+       "132–133",
+       "4516–4588",
+       "4543–4615",
+       "4543–4615"
+      ],
+      "stop_last": [
+       "132–133",
+       "132–133",
+       "132–133",
+       "4516–4588",
+       "4516–4588",
+       "4516–4588"
+      ],
+      "stop_middle": [
+       "132–133",
+       "132–133",
+       "132–133",
+       "4516–4588",
+       "4543–4615",
+       "4543–4615"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        110.0,
+        110.0
+       ],
+       [
+        110.0,
+        110.0
+       ],
+       [
+        110.0,
+        110.0
+       ],
+       [
+        4022.0,
+        4023.0
+       ],
+       [
+        4022.0,
+        4023.0
+       ],
+       [
+        4022.0,
+        4023.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        228.0,
+        228.0
+       ],
+       [
+        229.0,
+        229.0
+       ],
+       [
+        229.0,
+        229.0
+       ],
+       [
+        7965.0,
+        7966.0
+       ],
+       [
+        7798.0,
+        7799.0
+       ],
+       [
+        7798.0,
+        7799.0
+       ]
+      ],
+      "start_first": [
+       [
+        185.816,
+        188.246
+       ],
+       [
+        185.0,
+        187.0
+       ],
+       [
+        185.0,
+        187.0
+       ],
+       [
+        5972.0,
+        5975.0
+       ],
+       [
+        5972.0,
+        5975.0
+       ],
+       [
+        5972.0,
+        5975.0
+       ]
+      ],
+      "start_last": [
+       [
+        191.0,
+        193.0
+       ],
+       [
+        290.0,
+        292.0
+       ],
+       [
+        1280.0,
+        1282.0
+       ],
+       [
+        6344.0,
+        6347.0
+       ],
+       [
+        8675.0,
+        8678.0
+       ],
+       [
+        31985.0,
+        31988.0
+       ]
+      ],
+      "start_middle": [
+       [
+        185.0,
+        187.0
+       ],
+       [
+        240.0,
+        242.0
+       ],
+       [
+        735.0,
+        737.0
+       ],
+       [
+        5972.0,
+        5975.0
+       ],
+       [
+        7267.0,
+        7270.0
+       ],
+       [
+        18922.0,
+        18925.0
+       ]
+      ],
+      "stop_first": [
+       [
+        138.047,
+        139.484
+       ],
+       [
+        132.0,
+        133.0
+       ],
+       [
+        132.0,
+        133.0
+       ],
+       [
+        4516.0,
+        4588.0
+       ],
+       [
+        4543.0,
+        4615.0
+       ],
+       [
+        4543.0,
+        4615.0
+       ]
+      ],
+      "stop_last": [
+       [
+        132.0,
+        133.0
+       ],
+       [
+        132.0,
+        133.0
+       ],
+       [
+        132.0,
+        133.0
+       ],
+       [
+        4516.0,
+        4588.0
+       ],
+       [
+        4516.0,
+        4588.0
+       ],
+       [
+        4516.0,
+        4588.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        132.0,
+        133.0
+       ],
+       [
+        132.0,
+        133.0
+       ],
+       [
+        132.0,
+        133.0
+       ],
+       [
+        4516.0,
+        4588.0
+       ],
+       [
+        4543.0,
+        4615.0
+       ],
+       [
+        4543.0,
+        4615.0
        ]
       ]
      }
@@ -9652,6 +11321,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        ]
       ]
      }
+    },
+    "adapter_timeout": {
+     "record": "records/timers/rp2350/adapter_timeout.json",
+     "ops": {
+      "poll_nothing_due": [
+       "733–734",
+       "1157–1158",
+       "1351–1352",
+       "16530–16878",
+       "26460–26804",
+       "31144–31486"
+      ],
+      "poll_one_due": [
+       "891–892",
+       "1318–1319",
+       "1512–1513",
+       "20679–21165",
+       "30760–31242",
+       "35444–35924"
+      ],
+      "start_first": [
+       "126–127",
+       "126–127",
+       "126–127",
+       "3717–3719",
+       "3717–3719",
+       "3717–3719"
+      ],
+      "start_last": [
+       "126–127",
+       "126–127",
+       "126–127",
+       "3717–3719",
+       "3717–3719",
+       "3717–3719"
+      ],
+      "start_middle": [
+       "126–127",
+       "126–127",
+       "126–127",
+       "3717–3719",
+       "3717–3719",
+       "3717–3719"
+      ],
+      "stop_first": [
+       "74",
+       "68–69",
+       "68–69",
+       "1966",
+       "1966",
+       "1966"
+      ],
+      "stop_last": [
+       "68–69",
+       "44–45",
+       "44–45",
+       "1966",
+       "1205",
+       "1205"
+      ],
+      "stop_middle": [
+       "68–69",
+       "68–69",
+       "44–45",
+       "1966",
+       "1966",
+       "1205"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        733.0,
+        734.0
+       ],
+       [
+        1157.0,
+        1158.0
+       ],
+       [
+        1351.0,
+        1352.0
+       ],
+       [
+        16530.0,
+        16878.0
+       ],
+       [
+        26460.0,
+        26804.0
+       ],
+       [
+        31144.0,
+        31486.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        891.0,
+        892.0
+       ],
+       [
+        1318.0,
+        1319.0
+       ],
+       [
+        1512.0,
+        1513.0
+       ],
+       [
+        20679.0,
+        21165.0
+       ],
+       [
+        30760.0,
+        31242.0
+       ],
+       [
+        35444.0,
+        35924.0
+       ]
+      ],
+      "start_first": [
+       [
+        126.43,
+        127.0
+       ],
+       [
+        126.0,
+        127.0
+       ],
+       [
+        126.0,
+        127.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ]
+      ],
+      "start_last": [
+       [
+        126.0,
+        127.0
+       ],
+       [
+        126.0,
+        127.0
+       ],
+       [
+        126.0,
+        127.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ]
+      ],
+      "start_middle": [
+       [
+        126.0,
+        127.0
+       ],
+       [
+        126.0,
+        127.0
+       ],
+       [
+        126.0,
+        127.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ],
+       [
+        3717.0,
+        3719.0
+       ]
+      ],
+      "stop_first": [
+       [
+        73.527,
+        74.336
+       ],
+       [
+        68.0,
+        69.0
+       ],
+       [
+        68.0,
+        69.0
+       ],
+       [
+        1966.0,
+        1966.0
+       ],
+       [
+        1966.0,
+        1966.0
+       ],
+       [
+        1966.0,
+        1966.0
+       ]
+      ],
+      "stop_last": [
+       [
+        68.0,
+        69.0
+       ],
+       [
+        44.0,
+        45.0
+       ],
+       [
+        44.0,
+        45.0
+       ],
+       [
+        1966.0,
+        1966.0
+       ],
+       [
+        1205.0,
+        1205.0
+       ],
+       [
+        1205.0,
+        1205.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        68.0,
+        69.0
+       ],
+       [
+        68.0,
+        69.0
+       ],
+       [
+        44.0,
+        45.0
+       ],
+       [
+        1966.0,
+        1966.0
+       ],
+       [
+        1966.0,
+        1966.0
+       ],
+       [
+        1205.0,
+        1205.0
+       ]
+      ]
+     }
     }
    },
    "reference": {
@@ -10454,6 +12402,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        [
         5892.0,
         5967.0
+       ]
+      ]
+     }
+    },
+    "adapter_equeue": {
+     "record": "records/timers/stm32g474/adapter_equeue.json",
+     "ops": {
+      "poll_nothing_due": [
+       "152–156",
+       "152–156",
+       "152–156",
+       "290–306",
+       "290–306",
+       "290–306"
+      ],
+      "poll_one_due": [
+       "400–409",
+       "403–409",
+       "403–409",
+       "581–594",
+       "571–588",
+       "571–588"
+      ],
+      "start_first": [
+       "307–339",
+       "307–339",
+       "307–339",
+       "464–468",
+       "464–468",
+       "464–468"
+      ],
+      "start_last": [
+       "325–362",
+       "424–461",
+       "1414–1451",
+       "492–493",
+       "700–708",
+       "2770–2868"
+      ],
+      "start_middle": [
+       "307–339",
+       "365–393",
+       "860–888",
+       "464–468",
+       "583–584",
+       "1618–1664"
+      ],
+      "stop_first": [
+       "243–285",
+       "244–286",
+       "244–286",
+       "332–342",
+       "333–343",
+       "333–343"
+      ],
+      "stop_last": [
+       "243–285",
+       "243–285",
+       "243–285",
+       "332–342",
+       "332–342",
+       "332–342"
+      ],
+      "stop_middle": [
+       "243–285",
+       "244–286",
+       "244–286",
+       "332–342",
+       "333–343",
+       "333–343"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        152.0,
+        156.0
+       ],
+       [
+        152.0,
+        156.0
+       ],
+       [
+        152.0,
+        156.0
+       ],
+       [
+        290.0,
+        306.0
+       ],
+       [
+        290.0,
+        306.0
+       ],
+       [
+        290.0,
+        306.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        400.0,
+        409.0
+       ],
+       [
+        403.0,
+        409.0
+       ],
+       [
+        403.0,
+        409.0
+       ],
+       [
+        581.0,
+        594.0
+       ],
+       [
+        571.0,
+        588.0
+       ],
+       [
+        571.0,
+        588.0
+       ]
+      ],
+      "start_first": [
+       [
+        307.0,
+        339.0
+       ],
+       [
+        307.0,
+        339.0
+       ],
+       [
+        307.0,
+        339.0
+       ],
+       [
+        464.0,
+        468.0
+       ],
+       [
+        464.0,
+        468.0
+       ],
+       [
+        464.0,
+        468.0
+       ]
+      ],
+      "start_last": [
+       [
+        325.0,
+        362.0
+       ],
+       [
+        424.0,
+        461.0
+       ],
+       [
+        1414.0,
+        1451.0
+       ],
+       [
+        492.0,
+        493.0
+       ],
+       [
+        700.0,
+        708.0
+       ],
+       [
+        2770.0,
+        2868.0
+       ]
+      ],
+      "start_middle": [
+       [
+        307.0,
+        339.0
+       ],
+       [
+        365.0,
+        393.0
+       ],
+       [
+        860.0,
+        888.0
+       ],
+       [
+        464.0,
+        468.0
+       ],
+       [
+        583.0,
+        584.0
+       ],
+       [
+        1618.0,
+        1664.0
+       ]
+      ],
+      "stop_first": [
+       [
+        243.0,
+        285.0
+       ],
+       [
+        244.0,
+        286.0
+       ],
+       [
+        244.0,
+        286.0
+       ],
+       [
+        332.0,
+        342.0
+       ],
+       [
+        333.0,
+        343.0
+       ],
+       [
+        333.0,
+        343.0
+       ]
+      ],
+      "stop_last": [
+       [
+        243.0,
+        285.0
+       ],
+       [
+        243.0,
+        285.0
+       ],
+       [
+        243.0,
+        285.0
+       ],
+       [
+        332.0,
+        342.0
+       ],
+       [
+        332.0,
+        342.0
+       ],
+       [
+        332.0,
+        342.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        243.0,
+        285.0
+       ],
+       [
+        244.0,
+        286.0
+       ],
+       [
+        244.0,
+        286.0
+       ],
+       [
+        332.0,
+        342.0
+       ],
+       [
+        333.0,
+        343.0
+       ],
+       [
+        333.0,
+        343.0
        ]
       ]
      }
@@ -12029,6 +14256,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        ]
       ]
      }
+    },
+    "adapter_timeout": {
+     "record": "records/timers/stm32g474/adapter_timeout.json",
+     "ops": {
+      "poll_nothing_due": [
+       "1008–1027",
+       "1608–1651",
+       "1828–1871",
+       "1719–1732",
+       "2658–2721",
+       "3086–3177"
+      ],
+      "poll_one_due": [
+       "1313–1330",
+       "1874–1889",
+       "2094–2109",
+       "2076–2102",
+       "3025–3110",
+       "3453–3566"
+      ],
+      "start_first": [
+       "260–294",
+       "196–212",
+       "196–212",
+       "308–323",
+       "308–323",
+       "308–323"
+      ],
+      "start_last": [
+       "260–294",
+       "196–212",
+       "196–212",
+       "308–323",
+       "308–323",
+       "308–323"
+      ],
+      "start_middle": [
+       "260–294",
+       "196–212",
+       "196–212",
+       "308–323",
+       "308–323",
+       "308–323"
+      ],
+      "stop_first": [
+       "130–134",
+       "130–134",
+       "130–134",
+       "158–166",
+       "158–166",
+       "158–166"
+      ],
+      "stop_last": [
+       "130–134",
+       "77–85",
+       "77–85",
+       "158–166",
+       "84–95",
+       "84–95"
+      ],
+      "stop_middle": [
+       "130–134",
+       "130–134",
+       "77–85",
+       "158–166",
+       "158–166",
+       "84–95"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        1008.0,
+        1027.0
+       ],
+       [
+        1608.0,
+        1651.0
+       ],
+       [
+        1828.0,
+        1871.0
+       ],
+       [
+        1719.0,
+        1732.0
+       ],
+       [
+        2658.0,
+        2721.0
+       ],
+       [
+        3086.0,
+        3177.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        1313.0,
+        1330.0
+       ],
+       [
+        1874.0,
+        1889.0
+       ],
+       [
+        2094.0,
+        2109.0
+       ],
+       [
+        2076.0,
+        2102.0
+       ],
+       [
+        3025.0,
+        3110.0
+       ],
+       [
+        3453.0,
+        3566.0
+       ]
+      ],
+      "start_first": [
+       [
+        260.0,
+        294.0
+       ],
+       [
+        196.0,
+        212.0
+       ],
+       [
+        196.0,
+        212.0
+       ],
+       [
+        308.0,
+        323.0
+       ],
+       [
+        308.0,
+        323.0
+       ],
+       [
+        308.0,
+        323.0
+       ]
+      ],
+      "start_last": [
+       [
+        260.0,
+        294.0
+       ],
+       [
+        196.0,
+        212.0
+       ],
+       [
+        196.0,
+        212.0
+       ],
+       [
+        308.0,
+        323.0
+       ],
+       [
+        308.0,
+        323.0
+       ],
+       [
+        308.0,
+        323.0
+       ]
+      ],
+      "start_middle": [
+       [
+        260.0,
+        294.0
+       ],
+       [
+        196.0,
+        212.0
+       ],
+       [
+        196.0,
+        212.0
+       ],
+       [
+        308.0,
+        323.0
+       ],
+       [
+        308.0,
+        323.0
+       ],
+       [
+        308.0,
+        323.0
+       ]
+      ],
+      "stop_first": [
+       [
+        130.0,
+        134.0
+       ],
+       [
+        130.0,
+        134.0
+       ],
+       [
+        130.0,
+        134.0
+       ],
+       [
+        158.0,
+        166.0
+       ],
+       [
+        158.0,
+        166.0
+       ],
+       [
+        158.0,
+        166.0
+       ]
+      ],
+      "stop_last": [
+       [
+        130.0,
+        134.0
+       ],
+       [
+        77.0,
+        85.0
+       ],
+       [
+        77.0,
+        85.0
+       ],
+       [
+        158.0,
+        166.0
+       ],
+       [
+        84.0,
+        95.0
+       ],
+       [
+        84.0,
+        95.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        130.0,
+        134.0
+       ],
+       [
+        130.0,
+        134.0
+       ],
+       [
+        77.0,
+        85.0
+       ],
+       [
+        158.0,
+        166.0
+       ],
+       [
+        158.0,
+        166.0
+       ],
+       [
+        84.0,
+        95.0
+       ]
+      ]
+     }
     }
    },
    "reference": {
@@ -12831,6 +15337,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        [
         5538.0,
         6104.0
+       ]
+      ]
+     }
+    },
+    "adapter_equeue": {
+     "record": "records/timers/stm32h723/adapter_equeue.json",
+     "ops": {
+      "poll_nothing_due": [
+       "88–89",
+       "88–89",
+       "88–89",
+       "390–418",
+       "390–418",
+       "390–418"
+      ],
+      "poll_one_due": [
+       "243–261",
+       "247–261",
+       "247–261",
+       "888–1000",
+       "878–990",
+       "878–990"
+      ],
+      "start_first": [
+       "163–180",
+       "157–178",
+       "157–178",
+       "660–730",
+       "644–702",
+       "644–702"
+      ],
+      "start_last": [
+       "168–182",
+       "203–222",
+       "653–672",
+       "700–752",
+       "710–1038",
+       "1160–4098"
+      ],
+      "start_middle": [
+       "163–180",
+       "182–203",
+       "407–428",
+       "660–730",
+       "670–846",
+       "896–2368"
+      ],
+      "stop_first": [
+       "172–174",
+       "178–180",
+       "178–180",
+       "608–668",
+       "628–698",
+       "628–698"
+      ],
+      "stop_last": [
+       "172–174",
+       "173–175",
+       "173–175",
+       "608–668",
+       "608–668",
+       "608–668"
+      ],
+      "stop_middle": [
+       "172–174",
+       "179–181",
+       "178–180",
+       "608–668",
+       "628–698",
+       "628–698"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        88.0,
+        89.0
+       ],
+       [
+        88.0,
+        89.0
+       ],
+       [
+        88.0,
+        89.0
+       ],
+       [
+        390.047,
+        418.039
+       ],
+       [
+        390.0,
+        418.0
+       ],
+       [
+        390.0,
+        418.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        243.0,
+        261.0
+       ],
+       [
+        247.0,
+        261.0
+       ],
+       [
+        247.0,
+        261.0
+       ],
+       [
+        888.0,
+        1000.0
+       ],
+       [
+        878.0,
+        990.0
+       ],
+       [
+        878.0,
+        990.0
+       ]
+      ],
+      "start_first": [
+       [
+        163.008,
+        180.008
+       ],
+       [
+        157.0,
+        178.0
+       ],
+       [
+        157.0,
+        178.0
+       ],
+       [
+        660.203,
+        730.0
+       ],
+       [
+        644.0,
+        701.984
+       ],
+       [
+        644.0,
+        701.984
+       ]
+      ],
+      "start_last": [
+       [
+        168.0,
+        182.0
+       ],
+       [
+        203.0,
+        222.0
+       ],
+       [
+        653.0,
+        672.0
+       ],
+       [
+        700.062,
+        752.0
+       ],
+       [
+        710.0,
+        1038.0
+       ],
+       [
+        1160.0,
+        4098.0
+       ]
+      ],
+      "start_middle": [
+       [
+        163.0,
+        180.0
+       ],
+       [
+        182.0,
+        203.0
+       ],
+       [
+        407.0,
+        428.0
+       ],
+       [
+        660.203,
+        730.0
+       ],
+       [
+        670.0,
+        846.0
+       ],
+       [
+        896.0,
+        2368.0
+       ]
+      ],
+      "stop_first": [
+       [
+        172.223,
+        174.234
+       ],
+       [
+        178.0,
+        180.0
+       ],
+       [
+        178.0,
+        180.0
+       ],
+       [
+        608.0,
+        668.0
+       ],
+       [
+        628.039,
+        698.0
+       ],
+       [
+        628.039,
+        698.0
+       ]
+      ],
+      "stop_last": [
+       [
+        172.0,
+        174.0
+       ],
+       [
+        173.0,
+        175.0
+       ],
+       [
+        173.0,
+        175.0
+       ],
+       [
+        608.0,
+        668.0
+       ],
+       [
+        608.047,
+        668.0
+       ],
+       [
+        608.047,
+        668.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        172.0,
+        174.0
+       ],
+       [
+        179.0,
+        181.0
+       ],
+       [
+        178.0,
+        180.0
+       ],
+       [
+        608.0,
+        668.0
+       ],
+       [
+        628.039,
+        698.0
+       ],
+       [
+        628.039,
+        698.0
        ]
       ]
      }
@@ -14406,6 +17191,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        ]
       ]
      }
+    },
+    "adapter_timeout": {
+     "record": "records/timers/stm32h723/adapter_timeout.json",
+     "ops": {
+      "poll_nothing_due": [
+       "411–412",
+       "673–677",
+       "783–789",
+       "1470–1552",
+       "2430–2526",
+       "2854–2978"
+      ],
+      "poll_one_due": [
+       "579–580",
+       "828–837",
+       "938–949",
+       "2010–2114",
+       "2958–3062",
+       "3388–3504"
+      ],
+      "start_first": [
+       "83–84",
+       "89–90",
+       "89–90",
+       "360–384",
+       "372–402",
+       "372–402"
+      ],
+      "start_last": [
+       "83–84",
+       "89–90",
+       "89–90",
+       "360–384",
+       "372–402",
+       "372–402"
+      ],
+      "start_middle": [
+       "83–84",
+       "89–90",
+       "89–90",
+       "360–384",
+       "372–402",
+       "372–402"
+      ],
+      "stop_first": [
+       "67",
+       "67",
+       "67",
+       "216–254",
+       "216–254",
+       "216–254"
+      ],
+      "stop_last": [
+       "67",
+       "44",
+       "44",
+       "216–254",
+       "140–162",
+       "140–162"
+      ],
+      "stop_middle": [
+       "67",
+       "67",
+       "44",
+       "216–254",
+       "216–254",
+       "140–162"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        411.0,
+        412.0
+       ],
+       [
+        673.0,
+        677.0
+       ],
+       [
+        783.0,
+        789.0
+       ],
+       [
+        1470.0,
+        1552.0
+       ],
+       [
+        2430.0,
+        2526.0
+       ],
+       [
+        2854.0,
+        2978.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        579.0,
+        580.0
+       ],
+       [
+        828.0,
+        837.0
+       ],
+       [
+        938.0,
+        949.0
+       ],
+       [
+        2010.0,
+        2114.0
+       ],
+       [
+        2958.0,
+        3062.0
+       ],
+       [
+        3388.0,
+        3504.0
+       ]
+      ],
+      "start_first": [
+       [
+        83.012,
+        84.008
+       ],
+       [
+        89.0,
+        90.0
+       ],
+       [
+        89.0,
+        90.0
+       ],
+       [
+        360.0,
+        384.0
+       ],
+       [
+        372.0,
+        402.0
+       ],
+       [
+        372.0,
+        402.0
+       ]
+      ],
+      "start_last": [
+       [
+        83.0,
+        84.0
+       ],
+       [
+        89.0,
+        90.0
+       ],
+       [
+        89.0,
+        90.0
+       ],
+       [
+        360.0,
+        384.0
+       ],
+       [
+        372.0,
+        402.0
+       ],
+       [
+        372.0,
+        402.0
+       ]
+      ],
+      "start_middle": [
+       [
+        83.0,
+        84.0
+       ],
+       [
+        89.0,
+        90.0
+       ],
+       [
+        89.0,
+        90.0
+       ],
+       [
+        360.0,
+        384.0
+       ],
+       [
+        372.0,
+        402.0
+       ],
+       [
+        372.0,
+        402.0
+       ]
+      ],
+      "stop_first": [
+       [
+        67.145,
+        67.246
+       ],
+       [
+        67.0,
+        67.0
+       ],
+       [
+        67.0,
+        67.0
+       ],
+       [
+        216.0,
+        254.0
+       ],
+       [
+        216.0,
+        254.0
+       ],
+       [
+        216.0,
+        254.0
+       ]
+      ],
+      "stop_last": [
+       [
+        67.0,
+        67.0
+       ],
+       [
+        44.0,
+        44.0
+       ],
+       [
+        44.0,
+        44.0
+       ],
+       [
+        216.0,
+        254.0
+       ],
+       [
+        140.0,
+        162.0
+       ],
+       [
+        140.0,
+        162.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        67.0,
+        67.0
+       ],
+       [
+        67.0,
+        67.0
+       ],
+       [
+        44.0,
+        44.0
+       ],
+       [
+        216.0,
+        254.0
+       ],
+       [
+        216.0,
+        254.0
+       ],
+       [
+        140.0,
+        162.0
+       ]
+      ]
+     }
     }
    },
    "reference": {
@@ -15208,6 +18272,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        [
         7257.0,
         7399.0
+       ]
+      ]
+     }
+    },
+    "adapter_equeue": {
+     "record": "records/timers/stm32g0b1/adapter_equeue.json",
+     "ops": {
+      "poll_nothing_due": [
+       "230–237",
+       "230–237",
+       "230–237",
+       "269–273",
+       "269–273",
+       "269–273"
+      ],
+      "poll_one_due": [
+       "474–493",
+       "476–489",
+       "476–489",
+       "569–577",
+       "573–577",
+       "573–577"
+      ],
+      "start_first": [
+       "348–352",
+       "348–352",
+       "348–352",
+       "411–415",
+       "411–415",
+       "411–415"
+      ],
+      "start_last": [
+       "359–366",
+       "458–463",
+       "1448–1453",
+       "422–428",
+       "575–581",
+       "2105–2111"
+      ],
+      "start_middle": [
+       "348–352",
+       "403–408",
+       "898–903",
+       "411–415",
+       "496–500",
+       "1261–1265"
+      ],
+      "stop_first": [
+       "260–261",
+       "262–263",
+       "262–263",
+       "302",
+       "305",
+       "305"
+      ],
+      "stop_last": [
+       "260–261",
+       "260–261",
+       "260–261",
+       "302",
+       "302",
+       "302"
+      ],
+      "stop_middle": [
+       "260–261",
+       "262–263",
+       "262–263",
+       "302",
+       "305",
+       "305"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        230.0,
+        237.0
+       ],
+       [
+        230.0,
+        237.0
+       ],
+       [
+        230.0,
+        237.0
+       ],
+       [
+        269.0,
+        273.0
+       ],
+       [
+        269.0,
+        273.0
+       ],
+       [
+        269.0,
+        273.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        474.0,
+        493.0
+       ],
+       [
+        476.0,
+        489.0
+       ],
+       [
+        476.0,
+        489.0
+       ],
+       [
+        569.0,
+        577.0
+       ],
+       [
+        573.0,
+        577.0
+       ],
+       [
+        573.0,
+        577.0
+       ]
+      ],
+      "start_first": [
+       [
+        348.0,
+        352.0
+       ],
+       [
+        348.0,
+        352.0
+       ],
+       [
+        348.0,
+        352.0
+       ],
+       [
+        411.0,
+        415.0
+       ],
+       [
+        411.0,
+        415.0
+       ],
+       [
+        411.0,
+        415.0
+       ]
+      ],
+      "start_last": [
+       [
+        359.0,
+        366.0
+       ],
+       [
+        458.0,
+        463.0
+       ],
+       [
+        1448.0,
+        1453.0
+       ],
+       [
+        422.0,
+        428.0
+       ],
+       [
+        575.0,
+        581.0
+       ],
+       [
+        2105.0,
+        2111.0
+       ]
+      ],
+      "start_middle": [
+       [
+        348.0,
+        352.0
+       ],
+       [
+        403.0,
+        408.0
+       ],
+       [
+        898.0,
+        903.0
+       ],
+       [
+        411.0,
+        415.0
+       ],
+       [
+        496.0,
+        500.0
+       ],
+       [
+        1261.0,
+        1265.0
+       ]
+      ],
+      "stop_first": [
+       [
+        260.0,
+        261.0
+       ],
+       [
+        262.0,
+        263.0
+       ],
+       [
+        262.0,
+        263.0
+       ],
+       [
+        302.0,
+        302.0
+       ],
+       [
+        305.0,
+        305.0
+       ],
+       [
+        305.0,
+        305.0
+       ]
+      ],
+      "stop_last": [
+       [
+        260.0,
+        261.0
+       ],
+       [
+        260.0,
+        261.0
+       ],
+       [
+        260.0,
+        261.0
+       ],
+       [
+        302.0,
+        302.0
+       ],
+       [
+        302.0,
+        302.0
+       ],
+       [
+        302.0,
+        302.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        260.0,
+        261.0
+       ],
+       [
+        262.0,
+        263.0
+       ],
+       [
+        262.0,
+        263.0
+       ],
+       [
+        302.0,
+        302.0
+       ],
+       [
+        305.0,
+        305.0
+       ],
+       [
+        305.0,
+        305.0
        ]
       ]
      }
@@ -16783,6 +20126,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        ]
       ]
      }
+    },
+    "adapter_timeout": {
+     "record": "records/timers/stm32g0b1/adapter_timeout.json",
+     "ops": {
+      "poll_nothing_due": [
+       "1805–1822",
+       "3043–3048",
+       "3591–3604",
+       "2274–2290",
+       "3754–3778",
+       "4402–4446"
+      ],
+      "poll_one_due": [
+       "2164–2180",
+       "3411–3417",
+       "3959–3973",
+       "2715–2729",
+       "4199–4225",
+       "4847–4893"
+      ],
+      "start_first": [
+       "332–343",
+       "332–343",
+       "332–343",
+       "389–399",
+       "389–399",
+       "389–399"
+      ],
+      "start_last": [
+       "332–343",
+       "333–344",
+       "333–344",
+       "389–399",
+       "390–400",
+       "390–398"
+      ],
+      "start_middle": [
+       "332–343",
+       "323–334",
+       "333–344",
+       "389–399",
+       "381–387",
+       "390–398"
+      ],
+      "stop_first": [
+       "125–126",
+       "125–126",
+       "125–126",
+       "152–154",
+       "152–154",
+       "152–154"
+      ],
+      "stop_last": [
+       "125–126",
+       "69",
+       "69",
+       "152–154",
+       "83–85",
+       "83–85"
+      ],
+      "stop_middle": [
+       "125–126",
+       "114–118",
+       "69",
+       "152–154",
+       "143",
+       "83–85"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        1805.0,
+        1822.0
+       ],
+       [
+        3043.0,
+        3048.0
+       ],
+       [
+        3591.0,
+        3604.0
+       ],
+       [
+        2274.0,
+        2290.0
+       ],
+       [
+        3754.0,
+        3778.0
+       ],
+       [
+        4402.0,
+        4446.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        2164.0,
+        2180.0
+       ],
+       [
+        3411.0,
+        3417.0
+       ],
+       [
+        3959.0,
+        3973.0
+       ],
+       [
+        2715.0,
+        2729.0
+       ],
+       [
+        4199.0,
+        4225.0
+       ],
+       [
+        4847.0,
+        4893.0
+       ]
+      ],
+      "start_first": [
+       [
+        332.0,
+        343.0
+       ],
+       [
+        332.0,
+        343.0
+       ],
+       [
+        332.0,
+        343.0
+       ],
+       [
+        389.0,
+        399.0
+       ],
+       [
+        389.0,
+        399.0
+       ],
+       [
+        389.0,
+        399.0
+       ]
+      ],
+      "start_last": [
+       [
+        332.0,
+        343.0
+       ],
+       [
+        333.0,
+        344.0
+       ],
+       [
+        333.0,
+        344.0
+       ],
+       [
+        389.0,
+        399.0
+       ],
+       [
+        390.0,
+        400.0
+       ],
+       [
+        390.0,
+        398.0
+       ]
+      ],
+      "start_middle": [
+       [
+        332.0,
+        343.0
+       ],
+       [
+        323.0,
+        334.0
+       ],
+       [
+        333.0,
+        344.0
+       ],
+       [
+        389.0,
+        399.0
+       ],
+       [
+        381.0,
+        387.0
+       ],
+       [
+        390.0,
+        398.0
+       ]
+      ],
+      "stop_first": [
+       [
+        125.0,
+        126.0
+       ],
+       [
+        125.0,
+        126.0
+       ],
+       [
+        125.0,
+        126.0
+       ],
+       [
+        152.0,
+        154.0
+       ],
+       [
+        152.0,
+        154.0
+       ],
+       [
+        152.0,
+        154.0
+       ]
+      ],
+      "stop_last": [
+       [
+        125.0,
+        126.0
+       ],
+       [
+        69.0,
+        69.0
+       ],
+       [
+        69.0,
+        69.0
+       ],
+       [
+        152.0,
+        154.0
+       ],
+       [
+        83.0,
+        85.0
+       ],
+       [
+        83.0,
+        85.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        125.0,
+        126.0
+       ],
+       [
+        114.0,
+        118.0
+       ],
+       [
+        69.0,
+        69.0
+       ],
+       [
+        152.0,
+        154.0
+       ],
+       [
+        143.0,
+        143.0
+       ],
+       [
+        83.0,
+        85.0
+       ]
+      ]
+     }
     }
    },
    "reference": {
@@ -17585,6 +21207,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        [
         7097.0,
         7097.0
+       ]
+      ]
+     }
+    },
+    "adapter_equeue": {
+     "record": "records/timers/samd20/adapter_equeue.json",
+     "ops": {
+      "poll_nothing_due": [
+       "217–222",
+       "217–222",
+       "217–222",
+       "243",
+       "243",
+       "243"
+      ],
+      "poll_one_due": [
+       "464–471",
+       "467–473",
+       "467–473",
+       "519",
+       "523",
+       "523"
+      ],
+      "start_first": [
+       "340–343",
+       "340–343",
+       "340–343",
+       "375",
+       "375",
+       "375"
+      ],
+      "start_last": [
+       "347–350",
+       "446–449",
+       "1436–1439",
+       "384",
+       "528",
+       "1968"
+      ],
+      "start_middle": [
+       "340–343",
+       "395–399",
+       "890–894",
+       "375",
+       "455",
+       "1175"
+      ],
+      "stop_first": [
+       "246–250",
+       "248–253",
+       "248–253",
+       "273",
+       "276",
+       "276"
+      ],
+      "stop_last": [
+       "246–250",
+       "246–250",
+       "246–250",
+       "273",
+       "273",
+       "273"
+      ],
+      "stop_middle": [
+       "246–250",
+       "248–253",
+       "248–253",
+       "273",
+       "276",
+       "276"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        217.0,
+        222.0
+       ],
+       [
+        217.0,
+        222.0
+       ],
+       [
+        217.0,
+        222.0
+       ],
+       [
+        243.0,
+        243.0
+       ],
+       [
+        243.0,
+        243.0
+       ],
+       [
+        243.0,
+        243.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        464.0,
+        471.0
+       ],
+       [
+        467.0,
+        473.0
+       ],
+       [
+        467.0,
+        473.0
+       ],
+       [
+        519.0,
+        519.0
+       ],
+       [
+        523.0,
+        523.0
+       ],
+       [
+        523.0,
+        523.0
+       ]
+      ],
+      "start_first": [
+       [
+        340.0,
+        343.0
+       ],
+       [
+        340.0,
+        343.0
+       ],
+       [
+        340.0,
+        343.0
+       ],
+       [
+        375.0,
+        375.0
+       ],
+       [
+        375.0,
+        375.0
+       ],
+       [
+        375.0,
+        375.0
+       ]
+      ],
+      "start_last": [
+       [
+        347.0,
+        350.0
+       ],
+       [
+        446.0,
+        449.0
+       ],
+       [
+        1436.0,
+        1439.0
+       ],
+       [
+        384.0,
+        384.0
+       ],
+       [
+        528.0,
+        528.0
+       ],
+       [
+        1968.0,
+        1968.0
+       ]
+      ],
+      "start_middle": [
+       [
+        340.0,
+        343.0
+       ],
+       [
+        395.0,
+        399.0
+       ],
+       [
+        890.0,
+        894.0
+       ],
+       [
+        375.0,
+        375.0
+       ],
+       [
+        455.0,
+        455.0
+       ],
+       [
+        1175.0,
+        1175.0
+       ]
+      ],
+      "stop_first": [
+       [
+        246.0,
+        250.0
+       ],
+       [
+        248.0,
+        253.0
+       ],
+       [
+        248.0,
+        253.0
+       ],
+       [
+        273.0,
+        273.0
+       ],
+       [
+        276.0,
+        276.0
+       ],
+       [
+        276.0,
+        276.0
+       ]
+      ],
+      "stop_last": [
+       [
+        246.0,
+        250.0
+       ],
+       [
+        246.0,
+        250.0
+       ],
+       [
+        246.0,
+        250.0
+       ],
+       [
+        273.0,
+        273.0
+       ],
+       [
+        273.0,
+        273.0
+       ],
+       [
+        273.0,
+        273.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        246.0,
+        250.0
+       ],
+       [
+        248.0,
+        253.0
+       ],
+       [
+        248.0,
+        253.0
+       ],
+       [
+        273.0,
+        273.0
+       ],
+       [
+        276.0,
+        276.0
+       ],
+       [
+        276.0,
+        276.0
        ]
       ]
      }
@@ -19157,6 +23058,285 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
        [
         161.0,
         161.0
+       ]
+      ]
+     }
+    },
+    "adapter_timeout": {
+     "record": "records/timers/samd20/adapter_timeout.json",
+     "ops": {
+      "poll_nothing_due": [
+       "1908–1930",
+       "3150–3160",
+       "3700–3704",
+       "2187",
+       "3566",
+       "4174"
+      ],
+      "poll_one_due": [
+       "2277–2296",
+       "3522–3530",
+       "4072–4074",
+       "2598",
+       "3981",
+       "4589"
+      ],
+      "start_first": [
+       "321–325",
+       "321–325",
+       "321–325",
+       "355",
+       "355",
+       "355"
+      ],
+      "start_last": [
+       "321–325",
+       "322–326",
+       "322–325",
+       "355",
+       "357",
+       "357"
+      ],
+      "start_middle": [
+       "321–325",
+       "315–317",
+       "322–325",
+       "355",
+       "348",
+       "357"
+      ],
+      "stop_first": [
+       "123",
+       "123",
+       "123",
+       "137",
+       "137",
+       "137"
+      ],
+      "stop_last": [
+       "123",
+       "69–70",
+       "69–70",
+       "137",
+       "76",
+       "76"
+      ],
+      "stop_middle": [
+       "123",
+       "115–117",
+       "69–70",
+       "137",
+       "129",
+       "76"
+      ]
+     },
+     "values": {
+      "poll_nothing_due": [
+       [
+        1908.0,
+        1930.0
+       ],
+       [
+        3150.0,
+        3160.0
+       ],
+       [
+        3700.0,
+        3704.0
+       ],
+       [
+        2187.0,
+        2187.0
+       ],
+       [
+        3566.0,
+        3566.0
+       ],
+       [
+        4174.0,
+        4174.0
+       ]
+      ],
+      "poll_one_due": [
+       [
+        2277.0,
+        2296.0
+       ],
+       [
+        3522.0,
+        3530.0
+       ],
+       [
+        4072.0,
+        4074.0
+       ],
+       [
+        2598.0,
+        2598.0
+       ],
+       [
+        3981.0,
+        3981.0
+       ],
+       [
+        4589.0,
+        4589.0
+       ]
+      ],
+      "start_first": [
+       [
+        321.0,
+        325.0
+       ],
+       [
+        321.0,
+        325.0
+       ],
+       [
+        321.0,
+        325.0
+       ],
+       [
+        355.0,
+        355.0
+       ],
+       [
+        355.0,
+        355.0
+       ],
+       [
+        355.0,
+        355.0
+       ]
+      ],
+      "start_last": [
+       [
+        321.0,
+        325.0
+       ],
+       [
+        322.0,
+        326.0
+       ],
+       [
+        322.0,
+        325.0
+       ],
+       [
+        355.0,
+        355.0
+       ],
+       [
+        357.0,
+        357.0
+       ],
+       [
+        357.0,
+        357.0
+       ]
+      ],
+      "start_middle": [
+       [
+        321.0,
+        325.0
+       ],
+       [
+        315.0,
+        317.0
+       ],
+       [
+        322.0,
+        325.0
+       ],
+       [
+        355.0,
+        355.0
+       ],
+       [
+        348.0,
+        348.0
+       ],
+       [
+        357.0,
+        357.0
+       ]
+      ],
+      "stop_first": [
+       [
+        123.0,
+        123.0
+       ],
+       [
+        123.0,
+        123.0
+       ],
+       [
+        123.0,
+        123.0
+       ],
+       [
+        137.0,
+        137.0
+       ],
+       [
+        137.0,
+        137.0
+       ],
+       [
+        137.0,
+        137.0
+       ]
+      ],
+      "stop_last": [
+       [
+        123.0,
+        123.0
+       ],
+       [
+        69.0,
+        70.0
+       ],
+       [
+        69.0,
+        70.0
+       ],
+       [
+        137.0,
+        137.0
+       ],
+       [
+        76.0,
+        76.0
+       ],
+       [
+        76.0,
+        76.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        123.0,
+        123.0
+       ],
+       [
+        115.0,
+        117.0
+       ],
+       [
+        69.0,
+        70.0
+       ],
+       [
+        137.0,
+        137.0
+       ],
+       [
+        129.0,
+        129.0
+       ],
+       [
+        76.0,
+        76.0
        ]
       ]
      }
