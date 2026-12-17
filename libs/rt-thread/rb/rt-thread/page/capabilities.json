@@ -1,0 +1,101 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000300",
+   "RT-Thread rt_ringbuffer, no lock (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    },
+    "overwrite": {
+     "value": "this configuration",
+     "where": "components/drivers/ipc/ringbuffer.c:108, :338",
+     "text": "rt_ringbuffer_put_force and putchar_force",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "components/drivers/ipc/ringbuffer.c:305-310",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "components/drivers/include/ipc/ringbuffer.h:69-76",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "components/drivers/ipc/ringbuffer.c:222-231, :267-274",
+     "text": "rt_ringbuffer_get_direct and peek: a pointer into the buffer (the read side only)",
+     "tested": "wrap check"
+    },
+    "library": "RT-Thread rt_ringbuffer",
+    "also_offers": [
+     {
+      "what": "rt_ringbuffer_put_force and putchar_force overwrite",
+      "kind": "overwrite",
+      "where": "components/drivers/ipc/ringbuffer.c:108-114",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000310",
+   "RT-Thread rt_ringbuffer + interrupt lock (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "components/drivers/include/ipc/ringbuffer.h"
+    },
+    "overwrite": {
+     "value": "this configuration",
+     "where": "components/drivers/ipc/ringbuffer.c:108, :338",
+     "text": "rt_ringbuffer_put_force and putchar_force",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "components/drivers/ipc/ringbuffer.c:305-310",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "components/drivers/include/ipc/ringbuffer.h:69-76",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "components/drivers/ipc/ringbuffer.c:222-231, :267-274",
+     "text": "rt_ringbuffer_get_direct and peek: a pointer into the buffer (the read side only)",
+     "tested": "wrap check"
+    },
+    "library": "RT-Thread rt_ringbuffer",
+    "also_offers": [
+     {
+      "what": "rt_ringbuffer_put_force and putchar_force overwrite",
+      "kind": "overwrite",
+      "where": "components/drivers/ipc/ringbuffer.c:108-114",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}

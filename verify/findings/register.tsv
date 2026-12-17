@@ -1,0 +1,14 @@
+# The findings register, public part (the reviewer's design, the owner's wish of 2026-12-05): one line per reported
+# finding that is released, with what came of it. The site's findings overview is to be generated from this file
+# alone. A finding under embargo is in its held twin (lab/held/findings-register.tsv, never exported) with the same
+# columns; it moves here when it is released (the proposed `release` step). Checked by lab/tools/findings-register.py.
+# Columns: id (the folder under verify/findings when there is one); kind; unit (units/status.tsv); library; found_at
+# (version or commit where found); what (one neutral line); reported (date); channel (mail | form | advisory; no
+# addresses); embargo_until (- when released); state (reported | acknowledged | fix promised | fixed | declined |
+# no answer); state_date; fixed_in (version or commit); upstream_link (public material only); recheck_commit (our
+# commit that checked the fix); page (the finding page's source, or -).
+id	kind	unit	library	found_at	what	reported	channel	embargo_until	state	state_date	fixed_in	upstream_link	recheck_commit	page
+diffstorm-cb-overwrite-padding	ring buffers	rb/diffstorm-cb	diffstorm cb	547d0812	the overwrite flag could switch itself on; the consumer lacked acquire ordering on multi-core targets	2026-11-08	mail	-	fixed	2026-11-08	91ae20b (checked again at v1.3, 11e05d60)	https://github.com/diffstorm/cb/commit/91ae20b	dcb31ae	verify/findings/diffstorm-cb-overwrite-padding/README.md
+diffstorm-cb-block-read-acquire	ring buffers	rb/diffstorm-cb	diffstorm cb	a024be9	the block read (8 or more items) lacked acquire ordering after the producer's index on multi-core targets	2026-12-13	mail	-	fixed	2026-12-13	3743fab (version 1.5, checked at 3a3df1c)	https://github.com/diffstorm/cb/commit/3743fab42bd2926d9c4fccb1968f3dba4d9fb71b	aae7d3c5	verify/findings/diffstorm-cb-block-read-acquire/README.md
+roo-pb-float-zero	protobuf	protobuf/roo_pb	roo_pb	1.0.0 (364fe659)	a proto3 float or double field set to -0.0 was left out of the encoded message	2026-11-30	mail	-	fixed	2026-12-01	1.0.1 (7b28c3a6)	https://github.com/dejwk/roo_pb/releases/tag/1.0.1	d4b86fc	verify/findings/roo-pb-float-zero/README.md
+deaod-read	ring buffers	rb/deaod-spsc-queue	deaod spsc_queue	073139bb	read() of a trivially copyable type copied the wrong way, so the elements never reached the caller; read() of a type that is not trivially copyable did not compile	2026-12-06	mail	-	fixed	2026-12-12	16aaae9 (no release)	https://github.com/Deaod/spsc_queue/commit/16aaae9f832a869a31f1e435f454cecc0d2b0065	-	verify/findings/deaod-read/README.md
