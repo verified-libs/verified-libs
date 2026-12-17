@@ -28,7 +28,9 @@ runs_of() { sed -n 's/.*done: \([0-9]*\) runs, [0-9]* without a file.*/\1/p' "$1
 nofile_of() { sed -n 's/.*done: [0-9]* runs, \([0-9]*\) without a file.*/\1/p' "$1" | tail -n 1; }
 OURS=adapter_ref,adapter_broken_isr_alloc,adapter_broken_isr_free,adapter_ref_primask
 case $FB in
-    rp2350)    IW=10; ITS=9000; ITR=7200; CWS=30; CTS=5400; CWF=30; CTF=43200 ;;
+    # the Pico 2: about 120 trials a second for a library's configuration (aajll: some 1.95 million trials), so a
+    # real run has 6 h, and run-isr.py's own guard (--max-wait) as much
+    rp2350)    IW=10; ITS=9000; ITR=21600; CWS=30; CTS=5400; CWF=30; CTF=43200 ;;
     stm32g0b1|samd20|stm32g474|stm32h723|nrf5340) IW=60; ITS=1500; ITR=3000; CWS=5; CTS=3600; CWF=5; CTF=21600 ;;
     *) stop "unknown board $FB" ;;
 esac
@@ -57,7 +59,7 @@ elif sdone isr; then log "isr: done earlier"; else
     tw=0; tr=0
     for s in $sets; do
         halted
-        ( cd "$I" && timeout -k 60 "$ITR" python3 -I run-isr.py "$FB" "$R" --wait "$IW" --adapter "$s" ) >> "$O/log/isr-real.out" 2>&1; rc=$?
+        ( cd "$I" && timeout -k 60 "$ITR" python3 -I run-isr.py "$FB" "$R" --wait "$IW" --max-wait "$ITR" --adapter "$s" ) >> "$O/log/isr-real.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/isr-real.out"); nr=$(runs_of "$O/log/isr-real.out"); nf=$(nofile_of "$O/log/isr-real.out")
         [ $rc = 0 ] && [ -n "$nw" ] && [ "$nf" = 0 ] || stop "isr real ($s): rc $rc, ${nf:-?} without a file ($O/log/isr-real.out)"
         [ "$nw" = 0 ] || stop "isr real ($s): it wrote ($nw)"
