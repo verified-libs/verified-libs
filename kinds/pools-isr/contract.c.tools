@@ -1,0 +1,310 @@
+000010	/* The concurrency check of the pools kind on the host: an interrupt at every
+000020	 * instruction of the main context's alloc or free, for every configuration
+000030	 * (site/content/method-pools.md, "Use from interrupts", "On the host").
+000040	 *
+000050	 * The method is the ring buffers' contract check (verify/contract) and the
+000060	 * pool prechecks' (verify/exclusive): main's call runs with the x86 trap
+000070	 * flag, so the CPU stops after every instruction (SIGTRAP); at instruction k
+000080	 * the signal handler makes the interrupt's calls, which run to completion
+000090	 * there, for every k until main's call ends first. "Interrupts off" is a flag
+000100	 * (pool_irq_disable/pool_irq_restore, pool.h, which ThreadX's host port, our
+000110	 * lwIP port and this directory's ARMCM_isr.h for CMSIS-RTX call): an
+000120	 * interrupt point while it is set is held pending and taken when it is
+000130	 * cleared, as on a Cortex-M. For CMSIS-RTX's LDREX/STREX variant
+000140	 * (contract_rtx_excl) an interrupt point inside a modelled LDREX or STREX is
+000150	 * taken right after it, and the interrupt clears the exclusive monitor on
+000160	 * entry and return (excl_host.h).
+000170	 *
+000180	 * The trial (verdict.h, the same code the board sweep judges with):
+000190	 *   start state  init, then all 32 blocks allocated and the blocks not held
+000200	 *                freed in a scattered order (k * 7 mod 32), so the free list
+000210	 *                is not in address order; HELD blocks stay allocated, each
+000220	 *                with a pattern of its own;
+000230	 *   main         alloc, or free of a block it holds;
+000240	 *   interrupt    alloc; free of a block it holds; alloc then free of that
+000250	 *                block; free then alloc; alloc, alloc;
+000260	 * and the verdict:
+000270	 *   - the answers are those of the calls one after the other, with main's call
+000280	 *     before, between or after the interrupt's calls: an alloc gives a block
+000290	 *     exactly when fewer than 32 are held at its place in that order, a block
+000300	 *     held by no one at that place (no block twice), in the region at the
+000310	 *     promised alignment; a free answers 1;
+000320	 *   - interrupts are on again after every call, the canaries are intact, and
+000330	 *     every block held at the end has its holder's pattern;
+000340	 *   - then every block is given back and exactly 32 allocs succeed, each a
+000350	 *     different block (none lost, none twice), and are given back.
+000360	 * A pool whose state a trial corrupted can lead a later call outside memory;
+000370	 * the check catches the signal, counts the trial as failed and goes on.
+000380	 *
+000390	 * The verdict per configuration is in the class of the plan's section 2:
+000400	 * within its documentation (must pass), ours (must pass), a control (must be
+000410	 * caught), or outside its documentation (reported, not judged).
+000420	 * Usage: contract [NAME...]   only the configurations whose name contains one
+000430	 * Exit 0 if every judged verdict is as expected. */
+000440	#define _GNU_SOURCE
+000450	#include <setjmp.h>
+000460	#include <signal.h>
+000470	#include <stdio.h>
+000480	#include <stdlib.h>
+000490	#include <string.h>
+000500	#include <ucontext.h>
+000510	#include "pool.h"
+000520	#include "excl_host.h"
+000530	#include "verdict.h"
+000540	
+000550	/* ---- the configurations ---- */
+000560	enum cls { WITHIN, OURS, CONTROL, OUTSIDE };
+000570	static const char *CLS[] = { "within its documentation", "ours", "control", "outside its documentation" };
+000580	typedef struct { const pool_adapter *ad; enum cls c; const char *name; } target;
+000590	
+000600	#if RTX_EXCL
+000610	extern const pool_adapter adapter_cmsis_rtx;
+000620	static const target TARGETS[] = {
+000630	#if RTX_EXCL_BROKEN
+000640	    { &adapter_cmsis_rtx, CONTROL, "broken: CMSIS-RTX LDREX/STREX, STREX result ignored" },
+000650	#else
+000660	    { &adapter_cmsis_rtx, WITHIN, "CMSIS-RTX osRtxMemoryPool, LDREX/STREX (C)" },
+000670	#endif
+000680	};
+000690	#elif CAL_LOCK
+000700	/* C_Allocator with its interrupt-masking lock option ALLOC_LOCK_CMSIS_RTOS2, no kernel linked
+000710	 * (site/content/method-pools.md, "C_Allocator twice"): the library's LockGuard.cpp built against
+000720	 * ../pools/shims/host/cal_lock/cmsis_compiler.h, whose __get_PRIMASK, __disable_irq and __set_PRIMASK are this
+000730	 * check's interrupts-off flag. The control: the same build with __disable_irq doing nothing (CAL_LOCK_BROKEN). */
+000740	extern const pool_adapter adapter_c_allocator;
+000750	static const target TARGETS[] = {
+000760	#if CAL_LOCK_BROKEN
+000770	    { &adapter_c_allocator, CONTROL, "broken: C_Allocator, its lock's __disable_irq does nothing" },
+000780	#else
+000790	    { &adapter_c_allocator, WITHIN, "C_Allocator fb_allocator, ALLOC_LOCK_CMSIS_RTOS2 (C)" },
+000800	#endif
+000810	};
+000820	#else
+000830	extern const pool_adapter adapter_ref, adapter_ref_primask, adapter_broken_isr_alloc, adapter_broken_isr_free;
+000840	extern const pool_adapter adapter_etl, adapter_riot, adapter_threadx, adapter_cmsis_rtx, adapter_contiki,
+000850	    adapter_c_allocator, adapter_memorypool, adapter_lwip;
+000860	#ifdef POOL_WITH_RUST
+000870	extern pool_adapter adapter_heapless, adapter_atomic_pool;
+000880	#endif
+000890	static const target TARGETS[] = {
+000900	    { &adapter_ref, CONTROL, 0 },
+000910	    { &adapter_broken_isr_alloc, CONTROL, 0 },
+000920	    { &adapter_broken_isr_free, CONTROL, 0 },
+000930	    { &adapter_ref_primask, OURS, 0 },
+000940	    { &adapter_etl, OUTSIDE, 0 },
+000950	    { &adapter_riot, OUTSIDE, 0 },
+000960	    { &adapter_threadx, WITHIN, 0 },
+000970	    { &adapter_cmsis_rtx, WITHIN, "CMSIS-RTX osRtxMemoryPool, interrupts off (C)" },
+000980	    { &adapter_contiki, OUTSIDE, 0 },
+000990	    { &adapter_c_allocator, OUTSIDE, 0 },
+001000	    { &adapter_lwip, WITHIN, 0 },
+001010	    { &adapter_memorypool, OUTSIDE, 0 },
+001020	#ifdef POOL_WITH_RUST
+001030	    { &adapter_heapless, WITHIN, "heapless pool, BoxPool (Rust; host: CAS)" },
+001040	    { &adapter_atomic_pool, WITHIN, "atomic-pool (Rust; host: x86 atomics)" },
+001050	#endif
+001060	};
+001070	#endif
+001080	
+001090	/* ---- interrupts off, and the exclusive monitor ---- */
+001100	volatile int vl_excl_inside, vl_mon_exclusive, vl_excl_clear_on_exception = 1;
+001110	volatile uintptr_t vl_mon_addr;
+001120	static volatile unsigned vl_masked;
+001130	static volatile int in_isr, armed, pending, fired, fired_inside, main_running;
+001140	static volatile long step, point;
+001150	static void fire(void);
+001160	
+001170	unsigned pool_irq_disable(void)
+001180	{
+001190	    unsigned was = vl_masked;
+001200	    vl_masked = 1;
+001210	    __asm__ volatile("" ::: "memory");
+001220	    return was;
+001230	}
+001240	unsigned pool_irq_state(void) { return vl_masked; }   /* PRIMASK, for ARMCM_isr.h */
+001250	static void take_pending(void)
+001260	{
+001270	    /* pending is cleared inside fire(), after in_isr is set: a trap between the
+001280	     * test and the call then finds the interrupt still pending (and in_isr
+001290	     * once it runs) and does not fire it a second time */
+001300	    if (pending && !vl_masked && !in_isr && !vl_excl_inside) fire();
+001310	}
+001320	void pool_irq_restore(unsigned was)
+001330	{
+001340	    __asm__ volatile("" ::: "memory");
+001350	    vl_masked = was;
+001360	    if (!was) take_pending();
+001370	}
+001380	void vl_excl_after(void) { take_pending(); }
+001390	
+001400	/* ---- the interrupt at an instruction of main's call ---- */
+001410	static void fire(void)
+001420	{
+001430	    in_isr = 1;
+001440	    pending = 0;
+001450	    fired_inside = main_running;
+001460	    vl_excl_exception();                    /* exception entry clears the monitor */
+001470	    uintptr_t got = 0;
+001480	    for (int i = 0; i < isr_seq->n; i++) {
+001490	        if (isr_seq->op[i] == OP_A) {
+001500	            got = isr_ret[i] = ad->alloc(0, 0);
+001510	            if (got && in_region(got)) fill(got);
+001520	        } else {
+001530	            uintptr_t b = i ? got : isr_blk;   /* "alloc, free it" frees what it got */
+001540	            isr_arg[i] = b;
+001550	            isr_ret[i] = b ? ad->free(b, 0) : 1;
+001560	        }
+001570	        if (vl_masked) masked_after_isr = 1;
+001580	    }
+001590	    vl_excl_exception();                    /* and exception return */
+001600	    fired = 1;
+001610	    in_isr = 0;
+001620	}
+001630	
+001640	static void on_trap(int sig, siginfo_t *si, void *ucv)
+001650	{
+001660	    (void)sig; (void)si;
+001670	    if (!armed || in_isr) return;
+001680	    step = step + 1;
+001690	    if (!fired && !pending && point && step >= point) {   /* fire() sets in_isr at its start, fired at its end */
+001700	        if (vl_masked || vl_excl_inside) pending = 1;
+001710	        else fire();
+001720	    }
+001730	    if (fired)   /* the interrupt is placed: no more single steps needed */
+001740	        ((ucontext_t *)ucv)->uc_mcontext.gregs[REG_EFL] &= ~0x100LL;
+001750	}
+001760	
+001770	__attribute__((noinline)) static void run_main(void)
+001780	{
+001790	    step = 0; pending = 0; fired = 0; fired_inside = 0; vl_masked = 0;
+001800	    masked_after_isr = masked_after_main = 0;
+001810	    isr_ret[0] = isr_ret[1] = isr_arg[0] = isr_arg[1] = 0;
+001820	    armed = 1; main_running = 1;
+001830	    __asm__ volatile("pushfq\n orq $0x100, (%%rsp)\n popfq" ::: "memory", "cc");
+001840	    if (main_op == OP_A) main_ret = ad->alloc(0, 0);
+001850	    else main_ret = ad->free(main_blk, 0);
+001860	    __asm__ volatile("pushfq\n andq $~0x100, (%%rsp)\n popfq" ::: "memory", "cc");
+001870	    main_running = 0; armed = 0;
+001880	    if (vl_masked) masked_after_main = 1;
+001890	    if (main_op == OP_A && main_ret && in_region(main_ret)) fill(main_ret);
+001900	    if (point && !fired) fire();   /* a point after the call: the interrupt comes after it */
+001910	}
+001920	
+001930	/* ---- a crash is a failed trial ---- */
+001940	static sigjmp_buf crash_env;
+001950	static volatile int crash_armed;
+001960	static void on_crash(int sig, siginfo_t *si, void *ucv)
+001970	{
+001980	    (void)si; (void)ucv;
+001990	    if (crash_armed) { crash_armed = 0; siglongjmp(crash_env, sig); }
+002000	    signal(sig, SIG_DFL);
+002010	    raise(sig);
+002020	}
+002030	static void after_crash(void)
+002040	{
+002050	    __asm__ volatile("pushfq\n andq $~0x100, (%%rsp)\n popfq" ::: "memory", "cc");
+002060	    armed = 0; in_isr = 0; main_running = 0; pending = 0; vl_masked = 0; vl_excl_inside = 0; vl_mon_exclusive = 0;
+002070	}
+002080	
+002090	/* ---- the cases ---- */
+002100	static long trials, inside, failures, fault_count[NPF];
+002110	static char first_failure[800];
+002120	
+002130	/* One trial: the start state, then main's call with the interrupt at point
+002140	 * pt (0: none); its verdict, PF_CRASH if it crashed. */
+002150	static enum fault trial(uint32_t h, int need_main, int need_isr, const seq *sq, long pt)
+002160	{
+002170	    enum fault f;
+002180	    if (sigsetjmp(crash_env, 1) != 0) {
+002190	        after_crash();
+002200	        return PF_CRASH;
+002210	    }
+002220	    crash_armed = 1;
+002230	    isr_seq = &NO_ISR;
+002240	    f = setup(h, 0);
+002250	    if (f == PF_OK) {
+002260	        /* after every setup: a pool's init need not give the same blocks in the same order (heapless's does not) */
+002270	        who_frees(need_main, need_isr);
+002280	        isr_seq = sq;
+002290	        point = pt;
+002300	        run_main();
+002310	        f = verdict();
+002320	    }
+002330	    crash_armed = 0;
+002340	    return f;
+002350	}
+002360	
+002370	static void check_case(uint32_t h, int mop, const seq *sq)
+002380	{
+002390	    main_op = mop;
+002400	    int need_main = mop == OP_F, need_isr = sq->op[0] == OP_F;
+002410	    if (h < (uint32_t)(need_main + need_isr)) return;
+002420	    const char *mt = mop == OP_A ? "alloc" : "free";
+002430	    /* the steps of main's call without an interrupt */
+002440	    enum fault f = trial(h, need_main, need_isr, &NO_ISR, 0);
+002450	    long n = step;
+002460	    if (f != PF_OK) {
+002470	        fault_count[f]++;
+002480	        if (failures++ == 0) snprintf(first_failure, sizeof first_failure, "%u held, main %s alone: %s", h, mt, FAULT_TEXT[f]);
+002490	        return;
+002500	    }
+002510	    for (long k = 1; k <= n + 1; k++) {
+002520	        f = trial(h, need_main, need_isr, sq, k);
+002530	        trials++;
+002540	        inside += fired_inside;
+002550	        if (f != PF_OK) {   /* the pool may now be in any state: the next setup starts from init */
+002560	            fault_count[f]++;
+002570	            if (failures++ == 0)
+002580	                snprintf(first_failure, sizeof first_failure, "%u held, main %s, interrupt \"%s\" at instruction %ld of %ld: %s",
+002590	                         h, mt, sq->text, k, n, FAULT_TEXT[f]);
+002600	        }
+002610	    }
+002620	}
+002630	
+002640	int main(int argc, char **argv)
+002650	{
+002660	    struct sigaction sa;
+002670	    memset(&sa, 0, sizeof sa);
+002680	    sa.sa_sigaction = on_trap;
+002690	    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
+002700	    sigaction(SIGTRAP, &sa, NULL);
+002710	    sa.sa_sigaction = on_crash;
+002720	    sigaction(SIGSEGV, &sa, NULL);
+002730	    sigaction(SIGBUS, &sa, NULL);
+002740	    int bad_n = 0;
+002750	    for (size_t t = 0; t < sizeof TARGETS / sizeof TARGETS[0]; t++) {
+002760	        ad = TARGETS[t].ad;
+002770	        const char *name = TARGETS[t].name ? TARGETS[t].name : ad->name;
+002780	        if (argc > 1) {   /* only the configurations whose name contains an argument */
+002790	            int want = 0;
+002800	            for (int i = 1; i < argc; i++) want |= strstr(name, argv[i]) != 0;
+002810	            if (!want) continue;
+002820	        }
+002830	        ad->init();
+002840	        trials = inside = failures = 0;
+002850	        memset(fault_count, 0, sizeof fault_count);
+002860	        first_failure[0] = 0;
+002870	        for (uint32_t h = 0; h < NHELD; h++)
+002880	            for (int mop = OP_A; mop <= OP_F; mop++)
+002890	                for (size_t s = 0; s < NSEQ; s++)
+002900	                    check_case(HELD[h], mop, &ISR_SEQS[s]);
+002910	        enum cls c = TARGETS[t].c;
+002920	        int pass = failures == 0;
+002930	        int as_expected = c == OUTSIDE || pass == (c != CONTROL);
+002940	        if (!as_expected) bad_n++;
+002950	        /* the verdict words by class: a control is caught or not; a library outside its documentation gets no
+002960	         * verdict word, only what was observed (it was used in a way it does not document) */
+002970	        const char *word = c == CONTROL ? (pass ? "NOT CAUGHT" : "caught") : c == OUTSIDE ? (pass ? "nothing observed" : "observed")
+002980	                                                                        : (pass ? "pass" : "FAIL");
+002990	        printf("%-50s %-26s %8ld trials, %7ld inside  %s%s\n", name, CLS[c], trials, inside, word,
+003000	               as_expected ? "" : "  <-- NOT AS EXPECTED");
+003010	        if (!pass) {
+003020	            printf("    in %ld trials; first: %s\n    by kind:", failures, first_failure);
+003030	            for (int i = 1; i < NPF; i++) if (fault_count[i]) printf(" %s: %ld;", FAULT_TEXT[i], fault_count[i]);
+003040	            printf("\n");
+003050	        }
+003060	        fflush(stdout);
+003070	    }
+003080	    printf("exit %d: %s\n", bad_n ? 1 : 0, bad_n ? "a verdict not as expected" : "every judged verdict as expected");
+003090	    return bad_n ? 1 : 0;
+003100	}
