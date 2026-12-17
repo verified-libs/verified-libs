@@ -138,6 +138,22 @@ def use_files(tree, U):
     return out
 
 
+def placed_tools(tree):
+    """(configuration id, bench commit) -> the tools tag its measuring tree ran with: configs/<id>/records/tools.txt,
+    lines "<bench_commit> <tools tag>", written when the configuration's records are placed (from the measuring tree's
+    RELEASE; a record's directory is shared by every library, so the file sits under the configuration). The tag of a
+    record that no ledger line names yet (the reviewer, 2026-12-17: right before the roll, not by writing twice)"""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(tree, "libs/*/timers/*/configs/*/records/tools.txt")) +
+                    glob.glob(os.path.join(tree, "kinds/timers/ours/configs/*/records/tools.txt"))):
+        cid = f.split(os.sep)[-3]
+        for l in open(f):
+            w = l.split()
+            if len(w) == 2 and not l.startswith("#"):
+                out[(cid, w[0][:12])] = w[1]
+    return out
+
+
 def ledger_tools(tree):
     out = {}
     for f in sorted(glob.glob(os.path.join(tree, "records/ledger/libs/*/*/*.tsv"))):
@@ -179,7 +195,9 @@ def main(tree, out):
     U = units(tree)
     uses = use_files(tree, U)
     LT, PT = ledger_tools(tree), proof_tools(tree)
-    tools = lambda rel: LT.get(rel) or PT.get(rel)   # noqa: E731
+    PL = placed_tools(tree)
+    tools = lambda rel, rec: (LT.get(rel) or PT.get(rel)   # noqa: E731
+                              or PL.get((slug(rec["adapter"]), str(rec.get("bench_commit") or "")[:12])))
     R, left = [], []
     base = {}
     held = lambda f: "/held/" in f   # noqa: E731
@@ -195,7 +213,7 @@ def main(tree, out):
         date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
         run = {k: rec.get(k) for k in ("board", "board_decoded", "clock_hz", "code_location", "mode")}
         R.append((ad, "cycles", b, None, date, {"values": cycles_of(runs, "results", rec["ops"]), "run": run,
-                                                "source": [rel], "records_in_release": not held(rel), "tools": tools(rel)}))
+                                                "source": [rel], "records_in_release": not held(rel), "tools": tools(rel, rec)}))
         if not held(rel):   # the baseline over the shown records' images (as the page: a held one is not in its tree)
             d = base.setdefault(b, {"runs": [], "src": [], "dates": [], "run": run, "ops": set()})
             d["runs"] += runs; d["src"].append(rel); d["dates"].append(date); d["ops"] |= set(rec["ops"])
@@ -271,7 +289,7 @@ def main(tree, out):
                                   "faults": faults, "irq_wait_cycles": wait,
                                   "coverage": [cov.get("reached"), cov.get("instructions")] if cov.get("instructions") else None,
                                   "n_max": rec["n_max"], "bundle": rec["bundle"], "run_mode": rec["mode"]},
-                       "source": [rel], "records_in_release": not held(rel), "tools": tools(rel)}))
+                       "source": [rel], "records_in_release": not held(rel), "tools": tools(rel, rec)}))
     for c, u in sorted(uses.items()):
         dump(os.path.join(out, U[c][1], "configs", u["id"], "use.json"), u)
     counts = {}
