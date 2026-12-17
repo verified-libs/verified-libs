@@ -42,19 +42,36 @@ def files(root):
     return out
 
 
-def shape(x, p, out):
-    """the field paths of a data file: list items as [], keys with a '|' (keyed results) as *, a finding's fields not"""
+NAMED = ("id", "adapter", "config", "name", "full_name", "board", "lib")
+
+
+def names(x, out):
+    """the names of the data's configurations, adapters and boards (the string values of their naming fields): a key
+    that is one of them holds an entry, not a field (the reviewer's ruling, 2026-12-17)"""
     if isinstance(x, dict):
         for k, v in x.items():
-            q = f"{p}/{'*' if '|' in k else k}"
+            if k in NAMED and isinstance(v, str):
+                out.add(v)
+            names(v, out)
+    elif isinstance(x, list):
+        for v in x:
+            names(v, out)
+
+
+def shape(x, p, out, named=frozenset()):
+    """the field paths of a data file: list items as [], keys with a '|' (keyed results) and keys that are a
+    configuration's, adapter's or board's name (named) as *, a finding's fields not"""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            q = f"{p}/{'*' if '|' in k or k in named else k}"
             out.add(q)
             if q != "/findings":
-                shape(v, q, out)
+                shape(v, q, out, named)
             elif isinstance(v, list):
                 out.add(q + "[]")
     elif isinstance(x, list):
         for v in x:
-            shape(v, p + "[]", out)
+            shape(v, p + "[]", out, named)
 
 
 def libs_by_name(site):
@@ -159,12 +176,16 @@ def main(prev, new, out, title="the candidate"):
     L += ["", "## MCP: the data's field paths", ""]
     new_paths, gone_paths = [], []
     for f in leaf_diff.FILES:
-        sa, sb = set(), set()
+        sa, sb, named = set(), set(), set()
         pa, pb = os.path.join(prev, "data", f), os.path.join(new, "data", f)
-        if os.path.exists(pa):
-            shape(json.load(open(pa)), "", sa)
-        if os.path.exists(pb):
-            shape(json.load(open(pb)), "", sb)
+        da = json.load(open(pa)) if os.path.exists(pa) else None
+        db = json.load(open(pb)) if os.path.exists(pb) else None
+        names(da, named)
+        names(db, named)
+        if da is not None:
+            shape(da, "", sa, frozenset(named))
+        if db is not None:
+            shape(db, "", sb, frozenset(named))
         new_paths += [f"{f}{p}" for p in sorted(sb - sa)]
         gone_paths += [f"{f}{p}" for p in sorted(sa - sb)]
     if new_paths or gone_paths:
