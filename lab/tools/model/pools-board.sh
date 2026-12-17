@@ -48,8 +48,9 @@ elif sdone isr; then log "isr: done earlier"; else
     log "isr smoke: rc $rc, ${nr:-?} runs, ${nw:-?} writes"
     [ $rc = 0 ] && [ "$nr" = 4 ] && [ "$nf" = 0 ] || stop "isr smoke: rc $rc, ${nr:-?} runs (4 expected), ${nf:-?} without a file ($O/log/isr-smoke.out)"
     grep -qE 'NOT CAUGHT|STOPPED' "$O/log/isr-smoke.out" && stop "isr smoke: $(grep -m1 -E 'NOT CAUGHT|STOPPED' "$O/log/isr-smoke.out" | cut -c1-120)"
-    podman run --rm --network none -v "$WT":/work:Z -v "$R":/run:ro,Z -w /work/kinds/pools-isr "$IMG" bash smoke-check.sh /run \
-        > "$O/log/isr-smoke-check.out" 2>&1 || stop "isr smoke check: not as expected ($O/log/isr-smoke-check.out)"
+    # smoke-check.sh starts its own container (isrrecords.py in the toolchain image): run on the host
+    ( cd "$I" && timeout 900 bash smoke-check.sh "$R" ) > "$O/log/isr-smoke-check.out" 2>&1 \
+        || stop "isr smoke check: not as expected ($O/log/isr-smoke-check.out)"
     log "isr smoke records: $(tail -n 1 "$O/log/isr-smoke-check.out" | cut -c1-100)"
     R=$O/isr-real; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
     if [ "$FB" = rp2350 ]; then sets=$(echo "$OURS,$IADS" | tr ',' ' '); else sets="$OURS,$IADS"; fi
