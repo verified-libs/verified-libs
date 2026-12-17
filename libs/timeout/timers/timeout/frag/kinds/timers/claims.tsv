@@ -1,0 +1,6 @@
+000160-timeout-01	adapter_timeout	C2	nothing stated: never early is judged	timeout.h at 671d204 (no statement)	judged
+000160-timeout-02	adapter_timeout	C2a	timeouts_get: "return any expired timeout (caller should loop until NULL-return)"; no bound on how late	timeout.h:189-190 at 671d204	observed
+000160-timeout-03	adapter_timeout	C3	nothing stated	timeout.h, timeout.c at 671d204 (no statement)	observed
+000160-timeout-04	adapter_timeout	stop's answer	timeouts_del returns nothing: "remove timeout from any timing wheel or expired queue (okay if on neither)"	timeout.h:186-187 at 671d204	not applicable (the adapter gives no answer)
+000160-timeout-05	adapter_timeout	S1	the expired timeouts are taken by timeouts_get, which the caller runs (the main loop)	timeout.h:174-175, 189-190 at 671d204	not applicable
+000160-timeout-06	adapter_timeout	S2	nothing about interrupts	timeout.h, timeout.c at 671d204 (no statement)	outside its documentation
