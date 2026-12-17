@@ -109,11 +109,23 @@ print(sum(1 for i in json.load(open('../build/v2/$FB/bundle$b.json'))['images'] 
             grep -qE ', 0 other problems$' "$ro" && ! grep 'left out:' "$ro" | grep -qvE 'left out: (passes \[1\], a series has \[1, 2\]|placement [0-9]+: passes)' \
                 || stop "cost $b smoke: the records tool found a problem ($ro)"
         else
-            grep -qE '^[1-9][0-9]* records.*, 0 configurations left out, 0 other problems$' "$ro" || stop "cost $b real: records not clean ($ro)"
+            # whole records of the configurations whose placements are all in this bundle; one whose placements lie in
+            # another bundle of the board too (the SAM D20: one segment per bundle) is whole only over every bundle (below)
+            grep -qE ', 0 other problems$' "$ro" && ! grep 'left out:' "$ro" | grep -qvE 'left out: placement [0-9]+: passes \[\] of \[1, 2\]' \
+                || stop "cost $b real: records not clean ($ro)"
         fi
         [ $PHASE = real ] && [ "$nw" != 0 ] && stop "cost $b real: it wrote ($nw)"
     done
     mark "cost-$b"
 done
+# every configuration of the cost series whole over the board's bundles: a record each, nothing left out
+NC=$(cd "$B" && python3 -I -c "
+import glob, json
+ads = set('$ADS'.split(','))
+print(len(ads & {i['adapter'] for f in glob.glob('../build/v2/$FB/bundle*.json') for i in json.load(open(f))['images']}))")
+( cd "$B" && python3 -I poolrecords.py --check "$O"/cost-*-real ) > "$O/log/cost-records.out" 2>&1
+grep -qE "^$NC records.*, 0 configurations left out, 0 other problems$" "$O/log/cost-records.out" \
+    || stop "cost: not $NC whole records over the board's bundles ($O/log/cost-records.out)"
+log "cost records: $(tail -n 1 "$O/log/cost-records.out" | cut -c1-100)"
 git -C "$WT" rev-parse HEAD > "$O/done"
 log "done"
