@@ -3,7 +3,8 @@
 # step, the shape of update-board.sh; the reviewer, 2026-12-16, with app_timer as its first). In W/m-LABBOARD, a
 # worktree of the measuring commit with the kind's images built there (bench/onebuild.sh FWBOARD, bench/costbuild.sh
 # table FWBOARD), the libraries at the tree's pins (LIBS):
-#   the concurrency series: bundle 400, run-timers.py --adapter ADAPTER: a smoke (--smoke, --flash: the bundle written
+#   the concurrency series: the bundle that holds ADAPTER on the board (400, or 401: isr-slots.txt), run-timers.py
+#     --from build/b<N>/FWBOARD --adapter ADAPTER: a smoke (--smoke, --flash: the bundle written
 #     if the board does not hold it) then the real run, which must write nothing (the Pico 2 at N = 1, --n1, as its
 #     series); records to W/boards/LABBOARD/isr-real;
 #   the cost series: per bundle that holds ADAPTER's images (build/c1/FWBOARD/bundle<N>.json), run-cost.py
@@ -40,11 +41,17 @@ IMG=$(sed -n 's/^IMG=//p' run.sh | head -n 1 | tr -d '"')
 # the concurrency series runs the configuration with the two controls: a board's records need them caught in the same
 # run (bench/records.py; the reviewer, 2026-12-16: app_timer's first runs had none)
 ISRAD=$AD,adapter_ref,adapter_broken_unmask
+# the bundle that holds the configuration on this board (one only: the controls are in each)
+IB=$(python3 -I -c "
+import glob, json
+print(' '.join(sorted(str(json.load(open(f))['bundle']) for f in glob.glob('build/b40[0-9]/$FB/bundle*.json')
+      if any(i.get('adapter') == '$AD' for i in json.load(open(f)).get('images', [])))))")
+case "$IB" in 40[0-9]) ;; *) stop "concurrency: $AD is in bundle(s) '$IB' on $FB, not in one" ;; esac
 # every smoke's output through the kind's records tool before the real run (the reviewer, 2026-12-16: a smoke runs
 # every step shrunk, the records step too); a smoke that yields no record stops here
 isr_records_check() {   # RUNDIR LOG: bench/records.py --check in the toolchain image (the coverage needs its objdump)
     podman run --rm --network none -v "$WT":/work:Z -v "$1":/run:ro,Z -w /work/kinds/timers "$IMG" \
-        python3 -I bench/records.py --check --images build/b400 /run > "$2" 2>&1
+        python3 -I bench/records.py --check --images "build/b$IB" /run > "$2" 2>&1
     grep -qE '^[1-9][0-9]* records, 0 problems' "$2" && grep -q "$AD" "$2"
 }
 opt=$O/log/options.json
@@ -58,7 +65,7 @@ if sdone isr; then log "isr: done earlier"; else
         # --boot: the runner writes the shared boot stub only where the board's is not the bundle's (its zero-write
         # verify first): a change of kind on a board costs one stub write (the reviewer, 2026-12-16)
         if [ $PHASE = smoke ]; then a=(--flash --boot --smoke); to=$ITS; else a=($NX); to=$ITR; fi
-        timeout -k 60 "$to" python3 -I bench/run-timers.py "$FB" "$R" --wait "$IW" --adapter "$ISRAD" "${a[@]}" > "$O/log/isr-$PHASE.out" 2>&1; rc=$?
+        timeout -k 60 "$to" python3 -I bench/run-timers.py "$FB" "$R" --from "build/b$IB/$FB" --wait "$IW" --adapter "$ISRAD" "${a[@]}" > "$O/log/isr-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/isr-$PHASE.out"); nf=$(nofile_of "$O/log/isr-$PHASE.out")
         [ $PHASE = smoke ] && log "boot stub: $(grep -c 'boot stub: FLASH WRITE' "$O/log/isr-$PHASE.out")"
         log "isr $PHASE: rc $rc, ${nw:-?} writes, ${nf:-?} without a file ($(grep -m1 -E 'done:' "$O/log/isr-$PHASE.out" | cut -c1-80))"

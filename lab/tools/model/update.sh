@@ -372,7 +372,9 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
     if [ -n "$TAD" ]; then
         TL=$H/timers-libs; rm -rf "${TL:?}"; cp -a "${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs}" "$TL" || die "the timers libraries"
         (cd "$T/kinds/timers" && LIBS=$TL bash fetch.sh > "$H/timers-fetch.log" 2>&1) || die "timers fetch ($H/timers-fetch.log)"
-        (cd "$T/kinds/timers" && LIBS=$TL J 7200 "$H/timers-onebuild.log" bash bench/onebuild.sh) || stop a "the timers concurrency images do not build at $P8 ($H/timers-onebuild.log)"
+        for tb in $(awk '!/^#/ && $1 != "slot" {print $3}' "$T/kinds/timers/isr-slots.txt" | sort -u); do   # 400, and 401 where a board has it
+            (cd "$T/kinds/timers" && LIBS=$TL BUNDLE=$tb J 7200 "$H/timers-onebuild-$tb.log" bash bench/onebuild.sh) || stop a "the timers concurrency images (bundle $tb) do not build at $P8 ($H/timers-onebuild-$tb.log)"
+        done
         (cd "$T/kinds/timers" && LIBS=$TL J 7200 "$H/timers-costbuild.log" bash bench/costbuild.sh table) || stop a "the timers cost images do not build at $P8 ($H/timers-costbuild.log)"
         python3 -I - "$T" "$TAD" > "$H/timers-carry.txt" <<'PY'; tc=$?
 import glob, json, os, sys
@@ -388,7 +390,7 @@ def shas(x, out):
 bad = 0
 for ad in ads:
     seen = 0
-    for series, rd in (("b400", "records/timers-isr/*"), ("c1", "records/timers")):
+    for series, rd in (("b40[0-9]", "records/timers-isr/*"), ("c1", "records/timers")):
         for f in sorted(glob.glob(os.path.join(tree, rd, "*", ad + ".json"))):
             fb = f.split("/")[-2]; r = shas(json.load(open(f)), set()); n = set()
             for bj in glob.glob(os.path.join(tree, "kinds/timers/build", series, fb, "bundle*.json")):

@@ -18,7 +18,7 @@ SERIES = [
     ('kinds/crc/build/one/*/one/*/fw.map', '', '', 'kinds/crc/libs.lock', ['kinds/crc/configs.txt']),
     ('kinds/pools/build/one/*/one/*/fw.map', '', '', 'kinds/pools/libs.lock', ['kinds/pools/configs.txt']),
     ('kinds/pools-isr/build/*/*/img/*/fw.map', '', '', 'kinds/pools/libs.lock', ['kinds/pools-isr/slots.txt']),
-    ('kinds/timers/build/b400/*/img/*/fw.map', 'kinds/timers', '', 'kinds/timers/libs.lock', ['kinds/timers/isr-slots.txt']),
+    ('kinds/timers/build/b40[0-9]/*/img/*/fw.map', 'kinds/timers', '', 'kinds/timers/libs.lock', ['kinds/timers/isr-slots.txt']),
     ('kinds/timers/build/c1work/*/one/*/fw.map', 'kinds/timers', '', 'kinds/timers/libs.lock', ['kinds/timers/configs.txt']),
     ('kinds/protobuf/build/p1work/*/one/*/fw.map', '', '', 'kinds/protobuf/libs.lock',
      ['kinds/protobuf/configs.txt', 'kinds/protobuf/held/configs.txt']),
@@ -53,7 +53,7 @@ def main(trees, parts):
         if m and m.group(2) in BOARDS:
             rec_owner.setdefault((m.group(1), m.group(2), m.group(3)), ow)
     RECDIR = {'firmware/': 'records/bench-v2', 'kinds/crc/': 'records/crc', 'kinds/pools/': 'records/pools',
-              'kinds/pools-isr/': 'records/pools-isr', 'kinds/timers/build/b400': 'records/timers-isr',
+              'kinds/pools-isr/': 'records/pools-isr', 'kinds/timers/build/b40': 'records/timers-isr',
               'kinds/timers/build/c1work': 'records/timers', 'kinds/protobuf/': 'records/protobuf'}
     images = reads = noinv = 0
     cross, unplaced = collections.defaultdict(set), collections.Counter()
