@@ -259,6 +259,16 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-17-late-at-the-end"></span>**2026-12-17, An alarm still late at the end of a sequence.**
+    - At the end of each host sequence, for a library that documents no bound
+      on how late an alarm may fire, time now runs on while alarms are still
+      pending, up to 2^20 ticks past the last due time. An alarm that fires
+      there is counted as observed lateness (C2a); one still pending at that
+      limit is a C1 fault (never fired), as before.
+    - Why: a late alarm and a lost alarm are different results, and the test
+      ended too early to tell them apart.
+    - No shown result changes: every configuration shown gives the same
+      verdicts and counts as before.
 - <span id="log-2026-12-12-not-applicable"></span>**2026-12-12, Each library only in the use its documentation covers.**
     - S2's results of the six libraries whose documentation does not cover
       starting or stopping from an interrupt (MultiTimer, lwIP, RIOT ztimer,
