@@ -1,0 +1,26 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-33. Made by site/gate/ptc_list.py from the trees'
+# RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
+# path	dropped|changed	reason
+RELEASE	changed	what went in: tools tools-v1.21.6, the site 19b96da61cae, libraries at a new commit: app-timer at tools-v1.21.6, nuttx at tools-v1.21.5; the others as in release-33
+kinds/timers/Makefile	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/bench/apart.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/bench/build.py	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/bench/xprobe.sh	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/check_claims.py	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/claims.tsv	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/configs.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/contract.c	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/isr-slots.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/libs.lock	changed	lib nuttx (its lines in the joined file): libs/nuttx: pinned at 4268617f (was 2b5c0de5)
+kinds/timers/slots.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/test_timers.c	changed	tools tools-v1.21.6 (the tools' lines in the joined file): kinds/timers/test_timers.c: at a sequence's end, a library with no documented bound on lateness and alarms still pending has time run on up to 2^20 ticks; one that fires there is observed lateness, one still pending stays C1 (the owner's yes, 2026-12-16; every other configuration's output ...
+lab/tools/lib-mirror.py	changed	tools tools-v1.21.6: lib-mirror.py: the timers kind's lock among its lock files (the update driver's host stage fetches the timers libraries from the mirror; the mirror filled: 91 pins of 4 lock files)
+lab/tools/model/update.sh	changed	tools tools-v1.21.6: update.sh: the place and writers stages pass when nothing changed (an update whose records all carried) (and 3 more commits)
+site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-timers.md	changed	site: site/content/method-timers.md: change-log entry 2026-12-17, an alarm still late at the end of a sequence (the owner's yes)
+site/content/results-timers.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/gate/ptc_list.py	changed	site: site/gate/ptc_list.py: a library in this release that was not in the previous one gives the reason for its lines in shared files ('in this release')
+site/gate/public-tree-changes.tsv	changed	this list, for release-34 against release-33
+site/gate/release-run.sh	changed	site: site/gate/release-run.sh --publish: the deploy wait ends when every file that changed against the previous built site is live as built (an unchanged index.html ended it at once while the deploy ran); the limit as before
+site/gate/visible.py	changed	site: site/gate/visible.py: in the MCP field check a key that is a configuration's, adapter's or board's name holds an entry, not a field (masked before the paths are compared); site/gate/test_visible.py: a new library's and a new board's entries are no new field, a new field inside an entry is one
