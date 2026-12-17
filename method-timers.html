@@ -323,6 +323,18 @@ and the backend of rtic-time.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-17-late-at-the-end"></span><strong>2026-12-17, An alarm still late at the end of a sequence.</strong><ul>
+<li>At the end of each host sequence, for a library that documents no bound
+    on how late an alarm may fire, time now runs on while alarms are still
+    pending, up to 2^20 ticks past the last due time. An alarm that fires
+    there is counted as observed lateness (C2a); one still pending at that
+    limit is a C1 fault (never fired), as before.</li>
+<li>Why: a late alarm and a lost alarm are different results, and the test
+    ended too early to tell them apart.</li>
+<li>No shown result changes: every configuration shown gives the same
+    verdicts and counts as before.</li>
+</ul>
+</li>
 <li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12, Each library only in the use its documentation covers.</strong><ul>
 <li>S2's results of the six libraries whose documentation does not cover
     starting or stopping from an interrupt (MultiTimer, lwIP, RIOT ztimer,

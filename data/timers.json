@@ -53,6 +53,111 @@
  ],
  "configs": [
   {
+   "adapter": "adapter_app_timer",
+   "id": "app-timer",
+   "name": "app_timer (C)",
+   "library": "app-timer",
+   "ours": false,
+   "masks": true,
+   "tools": "tools-v1.21.6",
+   "use": {
+    "interrupts": {
+     "quote": "call this function inside the interrupt handler for expiration of the timer/counter",
+     "where": "app_timer_api.h:268 at 9c98573"
+    },
+    "concurrent_contexts": {
+     "quote": "call this function inside the interrupt handler for expiration of the timer/counter",
+     "where": "app_timer_api.h:268 at 9c98573"
+    },
+    "masks": {
+     "quote": "takes interrupts off as built (its port, driver or library)",
+     "where": "app_timer.c:285, 436, 505 at 9c98573 (set_interrupts_enabled(false, ...)); our port kinds/timers/adapter_app_timer.c:66"
+    },
+    "not_timed": null,
+    "contract": {
+     "C2": {
+      "class": "judged",
+      "note": {
+       "text": "nothing stated: never early is judged",
+       "where": "app_timer_api.h at 9c98573 (no statement)"
+      }
+     },
+     "C2a": {
+      "class": "observed",
+      "quote": "may cause future timer instances to expire at unexpected times",
+      "where": "app_timer_api.h:282-283 at 9c98573",
+      "note": {
+       "text": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\"",
+       "where": "app_timer_api.h:279-283 at 9c98573"
+      }
+     },
+     "C3": {
+      "class": "observed",
+      "note": {
+       "text": "nothing stated",
+       "where": "app_timer_api.h, README.rst at 9c98573 (no statement)"
+      }
+     },
+     "stop": {
+      "class": "not applicable (the adapter gives no answer)",
+      "quote": "@return #APP_TIMER_OK if successful",
+      "where": "app_timer_api.h:318 at 9c98573",
+      "note": {
+       "text": "app_timer_stop: \"@return #APP_TIMER_OK if successful\"; not whether it was pending",
+       "where": "app_timer_api.h:313-318 at 9c98573"
+      }
+     }
+    },
+    "scenarios": {
+     "S1": {
+      "class": "within its documentation",
+      "quote": "call this function inside the interrupt handler for expiration of the timer/counter",
+      "where": "app_timer_api.h:268 at 9c98573",
+      "note": {
+       "text": "app_timer_target_count_reached: \"call this function inside the interrupt handler for expiration of the timer/counter\"",
+       "where": "app_timer_api.h:265-269 at 9c98573"
+      }
+     },
+     "S2": {
+      "class": "within its documentation",
+      "quote": "'app_timer_start'/'app_timer_stop' in higher-priority interrupt contexts",
+      "where": "app_timer_api.h:245-246 at 9c98573",
+      "note": {
+       "text": "'app_timer_start'/'app_timer_stop' \"in higher-priority interrupt contexts\", protected by set_interrupts_enabled",
+       "where": "app_timer_api.h:244-247 at 9c98573"
+      }
+     }
+    },
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
    "adapter": "adapter_contiki",
    "id": "contiki",
    "name": "Contiki-NG ctimer (C)",
@@ -435,7 +540,7 @@
    "library": "nuttx",
    "ours": false,
    "masks": true,
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.5",
    "use": {
     "interrupts": {
      "quote": "will be called from the interrupt level",
@@ -994,6 +1099,39 @@
  ],
  "cells": {
   "nRF5340 DK": {
+   "adapter_app_timer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 69466 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 488268 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "4851 / 2207",
+    "coverage": "65 of 682",
+    "record": "records/timers-isr/400/nrf5340/adapter_app_timer.json"
+   },
    "adapter_contiki": {
     "S1": {
      "class": "na",
@@ -1359,6 +1497,39 @@
    }
   },
   "NUCLEO-G0B1RE": {
+   "adapter_app_timer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 73976 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 514488 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "5420 / 3879",
+    "coverage": "89 of 884",
+    "record": "records/timers-isr/400/stm32g0b1/adapter_app_timer.json"
+   },
    "adapter_contiki": {
     "S1": {
      "class": "na",
@@ -1724,6 +1895,39 @@
    }
   },
   "NUCLEO-G474RE": {
+   "adapter_app_timer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 67910 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 473808 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "4934 / 2599",
+    "coverage": "63 of 681",
+    "record": "records/timers-isr/400/stm32g474/adapter_app_timer.json"
+   },
    "adapter_contiki": {
     "S1": {
      "class": "na",
@@ -2089,6 +2293,39 @@
    }
   },
   "NUCLEO-H723ZG": {
+   "adapter_app_timer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 67248 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 463152 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "3878 / 1240",
+    "coverage": "54 of 686",
+    "record": "records/timers-isr/400/stm32h723/adapter_app_timer.json"
+   },
    "adapter_contiki": {
     "S1": {
      "class": "na",
@@ -2454,6 +2691,39 @@
    }
   },
   "Raspberry Pi Pico 2 H": {
+   "adapter_app_timer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 118734 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 1042740 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "18712 / 475",
+    "coverage": "65 of 682",
+    "record": "records/timers-isr/400/rp2350/adapter_app_timer.json"
+   },
    "adapter_contiki": {
     "S1": {
      "class": "na",
@@ -2819,6 +3089,39 @@
    }
   },
   "SAM D20 Xplained Pro": {
+   "adapter_app_timer": {
+    "S1": {
+     "class": "within",
+     "text": "passed, 67632 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "S2": {
+     "class": "within",
+     "text": "passed, 466872 trials (within its documentation)",
+     "tone": "ok",
+     "badge": [
+      0,
+      6
+     ],
+     "short": "passed",
+     "short_badge": [
+      0,
+      6
+     ]
+    },
+    "wait": "4982 / 3566",
+    "coverage": "89 of 884",
+    "record": "records/timers-isr/400/samd20/adapter_app_timer.json"
+   },
    "adapter_contiki": {
     "S1": {
      "class": "na",
@@ -3186,6 +3489,48 @@
  },
  "claims": [
   {
+   "adapter": "adapter_app_timer",
+   "point": "C2",
+   "documented": "nothing stated: never early is judged",
+   "source": "app_timer_api.h at 9c98573 (no statement)",
+   "class": "judged"
+  },
+  {
+   "adapter": "adapter_app_timer",
+   "point": "C2a",
+   "documented": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\"",
+   "source": "app_timer_api.h:279-283 at 9c98573",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_app_timer",
+   "point": "C3",
+   "documented": "nothing stated",
+   "source": "app_timer_api.h, README.rst at 9c98573 (no statement)",
+   "class": "observed"
+  },
+  {
+   "adapter": "adapter_app_timer",
+   "point": "stop's answer",
+   "documented": "app_timer_stop: \"@return #APP_TIMER_OK if successful\"; not whether it was pending",
+   "source": "app_timer_api.h:313-318 at 9c98573",
+   "class": "not applicable (the adapter gives no answer)"
+  },
+  {
+   "adapter": "adapter_app_timer",
+   "point": "S1",
+   "documented": "app_timer_target_count_reached: \"call this function inside the interrupt handler for expiration of the timer/counter\"",
+   "source": "app_timer_api.h:265-269 at 9c98573",
+   "class": "within its documentation"
+  },
+  {
+   "adapter": "adapter_app_timer",
+   "point": "S2",
+   "documented": "'app_timer_start'/'app_timer_stop' \"in higher-priority interrupt contexts\", protected by set_interrupts_enabled",
+   "source": "app_timer_api.h:244-247 at 9c98573",
+   "class": "within its documentation"
+  },
+  {
    "adapter": "adapter_contiki",
    "point": "C2",
    "documented": "timer_expired: (clock_time() - start) >= interval; ctimer \"calls a specified C function when a ctimer expires\"",
@@ -3529,6 +3874,19 @@
    "timer_n": 128,
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "flash": "1972",
+     "ram_static": "75",
+     "ram_per_alarm": "40",
+     "stubs": "–",
+     "values": {
+      "flash": 1972,
+      "ram_static": 75,
+      "ram_per_alarm": 40,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/app-timer/timers/app-timer/configs/app-timer/records/timers-sizes/nrf5340.json"
+    },
     "adapter_contiki": {
      "flash": "1804",
      "ram_static": "441",
@@ -3667,6 +4025,19 @@
    "timer_n": 128,
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "flash": "1972",
+     "ram_static": "75",
+     "ram_per_alarm": "40",
+     "stubs": "–",
+     "values": {
+      "flash": 1972,
+      "ram_static": 75,
+      "ram_per_alarm": 40,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/app-timer/timers/app-timer/configs/app-timer/records/timers-sizes/rp2350.json"
+    },
     "adapter_contiki": {
      "flash": "1804",
      "ram_static": "441",
@@ -3805,6 +4176,19 @@
    "timer_n": 128,
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "flash": "1952",
+     "ram_static": "75",
+     "ram_per_alarm": "40",
+     "stubs": "–",
+     "values": {
+      "flash": 1952,
+      "ram_static": 75,
+      "ram_per_alarm": 40,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/app-timer/timers/app-timer/configs/app-timer/records/timers-sizes/stm32g474.json"
+    },
     "adapter_contiki": {
      "flash": "1800",
      "ram_static": "441",
@@ -3943,6 +4327,19 @@
    "timer_n": 128,
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "flash": "1964",
+     "ram_static": "75",
+     "ram_per_alarm": "40",
+     "stubs": "–",
+     "values": {
+      "flash": 1964,
+      "ram_static": 75,
+      "ram_per_alarm": 40,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/app-timer/timers/app-timer/configs/app-timer/records/timers-sizes/stm32h723.json"
+    },
     "adapter_contiki": {
      "flash": "1784",
      "ram_static": "441",
@@ -4081,6 +4478,19 @@
    "timer_n": 128,
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "flash": "2012",
+     "ram_static": "75",
+     "ram_per_alarm": "40",
+     "stubs": "–",
+     "values": {
+      "flash": 2012,
+      "ram_static": 75,
+      "ram_per_alarm": 40,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/app-timer/timers/app-timer/configs/app-timer/records/timers-sizes/stm32g0b1.json"
+    },
     "adapter_contiki": {
      "flash": "1876",
      "ram_static": "441",
@@ -4219,6 +4629,19 @@
    "timer_n": 128,
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "flash": "2012",
+     "ram_static": "75",
+     "ram_per_alarm": "40",
+     "stubs": "–",
+     "values": {
+      "flash": 2012,
+      "ram_static": 75,
+      "ram_per_alarm": 40,
+      "adapter_per_alarm": 0
+     },
+     "record": "libs/app-timer/timers/app-timer/configs/app-timer/records/timers-sizes/samd20.json"
+    },
     "adapter_contiki": {
      "flash": "1876",
      "ram_static": "441",
@@ -4408,6 +4831,251 @@
    "measure": "m-45566f9f5611",
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "record": "records/timers/nrf5340/adapter_app_timer.json",
+     "ops": {
+      "expire_one_due": [
+       "783–788",
+       "1076–1081",
+       "1076–1081",
+       "1853–1921",
+       "2536–2616",
+       "2536–2616"
+      ],
+      "start_first": [
+       "767–779",
+       "767–778",
+       "767–778",
+       "1823–1862",
+       "1823–1862",
+       "1823–1862"
+      ],
+      "start_last": [
+       "344–355",
+       "523–534",
+       "2323–2334",
+       "739–754",
+       "1135–1231",
+       "5006–6001"
+      ],
+      "start_middle": [
+       "767–779",
+       "440–451",
+       "1340–1351",
+       "1823–1862",
+       "938–992",
+       "2874–3377"
+      ],
+      "stop_first": [
+       "312–315",
+       "636–638",
+       "636–638",
+       "709–732",
+       "1504–1558",
+       "1504–1558"
+      ],
+      "stop_last": [
+       "312–315",
+       "214–216",
+       "214–216",
+       "709–732",
+       "445–468",
+       "445–468"
+      ],
+      "stop_middle": [
+       "312–315",
+       "216–218",
+       "216–218",
+       "709–732",
+       "445–468",
+       "445–468"
+      ]
+     },
+     "values": {
+      "expire_one_due": [
+       [
+        783.0,
+        788.0
+       ],
+       [
+        1076.0,
+        1081.0
+       ],
+       [
+        1076.0,
+        1081.0
+       ],
+       [
+        1853.0,
+        1921.0
+       ],
+       [
+        2536.0,
+        2616.0
+       ],
+       [
+        2536.0,
+        2616.0
+       ]
+      ],
+      "start_first": [
+       [
+        767.188,
+        779.199
+       ],
+       [
+        767.0,
+        778.0
+       ],
+       [
+        767.0,
+        778.0
+       ],
+       [
+        1823.0,
+        1862.0
+       ],
+       [
+        1823.0,
+        1862.0
+       ],
+       [
+        1823.0,
+        1862.0
+       ]
+      ],
+      "start_last": [
+       [
+        344.0,
+        355.02
+       ],
+       [
+        523.0,
+        534.0
+       ],
+       [
+        2323.0,
+        2334.0
+       ],
+       [
+        739.0,
+        754.0
+       ],
+       [
+        1135.0,
+        1231.0
+       ],
+       [
+        5006.0,
+        6001.0
+       ]
+      ],
+      "start_middle": [
+       [
+        767.0,
+        779.0
+       ],
+       [
+        440.0,
+        451.0
+       ],
+       [
+        1340.0,
+        1351.0
+       ],
+       [
+        1823.0,
+        1862.0
+       ],
+       [
+        938.0,
+        992.0
+       ],
+       [
+        2874.0,
+        3377.0
+       ]
+      ],
+      "stop_first": [
+       [
+        312.188,
+        315.223
+       ],
+       [
+        636.082,
+        638.094
+       ],
+       [
+        636.008,
+        638.016
+       ],
+       [
+        709.0,
+        732.0
+       ],
+       [
+        1504.0,
+        1558.0
+       ],
+       [
+        1504.0,
+        1558.0
+       ]
+      ],
+      "stop_last": [
+       [
+        312.0,
+        315.008
+       ],
+       [
+        214.0,
+        216.012
+       ],
+       [
+        214.0,
+        216.012
+       ],
+       [
+        709.0,
+        732.0
+       ],
+       [
+        445.0,
+        468.0
+       ],
+       [
+        445.0,
+        468.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        312.0,
+        315.008
+       ],
+       [
+        216.0,
+        218.012
+       ],
+       [
+        216.0,
+        218.012
+       ],
+       [
+        709.0,
+        732.0
+       ],
+       [
+        445.0,
+        468.0
+       ],
+       [
+        445.0,
+        468.0
+       ]
+      ]
+     }
+    },
     "adapter_contiki": {
      "record": "records/timers/nrf5340/adapter_contiki.json",
      "ops": {
@@ -6540,6 +7208,251 @@
    "measure": "m-955caf208c81",
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "record": "records/timers/rp2350/adapter_app_timer.json",
+     "ops": {
+      "expire_one_due": [
+       "555–559",
+       "767–772",
+       "767–772",
+       "21705–21983",
+       "29434–29783",
+       "29434–29783"
+      ],
+      "start_first": [
+       "558–562",
+       "550–554",
+       "550–554",
+       "20811–20881",
+       "20811–20881",
+       "20811–20881"
+      ],
+      "start_last": [
+       "240–241",
+       "419–420",
+       "2219–2220",
+       "7590–7593",
+       "11622–11625",
+       "51942–51945"
+      ],
+      "start_middle": [
+       "550–554",
+       "337–338",
+       "1237–1238",
+       "20811–20881",
+       "9582–9585",
+       "29742–29745"
+      ],
+      "stop_first": [
+       "223–224",
+       "456–460",
+       "453–457",
+       "7863–8003",
+       "17264–17404",
+       "17264–17404"
+      ],
+      "stop_last": [
+       "214–215",
+       "144",
+       "144",
+       "7863–8003",
+       "4407–4547",
+       "4407–4547"
+      ],
+      "stop_middle": [
+       "214–215",
+       "146",
+       "146",
+       "7863–8003",
+       "4310–4450",
+       "4310–4450"
+      ]
+     },
+     "values": {
+      "expire_one_due": [
+       [
+        555.0,
+        559.0
+       ],
+       [
+        767.0,
+        772.0
+       ],
+       [
+        767.0,
+        772.0
+       ],
+       [
+        21705.0,
+        21983.0
+       ],
+       [
+        29434.0,
+        29783.0
+       ],
+       [
+        29434.0,
+        29783.0
+       ]
+      ],
+      "start_first": [
+       [
+        558.48,
+        562.062
+       ],
+       [
+        550.0,
+        554.0
+       ],
+       [
+        550.0,
+        554.0
+       ],
+       [
+        20811.0,
+        20881.0
+       ],
+       [
+        20811.0,
+        20881.0
+       ],
+       [
+        20811.0,
+        20881.0
+       ]
+      ],
+      "start_last": [
+       [
+        239.605,
+        240.609
+       ],
+       [
+        419.0,
+        420.0
+       ],
+       [
+        2219.0,
+        2220.0
+       ],
+       [
+        7590.0,
+        7593.0
+       ],
+       [
+        11622.0,
+        11625.0
+       ],
+       [
+        51942.0,
+        51945.0
+       ]
+      ],
+      "start_middle": [
+       [
+        550.0,
+        554.0
+       ],
+       [
+        337.0,
+        338.0
+       ],
+       [
+        1237.0,
+        1238.0
+       ],
+       [
+        20811.0,
+        20881.0
+       ],
+       [
+        9582.0,
+        9585.0
+       ],
+       [
+        29742.0,
+        29745.0
+       ]
+      ],
+      "stop_first": [
+       [
+        222.84,
+        223.578
+       ],
+       [
+        456.371,
+        460.367
+       ],
+       [
+        453.0,
+        457.0
+       ],
+       [
+        7863.0,
+        8003.0
+       ],
+       [
+        17264.0,
+        17404.0
+       ],
+       [
+        17264.0,
+        17404.0
+       ]
+      ],
+      "stop_last": [
+       [
+        214.0,
+        215.0
+       ],
+       [
+        144.0,
+        144.0
+       ],
+       [
+        144.0,
+        144.0
+       ],
+       [
+        7863.0,
+        8003.0
+       ],
+       [
+        4407.0,
+        4547.0
+       ],
+       [
+        4407.0,
+        4547.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        214.0,
+        215.0
+       ],
+       [
+        146.0,
+        146.0
+       ],
+       [
+        146.0,
+        146.0
+       ],
+       [
+        7863.0,
+        8003.0
+       ],
+       [
+        4310.0,
+        4450.0
+       ],
+       [
+        4310.0,
+        4450.0
+       ]
+      ]
+     }
+    },
     "adapter_contiki": {
      "record": "records/timers/rp2350/adapter_contiki.json",
      "ops": {
@@ -8672,6 +9585,251 @@
    "measure": "m-edbe69601c19",
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "record": "records/timers/stm32g474/adapter_app_timer.json",
+     "ops": {
+      "expire_one_due": [
+       "1069–1083",
+       "1386–1422",
+       "1386–1422",
+       "1433–1442",
+       "1956–1968",
+       "1956–1968"
+      ],
+      "start_first": [
+       "964–1004",
+       "940–1005",
+       "940–1005",
+       "1377–1387",
+       "1377–1387",
+       "1377–1387"
+      ],
+      "start_last": [
+       "414–451",
+       "583–663",
+       "2653–2733",
+       "556–569",
+       "970–983",
+       "5110–5123"
+      ],
+      "start_middle": [
+       "964–1004",
+       "489–561",
+       "1524–1596",
+       "1377–1387",
+       "766–773",
+       "2836–2843"
+      ],
+      "stop_first": [
+       "424–439",
+       "860–883",
+       "860–883",
+       "509–533",
+       "1141–1150",
+       "1141–1150"
+      ],
+      "stop_last": [
+       "424–439",
+       "254–270",
+       "254–270",
+       "509–533",
+       "321–341",
+       "321–341"
+      ],
+      "stop_middle": [
+       "424–439",
+       "254–270",
+       "254–270",
+       "509–533",
+       "321–340",
+       "321–340"
+      ]
+     },
+     "values": {
+      "expire_one_due": [
+       [
+        1069.0,
+        1083.0
+       ],
+       [
+        1386.0,
+        1422.0
+       ],
+       [
+        1386.0,
+        1422.0
+       ],
+       [
+        1433.0,
+        1442.0
+       ],
+       [
+        1956.0,
+        1968.0
+       ],
+       [
+        1956.0,
+        1968.0
+       ]
+      ],
+      "start_first": [
+       [
+        964.0,
+        1004.0
+       ],
+       [
+        940.0,
+        1005.0
+       ],
+       [
+        940.0,
+        1005.0
+       ],
+       [
+        1377.0,
+        1387.0
+       ],
+       [
+        1377.0,
+        1387.0
+       ],
+       [
+        1377.0,
+        1387.0
+       ]
+      ],
+      "start_last": [
+       [
+        414.0,
+        451.0
+       ],
+       [
+        583.0,
+        663.0
+       ],
+       [
+        2653.0,
+        2733.0
+       ],
+       [
+        556.0,
+        569.0
+       ],
+       [
+        970.0,
+        983.0
+       ],
+       [
+        5110.0,
+        5123.0
+       ]
+      ],
+      "start_middle": [
+       [
+        964.0,
+        1004.0
+       ],
+       [
+        489.0,
+        561.0
+       ],
+       [
+        1524.0,
+        1596.0
+       ],
+       [
+        1377.0,
+        1387.0
+       ],
+       [
+        766.0,
+        773.0
+       ],
+       [
+        2836.0,
+        2843.0
+       ]
+      ],
+      "stop_first": [
+       [
+        424.0,
+        439.0
+       ],
+       [
+        860.0,
+        883.0
+       ],
+       [
+        860.0,
+        883.0
+       ],
+       [
+        509.0,
+        533.0
+       ],
+       [
+        1141.0,
+        1150.0
+       ],
+       [
+        1141.0,
+        1150.0
+       ]
+      ],
+      "stop_last": [
+       [
+        424.0,
+        439.0
+       ],
+       [
+        254.0,
+        270.0
+       ],
+       [
+        254.0,
+        270.0
+       ],
+       [
+        509.0,
+        533.0
+       ],
+       [
+        321.0,
+        341.0
+       ],
+       [
+        321.0,
+        341.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        424.0,
+        439.0
+       ],
+       [
+        254.0,
+        270.0
+       ],
+       [
+        254.0,
+        270.0
+       ],
+       [
+        509.0,
+        533.0
+       ],
+       [
+        321.0,
+        340.0
+       ],
+       [
+        321.0,
+        340.0
+       ]
+      ]
+     }
+    },
     "adapter_contiki": {
      "record": "records/timers/stm32g474/adapter_contiki.json",
      "ops": {
@@ -10804,6 +11962,251 @@
    "measure": "m-b28735556f22",
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "record": "records/timers/stm32h723/adapter_app_timer.json",
+     "ops": {
+      "expire_one_due": [
+       "594–605",
+       "758–761",
+       "758–761",
+       "2428–2528",
+       "3038–3186",
+       "3038–3186"
+      ],
+      "start_first": [
+       "497–527",
+       "491–521",
+       "491–521",
+       "2106–2304",
+       "1988–2306",
+       "1988–2306"
+      ],
+      "start_last": [
+       "219–235",
+       "276–296",
+       "1266–1286",
+       "798–966",
+       "972–1172",
+       "4032–5672"
+      ],
+      "start_middle": [
+       "497–527",
+       "235–259",
+       "730–754",
+       "2106–2304",
+       "836–978",
+       "2366–3202"
+      ],
+      "stop_first": [
+       "266–272",
+       "483–488",
+       "483–488",
+       "994–1098",
+       "1938–2066",
+       "1938–2066"
+      ],
+      "stop_last": [
+       "266–272",
+       "173–175",
+       "173–175",
+       "994–1098",
+       "600–666",
+       "600–666"
+      ],
+      "stop_middle": [
+       "266–272",
+       "159–161",
+       "159–161",
+       "994–1098",
+       "542–582",
+       "542–582"
+      ]
+     },
+     "values": {
+      "expire_one_due": [
+       [
+        594.0,
+        605.0
+       ],
+       [
+        758.0,
+        761.0
+       ],
+       [
+        758.0,
+        761.0
+       ],
+       [
+        2427.977,
+        2527.906
+       ],
+       [
+        3038.0,
+        3186.0
+       ],
+       [
+        3038.0,
+        3186.0
+       ]
+      ],
+      "start_first": [
+       [
+        497.168,
+        527.25
+       ],
+       [
+        491.0,
+        521.0
+       ],
+       [
+        491.0,
+        521.0
+       ],
+       [
+        2106.062,
+        2304.0
+       ],
+       [
+        1988.0,
+        2306.0
+       ],
+       [
+        1988.0,
+        2306.0
+       ]
+      ],
+      "start_last": [
+       [
+        219.008,
+        235.0
+       ],
+       [
+        276.0,
+        296.0
+       ],
+       [
+        1266.0,
+        1286.0
+       ],
+       [
+        798.0,
+        966.0
+       ],
+       [
+        972.0,
+        1172.0
+       ],
+       [
+        4032.0,
+        5672.0
+       ]
+      ],
+      "start_middle": [
+       [
+        497.0,
+        527.0
+       ],
+       [
+        235.0,
+        259.0
+       ],
+       [
+        730.0,
+        754.0
+       ],
+       [
+        2106.0,
+        2304.0
+       ],
+       [
+        836.0,
+        978.0
+       ],
+       [
+        2366.0,
+        3202.0
+       ]
+      ],
+      "stop_first": [
+       [
+        266.238,
+        272.371
+       ],
+       [
+        483.008,
+        488.094
+       ],
+       [
+        483.0,
+        488.0
+       ],
+       [
+        994.094,
+        1098.0
+       ],
+       [
+        1938.0,
+        2066.0
+       ],
+       [
+        1938.0,
+        2066.0
+       ]
+      ],
+      "stop_last": [
+       [
+        266.012,
+        272.0
+       ],
+       [
+        173.0,
+        175.0
+       ],
+       [
+        173.0,
+        175.0
+       ],
+       [
+        994.094,
+        1098.0
+       ],
+       [
+        600.0,
+        666.0
+       ],
+       [
+        600.0,
+        666.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        266.012,
+        272.0
+       ],
+       [
+        159.0,
+        161.0
+       ],
+       [
+        159.0,
+        161.0
+       ],
+       [
+        994.094,
+        1098.0
+       ],
+       [
+        542.0,
+        582.0
+       ],
+       [
+        542.0,
+        582.0
+       ]
+      ]
+     }
+    },
     "adapter_contiki": {
      "record": "records/timers/stm32h723/adapter_contiki.json",
      "ops": {
@@ -12936,6 +14339,251 @@
    "measure": "m-876cabc31964",
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "record": "records/timers/stm32g0b1/adapter_app_timer.json",
+     "ops": {
+      "expire_one_due": [
+       "1245–1256",
+       "1708–1724",
+       "1708–1724",
+       "1446",
+       "1976–1984",
+       "1976–1984"
+      ],
+      "start_first": [
+       "1161–1170",
+       "1161–1170",
+       "1161–1170",
+       "1340–1356",
+       "1340–1356",
+       "1340–1356"
+      ],
+      "start_last": [
+       "451–455",
+       "779–815",
+       "4019–4415",
+       "534–542",
+       "975–1001",
+       "5385–5591"
+      ],
+      "start_middle": [
+       "1161–1170",
+       "624–638",
+       "2244–2438",
+       "1340–1356",
+       "763–783",
+       "2968–3078"
+      ],
+      "stop_first": [
+       "424–428",
+       "964–973",
+       "964–973",
+       "502–504",
+       "1114–1126",
+       "1114–1126"
+      ],
+      "stop_last": [
+       "424–428",
+       "258",
+       "258",
+       "502–504",
+       "305–311",
+       "305–311"
+      ],
+      "stop_middle": [
+       "424–428",
+       "252–254",
+       "252–254",
+       "502–504",
+       "299–303",
+       "299–303"
+      ]
+     },
+     "values": {
+      "expire_one_due": [
+       [
+        1245.0,
+        1256.0
+       ],
+       [
+        1708.0,
+        1724.0
+       ],
+       [
+        1708.0,
+        1724.0
+       ],
+       [
+        1446.0,
+        1446.0
+       ],
+       [
+        1976.0,
+        1984.0
+       ],
+       [
+        1976.0,
+        1984.0
+       ]
+      ],
+      "start_first": [
+       [
+        1161.0,
+        1170.0
+       ],
+       [
+        1161.0,
+        1170.0
+       ],
+       [
+        1161.0,
+        1170.0
+       ],
+       [
+        1340.0,
+        1356.0
+       ],
+       [
+        1340.0,
+        1356.0
+       ],
+       [
+        1340.0,
+        1356.0
+       ]
+      ],
+      "start_last": [
+       [
+        451.0,
+        455.0
+       ],
+       [
+        779.0,
+        815.0
+       ],
+       [
+        4019.0,
+        4415.0
+       ],
+       [
+        534.0,
+        542.0
+       ],
+       [
+        975.0,
+        1001.0
+       ],
+       [
+        5385.0,
+        5591.0
+       ]
+      ],
+      "start_middle": [
+       [
+        1161.0,
+        1170.0
+       ],
+       [
+        624.0,
+        638.0
+       ],
+       [
+        2244.0,
+        2438.0
+       ],
+       [
+        1340.0,
+        1356.0
+       ],
+       [
+        763.0,
+        783.0
+       ],
+       [
+        2968.0,
+        3078.0
+       ]
+      ],
+      "stop_first": [
+       [
+        424.0,
+        428.0
+       ],
+       [
+        964.0,
+        973.0
+       ],
+       [
+        964.0,
+        973.0
+       ],
+       [
+        502.0,
+        504.0
+       ],
+       [
+        1114.0,
+        1126.0
+       ],
+       [
+        1114.0,
+        1126.0
+       ]
+      ],
+      "stop_last": [
+       [
+        424.0,
+        428.0
+       ],
+       [
+        258.0,
+        258.0
+       ],
+       [
+        258.0,
+        258.0
+       ],
+       [
+        502.0,
+        504.0
+       ],
+       [
+        305.0,
+        311.0
+       ],
+       [
+        305.0,
+        311.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        424.0,
+        428.0
+       ],
+       [
+        252.0,
+        254.0
+       ],
+       [
+        252.0,
+        254.0
+       ],
+       [
+        502.0,
+        504.0
+       ],
+       [
+        299.0,
+        303.0
+       ],
+       [
+        299.0,
+        303.0
+       ]
+      ]
+     }
+    },
     "adapter_contiki": {
      "record": "records/timers/stm32g0b1/adapter_contiki.json",
      "ops": {
@@ -15068,6 +16716,251 @@
    "measure": "m-7ac37c9069b7",
    "preview": false,
    "rows": {
+    "adapter_app_timer": {
+     "record": "records/timers/samd20/adapter_app_timer.json",
+     "ops": {
+      "expire_one_due": [
+       "1150–1157",
+       "1575–1588",
+       "1575–1588",
+       "1258",
+       "1730",
+       "1730"
+      ],
+      "start_first": [
+       "1069–1075",
+       "1069–1075",
+       "1069–1075",
+       "1172",
+       "1172",
+       "1172"
+      ],
+      "start_last": [
+       "436–439",
+       "733–736",
+       "3703–3706",
+       "481",
+       "904",
+       "5134"
+      ],
+      "start_middle": [
+       "1069–1075",
+       "590–596",
+       "2075–2081",
+       "1172",
+       "704",
+       "2819"
+      ],
+      "stop_first": [
+       "396–401",
+       "887–899",
+       "887–899",
+       "435",
+       "972",
+       "972"
+      ],
+      "stop_last": [
+       "396–401",
+       "251–255",
+       "251–255",
+       "435",
+       "276",
+       "276"
+      ],
+      "stop_middle": [
+       "396–401",
+       "247–252",
+       "247–252",
+       "435",
+       "272",
+       "272"
+      ]
+     },
+     "values": {
+      "expire_one_due": [
+       [
+        1150.0,
+        1157.0
+       ],
+       [
+        1575.0,
+        1588.0
+       ],
+       [
+        1575.0,
+        1588.0
+       ],
+       [
+        1258.0,
+        1258.0
+       ],
+       [
+        1730.0,
+        1730.0
+       ],
+       [
+        1730.0,
+        1730.0
+       ]
+      ],
+      "start_first": [
+       [
+        1069.0,
+        1075.0
+       ],
+       [
+        1069.0,
+        1075.0
+       ],
+       [
+        1069.0,
+        1075.0
+       ],
+       [
+        1172.0,
+        1172.0
+       ],
+       [
+        1172.0,
+        1172.0
+       ],
+       [
+        1172.0,
+        1172.0
+       ]
+      ],
+      "start_last": [
+       [
+        436.0,
+        439.0
+       ],
+       [
+        733.0,
+        736.0
+       ],
+       [
+        3703.0,
+        3706.0
+       ],
+       [
+        481.0,
+        481.0
+       ],
+       [
+        904.0,
+        904.0
+       ],
+       [
+        5134.0,
+        5134.0
+       ]
+      ],
+      "start_middle": [
+       [
+        1069.0,
+        1075.0
+       ],
+       [
+        590.0,
+        596.0
+       ],
+       [
+        2075.0,
+        2081.0
+       ],
+       [
+        1172.0,
+        1172.0
+       ],
+       [
+        704.0,
+        704.0
+       ],
+       [
+        2819.0,
+        2819.0
+       ]
+      ],
+      "stop_first": [
+       [
+        396.0,
+        401.0
+       ],
+       [
+        887.0,
+        899.0
+       ],
+       [
+        887.0,
+        899.0
+       ],
+       [
+        435.0,
+        435.0
+       ],
+       [
+        972.0,
+        972.0
+       ],
+       [
+        972.0,
+        972.0
+       ]
+      ],
+      "stop_last": [
+       [
+        396.0,
+        401.0
+       ],
+       [
+        251.0,
+        255.0
+       ],
+       [
+        251.0,
+        255.0
+       ],
+       [
+        435.0,
+        435.0
+       ],
+       [
+        276.0,
+        276.0
+       ],
+       [
+        276.0,
+        276.0
+       ]
+      ],
+      "stop_middle": [
+       [
+        396.0,
+        401.0
+       ],
+       [
+        247.0,
+        252.0
+       ],
+       [
+        247.0,
+        252.0
+       ],
+       [
+        435.0,
+        435.0
+       ],
+       [
+        272.0,
+        272.0
+       ],
+       [
+        272.0,
+        272.0
+       ]
+      ]
+     }
+    },
     "adapter_contiki": {
      "record": "records/timers/samd20/adapter_contiki.json",
      "ops": {
