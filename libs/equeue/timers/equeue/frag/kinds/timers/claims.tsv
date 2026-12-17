@@ -1,0 +1,6 @@
+000160-equeue-01	adapter_equeue	C2	nothing stated: never early is judged	equeue.h at 3a8a8b1 (no statement)	judged
+000160-equeue-02	adapter_equeue	C2a	equeue_call_in: "Post an event after a specified time in milliseconds"; no bound on how late	equeue.h:115 at 3a8a8b1	observed
+000160-equeue-03	adapter_equeue	C3	nothing stated	equeue.h, README.md at 3a8a8b1 (no statement)	observed
+000160-equeue-04	adapter_equeue	stop's answer	equeue_cancel returns nothing: "Attempts to cancel an event referenced by the unique id returned from equeue_call or equeue_post"	equeue.h:173-174, 182 at 3a8a8b1	not applicable (the adapter gives no answer)
+000160-equeue-05	adapter_equeue	S1	"The specified callback will be executed in the context of the event queue's dispatch loop" (the main loop)	equeue.h:111-112 at 3a8a8b1	not applicable
+000160-equeue-06	adapter_equeue	S2	"All equeue_call functions are irq safe"; "The equeue_cancel function is irq safe"; the port's mutex "simply disabling interrupts is acceptable"	equeue.h:118, 177; equeue_platform.h:68-70 at 3a8a8b1	within its documentation
