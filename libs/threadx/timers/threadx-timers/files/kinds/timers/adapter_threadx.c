@@ -1,5 +1,5 @@
 /* Eclipse ThreadX's application timers (common/src/tx_timer_*.c), pinned in
- * libs.lock (v6.5.2.202603_rel, 93387b0, the pools kind's pin), built alone,
+ * libs.lock (v6.5.2.202603b_rel, b2868c3, the pools kind's pin), built alone,
  * as the pools kind builds its block pool:
  * - TX_TIMER_PROCESS_IN_ISR: expired timers are processed in the timer
  *   interrupt, not in ThreadX's timer thread (tx_timer.h; there are no
