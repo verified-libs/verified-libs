@@ -2,7 +2,7 @@
 adapter_app_timer	contract-C2-note	nothing stated: never early is judged	app_timer_api.h at 9c98573 (no statement)
 adapter_app_timer	contract-C2-class	judged	-
 adapter_app_timer	contract-C2a	may cause future timer instances to expire at unexpected times	app_timer_api.h:282-283 at 9c98573
-adapter_app_timer	contract-C2a-note	no bound on lateness; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times"	app_timer_api.h:279-283 at 9c98573
+adapter_app_timer	contract-C2a-note	no bound on lateness; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times". Our reading: the counter is stopped while a start, a stop or an expiry is handled (app_timer.c:291-293, 341-359, 475-477, 535-537), and the time it is stopped is not counted. Each such operation makes the running timers later by that time, and it adds up.	app_timer_api.h:279-283, app_timer.c:291-293, 341-359, 475-477, 535-537 at 9c98573
 adapter_app_timer	contract-C2a-class	observed	-
 adapter_app_timer	contract-C3-note	nothing stated	app_timer_api.h, README.rst at 9c98573 (no statement)
 adapter_app_timer	contract-C3-class	observed	-
