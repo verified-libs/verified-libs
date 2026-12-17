@@ -18,10 +18,12 @@ libs=$(LIBS="$LIBS" bash fetch.sh)
 toolchain=$(podman run --rm "$IMG" cat /etc/verified-libs/toolchain.json)
 commit=$(bash ../../lab/tools/source-commit.sh .)
 mkdir -p "build/b$BUNDLE"
+# --bundle only for another bundle than 400: the call for 400 stays the one an older build.py takes
+[ "$BUNDLE" = 400 ] && BARG= || BARG="--bundle $BUNDLE"
 for b in $boards; do
     [ -d "../../firmware/common/$b" ] || { echo "unknown board $b" >&2; exit 2; }
     podman run --rm -v "$PWD/../..":/work:Z -v "$LIBS":/libs:ro,Z -w /work/kinds/timers "$IMG" \
-        sh -c "make --no-print-directory LIBS=/libs gen >/dev/null && LIBS=/libs python3 -I bench/build.py --bundle $BUNDLE $b" \
+        sh -c "make --no-print-directory LIBS=/libs gen >/dev/null && LIBS=/libs python3 -I bench/build.py $BARG $b" \
         > "build/b$BUNDLE/make-$b.log" 2>&1 \
         || { echo "$b: build failed, see build/b$BUNDLE/make-$b.log" >&2; tail -n 8 "build/b$BUNDLE/make-$b.log" >&2; exit 1; }
     tail -n 1 "build/b$BUNDLE/make-$b.log"

@@ -144,8 +144,8 @@ def placed_tools(tree):
     RELEASE; a record's directory is shared by every library, so the file sits under the configuration). The tag of a
     record that no ledger line names yet (the reviewer, 2026-12-17: right before the roll, not by writing twice)"""
     out = {}
-    for f in sorted(glob.glob(os.path.join(tree, "libs/*/timers/*/configs/*/records/tools.txt")) +
-                    glob.glob(os.path.join(tree, "kinds/timers/ours/configs/*/records/tools.txt"))):
+    for f in sorted(glob.glob(os.path.join(tree, "libs/*/timers/*/configs/*/records", "tools.txt")) +
+                    glob.glob(os.path.join(tree, "kinds/timers/ours/configs/*/records", "tools.txt"))):
         cid = f.split(os.sep)[-3]
         for l in open(f):
             w = l.split()
