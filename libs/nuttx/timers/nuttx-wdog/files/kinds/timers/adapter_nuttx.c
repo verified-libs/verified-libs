@@ -1,5 +1,5 @@
 /* NuttX's watchdog timers (sched/wdog: wd_start.c, wd_cancel.c,
- * wd_initialize.c), pinned in libs.lock (nuttx-13.1.0, 2b5c0de), built alone:
+ * wd_initialize.c), pinned in libs.lock (nuttx-13.1.1, 4268617), built alone:
  * - the configuration a NuttX build would generate is ours
  *   (shims/nuttx/nuttx/config.h): tickless with an alarm
  *   (CONFIG_SCHED_TICKLESS, CONFIG_SCHED_TICKLESS_ALARM), and a few options
