@@ -1,0 +1,63 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+  "where": "docs/design.md:51 at 54d9610"
+ },
+ "config": "adapter_aajll_lock",
+ "cores": {
+  "1": {
+   "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+   "where": "docs/design.md:51 at 54d9610"
+  }
+ },
+ "documented": {
+  "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+  "where": "docs/design.md:51 at 54d9610"
+ },
+ "full_name": "pool-allocator, linear, interrupts off (C)",
+ "id": "aajll-lock",
+ "interrupts": {
+  "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+  "where": "docs/design.md:51 at 54d9610"
+ },
+ "kind": "pools",
+ "lang": "C",
+ "library": "aajll/pool-allocator",
+ "licence": "MIT",
+ "lock": "interrupts off around pool_acquire and pool_release (ours)",
+ "masks": {
+  "quote": "interrupts off (PRIMASK) around acquire and release, the adapter's",
+  "where": "kinds/pools/adapter_aajll.h"
+ },
+ "name": "pool-allocator, linear, interrupts off",
+ "notes": [
+  {
+   "text": "pool-allocator has a row with the caller's exclusion its documentation asks of two writers (an interrupt mask, the adapter's) beside its plain row (no lock: two writers are outside its documentation)",
+   "where": "-"
+  }
+ ],
+ "own": false,
+ "pin": "v2.2.0, 54d9610",
+ "schema": "vl-use/1",
+ "variant_of": "aajll"
+}
