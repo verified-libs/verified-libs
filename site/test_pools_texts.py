@@ -113,5 +113,18 @@ check("the first call: the largest, with its configuration", "(Ypool, `pair` all
 p2 = flat(pools_texts.placements_md(without(d, "a_z"), {k: [r for r in v if r["adapter"] != "a_z"] for k, v in recs.items()}))
 check("without that configuration: its records' sentence is left out", "Zpool" not in p2 and "records of 2026-12-13" not in p2, p2)
 
+d3 = copy.deepcopy(d)   # names with a comma (release-37's pool-allocator rows): no possessives, apart by semicolons
+for c in d3["configurations"]:
+    if c["adapter"] == "a_z":
+        c["name"] = "Zpool, hash (Rust)"
+d3["configurations"].append(dict(copy.deepcopy(next(c for c in d3["configurations"] if c["adapter"] == "a_z")),
+                                 adapter="a_w", name="Zpool, linear (Rust)"))
+recs3 = copy.deepcopy(recs)
+recs3["d1"].append(record("a_w", "c2", "2026-12-13T00:00"))
+p3 = flat(pools_texts.placements_md(d3, recs3))
+check("names with a comma: 'those of', apart by semicolons, no possessive",
+      "; those of Zpool, hash and Zpool, linear are from their records of 2026-12-13 on the Board One." in p3
+      and "hash's" not in p3, p3)
+
 print(f"{bad} case(s) not as expected")
 sys.exit(1 if bad else 0)

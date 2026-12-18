@@ -277,7 +277,11 @@ def placements_md(d, recs):
     for v, ads in sorted(groups.items(), key=lambda g: min(nm(a).lower() for a in g[1])):
         ads = sorted(ads, key=lambda a: nm(a).lower())
         bds = [x for x in dirs if any(b == x for _, b in v)]
-        who = series([f"{nm(a)}'s" for a in ads])
+        if any("," in nm(a) for a in ads):   # a name with a comma: no possessives, the names apart by semicolons
+            ns = [nm(a) for a in ads]
+            who = "those of " + (ns[0] if len(ns) == 1 else "; ".join(ns[:-1]) + " and " + ns[-1])
+        else:
+            who = series([f"{nm(a)}'s" for a in ads])
         extra.append(f"{who} are from {'their' if len(ads) > 1 else 'its'} records of "
                      f"{series(sorted({dt for dt, _ in v}))} on {series(['the ' + name(x) for x in bds])}")
     paras.append(wrap(s + ("; " + "; ".join(extra) if extra else "") + "."))
