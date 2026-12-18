@@ -3,11 +3,12 @@
 # board step, the shape of timers-board.sh; the reviewer, 2026-12-17, with aajll pool-allocator as its first). In
 # W/m-LABBOARD, a worktree of the measuring commit with both series built there (kinds/pools/bench/onebuild.sh table
 # FWBOARD, kinds/pools-isr/onebuild.sh FWBOARD), the libraries at the tree's pins (LIBS). ADAPTERS: a comma list.
-#   the concurrency series, bundle 300 (every ADAPTER that kinds/pools-isr/slots.txt places there): a smoke (the
-#     three controls and the interrupts-off reference, --flash: the bundle, with its stub, written if the board does
-#     not hold it) checked by smoke-check.sh (its records through isrrecords.py), then the real run of the four and
-#     the library's configurations, which must write nothing (the Pico 2: one configuration per run, as the queue's
-#     P1 jobs); records to W/boards/LABBOARD/isr-real;
+#   the concurrency series, per bundle 300 and 301 that holds one of ADAPTERS on the board (kinds/pools-isr/slots.txt;
+#     the SAM D20's 256 KB: a library's configurations in 301 when 300 is full): a smoke (the three controls and the
+#     interrupts-off reference, --flash: the bundle, with its stub, written if the board does not hold it) checked by
+#     smoke-check.sh (its records through isrrecords.py), then the real run of the four and the library's
+#     configurations, which must write nothing (the Pico 2: one configuration per run, as the queue's P1 jobs);
+#     records to W/boards/LABBOARD/isr-real (bundle 300) or isr301-real (bundle 301);
 #   the cost series: per bundle that holds one of ADAPTERS (kinds/pools/build/v2/FWBOARD/bundle<N>.json): a smoke
 #     (--flash, the first of its images, one pass) through poolrecords.py --check, then the real run (its images,
 #     passes 1 and 2), which must write nothing.
@@ -39,40 +40,43 @@ IMG=$(sed -n 's/^IMG=//p' "$WT/kinds/pools/run.sh" | head -n 1 | tr -d '"')
 opt=$O/log/options.json
 [ -s "$opt" ] || ( cd "$WT" && timeout 300 python3 -I lab/tools/read-options.py "$FB" "$opt" ) >> "$O/log/run.log" 2>&1 || stop "option registers not read"
 log "start: worktree ${MCW:0:9}; $ADS"
-# ---- the concurrency series, bundle 300: the library's configurations there
-IADS=$(cd "$I" && for a in ${ADS//,/ }; do awk -v a="$a" -v b="$FB" '$1 == a && $2 == b && $3 == 300 {print a}' slots.txt; done | paste -sd,)
-if [ -z "$IADS" ]; then log "isr: none of $ADS in bundle 300 on $FB"
-elif sdone isr; then log "isr: done earlier"; else
+# ---- the concurrency series, bundles 300 and 301: the library's configurations in each (build/v1, build/b301)
+for IB in 300 301; do
+[ $IB = 300 ] && { ID=v1; IS=isr; } || { ID=b$IB; IS=isr$IB; }
+IADS=$(cd "$I" && for a in ${ADS//,/ }; do awk -v a="$a" -v b="$FB" '$1 == a && $2 == b && $3 == '"$IB"' {print a}' slots.txt; done | paste -sd,)
+if [ -z "$IADS" ]; then log "$IS: none of $ADS in bundle $IB on $FB"
+elif sdone $IS; then log "$IS: done earlier"; else
     halted
-    R=$O/isr-smoke; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
-    ( cd "$I" && timeout -k 60 "$ITS" python3 -I run-isr.py "$FB" "$R" --flash --wait "$IW" --adapter "$OURS" ) > "$O/log/isr-smoke.out" 2>&1; rc=$?
-    nw=$(writes_of "$O/log/isr-smoke.out"); nr=$(runs_of "$O/log/isr-smoke.out"); nf=$(nofile_of "$O/log/isr-smoke.out")
-    log "isr smoke: rc $rc, ${nr:-?} runs, ${nw:-?} writes"
-    [ $rc = 0 ] && [ "$nr" = 4 ] && [ "$nf" = 0 ] || stop "isr smoke: rc $rc, ${nr:-?} runs (4 expected), ${nf:-?} without a file ($O/log/isr-smoke.out)"
-    grep -qE 'NOT CAUGHT|STOPPED' "$O/log/isr-smoke.out" && stop "isr smoke: $(grep -m1 -E 'NOT CAUGHT|STOPPED' "$O/log/isr-smoke.out" | cut -c1-120)"
+    R=$O/$IS-smoke; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
+    ( cd "$I" && timeout -k 60 "$ITS" python3 -I run-isr.py "$FB" "$R" --from "build/$ID/$FB" --flash --wait "$IW" --adapter "$OURS" ) > "$O/log/$IS-smoke.out" 2>&1; rc=$?
+    nw=$(writes_of "$O/log/$IS-smoke.out"); nr=$(runs_of "$O/log/$IS-smoke.out"); nf=$(nofile_of "$O/log/$IS-smoke.out")
+    log "$IS smoke: rc $rc, ${nr:-?} runs, ${nw:-?} writes"
+    [ $rc = 0 ] && [ "$nr" = 4 ] && [ "$nf" = 0 ] || stop "$IS smoke: rc $rc, ${nr:-?} runs (4 expected), ${nf:-?} without a file ($O/log/$IS-smoke.out)"
+    grep -qE 'NOT CAUGHT|STOPPED' "$O/log/$IS-smoke.out" && stop "$IS smoke: $(grep -m1 -E 'NOT CAUGHT|STOPPED' "$O/log/$IS-smoke.out" | cut -c1-120)"
     # smoke-check.sh starts its own container (isrrecords.py in the toolchain image): run on the host
-    ( cd "$I" && timeout 900 bash smoke-check.sh "$R" ) > "$O/log/isr-smoke-check.out" 2>&1 \
-        || stop "isr smoke check: not as expected ($O/log/isr-smoke-check.out)"
-    log "isr smoke records: $(tail -n 1 "$O/log/isr-smoke-check.out" | cut -c1-100)"
-    R=$O/isr-real; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
+    ( cd "$I" && timeout 900 bash smoke-check.sh "$R" "build/$ID" ) > "$O/log/$IS-smoke-check.out" 2>&1 \
+        || stop "$IS smoke check: not as expected ($O/log/$IS-smoke-check.out)"
+    log "$IS smoke records: $(tail -n 1 "$O/log/$IS-smoke-check.out" | cut -c1-100)"
+    R=$O/$IS-real; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
     if [ "$FB" = rp2350 ]; then sets=$(echo "$OURS,$IADS" | tr ',' ' '); else sets="$OURS,$IADS"; fi
     tw=0; tr=0
     for s in $sets; do
         halted
-        ( cd "$I" && timeout -k 60 "$ITR" python3 -I run-isr.py "$FB" "$R" --wait "$IW" --max-wait "$ITR" --adapter "$s" ) >> "$O/log/isr-real.out" 2>&1; rc=$?
-        nw=$(writes_of "$O/log/isr-real.out"); nr=$(runs_of "$O/log/isr-real.out"); nf=$(nofile_of "$O/log/isr-real.out")
-        [ $rc = 0 ] && [ -n "$nw" ] && [ "$nf" = 0 ] || stop "isr real ($s): rc $rc, ${nf:-?} without a file ($O/log/isr-real.out)"
-        [ "$nw" = 0 ] || stop "isr real ($s): it wrote ($nw)"
+        ( cd "$I" && timeout -k 60 "$ITR" python3 -I run-isr.py "$FB" "$R" --from "build/$ID/$FB" --wait "$IW" --max-wait "$ITR" --adapter "$s" ) >> "$O/log/$IS-real.out" 2>&1; rc=$?
+        nw=$(writes_of "$O/log/$IS-real.out"); nr=$(runs_of "$O/log/$IS-real.out"); nf=$(nofile_of "$O/log/$IS-real.out")
+        [ $rc = 0 ] && [ -n "$nw" ] && [ "$nf" = 0 ] || stop "$IS real ($s): rc $rc, ${nf:-?} without a file ($O/log/$IS-real.out)"
+        [ "$nw" = 0 ] || stop "$IS real ($s): it wrote ($nw)"
         tr=$((tr + nr))
     done
-    grep -qE 'NOT CAUGHT|STOPPED' "$O/log/isr-real.out" && stop "isr real: $(grep -m1 -E 'NOT CAUGHT|STOPPED' "$O/log/isr-real.out" | cut -c1-120)"
-    log "isr real: $tr runs, 0 writes"
+    grep -qE 'NOT CAUGHT|STOPPED' "$O/log/$IS-real.out" && stop "$IS real: $(grep -m1 -E 'NOT CAUGHT|STOPPED' "$O/log/$IS-real.out" | cut -c1-120)"
+    log "$IS real: $tr runs, 0 writes"
     podman run --rm --network none -v "$WT":/work:Z -v "$R":/run:ro,Z -w /work/kinds/pools-isr "$IMG" \
-        python3 -I isrrecords.py --check --images build/v1 /run > "$O/log/isr-real-records.out" 2>&1
-    grep -qE '^[1-9][0-9]* records.*, 0 problems' "$O/log/isr-real-records.out" || stop "isr real: records not clean ($O/log/isr-real-records.out)"
-    log "isr real records: $(grep -E 'records, ' "$O/log/isr-real-records.out" | tail -n 1)"
-    mark isr
+        python3 -I isrrecords.py --check --images "build/$ID" /run > "$O/log/$IS-real-records.out" 2>&1
+    grep -qE '^[1-9][0-9]* records.*, 0 problems' "$O/log/$IS-real-records.out" || stop "$IS real: records not clean ($O/log/$IS-real-records.out)"
+    log "$IS real records: $(grep -E 'records, ' "$O/log/$IS-real-records.out" | tail -n 1)"
+    mark $IS
 fi
+done
 # ---- the cost series: the bundles that hold the library's configurations
 BS=$(cd "$B" && python3 -I -c "
 import glob, json
