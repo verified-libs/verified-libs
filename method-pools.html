@@ -276,17 +276,21 @@ README lists every such difference per row.</p>
 
 <p>The figures in this section are those of the first series
 (<a href="report-2026-11-26-pools-first-series.html">report</a>), from the records
-under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>; atomic-pool's, heapless
-pool, BoxPool's, lwIP memp's and MemoryPool Fixed's are from their records
-of 2026-12-13 on the nRF5340 DK, the Raspberry Pi Pico 2 H, the
+under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools</code></a>; those of atomic-pool;
+heapless pool, BoxPool; lwIP memp and MemoryPool Fixed are from their
+records of 2026-12-13 on the nRF5340 DK, the Raspberry Pi Pico 2 H, the
 NUCLEO-G474RE and the NUCLEO-H723ZG; C_Allocator fb_allocator's, CMSIS-RTX
 osRtxMemoryPool's, Contiki-NG memb's, ETL etl::pool's, RIOT memarray's and
 ThreadX block pool's are from their records of 2026-12-13 on the nRF5340 DK,
-the Raspberry Pi Pico 2 H and the NUCLEO-H723ZG.</p>
+the Raspberry Pi Pico 2 H and the NUCLEO-H723ZG; those of pool-allocator,
+hash; pool-allocator, hash, volatile; pool-allocator, linear and
+pool-allocator, linear, volatile are from their records of 2026-12-17 on the
+nRF5340 DK, the Raspberry Pi Pico 2 H, the NUCLEO-G474RE, the NUCLEO-H723ZG,
+the NUCLEO-G0B1RE and the SAM D20 Xplained Pro.</p>
 <p><strong>The measurement repeats, but for one board.</strong> On five of the six boards
 every mean of the series is the same in both passes, and the baseline
 measures the same in every image of a board. On the Raspberry Pi Pico 2 H,
-105 of 4224 means differ between the passes, all of them a configuration's
+105 of 5760 means differ between the passes, all of them a configuration's
 and with the cache on, by at most 9.1 % (CMSIS-RTX osRtxMemoryPool, <code>init</code>);
 the shortest call is the same in both passes in 103 of the 105. The tables
 show the first pass.</p>
@@ -301,15 +305,15 @@ most 2.0 % on the NUCLEO-H723ZG, and less than 1 % on the other four boards.</p>
 <p><strong>Where the code lies moves the numbers more than repetition does.</strong> The
 same configuration, built eight times with its code moved by 0, 4 ... 28
 bytes, gives different means. With the cache off the largest spread over the
-eight placements, <code>init</code> aside, is 61 % on the nRF5340 DK, 7 % on the
+eight placements, <code>init</code> aside, is 154 % on the nRF5340 DK, 7 % on the
 Raspberry Pi Pico 2 H, 37 % on the NUCLEO-G474RE, 15 % on the NUCLEO-G0B1RE
-and 352 % on the NUCLEO-H723ZG (Contiki-NG memb, <code>pair_full</code> free:
-250–1132); on the SAM D20 Xplained Pro it is 0, every figure the same at all
-eight placements. With the cache on it is at most 11 % on the nRF5340 DK, 6
-% on the Raspberry Pi Pico 2 H, 44 % on the NUCLEO-G474RE, 35 % on the
-NUCLEO-H723ZG, 12 % on the NUCLEO-G0B1RE and 9 % on the SAM D20 Xplained
-Pro. The CRC kind's numbers move with the placement in the same way (<a href="method-crc.html">CRC
-method</a>, "What the placements show").</p>
+and 593 % on the NUCLEO-H723ZG (pool-allocator, linear, volatile,
+<code>fill_drain_lifo</code> free: 149–1033); on the SAM D20 Xplained Pro it is 0,
+every figure the same at all eight placements. With the cache on it is at
+most 11 % on the nRF5340 DK, 6 % on the Raspberry Pi Pico 2 H, 45 % on the
+NUCLEO-G474RE, 35 % on the NUCLEO-H723ZG, 12 % on the NUCLEO-G0B1RE and 9 %
+on the SAM D20 Xplained Pro. The CRC kind's numbers move with the placement
+in the same way (<a href="method-crc.html">CRC method</a>, "What the placements show").</p>
 <p><strong>What this means for the tables.</strong> A difference between two configurations
 is a difference only where their ranges over the eight placements do not
 overlap. Every table therefore shows the range, and a single placement says

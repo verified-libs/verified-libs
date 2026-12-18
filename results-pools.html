@@ -80,11 +80,11 @@ a ranking. Each configuration's name links to its record.</p>
 </details>
 <!-- table:pools -->
 
-<p>10 libraries and 1 configuration of ours on 6 boards, 64 records; series at commits <code>f12caf72e130</code>, <code>fbe87f85304d</code>.</p>
+<p>14 libraries and 1 configuration of ours on 6 boards, 88 records; series at commits <code>bf674e2f12e9</code>, <code>f12caf72e130</code>, <code>fbe87f85304d</code>.</p>
 <div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each board's fold-out "Use from interrupts"; a library used in a way it does not document is never called failing. The numbers in the tables are of one context.</div>
 
 <details id="nrf5340-dk">
-<summary><strong>nRF5340 DK</strong>, 64 MHz, method version 3: 10 configurations and a row of ours, <code>pair</code> alloc 10–76 cycles with the cache on</summary>
+<summary><strong>nRF5340 DK</strong>, 64 MHz, method version 3: 14 configurations and a row of ours, <code>pair</code> alloc 10–90 cycles with the cache on</summary>
 <p>nRF5340 DK, application core (Cortex-M33), 64 MHz. Method version 3, at 64 MHz, with the board's option registers in every record.</p>
 <div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each board's fold-out "Use from interrupts"; a library used in a way it does not document is never called failing. The numbers in the tables are of one context.</div>
 <p>Pattern <code>pair</code>: alloc, then free of the same block, 256 times, the pool almost empty. Cycles per call, and of the one call of init: the range over the eight placements, first pass. Flash: code and constants; RAM: beyond the blocks and their canaries.</p>
@@ -219,7 +219,63 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0) · 9c9a6ab (the ring buffers' pin)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">392</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">999–1002</td>
+<td style="text-align: right;">1887–2298</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">202–233</td>
+<td style="text-align: right;">286–718</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1000–1005</td>
+<td style="text-align: right;">2181–2310</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">213–220</td>
+<td style="text-align: right;">283–718</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">993–1006</td>
+<td style="text-align: right;">1887–2298</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">202–231</td>
+<td style="text-align: right;">286–718</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">996–1008</td>
+<td style="text-align: right;">2181–2310</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">121–138</td>
+<td style="text-align: right;">283–718</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0) · 9c9a6ab (the ring buffers' pin)</td>
 <td>tools v1.20.0</td>
 <td>none</td>
 <td style="text-align: right;">128</td>
@@ -233,7 +289,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0) · v6.5.2.202603b_rel, b2868c3</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0) · v6.5.2.202603b_rel, b2868c3</td>
 <td>tools v1.21.7</td>
 <td>interrupts off (TX_DISABLE), the release's port for each core</td>
 <td style="text-align: right;">732</td>
@@ -282,6 +338,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
+<p>pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -367,7 +424,47 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/nrf5340/adapter_aajll_lock.json">pool-allocator, linear, interrupts off (C)</a>; a build of its own, not timed above</td>
+<td>tools v1.21.8</td>
+<td>"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt." (source: docs/design.md:51 at 54d9610)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/nrf5340/adapter_aajll_lock.json"><span class="v-ok">passed</span>: nothing observed in 241097 trials; an interrupt waited at most 1078 cycles with the cache off, 486 with it on</a></td>
+<td style="text-align: right;">241097</td>
+<td style="text-align: right;">37 of 136</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td>–</td>
 <td>not applicable</td>
@@ -375,7 +472,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td>Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR. (source: https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option))</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/nrf5340.json"><span class="v-ok">passed</span>: nothing observed in 74384 trials; an interrupt waited at most 44 cycles with the cache off, 21 with it on</a> (2026-12-13, tools v1.19.0)</td>
@@ -534,7 +631,55 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">392</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">999–1002</td>
+<td style="text-align: right;">1887–2298</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1000–1005</td>
+<td style="text-align: right;">2181–2310</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">993–1006</td>
+<td style="text-align: right;">1887–2298</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">996–1008</td>
+<td style="text-align: right;">2181–2310</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td>RIOT</td>
 <td>9c9a6ab (the ring buffers' pin)</td>
@@ -546,7 +691,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td>Eclipse ThreadX</td>
 <td>v6.5.2.202603b_rel, b2868c3</td>
@@ -661,7 +806,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">38–58</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">202–233</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">213–220</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">202–231</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">121–138</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">57</td>
@@ -669,7 +846,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">132–160</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76</td>
 <td style="text-align: right;">40–41</td>
@@ -772,7 +949,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">38–58</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">522</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">1164–1252</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">453</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">1146–1238</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">523</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">1163–1254</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">851–1083</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">57</td>
@@ -780,7 +989,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">132–160</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76</td>
 <td style="text-align: right;">40–41</td>
@@ -883,7 +1092,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">38–58</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">202–233</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">213–220</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">682–742</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">494–602</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">57</td>
@@ -891,7 +1132,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">132–160</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76</td>
 <td style="text-align: right;">40–41</td>
@@ -994,7 +1235,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">38–58</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">202–233</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">213–220</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">682–742</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">494–602</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">57</td>
@@ -1002,7 +1275,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">132–160</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76</td>
 <td style="text-align: right;">40–41</td>
@@ -1105,7 +1378,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">38–58</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">213–244</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">223–230</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">221</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">493–541</td>
+<td style="text-align: right;">286–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">134</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">354–413</td>
+<td style="text-align: right;">283–718</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">57</td>
@@ -1113,7 +1418,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">132–160</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76</td>
 <td style="text-align: right;">40–41</td>
@@ -1216,7 +1521,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">501</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1113–1194</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1096–1183</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1108–1192</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">337</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">804–1056</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/nrf5340.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">–</td>
@@ -1224,7 +1561,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/nrf5340.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">71–72</td>
 <td style="text-align: right;">–</td>
@@ -1252,7 +1589,7 @@ a ranking. Each configuration's name links to its record.</p>
 </details>
 </details>
 <details id="raspberry-pi-pico-2-h">
-<summary><strong>Raspberry Pi Pico 2 H</strong>, 150 MHz, method version 3: 10 configurations and a row of ours, <code>pair</code> alloc 10–60 cycles with the cache on</summary>
+<summary><strong>Raspberry Pi Pico 2 H</strong>, 150 MHz, method version 3: 14 configurations and a row of ours, <code>pair</code> alloc 10–76 cycles with the cache on</summary>
 <p>Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33), 150 MHz. Method version 3, at 150 MHz, with the board's option registers in every record.</p>
 <div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each board's fold-out "Use from interrupts"; a library used in a way it does not document is never called failing. The numbers in the tables are of one context.</div>
 <p>Pattern <code>pair</code>: alloc, then free of the same block, 256 times, the pool almost empty. Cycles per call, and of the one call of init: the range over the eight placements, first pass. Flash: code and constants; RAM: beyond the blocks and their canaries.</p>
@@ -1387,7 +1724,63 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0) · 9c9a6ab (the ring buffers' pin)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">392</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1897–1968</td>
+<td style="text-align: right;">22814–22955</td>
+<td style="text-align: right;">75–76</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: right;">2087–2226</td>
+<td style="text-align: right;">6857–6858</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1849–1969</td>
+<td style="text-align: right;">23460–23598</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">2175</td>
+<td style="text-align: right;">6857–6858</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1897–1968</td>
+<td style="text-align: right;">22815–22955</td>
+<td style="text-align: right;">74–75</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: right;">2060–2199</td>
+<td style="text-align: right;">6857–6858</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1899–1969</td>
+<td style="text-align: right;">23459–23598</td>
+<td style="text-align: right;">38–39</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">1339–1408</td>
+<td style="text-align: right;">6857–6858</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0) · 9c9a6ab (the ring buffers' pin)</td>
 <td>tools v1.20.0</td>
 <td>none</td>
 <td style="text-align: right;">128</td>
@@ -1401,7 +1794,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0) · v6.5.2.202603b_rel, b2868c3</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0) · v6.5.2.202603b_rel, b2868c3</td>
 <td>tools v1.21.7</td>
 <td>interrupts off (TX_DISABLE), the release's port for each core</td>
 <td style="text-align: right;">732</td>
@@ -1451,6 +1844,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>On this board with the cache off, a call longer than about 2,900 cycles is interrupted only in its first part: the sweep moves the interrupt up to 4,096 cycles after it is armed, and about 1,200 of those come before the call. The record's coverage per function names the instructions no interrupt landed on.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
+<p>pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -1536,7 +1930,47 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/rp2350/adapter_aajll_lock.json">pool-allocator, linear, interrupts off (C)</a>; a build of its own, not timed above</td>
+<td>tools v1.21.8</td>
+<td>"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt." (source: docs/design.md:51 at 54d9610)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/rp2350/adapter_aajll_lock.json"><span class="v-ok">passed</span>: nothing observed in 1027542 trials; an interrupt waited at most 10945 cycles with the cache off, 478 with it on</a></td>
+<td style="text-align: right;">1027542</td>
+<td style="text-align: right;">40 of 136</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td>–</td>
 <td>not applicable</td>
@@ -1544,7 +1978,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td>Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR. (source: https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option))</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/rp2350.json"><span class="v-ok">passed</span>: nothing observed in 542468 trials; an interrupt waited at most 380 cycles with the cache off, 20 with it on</a> (2026-12-13, tools v1.19.0)</td>
@@ -1703,7 +2137,55 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">392</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1897–1968</td>
+<td style="text-align: right;">22814–22955</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1849–1969</td>
+<td style="text-align: right;">23460–23598</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1897–1968</td>
+<td style="text-align: right;">22815–22955</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1899–1969</td>
+<td style="text-align: right;">23459–23598</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td>RIOT</td>
 <td>9c9a6ab (the ring buffers' pin)</td>
@@ -1715,7 +2197,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td>Eclipse ThreadX</td>
 <td>v6.5.2.202603b_rel, b2868c3</td>
@@ -1830,7 +2312,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">547–549</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">75–76</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: right;">2087–2226</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">2175</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">74–75</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: right;">2060–2199</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">38–39</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">1339–1408</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10–11</td>
 <td style="text-align: right;">42</td>
@@ -1838,7 +2352,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">1410–1412</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">49</td>
 <td style="text-align: right;">34–35</td>
@@ -1941,7 +2455,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">547–549</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">501–502</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">11752–11891</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">436</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">11840</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">502</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">11763–11902</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">345</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">9368–9437</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">41</td>
@@ -1949,7 +2495,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">1410–1412</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">46</td>
 <td style="text-align: right;">32</td>
@@ -2052,7 +2598,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">547–549</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">2087–2226</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">2175</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">285</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">6912–7050</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">5354–5422</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">41</td>
@@ -2060,7 +2638,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">1410–1412</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">46</td>
 <td style="text-align: right;">32</td>
@@ -2163,7 +2741,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">547–549</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">2087–2226</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">2175</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">285</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">6912–7050</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">5354–5422</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">41</td>
@@ -2171,7 +2781,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">1410–1412</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">46</td>
 <td style="text-align: right;">32</td>
@@ -2274,7 +2884,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">547–549</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">2188–2327</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">2276</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">5003–5142</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">129</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">3774–3843</td>
+<td style="text-align: right;">6857–6858</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">41</td>
@@ -2282,7 +2924,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">1410–1412</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">46–48</td>
 <td style="text-align: right;">32</td>
@@ -2385,7 +3027,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">484</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">11275</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">420</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">11373–11374</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">483</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">11248</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">333</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">8987–9056</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/rp2350.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">–</td>
@@ -2393,7 +3067,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/rp2350.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">44</td>
 <td style="text-align: right;">–</td>
@@ -2421,7 +3095,7 @@ a ranking. Each configuration's name links to its record.</p>
 </details>
 </details>
 <details id="nucleo-g474re">
-<summary><strong>NUCLEO-G474RE</strong>, 170 MHz, method version 3: 10 configurations and a row of ours, <code>pair</code> alloc 13–90 cycles with the cache on</summary>
+<summary><strong>NUCLEO-G474RE</strong>, 170 MHz, method version 3: 14 configurations and a row of ours, <code>pair</code> alloc 13–147 cycles with the cache on</summary>
 <p>NUCLEO-G474RE (STM32G474RET6, Cortex-M4F), 170 MHz. Method version 3, at 170 MHz, with the board's option registers in every record.</p>
 <div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each board's fold-out "Use from interrupts"; a library used in a way it does not document is never called failing. The numbers in the tables are of one context.</div>
 <p>Pattern <code>pair</code>: alloc, then free of the same block, 256 times, the pool almost empty. Cycles per call, and of the one call of init: the range over the eight placements, first pass. Flash: code and constants; RAM: beyond the blocks and their canaries.</p>
@@ -2556,7 +3230,63 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8] · 9c9a6ab (the ring buffers' pin)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1153–1154</td>
+<td style="text-align: right;">2072–2139</td>
+<td style="text-align: right;">128–147</td>
+<td style="text-align: right;">198–213</td>
+<td style="text-align: right;">169–178</td>
+<td style="text-align: right;">441–603</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1119–1122</td>
+<td style="text-align: right;">1949–1998</td>
+<td style="text-align: right;">97–101</td>
+<td style="text-align: right;">212–217</td>
+<td style="text-align: right;">156–159</td>
+<td style="text-align: right;">499–593</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">424</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1153–1154</td>
+<td style="text-align: right;">2072–2139</td>
+<td style="text-align: right;">92–134</td>
+<td style="text-align: right;">189–209</td>
+<td style="text-align: right;">163–172</td>
+<td style="text-align: right;">441–603</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">308</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1123–1126</td>
+<td style="text-align: right;">1949–1998</td>
+<td style="text-align: right;">56–60</td>
+<td style="text-align: right;">212–217</td>
+<td style="text-align: right;">92–95</td>
+<td style="text-align: right;">499–593</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12] · 9c9a6ab (the ring buffers' pin)</td>
 <td>tools v1.20.0</td>
 <td>none</td>
 <td style="text-align: right;">128</td>
@@ -2570,7 +3300,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9] · v6.5.2.202603b_rel, b2868c3</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13] · v6.5.2.202603b_rel, b2868c3</td>
 <td>tools v1.21.7</td>
 <td>interrupts off (TX_DISABLE), the release's port for each core</td>
 <td style="text-align: right;">724</td>
@@ -2619,6 +3349,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
+<p>pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -2704,7 +3435,47 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/stm32g474/adapter_aajll_lock.json">pool-allocator, linear, interrupts off (C)</a>; a build of its own, not timed above</td>
+<td>tools v1.21.8</td>
+<td>"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt." (source: docs/design.md:51 at 54d9610)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/stm32g474/adapter_aajll_lock.json"><span class="v-ok">passed</span>: nothing observed in 229634 trials; an interrupt waited at most 1207 cycles with the cache off, 472 with it on</a></td>
+<td style="text-align: right;">229634</td>
+<td style="text-align: right;">41 of 143</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
 <td>not applicable</td>
@@ -2712,7 +3483,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td>Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR. (source: https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option))</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/stm32g474.json"><span class="v-ok">passed</span>: nothing observed in 73272 trials; an interrupt waited at most 30 cycles with the cache off, 29 with it on</a> (2026-12-13, tools v1.19.0)</td>
@@ -2871,7 +3642,55 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1153–1154</td>
+<td style="text-align: right;">2072–2139</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1119–1122</td>
+<td style="text-align: right;">1949–1998</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">424</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1153–1154</td>
+<td style="text-align: right;">2072–2139</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">308</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1123–1126</td>
+<td style="text-align: right;">1949–1998</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td>RIOT</td>
 <td>9c9a6ab (the ring buffers' pin)</td>
@@ -2883,7 +3702,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td>Eclipse ThreadX</td>
 <td>v6.5.2.202603b_rel, b2868c3</td>
@@ -2998,7 +3817,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">30–33</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">128–147</td>
+<td style="text-align: right;">198–213</td>
+<td style="text-align: right;">169–178</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">97–101</td>
+<td style="text-align: right;">212–217</td>
+<td style="text-align: right;">156–159</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">92–134</td>
+<td style="text-align: right;">189–209</td>
+<td style="text-align: right;">163–172</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">56–60</td>
+<td style="text-align: right;">212–217</td>
+<td style="text-align: right;">92–95</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">17</td>
 <td style="text-align: right;">54</td>
@@ -3006,7 +3857,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">106–110</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">64–68</td>
 <td style="text-align: right;">50</td>
@@ -3109,7 +3960,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">30–33</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">551–607</td>
+<td style="text-align: right;">198–213</td>
+<td style="text-align: right;">1250–1290</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">498–502</td>
+<td style="text-align: right;">212–217</td>
+<td style="text-align: right;">1054–1144</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">526–600</td>
+<td style="text-align: right;">185–209</td>
+<td style="text-align: right;">1248–1288</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">428–432</td>
+<td style="text-align: right;">212–217</td>
+<td style="text-align: right;">805–1025</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">17</td>
 <td style="text-align: right;">54</td>
@@ -3117,7 +4000,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">106–110</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">64–68</td>
 <td style="text-align: right;">50</td>
@@ -3220,7 +4103,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">30–33</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">90–91</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">169–178</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">89–90</td>
+<td style="text-align: right;">205–206</td>
+<td style="text-align: right;">156–159</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">302–303</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">706–730</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">234</td>
+<td style="text-align: right;">204–205</td>
+<td style="text-align: right;">448–560</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">13</td>
 <td style="text-align: right;">50</td>
@@ -3228,7 +4143,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">106–110</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">64</td>
 <td style="text-align: right;">50</td>
@@ -3331,7 +4246,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">30–33</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">169–178</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">205–206</td>
+<td style="text-align: right;">156–159</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">303</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">706–730</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">235</td>
+<td style="text-align: right;">205–206</td>
+<td style="text-align: right;">448–560</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">13</td>
 <td style="text-align: right;">50</td>
@@ -3339,7 +4286,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">106–110</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">64–65</td>
 <td style="text-align: right;">50–51</td>
@@ -3442,7 +4389,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">30–33</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">113–127</td>
+<td style="text-align: right;">190–196</td>
+<td style="text-align: right;">180–190</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">104–113</td>
+<td style="text-align: right;">213–220</td>
+<td style="text-align: right;">166–168</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">237–245</td>
+<td style="text-align: right;">190–196</td>
+<td style="text-align: right;">492–510</td>
+<td style="text-align: right;">441–603</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">165–167</td>
+<td style="text-align: right;">208–211</td>
+<td style="text-align: right;">308–377</td>
+<td style="text-align: right;">499–593</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">52</td>
@@ -3450,7 +4429,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">106–110</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">64–68</td>
 <td style="text-align: right;">50–60</td>
@@ -3553,7 +4532,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">491</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1210–1238</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">467</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1024–1127</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">486</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1204–1232</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">403</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">781–1010</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">13</td>
 <td style="text-align: right;">–</td>
@@ -3561,7 +4572,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">59</td>
 <td style="text-align: right;">–</td>
@@ -3589,7 +4600,7 @@ a ranking. Each configuration's name links to its record.</p>
 </details>
 </details>
 <details id="nucleo-h723zg">
-<summary><strong>NUCLEO-H723ZG</strong>, 520 MHz, method version 3: 10 configurations and a row of ours, <code>pair</code> alloc 11–60 cycles with the cache on</summary>
+<summary><strong>NUCLEO-H723ZG</strong>, 520 MHz, method version 3: 14 configurations and a row of ours, <code>pair</code> alloc 11–92 cycles with the cache on</summary>
 <p>NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7), 520 MHz. Method version 3, at 520 MHz, with the board's option registers in every record.</p>
 <div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each board's fold-out "Use from interrupts"; a library used in a way it does not document is never called failing. The numbers in the tables are of one context.</div>
 <p>Pattern <code>pair</code>: alloc, then free of the same block, 256 times, the pool almost empty. Cycles per call, and of the one call of init: the range over the eight placements, first pass. Flash: code and constants; RAM: beyond the blocks and their canaries.</p>
@@ -3724,7 +4735,63 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0) · 9c9a6ab (the ring buffers' pin)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">428</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1055–1083</td>
+<td style="text-align: right;">1264–1942</td>
+<td style="text-align: right;">89–92</td>
+<td style="text-align: right;">128–146</td>
+<td style="text-align: right;">209–229</td>
+<td style="text-align: right;">192–1080</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">622–670</td>
+<td style="text-align: right;">820–1844</td>
+<td style="text-align: right;">57–67</td>
+<td style="text-align: right;">98–114</td>
+<td style="text-align: right;">181–222</td>
+<td style="text-align: right;">183–1062</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">424</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1051–1083</td>
+<td style="text-align: right;">1264–1942</td>
+<td style="text-align: right;">82–91</td>
+<td style="text-align: right;">128–146</td>
+<td style="text-align: right;">207–233</td>
+<td style="text-align: right;">192–1081</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">633–677</td>
+<td style="text-align: right;">820–1844</td>
+<td style="text-align: right;">37–40</td>
+<td style="text-align: right;">98–99</td>
+<td style="text-align: right;">119–133</td>
+<td style="text-align: right;">178–1062</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0) · 9c9a6ab (the ring buffers' pin)</td>
 <td>tools v1.20.0</td>
 <td>none</td>
 <td style="text-align: right;">128</td>
@@ -3738,7 +4805,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0) · v6.5.2.202603b_rel, b2868c3</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0) · v6.5.2.202603b_rel, b2868c3</td>
 <td>tools v1.21.7</td>
 <td>interrupts off (TX_DISABLE), the release's port for each core</td>
 <td style="text-align: right;">720</td>
@@ -3787,6 +4854,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
+<p>pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -3872,7 +4940,47 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/stm32h723/adapter_aajll_lock.json">pool-allocator, linear, interrupts off (C)</a>; a build of its own, not timed above</td>
+<td>tools v1.21.8</td>
+<td>"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt." (source: docs/design.md:51 at 54d9610)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/stm32h723/adapter_aajll_lock.json"><span class="v-ok">passed</span>: nothing observed in 215174 trials; an interrupt waited at most 1172 cycles with the cache off, 623 with it on</a></td>
+<td style="text-align: right;">215174</td>
+<td style="text-align: right;">35 of 147</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td>–</td>
 <td>not applicable</td>
@@ -3880,7 +4988,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td>Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR. (source: https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option))</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-isr-2026-12-13/stm32h723.json"><span class="v-ok">passed</span>: nothing observed in 86024 trials; an interrupt waited at most 66 cycles with the cache off, 33 with it on</a> (2026-12-13, tools v1.19.0)</td>
@@ -4039,7 +5147,55 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">428</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1055–1083</td>
+<td style="text-align: right;">1264–1942</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">622–670</td>
+<td style="text-align: right;">820–1844</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">424</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1051–1083</td>
+<td style="text-align: right;">1264–1942</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">633–677</td>
+<td style="text-align: right;">820–1844</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td>RIOT</td>
 <td>9c9a6ab (the ring buffers' pin)</td>
@@ -4051,7 +5207,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td>Eclipse ThreadX</td>
 <td>v6.5.2.202603b_rel, b2868c3</td>
@@ -4166,7 +5322,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">38–56</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">89–92</td>
+<td style="text-align: right;">128–146</td>
+<td style="text-align: right;">209–229</td>
+<td style="text-align: right;">192–1080</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">57–67</td>
+<td style="text-align: right;">98–114</td>
+<td style="text-align: right;">181–222</td>
+<td style="text-align: right;">183–1062</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">82–91</td>
+<td style="text-align: right;">128–146</td>
+<td style="text-align: right;">207–233</td>
+<td style="text-align: right;">192–1081</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">37–40</td>
+<td style="text-align: right;">98–99</td>
+<td style="text-align: right;">119–133</td>
+<td style="text-align: right;">178–1062</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">11–14</td>
 <td style="text-align: right;">25–31</td>
@@ -4174,7 +5362,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">136–154</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">48–50</td>
 <td style="text-align: right;">47–49</td>
@@ -4277,7 +5465,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">38–56</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">647–661</td>
+<td style="text-align: right;">128–144</td>
+<td style="text-align: right;">1174–1371</td>
+<td style="text-align: right;">191–1071</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">341–352</td>
+<td style="text-align: right;">98–114</td>
+<td style="text-align: right;">472–1318</td>
+<td style="text-align: right;">178–1062</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">647–657</td>
+<td style="text-align: right;">128–146</td>
+<td style="text-align: right;">1176–1380</td>
+<td style="text-align: right;">192–1079</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">290–297</td>
+<td style="text-align: right;">95–99</td>
+<td style="text-align: right;">379–1191</td>
+<td style="text-align: right;">178–1062</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">11–14</td>
 <td style="text-align: right;">25–31</td>
@@ -4285,7 +5505,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">136–154</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">48–50</td>
 <td style="text-align: right;">47–49</td>
@@ -4388,7 +5608,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">20–35</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">81–82</td>
+<td style="text-align: right;">122–123</td>
+<td style="text-align: right;">169–191</td>
+<td style="text-align: right;">167–1043</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">89–94</td>
+<td style="text-align: right;">142–194</td>
+<td style="text-align: right;">150–1033</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">362</td>
+<td style="text-align: right;">122–123</td>
+<td style="text-align: right;">683–780</td>
+<td style="text-align: right;">167–1043</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">161–162</td>
+<td style="text-align: right;">89–94</td>
+<td style="text-align: right;">228–624</td>
+<td style="text-align: right;">149–1033</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">20–21</td>
@@ -4396,7 +5648,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">113–133</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">43–45</td>
 <td style="text-align: right;">42–43</td>
@@ -4499,7 +5751,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">20–35</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: right;">171–191</td>
+<td style="text-align: right;">167–1042</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">90–94</td>
+<td style="text-align: right;">143–195</td>
+<td style="text-align: right;">151–1034</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">362</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: right;">683–780</td>
+<td style="text-align: right;">167–1043</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">161–162</td>
+<td style="text-align: right;">90–94</td>
+<td style="text-align: right;">229–623</td>
+<td style="text-align: right;">149–1034</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">21</td>
@@ -4507,7 +5791,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">116–135</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">43–45</td>
 <td style="text-align: right;">42–43</td>
@@ -4610,7 +5894,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">29–45</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">94–100</td>
+<td style="text-align: right;">125–134</td>
+<td style="text-align: right;">221–258</td>
+<td style="text-align: right;">180–1062</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">60–66</td>
+<td style="text-align: right;">95–104</td>
+<td style="text-align: right;">179–229</td>
+<td style="text-align: right;">168–1048</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">260</td>
+<td style="text-align: right;">125–134</td>
+<td style="text-align: right;">531–589</td>
+<td style="text-align: right;">180–1066</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">117–119</td>
+<td style="text-align: right;">94–101</td>
+<td style="text-align: right;">202–437</td>
+<td style="text-align: right;">164–1047</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">8–11</td>
 <td style="text-align: right;">23–28</td>
@@ -4618,7 +5934,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">125–147</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">47–49</td>
 <td style="text-align: right;">46–48</td>
@@ -4721,7 +6037,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[8] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">599–600</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1070–1255</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">311–312</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">385–1258</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">595–596</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1068–1255</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">267</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">302–1156</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-13/stm32h723.json">RIOT memarray (C)</a>[12] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">–</td>
@@ -4729,7 +6077,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[9] (2026-12-13, tools v1.19.0)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/pools/threadx-block-pool/configs/threadx/records/pools-2026-12-13/stm32h723.json">ThreadX block pool (C)</a>[13] (2026-12-13, tools v1.19.0)</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">41–42</td>
 <td style="text-align: right;">–</td>
@@ -4758,7 +6106,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>Cache off: The NUCLEO-H723ZG runs at 520 MHz with 3 flash wait states (voltage scale 0), as ST's template for the board sets it (<code>firmware/common/stm32h723/board.h</code>, method version 3). RM0468 (Table 16) requires 3 wait states for its AXI clock of 260 MHz. The numbers with the cache off carry the 3 wait states.</p>
 </details>
 <details id="nucleo-g0b1re">
-<summary><strong>NUCLEO-G0B1RE</strong>, 64 MHz, method version 3: 9 configurations and a row of ours, <code>pair</code> alloc 22–106 cycles with the cache on</summary>
+<summary><strong>NUCLEO-G0B1RE</strong>, 64 MHz, method version 3: 13 configurations and a row of ours, <code>pair</code> alloc 22–150 cycles with the cache on</summary>
 <p>NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+), 64 MHz. Method version 3, at 64 MHz, with the board's option registers in every record.</p>
 <div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each board's fold-out "Use from interrupts"; a library used in a way it does not document is never called failing. The numbers in the tables are of one context.</div>
 <p>Pattern <code>pair</code>: alloc, then free of the same block, 256 times, the pool almost empty. Cycles per call, and of the one call of init: the range over the eight placements, first pass. Flash: code and constants; RAM: beyond the blocks and their canaries.</p>
@@ -4879,7 +6227,63 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8] · 9c9a6ab (the ring buffers' pin)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">448</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1336–1339</td>
+<td style="text-align: right;">1958–1960</td>
+<td style="text-align: right;">148–150</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">186–188</td>
+<td style="text-align: right;">425</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">408</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1294–1295</td>
+<td style="text-align: right;">1912–1914</td>
+<td style="text-align: right;">129–130</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">165–167</td>
+<td style="text-align: right;">413–415</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1336–1339</td>
+<td style="text-align: right;">1958–1960</td>
+<td style="text-align: right;">139–141</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">173–175</td>
+<td style="text-align: right;">425</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1294–1295</td>
+<td style="text-align: right;">1912–1914</td>
+<td style="text-align: right;">80–84</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">102</td>
+<td style="text-align: right;">413–415</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12] · 9c9a6ab (the ring buffers' pin)</td>
 <td>tools v1.20.0</td>
 <td>none</td>
 <td style="text-align: right;">140</td>
@@ -4893,7 +6297,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9] · v6.5.2.202603b_rel, b2868c3</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13] · v6.5.2.202603b_rel, b2868c3</td>
 <td>tools v1.21.7</td>
 <td>interrupts off (TX_DISABLE), the release's port for each core</td>
 <td style="text-align: right;">780</td>
@@ -4942,6 +6346,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
+<p>pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -5019,7 +6424,47 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/stm32g0b1/adapter_aajll_lock.json">pool-allocator, linear, interrupts off (C)</a>; a build of its own, not timed above</td>
+<td>tools v1.21.8</td>
+<td>"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt." (source: docs/design.md:51 at 54d9610)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/stm32g0b1/adapter_aajll_lock.json"><span class="v-ok">passed</span>: nothing observed in 262058 trials; an interrupt waited at most 1271 cycles with the cache off, 944 with it on</a></td>
+<td style="text-align: right;">262058</td>
+<td style="text-align: right;">52 of 192</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
 <td>not applicable</td>
@@ -5027,7 +6472,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td>Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR. (source: https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option))</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/stm32g0b1/adapter_threadx.json"><span class="v-ok">passed</span>: nothing observed in 75808 trials; an interrupt waited at most 31 cycles with the cache off, 25 with it on</a></td>
@@ -5174,7 +6619,55 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">448</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1336–1339</td>
+<td style="text-align: right;">1958–1960</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">408</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1294–1295</td>
+<td style="text-align: right;">1912–1914</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1336–1339</td>
+<td style="text-align: right;">1958–1960</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1294–1295</td>
+<td style="text-align: right;">1912–1914</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td>RIOT</td>
 <td>9c9a6ab (the ring buffers' pin)</td>
@@ -5186,7 +6679,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td>Eclipse ThreadX</td>
 <td>v6.5.2.202603b_rel, b2868c3</td>
@@ -5293,7 +6786,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">27–29</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">148–150</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">186–188</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">129–130</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">165–167</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">139–141</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">173–175</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">80–84</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">102</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">22</td>
 <td style="text-align: right;">115</td>
@@ -5301,7 +6826,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">128–130</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76–77</td>
 <td style="text-align: right;">66–71</td>
@@ -5396,7 +6921,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">27–29</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">1013–1107</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">1359–1423</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">809–898</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">1091–1155</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">1007–1102</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">1351–1415</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">766–852</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">1032–1094</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">22</td>
 <td style="text-align: right;">115</td>
@@ -5404,7 +6961,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">128–130</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76–77</td>
 <td style="text-align: right;">66–71</td>
@@ -5499,7 +7056,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">27–29</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">148–150</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">186–188</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">129–130</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">165–167</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">573–622</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">762–795</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">425–465</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">567–598</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">22</td>
 <td style="text-align: right;">115</td>
@@ -5507,7 +7096,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">128–130</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76–77</td>
 <td style="text-align: right;">66–71</td>
@@ -5602,7 +7191,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">27–29</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">148–150</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">186–188</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">129–130</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">165–167</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">573–622</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">762–795</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">425–465</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">567–598</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">22</td>
 <td style="text-align: right;">115</td>
@@ -5610,7 +7231,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">128–130</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76–77</td>
 <td style="text-align: right;">66–71</td>
@@ -5705,7 +7326,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">27–29</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">157–160</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">198–201</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">136–137</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">175–177</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">402–432</td>
+<td style="text-align: right;">273–275</td>
+<td style="text-align: right;">530–551</td>
+<td style="text-align: right;">425</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">291–312</td>
+<td style="text-align: right;">265–267</td>
+<td style="text-align: right;">384–403</td>
+<td style="text-align: right;">413–415</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">22</td>
 <td style="text-align: right;">115</td>
@@ -5713,7 +7366,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">128–130</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76–77</td>
 <td style="text-align: right;">66–71</td>
@@ -5808,7 +7461,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">971–1067</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1303–1365</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">782–878</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1050–1112</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">962–1058</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1290–1352</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">740–830</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">994–1058</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">19–20</td>
 <td style="text-align: right;">–</td>
@@ -5816,7 +7501,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">76–78</td>
 <td style="text-align: right;">–</td>
@@ -5844,7 +7529,7 @@ a ranking. Each configuration's name links to its record.</p>
 </details>
 </details>
 <details id="sam-d20-xplained-pro">
-<summary><strong>SAM D20 Xplained Pro</strong>, 48 MHz, method version 3: 9 configurations and a row of ours, <code>pair</code> alloc 19–107 cycles with the cache on</summary>
+<summary><strong>SAM D20 Xplained Pro</strong>, 48 MHz, method version 3: 13 configurations and a row of ours, <code>pair</code> alloc 19–157 cycles with the cache on</summary>
 <p>SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+), 48 MHz. Method version 3, at 48 MHz, with the board's option registers in every record.</p>
 <div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each board's fold-out "Use from interrupts"; a library used in a way it does not document is never called failing. The numbers in the tables are of one context.</div>
 <p>Pattern <code>pair</code>: alloc, then free of the same block, 256 times, the pool almost empty. Cycles per call, and of the one call of init: the range over the eight placements, first pass. Flash: code and constants; RAM: beyond the blocks and their canaries.</p>
@@ -5965,7 +7650,63 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8] · 9c9a6ab (the ring buffers' pin)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">448</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1330–1332</td>
+<td style="text-align: right;">1809</td>
+<td style="text-align: right;">156–157</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">388</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">408</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1288</td>
+<td style="text-align: right;">1733</td>
+<td style="text-align: right;">137–139</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: right;">373</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1330–1332</td>
+<td style="text-align: right;">1809</td>
+<td style="text-align: right;">145–146</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">166</td>
+<td style="text-align: right;">388</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11] · v2.2.0, 54d9610</td>
+<td>tools v1.21.8</td>
+<td>none: one writer</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1288</td>
+<td style="text-align: right;">1733</td>
+<td style="text-align: right;">82–84</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">373</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12] · 9c9a6ab (the ring buffers' pin)</td>
 <td>tools v1.20.0</td>
 <td>none</td>
 <td style="text-align: right;">140</td>
@@ -5979,7 +7720,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9] · v6.5.2.202603b_rel, b2868c3</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13] · v6.5.2.202603b_rel, b2868c3</td>
 <td>tools v1.21.7</td>
 <td>interrupts off (TX_DISABLE), the release's port for each core</td>
 <td style="text-align: right;">780</td>
@@ -6028,6 +7769,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
+<p>pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -6105,7 +7847,47 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/samd20/adapter_aajll_lock.json">pool-allocator, linear, interrupts off (C)</a>; a build of its own, not timed above</td>
+<td>tools v1.21.8</td>
+<td>"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt." (source: docs/design.md:51 at 54d9610)</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/samd20/adapter_aajll_lock.json"><span class="v-ok">passed</span>: nothing observed in 253037 trials; an interrupt waited at most 1296 cycles with the cache off, 882 with it on</a></td>
+<td style="text-align: right;">253037</td>
+<td style="text-align: right;">52 of 192</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+<td>not applicable</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
 <td>not applicable</td>
@@ -6113,7 +7895,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td>Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR. (source: https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option))</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools-isr/samd20/adapter_threadx.json"><span class="v-ok">passed</span>: nothing observed in 69212 trials; an interrupt waited at most 29 cycles with the cache off, 25 with it on</a></td>
@@ -6260,7 +8042,55 @@ a ranking. Each configuration's name links to its record.</p>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">448</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1330–1332</td>
+<td style="text-align: right;">1809</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">408</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1288</td>
+<td style="text-align: right;">1733</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1330–1332</td>
+<td style="text-align: right;">1809</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td>aajll/pool-allocator</td>
+<td>v2.2.0, 54d9610</td>
+<td>none: one writer</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">1288</td>
+<td style="text-align: right;">1733</td>
+<td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td>RIOT</td>
 <td>9c9a6ab (the ring buffers' pin)</td>
@@ -6272,7 +8102,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td>–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td>Eclipse ThreadX</td>
 <td>v6.5.2.202603b_rel, b2868c3</td>
@@ -6379,7 +8209,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">24</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">156–157</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">137–139</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">145–146</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">166</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">82–84</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">19</td>
 <td style="text-align: right;">109</td>
@@ -6387,7 +8249,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">117</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">77</td>
 <td style="text-align: right;">64–66</td>
@@ -6482,7 +8344,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">24</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">961–963</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">1383</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">758–759</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">1081</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">953–955</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">1375</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">704–705</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">19</td>
 <td style="text-align: right;">109</td>
@@ -6490,7 +8384,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">117</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">77</td>
 <td style="text-align: right;">64–66</td>
@@ -6585,7 +8479,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">24</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">156–157</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">137–139</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">550–552</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">770</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">394–395</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">559</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">19</td>
 <td style="text-align: right;">109</td>
@@ -6593,7 +8519,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">117</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">77</td>
 <td style="text-align: right;">64–66</td>
@@ -6688,7 +8614,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">24</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">156–157</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">137–139</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">550–552</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">770</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">394–395</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">559</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">19</td>
 <td style="text-align: right;">109</td>
@@ -6696,7 +8654,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">117</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">77</td>
 <td style="text-align: right;">64–66</td>
@@ -6791,7 +8749,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">24</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">165–166</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">144–146</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">165</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">391–393</td>
+<td style="text-align: right;">280–282</td>
+<td style="text-align: right;">533</td>
+<td style="text-align: right;">388</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">272–273</td>
+<td style="text-align: right;">271–272</td>
+<td style="text-align: right;">376</td>
+<td style="text-align: right;">373</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">19</td>
 <td style="text-align: right;">109</td>
@@ -6799,7 +8789,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">117</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">77</td>
 <td style="text-align: right;">64–66</td>
@@ -6894,7 +8884,39 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[8]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[8]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">908</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1326</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[9]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">717–718</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1040</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[10]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">897</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">1313</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[11]</td>
+<td>tools v1.21.8</td>
+<td style="text-align: right;">672</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">989</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[12]</td>
 <td>tools v1.20.0</td>
 <td style="text-align: right;">16–17</td>
 <td style="text-align: right;">–</td>
@@ -6902,7 +8924,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[9]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_threadx.json">ThreadX block pool (C)</a>[13]</td>
 <td>tools v1.21.7</td>
 <td style="text-align: right;">72</td>
 <td style="text-align: right;">–</td>
@@ -6930,7 +8952,7 @@ a ranking. Each configuration's name links to its record.</p>
 </details>
 </details>
 <details id="notes-to-the-tables">
-<summary>Notes to the tables: atomic-pool (Rust), C_Allocator fb_allocator (C), Contiki-NG memb (C), ETL etl::pool (C++), heapless pool, BoxPool (Rust), lwIP memp (C), MemoryPool Fixed (C++), RIOT memarray (C), ThreadX block pool (C)</summary>
+<summary>Notes to the tables: atomic-pool (Rust), C_Allocator fb_allocator (C), Contiki-NG memb (C), ETL etl::pool (C++), heapless pool, BoxPool (Rust), lwIP memp (C), MemoryPool Fixed (C++), pool-allocator, hash (C), pool-allocator, hash, volatile (C), pool-allocator, linear (C), pool-allocator, linear, volatile (C), RIOT memarray (C), ThreadX block pool (C)</summary>
 <p>[1] To use it, you must add a dependency on <code>portable-atomic</code> and enable one of its features to specify how the polyfilling is done. The feature is typically <code>unsafe-assume-single-core</code> for single-core chips running in supervisor mode, or <code>critical-section</code> otherwise.</p>
 <p>[2] C_Allocator treats an exhausted pool as a fault and calls <code>FaultHandler()</code>; the adapter's handler counts the call and returns, and <code>ALLOC_Alloc</code> then gives NULL (scenario empty).</p>
 <p>[3] no statement about interrupts or threads found in os/lib/memb.h at 4ccd1a3</p>
@@ -6938,8 +8960,12 @@ a ranking. Each configuration's name links to its record.</p>
 <p>[5] The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw; at 0.9.1 it kept the live boxes in a table, about twenty more instructions per call and a 128-byte table, both in that pin's numbers. At 0.9.4 each block is 4 bytes longer, which takes the table's 128 bytes back, so the RAM moves by 4 bytes only. The cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).</p>
 <p>[6] SYS_ARCH_PROTECT here is our port: interrupts off</p>
 <p>[7] MemoryPool is measured at its main branch, commit <code>5073178</code>, which is not a release. The project's only release, v0.1.0, spaces the blocks of <code>MemoryPool::Fixed</code> by the size of a pointer, so blocks of 32 bytes overlap (our host check of v0.1.0 shows filling block 0 changing 24 of block 1's 32 bytes, <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/checks/memorypool_v010.cpp">checks/memorypool_v010.cpp</a>), and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/README.md">kinds/pools/README.md</a>, "MemoryPool: why the head, not the release").</p>
-<p>[8] no statement about interrupts or threads found in sys/include/memarray.h at 9c9a6ab</p>
-<p>[9] ThreadX runs without its scheduler (<code>kinds/pools/tx_kernel_stubs.c</code>); the stubs are never reached with <code>TX_NO_WAIT</code>. Its RAM bytes include a pointer in front of every block.</p>
+<p>[8] built with POOL_LOOKUP_HASH, "Start the scan at the saved next-index cursor"; C11 atomics</p>
+<p>[9] built with POOL_LOOKUP_HASH; volatile flags, single-core (as above)</p>
+<p>[10] built with POOL_LOOKUP_LINEAR, "Scan from index 0 upwards" (its default); C11 atomics</p>
+<p>[11] built with POOL_LOOKUP_LINEAR; volatile flags, "Correct only on single-core targets where a naturally-aligned byte/word store is a single, indivisible instruction" (one core here)</p>
+<p>[12] no statement about interrupts or threads found in sys/include/memarray.h at 9c9a6ab</p>
+<p>[13] ThreadX runs without its scheduler (<code>kinds/pools/tx_kernel_stubs.c</code>); the stubs are never reached with <code>TX_NO_WAIT</code>. Its RAM bytes include a pointer in front of every block.</p>
 </details>
 <!-- /table:pools -->
 
@@ -6985,7 +9011,7 @@ records' unrounded means.</p>
     flash on every fetch (<a href="method-crc.html">CRC method</a>, "What is measured"),
     each is 22 to 54 times its figure with the cache on (the baseline's alloc:
     493 against 11). On the NUCLEO-G0B1RE and the SAM D20 Xplained Pro a
-    cache-off figure is at most 1.28 and 1.19 times its cache-on figure, and
+    cache-off figure is at most 1.57 and 1.39 times its cache-on figure, and
     the baseline's free is the same in both (21 and 18).</li>
 <li><strong>The two Cortex-M0+ boards</strong> (NUCLEO-G0B1RE, SAM D20 Xplained Pro).
     heapless pool, BoxPool is not built for them; its row says why.

@@ -19,6 +19,7 @@
  "source": {
   "records": "records/pools",
   "commits": [
+   "bf674e2f12e9",
    "f12caf72e130",
    "fbe87f85304d"
   ],
@@ -699,6 +700,315 @@
      "text": "MemoryPool is measured at its main branch, commit 5073178, which is not a release. The project's only release, v0.1.0, spaces the blocks of MemoryPool::Fixed by the size of a pointer, so blocks of 32 bytes overlap (our host check of v0.1.0 shows filling block 0 changing 24 of block 1's 32 bytes, checks/memorypool_v010.cpp), and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since (kinds/pools/README.md, \"MemoryPool: why the head, not the release\").",
      "md": "MemoryPool is measured at its main branch, commit `5073178`, which is not a release. The project's only release, v0.1.0, spaces the blocks of `MemoryPool::Fixed` by the size of a pointer, so blocks of 32 bytes overlap (our host check of v0.1.0 shows filling block 0 changing 24 of block 1's 32 bytes, [checks/memorypool_v010.cpp](../../kinds/pools/checks/memorypool_v010.cpp)), and it does not build for arm-none-eabi; the author fixed the spacing in pull request #4 (merged 2024-05-14) and made the mutex optional (2024-05-15), with no release since ([kinds/pools/README.md](../../kinds/pools/README.md), \"MemoryPool: why the head, not the release\").",
      "where": "kinds/pools/README.md"
+    }
+   ]
+  },
+  {
+   "adapter": "adapter_aajll_hash",
+   "id": "aajll-hash",
+   "variant_of": null,
+   "name": "pool-allocator, hash (C)",
+   "lang": "C",
+   "library": "aajll/pool-allocator",
+   "pin": "v2.2.0, 54d9610",
+   "licence": "MIT",
+   "lock": "none: one writer",
+   "role": "library",
+   "documented_interrupts": {
+    "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+    "source": "docs/design.md:48 at 54d9610"
+   },
+   "tools": "tools-v1.21.8",
+   "use": {
+    "documented": {
+     "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+     "where": "docs/design.md:48 at 54d9610"
+    },
+    "interrupts": null,
+    "concurrent": null,
+    "masks": null,
+    "masks_boards": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": [
+    {
+     "text": "built with POOL_LOOKUP_HASH, \"Start the scan at the saved next-index cursor\"; C11 atomics",
+     "md": "built with POOL_LOOKUP_HASH, \"Start the scan at the saved next-index cursor\"; C11 atomics",
+     "where": "include/pool_conf.h:45-63, 80-86 at 54d9610"
+    }
+   ]
+  },
+  {
+   "adapter": "adapter_aajll_hash_vol",
+   "id": "aajll-hash-vol",
+   "variant_of": null,
+   "name": "pool-allocator, hash, volatile (C)",
+   "lang": "C",
+   "library": "aajll/pool-allocator",
+   "pin": "v2.2.0, 54d9610",
+   "licence": "MIT",
+   "lock": "none: one writer",
+   "role": "library",
+   "documented_interrupts": {
+    "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+    "source": "docs/design.md:48 at 54d9610"
+   },
+   "tools": "tools-v1.21.8",
+   "use": {
+    "documented": {
+     "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+     "where": "docs/design.md:48 at 54d9610"
+    },
+    "interrupts": null,
+    "concurrent": null,
+    "masks": null,
+    "masks_boards": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": [
+    {
+     "text": "built with POOL_LOOKUP_HASH; volatile flags, single-core (as above)",
+     "md": "built with POOL_LOOKUP_HASH; volatile flags, single-core (as above)",
+     "where": "include/pool_conf.h:45-63, 74-77 at 54d9610"
+    }
+   ]
+  },
+  {
+   "adapter": "adapter_aajll",
+   "id": "aajll",
+   "variant_of": null,
+   "name": "pool-allocator, linear (C)",
+   "lang": "C",
+   "library": "aajll/pool-allocator",
+   "pin": "v2.2.0, 54d9610",
+   "licence": "MIT",
+   "lock": "none: one writer",
+   "role": "library",
+   "documented_interrupts": {
+    "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+    "source": "docs/design.md:48 at 54d9610"
+   },
+   "tools": "tools-v1.21.8",
+   "use": {
+    "documented": {
+     "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+     "where": "docs/design.md:48 at 54d9610"
+    },
+    "interrupts": null,
+    "concurrent": null,
+    "masks": null,
+    "masks_boards": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": [
+    {
+     "text": "built with POOL_LOOKUP_LINEAR, \"Scan from index 0 upwards\" (its default); C11 atomics",
+     "md": "built with POOL_LOOKUP_LINEAR, \"Scan from index 0 upwards\" (its default); C11 atomics",
+     "where": "include/pool_conf.h:45-63, 80-86 at 54d9610"
+    }
+   ]
+  },
+  {
+   "adapter": "adapter_aajll_lock",
+   "id": "aajll-lock",
+   "variant_of": "aajll",
+   "name": "pool-allocator, linear, interrupts off (C)",
+   "lang": "C",
+   "library": "aajll/pool-allocator",
+   "pin": "v2.2.0, 54d9610",
+   "licence": "MIT",
+   "lock": "interrupts off around pool_acquire and pool_release (ours)",
+   "role": "library",
+   "documented_interrupts": {
+    "text": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+    "source": "docs/design.md:51 at 54d9610"
+   },
+   "tools": "tools-v1.21.8",
+   "use": {
+    "documented": {
+     "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+     "where": "docs/design.md:51 at 54d9610"
+    },
+    "interrupts": {
+     "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+     "where": "docs/design.md:51 at 54d9610"
+    },
+    "concurrent": {
+     "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
+     "where": "docs/design.md:51 at 54d9610"
+    },
+    "masks": {
+     "quote": "interrupts off (PRIMASK) around acquire and release, the adapter's",
+     "where": "kinds/pools/adapter_aajll.h"
+    },
+    "masks_boards": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": [
+    {
+     "text": "pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).",
+     "md": "pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).",
+     "where": "-"
+    }
+   ]
+  },
+  {
+   "adapter": "adapter_aajll_vol",
+   "id": "aajll-vol",
+   "variant_of": null,
+   "name": "pool-allocator, linear, volatile (C)",
+   "lang": "C",
+   "library": "aajll/pool-allocator",
+   "pin": "v2.2.0, 54d9610",
+   "licence": "MIT",
+   "lock": "none: one writer",
+   "role": "library",
+   "documented_interrupts": {
+    "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+    "source": "docs/design.md:48 at 54d9610"
+   },
+   "tools": "tools-v1.21.8",
+   "use": {
+    "documented": {
+     "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
+     "where": "docs/design.md:48 at 54d9610"
+    },
+    "interrupts": null,
+    "concurrent": null,
+    "masks": null,
+    "masks_boards": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": [
+    {
+     "text": "built with POOL_LOOKUP_LINEAR; volatile flags, \"Correct only on single-core targets where a naturally-aligned byte/word store is a single, indivisible instruction\" (one core here)",
+     "md": "built with POOL_LOOKUP_LINEAR; volatile flags, \"Correct only on single-core targets where a naturally-aligned byte/word store is a single, indivisible instruction\" (one core here)",
+     "where": "include/pool_conf.h:45-63, 74-77 at 54d9610"
     }
    ]
   },
@@ -1959,6 +2269,495 @@
    "dated": {
     "date": "2026-12-13",
     "tools": "tools-v1.19.0"
+   },
+   "isr": null
+  },
+  {
+   "board": "nrf5340dk",
+   "adapter": "adapter_aajll_hash",
+   "flash_bytes": 392,
+   "ram_bytes": 136,
+   "record": "records/pools/nrf5340/adapter_aajll_hash.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1113.0,
+      1194.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      202.0,
+      233.0
+     ],
+     "fill_drain_fifo/free": [
+      286.0,
+      718.0
+     ],
+     "fill_drain_lifo/alloc": [
+      202.0,
+      233.0
+     ],
+     "fill_drain_lifo/free": [
+      286.0,
+      718.0
+     ],
+     "init": [
+      1887.0,
+      2298.0
+     ],
+     "mixed/alloc": [
+      212.699,
+      243.699
+     ],
+     "mixed/free": [
+      286.0,
+      718.0
+     ],
+     "pair/alloc": [
+      202.0,
+      233.0
+     ],
+     "pair/free": [
+      286.0,
+      718.0
+     ],
+     "pair_full/alloc": [
+      1164.246,
+      1252.004
+     ],
+     "pair_full/free": [
+      286.0,
+      718.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      501.0,
+      501.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      90.0,
+      90.0
+     ],
+     "fill_drain_fifo/free": [
+      200.0,
+      200.0
+     ],
+     "fill_drain_lifo/alloc": [
+      90.0,
+      90.0
+     ],
+     "fill_drain_lifo/free": [
+      200.0,
+      200.0
+     ],
+     "init": [
+      999.0,
+      1002.0
+     ],
+     "mixed/alloc": [
+      94.539,
+      94.539
+     ],
+     "mixed/free": [
+      200.0,
+      200.0
+     ],
+     "pair/alloc": [
+      90.184,
+      90.227
+     ],
+     "pair/free": [
+      200.066,
+      200.125
+     ],
+     "pair_full/alloc": [
+      522.305,
+      522.305
+     ],
+     "pair_full/free": [
+      200.0,
+      200.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nrf5340dk",
+   "adapter": "adapter_aajll_hash_vol",
+   "flash_bytes": 388,
+   "ram_bytes": 136,
+   "record": "records/pools/nrf5340/adapter_aajll_hash_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1096.0,
+      1183.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      213.0,
+      220.0
+     ],
+     "fill_drain_fifo/free": [
+      283.0,
+      718.0
+     ],
+     "fill_drain_lifo/alloc": [
+      213.0,
+      220.0
+     ],
+     "fill_drain_lifo/free": [
+      283.0,
+      718.0
+     ],
+     "init": [
+      2181.0,
+      2310.0
+     ],
+     "mixed/alloc": [
+      223.051,
+      229.727
+     ],
+     "mixed/free": [
+      283.0,
+      718.0
+     ],
+     "pair/alloc": [
+      213.0,
+      220.0
+     ],
+     "pair/free": [
+      283.0,
+      718.0
+     ],
+     "pair_full/alloc": [
+      1146.367,
+      1238.004
+     ],
+     "pair_full/free": [
+      283.0,
+      718.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      432.0,
+      432.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      82.0,
+      82.0
+     ],
+     "fill_drain_fifo/free": [
+      199.0,
+      199.0
+     ],
+     "fill_drain_lifo/alloc": [
+      82.0,
+      82.0
+     ],
+     "fill_drain_lifo/free": [
+      199.0,
+      199.0
+     ],
+     "init": [
+      1000.0,
+      1005.0
+     ],
+     "mixed/alloc": [
+      85.891,
+      85.891
+     ],
+     "mixed/free": [
+      199.0,
+      199.0
+     ],
+     "pair/alloc": [
+      82.18,
+      82.238
+     ],
+     "pair/free": [
+      199.07,
+      199.109
+     ],
+     "pair_full/alloc": [
+      452.547,
+      452.547
+     ],
+     "pair_full/free": [
+      199.0,
+      199.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nrf5340dk",
+   "adapter": "adapter_aajll",
+   "flash_bytes": 384,
+   "ram_bytes": 136,
+   "record": "records/pools/nrf5340/adapter_aajll.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1108.0,
+      1192.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      682.5,
+      742.5
+     ],
+     "fill_drain_fifo/free": [
+      286.0,
+      718.0
+     ],
+     "fill_drain_lifo/alloc": [
+      682.5,
+      742.5
+     ],
+     "fill_drain_lifo/free": [
+      286.0,
+      718.0
+     ],
+     "init": [
+      1887.0,
+      2298.0
+     ],
+     "mixed/alloc": [
+      493.473,
+      541.277
+     ],
+     "mixed/free": [
+      286.0,
+      718.0
+     ],
+     "pair/alloc": [
+      202.0,
+      231.0
+     ],
+     "pair/free": [
+      286.0,
+      718.0
+     ],
+     "pair_full/alloc": [
+      1163.0,
+      1254.0
+     ],
+     "pair_full/free": [
+      286.0,
+      718.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      500.0,
+      500.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      306.0,
+      306.0
+     ],
+     "fill_drain_fifo/free": [
+      200.0,
+      200.0
+     ],
+     "fill_drain_lifo/alloc": [
+      306.0,
+      306.0
+     ],
+     "fill_drain_lifo/free": [
+      200.0,
+      200.0
+     ],
+     "init": [
+      993.0,
+      1006.0
+     ],
+     "mixed/alloc": [
+      220.633,
+      220.633
+     ],
+     "mixed/free": [
+      200.0,
+      200.0
+     ],
+     "pair/alloc": [
+      89.168,
+      89.238
+     ],
+     "pair/free": [
+      200.066,
+      200.125
+     ],
+     "pair_full/alloc": [
+      523.0,
+      523.0
+     ],
+     "pair_full/free": [
+      200.0,
+      200.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nrf5340dk",
+   "adapter": "adapter_aajll_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/nrf5340/adapter_aajll_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 241097,
+    "inside": 229873,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/nrf5340/adapter_aajll_lock.json",
+    "result": "passed: nothing observed in 241097 trials",
+    "irq_wait_cycles": {
+     "off": 1078,
+     "on": 486
+    },
+    "coverage": [
+     37,
+     136
+    ],
+    "text": "passed: nothing observed in 241097 trials; an interrupt waited at most 1078 cycles with the cache off, 486 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 1078 / 486 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "nrf5340dk",
+   "adapter": "adapter_aajll_vol",
+   "flash_bytes": 312,
+   "ram_bytes": 136,
+   "record": "records/pools/nrf5340/adapter_aajll_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      804.0,
+      1056.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      494.5,
+      602.5
+     ],
+     "fill_drain_fifo/free": [
+      283.0,
+      718.0
+     ],
+     "fill_drain_lifo/alloc": [
+      494.5,
+      602.5
+     ],
+     "fill_drain_lifo/free": [
+      283.0,
+      718.0
+     ],
+     "init": [
+      2181.0,
+      2310.0
+     ],
+     "mixed/alloc": [
+      354.254,
+      413.473
+     ],
+     "mixed/free": [
+      283.0,
+      718.0
+     ],
+     "pair/alloc": [
+      121.0,
+      138.0
+     ],
+     "pair/free": [
+      283.0,
+      718.0
+     ],
+     "pair_full/alloc": [
+      851.0,
+      1083.0
+     ],
+     "pair_full/free": [
+      283.0,
+      718.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      337.0,
+      337.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      195.0,
+      195.0
+     ],
+     "fill_drain_fifo/free": [
+      199.0,
+      199.0
+     ],
+     "fill_drain_lifo/alloc": [
+      195.0,
+      195.0
+     ],
+     "fill_drain_lifo/free": [
+      199.0,
+      199.0
+     ],
+     "init": [
+      996.0,
+      1008.0
+     ],
+     "mixed/alloc": [
+      134.023,
+      134.023
+     ],
+     "mixed/free": [
+      199.0,
+      199.0
+     ],
+     "pair/alloc": [
+      40.094,
+      40.152
+     ],
+     "pair/free": [
+      199.098,
+      199.121
+     ],
+     "pair_full/alloc": [
+      350.0,
+      350.0
+     ],
+     "pair_full/free": [
+      199.0,
+      199.0
+     ]
+    }
    },
    "isr": null
   },
@@ -3445,6 +4244,495 @@
   },
   {
    "board": "pico2",
+   "adapter": "adapter_aajll_hash",
+   "flash_bytes": 392,
+   "ram_bytes": 136,
+   "record": "records/pools/rp2350/adapter_aajll_hash.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      11275.0,
+      11275.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      2087.0,
+      2226.0
+     ],
+     "fill_drain_fifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "fill_drain_lifo/alloc": [
+      2087.0,
+      2226.0
+     ],
+     "fill_drain_lifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "init": [
+      22814.0,
+      22955.0
+     ],
+     "mixed/alloc": [
+      2188.48,
+      2327.48
+     ],
+     "mixed/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair/alloc": [
+      2087.0,
+      2226.0
+     ],
+     "pair/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair_full/alloc": [
+      11752.098,
+      11891.098
+     ],
+     "pair_full/free": [
+      6857.0,
+      6858.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      484.0,
+      484.418
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      69.0,
+      69.0
+     ],
+     "fill_drain_fifo/free": [
+      194.0,
+      194.0
+     ],
+     "fill_drain_lifo/alloc": [
+      69.0,
+      69.0
+     ],
+     "fill_drain_lifo/free": [
+      194.0,
+      194.0
+     ],
+     "init": [
+      1897.0,
+      1968.0
+     ],
+     "mixed/alloc": [
+      73.539,
+      73.539
+     ],
+     "mixed/free": [
+      194.0,
+      194.0
+     ],
+     "pair/alloc": [
+      75.336,
+      75.879
+     ],
+     "pair/free": [
+      197.508,
+      198.055
+     ],
+     "pair_full/alloc": [
+      501.305,
+      501.734
+     ],
+     "pair_full/free": [
+      194.0,
+      194.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "pico2",
+   "adapter": "adapter_aajll_hash_vol",
+   "flash_bytes": 388,
+   "ram_bytes": 136,
+   "record": "records/pools/rp2350/adapter_aajll_hash_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      11373.0,
+      11374.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      2175.0,
+      2175.0
+     ],
+     "fill_drain_fifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "fill_drain_lifo/alloc": [
+      2175.0,
+      2175.0
+     ],
+     "fill_drain_lifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "init": [
+      23460.0,
+      23598.0
+     ],
+     "mixed/alloc": [
+      2276.48,
+      2276.48
+     ],
+     "mixed/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair/alloc": [
+      2175.0,
+      2175.0
+     ],
+     "pair/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair_full/alloc": [
+      11840.098,
+      11840.098
+     ],
+     "pair_full/free": [
+      6857.0,
+      6858.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      420.0,
+      420.418
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      65.0,
+      65.0
+     ],
+     "fill_drain_fifo/free": [
+      193.0,
+      193.0
+     ],
+     "fill_drain_lifo/alloc": [
+      65.0,
+      65.0
+     ],
+     "fill_drain_lifo/free": [
+      193.0,
+      193.0
+     ],
+     "init": [
+      1849.0,
+      1969.0
+     ],
+     "mixed/alloc": [
+      68.891,
+      68.891
+     ],
+     "mixed/free": [
+      193.0,
+      193.0
+     ],
+     "pair/alloc": [
+      71.605,
+      71.625
+     ],
+     "pair/free": [
+      196.512,
+      197.059
+     ],
+     "pair_full/alloc": [
+      435.547,
+      435.977
+     ],
+     "pair_full/free": [
+      193.0,
+      193.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "pico2",
+   "adapter": "adapter_aajll",
+   "flash_bytes": 384,
+   "ram_bytes": 136,
+   "record": "records/pools/rp2350/adapter_aajll.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      11248.0,
+      11248.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      6911.5,
+      7050.5
+     ],
+     "fill_drain_fifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "fill_drain_lifo/alloc": [
+      6911.5,
+      7050.5
+     ],
+     "fill_drain_lifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "init": [
+      22815.0,
+      22955.0
+     ],
+     "mixed/alloc": [
+      5002.934,
+      5141.934
+     ],
+     "mixed/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair/alloc": [
+      2060.0,
+      2199.0
+     ],
+     "pair/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair_full/alloc": [
+      11763.0,
+      11902.0
+     ],
+     "pair_full/free": [
+      6857.0,
+      6858.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      483.0,
+      483.418
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      285.0,
+      285.0
+     ],
+     "fill_drain_fifo/free": [
+      194.0,
+      194.0
+     ],
+     "fill_drain_lifo/alloc": [
+      285.0,
+      285.0
+     ],
+     "fill_drain_lifo/free": [
+      194.0,
+      194.0
+     ],
+     "init": [
+      1897.0,
+      1968.0
+     ],
+     "mixed/alloc": [
+      199.633,
+      199.633
+     ],
+     "mixed/free": [
+      194.0,
+      194.0
+     ],
+     "pair/alloc": [
+      74.062,
+      74.684
+     ],
+     "pair/free": [
+      197.508,
+      198.055
+     ],
+     "pair_full/alloc": [
+      502.0,
+      502.0
+     ],
+     "pair_full/free": [
+      194.0,
+      194.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "pico2",
+   "adapter": "adapter_aajll_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/rp2350/adapter_aajll_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 1027542,
+    "inside": 983038,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/rp2350/adapter_aajll_lock.json",
+    "result": "passed: nothing observed in 1027542 trials",
+    "irq_wait_cycles": {
+     "off": 10945,
+     "on": 478
+    },
+    "coverage": [
+     40,
+     136
+    ],
+    "text": "passed: nothing observed in 1027542 trials; an interrupt waited at most 10945 cycles with the cache off, 478 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 10945 / 478 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "pico2",
+   "adapter": "adapter_aajll_vol",
+   "flash_bytes": 312,
+   "ram_bytes": 136,
+   "record": "records/pools/rp2350/adapter_aajll_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      8987.0,
+      9056.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      5353.5,
+      5422.5
+     ],
+     "fill_drain_fifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "fill_drain_lifo/alloc": [
+      5353.5,
+      5422.5
+     ],
+     "fill_drain_lifo/free": [
+      6857.0,
+      6858.0
+     ],
+     "init": [
+      23459.0,
+      23598.0
+     ],
+     "mixed/alloc": [
+      3774.207,
+      3843.207
+     ],
+     "mixed/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair/alloc": [
+      1339.0,
+      1408.0
+     ],
+     "pair/free": [
+      6857.0,
+      6858.0
+     ],
+     "pair_full/alloc": [
+      9368.0,
+      9437.0
+     ],
+     "pair_full/free": [
+      6857.0,
+      6858.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      333.0,
+      333.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      190.0,
+      190.0
+     ],
+     "fill_drain_fifo/free": [
+      193.0,
+      193.0
+     ],
+     "fill_drain_lifo/alloc": [
+      190.0,
+      190.0
+     ],
+     "fill_drain_lifo/free": [
+      193.0,
+      193.0
+     ],
+     "init": [
+      1899.0,
+      1969.0
+     ],
+     "mixed/alloc": [
+      129.023,
+      129.023
+     ],
+     "mixed/free": [
+      193.0,
+      193.0
+     ],
+     "pair/alloc": [
+      38.328,
+      39.066
+     ],
+     "pair/free": [
+      197.059,
+      197.254
+     ],
+     "pair_full/alloc": [
+      345.0,
+      345.0
+     ],
+     "pair_full/free": [
+      193.0,
+      193.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "pico2",
    "adapter": "adapter_riot",
    "flash_bytes": 128,
    "ram_bytes": 8,
@@ -4905,6 +6193,495 @@
    "dated": {
     "date": "2026-12-13",
     "tools": "tools-v1.19.0"
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g474re",
+   "adapter": "adapter_aajll_hash",
+   "flash_bytes": 432,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g474/adapter_aajll_hash.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1210.0,
+      1238.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      169.0,
+      178.0
+     ],
+     "fill_drain_fifo/free": [
+      441.0,
+      603.0
+     ],
+     "fill_drain_lifo/alloc": [
+      169.0,
+      178.0
+     ],
+     "fill_drain_lifo/free": [
+      441.0,
+      603.0
+     ],
+     "init": [
+      2072.0,
+      2139.0
+     ],
+     "mixed/alloc": [
+      180.348,
+      189.672
+     ],
+     "mixed/free": [
+      441.0,
+      603.0
+     ],
+     "pair/alloc": [
+      169.0,
+      178.0
+     ],
+     "pair/free": [
+      441.0,
+      603.0
+     ],
+     "pair_full/alloc": [
+      1249.762,
+      1289.641
+     ],
+     "pair_full/free": [
+      441.0,
+      603.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      491.016,
+      491.016
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      90.793,
+      91.074
+     ],
+     "fill_drain_fifo/free": [
+      177.812,
+      178.125
+     ],
+     "fill_drain_lifo/alloc": [
+      90.27,
+      90.711
+     ],
+     "fill_drain_lifo/free": [
+      177.715,
+      178.062
+     ],
+     "init": [
+      1153.0,
+      1154.0
+     ],
+     "mixed/alloc": [
+      113.199,
+      126.84
+     ],
+     "mixed/free": [
+      190.406,
+      195.562
+     ],
+     "pair/alloc": [
+      128.109,
+      146.957
+     ],
+     "pair/free": [
+      198.031,
+      213.0
+     ],
+     "pair_full/alloc": [
+      551.188,
+      606.969
+     ],
+     "pair_full/free": [
+      198.031,
+      213.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g474re",
+   "adapter": "adapter_aajll_hash_vol",
+   "flash_bytes": 388,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g474/adapter_aajll_hash_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1024.0,
+      1127.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      156.0,
+      159.0
+     ],
+     "fill_drain_fifo/free": [
+      499.0,
+      593.0
+     ],
+     "fill_drain_lifo/alloc": [
+      156.0,
+      159.0
+     ],
+     "fill_drain_lifo/free": [
+      499.0,
+      593.0
+     ],
+     "init": [
+      1949.0,
+      1998.0
+     ],
+     "mixed/alloc": [
+      166.375,
+      168.402
+     ],
+     "mixed/free": [
+      499.0,
+      593.0
+     ],
+     "pair/alloc": [
+      156.0,
+      159.0
+     ],
+     "pair/free": [
+      499.0,
+      593.0
+     ],
+     "pair_full/alloc": [
+      1054.488,
+      1144.125
+     ],
+     "pair_full/free": [
+      499.0,
+      593.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      467.023,
+      467.039
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      90.25,
+      90.492
+     ],
+     "fill_drain_fifo/free": [
+      204.938,
+      205.906
+     ],
+     "fill_drain_lifo/alloc": [
+      89.32,
+      90.219
+     ],
+     "fill_drain_lifo/free": [
+      204.691,
+      205.688
+     ],
+     "init": [
+      1119.0,
+      1122.0
+     ],
+     "mixed/alloc": [
+      104.031,
+      113.477
+     ],
+     "mixed/free": [
+      213.301,
+      220.5
+     ],
+     "pair/alloc": [
+      97.152,
+      101.145
+     ],
+     "pair/free": [
+      212.094,
+      217.094
+     ],
+     "pair_full/alloc": [
+      498.395,
+      502.379
+     ],
+     "pair_full/free": [
+      212.07,
+      217.066
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g474re",
+   "adapter": "adapter_aajll",
+   "flash_bytes": 424,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g474/adapter_aajll.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1204.0,
+      1232.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      705.5,
+      730.0
+     ],
+     "fill_drain_fifo/free": [
+      441.0,
+      603.0
+     ],
+     "fill_drain_lifo/alloc": [
+      705.5,
+      730.0
+     ],
+     "fill_drain_lifo/free": [
+      441.0,
+      603.0
+     ],
+     "init": [
+      2072.0,
+      2139.0
+     ],
+     "mixed/alloc": [
+      492.082,
+      510.484
+     ],
+     "mixed/free": [
+      441.0,
+      603.0
+     ],
+     "pair/alloc": [
+      163.0,
+      172.0
+     ],
+     "pair/free": [
+      441.0,
+      603.0
+     ],
+     "pair_full/alloc": [
+      1248.0,
+      1288.0
+     ],
+     "pair_full/free": [
+      441.0,
+      603.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      486.016,
+      486.016
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      302.855,
+      303.055
+     ],
+     "fill_drain_fifo/free": [
+      177.812,
+      178.125
+     ],
+     "fill_drain_lifo/alloc": [
+      302.41,
+      302.805
+     ],
+     "fill_drain_lifo/free": [
+      177.715,
+      178.062
+     ],
+     "init": [
+      1153.0,
+      1154.0
+     ],
+     "mixed/alloc": [
+      237.434,
+      245.109
+     ],
+     "mixed/free": [
+      190.406,
+      195.562
+     ],
+     "pair/alloc": [
+      92.215,
+      134.051
+     ],
+     "pair/free": [
+      189.066,
+      209.016
+     ],
+     "pair_full/alloc": [
+      525.969,
+      599.68
+     ],
+     "pair_full/free": [
+      185.07,
+      209.016
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g474re",
+   "adapter": "adapter_aajll_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/stm32g474/adapter_aajll_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 229634,
+    "inside": 214994,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/stm32g474/adapter_aajll_lock.json",
+    "result": "passed: nothing observed in 229634 trials",
+    "irq_wait_cycles": {
+     "off": 1207,
+     "on": 472
+    },
+    "coverage": [
+     41,
+     143
+    ],
+    "text": "passed: nothing observed in 229634 trials; an interrupt waited at most 1207 cycles with the cache off, 472 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 1207 / 472 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "nucleo-g474re",
+   "adapter": "adapter_aajll_vol",
+   "flash_bytes": 308,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g474/adapter_aajll_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      781.0,
+      1010.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      448.5,
+      560.0
+     ],
+     "fill_drain_fifo/free": [
+      499.0,
+      593.0
+     ],
+     "fill_drain_lifo/alloc": [
+      448.5,
+      560.0
+     ],
+     "fill_drain_lifo/free": [
+      499.0,
+      593.0
+     ],
+     "init": [
+      1949.0,
+      1998.0
+     ],
+     "mixed/alloc": [
+      308.254,
+      377.07
+     ],
+     "mixed/free": [
+      499.0,
+      593.0
+     ],
+     "pair/alloc": [
+      92.0,
+      95.0
+     ],
+     "pair/free": [
+      499.0,
+      593.0
+     ],
+     "pair_full/alloc": [
+      805.0,
+      1025.0
+     ],
+     "pair_full/free": [
+      499.0,
+      593.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      403.004,
+      403.02
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      234.949,
+      234.977
+     ],
+     "fill_drain_fifo/free": [
+      204.719,
+      205.781
+     ],
+     "fill_drain_lifo/alloc": [
+      234.352,
+      234.461
+     ],
+     "fill_drain_lifo/free": [
+      204.25,
+      205.375
+     ],
+     "init": [
+      1123.0,
+      1126.0
+     ],
+     "mixed/alloc": [
+      164.922,
+      166.969
+     ],
+     "mixed/free": [
+      208.219,
+      211.254
+     ],
+     "pair/alloc": [
+      56.086,
+      60.07
+     ],
+     "pair/free": [
+      212.094,
+      217.094
+     ],
+     "pair_full/alloc": [
+      427.969,
+      431.953
+     ],
+     "pair_full/free": [
+      212.0,
+      217.0
+     ]
+    }
    },
    "isr": null
   },
@@ -6383,6 +8160,495 @@
   },
   {
    "board": "nucleo-h723zg",
+   "adapter": "adapter_aajll_hash",
+   "flash_bytes": 428,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32h723/adapter_aajll_hash.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1070.398,
+      1254.703
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      171.258,
+      191.07
+     ],
+     "fill_drain_fifo/free": [
+      167.344,
+      1042.469
+     ],
+     "fill_drain_lifo/alloc": [
+      168.844,
+      191.031
+     ],
+     "fill_drain_lifo/free": [
+      166.961,
+      1042.609
+     ],
+     "init": [
+      1264.0,
+      1942.0
+     ],
+     "mixed/alloc": [
+      221.074,
+      257.945
+     ],
+     "mixed/free": [
+      179.625,
+      1062.445
+     ],
+     "pair/alloc": [
+      209.223,
+      229.387
+     ],
+     "pair/free": [
+      192.219,
+      1079.508
+     ],
+     "pair_full/alloc": [
+      1173.648,
+      1370.742
+     ],
+     "pair_full/free": [
+      191.191,
+      1071.066
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      599.152,
+      600.145
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      81.977,
+      82.121
+     ],
+     "fill_drain_fifo/free": [
+      122.75,
+      122.781
+     ],
+     "fill_drain_lifo/alloc": [
+      81.469,
+      81.762
+     ],
+     "fill_drain_lifo/free": [
+      122.207,
+      122.773
+     ],
+     "init": [
+      1055.0,
+      1083.0
+     ],
+     "mixed/alloc": [
+      94.09,
+      99.516
+     ],
+     "mixed/free": [
+      125.145,
+      134.375
+     ],
+     "pair/alloc": [
+      89.363,
+      92.414
+     ],
+     "pair/free": [
+      128.125,
+      146.18
+     ],
+     "pair_full/alloc": [
+      647.062,
+      661.297
+     ],
+     "pair_full/free": [
+      128.0,
+      143.891
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-h723zg",
+   "adapter": "adapter_aajll_hash_vol",
+   "flash_bytes": 384,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32h723/adapter_aajll_hash_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      384.68,
+      1258.398
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      142.887,
+      194.781
+     ],
+     "fill_drain_fifo/free": [
+      151.359,
+      1034.305
+     ],
+     "fill_drain_lifo/alloc": [
+      142.48,
+      193.977
+     ],
+     "fill_drain_lifo/free": [
+      149.641,
+      1033.125
+     ],
+     "init": [
+      820.0,
+      1844.0
+     ],
+     "mixed/alloc": [
+      179.48,
+      228.633
+     ],
+     "mixed/free": [
+      167.766,
+      1047.547
+     ],
+     "pair/alloc": [
+      181.223,
+      222.488
+     ],
+     "pair/free": [
+      183.125,
+      1062.07
+     ],
+     "pair_full/alloc": [
+      472.32,
+      1317.926
+     ],
+     "pair_full/free": [
+      178.086,
+      1062.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      311.152,
+      312.152
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      52.504,
+      52.742
+     ],
+     "fill_drain_fifo/free": [
+      89.75,
+      93.793
+     ],
+     "fill_drain_lifo/alloc": [
+      52.211,
+      52.5
+     ],
+     "fill_drain_lifo/free": [
+      89.359,
+      93.699
+     ],
+     "init": [
+      622.0,
+      670.0
+     ],
+     "mixed/alloc": [
+      59.527,
+      66.121
+     ],
+     "mixed/free": [
+      94.664,
+      103.848
+     ],
+     "pair/alloc": [
+      57.379,
+      67.422
+     ],
+     "pair/free": [
+      97.637,
+      114.141
+     ],
+     "pair_full/alloc": [
+      341.004,
+      352.02
+     ],
+     "pair_full/free": [
+      97.5,
+      114.016
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-h723zg",
+   "adapter": "adapter_aajll",
+   "flash_bytes": 424,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32h723/adapter_aajll.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1068.266,
+      1254.539
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      682.98,
+      779.809
+     ],
+     "fill_drain_fifo/free": [
+      167.344,
+      1042.531
+     ],
+     "fill_drain_lifo/alloc": [
+      682.699,
+      779.895
+     ],
+     "fill_drain_lifo/free": [
+      167.086,
+      1042.508
+     ],
+     "init": [
+      1264.0,
+      1942.0
+     ],
+     "mixed/alloc": [
+      530.715,
+      589.066
+     ],
+     "mixed/free": [
+      179.625,
+      1066.242
+     ],
+     "pair/alloc": [
+      207.238,
+      233.348
+     ],
+     "pair/free": [
+      192.234,
+      1081.477
+     ],
+     "pair_full/alloc": [
+      1175.793,
+      1379.684
+     ],
+     "pair_full/free": [
+      192.023,
+      1078.711
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      595.141,
+      596.125
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      361.863,
+      362.172
+     ],
+     "fill_drain_fifo/free": [
+      122.73,
+      122.75
+     ],
+     "fill_drain_lifo/alloc": [
+      361.59,
+      361.863
+     ],
+     "fill_drain_lifo/free": [
+      122.238,
+      122.75
+     ],
+     "init": [
+      1051.0,
+      1083.0
+     ],
+     "mixed/alloc": [
+      259.594,
+      260.492
+     ],
+     "mixed/free": [
+      125.145,
+      134.375
+     ],
+     "pair/alloc": [
+      82.383,
+      91.441
+     ],
+     "pair/free": [
+      128.129,
+      146.18
+     ],
+     "pair_full/alloc": [
+      646.59,
+      656.93
+     ],
+     "pair_full/free": [
+      128.0,
+      146.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-h723zg",
+   "adapter": "adapter_aajll_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/stm32h723/adapter_aajll_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 215174,
+    "inside": 201510,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/stm32h723/adapter_aajll_lock.json",
+    "result": "passed: nothing observed in 215174 trials",
+    "irq_wait_cycles": {
+     "off": 1172,
+     "on": 623
+    },
+    "coverage": [
+     35,
+     147
+    ],
+    "text": "passed: nothing observed in 215174 trials; an interrupt waited at most 1172 cycles with the cache off, 623 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 1172 / 623 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "nucleo-h723zg",
+   "adapter": "adapter_aajll_vol",
+   "flash_bytes": 300,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32h723/adapter_aajll_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      302.297,
+      1156.242
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      228.82,
+      623.441
+     ],
+     "fill_drain_fifo/free": [
+      149.312,
+      1033.719
+     ],
+     "fill_drain_lifo/alloc": [
+      228.375,
+      623.73
+     ],
+     "fill_drain_lifo/free": [
+      149.109,
+      1033.008
+     ],
+     "init": [
+      820.0,
+      1844.0
+     ],
+     "mixed/alloc": [
+      201.867,
+      437.121
+     ],
+     "mixed/free": [
+      163.648,
+      1047.469
+     ],
+     "pair/alloc": [
+      119.168,
+      132.965
+     ],
+     "pair/free": [
+      178.18,
+      1062.07
+     ],
+     "pair_full/alloc": [
+      379.281,
+      1191.027
+     ],
+     "pair_full/free": [
+      178.0,
+      1062.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      267.039,
+      267.082
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      161.379,
+      161.523
+     ],
+     "fill_drain_fifo/free": [
+      89.68,
+      93.957
+     ],
+     "fill_drain_lifo/alloc": [
+      161.398,
+      161.523
+     ],
+     "fill_drain_lifo/free": [
+      89.398,
+      93.691
+     ],
+     "init": [
+      633.0,
+      677.0
+     ],
+     "mixed/alloc": [
+      116.812,
+      118.711
+     ],
+     "mixed/free": [
+      93.883,
+      100.559
+     ],
+     "pair/alloc": [
+      37.125,
+      39.715
+     ],
+     "pair/free": [
+      97.613,
+      99.203
+     ],
+     "pair_full/alloc": [
+      290.043,
+      296.582
+     ],
+     "pair_full/free": [
+      95.02,
+      99.059
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-h723zg",
    "adapter": "adapter_riot",
    "flash_bytes": 128,
    "ram_bytes": 8,
@@ -7696,6 +9962,495 @@
   },
   {
    "board": "nucleo-g0b1re",
+   "adapter": "adapter_aajll_hash",
+   "flash_bytes": 448,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g0b1/adapter_aajll_hash.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1303.0,
+      1365.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      186.0,
+      188.0
+     ],
+     "fill_drain_fifo/free": [
+      425.0,
+      425.0
+     ],
+     "fill_drain_lifo/alloc": [
+      186.0,
+      188.0
+     ],
+     "fill_drain_lifo/free": [
+      425.0,
+      425.0
+     ],
+     "init": [
+      1958.0,
+      1960.0
+     ],
+     "mixed/alloc": [
+      198.32,
+      200.969
+     ],
+     "mixed/free": [
+      425.0,
+      425.0
+     ],
+     "pair/alloc": [
+      186.0,
+      188.0
+     ],
+     "pair/free": [
+      425.0,
+      425.0
+     ],
+     "pair_full/alloc": [
+      1359.398,
+      1423.156
+     ],
+     "pair_full/free": [
+      425.0,
+      425.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      971.0,
+      1067.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      148.0,
+      150.0
+     ],
+     "fill_drain_fifo/free": [
+      273.0,
+      275.0
+     ],
+     "fill_drain_lifo/alloc": [
+      148.0,
+      150.0
+     ],
+     "fill_drain_lifo/free": [
+      273.0,
+      275.0
+     ],
+     "init": [
+      1336.0,
+      1339.0
+     ],
+     "mixed/alloc": [
+      157.078,
+      160.051
+     ],
+     "mixed/free": [
+      273.0,
+      275.0
+     ],
+     "pair/alloc": [
+      148.0,
+      150.0
+     ],
+     "pair/free": [
+      273.0,
+      275.0
+     ],
+     "pair_full/alloc": [
+      1012.609,
+      1107.246
+     ],
+     "pair_full/free": [
+      273.0,
+      275.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g0b1re",
+   "adapter": "adapter_aajll_hash_vol",
+   "flash_bytes": 408,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g0b1/adapter_aajll_hash_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1050.0,
+      1112.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      165.0,
+      167.0
+     ],
+     "fill_drain_fifo/free": [
+      413.0,
+      415.0
+     ],
+     "fill_drain_lifo/alloc": [
+      165.0,
+      167.0
+     ],
+     "fill_drain_lifo/free": [
+      413.0,
+      415.0
+     ],
+     "init": [
+      1912.0,
+      1914.0
+     ],
+     "mixed/alloc": [
+      174.727,
+      177.375
+     ],
+     "mixed/free": [
+      413.0,
+      415.0
+     ],
+     "pair/alloc": [
+      165.0,
+      167.0
+     ],
+     "pair/free": [
+      413.0,
+      415.0
+     ],
+     "pair_full/alloc": [
+      1091.367,
+      1155.125
+     ],
+     "pair_full/free": [
+      413.0,
+      415.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      782.0,
+      878.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      129.0,
+      130.0
+     ],
+     "fill_drain_fifo/free": [
+      265.0,
+      267.0
+     ],
+     "fill_drain_lifo/alloc": [
+      129.0,
+      130.0
+     ],
+     "fill_drain_lifo/free": [
+      265.0,
+      267.0
+     ],
+     "init": [
+      1294.0,
+      1295.0
+     ],
+     "mixed/alloc": [
+      136.438,
+      137.133
+     ],
+     "mixed/free": [
+      265.0,
+      267.0
+     ],
+     "pair/alloc": [
+      129.0,
+      130.0
+     ],
+     "pair/free": [
+      265.0,
+      267.0
+     ],
+     "pair_full/alloc": [
+      809.336,
+      897.984
+     ],
+     "pair_full/free": [
+      265.0,
+      267.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g0b1re",
+   "adapter": "adapter_aajll",
+   "flash_bytes": 432,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g0b1/adapter_aajll.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1290.0,
+      1352.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      762.0,
+      795.0
+     ],
+     "fill_drain_fifo/free": [
+      425.0,
+      425.0
+     ],
+     "fill_drain_lifo/alloc": [
+      762.0,
+      795.0
+     ],
+     "fill_drain_lifo/free": [
+      425.0,
+      425.0
+     ],
+     "init": [
+      1958.0,
+      1960.0
+     ],
+     "mixed/alloc": [
+      530.289,
+      551.094
+     ],
+     "mixed/free": [
+      425.0,
+      425.0
+     ],
+     "pair/alloc": [
+      173.0,
+      175.0
+     ],
+     "pair/free": [
+      425.0,
+      425.0
+     ],
+     "pair_full/alloc": [
+      1351.0,
+      1415.0
+     ],
+     "pair_full/free": [
+      425.0,
+      425.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      962.0,
+      1058.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      573.0,
+      621.5
+     ],
+     "fill_drain_fifo/free": [
+      273.0,
+      275.0
+     ],
+     "fill_drain_lifo/alloc": [
+      573.0,
+      621.5
+     ],
+     "fill_drain_lifo/free": [
+      273.0,
+      275.0
+     ],
+     "init": [
+      1336.0,
+      1339.0
+     ],
+     "mixed/alloc": [
+      402.266,
+      432.473
+     ],
+     "mixed/free": [
+      273.0,
+      275.0
+     ],
+     "pair/alloc": [
+      139.0,
+      141.0
+     ],
+     "pair/free": [
+      273.0,
+      275.0
+     ],
+     "pair_full/alloc": [
+      1007.0,
+      1102.0
+     ],
+     "pair_full/free": [
+      273.0,
+      275.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g0b1re",
+   "adapter": "adapter_aajll_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/stm32g0b1/adapter_aajll_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 262058,
+    "inside": 244734,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/stm32g0b1/adapter_aajll_lock.json",
+    "result": "passed: nothing observed in 262058 trials",
+    "irq_wait_cycles": {
+     "off": 1271,
+     "on": 944
+    },
+    "coverage": [
+     52,
+     192
+    ],
+    "text": "passed: nothing observed in 262058 trials; an interrupt waited at most 1271 cycles with the cache off, 944 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 1271 / 944 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "nucleo-g0b1re",
+   "adapter": "adapter_aajll_vol",
+   "flash_bytes": 324,
+   "ram_bytes": 136,
+   "record": "records/pools/stm32g0b1/adapter_aajll_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      994.0,
+      1058.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      567.0,
+      598.0
+     ],
+     "fill_drain_fifo/free": [
+      413.0,
+      415.0
+     ],
+     "fill_drain_lifo/alloc": [
+      567.0,
+      598.0
+     ],
+     "fill_drain_lifo/free": [
+      413.0,
+      415.0
+     ],
+     "init": [
+      1912.0,
+      1914.0
+     ],
+     "mixed/alloc": [
+      384.07,
+      402.875
+     ],
+     "mixed/free": [
+      413.0,
+      415.0
+     ],
+     "pair/alloc": [
+      102.0,
+      102.0
+     ],
+     "pair/free": [
+      413.0,
+      415.0
+     ],
+     "pair_full/alloc": [
+      1032.0,
+      1094.0
+     ],
+     "pair_full/free": [
+      413.0,
+      415.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      740.0,
+      830.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      425.0,
+      464.594
+     ],
+     "fill_drain_fifo/free": [
+      265.0,
+      267.0
+     ],
+     "fill_drain_lifo/alloc": [
+      425.0,
+      464.594
+     ],
+     "fill_drain_lifo/free": [
+      265.0,
+      267.0
+     ],
+     "init": [
+      1294.0,
+      1295.0
+     ],
+     "mixed/alloc": [
+      290.852,
+      312.199
+     ],
+     "mixed/free": [
+      265.0,
+      267.0
+     ],
+     "pair/alloc": [
+      80.0,
+      84.0
+     ],
+     "pair/free": [
+      265.0,
+      267.0
+     ],
+     "pair_full/alloc": [
+      766.0,
+      852.0
+     ],
+     "pair_full/free": [
+      265.0,
+      267.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g0b1re",
    "adapter": "adapter_riot",
    "flash_bytes": 140,
    "ram_bytes": 8,
@@ -8997,6 +11752,495 @@
   },
   {
    "board": "sam-d20-xpro",
+   "adapter": "adapter_aajll_hash",
+   "flash_bytes": 448,
+   "ram_bytes": 136,
+   "record": "records/pools/samd20/adapter_aajll_hash.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1326.0,
+      1326.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      179.0,
+      179.0
+     ],
+     "fill_drain_fifo/free": [
+      388.0,
+      388.0
+     ],
+     "fill_drain_lifo/alloc": [
+      179.0,
+      179.0
+     ],
+     "fill_drain_lifo/free": [
+      388.0,
+      388.0
+     ],
+     "init": [
+      1809.0,
+      1809.0
+     ],
+     "mixed/alloc": [
+      191.645,
+      191.645
+     ],
+     "mixed/free": [
+      388.0,
+      388.0
+     ],
+     "pair/alloc": [
+      179.0,
+      179.0
+     ],
+     "pair/free": [
+      388.0,
+      388.0
+     ],
+     "pair_full/alloc": [
+      1383.277,
+      1383.277
+     ],
+     "pair_full/free": [
+      388.0,
+      388.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      908.0,
+      908.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      156.0,
+      157.0
+     ],
+     "fill_drain_fifo/free": [
+      280.0,
+      282.0
+     ],
+     "fill_drain_lifo/alloc": [
+      156.0,
+      157.0
+     ],
+     "fill_drain_lifo/free": [
+      280.0,
+      282.0
+     ],
+     "init": [
+      1330.0,
+      1332.0
+     ],
+     "mixed/alloc": [
+      164.875,
+      166.098
+     ],
+     "mixed/free": [
+      280.0,
+      282.0
+     ],
+     "pair/alloc": [
+      156.0,
+      157.0
+     ],
+     "pair/free": [
+      280.0,
+      282.0
+     ],
+     "pair_full/alloc": [
+      960.844,
+      962.84
+     ],
+     "pair_full/free": [
+      280.0,
+      282.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "sam-d20-xpro",
+   "adapter": "adapter_aajll_hash_vol",
+   "flash_bytes": 408,
+   "ram_bytes": 136,
+   "record": "records/pools/samd20/adapter_aajll_hash_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1040.0,
+      1040.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      155.0,
+      155.0
+     ],
+     "fill_drain_fifo/free": [
+      373.0,
+      373.0
+     ],
+     "fill_drain_lifo/alloc": [
+      155.0,
+      155.0
+     ],
+     "fill_drain_lifo/free": [
+      373.0,
+      373.0
+     ],
+     "init": [
+      1733.0,
+      1733.0
+     ],
+     "mixed/alloc": [
+      164.727,
+      164.727
+     ],
+     "mixed/free": [
+      373.0,
+      373.0
+     ],
+     "pair/alloc": [
+      155.0,
+      155.0
+     ],
+     "pair/free": [
+      373.0,
+      373.0
+     ],
+     "pair_full/alloc": [
+      1081.367,
+      1081.367
+     ],
+     "pair_full/free": [
+      373.0,
+      373.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      717.0,
+      718.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      137.0,
+      139.0
+     ],
+     "fill_drain_fifo/free": [
+      271.0,
+      272.0
+     ],
+     "fill_drain_lifo/alloc": [
+      137.0,
+      139.0
+     ],
+     "fill_drain_lifo/free": [
+      271.0,
+      272.0
+     ],
+     "init": [
+      1288.0,
+      1288.0
+     ],
+     "mixed/alloc": [
+      144.152,
+      145.93
+     ],
+     "mixed/free": [
+      271.0,
+      272.0
+     ],
+     "pair/alloc": [
+      137.0,
+      139.0
+     ],
+     "pair/free": [
+      271.0,
+      272.0
+     ],
+     "pair_full/alloc": [
+      757.566,
+      758.57
+     ],
+     "pair_full/free": [
+      271.0,
+      272.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "sam-d20-xpro",
+   "adapter": "adapter_aajll",
+   "flash_bytes": 432,
+   "ram_bytes": 136,
+   "record": "records/pools/samd20/adapter_aajll.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      1313.0,
+      1313.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      770.5,
+      770.5
+     ],
+     "fill_drain_fifo/free": [
+      388.0,
+      388.0
+     ],
+     "fill_drain_lifo/alloc": [
+      770.5,
+      770.5
+     ],
+     "fill_drain_lifo/free": [
+      388.0,
+      388.0
+     ],
+     "init": [
+      1809.0,
+      1809.0
+     ],
+     "mixed/alloc": [
+      532.691,
+      532.691
+     ],
+     "mixed/free": [
+      388.0,
+      388.0
+     ],
+     "pair/alloc": [
+      166.0,
+      166.0
+     ],
+     "pair/free": [
+      388.0,
+      388.0
+     ],
+     "pair_full/alloc": [
+      1375.0,
+      1375.0
+     ],
+     "pair_full/free": [
+      388.0,
+      388.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      897.0,
+      897.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      549.938,
+      551.906
+     ],
+     "fill_drain_fifo/free": [
+      280.0,
+      282.0
+     ],
+     "fill_drain_lifo/alloc": [
+      549.938,
+      551.906
+     ],
+     "fill_drain_lifo/free": [
+      280.0,
+      282.0
+     ],
+     "init": [
+      1330.0,
+      1332.0
+     ],
+     "mixed/alloc": [
+      391.367,
+      393.32
+     ],
+     "mixed/free": [
+      280.0,
+      282.0
+     ],
+     "pair/alloc": [
+      145.0,
+      146.0
+     ],
+     "pair/free": [
+      280.0,
+      282.0
+     ],
+     "pair_full/alloc": [
+      953.0,
+      955.0
+     ],
+     "pair_full/free": [
+      280.0,
+      282.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "sam-d20-xpro",
+   "adapter": "adapter_aajll_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/samd20/adapter_aajll_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 253037,
+    "inside": 236933,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/samd20/adapter_aajll_lock.json",
+    "result": "passed: nothing observed in 253037 trials",
+    "irq_wait_cycles": {
+     "off": 1296,
+     "on": 882
+    },
+    "coverage": [
+     52,
+     192
+    ],
+    "text": "passed: nothing observed in 253037 trials; an interrupt waited at most 1296 cycles with the cache off, 882 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 1296 / 882 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "sam-d20-xpro",
+   "adapter": "adapter_aajll_vol",
+   "flash_bytes": 324,
+   "ram_bytes": 136,
+   "record": "records/pools/samd20/adapter_aajll_vol.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      989.0,
+      989.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      559.0,
+      559.0
+     ],
+     "fill_drain_fifo/free": [
+      373.0,
+      373.0
+     ],
+     "fill_drain_lifo/alloc": [
+      559.0,
+      559.0
+     ],
+     "fill_drain_lifo/free": [
+      373.0,
+      373.0
+     ],
+     "init": [
+      1733.0,
+      1733.0
+     ],
+     "mixed/alloc": [
+      376.07,
+      376.07
+     ],
+     "mixed/free": [
+      373.0,
+      373.0
+     ],
+     "pair/alloc": [
+      94.0,
+      94.0
+     ],
+     "pair/free": [
+      373.0,
+      373.0
+     ],
+     "pair_full/alloc": [
+      1024.0,
+      1024.0
+     ],
+     "pair_full/free": [
+      373.0,
+      373.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      672.0,
+      672.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      393.938,
+      394.969
+     ],
+     "fill_drain_fifo/free": [
+      271.0,
+      272.0
+     ],
+     "fill_drain_lifo/alloc": [
+      393.938,
+      394.969
+     ],
+     "fill_drain_lifo/free": [
+      271.0,
+      272.0
+     ],
+     "init": [
+      1288.0,
+      1288.0
+     ],
+     "mixed/alloc": [
+      271.953,
+      273.0
+     ],
+     "mixed/free": [
+      271.0,
+      272.0
+     ],
+     "pair/alloc": [
+      82.0,
+      84.0
+     ],
+     "pair/free": [
+      271.0,
+      272.0
+     ],
+     "pair_full/alloc": [
+      704.0,
+      705.0
+     ],
+     "pair_full/free": [
+      271.0,
+      272.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "sam-d20-xpro",
    "adapter": "adapter_riot",
    "flash_bytes": 140,
    "ram_bytes": 8,
@@ -10039,6 +13283,7 @@
  "isr_source": {
   "records": "records/pools-isr",
   "commits": [
+   "bf674e2f12e9",
    "c7d0f33ce3c7",
    "f344730728a6",
    "fbe87f85304d"
