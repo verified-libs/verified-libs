@@ -1,0 +1,164 @@
+{
+ "schema": "protobuf-host/1",
+ "kind": "protobuf",
+ "adapter": "pb_nanopb",
+ "name": "nanopb 0.4.9.3 (C)",
+ "lang": "c",
+ "licence": "Zlib",
+ "commit": "43ea4f0",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "libs_pinned": [
+  "nanopb 93550bb52a6216a7396d0a168a42b3a88223d811"
+ ],
+ "gen_dirs": [
+  "nanopb"
+ ],
+ "gen_sha256": "78ba13c597df96bc59d3d5ec62d0732e3b1e9cdd668c103ea86f725b66a3695c",
+ "sets": {
+  "valid": {
+   "cases": 34,
+   "not_claimed": 0,
+   "as_reference": 34,
+   "differs": []
+  },
+  "accept": {
+   "cases": 20,
+   "not_claimed": 0,
+   "as_reference": 19,
+   "differs": [
+    {
+     "case": "a map key twice: the last wins",
+     "msg": "table",
+     "result": "differs",
+     "what": "the value read back is the first one (61), not the last (62)",
+     "claim": "A1",
+     "verdict": "observed",
+     "claim_text": "nothing stated"
+    }
+   ]
+  },
+  "malformed": {
+   "cases": 70,
+   "not_claimed": 0,
+   "as_reference": 68,
+   "differs": [
+    {
+     "case": "invalid UTF-8 in a proto3 string",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted",
+     "claim": "U1",
+     "verdict": "observed",
+     "claim_text": "checked only with PB_VALIDATE_UTF8 (not set in our build)"
+    },
+    {
+     "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted",
+     "claim": "U1",
+     "verdict": "observed",
+     "claim_text": "checked only with PB_VALIDATE_UTF8 (not set in our build)"
+    }
+   ],
+   "refused": 68,
+   "accepted": 2
+  },
+  "capacity": {
+   "cases": 6,
+   "not_claimed": 0,
+   "as_reference": 6,
+   "differs": [],
+   "refused": 6,
+   "accepted": 0
+  }
+ },
+ "stopped": [],
+ "wire_identical": {
+  "same_bytes": 31,
+  "of": 34,
+  "judged": false
+ },
+ "readcheck": 0,
+ "sanitizers": {
+  "asan_ubsan": "clean"
+ },
+ "fuzz": {
+  "targets": [
+   {
+    "msg": "reading",
+    "seconds": 1201,
+    "execs": 111212216,
+    "corpus_files": 316,
+    "corpus_sha256": "af248fd928c130163d6772d73182065459243b826b66f40f4dbeb9c873491142",
+    "coverage": 172,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "config",
+    "seconds": 1201,
+    "execs": 135462754,
+    "corpus_files": 285,
+    "corpus_sha256": "3454d94fc5ae30f09f980e16d8385030f7443990cf14e8da57481e8168d32ac8",
+    "coverage": 213,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "nested",
+    "seconds": 1201,
+    "execs": 53939307,
+    "corpus_files": 240,
+    "corpus_sha256": "10f94367f7ecf27d811f562f33d05e852cdfb172526ad23a2cf1dd73ff1afd53",
+    "coverage": 182,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "choice",
+    "seconds": 1201,
+    "execs": 54059489,
+    "corpus_files": 269,
+    "corpus_sha256": "13984b42e3d6a0e2f9b93e52b54e2ed5e233decf955bbe68e2a08b920b406f0b",
+    "coverage": 184,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "table",
+    "seconds": 1201,
+    "execs": 180269807,
+    "corpus_files": 175,
+    "corpus_sha256": "38b38c46db171045c66ae9fdd3c221667684d6ae551db9bbabeab660eb3fbf14",
+    "coverage": 183,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "reading2",
+    "seconds": 1201,
+    "execs": 51774364,
+    "corpus_files": 246,
+    "corpus_sha256": "b491cb2109f2206a52f330bf578527e3f14bbd015609f4217daf03c86459d351",
+    "coverage": 176,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "config2",
+    "seconds": 1201,
+    "execs": 196023553,
+    "corpus_files": 247,
+    "corpus_sha256": "aeef36bd460ebad78368ecfaff678be71a92d61de71d36d89b86c2d0202980fa",
+    "coverage": 196,
+    "exit": 0,
+    "findings": "none"
+   }
+  ],
+  "total_s": 8407,
+  "executions": 782741490,
+  "commit": "15131ae"
+ }
+}
