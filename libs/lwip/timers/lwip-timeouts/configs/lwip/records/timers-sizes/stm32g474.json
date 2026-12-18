@@ -1,0 +1,310 @@
+{
+ "bench_commit": "287f9a96b3f7",
+ "board": "stm32g474",
+ "cpu": "cortex-m4",
+ "fixed_bytes": 5464,
+ "fixed_sha256": "6b47713bbe7eea0531d0c5b03cf1de05051d1ffb7817bc7af6388a59a46c9562",
+ "kind": "timers",
+ "libs_pinned": [
+  "lwip 77dcd25a72509eb83f72b033d219b1d40cd8eb95"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py",
+  "of": "records/timers/sizes/stm32g474.json",
+  "of_sha256": "dbd1fdb423d159a5577a1c2d7f34aa3e8a368f1d9020351188f694a03ee63183"
+ },
+ "null": {
+  "base": "0x08001000",
+  "place": 0,
+  "sha256": "c8ded2f0b452b2dac626ce70d429c6b2c7542bfbeede08156e2b8aafea1b4bab"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 456,
+  "const_bytes": 0,
+  "flash_bytes": 456,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    108,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    52,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    176,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_lwip": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 468,
+   "const_bytes": 48,
+   "flash_bytes": 516,
+   "images": [
+    {
+     "base": "0x08021000",
+     "image_sha256": "c0a0518c91aac1693cd4e14f42df66c6346c1913b2c9eeffde8b4e25d4847597",
+     "place": 0,
+     "sha256": "1c0711335371392faa454db421be3bd468d2792770fb8f125c669cf205735627"
+    },
+    {
+     "base": "0x08025000",
+     "image_sha256": "35b20d7427e9682330a19bf7b545329d4a6f7f3b3e6ad7d265b9704f264bad5b",
+     "place": 4,
+     "sha256": "5e6e6323c9037e6988a2adec7677dc29be853240413239e2ee1428e0c94a2b80"
+    },
+    {
+     "base": "0x08029000",
+     "image_sha256": "3cb2c8a6014f1a64b87306ace7e2c403ae1a43d36c9cdac63e14230221c2252f",
+     "place": 8,
+     "sha256": "3f9c1be140185a6cec09bcc97910c7d2f2f9aacb98ae08cea35d12aef5d7f85d"
+    },
+    {
+     "base": "0x0802d000",
+     "image_sha256": "cebd6c67dfc28c6b02f688f1af5f599929add271c63537af2abc9de53bcff487",
+     "place": 12,
+     "sha256": "ead28005735221f54dca7359cbfa26bfd1b98d9edecbf8c1f583556d65c81c49"
+    },
+    {
+     "base": "0x08031000",
+     "image_sha256": "19cda58a3c61abbd44a298ef86fedb84fbb263c8cd95172b6e3f38fd7baadddc",
+     "place": 16,
+     "sha256": "0fba59201d01922c6ece2804d9164481e3fd2c048ca0175940839d978b4fa80f"
+    },
+    {
+     "base": "0x08035000",
+     "image_sha256": "e842e8038968203ab3e9e408114feacc275aadf1e85af7b7190be1d2d37acd94",
+     "place": 20,
+     "sha256": "8cadf677626fa63c5b59336ca2c2703263662bffe5f8ead77aedaeca49df9cf7"
+    },
+    {
+     "base": "0x08039000",
+     "image_sha256": "e4b52c66c24cad76db0cc05597f9cdba0123b038ef1e5e64a8fc1f0fa00f68a0",
+     "place": 24,
+     "sha256": "55dcfddbdcdd744033fb1261d5f61b8e1b9f82d2cc98782b6c3605a38b12f76d"
+    },
+    {
+     "base": "0x08041000",
+     "image_sha256": "30ae54444c4002a45ea86c22074cdc508b615b6d60933200839466f9653b49c6",
+     "place": 28,
+     "sha256": "d8ba142fbe79eb8624d4f22b43c49a61fc826d6d37a1cff77ce8c3e9a0e755dc"
+    }
+   ],
+   "kind": "c",
+   "name": "lwIP timeouts, NO_SYS (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 16,
+   "ram_static_bytes": 25,
+   "sections": [
+    [
+     "adapter_lwip.o",
+     ".bss.next_timeout",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.handler",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_init",
+     16,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_poll",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_start",
+     36,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_stop",
+     20,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.sys_check_timeouts",
+     56,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.sys_timeout_abs",
+     60,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.sys_untimeout",
+     60,
+     "code"
+    ],
+    [
+     "adapter_lwip_port.o",
+     ".text.sys_arch_protect",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip_port.o",
+     ".text.sys_arch_unprotect",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip_port.o",
+     ".text.sys_now",
+     8,
+     "code"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_memory_PBUF_POOL_base",
+     3,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_memory_PBUF_base",
+     3,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_memory_SYS_TIMEOUT_base",
+     2051,
+     "alarm"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_tab_PBUF",
+     4,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_tab_PBUF_POOL",
+     4,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_tab_SYS_TIMEOUT",
+     4,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_PBUF",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_PBUF_POOL",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_SYS_TIMEOUT",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_pools",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".text.memp_free",
+     52,
+     "code"
+    ],
+    [
+     "lib_memp.o",
+     ".text.memp_init",
+     88,
+     "code"
+    ],
+    [
+     "lib_memp.o",
+     ".text.memp_malloc",
+     56,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

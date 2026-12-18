@@ -1,0 +1,648 @@
+{
+  "schema": "rb-mp-stress/0.1",
+  "mode": "SPMC: main produces, interrupts A (low prio) and B (high prio) consume",
+  "transfers": 1000000,
+  "params": {
+    "board": "SAM D20 Xplained Pro",
+    "clock_hz": 48005120,
+    "timer_prescaler": 1,
+    "main_seed": "0xaf64f65e",
+    "seed_a": "0x5697c3fd",
+    "seed_b": "0x790586f9",
+    "code_in_sram": false
+  },
+  "smp": false,
+  "libs": [
+    {
+      "name": "pxq RingBuffer_PackedState, Topology::SPMC",
+      "transferred": 1000000,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 8496923,
+      "full_or_empty_b": 7762299,
+      "irqs_a": 8895927,
+      "irqs_b": 8364561,
+      "moved_a": 399004,
+      "moved_b": 602262,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "pxq RingBuffer_PackedState, Topology::MPMC",
+      "transferred": 1000000,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 8578526,
+      "full_or_empty_b": 7832123,
+      "irqs_a": 8973456,
+      "irqs_b": 8438310,
+      "moved_a": 394930,
+      "moved_b": 606187,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "RIOT tsrb",
+      "transferred": 1000001,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 9729417,
+      "full_or_empty_b": 8899955,
+      "irqs_a": 10101448,
+      "irqs_b": 9528804,
+      "moved_a": 372031,
+      "moved_b": 628849,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "wizard97 + PRIMASK macros",
+      "transferred": 1000000,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 8852372,
+      "full_or_empty_b": 8070898,
+      "irqs_a": 9231804,
+      "irqs_b": 8692209,
+      "moved_a": 379432,
+      "moved_b": 621311,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "DNedic lockfree mpmc::Queue",
+      "transferred": 4294967295,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 0,
+      "full_or_empty_b": 0,
+      "irqs_a": 0,
+      "irqs_b": 0,
+      "moved_a": 0,
+      "moved_b": 0,
+      "mismatch": 0,
+      "n/a": true,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "heapless mpmc::Queue (Rust)",
+      "transferred": 1000000,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 12704592,
+      "full_or_empty_b": 11751550,
+      "irqs_a": 12993414,
+      "irqs_b": 12462992,
+      "moved_a": 288822,
+      "moved_b": 711442,
+      "mismatch": 0,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    },
+    {
+      "name": "control: jnk0le Ringbuffer (SPSC) with two consumers",
+      "transferred": 1000002,
+      "errors": 0,
+      "first_error_at": 0,
+      "first_error_got": 0,
+      "first_error_want": 0,
+      "full_or_empty_a": 8023216,
+      "full_or_empty_b": 7311440,
+      "irqs_a": 8423485,
+      "irqs_b": 7912492,
+      "moved_a": 400269,
+      "moved_b": 601052,
+      "mismatch": 20782,
+      "n/a": false,
+      "absent": false,
+      "starved": false
+    }
+  ],
+  "time": "2026-12-02T06:11:55Z",
+  "host": "lib-lab1",
+  "board": "SAM D20 Xplained Pro",
+  "core": "Cortex-M0+, 48 MHz (DFLL48M closed loop on XOSC32K)",
+  "build_flags": "-DCOVERAGE=1",
+  "params_at_runtime": true,
+  "run_params": "mode=2 transfers=1000000 prescaler=1 main_seed=0xaf64f65e seed_a=0x5697c3fd seed_b=0x790586f9",
+  "code_location": "flash",
+  "opt": "-O2",
+  "lto": false,
+  "compiler_libs": "gcc",
+  "fw_sha256": "ed7f53ab8bc887af7d56eddb4e8aef86d590d5fdc5450d417e551f3270a4b35b",
+  "source_commit": "3fd09d80f9c2",
+  "probe_rs": "openocd 0.12.0 (probe-rs stand-in, common/samd20/bin/probe-rs)",
+  "with_extra": false,
+  "only_lib": null,
+  "per_lib": {
+    "one_library_per_reset": true,
+    "control": "uart",
+    "results_read": "uart_dump",
+    "images": "combined",
+    "limit_s": 1800,
+    "libs_run": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "unfinished": []
+  },
+  "images": {
+    "select_addr": "0x20007ff0",
+    "bundles": [
+      {
+        "bundle": 0,
+        "sha256": "3284f3b7d5e71eeec905327f4d205d83bd71f1c7cd48722f67482501b906b316",
+        "boot_sha256": "caad862917aef2a4435f0fb3be6814f86132d7b0218618c6a81cbaf56d46d57e",
+        "flash_bytes": 260164,
+        "libs": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "bundle": 1,
+        "sha256": "59739ac5ff9ae0eb5f2224146eb671735ca048165e0752e6bd018e9fdf68f128",
+        "boot_sha256": "6c03e8c6ea8e4354b17260ab148414d2e4e6961fd4e401f442e22398cf120f60",
+        "flash_bytes": 260692,
+        "libs": [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ]
+      },
+      {
+        "bundle": 2,
+        "sha256": "92342992014cd147f1fd42a82e2ae6160406d955750fef2fec51540f378c3e46",
+        "boot_sha256": "81802c1dcbd4b04afee3db94eaa44c8ecaeae65c4c95cbaf1b3bf2ac48da55f3",
+        "flash_bytes": 85720,
+        "libs": [
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71
+        ]
+      }
+    ],
+    "libs": {
+      "0": {
+        "sha256": "846bb222ba21167442fcaf352bd988cd8d1d9eadedcbb61a886f9d8a18ec5657",
+        "base": "0x00001000",
+        "bytes": 10100,
+        "bundle": 0,
+        "dir": null
+      },
+      "1": {
+        "sha256": "faaa117beab9a3a76dc11082b50e8a7e81e5fec2829eddc1165624a3756e503d",
+        "base": "0x00004000",
+        "bytes": 11000,
+        "bundle": 0,
+        "dir": null
+      },
+      "2": {
+        "sha256": "8b6149ed0999af1f60b18767ed87e00bab4cab5812044430faa21ce56b1d0f63",
+        "base": "0x00007000",
+        "bytes": 9868,
+        "bundle": 0,
+        "dir": null
+      },
+      "3": {
+        "sha256": "1798216d5c3065bdfff29095e017c1c032dc60f1a7f35f83e01eb48ac5f65531",
+        "base": "0x0000a000",
+        "bytes": 9816,
+        "bundle": 0,
+        "dir": null
+      },
+      "4": {
+        "sha256": "24c8f000c2c9ace33a603078db9521b2100289802d90cadb4273555b3d5e2d44",
+        "base": "0x0000d000",
+        "bytes": 10544,
+        "bundle": 0,
+        "dir": null
+      },
+      "5": {
+        "sha256": "b065b07a5bb9a41248545e62d459de9ac8393331ed1dabc848456567493d1472",
+        "base": "0x00010000",
+        "bytes": 10544,
+        "bundle": 0,
+        "dir": null
+      },
+      "6": {
+        "sha256": "74e884722ce7b2a597689095cd99cbffa944e909522afc3924efa597a1974ae1",
+        "base": "0x00013000",
+        "bytes": 9812,
+        "bundle": 0,
+        "dir": null
+      },
+      "7": {
+        "sha256": "acf6572d7ae5b4bd0ab5c4a78e53359cb45ccacdfe8ac57cbb388e209e410ab0",
+        "base": "0x00016000",
+        "bytes": 9860,
+        "bundle": 0,
+        "dir": null
+      },
+      "8": {
+        "sha256": "11dd676e533274dcd70b06412b16d2611dd863b8ce66dcc2ee49d16a2ccd8fab",
+        "base": "0x00019000",
+        "bytes": 10524,
+        "bundle": 0,
+        "dir": null
+      },
+      "9": {
+        "sha256": "c60f5e68bc0027ad63382f2dc1d3491c263c466ccc41ee554271a1b801bb9ea2",
+        "base": "0x0001c000",
+        "bytes": 10560,
+        "bundle": 0,
+        "dir": null
+      },
+      "10": {
+        "sha256": "79f21aa7880d01eed38b6744b5c2dc7798b50a2181ff664213d4a44f5cc99f85",
+        "base": "0x0001f000",
+        "bytes": 9812,
+        "bundle": 0,
+        "dir": null
+      },
+      "11": {
+        "sha256": "9898729742cbcc2d9d89d975e47fe08e20fa9333a016b447153e8c1a9f7a024e",
+        "base": "0x00022000",
+        "bytes": 10012,
+        "bundle": 0,
+        "dir": null
+      },
+      "12": {
+        "sha256": "f1943c65b7c13289e9946591105d27feecf7cdb7d5d6b30a7098bded7310c800",
+        "base": "0x00025000",
+        "bytes": 9836,
+        "bundle": 0,
+        "dir": null
+      },
+      "13": {
+        "sha256": "9e2518f03787e00dbb04a62ccdd1df614887e1bf1f8cb8673a162b45c8e2cc4a",
+        "base": "0x00028000",
+        "bytes": 9736,
+        "bundle": 0,
+        "dir": null
+      },
+      "14": {
+        "sha256": "97a4f62b5d1d0df51d523c277fa5c651c6c2c7576030b6d9f7d31a773e4b2ab3",
+        "base": "0x0002b000",
+        "bytes": 10148,
+        "bundle": 0,
+        "dir": null
+      },
+      "15": {
+        "sha256": "fa699d18199bf5b6e8a4aec40c272c8baf84daaa3a8e49fa2baf386f4c101bd6",
+        "base": "0x0002e000",
+        "bytes": 9740,
+        "bundle": 0,
+        "dir": null
+      },
+      "16": {
+        "sha256": "a76a099cf315183a44d241ee8e76a3f0bc9f13b15f86c5fb69aafd544964966c",
+        "base": "0x00031000",
+        "bytes": 9884,
+        "bundle": 0,
+        "dir": null
+      },
+      "17": {
+        "sha256": "3a029e7f498b52f65ae317c5e1d10ec6c7fbf32ea05f10ef500e6c35bd91da27",
+        "base": "0x00034000",
+        "bytes": 10000,
+        "bundle": 0,
+        "dir": null
+      },
+      "18": {
+        "sha256": "29b05ecf5010aa9bb40b9d88b77a54384a31fa63b43f255be89737abf0b5d293",
+        "base": "0x00037000",
+        "bytes": 9760,
+        "bundle": 0,
+        "dir": null
+      },
+      "19": {
+        "sha256": "8086ef640bdca942af2588a3e37f8ae32991118e27a8a83fb2eafbed0d2bdc08",
+        "base": "0x0003a000",
+        "bytes": 10844,
+        "bundle": 0,
+        "dir": null
+      },
+      "20": {
+        "sha256": "117f2a7da2a85369285370f70aaeaa08f5e4b33cd9a957e02fa4e98e38371a5e",
+        "base": "0x0003d000",
+        "bytes": 10308,
+        "bundle": 0,
+        "dir": null
+      },
+      "21": {
+        "sha256": "6acdc6ff61e3a8b85c0d407eed2d6fb0b735aa46d352df616bec65078194a738",
+        "base": "0x00001000",
+        "bytes": 10520,
+        "bundle": 1,
+        "dir": null
+      },
+      "22": {
+        "sha256": "03f063d251871dc7b9381e99761d50dde87d2a625f02ac0bb3776f3b6580dfeb",
+        "base": "0x00004000",
+        "bytes": 10012,
+        "bundle": 1,
+        "dir": null
+      },
+      "23": {
+        "sha256": "5bf9de1e3bd4efae7cf266ab51fe42d683e87591d7c83515a662889f9802ecca",
+        "base": "0x00007000",
+        "bytes": 10256,
+        "bundle": 1,
+        "dir": null
+      },
+      "24": {
+        "sha256": "b3462c95fc0e759e53e3a4b51f7e791046f28a8781a5734e0c9e8faeb3fb47f5",
+        "base": "0x0000a000",
+        "bytes": 11276,
+        "bundle": 1,
+        "dir": null
+      },
+      "25": {
+        "sha256": "146c7ddd88830040c37d30c4edc366eab9de89e6eafd147a3edcc15093ff3cb5",
+        "base": "0x0000d000",
+        "bytes": 10196,
+        "bundle": 1,
+        "dir": null
+      },
+      "26": {
+        "sha256": "c1699027dc29258fb5fef0b1119a3145b5b6282e9176691dd70abde2f80074f1",
+        "base": "0x00010000",
+        "bytes": 9908,
+        "bundle": 1,
+        "dir": null
+      },
+      "27": {
+        "sha256": "fa87f7f6c858f27b70ff844284e25001c52672e72585a55349c7258cf4e6648d",
+        "base": "0x00013000",
+        "bytes": 10004,
+        "bundle": 1,
+        "dir": null
+      },
+      "28": {
+        "sha256": "2ed97ba53141f30ac7f9c563c90afe5d0986e37e9c7f842f98a912c11915607f",
+        "base": "0x00016000",
+        "bytes": 10156,
+        "bundle": 1,
+        "dir": null
+      },
+      "29": {
+        "sha256": "9b0a587bf18eba944bffbe89ed39524e309aaf841fc54d8059ae3f0153772b4f",
+        "base": "0x00019000",
+        "bytes": 10156,
+        "bundle": 1,
+        "dir": null
+      },
+      "30": {
+        "sha256": "0040d34c38d3342a441714989d9b31c4541c664758416d0422cb5cff6c3cdbc7",
+        "base": "0x0001c000",
+        "bytes": 11080,
+        "bundle": 1,
+        "dir": null
+      },
+      "31": {
+        "sha256": "623d0fc2ce02bc54624019a0fc0a3de0d17f61b3d95c709c8c06489a82e20005",
+        "base": "0x0001f000",
+        "bytes": 10036,
+        "bundle": 1,
+        "dir": null
+      },
+      "32": {
+        "sha256": "7d1754f1193adceb6eee3b6a05f9c13de3e5cf33150b5fa8c010530fedd88ddf",
+        "base": "0x00022000",
+        "bytes": 19892,
+        "bundle": 1,
+        "dir": null
+      },
+      "33": {
+        "sha256": "206db80ef83867b3218255ef0d53fcee8d624062effb961212aea2241d193de1",
+        "base": "0x00027000",
+        "bytes": 19892,
+        "bundle": 1,
+        "dir": null
+      },
+      "34": {
+        "sha256": "fda6416e4fac341eca966408a45bdefad9720b249e903cfce04ab291a1db7a6c",
+        "base": "0x0002c000",
+        "bytes": 19892,
+        "bundle": 1,
+        "dir": null
+      },
+      "35": {
+        "sha256": "a0ed39394ef29a6515ed701a834cbf359b74527dc9bfe593f2da47e67f98b25f",
+        "base": "0x00031000",
+        "bytes": 10260,
+        "bundle": 1,
+        "dir": null
+      },
+      "36": {
+        "sha256": "5c20d1031202be3ed08b5643c83c93598e1835158b35e747df8bf74a6c946398",
+        "base": "0x00034000",
+        "bytes": 10836,
+        "bundle": 1,
+        "dir": null
+      },
+      "37": {
+        "sha256": "dee91a60496f66bb0b9f0dcf31d74db97fabca3cb607d3a2754848bd222c1316",
+        "base": "0x00037000",
+        "bytes": 10836,
+        "bundle": 1,
+        "dir": null
+      },
+      "38": {
+        "sha256": "0f9076178487050c8924e0d2e097c4f1d2ba44e439a64cc3af105fe910bb5d52",
+        "base": "0x0003a000",
+        "bytes": 10836,
+        "bundle": 1,
+        "dir": null
+      },
+      "39": {
+        "sha256": "47fbf47fe0b460874e9a2a6fadf8435721d7e85c7ffd652ff90874b7c545d83a",
+        "base": "0x0003d000",
+        "bytes": 10836,
+        "bundle": 1,
+        "dir": null
+      },
+      "64": {
+        "sha256": "dc96dc47be4df87f961a9077dfc53eaa4ac4dd0ce9ee0f4d7418c6e0b85db37e",
+        "base": "0x00001000",
+        "bytes": 8920,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      },
+      "65": {
+        "sha256": "8f5522eadd2f4f6c0adb3a31430bf3391c0107aca2cd843adf1d175bf82d42c8",
+        "base": "0x00004000",
+        "bytes": 8828,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      },
+      "66": {
+        "sha256": "5308b995b9753809bbc457172a41f88e1fcd181a7494e02736c7e948fe2c1774",
+        "base": "0x00007000",
+        "bytes": 7916,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      },
+      "67": {
+        "sha256": "c14bc2812865fb0ba264152dc58d8fbd69496d8734be63798d7ba200d7b41167",
+        "base": "0x00009000",
+        "bytes": 7964,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      },
+      "68": {
+        "sha256": "87bdfae8ef15150d7d33b63a70d85db8d6ee1f551998fb0ee877dceb8136c71c",
+        "base": "0x0000b000",
+        "bytes": 7512,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      },
+      "69": {
+        "sha256": "d3d94506cd06b9c181b12c912940fce027800b9a3ff65a84cea2ed2ec95a9def",
+        "base": "0x0000d000",
+        "bytes": 9448,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      },
+      "70": {
+        "sha256": "192bb763c7b8af577dfb54e6d45cf13167f068689db2e5e8b6d705d1af340369",
+        "base": "0x00010000",
+        "bytes": 8828,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      },
+      "71": {
+        "sha256": "d4dcb01f4563adc587f2928cfac92a3ac87afe7954b387ec646203ef2fa91f16",
+        "base": "0x00013000",
+        "bytes": 7896,
+        "bundle": 2,
+        "dir": "../rb-mp-stress"
+      }
+    }
+  },
+  "toolchain_image": "verified-libs/toolchain:2026-11-13",
+  "toolchain": {
+    "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+    "ubuntu_snapshot": "20261105T000000Z",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+    "cbmc": "6.6.0 (cbmc-6.6.0)",
+    "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+    "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+    "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+    "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+  },
+  "libs_pinned": [
+    "pxq-ringbuffer-cortex 6cd6a76fe8d6",
+    "lwrb b8534fd15925",
+    "anders-ringbuffer 8de8fff55a0b",
+    "jnk0le-ringbuffer 9efa07fffc0f",
+    "etl 7d604f2e4f7f",
+    "qp-lfrb eff2f1031e7d",
+    "rigtorp-spscqueue cd49c7cb430f",
+    "wizard97-ringbuf 5cd8410c162a",
+    "embeddedartistry 9733be2eacdc",
+    "ece-ringbuffer 94083a63259e",
+    "micoring a6f91ee2991a",
+    "kostyk-lockfree 38649b8f964e",
+    "polycratia-spscring 2cf940c758ef",
+    "rt-spsc 5454de55a2a1",
+    "diffstorm-cb 11e05d60462a",
+    "diffstorm-cb-547d0812 547d0812f30d",
+    "riot 9c9a6abec901",
+    "contiki-ng a3c7119915a5",
+    "tinyusb dae3f9a366bf",
+    "lockfree-dnedic ae6c4df12453",
+    "zephyr-ringbuf 41d10b597304",
+    "freertos-kernel 89592801dd8b",
+    "nuttx-circbuf 2b5c0de5e933",
+    "arduino-api cd91833d90b4",
+    "arduino-renesas 424e86eff92d",
+    "rt-thread 99428a1e7f74",
+    "mbed-ce a4c70564a534",
+    "moodycamel-rwq 8b2176698e9b",
+    "heapless e1b4a3f3cf37",
+    "bbqueue f212a93ff372",
+    "embassy 84444a19eb57",
+    "rs-hash32 d44eb33a01be",
+    "rs-byteorder ec068eefa042",
+    "rs-stable-deref-trait 30002b4228f7",
+    "rs-const-init ea0c87a3a2a4",
+    "rs-critical-section ed0f84c5ca36",
+    "rs-portable-atomic e4595528211f",
+    "rs-futures 705e6b5c0f06",
+    "rs-cfg-if 8b0a2b0fc1fa",
+    "rs-embedded-io 21e547acd5c8"
+  ]
+}
