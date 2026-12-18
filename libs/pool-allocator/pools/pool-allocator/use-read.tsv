@@ -29,4 +29,4 @@ adapter_aajll_lock	lock	interrupts off around pool_acquire and pool_release (our
 adapter_aajll_lock	documented	"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt."	docs/design.md:51 at 54d9610
 adapter_aajll_lock	interrupts	"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt."	docs/design.md:51 at 54d9610
 adapter_aajll_lock	masks	interrupts off (PRIMASK) around acquire and release, the adapter's	kinds/pools/adapter_aajll.h
-adapter_aajll_lock	note	pool-allocator has a row with the caller's exclusion its documentation asks of two writers (an interrupt mask, the adapter's) beside its plain row (no lock: two writers are outside its documentation)	-
+adapter_aajll_lock	note	pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).	-
