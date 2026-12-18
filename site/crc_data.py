@@ -39,7 +39,8 @@ ABOUT = {
     "boards": "per board with a cycles result (records_dir: its records' directory under records/crc): id (the board's "
               "id in libs.json and in kinds/crc/repeat.sh), and the result's run: board, board_decoded, core and "
               "clock_hz; of the records the results name: method_version (3 for "
-              "the records of crc-bench/2, with the board's option registers; 2 for crc-bench/1), archived (the "
+              "the records of crc-bench/2, with the board's option registers; 2 for crc-bench/1; 2 where a board method "
+              "version 3 changed nothing holds both, and method_text names the libraries whose rows are of version 3), archived (the "
               "series of records/archived.json that held this board's records before method version 3, where the "
               "present records replaced them; with its public commit), method_text (the sentence the pages put "
               "under the board's numbers; site/series_info.py); "
@@ -114,19 +115,21 @@ def build(root=ROOT):
     bfacts = {}
     for i, use, r, mine in cyc:
         d = r["source"][0].split("/")[2]   # records/crc/<board directory>/<adapter>.json
-        b = bfacts.setdefault(r["board"], {"d": d, "run": r["run"], "recs": {}})
+        b = bfacts.setdefault(r["board"], {"d": d, "run": r["run"], "recs": {}, "libs": {}})
         for src in r["source"]:
             b["recs"][src] = record(src)
+            if use.get("role") != "baseline":   # a baseline is timed in the images of the record it shares
+                b["libs"][src] = use.get("library") or use.get("full_name") or use.get("name")
     boards = []
     for bid in sorted(bfacts, key=lambda x: (crc_tables.PAGE_ORDER.index(bfacts[x]["run"]["board"])
                                              if bfacts[x]["run"]["board"] in crc_tables.PAGE_ORDER else 99, x)):
         f = bfacts[bid]
-        run, recs = f["run"], list(f["recs"].values())
+        run, recs, libs = f["run"], list(f["recs"].values()), [f["libs"].get(k) for k in f["recs"]]
         b = dict({"id": bid, "records_dir": f["d"], "name": run["board"], "board_decoded": run["board_decoded"],
                   "core": run["core"], "clock_hz": run["clock_hz"],
                   "note_cache_off": crc_tables.before_off(run["board"], run["clock_hz"]),
                   "note_hw_unit": crc_tables.hw_unit_note(run["board"], run["clock_hz"])},
-                 **crc_tables.method_of(f["d"], recs))
+                 **crc_tables.method_of(f["d"], recs, libs=libs))
         ids = sorted({measure.measure_id(r) for r in recs})
         if len(ids) != 1:
             sys.exit(f"records/crc/{f['d']}: records of {len(ids)} measure ids ({', '.join(ids)}): one table cannot hold them")

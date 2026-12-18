@@ -41,18 +41,39 @@ BEFORE_OFF = {
 }
 
 
-def method_of(records_dir, recs, link=False):
+def method_of(records_dir, recs, link=False, libs=None):
     """{method_version, archived, method_text} of one board's CRC records (site/series_info.py); link: the text in
-    markdown, each archived series linked at its public commit."""
+    markdown, each archived series linked at its public commit. libs: the library (or row) name of each record, in
+    the order of recs. A board's records are of one method version, or of versions 2 and 3 on a board where method
+    version 3 changed nothing (series_info.unchanged_under_3, the boards the CRC method page names in "Method version
+    3"; the reviewer, 2026-12-19): its method_version is then 2, and method_text names the libraries whose rows are
+    of version 3."""
     vs = {series_info.method_version(r["schema"]) for r in recs}
     clocks = {r["clock_hz"] for r in recs}
-    if len(vs) != 1 or len(clocks) != 1:
-        sys.exit(f"records/crc/{records_dir}: records of more than one method version or clock ({sorted(vs)}, {sorted(clocks)})")
     prefix = f"crc/{records_dir}/"
+    unchanged = series_info.unchanged_under_3(prefix)
+    if len(clocks) != 1 or not (len(vs) == 1 or (vs == {2, 3} and unchanged)):
+        sys.exit(f"records/crc/{records_dir}: records of more than one method version or clock ({sorted(vs)}, {sorted(clocks)})")
     arch = series_info.archived_for(prefix, sorted({r["bench_commit"] for r in recs}))
-    v, clock = vs.pop(), clocks.pop()
-    return {"method_version": v, "archived": arch,
-            "method_text": series_info.method_text(v, clock, arch, series_info.unchanged_under_3(prefix), link)}
+    v, clock = min(vs), clocks.pop()
+    text = series_info.method_text(v, clock, arch, unchanged, link)
+    if len(vs) > 1:
+        names = sorted({n for r, n in zip(recs, libs or [None] * len(recs))
+                        if series_info.method_version(r["schema"]) == 3} - {None}, key=str.lower)
+        if not names:
+            sys.exit(f"records/crc/{records_dir}: records of method version 3 with no library name")
+        both = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+        text += (f" The rows of {both} are of method version 3, with the board's option registers in every record; on"
+                 f" this board method version 3 builds the images byte for byte the same as version 2 "
+                 + ("([method](method-crc.md#method-version-3))" if link else "(method-crc.html, \"Method version 3\")")
+                 + ", so they stand in the same table.")
+    return {"method_version": v, "archived": arch, "method_text": text}
+
+
+def versions_of(recs):
+    """the words for the method version(s) of a board's records, as a board's heading says them"""
+    vs = sorted({series_info.method_version(r["schema"]) for r in recs})
+    return "method version " + str(vs[0]) if len(vs) == 1 else "method versions " + " and ".join(map(str, vs))
 
 
 # A sentence under a board's tables about its CRC unit, by the board and the clock its records were measured
@@ -131,7 +152,8 @@ def page_block(D, page_dir):
         board = b["name"]
         mine = {r["adapter"]: r for r in D["rows"] if r["board"] == b["id"]}
         recs = [crc_data.record(r["record"]) for r in mine.values()]
-        method = method_of(b["records_dir"], recs, link=True)["method_text"]
+        method = method_of(b["records_dir"], recs, link=True,
+                           libs=[cfg[a]["library"] or cfg[a]["name"] for a in mine])["method_text"]
         libs = {a for a in mine if cfg[a]["role"] == "library"}
         unit = any(cfg[a]["role"] == "hardware" for a in mine)
         inner = [f"{b['board_decoded']}, {b['clock_hz'] / 1e6:.0f} MHz.\n", method + "\n"]
@@ -169,7 +191,7 @@ def page_block(D, page_dir):
         hw = hw_unit_note(board, b["clock_hz"], md=True)
         if hw and unit:
             inner.append(hw + "\n")
-        summ = (f"<strong>{board}</strong>, {b['clock_hz'] / 1e6:.0f} MHz, method version {b['method_version']}: "
+        summ = (f"<strong>{board}</strong>, {b['clock_hz'] / 1e6:.0f} MHz, {versions_of(recs)}: "
                 f"{len(libs)} configurations" + (" and the board's CRC unit" if unit else "")
                 + f", a call on 16 bytes {span([r['cycles']['on']['0']['16'] for r in mine.values()], F0)} cycles with the cache on")
         out += fold(slug(board), summ, inner)
