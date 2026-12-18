@@ -274,8 +274,9 @@ def main(tree, out):
                       {"source": sorted(d["src"]), "records_in_release": True, "values": ranges(d["res"]), "run": d["run"],
                        "tools": None, "baseline": "timed inside the libraries' images: the range over every image above"}))
     variants = {c for c, u in uses.items() if u.get("variant_of")}
-    in300 = {(w[0], w[1]) for w in (l.split() for l in open(os.path.join(tree, "kinds/pools-isr/slots.txt"))
-                                    if not l.startswith("#")) if len(w) >= 4 and w[2] == "300"}
+    sp = os.path.join(tree, "kinds/pools-isr/slots.txt")   # a tree without it: every bundle record as before, left out
+    in300 = {(w[0], w[1]) for w in (l.split() for l in open(sp) if not l.startswith("#")) if len(w) >= 4 and w[2] == "300"} \
+        if os.path.isfile(sp) else None
     isr_files = [(f, False, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/*/*.json")))] + \
                 [(f, True, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/b[0-9]*/*/*.json")))] + \
                 [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")]
@@ -284,7 +285,7 @@ def main(tree, out):
         if rec.get("schema") != ISR:
             continue
         ad, b = rec["adapter"], FW[fw]
-        if bundle and ad not in variants and (ad, fw) in in300:
+        if bundle and ad not in variants and (in300 is None or (ad, fw) in in300):
             left.append((ad, "isr", b, f"a bundle's own run of a configuration shown from bundle 300 ({rel})")); continue
         if ad not in U:
             left.append((ad, "isr", b, f"no unit names this adapter ({rel})")); continue
