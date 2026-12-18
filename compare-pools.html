@@ -142,6 +142,7 @@ interrupts, language, licence, the lock, the API.</li>
  "source": {
   "records": "records/pools",
   "commits": [
+   "23a883cc8d8b",
    "bf674e2f12e9",
    "f12caf72e130",
    "fbe87f85304d"
@@ -827,6 +828,135 @@ interrupts, language, licence, the lock, the API.</li>
    ]
   },
   {
+   "adapter": "adapter_memx",
+   "id": "memx",
+   "variant_of": null,
+   "name": "memx (C)",
+   "lang": "C",
+   "library": "Luhaosong001/memx",
+   "pin": "8ae5a2c (no release; \"v0.1.0\" in its commit message)",
+   "licence": "MIT",
+   "lock": "none: one context",
+   "role": "library",
+   "documented_interrupts": {
+    "text": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+    "source": "README.md:71-72 at 8ae5a2c"
+   },
+   "tools": "tools-v1.21.13",
+   "use": {
+    "documented": {
+     "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+     "where": "README.md:71-72 at 8ae5a2c"
+    },
+    "interrupts": null,
+    "concurrent": null,
+    "masks": null,
+    "masks_boards": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": [
+    {
+     "text": "the storage is a static array aligned to the pointer width, as its header asks: \"storage 必须是已对齐的内存\" [storage must be aligned memory; ours in English]",
+     "md": "the storage is a static array aligned to the pointer width, as its header asks: \"storage 必须是已对齐的内存\" [storage must be aligned memory; ours in English]",
+     "where": "include/memx/memx.h:14 at 8ae5a2c"
+    }
+   ]
+  },
+  {
+   "adapter": "adapter_memx_lock",
+   "id": "memx-lock",
+   "variant_of": "memx",
+   "name": "memx, interrupts off (C)",
+   "lang": "C",
+   "library": "Luhaosong001/memx",
+   "pin": "8ae5a2c (no release; \"v0.1.0\" in its commit message)",
+   "licence": "MIT",
+   "lock": "interrupts off around mx_alloc and mx_free (ours)",
+   "role": "library",
+   "documented_interrupts": {
+    "text": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+    "source": "README.md:71-72 at 8ae5a2c"
+   },
+   "tools": "tools-v1.21.13",
+   "use": {
+    "documented": {
+     "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+     "where": "README.md:71-72 at 8ae5a2c"
+    },
+    "interrupts": {
+     "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+     "where": "README.md:71-72 at 8ae5a2c"
+    },
+    "concurrent": {
+     "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+     "where": "README.md:71-72 at 8ae5a2c"
+    },
+    "masks": {
+     "quote": "interrupts off (PRIMASK) around alloc and free, the adapter's",
+     "where": "kinds/pools/adapter_memx.h"
+    },
+    "masks_boards": null,
+    "boards": [
+     {
+      "id": "nrf5340dk",
+      "why": null
+     },
+     {
+      "id": "nucleo-g0b1re",
+      "why": null
+     },
+     {
+      "id": "nucleo-g474re",
+      "why": null
+     },
+     {
+      "id": "nucleo-h723zg",
+      "why": null
+     },
+     {
+      "id": "pico2",
+      "why": null
+     },
+     {
+      "id": "sam-d20-xpro",
+      "why": null
+     }
+    ]
+   },
+   "notes": [
+    {
+     "text": "memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).",
+     "md": "memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).",
+     "where": "-"
+    }
+   ]
+  },
+  {
    "adapter": "adapter_aajll_hash",
    "id": "aajll-hash",
    "variant_of": null,
@@ -841,7 +971,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
-   "tools": "tools-v1.21.8",
+   "tools": "tools-v1.21.13",
    "use": {
     "documented": {
      "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
@@ -901,7 +1031,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
-   "tools": "tools-v1.21.8",
+   "tools": "tools-v1.21.13",
    "use": {
     "documented": {
      "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
@@ -961,7 +1091,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
-   "tools": "tools-v1.21.8",
+   "tools": "tools-v1.21.13",
    "use": {
     "documented": {
      "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
@@ -1021,7 +1151,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
     "source": "docs/design.md:51 at 54d9610"
    },
-   "tools": "tools-v1.21.8",
+   "tools": "tools-v1.21.13",
    "use": {
     "documented": {
      "quote": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
@@ -1090,7 +1220,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
-   "tools": "tools-v1.21.8",
+   "tools": "tools-v1.21.13",
    "use": {
     "documented": {
      "quote": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
@@ -2394,6 +2524,159 @@ interrupts, language, licence, the lock, the API.</li>
     "tools": "tools-v1.19.0"
    },
    "isr": null
+  },
+  {
+   "board": "nrf5340dk",
+   "adapter": "adapter_memx",
+   "flash_bytes": 200,
+   "ram_bytes": 36,
+   "record": "records/pools/nrf5340/adapter_memx.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      61.0,
+      68.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      64.0,
+      73.0
+     ],
+     "fill_drain_fifo/free": [
+      81.0,
+      88.438
+     ],
+     "fill_drain_lifo/alloc": [
+      64.0,
+      73.0
+     ],
+     "fill_drain_lifo/free": [
+      81.0,
+      88.438
+     ],
+     "init": [
+      745.0,
+      777.0
+     ],
+     "mixed/alloc": [
+      64.0,
+      73.0
+     ],
+     "mixed/free": [
+      81.0,
+      88.211
+     ],
+     "pair/alloc": [
+      64.0,
+      73.0
+     ],
+     "pair/free": [
+      81.0,
+      86.0
+     ],
+     "pair_full/alloc": [
+      64.0,
+      73.0
+     ],
+     "pair_full/free": [
+      81.0,
+      89.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      16.0,
+      16.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      22.0,
+      22.0
+     ],
+     "fill_drain_fifo/free": [
+      40.438,
+      40.438
+     ],
+     "fill_drain_lifo/alloc": [
+      22.0,
+      22.0
+     ],
+     "fill_drain_lifo/free": [
+      40.438,
+      40.438
+     ],
+     "init": [
+      325.0,
+      335.0
+     ],
+     "mixed/alloc": [
+      22.0,
+      22.0
+     ],
+     "mixed/free": [
+      40.211,
+      40.211
+     ],
+     "pair/alloc": [
+      22.047,
+      22.055
+     ],
+     "pair/free": [
+      38.039,
+      38.066
+     ],
+     "pair_full/alloc": [
+      22.0,
+      22.0
+     ],
+     "pair_full/free": [
+      41.0,
+      41.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nrf5340dk",
+   "adapter": "adapter_memx_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/nrf5340/adapter_memx_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 60680,
+    "inside": 49456,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/nrf5340/adapter_memx_lock.json",
+    "result": "passed: nothing observed in 60680 trials",
+    "irq_wait_cycles": {
+     "off": 69,
+     "on": 41
+    },
+    "coverage": [
+     7,
+     87
+    ],
+    "text": "passed: nothing observed in 60680 trials; an interrupt waited at most 69 cycles with the cache off, 41 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 69 / 41 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
   },
   {
    "board": "nrf5340dk",
@@ -4367,6 +4650,159 @@ interrupts, language, licence, the lock, the API.</li>
   },
   {
    "board": "pico2",
+   "adapter": "adapter_memx",
+   "flash_bytes": 200,
+   "ram_bytes": 36,
+   "record": "records/pools/rp2350/adapter_memx.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      698.0,
+      698.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      682.0,
+      682.0
+     ],
+     "fill_drain_fifo/free": [
+      817.0,
+      817.0
+     ],
+     "fill_drain_lifo/alloc": [
+      682.0,
+      682.0
+     ],
+     "fill_drain_lifo/free": [
+      817.0,
+      817.0
+     ],
+     "init": [
+      7558.0,
+      7629.0
+     ],
+     "mixed/alloc": [
+      682.0,
+      682.0
+     ],
+     "mixed/free": [
+      817.0,
+      817.0
+     ],
+     "pair/alloc": [
+      682.0,
+      682.0
+     ],
+     "pair/free": [
+      817.0,
+      817.0
+     ],
+     "pair_full/alloc": [
+      682.0,
+      682.0
+     ],
+     "pair_full/free": [
+      817.0,
+      817.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      16.0,
+      16.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      22.0,
+      22.0
+     ],
+     "fill_drain_fifo/free": [
+      36.438,
+      36.438
+     ],
+     "fill_drain_lifo/alloc": [
+      22.0,
+      22.0
+     ],
+     "fill_drain_lifo/free": [
+      36.438,
+      36.438
+     ],
+     "init": [
+      1007.0,
+      1065.0
+     ],
+     "mixed/alloc": [
+      22.0,
+      22.0
+     ],
+     "mixed/free": [
+      36.211,
+      36.211
+     ],
+     "pair/alloc": [
+      23.953,
+      24.168
+     ],
+     "pair/free": [
+      36.285,
+      36.52
+     ],
+     "pair_full/alloc": [
+      22.0,
+      22.0
+     ],
+     "pair_full/free": [
+      37.0,
+      37.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "pico2",
+   "adapter": "adapter_memx_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/rp2350/adapter_memx_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 496680,
+    "inside": 449344,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/rp2350/adapter_memx_lock.json",
+    "result": "passed: nothing observed in 496680 trials",
+    "irq_wait_cycles": {
+     "off": 597,
+     "on": 39
+    },
+    "coverage": [
+     9,
+     87
+    ],
+    "text": "passed: nothing observed in 496680 trials; an interrupt waited at most 597 cycles with the cache off, 39 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 597 / 39 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "pico2",
    "adapter": "adapter_aajll_hash",
    "flash_bytes": 392,
    "ram_bytes": 136,
@@ -6318,6 +6754,159 @@ interrupts, language, licence, the lock, the API.</li>
     "tools": "tools-v1.19.0"
    },
    "isr": null
+  },
+  {
+   "board": "nucleo-g474re",
+   "adapter": "adapter_memx",
+   "flash_bytes": 196,
+   "ram_bytes": 36,
+   "record": "records/pools/stm32g474/adapter_memx.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      44.0,
+      45.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      51.0,
+      52.0
+     ],
+     "fill_drain_fifo/free": [
+      64.469,
+      71.469
+     ],
+     "fill_drain_lifo/alloc": [
+      51.0,
+      52.0
+     ],
+     "fill_drain_lifo/free": [
+      64.469,
+      71.469
+     ],
+     "init": [
+      679.0,
+      763.0
+     ],
+     "mixed/alloc": [
+      51.0,
+      52.0
+     ],
+     "mixed/free": [
+      64.262,
+      71.262
+     ],
+     "pair/alloc": [
+      51.0,
+      52.0
+     ],
+     "pair/free": [
+      63.0,
+      70.0
+     ],
+     "pair_full/alloc": [
+      51.0,
+      52.0
+     ],
+     "pair_full/free": [
+      65.0,
+      72.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      20.0,
+      20.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      25.316,
+      25.535
+     ],
+     "fill_drain_fifo/free": [
+      46.531,
+      46.531
+     ],
+     "fill_drain_lifo/alloc": [
+      25.125,
+      25.125
+     ],
+     "fill_drain_lifo/free": [
+      46.531,
+      46.531
+     ],
+     "init": [
+      395.0,
+      399.0
+     ],
+     "mixed/alloc": [
+      27.047,
+      27.047
+     ],
+     "mixed/free": [
+      48.223,
+      48.262
+     ],
+     "pair/alloc": [
+      29.039,
+      29.043
+     ],
+     "pair/free": [
+      47.035,
+      47.047
+     ],
+     "pair_full/alloc": [
+      28.984,
+      28.984
+     ],
+     "pair_full/free": [
+      51.0,
+      51.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g474re",
+   "adapter": "adapter_memx_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/stm32g474/adapter_memx_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 62210,
+    "inside": 47570,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/stm32g474/adapter_memx_lock.json",
+    "result": "passed: nothing observed in 62210 trials",
+    "irq_wait_cycles": {
+     "off": 53,
+     "on": 50
+    },
+    "coverage": [
+     8,
+     83
+    ],
+    "text": "passed: nothing observed in 62210 trials; an interrupt waited at most 53 cycles with the cache off, 50 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 53 / 50 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
   },
   {
    "board": "nucleo-g474re",
@@ -8283,6 +8872,159 @@ interrupts, language, licence, the lock, the API.</li>
   },
   {
    "board": "nucleo-h723zg",
+   "adapter": "adapter_memx",
+   "flash_bytes": 200,
+   "ram_bytes": 36,
+   "record": "records/pools/stm32h723/adapter_memx.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      32.203,
+      50.211
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      35.734,
+      51.32
+     ],
+     "fill_drain_fifo/free": [
+      49.477,
+      61.195
+     ],
+     "fill_drain_lifo/alloc": [
+      35.164,
+      50.891
+     ],
+     "fill_drain_lifo/free": [
+      48.633,
+      61.18
+     ],
+     "init": [
+      318.0,
+      1160.0
+     ],
+     "mixed/alloc": [
+      53.516,
+      66.688
+     ],
+     "mixed/free": [
+      58.734,
+      78.867
+     ],
+     "pair/alloc": [
+      58.094,
+      79.961
+     ],
+     "pair/free": [
+      67.152,
+      95.984
+     ],
+     "pair_full/alloc": [
+      58.062,
+      79.984
+     ],
+     "pair_full/free": [
+      68.0,
+      96.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      6.066,
+      6.09
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      12.27,
+      12.281
+     ],
+     "fill_drain_fifo/free": [
+      27.758,
+      27.836
+     ],
+     "fill_drain_lifo/alloc": [
+      12.199,
+      12.281
+     ],
+     "fill_drain_lifo/free": [
+      27.602,
+      27.719
+     ],
+     "init": [
+      230.0,
+      278.0
+     ],
+     "mixed/alloc": [
+      15.105,
+      16.617
+     ],
+     "mixed/free": [
+      29.77,
+      32.289
+     ],
+     "pair/alloc": [
+      18.066,
+      19.602
+     ],
+     "pair/free": [
+      32.105,
+      34.645
+     ],
+     "pair_full/alloc": [
+      18.012,
+      19.512
+     ],
+     "pair_full/free": [
+      33.0,
+      35.5
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-h723zg",
+   "adapter": "adapter_memx_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/stm32h723/adapter_memx_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 73638,
+    "inside": 59888,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/stm32h723/adapter_memx_lock.json",
+    "result": "passed: nothing observed in 73638 trials",
+    "irq_wait_cycles": {
+     "off": 63,
+     "on": 44
+    },
+    "coverage": [
+     9,
+     85
+    ],
+    "text": "passed: nothing observed in 73638 trials; an interrupt waited at most 63 cycles with the cache off, 44 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 63 / 44 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "nucleo-h723zg",
    "adapter": "adapter_aajll_hash",
    "flash_bytes": 428,
    "ram_bytes": 136,
@@ -10085,6 +10827,159 @@ interrupts, language, licence, the lock, the API.</li>
   },
   {
    "board": "nucleo-g0b1re",
+   "adapter": "adapter_memx",
+   "flash_bytes": 196,
+   "ram_bytes": 36,
+   "record": "records/pools/stm32g0b1/adapter_memx.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      39.0,
+      39.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      48.0,
+      48.0
+     ],
+     "fill_drain_fifo/free": [
+      149.75,
+      149.75
+     ],
+     "fill_drain_lifo/alloc": [
+      48.0,
+      48.0
+     ],
+     "fill_drain_lifo/free": [
+      149.75,
+      149.75
+     ],
+     "init": [
+      579.0,
+      583.0
+     ],
+     "mixed/alloc": [
+      48.0,
+      48.0
+     ],
+     "mixed/free": [
+      141.578,
+      141.578
+     ],
+     "pair/alloc": [
+      48.004,
+      48.004
+     ],
+     "pair/free": [
+      103.0,
+      103.0
+     ],
+     "pair_full/alloc": [
+      48.004,
+      48.004
+     ],
+     "pair_full/free": [
+      172.0,
+      172.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      34.0,
+      35.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      40.0,
+      41.0
+     ],
+     "fill_drain_fifo/free": [
+      118.0,
+      120.375
+     ],
+     "fill_drain_lifo/alloc": [
+      40.0,
+      41.0
+     ],
+     "fill_drain_lifo/free": [
+      118.0,
+      120.375
+     ],
+     "init": [
+      386.0,
+      386.0
+     ],
+     "mixed/alloc": [
+      40.0,
+      41.0
+     ],
+     "mixed/free": [
+      112.641,
+      115.141
+     ],
+     "pair/alloc": [
+      40.004,
+      41.0
+     ],
+     "pair/free": [
+      89.0,
+      90.0
+     ],
+     "pair_full/alloc": [
+      40.004,
+      41.0
+     ],
+     "pair_full/free": [
+      133.0,
+      135.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "nucleo-g0b1re",
+   "adapter": "adapter_memx_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/stm32g0b1/adapter_memx_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 76944,
+    "inside": 59620,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/stm32g0b1/adapter_memx_lock.json",
+    "result": "passed: nothing observed in 76944 trials",
+    "irq_wait_cycles": {
+     "off": 115,
+     "on": 92
+    },
+    "coverage": [
+     9,
+     95
+    ],
+    "text": "passed: nothing observed in 76944 trials; an interrupt waited at most 115 cycles with the cache off, 92 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 115 / 92 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "nucleo-g0b1re",
    "adapter": "adapter_aajll_hash",
    "flash_bytes": 448,
    "ram_bytes": 136,
@@ -11875,6 +12770,159 @@ interrupts, language, licence, the lock, the API.</li>
   },
   {
    "board": "sam-d20-xpro",
+   "adapter": "adapter_memx",
+   "flash_bytes": 196,
+   "ram_bytes": 36,
+   "record": "records/pools/samd20/adapter_memx.json",
+   "cycles": {
+    "off": {
+     "empty/alloc": [
+      33.0,
+      33.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      44.0,
+      44.0
+     ],
+     "fill_drain_fifo/free": [
+      141.75,
+      141.75
+     ],
+     "fill_drain_lifo/alloc": [
+      44.0,
+      44.0
+     ],
+     "fill_drain_lifo/free": [
+      141.75,
+      141.75
+     ],
+     "init": [
+      540.0,
+      540.0
+     ],
+     "mixed/alloc": [
+      44.0,
+      44.0
+     ],
+     "mixed/free": [
+      133.578,
+      133.578
+     ],
+     "pair/alloc": [
+      44.004,
+      44.004
+     ],
+     "pair/free": [
+      95.0,
+      95.0
+     ],
+     "pair_full/alloc": [
+      44.004,
+      44.004
+     ],
+     "pair_full/free": [
+      164.0,
+      164.0
+     ]
+    },
+    "on": {
+     "empty/alloc": [
+      30.0,
+      31.0
+     ],
+     "empty/free": null,
+     "fill_drain_fifo/alloc": [
+      40.0,
+      41.0
+     ],
+     "fill_drain_fifo/free": [
+      125.062,
+      125.25
+     ],
+     "fill_drain_lifo/alloc": [
+      40.0,
+      41.0
+     ],
+     "fill_drain_lifo/free": [
+      125.062,
+      125.25
+     ],
+     "init": [
+      383.0,
+      383.0
+     ],
+     "mixed/alloc": [
+      40.0,
+      41.0
+     ],
+     "mixed/free": [
+      118.172,
+      118.406
+     ],
+     "pair/alloc": [
+      40.004,
+      41.004
+     ],
+     "pair/free": [
+      86.0,
+      86.0
+     ],
+     "pair_full/alloc": [
+      40.004,
+      41.004
+     ],
+     "pair_full/free": [
+      144.0,
+      144.0
+     ]
+    }
+   },
+   "isr": null
+  },
+  {
+   "board": "sam-d20-xpro",
+   "adapter": "adapter_memx_lock",
+   "flash_bytes": null,
+   "ram_bytes": null,
+   "record": "records/pools-isr/b301/samd20/adapter_memx_lock.json",
+   "cycles": null,
+   "not_tested": [
+    "cycles",
+    "size"
+   ],
+   "isr": {
+    "class": "within",
+    "trials": 71748,
+    "inside": 55644,
+    "observed": [],
+    "observed_trials": 0,
+    "record": "records/pools-isr/b301/samd20/adapter_memx_lock.json",
+    "result": "passed: nothing observed in 71748 trials",
+    "irq_wait_cycles": {
+     "off": 110,
+     "on": 95
+    },
+    "coverage": [
+     9,
+     95
+    ],
+    "text": "passed: nothing observed in 71748 trials; an interrupt waited at most 110 cycles with the cache off, 95 with it on",
+    "passed": true,
+    "tone": "ok",
+    "badge": [
+     0,
+     6
+    ],
+    "short": "passed; an interrupt waited at most 110 / 95 cycles, cache off / on",
+    "short_badge": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "board": "sam-d20-xpro",
    "adapter": "adapter_aajll_hash",
    "flash_bytes": 448,
    "ram_bytes": 136,
@@ -13406,6 +14454,7 @@ interrupts, language, licence, the lock, the API.</li>
  "isr_source": {
   "records": "records/pools-isr",
   "commits": [
+   "23a883cc8d8b",
    "bf674e2f12e9",
    "c7d0f33ce3c7",
    "f344730728a6",

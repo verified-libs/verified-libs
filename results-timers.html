@@ -878,7 +878,7 @@ board it names, not a general ranking.</p>
 <tr>
 <td>app_timer (C)</td>
 <td>C2a</td>
-<td>no bound on lateness; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times". Our reading: the counter is stopped while a start, a stop or an expiry is handled (app_timer.c:291-293, 341-359, 475-477, 535-537), and the time it is stopped is not counted. Each such operation makes the running timers later by that time, and it adds up.</td>
+<td>no bound on lateness; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times". Our reading, corrected by the author: where the counter is reprogrammed (at an expiry, and at a start or stop that changes the next timer to expire), the time from the library's reading of the counter to the counter's restart is not counted, and at an expiry the time from the target count to its handling is not counted either. The running timers get later by that time, and it adds up while any timer is active.</td>
 <td>app_timer_api.h:279-283, app_timer.c:291-293, 341-359, 475-477, 535-537 at 9c98573</td>
 <td>observed</td>
 </tr>
