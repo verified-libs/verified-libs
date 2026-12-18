@@ -73,7 +73,7 @@ elif sdone $IS; then log "$IS: done earlier"; else
     podman run --rm --network none -v "$WT":/work:Z -v "$R":/run:ro,Z -w /work/kinds/pools-isr "$IMG" \
         python3 -I isrrecords.py --check --images "build/$ID" /run > "$O/log/$IS-real-records.out" 2>&1
     grep -qE '^[1-9][0-9]* records.*, 0 problems' "$O/log/$IS-real-records.out" || stop "$IS real: records not clean ($O/log/$IS-real-records.out)"
-    log "$IS real records: $(grep -E 'records, ' "$O/log/$IS-real-records.out" | tail -n 1)"
+    log "$IS real records: $(grep -E '^[0-9]+ records' "$O/log/$IS-real-records.out" | tail -n 1)"
     mark $IS
 fi
 done
