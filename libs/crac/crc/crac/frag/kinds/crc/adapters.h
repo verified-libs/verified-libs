@@ -1,0 +1,1 @@
+000220-crac-01	extern const crc_adapter adapter_crac_crc32_lut256, adapter_crac_crc32_lut32, adapter_crac_crc32_lut16, adapter_crac_crc16_lut256, adapter_crac_crc16_lut32, adapter_crac_crc16_lut16, adapter_crac_crc8_lut256, adapter_crac_crc8_lut32, adapter_crac_crc8_lut16;
