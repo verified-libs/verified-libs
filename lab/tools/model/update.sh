@@ -178,6 +178,15 @@ TOOLS_TAG=$(git -C "$REPO" tag -l 'tools-v*' --sort=-v:refname | head -n 1)
 # ---- pin
 if [ ! -f "$W/pin.done" ]; then
     : > "$W/vars.sh"
+    # a pin stage that stopped before its commit (no pin.done) left its work branch at lib/LIB's commit and its worktree
+    # clean: both go and the stage starts again; a work branch with commits of its own is an update under way
+    if git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && \
+       [ "$(git -C "$REPO" rev-parse "refs/heads/$UB")" = "$(git -C "$REPO" rev-parse "refs/heads/$BR")" ] && \
+       { [ ! -d "$WT" ] || [ -z "$(git -C "$WT" status --porcelain 2>/dev/null)" ]; }; then
+        log "pin: $UB is still at $BR's commit and its worktree clean (an earlier pin stage stopped): both removed"
+        [ ! -d "$WT" ] || git -C "$REPO" worktree remove --force "$WT" || die "worktree remove $WT"
+        git -C "$REPO" branch -D "$UB" >/dev/null || die "branch -D $UB"
+    fi
     git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
     git -C "$REPO" worktree add -q -b "$UB" "$WT" "refs/heads/$BR" || die "worktree $WT"
     # every lock file of the branch with a line named NAME: a library in several kinds has one per kind (ThreadX:
