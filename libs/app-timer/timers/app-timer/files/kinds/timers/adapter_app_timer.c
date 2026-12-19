@@ -1,5 +1,5 @@
 /* app_timer (eriknyquist/app_timer, app_timer.c and app_timer_api.h), pinned in
- * libs.lock at 9c98573 (APP_TIMER_VERSION "v0.9.0"). Its documented use
+ * libs.lock at 56f1c98 (APP_TIMER_VERSION "v0.9.0"). Its documented use
  * (app_timer_api.h, the file's head): a hardware model (app_timer_hw_model_t)
  * for one timer/counter, app_timer_target_count_reached() called "inside the
  * interrupt handler" of that counter, app_timer_init(&model), then
