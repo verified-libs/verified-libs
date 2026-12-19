@@ -180,11 +180,20 @@ var VL = (function () {
         g.forEach(function (u, j) {
           var old = u.tr.querySelector(".fmark");
           if (old) old.parentNode.removeChild(old);
-          [u.tr].concat(u.more).forEach(function (r) { r.classList.toggle("fh", j > 0 && !open); });
+          // an open group reads as one block: a bar on its rows' name cells, its other rows tinted and indented
+          [u.tr].concat(u.more).forEach(function (r) {
+            r.classList.toggle("fh", j > 0 && !open);
+            r.classList.toggle("fopen", n > 1 && open);
+            r.classList.toggle("fmem", n > 1 && open && j > 0);
+          });
           if (n < 2) return;
           var m = el("div", (j + 1) + " of " + n, "sub fmark");
           if (j === 0) {
-            var b = el("button", (open ? "hide the other " : "show the other ") + (n === 2 ? "row" : (n - 1) + " rows"), "fbtn");
+            // the control: a button with its sign (not read out), under the name line
+            var b = el("button", null, "fbtn"), sign = el("span", open ? "\u25be" : "\u25b8", "fsign");
+            sign.setAttribute("aria-hidden", "true");
+            b.appendChild(sign);
+            b.appendChild(document.createTextNode((open ? "hide the other " : "show the other ") + (n === 2 ? "row" : (n - 1) + " rows")));
             b.type = "button";
             b.setAttribute("aria-expanded", String(open));
             b.addEventListener("click", function () {
@@ -193,7 +202,8 @@ var VL = (function () {
             });
             m.appendChild(document.createTextNode(" · ")); m.appendChild(b);
           }
-          u.tr.children[0].appendChild(m);
+          var nc = u.tr.children[0];
+          nc.insertBefore(m, nc.childNodes[1] || null);
         });
       });
       if (opts.above) {
