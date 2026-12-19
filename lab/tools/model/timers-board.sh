@@ -14,7 +14,8 @@
 #     bench/smoke-cost.sh; cost-<N>-smoke, or cost-<N>-<A>-smoke when the bundle holds several), then one real run of
 #     the bundle's configurations (--adapter A[,A...], every placement, passes 1 and 2), which must write nothing.
 #   The concurrency bundles first, then the cost bundles in order: each bundle is written once.
-# Waits and time limits as the queue's jobs (bench/enqueue.sh, bench/enqueue-cost.sh). Writes are the runners' own
+# Waits and time limits as the queue's jobs (bench/enqueue.sh, bench/enqueue-cost.sh), the concurrency series' times
+# the library's configurations in its run. Writes are the runners' own
 # count ("done: ... N flash writes"). Step markers (W/boards/LABBOARD/<step>.done, the measuring commit) let a restart
 # skip a finished step. Any fault: this board stops and writes W/STOP; a board that finds W/STOP stops before its
 # next step. Exit 0 done, 2 stopped.
@@ -75,6 +76,10 @@ log "start: worktree ${MCW:0:9}; $AD"
 set -- $IBS; NIB=$#
 for IB in $IBS; do
 IA=$(ADS_IN "b$IB" "$IB"); ISRAD=$IA,adapter_ref,adapter_broken_unmask
+# the time limits are per configuration: times the library's configurations in this run (the Pico 2's smoke runs
+# N = 1 as its series, about as long as the real run: app_timer v1.0.0's four needed more than ITS; the reviewer,
+# 2026-12-19)
+set -- ${IA//,/ }; NIA=$#
 if [ "$NIB" = 1 ]; then S=isr; else S=isr-$IB; fi
 if sdone "$S"; then log "$S: done earlier"; else
     for PHASE in smoke real; do
@@ -82,7 +87,7 @@ if sdone "$S"; then log "$S: done earlier"; else
         R=$O/$S-$PHASE; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
         # --boot: the runner writes the shared boot stub only where the board's is not the bundle's (its zero-write
         # verify first): a change of kind on a board costs one stub write (the reviewer, 2026-12-16)
-        if [ $PHASE = smoke ]; then a=(--flash --boot --smoke); to=$ITS; else a=($NX); to=$ITR; fi
+        if [ $PHASE = smoke ]; then a=(--flash --boot --smoke); to=$((ITS * NIA)); else a=($NX); to=$((ITR * NIA)); fi
         timeout -k 60 "$to" python3 -I bench/run-timers.py "$FB" "$R" --from "build/b$IB/$FB" --wait "$IW" --adapter "$ISRAD" "${a[@]}" > "$O/log/$S-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/$S-$PHASE.out"); nf=$(nofile_of "$O/log/$S-$PHASE.out")
         [ $PHASE = smoke ] && log "boot stub: $(grep -c 'boot stub: FLASH WRITE' "$O/log/$S-$PHASE.out")"
