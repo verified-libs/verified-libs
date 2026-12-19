@@ -94,9 +94,11 @@ def main():
         return subprocess.run(["probe-rs", cmd, *pr, *args], capture_output=True, text=True, timeout=timeout)
 
     def download(elf, *extra):
-        """True when it wrote: --preverify writes nothing if the board holds the file. A write is said in one line,
-        "FLASH WRITE <file>" (stderr, the campaign's log), as run-one.py does: probe-rs's flashing log names each erase
-        ("Erase sector addr", "Doing chip erase"), the SAM D20's OpenOCD stand-in its "Programming Started"."""
+        """True when it wrote: --preverify writes nothing if the board holds the file. Every download is said in one
+        line (stderr, the campaign's log): a write as "FLASH WRITE <file>: <how much>", as run-one.py does (probe-rs's
+        flashing log names each erase, "Erase sector addr" or "Doing chip erase"; the SAM D20's OpenOCD stand-in says
+        "Programming Started", the whole image), one that wrote nothing as "FLASH CHECKED <file>: on the board, nothing
+        written" (the reviewer, 2026-12-15: a campaign's writes are counted from its log)."""
         dbg(f"download {elf} {' '.join(extra)}")
         try:
             # the firmware file last: the SAM D20's OpenOCD stand-in takes the last argument
@@ -110,7 +112,12 @@ def main():
         out = r.stdout + r.stderr
         wrote = any(w in out for w in ("Erase sector addr", "Doing chip erase", "Programming Started"))
         if wrote:
-            print(f"FLASH WRITE {os.path.basename(elf)}", file=sys.stderr)
+            n = out.count("Erase sector addr")
+            how = ("chip erase" if "Doing chip erase" in out else f"{n} sector(s) erased" if n
+                   else "the whole image (OpenOCD)")
+            print(f"FLASH WRITE {os.path.basename(elf)}: {how}", file=sys.stderr)
+        else:
+            print(f"FLASH CHECKED {os.path.basename(elf)}: on the board, nothing written", file=sys.stderr)
         return wrote
 
     bundle = json.load(open(fw)) if fw.endswith(".json") else None
