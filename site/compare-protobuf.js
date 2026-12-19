@@ -211,9 +211,12 @@
       if (scored) {
         sc = el("td", scoreText(x.score));
         sc.className = "n score";
-        if (j > 0 && overlap(xs[j - 1].score, x.score)) { var ov = el("div", "overlaps above"); ov.className = "sub"; sc.appendChild(ov); }
+        if (j > 0 && overlap(xs[j - 1].score, x.score)) { var ov = el("div", "overlaps above"); ov.className = "sub ova"; sc.appendChild(ov); }
       }
-      tbody.appendChild(libRow(x.c, x.row, s, sc));
+      var tr = libRow(x.c, x.row, s, sc);
+      tr.vlx = x;
+      tr.setAttribute("data-lib", x.c.library || x.c.name);   // each configuration is a library of its own today
+      tbody.appendChild(tr);
     });
     if (b) tbody.appendChild(refRow(b, s, scored));
     table.textContent = "";
@@ -228,6 +231,7 @@
       (scored ? "ordered by the score of your weights, its highest end first; a score marked “overlaps above” is not " +
                 "told apart from the row above by this series" :
                 "the libraries by name; this is not a ranking") + "." : "The series has no records yet.";
+    VL.fold(tbody, { redo: draw, above: scored ? function (a, b) { return overlap(a.vlx.score, b.vlx.score); } : null });
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     setSrc(b ? "Rows from the records under records/protobuf (commit " + b.commits.join(", ") +
       (b.measure ? ", measure " + b.measure : "") +

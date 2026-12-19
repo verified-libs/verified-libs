@@ -396,13 +396,16 @@
           sc.className = "n score";
           if (x.score && j > 0 && overlap(xs[j - 1].score, x.score)) {
             var ov = el("div", "overlaps above");
-            ov.className = "sub";
+            ov.className = "sub ova";
             sc.appendChild(ov);
           }
         }
-        tbody.appendChild(groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc, true) :
-                          cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, null, true) :
-                          row(c.name, x.cell, bytes(s.board, c.adapter), c, true));
+        var tr = groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc, true) :
+                 cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, null, true) :
+                 row(c.name, x.cell, bytes(s.board, c.adapter), c, true);
+        tr.vlx = x;
+        if (c.library) tr.setAttribute("data-lib", c.library);   // a row of ours has none
+        tbody.appendChild(tr);
       });
       shown.push(s.board);
       if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +
@@ -430,6 +433,9 @@
               "is not told apart from the row above by this series" :
               "the libraries by name, then ours; this is not a ranking") + "." : "") :
       "The series has no records yet.";
+    // a library's rows fold into one where the rows are configurations (with every board, they are boards: no fold)
+    if (s.board !== ALL) VL.fold(tbody, { redo: draw, above: scored(s) ? function (a, b) { return !!(a.vlx.score && b.vlx.score) && overlap(a.vlx.score, b.vlx.score); } : null });
+    else VL.fold(tbody, { redo: draw });
     WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
     $("tm-wnote").textContent = groups && s.board !== ALL ? "" :
       "The score needs the view “bytes and cycles per call” and one board.";

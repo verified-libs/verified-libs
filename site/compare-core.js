@@ -110,7 +110,112 @@ var VL = (function () {
     for (var i = 0; i < p.length; i += 2) out.push(p[i] + (i + 1 < p.length ? p[i + 1].replace(/ $/, "") : ""));
     return out;
   }
+  // A library's rows folded into one (the owner's go, 2026-12-19). The page builds its table as before, in the
+  // reader's order, marks each row of a library with data-lib (the library's key; a row of ours has none), then calls
+  // fold(tbody, opts) after it has set its count line. A row's fold-out on a phone (tr.det) goes with it. Between two
+  // heading rows (tr.sep), a library's first row stands where it stood and its other rows come directly under it, in
+  // their order, hidden until the library is unfolded; each carries "k of n", the first the control. The switch above
+  // the table gives the table as built (every row, the page's own order) and back: opts.redo draws the page again.
+  // Nothing is stored: a reload opens folded. A row with data-keep (a chosen configuration) keeps its library
+  // unfolded. opts.above(a, b), where the page marks a score "overlaps above" (a div .ova): whether row b's score
+  // overlaps row a's; the mark is set again against the row shown above it.
+  var FOLD = { flat: false, open: {} };
+  function foldSwitch(tb, redo) {
+    var box = tb.parentNode.parentNode, sw = document.getElementById("foldsw");
+    if (!sw) {
+      sw = el("div", null, "foldsw"); sw.id = "foldsw";
+      sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Rows of a library");
+      [["fold", "One row per library"], ["flat", "Every row"]].forEach(function (b) {
+        var x = el("button", b[1]); x.type = "button"; x.value = b[0];
+        x.addEventListener("click", function () { FOLD.flat = b[0] === "flat"; if (sw.redo) sw.redo(); });
+        sw.appendChild(x);
+      });
+      box.parentNode.insertBefore(sw, box);
+    }
+    sw.redo = redo;
+    sw.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String((x.value === "flat") === FOLD.flat)); });
+    return sw;
+  }
+  function fold(tb, opts) {
+    opts = opts || {};
+    var units = [], cur = null, seg = "";
+    Array.prototype.forEach.call(tb.children, function (tr) {
+      if (tr.classList.contains("sep")) { seg = tr.textContent; units.push({ tr: tr, more: [], sep: true }); cur = null; }
+      else if (cur && tr.classList.contains("det")) cur.more.push(tr);
+      else { cur = { tr: tr, more: [], seg: seg, lib: tr.getAttribute("data-lib") }; units.push(cur); }
+    });
+    var groups = {}, keys = [], libs = {};
+    units.forEach(function (u) {
+      if (u.sep || !u.lib) return;
+      var k = u.seg + "\u0000" + u.lib;
+      libs[u.lib] = true;
+      if (!groups[k]) { groups[k] = []; keys.push(k); }
+      groups[k].push(u);
+    });
+    var many = keys.some(function (k) { return groups[k].length > 1; });
+    foldSwitch(tb, opts.redo).hidden = !many;
+    // the line counts a library's rows only (our rows, the boards' units and the references are counted by the page)
+    var nlib = Object.keys(libs).length, rows = units.filter(function (u) { return !u.sep && u.lib; }).length;
+    var cnt = document.getElementById("cmp-count"), base = cnt ? cnt.textContent.replace(/([^.])$/, "$1.") : "";
+    function line(shown) {
+      if (!cnt || !many) return;
+      var ls = nlib + " librar" + (nlib === 1 ? "y" : "ies");
+      cnt.textContent = base + (FOLD.flat ? " Every row: " + rows + " rows of " + ls + "."
+        : " One row per library: " + ls + ", " + shown + " of their " + rows + " rows shown; “show the other” under a row shows the library’s other rows.");
+    }
+    if (FOLD.flat || !many) { line(rows); return { libraries: nlib, rows: rows, shown: rows }; }
+    keys.forEach(function (k) {
+      if (groups[k].slice(1).some(function (u) { return u.tr.hasAttribute("data-keep"); })) FOLD.open[k] = true;
+    });
+    // the order: each library's rows together, where its first row stands
+    var order = [];
+    units.forEach(function (u) {
+      if (u.sep || !u.lib) order.push(u);
+      else if (groups[u.seg + "\u0000" + u.lib][0] === u) groups[u.seg + "\u0000" + u.lib].forEach(function (x) { order.push(x); });
+    });
+    order.forEach(function (u) { tb.appendChild(u.tr); u.more.forEach(function (d) { tb.appendChild(d); }); });
+    function marks() {
+      keys.forEach(function (k) {
+        var g = groups[k], n = g.length, open = !!FOLD.open[k];
+        g.forEach(function (u, j) {
+          var old = u.tr.querySelector(".fmark");
+          if (old) old.parentNode.removeChild(old);
+          [u.tr].concat(u.more).forEach(function (r) { r.classList.toggle("fh", j > 0 && !open); });
+          if (n < 2) return;
+          var m = el("div", (j + 1) + " of " + n, "sub fmark");
+          if (j === 0) {
+            var b = el("button", (open ? "hide the other " : "show the other ") + (n === 2 ? "row" : (n - 1) + " rows"), "fbtn");
+            b.type = "button";
+            b.setAttribute("aria-expanded", String(open));
+            b.addEventListener("click", function () {
+              FOLD.open[k] = !FOLD.open[k]; marks();
+              var nb = g[0].tr.querySelector(".fbtn"); if (nb) nb.focus();
+            });
+            m.appendChild(document.createTextNode(" · ")); m.appendChild(b);
+          }
+          u.tr.children[0].appendChild(m);
+        });
+      });
+      if (opts.above) {
+        var prev = null;
+        Array.prototype.forEach.call(tb.children, function (tr) {
+          if (tr.classList.contains("sep")) { prev = null; return; }
+          var sc = tr.querySelector(".score");
+          if (tr.classList.contains("det") || tr.classList.contains("fh") || !sc) return;
+          var ov = sc.querySelector(".ova");
+          if (ov) sc.removeChild(ov);
+          if (prev && opts.above(prev, tr)) sc.appendChild(el("div", "overlaps above", "sub ova"));
+          prev = tr;
+        });
+      }
+      var shown = units.filter(function (u) { return !u.sep && u.lib && !u.tr.classList.contains("fh"); }).length;
+      line(shown);
+      return shown;
+    }
+    var shown = marks();
+    return { libraries: nlib, rows: rows, shown: shown };
+  }
   return { el: el, num: num, toolsText: toolsText, datedText: datedText, result: result, moreIn: moreIn, sourceLine: sourceLine, na: na, nt: nt,
            cellLine: cellLine, said: said, versionLine: versionLine, commitLines: commitLines, sepRow: sepRow,
-           foldRow: foldRow, foldOn: foldOn, srcItems: srcItems };
+           foldRow: foldRow, foldOn: foldOn, srcItems: srcItems, fold: fold };
 })();

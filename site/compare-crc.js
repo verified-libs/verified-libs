@@ -221,6 +221,9 @@
     }
     rs.forEach(function (x, j) {
       var tr = el("tr"), c = x.c, r = x.r, td = el("td"), isChosen = chosen === x;
+      tr.vlx = x;
+      if (c.role === "library" && c.library) tr.setAttribute("data-lib", c.library);
+      if (isChosen) tr.setAttribute("data-keep", "");
       var nb = el("button", c.name, "sortb");
       nb.type = "button";
       nb.addEventListener("click", function () { st.row = st.row === c.adapter ? "" : c.adapter; update(); });
@@ -237,7 +240,7 @@
       tr.appendChild(td);
       if (wd) {
         var sc = el("td", scoreText(x.score), "n score");
-        if (byScore && j > 0 && scoreOverlap(rs[j - 1].score, x.score)) sc.appendChild(el("div", "overlaps above", "sub"));
+        if (byScore && j > 0 && scoreOverlap(rs[j - 1].score, x.score)) sc.appendChild(el("div", "overlaps above", "sub ova"));
         if (cs && !isChosen && scoreOverlap(cs, x.score)) sc.appendChild(el("div", "overlaps", "sub"));
         tr.appendChild(sc);
       }
@@ -266,6 +269,7 @@
                : wd ? "ordered by the score of your weights, its highest end first; a score marked \u201coverlaps above\u201d is not told apart from the row above by this series"
                : "the libraries by name, then the board's CRC unit; this is not a ranking") +
       (st.row && !chosen ? ". The chosen configuration is not shown: nothing is marked" : "") + ".";
+    VL.fold(tb, { redo: render, above: byScore ? function (a, b) { return scoreOverlap(a.vlx.score, b.vlx.score); } : null });
     var bd = D.boards.filter(function (x) { return x.id === st.board; })[0];
     var hasUnit = v.all.some(function (x) { return x.c.role === "hardware"; });
     var unitShown = rs.some(function (x) { return x.c.role === "hardware"; });

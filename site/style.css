@@ -232,6 +232,15 @@ table.cmp thead th:is([data-col=push],[data-col=pop],[data-col=block],[data-col=
 .sortb{font:inherit;font-weight:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;
   text-transform:inherit;letter-spacing:inherit}
 .sortb:hover,.sortb:focus-visible{color:var(--acc)}
+/* a library's rows folded into one (site/compare-core.js, fold): the switch above the table, the mark and its control
+   in the first row's name cell, the folded rows hidden */
+.foldsw{display:inline-flex;margin:12px 8px 6px 0;padding:3px;background:var(--tabs-bg);border-radius:var(--r-pill)}
+.foldsw[hidden]{display:none}
+.foldsw button{font:inherit;font-size:.84rem;font-weight:600;border:0;background:none;color:var(--mute);padding:5px 16px;border-radius:var(--r-pill);cursor:pointer}
+.foldsw button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.foldsw button:focus-visible,.fbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fbtn{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+table.cmp tr.fh{display:none!important}
 details.libmore{border:0;margin:3px 0 0;padding:0;background:none}
 details.libmore>summary{color:var(--mute);font-size:.78rem;cursor:pointer;padding:0;line-height:1.4}
 details.libmore[open]>summary{border:0;margin:0}

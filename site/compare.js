@@ -303,6 +303,7 @@
     var tb = t.appendChild(el("tbody")), prev = null;
     rs.forEach(function (r) {
       var l = r.lib, tr = el("tr");
+      if (l.library) tr.setAttribute("data-lib", l.library);
       if (prev !== r.state) tb.appendChild(sepRow(groupText(r.state)));
       prev = r.state;
       var name = el("td"), a = el("a", l.name);
@@ -348,6 +349,7 @@
       tb.appendChild(tr); tb.appendChild(det);
     });
     $("cmp-count").textContent = countLine(rs.length);
+    VL.fold(tb, { redo: render });
     var b = D.boards.filter(function (x) { return x.id === st.board; })[0], b2 = b.bench2;
     var src = b.name + " (" + b.core + ", " + b2.clock_mhz + " MHz). " + (b2.method_text ? b2.method_text + " " : "") +
       "Speed: benchmark version 2, each configuration in an image of its own (" + b2.records + ", commit " + b2.commit +
