@@ -21,7 +21,7 @@
  ],
  "concurrent_contexts": {
   "quote": "call this function inside the interrupt handler for expiration of the timer/counter",
-  "where": "app_timer_api.h:268 at 56f1c98"
+  "where": "app_timer_api.h:300 at 56f1c98"
  },
  "config": "adapter_app_timer",
  "contract": {
@@ -36,10 +36,10 @@
    "class": "observed",
    "note": {
     "text": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\". Our reading, corrected by the author: where the counter is reprogrammed (at an expiry, and at a start or stop that changes the next timer to expire), the time from the library's reading of the counter to the counter's restart is not counted, and at an expiry the time from the target count to its handling is not counted either. The running timers get later by that time, and it adds up while any timer is active.",
-    "where": "app_timer_api.h:279-283, app_timer.c:291-293, 341-359, 475-477, 535-537 at 56f1c98"
+    "where": "app_timer_api.h:311-315, README.rst:49-56, 112-115; app_timer.c:355-360, 375-402, 424-445 at 56f1c98"
    },
    "quote": "may cause future timer instances to expire at unexpected times",
-   "where": "app_timer_api.h:282-283 at 56f1c98"
+   "where": "app_timer_api.h:314-315 at 56f1c98"
   },
   "C3": {
    "class": "observed",
@@ -52,29 +52,29 @@
    "class": "not applicable (the adapter gives no answer)",
    "note": {
     "text": "app_timer_stop: \"@return #APP_TIMER_OK if successful\"; not whether it was pending",
-    "where": "app_timer_api.h:313-318 at 56f1c98"
+    "where": "app_timer_api.h:345-350 at 56f1c98"
    },
    "quote": "@return #APP_TIMER_OK if successful",
-   "where": "app_timer_api.h:318 at 56f1c98"
+   "where": "app_timer_api.h:350 at 56f1c98"
   }
  },
  "cores": {
   "1": {
    "quote": "call this function inside the interrupt handler for expiration of the timer/counter",
-   "where": "app_timer_api.h:268 at 56f1c98"
+   "where": "app_timer_api.h:300 at 56f1c98"
   }
  },
  "full_name": "app_timer (C)",
  "id": "app-timer",
  "interrupts": {
   "quote": "call this function inside the interrupt handler for expiration of the timer/counter",
-  "where": "app_timer_api.h:268 at 56f1c98"
+  "where": "app_timer_api.h:300 at 56f1c98"
  },
  "kind": "timers",
  "lang": "C",
  "masks": {
   "quote": "takes interrupts off as built (its port, driver or library)",
-  "where": "app_timer.c:285, 436, 505 at 56f1c98 (set_interrupts_enabled(false, ...)); our port kinds/timers/adapter_app_timer.c:66"
+  "where": "app_timer.c:418, 588, 672 at 56f1c98 (set_interrupts_enabled(false, ...)); our port kinds/timers/adapter_app_timer.h:145"
  },
  "name": "app_timer",
  "own": false,
@@ -83,19 +83,19 @@
    "class": "within its documentation",
    "note": {
     "text": "app_timer_target_count_reached: \"call this function inside the interrupt handler for expiration of the timer/counter\"",
-    "where": "app_timer_api.h:265-269 at 56f1c98"
+    "where": "app_timer_api.h:297-301 at 56f1c98"
    },
    "quote": "call this function inside the interrupt handler for expiration of the timer/counter",
-   "where": "app_timer_api.h:268 at 56f1c98"
+   "where": "app_timer_api.h:300 at 56f1c98"
   },
   "S2": {
    "class": "within its documentation",
    "note": {
     "text": "'app_timer_start'/'app_timer_stop' \"in higher-priority interrupt contexts\", protected by set_interrupts_enabled",
-    "where": "app_timer_api.h:244-247 at 56f1c98"
+    "where": "app_timer_api.h:260-263 at 56f1c98"
    },
    "quote": "'app_timer_start'/'app_timer_stop' in higher-priority interrupt contexts",
-   "where": "app_timer_api.h:245-246 at 56f1c98"
+   "where": "app_timer_api.h:261-262 at 56f1c98"
   }
  },
  "schema": "vl-use/1"
