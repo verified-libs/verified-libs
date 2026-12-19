@@ -47,3 +47,15 @@ firmware/common/member_record.py	lab/model/checks/2026-12-12-samd20-stop-race/re
 firmware/common/member_record.py	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	generic campaign output names; the lab file is a copy of a dropped campaign kept as evidence (the reviewer, 2026-12-14)
 firmware/common/test_member_record.py	lab/model/checks/2026-12-12-samd20-stop-race/records/coverage.txt	generic campaign output names; the lab file is a copy of a dropped campaign kept as evidence (the reviewer, 2026-12-14)
 firmware/common/test_member_record.py	lab/model/checks/2026-12-12-samd20-stop-race/records/report.md	generic campaign output names; the lab file is a copy of a dropped campaign kept as evidence (the reviewer, 2026-12-14)
+lab/tools/model/tag.sh	lab/model/host-env.sh	lab-run: the lab host's paths, lock and cap, read from the lab branch when present (tag.sh runs without it)
+lab/tools/model/tag.sh	lab/model/pushable.txt	the list of pushable branches is the lab's (LAYOUT.md); tag.sh reads it from the lab branch, as release.sh's callers do
+lab/tools/model/update.sh	lab/model/pushable.txt	lab-run: hold and show change the lab's list of pushable branches (RUNBOOK 4.2, 4.3); the host stage reads it
+lab/tools/model/update.sh	lab/held/held-tokens.tsv	lab-run: hold and show change the lab's held words (RUNBOOK 4.2, 4.3)
+lab/tools/model/update.sh	units/status.tsv	lab-run: hold and show change the units' status on the lab branch (RUNBOOK 4.2, 4.3)
+lab/tools/model/update.sh	lab/model/host-env.sh	lab-run: the lab host's paths, lock and cap, read from the lab branch when present
+lab/tools/model/update.sh	lab/model/checks/2026-12-15-diffstorm-cb-1.5-host/contract.log	a file name only: the host stage's own contract log in its work directory, not this lab file
+lab/tools/model/update.sh	lab/drafts/2026-12-15-stbrumme-crc32-unaligned-loads/run.out	a file name only: a board's run.out in the update's work directory, not this lab file
+lab/tools/model/update-board.sh	lab/model/checks/2026-12-12-samd20-stop-race/campaign.log	a file name only: the runner's own campaign.log in its run directory, not this lab file
+lab/tools/model/update-board.sh	lab/tools/pico2-write.py	lab-run: the Pico 2's write in parts is the lab's tool (its hub's power), read from the lab branch
+lab/tools/model/update.sh	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not a reference: the place stage writes a placed bench record's tools.txt (records/bench-v2-<date>/tools.txt in a library's configuration); the name only ends the same
+lab/tools/model/write_configs_timers.py	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not read: placed_tools() reads a configuration's own tools.txt (configs/<id>/records/, written when its records are placed); the name is unique only until the first such file is released (the reviewer, 2026-12-17)

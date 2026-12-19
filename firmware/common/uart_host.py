@@ -94,15 +94,31 @@ def main():
         return subprocess.run(["probe-rs", cmd, *pr, *args], capture_output=True, text=True, timeout=timeout)
 
     def download(elf, *extra):
+        """True when it wrote: --preverify writes nothing if the board holds the file. Every download is said in one
+        line (stderr, the campaign's log): a write as "FLASH WRITE <file>: <how much>", as run-one.py does (probe-rs's
+        flashing log names each erase, "Erase sector addr" or "Doing chip erase"; the SAM D20's OpenOCD stand-in says
+        "Programming Started", the whole image), one that wrote nothing as "FLASH CHECKED <file>: on the board, nothing
+        written" (the reviewer, 2026-12-15: a campaign's writes are counted from its log)."""
         dbg(f"download {elf} {' '.join(extra)}")
         try:
             # the firmware file last: the SAM D20's OpenOCD stand-in takes the last argument
             r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra, elf],
-                               capture_output=True, text=True, timeout=180)
+                               capture_output=True, text=True, timeout=180,
+                               env=dict(os.environ, RUST_LOG="probe_rs::flashing=debug"))
         except subprocess.TimeoutExpired:
             fail(f"flashing {elf} failed (time limit)")
         if r.returncode != 0:
             fail(f"flashing {elf} failed")
+        out = r.stdout + r.stderr
+        wrote = any(w in out for w in ("Erase sector addr", "Doing chip erase", "Programming Started"))
+        if wrote:
+            n = out.count("Erase sector addr")
+            how = ("chip erase" if "Doing chip erase" in out else f"{n} sector(s) erased" if n
+                   else "the whole image (OpenOCD)")
+            print(f"FLASH WRITE {os.path.basename(elf)}: {how}", file=sys.stderr)
+        else:
+            print(f"FLASH CHECKED {os.path.basename(elf)}: on the board, nothing written", file=sys.stderr)
+        return wrote
 
     bundle = json.load(open(fw)) if fw.endswith(".json") else None
     # paths in bundle.json are relative to the firmware directory it was
@@ -142,17 +158,20 @@ def main():
                 os.remove(state)   # unknown until the bundle is confirmed
             except OSError:
                 pass
+        wrote = False
+        if st.get("sha256") != b["sha256"]:
             if old and len(changed) * 2 <= len(b["libs"]):
                 if st.get("boot_sha256") != b["boot_sha256"]:
-                    download(bpath(b["boot_elf"]), "--restore-unwritten")
+                    wrote |= download(bpath(b["boot_elf"]), "--restore-unwritten")
                 for l in changed:
-                    download(bpath(bundle["libs"][str(l)]["elf"]), "--restore-unwritten")
+                    wrote |= download(bpath(bundle["libs"][str(l)]["elf"]), "--restore-unwritten")
                 print(f"bundle {k}: {len(changed)} of {len(b['libs'])} images written", file=sys.stderr)
-        download(bpath(b["elf"]))
+        wrote |= download(bpath(b["elf"]))
         os.makedirs(STATE_DIR, exist_ok=True)
+        # the time of the last write: a call that wrote nothing keeps the earlier one
         with open(state, "w") as fh:
             json.dump({"sha256": b["sha256"], "boot_sha256": b["boot_sha256"], "slots": slots,
-                       "elf": bpath(b["elf"]), "time": time.time()}, fh)
+                       "elf": bpath(b["elf"]), "time": time.time() if wrote or "time" not in st else st["time"]}, fh)
         cur["k"] = k
 
     def flash():
