@@ -21,7 +21,7 @@ WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
 log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
 stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
 halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
-eval "$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
+ME=$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || stop "lib-mirror env"; eval "$ME"   # an eval of a failed $(...) would pass
 log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
 if [ -n "$ADS" ] && sdone bench; then
     log "bench: done earlier at ${MCW:0:8}"

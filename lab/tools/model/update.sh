@@ -299,7 +299,8 @@ if [ ! -f "$W/host.done" ]; then
     a=1; while git -C "$REPO" rev-parse -q --verify "refs/measure/$(date -u +%F)-$LIB-$P8-a$a" >/dev/null; do a=$((a + 1)); done
     git -C "$REPO" fetch -q "$T" "HEAD:refs/measure/$(date -u +%F)-$LIB-$P8-a$a" || die "measuring ref"
     savevar MC "$MC"; savevar T "$T"
-    eval "$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || die "lib-mirror env"
+    ME=$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || die "lib-mirror env (the mirror lacks a pin: lib-mirror.py fill)"
+    eval "$ME"   # an eval of a failed $(...) would pass (2026-12-19: memx missing, the run went on over the network)
     (cd "$T/firmware/nrf5340-rb-bench" && bash fetch-libs.sh > "$H/fetch.log" 2>&1) || die "fetch-libs ($H/fetch.log)"
     # the library's adapters (its configs.txt lines) and configurations
     ADS=$(cat "$WT"/libs/"$LIB"/*/*/frag/firmware/nrf5340-rb-bench/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | tr '\n' ',' | sed 's/,$//')

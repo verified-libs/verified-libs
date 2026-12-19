@@ -115,7 +115,8 @@ if [ $short = 1 ]; then
     echo "${res[-1]}"
 else
     grep -q '^test_ground\.sh' "$M/tag-tests.tsv" || { echo "tag: tag-tests.tsv has no test_ground.sh (the gate's repeat step reads its line from the tag)" >&2; exit 2; }
-    eval "$(python3 -I "$W/tree/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || { echo "tag: lib-mirror env failed"; exit 2; }
+    me=$(python3 -I "$W/tree/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || { echo "tag: lib-mirror env failed"; exit 2; }
+    eval "$me"   # an eval of a failed $(...) would pass
     mk() {   # NAME: one of the test trees, made once
         case $1 in
             RELEASE) [ -d "$W/t/RELEASE/tree" ] || { rt=$(git -C "$repo" tag -l 'release-*' --sort=-v:refname | head -n 1); mkdir -p "$W/t/RELEASE/tree"
