@@ -1,0 +1,256 @@
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T191926Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1603324, table full 0
+
+### slot 7
+interrupts 3947598, in library code 2090528 (53.0 %); boundaries in executed blocks 210: interrupted >=1x 206, >=10x 205, median 867.5; in blocks never interrupted 116; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 1087024 median  1087024  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min  14244 median  14553.0  unseen 0
+  chn_push                                                   11/11   >=10x   11  min    270 median     9784  unseen 26
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  162/166  >=10x  161  min      0 median    812.5  unseen 29
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min  14299 median  29043.0  unseen 14
+  chn_pop                                                    11/11   >=10x   11  min    376 median     4976  unseen 35
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min  29362 median    29362  unseen 7
+  __udivmodsi4                                                8/8    >=10x    8  min    749 median   2062.0  unseen 0
+
+### slot 8
+interrupts 3164135, in library code 946988 (29.9 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 7635; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min    205 median     7531  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   4251 median   4622.0  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   7621 median  11133.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   4642 median  21912.5  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T192141Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 1489407, table full 0
+
+### slot 6
+interrupts 4274025, in library code 2148849 (50.3 %); boundaries in executed blocks 225: interrupted >=1x 221, >=10x 220, median 916; in blocks never interrupted 118; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 1102155 median  1102155  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min  15194 median  15513.5  unseen 0
+  chn_pop                                                    13/13   >=10x   13  min     87 median    10597  unseen 33
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  162/166  >=10x  161  min      0 median    901.0  unseen 29
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min  15529 median  31499.5  unseen 14
+  chn_push                                                   11/11   >=10x   11  min    465 median     5290  unseen 26
+  __udivmodsi4                                                8/8    >=10x    8  min    846 median   2261.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min   5221 median     5221  unseen 7
+
+### slot 7
+interrupts 2975907, in library code 840693 (28.2 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 86, median 4212.5; in blocks never interrupted 4; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    165 median   7125.0  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min   3834 median     4121  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   7377 median  32928.0  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   4145 median   6093.5  unseen 0
+  consume_isr                                                13/13   >=10x   13  min     20 median       61  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T192229Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 311992, table full 0
+
+### slot 3
+interrupts 1074562, in library code 557337 (51.9 %); boundaries in executed blocks 207: interrupted >=1x 207, >=10x 207, median 234; in blocks never interrupted 119; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 291197 median   291197  unseen 5
+  chn_push                                                   11/11   >=10x   11  min    172 median     3884  unseen 26
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   3768 median   4025.0  unseen 0
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  161/161  >=10x  161  min     16 median      221  unseen 34
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   3974 median   7974.5  unseen 14
+  __udivmodsi4                                                8/8    >=10x    8  min    216 median    548.5  unseen 0
+  chn_pop                                                    13/13   >=10x   13  min     48 median      129  unseen 33
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min   2094 median     2094  unseen 7
+
+### slot 4
+interrupts 624180, in library code 221332 (35.5 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2289; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   2148 median     2371  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2371 median   3507.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    430 median   1528.0  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     41 median     79.5  unseen 0
+
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T192337Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 635117, table full 0
+
+### slot 7
+interrupts 1062765, in library code 656605 (61.8 %); boundaries in executed blocks 205: interrupted >=1x 205, >=10x 204, median 144; in blocks never interrupted 121; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 374573 median   374573  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   4553 median   4639.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   4620 median   9365.5  unseen 14
+  chn_push                                                   11/11   >=10x   11  min     30 median     2404  unseen 26
+  chn_pop                                                    11/11   >=10x   11  min     57 median     2231  unseen 35
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  161/161  >=10x  160  min      9 median      134  unseen 34
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min   6884 median     6884  unseen 7
+  __udivmodsi4                                                8/8    >=10x    8  min    122 median    329.5  unseen 0
+
+### slot 8
+interrupts 967901, in library code 351040 (36.3 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2233; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   2057 median   2261.0  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min    168 median     2181  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2162 median   3283.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   2122 median  10822.0  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T192445Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 577442, table full 0
+
+### slot 6
+interrupts 1092987, in library code 641270 (58.7 %); boundaries in executed blocks 220: interrupted >=1x 220, >=10x 211, median 142.0; in blocks never interrupted 123; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 361113 median   361113  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   4702 median   4783.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   4723 median   9597.5  unseen 14
+  chn_push                                                   11/11   >=10x   11  min     68 median     2299  unseen 26
+  chn_pop                                                    13/13   >=10x   13  min     33 median     2472  unseen 33
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  161/161  >=10x  160  min      8 median      138  unseen 34
+  __udivmodsi4                                                8/8    >=10x    8  min    119 median    337.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min    728 median      728  unseen 7
+
+### slot 7
+interrupts 888228, in library code 316495 (35.6 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 81, median 1990.5; in blocks never interrupted 4; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1879 median     2012  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    137 median   1992.0  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1878 median   2952.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   1996 median   9136.5  unseen 0
+  consume_isr                                                13/13   >=10x    8  min      2 median       14  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T192524Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 203682, table full 0
+
+### slot 3
+interrupts 486712, in library code 289463 (59.5 %); boundaries in executed blocks 212: interrupted >=1x 208, >=10x 204, median 67.0; in blocks never interrupted 114; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 165265 median   165265  unseen 5
+  chn_push                                                   11/11   >=10x   11  min     49 median     2109  unseen 26
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   2059 median   2139.0  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   2106 median   4206.0  unseen 14
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  162/166  >=10x  158  min      0 median     60.0  unseen 29
+  __udivmodsi4                                                8/8    >=10x    8  min     56 median    141.5  unseen 0
+  chn_pop                                                    13/13   >=10x   13  min     17 median       39  unseen 33
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min    575 median      575  unseen 7
+
+### slot 4
+interrupts 313940, in library code 136143 (43.4 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 1352; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1331 median     1414  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1346 median   2048.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    165 median   1345.5  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     17 median     31.0  unseen 0
+
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T194759Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1602394, table full 0
+
+### slot 7
+interrupts 3941379, in library code 2088790 (53.0 %); boundaries in executed blocks 213: interrupted >=1x 207, >=10x 205, median 842; in blocks never interrupted 113; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 1086242 median  1086242  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min  14237 median  14441.5  unseen 0
+  chn_push                                                   11/11   >=10x   11  min    274 median     9647  unseen 26
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  163/169  >=10x  161  min      0 median      820  unseen 26
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min  14644 median  29255.0  unseen 14
+  chn_pop                                                    11/11   >=10x   11  min    392 median     4923  unseen 35
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min  29687 median    29687  unseen 7
+  __udivmodsi4                                                8/8    >=10x    8  min    842 median   2087.5  unseen 0
+
+### slot 8
+interrupts 3160118, in library code 947478 (30.0 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 7671; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min    186 median     7539  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   4305 median   4548.0  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   7660 median  11287.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   4648 median  21954.0  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T195014Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 1489797, table full 0
+
+### slot 6
+interrupts 4273923, in library code 2150073 (50.3 %); boundaries in executed blocks 225: interrupted >=1x 222, >=10x 220, median 915; in blocks never interrupted 118; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 1102849 median  1102849  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min  15427 median  15583.0  unseen 0
+  chn_pop                                                    13/13   >=10x   13  min     79 median    10473  unseen 33
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  163/166  >=10x  161  min      0 median    895.5  unseen 29
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min  15629 median  31237.0  unseen 14
+  chn_push                                                   11/11   >=10x   11  min    444 median     5321  unseen 26
+  __udivmodsi4                                                8/8    >=10x    8  min    882 median   2163.0  unseen 0
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min   5130 median     5130  unseen 7
+
+### slot 7
+interrupts 2975085, in library code 840972 (28.3 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 86, median 4212.0; in blocks never interrupted 4; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    159 median   7063.0  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min   3896 median     4114  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   7376 median  32827.0  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   4071 median   6138.5  unseen 0
+  consume_isr                                                13/13   >=10x   13  min     19 median       58  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T195101Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 311673, table full 0
+
+### slot 3
+interrupts 1074343, in library code 558262 (52.0 %); boundaries in executed blocks 212: interrupted >=1x 208, >=10x 207, median 233.5; in blocks never interrupted 114; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 290757 median   290757  unseen 5
+  chn_push                                                   11/11   >=10x   11  min    176 median     3939  unseen 26
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   3903 median   4004.5  unseen 0
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  162/166  >=10x  161  min      0 median    221.5  unseen 29
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   4041 median   8007.5  unseen 14
+  __udivmodsi4                                                8/8    >=10x    8  min    209 median    552.0  unseen 0
+  chn_pop                                                    13/13   >=10x   13  min     44 median      136  unseen 33
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min   2039 median     2039  unseen 7
+
+### slot 4
+interrupts 624138, in library code 221626 (35.5 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2276; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   2215 median     2364  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2311 median   3587.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    425 median   1471.5  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     38 median     87.0  unseen 0
+
+## stm32g0b1-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T195209Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 634680, table full 0
+
+### slot 7
+interrupts 1064043, in library code 656442 (61.7 %); boundaries in executed blocks 210: interrupted >=1x 206, >=10x 205, median 141.0; in blocks never interrupted 116; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 375346 median   375346  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   4417 median   4608.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   4712 median   9395.5  unseen 14
+  chn_push                                                   11/11   >=10x   11  min     33 median     2399  unseen 26
+  chn_pop                                                    11/11   >=10x   11  min     65 median     2268  unseen 35
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  162/166  >=10x  161  min      0 median    129.5  unseen 29
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min   6881 median     6881  unseen 7
+  __udivmodsi4                                                8/8    >=10x    8  min    120 median    359.0  unseen 0
+
+### slot 8
+interrupts 967045, in library code 350294 (36.2 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 2238; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  28/28   >=10x   28  min   2114 median   2234.0  unseen 0
+  ctl_push_n                                                 31/31   >=10x   31  min    158 median     2197  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   2159 median   3319.0  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   2147 median  10747.5  unseen 0
+
+## stm32g0b1-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T195317Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 578524, table full 0
+
+### slot 6
+interrupts 1092823, in library code 641958 (58.7 %); boundaries in executed blocks 220: interrupted >=1x 220, >=10x 209, median 146.0; in blocks never interrupted 123; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 361756 median   361756  unseen 5
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   4669 median   4746.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   4790 median   9571.5  unseen 14
+  chn_push                                                   11/11   >=10x   11  min     85 median     2262  unseen 26
+  chn_pop                                                    13/13   >=10x   13  min     28 median     2438  unseen 33
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  161/161  >=10x  160  min      5 median      140  unseen 34
+  __udivmodsi4                                                8/8    >=10x    8  min    129 median    381.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min    749 median      749  unseen 7
+
+### slot 7
+interrupts 890072, in library code 317600 (35.7 %); boundaries in executed blocks 86: interrupted >=1x 86, >=10x 80, median 1986.5; in blocks never interrupted 4; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1858 median     1992  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min    137 median   2006.5  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1955 median   2978.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min   2079 median   9274.0  unseen 0
+  consume_isr                                                13/13   >=10x    7  min      6 median       17  unseen 4
+
+## stm32g0b1-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T195357Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 204526, table full 0
+
+### slot 3
+interrupts 486318, in library code 288845 (59.4 %); boundaries in executed blocks 207: interrupted >=1x 207, >=10x 203, median 66; in blocks never interrupted 119; masked 1
+  _critical_section_1_0_release                               1/1    >=10x    1  min 164507 median   164507  unseen 5
+  chn_push                                                   11/11   >=10x   11  min     47 median     2138  unseen 26
+  _critical_section_1_0_acquire                               8/8    >=10x    8  min   1988 median   2099.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    4/4    >=10x    4  min   2156 median   4282.5  unseen 14
+  compiler_builtins::int::specialized_div_rem::u32_div_rem  161/161  >=10x  157  min      5 median       61  unseen 34
+  __udivmodsi4                                                8/8    >=10x    8  min     54 median    166.0  unseen 0
+  chn_pop                                                    13/13   >=10x   13  min     14 median       52  unseen 33
+  <embassy_sync::blocking_mutex::raw::CsLock as core::ops:    1/1    >=10x    1  min    548 median      548  unseen 7
+
+### slot 4
+interrupts 315133, in library code 136893 (43.4 %); boundaries in executed blocks 73: interrupted >=1x 73, >=10x 73, median 1362; in blocks never interrupted 0; masked 0
+  ctl_push_n                                                 31/31   >=10x   31  min   1318 median     1411  unseen 0
+  ctl_push                                                   10/10   >=10x   10  min   1347 median   2082.5  unseen 0
+  ctl_pop                                                     4/4    >=10x    4  min    175 median   1362.0  unseen 0
+  ctl_pop_n                                                  28/28   >=10x   28  min     15 median     34.0  unseen 0
+
