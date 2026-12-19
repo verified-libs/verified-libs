@@ -1,20 +1,22 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-38. Made by site/gate/ptc_list.py from the trees'
+# drops or changes, and why. Previous tree: release-39. Made by site/gate/ptc_list.py from the trees'
 # RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools tools-v1.21.13, the site 8e76dd243aee, libraries at a new commit: crac at tools-v1.21.13; the others as in release-38
-kinds/crc/Makefile	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/adapters.h	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/bench/crcsizecheck.py	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/bench/onecrc.py	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/configs.txt	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/cross.sh	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/libs.lock	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/loops.py	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/slots.txt	changed	lib crac: in this release: the library's files and its lines in shared files
-kinds/crc/test_crc.c	changed	lib crac: in this release: the library's files and its lines in shared files
-site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-crc.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/crc_data.py	changed	site: crc.json about/boards: the mixed-version wording in the reviewer's English (2026-12-19) (and 1 more commit)
-site/crc_tables.py	changed	site: CRC pages: a board's table may hold records of method versions 2 and 3 where method version 3 changed nothing on it (series_info.unchanged_under_3); its heading says both versions and a sentence names the libraries whose rows are of version 3 (the reviewer, 2026-12-19; draft, to be shown before ...
-site/gate/public-tree-changes.tsv	changed	this list, for release-39 against release-38
+RELEASE	changed	what went in: tools tools-v1.21.15, the site b40fa932dda9, libraries at a new commit: nanopb at tools-v1.21.14; the others as in release-39
+firmware/common/uart_host.py	changed	tools tools-v1.21.15: uart_host.py: every download said in one line, a write with how much it erased and one that wrote nothing as FLASH CHECKED (note 53); tag.sh removes a work directory of its own once the tag is made; test_ground.sh keeps its cases' temporary trees under its own directory (note 49)
+lab/tools/lib-mirror.py	changed	tools tools-v1.21.15: lib-mirror.py: the Protocol Buffers kind's lock among the mirrored ones (next-tools-version note 40; update.sh's pin stage for a protobuf library found no mirror repository)
+lab/tools/model/tag.sh	changed	tools tools-v1.21.15: update.sh, update-board.sh, tag.sh: a failed lib-mirror env stops the run (an eval of a failed $(...) passed: on 2026-12-19 a missing pin let update.sh go on over the network); the tools-v1.21.15 proof note (and 1 more commit)
+lab/tools/model/test_ground.sh	changed	tools tools-v1.21.15: uart_host.py: every download said in one line, a write with how much it erased and one that wrote nothing as FLASH CHECKED (note 53); tag.sh removes a work directory of its own once the tag is made; test_ground.sh keeps its cases' temporary trees under its own directory (note 49)
+lab/tools/model/update-board.sh	changed	tools tools-v1.21.15: update.sh, update-board.sh, tag.sh: a failed lib-mirror env stops the run (an eval of a failed $(...) passed: on 2026-12-19 a missing pin let update.sh go on over the network); the tools-v1.21.15 proof note
+lab/tools/model/update.sh	changed	tools tools-v1.21.15: update.sh, update-board.sh, tag.sh: a failed lib-mirror env stops the run (an eval of a failed $(...) passed: on 2026-12-19 a missing pin let update.sh go on over the network); the tools-v1.21.15 proof note (and 2 more commits)
+libs/nanopb/protobuf/nanopb/ledger.tsv	changed	lib nanopb: the roll's lines added (every earlier line kept)
+records/ledger/libs/nanopb/protobuf/nanopb.tsv	changed	lib nanopb: the roll's lines added (every earlier line kept)
+site/compare-core.js	changed	site: Comparison pages, folded rows: the control a button (an outline pill, its sign ▸ / ▾ not read out) directly under the name line; an open group one block: a bar on its rows' name cells, its other rows tinted (--fold-bg, light and dark) and their names indented (the owner's wishes, 2026-12-19); no ... (and 1 more commit)
+site/compare-crc.js	changed	site: Comparison pages: a library's rows folded into one (site/compare-core.js, fold; the owner's go, 2026-12-19): within a heading group its first row in the reader's order stands with 'k of n' and the control, its other rows under it; the switch 'One row per library' / 'Every row' above the table; the ...
+site/compare-pools.js	changed	site: Comparison pages: a library's rows folded into one (site/compare-core.js, fold; the owner's go, 2026-12-19): within a heading group its first row in the reader's order stands with 'k of n' and the control, its other rows under it; the switch 'One row per library' / 'Every row' above the table; the ...
+site/compare-protobuf.js	changed	site: Comparison pages: a library's rows folded into one (site/compare-core.js, fold; the owner's go, 2026-12-19): within a heading group its first row in the reader's order stands with 'k of n' and the control, its other rows under it; the switch 'One row per library' / 'Every row' above the table; the ...
+site/compare-timers.js	changed	site: Comparison pages: a library's rows folded into one (site/compare-core.js, fold; the owner's go, 2026-12-19): within a heading group its first row in the reader's order stands with 'k of n' and the control, its other rows under it; the switch 'One row per library' / 'Every row' above the table; the ...
+site/compare.js	changed	site: Comparison pages: a library's rows folded into one (site/compare-core.js, fold; the owner's go, 2026-12-19): within a heading group its first row in the reader's order stands with 'k of n' and the control, its other rows under it; the switch 'One row per library' / 'Every row' above the table; the ...
+site/content/results-protobuf.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/gate/public-tree-changes.tsv	changed	this list, for release-40 against release-39
+site/style.css	changed	site: Comparison pages, folded rows: the control a button (an outline pill, its sign ▸ / ▾ not read out) directly under the name line; an open group one block: a bar on its rows' name cells, its other rows tinted (--fold-bg, light and dark) and their names indented (the owner's wishes, 2026-12-19); no ... (and 1 more commit)
