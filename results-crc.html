@@ -107,11 +107,11 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <!-- table:crc -->
 
 <details id="nrf5340-dk">
-<summary><strong>nRF5340 DK</strong>, 64 MHz, method version 3: 35 configurations, a call on 16 bytes 112–1033 cycles with the cache on</summary>
+<summary><strong>nRF5340 DK</strong>, 64 MHz, method version 3: 44 configurations, a call on 16 bytes 112–1033 cycles with the cache on</summary>
 <p>nRF5340 DK, application core (Cortex-M33), 64 MHz.</p>
 <p>Method version 3, at 64 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/fc7e8ad78c8949684c2e5920d72f957edd431ca8/records/crc/nrf5340">"CRC first series, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>fc7e8ad</code>); the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/crc/nrf5340">"CRC second series, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</p>
 <details id="crc-32iso-hdlc-nrf5340-dk-cache-on">
-<summary>CRC-32/ISO-HDLC, cache on: 16 rows, 16 bytes 174–1033 cycles, 5.5–61.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache on: 19 rows, 16 bytes 174–1033 cycles, 5.5–61.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -127,6 +127,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">19.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">10.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">262</td>
+<td style="text-align: right;">15.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -158,7 +188,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">61.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -238,7 +268,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">10.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -291,7 +321,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-32iso-hdlc-nrf5340-dk-cache-off">
-<summary>CRC-32/ISO-HDLC, cache off: 16 rows, 16 bytes 376–3734 cycles, 13.0–226.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache off: 19 rows, 16 bytes 376–3734 cycles, 13.0–226.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -307,6 +337,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1232–1574</td>
+<td style="text-align: right;">74.0–96.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">629–727</td>
+<td style="text-align: right;">37.0–43.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">849–1068</td>
+<td style="text-align: right;">50.0–63.9</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -338,7 +398,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">164.0–226.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -418,7 +478,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">22.0–30.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -471,7 +531,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nrf5340-dk-cache-on">
-<summary>CRC-16/IBM-3740, cache on: 9 rows, 16 bytes 190–294 cycles, 10.0–17.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache on: 12 rows, 16 bytes 190–342 cycles, 10.0–20.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -487,6 +547,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">342</td>
+<td style="text-align: right;">20.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">206</td>
+<td style="text-align: right;">12.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">326</td>
+<td style="text-align: right;">19.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -558,7 +648,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">11.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -581,7 +671,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nrf5340-dk-cache-off">
-<summary>CRC-16/IBM-3740, cache off: 9 rows, 16 bytes 432–1202 cycles, 22.0–72.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache off: 12 rows, 16 bytes 432–1442 cycles, 22.0–87.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -597,6 +687,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1330–1442</td>
+<td style="text-align: right;">80.0–87.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">648–780</td>
+<td style="text-align: right;">38.0–46.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">998–1116</td>
+<td style="text-align: right;">59.7–66.6</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -668,7 +788,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">24.0–30.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -691,7 +811,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nrf5340-dk-cache-on">
-<summary>CRC-8/SMBUS, cache on: 10 rows, 16 bytes 112–293 cycles, 6.0–17.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache on: 13 rows, 16 bytes 112–293 cycles, 6.0–17.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -726,6 +846,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">129</td>
 <td style="text-align: right;">6.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">288</td>
+<td style="text-align: right;">17.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">142</td>
+<td style="text-align: right;">8.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">215</td>
+<td style="text-align: right;">13.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -811,7 +961,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nrf5340-dk-cache-off">
-<summary>CRC-8/SMBUS, cache off: 10 rows, 16 bytes 151–1182 cycles, 6.0–69.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache off: 13 rows, 16 bytes 151–1543 cycles, 6.0–94.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -846,6 +996,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">185–380</td>
 <td style="text-align: right;">6.0–19.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1318–1543</td>
+<td style="text-align: right;">80.0–94.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">470–505</td>
+<td style="text-align: right;">27.0–29.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">776–1003</td>
+<td style="text-align: right;">45.6–60.7</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/nrf5340/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -932,11 +1112,11 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </details>
 </details>
 <details id="raspberry-pi-pico-2-h">
-<summary><strong>Raspberry Pi Pico 2 H</strong>, 150 MHz, method version 2: 35 configurations and the board's CRC unit, a call on 16 bytes 50–1012 cycles with the cache on</summary>
+<summary><strong>Raspberry Pi Pico 2 H</strong>, 150 MHz, method versions 2 and 3: 44 configurations and the board's CRC unit, a call on 16 bytes 50–1012 cycles with the cache on</summary>
 <p>Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33), 150 MHz.</p>
-<p>Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.</p>
+<p>Method version 2, at 150 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The rows of CRaC are of method version 3, with the board's option registers in every record; on this board method version 3 builds the images byte for byte the same as version 2 (<a href="method-crc.html#method-version-3">method</a>), so they stand in the same table.</p>
 <details id="crc-32iso-hdlc-raspberry-pi-pico-2-h-cache-on">
-<summary>CRC-32/ISO-HDLC, cache on: 17 rows, 16 bytes 50–1012 cycles, 1.2–61.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache on: 20 rows, 16 bytes 50–1012 cycles, 1.2–61.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -952,6 +1132,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">298–306</td>
+<td style="text-align: right;">18.0–18.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">169</td>
+<td style="text-align: right;">10.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">241–245</td>
+<td style="text-align: right;">14.3–14.5</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -983,7 +1193,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">61.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -1063,7 +1273,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">10.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -1126,7 +1336,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-32iso-hdlc-raspberry-pi-pico-2-h-cache-off">
-<summary>CRC-32/ISO-HDLC, cache off: 17 rows, 16 bytes 1081–31697 cycles, 1.2–1910.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache off: 20 rows, 16 bytes 1081–31697 cycles, 1.2–1910.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -1142,6 +1352,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">15542–15573</td>
+<td style="text-align: right;">945.0–947.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7226–7232</td>
+<td style="text-align: right;">425.0–425.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11783–11816</td>
+<td style="text-align: right;">708.5–709.7</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -1173,7 +1413,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">1910.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -1253,7 +1493,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">259.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -1316,7 +1556,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-raspberry-pi-pico-2-h-cache-on">
-<summary>CRC-16/IBM-3740, cache on: 10 rows, 16 bytes 51–285 cycles, 1.2–17.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache on: 13 rows, 16 bytes 51–317 cycles, 1.2–19.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -1332,6 +1572,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">316–317</td>
+<td style="text-align: right;">19.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: right;">12.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">297–301</td>
+<td style="text-align: right;">17.7–18.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -1403,7 +1673,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">11.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -1436,7 +1706,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-raspberry-pi-pico-2-h-cache-off">
-<summary>CRC-16/IBM-3740, cache off: 10 rows, 16 bytes 764–12131 cycles, 1.4–730.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache off: 13 rows, 16 bytes 764–14570 cycles, 1.4–882.5 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -1452,6 +1722,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">14560–14570</td>
+<td style="text-align: right;">882.0–882.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7888–7895</td>
+<td style="text-align: right;">466.5–467.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11810–11855</td>
+<td style="text-align: right;">710.9–711.6</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -1523,7 +1823,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">286.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -1556,7 +1856,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-raspberry-pi-pico-2-h-cache-on">
-<summary>CRC-8/SMBUS, cache on: 10 rows, 16 bytes 106–283 cycles, 6.0–17.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache on: 13 rows, 16 bytes 106–283 cycles, 6.0–17.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -1591,6 +1891,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">116</td>
 <td style="text-align: right;">6.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">271–279</td>
+<td style="text-align: right;">16.3–16.8</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">128–129</td>
+<td style="text-align: right;">7.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">203–207</td>
+<td style="text-align: right;">12.3–12.5</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -1676,7 +2006,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-raspberry-pi-pico-2-h-cache-off">
-<summary>CRC-8/SMBUS, cache off: 10 rows, 16 bytes 3298–11060 cycles, 178.0–663.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache off: 13 rows, 16 bytes 3298–14658 cycles, 178.0–891.5 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -1711,6 +2041,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">3574–3575</td>
 <td style="text-align: right;">178.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">14402–14658</td>
+<td style="text-align: right;">875.0–891.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5507–6071</td>
+<td style="text-align: right;">317.2–353.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10253–10303</td>
+<td style="text-align: right;">618.8–619.4</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/rp2350/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -1797,11 +2157,11 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </details>
 </details>
 <details id="nucleo-g474re">
-<summary><strong>NUCLEO-G474RE</strong>, 170 MHz, method version 2: 35 configurations and the board's CRC unit, a call on 16 bytes 96–1025 cycles with the cache on</summary>
+<summary><strong>NUCLEO-G474RE</strong>, 170 MHz, method versions 2 and 3: 44 configurations and the board's CRC unit, a call on 16 bytes 96–1025 cycles with the cache on</summary>
 <p>NUCLEO-G474RE (STM32G474RET6, Cortex-M4F), 170 MHz.</p>
-<p>Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.</p>
+<p>Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The rows of CRaC are of method version 3, with the board's option registers in every record; on this board method version 3 builds the images byte for byte the same as version 2 (<a href="method-crc.html#method-version-3">method</a>), so they stand in the same table.</p>
 <details id="crc-32iso-hdlc-nucleo-g474re-cache-on">
-<summary>CRC-32/ISO-HDLC, cache on: 17 rows, 16 bytes 96–1025 cycles, 2.2–61.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache on: 20 rows, 16 bytes 96–1025 cycles, 2.2–61.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -1817,6 +2177,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">340</td>
+<td style="text-align: right;">20.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">273–274</td>
+<td style="text-align: right;">15.7</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">273–304</td>
+<td style="text-align: right;">16.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -1848,7 +2238,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">61.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -1928,7 +2318,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">11.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -1991,7 +2381,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-32iso-hdlc-nucleo-g474re-cache-off">
-<summary>CRC-32/ISO-HDLC, cache off: 17 rows, 16 bytes 184–3002 cycles, 4.2–182.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache off: 20 rows, 16 bytes 184–3002 cycles, 4.2–182.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -2007,6 +2397,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">931–994</td>
+<td style="text-align: right;">56.2–60.4</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">462–488</td>
+<td style="text-align: right;">27.0–29.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">734–804</td>
+<td style="text-align: right;">44.0–49.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -2038,7 +2458,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">148.0–182.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -2118,7 +2538,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">23.0–24.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -2181,7 +2601,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nucleo-g474re-cache-on">
-<summary>CRC-16/IBM-3740, cache on: 10 rows, 16 bytes 96–325 cycles, 2.2–19.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache on: 13 rows, 16 bytes 96–340 cycles, 2.2–20.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -2197,6 +2617,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">340</td>
+<td style="text-align: right;">20.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">268–269</td>
+<td style="text-align: right;">15.2–15.3</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">308</td>
+<td style="text-align: right;">18.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -2268,7 +2718,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">12.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -2301,7 +2751,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nucleo-g474re-cache-off">
-<summary>CRC-16/IBM-3740, cache off: 10 rows, 16 bytes 184–820 cycles, 4.2–49.5 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache off: 13 rows, 16 bytes 184–918 cycles, 4.2–55.6 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -2317,6 +2767,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">860–918</td>
+<td style="text-align: right;">51.7–55.6</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">493–552</td>
+<td style="text-align: right;">28.9–32.9</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">766–810</td>
+<td style="text-align: right;">46.0–48.9</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -2388,7 +2868,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">25.0–28.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -2421,7 +2901,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nucleo-g474re-cache-on">
-<summary>CRC-8/SMBUS, cache on: 11 rows, 16 bytes 96–322 cycles, 2.2–19.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache on: 14 rows, 16 bytes 96–337 cycles, 2.2–20.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -2456,6 +2936,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">159</td>
 <td style="text-align: right;">8.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">337</td>
+<td style="text-align: right;">20.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">218–224</td>
+<td style="text-align: right;">10.0–11.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">235</td>
+<td style="text-align: right;">14.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -2551,7 +3061,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nucleo-g474re-cache-off">
-<summary>CRC-8/SMBUS, cache off: 11 rows, 16 bytes 184–689 cycles, 4.2–41.3 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache off: 14 rows, 16 bytes 184–856 cycles, 4.2–51.6 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -2586,6 +3096,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">309–318</td>
 <td style="text-align: right;">16.0–17.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">708–856</td>
+<td style="text-align: right;">42.4–51.6</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">374–455</td>
+<td style="text-align: right;">21.8–26.8</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">636–658</td>
+<td style="text-align: right;">38.3–40.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g474/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -2682,11 +3222,11 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </details>
 </details>
 <details id="nucleo-h723zg">
-<summary><strong>NUCLEO-H723ZG</strong>, 520 MHz, method version 3: 35 configurations and the board's CRC unit, a call on 16 bytes 85–718 cycles with the cache on</summary>
+<summary><strong>NUCLEO-H723ZG</strong>, 520 MHz, method version 3: 44 configurations and the board's CRC unit, a call on 16 bytes 85–718 cycles with the cache on</summary>
 <p>NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7), 520 MHz.</p>
 <p>Method version 3, at 520 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/fc7e8ad78c8949684c2e5920d72f957edd431ca8/records/crc/stm32h723">"CRC first series, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>fc7e8ad</code>); the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/crc/stm32h723">"CRC second series, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</p>
 <details id="crc-32iso-hdlc-nucleo-h723zg-cache-on">
-<summary>CRC-32/ISO-HDLC, cache on: 17 rows, 16 bytes 85–718 cycles, 2.8–42.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache on: 20 rows, 16 bytes 85–718 cycles, 2.8–42.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -2702,6 +3242,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: right;">12.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">152</td>
+<td style="text-align: right;">9.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">186</td>
+<td style="text-align: right;">11.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -2733,7 +3303,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">41.0–42.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -2813,7 +3383,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">8.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -2876,7 +3446,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-32iso-hdlc-nucleo-h723zg-cache-off">
-<summary>CRC-32/ISO-HDLC, cache off: 17 rows, 16 bytes 167–4316 cycles, 3.0–258.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache off: 20 rows, 16 bytes 167–4316 cycles, 3.0–258.0 cycles per byte</summary>
 <p>The NUCLEO-H723ZG runs at 520 MHz with 3 flash wait states (voltage scale 0), as ST's template for the board sets it (<code>firmware/common/stm32h723/board.h</code>, method version 3). RM0468 (Table 16) requires 3 wait states for its AXI clock of 260 MHz. The numbers with the cache off carry the 3 wait states.</p>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
@@ -2893,6 +3463,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1051–1312</td>
+<td style="text-align: right;">61.8–78.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">401–720</td>
+<td style="text-align: right;">21.8–44.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">836–1122</td>
+<td style="text-align: right;">48.0–66.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -2924,7 +3524,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">41.0–258.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -3004,7 +3604,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">8.0–34.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -3067,7 +3667,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nucleo-h723zg-cache-on">
-<summary>CRC-16/IBM-3740, cache on: 10 rows, 16 bytes 85–233 cycles, 3.0–14.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache on: 13 rows, 16 bytes 85–245 cycles, 3.0–14.8 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -3083,6 +3683,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">14.8</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">138</td>
+<td style="text-align: right;">8.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">12.8</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -3154,7 +3784,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">7.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -3187,7 +3817,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nucleo-h723zg-cache-off">
-<summary>CRC-16/IBM-3740, cache off: 10 rows, 16 bytes 167–1150 cycles, 3.0–68.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache off: 13 rows, 16 bytes 167–1293 cycles, 3.0–76.9 cycles per byte</summary>
 <p>The NUCLEO-H723ZG runs at 520 MHz with 3 flash wait states (voltage scale 0), as ST's template for the board sets it (<code>firmware/common/stm32h723/board.h</code>, method version 3). RM0468 (Table 16) requires 3 wait states for its AXI clock of 260 MHz. The numbers with the cache off carry the 3 wait states.</p>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
@@ -3204,6 +3834,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1024–1293</td>
+<td style="text-align: right;">60.0–76.9</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">568</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">385–722</td>
+<td style="text-align: right;">19.6–44.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">938–1135</td>
+<td style="text-align: right;">54.0–66.5</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -3275,7 +3935,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">7.0–34.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -3308,7 +3968,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nucleo-h723zg-cache-on">
-<summary>CRC-8/SMBUS, cache on: 11 rows, 16 bytes 85–234 cycles, 3.0–14.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache on: 14 rows, 16 bytes 85–235 cycles, 3.0–14.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -3343,6 +4003,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">102–104</td>
 <td style="text-align: right;">5.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">234–235</td>
+<td style="text-align: right;">14.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">292</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">104–105</td>
+<td style="text-align: right;">6.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">168</td>
+<td style="text-align: right;">10.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -3438,7 +4128,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nucleo-h723zg-cache-off">
-<summary>CRC-8/SMBUS, cache off: 11 rows, 16 bytes 128–1168 cycles, 3.0–66.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache off: 14 rows, 16 bytes 128–1279 cycles, 3.0–75.5 cycles per byte</summary>
 <p>The NUCLEO-H723ZG runs at 520 MHz with 3 flash wait states (voltage scale 0), as ST's template for the board sets it (<code>firmware/common/stm32h723/board.h</code>, method version 3). RM0468 (Table 16) requires 3 wait states for its AXI clock of 260 MHz. The numbers with the cache off carry the 3 wait states.</p>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
@@ -3474,6 +4164,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">176–550</td>
 <td style="text-align: right;">5.0–30.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1018–1279</td>
+<td style="text-align: right;">59.5–75.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">292</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">322–720</td>
+<td style="text-align: right;">17.2–44.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">511–880</td>
+<td style="text-align: right;">26.9–52.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -3571,11 +4291,11 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <p>The board's CRC unit is reached over a bus that runs at half the core clock since method version 3, so its cycles per byte are 3.0 where the archived series at 64 MHz had 1.5; in time it is faster: 1024 bytes take 3109 cycles at 520 MHz (6.0 µs) against 1567 at 64 MHz (24.5 µs) (<a href="method-crc.html#the-nucleo-h723zg-at-520-mhz">method</a>).</p>
 </details>
 <details id="nucleo-g0b1re">
-<summary><strong>NUCLEO-G0B1RE</strong>, 64 MHz, method version 2: 35 configurations and the board's CRC unit, a call on 16 bytes 128–1524 cycles with the cache on</summary>
+<summary><strong>NUCLEO-G0B1RE</strong>, 64 MHz, method versions 2 and 3: 44 configurations and the board's CRC unit, a call on 16 bytes 128–1524 cycles with the cache on</summary>
 <p>NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+), 64 MHz.</p>
-<p>Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.</p>
+<p>Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The rows of CRaC are of method version 3, with the board's option registers in every record; on this board method version 3 builds the images byte for byte the same as version 2 (<a href="method-crc.html#method-version-3">method</a>), so they stand in the same table.</p>
 <details id="crc-32iso-hdlc-nucleo-g0b1re-cache-on">
-<summary>CRC-32/ISO-HDLC, cache on: 17 rows, 16 bytes 128–1524 cycles, 2.0–90.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache on: 20 rows, 16 bytes 128–1524 cycles, 2.0–90.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -3591,6 +4311,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">618–681</td>
+<td style="text-align: right;">37.0–41.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1080</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">300–302</td>
+<td style="text-align: right;">17.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">477–554</td>
+<td style="text-align: right;">28.0–33.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -3622,7 +4372,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">87.0–90.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -3702,7 +4452,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">13.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -3765,7 +4515,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-32iso-hdlc-nucleo-g0b1re-cache-off">
-<summary>CRC-32/ISO-HDLC, cache off: 17 rows, 16 bytes 156–2511 cycles, 3.0–151.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache off: 20 rows, 16 bytes 156–2511 cycles, 3.0–151.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -3781,6 +4531,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">782–848</td>
+<td style="text-align: right;">47.0–51.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1080</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">431–463</td>
+<td style="text-align: right;">25.0–27.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">625–659</td>
+<td style="text-align: right;">37.0–39.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -3812,7 +4592,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">139.0–151.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -3892,7 +4672,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">19.0–21.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -3955,7 +4735,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nucleo-g0b1re-cache-on">
-<summary>CRC-16/IBM-3740, cache on: 10 rows, 16 bytes 129–544 cycles, 2.0–32.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache on: 13 rows, 16 bytes 129–653 cycles, 2.0–39.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -3971,6 +4751,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">624–653</td>
+<td style="text-align: right;">37.0–39.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">564</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">17.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">526–540</td>
+<td style="text-align: right;">31.0–32.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -4042,7 +4852,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">14.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -4075,7 +4885,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-nucleo-g0b1re-cache-off">
-<summary>CRC-16/IBM-3740, cache off: 10 rows, 16 bytes 157–738 cycles, 3.0–44.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache off: 13 rows, 16 bytes 157–820 cycles, 3.0–49.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -4091,6 +4901,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">820</td>
+<td style="text-align: right;">49.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">564</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">429–459</td>
+<td style="text-align: right;">25.0–27.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">658–690</td>
+<td style="text-align: right;">39.0–41.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -4162,7 +5002,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">22.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -4195,7 +5035,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nucleo-g0b1re-cache-on">
-<summary>CRC-8/SMBUS, cache on: 11 rows, 16 bytes 128–522 cycles, 2.0–31.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache on: 14 rows, 16 bytes 128–522 cycles, 2.0–31.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -4230,6 +5070,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">182</td>
 <td style="text-align: right;">9.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">508–522</td>
+<td style="text-align: right;">30.0–31.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">12.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">366</td>
+<td style="text-align: right;">21.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -4325,7 +5195,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-nucleo-g0b1re-cache-off">
-<summary>CRC-8/SMBUS, cache off: 11 rows, 16 bytes 157–655 cycles, 3.0–39.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache off: 14 rows, 16 bytes 157–685 cycles, 3.0–41.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -4360,6 +5230,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">250–280</td>
 <td style="text-align: right;">13.0–15.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">655–685</td>
+<td style="text-align: right;">39.0–41.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">314–342</td>
+<td style="text-align: right;">18.0–20.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">525–527</td>
+<td style="text-align: right;">31.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32g0b1/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -4456,11 +5356,11 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </details>
 </details>
 <details id="sam-d20-xplained-pro">
-<summary><strong>SAM D20 Xplained Pro</strong>, 48 MHz, method version 2: 35 configurations, a call on 16 bytes 166–1476 cycles with the cache on</summary>
+<summary><strong>SAM D20 Xplained Pro</strong>, 48 MHz, method versions 2 and 3: 44 configurations, a call on 16 bytes 166–1476 cycles with the cache on</summary>
 <p>SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+), 48 MHz.</p>
-<p>Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand.</p>
+<p>Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The rows of CRaC are of method version 3, with the board's option registers in every record; on this board method version 3 builds the images byte for byte the same as version 2 (<a href="method-crc.html#method-version-3">method</a>), so they stand in the same table.</p>
 <details id="crc-32iso-hdlc-sam-d20-xplained-pro-cache-on">
-<summary>CRC-32/ISO-HDLC, cache on: 16 rows, 16 bytes 234–1476 cycles, 10.0–87.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache on: 19 rows, 16 bytes 234–1476 cycles, 10.0–87.0 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -4476,6 +5376,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">540–555</td>
+<td style="text-align: right;">31.7–32.7</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1080</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">308–311</td>
+<td style="text-align: right;">17.4–17.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">430–444</td>
+<td style="text-align: right;">24.6–25.5</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -4507,7 +5437,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">87.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -4587,7 +5517,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">13.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -4640,7 +5570,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-32iso-hdlc-sam-d20-xplained-pro-cache-off">
-<summary>CRC-32/ISO-HDLC, cache off: 16 rows, 16 bytes 301–2279 cycles, 13.8–137.0 cycles per byte</summary>
+<summary>CRC-32/ISO-HDLC, cache off: 19 rows, 16 bytes 301–2279 cycles, 13.8–137.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -4656,6 +5586,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc32_lut16.json">CRaC CRC32 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">700</td>
+<td style="text-align: right;">42.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc32_lut256.json">CRaC CRC32 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">1080</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">396</td>
+<td style="text-align: right;">23.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc32_lut32.json">CRaC CRC32 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">559</td>
+<td style="text-align: right;">33.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_rust_crc32_table1.json">crc (Rust) Table&lt;1&gt;</a></td>
 <td>tools v1.19.0</td>
@@ -4687,7 +5647,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">137.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[1]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc32_byte.json">crcany crc32iso_hdlc_byte (C)</a>[3]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>flash</td>
@@ -4767,7 +5727,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">19.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[2]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_crc32.json">libcrc crc_32 (C)</a>[4]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -4820,7 +5780,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-sam-d20-xplained-pro-cache-on">
-<summary>CRC-16/IBM-3740, cache on: 9 rows, 16 bytes 252–482 cycles, 14.0–27.8 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache on: 12 rows, 16 bytes 252–566 cycles, 14.0–33.2 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -4836,6 +5796,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">554–566</td>
+<td style="text-align: right;">32.5–33.2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">564</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">308–309</td>
+<td style="text-align: right;">17.4–17.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">456–465</td>
+<td style="text-align: right;">26.4–27.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -4907,7 +5897,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">14.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -4930,7 +5920,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-16ibm-3740-sam-d20-xplained-pro-cache-off">
-<summary>CRC-16/IBM-3740, cache off: 9 rows, 16 bytes 361–623 cycles, 20.0–37.0 cycles per byte</summary>
+<summary>CRC-16/IBM-3740, cache off: 12 rows, 16 bytes 361–703 cycles, 20.0–42.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -4946,6 +5936,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc16_lut16.json">CRaC CRC16_CCITT_FALSE LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">703</td>
+<td style="text-align: right;">42.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc16_lut256.json">CRaC CRC16_CCITT_FALSE LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">564</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">393</td>
+<td style="text-align: right;">23.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc16_lut32.json">CRaC CRC16_CCITT_FALSE LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">589</td>
+<td style="text-align: right;">35.0</td>
+</tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc16_byte.json">crcany crc16ibm_3740_byte (C)</a></td>
 <td>tools v1.19.0</td>
@@ -5017,7 +6037,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">21.0</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[3]</td>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_libcrc_ccitt_ffff.json">libcrc crc_ccitt_ffff (C)</a>[5]</td>
 <td>tools v1.19.0</td>
 <td>table of 256</td>
 <td>RAM, built at the first call</td>
@@ -5040,7 +6060,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-sam-d20-xplained-pro-cache-on">
-<summary>CRC-8/SMBUS, cache on: 10 rows, 16 bytes 166–431 cycles, 9.0–25.1 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache on: 13 rows, 16 bytes 166–432 cycles, 9.0–25.2 cycles per byte</summary>
 <p>Cycles, cache on: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -5075,6 +6095,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">179–180</td>
 <td style="text-align: right;">9.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">412–432</td>
+<td style="text-align: right;">23.8–25.2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">207</td>
+<td style="text-align: right;">11.4–11.5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">355–363</td>
+<td style="text-align: right;">20.3–21.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -5160,7 +6210,7 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </table></div>
 </details>
 <details id="crc-8smbus-sam-d20-xplained-pro-cache-off">
-<summary>CRC-8/SMBUS, cache off: 10 rows, 16 bytes 229–539 cycles, 13.0–32.0 cycles per byte</summary>
+<summary>CRC-8/SMBUS, cache off: 13 rows, 16 bytes 229–555 cycles, 13.0–33.0 cycles per byte</summary>
 <p>Cycles, cache off: the range over the eight placements (min–max), first pass.</p>
 <div class="tw"><table>
 <thead>
@@ -5195,6 +6245,36 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 <td style="text-align: right;">256</td>
 <td style="text-align: right;">244</td>
 <td style="text-align: right;">13.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc8_lut16.json">CRaC CRC8 LUT16 (C++)</a>[1]</td>
+<td>tools v1.21.13</td>
+<td>table of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">555</td>
+<td style="text-align: right;">33.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc8_lut256.json">CRaC CRC8 LUT256 (C++)</a></td>
+<td>tools v1.21.13</td>
+<td>table of 256</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">296</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">277</td>
+<td style="text-align: right;">16.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crac_crc8_lut32.json">CRaC CRC8 LUT32 (C++)</a>[2]</td>
+<td>tools v1.21.13</td>
+<td>other: two tables of 16</td>
+<td>flash, computed at compile time</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">443</td>
+<td style="text-align: right;">26.0</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/samd20/adapter_crcany_crc8_byte.json">crcany crc8smbus_byte (C)</a></td>
@@ -5281,10 +6361,12 @@ is switched on (<a href="method-crc.html">method</a>, "A mean includes the first
 </details>
 </details>
 <details id="notes-to-the-tables">
-<summary>Notes [1] to [3] to the tables</summary>
-<p>[1] crcany's generated crc32iso_hdlc.c defines <code>table_byte</code> as <code>table_word[0]</code> (<code>#define table_byte table_word[0]</code>, build/gen/src/crc32iso_hdlc.c line 29): the byte code reads the first row of the word table, so the whole word table (4 x 256 x 4 = 4096 bytes, one symbol <code>table_word</code> in the image) is linked in. The flash bytes count it.</p>
-<p>[2] libcrc builds its table in RAM at its first call. The adapter's init() makes that call (kinds/crc/adapter_libcrc.c, lc32_init) and bench/main.c calls init() before the timed calls (line 156), so the 256 calls of a scenario find the table built; the building is not measured.</p>
-<p>[3] As libcrc crc_32: the table is built by init() (lc16_init) before the timed calls; the building is not measured.</p>
+<summary>Notes [1] to [5] to the tables</summary>
+<p>[1] One table of 16 entries, three lookups per byte (not two nibble steps)</p>
+<p>[2] Two tables of 16 entries (the low and the high nibble of a byte), two lookups per byte, XORed: none of the kind's classes (LUT-32, the library's default when no CRAC_LUTxxx is set)</p>
+<p>[3] crcany's generated crc32iso_hdlc.c defines <code>table_byte</code> as <code>table_word[0]</code> (<code>#define table_byte table_word[0]</code>, build/gen/src/crc32iso_hdlc.c line 29): the byte code reads the first row of the word table, so the whole word table (4 x 256 x 4 = 4096 bytes, one symbol <code>table_word</code> in the image) is linked in. The flash bytes count it.</p>
+<p>[4] libcrc builds its table in RAM at its first call. The adapter's init() makes that call (kinds/crc/adapter_libcrc.c, lc32_init) and bench/main.c calls init() before the timed calls (line 156), so the 256 calls of a scenario find the table built; the building is not measured.</p>
+<p>[5] As libcrc crc_32: the table is built by init() (lc16_init) before the timed calls; the building is not measured.</p>
 </details>
 <!-- /table:crc -->
 
