@@ -94,7 +94,13 @@ function run(src, data, fragment) {
   };
 }
 
-const src = ARGV[0].split(":").map(read).join(""), data = read(ARGV[1]);   // a.js:b.js: one after the other, as site/build.py inlines them
+// a.js:b.js: one after the other, as site/build.py inlines them; after the shared part (compare-core.js) the fold
+// layer is turned off (VL.fold a no-op): parity compares the page's data cells and count line with the MCP's text,
+// and the fold (a library's rows folded into one, with its marks and its sentence in the count line) is a view over
+// the same rows that adds no data (it is checked by hand in a browser when its code changes; lab/RUNBOOK.md)
+const src = ARGV[0].split(":").map(function (p) {
+  return read(p) + (/compare-core\.js$/.test(p) ? "\nVL.fold = function () {};\n" : "");
+}).join(""), data = read(ARGV[1]);
 const chars = [];
 for (let c = 32; c < 127; c++) chars.push(String.fromCharCode(c));
 chars.sort(function (a, b) { return a.localeCompare(b); });
