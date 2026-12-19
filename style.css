@@ -8,7 +8,7 @@
  --line:#dfeaea;--line2:#c8dadb;--code:#ecf4f4;--hover:#e6f1f1;--row-hover:#f6fbfb;--thead:#f8fcfc;
  --acc:#0b6e79;--acc-soft:#dff0f1;--acc-fg:#fff;--on-fg:#095c65;
  --bar-bg:rgba(243,248,248,.86);--tabs-bg:#e2eeee;--seg-line:#d5e3e4;--sel-sub:rgba(255,255,255,.82);
- --sel-shadow:0 4px 14px rgba(11,110,121,.3);--sep-bg:#edf6f6;--sep-fg:#3c5658;
+ --sel-shadow:0 4px 14px rgba(11,110,121,.3);--sep-bg:#edf6f6;--sep-fg:#3c5658;--fold-bg:#e9f3f4;
  --ok:#11703d;--ok-soft:#dff5e8;--bad:#b3242b;--bad-soft:#fde8e8;--note:#7d5000;--note-soft:#fff0d1;
  --r:12px;--r-card:18px;--r-pill:999px;
  --shadow:0 1px 2px rgba(10,60,65,.05),0 4px 16px rgba(10,60,65,.07);--shadow-pop:0 12px 32px rgba(10,60,65,.16)}
@@ -17,7 +17,7 @@
  --line:#1f2d2e;--line2:#2c3d3e;--code:#162325;--hover:#1a292a;--row-hover:#142122;--thead:#142122;
  --acc:#5cc3cc;--acc-soft:#123437;--acc-fg:#06272a;--on-fg:#8fdbe1;
  --bar-bg:rgba(11,19,20,.86);--tabs-bg:#162325;--seg-line:#27393a;--sel-sub:rgba(6,39,42,.78);
- --sel-shadow:0 4px 18px rgba(92,195,204,.25);--sep-bg:#152426;--sep-fg:#a8c0c1;
+ --sel-shadow:0 4px 18px rgba(92,195,204,.25);--sep-bg:#152426;--sep-fg:#a8c0c1;--fold-bg:#17292b;
  --ok:#53d18a;--ok-soft:#14301f;--bad:#ff7a7f;--bad-soft:#3a1720;--note:#ffc35a;--note-soft:#382a10;
  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.25);--shadow-pop:0 12px 32px rgba(0,0,0,.5)}}
 
@@ -232,6 +232,26 @@ table.cmp thead th:is([data-col=push],[data-col=pop],[data-col=block],[data-col=
 .sortb{font:inherit;font-weight:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;
   text-transform:inherit;letter-spacing:inherit}
 .sortb:hover,.sortb:focus-visible{color:var(--acc)}
+/* a library's rows folded into one (site/compare-core.js, fold): the switch above the table, the mark and its control
+   in the first row's name cell, the folded rows hidden */
+.foldsw{display:inline-flex;margin:12px 8px 6px 0;padding:3px;background:var(--tabs-bg);border-radius:var(--r-pill)}
+.foldsw[hidden]{display:none}
+.foldsw button{font:inherit;font-size:.84rem;font-weight:600;border:0;background:none;color:var(--mute);padding:5px 16px;border-radius:var(--r-pill);cursor:pointer}
+.foldsw button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.foldsw button:focus-visible,.fbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fmark{margin:3px 0 4px}
+.fbtn{display:inline-flex;align-items:center;gap:.35em;font:inherit;font-size:.78rem;font-weight:620;color:var(--acc);
+  background:var(--surface);border:1px solid var(--acc);border-radius:var(--r-pill);padding:1px 10px 1px 8px;cursor:pointer;
+  line-height:1.5;white-space:nowrap}
+.fbtn:hover{background:var(--acc-soft)}
+.fbtn[aria-expanded=true]{background:var(--acc-soft)}
+.fsign{font-size:.9em;line-height:1}
+table.cmp tr.fh{display:none!important}
+/* an open group: a bar on every row's name cell (the first row too), the other rows tinted and their name indented;
+   the bar and the indent carry it without the colour */
+table.cmp tbody tr.fopen>td:first-child{box-shadow:inset 4px 0 0 var(--acc),inset -1px 0 0 var(--line)}
+table.cmp tbody tr.fmem>td,table.cmp tbody tr.fmem:not(.sep):not(.det):hover>td{background:var(--fold-bg)}
+table.cmp tbody tr.fmem>td:first-child{padding-left:26px}
 details.libmore{border:0;margin:3px 0 0;padding:0;background:none}
 details.libmore>summary{color:var(--mute);font-size:.78rem;cursor:pointer;padding:0;line-height:1.4}
 details.libmore[open]>summary{border:0;margin:0}
