@@ -82,13 +82,19 @@ class Protobuf(unittest.TestCase):
                 self.call("compare_protobuf", bad)
 
     def test_tools_last_and_the_others_unchanged(self):
-        keep = pbt.tool_defs
+        # the kinds whose tools come after them in site/kinds.json are left out of both lists (their own tests)
+        later = server.KIND_MODULES[server.KIND_MODULES.index(pbt) + 1:]
+        keep = {m: m.tool_defs for m in [pbt] + later}
         try:
+            for m in later:
+                m.tool_defs = lambda: []
             pbt.tool_defs = lambda: []
             without = server.tool_list(self.D)
+            pbt.tool_defs = keep[pbt]
+            full = server.tool_list(self.D)
         finally:
-            pbt.tool_defs = keep
-        full = server.tool_list(self.D)
+            for m, f in keep.items():
+                m.tool_defs = f
         self.assertEqual(full[:len(without)], without)
         self.assertEqual([t["name"] for t in full[len(without):]],
                          ["list_protobuf_configurations", "compare_protobuf"])

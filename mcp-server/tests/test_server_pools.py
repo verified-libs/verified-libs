@@ -60,19 +60,20 @@ class PoolsUnpublished(unittest.TestCase):
             self.assertIn(t, about)
 
     def test_other_tools_unchanged(self):
-        """The tool list is the other tools' definitions, unchanged, then the two pools tools (the timers and
-        Protocol Buffers tools, which come after them, are left out of both lists here: test_server_timers.py and
-        test_server_protobuf.py check them)."""
-        keep, keep_t, keep_b = pt.tool_defs, tt.tool_defs, pbt.tool_defs
+        """The tool list is the other tools' definitions, unchanged, then the two pools tools (the kinds whose tools
+        come after them in site/kinds.json are left out of both lists here: their own tests check them)."""
+        later = server.KIND_MODULES[server.KIND_MODULES.index(pt) + 1:]
+        keep = {m: m.tool_defs for m in [pt] + later}
         try:
-            tt.tool_defs = lambda: []
-            pbt.tool_defs = lambda: []
+            for m in later:
+                m.tool_defs = lambda: []
             pt.tool_defs = lambda: []
             without = server.tool_list(self.D)
-            pt.tool_defs = keep
+            pt.tool_defs = keep[pt]
             with_pools = server.tool_list(self.D)
         finally:
-            pt.tool_defs, tt.tool_defs, pbt.tool_defs = keep, keep_t, keep_b
+            for m, f in keep.items():
+                m.tool_defs = f
         self.assertEqual(with_pools[:len(without)], without)
         self.assertEqual(len(with_pools), len(without) + 2)
 

@@ -57,8 +57,9 @@ with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as t:
     for path, (now, want) in kp.written().items():
         open(os.path.join(kp.ROOT, path), "w").write(want)
     front = open(os.path.join(kp.ROOT, "site/content/index.md")).read()
-    check(kp.problems() == [] and "Six kinds of library so far" in front and "sixth front" in front,
-          "a sixth kind after --write: the front page counts six and lists it")
+    n = kp.WORDS[len(kinds) + 1]   # one kind more than the registry has (a copy with the skeleton kind has one more)
+    check(kp.problems() == [] and f"{n.capitalize()} kinds of library so far" in front and "sixth front" in front,
+          f"a sixth kind after --write: the front page counts {n} and lists it")
     kp.KINDS[:], kp.TEXT = kinds, dict(text)
 
     # a kind without its text

@@ -122,16 +122,19 @@ class Timers(unittest.TestCase):
         self.assertIn(tq.NO_SCORE, out["note"])
 
     def test_timers_tools_last_and_the_others_unchanged(self):
-        # the Protocol Buffers tools, which come after them, are left out of both lists (test_server_protobuf.py)
-        keep, keep_b = tt.tool_defs, pbt.tool_defs
+        # the kinds whose tools come after them in site/kinds.json are left out of both lists (their own tests)
+        later = server.KIND_MODULES[server.KIND_MODULES.index(tt) + 1:]
+        keep = {m: m.tool_defs for m in [tt] + later}
         try:
-            pbt.tool_defs = lambda: []
+            for m in later:
+                m.tool_defs = lambda: []
             tt.tool_defs = lambda: []
             without = server.tool_list(self.D)
-            tt.tool_defs = keep
+            tt.tool_defs = keep[tt]
             full = server.tool_list(self.D)
         finally:
-            tt.tool_defs, pbt.tool_defs = keep, keep_b
+            for m, f in keep.items():
+                m.tool_defs = f
         self.assertEqual(full[:len(without)], without)
         self.assertEqual([t["name"] for t in full[len(without):]], ["list_timer_configurations", "compare_timers"])
         about = self.call("about", {})["project"]
