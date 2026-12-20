@@ -198,6 +198,11 @@ def sizes(cs, bname):
             b = bname[r["board"]]
             z = out.setdefault(b, {"cpu": r["run"]["cpu"], "opt": r["run"]["opt"], "timer_n": r["run"]["timer_n"],
                                    "preview": False, "rows": {}})
+            # one header per board: with size records per configuration, each result carries its own build facts
+            head = {k: r["run"][k] for k in ("cpu", "opt", "timer_n")}
+            if head != {k: z[k] for k in head}:
+                sys.exit(f"timers, board {b}: the size result of {use['config']} is built for {head}, the board's "
+                         f"others for {({k: z[k] for k in head})}: one table header cannot hold both")
             z["rows"][use["config"]] = dict(t.size_cells(r["values"]), values=size_values(r["values"]),
                                             record=r["source"][0])
     return {b: out[b] for b in t.crc_tables.PAGE_ORDER if b in out}
