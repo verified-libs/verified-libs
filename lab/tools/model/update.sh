@@ -37,7 +37,8 @@
 #                   descriptor's place rules (kinds.py place: dated per configuration from tools-v1.21.23, its sizes
 #                   records per configuration from tools-v1.21.24) and, for a descriptor that still names "shared",
 #                   each configuration's copies of its shared records (kind_copies.py);
-#         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs; the library's
+#         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs, and with
+#                   --kind for each kind whose images differed (tools-v1.21.26); the library's
 #                   own result and use files only (same_as_tree.py for every other library);
 #         roll      lib/LIB fast-forwarded to refs/work/update/LIB, roll.sh onto the newest tools tag, pushed by name;
 #                   the worktree and the work ref removed.
@@ -80,7 +81,7 @@ bsel() { [ -z "$BOARDS" ] || case ",$BOARDS," in *",$1,"*) true ;; *) false ;; e
 bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC:-}" ]; }        # finished clean at this measuring commit
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
-[ $# -ge 2 ] || { sed -n '2,54p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,55p' "$0" >&2; exit 2; }
 ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from and --to)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
@@ -674,6 +675,18 @@ if [ ! -f "$W/writers.done" ]; then
     TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$WTREE" "$W/host/pushable.txt" refs/scratch/unused > "$W/wtree.log" 2>&1 \
         || die "the writers' tree ($W/wtree.log)"
     python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
+    # the kinds with a descriptor whose images differed (host/kinds-differ.txt): each one's writer too (--kind, the
+    # descriptor's writers field) into W/wout-<kind>; its results are taken as the ring buffers' (tools-v1.21.26: until
+    # then only the ring buffers' writer ran here)
+    WOUTS=("$W/wout")
+    while read -r KIND KADS; do
+        [ -n "$KIND" ] || continue
+        wk=$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" writers) || die "kinds.py get $KIND writers"
+        rm -rf "$W/wout-$KIND"
+        python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout-$KIND" --kind "$wk" > "$W/writers-$KIND.log" 2>&1 \
+            || die "write_configs --kind $wk ($W/writers-$KIND.log)"
+        WOUTS+=("$W/wout-$KIND")
+    done < <(cat "$W/host/kinds-differ.txt" 2>/dev/null)
     # a byte-identical image measured again must give the same shown numbers (the reviewer, 2026-12-15): each new speed
     # result against the same board's previous one, where every image its records name has the same sha256
     python3 -I - "$W/wout" "$WT" "$WTREE/tree" "$LIB" > "$W/same-image.txt" <<'PY'; src=$?
@@ -710,11 +723,13 @@ PY
     # only result files the branch does not have, and use.json where the writers changed it; an existing result file
     # is never rewritten (a record keeps its tools version: no restamping; the reviewer, 2026-12-15)
     : > "$W/writers-taken.txt"
-    (cd "$W/wout" && find "libs/$LIB" -type f) | while read -r f; do
+    for WO in "${WOUTS[@]}"; do
+    (cd "$WO" && find "libs/$LIB" -type f 2>/dev/null) | while read -r f; do
         case $f in
-            */results/*) [ -e "$WT/$f" ] || { mkdir -p "$(dirname "$WT/$f")"; cp "$W/wout/$f" "$WT/$f"; echo "new $f" >> "$W/writers-taken.txt"; } ;;
-            */use.json) cmp -s "$W/wout/$f" "$WT/$f" || { cp "$W/wout/$f" "$WT/$f"; echo "changed $f" >> "$W/writers-taken.txt"; } ;;
+            */results/*) [ -e "$WT/$f" ] || { mkdir -p "$(dirname "$WT/$f")"; cp "$WO/$f" "$WT/$f"; echo "new $f" >> "$W/writers-taken.txt"; } ;;
+            */use.json) cmp -s "$WO/$f" "$WT/$f" || { cp "$WO/$f" "$WT/$f"; echo "changed $f" >> "$W/writers-taken.txt"; } ;;
         esac
+    done
     done
     # the fixed-path kinds (timers, pools, CRC, protobuf): a result whose record was replaced at its path by a newer
     # one goes (drop_replaced.py: an older result of the same test, board, mode, cores and source paths; RUNBOOK 4.1)
