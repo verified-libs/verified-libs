@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A test that the timers pages say what the records say: every cell of site/data/timers.json (and so of the
 comparison page) and every row of the results page, computed again here from the records' own fields
-(records/timers-isr, schema timers-isr/1; each row's size record; records/timers/<board>), not with
+(records/timers-isr, schema timers-isr/1; each row's size record; records/timers/<board>; or a configuration's dated
+records, configs/<id>/records/timers-isr-<date>/ and timers-<date>/), not with
 site/timers_tables.py's code, while the data itself is read from each configuration's own files:
   - each scenario's class is the record's class, and its words fit it: "passed" only where the verdict is pass
     within its documentation or ours; "caught" only for a control the verdict caught; a scenario the library's
@@ -11,7 +12,9 @@ site/timers_tables.py's code, while the data itself is read from each configurat
   - the longest wait of an interrupt is the largest irq_wait_cycles of each cache state over the record (both
     scenarios), where the configuration takes interrupts off, and "–" where not; the coverage is the record's; a configuration
     with neither scenario shown says "not applicable" for both;
-  - every record has its cell in the data, and the results page links each one shown; nothing else is there.
+  - every record has its cell in the data, and the results page links each one shown; nothing else is there. Of a
+    configuration's records on one board (a fixed one and dated ones after a library update), the one the data names
+    is checked and the others are history; where the data names none of them there must be one (pick()).
 The bytes of the one-context series: every row of every board that the data shows is its size record's
 (flash, static RAM, RAM per alarm with our adapter's own storage named apart, the kernel stubs counted apart), on
 the results page too. Its cycles: every operation of every record has its six cells as the record's first pass gives
@@ -33,6 +36,7 @@ import timers_tables as t   # noqa: E402
 
 RECORDS = os.path.join(ROOT, "records/timers-isr")
 CYCLES = os.path.join(ROOT, "records/timers")
+DATED = os.path.join(ROOT, "libs", "*", "timers", "*", "configs", "*", "records")
 fails = []
 cells = 0
 
@@ -67,11 +71,28 @@ def wait(r, scens):
     return " / ".join(out)
 
 
+def pick(found, named, key):
+    """found: [(file, record)], a configuration's records on a board possibly several (fixed and dated): of each
+    key's records the one the data names (named: paths from ROOT); with none named, the key's only record"""
+    groups = {}
+    for f, r in found:
+        groups.setdefault(key(r), []).append((f, r))
+    out = []
+    for k, g in groups.items():
+        shown = [x for x in g if os.path.relpath(x[0], ROOT) in named]
+        check(len(shown) == 1 or (not shown and len(g) == 1), f"{k}: one record shown of {[os.path.relpath(f, ROOT) for f, _ in g]}")
+        out += shown or g
+    return sorted(out)
+
+
 PHRASES = re.compile(r"NOT CAUGHT|nothing observed|observed|caught|passed|FAIL")
 data = json.load(open(timers_data.OUT))
 page = open(os.path.join(ROOT, t.PAGE)).read()
 cfg = {c["adapter"]: c for c in data["configs"]}
-recs = [(f, json.load(open(f))) for f in sorted(glob.glob(os.path.join(RECORDS, "*", "*", "adapter_*.json")))]
+recs = pick([(f, json.load(open(f))) for f in sorted(glob.glob(os.path.join(RECORDS, "*", "*", "adapter_*.json"))
+                                                    + glob.glob(os.path.join(DATED, "timers-isr-*", "*.json")))],
+            {c["record"] for cb in data["cells"].values() for c in cb.values() if c.get("record")},
+            lambda r: (r.get("board_decoded"), r["adapter"]))
 check(set(cfg) <= {r["adapter"] for _, r in recs}, "every configuration of the data has records")
 n_seen = 0
 for f, r in recs:
@@ -167,8 +188,10 @@ def firsts(r):
 cycle_cells = 0
 part = page[page.index(t.MARK_CA):page.index(t.MARK_CB)]
 by = {}
-for f in sorted(glob.glob(os.path.join(CYCLES, "*", "adapter_*.json"))):
-    r = json.load(open(f))
+for f, r in pick([(f, json.load(open(f))) for f in sorted(glob.glob(os.path.join(CYCLES, "*", "adapter_*.json"))
+                                                          + glob.glob(os.path.join(DATED, "timers-2*", "*.json")))],
+                 {row["record"] for cb in data["cycles"].values() for row in cb["rows"].values()},
+                 lambda r: (t.board_name(r)[0], r["adapter"])):
     by.setdefault(t.board_name(r)[0], []).append((f, r))
 check(set(data["cycles"]) == set(by), f"the boards of the data are the cycle records' ({sorted(data['cycles'])})")
 for b, rs in by.items():
@@ -204,5 +227,6 @@ for b, rs in by.items():
     for a in off:
         check("Not timed: " + cb["not_timed"][a] in fold, f"{b}: the page says why {a} is not timed")
 
-print(f"{cells} cells compared, {size_cells} cells of bytes, {cycle_cells} cells of cycles; {len(fails)} failed")
+print(f"{len(recs)} ISR records, {sum(len(v) for v in by.values())} cycle records; "
+      f"{cells} cells compared, {size_cells} cells of bytes, {cycle_cells} cells of cycles; {len(fails)} failed")
 sys.exit(1 if fails else 0)
