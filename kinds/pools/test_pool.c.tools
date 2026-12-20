@@ -1,0 +1,259 @@
+000010	/* The host test of the pools kind (site/content/method-pools.md,
+000020	 * "Checked on the host"), grown out of a pilot's (not published). One
+000030	 * context: no interrupts (the first series measures one context,
+000040	 * method-pools.html#log-2026-11-26-first).
+000050	 *
+000060	 * For each adapter, SEQUENCES runs of STEPS random calls (xorshift32, fixed
+000070	 * seeds), each after a fresh init(), and then the fixed patterns of the board
+000080	 * scenarios (fill and drain in reverse and in the same order, pairs). The
+000090	 * test keeps its own record of the blocks it holds and checks after every
+000100	 * call:
+000110	 *   capacity     alloc gives a block if and only if fewer than POOL_BLOCKS
+000120	 *                are held: the N-th is given, an (N+1)-th is not (the
+000130	 *                reference's answer, since the reference is an N-block pool);
+000140	 *   region       a block lies in the adapter's region, at the promised
+000150	 *                alignment;
+000160	 *   no block twice  a block given is not one the test holds;
+000170	 *   no overlap   each holder writes a pattern of its own into its block and
+000180	 *                finds it intact at its free (and every held block every 16
+000190	 *                steps): a block shared with another, or with the pool's own
+000200	 *                bookkeeping, shows;
+000210	 *   no write outside  the canary words around the adapter's memory
+000220	 *                (POOL_GUARDED, pool.h) are intact;
+000230	 *   interrupts   a pool that turns "interrupts" off turns them on again
+000240	 *                before it returns;
+000250	 *   reuse        after a free the block can be handed out again (the random
+000260	 *                runs and the patterns reuse every block);
+000270	 *   no block lost  after the run every block is freed, and then exactly
+000280	 *                POOL_BLOCKS allocations succeed; then every block is given
+000290	 *                back (atomic-pool has no reset, so the next init finds an
+000300	 *                empty pool only this way).
+000310	 * Exit 0 if every adapter expected to pass passes and every deliberately
+000320	 * broken one fails; 1 otherwise. */
+000330	#include <stdio.h>
+000340	#include <string.h>
+000350	#include "pool.h"
+000360	
+000370	#define SEQUENCES 64u
+000380	#define STEPS     20000u
+000390	
+000400	extern const pool_adapter adapter_ref, adapter_ref_primask, adapter_broken_double, adapter_broken_lost,
+000410	    adapter_broken_overrun, adapter_broken_misaligned;
+000420	extern const pool_adapter adapter_etl, adapter_riot, adapter_threadx, adapter_cmsis_rtx, adapter_contiki,
+000430	    adapter_c_allocator, adapter_memorypool;
+000440	#ifdef POOL_WITH_RUST
+000450	extern pool_adapter adapter_heapless, adapter_atomic_pool;   /* filled in by their init (rust/<crate>/adapter_<name>.c) */
+000460	#endif
+000470	#ifdef POOL_WITH_ZEPHYR
+000480	extern const pool_adapter adapter_zephyr;
+000490	#endif
+000500	#ifdef POOL_WITH_LWIP
+000510	extern const pool_adapter adapter_lwip;
+000520	#endif
+000530	
+000540	static const struct { const pool_adapter *ad; int expect_pass; } CASES[] = {
+000550	    { &adapter_ref, 1 },
+000560	    { &adapter_ref_primask, 1 },
+000570	    { &adapter_broken_double, 0 },
+000580	    { &adapter_broken_lost, 0 },
+000590	    { &adapter_broken_overrun, 0 },
+000600	    { &adapter_broken_misaligned, 0 },
+000610	    { &adapter_etl, 1 },
+000620	    { &adapter_riot, 1 },
+000630	    { &adapter_threadx, 1 },
+000640	    { &adapter_cmsis_rtx, 1 },
+000650	    { &adapter_contiki, 1 },
+000660	    { &adapter_c_allocator, 1 },
+000670	    { &adapter_memorypool, 1 },
+000680	#ifdef POOL_WITH_RUST
+000690	    { &adapter_heapless, 1 },
+000700	    { &adapter_atomic_pool, 1 },
+000710	#endif
+000720	#ifdef POOL_WITH_ZEPHYR
+000730	    { &adapter_zephyr, 1 },
+000740	#endif
+000750	#ifdef POOL_WITH_LWIP
+000760	    { &adapter_lwip, 1 },
+000770	#endif
+000780	};
+000790	
+000800	/* "Interrupts off" on the host (pool.h): a flag, counted. */
+000810	static unsigned irq_off, irq_sections;
+000820	unsigned pool_irq_disable(void) { unsigned was = irq_off; irq_off = 1; irq_sections++; return was; }
+000830	void pool_irq_restore(unsigned was) { irq_off = was; }
+000840	
+000850	static uint32_t rng;
+000860	static uint32_t xs(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
+000870	
+000880	static uintptr_t held[POOL_BLOCKS + 1];
+000890	static uint32_t stamp[POOL_BLOCKS + 1];
+000900	static uint32_t nheld, nstamp;
+000910	static uintptr_t lo, hi;
+000920	
+000930	static void fill(uintptr_t b, uint32_t s)
+000940	{
+000950	    uint8_t *p = (uint8_t *)b;
+000960	    for (uint32_t i = 0; i < POOL_BLOCK_SIZE; i++) p[i] = (uint8_t)(s * 31u + i);
+000970	}
+000980	static int intact(uintptr_t b, uint32_t s)
+000990	{
+001000	    const uint8_t *p = (const uint8_t *)b;
+001010	    for (uint32_t i = 0; i < POOL_BLOCK_SIZE; i++) if (p[i] != (uint8_t)(s * 31u + i)) return 0;
+001020	    return 1;
+001030	}
+001040	static void set_canaries(const pool_adapter *ad)
+001050	{
+001060	    for (uint32_t i = 0; i < POOL_CANARY_WORDS; i++) ad->canary_lo[i] = ad->canary_hi[i] = POOL_CANARY ^ i;
+001070	}
+001080	static int canaries_ok(const pool_adapter *ad)
+001090	{
+001100	    for (uint32_t i = 0; i < POOL_CANARY_WORDS; i++)
+001110	        if (ad->canary_lo[i] != (POOL_CANARY ^ i) || ad->canary_hi[i] != (POOL_CANARY ^ i)) return 0;
+001120	    return 1;
+001130	}
+001140	
+001150	/* One alloc, with every check; NULL if it passed. */
+001160	static const char *take(const pool_adapter *ad)
+001170	{
+001180	    uintptr_t b = ad->alloc(0, 0);
+001190	    if (irq_off) return "interrupts: alloc returned with interrupts off";
+001200	    if (!canaries_ok(ad)) return "no write outside: a canary around the pool's memory was changed (alloc)";
+001210	    if (nheld < POOL_BLOCKS && !b) return "capacity: no block although fewer than POOL_BLOCKS are held";
+001220	    if (nheld >= POOL_BLOCKS && b) return "capacity: a block beyond POOL_BLOCKS";
+001230	    if (!b) return NULL;
+001240	    if (b < lo || b + POOL_BLOCK_SIZE > hi) return "region: a block outside the pool's region";
+001250	    if (b % ad->align) return "region: a block at a smaller alignment than promised";
+001260	    for (uint32_t i = 0; i < nheld; i++)
+001270	        if (held[i] == b) return "no block twice: a block handed out that the test holds";
+001280	    held[nheld] = b;
+001290	    stamp[nheld] = ++nstamp;
+001300	    fill(b, nstamp);
+001310	    nheld++;
+001320	    return NULL;
+001330	}
+001340	
+001350	/* Free the k-th held block, with every check; NULL if it passed. */
+001360	static const char *give(const pool_adapter *ad, uint32_t k)
+001370	{
+001380	    if (!intact(held[k], stamp[k])) return "no overlap: a held block was changed by someone else";
+001390	    if (!ad->free(held[k], 0)) return "free refused a block the pool handed out";
+001400	    if (irq_off) return "interrupts: free returned with interrupts off";
+001410	    if (!canaries_ok(ad)) return "no write outside: a canary around the pool's memory was changed (free)";
+001420	    held[k] = held[nheld - 1];
+001430	    stamp[k] = stamp[nheld - 1];
+001440	    nheld--;
+001450	    return NULL;
+001460	}
+001470	
+001480	static const char *all_intact(void)
+001490	{
+001500	    for (uint32_t i = 0; i < nheld; i++)
+001510	        if (!intact(held[i], stamp[i])) return "no overlap: a held block was changed by someone else";
+001520	    return NULL;
+001530	}
+001540	
+001550	static void start(const pool_adapter *ad)
+001560	{
+001570	    ad->region(&lo, &hi);
+001580	    ad->init();
+001590	    set_canaries(ad);
+001600	    nheld = 0;
+001610	}
+001620	
+001630	/* Every block freed, then exactly POOL_BLOCKS allocations succeed and one more does not. */
+001640	static const char *drain_and_count(const pool_adapter *ad)
+001650	{
+001660	    const char *why;
+001670	    while (nheld)
+001680	        if ((why = give(ad, nheld - 1))) return why;
+001690	    for (uint32_t i = 0; i < POOL_BLOCKS; i++) {
+001700	        uint32_t before = nheld;
+001710	        if ((why = take(ad))) return why;
+001720	        if (nheld == before) return "no block lost: fewer than POOL_BLOCKS blocks after every block was freed";
+001730	    }
+001740	    if ((why = take(ad))) return why;   /* must give none: capacity is checked inside */
+001750	    while (nheld)                        /* every block back, for the next init of a pool without a reset */
+001760	        if ((why = give(ad, nheld - 1))) return why;
+001770	    return NULL;
+001780	}
+001790	
+001800	/* The random runs. NULL if the run passed, else the first violation. */
+001810	static const char *run_random(const pool_adapter *ad, uint32_t seed, uint32_t *at)
+001820	{
+001830	    const char *why;
+001840	    start(ad);
+001850	    rng = seed;
+001860	    for (uint32_t step = 0; step < STEPS; step++) {
+001870	        *at = step;
+001880	        int do_alloc = nheld == 0 || (nheld < POOL_BLOCKS + 1 && (xs() & 1));
+001890	        if (do_alloc) { if ((why = take(ad))) return why; }
+001900	        else if ((why = give(ad, xs() % nheld))) return why;
+001910	        if (step % 16 == 0 && (why = all_intact())) return why;
+001920	    }
+001930	    *at = STEPS;
+001940	    return drain_and_count(ad);
+001950	}
+001960	
+001970	/* The fixed patterns of the board scenarios (section 2 of the plan): pairs on an
+001980	 * almost empty and an almost full pool, fill and drain in reverse and in the same
+001990	 * order, and alloc on an exhausted pool. */
+002000	static const char *run_patterns(const pool_adapter *ad, uint32_t *at)
+002010	{
+002020	    const char *why;
+002030	    start(ad);
+002040	    for (uint32_t r = 0; r < 4; r++) {
+002050	        *at = r;
+002060	        for (uint32_t i = 0; i < 256; i++) {                         /* pair */
+002070	            if ((why = take(ad))) return why;
+002080	            if ((why = give(ad, nheld - 1))) return why;
+002090	        }
+002100	        while (nheld < POOL_BLOCKS - 1) if ((why = take(ad))) return why;
+002110	        for (uint32_t i = 0; i < 256; i++) {                         /* pair_full */
+002120	            if ((why = take(ad))) return why;
+002130	            if ((why = give(ad, nheld - 1))) return why;
+002140	        }
+002150	        if ((why = take(ad))) return why;                             /* full */
+002160	        for (uint32_t i = 0; i < 16; i++) if ((why = take(ad))) return why;   /* empty: none */
+002170	        while (nheld) if ((why = give(ad, nheld - 1))) return why;   /* drain, reverse order */
+002180	        while (nheld < POOL_BLOCKS) if ((why = take(ad))) return why; /* fill */
+002190	        while (nheld) {                                               /* drain, same order */
+002200	            if ((why = give(ad, 0))) return why;
+002210	            /* give() moved the last held block to slot 0; put the order back */
+002220	            if (nheld > 1) {
+002230	                uintptr_t b = held[0]; uint32_t s = stamp[0];
+002240	                memmove(&held[0], &held[1], (nheld - 1) * sizeof held[0]);
+002250	                memmove(&stamp[0], &stamp[1], (nheld - 1) * sizeof stamp[0]);
+002260	                held[nheld - 1] = b; stamp[nheld - 1] = s;
+002270	            }
+002280	        }
+002290	    }
+002300	    return drain_and_count(ad);
+002310	}
+002320	
+002330	int main(void)
+002340	{
+002350	    int ok = 1;
+002360	    printf("pools host test: %u blocks of %u bytes, %u random sequences of %u steps and the board patterns\n",
+002370	           POOL_BLOCKS, POOL_BLOCK_SIZE, SEQUENCES, STEPS);
+002380	    for (size_t c = 0; c < sizeof(CASES) / sizeof(CASES[0]); c++) {
+002390	        const pool_adapter *ad = CASES[c].ad;
+002400	        const char *why = NULL, *where = "random";
+002410	        uint32_t seq, at = 0;
+002420	        irq_sections = 0;
+002430	        irq_off = 0;
+002440	        for (seq = 0; seq < SEQUENCES && !why; seq++) why = run_random(ad, 0x9E3779B9u ^ (seq * 2654435761u), &at);
+002450	        if (!why) { where = "patterns"; seq = 1; why = run_patterns(ad, &at); }
+002460	        int passed = why == NULL;
+002470	        int as_expected = passed == CASES[c].expect_pass;
+002480	        ok &= as_expected;
+002490	        if (passed)
+002500	            printf("%-44s pass   (expected %s)%s  interrupt-off sections: %u\n", ad->name,
+002510	                   CASES[c].expect_pass ? "pass" : "FAIL", as_expected ? "" : "  <-- NOT AS EXPECTED", irq_sections);
+002520	        else
+002530	            printf("%-44s FAIL   (expected %s)%s  %s %u, step %u: %s\n", ad->name,
+002540	                   CASES[c].expect_pass ? "pass" : "FAIL", as_expected ? "" : "  <-- NOT AS EXPECTED",
+002550	                   where, seq - 1, at, why);
+002560	    }
+002570	    printf("%s\n", ok ? "exit 0: every verdict as expected" : "exit 1: a verdict not as expected");
+002580	    return ok ? 0 : 1;
+002590	}

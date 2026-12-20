@@ -26,6 +26,9 @@ H=$(cd "$(dirname "$0")/../../.." && pwd)
 [ $# = 4 ] || { sed -n '2,17p' "$0"; exit 2; }
 rel=$(cd "$1" && pwd); repo=$2; lib=$3; ttree=$(cd "$4" && pwd)
 T=$(mktemp -d "${TMPDIR:-/tmp}/test-ground.XXXXXX"); trap 'rm -rf "${T:?}"' EXIT
+# every case's own temporary trees (the verifiers' kept builds of the "pins moved" cases, check-lib's work) go under $T
+# and with it (next-tools-version note 49: some 1.5 GB a run stayed in the shared TMPDIR)
+export TMPDIR=$T/tmp; mkdir -p "$TMPDIR"
 tag=$(awk '$1 == "tools" {print $2}' "$rel/RELEASE")
 # the release's tools with or without a proof file (tools-v1.3 on: none, a tag rests on tag.sh): the ground of a library
 # on an older tag is the proof's line, or its ledger line with its own check's command
