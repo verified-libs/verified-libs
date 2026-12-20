@@ -28,8 +28,8 @@ build	bash bench/costbuild.sh table {FB}
 sizes	bash bench/costbuild.sh sizes
 slots	python3 -I bench/timerslots.py assign build/c1/*/sizes.json
 slot_table	slots.txt
-series	b40[0-9]	build/b40[0-9]/{FB}	records/timers-isr/*/{FB}/{A}.json	fixed	lab/tools/model/timers-board.sh	bench/board-records.sh
-series	c1	build/c1/{FB}	records/timers/{FB}/{A}.json	fixed	lab/tools/model/timers-board.sh	bench/board-records.sh
+series	b40[0-9]	build/b40[0-9]/{FB}	libs/*/timers/*/configs/*/records/timers-isr-2*/{FB}.json | records/timers-isr/*/{FB}/{A}.json	dated:timers-isr	lab/tools/model/timers-board.sh	bench/board-records.sh
+series	c1	build/c1/{FB}	libs/*/timers/*/configs/*/records/timers-2*/{FB}.json | records/timers/{FB}/{A}.json	dated:timers	lab/tools/model/timers-board.sh	bench/board-records.sh
 shared	timers/sizes	timers-sizes
 tools_txt	# the tools tag of each measuring tree whose records this configuration holds (its RELEASE); write_configs_timers.py placed_tools()
 writers	timers

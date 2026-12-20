@@ -45,7 +45,7 @@
 #         (e) a public symbol or a documented mode new at PIN that no configuration covers;
 #         (f) the kinds with a descriptor (kinds/<kind>/update.tsv, lab/tools/model/kinds.py; tools-v1.21.21): a
 #             configuration with no stored record; a re-slot or a rebuild that would move another library's slot lines
-#             or image (named). Their boards stage: lab/tools/model/kind-boards.sh (tools-v1.21.22), after the plan
+#             or image (named); a dated record that is there with other bytes (tools-v1.21.23). Their boards stage: lab/tools/model/kind-boards.sh (tools-v1.21.22), after the plan
 #             (kinds-plan.txt) against the cap; a fault there is (c).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
@@ -807,15 +807,17 @@ PY
         u=$(ls -d "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results 2>/dev/null | head -n 1); [ -n "$u" ] && cp "$s" "$u/"
     done
     # the kinds with a descriptor (tools-v1.21.21): each board's records stage output (W/boards/<labboard>/records-<kind>/:
-    # records/... in the tree's layout) laid for the library's adapters, with the tools tag file where the descriptor
-    # says (kinds.py place); after the records commit, each configuration's copies of the kind's shared records, cut in
+    # records/... in the tree's layout) laid for the library's adapters by each series' place rule (kinds.py place;
+    # tools-v1.21.23: dated, configs/<id>/records/<dir>-<date>/<board>.json with tools.txt beside it); after the records commit, each configuration's copies of the kind's shared records, cut in
     # a tree joined at that commit (kind_copies.py), as CRaC's were made by hand (2026-12-18)
     KCOPY=
     if [ -s "$W/host/kinds-differ.txt" ]; then
         while read -r KIND KADS; do
             KA=$W/kind-$KIND-records; rm -rf "${KA:?}"; mkdir -p "$KA"
             for d in "$W"/boards/*/records-"$KIND" "$W/kind-$KIND-shared"; do [ -d "$d/records" ] && cp -a "$d/records" "$KA/"; done
-            python3 -I "$HERE/kinds.py" place "$WT" "$LIB" "$KIND" "$KA" "$MC" "$MT" > "$W/kind-$KIND-placed.txt" || die "kinds.py place $KIND ($W/kind-$KIND-placed.txt)"
+            python3 -I "$HERE/kinds.py" place "$WT" "$LIB" "$KIND" "$KA" "$MC" "$MT" > "$W/kind-$KIND-placed.txt"; kp=$?
+            [ $kp = 3 ] && stop f "$KIND: a dated record of $LIB is there with other bytes ($W/kind-$KIND-placed.txt): an existing record is never rewritten"
+            [ $kp = 0 ] || die "kinds.py place $KIND ($W/kind-$KIND-placed.txt)"
             log "place: $KIND, $(wc -l < "$W/kind-$KIND-placed.txt") files laid"
             [ -n "$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" shared)" ] && KCOPY="$KCOPY $KIND"
         done < "$W/host/kinds-differ.txt"

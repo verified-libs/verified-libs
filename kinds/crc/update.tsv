@@ -27,7 +27,7 @@ build	bash bench/onebuild.sh table {FB}
 sizes	bash bench/onebuild.sh sizes
 slots	python3 -I bench/crcslots.py assign build/v2/*/sizes.json
 slot_table	slots.txt
-series	crc	build/v2/{FB}	records/crc/{FB}/{A}.json	fixed	lab/tools/model/crc-board.sh	bench/board-records.sh
+series	crc	build/v2/{FB}	libs/*/crc/*/configs/*/records/crc-2*/{FB}.json | records/crc/{FB}/{A}.json	dated:crc	lab/tools/model/crc-board.sh	bench/board-records.sh
 shared	crc/sizes	crc-sizes
 shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc/sizes
 tools_txt	no

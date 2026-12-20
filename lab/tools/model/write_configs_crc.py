@@ -12,7 +12,8 @@ variant_of (a "base" row: the configuration whose table this one has in RAM), bo
 not on the others), notes, role (ours: row for a board's CRC unit, baseline for a reference), own false. A CRC is a
 function of one context: no concurrent use, no interrupt use, no modes; not written.
 results/<test>-<board>-none-1c-<date>.json (vl-result/1):
-  cycles  records/crc/<board>/<adapter>.json (crc-bench/1 and /2): {"cycles": {cache: {offset: {length: [min, max]}}},
+  cycles  records/crc/<board>/<adapter>.json, or (tools-v1.21.23) configs/<id>/records/crc-<date>/<board>.json, its
+          tools.txt beside it (crc-bench/1 and /2): {"cycles": {cache: {offset: {length: [min, max]}}},
           "per_byte": {cache: {offset: [min, max]}}}: over the placements, first pass, of the scenario's mean (per byte:
           (mean at 1024 - mean at 256) / 768); cache on|off, offset 0|1, length 1..1024; "run": the record's board, its
           description, core, clock, schema and bench commit. Ours "ref<width>": the baseline of that CRC, timed in the
@@ -157,6 +158,12 @@ def ranges(per):
     return {"cycles": cyc, "per_byte": pb}
 
 
+def placed_tools(f):
+    """the tools tag in the tools.txt beside a dated record (kinds.py place), or None"""
+    t = os.path.join(os.path.dirname(f), "tools.txt")
+    return open(t).read().strip() or None if os.path.isfile(t) else None
+
+
 def sizes(tree):
     """(core, configuration id) -> the configuration's copy of the core's sizes record (configs/<id>/records/crc-sizes/
     <core>.json, lab/tools/model/shared_copies.py: one library per file, the reviewer's ruling of 2026-12-14), and its
@@ -208,11 +215,14 @@ def main(tree, out):
         return LT[rel][1] if LT[rel][0] == bc else None
     tools = lambda rel: lt(rel) or PT.get(rel)   # noqa: E731
     R, left, base = [], [], {}
-    for f in sorted(glob.glob(os.path.join(tree, "records/crc/*/*.json"))):
+    # tools-v1.21.23: after the fixed records, a newer run placed under its configuration (configs/<id>/records/
+    # crc-<date>/<board>.json, its tools.txt beside it), as the pools and Protocol Buffers kinds' (tools-v1.18)
+    cyc = [(f, f.split(os.sep)[-2], False) for f in sorted(glob.glob(os.path.join(tree, "records/crc/*/*.json")))] + \
+        [(f, os.path.basename(f)[:-5], True) for f in sorted(glob.glob(os.path.join(tree, "libs/*/crc/*/configs/*/records/crc-2*/*.json")))]
+    for f, bd, dated in cyc:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") not in ("crc-bench/1", "crc-bench/2"):
             continue
-        bd = f.split(os.sep)[-2]
         ad, b = rec["adapter"], FW[bd]
         if ad not in U:
             left.append((ad, "cycles", b, f"no unit names this adapter ({rel})")); continue
@@ -220,7 +230,8 @@ def main(tree, out):
         date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
         run = {k: rec.get(k) for k in ("board", "board_decoded", "core", "clock_hz", "schema", "bench_commit")}
         R.append((ad, "cycles", b, date, {"values": ranges({p: x["results"] for p, x in pp.items()}), "run": run,
-                                          "source": [rel], "records_in_release": True, "tools": tools(rel)}))
+                                          "source": [rel], "records_in_release": True,
+                                          "tools": tools(rel) or (placed_tools(f) if dated else None)}))
         core = CORE.get(rec["core"].split("(")[-1].rstrip(")"))
         sv, srel = size_values(S, core, bd, ad, uses[ad], uses)
         if sv:

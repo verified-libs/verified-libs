@@ -17,9 +17,13 @@ shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor
                                              kind's runners share one: "<board> <n> <bundle>,<bundle>... [boot stub]"
   kinds.py runners TREE KIND                 the distinct "runner<TAB>records" pairs of the kind's series
   kinds.py place WT LIB KIND OUT MC TAG      the records of LIB's adapters in OUT (OUT/records/..., the tree's layout:
-                                             a board-records.sh's output) into their units' files/records/..., and,
-                                             where the descriptor says tools_txt, each configuration's
-                                             configs/<id>/records/tools.txt "<MC 12> <TAG>"; prints each file placed
+                                             a board-records.sh's output) into their places by each series' place
+                                             rule: fixed, the units' files/records/... (a held record's always; and, where the descriptor
+                                             says tools_txt, each configuration's configs/<id>/records/tools.txt
+                                             "<MC 12> <TAG>"); dated:<dir> (tools-v1.21.23), the configuration's
+                                             configs/<id>/records/<dir>-<date>/<board>.json, <date> the UTC date of
+                                             the record's earliest run, and tools.txt "<TAG>" beside it; prints each
+                                             file placed; exit 3 when a dated file is there with other bytes
   kinds.py slots TREE WT LIB KIND BEFORE     after the kind's slot program ran in TREE (BEFORE: the slot table as it
                                              was): every line it removed or added names one of LIB's adapters, else
                                              exit 3 naming the libraries whose lines moved; LIB's lines of the new
@@ -170,6 +174,99 @@ def unit_of(wt, lib, kind, ad):
     return next((u for u, cs in units(wt, lib, kind).items() if ad in cs), None)
 
 
+PLACED_FIXED = set()
+
+
+def config_id(ad):
+    """the configuration directory of an adapter, as the writers name it: the adapter without "adapter_" or "pb_",
+    "_" as "-" (write_configs_<kind>.py slug())"""
+    return re.sub(r"^(adapter|pb)_", "", ad).replace("_", "-")
+
+
+def run_date(rec):
+    """the UTC date of a record's earliest run, the date its result file carries (write_configs_<kind>.py): the earliest
+    time of its images' runs; a record without runs (protobuf-bench/1) its images' times; else its own time"""
+    ims = rec.get("images") if isinstance(rec.get("images"), list) else []
+    t = [r["time"] for im in ims if isinstance(im, dict) for r in (im.get("runs") or []) if isinstance(r, dict) and "time" in r]
+    if not t:
+        t = [im["time"] for im in ims if isinstance(im, dict) and "time" in im]
+    if not t and isinstance(rec.get("time"), str):
+        t = [rec["time"]]
+    return min(t)[:10] if t else None
+
+
+def out_pattern(recs):
+    """a series' record path in the tree's layout (its alternative with {A}), as a regular expression over OUT's
+    relative paths: groups fb and a"""
+    r = next((x for x in reversed(recs) if "{A}" in x), None)
+    if r is None:
+        return None
+    rx = re.escape(r).replace(re.escape("{FB}"), "(?P<fb>[a-z0-9]+)").replace(re.escape("{A}"), "(?P<a>[^/]+)")
+    return re.compile("^" + rx.replace(re.escape("*"), "[^/]+") + "$")
+
+
+def lay(src, dst, wt):
+    """dst from src's bytes; a dst that exists with the same bytes is left as it is; with other bytes: False (an
+    existing record is never rewritten)"""
+    b = open(src, "rb").read() if not isinstance(src, bytes) else src
+    if os.path.exists(dst):
+        if open(dst, "rb").read() == b:
+            print(f"{os.path.relpath(dst, wt)}\t(there already, the same bytes)")
+            return True
+        return False
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    open(dst, "wb").write(b)
+    print(os.path.relpath(dst, wt))
+    return True
+
+
+def place_records(wt, lib, kind, d, out, tag):
+    """the records of LIB's adapters in OUT into their places: each series' place rule (fixed: the unit's
+    files/records/... as made; dated:<dir>: the configuration's configs/<id>/records/<dir>-<date>/<board>.json, <date>
+    the record's run_date(), and tools.txt beside it, the tools tag). A record of no series is laid as fixed. Exit 3
+    (update.sh: stop f) when a dated record or its tools.txt is there with other bytes"""
+    ads = set(adapters_of(wt, lib, kind))
+    pats = []
+    for (name, build, recs), (_, pl, _, _) in zip(series(d), entries(d)):
+        if pl != "fixed" and not re.fullmatch(r"dated:[a-z0-9][a-z0-9-]*", pl):
+            print(f"kinds: place: {kind} series {name}: place rule {pl!r} (fixed or dated:<dir>)")
+            return 2
+        pats.append((name, pl, out_pattern(recs)))
+    clash = []
+    for f in sorted(glob.glob(os.path.join(out, "records", "**", "*.json"), recursive=True)):
+        rel = os.path.relpath(f, out)
+        # a held configuration's record (records/<kind>/held/..., read only where a tree holds its unit) keeps the fixed
+        # form: its held state is its path
+        hit = None if "/held/" in "/" + rel else \
+            next(((n, pl, m) for n, pl, rx in pats if rx is not None for m in [rx.match(rel)] if m), None)
+        ad = hit[2].group("a") if hit else os.path.basename(f)[:-5]
+        if ad not in ads:
+            continue
+        u = unit_of(wt, lib, kind, ad)
+        if hit and hit[1].startswith("dated:"):
+            fb = hit[2].group("fb")
+            rec = json.load(open(f))
+            day = run_date(rec)
+            if fb not in BOARDS or rec.get("adapter") != ad or not day:
+                print(f"kinds: place: {rel}: board {fb}, adapter {rec.get('adapter')}, date {day}: not a {hit[0]} record of {ad}")
+                return 2
+            dd = os.path.join(u, "configs", config_id(ad), "records", f"{hit[1][6:]}-{day}")
+            if not lay(f, os.path.join(dd, f"{fb}.json"), wt):
+                clash.append(os.path.relpath(os.path.join(dd, f"{fb}.json"), wt))
+            if not lay(f"{tag}\n".encode(), os.path.join(dd, "tools.txt"), wt):
+                clash.append(os.path.relpath(os.path.join(dd, "tools.txt"), wt))
+        else:
+            dst = os.path.join(u, "files", rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, "wb").write(open(f, "rb").read())
+            PLACED_FIXED.add(u)
+            print(os.path.relpath(dst, wt))
+    for c in clash:
+        print(f"STOP: {c} is there with other bytes (an existing record is never rewritten: a second run of the "
+              "configuration on the same UTC day)")
+    return 3 if clash else 0
+
+
 def main(a):
     cmd = a[0] if a else ""
     if cmd == "list":
@@ -242,26 +339,12 @@ def main(a):
     if cmd == "place":
         wt, lib, kind, out, mc, tag = a[1:7]
         d = descriptor(wt, kind)
-        dated = [f"{n}: {p}" for n, p, _, _ in entries(d) if p != "fixed"]
-        if dated:
-            print(f"kinds: place: {kind} has series whose place rule this version does not apply ({'; '.join(dated)}): "
-                  "only \"fixed\" (files/records/... as made) is built; \"dated:<dir>\" comes with the ring buffers' step")
-            return 2
-        ads = set(adapters_of(wt, lib, kind))
-        units = set()
-        for f in sorted(glob.glob(os.path.join(out, "records", "**", "*.json"), recursive=True)):
-            ad = os.path.basename(f)[:-5]
-            if ad not in ads:
-                continue
-            u = unit_of(wt, lib, kind, ad)
-            dst = os.path.join(u, "files", os.path.relpath(f, out))
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            open(dst, "wb").write(open(f, "rb").read())
-            units.add(u)
-            print(os.path.relpath(dst, wt))
+        rc = place_records(wt, lib, kind, d, out, tag)
+        if rc:
+            return rc
         head = one(d, "tools_txt", "no")
-        if head != "no":
-            for u in sorted(units):
+        if head != "no" and any(p == "fixed" for _, p, _, _ in entries(d)):
+            for u in sorted(PLACED_FIXED):
                 for c in sorted(glob.glob(os.path.join(u, "configs", "*"))):
                     p = os.path.join(c, "records", "tools.txt")
                     os.makedirs(os.path.dirname(p), exist_ok=True)

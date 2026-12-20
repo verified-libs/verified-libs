@@ -28,7 +28,7 @@ build	bash bench/pbbuild.sh table {FB}
 sizes	bash bench/pbbuild.sh sizes
 slots	python3 -I bench/pbslots.py assign build/p1/*/sizes.json
 slot_table	slots.txt
-series	protobuf	build/p1/{FB}	libs/*/protobuf/*/configs/*/records/protobuf-2*/{FB}.json | records/protobuf/{FB}/{A}.json	fixed	lab/tools/model/protobuf-board.sh	bench/board-records.sh
+series	protobuf	build/p1/{FB}	libs/*/protobuf/*/configs/*/records/protobuf-2*/{FB}.json | records/protobuf/{FB}/{A}.json	dated:protobuf	lab/tools/model/protobuf-board.sh	bench/board-records.sh
 tools_txt	no
 writers	protobuf
 boot_stub	no

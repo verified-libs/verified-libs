@@ -6,7 +6,9 @@ place, and the old version's results would still name that path. In WT (a worktr
 each configuration of those kinds: results of one test, board, mode and cores that name the same source paths are one
 result written again; the newest (by its date, then its file name) stays and every older one is removed, its path
 printed. Ring-buffer records sit in dated folders, so their results name different paths and stay as history; those
-kinds are not read. A second run removes nothing. --dry prints without removing. Exit 0; 2 on a result it cannot read.
+kinds are not read. From tools-v1.21.23 the four kinds' new records are dated too (configs/<id>/records/<series>-<date>/,
+kinds.py place): a dated record's results name a path of their own, so they and the fixed records' older results
+stay as history, and nothing of theirs is removed here; this step still removes what a record replaced in place. A second run removes nothing. --dry prints without removing. Exit 0; 2 on a result it cannot read.
 Called at the end of update.sh's writers stage, and by hand after an update finished by hand."""
 import glob
 import json

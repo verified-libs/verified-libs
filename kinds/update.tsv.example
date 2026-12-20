@@ -24,7 +24,12 @@
 #                          the first with a record is the adapter's; a path without {A}: a placed record whose
 #                          "adapter" field names it, the newest by name
 #                 PLACE    fixed: the records go to the unit's files/records/... as the records script made them;
-#                          dated:<dir> (per configuration, dated): reserved, not read by this version
+#                          dated:<dir> (tools-v1.21.23): to the configuration's configs/<id>/records/<dir>-<date>/
+#                          <board>.json (<id>: the adapter without adapter_ or pb_, _ as -; <date>: the UTC date of
+#                          the record's earliest run, the date its result carries), with tools.txt (the tools tag)
+#                          beside it; a file there with other bytes stops the update (f); a held record (.../held/...)
+#                          stays fixed. With dated, the series' first RECORD is the dated glob, the fixed path last
+#                          (the records script still writes the fixed layout into OUT: its pattern maps OUT to dated)
 #                 RUNNER   the board script: <runner> W LABBOARD FWBOARD ADAPTERS, in W/m-LABBOARD (the measuring
 #                          commit with the builds done), step markers W/boards/LABBOARD/<step>.done, W/STOP on a
 #                          fault, exit 0 done or 2 stopped
@@ -38,7 +43,7 @@
 #               under the host lock ({OUT}: the directory it writes records/... into; COMMITS: the measuring tree's
 #               commits); the CRC kind's sizes records (bench/crcsizes.sh, the four cores)
 #   tools_txt   the head line of each configuration's records/tools.txt (then "<measuring commit> <its tools tag>"),
-#               or no
+#               or no; written only where a fixed series placed a record (a dated record has its own tools.txt)
 #   writers     the kind of write_configs.py --kind
 #   boot_stub   yes: the kind's runners share the boot stub (the plan counts one more write per board); else no
 #   check       reserved: a host check with a verdict (the ring buffers' step); this version stops on it
@@ -51,7 +56,7 @@ build	bash bench/onebuild.sh table {FB}
 sizes	bash bench/onebuild.sh sizes
 slots	python3 -I bench/crcslots.py assign build/v2/*/sizes.json
 slot_table	slots.txt
-series	crc	build/v2/{FB}	records/crc/{FB}/{A}.json	fixed	lab/tools/model/crc-board.sh	bench/board-records.sh
+series	crc	build/v2/{FB}	libs/*/crc/*/configs/*/records/crc-2*/{FB}.json | records/crc/{FB}/{A}.json	dated:crc	lab/tools/model/crc-board.sh	bench/board-records.sh
 shared	crc/sizes	crc-sizes
 shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc/sizes
 tools_txt	no
