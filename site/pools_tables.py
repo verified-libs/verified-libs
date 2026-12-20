@@ -197,8 +197,8 @@ def page_block(D, page_dir):
         inner.append("|---|" + th()[1] + "---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
         for name, c, r in data:
             fl, ram, rg = r["flash_bytes"], r["ram_bytes"], r["cycles"]
-            inner.append(f"| {name}{' · ' + c['pin'] if c.get('pin') else ''} |{tc(c['adapter'])} {c.get('lock') or '–'} | {'?' if fl is None else fl} | "
-                         f"{'?' if ram is None else ram} | {range_text(rg['on']['init'])} | {range_text(rg['off']['init'])} | "
+            inner.append(f"| {name}{' · ' + c['pin'] if c.get('pin') else ''} |{tc(c['adapter'])} {c.get('lock') or '–'} | {kindgen.btext(fl)} | "
+                         f"{kindgen.btext(ram)} | {range_text(rg['on']['init'])} | {range_text(rg['off']['init'])} | "
                          + " | ".join(range_text(rg[k][f'{SUMMARY}/{o}']) for k in ("on", "off") for o in OPS)
                          + f" | {claim_cell(c['documented_interrupts'])} |")
         inner.append(f"| {BASE_LABEL} |{tc('adapter_ref')} none | – | – | {range_text(base['on']['init'])} | {range_text(base['off']['init'])} | "
@@ -215,7 +215,7 @@ def page_block(D, page_dir):
         for name, c, r in data:
             fl, ram, rg = r["flash_bytes"], r["ram_bytes"], r["cycles"]
             every.append(f"| {name} |{tc(c['adapter'])} {c.get('library') or '–'} | {c.get('pin') or '–'} | {c.get('lock') or '–'} | "
-                         f"{'?' if fl is None else fl} | {'?' if ram is None else ram} | "
+                         f"{kindgen.btext(fl)} | {kindgen.btext(ram)} | "
                          f"{range_text(rg['on']['init'])} | {range_text(rg['off']['init'])} | {claim_cell(c['documented_interrupts'])} |")
         every.append(f"| {BASE_LABEL} |{tc('adapter_ref')} – | – | none | – | – | "
                      f"{range_text(base['on']['init'])} | {range_text(base['off']['init'])} | {claim_cell(D.get('baseline_documented'))} |")

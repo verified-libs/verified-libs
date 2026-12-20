@@ -13,7 +13,8 @@ the same.
           "run", and its place on the pages.
   source(): the data's source block, the records' directory, the commits measured at and the toolchain images.
   F0, F1, rtext(), span(): a range of cycles as the tables write it ("17–21", one number where both ends show the
-          same, "–" for none) and the span of ranges over rows."""
+          same, "–" for none) and the span of ranges over rows.
+  btext(): a size in bytes as the tables write it ("?" where the size result has none)."""
 import json
 import os
 import re
@@ -156,6 +157,11 @@ def span(rs, fmt=F0):
     """the span of ranges over rows (those with none left out), as the summaries write it"""
     rs = [r for r in rs if r]
     return rtext([min(r[0] for r in rs), max(r[1] for r in rs)], fmt) if rs else "–"
+
+
+def btext(v):
+    """a size in bytes as the tables write it: the number, "?" where the size result has none"""
+    return "?" if v is None else str(v)
 
 
 def slug(text):

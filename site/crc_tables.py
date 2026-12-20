@@ -144,8 +144,8 @@ def page_block(D, page_dir):
                            (f" ({HW_LABEL})" if c["role"] == "hardware" else "")
                     tv = kindgen.tools_cell("crc", r["adapter"])
                     t.append(f"| {name}{mark} | " + (f"{tv} | " if tv is not None else "")
-                             + f"{c['class']} | {c['table']} | {r['flash_bytes'] if r['flash_bytes'] is not None else '?'} | "
-                             f"{r['ram_bytes'] if r['ram_bytes'] is not None else '?'} | "
+                             + f"{c['class']} | {c['table']} | {kindgen.btext(r['flash_bytes'])} | "
+                             f"{kindgen.btext(r['ram_bytes'])} | "
                              f"{rtext(r['cycles'][cache]['0']['16'], F0)} | {rtext(r['per_byte'][cache]['0'], F1)} |")
                 t.append("")
                 summ = (f"{crc}, cache {cache}: {len(rows)} rows, 16 bytes "
