@@ -235,6 +235,9 @@ so the runner's default there is 1200 s (`MAX_WAIT_BOARD` in
 | Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
 | embassy-time-queue-utils, generic queue (Rust) | MIT OR Apache-2.0 | 0.3.2 (`58979ca`) | in our driver's alarm interrupt | 64 bits |
 | rtic-time (Rust) | MIT OR Apache-2.0 | 3.1.0 (`fdb6fdb`) | in the timer interrupt | 32 bits |
+| app_timer | MIT | v1.0.0 (`56f1c98`) | in the timer interrupt | 64 bits |
+| equeue | MIT | 1.1.0 (`3a8a8b1`) | in the main loop | 32 bits |
+| timeout.c, timing wheel | MIT | `671d204` (TIMEOUT_VERSION 0x20160226; no tag named) | in the main loop | 64 bits |
 
 Every library is compiled unchanged. What is ours is named on its row in the
 README: the ports and drivers on the test's time and interrupts off, the
@@ -259,6 +262,14 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-20-app-timer"></span>**2026-12-20, app_timer updated from v0.9.0 to
+  v1.0.0, in four configurations.**
+    - v1.0.0 documents that, by default, the time from its reading of the counter to the counter's restart is
+      lost, and adds build options for counters that keep counting. We now measure four configurations, one
+      per documented counter option: the default, `APP_TIMER_CONTINUOUS_COUNTER`,
+      `APP_TIMER_FREERUNNING_COUNTER` and `APP_TIMER_RECONFIG_WITHOUT_STOPPING`, each with a hardware model
+      written to the README's words for it. Its licence is now MIT (Apache-2.0 up to v0.9.0).
+    - Why: the new version and its documented options; see [the finding](../../verify/findings/app-timer-lost-time/README.md).
 - <span id="log-2026-12-17-late-at-the-end"></span>**2026-12-17, An alarm still late at the end of a sequence.**
     - At the end of each host sequence, for a library that documents no bound
       on how late an alarm may fire, time now runs on while alarms are still

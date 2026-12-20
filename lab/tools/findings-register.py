@@ -22,7 +22,7 @@ import sys
 
 COLS = ["id", "kind", "unit", "library", "found_at", "what", "reported", "channel", "embargo_until", "state",
         "state_date", "fixed_in", "upstream_link", "recheck_commit", "page"]
-STATES = {"reported", "acknowledged", "fix promised", "fixed", "declined", "no answer"}
+STATES = {"reported", "acknowledged", "fix promised", "fixed", "addressed", "declined", "no answer"}
 CHANNELS = {"mail", "form", "advisory"}
 PUBLIC = "verify/findings/register.tsv"
 TWIN = "lab/held/findings-register.tsv"
