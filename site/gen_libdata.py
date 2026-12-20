@@ -287,9 +287,46 @@ def merge_genmc(res, k, r):
     return True
 
 
+def run_facts(root, r):
+    """{(measuring commit, library pins)} of the records an ISR result names (a campaign's directory of records, or
+    one record)"""
+    out = set()
+    for s in json.load(open(os.path.join(root, r["file"]), encoding="utf-8")).get("source") or []:
+        p = os.path.join(root, s)
+        for f in (sorted(glob.glob(os.path.join(p, "*.json"))) if os.path.isdir(p) else [p]):
+            x = json.load(open(f, encoding="utf-8"))
+            if "libs_pinned" not in x:   # not a run's record (the campaign's options.json)
+                continue
+            out.add((x.get("source_commit") or x.get("bench_commit"), tuple(sorted(x.get("libs_pinned") or []))))
+    return out
+
+
+def merge_isr(root):
+    """ISR: a configuration's campaigns of one date (flash and SRAM runs, the reviewer's ruling, 2026-12-20) are one
+    cell, as a night campaign's summary joins its runs: the counts summed, each campaign's result file named. Only
+    campaigns of one measuring commit and one library pin join; one date with two of either stops the build."""
+    def merge(res, k, r):
+        a = res[k]
+        if r["test"] != "isr" or a["date"] != r["date"]:
+            return False
+        fa, fr = run_facts(root, a), run_facts(root, r)
+        if len(fa) != 1 or fa != fr or None in {c for c, _ in fa}:   # none, several, or another commit or pin
+            sys.exit(f"{a['file']} and {r['file']}: ISR campaigns of one date ({r['date']}) of another measuring "
+                     f"commit or library pin ({sorted(fa, key=str)} / {sorted(fr, key=str)}): they cannot be one cell")
+        for x in ("runs", "errors", "runs_with_errors", "starved"):
+            if x in a or x in r:
+                a[x] = a.get(x, 0) + r.get(x, 0)
+        if r.get("starved_how"):
+            a["starved_how"] = r["starved_how"]
+        a["joined"] = a.get("joined", []) + [{x: r[x] for x in ("date", "tools", "records_in_release", "file")}]
+        return True
+    return merge
+
+
 def configs(root):
     """[(directory, use, {key: result})] of every configuration under libs/*/rb/*/configs/ (site/config_files.py)"""
-    return config_files.configs(root, "rb", normal_result, merge_genmc)
+    isr = merge_isr(root)
+    return config_files.configs(root, "rb", normal_result, lambda res, k, r: merge_genmc(res, k, r) or isr(res, k, r))
 
 
 def main():

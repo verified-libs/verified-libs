@@ -452,6 +452,8 @@ def _cell(D, lib, test, board, mode, cores):
     o = {k: r[k] for k in ("runs", "errors", "runs_with_errors", "starved", "verdict", "trials", "executions", "block",
                            "order_check") if r.get(k) is not None}
     o.update({"date": r.get("date"), "tools": r.get("tools"), "file": REPO + r["file"]})
+    if r.get("joined"):   # an ISR cell of campaigns of one date: the others' result files, as the page names them
+        o["joined"] = [{"date": j["date"], "tools": j["tools"], "file": REPO + j["file"]} for j in r["joined"]]
     if r.get("records_in_release") is False:
         o["records"] = "the runs' records are not in this release"
     return o

@@ -85,7 +85,7 @@
     var td = el("td"), more = [], label = shown.length > 1;
     shown.forEach(function (x) {
       var r = result(l, x.test, x.board, x.mode, x.cores);
-      if (r) { countText(td, l, r, label ? x.label : null, more); more.push(sourceLine(r)); }
+      if (r) { countText(td, l, r, label ? x.label : null, more); more.push(sourceLine(r)); (r.joined || []).forEach(function (j) { more.push(sourceLine(j)); }); }
       else { var line = cellLine(label ? x.label : null); line.appendChild(el("span", "not tested", "st st-nt")); td.appendChild(line); }
     });
     return moreIn(td, more);

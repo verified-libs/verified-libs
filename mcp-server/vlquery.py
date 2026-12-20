@@ -389,6 +389,8 @@ def stress_cell(lib, items):
         if r:
             out += count_pieces(lib, r, lab if label else None)
             more += order_check_piece(r, lab if label else None) + source_line(r)
+            for j in r.get("joined") or []:   # an ISR cell of campaigns of one date: each one's line (compare.js)
+                more += source_line(j)
         else:
             out += ([lab + ": "] if label else []) + ["not tested"]
     return out + (["more"] + more if more else [])
