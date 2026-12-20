@@ -14,6 +14,8 @@ git checkout -q --orphan archive/v1; V=$(c "archive v1")
 tree() {   # tree DIR: a release tree with RELEASE and lib a's ledger; $1 extra: none|nomatch|tag|noledger
     rm -rf "$W/t"; mkdir -p "$W/t/tree/records/ledger/libs/a/rb" "$W/t/tree/libs/a/rb/a" "$W/t/tree/libs/a/rb/b"
     local d=$W/t/tree
+    # the gate runs its steps' scripts from the tree, as a release tree carries them (the ledgers step's own script)
+    mkdir -p "$d/site/gate"; cp "$(dirname "$G")/ledgers.py" "$d/site/gate/"
     printf 'tools tools-v1.0 %s\nsite %s\nlib a %s tools-v1.0\narchive v1 %s\n' "$T" "$S" "$A" "$V" > "$d/RELEASE"
     [ "$1" = libslash ] && sed -i 's/^lib a /lib lib\/a /' "$d/RELEASE"
     [ "$1" = nosite ] && sed -i '/^site /d' "$d/RELEASE"
