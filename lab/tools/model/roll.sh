@@ -7,6 +7,9 @@
 # With TAG "-" nothing is merged: the branch as it is gets its check and ledger lines (the first check of a branch).
 set -u
 [ $# -ge 3 ] || { sed -n '2,8p' "$0" >&2; exit 2; }
+# the merge and ledger commits are the project's, whatever git's own identity is (tools-v1.21.26; before, git's own:
+# the repository's user, a personal address, on 40 commits of the public history, 2026-12-16 to 12-20), as release.sh
+export GIT_AUTHOR_NAME=verified-libs GIT_AUTHOR_EMAIL=contact@verified-libs.org GIT_COMMITTER_NAME=verified-libs GIT_COMMITTER_EMAIL=contact@verified-libs.org
 repo=$1; wt=$2; tag=$3; shift 3
 HERE=$(cd "$(dirname "$0")" && pwd)
 br=$(git -C "$wt" symbolic-ref --short HEAD) || exit 2

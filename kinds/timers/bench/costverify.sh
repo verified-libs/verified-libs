@@ -117,6 +117,12 @@ if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
 have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
 copy = "member_copy" in rec   # a configuration's copy of a sizes record (lab/tools/model/shared_copies.py)
+# (tools-v1.21.26) a configuration's own sizes record, written per configuration from the start (step 2:
+# configs/<id>/records/timers-sizes-<date>/<board>.json; one row, its own pins, no reference): checked as a copy is,
+# its reference not (it has none)
+own_rec = (not copy and rec.get("schema") == "timers-sizes/1" and "reference" not in rec and len(rec.get("rows") or {}) == 1
+           and "/configs/" in sys.argv[1])
+copy = copy or own_rec
 if "adapter" not in rec and not copy:
     # a sizes record (every configuration's numbers in one record): every pin this tree builds with must be one of the
     # record's (tools-v1.1, the owner's yes of 2026-12-07), the record's other pins reported
@@ -154,7 +160,10 @@ if rec["schema"] == "timers-sizes/1":
         else:
             bad.append("the null image differs")
     ref = s["null"]["ref"]
-    if any(ref[k] != rec["reference"][k] for k in NUM) or ref["sections"] != rec["reference"]["sections"]:
+    if own_rec:   # named by its own directory, so that a copy of the same configuration and board is not its line
+        base = sys.argv[1].split("/configs/")[1].split("/")[0] + "/" + os.path.basename(os.path.dirname(sys.argv[1])) + "/" + rec["board"]
+        what = f"its configuration ({', '.join(rec['rows'])}) (its own record)"
+    elif any(ref[k] != rec["reference"][k] for k in NUM) or ref["sections"] != rec["reference"]["sections"]:
         bad.append("the reference's sizes differ")
     if copy and set(rec["rows"]) - set(s["configurations"]):
         bad.append("its configuration was not built in this tree")
@@ -173,7 +182,10 @@ if rec["schema"] == "timers-sizes/1":
                 or c.get("apart_not_linked", []) != row["apart_not_linked"]):
             bad.append(f"{a}: its sizes differ")
 else:
-    base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + rec["adapter"]
+    # its directory and its file's name (as name() above): "<board>/<adapter>" of a record at records/timers/<board>/
+    # <adapter>.json; "timers-<date>/<board>" of a dated one (tools-v1.21.26: before, "<dir>/<adapter>", which no
+    # dated record's line could be told by)
+    base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + os.path.basename(sys.argv[1])[:-5]
     what = f"{len(rec['images'])} images"
     ims = {(i["adapter"], i["place"]): i for m in mans for i in m["images"]}
     if {m["boot_image_sha256"] for m in mans} != {rec["boot_image_sha256"]}:
