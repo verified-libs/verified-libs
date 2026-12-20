@@ -10,6 +10,10 @@ shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor
                                              "<a> <series> <board>: <r> recorded (<record>), <n> built: carried,
                                              byte-identical|DIFFERS" (or "<a>: no stored record to carry"); exit 3 when
                                              any differs or has no record, 0 when every one is carried
+  kinds.py first TREE KIND ADAPTERS          (tools-v1.21.30; update.sh add: a library with no stored record) each
+                                             adapter's images in each series and board they are built for: "<a>
+                                             <series> <board>: no stored record, <n> built (a first measurement):
+                                             DIFFERS", the form plan reads
   kinds.py others TREE KIND ADAPTERS         independence: every OTHER adapter in a bundle that holds one of ADAPTERS
                                              carried byte-identical against its record (one without a record has
                                              nothing to move); exit 3 naming each library whose image moved
@@ -427,6 +431,15 @@ def main(a):
         for ad in missing:
             print(f"{ad}: no stored record to carry")
         return 3 if missing or not all(x[-1] for x in rows) else 0
+    if cmd == "first":
+        tree, kind, ads = a[1], a[2], [x for x in a[3].split(",") if x]
+        for ad in ads:
+            for name, build, _ in series(descriptor(tree, kind)):
+                for fb in BOARDS:
+                    n = built(tree, kind, build, fb, ad)[0].get(ad, set())
+                    if n:
+                        print(f"{ad} {name} {fb}: no stored record, {len(n)} built (a first measurement): DIFFERS")
+        return 0
     if cmd == "others":
         tree, kind, ads = a[1], a[2], set(x for x in a[3].split(",") if x)
         d = descriptor(tree, kind)

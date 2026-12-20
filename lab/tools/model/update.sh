@@ -54,6 +54,19 @@
 #             (kinds-plan.txt) against the cap; a fault there is (c).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
+#   update.sh add LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--max-writes N]
+#       a new library's first measurement (tools-v1.21.30, the reviewer's word of 2026-12-20; RUNBOOK 4.7 steps 3 to 7),
+#       through update's stages, for a branch lib/LIB made by hand (4.7 steps 1 and 2: the adapter, the unit and its
+#       frag lines, the library's words, its lock lines already at PIN) that holds no stored record at all (no file
+#       under a unit's configs/*/records/, configs/*/results/, files/records/ or files/verify/wrap/results/). Where it
+#       differs from update: pin moves nothing (the lock lines must name PIN); read checks that every quoted line range
+#       of a file of the library's repository is there at PIN (stop d; a quote of another source is not checked); host:
+#       a kind's "no stored record" counts as DIFFERS on every board its images are built for (kinds.py first) where
+#       update stops (f); compare lists every host verdict as new; after roll one more stage, lab: one lab commit, the
+#       branch into lab/model/pushable.txt and its units into units/status.tsv as shown (as show does), pushed by name.
+#       The ring buffers (a kind with its own planning) are refused: a new ring buffer stays by hand (RUNBOOK 4.7; the
+#       reviewer, 2026-12-20). update keeps every stop as it was.
+#
 #   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
 #       the library held (LAYOUT.md; RUNBOOK 4.2): its units held in units/status.tsv (until, pointer), its branch out
 #       of lab/model/pushable.txt, its words into lab/held/held-tokens.tsv; one lab commit, pushed by name. Nothing
@@ -81,7 +94,7 @@ bsel() { [ -z "$BOARDS" ] || case ",$BOARDS," in *",$1,"*) true ;; *) false ;; e
 bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC:-}" ]; }        # finished clean at this measuring commit
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
-[ $# -ge 2 ] || { sed -n '2,55p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,68p' "$0" >&2; exit 2; }
 ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from and --to)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
@@ -187,7 +200,7 @@ PY
     fi
     exit 0 ;;
 
-update) ;;
+update|add) ;;
 *) die "unknown command $cmd" ;;
 esac
 
@@ -199,6 +212,7 @@ while [ $# -gt 0 ]; do case $1 in
     --version) VERSION=$2; shift 2 ;; --old-version) OLDVERSION=$2; shift 2 ;;
     *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
+[ "$cmd" = add ] && STAGES+=(lab)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
                     rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
 WT=$W/wt; UB=refs/work/update/$LIB
@@ -226,6 +240,14 @@ if [ ! -f "$W/pin.done" ]; then
     fi
     git -C "$REPO" rev-parse -q --verify "$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
     git -C "$REPO" rev-parse -q --verify "refs/heads/update/$LIB" >/dev/null && die "refs/heads/update/$LIB exists (an update of the old form: move it to $UB, RUNBOOK 4.1)"
+    if [ "$cmd" = add ]; then
+        # add: a library with no unit of a kind with its own planning, and no stored record or result at all
+        for k in $(python3 -I "$HERE/kinds.py" named); do
+            [ -z "$(git -C "$REPO" ls-tree --name-only "refs/heads/$BR" "libs/$LIB/$k")" ] || die "add: $LIB has a unit of the kind $k (a kind with its own planning): a new one is measured by hand (RUNBOOK 4.7)"
+        done
+        st=$(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- "libs/$LIB" | grep -E '^libs/[^/]+/[^/]+/[^/]+/(configs/[^/]+/(records|results)/|files/records/|files/verify/wrap/results/)' | head -n 3)
+        [ -z "$st" ] || die "add: $LIB has stored records or results ($(echo $st) ...): update.sh update"
+    fi
     git -C "$REPO" worktree add -q --detach "$WT" "refs/heads/$BR" || die "worktree $WT"
     git -C "$REPO" update-ref "$UB" "$(git -C "$REPO" rev-parse "refs/heads/$BR")" "" || die "update-ref $UB"
     # every lock file of the branch with a line named NAME: a library in several kinds has one per kind (ThreadX:
@@ -237,7 +259,7 @@ if [ ! -f "$W/pin.done" ]; then
     old=$(cd "$WT" && for f in $locks; do awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[3]}' "$f"; done | sort -u)
     [ "$(echo "$old" | wc -l)" = 1 ] || die "the lock lines named $NAME are at different pins: $(echo $old)"
     url=$(awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[2]}' "$WT/$lock")
-    savevar OLD "$old"; savevar URL "$url"; savevar LOCK "$lock"; savevar PIN "$PIN"
+    savevar OLD "$old"; savevar URL "$url"; savevar LOCK "$lock"; savevar PIN "$PIN"; savevar UMODE "$cmd"
     # the mirror gets the new pin the ordinary way (lib-mirror.py fill's fetch)
     mr=$(ls -d "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}"/*-"$(basename "$url" .git)".git 2>/dev/null | head -n 1)
     [ -n "$mr" ] || die "no mirror repository for $url"
@@ -246,7 +268,10 @@ if [ ! -f "$W/pin.done" ]; then
     full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
     git -C "$mr" update-ref "refs/pins/$full" "$full"
     savevar PINFULL "$full"
-    if [ "$old" = "$full" ]; then
+    if [ "$cmd" = add ]; then
+        [ "$old" = "$full" ] || die "add: the lock lines named $NAME are at ${old:0:12}, not at $PIN (RUNBOOK 4.7 step 2 sets them by hand)"
+        log "add: $LIB at ${full:0:8}, its first measurement (nothing to move)"
+    elif [ "$old" = "$full" ]; then
         savevar SAMEPIN 1; log "the same pin ${full:0:8}: measured again (the bench cells of byte-identical images must come out equal)"
     else
     for lk in $locks; do
@@ -274,13 +299,14 @@ PY
     done_ pin
 fi
 . "$W/vars.sh"
+[ "${UMODE:-update}" = "$cmd" ] || die "$W is an unfinished ${UMODE:-update} of $LIB, not $cmd (update.sh status $LIB)"
 P8=${PINFULL:0:8}
 
 # ---- read: quotes (d) and new symbols or modes (e)
 if [ ! -f "$W/read.done" ]; then
-    python3 -I - "$WT" "$LIB" "$MR" "$OLD" "$PINFULL" > "$W/read.txt" <<'PY'; rc=$?
+    python3 -I - "$WT" "$LIB" "$MR" "$OLD" "$PINFULL" "$cmd" > "$W/read.txt" <<'PY'; rc=$?
 import os, re, subprocess, sys
-wt, lib, mr, old, new = sys.argv[1:]
+wt, lib, mr, old, new, mode = sys.argv[1:]
 def show(rev, path):
     r = subprocess.run(["git", "-C", mr, "show", f"{rev}:{path}"], capture_output=True)
     return r.stdout.decode("utf-8", "replace").split("\n") if r.returncode == 0 else None
@@ -295,6 +321,9 @@ for root, _, fs in os.walk(os.path.join(wt, "libs", lib)):
 moved = []
 for src, n, path, a, b in sorted(set(quotes)):
     o, w = show(old, path), show(new, path)
+    if mode == "add":                            # add: the quoted range is there at the pin (old is the pin)
+        if w is not None and b > len(w): moved.append(f"{src}:{n}: {path}:{a}-{b} beyond its {len(w)} lines at the pin")
+        continue
     if o is None: continue                       # not a file of this repository (a quote of another source)
     if w is None: moved.append(f"{src}:{n}: {path} is gone at the new pin"); continue
     if o[a - 1:b] != w[a - 1:b]: moved.append(f"{src}:{n}: {path}:{a}-{b} changed at the new pin")
@@ -307,7 +336,7 @@ def syms(rev):
             m = re.match(r"^\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_][\w:<>,* ]*\s+\**)([a-z_][\w]*)\s*\(", l)
             if m and not l.strip().startswith(("#", "//", "*", "return")): out.add(m.group(1))
     return out
-newsyms = sorted(syms(new) - syms(old))
+newsyms = [] if mode == "add" else sorted(syms(new) - syms(old))
 for m in moved: print("quote:", m)
 for s in newsyms: print("symbol:", s)
 sys.exit(3 if moved or newsyms else 0)
@@ -455,7 +484,14 @@ if [ ! -f "$W/host.done" ]; then
         tee -a "$W/update.log" < "$H/$KIND-carry.txt"
         [ $kc = 0 ] && { touch "$H/kind-carried"; continue; }
         [ $kc = 3 ] || die "kinds.py carry $KIND ($H/$KIND-carry.txt)"
-        grep -q ': no stored record to carry$' "$H/$KIND-carry.txt" && stop f "$KIND: a configuration of $LIB has no stored record to replace ($H/$KIND-carry.txt): a new configuration is added by hand (RUNBOOK 4.7)"
+        if grep -q ': no stored record to carry$' "$H/$KIND-carry.txt"; then
+            [ "$cmd" = add ] || stop f "$KIND: a configuration of $LIB has no stored record to replace ($H/$KIND-carry.txt): a new configuration is added by hand (RUNBOOK 4.7)"
+            # add: no record anywhere (the pin stage's check); each image built counts as DIFFERS (kinds.py first)
+            grep -q ' recorded (' "$H/$KIND-carry.txt" && die "add: $KIND: an adapter of $LIB has a stored record ($H/$KIND-carry.txt)"
+            python3 -I "$KM" first "$T" "$KIND" "$KADS" > "$H/$KIND-first.txt" || die "kinds.py first $KIND"
+            [ -s "$H/$KIND-first.txt" ] || die "add: $KIND: no image of $KADS built ($H/$KIND-first.txt)"
+            tee -a "$W/update.log" < "$H/$KIND-first.txt" >> "$H/$KIND-carry.txt"
+        fi
         # the slots: the kind's sizes, its slot program, and the library's lines alone may change
         tbl=$(kd slot_table)
         cp "$T/kinds/$KIND/$tbl" "$H/$KIND-slots.before" || die "the $KIND slot table"
@@ -485,9 +521,9 @@ fi
 # the library (wrap rows, GenMC checks, contract rows) must have a new verdict, the same, or it is stop (b) ("no new
 # result for <row>": a step that matched nothing cannot pass); a same-pin wrap file of today counts as the new result
 if [ ! -f "$W/compare.done" ]; then
-    python3 -I - "$W" "$WT" "$LIB" "$REPO" "$NAME" "$PINFULL" > "$W/compare.txt" <<'PY'; rc=$?
+    python3 -I - "$W" "$WT" "$LIB" "$REPO" "$NAME" "$PINFULL" "$cmd" > "$W/compare.txt" <<'PY'; rc=$?
 import csv, glob, json, os, re, subprocess, sys
-w, wt, lib, repo, lockname, pin = sys.argv[1:]
+w, wt, lib, repo, lockname, pin, mode = sys.argv[1:]
 if len(pin) < 12: sys.exit("compare: no pin given")
 def pinned_at(commit):
     """the library's pin in a measuring commit's lock (its joined libs.lock), or None"""
@@ -549,6 +585,14 @@ for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "results", "contrac
     if name not in rows: bad.append(f"contract: no new result for {name} ({os.path.basename(f)})")
     elif rows[name][0] != v["verdict"]: bad.append(f"contract: {name}: {v['verdict']} -> {rows[name][0]}")
     else: ok.append(f"contract: {name}: {rows[name][0]} ({rows[name][1]} trials; stored {v.get('trials')})")
+# add: nothing is replaced; every host verdict of the run is listed as new
+if mode == "add":
+    for f in sorted(glob.glob(os.path.join(H, f"*-{lib}-*-*.tsv"))):
+        m = re.match(r".*-(x86_64|i386)-(plain|asan)\.tsv$", f)
+        if m:
+            for k, r in sorted(rd(f).items()): ok.append(f"new wrap {m[1]} {m[2]}: {k[1]}: {r['verdict']} cap {r['cap']}")
+    for k, (e, g) in sorted(got.items()): ok.append(f"new GenMC: {k}: {g} (expected {e})")
+    for k, (v, t) in sorted(rows.items()): ok.append(f"new contract: {k}: {v} ({t} trials)")
 for o in ok: print("ok", o)
 for b in bad: print("DIFF", b)
 sys.exit(3 if bad else 0)
@@ -742,8 +786,12 @@ PY
     done_ writers
 fi
 if [ ! -f "$W/roll.done" ]; then
-    rw=$HOME/vl-dev/newmodel-roll/lib_$LIB
+    rw=${VL_ROLL_DIR:-$HOME/vl-dev/newmodel-roll}/lib_$LIB
     ub0=$(git -C "$REPO" rev-parse "$UB") || die "no $UB"   # the work ref as the roll takes it (roll.sh adds commits to $BR)
+    # add: a new library's roll worktree, made at its branch
+    if [ "$cmd" = add ] && [ ! -d "$rw" ]; then
+        git -C "$REPO" worktree add -q --detach "$rw" "refs/heads/$BR" || die "the roll worktree $rw"; log "add: the roll worktree $rw made"
+    fi
     [ -z "$(git -C "$rw" status --porcelain)" ] || die "$rw not clean"
     git -C "$REPO" merge-base --is-ancestor "refs/heads/$BR" "$UB" \
         || die "$BR moved during the update: merge it into $UB by hand ($WT), then update.sh update $LIB $PIN --from writers"
@@ -758,4 +806,34 @@ if [ ! -f "$W/roll.done" ]; then
     for m in "$W"/m-*; do [ -d "$m" ] && git -C "$REPO" worktree remove --force "$m"; done
     done_ roll
     echo "updated: $BR at ${P8}, rolled ($(tail -n 1 "$W/roll.log" | cut -c1-120)), pushed"
+fi
+# ---- lab (add only): the branch into the pushable list, its units into units/status.tsv as shown, as show does (RUNBOOK
+# 4.7 step 7); one lab commit pushed by name. The units' rows: their unit.tsv's first four columns (unit, kind,
+# repository, configurations), shown, and "-" for until, pointer, held names, embargoed words and note; after the last
+# row of the same kind (else at the end). A unit that already has a row stops it (die): a new library's units are new.
+if [ "$cmd" = add ] && [ ! -f "$W/lab.done" ]; then
+    labtree
+    UT=$(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- "libs/$LIB" | grep -E '^libs/[^/]+/[^/]+/[^/]+/unit\.tsv$')
+    [ -n "$UT" ] || die "$BR has no unit.tsv"
+    for f in $UT; do git -C "$REPO" show "refs/heads/$BR:$f"; done | grep -v '^#' > "$W/units.new"
+    python3 -I - "$LW/units/status.tsv" "$W/units.new" <<'PY' || die "units/status.tsv"
+import sys
+p, new = sys.argv[1:]
+rows = open(p).read().split("\n"); have = {r.split("\t")[0] for r in rows if r and not r.startswith("#")}
+for line in open(new):
+    f = line.rstrip("\n").split("\t")
+    if len(f) < 4: continue
+    if f[0] in have: sys.exit(f"units/status.tsv: {f[0]} has a row already")
+    row = "\t".join(f[:4] + ["shown", "-", "-", "-", "-", "-"])
+    last = max([i for i, r in enumerate(rows) if r and not r.startswith("#") and r.split("\t")[1:2] == [f[1]]], default=None)
+    if last is None:
+        last = max([i for i, r in enumerate(rows) if r.strip()], default=len(rows) - 1)
+    rows.insert(last + 1, row); have.add(f[0]); print(f"units/status.tsv: {f[0]} shown")
+open(p, "w").write("\n".join(rows))
+PY
+    grep -qx "$BR" "$LW/lab/model/pushable.txt" || echo "$BR" >> "$LW/lab/model/pushable.txt"
+    labcommit "lab: $BR pushable, its units shown ($(cut -f1 "$W/units.new" | paste -sd' '); measured at $P8, rolled; update.sh add)"
+    git -C "$REPO" worktree remove --force "$LW" || die "the lab worktree $LW not removed"
+    done_ lab
+    echo "added: $BR at ${P8}; the next release takes it at its tip ($(git -C "$REPO" rev-parse --short "refs/heads/$BR"))"
 fi
