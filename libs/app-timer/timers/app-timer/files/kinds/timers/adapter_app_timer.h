@@ -18,7 +18,7 @@
  *   The default model serves APP_TIMER_FREERUNNING_COUNTER alone and APP_TIMER_RECONFIG_WITHOUT_STOPPING alone as
  *   well: its counter keeps counting past the target count (README.rst "Choosing a counter option") and a new period
  *   can be set while it runs.
- * - The compare's match, in both models, as the author's (2026-12-19, the project inbox) and his example models
+ * - The compare's match, in both models, as the author's (2026-12-18, the project inbox) and his example models
  *   (56f1c98, example_hw_models/arduino_uno/hw_model/arduino_app_timer.c): a match the hardware has latched and the
  *   interrupt has not taken is not lost while the compare interrupt is off (set_timer_running(false)) or while
  *   interrupts are off (set_interrupts_enabled: the test's timer_irq_disable keeps it pending); it is cleared only by
