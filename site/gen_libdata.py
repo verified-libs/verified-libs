@@ -14,7 +14,7 @@ applicable". Nothing here names a library. Licence, version, repository and comm
 (the units' meta fragments) and the lock files; the boards: benchmark version 2's records (records/bench-v2).
 
 Usage: site/gen_libdata.py [--out FILE]   (reads the repository only; the output is committed)"""
-import argparse, json, os, re, sys
+import argparse, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -177,6 +177,29 @@ FINDING_LABELS = {"defects": "defect", "what": "defect"}
 def published_findings():
     """Name -> the published finding: heading, the facts of the table at its top, path; for a finding of another
     kind (OTHER_KIND_FINDINGS) also the kind and its configuration in that kind's comparison, with its commit."""
+    def records_commit(f, data, adapter):
+        # a kind whose data carries no commit per configuration (the timers' data): the library's pin in the
+        # configuration's own records, records/<kind>*/**/<adapter>.json, where "libs_pinned" holds "name commit" of
+        # every library of the image; the name is the lock's (kinds/<kind>/libs.lock) for the repository of the unit
+        # that lists the configuration (its unit.tsv). The records must agree; 8 hex, as the ring buffers' commits.
+        k = os.path.basename(data)[:-len(".json")]
+        urls = set()
+        for p in glob.glob(os.path.join(ROOT, "libs", "*", k, "*", "unit.tsv")):
+            for l in open(p, encoding="utf-8"):
+                v = l.rstrip("\n").split("\t")
+                if not l.startswith("#") and len(v) > 3 and adapter in v[3].split(";"):
+                    urls.add(v[2])
+        names = {l.split()[0] for l in open(os.path.join(ROOT, "kinds", k, "libs.lock"), encoding="utf-8")
+                 if l.strip() and not l.startswith("#") and l.split()[1] in urls}
+        if len(names) != 1:
+            sys.exit(f"finding {f}: {adapter}: its library in kinds/{k}/libs.lock is not one: {sorted(names)}")
+        name = names.pop()
+        shas = {e.split()[1] for p in glob.glob(os.path.join(ROOT, "records", k + "*", "**", adapter + ".json"), recursive=True)
+                for e in json.load(open(p, encoding="utf-8")).get("libs_pinned") or [] if e.split()[0] == name}
+        if len(shas) != 1:
+            sys.exit(f"finding {f}: {adapter}: the records do not name one commit of {name}: {sorted(shas)}")
+        return shas.pop()[:8]
+
     out = {}
     for f in published.finding_ids(ROOT):
         rel = f"verify/findings/{f}/README.md"
@@ -192,7 +215,8 @@ def published_findings():
             if not cfgs:
                 sys.exit(f"finding {f}: {adapter} is not in site/{data} (held, or no records)")
             o["kind"] = kind
-            o["in_the_comparison"] = {c["name"]: "commit " + c["commit"] for c in cfgs}
+            o["in_the_comparison"] = {c["name"]: "commit " + (c["commit"] if "commit" in c else records_commit(f, data, adapter))
+                                      for c in cfgs}
         out[f] = o
     return out
 
