@@ -30,7 +30,10 @@ def find(log, rec):
         if hit:
             return hit[0]
     if m:
-        own = [l for l in lines if l.startswith(m.group(1) + "/") and re.match(r"^\S*/(" + re.escape(name) + r"): ", l)]
+        # (tools-v1.21.27) never a dated record's line ("<id>/<series>-<date>/<name>"): a copy beside a dated record of the
+        # same name (v0.9.0's timers-sizes/<board>.json beside v1.0.0's timers-sizes-<date>/<board>.json) took that line
+        own = [l for l in lines if l.startswith(m.group(1) + "/") and re.match(r"^\S*/(" + re.escape(name) + r"): ", l)
+               and not re.search(r"-20\d\d-\d\d-\d\d/" + re.escape(name) + r": ", l)]
         if own:
             return own[0]
     for pat in (r"^(\S*/)?" + re.escape(full) + r": ", r"^" + re.escape(name) + r": "):
