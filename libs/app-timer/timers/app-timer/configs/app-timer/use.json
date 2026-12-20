@@ -35,8 +35,8 @@
   "C2a": {
    "class": "observed",
    "note": {
-    "text": "no bound on lateness; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\". Our reading, corrected by the author: where the counter is reprogrammed (at an expiry, and at a start or stop that changes the next timer to expire), the time from the library's reading of the counter to the counter's restart is not counted, and at an expiry the time from the target count to its handling is not counted either. The running timers get later by that time, and it adds up while any timer is active.",
-    "where": "app_timer_api.h:311-315, README.rst:49-56, 112-115; app_timer.c:355-360, 375-402, 424-445 at 56f1c98"
+    "text": "no bound on lateness; by default \"the time between app_timer reading the counter and the counter restarting can't be measured, and is lost\", and \"it makes all running timers later by that much each time (it adds up, for as long as any timers are running ...)\"; \"Any time between the target count being reached and app_timer_target_count_reached running (e.g. interrupt latency) is not counted, and is lost\"; a handler that runs longer than max_count \"may cause future timer instances to expire at unexpected times\"",
+    "where": "README.rst:49-54, 112-115, app_timer_api.h:311-315 at 56f1c98"
    },
    "quote": "may cause future timer instances to expire at unexpected times",
    "where": "app_timer_api.h:314-315 at 56f1c98"
