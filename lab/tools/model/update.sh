@@ -22,7 +22,10 @@
 #                   descriptor (kinds/<kind>/update.tsv): its images on every board, carried when byte-identical to the
 #                   stored records; where they differ, the kind's slot program (only the library's slot lines may
 #                   change; changed ones are committed and the stage runs again) and every other library's image in
-#                   the bundles must carry (kinds.py: carry, slots, others);
+#                   the bundles must carry (kinds.py: carry, slots, others); a kind with its own planning (from
+#                   tools-v1.21.25 the ring buffers, kinds/rb/update.tsv) by its descriptor's host fields (its bench
+#                   images, size records); its boards and place stages by its planner, driver and placer (rb-plan.py,
+#                   rb-boards.sh, rb-place.sh: the ring buffers' steps below, moved there verbatim);
 #         compare   every host verdict against the result it replaces (wrap rows, GenMC checks, contract rows): the
 #                   same verdict, or stop b (a changed count is no stop: it is the new pin's);
 #         boards    the records it replaces, at the same code locations (decision rule 3): for each board, the bench
@@ -77,7 +80,7 @@ bsel() { [ -z "$BOARDS" ] || case ",$BOARDS," in *",$1,"*) true ;; *) false ;; e
 bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC:-}" ]; }        # finished clean at this measuring commit
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
-[ $# -ge 2 ] || { sed -n '2,52p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,54p' "$0" >&2; exit 2; }
 ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from and --to)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
@@ -336,39 +339,46 @@ if [ ! -f "$W/host.done" ]; then
     savevar MC "$MC"; savevar T "$T"
     ME=$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || die "lib-mirror env (the mirror lacks a pin: lib-mirror.py fill)"
     eval "$ME"   # an eval of a failed $(...) would pass (2026-12-19: memx missing, the run went on over the network)
-    (cd "$T/firmware/nrf5340-rb-bench" && bash fetch-libs.sh > "$H/fetch.log" 2>&1) || die "fetch-libs ($H/fetch.log)"
-    # the library's adapters (its configs.txt lines) and configurations
-    ADS=$(cat "$WT"/libs/"$LIB"/*/*/frag/firmware/nrf5340-rb-bench/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | tr '\n' ',' | sed 's/,$//')
-    savevar ADS "$ADS"
     J() { if declare -F hostjob >/dev/null; then hostjob "$@"; else local t=$1 l=$2; shift 2; timeout "$t" "$@" > "$l" 2>&1; fi; }
-    # the bundle numbers first, in a clean build/: onebundle.py's Board asks make for each board's flash, and make
-    # refuses while build/ holds another board's objects (a build below leaves them)
-    if [ -n "$ADS" ]; then
-        # the bench v2 bundles that hold the library's images, per board (segment / the board's segments per bundle)
-        (cd "$T/firmware/nrf5340-rb-bench" && python3 -I -c '
-import sys; sys.path.insert(0, "."); import onebundle as ob
-ads = set(sys.argv[1].split(","))
-segs = {s for a, p, s, o, n in ob.read_slots() if a in ads}
-import subprocess
-for b in ("nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"):
-    # make marks build/ for the board of any call, a print too (Makefile: build/.board): clean before each board
-    subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)
-    per = ob.Board([f"BOARD={b}"]).per_bundle
-    print(b, ",".join(str(x) for x in sorted({s // per for s in segs})))
-subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS") > "$H/bundles.txt" || die "the bundle numbers"
-    fi
     # the measuring tree's commits (the place stage's tools tag reads it): for every library, adapters or none
     awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
-    if [ -n "$ADS" ]; then
-        (cd "$T/firmware/nrf5340-rb-bench" && ONLY=$ADS OUT=$H/size BUILT_AS=$TOOLS_TAG MEASURED_BY=$TOOLS_TAG COMMITS=$H/commits.txt \
-            J 3600 "$H/size.log" bash rbsize.sh) || stop a "the size build of $ADS failed at $P8 ($H/size.log)"
-    fi
-    if [ -n "$ADS" ]; then
+    # the kinds with their own planning (tools-v1.21.25: a descriptor naming a planner, a driver and a placer; the ring
+    # buffers, whose steps here were update.sh's own until then): their host fields in this order, fetch, the adapters
+    # (adapters_from; ADS, the contract rows and the boards stage read it), and with adapters bundles, sizes and a build
+    # per line of the bundles' output ("<fwboard> <bundles>"); a field: command, time limit (s, or -), log (of the host
+    # directory, or >FILE for its output alone), die or stop:<letter>, the words (kinds/update.tsv.example)
+    nhost() {   # KIND FIELD FB N
+        local v c lim lg how wd x s L
+        v=$(python3 -I "$HERE/kinds.py" get "$T" "$1" "$2") || die "kinds.py get $1 $2"
+        [ -n "$v" ] || return 0
+        IFS=$'\t' read -r c lim lg how wd <<< "$v"
+        for x in c lg wd; do s=${!x}; s=${s//\{ADS\}/$ADS}; s=${s//\{PIN\}/$P8}; s=${s//\{FB\}/$3}; s=${s//\{N\}/$4}
+            s=${s//\{H\}/$H}; s=${s//\{TAG\}/$TOOLS_TAG}; s=${s//\{MODEL\}/$HERE}; printf -v "$x" '%s' "$s"; done
+        L=$H/${lg#>}; wd=${wd//\{LOG\}/$L}
+        if [ "${lg:0:1}" = ">" ]; then (cd "$RB" && bash -c "$c") > "$L"
+        elif [ "$lim" != - ]; then (cd "$RB" && J "$lim" "$L" bash -c "$c")
+        else (cd "$RB" && bash -c "$c") > "$L" 2>&1; fi || { [ "$how" = die ] && die "$wd"; stop "${how#stop:}" "$wd"; }
+    }
+    ADS=
+    for RK in $(python3 -I "$HERE/kinds.py" named); do
+        RB=$T/$(python3 -I "$HERE/kinds.py" get "$T" "$RK" base)
+        nhost "$RK" fetch "" ""
+        a=$(python3 -I "$HERE/kinds.py" adapters "$WT" "$LIB" "$RK") || die "kinds.py adapters $RK"
+        echo "$a" > "$H/$RK-adapters.txt"
+        ADS=$ADS${ADS:+${a:+,}}$a
+    done
+    savevar ADS "$ADS"
+    for RK in $(python3 -I "$HERE/kinds.py" named); do
+        RB=$T/$(python3 -I "$HERE/kinds.py" get "$T" "$RK" base)
+        [ -s "$H/$RK-adapters.txt" ] && [ -n "$(cat "$H/$RK-adapters.txt")" ] || continue
+        nhost "$RK" bundles "" ""
+        nhost "$RK" sizes "" ""
+        bo=$(python3 -I "$HERE/kinds.py" get "$T" "$RK" bundles | cut -f3); bo=${bo#>}
         while read -r b n; do
             [ -n "$n" ] || continue
-            (cd "$T/firmware/nrf5340-rb-bench" && BUNDLE=$n J 3600 "$H/bench-$b.log" bash onebuild.sh table "$b") || stop a "the bench images of $ADS do not build for $b at $P8 ($H/bench-$b.log)"
-        done < "$H/bundles.txt"
-    fi
+            nhost "$RK" build "$b" "$n"
+        done < "$H/$bo"
+    done
     if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then
         for af in x86_64:plain i386:plain x86_64:asan; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
             (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$LIB")
@@ -557,109 +567,13 @@ if [ ! -f "$W/boards.done" ]; then
     # the whole plan; --boards and the per-board done markers choose which of its boards run now
     # --only LIST: the update covers these boards alone (the others' records stay at their dates; the reviewer, lwrb
     # 2026-12-16); give it at every start of the boards stage
-    python3 -I - "$WT" "$LIB" "$ONLY" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$ADS" > "$W/boards.plan" <<'PY' || die "the board plan"
-import csv, glob, json, os, sys
-wt, lib, only, runs, ads = sys.argv[1:]; ads = set(ads.split(",")) - {""}
-LAB = {"nRF5340 DK": "nrf5340dk", "NUCLEO-G0B1RE": "nucleo-g0b1re", "NUCLEO-G474RE": "nucleo-g474re",
-       "NUCLEO-H723ZG": "nucleo-h723zg", "SAM D20 Xplained Pro": "sam-d20-xpro", "Raspberry Pi Pico 2 H": "pico2"}
-FW = {"nrf5340dk": "nrf5340", "nucleo-g0b1re": "stm32g0b1", "nucleo-g474re": "stm32g474", "nucleo-h723zg": "stm32h723",
-      "sam-d20-xpro": "samd20", "pico2": "rp2350"}
-OF = {v: k for k, v in FW.items()}
-P = {b: {"bench": set(), "isr": {}, "mp": {}} for b in FW}   # isr/mp: config id -> {code: runs}
-# ISR's source campaigns (the reviewer, 2026-12-16: one campaign per stored source campaign; a shared-image source becomes
-# the library's own campaign of the same configurations and code locations): (board, config id) -> [(stamp, source, codes)]
-SRC = {}
-def src(b, cid, key, codes):
-    import re as _re
-    st = max(_re.findall(r"\d{8}T\d{6}Z", key) or _re.findall(r"\d{8}", key) or [""])
-    SRC.setdefault((b, cid), []).append((st, key, set(codes)))
-U = os.path.join(wt, "libs", lib)
-def add(kind, b, cid, code, n):
-    d = P[b][kind].setdefault(cid, {}); d[code] = max(d.get(code, 0), n)
-# bench v2: configs/<id>/records/bench-v2-<date>/<fwboard>.json and the unit's files/records/bench-v2/<fwboard>/<adapter>.json
-for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "records", "bench-v2-*", "*.json")):
-    a = json.load(open(f)).get("adapter"); b = OF.get(os.path.basename(f)[:-5])
-    if b and a: P[b]["bench"].add(a)
-for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "bench-v2", "*", "*.json")):
-    b = OF.get(os.path.basename(os.path.dirname(f))); a = os.path.basename(f)[:-5]
-    if b and (not ads or a in ads): P[b]["bench"].add(a)
-for cfg in glob.glob(os.path.join(U, "*", "*", "configs", "*")):
-    cid = os.path.basename(cfg)
-    # ISR stress, the newest form: each record names its board and code location; the newest campaign per (board, code)
-    camp = {}
-    for f in glob.glob(os.path.join(cfg, "records", "overnight-*", "*-stress-*.json")):
-        d = json.load(open(f)); b = LAB.get(d.get("board"))
-        if b and d.get("code_location"): camp.setdefault((b, d["code_location"]), {}).setdefault(os.path.dirname(f), 0)
-    for (b, c), ds in camp.items():
-        newest = sorted(ds)[-1]
-        n = sum(1 for f in glob.glob(os.path.join(newest, "*-stress-*.json")) if json.load(open(f)).get("code_location") == c)
-        add("isr", b, cid, c, n); src(b, cid, os.path.basename(newest), [c])
-    # ISR stress, the older forms (a shared image's campaign): per-board summaries naming their campaign directories;
-    # the code locations and run counts from those directories' runs.tsv (the lab's run archive)
-    olds = sorted(glob.glob(os.path.join(cfg, "records", "campaign-*")))
-    for f in (glob.glob(os.path.join(olds[-1], "*.json")) if olds else []):
-        b = os.path.basename(f)[:-5]
-        if b not in FW: continue
-        for c in json.load(open(f)).get("campaigns", []):
-            rt = os.path.join(runs, c, "runs.tsv")
-            if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
-            for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
-                add("isr", b, cid, code, n); src(b, cid, "+".join(sorted(json.load(open(f)).get("campaigns", []))), [code])
-    # MP stress (rb-mp-stress/campaign.sh): records with board and code location; the newest campaign per (board, code)
-    camp = {}
-    for f in glob.glob(os.path.join(cfg, "records", "mp-campaign-*", "*-rb-mp-stress-*.json")):
-        if f.endswith(".cov.json"): continue
-        d = json.load(open(f)); b = LAB.get(d.get("board"))
-        if b and d.get("code_location"): camp.setdefault((b, d["code_location"]), set()).add(os.path.dirname(f))
-    for (b, c), ds in camp.items():
-        newest = sorted(ds)[-1]
-        n = sum(1 for f in glob.glob(os.path.join(newest, "*-rb-mp-stress-*.json"))
-                if not f.endswith(".cov.json") and json.load(open(f)).get("code_location") == c)
-        add("mp", b, cid, c, n)
-# a unit's files/records/campaign/<date>/<lib>/<board>.json (the shared image's member summaries): their configurations
-for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "campaign", "*", "*", "*.json")):
-    b = os.path.basename(f)[:-5]
-    if b not in FW: continue
-    d = json.load(open(f))
-    # only the ISR summaries: the MP ones ("two interrupts (MPSC/SPMC)", campaign/mp-<date>/) are read from the
-    # configurations' mp-campaign records above
-    if not str(d.get("test", "")).startswith("ISR"): continue
-    # each entry: its key the configuration's full name (a use file's "config", exact), its "configuration" an older
-    # short name (lwrb's summaries: "lwrb" for "lwrb + PRIMASK lock (C)"): the full name first
-    names = {(k, v.get("configuration")) for m in d.get("modes", {}).values() for k, v in m.get("libraries", {}).items()}
-    # the summaries name a configuration by its display name or its id: the id of the use file whose name is or begins with it
-    ids = {}
-    for u in glob.glob(os.path.join(U, "*", "*", "configs", "*", "use.json")):
-        ids[os.path.basename(os.path.dirname(u))] = json.load(open(u)).get("config", "")
-    cids = set()
-    for k, n in names:
-        hit = [i for i, c in ids.items() if c == k]
-        if not hit and n: hit = [i for i, c in ids.items() if n == i or c == n or c.startswith(n + " ")]
-        if len(hit) != 1: sys.exit(f"{f}: configuration {k!r} ({n!r}): {len(hit)} use files match")
-        cids.add(hit[0])
-    for c in d.get("campaigns", []):
-        rt = os.path.join(runs, c, "runs.tsv")
-        if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
-        for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
-            for cid in cids: add("isr", b, cid, code, n); src(b, cid, "+".join(sorted(d.get("campaigns", []))), [code])
-for b in sorted(P):
-    if only and b not in only.split(","): continue
-    v = P[b]
-    if not (v["bench"] or v["isr"] or v["mp"]): continue
-    codes = sorted({c for d in v["isr"].values() for c in d}); mpc = sorted({c for d in v["mp"].values() for c in d})
-    mpn = ",".join(f"{c}:{max(d.get(c, 0) for d in v['mp'].values())}" for c in mpc)
-    # the ISR field: one group per source campaign, "cid,cid@code+code;..." (each configuration in its newest source only)
-    grp = {}
-    for cid in v["isr"]:
-        ss = SRC.get((b, cid), [])
-        if not ss: sys.exit(f"{b} {cid}: an ISR configuration without a source campaign")
-        st = max(s[0] for s in ss); keys = {s[1] for s in ss if s[0] == st}
-        codes_c = set().union(*[s[2] for s in ss if s[1] in keys])
-        g = grp.setdefault("+".join(sorted(keys)), [set(), set()]); g[0].add(cid); g[1] |= codes_c
-    isrf = ";".join(",".join(c) + "@" + "+".join(k) for c, k in sorted((sorted(c), sorted(k)) for c, k in grp.values()))
-    print("\t".join([b, FW[b], ",".join(sorted(v["bench"])), isrf, " ".join(codes) or "-",
-                     ",".join(sorted(v["mp"])) or "-", mpn or "-"]))
-PY
+    # the kinds with their own planning (tools-v1.21.25; the ring buffers): each one's planner, its plan from the records
+    # the update replaces (WT LIB ONLY RUNS ADAPTERS; rb-plan.py: the ring buffers' plan as update.sh made it)
+    : > "$W/boards.plan"
+    for RK in $(python3 -I "$HERE/kinds.py" named); do
+        pl=$(python3 -I "$HERE/kinds.py" get "$T" "$RK" planner)
+        python3 -I "$HERE/../../../$pl" "$WT" "$LIB" "$ONLY" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$(cat "$W/host/$RK-adapters.txt" 2>/dev/null)" >> "$W/boards.plan" || die "the board plan"
+    done
     # the kinds with a descriptor whose images differ (the host stage's kinds-differ.txt): their writes per board, each
     # bundle that holds a differing image once, the boot stub where the kind's runners share one (kinds.py plan)
     : > "$W/kinds-plan.txt"
@@ -684,125 +598,31 @@ PY
         log "boards: none (no ring-buffer records; the kinds' images carried: $(cd "$W/host" && ls *-carry.txt 2>/dev/null | paste -sd' '))"; done_ boards
     fi
     [ -f "$W/boards.done" ] || [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
-    # a bench image byte-identical to the one its stored record names is carried, not measured again (the reviewer,
-    # 2026-12-16: a result carries with its image): per board, an adapter whose every placement's image_sha256, and the
-    # bundle's fixed and boot images, equal its newest stored record's leaves the plan; bundles-run.txt lists the
-    # bundles holding the adapters still to measure. --bench-all measures them anyway.
-    python3 -I - "$WT" "$LIB" "$T/firmware/nrf5340-rb-bench/build/v2" "$W/boards.plan" "$W/host/bundles-run.txt" "${BENCHALL:-}" > "$W/host/bench-carried.txt" <<'PY' || die "the bench carry"
-import glob, json, os, sys
-wt, lib, v2, plan, out, everything = sys.argv[1:]
-U = os.path.join(wt, "libs", lib)
-def stored(fb, ad):
-    c = []
-    for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "records", "bench-v2-*", fb + ".json")):
-        d = json.load(open(f))
-        if d.get("adapter") == ad: c.append((os.path.basename(os.path.dirname(f)), f, d))
-    f = glob.glob(os.path.join(U, "*", "*", "files", "records", "bench-v2", fb, ad + ".json"))
-    if f: c.append(("bench-v2-0000", f[0], json.load(open(f[0]))))
-    return sorted(c, key=lambda x: x[0])[-1] if c else None
-rows, keep = [], []
-for l in open(plan):
-    w = l.rstrip("\n").split("\t")
-    lb, fb, ads = w[0], w[1], [a for a in w[2].split(",") if a]
-    built = {}
-    for bj in glob.glob(os.path.join(v2, fb, "bundle*.json")):
-        b = json.load(open(bj))
-        for im in b.get("images", []):
-            if im.get("adapter") in ads:
-                e = built.setdefault(im["adapter"], {"places": {}, "fixed": b.get("fixed_sha256"), "boot": b.get("boot_image_sha256"), "bundles": set()})
-                e["places"][im["place"]] = im["image_sha256"]; e["bundles"].add(b["bundle"])
-    run = []
-    for ad in ads:
-        s = stored(fb, ad); e = built.get(ad)
-        if e is None: sys.exit(f"{lb} {ad}: no built bench image")
-        same = s is not None and {i["place"]: i["image_sha256"] for i in s[2].get("images", [])} == e["places"] \
-            and s[2].get("fixed_sha256") == e["fixed"] and s[2].get("boot_image_sha256") == e["boot"]
-        print(f"{lb} {ad}: {'carried, byte-identical to ' + os.path.relpath(s[1], wt) if same else 'to measure' + ('' if s else ' (no stored record)')}")
-        if not same or everything: run.append(ad)
-    bundles = sorted({n for ad in run for n in built[ad]["bundles"]})
-    keep.append(f"{fb} {','.join(str(n) for n in bundles)}")
-    w[2] = ",".join(run); rows.append("\t".join(w))
-open(plan, "w").write("".join(r + "\n" for r in rows))
-open(out, "w").write("".join(k + "\n" for k in keep))
-PY
-    cat "$W/host/bench-carried.txt" | tee -a "$W/update.log"
-    # the wear budget: the writes this plan can make (each bench bundle and each code location's stress bundle, once
-    # per board, if the board does not hold it already), printed into status before any write; refused above the cap
-    total=0; : > "$W/writes.txt"
-    while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
-        bsel "$LB" || continue
-        bdone "$LB" && { echo "$LB: done earlier at ${MC:0:8}: not run again" >> "$W/writes.txt"; continue; }
-        [ "$CODES" = - ] && CODES=; [ "$MPCODES" = - ] && MPCODES=
-        nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles-run.txt" | tr ',' '\n' | grep -c .)
-        nc=0; for g in ${CFGS//;/ }; do gn=${g%@*}; case " ${SKIPISR//,/ } " in *" $LB:${gn//,/_} "*) continue ;; esac; [ "$g" = "${g#*@}" ] || nc=$((nc + $(echo "${g#*@}" | tr '+' ' ' | wc -w))); done; nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
-        echo "$LB: up to $n writes (bench bundles ${nb}; ISR stress at ${CODES:-none}; MP stress at ${MPCODES:-none})" >> "$W/writes.txt"
-    done < "$W/boards.plan"
-    echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"
-    cat "$W/writes.txt" | tee -a "$W/update.log"
-    [ "$total" -le "$MAXW" ] || die "the plan can make $total writes, above the cap of $MAXW ($W/writes.txt): --max-writes N to raise it"
-    rm -f "$W/STOP"   # a board's directory is emptied only when that board runs (below); a done board's stays
-    pids=()
-    while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
-        bsel "$LB" || continue; bdone "$LB" && continue
-        BW=$W/boards/$LB; mkdir -p "$BW"   # update-board.sh empties only the steps it reruns (its step markers)
-        git -C "$REPO" worktree add -q --detach "$W/m-$LB" "$MC" 2>/dev/null || git -C "$W/m-$LB" checkout -q --detach "$MC" || die "worktree m-$LB"
-        # only the library checkout and this board's bench bundles: no other board's build state (item 54)
-        BB=$W/m-$LB/firmware/nrf5340-rb-bench/build; rm -rf "${BB:?}"; mkdir -p "$BB/v2"
-        cp -a "$T/firmware/nrf5340-rb-bench/build/libs" "$BB/" || die "the library checkout for $LB"
-        [ -d "$T/firmware/nrf5340-rb-bench/build/gen" ] && cp -a "$T/firmware/nrf5340-rb-bench/build/gen" "$BB/"
-        [ -d "$T/firmware/nrf5340-rb-bench/build/v2/$FB" ] && cp -a "$T/firmware/nrf5340-rb-bench/build/v2/$FB" "$BB/v2/"
-        # 30 s between the boards' starts: their probes do not all open in the same second (the G474's option read
-        # timed out once with five starting together, 2026-12-16)
-        [ ${#pids[@]} -gt 0 ] && sleep 30
-        # --skip-isr B:group,...: these boards' ISR groups stay at their stored dates (the reviewer, lwrb 2026-12-16)
-        VL_SKIP_ISR="${SKIPISR//,/ }" setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" "$MPCFGS" "$MPCODES" > "$BW/run.out" 2>&1 &
-        pids+=($!)
-    done < "$W/boards.plan"
-    for p in "${pids[@]}"; do wait "$p"; done
-    [ -e "$W/STOP" ] && stop c "$(head -n 1 "$W/STOP") ($W/boards/*/log/run.log); every board stopped"
-    left=$(while IFS=$'\t' read -r LB _; do bdone "$LB" || echo "$LB"; done < "$W/boards.plan" | paste -sd,)
-    if [ -n "$left" ]; then echo "$(date -u +%FT%TZ) boards done so far; still to run: $left (--boards, or none for all)" | tee -a "$W/update.log"; exit 0; fi
+    # the kinds with their own planning: each one's driver over its plan (rb-boards.sh: the ring buffers' bench carry,
+    # write budget and boards as update.sh ran them); exit 0 done, 4 boards left (said), 3 a board stopped (W/STOP)
+    for RK in $(python3 -I "$HERE/kinds.py" named); do
+        dr=$(python3 -I "$HERE/kinds.py" get "$T" "$RK" driver)
+        bash "$HERE/../../../$dr" "$W" "$WT" "$LIB" "$T" "$REPO" "$MC" "$MAXW" "$BOARDS" "$SKIPISR" "${BENCHALL:-}"; rc=$?
+        case $rc in
+            0) ;;
+            4) exit 0 ;;
+            3) stop c "$(head -n 1 "$W/STOP") ($W/boards/*/log/run.log); every board stopped" ;;
+            *) exit "$rc" ;;
+        esac
+    done
     done_ boards
 fi
 
 # ---- place, writers, roll
 if [ ! -f "$W/place.done" ]; then
-    D=$(date -u +%F)
     # the measuring tree's tools tag (its RELEASE's tools commit): a placed bench record's tools.txt
     MT=$(git -C "$REPO" tag --points-at "$(git -C "$REPO" rev-parse "$(awk '$1=="tools"{print $2}' "$W/host/commits.txt")^{commit}")" -l 'tools-v*' | sort -V | tail -n 1)
     [ -n "$MT" ] || die "the measuring tree's tools commit has no tools tag ($W/host/commits.txt)"
-    for r in "$W"/boards/*/; do LB=$(basename "$r")
-        # the real campaigns' records, as overnight.sh placed them (RECORDS_TO, place_records.sh): the tree's layout
-        for cf in "$r"isr/*-real "$r"mp/*-real; do [ -d "$cf/lib_$LIB/libs" ] || continue   # ISR and MP (campaign.sh: RECORDS_TO too)
-            cp -a "$cf/lib_$LIB/libs/." "$WT/libs/" || die "placing $cf"
-        done
-    done
-    # a configuration's directory for an adapter: its configs.txt line's name is the use file's "config"
-    cfgdir() { python3 -I - "$WT" "$LIB" "$1" <<'PY'
-import glob, json, os, sys
-wt, lib, ad = sys.argv[1:]
-name = None
-for f in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "frag", "firmware", "nrf5340-rb-bench", "configs.txt")):
-    for l in open(f):
-        c = l.split("\t", 1)[-1].split(None, 2)
-        if len(c) == 3 and c[0] == ad: name = c[2].strip()
-for u in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "configs", "*", "use.json")):
-    if name and json.load(open(u)).get("config") == name: print(os.path.dirname(u)); break
-PY
-    }
-    for r in "$W"/boards/*/; do
-        for rb in "$r"rb-records/*/*.json; do [ -f "$rb" ] || continue
-            ad=$(basename "$rb" .json); fb=$(basename "$(dirname "$rb")"); cfg=$(cfgdir "$ad")
-            [ -n "$cfg" ] || die "no configuration for $ad"
-            RD=$(python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['images'][0]['runs'][0]['time'][:10])" "$rb" 2>/dev/null || echo "$D")
-            mkdir -p "$cfg/records/bench-v2-$RD"; cp "$rb" "$cfg/records/bench-v2-$RD/$fb.json"
-            echo "$MT" > "$cfg/records/bench-v2-$RD/tools.txt"   # the writers' placed_tools(): the tools the run's tree had
-        done
-    done
-    for s in "$W"/host/size/*/*.json; do [ -f "$s" ] || continue
-        ad=$(basename "$s" .json); b=$(basename "$(dirname "$s")"); cfg=$(cfgdir "$ad")
-        [ -n "$cfg" ] || die "no configuration for $ad"
-        mkdir -p "$cfg/records/rb-size-$D"; cp "$s" "$cfg/records/rb-size-$D/$b.json"
+    # the kinds with their own planning: each one's placer (rb-place.sh: the ring buffers' campaigns, bench and size
+    # records, as update.sh placed them)
+    for RK in $(python3 -I "$HERE/kinds.py" named); do
+        pc=$(python3 -I "$HERE/kinds.py" get "$WT" "$RK" placer)
+        bash "$HERE/../../../$pc" "$W" "$WT" "$LIB" "$MT" || exit $?
     done
     for s in "$W"/host/*-"$LIB"-*-*.tsv; do [ -f "$s" ] || continue
         u=$(ls -d "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results 2>/dev/null | head -n 1); [ -n "$u" ] && cp "$s" "$u/"

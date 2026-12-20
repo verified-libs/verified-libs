@@ -3,7 +3,8 @@
 shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor; nothing here names a kind.
 
   (the descriptors are those of the tools this file is part of: TOOLS/kinds/<kind>/update.tsv)
-  kinds.py list TREE LIB                     the kinds of LIB with a descriptor: "<kind> <adapter>,<adapter>..." per line
+  kinds.py list TREE LIB                     the kinds of LIB with a descriptor (not those with their own planning):
+                                             "<kind> <adapter>,<adapter>..." per line
   kinds.py get TREE KIND FIELD               the field's values, one per line (a field may repeat)
   kinds.py carry TREE KIND ADAPTERS          each adapter's images in each series and board against its stored record:
                                              "<a> <series> <board>: <r> recorded (<record>), <n> built: carried,
@@ -26,6 +27,9 @@ shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor
                                              file placed; exit 3 when a dated file is there with other bytes;
                                              (tools-v1.21.24) the descriptor's sizes_record entries: a sizes record
                                              per configuration, configs/<id>/records/<dir>-<date>/<board|core>.json
+  kinds.py named                             (tools-v1.21.25) the kinds with their own planning (a descriptor that
+                                             names a planner, a driver and a placer: the ring buffers), one per line
+  kinds.py adapters WT LIB KIND              such a kind's adapters of LIB by its adapters_from field, a comma list
   kinds.py slots TREE WT LIB KIND BEFORE     after the kind's slot program ran in TREE (BEFORE: the slot table as it
                                              was): every line it removed or added names one of LIB's adapters, else
                                              exit 3 naming the libraries whose lines moved; LIB's lines of the new
@@ -305,12 +309,43 @@ def place_records(wt, lib, kind, d, out, tag):
     return 3 if clash else 0
 
 
+def named():
+    """(tools-v1.21.25) the kinds with their own planning: a descriptor naming a planner (and a driver and a placer)"""
+    return [k for k in sorted(os.listdir(os.path.join(TOOLS, "kinds")))
+            if os.path.isfile(os.path.join(TOOLS, "kinds", k, "update.tsv")) and one(descriptor(TOOLS, k), "planner")]
+
+
+def adapters_from(wt, lib, kind):
+    """(tools-v1.21.25) a kind's adapters by its adapters_from field: "configs.txt", the second tab field's first word of
+    each line of its units' frag <base>/configs.txt that begins with "adapter" (as cut -f2 | awk '{print $1}' | grep
+    '^adapter' | sort -u)"""
+    d = descriptor(wt, kind)
+    if one(d, "adapters_from") != "configs.txt":
+        sys.exit(f"kinds: {kind}: adapters_from {one(d, 'adapters_from')!r} (configs.txt)")
+    out = set()
+    for f in glob.glob(os.path.join(wt, "libs", lib, "*", "*", "frag", one(d, "base"), "configs.txt")):
+        for line in open(f).read().split("\n"):
+            fs = line.split("\t")
+            w = (fs[1] if len(fs) > 1 else line).split()
+            if w and w[0].startswith("adapter"):
+                out.add(w[0])
+    return sorted(out)
+
+
 def main(a):
     cmd = a[0] if a else ""
+    if cmd == "named":   # the kinds with their own planning, one per line
+        for k in named():
+            print(k)
+        return 0
+    if cmd == "adapters":   # WT LIB KIND: a named kind's adapters, a comma list
+        print(",".join(adapters_from(a[1], a[2], a[3])))
+        return 0
     if cmd == "list":
         tree, lib = a[1:3]
+        own = set(named())
         for k in sorted(os.listdir(os.path.join(tree, "libs", lib))):
-            if os.path.isfile(os.path.join(TOOLS, "kinds", k, "update.tsv")):
+            if k not in own and os.path.isfile(os.path.join(TOOLS, "kinds", k, "update.tsv")):
                 ads = adapters_of(tree, lib, k)
                 if ads:
                     print(k, ",".join(ads))

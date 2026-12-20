@@ -53,7 +53,24 @@
 #               or no; written only where a fixed series placed a record (a dated record has its own tools.txt)
 #   writers     the kind of write_configs.py --kind
 #   boot_stub   yes: the kind's runners share the boot stub (the plan counts one more write per board); else no
-#   check       reserved: a host check with a verdict (the ring buffers' step); this version stops on it
+#   check       reserved: a host check with a verdict; this version stops on it
+#
+# Two forms (tools-v1.21.25). A kind that fits the shared stages names its series (above): kinds.py carries, plans and
+# places it, kind-boards.sh drives its boards. A kind with its own planning names instead (kinds/rb/update.tsv, the
+# ring buffers):
+#   base        its directory in the tree (the host fields run there)
+#   adapters_from  where its adapters are read: configs.txt (the units' frag <base>/configs.txt, the second field's first
+#               word of each line that begins with "adapter")
+#   fetch, bundles, sizes, build   its host fields, in that order (fetch always; the others when the library has
+#               adapters of it; build once per line "<fwboard> <bundles>" of the bundles field's output), each five
+#               columns: command, time limit in s (or -), its log in the host directory (or >FILE: its output alone), die or
+#               stop:<letter> on a failure, the words ({ADS} {PIN} {FB} {N} {H} {TAG} {MODEL} {LOG})
+#   planner     its plan from the records the update replaces: <planner> WT LIB ONLY RUNS ADAPTERS, the plan's lines on
+#               its output (into W/boards.plan)
+#   driver      its boards: <driver> W WT LIB T REPO MC MAXW BOARDS SKIPISR BENCHALL; exit 0 done, 4 boards left (it says
+#               which), 3 a board stopped (W/STOP: update.sh stops as (c)), 2 its own failure
+#   placer      its records into the library's worktree: <placer> W WT LIB MT
+# update.sh's host checks (wrap, GenMC, the contract) and its compare stage are the library's, not a kind's.
 #
 # The example below is the CRC kind's (kinds/crc/update.tsv).
 adapters	^adapter

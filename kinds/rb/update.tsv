@@ -1,0 +1,14 @@
+# kinds/rb/update.tsv: the ring buffers' descriptor (tools-v1.21.25; the owner's yes of 2026-12-20, through the reviewer):
+# a kind with its own planning (kinds/update.tsv.example): its host fields run in update.sh's host stage, in the
+# measuring tree's base directory, and its planner, driver and placer take the boards and place stages (moved verbatim
+# from update.sh; lab/RUNBOOK.md 4.1). The library's host checks (wrap, GenMC, the contract) and the compare stage stay
+# update.sh's: they are the library's, not the kind's.
+base	firmware/nrf5340-rb-bench
+adapters_from	configs.txt
+fetch	bash fetch-libs.sh	-	fetch.log	die	fetch-libs ({LOG})
+bundles	python3 -I {MODEL}/rb-bundles.py {ADS}	-	>bundles.txt	die	the bundle numbers
+sizes	ONLY={ADS} OUT={H}/size BUILT_AS={TAG} MEASURED_BY={TAG} COMMITS={H}/commits.txt bash rbsize.sh	3600	size.log	stop:a	the size build of {ADS} failed at {PIN} ({LOG})
+build	BUNDLE={N} bash onebuild.sh table {FB}	3600	bench-{FB}.log	stop:a	the bench images of {ADS} do not build for {FB} at {PIN} ({LOG})
+planner	lab/tools/model/rb-plan.py
+driver	lab/tools/model/rb-boards.sh
+placer	lab/tools/model/rb-place.sh
