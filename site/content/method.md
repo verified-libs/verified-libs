@@ -417,6 +417,10 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-20-isr-one-day"></span>**2026-12-20, Interrupt stress campaigns of one day shown together.** Where a
+  configuration ran more than one interrupt stress campaign on the same day with the same library version, its cell
+  now counts the runs of all of them. This concerns diffstorm cb's campaigns of 2026-12-15: its cells on five boards
+  count 13 runs instead of 9, still without an error.
 - <span id="log-2026-12-15-diffstorm-cb"></span>**2026-12-15, diffstorm cb updated from 1.3 to 1.5; its block transfers
   now use the library's block calls.**
     - Until now our adapter for diffstorm cb made a block transfer as a loop over the library's element calls
