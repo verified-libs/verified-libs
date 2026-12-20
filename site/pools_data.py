@@ -25,8 +25,6 @@ sys.path.insert(0, HERE)
 import config_files   # noqa: E402
 import kindgen        # noqa: E402
 import lock_pin       # noqa: E402  (a library's commit: its pin in kinds/pools/libs.lock)
-import crc_data      # noqa: E402  (the board ids of the site)
-import crc_tables    # noqa: E402  (the board order, the sentence above a board's cache-off numbers)
 import pools_isr     # noqa: E402
 import pools_tables as t   # noqa: E402  (the kind's texts: scenarios, labels)
 import measure   # noqa: E402
@@ -131,7 +129,6 @@ def result(res, test, board):
 
 def build(root=ROOT):
     cs = load(root)
-    site_dir = {v: k for k, v in crc_data.SITE_ID.items()}   # board id -> records directory
     rel, lmap = tools_version.release(ROOT), tools_version.library_map(ROOT)
     cyc_results = [r for _, _, res, _ in cs for r in res.values() if r["test"] == "cycles"]
     # the boards: those with a cycles result, in the order of the other kinds' pages; their facts from the result
@@ -139,18 +136,13 @@ def build(root=ROOT):
     bfacts = {}
     for r in cyc_results:
         run = r["run"]
-        b = bfacts.setdefault(r["board"], {"id": r["board"], "records_dir": site_dir.get(r["board"], r["board"]),
-                                           "name": run["board"], "board_decoded": run["board_decoded"],
-                                           "core": run["core"], "clock_hz": run["clock_hz"],
-                                           "note_cache_off": crc_tables.before_off(run["board"], run["clock_hz"]),
-                                           "ids": set(), "versions": set()})
+        b = bfacts.setdefault(r["board"], dict(kindgen.board_facts(r["board"], run), ids=set(), versions=set()))
         for src in r["source"]:
             _, _, mid, ver = series(src)
             b["ids"].add(mid)
             b["versions"].add(ver)
     boards = []
-    for bid in sorted(bfacts, key=lambda x: (crc_tables.PAGE_ORDER.index(bfacts[x]["name"])
-                                             if bfacts[x]["name"] in crc_tables.PAGE_ORDER else 99, x)):
+    for bid in sorted(bfacts, key=lambda x: kindgen.page_key(bfacts[x]["name"], x)):
         b = bfacts[bid]
         mid, versions = kindgen.one_measure(b.pop("ids"), f"pools, board {bid}"), sorted(b.pop("versions"))
         if len(versions) != 1:

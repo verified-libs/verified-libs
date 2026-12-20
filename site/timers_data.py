@@ -119,7 +119,7 @@ def data(root=ROOT):
                                    "n_max": v["n_max"], "bundle": v["bundle"], "preview": False})
         bd["n_max"] = max(bd["n_max"], v["n_max"])
         bd["preview"] = bd["preview"] or v.get("run_mode") == "smoke"
-    order = [b for b in t.crc_tables.PAGE_ORDER if b in boards] + sorted(b for b in boards if b not in t.crc_tables.PAGE_ORDER)
+    order = sorted(boards, key=lambda b: kindgen.page_key(b, b))   # the pages' order, others after them by name
     shown = [(i, use, res, mine) for i, use, res, mine in cs]
     cells = {}
     for bid, b in bname.items():

@@ -32,10 +32,7 @@ import tools_version   # noqa: E402
 OUT = os.path.join(ROOT, "site/data/crc.json")
 LENS = (1, 4, 16, 64, 256, 1024)
 LANG = {"c": "C", "cpp": "C++", "rust": "Rust"}
-# The board ids of the ring buffers' data and the repeat scripts (kinds/crc/repeat.sh), by records directory.
-SITE_ID = {"nrf5340": "nrf5340dk", "rp2350": "pico2", "stm32g474": "nucleo-g474re", "stm32h723": "nucleo-h723zg",
-           "stm32g0b1": "nucleo-g0b1re", "samd20": "sam-d20-xpro"}   # configs.txt's language column, as the ring buffers' data names it
-SITE_DIR = {v: k for k, v in SITE_ID.items()}   # board id -> records directory
+SITE_ID, SITE_DIR = kindgen.SITE_ID, kindgen.SITE_DIR   # the site's board ids by records directory, and back
 ABOUT = {
     "boards": "per board with a cycles result (records_dir: its records' directory under records/crc): id (the board's "
               "id in libs.json and in kinds/crc/repeat.sh), and the result's run: board, board_decoded, core and "
@@ -101,22 +98,19 @@ def build(root=ROOT):
     # the boards: their facts from the cycles results' run, their method and measure from the records they name
     bfacts = {}
     for i, use, r, mine in cyc:
-        d = SITE_DIR.get(r["board"], r["board"])   # its records directory, by the board id (a record's path may be dated)
+        d = kindgen.records_dir(r["board"])   # its records directory, by the board id (a record's path may be dated)
         b = bfacts.setdefault(r["board"], {"d": d, "run": r["run"], "recs": {}, "libs": {}})
         for src in r["source"]:
             b["recs"][src] = record(src)
             if use.get("role") != "baseline":   # a baseline is timed in the images of the record it shares
                 b["libs"][src] = use.get("library") or use.get("full_name") or use.get("name")
     boards = []
-    for bid in sorted(bfacts, key=lambda x: (crc_tables.PAGE_ORDER.index(bfacts[x]["run"]["board"])
-                                             if bfacts[x]["run"]["board"] in crc_tables.PAGE_ORDER else 99, x)):
+    for bid in sorted(bfacts, key=lambda x: kindgen.page_key(bfacts[x]["run"]["board"], x)):
         f = bfacts[bid]
         run, recs, libs = f["run"], list(f["recs"].values()), [f["libs"].get(k) for k in f["recs"]]
-        b = dict({"id": bid, "records_dir": f["d"], "name": run["board"], "board_decoded": run["board_decoded"],
-                  "core": run["core"], "clock_hz": run["clock_hz"],
-                  "note_cache_off": crc_tables.before_off(run["board"], run["clock_hz"]),
-                  "note_hw_unit": crc_tables.hw_unit_note(run["board"], run["clock_hz"])},
-                 **crc_tables.method_of(f["d"], recs, libs=libs))
+        b = kindgen.board_facts(bid, run)
+        b["note_hw_unit"] = crc_tables.hw_unit_note(run["board"], run["clock_hz"])
+        b.update(crc_tables.method_of(f["d"], recs, libs=libs))
         b["measure"] = kindgen.one_measure((measure.measure_id(r) for r in recs), f"records/crc/{f['d']}", named=True)
         boards.append(b)
     configs, rows, baseline = [], [], []

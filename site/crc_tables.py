@@ -23,21 +23,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import series_info   # noqa: E402  (the method version of a board's records, and the series archived before)
 import kindgen   # noqa: E402  (the results page's writer, a row's tools version)
-# The order of the boards on the page, as on the ring buffers' results page (RESULTS.md).
-PAGE_ORDER = ["nRF5340 DK", "Raspberry Pi Pico 2 H", "NUCLEO-G474RE", "NUCLEO-H723ZG", "NUCLEO-G0B1RE", "SAM D20 Xplained Pro"]
-# A sentence directly above a board's cache-off tables, by the board
-# and the clock its records were measured at (clock_hz), so that the page says what the records it shows
-# carry: version 2's NUCLEO-H723ZG ran at the reset clock, method version 3's at 520 MHz.
-BEFORE_OFF = {
-    ("NUCLEO-H723ZG", 64000000): "The NUCLEO-H723ZG runs at 64 MHz with the 7 flash wait states it has after power-on: the "
-        "board's 64 MHz build leaves `FLASH_ACR` as after reset (`firmware/common/stm32h723/board.h`). RM0468 "
-        "(Table 16) allows 0 or 1 wait states at 64 MHz. The numbers with the cache off carry the 7 wait states; "
-        "fewer were not measured.",
-    ("NUCLEO-H723ZG", 520000000): "The NUCLEO-H723ZG runs at 520 MHz with 3 flash wait states (voltage scale 0), as "
-        "ST's template for the board sets it (`firmware/common/stm32h723/board.h`, method version 3). RM0468 "
-        "(Table 16) requires 3 wait states for its AXI clock of 260 MHz. The numbers with the cache off carry the 3 "
-        "wait states.",
-}
+PAGE_ORDER, BEFORE_OFF = kindgen.PAGE_ORDER, kindgen.BEFORE_OFF   # the pages' board order, the sentences above
+# a board's cache-off tables (site/kindgen.py)
 
 
 def method_of(records_dir, recs, link=False, libs=None):
@@ -94,9 +81,7 @@ def hw_unit_note(board, clock_hz, md=False):
     return None if t is None else t[0] + (t[1] if md else t[2])
 
 
-def before_off(board, clock_hz):
-    """The sentence above a board's cache-off tables for records measured at clock_hz, or None."""
-    return BEFORE_OFF.get((board, clock_hz))
+before_off = kindgen.before_off
 
 
 CORE = {"Cortex-M0+": "M0+", "Cortex-M4": "M4", "Cortex-M4F": "M4", "Cortex-M7": "M7", "Cortex-M33": "M33"}

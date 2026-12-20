@@ -8,7 +8,9 @@ the same.
   slug(), fold(), between(), settle(): the results page's writer: a heading's anchor, a fold-out, the text between
           a page's markers, the page written or checked.
   tools_cell(), tools_md(), tools_head(): a results table's Tools column (site/tools_version.py), none without a
-          RELEASE."""
+          RELEASE.
+  SITE_ID, records_dir(), PAGE_ORDER, page_key(), before_off(), board_facts(): a board's facts, from its results'
+          "run", and its place on the pages."""
 import json
 import os
 import re
@@ -42,6 +44,49 @@ def load(root, kind, roles, noun="row", name=lambda u: u["full_name"], each=None
             sys.exit(f"{d}: our own {noun}'s role must be {', '.join(roles[:-1])} or {roles[-1]}")
         out.append((use["id"], use, res, True))
     return ref_rows.remake(out, kind, root)   # our reference: its range from the records in this tree
+
+
+# The board ids of the ring buffers' data and the repeat scripts (kinds/crc/repeat.sh), by records directory.
+SITE_ID = {"nrf5340": "nrf5340dk", "rp2350": "pico2", "stm32g474": "nucleo-g474re", "stm32h723": "nucleo-h723zg",
+           "stm32g0b1": "nucleo-g0b1re", "samd20": "sam-d20-xpro"}
+SITE_DIR = {v: k for k, v in SITE_ID.items()}   # board id -> records directory
+# The order of the boards on the page, as on the ring buffers' results page (RESULTS.md).
+PAGE_ORDER = ["nRF5340 DK", "Raspberry Pi Pico 2 H", "NUCLEO-G474RE", "NUCLEO-H723ZG", "NUCLEO-G0B1RE", "SAM D20 Xplained Pro"]
+# A sentence directly above a board's cache-off tables, by the board
+# and the clock its records were measured at (clock_hz), so that the page says what the records it shows
+# carry: version 2's NUCLEO-H723ZG ran at the reset clock, method version 3's at 520 MHz.
+BEFORE_OFF = {
+    ("NUCLEO-H723ZG", 64000000): "The NUCLEO-H723ZG runs at 64 MHz with the 7 flash wait states it has after power-on: the "
+        "board's 64 MHz build leaves `FLASH_ACR` as after reset (`firmware/common/stm32h723/board.h`). RM0468 "
+        "(Table 16) allows 0 or 1 wait states at 64 MHz. The numbers with the cache off carry the 7 wait states; "
+        "fewer were not measured.",
+    ("NUCLEO-H723ZG", 520000000): "The NUCLEO-H723ZG runs at 520 MHz with 3 flash wait states (voltage scale 0), as "
+        "ST's template for the board sets it (`firmware/common/stm32h723/board.h`, method version 3). RM0468 "
+        "(Table 16) requires 3 wait states for its AXI clock of 260 MHz. The numbers with the cache off carry the 3 "
+        "wait states.",
+}
+
+
+def before_off(board, clock_hz):
+    """The sentence above a board's cache-off tables for records measured at clock_hz, or None."""
+    return BEFORE_OFF.get((board, clock_hz))
+
+
+def records_dir(bid):
+    """a board's records directory (records/<kind>/<directory>/), by its id"""
+    return SITE_DIR.get(bid, bid)
+
+
+def page_key(name, tie):
+    """the sort key of a board (by its name) in the pages' order; boards not in it after them, by tie"""
+    return (PAGE_ORDER.index(name) if name in PAGE_ORDER else 99, tie)
+
+
+def board_facts(bid, run):
+    """a board's facts from a result's "run": id, records_dir, name, board_decoded, core, clock_hz and the sentence
+    above its cache-off tables (note_cache_off), in this order"""
+    return {"id": bid, "records_dir": records_dir(bid), "name": run["board"], "board_decoded": run["board_decoded"],
+            "core": run["core"], "clock_hz": run["clock_hz"], "note_cache_off": before_off(run["board"], run["clock_hz"])}
 
 
 _RECORDS = {}
