@@ -23,7 +23,9 @@ shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor
                                              "<MC 12> <TAG>"); dated:<dir> (tools-v1.21.23), the configuration's
                                              configs/<id>/records/<dir>-<date>/<board>.json, <date> the UTC date of
                                              the record's earliest run, and tools.txt "<TAG>" beside it; prints each
-                                             file placed; exit 3 when a dated file is there with other bytes
+                                             file placed; exit 3 when a dated file is there with other bytes;
+                                             (tools-v1.21.24) the descriptor's sizes_record entries: a sizes record
+                                             per configuration, configs/<id>/records/<dir>-<date>/<board|core>.json
   kinds.py slots TREE WT LIB KIND BEFORE     after the kind's slot program ran in TREE (BEFORE: the slot table as it
                                              was): every line it removed or added names one of LIB's adapters, else
                                              exit 3 naming the libraries whose lines moved; LIB's lines of the new
@@ -232,9 +234,45 @@ def place_records(wt, lib, kind, d, out, tag):
             print(f"kinds: place: {kind} series {name}: place rule {pl!r} (fixed or dated:<dir>)")
             return 2
         pats.append((name, pl, out_pattern(recs)))
+    # (tools-v1.21.24) the kind's sizes records per configuration: "sizes_record RECORD PLACE DATE"
+    sizes = []
+    for v in d.get("sizes_record", []):
+        w = v.split("\t")
+        if len(w) != 3 or not w[1].startswith("dated:") or not (w[2] == "own" or w[2] in {n for n, _, _ in series(d)}):
+            print(f"kinds: place: {kind}: a sizes_record entry is RECORD<TAB>dated:<dir><TAB>own|<series>: {v}")
+            return 2
+        sizes.append((w[1], out_pattern([w[0]]), w[2]))
+    alts = {n: recs for n, _, recs in series(d)}
     clash = []
     for f in sorted(glob.glob(os.path.join(out, "records", "**", "*.json"), recursive=True)):
         rel = os.path.relpath(f, out)
+        sz = next(((pl, m, by) for pl, rx, by in sizes for m in [rx.match(rel)] if m), None)
+        if sz:
+            pl, m, by = sz
+            ad, fb = m.group("a"), m.group("fb")
+            if ad not in ads:
+                continue
+            rec = json.load(open(f))
+            if len(rec.get("rows") or {}) != 1:
+                print(f"kinds: place: {rel}: a sizes record of one configuration holds {len(rec.get('rows') or {})} rows")
+                return 2
+            if by == "own":
+                day = run_date(rec)
+            else:   # the date of the adapter's record of that series on the board, of the same bench commit
+                fx = next((x for x in reversed(alts[by]) if "{A}" in x), "")
+                cands = [json.load(open(g)) for g in sorted(glob.glob(os.path.join(out, fx.format(FB=fb, A=ad))))]
+                cands = [c for c in cands if c.get("bench_commit") == rec.get("bench_commit")]
+                day = min(run_date(c) for c in cands) if cands and all(run_date(c) for c in cands) else None
+            if not day:
+                print(f"kinds: place: {rel}: no date ({'its own time' if by == 'own' else 'no ' + by + ' record of its bench commit on ' + fb})")
+                return 2
+            u = unit_of(wt, lib, kind, ad)
+            dd = os.path.join(u, "configs", config_id(ad), "records", f"{pl[6:]}-{day}")
+            if not lay(f, os.path.join(dd, f"{fb}.json"), wt):
+                clash.append(os.path.relpath(os.path.join(dd, f"{fb}.json"), wt))
+            if not lay(f"{tag}\n".encode(), os.path.join(dd, "tools.txt"), wt):
+                clash.append(os.path.relpath(os.path.join(dd, "tools.txt"), wt))
+            continue
         # a held configuration's record (records/<kind>/held/..., read only where a tree holds its unit) keeps the fixed
         # form: its held state is its path
         hit = None if "/held/" in "/" + rel else \

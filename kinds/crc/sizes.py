@@ -14,6 +14,11 @@ against none.elf: what the configuration adds to an image in flash.
 Columns: core opt config code table ram flash symbols(name:type:size,...)
 With --records OUTDIR PROV (tools-v1.13): the same counts as one record per core, records/crc/sizes/<core>.json,
 and the board's CRC unit per board (cross.sh's build/x/board-<board>/O2/).
+With --per-config ADAPTERS after them (a comma list; tools-v1.21.24, a library's update): instead one record per
+configuration and core, written from the start: OUTDIR/<core>/<adapter>.json, the core's record with the
+configuration's one row (a variant with its table in RAM: the row of its base, use-read.tsv's "base", as
+write_configs_crc.py's size_values reads it), no board's CRC unit (the tools' own), and the configuration's own pins
+(lab/tools/ownpins.py: the lock lines of its unit's repository); an adapter without a row stops it.
 """
 import json
 import os
@@ -85,7 +90,7 @@ def counted(base, s):
 CPU = {"m0plus": "cortex-m0plus", "m4": "cortex-m4", "m7": "cortex-m7", "m33": "cortex-m33"}
 
 
-def records(root, outdir, prov):
+def records(root, outdir, prov, per=None):
     """tools-v1.13: one sizes record per core (records/crc/sizes/<core>.json, schema crc-sizes/1, the form of the timers
     kind's sizes records): every configuration at -Os and -O2 (rows), and the board's CRC unit of each board of that
     core (boards: board-<board>/O2/ of cross.sh), with what each counts (code, table, ram, flash, symbols); PROV: a JSON
@@ -123,14 +128,47 @@ def records(root, outdir, prov):
                     code, table, ram, names = counted(base, syms(os.path.join(d, f)))
                     rec["boards"].setdefault(b, {})["adapter_" + f[:-4]] = {
                         "code": code, "table": table, "ram": ram, "flash": flash(os.path.join(d, f)) - bf, "symbols": names}
+        if per is not None:
+            for a, r in per_config(rec, per).items():
+                os.makedirs(os.path.join(outdir, core), exist_ok=True)
+                with open(os.path.join(outdir, core, a + ".json"), "w") as fh:
+                    json.dump(r, fh, indent=1, sort_keys=True)
+                    fh.write("\n")
+            continue
         with open(os.path.join(outdir, core + ".json"), "w") as fh:
             json.dump(rec, fh, indent=1, sort_keys=True)
             fh.write("\n")
 
 
+def per_config(rec, ads):
+    """{adapter: its own record}: the core's record with the configuration's one row, no board unit, its own pins"""
+    tree = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    sys.path.insert(0, os.path.join(tree, "lab", "tools"))
+    import glob
+    import ownpins
+    base = {}
+    for f in glob.glob(os.path.join(tree, "libs", "*", "crc", "*", "use-read.tsv")):
+        for ln in open(f):
+            w = ln.rstrip("\n").split("\t")
+            if len(w) >= 3 and w[1] == "base":
+                base[w[0]] = w[2]
+    out = {}
+    for a in ads:
+        key = base.get(a, a).replace("adapter_", "")
+        if key not in rec["rows"]:
+            sys.exit(f"sizes.py: {a}: no row {key} in the {rec['core']} build")
+        own = ownpins.own([tree], "crc", a, [os.path.join(tree, "kinds", "crc", "libs.lock")]) or set()
+        r = dict(rec, rows={key: rec["rows"][key]}, boards={})
+        r["libs_pinned"] = [p for p in rec["libs_pinned"] if p.split()[:1] and p.split()[0] in own]
+        out[a] = r
+    return out
+
+
 def main():
     if len(sys.argv) == 5 and sys.argv[2] == "--records":   # sizes.py ROOT --records OUTDIR PROV
         return records(sys.argv[1], sys.argv[3], sys.argv[4])
+    if len(sys.argv) == 7 and sys.argv[2] == "--records" and sys.argv[5] == "--per-config":   # ... --per-config ADAPTERS
+        return records(sys.argv[1], sys.argv[3], sys.argv[4], [a for a in sys.argv[6].split(",") if a])
     root = sys.argv[1]
     print("core\topt\tconfig\tcode\ttable\tram\tflash\tsymbols")
     for core in ("m0plus", "m4", "m7", "m33"):

@@ -13,10 +13,12 @@
 # its plan, a runner or records script that fails, or a STOP (any board's fault, written into W/STOP and every
 # KW/STOP, which the board scripts read) stops every board. A board done at
 # this measuring commit (W/boards/<labboard>/kinds.done) is not run again. After the boards: a kind's shared_build
-# entry once, in the first board's worktree, into W/kind-<kind>-shared/. Prints one line per board and the total.
+# entry once, in the first board's worktree, into W/kind-<kind>-shared/. The records scripts and shared_build get
+# KB_ADAPTERS (the library's adapters of the kind; shared_build also MC): sizes records per configuration from the
+# start (tools-v1.21.24). Prints one line per board and the total.
 # Exit 0 done; 3 stopped (W/STOP says why); 2 a failure of its own.
 set -u
-[ $# = 1 ] || { sed -n '2,14p' "$0" >&2; exit 2; }
+[ $# = 1 ] || { sed -n '2,19p' "$0" >&2; exit 2; }
 W=$1
 HERE=$(cd "$(dirname "$0")" && pwd)
 TOOLS=$(cd "$HERE/../../.." && pwd)
@@ -70,7 +72,7 @@ board() {   # LB FB: one board, whole; its own log; exits 0 done, 3 stopped
             w=$(echo "$last" | sed -n 's/^[a-z0-9_-]* [a-z0-9-]*: done, \([0-9]*\) writes$/\1/p')
             [ -n "$w" ] || halt "$runner: no last line \"... done, N writes\" ($out)"
             total=$((total + w)); say "$KIND: $runner: $w writes"
-            MT=$W/m-$LB bash "$TOOLS/kinds/$KIND/$rec" "$KW" "$LB" "$FB" "$O/records-$KIND" > "$O/log/$KIND-records.out" 2>&1 < /dev/null \
+            MT=$W/m-$LB KB_ADAPTERS=$KADS bash "$TOOLS/kinds/$KIND/$rec" "$KW" "$LB" "$FB" "$O/records-$KIND" > "$O/log/$KIND-records.out" 2>&1 < /dev/null \
                 || halt "$KIND records: exit $? ($O/log/$KIND-records.out)"
         done < <(python3 -I "$KM" runners "$T" "$KIND")
     done < "$W/host/kinds-differ.txt"
@@ -103,7 +105,7 @@ while read -r KIND KADS; do
     while IFS= read -r c; do
         S=$W/kind-$KIND-shared; rm -rf "${S:?}"; mkdir -p "$S"
         (   if [ -n "${VL_HOST_LOCK:-}" ]; then exec 8>"$VL_HOST_LOCK"; flock 8; fi
-            cd "$W/m-$FB0/kinds/$KIND" && LIBS=$W/libs-$FB0-$KIND COMMITS=$W/host/commits.txt timeout 7200 bash -c "${c//\{OUT\}/$S}" ) \
+            cd "$W/m-$FB0/kinds/$KIND" && LIBS=$W/libs-$FB0-$KIND COMMITS=$W/host/commits.txt KB_ADAPTERS=$KADS MC=$MC timeout 7200 bash -c "${c//\{OUT\}/$S}" ) \
             > "$W/kind-$KIND-shared.log" 2>&1 < /dev/null || fail "the $KIND shared records ($W/kind-$KIND-shared.log)"
         echo "$KIND: shared records made ($(find "$S" -name '*.json' | wc -l) files)"
     done < <(kd "$KIND" shared_build)

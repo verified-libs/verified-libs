@@ -26,7 +26,9 @@ results/<test>-<board>-<mode>-1c-<date>.json (vl-result/1):
           range of the means over the placements, first pass (null where none); "run": the record's board, its
           description, clock and where the code ran. Ours "ref": the baseline timed in the same images, per board over
           every record's baseline
-  size    records/timers/sizes/<board>.json (timers-sizes/1, a file of every configuration): the row's flash_bytes,
+  size    records/timers/sizes/<board>.json (timers-sizes/1, a file of every configuration) or a configuration's copy
+          of it, or (tools-v1.21.24) the configuration's own dated record, configs/<id>/records/timers-sizes-<date>/
+          <board>.json (its tools.txt's tag, source_branch its library's branch): the row's flash_bytes,
           ram_static_bytes, ram_per_alarm_bytes, adapter_per_alarm_bytes, stub_code_bytes, stub_ram_bytes,
           apart_not_linked, on_boards (ours "ref": the record's reference); dated by the board's cycle records of the
           same bench commit (the record holds no time)
@@ -252,7 +254,10 @@ def main(tree, out):
     # shared records (records/timers/sizes/<board>.json, every configuration of a board)
     copies = sorted(glob.glob(os.path.join(tree, "libs/*/timers/*/configs/*/records/timers-sizes/*.json")) +
                     glob.glob(os.path.join(tree, "kinds/timers/ours/configs/*/records/timers-sizes/*.json")))
-    for f in copies or sorted(glob.glob(os.path.join(tree, "records/timers/sizes/*.json"))):
+    # tools-v1.21.24: after them, a configuration's own dated sizes record (configs/<id>/records/timers-sizes-<date>/
+    # <board>.json, made per configuration by its update): its tools.txt's tag, source_branch its library's branch
+    dated_sz = sorted(glob.glob(os.path.join(tree, "libs/*/timers/*/configs/*/records/timers-sizes-2*/*.json")))
+    for f in (copies or sorted(glob.glob(os.path.join(tree, "records/timers/sizes/*.json")))) + dated_sz:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != "timers-sizes/1":
             continue
@@ -263,7 +268,8 @@ def main(tree, out):
         if not same:
             sys.exit(f"write_configs: {rel}: no cycle record of its bench commit on {b} to date it by")
         date = min(r[4] for r in same)
-        if not copies:                   # the shared record: every row and the reference
+        own = f in dated_sz
+        if not copies and not own:       # the shared record: every row and the reference
             items = list(rec["rows"].items()) + [("adapter_ref", rec["reference"])]
         elif rec["rows"]:                # a configuration's copy: its one row
             items = list(rec["rows"].items())
@@ -274,9 +280,11 @@ def main(tree, out):
                 left.append((ad, "size", b, f"no unit names this adapter in this tree ({rel})")); continue
             keep = ("flash_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes", "stub_code_bytes",
                     "stub_ram_bytes", "apart_not_linked", "on_boards")
-            R.append((ad, "size", b, None, date,
-                      {"values": {k: z.get(k) for k in keep}, "run": {k: rec.get(k) for k in ("board", "cpu", "opt", "timer_n")},
-                       "source": [rel], "records_in_release": True, "tools": "archive/kinds"}))
+            body = {"values": {k: z.get(k) for k in keep}, "run": {k: rec.get(k) for k in ("board", "cpu", "opt", "timer_n")},
+                    "source": [rel], "records_in_release": True, "tools": "archive/kinds"}
+            if own:
+                body.update(tools=lt(rel, rec) or PT.get(rel) or placed_tools(f), _library_branch=True)
+            R.append((ad, "size", b, None, date, body))
     isr = [(f, f.split(os.sep)[-2], False) for f in sorted(glob.glob(os.path.join(tree, "records/timers-isr/*/*/adapter_*.json")) +
                                                            glob.glob(os.path.join(tree, "records/timers-isr/held/*/*/adapter_*.json")))] + \
         [(f, fw, True) for f, fw in placed_records(tree, "timers-isr")]   # tools-v1.21.23: configs/<id>/records/timers-isr-<date>/
@@ -325,7 +333,8 @@ def main(tree, out):
         p = os.path.join(out, U[ad][1], "configs", u["id"], "results", name)
         if os.path.exists(p):
             sys.exit(f"write_configs: two results for {u['id']}/results/{name}")
-        src = ["tools"] if U[ad][0] == "ours" else ["archive/kinds"] if test == "size" else ["the configuration's library branch"]
+        lb = body.pop("_library_branch", False)   # a size result of the configuration's own dated sizes record
+        src = ["tools"] if U[ad][0] == "ours" else ["archive/kinds"] if test == "size" and not lb else ["the configuration's library branch"]
         doc = {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": mode, "cores": 1,
                "date": date, **body, "source_branch": src}
         if U[ad][0] == "ours" and u.get("role") == "baseline" and test in ("cycles", "stack"):

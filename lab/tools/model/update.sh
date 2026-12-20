@@ -30,9 +30,10 @@
 #                   board (rule 8); a shrunk smoke over every entry, then the real run, which must write nothing; the
 #                   first fault on any board stops every board (stop c);
 #         place     the records into the library's configurations (the campaigns as overnight.sh placed them, the
-#                   bench records of onerecords.py, the size records, the wrap results); a kind's records at its fixed
-#                   paths (kinds.py place, with tools.txt where its descriptor says) and each configuration's copies
-#                   of its shared records (kind_copies.py);
+#                   bench records of onerecords.py, the size records, the wrap results); a kind's records by its
+#                   descriptor's place rules (kinds.py place: dated per configuration from tools-v1.21.23, its sizes
+#                   records per configuration from tools-v1.21.24) and, for a descriptor that still names "shared",
+#                   each configuration's copies of its shared records (kind_copies.py);
 #         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs; the library's
 #                   own result and use files only (same_as_tree.py for every other library);
 #         roll      lib/LIB fast-forwarded to refs/work/update/LIB, roll.sh onto the newest tools tag, pushed by name;
@@ -808,7 +809,9 @@ PY
     done
     # the kinds with a descriptor (tools-v1.21.21): each board's records stage output (W/boards/<labboard>/records-<kind>/:
     # records/... in the tree's layout) laid for the library's adapters by each series' place rule (kinds.py place;
-    # tools-v1.21.23: dated, configs/<id>/records/<dir>-<date>/<board>.json with tools.txt beside it); after the records commit, each configuration's copies of the kind's shared records, cut in
+    # tools-v1.21.23: dated, configs/<id>/records/<dir>-<date>/<board>.json with tools.txt beside it; tools-v1.21.24: the
+    # sizes records per configuration, sizes_record); after the records commit, where a descriptor names "shared", each
+    # configuration's copies of the kind's shared records, cut in
     # a tree joined at that commit (kind_copies.py), as CRaC's were made by hand (2026-12-18)
     KCOPY=
     if [ -s "$W/host/kinds-differ.txt" ]; then

@@ -10,6 +10,9 @@ cycles (and the size result that goes with it), Protocol Buffers. Then a dated r
 one: the writer stops ("two results"), as before any page could show the tie.
 And kinds.py place: OUT's fixed layout laid as dated records into a worktree's configurations, tools.txt beside them,
 a second place of the same bytes a no-op, other bytes exit 3 and nothing rewritten, a held record laid fixed.
+(tools-v1.21.24) The sizes records per configuration: kinds.py place (sizes_record: timers dated by its c1 record,
+CRC by its own time), and the writers' size result of a dated sizes record (its values, the tools.txt tag, the
+library's branch), every other result byte-identical.
 Usage: python3 -I test_dated_records.py TREE   exit 0: as expected"""
 import datetime
 import filecmp
@@ -169,11 +172,111 @@ def test_place(t):
           "place, the same date with other bytes: exit 3 (update.sh: stop f), the record there unchanged")
 
 
+def test_place_sizes(t):
+    """(tools-v1.21.24) kinds.py place of the sizes records per configuration (sizes_record): timers dated by the c1
+    record of the same bench commit on the board, CRC by its own time; a timers one without its c1 record: exit 2"""
+    for kind, ad, unit, sizes_rel, extra, want_dir in (
+            ("timers", "adapter_lx_one", "lx-unit", "records/timers-sizes/samd20/adapter_lx_one.json",
+             {"records/timers/samd20/adapter_lx_one.json": {"schema": "timers-bench/1", "adapter": "adapter_lx_one", "bench_commit": "abc",
+                                                            "images": [{"runs": [{"time": "2027-02-01T10:00:00Z"}]}]}},
+             "timers-sizes-2027-02-01/samd20.json"),
+            ("crc", "adapter_lx_two", "lx-crc", "records/crc-sizes/m33/adapter_lx_two.json", {}, "crc-sizes-2027-02-03/m33.json")):
+        wt = os.path.join(t, f"wts-{kind}")
+        u = os.path.join(wt, "libs", "lx", kind, unit)
+        os.makedirs(u)
+        open(os.path.join(u, "unit.tsv"), "w").write(f"{kind}/{unit}\t{kind}\thttps://example.invalid/lx.git\t{ad}\tshown\n")
+        out = os.path.join(t, f"outs-{kind}")
+        rec = {"schema": f"{kind}-sizes/1", "bench_commit": "abc", "rows": {ad.replace("adapter_", "") if kind == "crc" else ad: {}}}
+        if kind == "crc":
+            rec["time"] = "2027-02-03T08:00:00Z"
+        for p_, x in dict(extra, **{sizes_rel: rec}).items():
+            os.makedirs(os.path.dirname(os.path.join(out, p_)), exist_ok=True)
+            json.dump(x, open(os.path.join(out, p_), "w"))
+        r = subprocess.run([sys.executable, "-I", os.path.join(H, "kinds.py"), "place", wt, "lx", kind, out, "0" * 12, "tools-vT"],
+                           capture_output=True, text=True)
+        dst = os.path.join(u, "configs", kinds.config_id(ad), "records", want_dir)
+        check(r.returncode == 0 and os.path.isfile(dst) and open(os.path.join(os.path.dirname(dst), "tools.txt")).read() == "tools-vT\n",
+              f"place: a {kind} sizes record per configuration at {want_dir}, tools.txt beside it (exit {r.returncode}; {r.stdout.strip()[-150:]})")
+        if kind == "timers":
+            os.remove(os.path.join(out, "records/timers/samd20/adapter_lx_one.json"))
+            shutil.rmtree(os.path.join(u, "configs"))
+            r = subprocess.run([sys.executable, "-I", os.path.join(H, "kinds.py"), "place", wt, "lx", kind, out, "0" * 12, "tools-vT"],
+                               capture_output=True, text=True)
+            check(r.returncode == 2 and "no date" in r.stdout, "place: a timers sizes record without its c1 record: exit 2, no date")
+
+
+def case_sizes(tree, wo, kind):
+    """a newer run of a library's configuration (its cycle record dated, a day later, another bench commit) and its own
+    dated sizes record of that bench commit (cut from its copy here, as the producer writes it): the writer's new size
+    result names the dated sizes record, the tools.txt tag and the library's branch, its values the copy's"""
+    if kind == "timers":
+        hit = lib_record(tree, kind, "records/timers/*/adapter_*.json")
+    else:
+        hit = lib_record(tree, kind, "records/crc/*/adapter_*.json")
+    f, fb, ad, lib, u = hit
+    cid = kinds.config_id(ad)
+    rec = shift(json.load(open(f)), 1)
+    rec["bench_commit"] = "f" * 12
+    day = kinds.run_date(rec)
+    made = []
+    d1 = os.path.join(u, "configs", cid, "records", f"{kind}-{day}")
+    os.makedirs(d1)
+    json.dump(rec, open(os.path.join(d1, f"{fb}.json"), "w"), indent=1)
+    open(os.path.join(d1, "tools.txt"), "w").write("tools-vTEST\n")
+    made.append(d1)
+    if kind == "timers":
+        cp = os.path.join(u, "configs", cid, "records", "timers-sizes", f"{fb}.json")
+        sz = json.load(open(cp)) if os.path.isfile(cp) else None
+        name = fb
+    else:
+        core = next((c for c in ("m0plus", "m33", "m4", "m7")
+                     if os.path.isfile(os.path.join(u, "configs", cid, "records", "crc-sizes", f"{c}.json"))
+                     and c in str(rec.get("core", "")).lower().replace("cortex-", "").replace("+", "plus")), None)
+        cp = os.path.join(u, "configs", cid, "records", "crc-sizes", f"{core}.json") if core else ""
+        sz = json.load(open(cp)) if os.path.isfile(cp) else None
+        name = core
+    if sz is None:
+        check(False, f"{kind} sizes per configuration: the fixture has a copy for {cid} on {fb} ({cp})")
+        return
+    sz = {k: v for k, v in sz.items() if k not in ("member_copy", "reference")}
+    sz["bench_commit"] = "f" * 12
+    if kind == "crc":
+        sz["time"] = day + "T00:00:00Z"
+    d2 = os.path.join(u, "configs", cid, "records", f"{kind}-sizes-{day}")
+    os.makedirs(d2)
+    json.dump(sz, open(os.path.join(d2, f"{name}.json"), "w"), indent=1)
+    open(os.path.join(d2, "tools.txt"), "w").write("tools-vTEST\n")
+    made.append(d2)
+    out = os.path.join(wo, f"after-sizes-{kind}")
+    r = writer(tree, out, kind)
+    for m in made:
+        shutil.rmtree(m)
+    before = os.path.join(wo, f"before-{kind}")
+    a, b = files(before), files(out)
+    same = all(filecmp.cmp(os.path.join(before, x), os.path.join(out, x), shallow=False) for x in a & b if not x.startswith("not-migrated"))
+    check(r.returncode == 0 and not (a - b) and same, f"{kind} sizes per configuration: every result of before again, byte-identical "
+          f"(exit {r.returncode}{', ' + (r.stdout + r.stderr).strip()[-200:] if r.returncode else ''})")
+    new = [x for x in b - a if os.path.basename(x).startswith("size-")]
+    ok = len(new) == 1
+    if ok:
+        d = json.load(open(os.path.join(out, new[0])))
+        old = [x for x in a if x.startswith(os.path.dirname(new[0])) and os.path.basename(x).startswith(os.path.basename(new[0])[:-15])]
+        o = json.load(open(os.path.join(before, sorted(old)[-1]))) if old else {}
+        ok = (d["source"] == [os.path.relpath(os.path.join(d2, f"{name}.json"), tree)] and d["tools"] == "tools-vTEST"
+              and d["source_branch"] == ["the configuration's library branch"] and d["values"] == o.get("values")
+              and o.get("source_branch") != d["source_branch"])
+        print(f"     ({os.path.basename(new[0])}: tools {d['tools']}, source_branch {d['source_branch']}; the copy's result: "
+              f"tools {o.get('tools')}, source_branch {o.get('source_branch')})")
+    check(ok, f"{kind} sizes per configuration: one new size result, of the dated sizes record: its values the copy's, "
+              f"the tools.txt tag, the library's branch")
+
+
 def main(a):
     if len(a) != 1:
         sys.exit(__doc__)
     with tempfile.TemporaryDirectory(dir=os.path.expanduser("~/vl-scratch") if os.path.isdir(os.path.expanduser("~/vl-scratch")) else None) as t:
         test_place(t)
+        test_place_sizes(t)
         tree = os.path.join(t, "tree")
         shutil.copytree(a[0], tree, symlinks=True)
         wo = os.path.join(t, "w")
@@ -190,6 +293,8 @@ def main(a):
         case(tree, wo, "crc", "records/crc/*/adapter_*.json", "crc", "CRC cycles")
         case(tree, wo, "protobuf", "records/protobuf/*/pb_*.json", "protobuf", "Protocol Buffers")
         case(tree, wo, "timers", "records/timers/*/adapter_*.json", "timers", "timers cycles", same_date=True)
+        case_sizes(tree, wo, "timers")
+        case_sizes(tree, wo, "crc")
     print(f"test_dated_records: {fails} cases not as expected")
     return 1 if fails else 0
 

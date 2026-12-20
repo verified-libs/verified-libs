@@ -38,10 +38,17 @@
 #                          0, or 2 on a failure or a problem line
 #   shared      DIR<TAB>COPYDIR: a record that holds every configuration (records/DIR/<file>.json, made by the records
 #               script) and the directory of its cut per configuration (configs/<id>/records/COPYDIR/<file>.json;
-#               lab/tools/model/kind_copies.py with shared_copies.py)
-#   shared_build  a command that makes a shared record once per update after the boards, in the first board's worktree
+#               lab/tools/model/kind_copies.py with shared_copies.py); the form before tools-v1.21.24, kept for the
+#               records made so; no kind uses it now
+#   sizes_record  RECORD<TAB>dated:<dir><TAB>own|<series> (tools-v1.21.24): a sizes record per configuration from the
+#               start, made by the records script or shared_build (they get KB_ADAPTERS, the library's adapters) at
+#               RECORD in OUT ({FB} a board or a core, {A} the adapter; one row each), placed as a dated record
+#               (configs/<id>/records/<dir>-<date>/<board|core>.json, tools.txt beside it); <date> its own time
+#               (own) or that of the adapter's record of <series> on the board with the same bench commit
+#   shared_build  a command that makes records once per update after the boards, in the first board's worktree
 #               under the host lock ({OUT}: the directory it writes records/... into; COMMITS: the measuring tree's
-#               commits); the CRC kind's sizes records (bench/crcsizes.sh, the four cores)
+#               commits; KB_ADAPTERS and MC); the CRC kind's sizes records (bench/crcsizes.sh, the four cores, one
+#               record per configuration and core)
 #   tools_txt   the head line of each configuration's records/tools.txt (then "<measuring commit> <its tools tag>"),
 #               or no; written only where a fixed series placed a record (a dated record has its own tools.txt)
 #   writers     the kind of write_configs.py --kind
@@ -57,8 +64,8 @@ sizes	bash bench/onebuild.sh sizes
 slots	python3 -I bench/crcslots.py assign build/v2/*/sizes.json
 slot_table	slots.txt
 series	crc	build/v2/{FB}	libs/*/crc/*/configs/*/records/crc-2*/{FB}.json | records/crc/{FB}/{A}.json	dated:crc	lab/tools/model/crc-board.sh	bench/board-records.sh
-shared	crc/sizes	crc-sizes
-shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc/sizes
+sizes_record	records/crc-sizes/{FB}/{A}.json	dated:crc-sizes	own
+shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc-sizes
 tools_txt	no
 writers	crc
 boot_stub	no

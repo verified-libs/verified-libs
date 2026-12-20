@@ -18,7 +18,9 @@ results/<test>-<board>-none-1c-<date>.json (vl-result/1):
           (mean at 1024 - mean at 256) / 768); cache on|off, offset 0|1, length 1..1024; "run": the record's board, its
           description, core, clock, schema and bench commit. Ours "ref<width>": the baseline of that CRC, timed in the
           libraries' images of that CRC on the board
-  size    records/crc/sizes/<core>.json (crc-sizes/1, sizes.py; host cross builds, no board): flash_bytes (table in
+  size    records/crc/sizes/<core>.json or a configuration's copy of it, or (tools-v1.21.24) the configuration's own
+          dated record of the cycle record's bench commit, configs/<id>/records/crc-sizes-<date>/<core>.json (its
+          tools.txt's tag, source_branch its library's branch) (crc-sizes/1, sizes.py; host cross builds, no board): flash_bytes (table in
           flash plus code at -O2 for the board's core) and ram_bytes; a configuration with its table in RAM: its base's
           bytes with the table counted in RAM too (kinds/crc/README.md, step 11); a board's CRC unit: the board's entry
 """
@@ -181,6 +183,17 @@ def sizes(tree):
     return out
 
 
+def dated_sizes(tree):
+    """(tools-v1.21.24) (core, configuration id, bench commit) -> (record, path, file) of a configuration's own dated
+    sizes record (configs/<id>/records/crc-sizes-<date>/<core>.json, made per configuration from the start)"""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(tree, "libs/*/crc/*/configs/*/records/crc-sizes-2*/*.json"))):
+        r = json.load(open(f))
+        if r.get("schema") == "crc-sizes/1":
+            out[(r["core"], f.split(os.sep)[-4], str(r.get("bench_commit") or "")[:12])] = (r, os.path.relpath(f, tree), f)
+    return out
+
+
 def size_values(S, core, board_dir, ad, use, uses):
     """{flash_bytes, ram_bytes} of a configuration on a board's core, or None where the sizes records hold none"""
     key = (core, use.get("id")) if (core, use.get("id")) in S else (core, None)
@@ -203,6 +216,7 @@ def main(tree, out):
     uses = use_files(tree, U)
     LT, PT = ledger_tools(tree), proof_tools(tree)
     S = sizes(tree)
+    SD = dated_sizes(tree)
     # a ledger line names a record by its path: it holds for the record measured with the commit it names, not for a
     # record that replaced it at the same path (app_timer v1.0.0's, 2026-12-20: its line still named v0.9.0's)
     def lt(rel):
@@ -233,8 +247,18 @@ def main(tree, out):
                                           "source": [rel], "records_in_release": True,
                                           "tools": tools(rel) or (placed_tools(f) if dated else None)}))
         core = CORE.get(rec["core"].split("(")[-1].rstrip(")"))
-        sv, srel = size_values(S, core, bd, ad, uses[ad], uses)
-        if sv:
+        # tools-v1.21.24: the configuration's own dated sizes record of the cycle record's bench commit (configs/<id>/
+        # records/crc-sizes-<date>/<core>.json, made per configuration by its update), its tools.txt's tag and its
+        # library's branch; else the copy or the shared record as before
+        dz = SD.get((core, uses[ad].get("id"), str(rec.get("bench_commit") or "")[:12]))
+        if dz:
+            sv, srel = size_values({(core, uses[ad].get("id")): dz[:2]}, core, bd, ad, uses[ad], uses)
+        else:
+            sv, srel = size_values(S, core, bd, ad, uses[ad], uses)
+        if sv and dz:
+            R.append((ad, "size", b, date, {"values": sv, "core": core, "source": [srel], "records_in_release": True,
+                                            "tools": tools(srel) or placed_tools(dz[2]), "_library_branch": True}))
+        elif sv:
             R.append((ad, "size", b, date, {"values": sv, "core": core, "source": [srel], "records_in_release": True,
                                             "tools": tools(srel)}))
         elif S:
@@ -261,7 +285,8 @@ def main(tree, out):
         p = os.path.join(out, U[ad][1], "configs", u["id"], "results", name)
         if os.path.exists(p):
             sys.exit(f"write_configs: two results for {u['id']}/results/{name}")
-        src = ["tools"] if U[ad][0] == "ours" or test == "size" else ["the configuration's library branch"]
+        lb = body.pop("_library_branch", False)   # a size result of the configuration's own dated sizes record
+        src = ["tools"] if U[ad][0] == "ours" or (test == "size" and not lb) else ["the configuration's library branch"]
         doc = {"schema": "vl-result/1", "config": u["id"], "test": test, "board": b, "mode": None, "cores": 1,
                "date": date, **body, "source_branch": src}
         if U[ad][0] == "ours" and u.get("role") == "baseline" and test in ("cycles", "stack"):
