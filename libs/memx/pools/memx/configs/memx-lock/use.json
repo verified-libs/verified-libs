@@ -1,0 +1,63 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+  "where": "README.md:71-72 at 8ae5a2c"
+ },
+ "config": "adapter_memx_lock",
+ "cores": {
+  "1": {
+   "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+   "where": "README.md:71-72 at 8ae5a2c"
+  }
+ },
+ "documented": {
+  "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+  "where": "README.md:71-72 at 8ae5a2c"
+ },
+ "full_name": "memx, interrupts off (C)",
+ "id": "memx-lock",
+ "interrupts": {
+  "quote": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
+  "where": "README.md:71-72 at 8ae5a2c"
+ },
+ "kind": "pools",
+ "lang": "C",
+ "library": "Luhaosong001/memx",
+ "licence": "MIT",
+ "lock": "interrupts off around mx_alloc and mx_free (ours)",
+ "masks": {
+  "quote": "interrupts off (PRIMASK) around alloc and free, the adapter's",
+  "where": "kinds/pools/adapter_memx.h"
+ },
+ "name": "memx, interrupts off",
+ "notes": [
+  {
+   "text": "memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).",
+   "where": "-"
+  }
+ ],
+ "own": false,
+ "pin": "8ae5a2c (no release; \"v0.1.0\" in its commit message)",
+ "schema": "vl-use/1",
+ "variant_of": "memx"
+}

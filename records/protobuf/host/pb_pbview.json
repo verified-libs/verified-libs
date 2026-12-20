@@ -1,0 +1,200 @@
+{
+ "schema": "protobuf-host/1",
+ "kind": "protobuf",
+ "adapter": "pb_pbview",
+ "name": "pbview b03fbf6 (Rust)",
+ "lang": "rust",
+ "licence": "Apache-2.0 OR MIT",
+ "commit": "43ea4f0",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+ "libs_pinned": [
+  "pbview b03fbf6615e8e460c93792ac5ccd0cd5c0ef57a3",
+  "pbview 0.1.0 path",
+  "pbview-gen 0.1.0 path",
+  "vl_pbview 0.1.0 path"
+ ],
+ "gen_dirs": [],
+ "gen_sha256": "9373a822e9b34d48bf48a7793f0f5e41b4097e640d332102638d05bd764b7350",
+ "sets": {
+  "valid": {
+   "cases": 34,
+   "not_claimed": 5,
+   "as_reference": 29,
+   "differs": []
+  },
+  "accept": {
+   "cases": 20,
+   "not_claimed": 0,
+   "as_reference": 18,
+   "differs": [
+    {
+     "case": "an embedded message twice: merged",
+     "msg": "nested",
+     "result": "differs",
+     "what": "the last occurrence kept, not merged (its documented rule)",
+     "claim": "A2",
+     "verdict": "pass",
+     "claim_text": "Deliberate deviation: a singular _message_ field that occurs more than once is ... (last wins, its own rule)"
+    },
+    {
+     "case": "a map key twice: the last wins",
+     "msg": "table",
+     "result": "differs",
+     "what": "the value read back is the first one (61), not the last (62)",
+     "claim": "A1",
+     "verdict": "observed",
+     "claim_text": "last occurrence wins for singular scalars; packed and unpacked repeated encodings (and mixtures) are both accepted; unknown fields are skipped"
+    }
+   ]
+  },
+  "malformed": {
+   "cases": 70,
+   "not_claimed": 0,
+   "as_reference": 69,
+   "differs": [
+    {
+     "case": "field number 2^29 (above the largest)",
+     "msg": "reading",
+     "result": "accepted",
+     "what": "accepted",
+     "claim": "M3",
+     "verdict": "observed",
+     "claim_text": "Error::BadTag: \"Field number 0, or a group / reserved wire type\"; nothing on numbers above the largest"
+    }
+   ],
+   "refused": 69,
+   "accepted": 1
+  },
+  "capacity": {
+   "cases": 6,
+   "not_claimed": 0,
+   "as_reference": 0,
+   "differs": [
+    {
+     "case": "a string past its capacity (33 bytes)",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted (no capacities: strings, bytes and repeated fields are views of the input)",
+     "claim": "C1",
+     "verdict": "n/a",
+     "claim_text": "no capacities"
+    },
+    {
+     "case": "bytes past their capacity (33)",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted (no capacities: strings, bytes and repeated fields are views of the input)",
+     "claim": "C1",
+     "verdict": "n/a",
+     "claim_text": "no capacities"
+    },
+    {
+     "case": "17 levels (capacity 16)",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted (no capacities: strings, bytes and repeated fields are views of the input)",
+     "claim": "C1",
+     "verdict": "n/a",
+     "claim_text": "no capacities"
+    },
+    {
+     "case": "5 points (capacity 4)",
+     "msg": "config",
+     "result": "accepted",
+     "what": "accepted (no capacities: strings, bytes and repeated fields are views of the input)",
+     "claim": "C1",
+     "verdict": "n/a",
+     "claim_text": "no capacities"
+    },
+    {
+     "case": "9 map entries (capacity 8)",
+     "msg": "table",
+     "result": "accepted",
+     "what": "accepted (no capacities: strings, bytes and repeated fields are views of the input)",
+     "claim": "C1",
+     "verdict": "n/a",
+     "claim_text": "no capacities"
+    },
+    {
+     "case": "a nested tag past its capacity (33 bytes)",
+     "msg": "nested",
+     "result": "accepted",
+     "what": "accepted (no capacities: strings, bytes and repeated fields are views of the input)",
+     "claim": "C1",
+     "verdict": "n/a",
+     "claim_text": "no capacities"
+    }
+   ],
+   "refused": 0,
+   "accepted": 6
+  }
+ },
+ "stopped": [],
+ "wire_identical": {
+  "same_bytes": 28,
+  "of": 29,
+  "judged": false
+ },
+ "readcheck": 0,
+ "sanitizers": {
+  "asan_ubsan": "clean"
+ },
+ "fuzz": {
+  "targets": [
+   {
+    "msg": "reading",
+    "seconds": 1201,
+    "execs": 554354696,
+    "corpus_files": 438,
+    "corpus_sha256": "15825aa572db428fe26ade62c2c5c7284bb219c499ae18c5f5aaea241d9629b4",
+    "coverage": 134,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "config",
+    "seconds": 1201,
+    "execs": 386664733,
+    "corpus_files": 455,
+    "corpus_sha256": "c06593a00f1ccd4cc81acb83d972f8dfebedf32055daf0c72852770e30e014c2",
+    "coverage": 154,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "nested",
+    "seconds": 1201,
+    "execs": 417156793,
+    "corpus_files": 370,
+    "corpus_sha256": "0f67a731fcee8867d5f029d88dddf9bb8f7d76cc0b361778fd50b2e2d3ab9229",
+    "coverage": 133,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "choice",
+    "seconds": 1201,
+    "execs": 616406544,
+    "corpus_files": 334,
+    "corpus_sha256": "ae047e3ea5407c06c9f0fcf777ee07b23b616944b598ae673fd0623e370c0612",
+    "coverage": 117,
+    "exit": 0,
+    "findings": "none"
+   },
+   {
+    "msg": "table",
+    "seconds": 1201,
+    "execs": 584863270,
+    "corpus_files": 303,
+    "corpus_sha256": "ea70280b01514ec5a529ac7267d3810093a79c1085a0e1c4bd16def13cbd4448",
+    "coverage": 122,
+    "exit": 0,
+    "findings": "none"
+   }
+  ],
+  "total_s": 6005,
+  "executions": 2559446036,
+  "commit": "15131ae"
+ }
+}

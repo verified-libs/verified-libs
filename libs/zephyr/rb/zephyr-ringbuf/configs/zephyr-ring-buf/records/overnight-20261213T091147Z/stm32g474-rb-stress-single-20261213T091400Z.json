@@ -1,0 +1,167 @@
+{
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 300000,
+ "params": {
+  "main_seed": "0x234a4dd3",
+  "isr_seed": "0x29414dc8",
+  "timer_prescaler": 0,
+  "isr_period_cycles": [
+   160,
+   668
+  ],
+  "cache_on": true,
+  "code_in_sram": false,
+  "board_id": 3,
+  "board_decoded": "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
+  "clock_hz": 170000000
+ },
+ "libs": [
+  {
+   "name": "Zephyr ring_buf (C)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 3516966,
+    "empty_events": 111292,
+    "irqs": 3817093
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 101667,
+    "empty_events": 3526497,
+    "irqs": 3826497
+   },
+   "n/a": false
+  },
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 3105930,
+    "empty_events": 367043,
+    "irqs": 3406057
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 8680,
+    "first_error_at": 4100,
+    "first_error_got": 132,
+    "first_error_want": 4,
+    "full_events": 347082,
+    "empty_events": 3150650,
+    "irqs": 3450650
+   },
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-13T09:14:00Z",
+ "host": "lib-lab1",
+ "board": "NUCLEO-G474RE",
+ "core": "Cortex-M4F, 170 MHz",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
+  "not_run": [],
+  "bundle_of_libs": true,
+  "bundle_libs": [
+   20,
+   35
+  ]
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=1 sweep=0 smp=0 main_seed=0x234a4dd3 isr_seed=0x29414dc8 prescaler=0 cache=1 transfers=300000",
+ "run_params_confirmed": "VLS go mode=0x00000001 sweep=0x00000000 smp=0x00000000 main_seed=0x234a4dd3 isr_seed=0x29414dc8 prescaler=0x00000000 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
+ "images": {
+  "kind": "per_library",
+  "select_addr": "0x20017ff0",
+  "align": 4096,
+  "boot_len": 4096,
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "a835b1a61454c85b34def59c0963d2ec2ec24c5c1070c3ea93386815d060a96f",
+    "boot_sha256": "1239e0ec346fc084cfc6db15ae866ac2fe54d0fbdbc16812dbaeba1e742e3d5c",
+    "flash_bytes": 58248,
+    "libs": [
+     20,
+     35
+    ]
+   }
+  ],
+  "libs": {
+   "20": {
+    "sha256": "c2538ea91a26dde827b8f1e0a58a571820b5b5f3e9958161cfb2369c6d89148c",
+    "image_sha256": "d600b166897c2dac17e57874a8c7b9367f41fd225da6c5e87d91c3ab099ea02e",
+    "base": "0x08004000",
+    "bytes": 9228,
+    "bundle": 0,
+    "dir": null
+   },
+   "35": {
+    "sha256": "600c015f9a7228df48b42f16bec9a60b775d9d03aa91c5999bf8ccb4c2c125f9",
+    "image_sha256": "e8d3441ecb3d182eed3504a235475cf396db4e6e3278d3777823589ffa8f96c5",
+    "base": "0x0800c000",
+    "bytes": 9096,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "build_flags": "",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "3a5455d1eaafd8fd9a541f44b386cfcb90b85e12e2497422585dd20ec23f41b6",
+ "source_commit": "fbe87f85304d",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "zephyr-ringbuf 41d10b597304"
+ ],
+ "record_form": 2,
+ "mode": "single bytes (push/pop)",
+ "smp": false,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {},
+ "member_copy": {
+  "of": "stm32g474-rb-stress-single-20261213T091400Z.json",
+  "of_sha256": "56aeccb8cf70546c6b3cacd010d5ac7a26cb7719bc533cd3f6280a10ccc42681",
+  "kept": [
+   20,
+   35
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
+}

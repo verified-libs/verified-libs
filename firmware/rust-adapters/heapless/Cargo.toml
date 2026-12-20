@@ -1,0 +1,35 @@
+[package]
+name = "vl-rust-heapless"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+heapless = { path = "../../nrf5340-rb-bench/build/libs/heapless", default-features = false }
+critical-section = { path = "../../nrf5340-rb-bench/build/libs/rs-critical-section", features = ["restore-state-bool"] }
+
+[target.thumbv6m-none-eabi.dependencies]
+heapless = { path = "../../nrf5340-rb-bench/build/libs/heapless", default-features = false, features = ["portable-atomic-critical-section"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(vl_two_cores)", "cfg(vl_host)", "cfg(vl_embch)"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+heapless = { path = "../../nrf5340-rb-bench/build/libs/heapless" }
+hash32 = { path = "../../nrf5340-rb-bench/build/libs/rs-hash32" }
+byteorder = { path = "../../nrf5340-rb-bench/build/libs/rs-byteorder" }
+stable_deref_trait = { path = "../../nrf5340-rb-bench/build/libs/rs-stable-deref-trait" }
+critical-section = { path = "../../nrf5340-rb-bench/build/libs/rs-critical-section" }
+portable-atomic = { path = "../../nrf5340-rb-bench/build/libs/rs-portable-atomic" }
+# Optional dependencies that no feature here enables: cargo still resolves
+# them, so each is a placeholder that fails to compile if it is ever used.
