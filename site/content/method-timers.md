@@ -269,6 +269,17 @@ It is not a proof: a trial covers the states it tried.
       per documented counter option: the default, `APP_TIMER_CONTINUOUS_COUNTER`,
       `APP_TIMER_FREERUNNING_COUNTER` and `APP_TIMER_RECONFIG_WITHOUT_STOPPING`, each with a hardware model
       written to the README's words for it. Its licence is now MIT (Apache-2.0 up to v0.9.0).
+    - For the default configuration this moves, on every board: the flash (nRF5340 DK and Pico 2: 1972 → 2020
+      bytes; SAM D20 and G0B1: 2012 → 2024; G474: 1952 → 2008; H723: 1964 → 1996) and the static RAM (75 → 76
+      bytes; 40 bytes per alarm, as before); the cycles of every operation; and in the interrupt test, where S1 and
+      S2 passed on every board as before, the trials, the longest wait of an interrupt (cache off / on, cycles) and
+      the instructions reached: nRF5340 DK S1 69,466 → 70,578 trials, S2 488,268 → 517,380, wait 4851 / 2207 →
+      4779 / 2198, 65 of 682 → 65 of 696 instructions; Pico 2 S1 118,734 → 122,898, S2 1,042,740 → 1,145,820,
+      wait 18712 / 475 → 22165 / 580, 65 of 682 → 65 of 696; SAM D20 S1 67,632 → 68,532, S2 466,872 → 485,328,
+      wait 4982 / 3566 → 4992 / 3576, 89 of 884 → 84 of 867; G0B1 S1 73,976 → 74,968, S2 514,488 → 535,176, wait
+      5420 / 3879 → 5428 / 3893, 89 of 884 → 84 of 867; G474 S1 67,910 → 68,512, S2 473,808 → 496,140, wait
+      4934 / 2599 → 4452 / 2607, 63 of 681 → 64 of 698; H723 S1 67,248 → 75,330, S2 463,152 → 547,968, wait
+      3878 / 1240 → 5480 / 1238, 54 of 686 → 56 of 697. The three new configurations are new rows.
     - Why: the new version and its documented options; see [the finding](../../verify/findings/app-timer-lost-time/README.md).
 - <span id="log-2026-12-17-late-at-the-end"></span>**2026-12-17, An alarm still late at the end of a sequence.**
     - At the end of each host sequence, for a library that documents no bound
