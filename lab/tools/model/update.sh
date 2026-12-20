@@ -926,6 +926,7 @@ PY
 fi
 if [ ! -f "$W/roll.done" ]; then
     rw=$HOME/vl-dev/newmodel-roll/lib_$LIB
+    ub0=$(git -C "$REPO" rev-parse "$UB") || die "no $UB"   # the work ref as the roll takes it (roll.sh adds commits to $BR)
     [ -z "$(git -C "$rw" status --porcelain)" ] || die "$rw not clean"
     git -C "$REPO" merge-base --is-ancestor "refs/heads/$BR" "$UB" \
         || die "$BR moved during the update: merge it into $UB by hand ($WT), then update.sh update $LIB $PIN --from writers"
@@ -936,7 +937,7 @@ if [ ! -f "$W/roll.done" ]; then
     # the push without the host stage's library mirror environment (lib-mirror.py env: GIT_ALLOW_PROTOCOL=file, which
     # refused the remote's ssh in a run from host to roll in one go, 2026-12-20)
     env -u GIT_ALLOW_PROTOCOL git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
-    git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" update-ref -d "$UB" "$(git -C "$REPO" rev-parse "refs/heads/$BR")"
+    git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" update-ref -d "$UB" "$ub0" || die "the worktree or $UB not removed"
     for m in "$W"/m-*; do [ -d "$m" ] && git -C "$REPO" worktree remove --force "$m"; done
     done_ roll
     echo "updated: $BR at ${P8}, rolled ($(tail -n 1 "$W/roll.log" | cut -c1-120)), pushed"
