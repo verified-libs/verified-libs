@@ -16,7 +16,6 @@ name, the board's CRC unit (on the boards that have one, labelled in its name ce
 A configuration's notes (its use file's) are numbered in the order they first appear, once at the end.
 """
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +23,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import series_info   # noqa: E402  (the method version of a board's records, and the series archived before)
 import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
+import kindgen   # noqa: E402  (the results page's writer)
 # The order of the boards on the page, as on the ring buffers' results page (RESULTS.md).
 PAGE_ORDER = ["nRF5340 DK", "Raspberry Pi Pico 2 H", "NUCLEO-G474RE", "NUCLEO-H723ZG", "NUCLEO-G0B1RE", "SAM D20 Xplained Pro"]
 # A sentence directly above a board's cache-off tables, by the board
@@ -108,16 +108,7 @@ HW_TEXT = "The board's CRC unit, driven by our code; not a library"
 HW_LABEL = "the board's CRC unit, driven by our code; not a library"   # in the name cell of its row, every time
 
 
-def slug(text):
-    """The anchor python-markdown's toc gives a heading of this text (ASCII), so that the fold-outs keep the
-    anchors the board and table headings had."""
-    t = re.sub(r"[^\w\s-]", "", text).strip().lower()
-    return re.sub(r"[-\s]+", "-", t)
-
-
-def fold(fid, summary, lines):
-    """A fold-out (<details>, closed), its Markdown inside rendered (md_in_html; GitHub: the blank line after it)."""
-    return [f'<details id="{fid}" markdown="1">', f"<summary>{summary}</summary>\n"] + lines + ["</details>\n"]
+slug, fold = kindgen.slug, kindgen.fold
 
 
 F0, F1 = (lambda v: f"{v:.0f}"), (lambda v: f"{v:.1f}")
@@ -205,18 +196,9 @@ def write_page(path, check):
     """Replace the text between the markers of path with page_block(); check: exit 1 if it differs."""
     import crc_data
     s = open(path).read()
-    a, b = "<!-- table:crc -->\n", "<!-- /table:crc -->"
-    i, j = s.index(a) + len(a), s.index(b)
     page_dir = os.path.relpath(os.path.dirname(os.path.abspath(path)), ROOT)
-    new = s[:i] + "\n" + page_block(crc_data.build(), page_dir) + "\n" + s[j:]
-    if check:
-        if new != s:
-            print(f"{path}: not up to date (python3 -I site/crc_tables.py --write {path})")
-            return 1
-        print(f"{path}: up to date")
-        return 0
-    open(path, "w").write(new)
-    return 0
+    new = kindgen.between(s, "<!-- table:crc -->\n", "<!-- /table:crc -->", "\n" + page_block(crc_data.build(), page_dir) + "\n")
+    return kindgen.settle(path, s, new, check, f"python3 -I site/crc_tables.py --write {path}", always=True)
 
 
 def main():

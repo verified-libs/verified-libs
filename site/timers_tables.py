@@ -21,7 +21,6 @@ scenarios). The rows: the libraries by name, then ours.
 Usage: python3 -I site/timers_tables.py [--write|--check site/content/results-timers.md]
 """
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +29,7 @@ sys.path.insert(0, HERE)
 import crc_tables   # noqa: E402  (the board order)
 import verdicts   # noqa: E402  (the colour of a verdict cell)
 import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
+import kindgen   # noqa: E402  (the results page's writer)
 
 
 def tc(adapter):
@@ -85,13 +85,7 @@ def range_text(rg):
     return lo if lo == hi else f"{lo}–{hi}"
 
 
-def slug(text):
-    t = re.sub(r"[^\w\s-]", "", text).strip().lower()
-    return re.sub(r"[-\s]+", "-", t)
-
-
-def fold(fid, summary, lines):
-    return [f'<details id="{fid}" markdown="1">', f"<summary>{summary}</summary>\n"] + lines + ["</details>\n"]
+slug, fold = kindgen.slug, kindgen.fold
 
 
 def board_name(r):
@@ -285,8 +279,7 @@ def page_text(path):
     for (ma, mb), text in (((MARK_A, MARK_B), lambda: block(D, page_dir)),
                            ((MARK_SA, MARK_SB), lambda: sizes_block(D, page_dir)),
                            ((MARK_CA, MARK_CB), lambda: cycles_block(D, page_dir))):
-        i, j = new.index(ma) + len(ma), new.index(mb)
-        new = new[:i] + "\n" + text() + "\n" + new[j:]
+        new = kindgen.between(new, ma, mb, "\n" + text() + "\n")
     return s, new
 
 
@@ -294,11 +287,8 @@ def main():
     a = sys.argv[1:]
     if a[:1] in (["--write"], ["--check"]) and len(a) == 2:
         s, new = page_text(a[1])
-        if a[0] == "--check":
-            print(f"{a[1]}: " + ("up to date" if new == s else "not up to date (python3 -I site/timers_tables.py --write)"))
-            return 0 if new == s else 1
-        open(a[1], "w").write(new)
-        return 0
+        return kindgen.settle(a[1], s, new, a[0] == "--check", "python3 -I site/timers_tables.py --write",
+                              always=True)
     if a:
         sys.exit(__doc__)
     import timers_data

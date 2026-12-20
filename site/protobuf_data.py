@@ -574,9 +574,7 @@ def method_block(D):
 
 def method_text(path=METHOD_PAGE):
     s = open(path).read()
-    ma, mb = METHOD_MARK
-    i, j = s.index(ma) + len(ma), s.index(mb)
-    return s, s[:i] + "\n" + method_block(data()) + "\n" + s[j:]
+    return s, kindgen.between(s, *METHOD_MARK, "\n" + method_block(data()) + "\n")
 
 
 def page_text(path=PAGE):
@@ -585,9 +583,7 @@ def page_text(path=PAGE):
     new = s
     for k, fn in (("libs", libs_block), ("sizes", sizes_block), ("cycles", cycles_block), ("checks", checks_block), ("host", host_block),
                   ("claims", claims_block)):
-        ma, mb = MARKS[k]
-        i, j = new.index(ma) + len(ma), new.index(mb)
-        new = new[:i] + "\n" + fn(D, page_dir) + "\n" + new[j:]
+        new = kindgen.between(new, *MARKS[k], "\n" + fn(D, page_dir) + "\n")
     return s, new
 
 

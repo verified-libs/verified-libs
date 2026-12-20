@@ -4,9 +4,12 @@ writes only what its tests mean. Each piece is taken over from the kinds' own co
 the same.
   load(): the kind's configurations (the libraries' by name, then our own rows by name), their roles checked, our
           reference made again from the records in this tree (site/ref_rows.py).
-  record(), one_measure(): a record a result names, read once; the one measure id of a table's records."""
+  record(), one_measure(): a record a result names, read once; the one measure id of a table's records.
+  slug(), fold(), between(), settle(): the results page's writer: a heading's anchor, a fold-out, the text between
+          a page's markers, the page written or checked."""
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,3 +60,36 @@ def one_measure(ids, where, named=False):
         sys.exit(f"{where}: records of {len(ids)} measure ids" + (f" ({', '.join(ids)})" if named else "")
                  + ": one table cannot hold them")
     return ids[0]
+
+
+def slug(text):
+    """The anchor python-markdown's toc gives a heading of this text (ASCII), so that the fold-outs keep the
+    anchors the board and table headings had."""
+    t = re.sub(r"[^\w\s-]", "", text).strip().lower()
+    return re.sub(r"[-\s]+", "-", t)
+
+
+def fold(fid, summary, lines):
+    """A fold-out (<details>, closed), its Markdown inside rendered (md_in_html; GitHub: the blank line after it)."""
+    return [f'<details id="{fid}" markdown="1">', f"<summary>{summary}</summary>\n"] + lines + ["</details>\n"]
+
+
+def between(s, ma, mb, body):
+    """s with body between the markers ma and mb"""
+    i, j = s.index(ma) + len(ma), s.index(mb)
+    return s[:i] + body + s[j:]
+
+
+def settle(path, old, new, check, hint, always=False):
+    """check: say whether the page at path is up to date (1 when not; hint: the command that writes it); else write
+    new when it differs, or always (the gate's generated-same then names the page among the files written again)"""
+    if check:
+        if new != old:
+            print(f"{path}: not up to date ({hint})")
+            return 1
+        print(f"{path}: up to date")
+        return 0
+    if always or new != old:
+        with open(path, "w") as f:
+            f.write(new)
+    return 0

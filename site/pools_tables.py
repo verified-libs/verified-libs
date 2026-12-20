@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
+import kindgen   # noqa: E402  (the results page's writer)
 
 
 def tc(adapter):
@@ -96,15 +97,7 @@ def claim_cell(c):
     return t + (f" (source: {c['source'].replace('|', '/')})" if c.get("source") else "")
 
 
-def slug(text):
-    """The anchor the site's markdown gives a heading (python-markdown's toc)."""
-    t = re.sub(r"[^\w\s-]", "", text).strip().lower()
-    return re.sub(r"[-\s]+", "-", t)
-
-
-def fold(fid, summary, lines):
-    """A fold-out (<details>, closed by default), its Markdown inside rendered (md_in_html; GitHub: the blank line)."""
-    return [f'<details id="{fid}" markdown="1">', f"<summary>{summary}</summary>\n"] + lines + ["</details>\n"]
+slug, fold = kindgen.slug, kindgen.fold
 
 
 def span_of(rgs, key, cache="on"):
@@ -272,9 +265,7 @@ PAGES = {"results": "site/content/results-pools.md"}
 
 def between(s, name, body):
     """s with body between <!-- name --> and <!-- /name -->"""
-    a, b = f"<!-- {name} -->\n", f"<!-- /{name} -->"
-    i, j = s.index(a) + len(a), s.index(b)
-    return s[:i] + body + s[j:]
+    return kindgen.between(s, f"<!-- {name} -->\n", f"<!-- /{name} -->", body)
 
 
 def page_text(path):
@@ -298,14 +289,7 @@ def write_page(path, check):
     bad = 0
     for p, (s, new) in ((path, page_text(path)),
                         (os.path.join(os.path.dirname(path), "method-pools.md"), method_text(os.path.join(os.path.dirname(path), "method-pools.md")))):
-        if check:
-            if new != s:
-                print(f"{p}: not up to date (python3 -I site/pools_tables.py --write {path})")
-                bad = 1
-            else:
-                print(f"{p}: up to date")
-        elif new != s:
-            open(p, "w").write(new)
+        bad |= kindgen.settle(p, s, new, check, f"python3 -I site/pools_tables.py --write {path}")
     return bad
 
 
