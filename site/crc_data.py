@@ -147,11 +147,9 @@ def build(root=ROOT):
                     baseline.append({"board": b["id"], "crc": use["crc"], "cycles": cy["values"]["cycles"],
                                      "per_byte": cy["values"]["per_byte"]})
     baseline.sort(key=lambda x: ([y["id"] for y in boards].index(x["board"]), crcs.index(x["crc"])))
-    srcs = [record(s) for _, _, r, _ in cyc for s in r["source"]]
     return {"schema": "crc-data/3",
             "about": ABOUT,
-            "source": {"records": "records/crc", "commits": sorted({r["bench_commit"] for r in srcs}),
-                       "toolchain_image": sorted({r["toolchain_image"] for r in srcs})},
+            "source": kindgen.source("records/crc", [s for _, _, r, _ in cyc for s in r["source"]]),
             "boards": boards, "crcs": crcs, "configurations": configs, "rows": rows, "baseline": baseline}
 
 

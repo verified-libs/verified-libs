@@ -10,7 +10,8 @@ the same.
   tools_cell(), tools_md(), tools_head(): a results table's Tools column (site/tools_version.py), none without a
           RELEASE.
   SITE_ID, records_dir(), PAGE_ORDER, page_key(), before_off(), board_facts(): a board's facts, from its results'
-          "run", and its place on the pages."""
+          "run", and its place on the pages.
+  source(): the data's source block, the records' directory, the commits measured at and the toolchain images."""
 import json
 import os
 import re
@@ -87,6 +88,16 @@ def board_facts(bid, run):
     above its cache-off tables (note_cache_off), in this order"""
     return {"id": bid, "records_dir": records_dir(bid), "name": run["board"], "board_decoded": run["board_decoded"],
             "core": run["core"], "clock_hz": run["clock_hz"], "note_cache_off": before_off(run["board"], run["clock_hz"])}
+
+
+def source(records, paths, images=True):
+    """the data's source block of the records at paths (as results name them): records (their directory under the
+    tree, as the data names it), the commits measured at and, with images, the toolchain images, each sorted"""
+    recs = [record(p) for p in paths]
+    out = {"records": records, "commits": sorted({r["bench_commit"] for r in recs})}
+    if images:
+        out["toolchain_image"] = sorted({r.get("toolchain_image") for r in recs})
+    return out
 
 
 _RECORDS = {}

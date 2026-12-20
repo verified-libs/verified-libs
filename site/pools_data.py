@@ -209,11 +209,9 @@ def build(root=ROOT):
                 if s:
                     isr_controls.append(dict({"board": bid, "adapter": use["config"], "name": use["full_name"]}, **s))
     base_use = next((use for _, use, _, mine in cs if mine and use["role"] == "baseline"), None)
-    commits = sorted({series(src)[0] for r in cyc_results for src in r["source"]})
-    images = sorted({series(src)[1] for r in cyc_results for src in r["source"]})
     out = {"schema": "pools-data/2"}
     out.update({"about": ABOUT, "published": bool(cyc_results),
-                "source": {"records": "records/pools", "commits": commits, "toolchain_image": images},
+                "source": kindgen.source("records/pools", [src for r in cyc_results for src in r["source"]]),
                 "blocks": 32, "block_size": 32,
                 "scenarios": [{"key": "init", "text": t.INIT_TEXT}] + [{"key": k, "text": x} for k, x in t.SCENARIOS],
                 "boards": boards, "configurations": configs, "rows": rows, "baseline": baseline,
@@ -221,11 +219,11 @@ def build(root=ROOT):
     if isr_any:   # only with results of the concurrency series: without them the file is as before
         out["about"] = dict(ABOUT, **ISR_ABOUT)
         isr_srcs = [src for _, _, res, _ in cs for r in res.values() if r["test"] == "isr" for src in r["source"]]
-        out["isr_source"] = {"records": "records/pools-isr", "commits": sorted({series(src)[0] for src in isr_srcs}),
-                             "board_notes": {b["id"]: pools_isr.BOARD_NOTE[b["records_dir"]] for b in boards
-                                             if b["records_dir"] in pools_isr.BOARD_NOTE
-                                             and any(r["test"] == "isr" and r["board"] == b["id"]
-                                                     for _, _, res, _ in cs for r in res.values())}}
+        out["isr_source"] = dict(kindgen.source("records/pools-isr", isr_srcs, images=False),
+                                 board_notes={b["id"]: pools_isr.BOARD_NOTE[b["records_dir"]] for b in boards
+                                              if b["records_dir"] in pools_isr.BOARD_NOTE
+                                              and any(r["test"] == "isr" and r["board"] == b["id"]
+                                                      for _, _, res, _ in cs for r in res.values())})
         out["baseline_isr"] = baseline_isr
         out["isr_controls"] = isr_controls
     return out
