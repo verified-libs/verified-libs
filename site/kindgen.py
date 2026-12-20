@@ -11,7 +11,9 @@ the same.
           RELEASE.
   SITE_ID, records_dir(), PAGE_ORDER, page_key(), before_off(), board_facts(): a board's facts, from its results'
           "run", and its place on the pages.
-  source(): the data's source block, the records' directory, the commits measured at and the toolchain images."""
+  source(): the data's source block, the records' directory, the commits measured at and the toolchain images.
+  F0, F1, rtext(), span(): a range of cycles as the tables write it ("17–21", one number where both ends show the
+          same, "–" for none) and the span of ranges over rows."""
 import json
 import os
 import re
@@ -137,6 +139,23 @@ def tools_head(kind, ref, head="Tools"):
     """the Tools column's head and separator parts (" Tools |", "---|"), ("", "") without the column; ref: a
     configuration the kind always has"""
     return ("", "") if tools_cell(kind, ref) is None else (f" {head} |", "---|")
+
+
+F0, F1 = (lambda v: f"{v:.0f}"), (lambda v: f"{v:.1f}")   # whole cycles; one decimal (per byte)
+
+
+def rtext(r, fmt=F0):
+    """a range [lo, hi] as the tables write it: one number where both ends show the same, "–" for none"""
+    if not r:
+        return "–"
+    lo, hi = fmt(r[0]), fmt(r[1])
+    return lo if lo == hi else f"{lo}–{hi}"
+
+
+def span(rs, fmt=F0):
+    """the span of ranges over rows (those with none left out), as the summaries write it"""
+    rs = [r for r in rs if r]
+    return rtext([min(r[0] for r in rs), max(r[1] for r in rs)], fmt) if rs else "–"
 
 
 def slug(text):

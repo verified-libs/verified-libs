@@ -80,11 +80,7 @@ CLAIM_HEAD_ISR = "Documented use from interrupts"
 SUMMARY = "pair"   # the one pattern of the results page: the plan's "common driver pattern"
 
 
-def range_text(r):
-    if not r:
-        return "–"
-    lo, hi = f"{r[0]:.0f}", f"{r[1]:.0f}"
-    return lo if lo == hi else f"{lo}–{hi}"
+range_text = kindgen.rtext   # a range in whole cycles, as the tables write it
 
 
 def claim_cell(c):
@@ -100,8 +96,7 @@ slug, fold = kindgen.slug, kindgen.fold
 
 def span_of(rgs, key, cache="on"):
     """The span of a number over rows' ranges, as the tables write it ("17–212"), or "–"."""
-    vals = [v for rg in rgs if rg[cache].get(key) for v in rg[cache][key]]
-    return range_text([min(vals), max(vals)]) if vals else "–"
+    return kindgen.span([rg[cache].get(key) for rg in rgs])
 
 
 def isr_fold(board, bid, data, D, page_dir):

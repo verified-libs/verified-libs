@@ -95,21 +95,10 @@ HW_LABEL = "the board's CRC unit, driven by our code; not a library"   # in the 
 slug, fold = kindgen.slug, kindgen.fold
 
 
-F0, F1 = (lambda v: f"{v:.0f}"), (lambda v: f"{v:.1f}")
+F0, F1 = kindgen.F0, kindgen.F1
 
 
-def rtext(r, fmt):
-    """a range as the tables write it: one number where both ends show the same"""
-    if not r:
-        return "–"
-    lo, hi = fmt(r[0]), fmt(r[1])
-    return lo if lo == hi else f"{lo}–{hi}"
-
-
-def span(rs, fmt):
-    """the span of ranges over rows, as the summaries write it"""
-    rs = [r for r in rs if r]
-    return rtext([min(r[0] for r in rs), max(r[1] for r in rs)], fmt) if rs else "–"
+rtext, span = kindgen.rtext, kindgen.span   # a range as the tables write it; the span of ranges over rows
 
 
 def page_block(D, page_dir):

@@ -87,8 +87,7 @@ def rng(vals):
 
 
 def ctext(lohi):
-    a, b = round(lohi[0]), round(lohi[1])
-    return str(a) if a == b else f"{a}–{b}"
+    return kindgen.rtext(lohi, lambda v: str(round(v)))
 
 
 def cycles(v, flagged=True):

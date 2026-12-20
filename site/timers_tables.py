@@ -76,11 +76,7 @@ def size_cells(z):
             "stubs": text}
 
 
-def range_text(rg):
-    if not rg:
-        return "–"
-    lo, hi = f"{rg[0]:.0f}", f"{rg[1]:.0f}"
-    return lo if lo == hi else f"{lo}–{hi}"
+range_text = kindgen.rtext   # a range in whole cycles, as the tables write it
 
 
 slug, fold = kindgen.slug, kindgen.fold
