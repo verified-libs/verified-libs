@@ -933,7 +933,9 @@ if [ ! -f "$W/roll.done" ]; then
     git -C "$rw" checkout -q -f "$BR" 2>/dev/null; git -C "$rw" reset -q --hard "refs/heads/$BR"
     tag=$TOOLS_TAG; git -C "$rw" merge-base --is-ancestor "$tag" HEAD && tag=-
     WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
-    git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
+    # the push without the host stage's library mirror environment (lib-mirror.py env: GIT_ALLOW_PROTOCOL=file, which
+    # refused the remote's ssh in a run from host to roll in one go, 2026-12-20)
+    env -u GIT_ALLOW_PROTOCOL git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
     git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" update-ref -d "$UB" "$(git -C "$REPO" rev-parse "refs/heads/$BR")"
     for m in "$W"/m-*; do [ -d "$m" ] && git -C "$REPO" worktree remove --force "$m"; done
     done_ roll
