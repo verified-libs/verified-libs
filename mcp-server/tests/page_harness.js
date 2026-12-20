@@ -52,12 +52,11 @@ function flat(n) {
 }
 
 function run(src, data, fragment) {
-  // the ring buffers' page reads #libdata, the CRC page (compare-crc.js) #crcdata, the pools page #poolsdata,
-  // the timers page #timersdata, the Protocol Buffers page #protobufdata
-  const byId = { libdata: { textContent: data }, crcdata: { textContent: data }, poolsdata: { textContent: data },
-                 timersdata: { textContent: data }, protobufdata: { textContent: data } };
+  // each page reads its data from the element its kind names (site/kinds.json compare_page.data_id: #libdata,
+  // #crcdata, #poolsdata, ...): any id ending in "data"
+  const byId = {};
   const document = {
-    getElementById: function (id) { return byId[id] || (byId[id] = new Node("#" + id)); },
+    getElementById: function (id) { return byId[id] || (byId[id] = /data$/.test(id) ? { textContent: data } : new Node("#" + id)); },
     createElement: function (tag) { return new Node(tag); },
     createTextNode: function (t) { const n = new Node("#text"); n.text = String(t); return n; }
   };

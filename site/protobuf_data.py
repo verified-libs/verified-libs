@@ -335,6 +335,15 @@ def data(root=ROOT):
     return out
 
 
+def build_refusals():
+    """what site/build.py refuses to build on (site/kinds.json "module"): this kind's data or pages not as written"""
+    if open(OUT).read() != text():
+        return ["build refused: site/data/protobuf.json is not up to date (python3 -I site/protobuf_data.py --write)"]
+    if len(set(page_text())) != 1 or len(set(method_text())) != 1:
+        return ["build refused: the Protocol Buffers pages are not up to date (python3 -I site/protobuf_data.py --page --write)"]
+    return []
+
+
 def text():
     return json.dumps(data(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
 

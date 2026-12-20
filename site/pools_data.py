@@ -253,6 +253,14 @@ def build(root=ROOT):
     return out
 
 
+def build_refusals():
+    """what site/build.py refuses to build on (site/kinds.json "module"): this kind's data or pages not as written"""
+    if open(OUT).read() != text():
+        return ["build refused: site/data/pools.json is not up to date (python3 -I site/pools_data.py --write)"]
+    return [f"build refused: {pg} is not up to date (python3 -I site/pools_tables.py --write {pg})"
+            for pg in t.PAGES.values() if len(set(t.page_text(os.path.join(ROOT, pg)))) != 1][:1]
+
+
 def text(root=ROOT):
     return json.dumps(build(root), indent=1, ensure_ascii=False) + "\n"
 

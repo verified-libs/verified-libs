@@ -179,6 +179,13 @@ def build(root=ROOT):
             "boards": boards, "crcs": crcs, "configurations": configs, "rows": rows, "baseline": baseline}
 
 
+def build_refusals():
+    """what site/build.py refuses to build on (site/kinds.json "module"): this kind's data or pages not as written"""
+    if open(OUT).read() != text():
+        return ["build refused: site/data/crc.json is not up to date (python3 -I site/crc_data.py --write)"]
+    return []
+
+
 def text():
     return json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
 

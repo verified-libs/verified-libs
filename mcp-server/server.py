@@ -31,16 +31,22 @@ and opens no network connection and no other file.
 
 Python 3.9 or newer, standard library only.
 """
+import importlib
 import json
+import os
 import re
 import sys
 import traceback
 
 import crcquery as cq
-import poolstools as pt
-import protobuftools as pbt
-import timerstools as tt
 import vlquery as q
+
+# The kinds whose tools are a module of their own (site/kinds.json "mcp": module, its data loader, the option that
+# names another data file, and its tools with the server's helpers each takes), in the registry's order.
+KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site",
+                                                          "kinds.json"), encoding="utf-8"))["kinds"]
+            if k.get("mcp", {}).get("module")]
+KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
 SERVER_VERSION = "0.26.0"
@@ -302,7 +308,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                 },
             },
         },
-    ] + pt.tool_defs() + tt.tool_defs() + pbt.tool_defs()
+    ] + [d for m in KIND_MODULES for d in m.tool_defs()]
     for t in tools:
         if version < "2025-06-18":
             del t["title"]
@@ -944,55 +950,23 @@ def tool_compare_crc(D, prov, args):
     return out
 
 
-def tool_list_pools(D, prov, args):
-    try:
-        return pt.tool_list_pools(args, _check_args)
-    except pt.ToolError as e:
-        raise ToolError(str(e))
+def kind_tool(module, fn, extras):
+    """a kind module's tool as the server calls it: its arguments, the server's helpers it takes, its errors as ours"""
+    helpers = {"choice": _choice, "flag": _flag}
 
-
-def tool_compare_pools(D, prov, args):
-    try:
-        return pt.tool_compare_pools(args, _check_args, _choice, _flag)
-    except pt.ToolError as e:
-        raise ToolError(str(e))
-
-
-def tool_list_timers(D, prov, args):
-    try:
-        return tt.tool_list_timers(args, _check_args)
-    except tt.ToolError as e:
-        raise ToolError(str(e))
-
-
-def tool_compare_timers(D, prov, args):
-    try:
-        return tt.tool_compare_timers(args, _check_args, _choice)
-    except tt.ToolError as e:
-        raise ToolError(str(e))
-
-
-def tool_list_protobuf(D, prov, args):
-    try:
-        return pbt.tool_list_protobuf(args, _check_args)
-    except pbt.ToolError as e:
-        raise ToolError(str(e))
-
-
-def tool_compare_protobuf(D, prov, args):
-    try:
-        return pbt.tool_compare_protobuf(args, _check_args, _choice)
-    except pbt.ToolError as e:
-        raise ToolError(str(e))
+    def run(D, prov, args):
+        try:
+            return getattr(module, fn)(args, _check_args, *[helpers[x] for x in extras])
+        except module.ToolError as e:
+            raise ToolError(str(e))
+    return run
 
 
 TOOLS = {"about": tool_about, "list_ring_buffers": tool_list_libs,
          "compare_ring_buffers": tool_compare, "get_ring_buffer": tool_get, "ring_buffer_capabilities": tool_capabilities,
          "list_findings": tool_findings,
          "list_crc_configurations": tool_list_crc, "compare_crc": tool_compare_crc,
-         "list_pool_configurations": tool_list_pools, "compare_pools": tool_compare_pools,
-         "list_timer_configurations": tool_list_timers, "compare_timers": tool_compare_timers,
-         "list_protobuf_configurations": tool_list_protobuf, "compare_protobuf": tool_compare_protobuf}
+         **{name: kind_tool(mod, fn, extras) for m, mod in zip(KIND_MCP, KIND_MODULES) for name, fn, extras in m["tools"]}}
 
 
 def call_tool(D, prov, name, args):
@@ -1111,7 +1085,8 @@ def serve(session, fin, fout):
 
 
 def main(argv):
-    data_path, crc_path, pools_path, timers_path, pb_path, call, show_tools = None, None, None, None, None, None, False
+    data_path, crc_path, call, show_tools = None, None, None, False
+    kind_paths = {m["flag"]: None for m in KIND_MCP}
     args = list(argv)
     while args:
         a = args.pop(0)
@@ -1119,12 +1094,8 @@ def main(argv):
             data_path = args.pop(0)
         elif a == "--crc-data" and args:
             crc_path = args.pop(0)
-        elif a == "--pools-data" and args:
-            pools_path = args.pop(0)
-        elif a == "--timers-data" and args:
-            timers_path = args.pop(0)
-        elif a == "--protobuf-data" and args:
-            pb_path = args.pop(0)
+        elif a in kind_paths and args:
+            kind_paths[a] = args.pop(0)
         elif a == "--call" and args:
             call = (args.pop(0), args.pop(0) if args and not args[0].startswith("--") else "{}")
         elif a == "--tools":
@@ -1135,9 +1106,7 @@ def main(argv):
     try:
         D, prov = q.load(data_path)
         C, cprov = crc_data(crc_path)
-        P, pprov = pt.pools_data(pools_path)
-        T, tprov = tt.timers_data(timers_path)
-        B, bprov = pbt.protobuf_data(pb_path)
+        kinds = [(m, getattr(mod, m["load"])(kind_paths[m["flag"]])) for m, mod in zip(KIND_MCP, KIND_MODULES)]
     except (OSError, ValueError) as e:
         print(f"verified-libs MCP server: cannot read the data: {e}", file=sys.stderr)
         return 1
@@ -1157,10 +1126,10 @@ def main(argv):
         return 0
     print(f"verified-libs MCP server {SERVER_VERSION}: ring buffers {len(D['libs'])} configurations, {len(D['boards'])} boards, "
           f"data sha256 {prov['sha256'][:12]}; CRC {len(C['configurations'])} configurations, {len(C['boards'])} boards, "
-          f"data sha256 {cprov['sha256'][:12]}; pools {len(P['configurations'])} configurations, {len(P['boards'])} boards, "
-          f"data sha256 {pprov['sha256'][:12]}; timers {len(T['configs'])} configurations, {len(T['boards'])} boards, "
-          f"data sha256 {tprov['sha256'][:12]}; Protocol Buffers {len(B['configs'])} configurations, {len(B['boards'])} "
-          f"boards, data sha256 {bprov['sha256'][:12]}; waiting for an MCP client on stdin", file=sys.stderr)
+          f"data sha256 {cprov['sha256'][:12]}; "
+          + "".join(f"{m['label']} {len(X[m['configurations']])} configurations, {len(X['boards'])} boards, "
+                    f"data sha256 {xprov['sha256'][:12]}; " for m, (X, xprov) in kinds)
+          + "waiting for an MCP client on stdin", file=sys.stderr)
     try:
         serve(Session(D, prov), sys.stdin.buffer, sys.stdout.buffer)
     except (BrokenPipeError, KeyboardInterrupt):

@@ -25,6 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import server   # noqa: E402
+import timerstools as tt   # noqa: E402
+import protobuftools as pbt   # noqa: E402
 import poolsquery as pq   # noqa: E402
 import poolstools as pt   # noqa: E402
 import vlquery as q   # noqa: E402
@@ -61,16 +63,16 @@ class PoolsUnpublished(unittest.TestCase):
         """The tool list is the other tools' definitions, unchanged, then the two pools tools (the timers and
         Protocol Buffers tools, which come after them, are left out of both lists here: test_server_timers.py and
         test_server_protobuf.py check them)."""
-        keep, keep_t, keep_b = pt.tool_defs, server.tt.tool_defs, server.pbt.tool_defs
+        keep, keep_t, keep_b = pt.tool_defs, tt.tool_defs, pbt.tool_defs
         try:
-            server.tt.tool_defs = lambda: []
-            server.pbt.tool_defs = lambda: []
+            tt.tool_defs = lambda: []
+            pbt.tool_defs = lambda: []
             pt.tool_defs = lambda: []
             without = server.tool_list(self.D)
             pt.tool_defs = keep
             with_pools = server.tool_list(self.D)
         finally:
-            pt.tool_defs, server.tt.tool_defs, server.pbt.tool_defs = keep, keep_t, keep_b
+            pt.tool_defs, tt.tool_defs, pbt.tool_defs = keep, keep_t, keep_b
         self.assertEqual(with_pools[:len(without)], without)
         self.assertEqual(len(with_pools), len(without) + 2)
 

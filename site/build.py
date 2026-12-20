@@ -30,10 +30,7 @@ import markdown
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from embargo_strip import strip_embargo   # noqa: E402
 import kinds_page   # noqa: E402
-import crc_data   # noqa: E402
-import pools_data   # noqa: E402
-import timers_data   # noqa: E402
-import protobuf_data   # noqa: E402
+import kinds_registry   # noqa: E402  (site/kinds.json: each kind's pages, data, texts and module)
 import capability_pages   # noqa: E402
 import wrap_pages   # noqa: E402
 import findings_overview   # noqa: E402
@@ -162,7 +159,7 @@ FOLD_SCRIPT = """<script>(function () {
 #   - the menu of a kind's own pages (comparison, results, method): "Results" goes to the overview with that kind
 #     chosen, "Compare" and "Method" to that kind's pages; on the other pages the menu is NAV as it is.
 # Nothing is stored in the browser.
-KINDS = kinds_page.KINDS   # the list itself is in site/kinds_page.py, beside what the pages say of each kind
+KINDS = kinds_page.KINDS   # the list itself is site/kinds.json (site/kinds_registry.py), as site/kinds_page.py reads it
 COMPARE_KINDS = [(c, n) for n, _, c, _, _ in KINDS]
 METHOD_KINDS = [(m, n) for n, _, _, _, m in KINDS]
 OVERVIEW_ALL = ("all", "All kinds")
@@ -433,35 +430,12 @@ DESCRIPTIONS = {
                    "interrupt stress tests with a known-bad control, model checks and contract checks.",
     "results.html": "Results for embedded ring buffer libraries on six microcontroller boards: cycles per push and pop, "
                     "code size, interrupt stress tests and model checks, each with its record.",
-    "results-crc.html": "Results for CRC calculation on six microcontroller boards, by libraries that compute a CRC in "
-                        "software and, on four boards, the board's CRC unit beside them: cycles for a short message "
-                        "and per byte, cache on and off, flash and RAM bytes, each with its record.",
-    "method-crc.html": "How the CRC libraries are measured and checked: one image per configuration and placement, "
-                       "every call compared with a reference, host tests and CBMC proofs.",
-    "results-pools.html": "Results for fixed-block memory pool libraries on six microcontroller boards: cycles per "
-                          "alloc and free in six scenarios, cache on and off, flash and RAM bytes, measured in one "
-                          "context, and what the concurrency series observed with an interrupt at every cycle of a "
-                          "call, each with its record.",
-    "method-pools.html": "How the fixed-block memory pools are measured and checked: one image per configuration and "
-                         "placement, every call checked on the board, host tests with broken controls, a CBMC proof of "
-                         "the reference; use from interrupts tested in a series of its own, with an interrupt at every cycle "
-                         "of a call.",
-    "results-timers.html": "Results for software timer libraries on six microcontroller boards: whether each keeps its "
-                           "documented promises with an interrupt at every cycle of a start or a stop, and what was "
-                           "observed where it promises nothing, each with its record.",
-    "method-timers.html": "How the software timers are checked: one-shot alarms on virtual time, every point of the "
-                          "contract classed from the library's own documentation, host tests with an interrupt at every "
-                          "instruction, and an interrupt at every cycle of a call on the boards.",
-    "results-protobuf.html": "Results for Protocol Buffers encoders and decoders without a heap on five "
-                             "microcontroller boards: flash, RAM and stack, the cycles of encode and of decode per "
-                             "message, cache on and off, and the checks on the board, each with its record.",
-    "method-protobuf.html": "How the Protocol Buffers encoders and decoders are measured: five messages, one image per "
-                            "configuration and placement, soft float in every language, stack painting, guard words "
-                            "and a read check on the boards, and two controls that must be caught.",
     "reproduce.html": "How to rebuild the firmware bit for bit and repeat the measurements: every number comes from a "
                       "record that names the commit, the toolchain, the flags and the pinned library versions.",
     "repeats.html": "Repeats of the tests by people outside the project, and how to send in your own.",
 }
+for _k in kinds_registry.KINDS:   # each kind's results and method page (site/kinds.json "descriptions")
+    DESCRIPTIONS.update(_k.get("descriptions") or {})
 
 SITE_PAGES = {"reports.html", "findings.html", "capabilities.html", "wrap.html"}   # pages with no markdown source
 def page_script(name):
@@ -469,8 +443,7 @@ def page_script(name):
     return open(os.path.join(SITE, "compare-core.js")).read() + open(os.path.join(SITE, name)).read()
 
 
-SITE_FILES = {"data/libs.json": "data/libs.json", "data/crc.json": "data/crc.json", "data/pools.json": "data/pools.json",
-              "data/timers.json": "data/timers.json", "data/protobuf.json": "data/protobuf.json"}   # served as they are: output path -> file under site/
+SITE_FILES = {k["data"]: k["data"] for k in kinds_registry.KINDS}   # served as they are: output path -> file under site/
 MISSING = []   # (page source, link target): links to files that are not in the tree
 
 
@@ -580,14 +553,7 @@ def title_of(md_text, default):
 # counts as the overview, kinds.html).
 FRONT = re.compile(r"\A# [^\n]+\n\n(?P<lede>.+?)\n\n(?P<kinds><!-- written by site/kinds_page\.py: kinds -->.*?"
                    r"<!-- end of kinds -->)\n\n(?P<byline>\*[^\n]+\*)\n\n(?P<rest>.*)\Z", re.S)
-ICONS = {
-    "ring-buffers": '<path d="M12 4a8 8 0 1 1-7.4 5"/><path d="M4 4v5h5"/>',
-    "crc": '<path d="M5 12l4 4 10-10"/><path d="M4 20h16"/>',
-    "pools": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/>'
-             '<rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5" opacity=".4"/>',
-    "timers": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
-    "protobuf": '<path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/>',
-}
+ICONS = {k["key"]: k["icon"] for k in kinds_registry.KINDS}
 ICON_NONE = '<circle cx="12" cy="12" r="7"/>'
 
 
@@ -604,8 +570,8 @@ def shown_libraries():
 
 def boards_of_data():
     names = set()
-    for f in ("libs.json", "crc.json", "pools.json", "timers.json", "protobuf.json"):
-        p = os.path.join(SITE, "data", f)
+    for k in kinds_registry.KINDS:
+        p = os.path.join(SITE, k["data"])
         if os.path.exists(p):
             bs = json.load(open(p)).get("boards") or []
             names |= {b["name"] if isinstance(b, dict) else b for b in (bs if isinstance(bs, list) else list(bs))}
@@ -617,8 +583,7 @@ def kind_counts():
     def lc(n, one, many):
         return f"{n} {one if n == 1 else many}"
     out = {}
-    for key, fn in (("ring-buffers", kinds_page.ring_counts), ("crc", kinds_page.crc_counts), ("pools", kinds_page.pools_counts),
-                    ("timers", kinds_page.timers_counts), ("protobuf", kinds_page.protobuf_counts)):
+    for key, fn in ((k["key"], kinds_page._hook(k["counts"])) for k in kinds_registry.KINDS):
         try:
             n = fn()
         except (OSError, ValueError, KeyError):
@@ -684,20 +649,12 @@ def main():
     pagemap = {"site/content/index.md": "index.html", "site/content/method.md": "method.html",
                "site/content/reproduce.md": "reproduce.html", "site/content/repeats.md": "repeats.html",
                "site/content/compare.html": "compare.html", "site/content/kinds.md": "kinds.html",
-               "site/content/compare-crc.html": "compare-crc.html",
-               "RESULTS.md": "results.html",
-               # the CRC kind
-               "site/content/results-crc.md": "results-crc.html", "site/content/method-crc.md": "method-crc.html",
-               # the pools kind
-               "site/content/compare-pools.html": "compare-pools.html",
-               "site/content/results-pools.md": "results-pools.html", "site/content/method-pools.md": "method-pools.html",
-               # the software-timers kind
-               "site/content/compare-timers.html": "compare-timers.html",
-               "site/content/results-timers.md": "results-timers.html", "site/content/method-timers.md": "method-timers.html",
-               # the Protocol Buffers kind
-               "site/content/compare-protobuf.html": "compare-protobuf.html",
-               "site/content/results-protobuf.md": "results-protobuf.html",
-               "site/content/method-protobuf.md": "method-protobuf.html"}
+               "RESULTS.md": "results.html"}
+    for k in kinds_registry.KINDS:   # each kind's comparison (built below; here as a link target), results and method
+        if k.get("compare_page"):
+            pagemap[f"site/content/{k['compare']}"] = k["compare"]
+            for pg in (k["results"], k["method"]):
+                pagemap[f"site/content/{pg[:-len('.html')]}.md"] = pg
     for r in reports:
         pagemap[f"reports/{r}"] = "report-" + r[:-3] + ".html"
     for f in findings:
@@ -711,39 +668,20 @@ def main():
     # is written from the same list; no page counts the kinds by hand (site/kinds_page.py, problems()).
     for p in kinds_page.problems():
         sys.exit("build refused: " + p)
-    # The CRC kind's data (site/data/crc.json) is written from each configuration's own files by site/crc_data.py
-    # (the tables of its results page, site/crc_tables.py, from that data: the gate's generated-same step checks them).
-    if open(os.path.join(SITE, "data/crc.json")).read() != crc_data.text():
-        sys.exit("build refused: site/data/crc.json is not up to date (python3 -I site/crc_data.py --write)")
-    # The pools kind's data (site/data/pools.json) is written from each configuration's own files by
-    # site/pools_data.py, and the tables of its results page from that data by site/pools_tables.py.
-    if open(os.path.join(SITE, "data/pools.json")).read() != pools_data.text():
-        sys.exit("build refused: site/data/pools.json is not up to date (python3 -I site/pools_data.py --write)")
-    for pg in pools_data.t.PAGES.values():
-        if len(set(pools_data.t.page_text(os.path.join(ROOT, pg)))) != 1:
-            sys.exit(f"build refused: {pg} is not up to date (python3 -I site/pools_tables.py --write {pg})")
-    # The timers kind's data (site/data/timers.json) is written from each configuration's own files by
-    # site/timers_data.py, and the tables of its results page from that data by site/timers_tables.py.
-    if open(os.path.join(SITE, "data/timers.json")).read() != timers_data.text():
-        sys.exit("build refused: site/data/timers.json is not up to date (python3 -I site/timers_data.py --write)")
-    if len(set(timers_data.t.page_text(os.path.join(ROOT, timers_data.t.PAGE)))) != 1:
-        sys.exit(f"build refused: {timers_data.t.PAGE} is not up to date (python3 -I site/timers_tables.py --write {timers_data.t.PAGE})")
-    # The Protocol Buffers kind's data (site/data/protobuf.json) and the tables of its results and method pages
-    # (site/protobuf_data.py), from each configuration's own files.
-    if open(os.path.join(SITE, "data/protobuf.json")).read() != protobuf_data.text():
-        sys.exit("build refused: site/data/protobuf.json is not up to date (python3 -I site/protobuf_data.py --write)")
-    if (len(set(protobuf_data.page_text())) != 1 or len(set(protobuf_data.method_text())) != 1):
-        sys.exit("build refused: the Protocol Buffers pages are not up to date (python3 -I site/protobuf_data.py --page --write)")
+    # Each kind's data (site/data/<kind>.json) and the tables of its pages are written from each configuration's own
+    # files by its module (site/kinds.json "module"); a page or data file not as it writes them is not built.
+    for k in kinds_registry.KINDS:
+        if k.get("module"):
+            for msg in kinds_registry.hook(k["module"] + ".build_refusals")():
+                sys.exit(msg)
     pages = {}
     for src, dst in pagemap.items():
         if src.endswith(".html"):   # the comparison page is built below; in pagemap only as a link target
             continue
         text = strip_embargo(open(os.path.join(ROOT, src)).read())
         nav_on = {"index.html": "index", "method.html": "method", "results.html": "kinds", "kinds.html": "kinds",
-                  "results-crc.html": "kinds", "method-crc.html": "method",
-                  "results-pools.html": "kinds", "method-pools.html": "method",
-                  "results-timers.html": "kinds", "method-timers.html": "method",
-                  "results-protobuf.html": "kinds", "method-protobuf.html": "method",
+                  **{pg: nav for k in kinds_registry.KINDS if k.get("compare_page")
+                     for pg, nav in ((k["results"], "kinds"), (k["method"], "method"))},
                   "reproduce.html": "reproduce", "repeats.html": "repeats"}.get(
             dst, "reports" if dst.startswith("report-") else "findings")
         title = INDEX_TITLE if dst == "index.html" else title_of(text, dst)
@@ -781,48 +719,17 @@ def main():
         + f'<script>{page_script("compare.js")}</script>'), "compare",
         "Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, "
         "with filters and your own weights.")
-    # The CRC kind's comparison: static controls, the data of site/data/crc.json (site/crc_data.py) and
-    # site/compare-crc.js, all inline, as for the ring buffers.
-    cdata = open(os.path.join(SITE, "data/crc.json")).read().replace("</", "<\\/")
-    pages["compare-crc.html"] = page("compare-crc", "Compare CRC calculation", (
-        compare_page("compare-crc.html", open(os.path.join(SITE, "content/compare-crc.html")).read())
-        + f'<script type="application/json" id="crcdata">{cdata}</script>'
-        + f'<script>{page_script("compare-crc.js")}</script>'), "compare",
-        "Compare CRC calculation by CRC, board and message: libraries that compute a CRC in software and, on the "
-        "boards that have one, the board's CRC unit beside them; cycles per call and per byte as ranges over "
-        "eight code placements, flash and RAM bytes, the reference as a row; no ranking.")
-
-    # The pools kind's comparison: static controls, the data of site/data/pools.json (site/pools_data.py) and
-    # site/compare-pools.js after site/compare-core.js, all inline, as for the ring buffers.
-    pdata = open(os.path.join(SITE, "data/pools.json")).read().replace("</", "<\\/")
-    pages["compare-pools.html"] = page("compare-pools", "Compare fixed-block memory pools", (
-        compare_page("compare-pools.html", open(os.path.join(SITE, "content/compare-pools.html")).read())
-        + f'<script type="application/json" id="poolsdata">{pdata}</script>'
-        + f'<script>{page_script("compare-pools.js")}</script>'), "compare",
-        "Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc "
-        "and free as ranges over eight code placements, flash and RAM bytes, what each library documents about "
-        "interrupts and what the concurrency series observed; no ranking.")
-
-    # The timers kind's comparison: site/content/compare-timers.html with its data (site/data/timers.json) and
-    # site/compare-timers.js after site/compare-core.js, all inline, as for the ring buffers.
-    tdata = open(os.path.join(SITE, "data/timers.json")).read().replace("</", "<\\/")
-    pages["compare-timers.html"] = page("compare-timers", "Compare software timers", (
-        compare_page("compare-timers.html", open(os.path.join(SITE, "content/compare-timers.html")).read())
-        + f'<script type="application/json" id="timersdata">{tdata}</script>'
-        + f'<script>{page_script("compare-timers.js")}</script>'), "compare",
-        "Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each "
-        "library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; "
-        "no ranking.")
-
-    # The Protocol Buffers kind's comparison: site/content/compare-protobuf.html with its data
-    # (site/data/protobuf.json) and site/compare-protobuf.js, all inline, as for the other kinds.
-    pbdata = open(os.path.join(SITE, "data/protobuf.json")).read().replace("</", "<\\/")
-    pages["compare-protobuf.html"] = page("compare-protobuf", "Compare Protocol Buffers encoders and decoders", (
-        compare_page("compare-protobuf.html", open(os.path.join(SITE, "content/compare-protobuf.html")).read())
-        + f'<script type="application/json" id="protobufdata">{pbdata}</script>'
-        + f'<script>{page_script("compare-protobuf.js")}</script>'), "compare",
-        "Compare Protocol Buffers encoders and decoders for microcontrollers by board and message: flash, RAM, stack, "
-        "the cycles of encode and of decode, the licence and the checks on the board; no ranking.")
+    # Each kind's comparison (site/kinds.json "compare_page"): site/content/<its page> with its data (site/data/<kind>.json,
+    # inline) and its script after site/compare-core.js, all inline, as for the ring buffers.
+    for k in kinds_registry.KINDS:
+        cp = k.get("compare_page")
+        if not cp:
+            continue
+        kdata = open(os.path.join(SITE, k["data"])).read().replace("</", "<\\/")
+        pages[k["compare"]] = page(k["compare"][:-len(".html")], cp["title"], (
+            compare_page(k["compare"], open(os.path.join(SITE, "content", k["compare"])).read())
+            + f'<script type="application/json" id="{cp["data_id"]}">{kdata}</script>'
+            + f'<script>{page_script(cp["js"])}</script>'), "compare", cp["description"])
 
     # The ring-buffer kind's capability matrix and one page per library (site/capability_pages.py), from the same
     # data as the comparison: a held configuration is not in libs.json, so it has neither a row nor a page.

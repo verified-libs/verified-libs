@@ -42,17 +42,10 @@ import textwrap
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The kinds of library and their pages: the one list a new kind is added to (name, its key in the overview's
-# address, comparison, results and method page). site/build.py takes it (its KINDS, and what each part of the site
-# makes of it, is described there); this program writes what the hand-written pages say about the kinds from it.
-KINDS = [("Ring buffers", "ring-buffers", "compare.html", "results.html", "method.html"),
-         ("CRC calculation", "crc", "compare-crc.html", "results-crc.html", "method-crc.html"),
-         ("Memory pools", "pools", "compare-pools.html", "results-pools.html", "method-pools.html"),
-         ("Software timers", "timers", "compare-timers.html", "results-timers.html", "method-timers.html"),
-         ("Protocol Buffers", "protobuf", "compare-protobuf.html", "results-protobuf.html", "method-protobuf.html")]
-WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
-
-# What the pages say about each kind, by its key in KINDS: a kind of KINDS without its entry here builds no page.
+# The kinds of library and their pages: site/kinds.json (site/kinds_registry.py), the one list a new kind is added to
+# (name, its key in the overview's address, comparison, results and method page). site/build.py takes it (its KINDS,
+# and what each part of the site makes of it, is described there); this program writes what the hand-written pages
+# say about the kinds from it. TEXT: what the pages say about each kind, by its key (the registry's "text"):
 #   link:   a link's text (the front page's method links, the MCP line)
 #   phrase: the kind in a list of kinds (the front page, the method pages, descriptions)
 #   title:  the kind in the front page's browser title
@@ -61,68 +54,12 @@ WORDS = "zero one two three four five six seven eight nine ten eleven twelve".sp
 #   readme: its item in the repository's README.md (after the kind's name; the links follow)
 #   mcp:    what the MCP line says of its comparison
 #   data:   its item in the front page's list of data files
-TEXT = {
-    "ring-buffers": {
-        "link": "ring buffers", "phrase": "embedded ring buffers", "title": "embedded ring buffers",
-        "search": "embedded ring buffer (FIFO) libraries",
-        "front": "**Embedded ring buffers**: interrupt or DMA to main loop on Cortex-M, in C, C++ and Rust.",
-        "readme": "embedded ring buffer (FIFO) libraries: speed, code size, interrupt stress tests and model checks",
-        "mcp": "(with the notes and published findings, and which library the project owner wrote)",
-        "data": ("**[data/libs.json](data/libs.json)**: the data behind the ring buffers' comparison page as one JSON "
-                 "file: every number of the page, and the records and campaigns it comes from. "
-                 "[`site/gen_libdata.py`](../gen_libdata.py) says where each field comes from. The layout follows "
-                 "the page and can change with it."),
-    },
-    "crc": {
-        "link": "CRC", "phrase": "CRC calculation", "title": "CRC",
-        "search": ("CRC calculation (libraries that compute a CRC in software and, on the boards that have one, the "
-                   "board's CRC unit beside them)"),
-        "front": ("**CRC calculation**: CRC-32, CRC-16 and CRC-8 on Cortex-M, by libraries in C, C++ and Rust that "
-                  "compute it in software and, on the boards that have one, by the board's CRC unit beside them."),
-        "readme": ("CRC calculation, by libraries that compute a CRC in software and, on the boards that have one, "
-                   "the board's CRC unit beside them: cycles per call and per byte"),
-        "mcp": "(`list_crc_configurations`, `compare_crc`)",
-        "data": ("**[data/crc.json](data/crc.json)**: the data behind the CRC comparison page, written from the CRC "
-                 "records by [`site/crc_data.py`](../crc_data.py), which says where each field comes from (the "
-                 "file's `about`)."),
-    },
-    "pools": {
-        "link": "memory pools", "phrase": "fixed-block memory pools", "title": "memory pools",
-        "search": "fixed-block memory pools",
-        "front": ("**Fixed-block memory pools**: alloc and free of one block size on Cortex-M, in C, C++ and Rust, "
-                  "measured in one context, and their use from interrupts tested in a series of its own (an "
-                  "interrupt at every cycle of a call; a library used in a way it does not document is never called "
-                  "failing)."),
-        "readme": "fixed-block memory pools: cycles per alloc and free, bytes, and their use from interrupts",
-        "mcp": "(`list_pool_configurations`, `compare_pools`)",
-        "data": ("**[data/pools.json](data/pools.json)**: the data behind the memory pools' comparison page, written "
-                 "from the pools records by [`site/pools_data.py`](../pools_data.py), which says where each field "
-                 "comes from (the file's `about`)."),
-    },
-    "timers": {
-        "link": "software timers", "phrase": "software timers", "title": "timers",
-        "search": "software timers",
-        "front": ("**Software timers**: many one-shot alarms on one hardware timer, on Cortex-M, in C and Rust: "
-                  "whether each library keeps its documented promises with an interrupt at every cycle of a start "
-                  "or a stop, and what it does where it promises nothing."),
-        "readme": ("software timers: whether each library keeps its documented promises with an interrupt at every "
-                   "cycle of a start or a stop, and its bytes and cycles"),
-        "mcp": "(`list_timer_configurations`, `compare_timers`)",
-        "data": ("**[data/timers.json](data/timers.json)**: the data behind the software timers' comparison page, "
-                 "written from the timers records by [`site/timers_data.py`](../timers_data.py)."),
-    },
-    "protobuf": {
-        "link": "Protocol Buffers", "phrase": "Protocol Buffers encoders and decoders", "title": "Protocol Buffers",
-        "search": "Protocol Buffers encoders and decoders",
-        "front": ("**Protocol Buffers**: encoders and decoders without a heap on Cortex-M, in C, C++ and Rust: the "
-                  "flash, RAM and stack each takes, and the cycles of an encode and of a decode."),
-        "readme": "Protocol Buffers encoders and decoders without a heap: bytes, stack and cycles",
-        "mcp": "(`list_protobuf_configurations`, `compare_protobuf`)",
-        "data": ("**[data/protobuf.json](data/protobuf.json)**: the data behind the Protocol Buffers comparison "
-                 "page, written from the Protocol Buffers records by [`site/protobuf_data.py`](../protobuf_data.py)."),
-    },
-}
-assert [k for _, k, _, _, _ in KINDS] == list(TEXT), "kinds_page.TEXT: one entry per kind of KINDS, in its order"
+import sys   # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kinds_registry   # noqa: E402
+KINDS = [(k["name"], k["key"], k["compare"], k["results"], k["method"]) for k in kinds_registry.KINDS]
+TEXT = {k["key"]: k["text"] for k in kinds_registry.KINDS}
+WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 
 
 def count_word():
@@ -339,15 +276,14 @@ def protobuf_block(p):
 """
 
 
-def markdown():
-    rb, crc, pools, timers, pb = ring_counts(), crc_counts(), pools_counts(), timers_counts(), protobuf_counts()
-    return f"""# Results
+def _hook(spec):
+    """a registry hook; this program's own functions from this module as it runs (as a script or imported)"""
+    mod, fn = spec.rsplit(".", 1)
+    return globals()[fn] if mod == "kinds_page" else kinds_registry.hook(spec)
 
-{count_word().capitalize()} kinds of library are tested so far. Each has its own results, method
-and records; the numbers of one kind are not compared with another's.
-The kinds are in the order they were added.
 
-## Embedded ring buffers
+def ring_block(rb):
+    return f"""## Embedded ring buffers
 
 - **What is measured:** cycles per push and pop and per block, code size, an
   interrupt stress test in which a deliberately broken buffer must be
@@ -359,8 +295,11 @@ The kinds are in the order they were added.
 - **Comparison page:** [Compare](compare.html)
 - **Records:** [`records/`](../../records/README.md)
 - **How to repeat:** [Reproduce](reproduce.md)
+"""
 
-## CRC calculation
+
+def crc_block(crc):
+    return f"""## CRC calculation
 
 - **What is measured:** cycles of one call that computes a CRC, for messages
   of 1 to 1024 bytes, with the cache off and on, and the bytes of flash and
@@ -375,11 +314,18 @@ The kinds are in the order they were added.
 - **Comparison page:** [Compare](compare-crc.html)
 - **Records:** [`records/crc`](../../records/README.md)
 - **How to repeat:** [Reproduce, "The CRC records"](reproduce.md#the-crc-records)
+"""
 
-{pools_block(pools)}
-{timers_block(timers)}
-{protobuf_block(pb)}
-The counts are written from the data by
+
+def markdown():
+    blocks = [_hook(k["block"])(_hook(k["counts"])()) for k in kinds_registry.KINDS]
+    return f"""# Results
+
+{count_word().capitalize()} kinds of library are tested so far. Each has its own results, method
+and records; the numbers of one kind are not compared with another's.
+The kinds are in the order they were added.
+
+""" + "\n".join(blocks) + """\nThe counts are written from the data by
 [`site/kinds_page.py`](../kinds_page.py); the site is not built if this
 page and the data disagree.
 """

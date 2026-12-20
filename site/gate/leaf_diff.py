@@ -6,7 +6,9 @@ leaf named tools or tools_version, or a string that only changes a tools-vX tag)
 (file, kind, path, A, B). Used by site/gate/visible.py."""
 import json, os, re, sys
 
-FILES = ("libs.json", "crc.json", "pools.json", "timers.json", "protobuf.json")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+import kinds_registry   # noqa: E402  (site/kinds.json: each kind's data file)
+FILES = tuple(os.path.basename(k["data"]) for k in kinds_registry.KINDS)
 TAG = re.compile(r"tools[- ]v?\d+(\.\d+)*")
 KEYS = ("id", "kind", "lib", "adapter", "config", "name", "board", "test", "mode", "cores", "message", "variant", "unit")
 MISSING = object()

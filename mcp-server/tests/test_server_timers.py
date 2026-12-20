@@ -19,6 +19,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import server   # noqa: E402
+import protobuftools as pbt   # noqa: E402
 import timersquery as tq   # noqa: E402
 import timerstools as tt   # noqa: E402
 import vlquery as q   # noqa: E402
@@ -122,15 +123,15 @@ class Timers(unittest.TestCase):
 
     def test_timers_tools_last_and_the_others_unchanged(self):
         # the Protocol Buffers tools, which come after them, are left out of both lists (test_server_protobuf.py)
-        keep, keep_b = tt.tool_defs, server.pbt.tool_defs
+        keep, keep_b = tt.tool_defs, pbt.tool_defs
         try:
-            server.pbt.tool_defs = lambda: []
+            pbt.tool_defs = lambda: []
             tt.tool_defs = lambda: []
             without = server.tool_list(self.D)
             tt.tool_defs = keep
             full = server.tool_list(self.D)
         finally:
-            tt.tool_defs, server.pbt.tool_defs = keep, keep_b
+            tt.tool_defs, pbt.tool_defs = keep, keep_b
         self.assertEqual(full[:len(without)], without)
         self.assertEqual([t["name"] for t in full[len(without):]], ["list_timer_configurations", "compare_timers"])
         about = self.call("about", {})["project"]

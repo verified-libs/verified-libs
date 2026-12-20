@@ -264,6 +264,15 @@ def cycles(cs, bname):
             for b in t.crc_tables.PAGE_ORDER if b in out}
 
 
+def build_refusals():
+    """what site/build.py refuses to build on (site/kinds.json "module"): this kind's data or pages not as written"""
+    if open(OUT).read() != text():
+        return ["build refused: site/data/timers.json is not up to date (python3 -I site/timers_data.py --write)"]
+    if len(set(t.page_text(os.path.join(ROOT, t.PAGE)))) != 1:
+        return [f"build refused: {t.PAGE} is not up to date (python3 -I site/timers_tables.py --write {t.PAGE})"]
+    return []
+
+
 def text(root=ROOT):
     return json.dumps(data(root), indent=1, ensure_ascii=False) + "\n"
 

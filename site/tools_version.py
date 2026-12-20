@@ -16,11 +16,13 @@ records, whose commit the source line names."""
 import json
 import os
 import re
+import sys
 
 PROOFS = "lab/tools/model/proofs"
 # the records a kind's rows are measured in (their numbers on the results pages and in the data), by directory
-SERIES = {"rb": ("records/bench-v2",), "crc": ("records/crc",), "pools": ("records/pools", "records/pools-isr"),
-          "timers": ("records/timers", "records/timers-isr"), "protobuf": ("records/protobuf",)}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kinds_registry   # noqa: E402  (site/kinds.json "series", by the kind's unit_kind)
+SERIES = {k["unit_kind"]: tuple(k["series"]) for k in kinds_registry.KINDS}
 PROOF = re.compile(r"^(tools-v(\d+(?:\.\d+)*))\.tsv$")
 
 

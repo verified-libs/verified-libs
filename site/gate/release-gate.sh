@@ -78,12 +78,12 @@ parents() {   # the release commit's parents are RELEASE's commits (and the rele
 }
 generators() {
     local g
-    for g in "site/crc_data.py --write" "site/crc_tables.py --write site/content/results-crc.md" "site/pools_data.py --write" \
-             "site/timers_data.py --write" "site/protobuf_data.py --write" "site/protobuf_data.py --page --write" \
-             "site/gen_libdata.py" "site/results_tables.py" "site/genmc_table.py" "site/mp_table.py" "site/pools_tables.py --write site/content/results-pools.md" \
-             "site/timers_tables.py --write site/content/results-timers.md" "site/kinds_page.py --write"; do
+    # each kind's data generators, then its pages' (site/kinds.json "generators", site/kinds_registry.py), then the overview
+    local gens; gens=$(python3 -I site/kinds_registry.py generators) || { echo "FAILED: site/kinds_registry.py generators"; return 1; }
+    while IFS= read -r g; do
         echo "== $g"; python3 -I $g || { echo "FAILED: $g"; return 1; }
-    done
+    done <<< "$gens
+site/kinds_page.py --write"
 }
 contract() {   # site/data/contract.json from the stored run by the allow list (verify/contract/summary.py): the run names
     # held configurations, so it is kept on lab and never in the tree; its checksum must be STORED's. Without it in the
