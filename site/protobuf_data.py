@@ -72,11 +72,7 @@ def load(root=ROOT):
     return kindgen.load(root, "protobuf", ("baseline", "control"), "protobuf row")
 
 
-def record(path, cache={}):
-    """a record a result names, for the series' facts only"""
-    if path not in cache:
-        cache[path] = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
-    return cache[path]
+record = kindgen.record   # a record a result names, for the series' facts only
 
 
 def pin(use, root=ROOT):
@@ -296,11 +292,8 @@ def data(root=ROOT):
         run = runs[0]["run"]
         b = {"core": run["core"], "mhz": round(run["clock_hz"] / 1e6), "toolchain_image": run["toolchain_image"],
              "commits": sorted({r["run"]["bench_commit"] for r in runs}), "name": name, "rows": {}, "controls": {}}
-        ids = sorted({measure.measure_id(record(r["source"][0])) for _, _, res, _ in libs for r in res.values()
-                      if r["board"] == bid})
-        if len(ids) != 1:
-            sys.exit(f"records/protobuf/{d}: records of {len(ids)} measure ids: one table cannot hold them")
-        b["measure"] = ids[0]
+        b["measure"] = kindgen.one_measure((measure.measure_id(record(r["source"][0])) for _, _, res, _ in libs
+                                            for r in res.values() if r["board"] == bid), f"records/protobuf/{d}")
         for _, use, res, _ in board_ctls:
             c = res_of(res, "checks", bid)
             if c:

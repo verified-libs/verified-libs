@@ -43,7 +43,7 @@ def load(root=ROOT):
 def series(path, cache={}):
     """the measure id of a record a result names (site/measure.py)"""
     if path not in cache:
-        cache[path] = measure.measure_id(json.load(open(os.path.join(ROOT, path), encoding="utf-8")))
+        cache[path] = measure.measure_id(kindgen.record(path))
     return cache[path]
 
 
@@ -244,10 +244,7 @@ def cycles(cs, bname):
                 if b in out:
                     out[b]["not_timed"][use["config"]] = why(use["not_timed"]) or ""
     for b, cb in out.items():
-        ids = sorted(cb.pop("ids"))
-        if len(ids) != 1:
-            sys.exit(f"timers, board {b}: records of {len(ids)} measure ids: one table cannot hold them")
-        cb["measure"] = ids[0]
+        cb["measure"] = kindgen.one_measure(cb.pop("ids"), f"timers, board {b}")
         cb.setdefault("code", None)
     return {b: {k: out[b][k] for k in ("desc", "mhz", "code", "measure", "preview", "rows", "reference", "not_timed")}
             for b in t.crc_tables.PAGE_ORDER if b in out}

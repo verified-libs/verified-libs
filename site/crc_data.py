@@ -85,11 +85,7 @@ def load(root=ROOT):
     return kindgen.load(root, "crc", ("baseline", "row"), "CRC row")
 
 
-def record(path, cache={}):
-    """a record a result names, for the series' facts only"""
-    if path not in cache:
-        cache[path] = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
-    return cache[path]
+record = kindgen.record   # a record a result names, for the series' facts only (site/crc_tables.py reads it too)
 
 
 def width(crc):
@@ -121,10 +117,7 @@ def build(root=ROOT):
                   "note_cache_off": crc_tables.before_off(run["board"], run["clock_hz"]),
                   "note_hw_unit": crc_tables.hw_unit_note(run["board"], run["clock_hz"])},
                  **crc_tables.method_of(f["d"], recs, libs=libs))
-        ids = sorted({measure.measure_id(r) for r in recs})
-        if len(ids) != 1:
-            sys.exit(f"records/crc/{f['d']}: records of {len(ids)} measure ids ({', '.join(ids)}): one table cannot hold them")
-        b["measure"] = ids[0]
+        b["measure"] = kindgen.one_measure((measure.measure_id(r) for r in recs), f"records/crc/{f['d']}", named=True)
         boards.append(b)
     configs, rows, baseline = [], [], []
     by_id = {i: (use, res, mine) for i, use, res, mine in cs}

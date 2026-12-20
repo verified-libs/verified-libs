@@ -3,7 +3,9 @@
 writes only what its tests mean. Each piece is taken over from the kinds' own copies with their output byte for byte
 the same.
   load(): the kind's configurations (the libraries' by name, then our own rows by name), their roles checked, our
-          reference made again from the records in this tree (site/ref_rows.py)."""
+          reference made again from the records in this tree (site/ref_rows.py).
+  record(), one_measure(): a record a result names, read once; the one measure id of a table's records."""
+import json
 import os
 import sys
 
@@ -34,3 +36,24 @@ def load(root, kind, roles, noun="row", name=lambda u: u["full_name"], each=None
             sys.exit(f"{d}: our own {noun}'s role must be {', '.join(roles[:-1])} or {roles[-1]}")
         out.append((use["id"], use, res, True))
     return ref_rows.remake(out, kind, root)   # our reference: its range from the records in this tree
+
+
+_RECORDS = {}
+
+
+def record(path):
+    """a record a result names (its path from the tree's root), read once"""
+    if path not in _RECORDS:
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            _RECORDS[path] = json.load(f)
+    return _RECORDS[path]
+
+
+def one_measure(ids, where, named=False):
+    """the one measure id (site/measure.py) of a table's records; more than one stops the build (where: what the
+    refusal names; named: it lists them)"""
+    ids = sorted(set(ids))
+    if len(ids) != 1:
+        sys.exit(f"{where}: records of {len(ids)} measure ids" + (f" ({', '.join(ids)})" if named else "")
+                 + ": one table cannot hold them")
+    return ids[0]

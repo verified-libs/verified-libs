@@ -119,7 +119,7 @@ def load(root=ROOT):
 def series(path, cache={}):
     """the series' facts of a record a result names: (commit, toolchain image, measure id, method version)"""
     if path not in cache:
-        r = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
+        r = kindgen.record(path)
         cache[path] = (r["bench_commit"], r.get("toolchain_image"), measure.measure_id(r),
                        series_info.method_version(r["schema"]) if r.get("schema", "").startswith("pools-bench") else None)
     return cache[path]
@@ -152,12 +152,10 @@ def build(root=ROOT):
     for bid in sorted(bfacts, key=lambda x: (crc_tables.PAGE_ORDER.index(bfacts[x]["name"])
                                              if bfacts[x]["name"] in crc_tables.PAGE_ORDER else 99, x)):
         b = bfacts[bid]
-        ids, versions = sorted(b.pop("ids")), sorted(b.pop("versions"))
-        if len(ids) != 1:
-            sys.exit(f"pools, board {bid}: records of {len(ids)} measure ids: one table cannot hold them")
+        mid, versions = kindgen.one_measure(b.pop("ids"), f"pools, board {bid}"), sorted(b.pop("versions"))
         if len(versions) != 1:
             sys.exit(f"pools, board {bid}: records of more than one method version")
-        b["measure"], b["method_version"] = ids[0], versions[0]
+        b["measure"], b["method_version"] = mid, versions[0]
         boards.append(b)
     bids = [b["id"] for b in boards]
     by_id = {i: (use, res, mine) for i, use, res, mine in cs}
