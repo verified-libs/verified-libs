@@ -1,0 +1,55 @@
+# kinds/update.tsv.example: the template of a kind's descriptor for update.sh (kinds/<kind>/update.tsv; tools-v1.21.21;
+# lab/RUNBOOK.md 4.1 "Adding a kind"). A kind is added to update.sh by three files and no change to update.sh: this
+# descriptor, its board script (lab/tools/model/<kind>-board.sh) and its records script (kinds/<kind>/bench/
+# board-records.sh). lab/tools/model/kinds.py reads the descriptor; its fields:
+#
+# One field per line, "field<TAB>value"; build, fetch, series and shared may repeat. Lines starting with # are comments.
+# In values: {FB} a board (nrf5340 rp2350 samd20 stm32g0b1 stm32g474 stm32h723; empty in the host stage, where a
+# command builds every board), {A} an adapter. Commands run with bash -c in kinds/<kind> of the tree, with LIBS set.
+#
+#   adapters    a regular expression: which of a unit.tsv's configuration names are this kind's adapters (^adapter)
+#   libs_from   the environment variable that names the kind's library copies, then the directory used without it
+#   fetch       the libraries at the tree's pins, into LIBS (fetch.sh: git only, from the library mirror)
+#   build       the images: per board with {FB}, or every board with {FB} empty
+#   sizes       every configuration's size once, at its largest placement (the input of the slot program)
+#   slots       the slot program's assign over those sizes: "a line is added or the lines of the one configuration
+#               that changed are replaced; no other line is touched" (firmware/nrf5340-rb-bench/oneslots.py)
+#   slot_table  the table the slot program writes (one line per slot, its adapter first): update.sh checks that only
+#               the library's lines changed, and writes them back into the library's frag file
+#   series      NAME<TAB>BUILD<TAB>RECORD[ | RECORD...]<TAB>PLACE<TAB>RUNNER<TAB>RECORDS: one record series.
+#                 NAME     a name for the logs
+#                 BUILD    the directory of its bundles under kinds/<kind> ({FB}; a glob): bundle*.json names each
+#                          image's adapter and image_sha256
+#                 RECORD   where a stored record lies in the tree ({FB}, {A}; a glob); alternatives tried in order,
+#                          the first with a record is the adapter's; a path without {A}: a placed record whose
+#                          "adapter" field names it, the newest by name
+#                 PLACE    fixed: the records go to the unit's files/records/... as the records script made them;
+#                          dated:<dir> (per configuration, dated): reserved, not read by this version
+#                 RUNNER   the board script: <runner> W LABBOARD FWBOARD ADAPTERS, in W/m-LABBOARD (the measuring
+#                          commit with the builds done), step markers W/boards/LABBOARD/<step>.done, W/STOP on a
+#                          fault, exit 0 done or 2 stopped
+#                 RECORDS  the records script: <records> W LABBOARD FWBOARD OUT, over W/boards/LABBOARD's real runs,
+#                          into OUT/records/... in the tree's own layout; MT names another measuring worktree; exit
+#                          0, or 2 on a failure or a problem line
+#   shared      DIR<TAB>COPYDIR: a record that holds every configuration (records/DIR/<file>.json, made by the records
+#               script) and the directory of its cut per configuration (configs/<id>/records/COPYDIR/<file>.json;
+#               lab/tools/model/kind_copies.py with shared_copies.py)
+#   tools_txt   the head line of each configuration's records/tools.txt (then "<measuring commit> <its tools tag>"),
+#               or no
+#   writers     the kind of write_configs.py --kind
+#   boot_stub   yes: the kind's runners share the boot stub (the plan counts one more write per board); else no
+#   check       reserved: a host check with a verdict (the ring buffers' step); this version stops on it
+#
+# The example below is the CRC kind's (kinds/crc/update.tsv).
+adapters	^adapter
+libs_from	VL_CRC_LIBS_FROM	~/vl-next/kind-crc
+fetch	bash fetch.sh
+build	bash bench/onebuild.sh table {FB}
+sizes	bash bench/onebuild.sh sizes
+slots	python3 -I bench/crcslots.py assign build/v2/*/sizes.json
+slot_table	slots.txt
+series	crc	build/v2/{FB}	records/crc/{FB}/{A}.json	fixed	lab/tools/model/crc-board.sh	bench/board-records.sh
+shared	crc/sizes	crc-sizes
+tools_txt	no
+writers	crc
+boot_stub	no

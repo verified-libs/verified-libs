@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""kinds.py: update.sh's part that is the same for every kind with a descriptor (kinds/<kind>/update.tsv; the reviewer's
+shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor; nothing here names a kind.
+
+  (the descriptors are those of the tools this file is part of: TOOLS/kinds/<kind>/update.tsv)
+  kinds.py list TREE LIB                     the kinds of LIB with a descriptor: "<kind> <adapter>,<adapter>..." per line
+  kinds.py get TREE KIND FIELD               the field's values, one per line (a field may repeat)
+  kinds.py carry TREE KIND ADAPTERS          each adapter's images in each series and board against its stored record:
+                                             "<a> <series> <board>: <r> recorded (<record>), <n> built: carried,
+                                             byte-identical|DIFFERS" (or "<a>: no stored record to carry"); exit 3 when
+                                             any differs or has no record, 0 when every one is carried
+  kinds.py others TREE KIND ADAPTERS         independence: every OTHER adapter in a bundle that holds one of ADAPTERS
+                                             carried byte-identical against its record (one without a record has
+                                             nothing to move); exit 3 naming each library whose image moved
+  kinds.py plan TREE KIND ADAPTERS CARRY     the writes per board: each bundle that holds an image CARRY (carry's
+                                             output) said DIFFERS, plus the boot stub where the descriptor says the
+                                             kind's runners share one: "<board> <n> <bundle>,<bundle>... [boot stub]"
+  kinds.py runners TREE KIND                 the distinct "runner<TAB>records" pairs of the kind's series
+  kinds.py place WT LIB KIND OUT MC TAG      the records of LIB's adapters in OUT (OUT/records/..., the tree's layout:
+                                             a board-records.sh's output) into their units' files/records/..., and,
+                                             where the descriptor says tools_txt, each configuration's
+                                             configs/<id>/records/tools.txt "<MC 12> <TAG>"; prints each file placed
+  kinds.py slots TREE WT LIB KIND BEFORE     after the kind's slot program ran in TREE (BEFORE: the slot table as it
+                                             was): every line it removed or added names one of LIB's adapters, else
+                                             exit 3 naming the libraries whose lines moved; LIB's lines of the new
+                                             table written into its unit's frag file (its keys, numbered in order);
+                                             prints "unchanged" or the lines changed
+
+Series (the descriptor's "series NAME BUILD RECORD[ | RECORD...]"): BUILD a directory under kinds/<kind> per board
+({FB}; a glob), its bundle*.json naming each image's adapter and sha; RECORD a path under TREE ({FB}, {A}; a glob):
+the alternatives are tried in order, the first with a record is the adapter's; a path without {A} is a placed record
+whose "adapter" field names it, the newest by name."""
+import glob
+import json
+import os
+import re
+import sys
+
+BOARDS = ("nrf5340", "rp2350", "samd20", "stm32g0b1", "stm32g474", "stm32h723")
+# the descriptors are the running tools' own (beside this file), whatever tree is worked on: a library branch's
+# worktree may hold older tools
+TOOLS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+
+
+def descriptor(tree, kind):
+    p = os.path.join(TOOLS, "kinds", kind, "update.tsv")
+    out = {}
+    for line in open(p):
+        line = line.rstrip("\n")
+        if not line.strip() or line.startswith("#"):
+            continue
+        k, _, v = line.partition("\t")
+        out.setdefault(k.strip(), []).append(v)
+    if "check" in out:   # host checks with a verdict: reserved in the form (the ring buffers' step), not read yet
+        sys.exit(f"kinds: {p}: check entries are not read by this version (host checks with a verdict: not built yet)")
+    return out
+
+
+def one(d, field, default=None):
+    v = d.get(field)
+    return v[0] if v else default
+
+
+def shas(x, out):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == "image_sha256":
+                out.add(v)
+            else:
+                shas(v, out)
+    elif isinstance(x, list):
+        for v in x:
+            shas(v, out)
+    return out
+
+
+def series(d):
+    """[(name, build, [record alternatives])] of the descriptor's typed series entries:
+    series NAME BUILD RECORD[ | RECORD...] PLACE RUNNER RECORDS"""
+    out = []
+    for v in d.get("series", []):
+        f = v.split("\t")
+        if len(f) != 6:
+            sys.exit(f"kinds: a series entry has {len(f) + 1} fields, not 7 (series NAME BUILD RECORD PLACE RUNNER RECORDS): {v}")
+        out.append((f[0], f[1], [r.strip() for r in f[2].split(" | ")]))
+    return out
+
+
+def entries(d):
+    """[(name, place, runner, records)] of the series entries"""
+    return [tuple([v.split("\t")[0]] + v.split("\t")[3:6]) for v in d.get("series", [])]
+
+
+def records_of(tree, recs, fb, ad):
+    """the adapter's record files on the board: the first alternative that has one"""
+    for r in recs:
+        if "{A}" in r:
+            fs = sorted(glob.glob(os.path.join(tree, r.format(FB=fb, A=ad))))
+            if fs:
+                return fs
+        else:
+            fs = [f for f in sorted(glob.glob(os.path.join(tree, r.format(FB=fb, A=ad))))
+                  if json.load(open(f)).get("adapter") == ad]
+            if fs:
+                return fs[-1:]
+    return []
+
+
+def built(tree, kind, build, fb, ad=None):
+    """{adapter: {sha}} of the images in the series' bundles on the board (one adapter's when ad is given), and the
+    bundles' numbers by adapter"""
+    shas_, bundles = {}, {}
+    for bj in sorted(glob.glob(os.path.join(tree, "kinds", kind, build.format(FB=fb), "bundle*.json"))):
+        man = json.load(open(bj))
+        n = str(man.get("bundle", os.path.basename(bj)[6:-5]))
+        for im in man.get("images", []):
+            a = im.get("adapter")
+            if a and (ad is None or a == ad):
+                shas_.setdefault(a, set()).add(im.get("image_sha256"))
+                bundles.setdefault(a, set()).add(n)
+    return shas_, bundles
+
+
+def carry(tree, kind, ads, quiet_missing=False):
+    """[(adapter, series, board, recorded, built, record, same)] and the adapters with no record"""
+    d = descriptor(tree, kind)
+    rows, missing = [], []
+    for ad in ads:
+        seen = 0
+        for name, build, recs in series(d):
+            for fb in BOARDS:
+                for f in records_of(tree, recs, fb, ad):
+                    r = shas(json.load(open(f)), set())
+                    n = built(tree, kind, build, fb, ad)[0].get(ad, set())
+                    rows.append((ad, name, fb, len(r), len(n), os.path.relpath(f, tree), bool(r) and r == n))
+                    seen += 1
+        if not seen:
+            missing.append(ad)
+    return rows, missing
+
+
+def units(tree, lib, kind):
+    """{unit directory: [configuration names]} from each unit.tsv of LIB in KIND (its fourth column, ';'-separated): a
+    joined tree and a library branch's worktree both hold it"""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(tree, "libs", lib, kind, "*", "unit.tsv"))):
+        for line in open(f):
+            w = line.rstrip("\n").split("\t")
+            if not line.startswith("#") and len(w) >= 4 and w[1] == kind:
+                out.setdefault(os.path.dirname(f), []).extend(x for x in w[3].split(";") if x)
+    return out
+
+
+def owner(tree, kind, ad):
+    """the library whose unit lists the adapter, else the tools' own"""
+    for f in glob.glob(os.path.join(tree, "libs", "*", kind, "*", "unit.tsv")):
+        for line in open(f):
+            w = line.rstrip("\n").split("\t")
+            if not line.startswith("#") and len(w) >= 4 and ad in w[3].split(";"):
+                return f.split(os.sep)[-4]
+    return "the tools' own"
+
+
+def adapters_of(tree, lib, kind):
+    pat = re.compile(one(descriptor(tree, kind), "adapters", "^adapter"))
+    return [a for us in units(tree, lib, kind).values() for a in us if pat.search(a)]
+
+
+def unit_of(wt, lib, kind, ad):
+    return next((u for u, cs in units(wt, lib, kind).items() if ad in cs), None)
+
+
+def main(a):
+    cmd = a[0] if a else ""
+    if cmd == "list":
+        tree, lib = a[1:3]
+        for k in sorted(os.listdir(os.path.join(tree, "libs", lib))):
+            if os.path.isfile(os.path.join(TOOLS, "kinds", k, "update.tsv")):
+                ads = adapters_of(tree, lib, k)
+                if ads:
+                    print(k, ",".join(ads))
+        return 0
+    if cmd == "get":
+        tree, kind, field = a[1:4]
+        for v in descriptor(tree, kind).get(field, []):
+            print(v)
+        return 0
+    if cmd == "carry":
+        tree, kind, ads = a[1], a[2], [x for x in a[3].split(",") if x]
+        rows, missing = carry(tree, kind, ads)
+        for ad, name, fb, r, n, f, same in rows:
+            print(f"{ad} {name} {fb}: {r} recorded ({f}), {n} built: {'carried, byte-identical' if same else 'DIFFERS'}")
+        for ad in missing:
+            print(f"{ad}: no stored record to carry")
+        return 3 if missing or not all(x[-1] for x in rows) else 0
+    if cmd == "others":
+        tree, kind, ads = a[1], a[2], set(x for x in a[3].split(",") if x)
+        d = descriptor(tree, kind)
+        others = set()
+        for name, build, recs in series(d):
+            for fb in BOARDS:
+                _, bundles = built(tree, kind, build, fb)
+                mine = set().union(*[bundles.get(x, set()) for x in ads]) if ads else set()
+                others |= {x for x, bs in bundles.items() if x not in ads and bs & mine}
+        rows, _ = carry(tree, kind, sorted(others))
+        moved = {}
+        for ad, name, fb, r, n, f, same in rows:
+            if not same:
+                moved.setdefault(owner(tree, kind, ad), []).append(f"{ad} {name} {fb}")
+        print(f"independence: {len(others)} other adapters in the bundles of {','.join(sorted(ads))}, "
+              f"{len(rows)} records compared, {sum(len(v) for v in moved.values())} moved")
+        for lib, what in sorted(moved.items()):
+            print(f"MOVED: {lib}: {'; '.join(what)}")
+        return 3 if moved else 0
+    if cmd == "plan":
+        tree, kind, ads, carry_out = a[1], a[2], set(x for x in a[3].split(",") if x), a[4]
+        d = descriptor(tree, kind)
+        differs = set()
+        for line in open(carry_out):
+            m = re.match(r"(\S+) (\S+) (\S+): .* DIFFERS$", line.strip())
+            if m and m.group(1) in ads:
+                differs.add((m.group(1), m.group(2), m.group(3)))
+        stub = one(d, "boot_stub", "no") == "yes"
+        for fb in BOARDS:
+            bs = set()
+            for name, build, _ in series(d):
+                _, bundles = built(tree, kind, build, fb)
+                for ad in ads:
+                    if (ad, name, fb) in differs:
+                        bs |= {f"{name}:{b}" for b in bundles.get(ad, set())}
+            n = len(bs) + (1 if bs and stub else 0)
+            print(f"{fb} {n} {','.join(sorted(bs)) or '-'}{' boot stub' if bs and stub else ''}")
+        return 0
+    if cmd == "runners":   # the distinct (runner, records) pairs of the kind's series, one per line
+        tree, kind = a[1:3]
+        seen = []
+        for name, place, runner, rec in entries(descriptor(tree, kind)):
+            if (runner, rec) not in seen:
+                seen.append((runner, rec))
+                print(f"{runner}\t{rec}")
+        return 0
+    if cmd == "place":
+        wt, lib, kind, out, mc, tag = a[1:7]
+        d = descriptor(wt, kind)
+        dated = [f"{n}: {p}" for n, p, _, _ in entries(d) if p != "fixed"]
+        if dated:
+            print(f"kinds: place: {kind} has series whose place rule this version does not apply ({'; '.join(dated)}): "
+                  "only \"fixed\" (files/records/... as made) is built; \"dated:<dir>\" comes with the ring buffers' step")
+            return 2
+        ads = set(adapters_of(wt, lib, kind))
+        units = set()
+        for f in sorted(glob.glob(os.path.join(out, "records", "**", "*.json"), recursive=True)):
+            ad = os.path.basename(f)[:-5]
+            if ad not in ads:
+                continue
+            u = unit_of(wt, lib, kind, ad)
+            dst = os.path.join(u, "files", os.path.relpath(f, out))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, "wb").write(open(f, "rb").read())
+            units.add(u)
+            print(os.path.relpath(dst, wt))
+        head = one(d, "tools_txt", "no")
+        if head != "no":
+            for u in sorted(units):
+                for c in sorted(glob.glob(os.path.join(u, "configs", "*"))):
+                    p = os.path.join(c, "records", "tools.txt")
+                    os.makedirs(os.path.dirname(p), exist_ok=True)
+                    open(p, "w").write(f"{head}\n{mc[:12]} {tag}\n")
+                    print(os.path.relpath(p, wt))
+        return 0
+    if cmd == "slots":
+        tree, wt, lib, kind, before = a[1:6]
+        d = descriptor(tree, kind)
+        table = one(d, "slot_table", "slots.txt")
+        new = open(os.path.join(tree, "kinds", kind, table)).read().splitlines()
+        old = open(before).read().splitlines()
+        ads = set(adapters_of(wt, lib, kind))
+        gone = [l for l in old if l not in set(new)]
+        came = [l for l in new if l not in set(old)]
+        if not gone and not came:
+            print("unchanged")
+            return 0
+        foreign = {}
+        for l in gone + came:
+            w = l.split()
+            if not l.startswith("#") and w and w[0] not in ads:
+                foreign.setdefault(owner(tree, kind, w[0]), []).append(w[0])
+        if foreign:
+            for o, w in sorted(foreign.items()):
+                print(f"MOVED: {o}: slot lines of {', '.join(sorted(set(w)))}")
+            return 3
+        mine = [l for l in new if not l.startswith("#") and l.split() and l.split()[0] in ads]
+        frags = sorted(glob.glob(os.path.join(wt, "libs", lib, kind, "*", "frag", "kinds", kind, table)))
+        if len(frags) != 1:
+            print(f"slots: {len(frags)} frag files of {table} for {lib} (one wanted)")
+            return 2
+        fr = open(frags[0]).read().splitlines()
+        keys = [l.split("\t", 1)[0] for l in fr if "\t" in l]
+        if not keys:
+            print(f"slots: {frags[0]} has no keyed line to take the anchor from")
+            return 2
+        anchor = re.match(r"(\d{6})", keys[0]).group(1)
+        open(frags[0], "w").write("".join(f"{anchor}-{lib}-{i + 1:02d}\t{l}\n" for i, l in enumerate(mine)))
+        for l in gone:
+            print(f"- {l}")
+        for l in came:
+            print(f"+ {l}")
+        return 0
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

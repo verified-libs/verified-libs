@@ -18,7 +18,11 @@
 #                   TREE_ONLY), committed as the measuring commit refs/measure/<date>-LIB-<pin8>-a<n>; there: the library's
 #                   bench images build (stop a), its wrap unit in the three flavours, its contract rows, its size
 #                   records; its GenMC lines in a tree of the tools and the library alone (release.sh's regenerate
-#                   step may fail there: it needs every library's data; the tree is used as joined);
+#                   step may fail there: it needs every library's data; the tree is used as joined); per kind with a
+#                   descriptor (kinds/<kind>/update.tsv): its images on every board, carried when byte-identical to the
+#                   stored records; where they differ, the kind's slot program (only the library's slot lines may
+#                   change; changed ones are committed and the stage runs again) and every other library's image in
+#                   the bundles must carry (kinds.py: carry, slots, others);
 #         compare   every host verdict against the result it replaces (wrap rows, GenMC checks, contract rows): the
 #                   same verdict, or stop b (a changed count is no stop: it is the new pin's);
 #         boards    the records it replaces, at the same code locations (decision rule 3): for each board, the bench
@@ -26,7 +30,9 @@
 #                   board (rule 8); a shrunk smoke over every entry, then the real run, which must write nothing; the
 #                   first fault on any board stops every board (stop c);
 #         place     the records into the library's configurations (the campaigns as overnight.sh placed them, the
-#                   bench records of onerecords.py, the size records, the wrap results);
+#                   bench records of onerecords.py, the size records, the wrap results); a kind's records at its fixed
+#                   paths (kinds.py place, with tools.txt where its descriptor says) and each configuration's copies
+#                   of its shared records (kind_copies.py);
 #         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs; the library's
 #                   own result and use files only (same_as_tree.py for every other library);
 #         roll      lib/LIB fast-forwarded to refs/work/update/LIB, roll.sh onto the newest tools tag, pushed by name;
@@ -37,9 +43,10 @@
 #         (c) a board fault (a run with errors, a control not caught, a write in a real run, a build in a real run);
 #         (d) a line of the library's text that a configuration quotes is not at its place with its words at PIN;
 #         (e) a public symbol or a documented mode new at PIN that no configuration covers;
-#         (f) a kind's images changed at PIN where that kind's board path does not exist yet (timers, until app_timer;
-#             pools: both series rebuilt and compared in the host stage; protobuf: its images rebuilt and compared
-#             there, its board path not proven yet).
+#         (f) the kinds with a descriptor (kinds/<kind>/update.tsv, lab/tools/model/kinds.py; tools-v1.21.21): a
+#             configuration with no stored record; a re-slot or a rebuild that would move another library's slot lines
+#             or image (named); and, until the next tools version, their images differing at all (their boards
+#             stage: the plan is printed first, kinds-plan.txt).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
 #   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
@@ -54,6 +61,9 @@
 #       pushable.txt, its words out of held-tokens.tsv; one lab commit, pushed by name.
 #
 #   update.sh status LIB      the stages done, and the last stop.
+#   update.sh abandon LIB     the update given up: its worktrees, its work ref and its work directory removed (lib/LIB,
+#                             the measuring refs and the remote untouched). A stopped update is resumed by running
+#                             update.sh update again: the stage markers decide where it goes on.
 #
 # Host: the lab branch's lab/model/host-env.sh (paths, the host lock, the capped hostjob), as tag.sh. Boards: the lab
 # board runner of firmware/nrf5340-rb-stress (overnight.sh) and firmware/nrf5340-rb-bench (run-one.py).
@@ -67,6 +77,7 @@ bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
 [ $# -ge 2 ] || { sed -n '2,52p' "$0" >&2; exit 2; }
+ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from and --to)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
 BR=lib/$LIB
@@ -87,6 +98,19 @@ labtree() {     # a lab worktree at the lab tip, $LW
 }
 
 case $cmd in
+abandon)
+    # the update given up (RUNBOOK 4.1): its worktrees (W/wt, W/m-*, W/lab), its work ref refs/work/update/LIB (deleted
+    # at its value), then W; lib/LIB, the measuring refs and the private remote stay. Refused while a process works in W.
+    for p in /proc/[0-9]*; do
+        c=$(readlink "$p/cwd" 2>/dev/null); case "$c" in "$W"|"$W"/*) die "a process works in $W (pid ${p#/proc/}): nothing removed" ;; esac
+    done
+    for d in "$W"/wt "$W"/m-* "$W"/lab; do [ -d "$d" ] && { git -C "$REPO" worktree remove --force "$d" || die "worktree remove $d"; echo "worktree removed: $d"; }; done
+    if u=$(git -C "$REPO" rev-parse -q --verify "refs/work/update/$LIB"); then
+        git -C "$REPO" update-ref -d "refs/work/update/$LIB" "$u" || die "update-ref -d refs/work/update/$LIB"
+        echo "work ref removed: refs/work/update/$LIB (was ${u:0:12})"
+    fi
+    rm -rf -- "$W" && echo "removed: $W"
+    exit 0 ;;
 status)
     ls "$W"/*.done 2>/dev/null | sed 's#.*/##; s#\.done$##' | tr '\n' ' '; echo
     [ -f "$W/writes.txt" ] && cat "$W/writes.txt"
@@ -393,149 +417,54 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
         (cd "$T/verify/contract" && J 3600 "$H/contract-$od.log" bash "$od/run.sh" "${oa[@]}") || stop a "the contract check's $od table does not build at $P8 ($H/contract-$od.log)"
         cat "$H/contract-$od.log" >> "$H/contract.log"
     done
-    # the timers kind (the reviewer, 2026-12-16; its board path follows with app_timer): the library's timers images
-    # rebuilt in the measuring tree (both series, every board: bench/onebuild.sh and bench/costbuild.sh table, the
-    # libraries fetched at the tree's pins); an adapter whose every image is byte-identical to its stored records' is
-    # carried (no board measures it); one that differs stops here (f), until the timers board path exists
-    TAD=$(cd "$WT" && cat libs/"$LIB"/timers/*/frag/kinds/timers/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | paste -sd,)
-    if [ -n "$TAD" ]; then
-        TL=$H/timers-libs; rm -rf "${TL:?}"; cp -a "${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs}" "$TL" || die "the timers libraries"
-        (cd "$T/kinds/timers" && LIBS=$TL bash fetch.sh > "$H/timers-fetch.log" 2>&1) || die "timers fetch ($H/timers-fetch.log)"
-        for tb in $(awk '!/^#/ && $1 != "slot" {print $3}' "$T/kinds/timers/isr-slots.txt" | sort -u); do   # 400, and 401 where a board has it
-            (cd "$T/kinds/timers" && LIBS=$TL BUNDLE=$tb J 7200 "$H/timers-onebuild-$tb.log" bash bench/onebuild.sh) || stop a "the timers concurrency images (bundle $tb) do not build at $P8 ($H/timers-onebuild-$tb.log)"
-        done
-        (cd "$T/kinds/timers" && LIBS=$TL J 7200 "$H/timers-costbuild.log" bash bench/costbuild.sh table) || stop a "the timers cost images do not build at $P8 ($H/timers-costbuild.log)"
-        python3 -I - "$T" "$TAD" > "$H/timers-carry.txt" <<'PY'; tc=$?
-import glob, json, os, sys
-tree, ads = sys.argv[1], sys.argv[2].split(",")
-def shas(x, out):
-    if isinstance(x, dict):
-        for k, v in x.items():
-            if k == "image_sha256": out.add(v)
-            else: shas(v, out)
-    elif isinstance(x, list):
-        for v in x: shas(v, out)
-    return out
-bad = 0
-for ad in ads:
-    seen = 0
-    for series, rd in (("b40[0-9]", "records/timers-isr/*"), ("c1", "records/timers")):
-        for f in sorted(glob.glob(os.path.join(tree, rd, "*", ad + ".json"))):
-            fb = f.split("/")[-2]; r = shas(json.load(open(f)), set()); n = set()
-            for bj in glob.glob(os.path.join(tree, "kinds/timers/build", series, fb, "bundle*.json")):
-                for im in json.load(open(bj)).get("images", []):
-                    if im.get("adapter") == ad: n.add(im.get("image_sha256"))
-            same = bool(r) and r == n; bad += not same; seen += 1
-            print(f"{ad} {series} {fb}: {len(r)} recorded, {len(n)} built: {'carried, byte-identical' if same else 'DIFFERS'}")
-    if not seen:
-        bad += 1; print(f"{ad}: no stored record to carry")
-sys.exit(3 if bad else 0)
-PY
-        cat "$H/timers-carry.txt" | tee -a "$W/update.log"
-        [ $tc = 0 ] || stop f "timers images that differ from their records ($H/timers-carry.txt): the timers board path is not built yet"
-        touch "$H/kind-carried"
-    fi
-    # the pools kind (the reviewer, 2026-12-17; ThreadX's hotfix as the sample): the library's pools images rebuilt in
-    # the measuring tree, both series (kinds/pools/bench/onebuild.sh table: the one-context bundles; kinds/pools-isr/
-    # onebuild.sh: the concurrency bundles 300 and 301), the libraries fetched at the tree's pins; an adapter whose
-    # every image is byte-identical to its stored records' is carried (no board measures it); one that differs stops
-    # here (f): update.sh has no pools board path
-    PAD=$(cd "$WT" && cat libs/"$LIB"/pools/*/frag/kinds/pools/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | paste -sd,)
-    if [ -n "$PAD" ]; then
-        PL=$H/pools-libs; rm -rf "${PL:?}"; cp -a "${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools}" "$PL" || die "the pools libraries"
-        (cd "$T/kinds/pools" && LIBS=$PL bash fetch.sh > "$H/pools-fetch.log" 2>&1) || die "pools fetch ($H/pools-fetch.log)"
-        (cd "$T/kinds/pools/bench" && LIBS=$PL J 7200 "$H/pools-onebuild.log" bash onebuild.sh table) || stop a "the pools images do not build at $P8 ($H/pools-onebuild.log)"
-        for pb in 300 301; do
-            (cd "$T/kinds/pools-isr" && LIBS=$PL BUNDLE=$pb J 7200 "$H/pools-isr-$pb.log" bash onebuild.sh) || stop a "the pools concurrency images (bundle $pb) do not build at $P8 ($H/pools-isr-$pb.log)"
-        done
-        python3 -I - "$T" "$PAD" > "$H/pools-carry.txt" <<'PY'; pc=$?
-import glob, json, os, sys
-tree, ads = sys.argv[1], sys.argv[2].split(",")
-def shas(x, out):
-    if isinstance(x, dict):
-        for k, v in x.items():
-            if k == "image_sha256": out.add(v)
-            else: shas(v, out)
-    elif isinstance(x, list):
-        for v in x: shas(v, out)
-    return out
-# (series, its build directories, its records): the one-context series and the concurrency series (bundle 300 in
-# build/v1 and records/pools-isr/<board>/, bundle 301 in build/b301 and records/pools-isr/b301/<board>/)
-SERIES = (("pools", ["kinds/pools/build/v2/{b}"], ["records/pools/{b}/{a}.json"]),
-          ("pools-isr 300", ["kinds/pools-isr/build/v1/{b}"], ["records/pools-isr/{b}/{a}.json"]),
-          ("pools-isr 301", ["kinds/pools-isr/build/b301/{b}"], ["records/pools-isr/b301/{b}/{a}.json"]))
-BOARDS = ("nrf5340", "rp2350", "samd20", "stm32g0b1", "stm32g474", "stm32h723")
-bad = 0
-for ad in ads:
-    seen = 0
-    for name, builds, recs in SERIES:
-        for b in BOARDS:
-            r = set()
-            for g in recs:
-                f = os.path.join(tree, g.format(b=b, a=ad))
-                if os.path.isfile(f): shas(json.load(open(f)), r)
-            if not r: continue
-            n = set()
-            for g in builds:
-                for bj in glob.glob(os.path.join(tree, g.format(b=b), "bundle*.json")):
-                    for im in json.load(open(bj)).get("images", []):
-                        if im.get("adapter") == ad: n.add(im.get("image_sha256"))
-            same = r == n; bad += not same; seen += 1
-            print(f"{ad} {name} {b}: {len(r)} recorded, {len(n)} built: {'carried, byte-identical' if same else 'DIFFERS'}")
-    if not seen:
-        bad += 1; print(f"{ad}: no stored record to carry")
-sys.exit(3 if bad else 0)
-PY
-        cat "$H/pools-carry.txt" | tee -a "$W/update.log"
-        [ $pc = 0 ] || stop f "pools images that differ from their records ($H/pools-carry.txt): update.sh has no pools board path"
-        touch "$H/kind-carried"
-    fi
-    # the Protocol Buffers kind (the reviewer, 2026-12-19; nanopb at its own pin as the sample): the library's protobuf
-    # images rebuilt in the measuring tree (bench/pbbuild.sh table, every board; the generated code, the Python wheels
-    # and the Rust crates fetched at the tree's pins); an adapter whose every image is byte-identical to its newest
-    # stored record's on each board is carried (no board measures it); one that differs stops here (f): the protobuf
-    # board path of update.sh is not proven yet (RUNBOOK 4.1: the first real protobuf update runs one board first)
-    BAD=$(cd "$WT" && cat libs/"$LIB"/protobuf/*/frag/kinds/protobuf/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^pb_' | sort -u | paste -sd,)
-    if [ -n "$BAD" ]; then
-        BL=$H/protobuf-libs; rm -rf "${BL:?}"; cp -a "${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs}" "$BL" || die "the protobuf libraries"
-        (cd "$T/kinds/protobuf" && LIBS=$BL bash fetch.sh > "$H/protobuf-fetch.log" 2>&1 && LIBS=$BL bash fetch-py.sh >> "$H/protobuf-fetch.log" 2>&1) \
-            || die "protobuf fetch ($H/protobuf-fetch.log)"
-        (cd "$T/kinds/protobuf" && LIBS=$BL J 10800 "$H/protobuf-build.log" bash bench/pbbuild.sh table) || stop a "the protobuf images do not build at $P8 ($H/protobuf-build.log)"
-        python3 -I - "$T" "$BAD" > "$H/protobuf-carry.txt" <<'PY'; bc=$?
-import glob, json, os, sys
-tree, ads = sys.argv[1], sys.argv[2].split(",")
-BOARDS = ("nrf5340", "rp2350", "samd20", "stm32g0b1", "stm32g474", "stm32h723")
-def newest(ad, b):
-    """the board's newest record of the adapter: a run placed under its configuration (configs/<id>/records/
-    protobuf-<date>/<board>.json, the latest date) before the first series' (records/protobuf/<board>/<adapter>.json)"""
-    placed = [f for f in sorted(glob.glob(os.path.join(tree, "libs/*/protobuf/*/configs/*/records/protobuf-2*", b + ".json")))
-              if json.load(open(f)).get("adapter") == ad]
-    if placed:
-        return placed[-1]
-    f = os.path.join(tree, "records/protobuf", b, ad + ".json")
-    return f if os.path.isfile(f) else None
-bad = 0
-for ad in ads:
-    seen = 0
-    for b in BOARDS:
-        f = newest(ad, b)
-        if not f:
-            continue
-        r = {im.get("image_sha256") for im in json.load(open(f)).get("images", [])} - {None}
-        n = set()
-        for bj in glob.glob(os.path.join(tree, "kinds/protobuf/build/p1", b, "bundle*.json")):
-            for im in json.load(open(bj)).get("images", []):
-                if im.get("adapter") == ad: n.add(im.get("image_sha256"))
-        same = bool(r) and r == n; bad += not same; seen += 1
-        print(f"{ad} protobuf {b}: {len(r)} recorded ({os.path.relpath(f, tree)}), {len(n)} built: {'carried, byte-identical' if same else 'DIFFERS'}")
-    if not seen:
-        bad += 1; print(f"{ad}: no stored record to carry")
-sys.exit(3 if bad else 0)
-PY
-        cat "$H/protobuf-carry.txt" | tee -a "$W/update.log"
-        [ $bc = 0 ] || stop f "protobuf images that differ from their records ($H/protobuf-carry.txt): the protobuf board path is not proven yet"
-        touch "$H/kind-carried"
-    fi
+    # the kinds with a descriptor (kinds/<kind>/update.tsv, lab/tools/model/kinds.py; tools-v1.21.21; the reviewer's
+    # shape of 2026-12-20): per kind of the library, its libraries at the tree's pins, its images on every board, and
+    # each adapter's images against its stored records (carried when byte-identical). A kind whose images differ: its
+    # slot program on the new sizes (only the library's slot lines may change: kinds.py slots; changed lines are
+    # committed on the work ref and the host stage runs again, a new measuring commit), then every other library's
+    # image in the bundles that hold the library's must carry byte-identical (kinds.py others); either failing stops as
+    # (f), naming the library. The kinds that differ go to the boards stage's plan (kinds-differ.txt).
+    KM=$HERE/kinds.py
+    python3 -I "$KM" list "$T" "$LIB" > "$H/kinds.txt" || die "kinds.py list"
+    : > "$H/kinds-differ.txt"
+    while read -r KIND KADS; do
+        kd() { python3 -I "$KM" get "$T" "$KIND" "$1"; }
+        lf=$(kd libs_from); var=${lf%%$'\t'*}; def=${lf#*$'\t'}; def=${def/#\~/$HOME}
+        KL=$H/$KIND-libs; rm -rf "${KL:?}"; cp -a "${!var:-$def}" "$KL" || die "the $KIND libraries"
+        while IFS= read -r c; do
+            (cd "$T/kinds/$KIND" && LIBS=$KL bash -c "$c") >> "$H/$KIND-fetch.log" 2>&1 < /dev/null || die "$KIND fetch ($H/$KIND-fetch.log)"
+        done < <(kd fetch)
+        i=0
+        while IFS= read -r c; do
+            i=$((i + 1))
+            (cd "$T/kinds/$KIND" && LIBS=$KL J 7200 "$H/$KIND-build-$i.log" bash -c "${c//\{FB\}/}") < /dev/null || stop a "the $KIND images do not build at $P8 ($H/$KIND-build-$i.log)"
+        done < <(kd build)
+        python3 -I "$KM" carry "$T" "$KIND" "$KADS" > "$H/$KIND-carry.txt"; kc=$?
+        tee -a "$W/update.log" < "$H/$KIND-carry.txt"
+        [ $kc = 0 ] && { touch "$H/kind-carried"; continue; }
+        [ $kc = 3 ] || die "kinds.py carry $KIND ($H/$KIND-carry.txt)"
+        grep -q ': no stored record to carry$' "$H/$KIND-carry.txt" && stop f "$KIND: a configuration of $LIB has no stored record to replace ($H/$KIND-carry.txt): a new configuration is added by hand (RUNBOOK 4.7)"
+        # the slots: the kind's sizes, its slot program, and the library's lines alone may change
+        tbl=$(kd slot_table)
+        cp "$T/kinds/$KIND/$tbl" "$H/$KIND-slots.before" || die "the $KIND slot table"
+        (cd "$T/kinds/$KIND" && LIBS=$KL J 7200 "$H/$KIND-sizes.log" bash -c "$(kd sizes)") < /dev/null || stop a "the $KIND sizes do not build at $P8 ($H/$KIND-sizes.log)"
+        (cd "$T/kinds/$KIND" && bash -c "$(kd slots)") > "$H/$KIND-slots.log" 2>&1 < /dev/null || die "the $KIND slot program ($H/$KIND-slots.log)"
+        python3 -I "$KM" slots "$T" "$WT" "$LIB" "$KIND" "$H/$KIND-slots.before" > "$H/$KIND-slots.txt"; ks=$?
+        [ $ks = 3 ] && stop f "re-slotting $LIB's $KIND images would move another library's slot lines ($(grep '^MOVED' "$H/$KIND-slots.txt" | paste -sd';')): the reviewer's ruling"
+        [ $ks = 0 ] || die "kinds.py slots $KIND ($H/$KIND-slots.txt)"
+        if [ "$(cat "$H/$KIND-slots.txt")" != unchanged ]; then
+            git -C "$WT" add -A "libs/$LIB" && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: its $KIND slot lines for ${P8} ($(kd slots | awk '{print $3}'), only its own lines; update.sh)" || die "the slots commit"
+            ubsync
+            log "slots: $LIB's $KIND slot lines changed ($H/$KIND-slots.txt), committed; the host stage again on a new measuring commit"
+            mapfile -t RA < <(printf '%s\n' "${ARGS[@]}" | awk 'skip {skip = 0; next} $0 == "--from" || $0 == "--to" {skip = 1; next} {print}')
+            exec bash "$0" "${RA[@]}"
+        fi
+        python3 -I "$KM" others "$T" "$KIND" "$KADS" > "$H/$KIND-others.txt"; ko=$?
+        tee -a "$W/update.log" < "$H/$KIND-others.txt"
+        [ $ko = 3 ] && stop f "$LIB's new $KIND images would move another library's image ($(grep '^MOVED' "$H/$KIND-others.txt" | paste -sd';')): the reviewer's ruling"
+        [ $ko = 0 ] || die "kinds.py others $KIND ($H/$KIND-others.txt)"
+        echo "$KIND $KADS" >> "$H/kinds-differ.txt"
+    done < "$H/kinds.txt"
     done_ host
     [ -z "${VL_HOST_LOCK:-}" ] || exec 8>&-
 fi
@@ -730,8 +659,22 @@ for b in sorted(P):
     print("\t".join([b, FW[b], ",".join(sorted(v["bench"])), isrf, " ".join(codes) or "-",
                      ",".join(sorted(v["mp"])) or "-", mpn or "-"]))
 PY
+    # the kinds with a descriptor whose images differ (the host stage's kinds-differ.txt): their writes per board, each
+    # bundle that holds a differing image once, the boot stub where the kind's runners share one (kinds.py plan)
+    : > "$W/kinds-plan.txt"
+    if [ -s "$W/host/kinds-differ.txt" ]; then
+        while read -r KIND KADS; do
+            python3 -I "$HERE/kinds.py" plan "$T" "$KIND" "$KADS" "$W/host/$KIND-carry.txt" > "$W/host/$KIND-plan.txt" || die "kinds.py plan $KIND"
+            sed "s/^/$KIND /" "$W/host/$KIND-plan.txt" >> "$W/kinds-plan.txt"
+        done < "$W/host/kinds-differ.txt"
+        KW=$(awk '{s += $3} END {print s + 0}' "$W/kinds-plan.txt")
+        { cat "$W/kinds-plan.txt"; echo "the kinds: up to $KW writes (the cap: $MAXW)"; } | tee -a "$W/update.log"
+        [ "$KW" -le "$MAXW" ] || die "the kinds' plan can make $KW writes, above the cap of $MAXW ($W/kinds-plan.txt): --max-writes N to raise it"
+        # tools-v1.21.21: the kinds' boards stage is the next tools version's (the reviewer, 2026-12-20: two tags)
+        stop f "the kinds' images that differ need their boards stage ($W/kinds-plan.txt): it comes with the next tools version; until then by hand (RUNBOOK 4.7 step 5)"
+    fi
     if [ ! -s "$W/boards.plan" ] && [ -f "$W/host/kind-carried" ]; then
-        log "boards: none (no ring-buffer records; the kinds' images carried: $(cd "$W/host" && ls timers-carry.txt pools-carry.txt 2>/dev/null | paste -sd' '))"; done_ boards
+        log "boards: none (no ring-buffer records; the kinds' images carried: $(cd "$W/host" && ls *-carry.txt 2>/dev/null | paste -sd' '))"; done_ boards
     fi
     [ -f "$W/boards.done" ] || [ -s "$W/boards.plan" ] || die "no board records to replace (the library has none: its update is host only; touch $W/boards.done)"
     # a bench image byte-identical to the one its stored record names is carried, not measured again (the reviewer,
@@ -857,9 +800,37 @@ PY
     for s in "$W"/host/*-"$LIB"-*-*.tsv; do [ -f "$s" ] || continue
         u=$(ls -d "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results 2>/dev/null | head -n 1); [ -n "$u" ] && cp "$s" "$u/"
     done
+    # the kinds with a descriptor (tools-v1.21.21): each board's records stage output (W/boards/<labboard>/records-<kind>/:
+    # records/... in the tree's layout) laid for the library's adapters, with the tools tag file where the descriptor
+    # says (kinds.py place); after the records commit, each configuration's copies of the kind's shared records, cut in
+    # a tree joined at that commit (kind_copies.py), as CRaC's were made by hand (2026-12-18)
+    KCOPY=
+    if [ -s "$W/host/kinds-differ.txt" ]; then
+        while read -r KIND KADS; do
+            KA=$W/kind-$KIND-records; rm -rf "${KA:?}"; mkdir -p "$KA"
+            for d in "$W"/boards/*/records-"$KIND"; do [ -d "$d/records" ] && cp -a "$d/records" "$KA/"; done
+            python3 -I "$HERE/kinds.py" place "$WT" "$LIB" "$KIND" "$KA" "$MC" "$MT" > "$W/kind-$KIND-placed.txt" || die "kinds.py place $KIND ($W/kind-$KIND-placed.txt)"
+            log "place: $KIND, $(wc -l < "$W/kind-$KIND-placed.txt") files laid"
+            [ -n "$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" shared)" ] && KCOPY="$KCOPY $KIND"
+        done < "$W/host/kinds-differ.txt"
+    fi
     git -C "$WT" add -A libs
     if git -C "$WT" diff --cached --quiet; then log "place: nothing to lay (every record carried)"; else
     git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR and MP stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
+    fi
+    if [ -n "$KCOPY" ]; then
+        ubsync
+        CT=$W/ctree; rm -rf "${CT:?}"
+        TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$CT" "$W/host/pushable.txt" refs/scratch/unused > "$W/ctree.log" 2>&1 \
+            || die "the copies' tree ($W/ctree.log)"
+        for KIND in $KCOPY; do
+            S=$W/kind-$KIND-copies; rm -rf "${S:?}"; mkdir -p "$S"
+            python3 -I "$HERE/kind_copies.py" "$CT/tree" "$WT" "$LIB" "$KIND" "$W/kind-$KIND-records" "$S" > "$W/kind-$KIND-copies.txt" \
+                || die "kind_copies.py $KIND ($W/kind-$KIND-copies.txt)"
+            log "place: $KIND, $(wc -l < "$W/kind-$KIND-copies.txt") copies of its shared records"
+        done
+        git -C "$WT" add -A libs
+        git -C "$WT" diff --cached --quiet || git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: each configuration's copies of the shared records ($KCOPY; kind_copies.py, cut by shared_copies.py; measuring commit ${MC:0:8})" || die "copies commit"
     fi
     done_ place
 fi
