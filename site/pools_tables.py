@@ -142,8 +142,6 @@ def isr_fold(board, bid, data, D, page_dir):
             return f"| {name} |{tc(adapter)} {claim_cell(doc)} | {'not applicable' if na else '–'} | – | – |"
         cov = sm["coverage"]
         link = pools_isr.verdicts.md(f"[{pools_isr.cell(sm)}]({os.path.relpath(sm['record'], page_dir)})", sm["tone"])
-        if sm.get("dated"):
-            link += f" ({tools_version.dated_text(sm['dated'])})"
         return (f"| {name} |{tc(adapter)} {claim_cell(doc) if doc is not False else '–'} | {link} | "
                 f"{sm['trials']} | {'–' if not cov else f'{cov[0]} of {cov[1]}'} |")
     names = {c["adapter"]: name for name, c, _ in data}
@@ -200,8 +198,6 @@ def page_block(D, page_dir):
                 name += f"[{used.index((c['name'], n['md'])) + 1}]"
             if c["role"] == "ours":
                 name += f" ({OURS_LABEL})"
-            if r.get("dated"):   # a dated placed record: its own date and tools beside its link
-                name += f" ({tools_version.dated_text(r['dated'])})"
             data.append((name, c, r))
         note = b["note_cache_off"]
         nlib = sum(1 for _, c, _ in data if c["role"] == "library")

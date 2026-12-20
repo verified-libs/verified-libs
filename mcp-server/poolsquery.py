@@ -411,8 +411,7 @@ def page_view(P, st):
     for j, x in enumerate(rs):
         c, r = x["c"], x["r"]
         more = more_lines(c)
-        first = ([c["name"]] + ((["record"] + ([" (" + q.dated_text(r["dated"]) + ")"] if r.get("dated") else []))
-                                 if r.get("record") else ["supported, not tested"])
+        first = ([c["name"]] + (["record"] if r.get("record") else ["supported, not tested"])
                  + ([q.tools_text(c["tools"])] if c.get("tools") else [])
                  + ([OURS_LABEL] if is_ours(c) else []) + (["chosen"] if x is ch else []) + (["more"] + more if more else []))
 

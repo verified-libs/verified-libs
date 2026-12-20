@@ -132,10 +132,9 @@
     return { text: label + v.text, tone: v.tone, badge: v.badge ? [v.badge[0] + label.length, v.badge[1] + label.length] : null };
   }
   function stackText(st) { return st ? st.encode + " / " + st.decode : "–"; }
-  function recordCell(rec, dated) {
+  function recordCell(rec) {
     var td = el("td");
     if (rec) { var a = el("a", "record"); a.href = REPO + rec; td.appendChild(a); }
-    if (rec && dated) td.appendChild(document.createTextNode(" (" + VL.datedText(dated) + ")"));
     return td;
   }
   function libRow(c, row, s, sc) {
@@ -169,7 +168,7 @@
     ck.appendChild(verdictDiv(labelled("read check: ", row.checks.read)));
     if (c.host) ck.appendChild(verdictDiv(labelled("host tests: ", c.host.summary)));
     tr.appendChild(ck);
-    tr.appendChild(recordCell(row.record, row.dated));
+    tr.appendChild(recordCell(row.record));
     return tr;
   }
   function refRow(b, s, scored) {

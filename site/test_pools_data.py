@@ -21,7 +21,6 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import pools_data      # noqa: E402
 import pools_tables as t   # noqa: E402
-import tools_version   # noqa: E402
 
 
 def cells(line):
@@ -157,9 +156,7 @@ def main():
             for r in data["rows"]:
                 if r["board"] == b["id"]:   # every configuration with a result on the board, in the data's order
                     c = cfg[r["adapter"]]
-                    # a dated placed record's own date and tools follow its link (tools_version.dated_text)
-                    want += [(c["name"], r["isr"]["text"] + (f" ({tools_version.dated_text(r['isr']['dated'])})"
-                                                             if r["isr"].get("dated") else ""), r["isr"]["tone"])
+                    want += [(c["name"], r["isr"]["text"], r["isr"]["tone"])
                              if r.get("isr") else
                              (c["name"], "not applicable" if c["role"] == "library" and not c["use"]["interrupts"] else "–", "")]
             base = next(x for x in data["baseline_isr"] if x["board"] == b["id"])

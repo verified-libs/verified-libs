@@ -275,7 +275,6 @@
         var rec = el("div", null, "sub"), a = el("a", "record");
         a.href = REPO + r.record;
         rec.appendChild(a);
-        if (r.dated) rec.appendChild(document.createTextNode(" (" + VL.datedText(r.dated) + ")"));
         td.appendChild(rec);
       } else td.appendChild(el("div", "supported, not tested", "sub"));
       if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));

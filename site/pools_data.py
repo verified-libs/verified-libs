@@ -56,9 +56,7 @@ ABOUT = {
     "baseline_documented": "the baseline's (our row of role 'baseline') 'documented', shown in the baseline's row",
     "rows": "per board and configuration with a result there: flash_bytes and ram_bytes (its size result: code "
             "and constant data; RAM beyond the 1056 bytes of blocks and canaries; kinds/pools/README.md, \"Sizes\"), "
-            "the record its first result names (cycles, else size, else isr), dated {date, tools} where that record is a "
-            "dated placed one (the pages show them beside its link; the configuration's tools is its library's last "
-            "passed check), cycles (the result's values, or null); "
+            "the record its first result names (cycles, else size, else isr), cycles (the result's values, or null); "
             "not_tested: the tests it has no result of there (cycles, size), which the pages show as \"not tested\" "
             "(C_Allocator's lock build: a configuration of its own, run in the concurrency series only)",
     "cycles": "cycles[cache][key]: [min, max] over the eight placements, first pass, of the mean of the scenario's calls "
@@ -83,8 +81,7 @@ ISR_ABOUT = {
            "'ours' passed or what was observed, for 'outside' only what was observed (never a verdict: the library was "
            "used in a way it does not document), for a control caught or not; trials; observed (kinds); "
            "irq_wait_cycles {off, on}, where the configuration takes interrupts off as built: the longest time an "
-           "interrupt waited; coverage [instructions reached, instructions]; record; dated {date, tools} where the record is a "
-           "dated placed one. Used in no score; the comparison "
+           "interrupt waited; coverage [instructions reached, instructions]; record. Used in no score; the comparison "
            "page offers a filter on it. null where the row has no isr result: a library is tested only in the use its "
            "documentation covers, so one that declares no use from interrupts has none (\"not applicable\", "
            "method-pools.html#log-2026-12-12-not-applicable)",
@@ -202,10 +199,7 @@ def build(root=ROOT):
         r = result(res, "isr", bid)
         if not r:
             return None
-        s = pools_isr.summary(r["values"], r["source"][0], pools_isr.masks(use, bid))
-        if tools_version.dated(r):
-            s["dated"] = tools_version.dated(r)
-        return s
+        return pools_isr.summary(r["values"], r["source"][0], pools_isr.masks(use, bid))
     for bid in bids:
         for c in configs:
             use, res, _ = by_id[c["id"]]
@@ -216,8 +210,6 @@ def build(root=ROOT):
             row = {"board": bid, "adapter": c["adapter"], "flash_bytes": (sz or {}).get("values", {}).get("flash_bytes"),
                    "ram_bytes": (sz or {}).get("values", {}).get("ram_bytes"),
                    "record": (cy or sz or ir)["source"][0], "cycles": cy["values"] if cy else None}
-            if tools_version.dated(cy or sz or ir):
-                row["dated"] = tools_version.dated(cy or sz or ir)
             nt = [t for t, x in (("cycles", cy), ("size", sz)) if not x]
             if nt:
                 row["not_tested"] = nt

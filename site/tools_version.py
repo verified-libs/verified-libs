@@ -118,20 +118,6 @@ def shown(tag):
     return "tools " + tag[len("tools-"):] if tag.startswith("tools-") else tag
 
 
-def dated(result):
-    """A shown result's date and tools where its record is a dated placed one (under libs/: a configuration's
-    records/<series>-<date>/), else None: the pages give them beside that board's record link, since the row's own
-    tools label is its library's last passed check (tools_of)."""
-    if result and result["source"][0].startswith("libs/"):
-        return {"date": result["date"], "tools": result["tools"]}
-    return None
-
-
-def dated_text(d):
-    """ "2026-12-13, tools v1.18.1" for a dated() value (compare-core.js datedText)."""
-    return f"{d['date']}, {shown(d['tools'])}"
-
-
 _CACHE = {}
 
 

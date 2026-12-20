@@ -324,8 +324,6 @@ def data(root=ROOT):
                                         "sizes": sizes(sz["values"]), "stack": st["values"], "enc_len": wi["values"],
                                         "cycles": cycles(cy["values"]),
                                         "checks": checks(ck["values"], use.get("read_class"))}
-            if tools_version.dated(cy):
-                b["rows"][use["config"]]["dated"] = tools_version.dated(cy)
         if ref:
             rc, rs = res_of(ref[2], "cycles", bid), res_of(ref[2], "stack", bid)
             if rc:
@@ -364,9 +362,8 @@ def link(rel, page_dir, text_="record"):
 
 
 def row_link(row, page_dir):
-    """a board row's record link, with the record's own date and tools where it is a dated placed one"""
-    d = row.get("dated")
-    return link(row["record"], page_dir) + (f" ({tools_version.dated_text(d)})" if d else "")
+    """a board row's record link"""
+    return link(row["record"], page_dir)
 
 
 def names(D):
