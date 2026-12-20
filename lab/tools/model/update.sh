@@ -6,12 +6,15 @@
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
 #       one done; --from STAGE starts there again):
-#         pin       a work branch update/LIB from lib/LIB with the lock lines at PIN (the library mirror fetches PIN) and
-#                   every hand text naming the old pin moved to it (repin_texts.py: the quotes' commit, the version text V);
+#         pin       a work ref refs/work/update/LIB from lib/LIB (never a branch under refs/heads: the release's
+#                   history step counts a local head as a held branch; its worktree on a detached HEAD, the ref moved to
+#                   the worktree's commit at every stage's end and at every start) with the lock lines at PIN (the library
+#                   mirror fetches PIN) and every hand text naming the old pin moved to it (repin_texts.py: the quotes'
+#                   commit, the version text V);
 #         read      what a reader would check by hand: every quote of the library's own text in its use-read.tsv and
 #                   configs.tsv rows still at the same place with the same words at PIN (stop d), and no public symbol
 #                   or documented mode new at PIN that no configuration covers (stop e);
-#         host      a release-style tree of every pushable library's tip with update/LIB for lib/LIB (release.sh
+#         host      a release-style tree of every pushable library's tip with refs/work/update/LIB for lib/LIB (release.sh
 #                   TREE_ONLY), committed as the measuring commit refs/measure/<date>-LIB-<pin8>-a<n>; there: the library's
 #                   bench images build (stop a), its wrap unit in the three flavours, its contract rows, its size
 #                   records; its GenMC lines in a tree of the tools and the library alone (release.sh's regenerate
@@ -26,7 +29,8 @@
 #                   bench records of onerecords.py, the size records, the wrap results);
 #         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs; the library's
 #                   own result and use files only (same_as_tree.py for every other library);
-#         roll      lib/LIB fast-forwarded to update/LIB, roll.sh onto the newest tools tag, pushed by name.
+#         roll      lib/LIB fast-forwarded to refs/work/update/LIB, roll.sh onto the newest tools tag, pushed by name;
+#                   the worktree and the work ref removed.
 #       It stops only at these five, printed as "STOP (x): ..." with what it found, exit 3:
 #         (a) the adapter or a harness no longer builds at PIN;
 #         (b) a host verdict differs from the result it replaces;
@@ -168,27 +172,33 @@ while [ $# -gt 0 ]; do case $1 in
 STAGES=(pin read host compare boards place writers roll)
 [ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
                     rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
-WT=$W/wt; UB=update/$LIB
-done_() { touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
+WT=$W/wt; UB=refs/work/update/$LIB
+# the work ref follows its worktree's commit (a stage's commit, or one made by hand in the worktree between runs)
+ubsync() { [ -d "$WT" ] || return 0; local h o; o=$(git -C "$REPO" rev-parse -q --verify "$UB") || return 0
+    h=$(git -C "$WT" rev-parse HEAD) || die "$WT has no commit"; [ "$h" = "$o" ] || git -C "$REPO" update-ref "$UB" "$h" "$o" || die "$UB moved"; }
+done_() { ubsync; touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
 need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
 . "$W/vars.sh" 2>/dev/null || true
+ubsync
 savevar() { echo "$1=$(printf %q "$2")" >> "$W/vars.sh"; eval "$1=$(printf %q "$2")"; }
 TOOLS_TAG=$(git -C "$REPO" tag -l 'tools-v*' --sort=-v:refname | head -n 1)
 
 # ---- pin
 if [ ! -f "$W/pin.done" ]; then
     : > "$W/vars.sh"
-    # a pin stage that stopped before its commit (no pin.done) left its work branch at lib/LIB's commit and its worktree
-    # clean: both go and the stage starts again; a work branch with commits of its own is an update under way
-    if git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && \
-       [ "$(git -C "$REPO" rev-parse "refs/heads/$UB")" = "$(git -C "$REPO" rev-parse "refs/heads/$BR")" ] && \
+    # a work ref at lib/LIB's commit with its worktree clean or gone (a pin stage that stopped before its commit, or an
+    # update finished by hand and fast-forwarded into lib/LIB): both go and the stage starts again; a work ref with
+    # commits of its own is an update under way
+    if u=$(git -C "$REPO" rev-parse -q --verify "$UB") && [ "$u" = "$(git -C "$REPO" rev-parse "refs/heads/$BR")" ] && \
        { [ ! -d "$WT" ] || [ -z "$(git -C "$WT" status --porcelain 2>/dev/null)" ]; }; then
-        log "pin: $UB is still at $BR's commit and its worktree clean (an earlier pin stage stopped): both removed"
+        log "pin: $UB is at $BR's commit and its worktree clean or gone (an earlier pin stage stopped, or an update finished by hand): both removed"
         [ ! -d "$WT" ] || git -C "$REPO" worktree remove --force "$WT" || die "worktree remove $WT"
-        git -C "$REPO" branch -D "$UB" >/dev/null || die "branch -D $UB"
+        git -C "$REPO" update-ref -d "$UB" "$u" || die "update-ref -d $UB"
     fi
-    git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
-    git -C "$REPO" worktree add -q -b "$UB" "$WT" "refs/heads/$BR" || die "worktree $WT"
+    git -C "$REPO" rev-parse -q --verify "$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
+    git -C "$REPO" rev-parse -q --verify "refs/heads/update/$LIB" >/dev/null && die "refs/heads/update/$LIB exists (an update of the old form: move it to $UB, RUNBOOK 4.1)"
+    git -C "$REPO" worktree add -q --detach "$WT" "refs/heads/$BR" || die "worktree $WT"
+    git -C "$REPO" update-ref "$UB" "$(git -C "$REPO" rev-parse "refs/heads/$BR")" "" || die "update-ref $UB"
     # every lock file of the branch with a line named NAME: a library in several kinds has one per kind (ThreadX:
     # pools and timers), all at one pin, all moved together (the reviewer, 2026-12-17)
     locks=$(cd "$WT" && for f in $(git ls-files 'libs/*/frag/firmware/nrf5340-rb-bench/libs.lock' 'libs/*/frag/kinds/*/libs.lock'); do
@@ -287,10 +297,10 @@ if [ ! -f "$W/host.done" ]; then
     # the boards stage does not (each board's runner is its own)
     if [ -n "${VL_HOST_LOCK:-}" ]; then exec 8>"$VL_HOST_LOCK"; log "host: waiting for the host lock"; flock 8; fi
     H=$W/host; rm -rf "${H:?}"; mkdir -p "$H"
-    # the library under its own name at update/<lib>'s commit (TIPS_MAP), so the site's lists see it as they see it now
+    # the library under its own name at its work ref's commit (TIPS_MAP), so the site's lists see it as they see it now
     git -C "$REPO" show refs/heads/lab:lab/model/pushable.txt > "$H/pushable.txt"
     grep -qx "$BR" "$H/pushable.txt" || echo "$BR" >> "$H/pushable.txt"   # a held library is measured as well
-    TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:refs/heads/$UB" bash "$HERE/release.sh" "$REPO" "$H/m" "$H/pushable.txt" refs/scratch/unused > "$H/tree.log" 2>&1 || die "the measuring tree ($H/tree.log)"
+    TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$H/m" "$H/pushable.txt" refs/scratch/unused > "$H/tree.log" 2>&1 || die "the measuring tree ($H/tree.log)"
     T=$H/m/tree
     # the measuring commit, so that every result names a commit
     git -C "$T" init -q && git -C "$T" add -A >/dev/null && git -C "$T" "${PROJ[@]}" commit -q -m "measuring tree for $LIB at $P8: $TOOLS_TAG and every pushable library's tip" || die "measuring commit"
@@ -363,7 +373,7 @@ subprocess.run(["make", "-s", "clean"], check=True, capture_output=True)' "$ADS"
     fi
     if grep -rqs . "$WT/libs/$LIB"/*/*/frag/verify/genmc/run.sh; then
         # in a tree of the tools and this library alone (its own checks and the tools' controls only)
-        TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:refs/heads/$UB" bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$BR" > "$H/one.log" 2>&1
+        TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$BR" > "$H/one.log" 2>&1
         [ -d "$H/one/tree/verify/genmc" ] || die "the one-library tree ($H/one.log)"
         (cd "$H/one/tree/verify/genmc" && J 14400 "$H/genmc.log" bash run.sh) || { grep -q 'got fail' "$H/genmc.log" || stop a "GenMC does not build at $P8 ($H/genmc.log)"; }
     fi
@@ -857,9 +867,9 @@ if [ ! -f "$W/writers.done" ]; then
     GA=(); [ -f "$W/host/genmc.log" ] && GA=(--genmc "$W/host/genmc.log" "verify/genmc/run.sh, its log of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
     CA=(); [ -f "$W/host/contract.log" ] && CA=(--contract "$W/host/contract.log" "verify/contract/run.sh, its run of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
     rm -rf "$W/wout"
-    # the writers on a tree joined after the place stage, with the records just laid (TIPS_MAP: update/<lib> as lib/<lib>)
+    # the writers on a tree joined after the place stage, with the records just laid (TIPS_MAP: the work ref as lib/<lib>)
     WTREE=$W/wtree; rm -rf "${WTREE:?}"
-    TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:refs/heads/$UB" bash "$HERE/release.sh" "$REPO" "$WTREE" "$W/host/pushable.txt" refs/scratch/unused > "$W/wtree.log" 2>&1 \
+    TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$WTREE" "$W/host/pushable.txt" refs/scratch/unused > "$W/wtree.log" 2>&1 \
         || die "the writers' tree ($W/wtree.log)"
     python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
     # a byte-identical image measured again must give the same shown numbers (the reviewer, 2026-12-15): each new speed
@@ -904,6 +914,10 @@ PY
             */use.json) cmp -s "$W/wout/$f" "$WT/$f" || { cp "$W/wout/$f" "$WT/$f"; echo "changed $f" >> "$W/writers-taken.txt"; } ;;
         esac
     done
+    # the fixed-path kinds (timers, pools, CRC, protobuf): a result whose record was replaced at its path by a newer
+    # one goes (drop_replaced.py: an older result of the same test, board, mode, cores and source paths; RUNBOOK 4.1)
+    python3 -I "$HERE/drop_replaced.py" "$WT" "$LIB" > "$W/writers-dropped.txt" || die "drop_replaced.py"
+    sed 's/^/dropped /' "$W/writers-dropped.txt" >> "$W/writers-taken.txt"
     git -C "$WT" add -A libs
     if git -C "$WT" diff --cached --quiet; then log "writers: nothing new (every result carried)"; else
     git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: the writers' results at ${P8} (write_configs.py)" || die "writers commit"
@@ -913,14 +927,14 @@ fi
 if [ ! -f "$W/roll.done" ]; then
     rw=$HOME/vl-dev/newmodel-roll/lib_$LIB
     [ -z "$(git -C "$rw" status --porcelain)" ] || die "$rw not clean"
-    git -C "$REPO" merge-base --is-ancestor "refs/heads/$BR" "refs/heads/$UB" \
+    git -C "$REPO" merge-base --is-ancestor "refs/heads/$BR" "$UB" \
         || die "$BR moved during the update: merge it into $UB by hand ($WT), then update.sh update $LIB $PIN --from writers"
     git -C "$REPO" update-ref "refs/heads/$BR" "$(git -C "$WT" rev-parse HEAD)" "$(git -C "$REPO" rev-parse "refs/heads/$BR")" || die "$BR moved"
     git -C "$rw" checkout -q -f "$BR" 2>/dev/null; git -C "$rw" reset -q --hard "refs/heads/$BR"
     tag=$TOOLS_TAG; git -C "$rw" merge-base --is-ancestor "$tag" HEAD && tag=-
     WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
     git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
-    git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" branch -q -D "$UB"
+    git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" update-ref -d "$UB" "$(git -C "$REPO" rev-parse "refs/heads/$BR")"
     for m in "$W"/m-*; do [ -d "$m" ] && git -C "$REPO" worktree remove --force "$m"; done
     done_ roll
     echo "updated: $BR at ${P8}, rolled ($(tail -n 1 "$W/roll.log" | cut -c1-120)), pushed"
