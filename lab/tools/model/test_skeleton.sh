@@ -122,7 +122,8 @@ grep -q "$PIN2" <(git -C "$R" show "refs/heads/lib/skel-lib:libs/skel-lib/skel/s
 [ "$(records 'records/skel-2000-01-02/[a-z0-9]*\.json$')" = 6 ] && [ "$(records 'records/skel-2000-01-01/[a-z0-9]*\.json$')" = 6 ] \
     && ok "update's place: six new dated records beside the first six" || bad "update's place: $(records 'records/skel-2000-01-02/') new files"
 [ "$(records 'results/.*-2000-01-02\.json$')" = 12 ] && ok "update's writers: 12 new results" || bad "update's writers: $(records 'results/.*-2000-01-02') new results"
-grep -qE '^check lib/skel-lib: 12 of 12 MATCH' "$U/roll/summary.txt" 2>/dev/null && ok "update's roll: the check, 12 of 12 MATCH" \
+grep -qE '^check lib/skel-lib: 6 of 12 MATCH, 6 stay at their earlier tag' "$U/roll/summary.txt" 2>/dev/null \
+    && ok "update's roll: the check, the new 6 MATCH, the first 6 stay at their earlier tag (a record keeps its tools version)" \
     || bad "update's roll: $(tail -n 1 "$U/roll/summary.txt" 2>/dev/null | cut -c1-120)"
 
 # 4 the pages, on the results the writers just wrote
