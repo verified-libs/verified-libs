@@ -49,7 +49,7 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.26.0"
+SERVER_VERSION = "0.27.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
