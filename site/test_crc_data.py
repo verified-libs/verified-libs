@@ -62,6 +62,7 @@ def main():
                 sec = page[page.index(f'<details id="{crc_tables.slug(f"{crc}, {b["name"]}, cache {cache}")}"'):]
                 sec = sec[:sec.index("</details>")]
                 printed = [l for l in sec.splitlines() if l.startswith("| ") and not l.startswith("| Configuration")]
+                tcol = "| Configuration | Tools |" in sec   # the Tools column, by the table's header (a tree with a RELEASE)
                 if len(printed) != len(rows):
                     print(f"FAIL {b['id']} {crc} cache {cache}: {len(printed)} rows on the page, {len(rows)} in the file")
                     fails += 1
@@ -78,7 +79,7 @@ def main():
                     if want_rec != want_data:
                         print(f"FAIL {b['id']} {row['adapter']} cache {cache}: data {want_data}, record {want_rec}"); fails += 1
                     got = [x.strip() for x in line.strip("|").split("|")][1:]
-                    if line.split("|")[2].strip().startswith("tools "):   # the Tools column, when the tree has a RELEASE
+                    if tcol:
                         got.pop(0)
                     want = [c["class"], c["table"], str(row["flash_bytes"]), str(row["ram_bytes"])] + want_data
                     cells += len(want)
