@@ -50,7 +50,7 @@ print(sum(1 for i in json.load(open('../build/v2/$FB/bundle$b.json'))['images'] 
         halted
         R=$O/crc-$b-$PHASE; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
         if [ $PHASE = smoke ]; then a=(--flash --only 1 --adapter "${CADS%%,*}"); wt=$CWS; to=$CTS; want=1
-        else a=(--passes 2 --adapter "$CADS"); wt=$CWF; to=$CTF; want=$((2 * n)); fi
+        else a=(--passes 2 --adapter "$CADS"); wt=$CWF; to=$((CTF * $(echo ${CADS//,/ } | wc -w))); want=$((2 * n)); fi   # per configuration (tools-v1.21.22)
         ( cd "$B" && timeout -k 60 "$to" python3 -I run-crc.py "$FB" "$R" --wait "$wt" --bundle "$b" "${a[@]}" ) > "$O/log/crc-$b-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/crc-$b-$PHASE.out"); nr=$(runs_of "$O/log/crc-$b-$PHASE.out"); nf=$(nofile_of "$O/log/crc-$b-$PHASE.out")
         log "crc $b $PHASE: rc $rc, ${nr:-?} runs (want $want), ${nw:-?} writes"
@@ -86,3 +86,6 @@ grep -qE "^$NC records.*, 0 configurations left out, 0 other problems$" "$O/log/
 log "crc records: $(tail -n 1 "$O/log/crc-records.out" | cut -c1-100)"
 git -C "$WT" rev-parse HEAD > "$O/done"
 log "done"
+# the last line, for update.sh (kind-boards.sh, tools-v1.21.22): the runners' own writes over this board's run logs
+nw=0; for f in "$O"/log/*.out; do x=$(writes_of "$f"); nw=$((nw + ${x:-0})); done
+echo "crc-board $LB: done, $nw writes"

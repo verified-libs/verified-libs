@@ -45,8 +45,8 @@
 #         (e) a public symbol or a documented mode new at PIN that no configuration covers;
 #         (f) the kinds with a descriptor (kinds/<kind>/update.tsv, lab/tools/model/kinds.py; tools-v1.21.21): a
 #             configuration with no stored record; a re-slot or a rebuild that would move another library's slot lines
-#             or image (named); and, until the next tools version, their images differing at all (their boards
-#             stage: the plan is printed first, kinds-plan.txt).
+#             or image (named). Their boards stage: lab/tools/model/kind-boards.sh (tools-v1.21.22), after the plan
+#             (kinds-plan.txt) against the cap; a fault there is (c).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
 #   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
@@ -670,8 +670,14 @@ PY
         KW=$(awk '{s += $3} END {print s + 0}' "$W/kinds-plan.txt")
         { cat "$W/kinds-plan.txt"; echo "the kinds: up to $KW writes (the cap: $MAXW)"; } | tee -a "$W/update.log"
         [ "$KW" -le "$MAXW" ] || die "the kinds' plan can make $KW writes, above the cap of $MAXW ($W/kinds-plan.txt): --max-writes N to raise it"
-        # tools-v1.21.21: the kinds' boards stage is the next tools version's (the reviewer, 2026-12-20: two tags)
-        stop f "the kinds' images that differ need their boards stage ($W/kinds-plan.txt): it comes with the next tools version; until then by hand (RUNBOOK 4.7 step 5)"
+        # the kinds' boards and records (kind-boards.sh, tools-v1.21.22): the nRF5340 first, then the other boards; any fault
+        # stops every board (c); each board's records into W/boards/<labboard>/records-<kind>/ for the place stage
+        [ -s "$W/boards.plan" ] && die "$LIB has ring-buffer records and a kind's whose images differ: not driven together yet (the reviewer's word)"
+        KB_BOARDS=$BOARDS bash "$HERE/kind-boards.sh" "$W" 2>&1 | tee -a "$W/update.log"; kb=${PIPESTATUS[0]}
+        [ "$kb" = 3 ] && stop c "a board stopped ($W/STOP; the board logs W/boards/<labboard>/log/kinds.log): every board has stopped"
+        [ "$kb" = 0 ] || die "kind-boards.sh failed ($W/update.log)"
+        [ -n "$BOARDS" ] && { log "boards: the kinds' boards of --boards $BOARDS done; the others at the next start"; exit 0; }
+        done_ boards
     fi
     if [ ! -s "$W/boards.plan" ] && [ -f "$W/host/kind-carried" ]; then
         log "boards: none (no ring-buffer records; the kinds' images carried: $(cd "$W/host" && ls *-carry.txt 2>/dev/null | paste -sd' '))"; done_ boards
@@ -808,7 +814,7 @@ PY
     if [ -s "$W/host/kinds-differ.txt" ]; then
         while read -r KIND KADS; do
             KA=$W/kind-$KIND-records; rm -rf "${KA:?}"; mkdir -p "$KA"
-            for d in "$W"/boards/*/records-"$KIND"; do [ -d "$d/records" ] && cp -a "$d/records" "$KA/"; done
+            for d in "$W"/boards/*/records-"$KIND" "$W/kind-$KIND-shared"; do [ -d "$d/records" ] && cp -a "$d/records" "$KA/"; done
             python3 -I "$HERE/kinds.py" place "$WT" "$LIB" "$KIND" "$KA" "$MC" "$MT" > "$W/kind-$KIND-placed.txt" || die "kinds.py place $KIND ($W/kind-$KIND-placed.txt)"
             log "place: $KIND, $(wc -l < "$W/kind-$KIND-placed.txt") files laid"
             [ -n "$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" shared)" ] && KCOPY="$KCOPY $KIND"

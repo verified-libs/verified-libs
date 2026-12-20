@@ -14,6 +14,8 @@
 #               its board script (W LABBOARD FWBOARD ADAPTERS) and its records script (W LABBOARD FWBOARD OUT)
 #   shared      DIR COPYDIR: a shared record (records/DIR/<file>.json, every configuration) and the directory of its
 #               cut per configuration (configs/<id>/records/COPYDIR/; lab/tools/model/kind_copies.py, shared_copies.py)
+#   shared_build  a command that makes a shared record once per update, after the boards ({OUT}: where; COMMITS
+#               the measuring tree's commits)
 #   tools_txt   each configuration's records/tools.txt: this head line, then "<measuring commit> <its tools tag>"; no: none
 #   writers     write_configs.py --kind
 #   check       reserved: a host check with a verdict (the ring buffers' step); not read by this version
@@ -27,6 +29,7 @@ slots	python3 -I bench/crcslots.py assign build/v2/*/sizes.json
 slot_table	slots.txt
 series	crc	build/v2/{FB}	records/crc/{FB}/{A}.json	fixed	lab/tools/model/crc-board.sh	bench/board-records.sh
 shared	crc/sizes	crc-sizes
+shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc/sizes
 tools_txt	no
 writers	crc
 boot_stub	no

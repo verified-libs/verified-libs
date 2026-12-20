@@ -62,7 +62,8 @@ elif sdone $IS; then log "$IS: done earlier"; else
     tw=0; tr=0
     for s in $sets; do
         halted
-        ( cd "$I" && timeout -k 60 "$ITR" python3 -I run-isr.py "$FB" "$R" --from "build/$ID/$FB" --wait "$IW" --max-wait "$ITR" --adapter "$s" ) >> "$O/log/$IS-real.out" 2>&1; rc=$?
+        ns=$(echo ${s//,/ } | wc -w)   # the limit per configuration, times the configurations of the run (tools-v1.21.22)
+        ( cd "$I" && timeout -k 60 "$((ITR * ns))" python3 -I run-isr.py "$FB" "$R" --from "build/$ID/$FB" --wait "$IW" --max-wait "$ITR" --adapter "$s" ) >> "$O/log/$IS-real.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/$IS-real.out"); nr=$(runs_of "$O/log/$IS-real.out"); nf=$(nofile_of "$O/log/$IS-real.out")
         [ $rc = 0 ] && [ -n "$nw" ] && [ "$nf" = 0 ] || stop "$IS real ($s): rc $rc, ${nf:-?} without a file ($O/log/$IS-real.out)"
         [ "$nw" = 0 ] || stop "$IS real ($s): it wrote ($nw)"
@@ -99,7 +100,7 @@ print(sum(1 for i in json.load(open('../build/v2/$FB/bundle$b.json'))['images'] 
         halted
         R=$O/cost-$b-$PHASE; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
         if [ $PHASE = smoke ]; then a=(--flash --only 1 --adapter "${CADS%%,*}"); wt=$CWS; to=$CTS; want=1
-        else a=(--passes 2 --adapter "$CADS"); wt=$CWF; to=$CTF; want=$((2 * n)); fi
+        else a=(--passes 2 --adapter "$CADS"); wt=$CWF; to=$((CTF * $(echo ${CADS//,/ } | wc -w))); want=$((2 * n)); fi   # per configuration (tools-v1.21.22)
         ( cd "$B" && timeout -k 60 "$to" python3 -I run-pools.py "$FB" "$R" --wait "$wt" --bundle "$b" "${a[@]}" ) > "$O/log/cost-$b-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/cost-$b-$PHASE.out"); nr=$(runs_of "$O/log/cost-$b-$PHASE.out"); nf=$(nofile_of "$O/log/cost-$b-$PHASE.out")
         log "cost $b $PHASE: rc $rc, ${nr:-?} runs (want $want), ${nw:-?} writes"
@@ -135,3 +136,6 @@ grep -qE "^$NC records.*, 0 configurations left out, 0 other problems$" "$O/log/
 log "cost records: $(tail -n 1 "$O/log/cost-records.out" | cut -c1-100)"
 git -C "$WT" rev-parse HEAD > "$O/done"
 log "done"
+# the last line, for update.sh (kind-boards.sh, tools-v1.21.22): the runners' own writes over this board's run logs
+nw=0; for f in "$O"/log/*.out; do x=$(writes_of "$f"); nw=$((nw + ${x:-0})); done
+echo "pools-board $LB: done, $nw writes"
