@@ -30,12 +30,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
+import kindgen        # noqa: E402
 import lock_pin   # noqa: E402  (a library's commit: its pin in kinds/protobuf/libs.lock)
 import crc_data   # noqa: E402
 import verdicts   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
-import ref_rows   # noqa: E402  (our reference's range, from the records in this tree)
 
 OUT = os.path.join(HERE, "data/protobuf.json")
 PAGE = os.path.join(HERE, "content/results-protobuf.md")
@@ -69,18 +69,7 @@ SET_CASES = 130   # host/cases.py: valid, accept, malformed and capacity cases o
 
 def load(root=ROOT):
     """[(id, use, {key: result}, ours)]: the libraries' configurations by name, then our own rows by name"""
-    def by_name(cs):
-        return sorted(cs, key=lambda x: x[1]["full_name"].lower())
-    out = []
-    for d, use, res in by_name(config_files.configs(root, "protobuf", config_files.as_written)):
-        if use.get("role"):
-            sys.exit(f"{d}: a library's configuration has no role")
-        out.append((use["id"], use, res, False))
-    for d, use, res in by_name(config_files.ours(root, "protobuf", config_files.as_written)):
-        if use.get("role") not in ("baseline", "control"):
-            sys.exit(f"{d}: our own protobuf row's role must be baseline or control")
-        out.append((use["id"], use, res, True))
-    return ref_rows.remake(out, "protobuf", root)   # our reference: its range from the records in this tree
+    return kindgen.load(root, "protobuf", ("baseline", "control"), "protobuf row")
 
 
 def record(path, cache={}):

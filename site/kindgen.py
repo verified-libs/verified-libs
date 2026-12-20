@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""What every kind's data and table generators share (site/<kind>_data.py, site/<kind>_tables.py), so that a new kind
+writes only what its tests mean. Each piece is taken over from the kinds' own copies with their output byte for byte
+the same.
+  load(): the kind's configurations (the libraries' by name, then our own rows by name), their roles checked, our
+          reference made again from the records in this tree (site/ref_rows.py)."""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import config_files   # noqa: E402
+import ref_rows       # noqa: E402
+
+
+def load(root, kind, roles, noun="row", name=lambda u: u["full_name"], each=None):
+    """[(id, use, {key: result}, ours)] of the kind (its directory under libs/<lib>/ and kinds/): the libraries'
+    configurations by name(use), then our own rows by name; roles: the roles our own rows may have (a library's
+    configuration has none), noun: what the refusal calls our row; each(directory, use) -> use: what the kind adds to a
+    library's use"""
+    def by_name(cs):
+        return sorted(cs, key=lambda x: name(x[1]).lower())
+    out = []
+    for d, use, res in by_name(config_files.configs(root, kind, config_files.as_written)):
+        if each:
+            use = each(d, use)
+        if use.get("role"):
+            sys.exit(f"{d}: a library's configuration has no role")
+        out.append((use["id"], use, res, False))
+    for d, use, res in by_name(config_files.ours(root, kind, config_files.as_written)):
+        if use.get("role") not in roles:
+            sys.exit(f"{d}: our own {noun}'s role must be {', '.join(roles[:-1])} or {roles[-1]}")
+        out.append((use["id"], use, res, True))
+    return ref_rows.remake(out, kind, root)   # our reference: its range from the records in this tree

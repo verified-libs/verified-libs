@@ -22,10 +22,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
+import kindgen        # noqa: E402
 import timers_tables as t   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
-import ref_rows   # noqa: E402  (our reference's range, from the records in this tree)
 
 OUT = os.path.join(HERE, "data/timers.json")
 
@@ -36,19 +36,8 @@ def result(res, test, board, mode=None):
 
 def load(root=ROOT):
     """[(id, use, {key: result}, ours)]: the libraries' configurations by name, then our own rows by name"""
-    def by_name(cs):
-        return sorted(cs, key=lambda x: x[1]["full_name"].lower())
-    out = []
-    for d, use, res in by_name(config_files.configs(root, "timers", config_files.as_written)):
-        use = dict(use, _lib=d.split(os.sep)[1])   # the library: its directory under libs/
-        if use.get("role"):
-            sys.exit(f"{d}: a library's configuration has no role")
-        out.append((use["id"], use, res, False))
-    for d, use, res in by_name(config_files.ours(root, "timers", config_files.as_written)):
-        if use.get("role") not in ("baseline", "row", "control"):
-            sys.exit(f"{d}: our own row's role must be baseline, row or control")
-        out.append((use["id"], use, res, True))
-    return ref_rows.remake(out, "timers", root)   # our reference: its range from the records in this tree
+    return kindgen.load(root, "timers", ("baseline", "row", "control"),
+                        each=lambda d, use: dict(use, _lib=d.split(os.sep)[1]))   # the library: its directory under libs/
 
 
 def series(path, cache={}):
