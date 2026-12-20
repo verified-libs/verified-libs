@@ -179,9 +179,11 @@ def published_findings():
     kind (OTHER_KIND_FINDINGS) also the kind and its configuration in that kind's comparison, with its commit."""
     def records_commit(f, data, adapter):
         # a kind whose data carries no commit per configuration (the timers' data): the library's pin in the
-        # configuration's own records, records/<kind>*/**/<adapter>.json, where "libs_pinned" holds "name commit" of
-        # every library of the image; the name is the lock's (kinds/<kind>/libs.lock) for the repository of the unit
-        # that lists the configuration (its unit.tsv). The records must agree; 8 hex, as the ring buffers' commits.
+        # records the configuration's shown cycles results name (the data's "cycles": per board, rows[adapter]
+        # ["record"]; a fixed records/<kind>/... path or a dated one under libs/, whichever is shown; never a sizes
+        # record, which holds its own pins), where "libs_pinned" holds "name commit" of every library of the image;
+        # the name is the lock's (kinds/<kind>/libs.lock) for the repository of the unit that lists the configuration
+        # (its unit.tsv). The records must agree; 8 hex, as the ring buffers' commits.
         k = os.path.basename(data)[:-len(".json")]
         urls = set()
         for p in glob.glob(os.path.join(ROOT, "libs", "*", k, "*", "unit.tsv")):
@@ -194,8 +196,12 @@ def published_findings():
         if len(names) != 1:
             sys.exit(f"finding {f}: {adapter}: its library in kinds/{k}/libs.lock is not one: {sorted(names)}")
         name = names.pop()
-        shas = {e.split()[1] for p in glob.glob(os.path.join(ROOT, "records", k + "*", "**", adapter + ".json"), recursive=True)
-                for e in json.load(open(p, encoding="utf-8")).get("libs_pinned") or [] if e.split()[0] == name}
+        cyc = json.load(open(os.path.join(HERE, data), encoding="utf-8")).get("cycles") or {}
+        recs = sorted({b["rows"][adapter]["record"] for b in cyc.values() if adapter in b.get("rows", {})})
+        if not recs:
+            sys.exit(f"finding {f}: {adapter}: no shown cycles record in site/{data}")
+        shas = {e.split()[1] for p in recs
+                for e in json.load(open(os.path.join(ROOT, p), encoding="utf-8")).get("libs_pinned") or [] if e.split()[0] == name}
         if len(shas) != 1:
             sys.exit(f"finding {f}: {adapter}: the records do not name one commit of {name}: {sorted(shas)}")
         return shas.pop()[:8]

@@ -35,6 +35,7 @@ LANG = {"c": "C", "cpp": "C++", "rust": "Rust"}
 # The board ids of the ring buffers' data and the repeat scripts (kinds/crc/repeat.sh), by records directory.
 SITE_ID = {"nrf5340": "nrf5340dk", "rp2350": "pico2", "stm32g474": "nucleo-g474re", "stm32h723": "nucleo-h723zg",
            "stm32g0b1": "nucleo-g0b1re", "samd20": "sam-d20-xpro"}   # configs.txt's language column, as the ring buffers' data names it
+SITE_DIR = {v: k for k, v in SITE_ID.items()}   # board id -> records directory
 ABOUT = {
     "boards": "per board with a cycles result (records_dir: its records' directory under records/crc): id (the board's "
               "id in libs.json and in kinds/crc/repeat.sh), and the result's run: board, board_decoded, core and "
@@ -115,7 +116,7 @@ def build(root=ROOT):
     # the boards: their facts from the cycles results' run, their method and measure from the records they name
     bfacts = {}
     for i, use, r, mine in cyc:
-        d = r["source"][0].split("/")[2]   # records/crc/<board directory>/<adapter>.json
+        d = SITE_DIR.get(r["board"], r["board"])   # its records directory, by the board id (a record's path may be dated)
         b = bfacts.setdefault(r["board"], {"d": d, "run": r["run"], "recs": {}, "libs": {}})
         for src in r["source"]:
             b["recs"][src] = record(src)
