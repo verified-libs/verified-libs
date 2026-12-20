@@ -106,11 +106,13 @@ def main():
             if subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", h, t]).returncode == 0:
                 bad.append(f"held branch {h} is in the history of {t}")
     # 2f: the files of the new commits, once per (path, blob)
-    raw = git(repo, "log", "--raw", "--no-abbrev", "--no-renames", "-m", "--root", "--format=%x01%H",
-              *tips, "--not", *public).decode(errors="replace")
+    # read line by line: with -m the log of the merges runs to gigabytes, too much to hold whole in the gate's memory cap
+    args = ("log", "--raw", "--no-abbrev", "--no-renames", "-m", "--root", "--format=%x01%H", *tips, "--not", *public)
+    p = subprocess.Popen(["git", "-C", repo, *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     pairs, first = {}, {}
     commit = None
-    for l in raw.split("\n"):
+    for b in p.stdout:
+        l = b[:-1].decode(errors="replace") if b.endswith(b"\n") else b.decode(errors="replace")
         if l.startswith("\x01"):
             commit = l[1:]
         elif l.startswith(":"):
@@ -118,6 +120,9 @@ def main():
             f = meta.split()
             if f[4][0] in "AM" and f[1] != "160000":
                 pairs.setdefault((path, f[3]), commit)
+    err = p.stderr.read()
+    if p.wait():
+        sys.exit(f"history: git {' '.join(args[:3])}: {err.decode(errors='replace').strip()}")
     base_paths = set(git(repo, "ls-tree", "-r", "--name-only", "-z", base).decode().split("\0"))
     base_lines = {}
 
