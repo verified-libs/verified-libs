@@ -357,6 +357,23 @@
    "configurations": [
     "deaod spsc_queue"
    ]
+  },
+  {
+   "id": "app-timer-lost-time",
+   "title": "app_timer, running timers got later and the lateness added up (addressed in v1.0.0)",
+   "path": "verify/findings/app-timer-lost-time/README.md",
+   "library": "app_timer, MIT (Apache-2.0 up to v0.9.0)",
+   "affected": "`9c98573` (v0.9.0, 2022-07-12)",
+   "addressed_in": "56f1c98 (v1.0.0, 2026-12-17): the default's loss is documented, and a new build option, `APP_TIMER_CONTINUOUS_COUNTER`, loses no time",
+   "defect": "each time the counter was given a new period, the running timers got later, and it added up while any timer ran; not documented",
+   "found_by": "the timers kind's tests (timers firing later than due in long sequences), then reading the code",
+   "kind": "software timers",
+   "in_the_comparison": {
+    "app_timer (C)": "commit 56f1c986"
+   },
+   "configurations": [
+    "app_timer (C)"
+   ]
   }
  ],
  "libs": [
