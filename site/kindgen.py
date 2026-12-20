@@ -6,7 +6,9 @@ the same.
           reference made again from the records in this tree (site/ref_rows.py).
   record(), one_measure(): a record a result names, read once; the one measure id of a table's records.
   slug(), fold(), between(), settle(): the results page's writer: a heading's anchor, a fold-out, the text between
-          a page's markers, the page written or checked."""
+          a page's markers, the page written or checked.
+  tools_cell(), tools_md(), tools_head(): a results table's Tools column (site/tools_version.py), none without a
+          RELEASE."""
 import json
 import os
 import re
@@ -18,6 +20,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import config_files   # noqa: E402
 import ref_rows       # noqa: E402
+import tools_version  # noqa: E402
 
 
 def load(root, kind, roles, noun="row", name=lambda u: u["full_name"], each=None):
@@ -60,6 +63,24 @@ def one_measure(ids, where, named=False):
         sys.exit(f"{where}: records of {len(ids)} measure ids" + (f" ({', '.join(ids)})" if named else "")
                  + ": one table cannot hold them")
     return ids[0]
+
+
+def tools_cell(kind, adapter):
+    """a results table's Tools cell for a configuration of the kind (its unit_kind), None when the tree has no
+    RELEASE (then no table has the column)"""
+    return tools_version.cell(ROOT, kind, adapter)
+
+
+def tools_md(kind, adapter):
+    """the Tools cell as a part of a Markdown row (" tools v1.2 |"), "" without the column"""
+    v = tools_cell(kind, adapter)
+    return "" if v is None else f" {v} |"
+
+
+def tools_head(kind, ref, head="Tools"):
+    """the Tools column's head and separator parts (" Tools |", "---|"), ("", "") without the column; ref: a
+    configuration the kind always has"""
+    return ("", "") if tools_cell(kind, ref) is None else (f" {head} |", "---|")
 
 
 def slug(text):

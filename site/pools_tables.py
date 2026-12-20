@@ -38,19 +38,17 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
-import kindgen   # noqa: E402  (the results page's writer)
+import kindgen   # noqa: E402  (the results page's writer, a row's tools version)
 
 
 def tc(adapter):
     """A results table's Tools cell for a pools configuration ("" when the tree has no RELEASE: no column)."""
-    v = tools_version.cell(ROOT, "pools", adapter)
-    return "" if v is None else f" {v} |"
+    return kindgen.tools_md("pools", adapter)
 
 
 def th(head="Tools"):
     """The Tools column's head and its separator part ("" without a RELEASE)."""
-    return ("", "") if tools_version.cell(ROOT, "pools", "adapter_ref") is None else (f" {head} |", "---|")
+    return kindgen.tools_head("pools", "adapter_ref", head)
 import crc_tables   # noqa: E402  (the board order and the sentence above a board's cache-off numbers)
 
 PAGE_ORDER = crc_tables.PAGE_ORDER

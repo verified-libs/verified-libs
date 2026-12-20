@@ -28,19 +28,17 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import crc_tables   # noqa: E402  (the board order)
 import verdicts   # noqa: E402  (the colour of a verdict cell)
-import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
-import kindgen   # noqa: E402  (the results page's writer)
+import kindgen   # noqa: E402  (the results page's writer, a row's tools version)
 
 
 def tc(adapter):
     """A results table's Tools cell for a timers configuration ("" when the tree has no RELEASE: no column)."""
-    v = tools_version.cell(ROOT, "timers", adapter)
-    return "" if v is None else f" {v} |"
+    return kindgen.tools_md("timers", adapter)
 
 
 def th():
     """The Tools column's head and its separator part ("" without a RELEASE)."""
-    return ("", "") if tools_version.cell(ROOT, "timers", "adapter_ref") is None else (" Tools |", "---|")
+    return kindgen.tools_head("timers", "adapter_ref")
 
 MARK_A, MARK_B = "<!-- table:timers -->\n", "<!-- /table:timers -->"
 PAGE = "site/content/results-timers.md"

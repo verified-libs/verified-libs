@@ -376,12 +376,12 @@ def claimed(D, a):
 
 def tv(adapter):
     """A results table's Tools cell ([] when the tree has no RELEASE: no column; site/tools_version.py)."""
-    v = tools_version.cell(ROOT, "protobuf", adapter)
+    v = kindgen.tools_cell("protobuf", adapter)
     return [] if v is None else [v]
 
 
 def th():
-    return ["Tools"] if tools_version.cell(ROOT, "protobuf", "pb_ref") is not None else []
+    return ["Tools"] if kindgen.tools_cell("protobuf", "pb_ref") is not None else []
 
 
 def ts():

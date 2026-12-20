@@ -22,8 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import series_info   # noqa: E402  (the method version of a board's records, and the series archived before)
-import tools_version   # noqa: E402  (a row's tools version, when the tree has a RELEASE)
-import kindgen   # noqa: E402  (the results page's writer)
+import kindgen   # noqa: E402  (the results page's writer, a row's tools version)
 # The order of the boards on the page, as on the ring buffers' results page (RESULTS.md).
 PAGE_ORDER = ["nRF5340 DK", "Raspberry Pi Pico 2 H", "NUCLEO-G474RE", "NUCLEO-H723ZG", "NUCLEO-G0B1RE", "SAM D20 Xplained Pro"]
 # A sentence directly above a board's cache-off tables, by the board
@@ -157,7 +156,7 @@ def page_block(D, page_dir):
                 if cache == "off" and b["note_cache_off"]:
                     t.append(b["note_cache_off"] + "\n")
                 t.append(f"Cycles, cache {cache}: the range over the eight placements (min–max), first pass.\n")
-                tcol = tools_version.cell(ROOT, "crc", rows[0]["adapter"]) is not None
+                tcol = kindgen.tools_cell("crc", rows[0]["adapter"]) is not None
                 t.append("| Configuration | " + ("Tools | " if tcol else "") + "Class | Table | Flash bytes | RAM bytes | 16 B | per byte |")
                 t.append("|---|" + ("---|" if tcol else "") + "---|---|---:|---:|---:|---:|")
                 for r in rows:
@@ -169,7 +168,7 @@ def page_block(D, page_dir):
                         mark += f"[{used.index(n['md']) + 1}]"
                     name = f"[{c['name']}]({os.path.relpath(r['record'], page_dir)})" + \
                            (f" ({HW_LABEL})" if c["role"] == "hardware" else "")
-                    tv = tools_version.cell(ROOT, "crc", r["adapter"])
+                    tv = kindgen.tools_cell("crc", r["adapter"])
                     t.append(f"| {name}{mark} | " + (f"{tv} | " if tv is not None else "")
                              + f"{c['class']} | {c['table']} | {r['flash_bytes'] if r['flash_bytes'] is not None else '?'} | "
                              f"{r['ram_bytes'] if r['ram_bytes'] is not None else '?'} | "
