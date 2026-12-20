@@ -46,6 +46,16 @@ import serial
 
 STATE_DIR = os.path.expanduser("~/.cache/verified-libs/flash")
 
+# the flash wear store (flashlog.py beside this file): each write's erase units; a failure never stops a campaign
+try:
+    import importlib.util
+    _fl = importlib.util.spec_from_file_location("flashlog", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flashlog.py"))
+    flashlog = importlib.util.module_from_spec(_fl)
+    _fl.loader.exec_module(flashlog)
+except Exception as _e:  # noqa: BLE001
+    flashlog = None
+    print(f"flashlog: not loaded ({_e!r}); flash writes are not in the wear store", file=sys.stderr)
+
 
 def fail(msg):
     print(f"probe failure: {msg}", file=sys.stderr)
@@ -100,9 +110,11 @@ def main():
         "Programming Started", the whole image), one that wrote nothing as "FLASH CHECKED <file>: on the board, nothing
         written" (the reviewer, 2026-12-15: a campaign's writes are counted from its log)."""
         dbg(f"download {elf} {' '.join(extra)}")
+        fwl = flashlog.Write(flashlog.board_of_chip(pr), pr, elf, os.path.basename(elf), compare=False) if flashlog else None
         try:
             # the firmware file last: the SAM D20's OpenOCD stand-in takes the last argument
-            r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra, elf],
+            r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra,
+                                *(fwl.args() if fwl else []), elf],
                                capture_output=True, text=True, timeout=180,
                                env=dict(os.environ, RUST_LOG="probe_rs::flashing=debug"))
         except subprocess.TimeoutExpired:
@@ -110,10 +122,15 @@ def main():
         if r.returncode != 0:
             fail(f"flashing {elf} failed")
         out = r.stdout + r.stderr
-        wrote = any(w in out for w in ("Erase sector addr", "Doing chip erase", "Programming Started"))
+        # probe-rs's own erase line is "Erasing sector at address" (a flash algorithm's "Erase sector addr" only
+        # where the algorithm says it); its log file (flashlog) decides as well
+        wrote = any(w in out for w in ("Erase sector addr", "Erasing sector at address", "Doing chip erase",
+                                       "Erasing entire chip", "Programming Started"))
+        if fwl:
+            wrote = bool(fwl.done(wrote_by_caller=wrote)) or wrote
         if wrote:
-            n = out.count("Erase sector addr")
-            how = ("chip erase" if "Doing chip erase" in out else f"{n} sector(s) erased" if n
+            n = max(out.count("Erase sector addr"), out.count("Erasing sector at address"), len(fwl.hits) if fwl else 0)
+            how = ("chip erase" if "Doing chip erase" in out or "Erasing entire chip" in out else f"{n} sector(s) erased" if n
                    else "the whole image (OpenOCD)")
             print(f"FLASH WRITE {os.path.basename(elf)}: {how}", file=sys.stderr)
         else:

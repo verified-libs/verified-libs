@@ -322,7 +322,7 @@ else
 # wears out); not on the RP2350, where the download's own reset is the one
 # the run relies on when probe-rs reset hangs (below)
 PV=--preverify; [ "$BOARD" = rp2350 ] && PV=
-timeout 180 probe-rs download $PR --allow-erase-all $PV build/fw.elf 2>&1 | strip | tail -n 1 \
+timeout 180 python3 -I ../common/flashlog.py download "stress fw.elf" $PR --allow-erase-all $PV build/fw.elf 2>&1 | strip | tail -n 1 \
     || { echo "probe failure: flashing failed" >&2; exit 2; }
 if [ "$BOARD" = rp2350 ] && [ "$PER_LIB" = 1 ]; then
     :   # each library gets its own reset below (AIRCR); a probe-rs reset that
