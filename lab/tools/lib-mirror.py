@@ -43,8 +43,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-LOCKS = ["firmware/nrf5340-rb-bench/libs.lock", "kinds/crc/libs.lock", "kinds/pools/libs.lock", "kinds/timers/libs.lock",
-         "kinds/protobuf/libs.lock"]
+# the kinds' lock files, from their descriptors' lock entries (tools-v1.21.28; kinds.py registry, in its order)
+sys.path.insert(0, os.path.join(HERE, "model"))
+import kinds  # noqa: E402
+LOCKS = kinds.reg_list("lock")
 TRIES = 3
 REPO_CONFIG = (("uploadpack.allowFilter", "false"), ("uploadpack.allowAnySHA1InWant", "true"),
                ("uploadpack.allowReachableSHA1InWant", "true"))

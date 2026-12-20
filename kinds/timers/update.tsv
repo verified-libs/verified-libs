@@ -34,3 +34,11 @@ sizes_record	records/timers-sizes/{FB}/{A}.json	dated:timers-sizes	c1
 tools_txt	# the tools tag of each measuring tree whose records this configuration holds (its RELEASE); write_configs_timers.py placed_tools()
 writers	timers
 boot_stub	yes
+# (tools-v1.21.28) its entries in the shared tools' registry (kinds/update.tsv.example: order, verify, readinv, lock, no_inventory, series_dir)
+order	4
+verify	timers-isr	kinds/timers/bench/timersverify.sh
+verify	timers	kinds/timers/bench/costverify.sh
+readinv	kinds/timers/build/b40[0-9]/*/img/*/fw.map	kinds/timers	-	kinds/timers/libs.lock	records/timers-isr	kinds/timers/isr-slots.txt
+readinv	kinds/timers/build/c1work/*/one/*/fw.map	kinds/timers	-	kinds/timers/libs.lock	records/timers	kinds/timers/configs.txt
+lock	kinds/timers/libs.lock
+series_dir	^timers-sizes(-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9])?$	timers

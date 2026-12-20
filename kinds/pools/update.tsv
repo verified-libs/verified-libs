@@ -34,3 +34,11 @@ series	pools-isr 301	../pools-isr/build/b301/{FB}	libs/*/pools/*/configs/*/recor
 tools_txt	# the tools tag of each measuring tree whose records this configuration holds (its RELEASE); write_configs_pools.py config_tools()
 writers	pools
 boot_stub	no
+# (tools-v1.21.28) its entries in the shared tools' registry (kinds/update.tsv.example: order, verify, readinv, lock, no_inventory, series_dir)
+order	3
+verify	pools	kinds/pools/bench/poolverify.sh
+verify	pools-isr	kinds/pools-isr/bench/isrverify.sh
+readinv	kinds/pools/build/one/*/one/*/fw.map	-	-	kinds/pools/libs.lock	records/pools	kinds/pools/configs.txt
+readinv	kinds/pools-isr/build/*/*/img/*/fw.map	-	-	kinds/pools/libs.lock	records/pools-isr	kinds/pools-isr/slots.txt
+lock	kinds/pools/libs.lock
+series_dir	^pools-isr-b301-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$	pools-isr

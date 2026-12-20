@@ -31,11 +31,10 @@ for a in $(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/ar
     d="$W/parts/${a//\//_}"; mkdir -p "$d"; git -C "$repo" archive "refs/heads/$a" | tar -x -C "$d"; dirs+=("$d")
 done
 python3 -I -B "$W/parts/tools/lab/tools/model/join.py" "$W/tree" "${dirs[@]}" > "$W/join.log" || { echo "prove: join failed"; exit 2; }
-declare -A script=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc/bench/crcverify.sh
-  [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
-  [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
-  [protobuf]=kinds/protobuf/bench/protoverify.sh
-  [stress]=lab/tools/verify-build.sh [stress-campaigns]=lab/tools/verify-build.sh )
+# each series' verify script and the libraries its kind may take, from the kinds' descriptors (tools-v1.21.28)
+declare -A script=() libsvar=() libsdef=()
+while IFS=$'\t' read -r rs rp rv rd; do script[$rs]=$rp; libsvar[$rs]=$rv; libsdef[$rs]=$rd; done \
+    < <(python3 -I -B "$W/parts/tools/lab/tools/model/kinds.py" registry verify)
 out=$PWD/lab/tools/model/proofs/$tag.tsv; mkdir -p "$(dirname "$out")"; touch "$W/private-records.txt"
 priv=$(cd "$(dirname "$private")" && pwd)/$(basename "$private")
 echo "# $tag: the private part of the proof (records of branches that are not pushable)" > "$priv"
@@ -51,13 +50,8 @@ for series in "$@"; do
     for g in $(for r in $recs; do dirname "$(dirname "$r")"; done | sort -u); do
         mine=$(for r in $recs; do [ "$(dirname "$(dirname "$r")")" = "$g" ] && echo "$r"; done)
         log=$(python3 -I -B "$W/parts/tools/lab/tools/model/verifyline.py" --log "$W" "$series" "$g")   # one per series and group
-        case $series in   # the libraries' copies a series' script may take, as check-lib.sh gives them
-            crc) from=${VL_CRC_LIBS_FROM:-$HOME/vl-next/kind-crc} ;;
-            pools|pools-isr) from=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} ;;
-            timers|timers-isr) from=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs} ;;
-            protobuf) from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs} ;;
-            *) from=${VL_LIBS_FROM:-} ;;
-        esac
+        # the libraries' copies a series' script may take, as check-lib.sh gives them (the kind's libs_from)
+        rlv=${libsvar[${series%%/*}]:-VL_LIBS_FROM}; from=${!rlv:-${libsdef[${series%%/*}]:-}}
         [ -d "$from" ] || from=""
         VL_KEEP=1 VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $mine > "$log" 2>&1
         for r in $mine; do

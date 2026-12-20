@@ -33,3 +33,10 @@ shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc-sizes
 tools_txt	no
 writers	crc
 boot_stub	no
+# (tools-v1.21.28) its entries in the shared tools' registry (kinds/update.tsv.example: order, verify, readinv, lock, no_inventory, series_dir)
+order	2
+verify	crc	kinds/crc/bench/crcverify.sh
+verify	crc-sizes	kinds/crc/bench/crcsizecheck.sh
+readinv	kinds/crc/build/one/*/one/*/fw.map	-	-	kinds/crc/libs.lock	records/crc	kinds/crc/configs.txt
+lock	kinds/crc/libs.lock
+series_dir	^crc-sizes$	crc-sizes

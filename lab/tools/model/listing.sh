@@ -7,18 +7,19 @@
 # (crcsizecheck.sh), size-extract-<date>/ and campaign-<date>/ "copies" (no image checksum: listed, not checked).
 # A dated record of the four kinds (tools-v1.21.23 and .24: <series>-<date>/): its series by the name without the date;
 # timers-sizes-<date>/ the timers series, pools-isr-b301-<date>/ pools-isr (tools-v1.21.26).
+# The special directories' series come from the kinds' descriptors (series_dir: a regular expression of the directory,
+# its series, a pattern a file must match or it is not listed; kinds.py registry dirs; tools-v1.21.28), then a dated
+# record's series is its directory without the date, else "unknown:<dir>".
+rules=$(python3 -I -B "$(dirname "$0")/kinds.py" registry dirs) || exit 2
 cd "$1" || exit 2
 {
     find libs -path '*/files/records/*' -name '*.json' | sed -E 's#^libs/[^/]+/(common|[^/]+/[^/]+)/files/##' \
         | awk -F/ '{g = $0; sub(/\/[^\/]*\/[^\/]*$/, "", g); print $2 "\t" g "\t" $0}'
     find libs -path '*/configs/*/records/*/*.json' ! -name '*.cov.json' ! -name options.json ! -name summary.json \
-        | awk -F/ '{d = $(NF - 1); f = $NF
-            if (d ~ /^(overnight|mp-campaign)-/) { if (f !~ /-stress-/) next; s = "stress-campaigns" }
-            else if (d ~ /^rb-size/) s = "rb-size"
-            else if (d == "timers-sizes" || d ~ /^timers-sizes-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) s = "timers"
-            else if (d ~ /^pools-isr-b301-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) s = "pools-isr"
-            else if (d == "crc-sizes") s = "crc-sizes"
-            else if (d ~ /^(size-extract|campaign)-[0-9]+$/) s = "copies"
+        | awk -F/ -v rules="$rules" 'BEGIN { n = split(rules, L, "\n"); for (i = 1; i <= n; i++) { split(L[i], x, "\t"); re[i] = x[1]; se[i] = x[2]; fl[i] = x[3] } }
+            {d = $(NF - 1); f = $NF; s = ""
+            for (i = 1; i <= n; i++) if (re[i] != "" && d ~ re[i]) { if (fl[i] != "" && f !~ fl[i]) next; s = se[i]; break }
+            if (s != "") ;
             else if (d ~ /-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) { s = d; sub(/-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/, "", s) }
             else s = "unknown:" d
             g = $0; sub(/\/[^\/]*\/[^\/]*$/, "", g); print s "\t" g "\t" $0}'

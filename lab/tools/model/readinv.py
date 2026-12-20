@@ -12,24 +12,18 @@ from ownership import Owners
 BOARDS = ('nrf5340', 'stm32g0b1', 'stm32g474', 'stm32h723', 'samd20', 'rp2350')
 # per series: the glob of its maps under a built tree, the directory its compiles ran in (relative names), what /work
 # stands for in its container, its lock file, and its configuration tables (the row's owner owns the image)
-SERIES = [
-    ('firmware/nrf5340-rb-bench/build/one/*/fw.map', 'firmware/nrf5340-rb-bench', 'firmware', 'firmware/nrf5340-rb-bench/libs.lock',
-     ['firmware/nrf5340-rb-bench/configs.txt']),
-    ('kinds/crc/build/one/*/one/*/fw.map', '', '', 'kinds/crc/libs.lock', ['kinds/crc/configs.txt']),
-    ('kinds/pools/build/one/*/one/*/fw.map', '', '', 'kinds/pools/libs.lock', ['kinds/pools/configs.txt']),
-    ('kinds/pools-isr/build/*/*/img/*/fw.map', '', '', 'kinds/pools/libs.lock', ['kinds/pools-isr/slots.txt']),
-    ('kinds/timers/build/b40[0-9]/*/img/*/fw.map', 'kinds/timers', '', 'kinds/timers/libs.lock', ['kinds/timers/isr-slots.txt']),
-    ('kinds/timers/build/c1work/*/one/*/fw.map', 'kinds/timers', '', 'kinds/timers/libs.lock', ['kinds/timers/configs.txt']),
-    ('kinds/protobuf/build/p1work/*/one/*/fw.map', '', '', 'kinds/protobuf/libs.lock',
-     ['kinds/protobuf/configs.txt', 'kinds/protobuf/held/configs.txt']),
-]
+# per series: the glob of its maps under a built tree, the directory its compiles ran in (relative names), what /work
+# stands for in its container, its lock file, and its configuration tables (the row's owner owns the image); and the
+# records directory of the series. From the kinds' descriptors (readinv entries, tools-v1.21.28; kinds.py reg_readinv)
+import kinds  # noqa: E402
+SERIES = [x[:5] for x in kinds.reg_readinv()]
+RECDIRS = [x[5] for x in kinds.reg_readinv()]
 
 
 # kept builds of series that have no read inventory (built without -MD; LAYOUT.md, lab note): reported as such, never
 # a silent pass and never a failure of their own (the reviewer, 2026-12-09); a series with an inventory is checked as
-# before. The stress tests until they come apart per library.
-NO_INVENTORY = [('firmware/nrf5340-rb-stress/build/bundle.json', 'the ISR stress test (and the two-interrupt test\'s combined bundle)'),
-                ('firmware/rb-mp-stress/build/bundle.json', 'the two-interrupt stress test')]
+# before. The stress tests until they come apart per library. From the descriptors' no_inventory entries.
+NO_INVENTORY = [tuple(v.split("\t", 1)) for v in kinds.reg_list("no_inventory")]
 
 
 def parse_d(path):
@@ -52,9 +46,6 @@ def main(trees, parts):
         m = re.match(r'^(records/[^/]+)/(?:.*/)?([^/]+)/([^/]+)\.json$', path)
         if m and m.group(2) in BOARDS:
             rec_owner.setdefault((m.group(1), m.group(2), m.group(3)), ow)
-    RECDIR = {'firmware/': 'records/bench-v2', 'kinds/crc/': 'records/crc', 'kinds/pools/': 'records/pools',
-              'kinds/pools-isr/': 'records/pools-isr', 'kinds/timers/build/b40': 'records/timers-isr',
-              'kinds/timers/build/c1work': 'records/timers', 'kinds/protobuf/': 'records/protobuf'}
     images = reads = noinv = 0
     cross, unplaced = collections.defaultdict(set), collections.Counter()
     for tree in trees:
@@ -64,7 +55,7 @@ def main(trees, parts):
                 noinv += 1
                 print(f'no read inventory for this series (not built with -MD): {"; ".join(what)}: {os.path.basename(tree)}')
             continue
-        for mglob, cbase, workas, lock, _tables in SERIES:
+        for (mglob, cbase, workas, lock, _tables), rdir in zip(SERIES, RECDIRS):
             maps = glob.glob(os.path.join(tree, mglob))
             if not maps:
                 continue
@@ -76,7 +67,6 @@ def main(trees, parts):
             for mp in maps:
                 board = next((b for b in BOARDS if f'/{b}/' in mp), None)
                 adapter = re.sub(r'-p\d+-0x[0-9a-f]+$', '', os.path.basename(os.path.dirname(mp)))
-                rdir = next(v for k, v in RECDIR.items() if mglob.startswith(k))
                 mine = rec_owner.get((rdir, board, adapter)) or row_owner.get(adapter, 'tools')
                 txt = open(mp, errors='replace').read()
                 objs = set(re.findall(r'\(([^()\s]+\.o)\)', txt)) | {os.path.basename(x) for x in re.findall(r'^LOAD (\S+\.o)$', txt, re.M)}

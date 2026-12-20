@@ -27,6 +27,9 @@ shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor
                                              file placed; exit 3 when a dated file is there with other bytes;
                                              (tools-v1.21.24) the descriptor's sizes_record entries: a sizes record
                                              per configuration, configs/<id>/records/<dir>-<date>/<board|core>.json
+  kinds.py registry verify|dirs|locks        (tools-v1.21.28) the shared tools' lists from every descriptor, by its
+                                             order field: "<series> <script> <libs var> <default>", "<regex>
+                                             <series> <file filter>", "<lock>" (tab-separated)
   kinds.py named                             (tools-v1.21.25) the kinds with their own planning (a descriptor that
                                              names a planner, a driver and a placer: the ring buffers), one per line
   kinds.py adapters WT LIB KIND              such a kind's adapters of LIB by its adapters_from field, a comma list
@@ -332,8 +335,69 @@ def adapters_from(wt, lib, kind):
     return sorted(out)
 
 
+def registry():
+    """(tools-v1.21.28) [(kind, descriptor)] of every kind with a descriptor, by its order field: the shared tools'
+    lists (check-lib.sh's and prove.sh's verify scripts, listing.sh's series, readinv.py's maps, lib-mirror.py's locks)
+    are made from them in this order"""
+    out = []
+    for k in sorted(os.listdir(os.path.join(TOOLS, "kinds"))):
+        if os.path.isfile(os.path.join(TOOLS, "kinds", k, "update.tsv")):
+            d = descriptor(TOOLS, k)
+            out.append((int(one(d, "order", "999")), k, d))
+    return [(k, d) for _, k, d in sorted(out)]
+
+
+def reg_verify():
+    """[(series, script, libs variable, its default)]: each series' verify script and the kind's libraries"""
+    out, seen = [], set()
+    for k, d in registry():
+        lf = (one(d, "libs_from", "VL_LIBS_FROM\t") + "\t").split("\t")
+        for v in d.get("verify", []):
+            series, script = v.split("\t")[:2]
+            if series in seen:
+                sys.exit(f"kinds: the series {series} in two descriptors")
+            seen.add(series)
+            out.append((series, script, lf[0], lf[1].replace("~", os.path.expanduser("~"), 1) if lf[1].startswith("~") else lf[1]))
+    return out
+
+
+def reg_readinv():
+    """[(map glob, compile dir, /work's meaning, lock, [tables], records dir)] (readinv.py's SERIES, its RECDIR)"""
+    dash = lambda x: "" if x == "-" else x   # noqa: E731
+    out = []
+    for k, d in registry():
+        for v in d.get("readinv", []):
+            m, c, w, lock, rd, tables = v.split("\t")
+            out.append((m, dash(c), dash(w), lock, tables.split(), rd))
+    return out
+
+
+def reg_list(field):
+    """the values of a field over every descriptor, in order"""
+    return [v for k, d in registry() for v in d.get(field, [])]
+
+
+def own_files(name):
+    """(tools-v1.21.28) the kinds' own rows of a shared table: kinds/<kind>/NAME, in the registry's order"""
+    return [p for k, _ in registry() for p in [os.path.join(TOOLS, "kinds", k, name)] if os.path.isfile(p)]
+
+
 def main(a):
     cmd = a[0] if a else ""
+    if cmd == "registry":   # verify | dirs | locks: the shared tools' lists, tab-separated, one per line
+        what = a[1] if len(a) > 1 else ""
+        if what == "verify":
+            for x in reg_verify():
+                print("\t".join(x))
+        elif what == "dirs":
+            for v in reg_list("series_dir"):
+                print(v if v.count("\t") == 2 else v + "\t")
+        elif what == "locks":
+            for v in reg_list("lock"):
+                print(v)
+        else:
+            sys.exit("kinds.py registry verify|dirs|locks")
+        return 0
     if cmd == "named":   # the kinds with their own planning, one per line
         for k in named():
             print(k)

@@ -72,6 +72,21 @@
 #   placer      its records into the library's worktree: <placer> W WT LIB MT
 # update.sh's host checks (wrap, GenMC, the contract) and its compare stage are the library's, not a kind's.
 #
+# The shared tools' registry (tools-v1.21.28; both forms): a kind's entries in the lists of check-lib.sh, prove.sh,
+# listing.sh, readinv.py and lib-mirror.py come from these fields of its descriptor (kinds.py registry), in the order of
+# the kinds' order fields:
+#   order       the kind's place in those lists (rb 1, crc 2, pools 3, timers 4, protobuf 5; a new kind the next)
+#   verify      SERIES<TAB>SCRIPT: the verify script of each of its record series (the roll's check, prove.sh); the
+#               libraries it may take: the descriptor's libs_from
+#   readinv     MAPGLOB<TAB>COMPILE DIR<TAB>/work's MEANING<TAB>LOCK<TAB>RECORDS DIR<TAB>TABLE[ TABLE...]: a series' built
+#               maps for the read inventory ("-": none)
+#   lock        a lock file of its libraries (the library mirror)
+#   no_inventory  PATH<TAB>WHAT: a kept build of a series without a read inventory, reported as such
+#   series_dir  REGEX<TAB>SERIES[<TAB>FILE PATTERN]: a records directory's series where its name is not "<series>-<date>"
+# and beside the descriptor, the kind's own rows of two shared tables, in their columns: kinds/<kind>/ownership.tsv
+# (lab/tools/model/ownership.tsv: script, gen, var, allow) and kinds/<kind>/host-side.txt (lab/tools/model/
+# host-side.txt). A row several kinds share stays in the shared table.
+#
 # The example below is the CRC kind's (kinds/crc/update.tsv).
 adapters	^adapter
 libs_from	VL_CRC_LIBS_FROM	~/vl-next/kind-crc
@@ -86,3 +101,9 @@ shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc-sizes
 tools_txt	no
 writers	crc
 boot_stub	no
+order	2
+verify	crc	kinds/crc/bench/crcverify.sh
+verify	crc-sizes	kinds/crc/bench/crcsizecheck.sh
+readinv	kinds/crc/build/one/*/one/*/fw.map	-	-	kinds/crc/libs.lock	records/crc	kinds/crc/configs.txt
+lock	kinds/crc/libs.lock
+series_dir	^crc-sizes$	crc-sizes

@@ -12,3 +12,16 @@ build	BUNDLE={N} bash onebuild.sh table {FB}	3600	bench-{FB}.log	stop:a	the benc
 planner	lab/tools/model/rb-plan.py
 driver	lab/tools/model/rb-boards.sh
 placer	lab/tools/model/rb-place.sh
+# (tools-v1.21.28) its entries in the shared tools' registry (kinds/update.tsv.example: order, verify, readinv, lock, no_inventory, series_dir)
+order	1
+libs_from	VL_LIBS_FROM	
+verify	bench-v2	firmware/nrf5340-rb-bench/oneverify.sh
+verify	stress	lab/tools/verify-build.sh
+verify	stress-campaigns	lab/tools/verify-build.sh
+readinv	firmware/nrf5340-rb-bench/build/one/*/fw.map	firmware/nrf5340-rb-bench	firmware	firmware/nrf5340-rb-bench/libs.lock	records/bench-v2	firmware/nrf5340-rb-bench/configs.txt
+no_inventory	firmware/nrf5340-rb-stress/build/bundle.json	the ISR stress test (and the two-interrupt test's combined bundle)
+no_inventory	firmware/rb-mp-stress/build/bundle.json	the two-interrupt stress test
+lock	firmware/nrf5340-rb-bench/libs.lock
+series_dir	^(overnight|mp-campaign)-	stress-campaigns	-stress-
+series_dir	^rb-size	rb-size
+series_dir	^(size-extract|campaign)-[0-9]+$	copies
