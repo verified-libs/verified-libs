@@ -9,7 +9,8 @@ Usage: lab/tools/lib-mirror.py fill  [DIR]   fetch what the mirror lacks (networ
 DIR: default $VL_LIB_MIRROR, else ~/vl-scratch/lib-mirror.
 
 The pins are those of this tree's lock files (LOCKS: the version 2 benchmark's,
-the CRC kind's and the pools kind's): name, URL, commit. The mirror holds one
+the CRC kind's, the pools kind's, the timers kind's and the Protocol Buffers
+kind's, next-tools-version note 40): name, URL, commit. The mirror holds one
 bare repository per URL with each pinned commit fetched whole (depth 1, every
 object of its tree) and a ref per pin, so that a clone, a fetch of the commit
 and a blob-filtered fetch from it all work. The check is the commit ids: every
@@ -42,7 +43,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-LOCKS = ["firmware/nrf5340-rb-bench/libs.lock", "kinds/crc/libs.lock", "kinds/pools/libs.lock", "kinds/timers/libs.lock"]
+LOCKS = ["firmware/nrf5340-rb-bench/libs.lock", "kinds/crc/libs.lock", "kinds/pools/libs.lock", "kinds/timers/libs.lock",
+         "kinds/protobuf/libs.lock"]
 TRIES = 3
 REPO_CONFIG = (("uploadpack.allowFilter", "false"), ("uploadpack.allowAnySHA1InWant", "true"),
                ("uploadpack.allowReachableSHA1InWant", "true"))

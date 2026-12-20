@@ -160,7 +160,7 @@ def ledger_tools(tree):
         for l in open(f):
             w = l.rstrip("\n").split("\t")
             if len(w) >= 5 and not l.startswith("#"):
-                out[w[0]] = w[4]
+                out[w[0]] = (w[2][:12], w[4])   # measured with (the record's bench commit), tools
     return out
 
 
@@ -196,7 +196,10 @@ def main(tree, out):
     uses = use_files(tree, U)
     LT, PT = ledger_tools(tree), proof_tools(tree)
     PL = placed_tools(tree)
-    tools = lambda rel, rec: (LT.get(rel) or PT.get(rel)   # noqa: E731
+    # a ledger line names a record by its path: it holds for the record measured with the commit it names, not for a
+    # record that replaced it at the same path (app_timer v1.0.0's, 2026-12-20: its line still named v0.9.0's)
+    lt = lambda rel, rec: (LT[rel][1] if rel in LT and LT[rel][0] == str(rec.get("bench_commit") or "")[:12] else None)   # noqa: E731
+    tools = lambda rel, rec: (lt(rel, rec) or PT.get(rel)   # noqa: E731
                               or PL.get((slug(rec["adapter"]), str(rec.get("bench_commit") or "")[:12])))
     R, left = [], []
     base = {}

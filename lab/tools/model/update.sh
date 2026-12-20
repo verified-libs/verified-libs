@@ -34,7 +34,8 @@
 #         (d) a line of the library's text that a configuration quotes is not at its place with its words at PIN;
 #         (e) a public symbol or a documented mode new at PIN that no configuration covers;
 #         (f) a kind's images changed at PIN where that kind's board path does not exist yet (timers, until app_timer;
-#             pools: both series rebuilt and compared in the host stage).
+#             pools: both series rebuilt and compared in the host stage; protobuf: its images rebuilt and compared
+#             there, its board path not proven yet).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
 #   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
@@ -177,6 +178,15 @@ TOOLS_TAG=$(git -C "$REPO" tag -l 'tools-v*' --sort=-v:refname | head -n 1)
 # ---- pin
 if [ ! -f "$W/pin.done" ]; then
     : > "$W/vars.sh"
+    # a pin stage that stopped before its commit (no pin.done) left its work branch at lib/LIB's commit and its worktree
+    # clean: both go and the stage starts again; a work branch with commits of its own is an update under way
+    if git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && \
+       [ "$(git -C "$REPO" rev-parse "refs/heads/$UB")" = "$(git -C "$REPO" rev-parse "refs/heads/$BR")" ] && \
+       { [ ! -d "$WT" ] || [ -z "$(git -C "$WT" status --porcelain 2>/dev/null)" ]; }; then
+        log "pin: $UB is still at $BR's commit and its worktree clean (an earlier pin stage stopped): both removed"
+        [ ! -d "$WT" ] || git -C "$REPO" worktree remove --force "$WT" || die "worktree remove $WT"
+        git -C "$REPO" branch -D "$UB" >/dev/null || die "branch -D $UB"
+    fi
     git -C "$REPO" rev-parse -q --verify "refs/heads/$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
     git -C "$REPO" worktree add -q -b "$UB" "$WT" "refs/heads/$BR" || die "worktree $WT"
     # every lock file of the branch with a line named NAME: a library in several kinds has one per kind (ThreadX:
@@ -289,7 +299,8 @@ if [ ! -f "$W/host.done" ]; then
     a=1; while git -C "$REPO" rev-parse -q --verify "refs/measure/$(date -u +%F)-$LIB-$P8-a$a" >/dev/null; do a=$((a + 1)); done
     git -C "$REPO" fetch -q "$T" "HEAD:refs/measure/$(date -u +%F)-$LIB-$P8-a$a" || die "measuring ref"
     savevar MC "$MC"; savevar T "$T"
-    eval "$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || die "lib-mirror env"
+    ME=$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || die "lib-mirror env (the mirror lacks a pin: lib-mirror.py fill)"
+    eval "$ME"   # an eval of a failed $(...) would pass (2026-12-19: memx missing, the run went on over the network)
     (cd "$T/firmware/nrf5340-rb-bench" && bash fetch-libs.sh > "$H/fetch.log" 2>&1) || die "fetch-libs ($H/fetch.log)"
     # the library's adapters (its configs.txt lines) and configurations
     ADS=$(cat "$WT"/libs/"$LIB"/*/*/frag/firmware/nrf5340-rb-bench/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^adapter' | sort -u | tr '\n' ',' | sed 's/,$//')
@@ -467,6 +478,52 @@ sys.exit(3 if bad else 0)
 PY
         cat "$H/pools-carry.txt" | tee -a "$W/update.log"
         [ $pc = 0 ] || stop f "pools images that differ from their records ($H/pools-carry.txt): update.sh has no pools board path"
+        touch "$H/kind-carried"
+    fi
+    # the Protocol Buffers kind (the reviewer, 2026-12-19; nanopb at its own pin as the sample): the library's protobuf
+    # images rebuilt in the measuring tree (bench/pbbuild.sh table, every board; the generated code, the Python wheels
+    # and the Rust crates fetched at the tree's pins); an adapter whose every image is byte-identical to its newest
+    # stored record's on each board is carried (no board measures it); one that differs stops here (f): the protobuf
+    # board path of update.sh is not proven yet (RUNBOOK 4.1: the first real protobuf update runs one board first)
+    BAD=$(cd "$WT" && cat libs/"$LIB"/protobuf/*/frag/kinds/protobuf/configs.txt 2>/dev/null | cut -f2 | awk '{print $1}' | grep '^pb_' | sort -u | paste -sd,)
+    if [ -n "$BAD" ]; then
+        BL=$H/protobuf-libs; rm -rf "${BL:?}"; cp -a "${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs}" "$BL" || die "the protobuf libraries"
+        (cd "$T/kinds/protobuf" && LIBS=$BL bash fetch.sh > "$H/protobuf-fetch.log" 2>&1 && LIBS=$BL bash fetch-py.sh >> "$H/protobuf-fetch.log" 2>&1) \
+            || die "protobuf fetch ($H/protobuf-fetch.log)"
+        (cd "$T/kinds/protobuf" && LIBS=$BL J 10800 "$H/protobuf-build.log" bash bench/pbbuild.sh table) || stop a "the protobuf images do not build at $P8 ($H/protobuf-build.log)"
+        python3 -I - "$T" "$BAD" > "$H/protobuf-carry.txt" <<'PY'; bc=$?
+import glob, json, os, sys
+tree, ads = sys.argv[1], sys.argv[2].split(",")
+BOARDS = ("nrf5340", "rp2350", "samd20", "stm32g0b1", "stm32g474", "stm32h723")
+def newest(ad, b):
+    """the board's newest record of the adapter: a run placed under its configuration (configs/<id>/records/
+    protobuf-<date>/<board>.json, the latest date) before the first series' (records/protobuf/<board>/<adapter>.json)"""
+    placed = [f for f in sorted(glob.glob(os.path.join(tree, "libs/*/protobuf/*/configs/*/records/protobuf-2*", b + ".json")))
+              if json.load(open(f)).get("adapter") == ad]
+    if placed:
+        return placed[-1]
+    f = os.path.join(tree, "records/protobuf", b, ad + ".json")
+    return f if os.path.isfile(f) else None
+bad = 0
+for ad in ads:
+    seen = 0
+    for b in BOARDS:
+        f = newest(ad, b)
+        if not f:
+            continue
+        r = {im.get("image_sha256") for im in json.load(open(f)).get("images", [])} - {None}
+        n = set()
+        for bj in glob.glob(os.path.join(tree, "kinds/protobuf/build/p1", b, "bundle*.json")):
+            for im in json.load(open(bj)).get("images", []):
+                if im.get("adapter") == ad: n.add(im.get("image_sha256"))
+        same = bool(r) and r == n; bad += not same; seen += 1
+        print(f"{ad} protobuf {b}: {len(r)} recorded ({os.path.relpath(f, tree)}), {len(n)} built: {'carried, byte-identical' if same else 'DIFFERS'}")
+    if not seen:
+        bad += 1; print(f"{ad}: no stored record to carry")
+sys.exit(3 if bad else 0)
+PY
+        cat "$H/protobuf-carry.txt" | tee -a "$W/update.log"
+        [ $bc = 0 ] || stop f "protobuf images that differ from their records ($H/protobuf-carry.txt): the protobuf board path is not proven yet"
         touch "$H/kind-carried"
     fi
     done_ host
