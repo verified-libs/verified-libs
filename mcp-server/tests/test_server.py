@@ -5,6 +5,7 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -370,7 +371,10 @@ class CRCAnswers(unittest.TestCase):
                 self.assertEqual(r["as_on_the_page"], want)
                 self.assertLessEqual(r["cycles"]["min"], r["cycles"]["max"])
             self.assertTrue(out["rows"][-1]["reference_baseline_not_a_library"])
-            self.assertTrue(all(r.get("record", "").startswith(server.REPO + "records/crc/") for r in out["rows"][:-1]))
+            # a row's record: its fixed one, or its dated one, libs/<lib>/crc/<unit>/configs/<id>/records/crc-<date>/<board>.json
+            dated = re.escape(server.REPO) + r"libs/[^/]+/crc/[^/]+/configs/[^/]+/records/crc-\d{4}-\d{2}-\d{2}/[^/]+\.json$"
+            self.assertTrue(all(r.get("record", "").startswith(server.REPO + "records/crc/") or re.match(dated, r.get("record", ""))
+                                for r in out["rows"][:-1]))
             self.assertEqual(bool(view["note"]), view["note"] in out["notes"])
 
     def test_overlaps_are_those_the_page_marks(self):
