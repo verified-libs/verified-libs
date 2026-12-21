@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""hostbuild.py [--large] OUT [ADAPTER...]: the cryptographic-primitives kind's host test, one build per configuration (inside the
+toolchain image; make test calls it). A configuration's line in ../build.txt says what it is built from: a library's
+configurations are often the same sources with other defines (Mbed TLS's SHA256_SMALLER, wolfCrypt's variants), whose
+symbols would collide in one binary, so each configuration is its own test binary: test_crypto.c, kat.c and our
+reference, the configuration's adapter (compiled with -DVL_ADAPTER=<adapter> -DVL_NAME="<its name>" and the line's
+defs) and its library's sources (with the same defs), or its Rust crate's static library.
+
+Variants: "x86_64" (-O2), "x86_64-sanitizers" (address and undefined behaviour), "i386" (-m32: a 32-bit size_t, as on
+the boards; not for a Rust configuration, the image has no i686 Rust target). A configuration whose build.txt line has
+host=no (code that runs on the boards only, as Thumb-2 assembly) is not built here: its known answers are the boards'.
+
+build.txt, one configuration per line, tab-separated: the adapter, then key=value fields (values space-separated):
+  lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   defs=<-D...>   adapter=<file under kinds/crypto>
+  crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
+--large: test_large.c instead (the large lengths, x86_64 only, build/gen/large.h; make large), into
+OUT/host-large.json. Writes OUT/<variant>/<adapter>/{test,log.txt} and OUT/host-kat.json: {adapter: {variant: [{name, vectors, passed}],
+"pass": bool}}; prints each run's last line. Exit 1 when a configuration fails a set or a sanitizer stops it."""
+import json
+import os
+import shlex
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KIND = os.path.dirname(HERE)
+LIBS = os.environ.get("LIBS", "/libs")
+VARIANTS = {"x86_64": ["-O2", "-g"],
+            "x86_64-sanitizers": ["-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=address,undefined",
+                                  "-fno-sanitize-recover=all"],
+            "i386": ["-m32", "-O2", "-g"]}
+
+
+def read_build():
+    out = {}
+    for n, ln in enumerate(open(os.path.join(KIND, "build.txt")), 1):
+        ln = ln.split("#")[0].rstrip("\n")
+        if not ln.strip():
+            continue
+        f = ln.split("\t")
+        d = {"line": n}
+        for kv in f[1:]:
+            if kv.strip():
+                k, _, v = kv.partition("=")
+                d[k.strip()] = v.strip()
+        if d.get("lang") not in ("c", "rust"):
+            sys.exit(f"build.txt:{n}: lang=c or lang=rust")
+        out[f[0].strip()] = d
+    return out
+
+
+def read_names():
+    names = {}
+    for ln in open(os.path.join(KIND, "configs.txt")):
+        f = ln.split("#")[0].split(None, 2)
+        if len(f) == 3:
+            names[f[0]] = f[2].strip()
+    return names
+
+
+def sh(cmd, log, cwd=None, env=None):
+    r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
+    log.write("$ " + " ".join(shlex.quote(c) for c in cmd) + "\n" + r.stdout + r.stderr)
+    return r.returncode
+
+
+def rust_lib(ad, d, variant, out, log):
+    """the configuration's crate as a static library for the host (x86_64), with its host cfg; LIBS/crates is the
+    vendored registry (fetch.sh)"""
+    crate = os.path.join(KIND, d["crate"])
+    tdir = os.path.join(out, "rust", ad)
+    home = os.path.join(out, "cargo-home")
+    os.makedirs(home, exist_ok=True)
+    open(os.path.join(home, "config.toml"), "w").write(
+        f'[source.crates-io]\nreplace-with = "vl"\n[source.vl]\ndirectory = "{LIBS}/crates"\n[net]\noffline = true\n')
+    flags = " ".join(f"--cfg {c}" for c in d.get("hostcfg", "").split() if c)
+    if variant == "x86_64-sanitizers":
+        flags += " -C debuginfo=1"
+    env = dict(os.environ, CARGO_HOME=home, RUSTFLAGS=flags.strip())
+    if sh(["cargo", "build", "-q", "--offline", "--locked", "--release", "--manifest-path",
+           os.path.join(crate, "Cargo.toml"), "--target-dir", tdir], log, env=env) != 0:
+        return None
+    libs = [os.path.join(tdir, "release", f) for f in os.listdir(os.path.join(tdir, "release")) if f.endswith(".a")]
+    return libs[0] if len(libs) == 1 else None
+
+
+def build_one(ad, d, name, variant, out, harness=("ref_sha256.c", "kat.c", "test_crypto.c")):
+    o = os.path.join(out, variant, ad)
+    os.makedirs(o, exist_ok=True)
+    log = open(os.path.join(o, "log.txt"), "w")
+    flags = VARIANTS[variant]
+    inc = ["-I", KIND, "-I", os.path.join(KIND, "build", "gen")] + sum((["-I", os.path.join(LIBS, i)]
+                                                                       for i in d.get("inc", "").split()), [])
+    defs = d.get("defs", "").split()
+    objs = []
+    for src in harness:
+        obj = os.path.join(o, src[:-2] + ".o")
+        if sh(["gcc", "-std=c11", "-Wall", "-Wextra"] + flags + inc + [f"-DVL_TEST_ADAPTER={ad}", "-c",
+                                                                       os.path.join(KIND, src), "-o", obj], log):
+            return None, "build"
+        objs.append(obj)
+    obj = os.path.join(o, "adapter.o")
+    cc = ["gcc", "-std=c11", "-Wall", "-Wextra"] + flags + inc + defs + [f"-DVL_ADAPTER={ad}", f'-DVL_NAME="{name}"']
+    if sh(cc + ["-c", os.path.join(KIND, d["adapter"]), "-o", obj], log):
+        return None, "build"
+    objs.append(obj)
+    for i, src in enumerate(d.get("src", "").split()):
+        obj = os.path.join(o, f"lib{i}.o")
+        if sh(["gcc", "-std=c11", "-w"] + flags + inc + defs + ["-c", os.path.join(LIBS, src), "-o", obj], log):
+            return None, "build"
+        objs.append(obj)
+    if d["lang"] == "rust":
+        a = rust_lib(ad, d, variant, out, log)
+        if a is None:
+            return None, "build"
+        objs.append(a)
+    exe = os.path.join(o, "test")
+    if sh(["gcc"] + flags + objs + ["-o", exe, "-lm", "-lpthread", "-ldl"], log):
+        return None, "build"
+    return exe, None
+
+
+def main(a):
+    big = a[:1] == ["--large"]
+    a = a[1:] if big else a
+    if not a:
+        sys.exit(__doc__)
+    out, only = os.path.abspath(a[0]), set(a[1:])
+    variants = ["x86_64"] if big else list(VARIANTS)
+    harness = ("test_large.c",) if big else ("ref_sha256.c", "kat.c", "test_crypto.c")
+    cfgs, names = read_build(), read_names()
+    res, bad = {}, 0
+    for ad, d in cfgs.items():
+        if only and ad not in only:
+            continue
+        if d.get("host") == "no":
+            res[ad] = {"host": "no"}
+            print(f"{ad}: not on the host (build.txt host=no): the boards' known answers only")
+            continue
+        r = {}
+        for variant in variants:
+            if variant == "i386" and d["lang"] == "rust":
+                continue
+            exe, err = build_one(ad, d, names.get(ad, ad), variant, out, harness)
+            if exe is None:
+                print(f"{ad} {variant}: the {err} failed ({out}/{variant}/{ad}/log.txt)")
+                r[variant] = {"error": err}
+                bad += 1
+                continue
+            p = subprocess.run([exe], capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+            open(os.path.join(out, variant, ad, "run.txt"), "w").write(p.stdout + p.stderr)
+            sets = [dict(zip(("adapter", "name", "vectors", "passed"), ln.split("\t")[1:]))
+                    for ln in p.stdout.splitlines() if ln.startswith("KAT\t")]
+            sets = [{"adapter": s["adapter"], "name": s["name"], "vectors": int(s["vectors"]),
+                     "passed": int(s["passed"])} for s in sets]
+            r[variant] = {"sets": [s for s in sets if s["adapter"] != "reference"],
+                          "reference": [s for s in sets if s["adapter"] == "reference"], "exit": p.returncode}
+            last = (p.stdout.strip().splitlines() or ["(no output)"])[-1]
+            print(f"{ad} {variant}: exit {p.returncode}: {last}")
+            if p.returncode != 0:
+                bad += 1
+                tail = (p.stdout + p.stderr).strip().splitlines()[-12:]
+                print("\n".join("    " + t for t in tail))
+        res[ad] = r
+    json.dump(res, open(os.path.join(out, "host-large.json" if big else "host-kat.json"), "w"), indent=1)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

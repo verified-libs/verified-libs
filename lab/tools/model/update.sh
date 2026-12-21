@@ -497,7 +497,9 @@ if [ ! -f "$W/host.done" ]; then
         i=0
         while IFS= read -r c; do
             i=$((i + 1))
-            (cd "$T/kinds/$KIND" && LIBS=$KL J 7200 "$H/$KIND-build-$i.log" bash -c "${c//\{FB\}/}") < /dev/null || stop a "the $KIND images do not build at $P8 ($H/$KIND-build-$i.log)"
+            # (tools-v1.21.33) KB_ADAPTERS: the library's adapters of the kind, as kind-boards.sh gives shared_build (the
+            # cryptographic-primitives kind's host known answers run for those alone)
+            (cd "$T/kinds/$KIND" && LIBS=$KL KB_ADAPTERS=$KADS J 7200 "$H/$KIND-build-$i.log" bash -c "${c//\{FB\}/}") < /dev/null || stop a "the $KIND images do not build at $P8 ($H/$KIND-build-$i.log)"
         done < <(kd build)
         python3 -I "$KM" carry "$T" "$KIND" "$KADS" > "$H/$KIND-carry.txt"; kc=$?
         tee -a "$W/update.log" < "$H/$KIND-carry.txt"

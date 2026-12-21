@@ -34,8 +34,10 @@ The template (kinds/<KIND>/starter.tsv), tab-separated:
                                    file). FORM "*" or a form (src: the source file's, by its suffix; else the
                                    adapter's). TEXT with {{name}} or {{name:<N}} (padded); "\\t" is a tab.
   file PATH FORM SOURCE            a whole file of the unit's files/ (PATH under files/), from kinds/<KIND>/SOURCE
-Names: kind lib unit title url pin paths adapter form ids (", ") idlist (";") shorts (" ") objs (" "); cfg: id short
-(the id without "adapter_") and the columns; inc: inc incpath (<lib>/<inc>, or <lib> for "."); src: src obj.
+Names: kind lib unit title url pin paths adapter form ids (", ") idlist (";") shorts (" ") objs (" ") srcpaths (each
+source as <lib>/<file>, " ") incpaths (each include directory as incpath, " "); cfg: id short (the id without
+"adapter_") and the columns (a column given as "-" is empty); inc: inc incpath (<lib>/<inc>, or <lib> for "."); src:
+src obj.
 
 An anchor that is not in its .tools file (none, or more than one line) refuses, named: the template no longer fits the
 tools. Exit 0 laid (the paths and the hand part printed), 2 refused."""
@@ -169,6 +171,8 @@ def main(a):
     v["ids"], v["idlist"] = ", ".join(c[0] for c in cfg), ";".join(c[0] for c in cfg)
     v["shorts"] = " ".join(re.sub(r"^adapter_", "", c[0]) for c in cfg)
     v["objs"] = " ".join(o for _, o in src)
+    v["srcpaths"] = " ".join(f"{v['lib']}/{s}" for s, _ in src)
+    v["incpaths"] = " ".join(v["lib"] if i == "." else f"{v['lib']}/{i}" for i in inc)
     lock = (d.get("lock") or [[None]])[0][0]
     unitdir = os.path.join(out, "libs", v["lib"], kind, v["unit"])
     if os.path.exists(os.path.join(out, "libs", v["lib"], kind)):
@@ -181,7 +185,8 @@ def main(a):
             path = lock
         if scope == "lib": vs = [dict(v)]
         elif scope == "srcs": vs = [dict(v)] if src else []
-        elif scope == "cfg": vs = [dict(v, id=c[0], short=re.sub(r"^adapter_", "", c[0]), **dict(zip(columns, c[1:]))) for c in cfg]
+        elif scope == "cfg": vs = [dict(v, id=c[0], short=re.sub(r"^adapter_", "", c[0]),
+                                        **{k: ("" if x == "-" else x) for k, x in zip(columns, c[1:])}) for c in cfg]
         elif scope == "inc": vs = [dict(v, inc=i, incpath=v["lib"] if i == "." else f"{v['lib']}/{i}") for i in inc]
         elif scope == "src": vs = [dict(v, src=s, obj=o, form=FORMS[os.path.splitext(s)[1]]) for s, o in src]
         else: die(f"{w}: scope {scope!r} (lib, srcs, cfg, inc or src)")

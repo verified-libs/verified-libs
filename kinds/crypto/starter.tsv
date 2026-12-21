@@ -1,0 +1,21 @@
+# kinds/crypto/starter.tsv: the cryptographic-primitives kind's library starter (lab/tools/model/starter.py). One line
+# per line a library's unit adds; the keyed ones at a line of the joined file's .tools part (never a library's line).
+# The input's config lines: the adapter, its name, its defines ("-": none), the boards it applies to ("all" or a
+# list), and whether its known answers run on the host ("yes"; "no" for code only a board runs, as Thumb-2
+# assembly). One adapter file serves all the library's configurations: it is compiled once per configuration with
+# -DVL_ADAPTER=<adapter> -DVL_NAME="<name>" and the configuration's defines (bench/hostbuild.py, bench/onecrypto.py).
+forms	c
+columns	name defs boards host
+hand	the adapter's body (files/kinds/crypto/{{adapter}}: the library's own calls, each with its lines at the pin; remove its #error)
+hand	each configuration's defines and boards, as the library's own documentation names its options
+hand	use-read.tsv's rows (configuration, field, words, where): the library's own words for each configuration
+# what each configuration is built from (bench/hostbuild.py, bench/onecrypto.py) and its name
+line	kinds/crypto/build.txt	END	cfg	*	{{id}}\tlang={{form}}\tsrc={{srcpaths}}\tinc={{incpaths}}\tdefs={{defs}}\tadapter={{adapter}}\tboards={{boards}}\thost={{host}}
+line	kinds/crypto/configs.txt	END	cfg	*	{{id}} {{form}} {{name}}
+# the pin
+line	@lock	END	lib	*	{{lib}} {{url}} {{pin}} {{paths}}
+# the unit's own files
+line	unit.tsv	-	lib	*	# unit\tkind\trepository\tconfigurations\tcomparison
+line	unit.tsv	-	lib	*	{{kind}}/{{unit}}\t{{kind}}\t{{url}}\t{{idlist}}\tshown
+line	use-read.tsv	-	lib	*	# configuration\tfield\twords\twhere
+file	kinds/crypto/{{adapter}}	c	starter/adapter.c
