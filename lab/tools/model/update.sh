@@ -5,7 +5,7 @@
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
-#       one done; --from STAGE starts there again):
+#       one done; --from STAGE starts there again, refused when a stage before it has no marker):
 #         pin       a work ref refs/work/update/LIB from lib/LIB (never a branch under refs/heads: the release's
 #                   history step counts a local head as a held branch; its worktree on a detached HEAD, the ref moved to
 #                   the worktree's commit at every stage's end and at every start) with the lock lines at PIN (the library
@@ -213,7 +213,11 @@ while [ $# -gt 0 ]; do case $1 in
     *) die "unknown argument $1" ;; esac; done
 STAGES=(pin read host compare boards place writers roll)
 [ "$cmd" = add ] && STAGES+=(lab)
-[ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break; done
+# --from STAGE starts there again: every stage before it must be done, or nothing runs (tools-v1.21.33, the reviewer,
+# 2026-12-22: --from place without boards.done went on into the boards stage and would have written flash)
+[ -z "$FROM" ] || { printf '%s\n' "${STAGES[@]}" | grep -qx "$FROM" || die "no stage $FROM"
+                    for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break
+                        [ -f "$W/$s.done" ] || die "--from $FROM: the stage before it, $s, is not done (no $W/$s.done): nothing run; without --from, update.sh goes on after the last stage done"; done
                     rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
 WT=$W/wt; UB=refs/work/update/$LIB
 # the work ref follows its worktree's commit (a stage's commit, or one made by hand in the worktree between runs)
