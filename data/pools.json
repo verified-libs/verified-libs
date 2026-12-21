@@ -6,12 +6,12 @@
   "scenarios": "the scenarios of kinds/pools/README.md (\"The image\"), with what is timed, in one line each; 'init' is one call",
   "configurations": "per configuration (libs/<lib>/pools/<unit>/configs/<id>/use.json; our row of role 'row' from kinds/pools/ours/configs/), the libraries by name, then our row: adapter, id, its name (full_name), language, library, pin, licence and the lock as built; role: 'library', or 'ours' for our reference free list with interrupts off (not a library, labelled in its name cell every time; scored like any row; a filter on the kind of row leaves it out); documented_interrupts: what the library documents about use from interrupts and threads (its use file's 'documented'), with its source: shown as documented (the timing series is one context; whether it holds is tested by the concurrency series, each row's 'isr'), and used in no score; a filter keeps the libraries whose 'interrupts' is declared; use: its use file's readings, each {quote, where} (documented, interrupts, concurrent, masks with masks_boards: the boards it takes interrupts off on, null for every board) and the boards it declares (a board with a why: not applicable there); notes: its use file's notes, text as one line, md as written, where; variant_of: the id of the configuration it is another build of",
   "baseline_documented": "the baseline's (our row of role 'baseline') 'documented', shown in the baseline's row",
-  "rows": "per board and configuration with a result there: flash_bytes and ram_bytes (its size result: code and constant data; RAM beyond the 1056 bytes of blocks and canaries; kinds/pools/README.md, \"Sizes\"), the record its first result names (cycles, else size, else isr), dated {date, tools} where that record is a dated placed one (the pages show them beside its link; the configuration's tools is its library's last passed check), cycles (the result's values, or null); not_tested: the tests it has no result of there (cycles, size), which the pages show as \"not tested\" (C_Allocator's lock build: a configuration of its own, run in the concurrency series only)",
+  "rows": "per board and configuration with a result there: flash_bytes and ram_bytes (its size result: code and constant data; RAM beyond the 1056 bytes of blocks and canaries; kinds/pools/README.md, \"Sizes\"), the record its first result names (cycles, else size, else isr), cycles (the result's values, or null); not_tested: the tests it has no result of there (cycles, size), which the pages show as \"not tested\" (C_Allocator's lock build: a configuration of its own, run in the concurrency series only)",
   "cycles": "cycles[cache][key]: [min, max] over the eight placements, first pass, of the mean of the scenario's calls (the first call included), in cycles, the counter-read overhead subtracted; key 'init' (one call) or '<scenario>/<alloc|free>'; null where the scenario has no such call (empty/free)",
   "baseline": "per board: the reference free list (ours, not a library; our row of role 'baseline'), timed in the same images, cycles over all images of the board's library configurations (its cycles result)",
   "ranges": "a difference between two rows is a difference only where their ranges do not overlap (method-crc.html#log-2026-11-25-ranges); the rows are the libraries by name, then our row, not ranked",
   "not_here": "the second pass and the minimum, maximum and first call of each scenario: in the records",
-  "isr": "per row: the concurrency series (its isr result, from records/pools-isr, method-pools.html#log-2026-11-27-isr): class ('within' its documentation, 'ours', 'outside' its documentation, 'control'); result: for 'within' and 'ours' passed or what was observed, for 'outside' only what was observed (never a verdict: the library was used in a way it does not document), for a control caught or not; trials; observed (kinds); irq_wait_cycles {off, on}, where the configuration takes interrupts off as built: the longest time an interrupt waited; coverage [instructions reached, instructions]; record; dated {date, tools} where the record is a dated placed one. Used in no score; the comparison page offers a filter on it. null where the row has no isr result: a library is tested only in the use its documentation covers, so one that declares no use from interrupts has none (\"not applicable\", method-pools.html#log-2026-12-12-not-applicable)",
+  "isr": "per row: the concurrency series (its isr result, from records/pools-isr, method-pools.html#log-2026-11-27-isr): class ('within' its documentation, 'ours', 'outside' its documentation, 'control'); result: for 'within' and 'ours' passed or what was observed, for 'outside' only what was observed (never a verdict: the library was used in a way it does not document), for a control caught or not; trials; observed (kinds); irq_wait_cycles {off, on}, where the configuration takes interrupts off as built: the longest time an interrupt waited; coverage [instructions reached, instructions]; record. Used in no score; the comparison page offers a filter on it. null where the row has no isr result: a library is tested only in the use its documentation covers, so one that declares no use from interrupts has none (\"not applicable\", method-pools.html#log-2026-12-12-not-applicable)",
   "baseline_isr": "per board: the reference free list without a lock, which the concurrency series runs as a control (it must be caught), in the form of 'isr'",
   "isr_controls": "per board: our two broken interrupts-off builds of the reference, the series' other controls"
  },
@@ -1435,10 +1435,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
-   },
    "isr": {
     "class": "within",
     "trials": 63736,
@@ -1462,11 +1458,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
-    }
+    ]
    }
   },
   {
@@ -1578,10 +1570,6 @@
       73.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -1736,10 +1724,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 67708,
@@ -1763,11 +1747,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -1880,10 +1860,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": null
   },
   {
@@ -1995,10 +1971,6 @@
       14.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -2248,10 +2220,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 77936,
@@ -2279,11 +2247,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -2395,10 +2359,6 @@
       10.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -3154,10 +3114,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": null
   },
   {
@@ -3270,10 +3226,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 74384,
@@ -3301,11 +3253,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -3558,10 +3506,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
-   },
    "isr": {
     "class": "within",
     "trials": 472892,
@@ -3585,11 +3529,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
-    }
+    ]
    }
   },
   {
@@ -3701,10 +3641,6 @@
       50.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -3859,10 +3795,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 605152,
@@ -3886,11 +3818,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -4003,10 +3931,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": null
   },
   {
@@ -4118,10 +4042,6 @@
       14.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -4371,10 +4291,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 626024,
@@ -4402,11 +4318,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -4518,10 +4430,6 @@
       10.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -5277,10 +5185,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": null
   },
   {
@@ -5393,10 +5297,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 542468,
@@ -5424,11 +5324,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -5681,10 +5577,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
-   },
    "isr": {
     "class": "within",
     "trials": 68156,
@@ -5708,11 +5600,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
-    }
+    ]
    }
   },
   {
@@ -6001,11 +5889,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -6478,10 +6362,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 74236,
@@ -6509,11 +6389,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -6625,10 +6501,6 @@
       17.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -7523,11 +7395,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -7780,10 +7648,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.18.1"
-   },
    "isr": {
     "class": "within",
     "trials": 79104,
@@ -7807,11 +7671,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.18.1"
-    }
+    ]
    }
   },
   {
@@ -7923,10 +7783,6 @@
       47.055
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -8081,10 +7937,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 94062,
@@ -8108,11 +7960,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -8225,10 +8073,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": null
   },
   {
@@ -8340,10 +8184,6 @@
       15.0
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -8593,10 +8433,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 94516,
@@ -8624,11 +8460,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
@@ -8740,10 +8572,6 @@
       10.02
      ]
     }
-   },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
    },
    "isr": null
   },
@@ -9499,10 +9327,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": null
   },
   {
@@ -9615,10 +9439,6 @@
      ]
     }
    },
-   "dated": {
-    "date": "2026-12-13",
-    "tools": "tools-v1.19.0"
-   },
    "isr": {
     "class": "within",
     "trials": 86024,
@@ -9646,11 +9466,7 @@
     "short_badge": [
      0,
      6
-    ],
-    "dated": {
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0"
-    }
+    ]
    }
   },
   {
