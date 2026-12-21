@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
-"""rb-plan.py WT LIB ONLY RUNS ADS: the ring buffers' planner (kinds/rb/update.tsv; tools-v1.21.25, moved verbatim from
-update.sh's boards stage): the board plan from the records the update replaces, read from every record form (bench v2,
-the ISR stress campaigns and their source campaigns, ~/lab-runs' runs.tsv for the older forms, MP stress), one line per
-board: labboard, fwboard, bench adapters, ISR groups, ISR codes, MP configurations, MP codes (update-board.sh's
+"""rb-plan.py WT LIB ONLY RUNS ADS [MODE]: the ring buffers' planner (kinds/rb/update.tsv; tools-v1.21.25, moved verbatim
+from update.sh's boards stage): the board plan from the records the update replaces, read from every record form (bench
+v2, the ISR stress campaigns and their source campaigns, ~/lab-runs' runs.tsv for the older forms, MP stress), one line
+per board: labboard, fwboard, bench adapters, ISR groups, ISR codes, MP configurations, MP codes (update-board.sh's
 arguments). ONLY: --only's boards (empty: all); RUNS: the lab's run archive; ADS: the library's adapters. Prints the plan;
-exits non-zero on a record it cannot read (update.sh: "the board plan")."""
+exits non-zero on a record it cannot read (update.sh: "the board plan").
+MODE add (update.sh add; tools-v1.21.31, the owner's yes of 2026-12-21 through the reviewer): a new ring buffer, no
+record to read; the standard plan from what the tools and the library's use files already hold: every adapter's bench
+on every board; one ISR campaign per configuration the ISR test takes (firmware/common/use_modes.py isr, alone), at the
+code locations of overnight.sh's ROTATION as the board has them (sram only where its board.mk has LD_SRAM: overnight.sh
+eff_code), its runs overnight.sh's own (one pass over ROTATION: 13, 17 with a declared zero-copy interface, a second-core
+pass on the Pico 2 where two cores are declared); one MP campaign of the configurations the two-interrupt test takes
+(use_modes.py mp, each alone), flash, 24 runs, in the one standard form only (the one-core layout, MPSC, SPMC and MPMC
+declared): any other MP configuration is refused (exit 2), as no stored record shows a standard for it."""
 import csv, glob, json, os, sys
-wt, lib, only, runs, ads = sys.argv[1:]; ads = set(ads.split(",")) - {""}
+wt, lib, only, runs, ads = sys.argv[1:6]; ads = set(ads.split(",")) - {""}
+mode = sys.argv[6] if len(sys.argv) > 6 else "update"
+if mode not in ("update", "add"): sys.exit(f"rb-plan: mode {mode!r}: update or add")
 LAB = {"nRF5340 DK": "nrf5340dk", "NUCLEO-G0B1RE": "nucleo-g0b1re", "NUCLEO-G474RE": "nucleo-g474re",
        "NUCLEO-H723ZG": "nucleo-h723zg", "SAM D20 Xplained Pro": "sam-d20-xpro", "Raspberry Pi Pico 2 H": "pico2"}
 FW = {"nrf5340dk": "nrf5340", "nucleo-g0b1re": "stm32g0b1", "nucleo-g474re": "stm32g474", "nucleo-h723zg": "stm32h723",
@@ -23,6 +33,52 @@ def src(b, cid, key, codes):
 U = os.path.join(wt, "libs", lib)
 def add(kind, b, cid, code, n):
     d = P[b][kind].setdefault(cid, {}); d[code] = max(d.get(code, 0), n)
+if mode == "add":
+    import re, shlex, subprocess
+    # MP's one standard form, as every MP record of the shown libraries has it (2026-12-11 to -16: flash only, two passes
+    # of campaign.sh's rotation with MPMC, 8 runs per mode, on every board)
+    MP_MODES, MP_CODES = {"mpsc", "spmc", "mpmc"}, "flash:24"
+    def use_modes(test, cid):   # (exit code, its assignments, its reason)
+        r = subprocess.run([sys.executable, "-I", os.path.join(wt, "firmware", "common", "use_modes.py"), test, wt, cid],
+                           capture_output=True, text=True)
+        return r.returncode, dict(shlex.split(l)[0].split("=", 1) for l in r.stdout.splitlines() if "=" in l), r.stderr.strip()
+    isr, mp = [], []
+    for u in sorted(glob.glob(os.path.join(U, "rb", "*", "configs", "*", "use.json"))):
+        cid = os.path.basename(os.path.dirname(u))
+        rc, _, why = use_modes("isr", cid)
+        if rc == 0: isr.append(cid)
+        else: print(f"rb-plan: {cid}: no ISR campaign ({why})", file=sys.stderr)
+        rc, v, why = use_modes("mp", cid)
+        if rc == 0:
+            got = set(v.get("MP_MODES", "").split())
+            if got != MP_MODES or v.get("MP_LAYOUT") != "one":
+                sys.exit(f"rb-plan: add: {cid}: MP modes {' '.join(sorted(got))}, layout {v.get('MP_LAYOUT')}: outside the one "
+                         f"standard MP form (the one-core layout, MPSC, SPMC and MPMC declared): measured by hand (RUNBOOK 4.7)")
+            mp.append(cid)
+        else: print(f"rb-plan: {cid}: no MP campaign ({why})", file=sys.stderr)
+    # the bench: the adapters with a bench slot in the library's own frag slots.txt (an adapter with a size line only,
+    # as diffstorm cb's performance modes, has no bench record); a Nordic one on the Nordic chip only (onebundle.py on_board)
+    bfrag = os.path.join("frag", "firmware", "nrf5340-rb-bench")
+    def frag(name):   # a frag file's lines without their order field ("<order>\t<line>"), the comments dropped
+        return [l.split("\t", 1)[1].split("#")[0].split() for f in glob.glob(os.path.join(U, "*", "*", bfrag, name))
+                for l in open(f) if "\t" in l and l.split("\t", 1)[1].split("#")[0].split()]
+    slotted = {w[0] for w in frag("slots.txt")}
+    kind = {w[0]: w[1] for w in frag("configs.txt") if len(w) > 1}
+    ads = ads & slotted
+    if not (ads or isr or mp): sys.exit(0)   # no ring buffer in the library
+    rot = re.search(r"^ROTATION=\(\n(.*?)^\)", open(os.path.join(wt, "firmware", "nrf5340-rb-stress", "overnight.sh")).read(), re.M | re.S)
+    if not rot: sys.exit("rb-plan: no ROTATION in firmware/nrf5340-rb-stress/overnight.sh")
+    rcodes = {l.strip().strip('"').split()[3] for l in rot.group(1).splitlines() if l.strip().startswith('"')}
+    def bcodes(fb):   # overnight.sh's eff_code: sram only where the board's board.mk names LD_SRAM; its order of locations
+        sram = any(l.startswith("LD_SRAM") for l in open(os.path.join(wt, "firmware", "common", fb, "board.mk")))
+        return [c for c in ("flash", "sram", "ccm", "itcm") if c in {x if x != "sram" or sram else "flash" for x in rcodes}]
+    for b in sorted(FW):
+        if only and b not in only.split(","): continue
+        cs = bcodes(FW[b])
+        bads = sorted(a for a in ads if kind.get(a) != "nordic" or FW[b] == "nrf5340")
+        print("\t".join([b, FW[b], ",".join(bads),";".join(f"{c}@{'+'.join(sorted(cs))}" for c in isr) or "",
+                         " ".join(cs) if isr else "-", ",".join(mp) or "-", MP_CODES if mp else "-"]))
+    sys.exit(0)
 # bench v2: configs/<id>/records/bench-v2-<date>/<fwboard>.json and the unit's files/records/bench-v2/<fwboard>/<adapter>.json
 for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "records", "bench-v2-*", "*.json")):
     a = json.load(open(f)).get("adapter"); b = OF.get(os.path.basename(f)[:-5])
@@ -95,12 +151,17 @@ for b in sorted(P):
     if not (v["bench"] or v["isr"] or v["mp"]): continue
     codes = sorted({c for d in v["isr"].values() for c in d}); mpc = sorted({c for d in v["mp"].values() for c in d})
     mpn = ",".join(f"{c}:{max(d.get(c, 0) for d in v['mp'].values())}" for c in mpc)
-    # the ISR field: one group per source campaign, "cid,cid@code+code;..." (each configuration in its newest source only)
+    # the ISR field: one group per source campaign, "cid,cid@code+code;..." (each configuration and code location in its
+    # newest source only)
     grp = {}
     for cid in v["isr"]:
         ss = SRC.get((b, cid), [])
         if not ss: sys.exit(f"{b} {cid}: an ISR configuration without a source campaign")
-        st = max(s[0] for s in ss); keys = {s[1] for s in ss if s[0] == st}
+        # the newest source per configuration AND code location (tools-v1.21.31, the reviewer, 2026-12-21): diffstorm cb
+        # 1.5's flash and SRAM campaigns of 2026-12-15 were two sources; the newest per configuration alone dropped flash
+        keys = set()
+        for c in set().union(*[s[2] for s in ss]):
+            sc = [s for s in ss if c in s[2]]; st = max(s[0] for s in sc); keys |= {s[1] for s in sc if s[0] == st}
         codes_c = set().union(*[s[2] for s in ss if s[1] in keys])
         g = grp.setdefault("+".join(sorted(keys)), [set(), set()]); g[0].add(cid); g[1] |= codes_c
     isrf = ";".join(",".join(c) + "@" + "+".join(k) for c, k in sorted((sorted(c), sorted(k)) for c, k in grp.values()))

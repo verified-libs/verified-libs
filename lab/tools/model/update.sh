@@ -64,8 +64,8 @@
 #       a kind's "no stored record" counts as DIFFERS on every board its images are built for (kinds.py first) where
 #       update stops (f); compare lists every host verdict as new; after roll one more stage, lab: one lab commit, the
 #       branch into lab/model/pushable.txt and its units into units/status.tsv as shown (as show does), pushed by name.
-#       The ring buffers (a kind with its own planning) are refused: a new ring buffer stays by hand (RUNBOOK 4.7; the
-#       reviewer, 2026-12-20). update keeps every stop as it was.
+#       A ring buffer (tools-v1.21.31): rb-plan.py's standard plan (MODE add; its ISR and MP stress slots by a tools tag
+#       first, RUNBOOK 4.7); an MP configuration outside the one standard form is refused. update keeps every stop.
 #
 #   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
 #       the library held (LAYOUT.md; RUNBOOK 4.2): its units held in units/status.tsv (until, pointer), its branch out
@@ -241,10 +241,8 @@ if [ ! -f "$W/pin.done" ]; then
     git -C "$REPO" rev-parse -q --verify "$UB" >/dev/null && die "$UB exists (an update under way: update.sh status $LIB)"
     git -C "$REPO" rev-parse -q --verify "refs/heads/update/$LIB" >/dev/null && die "refs/heads/update/$LIB exists (an update of the old form: move it to $UB, RUNBOOK 4.1)"
     if [ "$cmd" = add ]; then
-        # add: a library with no unit of a kind with its own planning, and no stored record or result at all
-        for k in $(python3 -I "$HERE/kinds.py" named); do
-            [ -z "$(git -C "$REPO" ls-tree --name-only "refs/heads/$BR" "libs/$LIB/$k")" ] || die "add: $LIB has a unit of the kind $k (a kind with its own planning): a new one is measured by hand (RUNBOOK 4.7)"
-        done
+        # add: a library with no stored record or result at all (tools-v1.21.31: a ring buffer too, by its planner's
+        # standard plan, rb-plan.py MODE add)
         st=$(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- "libs/$LIB" | grep -E '^libs/[^/]+/[^/]+/[^/]+/(configs/[^/]+/(records|results)/|files/records/|files/verify/wrap/results/)' | head -n 3)
         [ -z "$st" ] || die "add: $LIB has stored records or results ($(echo $st) ...): update.sh update"
     fi
@@ -613,11 +611,12 @@ if [ ! -f "$W/boards.done" ]; then
     # --only LIST: the update covers these boards alone (the others' records stay at their dates; the reviewer, lwrb
     # 2026-12-16); give it at every start of the boards stage
     # the kinds with their own planning (tools-v1.21.25; the ring buffers): each one's planner, its plan from the records
-    # the update replaces (WT LIB ONLY RUNS ADAPTERS; rb-plan.py: the ring buffers' plan as update.sh made it)
+    # the update replaces (WT LIB ONLY RUNS ADAPTERS MODE; rb-plan.py: the ring buffers' plan as update.sh made it; under
+    # add, MODE add: the standard plan of a new one, tools-v1.21.31)
     : > "$W/boards.plan"
     for RK in $(python3 -I "$HERE/kinds.py" named); do
         pl=$(python3 -I "$HERE/kinds.py" get "$T" "$RK" planner)
-        python3 -I "$HERE/../../../$pl" "$WT" "$LIB" "$ONLY" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$(cat "$W/host/$RK-adapters.txt" 2>/dev/null)" >> "$W/boards.plan" || die "the board plan"
+        python3 -I "$HERE/../../../$pl" "$WT" "$LIB" "$ONLY" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$(cat "$W/host/$RK-adapters.txt" 2>/dev/null)" "$cmd" >> "$W/boards.plan" || die "the board plan"
     done
     # the kinds with a descriptor whose images differ (the host stage's kinds-differ.txt): their writes per board, each
     # bundle that holds a differing image once, the boot stub where the kind's runners share one (kinds.py plan)
