@@ -119,6 +119,9 @@ def use_files(tree, U):
         use["boards"] = [{"id": FW[x]} for x in sorted(FW)] if b == ["all"] else [{"id": FW[x]} for x in sorted(b)]
         opts = build.get(c, {}).get("defs", "").split() + [f"--cfg {x}" for x in build.get(c, {}).get("cfg", "").split()]
         use["options"] = opts
+        if build.get(c, {}).get("host") == "no":   # as the board records say it (cryptorecords.py HOST_NONE)
+            use["host_known_answers"] = ("none: this code runs on the boards only; its known answers are the boards' "
+                                         "sets, a smaller set than the host's")
         out[c] = use
     return out
 
@@ -223,6 +226,8 @@ def main(tree, out):
         if rec.get("schema") != "crypto-host/1":
             continue
         ad = rec["adapter"]
+        if rec.get("pass") is not True:   # a missing verdict is no pass
+            sys.exit(f"write_configs: {rel}: pass is {rec.get('pass')!r}: no host result is written from it")
         if ad not in U:
             left.append((ad, "kat", "host", f"no unit names this adapter ({rel})")); continue
         common = {"source": [rel], "records_in_release": True, "tools": tools(rel, rec, f, True)}

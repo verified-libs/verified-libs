@@ -17,8 +17,10 @@ build.txt, one configuration per line, tab-separated: the adapter, then key=valu
   crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
   (a cfg or hostcfg value "+name" is a Cargo feature of the glue crate, given with --features)
 --large: test_large.c instead (the large lengths, x86_64 only, build/gen/large.h; make large), into
-OUT/host-large.json. Writes OUT/<variant>/<adapter>/{test,log.txt} and OUT/host-kat.json: {adapter: {variant: [{name, vectors, passed}],
-"pass": bool}}; prints each run's last line. Exit 1 when a configuration fails a set or a sanitizer stops it."""
+OUT/host-large.json, its builds and logs in OUT/large/ (the known-answer runs' logs stay). Writes
+OUT/<variant>/<adapter>/{test,log.txt,run.txt} and OUT/host-kat.json: {adapter: {variant: {sets: [{adapter, name,
+vectors, passed}], reference, exit}, "pass": bool}}; "pass": every variant built, ended with 0 and passed every vector of
+at least one set. Prints each run's last line and the count of runs. Exit 1 when a configuration fails a set or a sanitizer stops it."""
 import json
 import os
 import shlex
@@ -135,8 +137,9 @@ def main(a):
     out, only = os.path.abspath(a[0]), set(a[1:])
     variants = ["x86_64"] if big else list(VARIANTS)
     harness = ("test_large.c",) if big else ("ref_sha256.c", "kat.c", "test_crypto.c")
+    work = os.path.join(out, "large") if big else out
     cfgs, names = read_build(), read_names()
-    res, bad = {}, 0
+    res, bad, runs = {}, 0, 0
     for ad, d in cfgs.items():
         if only and ad not in only:
             continue
@@ -148,14 +151,15 @@ def main(a):
         for variant in variants:
             if variant == "i386" and d["lang"] == "rust":
                 continue
-            exe, err = build_one(ad, d, names.get(ad, ad), variant, out, harness)
+            exe, err = build_one(ad, d, names.get(ad, ad), variant, work, harness)
             if exe is None:
-                print(f"{ad} {variant}: the {err} failed ({out}/{variant}/{ad}/log.txt)")
+                print(f"{ad} {variant}: the {err} failed ({work}/{variant}/{ad}/log.txt)")
                 r[variant] = {"error": err}
                 bad += 1
                 continue
+            runs += 1
             p = subprocess.run([exe], capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
-            open(os.path.join(out, variant, ad, "run.txt"), "w").write(p.stdout + p.stderr)
+            open(os.path.join(work, variant, ad, "run.txt"), "w").write(p.stdout + p.stderr)
             sets = [dict(zip(("adapter", "name", "vectors", "passed"), ln.split("\t")[1:]))
                     for ln in p.stdout.splitlines() if ln.startswith("KAT\t")]
             sets = [{"adapter": s["adapter"], "name": s["name"], "vectors": int(s["vectors"]),
@@ -168,8 +172,15 @@ def main(a):
                 bad += 1
                 tail = (p.stdout + p.stderr).strip().splitlines()[-12:]
                 print("\n".join("    " + t for t in tail))
+        r["pass"] = all(v.get("exit") == 0 and bool(v.get("sets")) and all(s["vectors"] > 0 and s["passed"] == s["vectors"]
+                                                                            for s in v["sets"]) for v in r.values())
+        if not r["pass"] and not bad:
+            bad += 1
         res[ad] = r
     json.dump(res, open(os.path.join(out, "host-large.json" if big else "host-kat.json"), "w"), indent=1)
+    ran = [a for a, r in res.items() if "pass" in r]
+    print(f"hostbuild{' --large' if big else ''}: {len(ran)} configurations, {runs} runs, "
+          f"{sum(1 for a in ran if not res[a]['pass'])} configurations not passed")
     return 1 if bad else 0
 
 

@@ -35,25 +35,29 @@ def main(out, hostdir):
             print(f"{ad}: no host record (its known answers are the boards')")
             continue
         runs = {b: v for b, v in r.items() if isinstance(v, dict) and "sets" in v}
-        if not runs or any(v.get("exit") for v in runs.values()):
-            sys.exit(f"{ad}: the host test did not pass in every build ({sorted(runs)}): no record")
+        if r.get("pass") is not True or not runs:   # a missing verdict is no pass
+            sys.exit(f"{ad}: the host test did not pass in every build, or says no verdict ({sorted(runs)}): no record")
+        if (big.get(ad) or {}).get("pass") is not True:
+            sys.exit(f"{ad}: the large lengths did not pass, or were not run (make large): no record")
         sets = {}
         for b, v in runs.items():
             for x in v["sets"]:
                 s = sets.setdefault(x["name"], {"builds": [], "vectors": x["vectors"], "passed": x["passed"]})
                 s["builds"].append(BUILDS[b])
                 s["passed"] = min(s["passed"], x["passed"])
-        for x in (big.get(ad, {}).get("x86_64") or {}).get("sets", []):
+        for x in big[ad]["x86_64"]["sets"]:
             sets[x["name"]] = {"builds": [BUILDS["x86_64"]], "vectors": x["vectors"], "passed": x["passed"]}
         board = sets.pop("board sets", None)
+        if board is None or set(sets) != set(SOURCE) - {"board sets"}:
+            sys.exit(f"{ad}: the host's sets are {sorted(sets)}, not the kind's: no record")
         rows = [{"name": k, "source": f"{SOURCE.get(k, k)}; {', '.join(v['builds'])}", "vectors": v["vectors"],
                  "passed": v["passed"]} for k, v in sets.items()]
         rec = {"schema": "crypto-host/1", "adapter": ad, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                "bench_commit": commits.get("tools", ""), "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
                "host_builds": [BUILDS[b] for b in runs], "sets": rows,
                "pass": all(x["passed"] == x["vectors"] for x in rows)
-               and (board is None or board["passed"] == board["vectors"]),
-               "board_sets_on_host": board and {"vectors": board["vectors"], "passed": board["passed"],
+               and board["passed"] == board["vectors"],
+               "board_sets_on_host": {"vectors": board["vectors"], "passed": board["passed"],
                                                  "builds": board["builds"]}, "rows": {ad: {}}}
         p = os.path.join(out, "host", f"{ad}.json")
         os.makedirs(os.path.dirname(p), exist_ok=True)

@@ -128,6 +128,20 @@ def collect(dirs, problems):
     return groups, builds
 
 
+# what a record (and use.json, lab/tools/model/write_configs_crypto.py) says of a configuration without a host test
+HOST_NONE = ("none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the "
+             "host's")
+
+
+def boards_only(ad):
+    """build.txt host=no: the configuration's code runs on the boards only, so no host test stands behind it"""
+    for ln in open(os.path.join(KIND, "build.txt")):
+        f = [x.strip() for x in ln.split("#")[0].rstrip("\n").split("\t")]
+        if f[0] == ad:
+            return "host=no" in f[1:]
+    return False
+
+
 def make(runs, built):
     """(record, None) or (None, why it is not whole)."""
     if runs[0]["bench_commit"].endswith("+dirty") or runs[0]["bench_commit"] in ("", "unknown"):
@@ -169,6 +183,8 @@ def make(runs, built):
     rec = dict({"schema": SCHEMA}, **{k: runs[0].get(k) for k in COMMON})
     rec["toolchain"], rec["libs_pinned"] = built["toolchain"], built["libs_pinned"]
     rec["kat_sets"] = [{k: x[k] for k in ("name", "source", "vectors", "fold")} for x in exp]
+    if boards_only(rec["adapter"]):
+        rec["host_known_answers"] = HOST_NONE
     rec["passes"] = len(passes)
     rec, why = with_options(rec, runs, SCHEMA_V3)
     if why:
