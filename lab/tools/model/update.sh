@@ -473,6 +473,27 @@ if [ ! -f "$W/host.done" ]; then
         while IFS= read -r c; do
             (cd "$T/kinds/$KIND" && LIBS=$KL bash -c "$c") >> "$H/$KIND-fetch.log" 2>&1 < /dev/null || die "$KIND fetch ($H/$KIND-fetch.log)"
         done < <(kd fetch)
+        # (tools-v1.21.32, the reviewer's ruling of 2026-12-21) add: a library laid by the starter (starter.py) holds only
+        # the starter's comment line in its slot frag. Its first slot lines come from the kind's sizes and slot program
+        # (the commands below), before the build that needs them: written by kinds.py slots, committed, and the host
+        # stage again on the new measuring commit (--from dropped, --to kept); the run below then finds them unchanged.
+        # A branch that holds slot lines already is not touched here.
+        sf=$(ls "$WT"/libs/"$LIB"/"$KIND"/*/frag/kinds/"$KIND"/"$(kd slot_table 2>/dev/null)" 2>/dev/null)
+        if [ "$cmd" = add ] && [ -n "$(kd slots)" ] && [ "$(echo "$sf" | grep -c .)" = 1 ] \
+            && awk -F'\t' -v k="^[0-9]{6}-$LIB-00\$" '$1 !~ k || $2 !~ /^# / {bad = 1} END {exit (NR == 0 || bad)}' "$sf"; then
+            tbl=$(kd slot_table)
+            cp "$T/kinds/$KIND/$tbl" "$H/$KIND-slots.before" || die "the $KIND slot table"
+            (cd "$T/kinds/$KIND" && LIBS=$KL J 7200 "$H/$KIND-sizes.log" bash -c "$(kd sizes)") < /dev/null || stop a "the $KIND sizes do not build at $P8 ($H/$KIND-sizes.log)"
+            (cd "$T/kinds/$KIND" && bash -c "$(kd slots)") > "$H/$KIND-slots.log" 2>&1 < /dev/null || die "the $KIND slot program ($H/$KIND-slots.log)"
+            python3 -I "$KM" slots "$T" "$WT" "$LIB" "$KIND" "$H/$KIND-slots.before" > "$H/$KIND-slots-first.txt"; ks=$?
+            [ $ks = 3 ] && stop f "$LIB's first $KIND slot lines would move another library's slot lines ($(grep '^MOVED' "$H/$KIND-slots-first.txt" | paste -sd';')): the reviewer's ruling"
+            [ $ks = 0 ] && [ "$(cat "$H/$KIND-slots-first.txt")" != unchanged ] || die "kinds.py slots $KIND, the first slot lines ($H/$KIND-slots-first.txt)"
+            git -C "$WT" add -A "libs/$LIB" && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: its first $KIND slot lines for ${P8} ($(kd slots | awk '{print $3}'), only its own lines; update.sh add)" || die "the first slots commit"
+            ubsync
+            log "slots: $LIB's first $KIND slot lines ($H/$KIND-slots-first.txt), committed; the host stage again on a new measuring commit"
+            mapfile -t RA < <(printf '%s\n' "${ARGS[@]}" | awk 'skip {skip = 0; next} $0 == "--from" {skip = 1; next} {print}')
+            exec bash "$0" "${RA[@]}"
+        fi
         i=0
         while IFS= read -r c; do
             i=$((i + 1))
