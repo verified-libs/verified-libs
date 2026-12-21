@@ -95,7 +95,7 @@ bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
 [ $# -ge 2 ] || { sed -n '2,68p' "$0" >&2; exit 2; }
-ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from and --to)
+ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from; --to kept, tools-v1.21.32)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
 BR=lib/$LIB
@@ -523,7 +523,7 @@ if [ ! -f "$W/host.done" ]; then
             git -C "$WT" add -A "libs/$LIB" && git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: its $KIND slot lines for ${P8} ($(kd slots | awk '{print $3}'), only its own lines; update.sh)" || die "the slots commit"
             ubsync
             log "slots: $LIB's $KIND slot lines changed ($H/$KIND-slots.txt), committed; the host stage again on a new measuring commit"
-            mapfile -t RA < <(printf '%s\n' "${ARGS[@]}" | awk 'skip {skip = 0; next} $0 == "--from" || $0 == "--to" {skip = 1; next} {print}')
+            mapfile -t RA < <(printf '%s\n' "${ARGS[@]}" | awk 'skip {skip = 0; next} $0 == "--from" {skip = 1; next} {print}')
             exec bash "$0" "${RA[@]}"
         fi
         python3 -I "$KM" others "$T" "$KIND" "$KADS" > "$H/$KIND-others.txt"; ko=$?
