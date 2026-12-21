@@ -26,11 +26,11 @@ int main(void)
         return 2;
     }
     unsigned long n = 0, passed = 0;
-    uint8_t d[32];
+    uint8_t d[KAT_DIGEST_BUF];
     for (size_t i = 0; i < LARGE_N; i++) {
         size_t len = LARGE_LEN[i];
         if (ad->max_call == 0 || len <= ad->max_call) {   /* one call only where the library's API takes it */
-            ad->oneshot(z, len, d);
+            kat_unset(d); ad->oneshot(z, len, d);
             n++;
             if (memcmp(d, LARGE_MD + 32 * i, 32) == 0) passed++;
             else printf("FAIL %s: large lengths: one call of %zu bytes\n", ad->name, len);
@@ -38,7 +38,7 @@ int main(void)
         ad->init(ctx);
         for (size_t k = 0; k < len; k += 1u << 20)
             ad->update(ctx, z + k, len - k < (1u << 20) ? len - k : (1u << 20));
-        ad->final(ctx, d);
+        kat_unset(d); ad->final(ctx, d);
         n++;
         if (memcmp(d, LARGE_MD + 32 * i, 32) == 0) passed++;
         else printf("FAIL %s: large lengths: %zu bytes in 1 MiB updates\n", ad->name, len);

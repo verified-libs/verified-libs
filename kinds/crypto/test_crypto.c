@@ -62,7 +62,7 @@ static void stream(const sha256_adapter *ad, const uint8_t *p, size_t n, size_t 
     ad->init(ctx);
     for (size_t i = 0; i < n; i += chunk)
         ad->update(ctx, p + i, n - i < chunk ? n - i : chunk);
-    ad->final(ctx, d);
+    kat_unset(d); ad->final(ctx, d);
 }
 
 static const uint8_t *length_md(size_t n)
@@ -75,7 +75,7 @@ static const uint8_t *length_md(size_t n)
 
 static void one(const sha256_adapter *ad)
 {
-    uint8_t d[36];
+    uint8_t d[KAT_DIGEST_BUF];
     if (ad->ctx_size() > CRYPTO_CTX_MAX) {
         printf("FAIL %s: its context takes %u bytes, more than the harness's %u\n", ad->name, ad->ctx_size(),
                CRYPTO_CTX_MAX);
@@ -87,14 +87,14 @@ static void one(const sha256_adapter *ad)
     SET("CAVP SHA256ShortMsg");
     for (size_t i = 0; i < sizeof CAVP_SHORT / sizeof CAVP_SHORT[0]; i++) {
         memcpy(big, CAVP_SHORT[i].msg, CAVP_SHORT[i].len);
-        ad->oneshot(big, CAVP_SHORT[i].len, d);
+        kat_unset(d); ad->oneshot(big, CAVP_SHORT[i].len, d);
         check(ad, &s, d, CAVP_SHORT[i].md, "length", CAVP_SHORT[i].len, 0);
     }
     report(ad, &s);
     SET("CAVP SHA256LongMsg");
     for (size_t i = 0; i < sizeof CAVP_LONG / sizeof CAVP_LONG[0]; i++) {
         memcpy(big, CAVP_LONG[i].msg, CAVP_LONG[i].len);
-        ad->oneshot(big, CAVP_LONG[i].len, d);
+        kat_unset(d); ad->oneshot(big, CAVP_LONG[i].len, d);
         check(ad, &s, d, CAVP_LONG[i].md, "length", CAVP_LONG[i].len, 0);
     }
     report(ad, &s);
@@ -106,7 +106,7 @@ static void one(const sha256_adapter *ad)
             memcpy(m + 32, m, 32);
             memcpy(m + 64, m, 32);
             for (unsigned i = 3; i < 1003; i++) {
-                ad->oneshot(m, 96, d);
+                kat_unset(d); ad->oneshot(m, 96, d);
                 memmove(m, m + 32, 64);
                 memcpy(m + 64, d, 32);
             }
@@ -118,7 +118,7 @@ static void one(const sha256_adapter *ad)
     SET("generated lengths");
     pattern(big, 1u << 20);
     for (size_t i = 0; i < sizeof HOST_LENGTHS / sizeof HOST_LENGTHS[0]; i++) {
-        ad->oneshot(big, HOST_LENGTHS[i], d);
+        kat_unset(d); ad->oneshot(big, HOST_LENGTHS[i], d);
         check(ad, &s, d, HOST_LENGTH_MD + 32 * i, "length", HOST_LENGTHS[i], 0);
     }
     report(ad, &s);
@@ -129,7 +129,7 @@ static void one(const sha256_adapter *ad)
             ad->init(ctx);
             ad->update(ctx, big, p);
             ad->update(ctx, big + p, n - p);
-            ad->final(ctx, d);
+            kat_unset(d); ad->final(ctx, d);
             check(ad, &s, d, length_md(n), "length/split", n, p);
         }
         for (size_t c = 0; c < sizeof chunks / sizeof chunks[0]; c++) {
@@ -147,7 +147,7 @@ static void one(const sha256_adapter *ad)
         for (size_t off = 1; off <= 3; off++)
             for (size_t n = 0; n <= 256; n++) {
                 pattern(u + off, n);
-                ad->oneshot(u + off, n, d);
+                kat_unset(d); ad->oneshot(u + off, n, d);
                 check(ad, &s, d, length_md(n), "offset/length one-shot", off, n);
                 stream(ad, u + off, n, 64, d);
                 check(ad, &s, d, length_md(n), "offset/length streamed", off, n);

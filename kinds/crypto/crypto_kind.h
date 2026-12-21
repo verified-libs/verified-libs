@@ -32,3 +32,13 @@ typedef struct {
     uint32_t null_len0_ok;
     uint64_t max_call;
 } sha256_adapter;
+
+/* The digest buffer of the known-answer tests (kat.c, test_crypto.c, test_large.c): filled with a fixed byte before
+ * every one-shot and every final. A call that fails and writes no digest (an error code an adapter cannot return) then
+ * leaves these bytes, never the digest of the case before, which many neighbouring cases expect too. */
+#define KAT_DIGEST_BUF 36u          /* 32 bytes, and the digest at offsets 1..3 */
+static inline void kat_unset(uint8_t d[KAT_DIGEST_BUF])
+{
+    for (unsigned i = 0; i < KAT_DIGEST_BUF; i++)
+        d[i] = 0x5A;
+}

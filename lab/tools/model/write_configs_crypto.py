@@ -188,9 +188,15 @@ def kat_board(rec):
     return {"sets": sets, "pass": bool(sets)}
 
 
+STACK_PAINT = 4096   # kinds/crypto/bench/main.c: the bytes painted; a call that goes deeper reads as exactly this
+
+
 def stack(rec):
+    """(the deepest stack of any operation, why there is none): a value at the painted depth is a floor, not a figure"""
     v = [x for im in rec["images"] for r in im["runs"] if r["pass"] == 1 for x in (r.get("stack") or {}).values() if x]
-    return max(v) if v else None
+    if v and max(v) >= STACK_PAINT:
+        return None, f"stack: {max(v)} bytes is the whole painted depth ({STACK_PAINT}): deeper than measured, no figure"
+    return (max(v) if v else None), None
 
 
 def main(tree, out):
@@ -218,8 +224,11 @@ def main(tree, out):
         R.append((ad, "kat", b, date, dict(common, values=kat_board(rec), run=run)))
         z = rec.get("sizes") or {}
         sv = {"flash_bytes": z.get("flash_bytes"), "ram_bytes": z.get("ram_bytes"), "ctx_bytes": rec.get("ctx_bytes")}
-        if stack(rec):
-            sv["stack_bytes"] = stack(rec)
+        st, why = stack(rec)
+        if st:
+            sv["stack_bytes"] = st
+        if why:
+            left.append((ad, "size", b, f"{why} ({rel})"))
         R.append((ad, "size", b, date, dict(common, values=sv)))
     for f in sorted(glob.glob(os.path.join(tree, "libs/*/crypto/*/configs/*/records/crypto-host-2*/host.json"))):
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
