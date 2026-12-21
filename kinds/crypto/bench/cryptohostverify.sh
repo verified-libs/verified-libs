@@ -14,6 +14,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=${VL_REPO:-$(cd "$HERE/../../.." && pwd)}
 command -v jq >/dev/null && command -v podman >/dev/null || { echo "needs jq and podman" >&2; exit 2; }
 [ $# -gt 0 ] || { echo "usage: cryptohostverify.sh RECORD.json..." >&2; exit 2; }
+# a library branch's checkout is joined first, a tree of no known form refused (lab/tools/ground.sh), as cryptoverify.sh
+if [ -f "$REPO/lab/tools/ground.sh" ]; then . "$REPO/lab/tools/ground.sh"; ground_enter kinds/crypto/bench/cryptohostverify.sh "$@"; fi
 abs=(); ads=()
 for c in "$@"; do
     a=$(cd "$(dirname "$c")" 2>/dev/null && pwd)/$(basename "$c")
