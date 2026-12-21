@@ -4,7 +4,9 @@ after the boards): from HOSTDIR/host-kat.json and host-large.json (bench/hostkat
 record per configuration of KB_ADAPTERS, OUT/records/crypto-host/host/<adapter>.json (crypto-host/1), which kinds.py
 places as configs/<id>/records/crypto-host-<date>/host.json (update.tsv sizes_record):
   {schema, adapter, time, bench_commit, toolchain_image, host_builds: [the builds that ran],
-   sets: [{name, source, vectors, passed}], pass, rows: {adapter: {}}}
+   sets: [{name, source, vectors, passed}], pass, board_sets_on_host, rows: {adapter: {}}}
+"sets" are the host's own sets; the boards' five sets run again on the host (kat.c, the same cases the boards run) are
+a cross-check kept apart, "board_sets_on_host": {vectors, passed, builds}, so that no case is counted twice.
 A set's "source" names its file or "generated (ours)" and the builds it ran in; "vectors" is the set's count in one
 build, "passed" the fewest any build passed. A configuration that runs on the boards only (build.txt host=no) has no
 host record. Nothing is run here."""
@@ -43,12 +45,16 @@ def main(out, hostdir):
                 s["passed"] = min(s["passed"], x["passed"])
         for x in (big.get(ad, {}).get("x86_64") or {}).get("sets", []):
             sets[x["name"]] = {"builds": [BUILDS["x86_64"]], "vectors": x["vectors"], "passed": x["passed"]}
+        board = sets.pop("board sets", None)
         rows = [{"name": k, "source": f"{SOURCE.get(k, k)}; {', '.join(v['builds'])}", "vectors": v["vectors"],
                  "passed": v["passed"]} for k, v in sets.items()]
         rec = {"schema": "crypto-host/1", "adapter": ad, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                "bench_commit": commits.get("tools", ""), "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
                "host_builds": [BUILDS[b] for b in runs], "sets": rows,
-               "pass": all(x["passed"] == x["vectors"] for x in rows), "rows": {ad: {}}}
+               "pass": all(x["passed"] == x["vectors"] for x in rows)
+               and (board is None or board["passed"] == board["vectors"]),
+               "board_sets_on_host": board and {"vectors": board["vectors"], "passed": board["passed"],
+                                                 "builds": board["builds"]}, "rows": {ad: {}}}
         p = os.path.join(out, "host", f"{ad}.json")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as fh:

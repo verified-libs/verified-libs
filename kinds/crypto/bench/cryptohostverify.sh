@@ -48,7 +48,7 @@ for p in recs:
         worst = max(worst, 2)
         continue
     new = json.load(open(r))
-    key = lambda x: (x["sets"], x["host_builds"], x["pass"])
+    key = lambda x: (x["sets"], x["host_builds"], x["pass"], x.get("board_sets_on_host"))
     if key(new) == key(rec):
         n = sum(s["vectors"] for s in rec["sets"])
         print(f"{name}: MATCH  host known answers run again: {len(rec['sets'])} sets, {n} vectors, the same counts "
