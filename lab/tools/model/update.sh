@@ -170,10 +170,10 @@ PY
     else
         # a passed check at the tip, and every findings entry its configurations name on the branch
         led=$(git -C "$REPO" log --first-parent --format='%H%x09%s' "refs/heads/$BR" | awk -F'\t' '/: ledger: (each record rebuilds identical at|no new line; the check passed at)/ {print $1; exit}')
-        [ -n "$led" ] || die "$BR has no passed check; roll it first (update.sh update ... --from roll)"
+        [ -n "$led" ] || die "$BR has no passed check; roll it first (roll.sh, RUNBOOK 3, rule 10)"
         for c in $(git -C "$REPO" rev-list --first-parent "$led..refs/heads/$BR"); do
             git -C "$REPO" diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -qvE '^libs/[^/]+/[^/]+/[^/]+/(page/|configs/|use-read\.tsv$|unit\.tsv$)' \
-                && die "$BR: a commit after its last passed check changes more than page files ($c); roll it first"
+                && die "$BR: a commit after its last passed check changes more than page files ($c); roll it first (roll.sh, RUNBOOK 3, rule 10)"
         done
         for f in $(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- libs | grep '/configs/.*/use.json$'); do
             for id in $(git -C "$REPO" show "refs/heads/$BR:$f" | python3 -I -c "import json,sys; print(' '.join(json.load(sys.stdin).get('findings') or []))"); do
@@ -624,7 +624,7 @@ sys.exit(3 if bad else 0)
 PY
     case $rc in
         0) cat "$W/compare.txt" | tee -a "$W/update.log"; done_ compare ;;
-        3) stop b "$(grep -c '^DIFF' "$W/compare.txt") host results differ from or have no successor to the results they replace ($W/compare.txt): a finding to read, an expected change to name, or a step that ran nothing; then --from boards or --from host" ;;
+        3) stop b "$(grep -c '^DIFF' "$W/compare.txt") host results differ from or have no successor to the results they replace ($W/compare.txt): a finding to read, an expected change to name, or a step that ran nothing; then --from host; or, when the reviewer has accepted the change, touch $W/compare.done and --from boards" ;;
         *) die "the compare step failed" ;;
     esac
 fi
