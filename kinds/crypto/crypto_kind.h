@@ -4,11 +4,13 @@
  * library's own calls only:
  *   oneshot(msg, len, out)   the whole message in one call, the 32-byte digest to out
  *   init(ctx), update(ctx, msg, len) any number of times, final(ctx, out)
- * ctx is the harness's buffer of CRYPTO_CTX_MAX bytes, aligned to 8; ctx_size() says how much of it the library's
+ * ctx is the harness's buffer of CRYPTO_CTX_MAX bytes, aligned to 16 (wolfCrypt asks 16 on x86_64); ctx_size() says how much of it the library's
  * context takes (a larger context is refused by the harness). reuse_after_final: 1 where the library documents that
  * a context takes a new message after final without init again; the harness calls init first otherwise.
  * null_len0_ok: 1 where the library documents a NULL pointer with length 0 as allowed; otherwise the harness's
- * (NULL, 0) cases pass a valid pointer with length 0 (a library is held to its own contract, never to ours). */
+ * (NULL, 0) cases pass a valid pointer with length 0 (a library is held to its own contract, never to ours).
+ * max_call: the longest message one call takes by the library's own API (WjCryptLib's lengths are uint32_t), 0 for no
+ * limit; the host's large lengths (test_large.c) give a longer one in one call only where it is 0 or not exceeded. */
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
@@ -28,4 +30,5 @@ typedef struct {
     void (*final)(void *ctx, uint8_t *out);
     uint32_t reuse_after_final;
     uint32_t null_len0_ok;
+    uint64_t max_call;
 } sha256_adapter;

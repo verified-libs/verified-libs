@@ -14,4 +14,5 @@
  * static void final(void *ctx, uint8_t *out) { ... }
  * const sha256_adapter VL_ADAPTER = { VL_NAME, ctx_size, oneshot, init, update, final,
  *     <reuse_after_final: 1 only where the library documents a new message after final without init>,
- *     <null_len0_ok: 1 only where the library documents a NULL pointer with length 0 as allowed> }; */
+ *     <null_len0_ok: 1 only where the library documents a NULL pointer with length 0 as allowed>,
+ *     <max_call: the longest message one call takes by its API (e.g. 0xFFFFFFFF for a uint32_t length), 0 for none> }; */

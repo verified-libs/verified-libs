@@ -11,8 +11,11 @@ the boards; not for a Rust configuration, the image has no i686 Rust target). A 
 host=no (code that runs on the boards only, as Thumb-2 assembly) is not built here: its known answers are the boards'.
 
 build.txt, one configuration per line, tab-separated: the adapter, then key=value fields (values space-separated):
-  lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   defs=<-D...>   adapter=<file under kinds/crypto>
+  lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   kinc=<dirs under kinds/crypto, before inc: a
+                   library's own headers on its branch, as wolfCrypt's user_settings.h>   defs=<-D...>
+                   adapter=<file under kinds/crypto>
   crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
+  (a cfg or hostcfg value "+name" is a Cargo feature of the glue crate, given with --features)
 --large: test_large.c instead (the large lengths, x86_64 only, build/gen/large.h; make large), into
 OUT/host-large.json. Writes OUT/<variant>/<adapter>/{test,log.txt} and OUT/host-kat.json: {adapter: {variant: [{name, vectors, passed}],
 "pass": bool}}; prints each run's last line. Exit 1 when a configuration fails a set or a sanitizer stops it."""
@@ -73,12 +76,15 @@ def rust_lib(ad, d, variant, out, log):
     os.makedirs(home, exist_ok=True)
     open(os.path.join(home, "config.toml"), "w").write(
         f'[source.crates-io]\nreplace-with = "vl"\n[source.vl]\ndirectory = "{LIBS}/crates"\n[net]\noffline = true\n')
-    flags = " ".join(f"--cfg {c}" for c in d.get("hostcfg", "").split() if c)
+    toks = d.get("hostcfg", "").split()   # "+name": a Cargo feature of the glue crate; else a rustc --cfg value
+    flags = " ".join(f"--cfg {c}" for c in toks if not c.startswith("+"))
+    feats = [c[1:] for c in toks if c.startswith("+")]
     if variant == "x86_64-sanitizers":
         flags += " -C debuginfo=1"
     env = dict(os.environ, CARGO_HOME=home, RUSTFLAGS=flags.strip())
     if sh(["cargo", "build", "-q", "--offline", "--locked", "--release", "--manifest-path",
-           os.path.join(crate, "Cargo.toml"), "--target-dir", tdir], log, env=env) != 0:
+           os.path.join(crate, "Cargo.toml"), "--target-dir", tdir] + (["--features", ",".join(feats)] if feats else []),
+          log, env=env) != 0:
         return None
     libs = [os.path.join(tdir, "release", f) for f in os.listdir(os.path.join(tdir, "release")) if f.endswith(".a")]
     return libs[0] if len(libs) == 1 else None
@@ -89,8 +95,9 @@ def build_one(ad, d, name, variant, out, harness=("ref_sha256.c", "kat.c", "test
     os.makedirs(o, exist_ok=True)
     log = open(os.path.join(o, "log.txt"), "w")
     flags = VARIANTS[variant]
-    inc = ["-I", KIND, "-I", os.path.join(KIND, "build", "gen")] + sum((["-I", os.path.join(LIBS, i)]
-                                                                       for i in d.get("inc", "").split()), [])
+    inc = ["-I", KIND, "-I", os.path.join(KIND, "build", "gen")] + sum((["-I", os.path.join(KIND, i)]
+                                                                       for i in d.get("kinc", "").split()), []) \
+        + sum((["-I", os.path.join(LIBS, i)] for i in d.get("inc", "").split()), [])
     defs = d.get("defs", "").split()
     objs = []
     for src in harness:

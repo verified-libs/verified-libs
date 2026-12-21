@@ -27,7 +27,7 @@ extern const sha256_adapter adapter_ref, VL_TEST_ADAPTER;
 static const sha256_adapter *const ADAPTERS[] = { &adapter_ref, &VL_TEST_ADAPTER };
 
 static unsigned long all_vectors, all_failed;
-static _Alignas(8) uint8_t ctx[CRYPTO_CTX_MAX];
+static _Alignas(16) uint8_t ctx[CRYPTO_CTX_MAX];
 static _Alignas(8) uint8_t big[(1u << 20) + 8];
 
 struct set { const char *name; unsigned long n, passed, shown; };

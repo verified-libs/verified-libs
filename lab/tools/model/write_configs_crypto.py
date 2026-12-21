@@ -7,7 +7,7 @@ changed; the same bytes twice.
 Units: libs/<lib>/crypto/<unit>/unit.tsv. <id> = the adapter without "adapter_", "_" as "-"; the name from a "name" row
 of the unit's use-read.tsv, else kinds/crypto/configs.txt (its third field); the language from configs.txt.
 use.json (vl-use/1): config, id, full_name, kind, primitive ("sha256"), lang, library, own false, the unit's plain rows
-(licence, repository), notes, options (the configuration's defines or Rust cfg, kinds/crypto/build.txt), boards (the
+(licence, repository), notes, documented_timing (a "timing" row: the library's own words, quoted, never graded), options (the configuration's defines or Rust cfg, kinds/crypto/build.txt), boards (the
 boards it applies to, always written out: build.txt's boards, all six unless it names fewer).
 results/<test>-<board>-none-1c-<date>.json (vl-result/1), from a configuration's dated records,
 configs/<id>/records/crypto-<date>/<board>.json (crypto-bench/1, /2; tools.txt beside it) and
@@ -103,6 +103,8 @@ def use_files(tree, U):
                 use[k] = rd[k]["quote"]
         if rd.get("notes"):
             use["notes"] = rd["notes"]
+        if "timing" in rd:   # the library's own words on timing, quoted with their source, never graded
+            use["documented_timing"] = {"quote": rd["timing"]["quote"], "where": rd["timing"]["where"]}
         b = build.get(c, {}).get("boards", "all").split()
         use["boards"] = [{"id": FW[x]} for x in sorted(FW)] if b == ["all"] else [{"id": FW[x]} for x in sorted(b)]
         opts = build.get(c, {}).get("defs", "").split() + [f"--cfg {x}" for x in build.get(c, {}).get("cfg", "").split()]

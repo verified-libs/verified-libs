@@ -73,7 +73,7 @@ static const uint8_t bench_shift[BENCH_SHIFT] = {0};
 extern const sha256_adapter BENCH_ADAPTER, adapter_ref;
 
 static uint8_t buf[KAT_BUF] __attribute__((aligned(8)));
-static uint8_t ctx[CRYPTO_CTX_MAX] __attribute__((aligned(8)));
+static uint8_t ctx[CRYPTO_CTX_MAX] __attribute__((aligned(16)));
 static uint8_t dig[32] __attribute__((aligned(4)));
 static const sha256_adapter *cur;
 

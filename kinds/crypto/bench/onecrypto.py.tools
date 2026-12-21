@@ -174,7 +174,7 @@
 001740	            sys.exit(f"build.txt: no line for {a}")
 001750	        o = f"{work}/o/{a}"
 001760	        os.makedirs(o, exist_ok=True)
-001770	        inc = [f"-I{LIBS}/{i}" for i in d.get("inc", "").split()]
+001770	        inc = [f"-I{KIND}/{i}" for i in d.get("kinc", "").split()] + [f"-I{LIBS}/{i}" for i in d.get("inc", "").split()]
 001780	        defs = d.get("defs", "").split()
 001790	        jobs.append(["arm-none-eabi-gcc"] + cflags + inc + defs + [f"-DVL_ADAPTER={a}", f'-DVL_NAME="{names[a]}"',
 001800	                     "-c", f"{KIND}/{d['adapter']}", "-o", f"{o}/{a}.o"])
@@ -207,262 +207,265 @@
 002070	    with open(f"{home}/config.toml", "w") as fh:
 002080	        fh.write(f'[source.crates-io]\nreplace-with = "vl"\n[source.vl]\ndirectory = "{LIBS}/crates"\n[net]\noffline = true\n')
 002090	    tdir = f"{work}/rust/{a}"
-002100	    env = dict(os.environ, CARGO_HOME=home, RUSTFLAGS=" ".join(f"--cfg {c}" for c in d.get("cfg", "").split()))
-002110	    import subprocess
-002120	    r = subprocess.run(["cargo", "build", "-q", "--offline", "--locked", "--release", "--target", target,
-002130	                        "--manifest-path", f"{KIND}/{d['crate']}/Cargo.toml", "--target-dir", tdir],
-002140	                       env=env, capture_output=True, text=True)
-002150	    if r.returncode:
-002160	        sys.exit(f"{a}: the Rust crate does not build for {target}:\n{r.stdout}{r.stderr}")
-002170	    out = [f for f in os.listdir(f"{tdir}/{target}/release") if f.startswith("libvl_") and f.endswith(".a")]
-002180	    if len(out) != 1:
-002190	        sys.exit(f"{a}: {len(out)} static libraries libvl_*.a from its crate (one wanted)")
-002200	    return f"{tdir}/{target}/release/{out[0]}"
-002210	
-002220	
-002230	def link_one(board, objs, j, work):
-002240	    cflags, _ = flags(board)
-002250	    od = f"{work}/one/{j['adapter']}-p{j['place']}-{j['base']:#x}"
-002260	    os.makedirs(od, exist_ok=True)
-002270	    ld = open(board.ld).read()
-002280	    ld, n1 = re.subn(r"^(\s*FLASH\s+\(rx\)\s*:\s*)ORIGIN = [^,]+, LENGTH = \S+",
-002290	                     lambda m: f"{m.group(1)}ORIGIN = {j['base']:#x}, LENGTH = {j['slot_bytes']}", ld, flags=re.M)
-002300	    ld, n2 = re.subn(re.escape("*(.text.time_call) *(.text.bench_adapter*)"), f"*(.text.time_call) {FIXED} {NEAR}", ld)
-002310	    if n1 != 1 or n2 != 1:
-002320	        sys.exit(f"{board.ld}: no FLASH region or no place for the fixed part")
-002330	    with open(f"{od}/slot.ld", "w") as fh:
-002340	        fh.write(ld)
-002350	    ob.sh(["arm-none-eabi-gcc"] + cflags + [f"-DBENCH_ADAPTER={j['adapter']}", f"-DBENCH_PLACE={j['place']}",
-002360	           f"-DBENCH_SHIFT={FAR}", "-c", f"{HERE}/main.c", "-o", f"{od}/main.o"])
-002370	    us = [f"-Wl,-u,{s}" for s in MEMSYMS + ["adapter_ref"]]
-002380	    ob.sh(["arm-none-eabi-g++"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs",
-002390	           "--specs=nosys.specs", "-Wl,--gc-sections", "-Wl,-n", "-T", f"{od}/slot.ld", f"-Wl,-Map={od}/fw.map"] + us +
-002400	          [f"{od}/main.o", f"{work}/startup.o", f"{work}/ref_sha256.o", f"{work}/kat.o", "-Wl,--start-group",
-002410	           objs["libs"][j["adapter"]][0], "-lc_nano"] + objs["libs"][j["adapter"]][1:] + ["-Wl,--end-group",
-002420	           "-o", f"{od}/fw.elf"])
-002430	    return f"{od}/fw.elf"
-002440	
-002450	
-002460	def words_of(elf, addr, count):
-002470	    """count little-endian words at addr from the loaded segments of an ELF."""
-002480	    import struct
-002490	    data = open(elf, "rb").read()
-002500	    phoff, = struct.unpack_from("<I", data, 28)
-002510	    phentsize, phnum = struct.unpack_from("<HH", data, 42)
-002520	    for k in range(phnum):
-002530	        ptype, off, vaddr, _paddr, filesz = struct.unpack_from("<5I", data, phoff + k * phentsize)
-002540	        if ptype == 1 and vaddr <= addr and addr + 4 * count <= vaddr + filesz:
-002550	            return struct.unpack_from(f"<{count}I", data, off + addr - vaddr)
-002560	    return None
-002570	
-002580	
-002590	def check(board, j, elf, syms, state):
-002600	    end = [a for a, _, _, n in syms if n == "_bench_fixed_end"]
-002610	    start = [a for a, _, _, n in syms if n == "_bench_near_start"]
-002620	    near = [a for a, _, _, n in syms if n == "_bench_near_end"]
-002630	    if len(end) != 1 or len(start) != 1 or len(near) != 1:
-002640	        sys.exit(f"{elf}: no end of the fixed part or no start or end of the adapter's code")
-002650	    if start[0] - end[0] != j["place"]:
-002660	        sys.exit(f"{elf}: the adapter's code starts {start[0] - end[0]} bytes behind the fixed part, not {j['place']}")
-002670	    part = [(a - j["base"], s, n) for a, s, t, n in syms if j["base"] <= a < end[0] and s is not None and t in "tTrRdD"]
-002680	    part.append((end[0] - j["base"], 0, "_bench_fixed_end"))
-002690	    where = {n: a for a, s, n in part}
-002700	    for n in FIXED_NAMES:
-002710	        if n not in where:
-002720	            sys.exit(f"{elf}: {n} is not in the fixed part")
-002730	    if where["memcpy"] % 32:
-002740	        sys.exit(f"{elf}: memcpy at offset {where['memcpy']:#x}, not on a 32-byte boundary")
-002750	    if state.get("fixed") is None:
-002760	        state["fixed"], state["first"] = part, j
-002770	    elif part != state["fixed"]:
-002780	        f = state["first"]
-002790	        sys.exit(f"{elf}: its fixed part differs from that of {f['adapter']} p{f['place']}: "
-002800	                 + ", ".join(f"{a:#x} {n}" for a, s, n in sorted(set(part) ^ set(state["fixed"]))[:6]))
-002810	    sel = [a for a, _, _, n in syms if n == "vl_select"]
-002820	    if board.sel_fixed is not None:
-002830	        if sel:
-002840	            sys.exit(f"{elf}: selection words in RAM, the board keeps them at {board.sel_fixed:#x}")
-002850	        state["sel"] = board.sel_fixed
-002860	    elif len(sel) != 1 or state.get("sel") not in (None, sel[0]):
-002870	        sys.exit(f"{elf}: selection words at {sel}, other images {state.get('sel')}")
-002880	    else:
-002890	        state["sel"] = sel[0]
-002900	    res = [(a, s) for a, s, _, n in syms if n == "results"]
-002910	    if res != [(board.rbase, 4 * RESULT_WORDS)]:
-002920	        sys.exit(f"{elf}: the result block {res}, expected {4 * RESULT_WORDS} bytes at {board.rbase:#x}")
-002930	    # the adapter's functions before the gap: the words of its descriptor (crypto_kind.h sha256_adapter) that point to
-002940	    # a function (ctx_size, oneshot, init, update, final)
-002950	    desc = [(a, s) for a, s, t, n in syms if n == j["adapter"] and s]
-002960	    if len(desc) != 1:
-002970	        sys.exit(f"{elf}: no descriptor {j['adapter']}")
-002980	    w = words_of(elf, desc[0][0], desc[0][1] // 4)
-002990	    funcs_at = {a for a, s, t, n in syms if t in "tTwW"}
-003000	    if w is None:
-003010	        sys.exit(f"{elf}: the descriptor {j['adapter']} is not in a loaded segment")
-003020	    fns = [x & ~1 for x in w if x & 1 and (x & ~1) in funcs_at]
-003030	    if not fns:
-003040	        sys.exit(f"{elf}: the descriptor {j['adapter']} names no function")
-003050	    j["adapter_functions"] = len(fns)
-003060	    late = [f for f in fns if not start[0] <= f < near[0]]
-003070	    if late:
-003080	        sys.exit(f"{elf}: functions of the adapter not between the placement bytes and the gap: "
-003090	                 f"{', '.join(hex(f) for f in late)}")
-003100	    behind = [a for a, s, t, n in syms if t in "tTwW" and s and a >= near[0] and n != "bench_shift"]
-003110	    if behind and min(behind) - near[0] < FAR:
-003120	        sys.exit(f"{elf}: code {min(behind) - near[0]} bytes behind the adapter, less than {FAR}")
-003130	    top = j["base"] + j["slot_bytes"]
-003140	    moved = sorted((n, s, a - start[0], a < near[0]) for a, s, t, n in syms
-003150	                   if start[0] <= a < top and s and t in "tTwWrRdD" and n not in ("bench_place", "bench_shift"))
-003160	    first = state.setdefault("moved", {}).setdefault(j["adapter"], (moved, j["place"]))
-003170	    off = [(n, a, a0) for (n, s, a, nr), (n0, s0, a0, nr0) in zip(moved, first[0])
-003180	           if (n, s, nr) != (n0, s0, nr0) or abs(a - a0) >= (1 if nr else ALIGN_SLACK)]
-003190	    if len(moved) != len(first[0]) or off:
-003200	        sys.exit(f"{elf}: behind the fixed part not as at placement {first[1]} ({len(moved)} and {len(first[0])} "
-003210	                 "symbols): " + ", ".join(f"{n} {a:#x} {a0:#x}" for n, a, a0 in off[:6]))
-003220	    j["place_slack"] = max((abs(a - a0) for (_, _, a, _), (_, _, a0, _) in zip(moved, first[0])), default=0)
-003230	    j["far_code_bytes"] = (max(a + (s or 0) for a, s, t, n in syms if t in "tTwW" and a >= min(behind)) - min(behind)) if behind else 0
-003240	
-003250	
-003260	def map_sizes(mapfile):
-003270	    """the bytes the configuration adds, from the image's link map: the input sections of its adapter's and its
-003280	    library's objects (archive members adapter_*.o and lib_*.o, and every member of a Rust crate's libvl_*.a): code
-003290	    and constant data (.text*, .rodata*) as flash,
-003300	    .data* as flash and RAM, .bss* as RAM. A new kind counts what its records claim here."""
-003310	    flash = ram = 0
-003320	    lines = open(mapfile).read().split("\n")
-003330	    for i, ln in enumerate(lines):
-003340	        m = re.match(r"^ (\.(?:text|rodata|data|bss)\S*)(?:\s+(0x[0-9a-f]+)\s+(0x[0-9a-f]+)\s+(\S+))?\s*$", ln)
-003350	        if not m:
-003360	            continue
-003370	        sec, addr, size, obj = m.groups()
-003380	        if addr is None:   # the name alone on its line: address, size and object on the next
-003390	            n = re.match(r"^\s+(0x[0-9a-f]+)\s+(0x[0-9a-f]+)\s+(\S+)\s*$", lines[i + 1] if i + 1 < len(lines) else "")
-003400	            if not n:
-003410	                continue
-003420	            addr, size, obj = n.groups()
-003430	        if not re.search(r"\((adapter_[^)]*|lib_[^)]*)\.o\)$", obj) and not re.search(r"libvl_[^/]*\.a\(", obj):
-003440	            continue
-003450	        z = int(size, 16)
-003460	        if sec.startswith((".text", ".rodata")):
-003470	            flash += z
-003480	        elif sec.startswith(".data"):
-003490	            flash += z
-003500	            ram += z
-003510	        else:
-003520	            ram += z
-003530	    return {"flash_bytes": flash, "ram_bytes": ram}
-003540	
-003550	
-003560	def build(board, jobs, out, work):
-003570	    objs = objects(board, work, {j["adapter"] for j in jobs})
-003580	    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
-003590	        elfs = list(pool.map(lambda j: link_one(board, objs, j, work), jobs))
-003600	    state = {}
-003610	    for j, src in zip(jobs, elfs):
-003620	        d = f"{out}/img/{j['adapter']}-p{j['place']}"
-003630	        os.makedirs(d, exist_ok=True)
-003640	        elf = f"{d}/fw.elf"
-003650	        shutil.copyfile(src, elf)
-003660	        img = ob.image(elf, j["base"])
-003670	        if len(img) > j["slot_bytes"]:
-003680	            sys.exit(f"{elf}: {len(img)} bytes, its slot has {j['slot_bytes']}")
-003690	        syms = ob.symbols(elf)
-003700	        check(board, j, elf, syms, state)
-003710	        ob.sh(["sh", "-c", f"arm-none-eabi-nm -S --size-sort -C {elf} > {d}/nm.txt"])
-003720	        j.update(bytes=len(img), elf=elf, sha256=ob.sha256(open(elf, "rb").read()), image_sha256=ob.sha256(img),
-003730	                 sizes=map_sizes(os.path.join(os.path.dirname(src), "fw.map")))
-003740	    with open(f"{out}/fixed.txt", "w") as fh:
-003750	        fh.write("".join(f"{a:#07x} {s:5d} {n}\n" for a, s, n in state["fixed"]))
-003760	    return {"select_addr": state["sel"], "fixed_bytes": state["fixed"][-1][0],
-003770	            "fixed_sha256": ob.sha256(open(f"{out}/fixed.txt", "rb").read())}
-003780	
-003790	
-003800	def main():
-003810	    args = sys.argv[1:]
-003820	    if len(args) < 2 or args[0] not in ("sizes", "table"):
-003830	        sys.exit(__doc__)
-003840	    mode, bname, args = args[0], args[1], args[2:]
-003850	    out, only = None, None
-003860	    while args:
-003870	        o = args.pop(0)
-003880	        if o == "--out" and args:
-003890	            out = args.pop(0)
-003900	        elif o == "--bundle" and args and mode == "table":
-003910	            only = [int(n) for n in args.pop(0).split(",")]
-003920	        else:
-003930	            sys.exit(__doc__)
-003940	    if not os.path.isdir(os.path.join(FW, "common", bname)):
-003950	        sys.exit(f"unknown board {bname}")
-003960	    board = Board(bname)
-003970	    out = out or os.path.join(KIND, "build/v2", bname)
-003980	    work = os.path.join(KIND, "build/one", bname)
-003990	    shutil.rmtree(work, ignore_errors=True)
-004000	    os.makedirs(out, exist_ok=True)
-004010	    build_txt = read_build()
-004020	    configs = [c for c in read_configs() if applies(build_txt.get(c[0], {}), board)]
-004030	    kinds = {a: k for a, k, _ in configs}
-004040	    names = {a: n for a, _, n in configs}
-004050	
-004060	    if mode == "sizes":
-004070	        jobs = [{"adapter": a, "kind": k, "name": n, "place": SIZES_PLACE, "base": board.fbase + BOOT_LEN,
-004080	                 "slot_bytes": min(board.flen, SEG) - BOOT_LEN} for a, k, n in configs]
-004090	        info = build(board, jobs, f"{out}/sizes", work)
-004100	        with open(f"{out}/sizes.json", "w") as fh:
-004110	            json.dump({"board": bname, "flash_bytes": board.flen, "place": SIZES_PLACE, "far_bytes": FAR,
-004120	                       "fixed_bytes": info["fixed_bytes"], "bytes": {j["adapter"]: j["bytes"] for j in jobs}}, fh, indent=1)
-004130	            fh.write("\n")
-004140	        shutil.rmtree(f"{out}/sizes")
-004150	        big = max(jobs, key=lambda j: j["bytes"])
-004160	        print(f"{bname}: {len(jobs)} configurations, fixed part {info['fixed_bytes']} bytes, images "
-004170	              f"{min(j['bytes'] for j in jobs)} to {big['bytes']} bytes ({big['adapter']}), {out}/sizes.json")
-004180	        return
-004190	
-004200	    numbered = {}
-004210	    every = {c[0] for c in read_configs()}
-004220	    for a, place, seg, off, length in read_slots():
-004230	        if a not in every:
-004240	            sys.exit(f"slots.txt: {a} is not in configs.txt")
-004250	        if a not in kinds:   # build.txt: not for this board
-004260	            continue
-004270	        if off % UNIT or length % UNIT or off < BOOT_LEN or off + length > SEG:
-004280	            sys.exit(f"slots.txt: {a} p{place}: not a slot on {UNIT}-byte boundaries behind the first "
-004290	                     f"{BOOT_LEN} bytes of a segment")
-004300	        b = seg // board.per_bundle
-004310	        if only is None or b in only:
-004320	            numbered.setdefault(b, []).append(
-004330	                {"adapter": a, "kind": kinds[a], "name": names[a], "place": place, "segment": seg, "offset": off,
-004340	                 "base": board.fbase + (seg % board.per_bundle) * SEG + off, "slot_bytes": length})
-004350	    if not numbered:
-004360	        sys.exit("no images in the slots asked for (cryptoslots.py assign first)")
-004370	    if only and set(only) - set(numbered):
-004380	        sys.exit(f"no images in bundle {sorted(set(only) - set(numbered))}")
-004390	    groups = {f"bundle{b}": numbered[b] for b in sorted(numbered)}
-004400	
-004410	    alljobs = [j for g in groups.values() for j in g]
-004420	    if len({(j["adapter"], j["place"]) for j in alljobs}) != len(alljobs):
-004430	        sys.exit("an image (adapter and placement) is listed twice")
-004440	    for g in groups.values():
-004450	        end = board.fbase + BOOT_LEN
-004460	        for j in sorted(g, key=lambda j: j["base"]):
-004470	            if j["base"] % UNIT or j["slot_bytes"] % UNIT or j["base"] < end or j["base"] + j["slot_bytes"] > board.fbase + board.flen:
-004480	                sys.exit(f"{j['adapter']} p{j['place']} at {j['base']:#x}: not a free slot on a {UNIT}-byte boundary in flash")
-004490	            end = j["base"] + j["slot_bytes"]
-004500	    for f in os.listdir(out):
-004510	        if re.fullmatch(r"bundle\d*\.(elf|json)", f) and (only is None or f.split(".")[0] in groups):
-004520	            os.remove(f"{out}/{f}")
-004530	    if only is None and os.path.isdir(f"{out}/img"):
-004540	        keep = {f"{j['adapter']}-p{j['place']}" for j in alljobs}
-004550	        for d in os.listdir(f"{out}/img"):
-004560	            if d not in keep:
-004570	                shutil.rmtree(f"{out}/img/{d}")
-004580	
-004590	    info = build(board, alljobs, out, work)
-004600	    for name, jobs in groups.items():
-004610	        extra = {"kind": "crypto", "far_bytes": FAR, "layout": LAYOUT, "result_bytes": 4 * RESULT_WORDS,
-004620	                 "results_addr": f"{board.rbase:#010x}", "bundle": int(name[6:]), "segment_bytes": SEG,
-004630	                 "segments_per_bundle": board.per_bundle}
-004640	        ob.bundle(board, jobs, info, out, name, extra)
-004650	
-004660	
-004670	if __name__ == "__main__":
-004680	    main()
+002100	    toks = d.get("cfg", "").split()   # "+name": a Cargo feature of the glue crate; else a rustc --cfg value
+002110	    env = dict(os.environ, CARGO_HOME=home, RUSTFLAGS=" ".join(f"--cfg {c}" for c in toks if not c.startswith("+")))
+002120	    feats = [c[1:] for c in toks if c.startswith("+")]
+002130	    import subprocess
+002140	    r = subprocess.run(["cargo", "build", "-q", "--offline", "--locked", "--release", "--target", target,
+002150	                        "--manifest-path", f"{KIND}/{d['crate']}/Cargo.toml", "--target-dir", tdir]
+002160	                       + (["--features", ",".join(feats)] if feats else []),
+002170	                       env=env, capture_output=True, text=True)
+002180	    if r.returncode:
+002190	        sys.exit(f"{a}: the Rust crate does not build for {target}:\n{r.stdout}{r.stderr}")
+002200	    out = [f for f in os.listdir(f"{tdir}/{target}/release") if f.startswith("libvl_") and f.endswith(".a")]
+002210	    if len(out) != 1:
+002220	        sys.exit(f"{a}: {len(out)} static libraries libvl_*.a from its crate (one wanted)")
+002230	    return f"{tdir}/{target}/release/{out[0]}"
+002240	
+002250	
+002260	def link_one(board, objs, j, work):
+002270	    cflags, _ = flags(board)
+002280	    od = f"{work}/one/{j['adapter']}-p{j['place']}-{j['base']:#x}"
+002290	    os.makedirs(od, exist_ok=True)
+002300	    ld = open(board.ld).read()
+002310	    ld, n1 = re.subn(r"^(\s*FLASH\s+\(rx\)\s*:\s*)ORIGIN = [^,]+, LENGTH = \S+",
+002320	                     lambda m: f"{m.group(1)}ORIGIN = {j['base']:#x}, LENGTH = {j['slot_bytes']}", ld, flags=re.M)
+002330	    ld, n2 = re.subn(re.escape("*(.text.time_call) *(.text.bench_adapter*)"), f"*(.text.time_call) {FIXED} {NEAR}", ld)
+002340	    if n1 != 1 or n2 != 1:
+002350	        sys.exit(f"{board.ld}: no FLASH region or no place for the fixed part")
+002360	    with open(f"{od}/slot.ld", "w") as fh:
+002370	        fh.write(ld)
+002380	    ob.sh(["arm-none-eabi-gcc"] + cflags + [f"-DBENCH_ADAPTER={j['adapter']}", f"-DBENCH_PLACE={j['place']}",
+002390	           f"-DBENCH_SHIFT={FAR}", "-c", f"{HERE}/main.c", "-o", f"{od}/main.o"])
+002400	    us = [f"-Wl,-u,{s}" for s in MEMSYMS + ["adapter_ref"]]
+002410	    ob.sh(["arm-none-eabi-g++"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs",
+002420	           "--specs=nosys.specs", "-Wl,--gc-sections", "-Wl,-n", "-T", f"{od}/slot.ld", f"-Wl,-Map={od}/fw.map"] + us +
+002430	          [f"{od}/main.o", f"{work}/startup.o", f"{work}/ref_sha256.o", f"{work}/kat.o", "-Wl,--start-group",
+002440	           objs["libs"][j["adapter"]][0], "-lc_nano"] + objs["libs"][j["adapter"]][1:] + ["-Wl,--end-group",
+002450	           "-o", f"{od}/fw.elf"])
+002460	    return f"{od}/fw.elf"
+002470	
+002480	
+002490	def words_of(elf, addr, count):
+002500	    """count little-endian words at addr from the loaded segments of an ELF."""
+002510	    import struct
+002520	    data = open(elf, "rb").read()
+002530	    phoff, = struct.unpack_from("<I", data, 28)
+002540	    phentsize, phnum = struct.unpack_from("<HH", data, 42)
+002550	    for k in range(phnum):
+002560	        ptype, off, vaddr, _paddr, filesz = struct.unpack_from("<5I", data, phoff + k * phentsize)
+002570	        if ptype == 1 and vaddr <= addr and addr + 4 * count <= vaddr + filesz:
+002580	            return struct.unpack_from(f"<{count}I", data, off + addr - vaddr)
+002590	    return None
+002600	
+002610	
+002620	def check(board, j, elf, syms, state):
+002630	    end = [a for a, _, _, n in syms if n == "_bench_fixed_end"]
+002640	    start = [a for a, _, _, n in syms if n == "_bench_near_start"]
+002650	    near = [a for a, _, _, n in syms if n == "_bench_near_end"]
+002660	    if len(end) != 1 or len(start) != 1 or len(near) != 1:
+002670	        sys.exit(f"{elf}: no end of the fixed part or no start or end of the adapter's code")
+002680	    if start[0] - end[0] != j["place"]:
+002690	        sys.exit(f"{elf}: the adapter's code starts {start[0] - end[0]} bytes behind the fixed part, not {j['place']}")
+002700	    part = [(a - j["base"], s, n) for a, s, t, n in syms if j["base"] <= a < end[0] and s is not None and t in "tTrRdD"]
+002710	    part.append((end[0] - j["base"], 0, "_bench_fixed_end"))
+002720	    where = {n: a for a, s, n in part}
+002730	    for n in FIXED_NAMES:
+002740	        if n not in where:
+002750	            sys.exit(f"{elf}: {n} is not in the fixed part")
+002760	    if where["memcpy"] % 32:
+002770	        sys.exit(f"{elf}: memcpy at offset {where['memcpy']:#x}, not on a 32-byte boundary")
+002780	    if state.get("fixed") is None:
+002790	        state["fixed"], state["first"] = part, j
+002800	    elif part != state["fixed"]:
+002810	        f = state["first"]
+002820	        sys.exit(f"{elf}: its fixed part differs from that of {f['adapter']} p{f['place']}: "
+002830	                 + ", ".join(f"{a:#x} {n}" for a, s, n in sorted(set(part) ^ set(state["fixed"]))[:6]))
+002840	    sel = [a for a, _, _, n in syms if n == "vl_select"]
+002850	    if board.sel_fixed is not None:
+002860	        if sel:
+002870	            sys.exit(f"{elf}: selection words in RAM, the board keeps them at {board.sel_fixed:#x}")
+002880	        state["sel"] = board.sel_fixed
+002890	    elif len(sel) != 1 or state.get("sel") not in (None, sel[0]):
+002900	        sys.exit(f"{elf}: selection words at {sel}, other images {state.get('sel')}")
+002910	    else:
+002920	        state["sel"] = sel[0]
+002930	    res = [(a, s) for a, s, _, n in syms if n == "results"]
+002940	    if res != [(board.rbase, 4 * RESULT_WORDS)]:
+002950	        sys.exit(f"{elf}: the result block {res}, expected {4 * RESULT_WORDS} bytes at {board.rbase:#x}")
+002960	    # the adapter's functions before the gap: the words of its descriptor (crypto_kind.h sha256_adapter) that point to
+002970	    # a function (ctx_size, oneshot, init, update, final)
+002980	    desc = [(a, s) for a, s, t, n in syms if n == j["adapter"] and s]
+002990	    if len(desc) != 1:
+003000	        sys.exit(f"{elf}: no descriptor {j['adapter']}")
+003010	    w = words_of(elf, desc[0][0], desc[0][1] // 4)
+003020	    funcs_at = {a for a, s, t, n in syms if t in "tTwW"}
+003030	    if w is None:
+003040	        sys.exit(f"{elf}: the descriptor {j['adapter']} is not in a loaded segment")
+003050	    fns = [x & ~1 for x in w if x & 1 and (x & ~1) in funcs_at]
+003060	    if not fns:
+003070	        sys.exit(f"{elf}: the descriptor {j['adapter']} names no function")
+003080	    j["adapter_functions"] = len(fns)
+003090	    late = [f for f in fns if not start[0] <= f < near[0]]
+003100	    if late:
+003110	        sys.exit(f"{elf}: functions of the adapter not between the placement bytes and the gap: "
+003120	                 f"{', '.join(hex(f) for f in late)}")
+003130	    behind = [a for a, s, t, n in syms if t in "tTwW" and s and a >= near[0] and n != "bench_shift"]
+003140	    if behind and min(behind) - near[0] < FAR:
+003150	        sys.exit(f"{elf}: code {min(behind) - near[0]} bytes behind the adapter, less than {FAR}")
+003160	    top = j["base"] + j["slot_bytes"]
+003170	    moved = sorted((n, s, a - start[0], a < near[0]) for a, s, t, n in syms
+003180	                   if start[0] <= a < top and s and t in "tTwWrRdD" and n not in ("bench_place", "bench_shift"))
+003190	    first = state.setdefault("moved", {}).setdefault(j["adapter"], (moved, j["place"]))
+003200	    off = [(n, a, a0) for (n, s, a, nr), (n0, s0, a0, nr0) in zip(moved, first[0])
+003210	           if (n, s, nr) != (n0, s0, nr0) or abs(a - a0) >= (1 if nr else ALIGN_SLACK)]
+003220	    if len(moved) != len(first[0]) or off:
+003230	        sys.exit(f"{elf}: behind the fixed part not as at placement {first[1]} ({len(moved)} and {len(first[0])} "
+003240	                 "symbols): " + ", ".join(f"{n} {a:#x} {a0:#x}" for n, a, a0 in off[:6]))
+003250	    j["place_slack"] = max((abs(a - a0) for (_, _, a, _), (_, _, a0, _) in zip(moved, first[0])), default=0)
+003260	    j["far_code_bytes"] = (max(a + (s or 0) for a, s, t, n in syms if t in "tTwW" and a >= min(behind)) - min(behind)) if behind else 0
+003270	
+003280	
+003290	def map_sizes(mapfile):
+003300	    """the bytes the configuration adds, from the image's link map: the input sections of its adapter's and its
+003310	    library's objects (archive members adapter_*.o and lib_*.o, and every member of a Rust crate's libvl_*.a): code
+003320	    and constant data (.text*, .rodata*) as flash,
+003330	    .data* as flash and RAM, .bss* as RAM. A new kind counts what its records claim here."""
+003340	    flash = ram = 0
+003350	    lines = open(mapfile).read().split("\n")
+003360	    for i, ln in enumerate(lines):
+003370	        m = re.match(r"^ (\.(?:text|rodata|data|bss)\S*)(?:\s+(0x[0-9a-f]+)\s+(0x[0-9a-f]+)\s+(\S+))?\s*$", ln)
+003380	        if not m:
+003390	            continue
+003400	        sec, addr, size, obj = m.groups()
+003410	        if addr is None:   # the name alone on its line: address, size and object on the next
+003420	            n = re.match(r"^\s+(0x[0-9a-f]+)\s+(0x[0-9a-f]+)\s+(\S+)\s*$", lines[i + 1] if i + 1 < len(lines) else "")
+003430	            if not n:
+003440	                continue
+003450	            addr, size, obj = n.groups()
+003460	        if not re.search(r"\((adapter_[^)]*|lib_[^)]*)\.o\)$", obj) and not re.search(r"libvl_[^/]*\.a\(", obj):
+003470	            continue
+003480	        z = int(size, 16)
+003490	        if sec.startswith((".text", ".rodata")):
+003500	            flash += z
+003510	        elif sec.startswith(".data"):
+003520	            flash += z
+003530	            ram += z
+003540	        else:
+003550	            ram += z
+003560	    return {"flash_bytes": flash, "ram_bytes": ram}
+003570	
+003580	
+003590	def build(board, jobs, out, work):
+003600	    objs = objects(board, work, {j["adapter"] for j in jobs})
+003610	    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+003620	        elfs = list(pool.map(lambda j: link_one(board, objs, j, work), jobs))
+003630	    state = {}
+003640	    for j, src in zip(jobs, elfs):
+003650	        d = f"{out}/img/{j['adapter']}-p{j['place']}"
+003660	        os.makedirs(d, exist_ok=True)
+003670	        elf = f"{d}/fw.elf"
+003680	        shutil.copyfile(src, elf)
+003690	        img = ob.image(elf, j["base"])
+003700	        if len(img) > j["slot_bytes"]:
+003710	            sys.exit(f"{elf}: {len(img)} bytes, its slot has {j['slot_bytes']}")
+003720	        syms = ob.symbols(elf)
+003730	        check(board, j, elf, syms, state)
+003740	        ob.sh(["sh", "-c", f"arm-none-eabi-nm -S --size-sort -C {elf} > {d}/nm.txt"])
+003750	        j.update(bytes=len(img), elf=elf, sha256=ob.sha256(open(elf, "rb").read()), image_sha256=ob.sha256(img),
+003760	                 sizes=map_sizes(os.path.join(os.path.dirname(src), "fw.map")))
+003770	    with open(f"{out}/fixed.txt", "w") as fh:
+003780	        fh.write("".join(f"{a:#07x} {s:5d} {n}\n" for a, s, n in state["fixed"]))
+003790	    return {"select_addr": state["sel"], "fixed_bytes": state["fixed"][-1][0],
+003800	            "fixed_sha256": ob.sha256(open(f"{out}/fixed.txt", "rb").read())}
+003810	
+003820	
+003830	def main():
+003840	    args = sys.argv[1:]
+003850	    if len(args) < 2 or args[0] not in ("sizes", "table"):
+003860	        sys.exit(__doc__)
+003870	    mode, bname, args = args[0], args[1], args[2:]
+003880	    out, only = None, None
+003890	    while args:
+003900	        o = args.pop(0)
+003910	        if o == "--out" and args:
+003920	            out = args.pop(0)
+003930	        elif o == "--bundle" and args and mode == "table":
+003940	            only = [int(n) for n in args.pop(0).split(",")]
+003950	        else:
+003960	            sys.exit(__doc__)
+003970	    if not os.path.isdir(os.path.join(FW, "common", bname)):
+003980	        sys.exit(f"unknown board {bname}")
+003990	    board = Board(bname)
+004000	    out = out or os.path.join(KIND, "build/v2", bname)
+004010	    work = os.path.join(KIND, "build/one", bname)
+004020	    shutil.rmtree(work, ignore_errors=True)
+004030	    os.makedirs(out, exist_ok=True)
+004040	    build_txt = read_build()
+004050	    configs = [c for c in read_configs() if applies(build_txt.get(c[0], {}), board)]
+004060	    kinds = {a: k for a, k, _ in configs}
+004070	    names = {a: n for a, _, n in configs}
+004080	
+004090	    if mode == "sizes":
+004100	        jobs = [{"adapter": a, "kind": k, "name": n, "place": SIZES_PLACE, "base": board.fbase + BOOT_LEN,
+004110	                 "slot_bytes": min(board.flen, SEG) - BOOT_LEN} for a, k, n in configs]
+004120	        info = build(board, jobs, f"{out}/sizes", work)
+004130	        with open(f"{out}/sizes.json", "w") as fh:
+004140	            json.dump({"board": bname, "flash_bytes": board.flen, "place": SIZES_PLACE, "far_bytes": FAR,
+004150	                       "fixed_bytes": info["fixed_bytes"], "bytes": {j["adapter"]: j["bytes"] for j in jobs}}, fh, indent=1)
+004160	            fh.write("\n")
+004170	        shutil.rmtree(f"{out}/sizes")
+004180	        big = max(jobs, key=lambda j: j["bytes"])
+004190	        print(f"{bname}: {len(jobs)} configurations, fixed part {info['fixed_bytes']} bytes, images "
+004200	              f"{min(j['bytes'] for j in jobs)} to {big['bytes']} bytes ({big['adapter']}), {out}/sizes.json")
+004210	        return
+004220	
+004230	    numbered = {}
+004240	    every = {c[0] for c in read_configs()}
+004250	    for a, place, seg, off, length in read_slots():
+004260	        if a not in every:
+004270	            sys.exit(f"slots.txt: {a} is not in configs.txt")
+004280	        if a not in kinds:   # build.txt: not for this board
+004290	            continue
+004300	        if off % UNIT or length % UNIT or off < BOOT_LEN or off + length > SEG:
+004310	            sys.exit(f"slots.txt: {a} p{place}: not a slot on {UNIT}-byte boundaries behind the first "
+004320	                     f"{BOOT_LEN} bytes of a segment")
+004330	        b = seg // board.per_bundle
+004340	        if only is None or b in only:
+004350	            numbered.setdefault(b, []).append(
+004360	                {"adapter": a, "kind": kinds[a], "name": names[a], "place": place, "segment": seg, "offset": off,
+004370	                 "base": board.fbase + (seg % board.per_bundle) * SEG + off, "slot_bytes": length})
+004380	    if not numbered:
+004390	        sys.exit("no images in the slots asked for (cryptoslots.py assign first)")
+004400	    if only and set(only) - set(numbered):
+004410	        sys.exit(f"no images in bundle {sorted(set(only) - set(numbered))}")
+004420	    groups = {f"bundle{b}": numbered[b] for b in sorted(numbered)}
+004430	
+004440	    alljobs = [j for g in groups.values() for j in g]
+004450	    if len({(j["adapter"], j["place"]) for j in alljobs}) != len(alljobs):
+004460	        sys.exit("an image (adapter and placement) is listed twice")
+004470	    for g in groups.values():
+004480	        end = board.fbase + BOOT_LEN
+004490	        for j in sorted(g, key=lambda j: j["base"]):
+004500	            if j["base"] % UNIT or j["slot_bytes"] % UNIT or j["base"] < end or j["base"] + j["slot_bytes"] > board.fbase + board.flen:
+004510	                sys.exit(f"{j['adapter']} p{j['place']} at {j['base']:#x}: not a free slot on a {UNIT}-byte boundary in flash")
+004520	            end = j["base"] + j["slot_bytes"]
+004530	    for f in os.listdir(out):
+004540	        if re.fullmatch(r"bundle\d*\.(elf|json)", f) and (only is None or f.split(".")[0] in groups):
+004550	            os.remove(f"{out}/{f}")
+004560	    if only is None and os.path.isdir(f"{out}/img"):
+004570	        keep = {f"{j['adapter']}-p{j['place']}" for j in alljobs}
+004580	        for d in os.listdir(f"{out}/img"):
+004590	            if d not in keep:
+004600	                shutil.rmtree(f"{out}/img/{d}")
+004610	
+004620	    info = build(board, alljobs, out, work)
+004630	    for name, jobs in groups.items():
+004640	        extra = {"kind": "crypto", "far_bytes": FAR, "layout": LAYOUT, "result_bytes": 4 * RESULT_WORDS,
+004650	                 "results_addr": f"{board.rbase:#010x}", "bundle": int(name[6:]), "segment_bytes": SEG,
+004660	                 "segments_per_bundle": board.per_bundle}
+004670	        ob.bundle(board, jobs, info, out, name, extra)
+004680	
+004690	
+004700	if __name__ == "__main__":
+004710	    main()

@@ -27,4 +27,4 @@ static void update(void *ctx, const uint8_t *msg, size_t len) { vl_{{libid}}_upd
 static void final(void *ctx, uint8_t *out) { vl_{{libid}}_final(ctx, out); }
 
 const sha256_adapter VL_ADAPTER = { VL_NAME, ctx_size, oneshot, init, update, final, VL_REUSE_AFTER_FINAL,
-                                    VL_NULL_LEN0_OK };
+                                    VL_NULL_LEN0_OK, 0 };   /* max_call 0: a Rust slice takes any length */

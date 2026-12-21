@@ -88,4 +88,4 @@ static uint32_t ref_ctx_size(void) { return sizeof(ref_sha256_ctx); }
 static void ref_init(void *c) { ref_sha256_init(c); }
 static void ref_update(void *c, const uint8_t *p, size_t n) { ref_sha256_update(c, p, n); }
 static void ref_final(void *c, uint8_t *out) { ref_sha256_final(c, out); }
-const sha256_adapter adapter_ref = { "reference", ref_ctx_size, ref_sha256, ref_init, ref_update, ref_final, 0, 1 };
+const sha256_adapter adapter_ref = { "reference", ref_ctx_size, ref_sha256, ref_init, ref_update, ref_final, 0, 1, 0 };
