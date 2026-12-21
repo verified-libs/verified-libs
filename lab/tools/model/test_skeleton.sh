@@ -3,11 +3,13 @@
 # reviewer: "one runner ... so it never goes stale"), through update.sh's two paths (tools-v1.21.30): a new library's
 # first measurement (update.sh add) and its update to a new pin (update.sh update). The parts lie on the private branch
 # kind-skeleton of REPO (tools-part/: kinds/skel and lab/tools/model/skel-*; lib-part/: the stand-in library skel-lib's
-# branch part, a new library's starting state; site-part/: the pages'; update-pin.tsv: the stand-in's second commit);
+# facts for the library starter and its hand part, a new library's starting state; site-part/: the pages';
+# update-pin.tsv: the stand-in's second commit);
 # nothing of them reaches a published tree. In a mirror clone of REPO whose "private" remote is a scratch copy of it
 # (origin's push URL /dev/null), with the project's identity:
 #   1 the tools = the tools ref with tools-part laid in, tagged in the clone as the newest tools tag with ".1" (the
-#     trees' RELEASE names a tag); lib/skel-lib = that commit with lib-part; the clone's lab with its own host lock
+#     trees' RELEASE names a tag); lib/skel-lib = that commit with the starter's unit (starter.py, from
+#     lib-part/starter-input.tsv) and lib-part's hand files over it; the clone's lab with its own host lock
 #     file (tag.sh holds the real one while this runs)
 #   2 update.sh add skel-lib PIN1, every stage: the measuring tree, the host stage (carry: no stored record, counted as
 #     DIFFERS by kinds.py first; the slot program; independence), the plan, kind-boards.sh with the board script as it
@@ -25,7 +27,7 @@
 # when a step could not run.
 set -u
 export LC_ALL=C
-[ $# = 1 ] || { sed -n '2,25p' "$0" >&2; exit 2; }
+[ $# = 1 ] || { sed -n '2,27p' "$0" >&2; exit 2; }
 SRC=$(cd "$1" && pwd)
 SK=refs/heads/kind-skeleton
 fails=0
@@ -50,7 +52,14 @@ cp -a "$W/sk/tools-part/." "$W/tw/" && git -C "$W/tw" add -A && git -C "$W/tw" "
 TC=$(git -C "$W/tw" rev-parse HEAD); git -C "$R" update-ref refs/heads/tools "$TC"
 TN=$(git -C "$R" describe --tags --abbrev=0 --match 'tools-v*' "$TC^") || die "no tools tag"; TN=$TN.1
 git -C "$R" tag "$TN" "$TC" || die "the clone's tools tag $TN"
-cp -a "$W/sk/lib-part/." "$W/tw/" && git -C "$W/tw" add -A && git -C "$W/tw" "${P[@]}" commit -q -m "skel-lib: its part" || die "lib commit"
+# (tools-v1.21.32) the stand-in's unit as a new library's starts: the starter's (starter.py, kinds/skel/starter.tsv, its
+# facts in lib-part/starter-input.tsv), then the hand part over it (lib-part/libs: the adapter's body, the use rows),
+# each hand file one the starter laid
+python3 -I "$W/tw/lab/tools/model/starter.py" "$W/tw" skel "$W/sk/lib-part/starter-input.tsv" "$W/tw" > "$W/starter.log" 2>&1 \
+    || die "the starter ($W/starter.log)"
+( cd "$W/sk/lib-part" && find libs -type f ) | while read -r f; do [ -f "$W/tw/$f" ] || echo "$f"; done > "$W/hand-not-laid.txt"
+[ -s "$W/hand-not-laid.txt" ] && die "lib-part's hand files the starter did not lay ($W/hand-not-laid.txt)"
+cp -a "$W/sk/lib-part/libs/." "$W/tw/libs/" && git -C "$W/tw" add -A && git -C "$W/tw" "${P[@]}" commit -q -m "skel-lib: its part" || die "lib commit"
 git -C "$R" update-ref refs/heads/lib/skel-lib "$(git -C "$W/tw" rev-parse HEAD)"
 git -C "$R" worktree add -q --detach "$W/lab" refs/heads/lab || die "lab worktree"
 echo "export VL_HOST_LOCK=$W/host.lock   # the clone's own (test_skeleton.sh)" >> "$W/lab/lab/model/host-env.sh"
@@ -58,10 +67,9 @@ git -C "$W/lab" "${P[@]}" commit -q -am "the clone: its own host lock" || die "l
 git -C "$R" update-ref refs/heads/lab "$(git -C "$W/lab" rev-parse HEAD)"
 git -C "$R" worktree remove --force "$W/lab" || die "lab worktree"
 git clone -q --bare --local "$R" "$W/private.git" && git -C "$R" remote add private "$W/private.git" || die "the clone's private remote"
-ok "the parts laid in a clone whose private remote is a scratch copy: tools ${TC:0:12} ($TN), lib/skel-lib"
+ok "the parts laid in a clone whose private remote is a scratch copy: tools ${TC:0:12} ($TN), lib/skel-lib from the starter ($(grep -c '^laid: ' "$W/starter.log") files) and the hand part"
 TL=$W/tw/lab/tools/model
-LK=$W/sk/lib-part/libs/skel-lib/skel/skel-lib/frag/kinds/skel/libs.lock
-PIN1=$(awk -F'\t' '{split($2, f, " "); if (f[1] == "skel-lib") print f[3]}' "$LK")
+PIN1=$(awk -F'\t' '$1 == "pin" {print $2}' "$W/sk/lib-part/starter-input.tsv")
 read -r _ PIN2 V2 V1 < <(grep -v '^#' "$W/sk/update-pin.tsv")
 [ ${#PIN1} = 40 ] && [ ${#PIN2} = 40 ] || die "the stand-in's pins ('$PIN1', '$PIN2')"
 MIR=$(ls -d "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}"/*-skel-lib.git 2>/dev/null | head -n 1)
