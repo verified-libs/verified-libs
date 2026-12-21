@@ -52,14 +52,51 @@ REPO_CONFIG = (("uploadpack.allowFilter", "false"), ("uploadpack.allowAnySHA1InW
                ("uploadpack.allowReachableSHA1InWant", "true"))
 
 
-def pins():
-    """(url, commit, name, lock file) for every line of the lock files"""
+def crate_pins():
+    """(url, sha256, name, lock file) for every Rust crate line of the lock files (tools-v1.21.33, the cryptographic-
+    primitives kind: name-version, its crates.io URL ending in .crate, the archive's sha256); kept in DIR/crates/
+    as <name-version>.crate, which the kind's fetch.sh takes from there"""
     out = []
     for lock in LOCKS:
         with open(os.path.join(ROOT, lock)) as fh:
             for line in fh:
                 f = line.split()
-                if not f or f[0].startswith("#"):
+                if f and not f[0].startswith("#") and len(f) >= 3 and f[1].endswith(".crate"):
+                    if not re.fullmatch(r"[0-9a-f]{64}", f[2]):
+                        sys.exit(f"{lock}: a crate line without the archive's sha256: {line.strip()}")
+                    out.append((f[1], f[2], f[0], lock))
+    return sorted(set(out))
+
+
+def crate_ok(mirror, name, sha):
+    p = os.path.join(mirror, "crates", f"{name}.crate")
+    return os.path.isfile(p) and hashlib.sha256(open(p, "rb").read()).hexdigest() == sha
+
+
+def crates_fill(mirror, cp):
+    failed = []
+    os.makedirs(os.path.join(mirror, "crates"), exist_ok=True)
+    for url, sha, name, lock in cp:
+        if crate_ok(mirror, name, sha):
+            continue
+        t = os.path.join(mirror, "crates", f".{name}.part")
+        r = subprocess.run(["curl", "-fsSL", "--max-filesize", "50000000", "-o", t, url], capture_output=True, text=True)
+        if r.returncode == 0 and hashlib.sha256(open(t, "rb").read()).hexdigest() == sha:
+            os.replace(t, os.path.join(mirror, "crates", f"{name}.crate"))
+            print(f"{name}: in the mirror", flush=True)
+        else:
+            failed.append(f"{lock}: {name} ({url}): could not fetch, or its sha256 is not the pinned one")
+    return failed
+
+
+def pins():
+    """(url, commit, name, lock file) for every git line of the lock files (a crate line: crate_pins())"""
+    out = []
+    for lock in LOCKS:
+        with open(os.path.join(ROOT, lock)) as fh:
+            for line in fh:
+                f = line.split()
+                if not f or f[0].startswith("#") or (len(f) >= 2 and f[1].endswith(".crate")):
                     continue
                 if len(f) < 3 or not re.fullmatch(r"[0-9a-f]{40}", f[2]):
                     sys.exit(f"{lock}: a line without a full commit id: {line.strip()}")
@@ -147,9 +184,10 @@ def main():
         sys.exit(__doc__)
     mirror = os.path.abspath(os.path.expanduser(a[1] if len(a) == 2 else
                                                 os.environ.get("VL_LIB_MIRROR", "~/vl-scratch/lib-mirror")))
-    p = pins()
-    failed = fill(mirror, p) if a[0] == "fill" else []
-    bad = failed or check(mirror, p)
+    p, cp = pins(), crate_pins()
+    failed = (fill(mirror, p) + crates_fill(mirror, cp)) if a[0] == "fill" else []
+    bad = failed or check(mirror, p) + [f"{lock}: {name} ({url}): not in {mirror}/crates, or not its sha256"
+                                        for url, sha, name, lock in cp if not crate_ok(mirror, name, sha)]
     if bad:
         print("\n".join(bad), file=sys.stderr)
         print(f"{mirror}: {len(bad)} of {len(p)} pins missing", file=sys.stderr)
@@ -158,7 +196,8 @@ def main():
         for k, v in env(mirror, p).items():
             print(f"export {k}={shlex.quote(v)}")
     else:
-        print(f"{mirror}: all {len(p)} pins of {len(LOCKS)} lock files, whole ({len({u for u, *_ in p})} repositories)")
+        print(f"{mirror}: all {len(p)} pins of {len(LOCKS)} lock files, whole ({len({u for u, *_ in p})} repositories)"
+              + (f"; {len(cp)} crates" if cp else ""))
     return 0
 
 

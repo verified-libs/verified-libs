@@ -1,13 +1,14 @@
 # kinds/crypto/update.tsv: the cryptographic-primitives kind's descriptor (made from the kind skeleton's;
 # kinds/update.tsv.example says every field). The first form: its series through the shared stages (kinds.py carry,
 # plan, place; kind-boards.sh). The host known answers run in update.sh's host stage (the second build line,
-# bench/hostkat.sh: they stop the update before any board), and their records are made after the boards
+# bench/hostkat.sh, with {FB} empty there: they stop the update before any board; a board's build, kind-boards.sh,
+# names its board and hostkat.sh does nothing), and their records are made after the boards
 # (shared_build, bench/hostrecords.py) and placed as dated records per configuration (sizes_record).
 adapters	^adapter
 libs_from	VL_CRYPTO_LIBS_FROM	~/vl-scratch/kind-crypto-libs
 fetch	bash fetch.sh
 build	bash bench/onebuild.sh table {FB}
-build	bash bench/hostkat.sh
+build	bash bench/hostkat.sh {FB}
 sizes	bash bench/onebuild.sh sizes
 slots	python3 -I bench/cryptoslots.py assign build/v2/*/sizes.json
 slot_table	slots.txt
@@ -20,5 +21,6 @@ boot_stub	no
 # its entries in the shared tools' registry (order 6 is the kind skeleton's, laid by its runner at every tools tag)
 order	7
 verify	crypto	kinds/crypto/bench/cryptoverify.sh
+verify	crypto-host	kinds/crypto/bench/cryptohostverify.sh
 readinv	kinds/crypto/build/one/*/one/*/fw.map	-	-	kinds/crypto/libs.lock	records/crypto	kinds/crypto/configs.txt
 lock	kinds/crypto/libs.lock

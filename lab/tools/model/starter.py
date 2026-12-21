@@ -17,13 +17,15 @@ INPUT, one fact per line (tab-separated; "#" lines are comments):
   inc <dir>            an include directory of the library (relative to its checkout; "." its top), 0 or more
   src <file> <obj>     a source file of the library the kind compiles, with its object name, 0 or more
   adapter <file>       the adapter's file; its suffix is the form (.c c, .cpp cpp, .rs rust)
+  crate <name> <version>  a Rust library's crate (crates.io): the form is rust whatever the adapter's suffix (the
+                       adapter is then the C side over the library's glue crate); pin is the .crate archive's sha256
   config <id> <field>... one per configuration: the adapter (the descriptor's "adapters" pattern) and the template's
                        "columns" fields
 
 The template (kinds/<KIND>/starter.tsv), tab-separated:
   forms <form>...                  the forms it lays; refuse <form> <reason>: a form it refuses, and why
   columns <name>...                the fields of an INPUT config line after its adapter
-  hand <words>                     what stays by hand (printed)
+  hand [<form>] <words>            what stays by hand (printed; with a form, for that form only)
   line PATH ANCHOR SCOPE FORM TEXT a frag line: PATH the tree path it joins into ("@lock": the descriptor's lock
                                    file), ANCHOR where its key sorts in PATH.tools: "after:R" (the key of the one line
                                    matching R), "before:R" (that key less one: after every library line keyed before
@@ -34,7 +36,7 @@ The template (kinds/<KIND>/starter.tsv), tab-separated:
                                    file). FORM "*" or a form (src: the source file's, by its suffix; else the
                                    adapter's). TEXT with {{name}} or {{name:<N}} (padded); "\\t" is a tab.
   file PATH FORM SOURCE            a whole file of the unit's files/ (PATH under files/), from kinds/<KIND>/SOURCE
-Names: kind lib unit title url pin paths adapter form ids (", ") idlist (";") shorts (" ") objs (" ") srcpaths (each
+Names: kind lib unit title url pin paths adapter form crate crateversion libid (the library's name with "_" for "-") ids (", ") idlist (";") shorts (" ") objs (" ") srcpaths (each
 source as <lib>/<file>, " ") incpaths (each include directory as incpath, " "); cfg: id short (the id without
 "adapter_") and the columns (a column given as "-" is empty); inc: inc incpath (<lib>/<inc>, or <lib> for "."); src:
 src obj.
@@ -131,7 +133,7 @@ def main(a):
         if f[0] == "forms": forms = f[1].split()
         elif f[0] == "refuse": refuse[f[1]] = f[2]
         elif f[0] == "columns": columns = f[1].split()
-        elif f[0] == "hand": hand.append(f[1])
+        elif f[0] == "hand": hand.append((f[1], f[2]) if len(f) == 3 else ("*", f[1]))
         elif f[0] == "line" and len(f) == 6: lines.append((w, *f[1:]))
         elif f[0] == "file" and len(f) == 4: files.append((w, *f[1:]))
         else: die(f"{w}: not a template line ({f[0]})")
@@ -146,15 +148,16 @@ def main(a):
         elif f[0] == "inc" and len(f) == 2: inc.append(f[1])
         elif f[0] == "src" and len(f) == 3: src.append((f[1], f[2]))
         elif f[0] == "config" and len(f) == 2 + len(columns): cfg.append(f[1:])
+        elif f[0] == "crate" and len(f) == 3 and "crate" not in v: v["crate"], v["crateversion"] = f[1], f[2]
         else: die(f"{w}: not an input line for kind {kind} (config: the adapter and {' '.join(columns) or 'nothing'})")
     for k in ("lib", "title", "url", "pin", "paths", "adapter"):
         if k not in v: die(f"{inp}: no {k} line")
     v.setdefault("unit", v["lib"])
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v["lib"]) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v["unit"]):
         die(f"{inp}: lib and unit: lower-case letters, digits and '-'")
-    if not re.fullmatch(r"[0-9a-f]{40}", v["pin"]):
-        die(f"{inp}: pin: a full commit (40 hex digits)")
-    form = FORMS.get(os.path.splitext(v["adapter"])[1])
+    if not re.fullmatch(r"[0-9a-f]{64}" if "crate" in v else r"[0-9a-f]{40}", v["pin"]):
+        die(f"{inp}: pin: " + ("the .crate archive's sha256 (64 hex digits)" if "crate" in v else "a full commit (40 hex digits)"))
+    form = "rust" if "crate" in v else FORMS.get(os.path.splitext(v["adapter"])[1])
     if form in refuse:
         die(f"the {form} form: {refuse[form]}")
     if form not in forms:
@@ -171,6 +174,8 @@ def main(a):
     v["ids"], v["idlist"] = ", ".join(c[0] for c in cfg), ";".join(c[0] for c in cfg)
     v["shorts"] = " ".join(re.sub(r"^adapter_", "", c[0]) for c in cfg)
     v["objs"] = " ".join(o for _, o in src)
+    v["libid"] = v["lib"].replace("-", "_")
+    v.setdefault("crate", ""); v.setdefault("crateversion", "")
     v["srcpaths"] = " ".join(f"{v['lib']}/{s}" for s, _ in src)
     v["incpaths"] = " ".join(v["lib"] if i == "." else f"{v['lib']}/{i}" for i in inc)
     lock = (d.get("lock") or [[None]])[0][0]
@@ -228,8 +233,9 @@ def main(a):
         laid.append(os.path.relpath(p, out))
     for p in sorted(laid):
         print(f"laid: {p}")
-    for h in hand:
-        print(f"by hand: {fill(h, v, 'hand')}")
+    for fm, h in hand:
+        if fm in ("*", form):
+            print(f"by hand: {fill(h, v, 'hand')}")
     return 0
 
 
