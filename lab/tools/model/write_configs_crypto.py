@@ -7,7 +7,9 @@ changed; the same bytes twice.
 Units: libs/<lib>/crypto/<unit>/unit.tsv. <id> = the adapter without "adapter_", "_" as "-"; the name from a "name" row
 of the unit's use-read.tsv, else kinds/crypto/configs.txt (its third field); the language from configs.txt.
 use.json (vl-use/1): config, id, full_name, kind, primitive ("sha256"), lang, library, own false, the unit's plain rows
-(licence, repository), notes, documented_timing (a "timing" row: the library's own words, quoted, never graded), options (the configuration's defines or Rust cfg, kinds/crypto/build.txt), boards (the
+(licence, repository), notes, documented_timing (a "timing" row: the library's own words, quoted, never graded; a
+"timing-note" row: what they concern where it is not SHA-256) or else timing_searched (rows "timing-files", "timing-words"
+and "timing-searched-note": the files and words searched at the pin where nothing on SHA-256 was found), options (the configuration's defines or Rust cfg, kinds/crypto/build.txt), boards (the
 boards it applies to, always written out: build.txt's boards, all six unless it names fewer).
 results/<test>-<board>-none-1c-<date>.json (vl-result/1), from a configuration's dated records,
 configs/<id>/records/crypto-<date>/<board>.json (crypto-bench/1, /2; tools.txt beside it) and
@@ -105,6 +107,14 @@ def use_files(tree, U):
             use["notes"] = rd["notes"]
         if "timing" in rd:   # the library's own words on timing, quoted with their source, never graded
             use["documented_timing"] = {"quote": rd["timing"]["quote"], "where": rd["timing"]["where"]}
+            if "timing-note" in rd:   # what the words concern where it is not SHA-256 itself
+                use["documented_timing"]["note"] = rd["timing-note"]["quote"]
+        elif "timing-files" in rd:   # nothing said: where it was looked for, at the pin, so the "nothing" is checkable
+            use["timing_searched"] = {"files": rd["timing-files"]["quote"].split(),
+                                      "words": [w.strip() for w in rd["timing-words"]["quote"].split(";")],
+                                      "at": rd["timing-files"]["where"]}
+            if "timing-searched-note" in rd:
+                use["timing_searched"]["note"] = rd["timing-searched-note"]["quote"]
         b = build.get(c, {}).get("boards", "all").split()
         use["boards"] = [{"id": FW[x]} for x in sorted(FW)] if b == ["all"] else [{"id": FW[x]} for x in sorted(b)]
         opts = build.get(c, {}).get("defs", "").split() + [f"--cfg {x}" for x in build.get(c, {}).get("cfg", "").split()]
