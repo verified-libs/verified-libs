@@ -11,10 +11,15 @@ Every kind has a range of segments of its own in one numbering (the ring buffers
 are reserved, kinds/timers/bench/timerslots.py), so the bundles of two kinds never meet: this kind 800 to 895 (800 a
 multiple of every board's segments per bundle: 1, 2, 4, 16). A new kind takes the next free range.
 
+A configuration whose ../build.txt boards name some boards only (wolfCrypt's Thumb-2 assembly: none on the Cortex-M0+)
+has no size on the others: its slot is sized for its own boards, and the others leave it empty, as the slots are one
+table for every board (as kinds/crc/bench/crcslots.py with its boards.txt).
+
 Usage: python3 -I cryptoslots.py assign SIZES.json...   (onecrypto.py sizes, all six boards)
        python3 -I cryptoslots.py free ADAPTER
        python3 -I cryptoslots.py show
 """
+import json
 import os
 import sys
 
@@ -74,8 +79,39 @@ def show(lines, flash=None):
           + (f" ({segs[0]} to {segs[-1]})" if segs else "") + f", {free} units of {oneslots.UNIT // 1024} KB free in them")
     for board, flen in (flash or {}).items():
         per = flen // oneslots.SEG
-        bundles = sorted({s // per for a, p, s, o, b in lines})
+        only = read_boards()
+        bundles = sorted({s // per for a, p, s, o, b in lines if board in only.get(a, {board})})
         print(f"  {board}: {per} segments per bundle, {len(bundles)} flash writes for all images (bundles {bundles})")
+
+
+def read_boards():
+    """{adapter: its boards} for the configurations build.txt gives to some boards only"""
+    out = {}
+    for ln in open(os.path.join(KIND, "build.txt")):
+        f = ln.split("#")[0].rstrip("\n").split("\t")
+        b = next((x.partition("=")[2].split() for x in f[1:] if x.strip().startswith("boards=")), ["all"])
+        if f[0].strip() and b != ["all"]:
+            out[f[0].strip()] = set(b)
+    return out
+
+
+class SizesOfAllBoards:
+    """json for oneslots.main: a configuration of some boards only gets, on a board without it, the largest size it
+    has on its boards, so that oneslots sizes its slot for those boards (crcslots.py's)"""
+    def __init__(self, paths):
+        self.d = {os.path.abspath(p): json.load(open(p)) for p in paths}
+        for a, on in read_boards().items():
+            have = [d["bytes"][a] for d in self.d.values() if d["board"] in on and a in d["bytes"]]
+            if len(have) != len(on):
+                sys.exit(f"{a}: sizes of {len(have)} of its {len(on)} boards (build.txt)")
+            for d in self.d.values():
+                if d["board"] not in on:
+                    if a in d["bytes"]:
+                        sys.exit(f"{a}: a size for {d['board']}, which build.txt does not name")
+                    d["bytes"][a] = max(have)
+
+    def load(self, fh):
+        return self.d[os.path.abspath(fh.name)]
 
 
 def main():
@@ -85,6 +121,8 @@ def main():
     if sys.argv[1:2] == ["show"]:
         show(oneslots.read())
         return
+    if sys.argv[1:2] == ["assign"]:
+        oneslots.json = SizesOfAllBoards(sys.argv[2:])
     oneslots.main()
 
 
