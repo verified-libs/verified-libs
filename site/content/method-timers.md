@@ -262,7 +262,7 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-halves"></span>**PUBDAY, A value exactly halfway between two shown numbers is rounded up.**
+- <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up.**
   Both pages rounded it to the even digit, where the other kinds' comparison pages round up. Now every page rounds up:
   two cells, on the results page and on the comparison page, change by one in the last digit. No measurement changed.
 - <span id="log-2026-12-20-app-timer"></span>**2026-12-20, app_timer updated from v0.9.0 to

@@ -247,7 +247,7 @@ README lists every such difference per row.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-halves"></span>**PUBDAY, A value exactly halfway between two shown numbers is rounded up.**
+- <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up.**
   The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
   digit. Both now round up: 25 cells of this kind's results page change by one in the last digit. No measurement
   changed.
