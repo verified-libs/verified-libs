@@ -42,6 +42,11 @@ static inline uint8_t aead_pat(uint32_t i) { return (uint8_t)((i * 167u + 13u) ^
 /* whether the library takes these lengths, by its own fields (aead_kind.h) */
 uint32_t kat_aead_takes(const aead_adapter *ad, uint32_t key_len, uint32_t nonce_len, uint32_t tag_len);
 
+/* the library's key setup (AEAD_OK where it has none), and one call with the pointers as they are; in the address
+ * sanitizer's build every buffer is a copy exactly as long as it says (kat_aead.c) */
+uint32_t kat_aead_setup(const aead_adapter *ad, void *ctx, const uint8_t *key, uint32_t key_len);
+uint32_t kat_aead_call(const aead_adapter *ad, void *ctx, int open, const struct aead_msg *m, uint8_t *out, uint8_t *tag, int in_place);
+
 /* One message sealed or opened, the outputs filled with 0x5A first and their guards checked after: the adapter's
  * return value, and AEAD_WROTE_PAST. out holds len + KAT_AEAD_GUARD bytes, tag KAT_AEAD_TAGBUF. in_place: out gets the
  * input first and is given as the input. */
@@ -50,7 +55,8 @@ uint32_t kat_aead_open(const aead_adapter *ad, void *ctx, const struct aead_msg 
 /* the same through start, aad, update and finish, in pieces (0: one piece); separate buffers where the library takes them */
 uint32_t kat_aead_streamed(const aead_adapter *ad, void *ctx, const struct aead_msg *m, int open, uint32_t piece,
                            uint8_t *out, uint8_t *tag);
-/* the class of out after a refusal; plain may be NULL */
+/* the class of out after a refusal, one of AEAD_SEEN_*; plain NULL: the right plaintext is not known (a changed key,
+ * nonce or ciphertext), so what is neither untouched nor zeroed is no class of its own, 0 */
 uint32_t kat_aead_class(const struct aead_msg *m, const uint8_t *out, const uint8_t *plain, int in_place);
 
 /* ctx: AEAD_CTX_MAX bytes, 16-aligned; a, b: KAT_AEAD_BUF bytes each */

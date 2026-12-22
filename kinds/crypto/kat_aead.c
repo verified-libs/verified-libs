@@ -19,14 +19,73 @@ static uint32_t past(const uint8_t *p, uint32_t n)
     return 0;
 }
 
+/* In the address sanitizer's build (host only) every buffer a library gets is a copy in memory of its own, exactly as
+ * long as it says and as far off a word as the original, so that a read or write past any of them is seen: key, nonce,
+ * additional data, input, output and tag, in the streamed form each piece. NULL stays NULL. Elsewhere the pointers are
+ * given as they are, and the outputs' guards are what is checked. */
+#if defined(__SANITIZE_ADDRESS__)
+#include <stdlib.h>
+struct exact { uint8_t *base, *p; };
+static struct exact exact_of(const uint8_t *p, size_t n)
+{
+    size_t off = (uintptr_t)p & 3u;
+    struct exact e = { NULL, NULL };
+    if (p == NULL)
+        return e;
+    e.base = malloc(off + n);
+    if (e.base == NULL)
+        abort();
+    e.p = e.base + off;
+    if (n)
+        memcpy(e.p, p, n);
+    return e;
+}
+#define EXACT_IN(name, ptr, n) struct exact name##_x = exact_of(ptr, n); const uint8_t *name = name##_x.p
+#define EXACT_OUT(name, ptr, n) struct exact name##_x = exact_of(ptr, n); uint8_t *name = name##_x.p
+#define EXACT_BACK(name, ptr, n) do { if ((ptr) && (n)) memcpy(ptr, name, n); } while (0)
+#define EXACT_FREE(name) free(name##_x.base)
+#else
+#define EXACT_IN(name, ptr, n) const uint8_t *name = (ptr)
+#define EXACT_OUT(name, ptr, n) uint8_t *name = (ptr)
+#define EXACT_BACK(name, ptr, n) ((void)0)
+#define EXACT_FREE(name) ((void)0)
+#endif
+
+uint32_t kat_aead_setup(const aead_adapter *ad, void *ctx, const uint8_t *key, uint32_t key_len)
+{
+    if (ad->setup == NULL)
+        return AEAD_OK;
+    EXACT_IN(k, key, key_len);
+    uint32_t s = ad->setup(ctx, k, key_len);
+    EXACT_FREE(k);
+    return s;
+}
+
+uint32_t kat_aead_call(const aead_adapter *ad, void *ctx, int open, const struct aead_msg *m, uint8_t *out, uint8_t *tag, int in_place)
+{
+    EXACT_IN(key, m->key, m->key_len);
+    EXACT_IN(nonce, m->nonce, m->nonce_len);
+    EXACT_IN(aad, m->aad, m->aad_len);
+    EXACT_IN(in, in_place ? NULL : m->in, m->len);
+    EXACT_OUT(o, out, m->len);
+    EXACT_OUT(t, tag, m->tag_len);
+    const uint8_t *i = in_place ? o : in;
+    uint32_t s = open ? ad->open(ctx, key, m->key_len, nonce, m->nonce_len, aad, m->aad_len, i, m->len, t, m->tag_len, o)
+                      : ad->seal(ctx, key, m->key_len, nonce, m->nonce_len, aad, m->aad_len, i, m->len, o, t, m->tag_len);
+    EXACT_BACK(o, out, m->len);
+    if (!open)
+        EXACT_BACK(t, tag, m->tag_len);
+    EXACT_FREE(key); EXACT_FREE(nonce); EXACT_FREE(aad); EXACT_FREE(in); EXACT_FREE(o); EXACT_FREE(t);
+    return s;
+}
+
 uint32_t kat_aead_seal(const aead_adapter *ad, void *ctx, const struct aead_msg *m, uint8_t *out, uint8_t *tag, int in_place)
 {
     memset(tag, 0x5A, KAT_AEAD_TAGBUF);
     memset(out, 0x5A, m->len + KAT_AEAD_GUARD);
     if (in_place && m->len)
         memcpy(out, m->in, m->len);
-    uint32_t s = ad->seal(ctx, m->key, m->key_len, m->nonce, m->nonce_len, m->aad, m->aad_len, in_place ? out : m->in,
-                          m->len, out, tag, m->tag_len);
+    uint32_t s = kat_aead_call(ad, ctx, 0, m, out, tag, in_place);
     return s | past(out + m->len, KAT_AEAD_GUARD) | past(tag + m->tag_len, KAT_AEAD_TAGBUF - m->tag_len);
 }
 
@@ -35,8 +94,7 @@ uint32_t kat_aead_open(const aead_adapter *ad, void *ctx, const struct aead_msg 
     memset(out, 0x5A, m->len + KAT_AEAD_GUARD);
     if (in_place && m->len)
         memcpy(out, m->in, m->len);
-    uint32_t s = ad->open(ctx, m->key, m->key_len, m->nonce, m->nonce_len, m->aad, m->aad_len, in_place ? out : m->in,
-                          m->len, tag, m->tag_len, out);
+    uint32_t s = kat_aead_call(ad, ctx, 1, m, out, (uint8_t *)(uintptr_t)tag, in_place);
     return s | past(out + m->len, KAT_AEAD_GUARD);
 }
 
@@ -54,12 +112,19 @@ uint32_t kat_aead_streamed(const aead_adapter *ad, void *ctx, const struct aead_
     }
     if (piece == 0)
         piece = 0xFFFFFFFFu;
-    if (ad->start(ctx, open, m->key, m->key_len, m->nonce, m->nonce_len, m->aad_len, m->len, m->tag_len))
+    EXACT_IN(key, m->key, m->key_len);
+    EXACT_IN(nonce, m->nonce, m->nonce_len);
+    uint32_t bad = ad->start(ctx, open, key, m->key_len, nonce, m->nonce_len, m->aad_len, m->len, m->tag_len);
+    EXACT_FREE(key); EXACT_FREE(nonce);
+    if (bad)
         return AEAD_ERROR;
     uint32_t ap = ad->flags & AEAD_AAD_PIECES ? piece : 0xFFFFFFFFu, i = 0;
     do {
         uint32_t n = m->aad_len - i < ap ? m->aad_len - i : ap;
-        if (ad->aad(ctx, open, m->aad + i, n))
+        EXACT_IN(p, m->aad + i, n);
+        bad = ad->aad(ctx, open, p, n);
+        EXACT_FREE(p);
+        if (bad)
             return AEAD_ERROR;
         i += n;
     } while (i < m->aad_len);
@@ -67,13 +132,24 @@ uint32_t kat_aead_streamed(const aead_adapter *ad, void *ctx, const struct aead_
     i = 0;
     do {
         uint32_t n = m->len - i < piece ? m->len - i : piece;
-        size_t got = ad->update(ctx, open, in + i, n, out + w);
+        /* what the library wrote before it said it would: at most what it has been given and not yet written */
+        EXACT_IN(p, in == out ? NULL : in + i, n);
+        EXACT_OUT(o, out + w, in == out ? n : i + n - w);
+        size_t got = ad->update(ctx, open, in == out ? o : p, n, o);
+        EXACT_BACK(o, out + w, in == out ? n : i + n - w);
+        EXACT_FREE(p); EXACT_FREE(o);
         if (got == AEAD_FAILED || got > m->len - w)
             return AEAD_ERROR;
         w += got;
         i += n;
     } while (i < m->len);
-    uint32_t s = ad->finish(ctx, open, out + w, &last, tag, m->tag_len);
+    EXACT_OUT(rest, out + w, m->len - w);
+    EXACT_OUT(t, tag, m->tag_len);
+    uint32_t s = ad->finish(ctx, open, rest, &last, t, m->tag_len);
+    EXACT_BACK(rest, out + w, m->len - w);
+    if (!open)
+        EXACT_BACK(t, tag, m->tag_len);
+    EXACT_FREE(rest); EXACT_FREE(t);
     if (s == AEAD_OK && w + last != m->len)
         s = AEAD_ERROR;
     return s | past(out + m->len, KAT_AEAD_GUARD) | (open ? 0 : past(tag + m->tag_len, KAT_AEAD_TAGBUF - m->tag_len));
@@ -87,7 +163,7 @@ uint32_t kat_aead_class(const struct aead_msg *m, const uint8_t *out, const uint
         if (out[i] != 0) zero = 0;
         if (pt && out[i] != plain[i]) pt = 0;
     }
-    return same ? AEAD_SEEN_UNTOUCHED : zero ? AEAD_SEEN_ZEROED : pt ? AEAD_SEEN_PLAINTEXT : AEAD_SEEN_OTHER;
+    return same ? AEAD_SEEN_UNTOUCHED : zero ? AEAD_SEEN_ZEROED : pt ? AEAD_SEEN_PLAINTEXT : plain ? AEAD_SEEN_OTHER : 0;
 }
 
 uint32_t kat_aead_takes(const aead_adapter *ad, uint32_t key_len, uint32_t nonce_len, uint32_t tag_len)
@@ -170,7 +246,7 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
         p = m.in + m.len;
         if (!kat_aead_takes(ad, m.key_len, m.nonce_len, m.tag_len))
             continue;
-        if (ad->setup && ad->setup(ctx, m.key, m.key_len) != AEAD_OK)
+        if (kat_aead_setup(ad, ctx, m.key, m.key_len) != AEAD_OK)
             continue;
         /* the message is read from flash; opened into the other buffer */
         both_ways(ad, ctx, m, c, a, ip, 0, &f);
@@ -191,7 +267,7 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
         if (!kat_aead_takes(ad, m.key_len, m.nonce_len, m.tag_len))
             continue;
         fill(key, m.key_len, AB_KEY_AT);
-        if (ad->setup && ad->setup(ctx, key, m.key_len) != AEAD_OK)
+        if (kat_aead_setup(ad, ctx, key, m.key_len) != AEAD_OK)
             continue;
         for (uint32_t i = 0; i < 4 * (AB_LENGTHS + 1); i++) {
             /* message 0..AB_LENGTHS with 0 and 12 bytes of additional data, then the same of the additional data with
@@ -234,7 +310,7 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
             continue;
         fill(key, m.key_len, AB_KEY_AT);
         fill(nonce, m.nonce_len, AB_NONCE_AT);
-        if (ad->setup && ad->setup(ctx, key, m.key_len) != AEAD_OK)
+        if (kat_aead_setup(ad, ctx, key, m.key_len) != AEAD_OK)
             continue;
         m.in = msg;
         (void)kat_aead_seal(ad, ctx, &m, c, tag, ip);

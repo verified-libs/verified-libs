@@ -10,7 +10,7 @@
  *   RFC 8439 examples         2.8.2 and A.5
  *   generated lengths         message 0..200 with 0 and 12 bytes of additional data, additional data 0..200 with 0 and
  *                             64 bytes of message; 4096 bytes. In separate buffers where the library takes them
- *   in place                  the same, where the library takes both forms
+ *   in place                  the same, where the library takes both forms (only opened, where it documents only that)
  *   streamed                  message 0..200 in pieces of 1, 15, 16, 17, 63, 64, 65 bytes, sealed and opened
  *   refusals                  opened after one change: each of the tag's bits; one bit of every byte of ciphertext,
  *                             additional data, nonce and key; ciphertext and additional data cut short to every length;
@@ -37,7 +37,7 @@ static const aead_adapter *const ad = &VL_TEST_ADAPTER;
 static unsigned long all_vectors, all_failed;
 static uint32_t seen;                          /* the classes of the output after a refused tag */
 static _Alignas(16) uint8_t ctx[AEAD_CTX_MAX + 16];
-/* each output in memory of its own, so that the address sanitizer sees a byte written past it */
+/* each output in memory of its own (kat_aead.c gives the library exact copies in the address sanitizer's build) */
 static uint8_t *X, *Y;
 
 struct set { const char *name; unsigned long n, passed, shown; };
@@ -78,7 +78,7 @@ static void fill(uint8_t *p, uint32_t n, uint32_t start)
 static uint32_t key_setup(const uint8_t *key, uint32_t len)
 {
     memset(ctx, 0xA5, AEAD_CTX_MAX);            /* a context is never handed over zeroed */
-    return ad->setup ? ad->setup(ctx, key, len) : AEAD_OK;
+    return kat_aead_setup(ad, ctx, key, len);
 }
 #define FORMS(ip) for (int ip = ad->buffers == AEAD_IN_PLACE; ip <= (ad->buffers != AEAD_SEPARATE); ip++)
 
@@ -91,10 +91,22 @@ static uint8_t *room(uint8_t **p, uint32_t len)   /* len + guard bytes, exactly 
     return *p;
 }
 
+static uint8_t *copy_of(const uint8_t *p, uint32_t len)      /* exactly len bytes */
+{
+    uint8_t *c = malloc(len);
+    if (c == NULL && len)
+        exit(2);
+    if (len)
+        memcpy(c, p, len);
+    return c;
+}
+
 /* why a sealed message is wrong, or NULL */
 static const char *seal_is(const struct aead_msg *m, const uint8_t *ct, const uint8_t *tag, int ip)
 {
     uint8_t t[KAT_AEAD_TAGBUF];
+    if (ip && ad->buffers == AEAD_OPEN_IN_PLACE)
+        return NULL;                            /* not documented: not done */
     uint32_t s = kat_aead_seal(ad, ctx, m, room(&X, m->len), t, ip);
     if (s) return s & AEAD_WROTE_PAST ? "seal wrote past an output" : "seal: an error";
     if (m->len && memcmp(X, ct, m->len)) return "seal: the ciphertext";
@@ -303,11 +315,10 @@ static void joined(const struct tables *t)
     struct aead_msg m = gen_msg(t, 0, 3 * L + 12);
     const uint8_t *right = answer(t, 0, 3 * L + 12);
     for (uint32_t n = 0; n < 16; n++) {
-        uint8_t *in = malloc(n ? n : 1), *out = room(&Y, 64);       /* exactly n bytes, for the address sanitizer */
-        if (in == NULL) exit(2);
-        memcpy(in, right + 64, n);
-        ok(ad->open_joined(m.key, m.nonce, m.aad, m.aad_len, in, n, out) == AEAD_REFUSED, "input of", n, 0, "not refused");
-        free(in);
+        uint8_t *in = copy_of(right + 64, n), *key = copy_of(m.key, m.key_len), *nonce = copy_of(m.nonce, m.nonce_len);
+        uint8_t *aad = copy_of(m.aad, m.aad_len), *out = room(&Y, 64);
+        ok(ad->open_joined(key, nonce, aad, m.aad_len, in, n, out) == AEAD_REFUSED, "input of", n, 0, "not refused");
+        free(in); free(key); free(nonce); free(aad);
     }
     report();
 }
@@ -375,10 +386,11 @@ static void edges(const struct tables *t)
             m = gen_msg(t, k, i);
             if (which == AEAD_NULL_AAD) m.aad = NULL; else m.in = NULL;
             why = key_setup(m.key, m.key_len) ? "the key setup" : NULL;
-            if (!why && ad->seal(ctx, m.key, m.key_len, m.nonce, m.nonce_len, m.aad, m.aad_len, m.in, m.len, out, tg, 16)) why = "seal: an error";
+            if (!why && kat_aead_call(ad, ctx, 0, &m, out, tg, 0)) why = "seal: an error";
             if (!why && ((m.len && memcmp(X, ct, m.len)) || memcmp(tg, ct + m.len, 16))) why = "seal: the answer";
             if (which == AEAD_NULL_AAD) { m.in = ct; out = room(&Y, 64); }
-            if (!why && ad->open(ctx, m.key, m.key_len, m.nonce, m.nonce_len, m.aad, m.aad_len, m.in, m.len, ct + m.len, 16, out)) why = "open: refused, or an error";
+            memcpy(tg, ct + m.len, 16);
+            if (!why && kat_aead_call(ad, ctx, 1, &m, out, tg, 0)) why = "open: refused, or an error";
             if (!why && m.len && memcmp(Y, gmsg, m.len)) why = "open: the plaintext";
             ok(why == NULL, "NULL with length 0", which, 0, why ? why : "");
         }
@@ -401,8 +413,9 @@ static void block_counter(const struct aead_vec *v, unsigned long n, const uint8
             no++;
             continue;
         }
-        uint8_t *o = room(&X, m.len);
-        uint32_t s = ad->keystream(m.key, m.nonce, v[i].counter, m.in, m.len, o);
+        uint8_t *o = room(&X, m.len), *key = copy_of(m.key, m.key_len), *nonce = copy_of(m.nonce, m.nonce_len), *in = copy_of(m.in, m.len);
+        uint32_t s = ad->keystream(key, nonce, v[i].counter, in, m.len, o);
+        free(key); free(nonce); free(in);
         ok(v[i].valid ? s == AEAD_OK && (!m.len || !memcmp(o, ct, m.len)) : s != AEAD_OK, "counter/length", v[i].counter, m.len,
            v[i].valid ? "the answer" : "not refused");
     }
@@ -452,7 +465,7 @@ int main(void)
     not_taken("Wycheproof, other nonce lengths", CHACHA_OTHER_NONCE, "a nonce length ChaCha20-Poly1305 does not have");
     published("RFC 8439 examples", CHACHA_RFC, N(CHACHA_RFC), CHACHA_RFC_BLOB, 0);
     lengths(&t, "generated lengths", ad->buffers == AEAD_IN_PLACE);
-    if (ad->buffers == AEAD_BOTH)
+    if (ad->buffers == AEAD_BOTH || ad->buffers == AEAD_OPEN_IN_PLACE)
         lengths(&t, "in place", 1);
     streamed(&t);
     refusals(&t);

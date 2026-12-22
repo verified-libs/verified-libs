@@ -30,7 +30,8 @@
 
 enum { AEAD_CHACHA20_POLY1305 = 1, AEAD_AES_GCM = 2, AEAD_AES_CCM = 3 };             /* primitive */
 enum { AEAD_OK = 0, AEAD_REFUSED = 1, AEAD_ERROR = 2 };
-enum { AEAD_BOTH = 0, AEAD_IN_PLACE = 1, AEAD_SEPARATE = 2 };                        /* buffers */
+/* buffers: in == out or separate; AEAD_OPEN_IN_PLACE: sealed into a separate buffer, opened either way */
+enum { AEAD_BOTH = 0, AEAD_IN_PLACE = 1, AEAD_SEPARATE = 2, AEAD_OPEN_IN_PLACE = 3 };
 /* who compares the tag: the library in the open call; a check function of the library the caller must call; the adapter */
 enum { AEAD_TAG_LIBRARY = 0, AEAD_TAG_LIBRARY_CALL = 1, AEAD_TAG_ADAPTER = 2 };      /* tag_check */
 /* what the library documents of the output after a refused tag */

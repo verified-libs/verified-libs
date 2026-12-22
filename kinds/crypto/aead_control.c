@@ -35,6 +35,11 @@ static uint32_t setup(void *ctx, const uint8_t *key, size_t n)
 static uint32_t run(int open, const uint8_t *key, const uint8_t *nonce, const uint8_t *aad, size_t al, const uint8_t *in,
                     size_t len, uint8_t *out, uint8_t *tag)
 {
+#if FAULT == 17
+    volatile uint8_t past = len ? in[len] : 0; (void)past;          /* one byte read past the message */
+#elif FAULT == 18
+    volatile uint8_t past = al ? aad[al] : 0; (void)past;           /* and past the additional data */
+#endif
     EVP_CIPHER_CTX *c = EVP_CIPHER_CTX_new();
     uint8_t none[16];
     int n = 0, good = EVP_CipherInit_ex(c, EVP_chacha20_poly1305(), NULL, key, nonce, !open) == 1;
@@ -109,7 +114,7 @@ static uint32_t open_(void *ctx, const uint8_t *key, size_t kl, const uint8_t *n
 #elif FAULT == 14
     if (s == AEAD_REFUSED && tag[0] & 1) return s;       /* zeroed for some refusals, plaintext for others */
 #endif
-#if FAULT != 4
+#if FAULT != 4 && FAULT != 16
     if (s != AEAD_OK) memset(out, 0, len);
 #endif
     return s;
@@ -186,7 +191,7 @@ static uint32_t open_joined(const uint8_t *key, const uint8_t *nonce, const uint
 const aead_adapter adapter_control = {
     .name = "control (OpenSSL)", .primitive = AEAD_CHACHA20_POLY1305, .key_lens = AEAD_KEY(32), .nonce_lens = AEAD_LEN(12),
     .tag_lens = AEAD_LEN(16), .buffers = AEAD_BOTH, .tag_check = AEAD_TAG_LIBRARY,
-    .after_refusal = FAULT == 14 ? AEAD_NOT_STATED : AEAD_ZEROED, .null_len0_ok = AEAD_NULL_AAD | AEAD_NULL_MSG,
+    .after_refusal = FAULT == 14 || FAULT == 16 ? AEAD_NOT_STATED : AEAD_ZEROED, .null_len0_ok = AEAD_NULL_AAD | AEAD_NULL_MSG,
     .flags = AEAD_AAD_PIECES | AEAD_COUNTER_REFUSES, .max_call = 0x7FFFFFFF, .ctx_size = ctx_size, .stream_size = stream_size,
     .setup = setup, .seal = seal, .open = open_, .start = start, .aad = aad_, .update = update, .finish = finish,
     .keystream = keystream, .open_joined = open_joined };

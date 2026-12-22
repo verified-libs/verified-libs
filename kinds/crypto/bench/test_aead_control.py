@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """test_aead_control.py: the AEAD host test (../test_aead.c) shown able to fail, inside the toolchain image, without any
 library under test: the control adapter (../aead_control.c, OpenSSL behind the kind's interface) must pass every set, and
-the same adapter with one fault put in must fail, in exactly the sets named here. Fault 15 is a read, which only the address
-sanitizer sees; fault 14 is seen over all sets. x86_64, with and without the sanitizers (the image has no 32-bit libcrypto).
+the same adapter with one fault put in must fail, in exactly the sets named here. Faults 15, 17 and 18 are reads, which only the address
+sanitizer sees, and it stops at a write past an output (8) before any set ends; fault 14 is seen over all sets; 16 is
+none: a library that documents nothing may leave the plaintext, and the class must be that one alone. x86_64, with and without the sanitizers (the image has no 32-bit libcrypto).
 Prints one line per fault; exit 1 when one is not as expected. Run with python3 -I after make gen."""
 import os
 import re
@@ -32,6 +33,9 @@ FAULTS = {
     13: ("a message shorter than a block accepted with any tag", {"Wycheproof, changed tags", "refusals", "edge cases"}),
     14: ("two outputs after a refused tag, none documented", set()),
     15: ("an input shorter than the tag read past its end", set()),
+    16: ("no fault: the plaintext left behind a refused tag, nothing documented", set()),
+    17: ("one byte read past the message", set()),
+    18: ("one byte read past the additional data", set()),
 }
 
 
@@ -59,19 +63,20 @@ def main():
         for k, (what, want) in FAULTS.items():
             for san in (False, True):
                 r, sets, failed, rep = run(build(work, k, san))
-                if k == 0:
-                    good = r.returncode == 0 and set(sets) == ALL and not failed and rep is None and "REFUSED\tcontrol (OpenSSL)\t zeroed" in r.stdout
-                elif k == 15:            # only the sanitizer sees a read
-                    good = (rep == "heap-buffer-overflow" and r.returncode != 0) if san else True
-                elif k == 8 and san:     # stopped at the first one
-                    good = r.returncode != 0
+                if k in (0, 16):
+                    good = r.returncode == 0 and set(sets) == ALL and not failed and rep is None \
+                        and f"REFUSED\tcontrol (OpenSSL)\t {'plaintext' if k else 'zeroed'}\n" in r.stdout
+                elif k in (15, 17, 18):  # only the sanitizer sees a read
+                    good = (rep == "heap-buffer-overflow" and r.returncode != 0) if san else not failed
+                elif k == 8 and san:
+                    good = rep == "heap-buffer-overflow" and r.returncode != 0
                 elif k == 14:
                     good = r.returncode == 1 and not failed and "FAIL control (OpenSSL): the output after a refused tag" in r.stdout
                 else:
                     good = r.returncode == 1 and rep is None and failed == want
                 bad += not good
                 print(f"{'ok ' if good else 'BAD'} fault {k:2}{' sanitizers' if san else ''}: {what}: exit {r.returncode}, "
-                      + (f"{sum(v for v, _ in sets.values())} vectors pass" if k == 0 and good else "fails in " + (", ".join(sorted(failed)) or "no set"))
+                      + (f"{sum(v for v, _ in sets.values())} vectors pass" if k in (0, 16) and good else "fails in " + (", ".join(sorted(failed)) or "no set"))
                       + (f"; {rep}" if rep else ""))
                 if not good:
                     print("    wanted: " + (", ".join(sorted(want)) or "-") + "\n    " + "\n    ".join((r.stdout + r.stderr).splitlines()[-14:]))
