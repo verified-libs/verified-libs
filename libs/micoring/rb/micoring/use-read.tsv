@@ -1,6 +1,6 @@
 # the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
 micoring SPSC mode (C)	concurrent_contexts	`spsc-atomic` uses the compact `mring_t` layout and supports exactly one producer and one consumer	docs/CONCURRENCY.md:7-8
-# 2026-12-22: v1.0.1's zero-copy interface and its three further SPSC modes (read at the pin by the builder for the reviewer; the notes in the wording of the pages session, which waits for the owner)
+# 2026-12-22: v1.0.1's zero-copy interface and its three further SPSC modes (read at the pin by the builder for the reviewer; the notes in the wording of the pages session)
 micoring SPSC mode (C)	interrupts	It makes no ISR-safety claim.	docs/CONCURRENCY.md:37-38
 micoring SPSC mode (C)	zero-copy	The separate `mring_zc_t` API reserves one or two caller-owned spans.	README.md:53
 micoring SPSC mode (C)	note	The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.	docs/CONCURRENCY.md:37-38
@@ -17,7 +17,7 @@ micoring SPSC shadow mode (C)	interrupts	It makes no ISR-safety claim.	docs/CONC
 micoring SPSC shadow mode (C)	zero-copy	The separate `mring_zc_t` API reserves one or two caller-owned spans.	README.md:53
 micoring SPSC shadow mode (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
 micoring SPSC shadow mode (C)	note	The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.	docs/CONCURRENCY.md:37-38
-micoring SPSC shadow mode (C)	note	Each side keeps its own copy of the other side's counter and reads the real one only when the copy says full or empty. A block call may therefore move fewer elements than are free or held, and returns how many it moved.	docs/CONCURRENCY.md:16-17, :70-79
+micoring SPSC shadow mode (C)	note	Each side keeps its own copy of the other side's counter and reads the real one only when the copy says full or empty. A block call may therefore move fewer elements than are free or held, and returns how many it moved. The measured block transfers call again for the rest.	docs/CONCURRENCY.md:16-17, :70-79
 micoring SPSC shadow mode (C)	note	The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.	README.md:53
 micoring SPSC padded + shadow mode (C)	concurrent_contexts	Optional SPSC profiles support one producer and one consumer	README.md:5-6
 micoring SPSC padded + shadow mode (C)	interrupts	It makes no ISR-safety claim.	docs/CONCURRENCY.md:37-38
@@ -25,7 +25,7 @@ micoring SPSC padded + shadow mode (C)	zero-copy	The separate `mring_zc_t` API r
 micoring SPSC padded + shadow mode (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
 micoring SPSC padded + shadow mode (C)	note	The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.	docs/CONCURRENCY.md:37-38
 micoring SPSC padded + shadow mode (C)	note	The producer's and the consumer's counters lie on cache lines of their own, 64 bytes by default as here. The ring object therefore takes more RAM and must itself be aligned to 64 bytes.	docs/CONCURRENCY.md:9-16
-micoring SPSC padded + shadow mode (C)	note	Each side keeps its own copy of the other side's counter and reads the real one only when the copy says full or empty. A block call may therefore move fewer elements than are free or held, and returns how many it moved.	docs/CONCURRENCY.md:16-17, :70-79
+micoring SPSC padded + shadow mode (C)	note	Each side keeps its own copy of the other side's counter and reads the real one only when the copy says full or empty. A block call may therefore move fewer elements than are free or held, and returns how many it moved. The measured block transfers call again for the rest.	docs/CONCURRENCY.md:16-17, :70-79
 micoring SPSC padded + shadow mode (C)	note	The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.	README.md:53
 micoring default, single-context (C)	zero-copy	The separate `mring_zc_t` API reserves one or two caller-owned spans.	README.md:53
 micoring default, single-context (C)	note	The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.	README.md:53

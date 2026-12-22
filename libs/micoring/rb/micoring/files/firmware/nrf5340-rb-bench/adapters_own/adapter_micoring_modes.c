@@ -5,7 +5,11 @@
  * MI_ADAPTER the adapter's name, MI_WANT the mode expected, and the library's functions renamed per mode
  * (micoring_names.h), since every configuration's objects lie in one archive. The calls are adapter_micoring.c's; in
  * the shadow modes push_n and pop_n may move fewer elements than fit or are held (docs/CONCURRENCY.md:72-77), and
- * return that count. */
+ * return that count.
+ * MI_REST (libs.mk sets it for the two shadow modes, and only in the benchmark's own build): push_n and pop_n call the
+ * library again for the rest while the count is short and the last call moved something, as a user who has n elements
+ * to move must. The time measured is that of all the calls. The contract check, the index check and the interrupt
+ * stress test build this file without it: there one call is one call of the library, a short count included. */
 #include "mring.h"
 #include "bench.h"
 #include "../adapters_wave2/micoring_zc.inc"
@@ -36,6 +40,12 @@ BENCH_ALIGN static uint32_t mring_bench_push_n(uintptr_t p, uintptr_t n)
 {
     size_t done = 0;
     mring_push_many(&ring, (const void *)p, n, &done);
+#ifdef MI_REST
+    for (size_t last = done; last != 0 && done < n; done += last) {
+        last = 0;
+        mring_push_many(&ring, (const uint8_t *)p + done, n - done, &last);
+    }
+#endif
     return (uint32_t)done;
 }
 
@@ -43,6 +53,12 @@ BENCH_ALIGN static uint32_t mring_bench_pop_n(uintptr_t p, uintptr_t n)
 {
     size_t done = 0;
     mring_pop_many(&ring, (void *)p, n, &done);
+#ifdef MI_REST
+    for (size_t last = done; last != 0 && done < n; done += last) {
+        last = 0;
+        mring_pop_many(&ring, (uint8_t *)p + done, n - done, &last);
+    }
+#endif
     return (uint32_t)done;
 }
 
