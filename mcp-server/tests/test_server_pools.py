@@ -55,7 +55,7 @@ class PoolsUnpublished(unittest.TestCase):
 
     def test_about_names_the_pools_tools(self):
         about = server.call_tool(self.D, self.prov, "about", {})["project"]
-        self.assertIn("Five kinds", about)
+        self.assertIn("Six kinds", about)
         for t in ("list_pool_configurations", "compare_pools", "method-pools.html", "compare_crc"):
             self.assertIn(t, about)
 

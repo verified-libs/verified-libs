@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""The cryptographic primitives' results page, site/content/results-crypto.md: its tables written from the data
+(site/crypto_data.py) between the page's markers; the page's text outside them is hand-written. Per job (primitive) and
+board: a table with cache on and one with cache off, a row per configuration the use files declare for the board (one
+without results: "supported, not tested"); then the known answers on the host. A row's numbers are the data's, its link
+the record. Usage: python3 -I site/crypto_tables.py [--write|--check PAGE]"""
+import os
+import sys
+from decimal import ROUND_HALF_UP, Decimal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import kindgen   # noqa: E402  (the results page's writer: site/kindgen.py)
+import crypto_data   # noqa: E402
+
+PAGE = "site/content/results-crypto.md"
+MARK_A, MARK_B = "<!-- table:crypto -->\n", "<!-- /table:crypto -->"
+METHOD = "site/content/method-crypto.md"
+MARK_TA, MARK_TB = "<!-- table:crypto-timing -->\n", "<!-- /table:crypto-timing -->"
+NOT_TESTED = "supported, not tested"
+NOT_MEASURED = "not measured"   # a size result without a stack figure (never 0; the method page says when)
+# the columns of the timed operations, by op
+OP_HEAD = {"one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "4096 B",
+           "stream:4096/64": "4096 B in 64-byte pieces", "stream:4096/1": "4096 B in 1-byte pieces"}
+
+
+def half_up(digits):
+    """a number with so many decimals, a value exactly halfway rounded up, as compare-crypto.js (toFixed) and the MCP
+    server show it. kindgen.py's F0 and F1 round it to the even digit; UP0 and UP1 go away when kindgen.py rounds the
+    same way"""
+    return lambda v: str(Decimal(v).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
+
+
+UP0, UP1 = half_up(0), half_up(1)   # whole cycles; one decimal (cycles per byte)
+
+
+def kat_text(k):
+    """known answers as the tables write them: "passed of vectors", "–" for none"""
+    if not k:
+        return "–"
+    return f"{sum(s['passed'] for s in k['sets'])} of {sum(s['vectors'] for s in k['sets'])}"
+
+
+def table(D, rows, cache, names, page_dir):
+    cpb = crypto_data.CPB_SHOWN
+    th = kindgen.tools_head(crypto_data.KIND, rows[0]["config"])
+    head = (["Configuration"] + ([th[0].strip(" |")] if th[0] else []) + ["Known answers"]
+            + (["Cycles per byte"] if cpb else []) + [OP_HEAD[op] for op in D["ops"]]
+            + ["Flash bytes", "RAM bytes", "Context bytes"])
+    if any("stack_bytes" in r for r in rows):
+        head.append("Stack bytes")
+    out = ["| " + " | ".join(head) + " |\n", "|" + "---|" * len(head) + "\n"]
+    for r in rows:
+        link = (f"[{names[r['config']]}]({os.path.relpath(os.path.join(ROOT, r['record']), page_dir)})"
+                if r["record"] else names[r["config"]])
+        cells = [link] + ([kindgen.tools_md(crypto_data.KIND, r["config"]).strip(" |")] if th[0] else [])
+        if r.get("not_tested") == list(crypto_data.TESTS):
+            cells += [NOT_TESTED] + ["–"] * (len(head) - len(cells) - 1)
+        else:
+            cy = (r["cycles"] or {}).get(cache) or {}
+            cells.append(kat_text(r["kat"]))
+            if cpb:
+                cells.append(kindgen.rtext((r.get("cpb") or {}).get(cache), UP1))
+            cells += [kindgen.rtext(cy.get(op), UP0) for op in D["ops"]]
+            sized = "size" not in (r.get("not_tested") or [])
+            cells += [kindgen.btext(r[k]) if sized else "–" for k in ("flash_bytes", "ram_bytes", "ctx_bytes")]
+            if "Stack bytes" in head:
+                cells.append(str(r["stack_bytes"]) if "stack_bytes" in r else NOT_MEASURED if sized else "–")
+        out.append("| " + " | ".join(cells) + " |\n")
+    return "".join(out)
+
+
+def block(D, page_dir):
+    names = {c["id"]: c["name"] for c in D["configs"]}
+    prim = {c["id"]: c["primitive"] for c in D["configs"]}
+    out = []
+    for p in D["primitives"]:
+        if not any(c["primitive"] == p["id"] for c in D["configs"]):
+            continue
+        out.append(f"## {p['name']}\n\n")
+        for b in D["boards"]:
+            rows = [r for r in D["rows"] if r["board"] == b and prim[r["config"]] == p["id"]]
+            if not rows:
+                continue
+            f = D["facts"].get(b) or {}
+            out.append(f"### {f.get('name', b)}\n\n")
+            if f.get("core"):
+                out.append(f"{f['core']}, {f['clock_hz'] / 1e6:g} MHz.\n\n")
+            out.append("Cache on:\n\n" + table(D, rows, "on", names, page_dir) + "\n")
+            if f.get("note_cache_off"):
+                out.append(f["note_cache_off"] + "\n\n")
+            out.append("Cache off:\n\n" + table(D, rows, "off", names, page_dir) + "\n")
+        hk = [c for c in D["configs"] if c["primitive"] == p["id"]]
+        out.append(f"### Known answers on the host\n\n| Configuration | Sets | Known answers |\n|---|---|---|\n")
+        for c in hk:
+            k = c["host_kat"]
+            sets = "; ".join(f"{s['name']} ({s['passed']} of {s['vectors']})" for s in k["sets"]) if k else c["host_known_answers"] or "none"
+            out.append(f"| {c['name']} | {sets} | {kat_text(k)} |\n")
+        out.append("\n")
+    return "".join(out)
+
+
+def timing_block(D):
+    """the method page's table of each library's own words on timing, from the use files (one row per library), and
+    under it the files and words searched for the libraries that say nothing"""
+    out = ["| Library | Its own words | Where |\n", "|---|---|---|\n"]
+    seen, searched = set(), []
+    for c in sorted(D["configs"], key=lambda c: c["library_name"].lower()):
+        if c["library_name"] in seen:
+            continue
+        seen.add(c["library_name"])
+        t, s = c.get("documented_timing"), c.get("timing_searched")
+        if t:
+            words = f'"{t["quote"]}"' + (f" ({t['note']})" if t.get("note") else "")
+            where = t["where"]
+        elif s:
+            prim = next(p["name"] for p in D["primitives"] if p["id"] == c["primitive"])
+            words = f"nothing on {prim} found ({s['note']})" if s.get("note") else "nothing found"
+            n = len(s["files"])
+            where = f"{n} file{'' if n == 1 else 's'} searched, listed below"
+            searched.append((c["library_name"], s))
+        else:
+            words, where = "nothing found", "not searched"
+        out.append(f"| {c['library_name']} | {words} | {where} |\n")
+    if searched:
+        out.append("\nWhat was searched, in the version tested:\n\n")
+        for name, s in searched:
+            out.append(f"- {name}, {s['at']}, for {', '.join(chr(34) + w + chr(34) for w in s['words'])}: "
+                       + ", ".join(f"`{f}`" for f in s["files"]) + "\n")
+    return "".join(out)
+
+
+def page_text(path=None):
+    """[the page as it is, the page as this program writes it]: the results page's tables, or the method page's
+    table of the libraries' own words on timing"""
+    p = os.path.join(ROOT, path or PAGE)
+    now = open(p).read()
+    if (path or PAGE) == METHOD:
+        return [now, kindgen.between(now, MARK_TA, MARK_TB, timing_block(crypto_data.build()))]
+    return [now, kindgen.between(now, MARK_A, MARK_B, block(crypto_data.build(), os.path.dirname(p)))]
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] in (["--write"], ["--check"]):
+        pg = a[1] if len(a) > 1 else PAGE
+        sys.exit(kindgen.settle(os.path.join(ROOT, pg), *page_text(pg), a[0] == "--check",
+                                f"python3 -I site/crypto_tables.py --write {pg}"))
+    print(page_text()[1], end="")

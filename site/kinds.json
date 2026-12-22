@@ -282,6 +282,72 @@
      ]
     ]
    }
+  },
+  {
+   "key": "crypto",
+   "name": "Cryptographic primitives",
+   "unit_kind": "crypto",
+   "compare": "compare-crypto.html",
+   "results": "results-crypto.html",
+   "method": "method-crypto.html",
+   "text": {
+    "link": "cryptographic primitives",
+    "phrase": "the cryptographic primitives",
+    "title": "cryptographic primitives",
+    "search": "software SHA-256 implementations",
+    "front": "**Cryptographic primitives**: software implementations of SHA-256, run against published known answers (NIST test vectors) on six boards, with the cycles per byte and the bytes of flash and RAM each one takes. ChaCha20-Poly1305 follows.",
+    "readme": "cryptographic primitives: software SHA-256, known answers, cycles and bytes",
+    "mcp": "(`list_crypto_configurations`, `compare_crypto`)",
+    "data": "**[data/crypto.json](data/crypto.json)**: the data behind the cryptographic primitives' comparison page, written by [`site/crypto_data.py`](../crypto_data.py)."
+   },
+   "icon": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>",
+   "data": "data/crypto.json",
+   "module": "crypto_data",
+   "compare_page": {
+    "title": "Compare the cryptographic primitives",
+    "data_id": "cryptodata",
+    "js": "compare-crypto.js",
+    "description": "Compare SHA-256 implementations by board: known answers, cycles per byte and bytes, as ranges; no ranking."
+   },
+   "descriptions": {
+    "results-crypto.html": "Results for the cryptographic primitives: known answers, cycles and bytes per board, each with its record.",
+    "method-crypto.html": "How the cryptographic primitives are tested: published test vectors, cycles one-shot and streaming, bytes."
+   },
+   "counts": "crypto_data.counts",
+   "block": "crypto_data.block",
+   "series": [
+    "records/crypto"
+   ],
+   "generators": {
+    "data": [
+     "site/crypto_data.py --write"
+    ],
+    "pages": [
+     "site/crypto_tables.py --write site/content/results-crypto.md",
+     "site/crypto_tables.py --write site/content/method-crypto.md"
+    ]
+   },
+   "mcp": {
+    "module": "cryptotools",
+    "flag": "--crypto-data",
+    "load": "crypto_data",
+    "label": "cryptographic primitives",
+    "configurations": "configs",
+    "tools": [
+     [
+      "list_crypto_configurations",
+      "tool_list_crypto",
+      []
+     ],
+     [
+      "compare_crypto",
+      "tool_compare_crypto",
+      [
+       "choice"
+      ]
+     ]
+    ]
+   }
   }
  ]
 }

@@ -455,6 +455,28 @@ takes the sources from the tree you have by the record's ledger (level 1).
 yours; the images are those of `kinds/protobuf/bench/pbbuild.sh`, run by `kinds/protobuf/bench/run-pb.py` as our
 series ran them ([the bench's README](../../kinds/protobuf/bench/README.md)).
 
+## The cryptographic primitives' records
+
+The records of the cryptographic primitives lie under their library, a directory per configuration
+(`libs/<library>/crypto/<unit>/configs/<id>/records/`): `crypto-<date>/<board>.json`, one per board with its eight
+images, and `crypto-host-<date>/host.json`, the known answers on the host. The kind's own tools check them. They need the
+toolchain image `verified-libs/toolchain:2026-12-02` (its recipe is `toolchain/i386/Containerfile`), and they fetch the
+libraries at the pins of `kinds/crypto/libs.lock`.
+
+**Rebuild, without a board.**
+
+```sh
+bash kinds/crypto/bench/cryptoverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-2*/*.json
+bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-host-*/host.json
+```
+
+The first builds, for each record, the board's images and compares, per image, the bytes in flash (`image_sha256`), the
+address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
+on the host again and compares the sets, their counts and the verdict. Both print `MATCH` or `DIFFERS` per record. NIST's
+test vectors are in `kinds/crypto/vectors/`, as published.
+
+**Run it on your own board.** There is no script for this kind yet that writes and runs the images on a board of yours.
+
 ## 3. Rebuild the toolchain image
 
 The image is built from [`toolchain/Containerfile`](../../toolchain/README.md):

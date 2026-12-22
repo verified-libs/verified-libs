@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""The cryptographic primitives' test: site/data/crypto.json says what the result and use files say, read here from
+the files themselves (the newest date of each configuration, test and board), not with site/crypto_data.py's code:
+every board a use file declares has a row, one without a result there lists every test as not tested; the numbers
+and the known answers are the results'; the results page shows each measured row with its record's link and each
+unmeasured one as "supported, not tested"; the data and the page are up to date.
+Usage: python3 -I site/test_crypto_data.py   exit 1 if a check fails"""
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import crypto_data   # noqa: E402
+import crypto_tables   # noqa: E402
+
+fails = []
+
+
+def check(cond, what):
+    if not cond:
+        fails.append(what)
+        print("FAIL " + what)
+
+
+newest, uses = {}, {}
+for f in glob.glob(os.path.join(ROOT, "libs", "*", "crypto", "*", "configs", "*", "results", "*.json")):
+    r = json.load(open(f))
+    k = (r["config"], r["test"], r["board"])
+    if k not in newest or r["date"] > newest[k]["date"]:
+        newest[k] = r
+for f in glob.glob(os.path.join(ROOT, "libs", "*", "crypto", "*", "configs", "*", "use.json")):
+    u = json.load(open(f))
+    uses[u["id"]] = u
+data = json.load(open(crypto_data.OUT))
+check(open(crypto_data.OUT).read() == crypto_data.text(), "site/data/crypto.json is up to date")
+now, want = crypto_tables.page_text()
+check(now == want, f"{crypto_tables.PAGE} is up to date")
+mnow, mwant = crypto_tables.page_text(crypto_tables.METHOD)
+check(mnow == mwant, f"{crypto_tables.METHOD} is up to date")
+for u in uses.values():
+    t = u.get("documented_timing")
+    check(f"| {u['library']} | " in mnow and (not t or f'"{t["quote"]}"' in mnow and t["where"] in mnow),
+          f"{u['id']}: the method page quotes the library's own words on timing as its use file has them")
+check(len(data["rows"]) > 0, "the data has rows (the writers' results are in the tree)")
+measured = {b for (c, t, b) in newest if b != "host"}
+want_rows = {(u["config"], b["id"]) for u in uses.values() for b in u.get("boards") or [] if b["id"] in measured}
+check({(r["config"], r["board"]) for r in data["rows"]} == want_rows,
+      "every declared board with any result there has a row, and no other")
+by_config = {u["config"]: u for u in uses.values()}
+for r in data["rows"]:
+    u = by_config[r["config"]]
+    cy, sz, ka = (newest.get((u["id"], t, r["board"])) for t in ("cycles", "size", "kat"))
+    check(r.get("not_tested", []) == [t for t, x in (("kat", ka), ("cycles", cy), ("size", sz)) if not x],
+          f"{r['config']} {r['board']}: not_tested names the tests without a result")
+    if cy:
+        check(r["cycles"] == {c: {op: (cy["values"].get(c) or {}).get(op) for op in crypto_data.OPS}
+                              for c in ("on", "off")}, f"{r['config']} {r['board']}: the cycles are the result's")
+        check(r["record"] == cy["source"][0], f"{r['config']} {r['board']}: the record is the cycles result's")
+        want_cpb = {c: cy["values"][c]["cpb"] for c in ("on", "off") if (cy["values"].get(c) or {}).get("cpb")}
+        check(r.get("cpb") == (want_cpb or None) if crypto_data.CPB_SHOWN else "cpb" not in r,
+              f"{r['config']} {r['board']}: cycles per byte is the cycles result's")
+    if sz:
+        for k in ("flash_bytes", "ram_bytes", "ctx_bytes", "stack_bytes"):
+            check(r.get(k) == sz["values"].get(k), f"{r['config']} {r['board']}: {k} is the size result's")
+        if any("stack_bytes" in x for x in data["rows"] if x["board"] == r["board"]) and "stack_bytes" not in r:
+            check(any(ln.startswith(f"| [{u['full_name']}]({os.path.relpath(os.path.join(ROOT, r['record']), os.path.join(ROOT, 'site/content'))}) |")
+                      and ln.endswith("| not measured |") for ln in now.splitlines()),
+                  f"{r['config']} {r['board']}: a stack that was not measured says so")
+    if ka:
+        check(r["kat"]["sets"] == ka["values"]["sets"] and ka["values"]["pass"] is True,
+              f"{r['config']} {r['board']}: the known answers are the result's, and passed")
+    if r["record"]:
+        link = os.path.relpath(os.path.join(ROOT, r["record"]), os.path.join(ROOT, "site/content"))
+        check(f"]({link}) |" in now, f"{r['config']} {r['board']}: the results page links its record")
+    else:
+        check(any(ln.startswith(f"| {u['full_name']} |") and f"| {crypto_tables.NOT_TESTED} |" in ln
+                  for ln in now.splitlines()),
+              f"{r['config']} {r['board']}: the results page says supported, not tested")
+for c in data["configs"]:
+    hk = newest.get((uses_id := next(i for i, u in uses.items() if u["config"] == c["id"]), "kat", "host"))
+    check(c["host_kat"] == ({"sets": hk["values"]["sets"], "pass": True} if hk else None),
+          f"{c['id']}: the host's known answers are the result's")
+    check(c["boards"] == [b["id"] for b in uses[uses_id].get("boards") or []], f"{c['id']}: the declared boards")
+    why = uses[uses_id].get("host_known_answers")
+    check(c["host_known_answers"] == why and (not why or f"| {c['name']} | {why} | – |" in now),
+          f"{c['id']}: the results page says why it has no known answers on the host")
+# a known-answer result that failed, does not say it passed, or names no vectors stops the build
+one = {"name": "s", "source": "x", "vectors": 2, "passed": 2}
+for what, v in (("pass false", {"pass": False, "sets": [one]}), ("no pass", {"sets": [one]}),
+                ("a vector failed", {"pass": True, "sets": [dict(one, passed=1)]}), ("no sets", {"pass": True, "sets": []}),
+                ("no vectors", {"pass": True, "sets": [dict(one, vectors=0, passed=0)]})):
+    try:
+        crypto_data.kat_of({"values": v}, "test")
+        check(False, f"kat_of refuses a result with {what}")
+    except SystemExit:
+        pass
+check(crypto_data.kat_of({"values": {"pass": True, "sets": [one]}}, "test")["pass"], "kat_of takes a passed result")
+print(f"{len(data['rows'])} rows checked; {len(fails)} failed")
+sys.exit(1 if fails else 0)

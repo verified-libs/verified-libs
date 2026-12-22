@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """MCP server for the verified-libs comparisons: embedded ring buffers, CRC
-calculation, fixed-block memory pools, software timers and Protocol Buffers
-encoders and decoders.
+calculation, fixed-block memory pools, software timers, Protocol Buffers
+encoders and decoders and cryptographic primitives.
 
 Gives an AI agent the comparisons a person gets on
 https://verified-libs.org/compare.html (ring buffers),
 https://verified-libs.org/compare-crc.html (CRC) and
 https://verified-libs.org/compare-pools.html (memory pools) and
 https://verified-libs.org/compare-timers.html (software timers) and
-https://verified-libs.org/compare-protobuf.html (Protocol Buffers): the same data
+https://verified-libs.org/compare-protobuf.html (Protocol Buffers) and
+https://verified-libs.org/compare-crypto.html (cryptographic primitives): the same data
 (site/data/libs.json, site/data/crc.json, site/data/pools.json,
-site/data/timers.json and site/data/protobuf.json of this checkout), the same
+site/data/timers.json, site/data/protobuf.json and site/data/crypto.json of this checkout), the same
 filters and the same order, computed by vlquery.py, crcquery.py, poolsquery.py,
 timersquery.py and protobufquery.py, ports of the pages' own scripts that are
 tested against them. The pools tools are in poolstools.py, the timers tools in
-timerstools.py, the Protocol Buffers tools in protobuftools.py.
+timerstools.py, the Protocol Buffers tools in protobuftools.py, the cryptographic
+primitives' in cryptotools.py.
 
 Transport: stdio (one JSON-RPC 2.0 message per line), as the Model Context
-Protocol defines it. Read-only: the server reads the five JSON files at start,
+Protocol defines it. Read-only: the server reads the six JSON files at start,
 and opens no network connection and no other file.
 
     python3 mcp-server/server.py                    serve on stdin/stdout
@@ -26,6 +28,7 @@ and opens no network connection and no other file.
     python3 mcp-server/server.py --pools-data FILE  another pools.json
     python3 mcp-server/server.py --timers-data FILE another timers.json
     python3 mcp-server/server.py --protobuf-data FILE another protobuf.json
+    python3 mcp-server/server.py --crypto-data FILE another crypto.json
     python3 mcp-server/server.py --call TOOL [JSON] one tool call, result on stdout (no MCP client needed)
     python3 mcp-server/server.py --tools            the tool list as JSON
 
@@ -49,7 +52,7 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.27.0"
+SERVER_VERSION = "0.28.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -94,7 +97,11 @@ INSTRUCTIONS = (
     "library used outside its documentation failing; the time is virtual, so nothing says how accurate a timer is.\n"
     "Protocol Buffers encoders and decoders without a heap: list_protobuf_configurations and compare_protobuf, one board "
     "and one message at a time; a library is compared only on the messages it claims; give the licence with any "
-    "recommendation; no ranking without the caller's weights.")
+    "recommendation; no ranking without the caller's weights.\n"
+    "Cryptographic primitives (first job: SHA-256): list_crypto_configurations and compare_crypto. Known answers, cycles "
+    "and bytes only; say that whether the time depends on the data or the key is not measured, and that the results are "
+    "not a review of a library's security; what a library says about its timing is its own words: quote them as such; "
+    "there is no ranking, do not present one.")
 
 REQUIRE = {   # tool word -> the page's filter
     "zero_stress_errors": ("clean", "0 errors in the stress tests on every board tested"),
@@ -737,16 +744,18 @@ def tool_about(D, prov, args):
     return {
         "project": "verified-libs (" + SITE + "): an open registry of specialist libraries, measured on real hardware, "
                    "stress-tested with a negative control that must be caught, and model-checked where the library promises "
-                   "lock-free concurrency. Everything can be reproduced from the repository. Five kinds of library so "
+                   "lock-free concurrency. Everything can be reproduced from the repository. Six kinds of library so "
                    "far: embedded ring buffers (interrupt or DMA to main loop on Cortex-M; the tools *_ring_buffer*), "
                    "CRC calculation (the tools list_crc_configurations and compare_crc), fixed-block memory pools "
                    "(the tools list_pool_configurations and compare_pools; cycles measured in one context, use from "
-                   "interrupts tested in a series of its own) and software timers (the tools list_timer_configurations "
+                   "interrupts tested in a series of its own), software timers (the tools list_timer_configurations "
                    "and compare_timers; an interrupt at every cycle of a start or a stop, each point classed from the "
-                   "library's own documentation) and Protocol Buffers encoders and decoders (the tools "
-                   "list_protobuf_configurations and compare_protobuf). The rest of this answer is about the ring buffers; for CRC see " + SITE +
+                   "library's own documentation), Protocol Buffers encoders and decoders (the tools "
+                   "list_protobuf_configurations and compare_protobuf) and cryptographic primitives (software SHA-256; the "
+                   "tools list_crypto_configurations and compare_crypto). The rest of this answer is about the ring buffers; for CRC see " + SITE +
                    "/method-crc.html, for the memory pools " + SITE + "/method-pools.html, for the software timers "
-                   + SITE + "/method-timers.html, for Protocol Buffers " + SITE + "/method-protobuf.html.",
+                   + SITE + "/method-timers.html, for Protocol Buffers " + SITE + "/method-protobuf.html, for the "
+                   "cryptographic primitives " + SITE + "/method-crypto.html.",
         "compared": f"{len(D['libs'])} configurations of ring buffer libraries in {', '.join(langs)}, on {len(D['boards'])} boards. "
                     "A configuration is a library set up one way; some libraries have two or more.",
         "tests": {

@@ -1,0 +1,29 @@
+<!-- kind chooser -->
+<h1>Compare the cryptographic primitives</h1>
+<p>Software implementations of SHA-256 side by side on one board: whether each
+gives the published answers, the cycles of a hash at several lengths, and the bytes it takes. There is no ranking.
+All rows and how they were made: <a href="results-crypto.html">results</a> and <a href="method-crypto.html">method</a>.</p>
+<p>This series does not measure whether the time taken depends on the data or the key; where a library says something
+about its timing, its own words are quoted with their source.
+These results say whether each implementation gives the published answers, and what it costs in cycles and bytes on
+these boards. They are not a review of a library's security, and not a recommendation to use it.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
+<a href="results-crypto.html">results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-prim">Job</span><div class="seg" data-for="cr-prim" role="group" aria-labelledby="pl-prim"></div><label class="vh">Job <select id="cr-prim"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="cr-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="cr-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="cr-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="cr-cache"></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="cr-lang"></select></label>
+</div>
+</form>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|Known answers, this board|Cycles per byte|Flash bytes"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+</div>

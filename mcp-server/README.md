@@ -5,17 +5,20 @@ answers from memory: the library it has seen most often. This server gives it
 measurements instead: the comparisons a person gets on
 <https://verified-libs.org/compare.html> (embedded ring buffers),
 <https://verified-libs.org/compare-crc.html> (CRC calculation),
-<https://verified-libs.org/compare-pools.html> (fixed-block memory pools) and
+<https://verified-libs.org/compare-pools.html> (fixed-block memory pools),
 <https://verified-libs.org/compare-timers.html> (software timers),
+<https://verified-libs.org/compare-protobuf.html> (Protocol Buffers) and
+<https://verified-libs.org/compare-crypto.html> (cryptographic primitives),
 as tools an agent can call.
 
 It is a small [Model Context Protocol](https://modelcontextprotocol.io)
-server over stdio, version 0.27.0. It reads five files of this checkout,
+server over stdio, version 0.28.0. It reads six files of this checkout,
 [`site/data/libs.json`](../site/data/libs.json),
 [`site/data/crc.json`](../site/data/crc.json),
 [`site/data/pools.json`](../site/data/pools.json),
-[`site/data/timers.json`](../site/data/timers.json) and
-[`site/data/protobuf.json`](../site/data/protobuf.json) (the files the website's
+[`site/data/timers.json`](../site/data/timers.json),
+[`site/data/protobuf.json`](../site/data/protobuf.json) and
+[`site/data/crypto.json`](../site/data/crypto.json) (the files the website's
 comparisons are built from), and nothing else: no network, no other files,
 no writing. Python 3.9 or newer (tested with 3.14), standard library only;
 nothing to install.
@@ -76,8 +79,10 @@ of the same kind.
 | `compare_timers` | The timers comparison table for one board (or `board: "every"` with one `configuration`): per configuration what the interrupt sweep found or observed in S1 (the timer interrupt runs the expiry) and S2 (the interrupt starts or stops), each with its `class` from the library's own documentation (`within`: passed, or a finding; `ours`; `control`; `na`: not applicable, with the reason, where the library's documentation does not cover the scenario, with `not_applicable: true`) and its text as on the page, its `declared_use` (each point and scenario: class, the library's own sentence and where, or our note), the longest wait of an interrupt where the configuration takes interrupts off, the coverage, the bytes of the one-context series (flash, static RAM, RAM per alarm, the kernel stubs counted apart; `preview` where they come from the host build before their records exist), and the link to its record. With `view: "one_context"` the values the weights score, at `pending_alarms` and `cache`: flash, RAM at N (static + N × per alarm) and the cycles of one call where nothing interrupts it for each operation of start, stop, and expiry and poll that the configuration has; with `view: "one_operation"` the bytes and one `operation`'s cycles at 1, 10 and 100 pending alarms. Optional `weights` (0 to 10: `flash`, `ram`, `start`, `stop`, `expiry`) give each row of the `one_context` view on one board a score range, as the page does, and order the rows by it; the reference without a lock stays last, unscored. Filters `language` and `class`, never part of a score; without weights no ranking. |
 | `list_protobuf_configurations` | The Protocol Buffers encoders and decoders without a heap (one configuration per library) with language, licence (and its note, where generated code is under the library's licence), repository, commit, the messages each claims and its `declared_use` (each point of the host tests: its class, the library's own words and where, or our note); the boards. No results and no ranking. |
 | `compare_protobuf` | The Protocol Buffers comparison table for one `board` and one `message` (`cache` on or off): per configuration that claims the message its licence, flash (and its parts) and static RAM, the stack of encode and decode, the cycles of encode and of decode-then-read-every-field as ranges over the eight placements (⚑ where the two passes differ by more than 1 % at one placement, both given), the encoded size, the checks on the board in their class, the link to its record and its `declared_use`; our reference beside them and the controls caught. Optional `weights` (0 to 10: `flash`, `ram`, `stack`, `encode`, `decode`) give a score range, as the page does, and order the rows by it; without weights no ranking. A library that does not claim the message is named in `not_claimed_by`, never scored down. |
+| `list_crypto_configurations` | The cryptographic primitives' configurations (first job: SHA-256; one library built with one set of its own options each) with library, language, licence, the job, the options as built, the boards each use file declares, its known answers on the host, and the library's own words on its timing (`documented_timing`: quoted with their source, never graded and never tested by this series; where it says nothing, `timing_searched` names what was searched). No numbers and no ranking. |
+| `compare_crypto` | The cryptographic primitives' comparison table for one job, `board` and `cache` (and a `language` filter): per configuration its known answers on the board and on the host, cycles per byte and the cycles of each timed operation as `{min, max}` over eight placements of the code, flash, RAM, context and stack bytes, the link to its record, and `not_tested` (a configuration without a result on the board: supported, not tested). The configurations by name; no ranking. Both tools' answers say that whether the time depends on the data or the key is not measured, and that the results are not a review of a library's security. |
 
-All seven are read-only and take a fraction of a second. A full comparison
+All are read-only and take a fraction of a second. A full comparison
 (all configurations) is about 30 000 characters; filters make it shorter.
 
 ## The same answer as the website
@@ -114,7 +119,10 @@ with a fixed seed. The pools tools are in
 every board (and every board for each configuration), every language and class
 filter, on the committed data and on data made by the test from other records
 (the smoke runs of all six boards, where they exist). The timers tools are in
-[`timerstools.py`](timerstools.py).
+[`timerstools.py`](timerstools.py). And for the cryptographic primitives:
+[`cryptotools.py`](cryptotools.py) holds the tools and the port of
+[`site/compare-crypto.js`](../site/compare-crypto.js), and
+[`tests/test_parity_crypto.py`](tests/test_parity_crypto.py) compares them.
 
 What follows from that:
 

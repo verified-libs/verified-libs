@@ -1,0 +1,17 @@
+# Results: cryptographic primitives
+
+The results of one of the kinds of library ([all kinds](kinds.md)). Software implementations
+of SHA-256, run against published known answers on the host and on six boards, with the cycles of a hash at several
+lengths, whole and in pieces, as the range over the placements of the code, cache on and off, and the bytes of flash
+and RAM it takes; every number comes from a record.
+
+This series does not measure whether the time taken depends on the data or the key; where a library says something
+about its timing, its own words are quoted with their source.
+
+These results say whether each implementation gives the published answers, and what it costs in cycles and bytes on
+these boards. They are not a review of a library's security, and not a recommendation to use it.
+
+**[Compare them →](compare-crypto.html)**
+
+<!-- table:crypto -->
+<!-- /table:crypto -->

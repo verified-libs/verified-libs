@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""leaf_diff.py DIR_A DIR_B [OUT]: every leaf of the five site data files (libs, crc, pools, timers, protobuf .json), by
+"""leaf_diff.py DIR_A DIR_B [OUT]: every leaf of the six site data files (libs, crc, pools, timers, protobuf, crypto .json), by
 path (list items keyed by their id/board/adapter/name fields), A against B. Each differing leaf gets a kind: "tools" (a
 leaf named tools or tools_version, or a string that only changes a tools-vX tag), "number" (int or float), "path-only"
 (only on one side), "text" (any other). Prints the count by file and kind; OUT: every differing leaf, one per line
