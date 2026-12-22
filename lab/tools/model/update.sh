@@ -718,7 +718,14 @@ if [ ! -f "$W/place.done" ]; then
     fi
     git -C "$WT" add -A libs
     if git -C "$WT" diff --cached --quiet; then log "place: nothing to lay (every record carried)"; else
-    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR and MP stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
+    # what was measured, in the words of the descriptor of each kind the staged files are of (libs/<lib>/<kind>/...; its
+    # measured field; tools-v1.21.35: until then every library's commit named the ring buffers' tests)
+    WHAT=
+    for KIND in $(git -C "$WT" diff --cached --name-only -- libs | cut -d/ -f3 | sort -u); do
+        km=$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" measured) || die "kinds.py get $KIND measured"
+        WHAT="$WHAT; ${km:-$KIND}"
+    done
+    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (${WHAT#; }; measuring commit ${MC:0:8})" || die "records commit"
     fi
     if [ -n "$KCOPY" ]; then
         ubsync
