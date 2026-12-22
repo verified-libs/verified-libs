@@ -30,7 +30,7 @@ BUILDS = {"x86_64": "x86_64", "x86_64-sanitizers": "x86_64 with the address and 
 W = "chacha20_poly1305_test.json (Wycheproof)"
 AEAD_SOURCE = {"Wycheproof, valid": W, "Wycheproof, changed tags": W, "RFC 8439 examples": "RFC 8439, sections 2.8.2 and A.5",
                "block counter": "chacha20_counter_test.json (Wycheproof)", "board sets": "the boards' five sets, run on the host (kat_aead.c)",
-               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "streamed", "shorter tags")},
+               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "in place, opened", "streamed", "shorter tags")},
                **{k: "generated (ours)" for k in ("refusals", "input shorter than the tag", "edge cases")}}
 AEAD_ALWAYS = {"Wycheproof, valid", "Wycheproof, changed tags", "RFC 8439 examples", "generated lengths", "refusals", "edge cases", "board sets"}
 # a Rust configuration's sanitizer build: the harness and the adapter are instrumented, the crate is not (hostbuild.py

@@ -10,7 +10,8 @@
  *   RFC 8439 examples         2.8.2 and A.5
  *   generated lengths         message 0..200 with 0 and 12 bytes of additional data, additional data 0..200 with 0 and
  *                             64 bytes of message; 4096 bytes. In separate buffers where the library takes them
- *   in place                  the same, where the library takes both forms (only opened, where it documents only that)
+ *   in place                  the same, where the library takes both forms
+ *   in place, opened          the same, sealed into a second buffer and opened in place, where it documents only that
  *   streamed                  message 0..200 in pieces of 1, 15, 16, 17, 63, 64, 65 bytes, sealed and opened
  *   refusals                  opened after one change: each of the tag's bits; one bit of every byte of ciphertext,
  *                             additional data, nonce and key; ciphertext and additional data cut short to every length;
@@ -242,11 +243,20 @@ static void lengths(const struct tables *t, const char *name, int ip)
     report();
 }
 
+/* how many vectors lengths() has for the library, and streamed() */
+static unsigned long count(const struct tables *t, unsigned long per_key, unsigned long once)
+{
+    unsigned long n = takes(t->keys[0], t->nonce_len, 16) ? once : 0;
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        n += takes(t->keys[k], t->nonce_len, 16) ? per_key : 0;
+    return n;
+}
+
 static void streamed(const struct tables *t)
 {
     begin("streamed");
     if (ad->start == NULL) {
-        not_taken(S.name, 1, "the library has no streamed form");
+        not_taken(S.name, count(t, L * NPIECES, 0), "the library has no streamed form");
         return;
     }
     for (uint32_t k = 0; k < t->nkeys; k++)
@@ -504,8 +514,13 @@ int main(void)
     not_taken("Wycheproof, other nonce lengths", CHACHA_OTHER_NONCE, "a nonce length ChaCha20-Poly1305 does not have");
     published("RFC 8439 examples", CHACHA_RFC, N(CHACHA_RFC), CHACHA_RFC_BLOB, 0);
     lengths(&t, "generated lengths", ad->buffers == AEAD_IN_PLACE);
-    if (ad->buffers == AEAD_BOTH || ad->buffers == AEAD_OPEN_IN_PLACE)
+    if (ad->buffers == AEAD_BOTH)
         lengths(&t, "in place", 1);
+    else                                        /* the boards' words (bench/cryptorecords.py) */
+        not_taken("in place", count(&t, 4 * L, 1), ad->buffers == AEAD_IN_PLACE ? "the library takes one form of buffers only"
+                                                   : "the library's own words do not say that it seals in place");
+    if (ad->buffers == AEAD_OPEN_IN_PLACE)
+        lengths(&t, "in place, opened", 1);
     streamed(&t);
     refusals(&t);
     shorter_tags(&t);
