@@ -8,7 +8,9 @@
 #   kind-first.sh slots  KIND LIB...
 #       first slot lines for every LIB (its branch lib/LIB made by hand, RUNBOOK 4.7 steps 1 and 2, from the newest
 #       tools tag, with no record): the kind's sizes and slot program once over a tree of the tools and these
-#       libraries, each library's own lines cut onto its branch (kinds.py slots). Without it, add gives every new
+#       libraries, then the kind's whole table for all six boards, every placement of every configuration (the
+#       descriptor's build lines per board, as kind-boards.sh builds them), and only when that passes each library's
+#       own lines cut onto its branch (kinds.py slots). Without it, add gives every new
 #       library the kind's first segment, since add's tree holds the pushable libraries only. A library that has its
 #       lines keeps them.
 #   kind-first.sh host   KIND LIB...
@@ -95,6 +97,16 @@ slots)
     (cd "$T/kinds/$KIND" && LIBS=$KL J 14400 "$D/sizes.log" bash -c "$(kd sizes)") < /dev/null || die "the sizes ($D/sizes.log)"
     (cd "$T/kinds/$KIND" && bash -c "$(kd slots)") > "$D/slots.log" 2>&1 < /dev/null || die "the slot program ($D/slots.log)"
     cat "$D/slots.log"
+    # the sizes build one placement; what differs between placements (the layout check) shows only in the whole table,
+    # so it is built before any line is committed (tools-v1.21.35; the first joint run stopped there, 2026-12-22)
+    for b in nrf5340 rp2350 samd20 stm32g0b1 stm32g474 stm32h723; do
+        i=0
+        while IFS= read -r c; do
+            i=$((i + 1))
+            (cd "$T/kinds/$KIND" && LIBS=$KL J 7200 "$D/table-$b-$i.log" bash -c "${c//\{FB\}/$b}") < /dev/null || die "the table of $b ($D/table-$b-$i.log): no slot line committed"
+        done < <(kd build)
+        log "slots: $b: every image of the table builds"
+    done
     for l in "$@"; do   # the table as it would be without this library's lines: only its own are new to kinds.py slots
         python3 -I "$KM" list "$T" "$l" | awk -v k="$KIND" '$1 == k {print $2}' | tr ',' '\n' > "$D/$l.ads"
         [ -s "$D/$l.ads" ] || die "$l has no configuration of $KIND"
