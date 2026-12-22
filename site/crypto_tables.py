@@ -6,7 +6,6 @@ without results: "supported, not tested"); then the known answers on the host. A
 the record. Usage: python3 -I site/crypto_tables.py [--write|--check PAGE]"""
 import os
 import sys
-from decimal import ROUND_HALF_UP, Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -23,16 +22,6 @@ NOT_MEASURED = "not measured"   # a size result without a stack figure (never 0;
 # the columns of the timed operations, by op
 OP_HEAD = {"one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "4096 B",
            "stream:4096/64": "4096 B in 64-byte pieces", "stream:4096/1": "4096 B in 1-byte pieces"}
-
-
-def half_up(digits):
-    """a number with so many decimals, a value exactly halfway rounded up, as compare-crypto.js (toFixed) and the MCP
-    server show it. kindgen.py's F0 and F1 round it to the even digit; UP0 and UP1 go away when kindgen.py rounds the
-    same way"""
-    return lambda v: str(Decimal(v).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
-
-
-UP0, UP1 = half_up(0), half_up(1)   # whole cycles; one decimal (cycles per byte)
 
 
 def kat_text(k):
@@ -61,8 +50,8 @@ def table(D, rows, cache, names, page_dir):
             cy = (r["cycles"] or {}).get(cache) or {}
             cells.append(kat_text(r["kat"]))
             if cpb:
-                cells.append(kindgen.rtext((r.get("cpb") or {}).get(cache), UP1))
-            cells += [kindgen.rtext(cy.get(op), UP0) for op in D["ops"]]
+                cells.append(kindgen.rtext((r.get("cpb") or {}).get(cache), kindgen.F1))
+            cells += [kindgen.rtext(cy.get(op)) for op in D["ops"]]
             sized = "size" not in (r.get("not_tested") or [])
             cells += [kindgen.btext(r[k]) if sized else "–" for k in ("flash_bytes", "ram_bytes", "ctx_bytes")]
             if "Stack bytes" in head:

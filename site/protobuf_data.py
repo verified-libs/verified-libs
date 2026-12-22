@@ -87,7 +87,7 @@ def rng(vals):
 
 
 def ctext(lohi):
-    return kindgen.rtext(lohi, lambda v: str(round(v)))
+    return kindgen.rtext(lohi, kindgen.F0)
 
 
 def cycles(v, flagged=True):
@@ -102,7 +102,7 @@ def cycles(v, flagged=True):
                 if flagged and x.get("flags"):
                     cell["flags"] = x["flags"]
                     cell["text"] += " \u2691 (" + "; ".join(
-                        f"placement {f['place']}: pass 1 {f['means'][0]:.1f}, pass 2 {f['means'][1]:.1f}"
+                        f"placement {f['place']}: pass 1 {kindgen.F1(f['means'][0])}, pass 2 {kindgen.F1(f['means'][1])}"
                         for f in x["flags"]) + ")"
                 out.setdefault(cache, {}).setdefault(m, {})[op] = cell
     return out

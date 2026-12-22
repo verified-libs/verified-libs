@@ -30,6 +30,7 @@ from decode import UNSAFE_BY_OWN_DOCS   # noqa: E402
 META = json.load(open(os.path.join(HERE, "data/libs-meta.json")))
 sys.path.insert(0, HERE)
 import gen_libdata   # noqa: E402
+import kindgen   # noqa: E402  (F0, F1: how a number is rounded)
 import tools_version   # noqa: E402
 import series_info   # noqa: E402
 import config_records   # noqa: E402
@@ -53,9 +54,9 @@ MODE_NAMES = {v for m in META.values() if isinstance(m, dict) for v in
 def cell(sp):
     if not sp or sp.get("push") is None or sp.get("pop") is None:
         return "–"
-    s = f"{sp['push']:.0f} / {sp['pop']:.0f}"
+    s = f"{kindgen.F0(sp['push'])} / {kindgen.F0(sp['pop'])}"
     if sp.get("block") is not None:
-        s += f" · {sp['block']:.1f}"
+        s += f" · {kindgen.F1(sp['block'])}"
     return s
 
 
@@ -83,9 +84,9 @@ SPAN = {}   # filled by table(): every 1-byte push and pop, and every block numb
 def summary():
     """The fold-out's summary line of the speed table: what is inside and the span of its numbers (no order)."""
     n = len(TABLE_ROWS)
-    return (f"<strong>Speed on six boards</strong>: {n} configurations, one byte {min(SPAN['push']):.0f} to "
-            f"{max(SPAN['push']):.0f} cycles per push or pop, 64-byte blocks {min(SPAN['block']):.1f} to "
-            f"{max(SPAN['block']):.1f} cycles per byte (code in flash, cache on)")
+    return (f"<strong>Speed on six boards</strong>: {n} configurations, one byte {kindgen.F0(min(SPAN['push']))} to "
+            f"{kindgen.F0(max(SPAN['push']))} cycles per push or pop, 64-byte blocks {kindgen.F1(min(SPAN['block']))} to "
+            f"{kindgen.F1(max(SPAN['block']))} cycles per byte (code in flash, cache on)")
 
 
 TABLE_ROWS = []

@@ -417,6 +417,10 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-PUBDAY-halves"></span>**PUBDAY, A value exactly halfway between two shown numbers is rounded up.**
+  The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
+  digit. Both now round up: two cells of the results page's speed table change by one in the last digit. No
+  measurement changed.
 - <span id="log-2026-12-21-isr-one-day"></span>**2026-12-21, Interrupt stress campaigns of one day shown together.** Where a
   configuration ran more than one interrupt stress campaign on the same day with the same library version, its cell
   now counts the runs of all of them. This concerns diffstorm cb's campaigns of 2026-12-15: its cells on five boards

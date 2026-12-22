@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -142,7 +143,13 @@ def tools_head(kind, ref, head="Tools"):
     return ("", "") if tools_cell(kind, ref) is None else (f" {head} |", "---|")
 
 
-F0, F1 = (lambda v: f"{v:.0f}"), (lambda v: f"{v:.1f}")   # whole cycles; one decimal (per byte)
+def half_up(digits):
+    """a number with so many decimals, a value exactly halfway rounded up, as the comparison pages (toFixed,
+    Math.round) and the MCP server show it"""
+    return lambda v: str(Decimal(v).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
+
+
+F0, F1 = half_up(0), half_up(1)   # whole cycles; one decimal (per byte)
 
 
 def rtext(r, fmt=F0):
