@@ -15,7 +15,9 @@ An AEAD configuration (build.txt prim=): primitive is that name, and besides "ho
 or cfg), "host_other_code" (host_other=) and "aead": {<field>: {"text", "where"}} from its rows "aead-<field>": tag-check
 (who compares the tag), after-refusal and buffers (the library's words on the output after a refused tag and on one
 buffer for input and output, or that it says nothing), added (what the adapter does beside the library's calls inside the
-timed part), and others as notes of the same form. Once it has records, also what they say the library takes, the same on
+timed part), and others as notes of the same form; and, for a library with more than one AEAD configuration, "build": {"is":
+"default" (what the library ships), "own" (with options of its own, named in "options") or "one-of" (one of the library's
+implementations, named by the caller), "options", "why"[, "note"]}, from its rows "build", "build-why" and "build-note". Once it has records, also what they say the library takes, the same on
 every board: key_lens, nonce_lens, tag_lens, key_setup (true: the library has one of its own, so seal and open
 do not contain it; false: they do), buffers ("both", "in-place", "separate" or "open-in-place": sealed into a second
 buffer, opened either way), tag_check ("library", "library-call", "adapter") and after_refusal ("untouched", "zeroed", "not stated").
@@ -142,6 +144,13 @@ def use_files(tree, U):
             use["primitive"] = prim
             ho = build[c].get("hostdefs", "").split() + [f"--cfg {x}" for x in build[c].get("hostcfg", "").split()]
             use.update({k: v for k, v in (("host_options", ho), ("host_other_code", build[c].get("host_other"))) if v})
+            if "build" in rd:   # which of the library's builds this is, where it has more than one here
+                kind, *o = rd["build"]["quote"].split()
+                if kind not in ("default", "own", "one-of") or (kind == "own") != bool(o) or not set(o) <= set(opts) or "build-why" not in rd:
+                    sys.exit(f"write_configs: {c}: its build row does not fit its options, or says no why")
+                use["build"] = {"is": kind, "options": o}
+                use["build"].update({k: {"text": rd["build-" + k]["quote"], "where": rd["build-" + k]["where"]}
+                                     for k in ("why", "note") if "build-" + k in rd})
             use["aead"] = {k[5:].replace("-", "_"): {"text": v["quote"], "where": v["where"]} for k, v in sorted(rd.items()) if k.startswith("aead-")}
         out[c] = use
     return out
