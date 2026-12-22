@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sys
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -39,6 +40,13 @@ CYCLES = os.path.join(ROOT, "records/timers")
 DATED = os.path.join(ROOT, "libs", "*", "timers", "*", "configs", "*", "records")
 fails = []
 cells = 0
+
+
+def fixed(v, digits):
+    """a record's value (never negative) as text with so many decimals, an exact half upwards: counted in whole last
+    digits with exact fractions, the test's own way and not the pages' (site/kindgen.py), so that it can disagree"""
+    n = str((2 * Fraction(v) * 10 ** digits + 1) // 2).rjust(digits + 1, "0")
+    return n[:len(n) - digits] + ("." + n[-digits:] if digits else "")
 
 
 def check(cond, what):
@@ -176,7 +184,7 @@ def six(runs, part, op):
     for cache in ("on", "off"):
         for n in (1, 10, 100):
             v = [ru[part][f"{op}/n{n}/cache_{cache}"]["mean"] for ru in runs if f"{op}/n{n}/cache_{cache}" in (ru.get(part) or {})]
-            lo, hi = (f"{min(v):.0f}", f"{max(v):.0f}") if v else ("–", "–")
+            lo, hi = (fixed(min(v), 0), fixed(max(v), 0)) if v else ("–", "–")
             out.append(lo if lo == hi else f"{lo}–{hi}")
     return out
 

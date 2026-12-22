@@ -11,12 +11,20 @@ Usage: python3 -I site/test_crc_data.py      exit 0: every cell equal
 import json
 import os
 import sys
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import crc_data     # noqa: E402
 import crc_tables   # noqa: E402
+
+
+def fixed(v, digits):
+    """a record's value (never negative) as text with so many decimals, an exact half upwards: counted in whole last
+    digits with exact fractions, the test's own way and not the pages' (site/kindgen.py), so that it can disagree"""
+    n = str((2 * Fraction(v) * 10 ** digits + 1) // 2).rjust(digits + 1, "0")
+    return n[:len(n) - digits] + ("." + n[-digits:] if digits else "")
 
 
 def fmt_range(r, f):
@@ -49,7 +57,7 @@ def main():
     page = open(os.path.join(ROOT, "site/content/results-crc.md")).read()
     if len(set(crc_tables_page())) != 1:
         print("FAIL site/content/results-crc.md is not up to date"); fails += 1
-    f0, f1 = (lambda v: f"{v:.0f}"), (lambda v: f"{v:.1f}")
+    f0, f1 = (lambda v: fixed(v, 0)), (lambda v: fixed(v, 1))
     cells = 0
     for b in data["boards"]:
         for crc in data["crcs"]:

@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -24,6 +25,13 @@ sys.path.insert(0, HERE)
 import protobuf_data as pd   # noqa: E402
 
 FAILED = []
+
+
+def fixed(v, digits):
+    """a record's value (never negative) as text with so many decimals, an exact half upwards: counted in whole last
+    digits with exact fractions, the test's own way and not the pages' (site/kindgen.py), so that it can disagree"""
+    n = str((2 * Fraction(v) * 10 ** digits + 1) // 2).rjust(digits + 1, "0")
+    return n[:len(n) - digits] + ("." + n[-digits:] if digits else "")
 
 
 def check(ok, what):
@@ -88,7 +96,7 @@ def main():
                         key = f"{cache}/{m}/{op}"
                         if key in out:
                             o = [x for x in r["pass_agreement"]["outside"] if x["key"] == key][0]
-                            check("⚑" in c["text"] and f"{o['means'][0]:.1f}" in c["text"] and f"{o['means'][1]:.1f}" in c["text"],
+                            check("⚑" in c["text"] and fixed(o['means'][0], 1) in c["text"] and fixed(o['means'][1], 1) in c["text"],
                                   f"{name} {f} {key}: flagged with both passes' means")
                         else:
                             if "⚑" in c["text"]:
