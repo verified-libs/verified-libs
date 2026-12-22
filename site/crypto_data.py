@@ -30,10 +30,34 @@ TESTS = ("kat", "cycles", "size")
 # its range over the placements carried in the cycles result beside the ops under this key; the page only shows it
 CPB = "cpb"
 CPB_SHOWN = True
+# the comparison's weights: the reader's own, all 0 at the start; "of": where a row has the value (cycles: an operation,
+# at the chosen cache; cpb: at the chosen cache; else a number of bytes)
+WEIGHTS = [{"id": "short", "name": "Cycles, 64 B", "of": ["cycles", "one:64"]},
+           {"id": "cpb", "name": "Cycles per byte", "of": ["cpb"]},
+           {"id": "pieces", "name": "Cycles, 4096 B in 1-byte pieces", "of": ["cycles", "stream:4096/1"]},
+           {"id": "flash", "name": "Flash bytes", "of": ["flash_bytes"]}, {"id": "stack", "name": "Stack bytes", "of": ["stack_bytes"]}]
+# the comparison's filters, in the page's order; what a configuration is under each: filters_of()
+FILTERS = [("lang", "Language"), ("licence", "Licence"), ("build", "Build")]
+ASM = "C with assembly"
+DEFAULT, OWN = "the library's default", "with options of its own"
+# the short names of the licences, by the words the use files quote from the libraries' own licence files; a licence
+# that is a choice has a name per choice. Words not here stop the build
+LICENCES = {
+    "this project is licensed under the Unlicense ... or the Zero Clause BSD license ..., at your option": ["Unlicense", "0BSD"],
+    "Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...": ["MIT"],
+    "ISC": ["ISC"], "MIT": ["MIT"], "MIT OR Apache-2.0": ["MIT", "Apache-2.0"],
+    "Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.": ["Apache-2.0", "GPL-2.0-or-later"],
+    "This software is released into the public domain. See UNLICENSE for the full text": ["Unlicense"],
+    "The wolfSSL, Inc. software (\u201cwolfSSL Software\u201d) to which this text is appended is made available under the GNU "
+    "General Public License version 3 (\u201cGPLv3\u201d) with the following exception: ...": ["GPL-3.0 with an exception"],
+}
 ABOUT = {
     "primitives": "the jobs of this kind, by key, with their names; a configuration's 'primitive' is one of them",
     "ops": "the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C the same L bytes "
            "fed in pieces of C bytes",
+    "weights": "the comparison's weights: id, name, and of: where a row has the value (cycles: that operation at the chosen "
+               "cache, cpb: at the chosen cache, else a number of bytes)",
+    "filters": "the comparison's filters: key and name; a configuration's values are under its own 'filters'",
     "boards": "the boards with a result, by id, in the pages' order (site/kindgen.py page_key)",
     "facts": "per board with a cycles result: its facts from that result's run (site/kindgen.py board_facts)",
     "source": "the records the cycles results name: their place, the commits measured at and the toolchain images "
@@ -44,7 +68,9 @@ ABOUT = {
                "note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: "
                "the files and words searched), host_kat (its known-answer result on the host: the sets, each with "
                "its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in "
-               "its use file's words; null where it has a result), tools (its library's last passed "
+               "its use file's words; null where it has a result), filters (its values under each filter: the "
+               "language, the short names of its licence, one per choice, and whether it is built as the library's default "
+               "or with options of its own, those not every configuration of the library has), tools (its library's last passed "
                "check: site/tools_version.py)",
     "rows": "per declared board and configuration: kat (its known-answer result on that board: the sets and pass), "
             "cycles {on, off}: {op: [min, max]} (its cycles result's values, a range over the placements), cpb "
@@ -65,6 +91,16 @@ def load(root=ROOT):
 
 def name_of(use):
     return use.get("full_name") or use.get("name") or use["config"]
+
+
+def filters_of(use, uses):
+    """a configuration's values under each filter; uses: every configuration's use file"""
+    if use.get("licence") not in LICENCES:
+        sys.exit(f"crypto: {use['config']}: no short name for the licence {use.get('licence')!r} (crypto_data.py LICENCES)")
+    mine = [set(u.get("options") or []) for u in uses if (u["_lib"], u["primitive"]) == (use["_lib"], use["primitive"])]
+    own = set(use.get("options") or []) - set.intersection(*mine)
+    asm = name_of(use).endswith(", asm)")   # the use file's name says what the code is: "(C, asm)"
+    return {"lang": [ASM if asm else use["lang"]], "licence": LICENCES[use["licence"]], "build": [OWN if own else DEFAULT]}
 
 
 def kat_of(r, where):
@@ -101,6 +137,7 @@ def build(root=ROOT):
                         "lang": use.get("lang"), "licence": use.get("licence"), "primitive": use["primitive"],
                         "options": use.get("options"), "boards": [b["id"] for b in use.get("boards") or []],
                         "host_kat": kat_of(hk, f"{i}, host") if hk else None, "host_known_answers": no_host,
+                        "filters": filters_of(use, [u for _, u, _, _ in cs]),
                         "documented_timing": use.get("documented_timing"), "timing_searched": use.get("timing_searched"),
                         "tools": tools_version.tools_of(rel, lmap, KIND, use["config"])})
         for r in res.values():
@@ -147,6 +184,7 @@ def build(root=ROOT):
     src["toolchain_image"] = [i.removeprefix("localhost/") for i in src["toolchain_image"]]
     return {"kind": KIND, "about": ABOUT, "source": src,
             "primitives": [{"id": k, "name": v} for k, v in PRIMITIVES.items()], "ops": OPS,
+            "weights": WEIGHTS, "filters": [{"key": k, "name": v} for k, v in FILTERS],
             "boards": boards, "facts": {b: facts[b] for b in boards if b in facts},
             "configs": configs, "rows": rows}
 

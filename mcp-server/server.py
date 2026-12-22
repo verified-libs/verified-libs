@@ -52,7 +52,7 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.28.0"
+SERVER_VERSION = "0.29.0"
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -101,7 +101,7 @@ INSTRUCTIONS = (
     "Cryptographic primitives (first job: SHA-256): list_crypto_configurations and compare_crypto. Known answers, cycles "
     "and bytes only; say that whether the time depends on the data or the key is not measured, and that the results are "
     "not a review of a library's security; what a library says about its timing is its own words: quote them as such; "
-    "there is no ranking, do not present one.")
+    "there is no ranking without the caller's weights, do not present one.")
 
 REQUIRE = {   # tool word -> the page's filter
     "zero_stress_errors": ("clean", "0 errors in the stress tests on every board tested"),

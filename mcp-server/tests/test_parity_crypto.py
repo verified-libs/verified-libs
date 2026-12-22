@@ -27,20 +27,28 @@ HARNESS = os.path.join(HERE, "page_harness.js")
 
 
 def fragments(D, seed=20261221, random_views=200):
-    def f(prim, board, cache, lang):
-        return ct.frag({"prim": prim, "board": board, "cache": cache, "lang": lang})
+    none = [0] * len(D["weights"])
 
-    prims, boards, ls = [p["id"] for p in D["primitives"]], D["boards"], [""] + ct.langs(D)
+    def f(prim, board, cache, lang, lic="", build="", w=none):
+        return ct.frag({"prim": prim, "board": board, "cache": cache, "lang": lang, "licence": lic, "build": build,
+                        "w": {m["id"]: x for m, x in zip(D["weights"], w)}})
+
+    prims, boards, ls = [p["id"] for p in D["primitives"]], D["boards"], [""] + ct.every_value(D, "lang")
     out = ["#", "#prim=nothing&board=nowhere&cache=x&lang=Go", "#board=", "#cache=off", "#lang=C"]
     for p in prims:
         for b in boards:
             for c in ("on", "off"):
                 for lg in ls:
                     out.append(f(p, b, c, lg))
+                for k in range(len(none)):
+                    out.append(f(p, b, c, "", w=[5 if i == k else 0 for i in range(len(none))]))
+                out += [f(p, b, c, "", lic=x) for x in ct.every_value(D, "licence")] + [f(p, b, c, "", build=x) for x in ct.every_value(D, "build")]
     rnd = random.Random(seed)
     for _ in range(random_views):
         out.append(f(rnd.choice(prims + ["x"]), rnd.choice(boards + ["x"]), rnd.choice(["on", "off", "x"]),
-                     rnd.choice(ls + ["x"])))
+                     rnd.choice(ls + ["x"]), rnd.choice(["", "", "x"] + ct.every_value(D, "licence")),
+                     rnd.choice(["", "", "x"] + ct.every_value(D, "build")), [rnd.choice([0, 0, 1, 5, 10]) for _ in none]))
+    out += ["#w=1,2", "#w=99,-3,x,4,5,6", "#w="]
     return out
 
 
@@ -73,6 +81,26 @@ class Parity(unittest.TestCase):
     @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
     def test_committed_data(self):
         self.check(os.path.join(ROOT, "site", "data", "crypto.json"))
+
+    @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
+    def test_a_row_without_results(self):
+        """a declared configuration without a result and one without a stack figure, made here (never in the tree): under
+        every filter it belongs to; with weights without a score and last"""
+        D = json.loads(json.dumps(ct.crypto_data()[0]))
+        for b in D["boards"]:
+            rs = [r for r in D["rows"] if r["board"] == b]
+            rs[1].update(kat=None, cycles=None, flash_bytes=None, ram_bytes=None, ctx_bytes=None, record=None,
+                         not_tested=["kat", "cycles", "size"])
+            rs[1].pop("cpb"), rs[1].pop("stack_bytes"), rs[2].pop("stack_bytes")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as t:
+            json.dump(D, t)
+        try:
+            self.check(t.name)
+            v = ct.page_view(D, ct.state(D, "#w=5"))
+            self.assertEqual((v["rows"][-1][1], v["rows"][-1][3]), ("–", ct.NOT_TESTED))
+        finally:
+            os.unlink(t.name)
+            ct._D.clear()
 
 
 if __name__ == "__main__":

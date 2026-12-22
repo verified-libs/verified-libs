@@ -15,15 +15,43 @@ these boards. They are not a review of a library's security, and not a recommend
 <div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="cr-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="cr-board"></select></label></div>
 <div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="cr-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="cr-cache"></select></label></div>
 </div>
-<div class="filters"><span class="pick-label">Filters</span>
-<label class="chip">Language <select id="cr-lang"></select></label>
-</div>
+<div class="filters" id="cr-filters"><span class="pick-label">Filters</span></div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="cr-weights"></div>
+<button type="button" class="wreset" id="cr-reset">Reset weights and choices</button>
+</details>
 </form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p>Pick a board and the cache, and set weights for what you care about. Without weights the rows are the configurations by
+name, and any order is the result of your weights, which are stored in the address so the view can be linked. Every
+cycle number is the range over eight placements of the code (min–max), first pass, and so is the score.</p>
+<p><strong>Known answers.</strong> How many of the published and generated answers the configuration gave, on this board
+and on the host. They are a column, never part of a score.</p>
+<p><strong>Build.</strong> "The library's default" is the library's own choice of SHA-256 code; "with options of its own" is
+the same library with one or more of its options set, named under the row.</p>
+<p><strong>Licence.</strong> Short names of the licence in the library's own files. A library that lets you choose stands
+under each of its licences.</p>
+<p class="mute">Two rows differ only where their ranges do not overlap. With weights, a score marked "overlaps above" overlaps
+the score of the row above it: this series does not tell the two apart. The marks are judged on the score before rounding,
+so two rows can show the same score without a mark when they differ by less than the rounding.</p>
+</details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|Known answers, this board|Cycles per byte|Flash bytes"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Known answers, this board|Cycles per byte|Flash bytes"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>
+</details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in name order. A row without results on the board has no
+score and stands last.</li>
+<li>Not in the score: the known answers, language, licence, the API. Those are for you to judge, with the filters and the
+records.</li>
+</ul>
 </details>
 </div>
