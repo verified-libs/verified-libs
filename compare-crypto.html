@@ -30,17 +30,46 @@ these boards. They are not a review of a library's security, and not a recommend
 <div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="cr-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="cr-board"></select></label></div>
 <div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="cr-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="cr-cache"></select></label></div>
 </div>
-<div class="filters"><span class="pick-label">Filters</span>
-<label class="chip">Language <select id="cr-lang"></select></label>
-</div>
+<div class="filters" id="cr-filters"><span class="pick-label">Filters</span></div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="cr-weights"></div>
+<button type="button" class="wreset" id="cr-reset">Reset weights and choices</button>
+</details>
 </form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p>Pick a board and the cache, and set weights for what you care about. Without weights the rows are the configurations by
+name, and any order is the result of your weights, which are stored in the address so the view can be linked. Every
+cycle number is the range over eight placements of the code (min–max), first pass, and so is the score.</p>
+<p><strong>Known answers.</strong> How many of the published and generated answers the configuration gave, on this board
+and on the host. They are a column, never part of a score.</p>
+<p><strong>Build.</strong> "The library's default" is the library's own choice of SHA-256 code; "with options of its own" is
+the same library with one or more of its options set, named under the row. An option that only tells the library which of
+its parts to build is shown too, but does not count as one of these.</p>
+<p><strong>Licence.</strong> Short names of the licence in the library's own files. A library that lets you choose stands
+under each of its licences.</p>
+<p class="mute">Two rows differ only where their ranges do not overlap. With weights, a score marked "overlaps above" overlaps
+the score of the row above it: this series does not tell the two apart. The marks are judged on the score before rounding,
+so two rows can show the same score without a mark when they differ by less than the rounding.</p>
+</details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="viewsw" role="group" aria-label="Table form"><button type="button" value="cmpt" aria-pressed="true">Compact</button><button type="button" value="all" aria-pressed="false">All columns</button></div>
-<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|Known answers, this board|Cycles per byte|Flash bytes"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Known answers, this board|Cycles per byte|Flash bytes"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>
+</details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in name order. A row without results on the board has no
+score and stands last.</li>
+<li>Not in the score: the known answers, language, licence, the API. Those are for you to judge, with the filters and the
+records.</li>
+</ul>
 </details>
 </div>
 <script type="application/json" id="cryptodata">{
@@ -48,10 +77,12 @@ these boards. They are not a review of a library's security, and not a recommend
  "about": {
   "primitives": "the jobs of this kind, by key, with their names; a configuration's 'primitive' is one of them",
   "ops": "the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C the same L bytes fed in pieces of C bytes",
+  "weights": "the comparison's weights: id, name, and of: where a row has the value (cycles: that operation at the chosen cache, cpb: at the chosen cache, else a number of bytes)",
+  "filters": "the comparison's filters: key and name; a configuration's values are under its own 'filters'",
   "boards": "the boards with a result, by id, in the pages' order (site/kindgen.py page_key)",
   "facts": "per board with a cycles result: its facts from that result's run (site/kindgen.py board_facts)",
   "source": "the records the cycles results name: their place, the commits measured at and the toolchain images (site/kindgen.py source)",
-  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), tools (its library's last passed check: site/tools_version.py)",
+  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), filters (its values under each filter: the language, the short names of its licence, one per choice, and whether it is built as the library's default or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), tools (its library's last passed check: site/tools_version.py)",
   "rows": "per declared board and configuration: kat (its known-answer result on that board: the sets and pass), cycles {on, off}: {op: [min, max]} (its cycles result's values, a range over the placements), cpb {on, off}: [min, max] (cycles per byte, (one:4096 - one:64) / 4032 at each placement, the range over them, as its cycles result carries it; absent when not shown), flash_bytes, ram_bytes, ctx_bytes and, where measured, stack_bytes (its size result), record (the record its cycles result names), date, not_tested (the tests it has no result of on that board; all three: supported, not tested)"
  },
  "source": {
@@ -76,6 +107,59 @@ these boards. They are not a review of a library's security, and not a recommend
   "one:4096",
   "stream:4096/64",
   "stream:4096/1"
+ ],
+ "weights": [
+  {
+   "id": "short",
+   "name": "Cycles, 64 B",
+   "of": [
+    "cycles",
+    "one:64"
+   ]
+  },
+  {
+   "id": "cpb",
+   "name": "Cycles per byte",
+   "of": [
+    "cpb"
+   ]
+  },
+  {
+   "id": "pieces",
+   "name": "Cycles, 4096 B in 1-byte pieces",
+   "of": [
+    "cycles",
+    "stream:4096/1"
+   ]
+  },
+  {
+   "id": "flash",
+   "name": "Flash bytes",
+   "of": [
+    "flash_bytes"
+   ]
+  },
+  {
+   "id": "stack",
+   "name": "Stack bytes",
+   "of": [
+    "stack_bytes"
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "key": "lang",
+   "name": "Language"
+  },
+  {
+   "key": "licence",
+   "name": "Licence"
+  },
+  {
+   "key": "build",
+   "name": "Build"
+  }
  ],
  "boards": [
   "nrf5340dk",
@@ -207,6 +291,19 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Unlicense",
+     "0BSD"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "Unlicense or 0BSD",
    "documented_timing": null,
    "timing_searched": {
     "at": "at 565f650",
@@ -290,6 +387,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "MIT"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "MIT",
    "documented_timing": {
     "quote": "BearSSL aims for constant-time implementations for all algorithms, or at least all implementations used by default.",
     "where": "https://www.bearssl.org/constanttime.html, read 2026-12-21 (the project's website, not a file at the pin)"
@@ -362,6 +471,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "ISC"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "ISC",
    "documented_timing": {
     "note": "about HMAC verification (HMAC::verify), not SHA-256",
     "quote": "Constant-time verification to prevent timing attacks",
@@ -437,6 +558,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "ISC"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "ISC",
    "documented_timing": {
     "note": "about HMAC verification (HMAC::verify), not SHA-256",
     "quote": "Constant-time verification to prevent timing attacks",
@@ -512,6 +645,19 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Apache-2.0",
+     "GPL-2.0-or-later"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "Apache-2.0 or GPL-2.0-or-later",
    "documented_timing": {
     "quote": "Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.",
     "where": "SECURITY.md:57-65 at v3.6.8"
@@ -587,6 +733,19 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Apache-2.0",
+     "GPL-2.0-or-later"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "Apache-2.0 or GPL-2.0-or-later",
    "documented_timing": {
     "quote": "Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.",
     "where": "SECURITY.md:57-65 at v3.6.8"
@@ -659,6 +818,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "MIT"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "MIT",
    "documented_timing": {
     "note": "about the crate, not SHA-256 alone; the CI targets are x86_64-unknown-linux-gnu, aarch64-unknown-none and thumbv7em-none-eabihf (\"supported\"), and thumbv7m-none-eabi, thumbv6m-none-eabi and riscv32imac-unknown-none-elf (\"best-effort\": a failure does not stop the CI job); its cargo-checkct drivers name no SHA-2 function",
     "quote": "Constant-time execution tests can be found at orion-dudect and orion-sidefuzz. The generated machine code is verified constant-time in CI with cargo-checkct on a set of targets.",
@@ -732,6 +903,19 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "MIT",
+     "Apache-2.0"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "MIT or Apache-2.0",
    "documented_timing": null,
    "timing_searched": {
     "at": "sha2 0.11.3",
@@ -823,6 +1007,19 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "MIT",
+     "Apache-2.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "MIT or Apache-2.0",
    "documented_timing": null,
    "timing_searched": {
     "at": "sha2 0.11.3",
@@ -912,6 +1109,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Unlicense"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "Unlicense",
    "documented_timing": null,
    "timing_searched": {
     "at": "at ea5d188 (Version_3.1.0)",
@@ -998,6 +1207,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1074,6 +1295,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1151,6 +1384,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1183,6 +1428,18 @@ these boards. They are not a review of a library's security, and not a recommend
    ],
    "host_kat": null,
    "host_known_answers": "none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the host's",
+   "filters": {
+    "lang": [
+     "C with assembly"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1216,6 +1473,18 @@ these boards. They are not a review of a library's security, and not a recommend
    ],
    "host_kat": null,
    "host_known_answers": "none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the host's",
+   "filters": {
+    "lang": [
+     "C with assembly"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1292,6 +1561,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1369,6 +1650,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1445,6 +1738,18 @@ these boards. They are not a review of a library's security, and not a recommend
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -13025,10 +13330,13 @@ var VL = (function () {
 // The comparison of the cryptographic primitives (compare-crypto.html; first job SHA-256). Data: the JSON in
 // #cryptodata, written by site/crypto_data.py from each configuration's own files (use.json and results/). The parts
 // no kind owns are in site/compare-core.js (VL), before this script. One view: one job (primitive), one board, one
-// cache, a language filter; per configuration its known answers on the board and on the host, its cycles per byte,
-// the cycles of a hash at each length, whole and in pieces (ranges over the placements), and its bytes. Every
-// configuration whose use file declares the board shows; one without a result there says "supported, not tested". No
-// ranking and no weights: the rows are the configurations by name. State lives in the URL fragment, so a view can be
+// cache, the filters; per configuration its licence, its known answers on the board and on the host, its cycles per
+// byte, the cycles of a hash at each length, whole and in pieces (ranges over the placements), and its bytes. Every
+// configuration whose use file declares the board shows; one without a result there says "supported, not tested". The
+// filters and the weights are the data's ("filters", "weights"): a filter with one value on the board is left out. No
+// ranking of ours: without weights the rows are the configurations by name; with the reader's weights they are ordered
+// by a score that is a range, as the numbers are, and a score that overlaps the one above it is marked; a row without
+// results has no score and stands last. State lives in the URL fragment, so a view can be
 // linked. mcp-server/cryptotools.py is a port of this script, tested against it (tests/test_parity_crypto.py).
 (function () {
   "use strict";
@@ -13043,22 +13351,30 @@ var VL = (function () {
   }
   var D = JSON.parse(document.getElementById("cryptodata").textContent);
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
-  var KEYS = ["prim", "board", "cache", "lang"];
+  var KEYS = ["prim", "board", "cache", "lang"];   // always in the address; the other filters and the weights when set
+  var FILTERS = D.filters.map(function (f) { return f.key; }), WEIGHTS = D.weights;
   var NOT_TESTED = "supported, not tested";
   var OP_HEAD = { "one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "4096 B",
                   "stream:4096/64": "4096 B in 64-byte pieces", "stream:4096/1": "4096 B in 1-byte pieces" };
   var el = VL.el, $ = function (id) { return document.getElementById(id); };
-  var LANGS = [];
-  D.configs.forEach(function (c) { if (c.lang && LANGS.indexOf(c.lang) < 0) LANGS.push(c.lang); });
-  LANGS.sort();
+  var BY = {};
+  D.configs.forEach(function (c) { BY[c.id] = c; });
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   function facts(b) { return D.facts[b] || { name: b }; }
   D.primitives.forEach(function (p) { opt($("cr-prim"), p.id, p.name); });
   D.boards.forEach(function (b) { opt($("cr-board"), b, facts(b).name); });
   opt($("cr-cache"), "on", "on");
   opt($("cr-cache"), "off", "off");
-  opt($("cr-lang"), "", "any");
-  LANGS.forEach(function (l) { opt($("cr-lang"), l, l); });
+  D.filters.forEach(function (f) {
+    var lab = el("label", f.name + " ", "chip"), sel = $("cr-" + f.key) || el("select");
+    sel.id = "cr-" + f.key; lab.id = "cr-" + f.key + "-l"; lab.appendChild(sel); $("cr-filters").appendChild(lab);
+  });
+  WEIGHTS.forEach(function (m) {
+    var lab = el("label", null, "w"), inp = el("input"), out = el("output", "0");
+    lab.appendChild(el("span", m.name));
+    inp.type = "range"; inp.min = 0; inp.max = 10; inp.step = 1; inp.id = "w-" + m.id; out.id = "wv-" + m.id;
+    lab.appendChild(inp); lab.appendChild(out); $("cr-weights").appendChild(lab);
+  });
 
   function parse() {
     var h = {};
@@ -13068,15 +13384,60 @@ var VL = (function () {
     });
     return h;
   }
+  // the configurations of a job with a row on a board, and the values of a filter among them, by name
+  function rowsOf(s) { return D.rows.filter(function (r) { return r.board === s.board && BY[r.config].primitive === s.prim; }); }
+  function valuesOf(s, key) {
+    var out = [];
+    rowsOf(s).forEach(function (r) { BY[r.config].filters[key].forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); }); });
+    return out.sort();
+  }
   function state() {
     var h = parse(), s = {};
     s.prim = D.primitives.some(function (p) { return p.id === h.prim; }) ? h.prim : D.primitives[0].id;
     s.board = D.boards.indexOf(h.board) >= 0 ? h.board : (D.boards.length ? D.boards[0] : "");
     s.cache = h.cache === "off" ? "off" : "on";
-    s.lang = LANGS.indexOf(h.lang) >= 0 ? h.lang : "";
+    FILTERS.forEach(function (k) { var vs = valuesOf(s, k); s[k] = vs.length > 1 && vs.indexOf(h[k]) >= 0 ? h[k] : ""; });
+    s.w = {};
+    WEIGHTS.forEach(function (m) { s.w[m.id] = 0; });
+    if (h.w !== undefined) h.w.split(",").forEach(function (x, i) {
+      if (WEIGHTS[i]) s.w[WEIGHTS[i].id] = Math.max(0, Math.min(10, parseInt(x, 10) || 0));
+    });
     return s;
   }
-  function frag(s) { return "#" + KEYS.map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&"); }
+  function weighted(s) { return WEIGHTS.some(function (m) { return s.w[m.id] > 0; }); }
+  function frag(s) {
+    var more = FILTERS.filter(function (k) { return KEYS.indexOf(k) < 0 && s[k]; });
+    return "#" + KEYS.concat(more).map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&") +
+      (weighted(s) ? "&w=" + WEIGHTS.map(function (m) { return s.w[m.id]; }).join(",") : "");
+  }
+  // a row's value of a weight as a range [lower end, upper end]; bytes are exact; null where it has none
+  function valueOf(r, m, cache) {
+    var v = m.of[0] === "cycles" ? ((r.cycles || {})[cache] || {})[m.of[1]] : m.of[0] === "cpb" ? (r.cpb || {})[cache] : r[m.of[0]];
+    return v == null ? null : typeof v === "number" ? [v, v] : v;
+  }
+  // The score as on the other comparison pages (smallest value / own value, weighted mean x 100), as a range; a value
+  // that is missing counts 0; a row without any result has no score.
+  function score(xs, s) {
+    var wsum = WEIGHTS.reduce(function (a, m) { return a + s.w[m.id]; }, 0), best = {};
+    xs = xs.filter(function (x) { return (x.r.not_tested || []).length < 3; });
+    WEIGHTS.forEach(function (m) {
+      xs.forEach(function (x) {
+        var v = valueOf(x.r, m, s.cache);
+        if (v && v[0] > 0 && (best[m.id] == null || v[0] < best[m.id])) best[m.id] = v[0];
+      });
+    });
+    xs.forEach(function (x) {
+      var lo = 0, hi = 0;
+      WEIGHTS.forEach(function (m) {
+        var v = valueOf(x.r, m, s.cache);
+        if (!s.w[m.id] || !v || !(v[0] > 0)) return;
+        lo += s.w[m.id] * best[m.id] / v[1];
+        hi += s.w[m.id] * best[m.id] / v[0];
+      });
+      x.score = [100 * lo / wsum, 100 * hi / wsum];
+    });
+  }
+  function overlap(a, b) { return !!a && !!b && a[0] <= b[1] && b[0] <= a[1]; }
   // a range [lo, hi] as the tables write it (site/kindgen.py rtext): one number where both ends show the same
   function rng(v, d) {
     if (!v) return "–";
@@ -13097,33 +13458,54 @@ var VL = (function () {
     return Object.keys(o).map(function (k) { return o[k] === true ? k : k + "=" + o[k]; }).join(", ");
   }
   function bytes(row, k) { return (row.not_tested || []).indexOf("size") >= 0 ? "–" : (row[k] == null ? "?" : String(row[k])); }
-  function head(stack) {
-    return ["Configuration", "Known answers, this board", "Known answers, host", "Cycles per byte"]
+  function head(stack, wd) {
+    return ["Configuration"].concat(wd ? ["Score (your weights)"] : []).concat(["Licence", "Known answers, this board", "Known answers, host", "Cycles per byte"])
       .concat(D.ops.map(function (o) { return "Cycles, " + OP_HEAD[o]; }))
       .concat(["Flash bytes", "RAM bytes", "Context bytes"]).concat(stack ? ["Stack bytes"] : []);
   }
   function draw() {
-    var s = state();
-    KEYS.forEach(function (k) { $("cr-" + k).value = s[k]; });
-    history.replaceState(null, "", frag(s));
-    var byId = {};
-    D.configs.forEach(function (c) { byId[c.id] = c; });
-    var rows = D.rows.filter(function (r) {
-      var c = byId[r.config];
-      return r.board === s.board && c.primitive === s.prim && (!s.lang || c.lang === s.lang);
+    var s = state(), wd = weighted(s);
+    FILTERS.forEach(function (k) {   // a filter with one value on the board is left out
+      var sel = $("cr-" + k), vs = valuesOf(s, k);
+      sel.textContent = "";
+      opt(sel, "", "any");
+      vs.forEach(function (v) { opt(sel, v, v); });
+      $("cr-" + k + "-l").hidden = vs.length < 2;
     });
+    KEYS.concat(FILTERS).forEach(function (k) { $("cr-" + k).value = s[k]; });
+    WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
+    history.replaceState(null, "", frag(s));
+    var all = rowsOf(s), xs = all.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) {
+      return FILTERS.every(function (k) { return !s[k] || BY[x.r.config].filters[k].indexOf(s[k]) >= 0; });
+    });
+    if (wd) {
+      score(xs, s);
+      xs.sort(function (a, b) {
+        if (!a.score || !b.score) return (a.score ? 0 : 1) - (b.score ? 0 : 1) || a.i - b.i;
+        var c = b.score[1] - a.score[1];
+        return (c > 0) - (c < 0) || a.i - b.i;
+      });
+    }
+    var rows = xs.map(function (x) { return x.r; });
     var stack = rows.some(function (r) { return r.stack_bytes !== undefined; });
     var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr");
-    head(stack).forEach(function (h) { htr.appendChild(el("th", h)); });
+    head(stack, wd).forEach(function (h) { htr.appendChild(el("th", h)); });
     thead.appendChild(htr);
     var untested = 0;
-    rows.forEach(function (r) {
-      var c = byId[r.config], tr = el("tr"), name = el("td");
+    xs.forEach(function (x, j) {
+      var r = x.r, c = BY[r.config], tr = el("tr"), name = el("td");
       if (r.record) { var a = el("a", c.name); a.href = REPO + r.record; name.appendChild(a); }
       else name.appendChild(document.createTextNode(c.name));
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
       tr.appendChild(name);
+      tr.vlx = x;
+      if (wd) {
+        var sc = el("td", rng(x.score, 1), "n score");
+        if (j > 0 && overlap(xs[j - 1].score, x.score)) sc.appendChild(el("div", "overlaps above", "sub ova"));
+        tr.appendChild(sc);
+      }
+      tr.appendChild(el("td", c.licence_short));
       var all = (r.not_tested || []).length === 3;
       if (all) untested++;
       tr.appendChild(el("td", all ? NOT_TESTED : kat(r.kat)));
@@ -13143,21 +13525,23 @@ var VL = (function () {
     var f = facts(s.board);
     $("cmp-note").textContent = s.board ? f.name + (f.core ? ", " + f.core + ", at " + Math.round(f.clock_hz / 1e6) + " MHz" : "") +
       "; the cache " + s.cache + "." + (s.cache === "off" && f.note_cache_off ? " " + f.note_cache_off : "") : "";
-    $("cmp-count").textContent = s.board ? rows.length + " configuration" + (rows.length === 1 ? "" : "s") +
-      (untested ? " (" + untested + " supported, not tested)" : "") + ", by name; this is not a ranking." :
+    $("cmp-count").textContent = s.board ? rows.length + " of " + all.length + " configurations shown" +
+      (untested ? " (" + untested + " supported, not tested)" : "") + ", " +
+      (wd ? "ordered by the score of your weights, its highest end first; a score marked \u201coverlaps above\u201d is not told apart from the row above by this series."
+          : "by name; this is not a ranking.") :
       "The series has no records yet.";
-    VL.fold(tbody, { redo: draw, above: null });
+    VL.fold(tbody, { redo: draw, above: wd ? function (a, b) { return overlap(a.vlx.score, b.vlx.score); } : null });
     setSrc(s.board ? "Rows from the records under " + D.source.records + " (commit " + D.source.commits.join(", ") +
       ", toolchain image " + D.source.toolchain_image.join(", ") + ")." : "");
   }
-  KEYS.forEach(function (k) {
-    $("cr-" + k).addEventListener("change", function () {
-      var s = state();
-      s[k] = $("cr-" + k).value;
-      location.hash = frag(s);
-      draw();
-    });
+  function go(s) { location.hash = frag(s); draw(); }
+  KEYS.concat(FILTERS.filter(function (k) { return KEYS.indexOf(k) < 0; })).forEach(function (k) {
+    $("cr-" + k).addEventListener("change", function () { var s = state(); s[k] = $("cr-" + k).value; go(s); });
   });
+  WEIGHTS.forEach(function (m) {
+    $("w-" + m.id).addEventListener("input", function () { var s = state(); s.w[m.id] = parseInt($("w-" + m.id).value, 10); go(s); });
+  });
+  $("cr-reset").addEventListener("click", function () { location.hash = ""; draw(); });
   window.addEventListener("hashchange", draw);
   draw();
 })();

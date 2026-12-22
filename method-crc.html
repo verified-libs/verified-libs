@@ -85,6 +85,9 @@ one-shot call); the board's cycle counter is read around it by the same
 timing routine as the ring-buffer benchmark (<code>time_call</code>,
 <code>firmware/common/&lt;board&gt;/board.h</code>), and the cost of reading the counter is
 subtracted.</p>
+<p><strong>Bytes.</strong> Flash and RAM are counted by symbol in the linked program: the
+functions and constant tables in flash, and the objects in RAM. Padding,
+text strings and constants without a symbol of their own are left out.</p>
 <p><strong>Scenarios.</strong> Messages of 1, 4, 16, 64, 256 and 1024 bytes; the message
 at an 8-byte boundary and one byte after it; the cache off and on. That is
 24 scenarios. Each is 256 timed calls; one byte of the message changes
@@ -325,6 +328,10 @@ run.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
+    The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
+    digit. Both now round up: 26 places on this kind's results page change by one in the last digit. No measurement
+    changed.</li>
 <li><span id="log-2026-12-12-own-files"></span><strong>2026-12-12, Each configuration from its own files.</strong><ul>
 <li>Each configuration's CRC, class, table place, notes and results are
     now read from its own files on its library's branch, and the board's

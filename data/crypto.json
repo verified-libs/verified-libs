@@ -3,10 +3,12 @@
  "about": {
   "primitives": "the jobs of this kind, by key, with their names; a configuration's 'primitive' is one of them",
   "ops": "the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C the same L bytes fed in pieces of C bytes",
+  "weights": "the comparison's weights: id, name, and of: where a row has the value (cycles: that operation at the chosen cache, cpb: at the chosen cache, else a number of bytes)",
+  "filters": "the comparison's filters: key and name; a configuration's values are under its own 'filters'",
   "boards": "the boards with a result, by id, in the pages' order (site/kindgen.py page_key)",
   "facts": "per board with a cycles result: its facts from that result's run (site/kindgen.py board_facts)",
   "source": "the records the cycles results name: their place, the commits measured at and the toolchain images (site/kindgen.py source)",
-  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), tools (its library's last passed check: site/tools_version.py)",
+  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), filters (its values under each filter: the language, the short names of its licence, one per choice, and whether it is built as the library's default or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), tools (its library's last passed check: site/tools_version.py)",
   "rows": "per declared board and configuration: kat (its known-answer result on that board: the sets and pass), cycles {on, off}: {op: [min, max]} (its cycles result's values, a range over the placements), cpb {on, off}: [min, max] (cycles per byte, (one:4096 - one:64) / 4032 at each placement, the range over them, as its cycles result carries it; absent when not shown), flash_bytes, ram_bytes, ctx_bytes and, where measured, stack_bytes (its size result), record (the record its cycles result names), date, not_tested (the tests it has no result of on that board; all three: supported, not tested)"
  },
  "source": {
@@ -31,6 +33,59 @@
   "one:4096",
   "stream:4096/64",
   "stream:4096/1"
+ ],
+ "weights": [
+  {
+   "id": "short",
+   "name": "Cycles, 64 B",
+   "of": [
+    "cycles",
+    "one:64"
+   ]
+  },
+  {
+   "id": "cpb",
+   "name": "Cycles per byte",
+   "of": [
+    "cpb"
+   ]
+  },
+  {
+   "id": "pieces",
+   "name": "Cycles, 4096 B in 1-byte pieces",
+   "of": [
+    "cycles",
+    "stream:4096/1"
+   ]
+  },
+  {
+   "id": "flash",
+   "name": "Flash bytes",
+   "of": [
+    "flash_bytes"
+   ]
+  },
+  {
+   "id": "stack",
+   "name": "Stack bytes",
+   "of": [
+    "stack_bytes"
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "key": "lang",
+   "name": "Language"
+  },
+  {
+   "key": "licence",
+   "name": "Licence"
+  },
+  {
+   "key": "build",
+   "name": "Build"
+  }
  ],
  "boards": [
   "nrf5340dk",
@@ -162,6 +217,19 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Unlicense",
+     "0BSD"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "Unlicense or 0BSD",
    "documented_timing": null,
    "timing_searched": {
     "at": "at 565f650",
@@ -245,6 +313,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "MIT"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "MIT",
    "documented_timing": {
     "quote": "BearSSL aims for constant-time implementations for all algorithms, or at least all implementations used by default.",
     "where": "https://www.bearssl.org/constanttime.html, read 2026-12-21 (the project's website, not a file at the pin)"
@@ -317,6 +397,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "ISC"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "ISC",
    "documented_timing": {
     "note": "about HMAC verification (HMAC::verify), not SHA-256",
     "quote": "Constant-time verification to prevent timing attacks",
@@ -392,6 +484,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "ISC"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "ISC",
    "documented_timing": {
     "note": "about HMAC verification (HMAC::verify), not SHA-256",
     "quote": "Constant-time verification to prevent timing attacks",
@@ -467,6 +571,19 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Apache-2.0",
+     "GPL-2.0-or-later"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "Apache-2.0 or GPL-2.0-or-later",
    "documented_timing": {
     "quote": "Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.",
     "where": "SECURITY.md:57-65 at v3.6.8"
@@ -542,6 +659,19 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Apache-2.0",
+     "GPL-2.0-or-later"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "Apache-2.0 or GPL-2.0-or-later",
    "documented_timing": {
     "quote": "Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.",
     "where": "SECURITY.md:57-65 at v3.6.8"
@@ -614,6 +744,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "MIT"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "MIT",
    "documented_timing": {
     "note": "about the crate, not SHA-256 alone; the CI targets are x86_64-unknown-linux-gnu, aarch64-unknown-none and thumbv7em-none-eabihf (\"supported\"), and thumbv7m-none-eabi, thumbv6m-none-eabi and riscv32imac-unknown-none-elf (\"best-effort\": a failure does not stop the CI job); its cargo-checkct drivers name no SHA-2 function",
     "quote": "Constant-time execution tests can be found at orion-dudect and orion-sidefuzz. The generated machine code is verified constant-time in CI with cargo-checkct on a set of targets.",
@@ -687,6 +829,19 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "MIT",
+     "Apache-2.0"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "MIT or Apache-2.0",
    "documented_timing": null,
    "timing_searched": {
     "at": "sha2 0.11.3",
@@ -778,6 +933,19 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "Rust"
+    ],
+    "licence": [
+     "MIT",
+     "Apache-2.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "MIT or Apache-2.0",
    "documented_timing": null,
    "timing_searched": {
     "at": "sha2 0.11.3",
@@ -867,6 +1035,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "Unlicense"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "Unlicense",
    "documented_timing": null,
    "timing_searched": {
     "at": "at ea5d188 (Version_3.1.0)",
@@ -953,6 +1133,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "the library's default"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1029,6 +1221,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1106,6 +1310,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1138,6 +1354,18 @@
    ],
    "host_kat": null,
    "host_known_answers": "none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the host's",
+   "filters": {
+    "lang": [
+     "C with assembly"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1171,6 +1399,18 @@
    ],
    "host_kat": null,
    "host_known_answers": "none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the host's",
+   "filters": {
+    "lang": [
+     "C with assembly"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1247,6 +1487,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1324,6 +1576,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
@@ -1400,6 +1664,18 @@
     "pass": true
    },
    "host_known_answers": null,
+   "filters": {
+    "lang": [
+     "C"
+    ],
+    "licence": [
+     "GPL-3.0"
+    ],
+    "build": [
+     "with options of its own"
+    ]
+   },
+   "licence_short": "GPL-3.0; commercial licence available",
    "documented_timing": {
     "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
     "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
