@@ -42,6 +42,8 @@
 000900	    name=\$1; expect=\$2; file=\$3; shift 3
 000910	    out=\$(genmc --rc11 \${GOPTS:-} -- \"\$@\" verify/genmc/\$file 2>&1 || true)
 000920	    if echo \"\$out\" | grep -q 'No errors were detected'; then got=pass; else got=fail; fi
+000921	    # GenMC stopping with a failure of its own checked nothing: neither a pass nor a control that was caught
+000922	    echo \"\$out\" | grep -q 'INTERNAL FAILURE' && got=crash
 000930	    execs=\$(echo \"\$out\" | sed -n 's/Number of complete executions explored: //p')
 000940	    # A pass with 0 complete executions checked nothing (bounds too tight).
 000950	    [ \$got = pass ] && [ \"\${execs:-0}\" = 0 ] && got=vacuous
