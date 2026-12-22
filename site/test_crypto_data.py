@@ -91,7 +91,8 @@ for c in data["configs"]:
     same = [set(u.get("options") or []) for u in uses.values() if u["library"] == uses[uses_id]["library"] and u["primitive"] == c["primitive"]]
     check(f["build"] == [crypto_data.OWN if own - set.intersection(*same) else crypto_data.DEFAULT],
           f"{c['id']}: with options of its own only where another configuration of the library is without them")
-    check((f["lang"] == [crypto_data.ASM]) == (", asm)" in c["name"]) and f["licence"], f"{c['id']}: its language and licence")
+    check((f["lang"] == [crypto_data.ASM]) == (", asm)" in c["name"]) and f["licence"] and
+          all(x in c["licence_short"] for x in f["licence"]), f"{c['id']}: its language and licence")
 # a known-answer result that failed, does not say it passed, or names no vectors stops the build
 one = {"name": "s", "source": "x", "vectors": 2, "passed": 2}
 for what, v in (("pass false", {"pass": False, "sets": [one]}), ("no pass", {"sets": [one]}),

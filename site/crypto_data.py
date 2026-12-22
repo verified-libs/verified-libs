@@ -49,8 +49,11 @@ LICENCES = {
     "Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.": ["Apache-2.0", "GPL-2.0-or-later"],
     "This software is released into the public domain. See UNLICENSE for the full text": ["Unlicense"],
     "The wolfSSL, Inc. software (\u201cwolfSSL Software\u201d) to which this text is appended is made available under the GNU "
-    "General Public License version 3 (\u201cGPLv3\u201d) with the following exception: ...": ["GPL-3.0 with an exception"],
+    "General Public License version 3 (\u201cGPLv3\u201d) with the following exception: ...": ["GPL-3.0"],
 }
+# what the licence file says besides, shown after the name: wolfSSL's LICENSING, "a commercial license to wolfSSL and wolfCrypt
+# is available"
+LICENCE_ALSO = {"GPL-3.0": "commercial licence available"}
 ABOUT = {
     "primitives": "the jobs of this kind, by key, with their names; a configuration's 'primitive' is one of them",
     "ops": "the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C the same L bytes "
@@ -70,7 +73,7 @@ ABOUT = {
                "its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in "
                "its use file's words; null where it has a result), filters (its values under each filter: the "
                "language, the short names of its licence, one per choice, and whether it is built as the library's default "
-               "or with options of its own, those not every configuration of the library has), tools (its library's last passed "
+               "or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), tools (its library's last passed "
                "check: site/tools_version.py)",
     "rows": "per declared board and configuration: kat (its known-answer result on that board: the sets and pass), "
             "cycles {on, off}: {op: [min, max]} (its cycles result's values, a range over the placements), cpb "
@@ -101,6 +104,12 @@ def filters_of(use, uses):
     own = set(use.get("options") or []) - set.intersection(*mine)
     asm = name_of(use).endswith(", asm)")   # the use file's name says what the code is: "(C, asm)"
     return {"lang": [ASM if asm else use["lang"]], "licence": LICENCES[use["licence"]], "build": [OWN if own else DEFAULT]}
+
+
+def licence_short(use):
+    """the licence's short name as the comparison shows it: "MIT or Apache-2.0" """
+    ns = LICENCES[use["licence"]]
+    return " or ".join(ns) + "".join(f"; {LICENCE_ALSO[n]}" for n in ns if n in LICENCE_ALSO)
 
 
 def kat_of(r, where):
@@ -137,7 +146,7 @@ def build(root=ROOT):
                         "lang": use.get("lang"), "licence": use.get("licence"), "primitive": use["primitive"],
                         "options": use.get("options"), "boards": [b["id"] for b in use.get("boards") or []],
                         "host_kat": kat_of(hk, f"{i}, host") if hk else None, "host_known_answers": no_host,
-                        "filters": filters_of(use, [u for _, u, _, _ in cs]),
+                        "filters": filters_of(use, [u for _, u, _, _ in cs]), "licence_short": licence_short(use),
                         "documented_timing": use.get("documented_timing"), "timing_searched": use.get("timing_searched"),
                         "tools": tools_version.tools_of(rel, lmap, KIND, use["config"])})
         for r in res.values():

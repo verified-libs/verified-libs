@@ -186,7 +186,7 @@ def page_view(D, st):
         untested += every
         cy = (r.get("cycles") or {}).get(st["cache"]) or {}
         cells = [name] + ([rng(x.get("score"), 1) + ("overlaps above" if above(xs, j) else "")] if wd else []) + [
-                 " or ".join(c["filters"]["licence"]), NOT_TESTED if every else kat(r.get("kat")), kat(c["host_kat"]) if c.get("host_kat") else c.get("host_known_answers") or "–",
+                 c["licence_short"], NOT_TESTED if every else kat(r.get("kat")), kat(c["host_kat"]) if c.get("host_kat") else c.get("host_known_answers") or "–",
                  rng((r.get("cpb") or {}).get(st["cache"]), 1)]
         cells += [rng(cy.get(o)) for o in D["ops"]]
         cells += [bytes_text(r, k) for k in ("flash_bytes", "ram_bytes", "ctx_bytes")]
@@ -258,7 +258,7 @@ def tool_list_crypto(args, check_args):
     check_args(args, [])
     D, prov = crypto_data()
     return {"configurations": [{k: c.get(k) for k in ("id", "name", "library", "library_name", "lang", "licence",
-                                                      "primitive", "options", "filters", "boards", "host_kat", "host_known_answers", "documented_timing",
+                                                      "primitive", "options", "filters", "licence_short", "boards", "host_kat", "host_known_answers", "documented_timing",
                                                       "timing_searched", "tools")}
                                for c in D["configs"]],
             "primitives": D["primitives"], "boards": D["boards"], "not_measured": NOT_MEASURED,
@@ -288,7 +288,7 @@ def tool_compare_crypto(args, check_args, choice):
     for j, (x, cells) in enumerate(zip(v["xs"], v["rows"])):
         r = x["r"]
         c = by[r["config"]]
-        row = {"name": c["name"], "options": c.get("options"), "licence": c["filters"]["licence"], "build": c["filters"]["build"][0], "known_answers_board": r.get("kat"),
+        row = {"name": c["name"], "options": c.get("options"), "licence": c["licence_short"], "build": c["filters"]["build"][0], "known_answers_board": r.get("kat"),
                "known_answers_host": c.get("host_kat"), "no_known_answers_on_host": c.get("host_known_answers"),
                "cycles_per_byte": (r.get("cpb") or {}).get(st["cache"]),
                "cycles": {o: ((r.get("cycles") or {}).get(st["cache"]) or {}).get(o) for o in D["ops"]},

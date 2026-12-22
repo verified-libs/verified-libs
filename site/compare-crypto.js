@@ -176,7 +176,7 @@
         if (j > 0 && overlap(xs[j - 1].score, x.score)) sc.appendChild(el("div", "overlaps above", "sub ova"));
         tr.appendChild(sc);
       }
-      tr.appendChild(el("td", c.filters.licence.join(" or ")));
+      tr.appendChild(el("td", c.licence_short));
       var all = (r.not_tested || []).length === 3;
       if (all) untested++;
       tr.appendChild(el("td", all ? NOT_TESTED : kat(r.kat)));
