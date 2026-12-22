@@ -91,7 +91,7 @@ COMMON = ("board", "core", "board_id", "board_decoded", "code_location", "kind",
           "bench_commit", "toolchain_image", "result_version", "clock_hz", "runs", "ops", "ctx_bytes", "sizes",
           "overhead_subtracted", "empty_call_raw_min", "fixed_sha256", "boot_image_sha256", "far_bytes", "layout")
 AEAD_COMMON = tuple(k for k in COMMON if k != "runs") + (
-    "primitive", "key_lens", "nonce_len", "tag_len", "tag_lens", "aad_len", "stream_bytes", "buffers", "tag_check", "after_refusal",
+    "primitive", "key_lens", "nonce_len", "nonce_lens", "tag_len", "tag_lens", "aad_len", "stream_bytes", "key_setup", "buffers", "tag_check", "after_refusal",
     "refused_output", "vectors_sha256")
 # the same in every run of an image
 IMAGE = ("place", "slot", "image_base", "image_bytes", "fw_sha256", "image_sha256")
@@ -256,7 +256,10 @@ def make(runs, built):
     if boards_only(rec["adapter"]):
         rec["host_known_answers"] = HOST_NONE
     if aead:
-        rec["kat_not_taken"] = [x["name"] for i, x in enumerate(e["sets"]) if not runs[0]["kat"][i]["cases"]]
+        why = {2: "the library takes one form of buffers only" if rec["buffers"] == "in-place" else
+                  "the library's own words do not say that it seals in place", 3: "the library has no streamed form"}
+        rec["kat_not_taken"] = [{"name": x["name"], "vectors": x["vectors"], "why": why[i]} for i, x in enumerate(e["sets"])
+                                if not runs[0]["kat"][i]["cases"]]
         if host_other(rec["adapter"]):
             rec["host_other_code"] = host_other(rec["adapter"])
     rec["passes"] = len(passes)

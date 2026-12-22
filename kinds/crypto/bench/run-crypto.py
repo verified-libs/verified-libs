@@ -143,7 +143,7 @@ AEAD_OP_WORDS = STAT_WORDS + 8
 AEAD_NWORDS = 8 + len(AEAD_FIELDS) + 11 + NSETS * 9 + 1 + 2 * len(AEAD_OPS) * AEAD_OP_WORDS + 2 * len(AEAD_BASE) * STAT_WORDS \
     + len(AEAD_OPS) + 6
 PRIMITIVES = {1: "chacha20-poly1305", 2: "aes-gcm", 3: "aes-ccm"}
-BUFFERS = ["both", "in-place", "separate", "separate, opened in place too"]
+BUFFERS = ["both", "in-place", "separate", "open-in-place"]   # the last: sealed into a second buffer, opened either way
 TAG_CHECK = ["library", "library-call", "adapter"]
 AFTER_REFUSAL = ["not stated", "untouched", "zeroed"]
 SEEN = {1: "untouched", 2: "zeroed", 4: "plaintext", 8: "other"}
@@ -519,8 +519,9 @@ def record_aead(board, head, ops, base, im, man, built, nonce, took, wait, attem
     rec.update(schema=AEAD_SCHEMA, result_version=AEAD_VERSION, primitive=head["primitive"],
                ops=[op for op in AEAD_OPS if any(ops[i] for i in range(len(ops)) if AEAD_OPS[i % len(AEAD_OPS)] == op)],
                key_lens=[8 * i for i in (2, 3, 4) if f["key_lens"] >> i & 1], nonce_len=13 if head["primitive"] == "aes-ccm" else 12,
+               nonce_lens=[i for i in range(1, 32) if f["nonce_lens"] >> i & 1] + (["longer"] if f["nonce_lens"] & 1 else []),
                tag_len=16, tag_lens=[i for i in range(1, 17) if f["tag_lens"] >> i & 1], aad_len=12, stream_bytes=head["stream_bytes"],
-               buffers=BUFFERS[f["buffers"]], tag_check=TAG_CHECK[f["tag_check"]], after_refusal=AFTER_REFUSAL[f["after_refusal"]],
+               key_setup=head["ctx_bytes"] > 0, buffers=BUFFERS[f["buffers"]], tag_check=TAG_CHECK[f["tag_check"]], after_refusal=AFTER_REFUSAL[f["after_refusal"]],
                refused_output=[n for b, n in SEEN.items() if head["refused"] & b], vectors_sha256=head["vectors_sha256"],
                first_setup=head["first_setup"], results={n: r for n, r in zip(names, ops) if r},
                baseline={f"{b}/cache_{c}": r for (c, b), r in zip(((c, b) for c in CACHE for b in AEAD_BASE), base) if r})

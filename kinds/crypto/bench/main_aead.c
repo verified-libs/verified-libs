@@ -240,7 +240,11 @@ BENCH_HARNESS static void baseline(int cache)
 }
 
 /* the stack an operation takes, as main.c's stack_of(): the bytes from the stack pointer at the call down to the deepest
- * changed word, the operation's wrapper included */
+ * changed word, the operation's wrapper included. 0, not measured, where the painted bytes would reach into .bss
+ * (onecrypto.py refuses such an image before it is written) */
+#if defined(__arm__)
+extern uint32_t _ebss;
+#endif
 BENCH_HARNESS static uint32_t stack_of(uint32_t k)
 {
     if (!op_ready(k))
@@ -251,6 +255,8 @@ BENCH_HARNESS static uint32_t stack_of(uint32_t k)
 #else
     uint32_t sp;
     __asm volatile("mov %0, sp" : "=r"(sp));
+    if (sp < (uint32_t)(uintptr_t)&_ebss + STACK_PAINT)
+        return 0;
     volatile uint32_t *lo = (volatile uint32_t *)(uintptr_t)((sp - STACK_PAINT) & ~3u);
     volatile uint32_t *hi = (volatile uint32_t *)(uintptr_t)(sp & ~3u);
     for (volatile uint32_t *p = lo; p < hi; p++) *p = PAINT;

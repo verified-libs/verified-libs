@@ -15,7 +15,10 @@ An AEAD configuration (build.txt prim=): primitive is that name, and besides "ho
 or cfg), "host_other_code" (host_other=) and "aead": {<field>: {"text", "where"}} from its rows "aead-<field>": tag-check
 (who compares the tag), after-refusal and buffers (the library's words on the output after a refused tag and on one
 buffer for input and output, or that it says nothing), added (what the adapter does beside the library's calls inside the
-timed part), and others as notes of the same form.
+timed part), and others as notes of the same form. Once it has records, also what they say the library takes, the same on
+every board: key_lens, nonce_lens, tag_lens, key_setup (true: the library has one of its own, so seal and open
+do not contain it; false: they do), buffers ("both", "in-place", "separate" or "open-in-place": sealed into a second
+buffer, opened either way), tag_check ("library", "library-call", "adapter") and after_refusal ("untouched", "zeroed", "not stated").
 results/<test>-<board>-none-1c-<date>.json (vl-result/1), from a configuration's dated records,
 configs/<id>/records/crypto-<date>/<board>.json (crypto-bench/1, /2; tools.txt beside it) and
 configs/<id>/records/crypto-host-<date>/host.json (crypto-host/1):
@@ -28,10 +31,10 @@ configs/<id>/records/crypto-host-<date>/host.json (crypto-host/1):
   size    {"flash_bytes", "ram_bytes", "ctx_bytes"[, "stack_bytes"]}: the bytes the configuration's adapter and library
           add to an image (onecrypto.py map_sizes()), its context, and the deepest stack of its operations (the first
           pass, all placements; left out where the record has none)
-  of an AEAD record (crypto-aead-bench/1, /2): kat also "not_taken" (the board's sets, or for the host the cases, that the
-          library does not take), "refused_output" and "after_refusal"; cycles its own operations, "cpb" for "seal" and
-          "open" from their 4096 and 64, "first_setup" (the range over both passes and all placements) beside the caches,
-          and "buffers", the form that was timed; size also "stream_bytes"
+  of an AEAD record (crypto-aead-bench/1, /2): kat also "not_taken" ([{"name", "vectors", "why"}]: sets, or cases of the host,
+          that the library does not take) and "refused_output" (the one thing a refused tag leaves in the output); cycles
+          its own operations, one the library does not have left out, "cpb_seal" and "cpb_open" (as cpb, from 4096 and 64
+          bytes), and beside the caches "timed_buffers" ("in-place" or "separate"); size also "stream_bytes", the streamed form's context, where it has one
   a result's tools: its ledger line's (the record's path and bench commit), else a proof's, else the tools.txt beside a
   dated record
 """
@@ -210,17 +213,13 @@ def aead_cycles(rec):
     out = {}
     for cache in CACHE:
         o = {op: [min(v), max(v)] for op in rec["ops"] for v in [list(first_means(rec, cache, op).values())] if v}
-        cpb = {}
         for d in ("seal", "open"):
             a, b = first_means(rec, cache, f"{d}:4096"), first_means(rec, cache, f"{d}:64")
             x = [(a[p] - b[p]) / 4032 for p in a if p in b]
             if x:
-                cpb[d] = [min(x), max(x)]
-        out[cache] = dict(o, cpb=cpb)
-    first = [r["first_setup"] for im in rec["images"] for r in im["runs"] if r.get("first_setup")]
-    if first:
-        out["first_setup"] = [min(first), max(first)]
-    out["buffers"] = "in-place" if rec["buffers"] == "in-place" else "separate"
+                o[f"cpb_{d}"] = [min(x), max(x)]
+        out[cache] = o
+    out["timed_buffers"] = "in-place" if rec["buffers"] == "in-place" else "separate"
     return out
 
 
@@ -263,12 +262,16 @@ def main(tree, out):
         common = {"source": [rel], "records_in_release": True, "tools": tools(rel, rec, f, dated)}
         kv = kat_board(rec)
         if aead:
-            kv.update({k: rec[f] for k, f in (("not_taken", "kat_not_taken"), ("refused_output", "refused_output"), ("after_refusal", "after_refusal"))})
+            kv.update({k: rec[f] for k, f in (("not_taken", "kat_not_taken"),)}, refused_output=rec["refused_output"][0])
+            takes = {k: rec[k] for k in ("key_lens", "nonce_lens", "tag_lens", "key_setup", "buffers", "tag_check", "after_refusal")}
+            if any(uses[ad].get(k, v) != v for k, v in takes.items()):
+                sys.exit(f"write_configs: {rel}: what {ad} takes is not what another board's record says")
+            uses[ad].update(takes)
         R.append((ad, "cycles", b, date, dict(common, values=aead_cycles(rec) if aead else cycles(rec), run=run)))
         R.append((ad, "kat", b, date, dict(common, values=kv, run=run)))
         z = rec.get("sizes") or {}
         sv = {"flash_bytes": z.get("flash_bytes"), "ram_bytes": z.get("ram_bytes"), "ctx_bytes": rec.get("ctx_bytes")}
-        if aead:
+        if aead and rec["stream_bytes"]:
             sv["stream_bytes"] = rec["stream_bytes"]
         st, why = stack(rec)
         if st:
@@ -286,7 +289,7 @@ def main(tree, out):
         if ad not in U:
             left.append((ad, "kat", "host", f"no unit names this adapter ({rel})")); continue
         common = {"source": [rel], "records_in_release": True, "tools": tools(rel, rec, f, True)}
-        more = {k: rec[k] for k in ("not_taken", "refused_output") if k in rec}
+        more = {"not_taken": rec["not_taken"], "refused_output": rec["refused_output"][0]} if "refused_output" in rec else {}
         R.append((ad, "kat", "host", rec["time"][:10], dict(common, values=dict({"sets": rec["sets"], "pass": rec["pass"]}, **more),
                                                                run={"host": rec.get("host_builds")})))
     for c, u in sorted(uses.items()):
