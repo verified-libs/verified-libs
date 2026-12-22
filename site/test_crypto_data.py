@@ -98,5 +98,9 @@ for what, v in (("pass false", {"pass": False, "sets": [one]}), ("no pass", {"se
     except SystemExit:
         pass
 check(crypto_data.kat_of({"values": {"pass": True, "sets": [one]}}, "test")["pass"], "kat_of takes a passed result")
+# the front page counts the boards of every kind by name (site/build.py boards_of_data): this kind's have the same names
+known = {b["name"] for b in json.load(open(os.path.join(HERE, "data/libs.json")))["boards"]}
+for b in data["boards"]:
+    check(data["facts"][b]["name"] in known, f"{b}: its name is one of the ring buffers' boards")
 print(f"{len(data['rows'])} rows checked; {len(fails)} failed")
 sys.exit(1 if fails else 0)

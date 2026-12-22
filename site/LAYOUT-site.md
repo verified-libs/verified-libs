@@ -35,13 +35,13 @@
   --runs-tsv (contract-run.tsv one line per run). --contract-same-as then requires the file less "runs" and less the
   later runs' entries to be byte-identical to the old one (site/gate/contract_same.py, its cases in
   site/gate/test_contract_same.py).
-- The generators' files (libs.json, crc.json, pools.json, timers.json, protobuf.json, the results pages' tables), each
+- The generators' files (libs.json, crc.json, pools.json, timers.json, protobuf.json, crypto.json, the results pages' tables), each
   row with its tools version from RELEASE and each table with its measure id (site/measure.py). A row of no library
   (our references, controls, mutants, the boards' hardware units) carries the newest tools version up to RELEASE's
   tools tag with a proof file (lab/tools/model/proofs/tools-vX.Y.tsv), the last one that rebuilt its records; a tag
   made on its checks alone rebuilt none (site/tools_version.py; the reviewer's ruling, 2026-12-08).
-- Committed generator output: RESULTS.md, site/content/kinds.md, method-protobuf.md, results-crc.md,
-  results-pools.md, results-protobuf.md, results-timers.md, site/data/contract.json, verify/findings/register.tsv.
+- Committed generator output: RESULTS.md, site/content/kinds.md, method-protobuf.md, method-crypto.md, results-crc.md,
+  results-crypto.md, results-pools.md, results-protobuf.md, results-timers.md, site/data/contract.json, verify/findings/register.tsv.
   The site branch's copies are made from its last joined tree and may lag; the release makes them again from its own
   tree before its commit (site/gate/regenerate.sh TREE --lab LAB, called by the release), and the gate's step
   generated-same (site/gate/generated_same.py) fails when a committed file differs from what join-pages, contract and

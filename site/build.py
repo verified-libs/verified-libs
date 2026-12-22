@@ -548,7 +548,7 @@ def title_of(md_text, default):
 # hero with two figures and a card per kind; the rest of the page as written. The figures, each computed here:
 #   - libraries: one per library directory of the release (libs/<lib>/, a library's own branch) with a unit shown on
 #     the comparison (unit.tsv's last column "shown"), so a library in two kinds counts once;
-#   - boards: the boards of the five kinds' data files, by name.
+#   - boards: the boards of the kinds' data files, by name.
 # A card says the kind's name and its item of the front page's list (site/kinds_page.py), and its counts (the same
 # counts as the overview, kinds.html).
 FRONT = re.compile(r"\A# [^\n]+\n\n(?P<lede>.+?)\n\n(?P<kinds><!-- written by site/kinds_page\.py: kinds -->.*?"
@@ -573,8 +573,10 @@ def boards_of_data():
     for k in kinds_registry.KINDS:
         p = os.path.join(SITE, k["data"])
         if os.path.exists(p):
-            bs = json.load(open(p)).get("boards") or []
-            names |= {b["name"] if isinstance(b, dict) else b for b in (bs if isinstance(bs, list) else list(bs))}
+            d = json.load(open(p))
+            bs, facts = d.get("boards") or [], d.get("facts") or {}   # boards by id: their names are in "facts"
+            names |= {b["name"] if isinstance(b, dict) else (facts.get(b) or {}).get("name", b)
+                      for b in (bs if isinstance(bs, list) else list(bs))}
     return names
 
 
