@@ -371,6 +371,9 @@ def record(board, head, libs, im, man, built, nonce, took, wait, attempt, p, pro
            "wait_s": wait, "seconds": round(took, 2), "probe_rs": probe_rs, "clock_hz": head["clock_hz"],
            "runs": head["runs"], "ops": OPS, "ctx_bytes": head["ctx_bytes"], "kat": head["kat"], "stack": head["stack"],
            "overhead_subtracted": head["overhead"], "empty_call_raw_min": head["empty_call_raw_min"], "libs": libs}
+    # data of the library that stayed on its own boundary while the code followed the placement (onecrypto.py check():
+    # how far off, and the boundary); an image without any says nothing
+    rec.update({k: im[k] for k in ("data_slack", "data_align") if im.get(k)})
     if head["dwt_stalls"]:
         rec["invalid"] = f"cycle counter stalled ({head['dwt_stalls']:#x})"
     elif libs[1]["errors"] or libs[0]["errors"]:
