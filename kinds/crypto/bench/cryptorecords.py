@@ -84,6 +84,8 @@ COMMON = ("board", "core", "board_id", "board_decoded", "code_location", "kind",
           "overhead_subtracted", "empty_call_raw_min", "fixed_sha256", "boot_image_sha256", "far_bytes", "layout")
 # the same in every run of an image
 IMAGE = ("place", "slot", "image_base", "image_bytes", "fw_sha256", "image_sha256")
+# of an image, only where its run files have them (run-crypto.py record()): the same in every run of it, never required
+IMAGE_IF = ("data_slack", "data_align")
 # of one run
 RUN = ("time", "host", "probe_rs", "pass", "attempt", "wait_s", "seconds", "run_number", "bundle", "bundle_sha256")
 BOARD_DIR = {1: "nrf5340", 2: "stm32g0b1", 3: "stm32g474", 4: "stm32h723", 5: "samd20", 6: "rp2350"}
@@ -162,10 +164,11 @@ def make(runs, built):
         mine = sorted((r for r in runs if r["place"] == place), key=lambda r: (r["pass"], r["time"]))
         if sorted(r["pass"] for r in mine) != passes:
             return None, f"placement {place}: passes {[r['pass'] for r in mine]} of {passes}"
-        for k in IMAGE:
+        for k in IMAGE + IMAGE_IF:
             if any(r.get(k) != mine[0].get(k) for r in mine):
                 return None, f"placement {place}: the runs differ in {k}"
         im = {k: mine[0].get(k) for k in IMAGE}
+        im.update({k: mine[0][k] for k in IMAGE_IF if k in mine[0]})
         im["runs"] = [dict({k: r.get(k) for k in RUN}, errors=r["libs"][1]["errors"],
                            baseline_errors=r["libs"][0]["errors"], results=r["libs"][1]["results"],
                            baseline=r["libs"][0]["results"], kat=r["kat"], stack=r["stack"]) for r in mine]
