@@ -39,9 +39,63 @@
     "library": "micoring",
     "also_offers": [
      {
-      "what": "three more SPSC modes: padded (the two counters on cache lines of their own), shadow (each side keeps a copy of the other side's counter), and both",
+      "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
       "kind": "cost option",
-      "where": "docs/CONCURRENCY.md:9-20",
+      "where": "include/mring_config.h:28-30",
+      "tested": "none"
+     },
+     {
+      "what": "mring_push_overwrite (single-context mode)",
+      "kind": "overwrite",
+      "where": "docs/API_REFERENCE.md:51-52",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element sizes beyond a byte",
+      "kind": "element types",
+      "where": "include/mring.h:52-57",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ],
+  [
+   "000142",
+   "micoring SPSC padded mode (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:5-6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:5-6"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:28; include/mring.h:52-57",
+     "text": "an element size at init"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released"
+    },
+    "library": "micoring",
+    "also_offers": [
+     {
+      "what": "MRING_CACHE_LINE_SIZE (the line size of the padded modes, 64 bytes by default)",
+      "kind": "cost option",
+      "where": "docs/CONCURRENCY.md:11-12",
       "tested": "none"
      },
      {
@@ -60,7 +114,121 @@
       "what": "element sizes beyond a byte",
       "kind": "element types",
       "where": "include/mring.h:52-57",
+      "tested": "none"
+     }
+    ]
+   }
+  ],
+  [
+   "000144",
+   "micoring SPSC shadow mode (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:5-6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:5-6"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:28; include/mring.h:52-57",
+     "text": "an element size at init"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released"
+    },
+    "library": "micoring",
+    "also_offers": [
+     {
+      "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
+      "kind": "cost option",
+      "where": "include/mring_config.h:28-30",
+      "tested": "none"
+     },
+     {
+      "what": "mring_push_overwrite (single-context mode)",
+      "kind": "overwrite",
+      "where": "docs/API_REFERENCE.md:51-52",
       "tested": "wrap check"
+     },
+     {
+      "what": "element sizes beyond a byte",
+      "kind": "element types",
+      "where": "include/mring.h:52-57",
+      "tested": "none"
+     }
+    ]
+   }
+  ],
+  [
+   "000146",
+   "micoring SPSC padded + shadow mode (C)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:5-6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:5-6"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:28; include/mring.h:52-57",
+     "text": "an element size at init"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released"
+    },
+    "library": "micoring",
+    "also_offers": [
+     {
+      "what": "MRING_CACHE_LINE_SIZE (the line size of the padded modes, 64 bytes by default)",
+      "kind": "cost option",
+      "where": "docs/CONCURRENCY.md:11-12",
+      "tested": "none"
+     },
+     {
+      "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
+      "kind": "cost option",
+      "where": "include/mring_config.h:28-30",
+      "tested": "none"
+     },
+     {
+      "what": "mring_push_overwrite (single-context mode)",
+      "kind": "overwrite",
+      "where": "docs/API_REFERENCE.md:51-52",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element sizes beyond a byte",
+      "kind": "element types",
+      "where": "include/mring.h:52-57",
+      "tested": "none"
      }
     ]
    }
@@ -100,12 +268,6 @@
     },
     "library": "micoring",
     "also_offers": [
-     {
-      "what": "three more SPSC modes: padded (the two counters on cache lines of their own), shadow (each side keeps a copy of the other side's counter), and both",
-      "kind": "cost option",
-      "where": "docs/CONCURRENCY.md:9-20",
-      "tested": "none"
-     },
      {
       "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
       "kind": "cost option",
