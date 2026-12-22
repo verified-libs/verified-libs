@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The kinds of library tested so far, embedded ring buffers, CRC calculation, fixed-block memory pools, software timers and Protocol Buffers encoders and decoders: what is measured, how many libraries and boards, and where the results, method and records are.">
+<meta name="description" content="The kinds of library tested so far, embedded ring buffers, CRC calculation, fixed-block memory pools, software timers, Protocol Buffers encoders and decoders and the cryptographic primitives: what is measured, how many libraries and boards, and where the results, method and records are.">
 <link rel="canonical" href="https://verified-libs.org/kinds.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Results - verified-libs">
-<meta property="og:description" content="The kinds of library tested so far, embedded ring buffers, CRC calculation, fixed-block memory pools, software timers and Protocol Buffers encoders and decoders: what is measured, how many libraries and boards, and where the results, method and records are.">
+<meta property="og:description" content="The kinds of library tested so far, embedded ring buffers, CRC calculation, fixed-block memory pools, software timers, Protocol Buffers encoders and decoders and the cryptographic primitives: what is measured, how many libraries and boards, and where the results, method and records are.">
 <meta property="og:url" content="https://verified-libs.org/kinds.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>Results - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html" data-nav="kinds" class="on" aria-current="page">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
-<main><nav class="kindtabs" id="kind-tabs" aria-label="Kind of library"><span id="ring-buffers"></span><span id="crc"></span><span id="pools"></span><span id="timers"></span><span id="protobuf"></span><span id="all"></span><a href="#embedded-ring-buffers" data-kind="ring-buffers">Ring buffers</a><a href="#crc-calculation" data-kind="crc">CRC calculation</a><a href="#fixed-block-memory-pools" data-kind="pools">Memory pools</a><a href="#software-timers" data-kind="timers">Software timers</a><a href="#protocol-buffers-encoders-and-decoders" data-kind="protobuf">Protocol Buffers</a><a href="#all" data-kind="all" aria-current="page">All kinds</a></nav><h1 id="results">Results</h1>
-<p>Five kinds of library are tested so far. Each has its own results, method
+<main><nav class="kindtabs" id="kind-tabs" aria-label="Kind of library"><span id="ring-buffers"></span><span id="crc"></span><span id="pools"></span><span id="timers"></span><span id="protobuf"></span><span id="crypto"></span><span id="all"></span><a href="#embedded-ring-buffers" data-kind="ring-buffers">Ring buffers</a><a href="#crc-calculation" data-kind="crc">CRC calculation</a><a href="#fixed-block-memory-pools" data-kind="pools">Memory pools</a><a href="#software-timers" data-kind="timers">Software timers</a><a href="#protocol-buffers-encoders-and-decoders" data-kind="protobuf">Protocol Buffers</a><a href="#cryptographic-primitives" data-kind="crypto">Cryptographic primitives</a><a href="#all" data-kind="all" aria-current="page">All kinds</a></nav><h1 id="results">Results</h1>
+<p>Six kinds of library are tested so far. Each has its own results, method
 and records; the numbers of one kind are not compared with another's.
 The kinds are in the order they were added.</p>
 <section class="kindblock" data-kind="ring-buffers"><h2 id="embedded-ring-buffers">Embedded ring buffers</h2>
@@ -95,10 +95,22 @@ The kinds are in the order they were added.</p>
 <li><strong>Records:</strong> <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/protobuf</code></a></li>
 <li><strong>How to repeat:</strong> <a href="reproduce.html#the-protocol-buffers-records">Reproduce, "The Protocol Buffers records"</a></li>
 </ul></section>
+<section class="kindblock" data-kind="crypto"><h2 id="cryptographic-primitives">Cryptographic primitives</h2>
+<ul>
+<li><strong>What is measured:</strong> whether each implementation gives the published answers (known-answer test vectors), the
+    cycles of a hash at several lengths, whole and in pieces, and the bytes of flash and RAM.</li>
+<li><strong>What is not measured:</strong> whether the time taken depends on the data or the key.</li>
+<li><strong>Libraries:</strong> 8, in 18 configurations (SHA-256).</li>
+<li><strong>Boards:</strong> 6.</li>
+<li><strong>Results:</strong> <a href="results-crypto.html">results page</a></li>
+<li><strong>Method:</strong> <a href="method-crypto.html">method page</a></li>
+<li><strong>Comparison page:</strong> <a href="compare-crypto.html">Compare</a></li>
+<li><strong>How to repeat:</strong> <a href="reproduce.html#the-cryptographic-primitives-records">Reproduce, "The cryptographic primitives' records"</a></li>
+</ul></section>
 <p>The counts are written from the data by
 <a href="https://github.com/verified-libs/verified-libs/blob/main/site/kinds_page.py"><code>site/kinds_page.py</code></a>; the site is not built if this
 page and the data disagree.</p><script>(function () {
-  var K = {"ring-buffers": {"compare": "compare.html", "method": "method.html"}, "crc": {"compare": "compare-crc.html", "method": "method-crc.html"}, "pools": {"compare": "compare-pools.html", "method": "method-pools.html"}, "timers": {"compare": "compare-timers.html", "method": "method-timers.html"}, "protobuf": {"compare": "compare-protobuf.html", "method": "method-protobuf.html"}}, tabs = document.querySelectorAll("#kind-tabs a[data-kind]");
+  var K = {"ring-buffers": {"compare": "compare.html", "method": "method.html"}, "crc": {"compare": "compare-crc.html", "method": "method-crc.html"}, "pools": {"compare": "compare-pools.html", "method": "method-pools.html"}, "timers": {"compare": "compare-timers.html", "method": "method-timers.html"}, "protobuf": {"compare": "compare-protobuf.html", "method": "method-protobuf.html"}, "crypto": {"compare": "compare-crypto.html", "method": "method-crypto.html"}}, tabs = document.querySelectorAll("#kind-tabs a[data-kind]");
   var blocks = document.querySelectorAll("section.kindblock"), nav = {}, site = {};
   ["compare", "method"].forEach(function (n) {
     nav[n] = document.querySelectorAll('nav a[data-nav="' + n + '"]'); site[n] = nav[n][0].getAttribute("href");

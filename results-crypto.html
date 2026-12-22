@@ -1,0 +1,3750 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Results for the cryptographic primitives: known answers, cycles and bytes per board, each with its record.">
+<link rel="canonical" href="https://verified-libs.org/results-crypto.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Results: cryptographic primitives - verified-libs">
+<meta property="og:description" content="Results for the cryptographic primitives: known answers, cycles and bytes per board, each with its record.">
+<meta property="og:url" content="https://verified-libs.org/results-crypto.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>Results: cryptographic primitives - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crypto" data-nav="kinds" class="on" aria-current="page">Results</a><a href="compare-crypto.html" data-nav="compare">Compare</a><a href="method-crypto.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crypto.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<main><h1 id="results-cryptographic-primitives">Results: cryptographic primitives</h1>
+<p>The results of one of the kinds of library (<a href="kinds.html">all kinds</a>). Software implementations
+of SHA-256, run against published known answers on the host and on six boards, with the cycles of a hash at several
+lengths, whole and in pieces, as the range over the placements of the code, cache on and off, and the bytes of flash
+and RAM it takes; every number comes from a record.</p>
+<p>This series does not measure whether the time taken depends on the data or the key; where a library says something
+about its timing, its own words are quoted with their source.</p>
+<p>These results say whether each implementation gives the published answers, and what it costs in cycles and bytes on
+these boards. They are not a review of a library's security, and not a recommendation to use it.</p>
+<p><strong><a href="compare-crypto.html">Compare them →</a></strong></p>
+<!-- table:crypto -->
+<h2 id="sha-256">SHA-256</h2>
+<h3 id="nrf5340-dk">nRF5340 DK</h3>
+<p>application (Cortex-M33), 64 MHz.</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/nrf5340.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>88.5</td>
+<td>6354–6358</td>
+<td>12018–12022</td>
+<td>96978–96982</td>
+<td>368850–368854</td>
+<td>370888–370894</td>
+<td>862919–864973</td>
+<td>1224</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/nrf5340.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>52.7</td>
+<td>3949–3961</td>
+<td>7316–7326</td>
+<td>57896–57906</td>
+<td>219752–219762</td>
+<td>218477–218546</td>
+<td>657898–657908</td>
+<td>1576</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/nrf5340.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>71.9–72.0</td>
+<td>5723–5729</td>
+<td>10543–10554</td>
+<td>79658–79770</td>
+<td>300410–300858</td>
+<td>316621–317917</td>
+<td>807442–808235</td>
+<td>6374</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/nrf5340.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>190.3</td>
+<td>13334–13367</td>
+<td>25748–25796</td>
+<td>208575–208604</td>
+<td>793167–793196</td>
+<td>809478–810188</td>
+<td>1300441–1300894</td>
+<td>5330</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/nrf5340.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>79.5–79.6</td>
+<td>6397–6427</td>
+<td>11543–11571</td>
+<td>87893–87995</td>
+<td>332213–332555</td>
+<td>334598–334738</td>
+<td>704196–720595</td>
+<td>3024</td>
+<td>0</td>
+<td>108</td>
+<td>628</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/nrf5340.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>126.1</td>
+<td>9350–9353</td>
+<td>17474–17477</td>
+<td>138537–138541</td>
+<td>525945–525949</td>
+<td>527575–527582</td>
+<td>894037–894044</td>
+<td>1460</td>
+<td>0</td>
+<td>108</td>
+<td>548</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/nrf5340.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>70.2–70.5</td>
+<td>5827–5832</td>
+<td>10327–10384</td>
+<td>77676–78054</td>
+<td>293196–294569</td>
+<td>297501–300126</td>
+<td>803403–804309</td>
+<td>5837</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/nrf5340.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>60.4–60.7</td>
+<td>5267–5385</td>
+<td>9315–9425</td>
+<td>67320–67679</td>
+<td>252929–254113</td>
+<td>277834–278831</td>
+<td>690439–691573</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/nrf5340.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>67.4</td>
+<td>5475–5478</td>
+<td>10211–10213</td>
+<td>74906–74908</td>
+<td>281930–281932</td>
+<td>313721–313723</td>
+<td>725173–725177</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/nrf5340.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>69.3</td>
+<td>5236–5242</td>
+<td>9718–9726</td>
+<td>76227–76235</td>
+<td>289059–289067</td>
+<td>290300–290309</td>
+<td>766138–766147</td>
+<td>1180</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>70.5</td>
+<td>5719–5737</td>
+<td>10262–10271</td>
+<td>77942–77951</td>
+<td>294518–294527</td>
+<td>291981–292680</td>
+<td>861698–861825</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>59.7–59.8</td>
+<td>5151–5197</td>
+<td>9036–9076</td>
+<td>66365–66440</td>
+<td>249821–250040</td>
+<td>247990–248709</td>
+<td>864029–864456</td>
+<td>4720</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>59.6–59.7</td>
+<td>5152–5184</td>
+<td>9012–9047</td>
+<td>66214–66317</td>
+<td>249286–249581</td>
+<td>247340–247975</td>
+<td>863593–863832</td>
+<td>4688</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>75.6–75.7</td>
+<td>6451–6512</td>
+<td>11430–11493</td>
+<td>84034–84115</td>
+<td>316306–316626</td>
+<td>242809–243238</td>
+<td>779269–779746</td>
+<td>5344</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>76.7</td>
+<td>6416–6433</td>
+<td>11458–11482</td>
+<td>85078–85101</td>
+<td>320662–320685</td>
+<td>247191–247454</td>
+<td>783378–783891</td>
+<td>3876</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>117.3</td>
+<td>8708–8711</td>
+<td>16239–16241</td>
+<td>128813–128816</td>
+<td>489053–489056</td>
+<td>485361–485428</td>
+<td>1056242–1056245</td>
+<td>1656</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>117.3</td>
+<td>8710–8716</td>
+<td>16245–16249</td>
+<td>128865–128869</td>
+<td>489249–489253</td>
+<td>485558–485622</td>
+<td>1056437–1056441</td>
+<td>1668</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>71.6</td>
+<td>5785–5809</td>
+<td>10396–10413</td>
+<td>79096–79112</td>
+<td>298936–298952</td>
+<td>295944–296647</td>
+<td>865793–865982</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/nrf5340.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>171.7–190.9</td>
+<td>12165–13422</td>
+<td>23169–25650</td>
+<td>188034–208875</td>
+<td>715602–795195</td>
+<td>724206–803759</td>
+<td>1797159–1876712</td>
+<td>1224</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/nrf5340.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>112.2–121.4</td>
+<td>8383–9039</td>
+<td>15574–16810</td>
+<td>123259–133330</td>
+<td>467851–506194</td>
+<td>475429–513480</td>
+<td>1482910–1525584</td>
+<td>1576</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/nrf5340.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>120.7–122.0</td>
+<td>9463–9583</td>
+<td>17362–17592</td>
+<td>133313–134797</td>
+<td>503921–509525</td>
+<td>529788–536340</td>
+<td>1682421–1733325</td>
+<td>6374</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/nrf5340.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>310.3–326.9</td>
+<td>21620–22675</td>
+<td>41655–43778</td>
+<td>339628–357746</td>
+<td>1292668–1362002</td>
+<td>1319141–1388820</td>
+<td>2486636–2569677</td>
+<td>5330</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/nrf5340.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>145.9–148.9</td>
+<td>11946–12133</td>
+<td>21362–21737</td>
+<td>161417–164642</td>
+<td>609593–621938</td>
+<td>619049–630680</td>
+<td>1506274–1592714</td>
+<td>3024</td>
+<td>0</td>
+<td>108</td>
+<td>628</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/nrf5340.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>202.8–214.0</td>
+<td>15594–16303</td>
+<td>28656–30076</td>
+<td>223356–235486</td>
+<td>846396–892798</td>
+<td>854976–901282</td>
+<td>1789467–1819257</td>
+<td>1460</td>
+<td>0</td>
+<td>108</td>
+<td>548</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/nrf5340.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>115.3–119.9</td>
+<td>9413–9721</td>
+<td>16839–17446</td>
+<td>127494–132511</td>
+<td>481590–500719</td>
+<td>493787–513047</td>
+<td>1436964–1485200</td>
+<td>5837</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/nrf5340.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>102.0–103.0</td>
+<td>7806–7901</td>
+<td>14477–14609</td>
+<td>112367–113444</td>
+<td>425615–429716</td>
+<td>450531–453521</td>
+<td>1441364–1471114</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/nrf5340.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>114.4–120.8</td>
+<td>9127–9538</td>
+<td>17048–17859</td>
+<td>126833–133766</td>
+<td>478145–504710</td>
+<td>532612–558933</td>
+<td>1526013–1575536</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/nrf5340.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>147.3–165.3</td>
+<td>10422–12229</td>
+<td>19904–22856</td>
+<td>161354–181586</td>
+<td>613994–689522</td>
+<td>622305–696885</td>
+<td>1711450–1829780</td>
+<td>1180</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>133.5–139.9</td>
+<td>10721–11016</td>
+<td>19308–20007</td>
+<td>147498–154272</td>
+<td>557706–583920</td>
+<td>565371–591976</td>
+<td>1788251–1877494</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>106.8–110.3</td>
+<td>9226–9255</td>
+<td>16152–16336</td>
+<td>118662–122266</td>
+<td>446694–461242</td>
+<td>454521–470513</td>
+<td>1725802–1844466</td>
+<td>4720</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>108.3–110.2</td>
+<td>9120–9351</td>
+<td>16124–16420</td>
+<td>120294–122187</td>
+<td>452934–460731</td>
+<td>460761–470316</td>
+<td>1718197–1850706</td>
+<td>4688</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>118.7–120.5</td>
+<td>10191–10316</td>
+<td>17961–18205</td>
+<td>131946–133833</td>
+<td>496698–503913</td>
+<td>487769–494998</td>
+<td>1697911–1806551</td>
+<td>5344</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>124.4–124.7</td>
+<td>10486–10580</td>
+<td>18617–18733</td>
+<td>138136–138387</td>
+<td>520360–521331</td>
+<td>514563–517458</td>
+<td>1719491–1830731</td>
+<td>3876</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>215.5–231.3</td>
+<td>15858–17033</td>
+<td>29691–31884</td>
+<td>236586–253959</td>
+<td>898650–964599</td>
+<td>907746–971927</td>
+<td>2120347–2249684</td>
+<td>1656</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>216.0–228.0</td>
+<td>15895–16873</td>
+<td>29758–31505</td>
+<td>237103–250370</td>
+<td>900607–950738</td>
+<td>907609–959208</td>
+<td>2120210–2233889</td>
+<td>1668</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/nrf5340.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>136.6–143.1</td>
+<td>11023–11221</td>
+<td>19805–20417</td>
+<td>150920–157757</td>
+<td>570488–597245</td>
+<td>580258–605807</td>
+<td>1806783–1854939</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="raspberry-pi-pico-2-h">Raspberry Pi Pico 2 H</h3>
+<p>RP2350 core 0 (Cortex-M33), 150 MHz.</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/rp2350.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>67.6–68.0</td>
+<td>4720–4748</td>
+<td>9048–9104</td>
+<td>73908–74384</td>
+<td>281460–283280</td>
+<td>284432–286315</td>
+<td>647440–653355</td>
+<td>1224</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/rp2350.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>42.5</td>
+<td>3076–3092</td>
+<td>5792</td>
+<td>46592</td>
+<td>177152</td>
+<td>179996–180059</td>
+<td>490460–494555</td>
+<td>1576</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/rp2350.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>48.1–48.2</td>
+<td>4072–4805</td>
+<td>7145–8074</td>
+<td>53443–54417</td>
+<td>201324–202500</td>
+<td>213418–236116</td>
+<td>596397–616159</td>
+<td>6374</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/rp2350.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>124.4</td>
+<td>8612–9103</td>
+<td>16610–17166</td>
+<td>136078–136647</td>
+<td>518206–518727</td>
+<td>529979–552543</td>
+<td>914311–931788</td>
+<td>5330</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/rp2350.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>55.6–55.7</td>
+<td>4473–4891</td>
+<td>7977–8465</td>
+<td>61317–61864</td>
+<td>232005–232989</td>
+<td>236529–258915</td>
+<td>527240–545589</td>
+<td>3024</td>
+<td>0</td>
+<td>108</td>
+<td>628</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/rp2350.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>73.3</td>
+<td>5523–5551</td>
+<td>10241–10243</td>
+<td>80561–80578</td>
+<td>305585–305650</td>
+<td>308638–308766</td>
+<td>578334–582494</td>
+<td>1460</td>
+<td>0</td>
+<td>108</td>
+<td>548</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/rp2350.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>54.3–60.6</td>
+<td>4359–4795</td>
+<td>9259–9648</td>
+<td>61986–68196</td>
+<td>228375–254060</td>
+<td>266192–284322</td>
+<td>677558–692479</td>
+<td>5837</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/rp2350.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>43.2–43.3</td>
+<td>3379–3743</td>
+<td>6024–6476</td>
+<td>47537–47981</td>
+<td>180401–180722</td>
+<td>189408–212246</td>
+<td>493281–511908</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/rp2350.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>48.4–48.7</td>
+<td>3732–3792</td>
+<td>7018–7054</td>
+<td>53518–53791</td>
+<td>202318–203359</td>
+<td>221296–222407</td>
+<td>503728–508864</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/rp2350.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>53.3</td>
+<td>3869–3870</td>
+<td>7303–7305</td>
+<td>58498–58515</td>
+<td>222322–222387</td>
+<td>225120–225248</td>
+<td>571936–576096</td>
+<td>1180</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>51.4</td>
+<td>4055–4487</td>
+<td>7318–7848</td>
+<td>56668–57227</td>
+<td>214588–215134</td>
+<td>219334–242053</td>
+<td>642698–660843</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>43.5</td>
+<td>3640–4120</td>
+<td>6333–6865</td>
+<td>48075–48610</td>
+<td>181659–182155</td>
+<td>186773–209395</td>
+<td>640208–658727</td>
+<td>4720</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>43.2–43.3</td>
+<td>3615–4112</td>
+<td>6310–6826</td>
+<td>47806–48395</td>
+<td>180619–181182</td>
+<td>185826–208545</td>
+<td>639436–657517</td>
+<td>4688</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>43.2</td>
+<td>3782–4218</td>
+<td>6450–6941</td>
+<td>47921–48418</td>
+<td>180638–181129</td>
+<td>187407–187835</td>
+<td>607535–625552</td>
+<td>5344</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>44.9</td>
+<td>3849–4303</td>
+<td>6657–7179</td>
+<td>49737–50218</td>
+<td>187593–188070</td>
+<td>194317–194850</td>
+<td>614424–632578</td>
+<td>3876</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>82.2</td>
+<td>5990–6018</td>
+<td>11259</td>
+<td>90189</td>
+<td>342765</td>
+<td>346805–346869</td>
+<td>748661–752757</td>
+<td>1656</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>81.3</td>
+<td>5936–5967</td>
+<td>11137–11140</td>
+<td>89152</td>
+<td>338800</td>
+<td>342840–342904</td>
+<td>744696–748792</td>
+<td>1668</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>51.0</td>
+<td>4034–4489</td>
+<td>7265–7807</td>
+<td>56240–56814</td>
+<td>212960–213494</td>
+<td>217717–240460</td>
+<td>640879–659380</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/rp2350.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1791.8–1810.4</td>
+<td>125322–126509</td>
+<td>239984–242357</td>
+<td>1960154–1980317</td>
+<td>7464698–7541789</td>
+<td>7539143–7616238</td>
+<td>17268814–17345838</td>
+<td>1224</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/rp2350.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1132.3–1193.2</td>
+<td>84185–87818</td>
+<td>156665–164194</td>
+<td>1243700–1309669</td>
+<td>4722212–4975189</td>
+<td>4796657–5049631</td>
+<td>14104689–14361695</td>
+<td>1576</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/rp2350.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1072.7–1074.0</td>
+<td>83127–83144</td>
+<td>152683–152716</td>
+<td>1182962–1184186</td>
+<td>4477682–4482938</td>
+<td>4710416–4711590</td>
+<td>16006224–16015456</td>
+<td>6374</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/rp2350.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>2681.4–2689.6</td>
+<td>186017–186546</td>
+<td>358462–359521</td>
+<td>2933027–2942036</td>
+<td>11169683–11204132</td>
+<td>11398206–11432780</td>
+<td>22689982–22736652</td>
+<td>5330</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/rp2350.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1377.6–1381.3</td>
+<td>113729–114110</td>
+<td>202300–202915</td>
+<td>1524790–1528915</td>
+<td>5756758–5772115</td>
+<td>5842538–5857893</td>
+<td>14702939–14720225</td>
+<td>3024</td>
+<td>0</td>
+<td>108</td>
+<td>628</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/rp2350.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1870.3–1874.0</td>
+<td>145226–145542</td>
+<td>265360–265850</td>
+<td>2060926–2064764</td>
+<td>7806478–7821548</td>
+<td>7892117–7907468</td>
+<td>16752512–16769800</td>
+<td>1460</td>
+<td>0</td>
+<td>108</td>
+<td>548</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/rp2350.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1073.2–1073.9</td>
+<td>85371–85508</td>
+<td>154560–154724</td>
+<td>1184790–1185674</td>
+<td>4481526–4484714</td>
+<td>4602390–4605372</td>
+<td>13133146–13140152</td>
+<td>5837</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/rp2350.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>945.3–946.5</td>
+<td>70611–70687</td>
+<td>131804–131951</td>
+<td>1039334–1040546</td>
+<td>3943430–3948050</td>
+<td>4149051–4153675</td>
+<td>13517947–13522565</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/rp2350.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1124.1</td>
+<td>86329–86334</td>
+<td>163101–163106</td>
+<td>1242246–1242251</td>
+<td>4695510–4695515</td>
+<td>5161825–5161834</td>
+<td>14526693–14530724</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/rp2350.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1625.3–1659.8</td>
+<td>118880–121088</td>
+<td>222938–227354</td>
+<td>1783238–1820774</td>
+<td>6776198–6919718</td>
+<td>6853898–6997418</td>
+<td>17358794–17506275</td>
+<td>1180</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1295.9–1303.6</td>
+<td>103436–104176</td>
+<td>186707–187908</td>
+<td>1430987–1439103</td>
+<td>5411986–5443624</td>
+<td>5498725–5530644</td>
+<td>16769577–17052792</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1032.3–1032.4</td>
+<td>87039–87322</td>
+<td>153508–153795</td>
+<td>1144543–1144890</td>
+<td>4315855–4316394</td>
+<td>4411445–4411709</td>
+<td>16397945–16402231</td>
+<td>4720</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1034.4–1034.6</td>
+<td>87174–87465</td>
+<td>153778–154081</td>
+<td>1146838–1147321</td>
+<td>4324630–4325689</td>
+<td>4420149–4421004</td>
+<td>16406721–16411526</td>
+<td>4688</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1090.6–1090.7</td>
+<td>93093–93517</td>
+<td>163965–164465</td>
+<td>1210920–1211555</td>
+<td>4561176–4562243</td>
+<td>4695698–4705118</td>
+<td>16657298–16674782</td>
+<td>5344</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1152.0</td>
+<td>97020–97436</td>
+<td>171819–172303</td>
+<td>1277694–1278178</td>
+<td>4816494–4816978</td>
+<td>4950953–4959853</td>
+<td>16912553–16929517</td>
+<td>3876</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>2119.2–2179.2</td>
+<td>156111–160231</td>
+<td>292057–300018</td>
+<td>2326462–2392038</td>
+<td>8836558–9086502</td>
+<td>8923642–9173312</td>
+<td>20200352–20451900</td>
+<td>1656</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>2089.0–2156.4</td>
+<td>154178–158773</td>
+<td>288190–297102</td>
+<td>2293585–2367252</td>
+<td>8710849–8991732</td>
+<td>8797868–9078542</td>
+<td>20072428–20354983</td>
+<td>1668</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/rp2350.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>1336.3–1345.1</td>
+<td>106096–106834</td>
+<td>192027–193224</td>
+<td>1475023–1484300</td>
+<td>5580271–5616524</td>
+<td>5667009–5703543</td>
+<td>16941889–17229719</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="nucleo-g474re">NUCLEO-G474RE</h3>
+<p>Cortex-M4F, 170 MHz.</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/stm32g474.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>80.8–80.9</td>
+<td>5960–5964</td>
+<td>11153–11166</td>
+<td>88738–88811</td>
+<td>336994–337259</td>
+<td>341261–341520</td>
+<td>765160–765423</td>
+<td>1216</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/stm32g474.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>54.3–54.6</td>
+<td>4094–4105</td>
+<td>7579–7610</td>
+<td>59702–60020</td>
+<td>226406–227732</td>
+<td>232060–233295</td>
+<td>593076–594312</td>
+<td>1576</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/stm32g474.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>82.8–85.4</td>
+<td>6488–6500</td>
+<td>11959–12137</td>
+<td>91475–94180</td>
+<td>345635–356452</td>
+<td>378484–378594</td>
+<td>816168–816376</td>
+<td>6346</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/stm32g474.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>167.9–170.0</td>
+<td>12006–12007</td>
+<td>23003–23154</td>
+<td>184275–186392</td>
+<td>699844–708488</td>
+<td>736243–737460</td>
+<td>1173570–1175208</td>
+<td>5302</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/stm32g474.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>73.8–92.5</td>
+<td>6054–7248</td>
+<td>10833–13221</td>
+<td>81693–101991</td>
+<td>308445–386055</td>
+<td>314738–392348</td>
+<td>634660–712350</td>
+<td>3020</td>
+<td>0</td>
+<td>108</td>
+<td>628</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/stm32g474.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>99.5</td>
+<td>7791–7795</td>
+<td>14217–14229</td>
+<td>109737–109751</td>
+<td>415401–415415</td>
+<td>419872–419970</td>
+<td>737925–746896</td>
+<td>1456</td>
+<td>0</td>
+<td>108</td>
+<td>548</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/stm32g474.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>63.3–63.5</td>
+<td>5264–5266</td>
+<td>9365–9368</td>
+<td>70085–70328</td>
+<td>264389–265400</td>
+<td>273097–274638</td>
+<td>721752–723058</td>
+<td>5809</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/stm32g474.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>71.6–74.2</td>
+<td>5539–5543</td>
+<td>10190–10362</td>
+<td>78935–81582</td>
+<td>298919–309486</td>
+<td>326275–326346</td>
+<td>674230–674613</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/stm32g474.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>56.5–58.5</td>
+<td>4858–4873</td>
+<td>8927–9069</td>
+<td>63137–65199</td>
+<td>236609–244815</td>
+<td>284399–285995</td>
+<td>632283–633560</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/stm32g474.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>66.8</td>
+<td>5029–5030</td>
+<td>9338–9342</td>
+<td>73451–73517</td>
+<td>278603–278861</td>
+<td>282587–282849</td>
+<td>681994–682250</td>
+<td>1176</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>65.1–65.5</td>
+<td>5376–5390</td>
+<td>9577–9623</td>
+<td>72074–72458</td>
+<td>271994–273530</td>
+<td>278740–280522</td>
+<td>773152–774734</td>
+<td>2084</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>78.6–78.8</td>
+<td>6281–6287</td>
+<td>11358–11373</td>
+<td>86853–87033</td>
+<td>328437–329145</td>
+<td>336346–336724</td>
+<td>845028–848811</td>
+<td>4656</td>
+<td>0</td>
+<td>112</td>
+<td>440</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>77.0–77.3</td>
+<td>6180–6189</td>
+<td>11149–11179</td>
+<td>85054–85369</td>
+<td>321550–322777</td>
+<td>328999–330236</td>
+<td>837303–842701</td>
+<td>4568</td>
+<td>0</td>
+<td>112</td>
+<td>448</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>84.8–87.4</td>
+<td>7076–7088</td>
+<td>12808–12821</td>
+<td>94258–96731</td>
+<td>354898–365243</td>
+<td>376554–376745</td>
+<td>867892–868537</td>
+<td>5324</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>89.8–92.6</td>
+<td>7400–7423</td>
+<td>13447–13485</td>
+<td>99697–102345</td>
+<td>375697–386697</td>
+<td>397164–397821</td>
+<td>888956–889285</td>
+<td>3856</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>103.0</td>
+<td>7929–7949</td>
+<td>14747–14803</td>
+<td>113600–113657</td>
+<td>429920–429977</td>
+<td>447917–449385</td>
+<td>940550–942014</td>
+<td>1640</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>100.8</td>
+<td>7804–7811</td>
+<td>14501–14529</td>
+<td>111300–111327</td>
+<td>421044–421071</td>
+<td>439775–440873</td>
+<td>931897–933317</td>
+<td>1660</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>65.6–66.1</td>
+<td>5402–5461</td>
+<td>9630–9733</td>
+<td>72600–73153</td>
+<td>274104–276097</td>
+<td>280494–283108</td>
+<td>774906–777328</td>
+<td>2092</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/stm32g474.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>163.5–164.7</td>
+<td>11381–11459</td>
+<td>21849–22005</td>
+<td>178824–180150</td>
+<td>681144–686214</td>
+<td>687977–692799</td>
+<td>1540543–1551849</td>
+<td>1216</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/stm32g474.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>104.5–104.9</td>
+<td>7587–7607</td>
+<td>14278–14323</td>
+<td>114613–115033</td>
+<td>435685–437305</td>
+<td>442347–443738</td>
+<td>1231706–1274667</td>
+<td>1576</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/stm32g474.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>103.8–104.2</td>
+<td>8030–8036</td>
+<td>14842–14865</td>
+<td>114603–114930</td>
+<td>433563–434850</td>
+<td>459258–459985</td>
+<td>1385041–1392378</td>
+<td>6346</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/stm32g474.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>268.9–272.6</td>
+<td>18597–18810</td>
+<td>35975–36414</td>
+<td>294198–298132</td>
+<td>1120230–1135348</td>
+<td>1146048–1160360</td>
+<td>2079168–2085416</td>
+<td>5302</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/stm32g474.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>126.8</td>
+<td>10286–10293</td>
+<td>18453–18471</td>
+<td>140208–140226</td>
+<td>529824–529842</td>
+<td>537270–537790</td>
+<td>1259510–1288318</td>
+<td>3020</td>
+<td>0</td>
+<td>108</td>
+<td>628</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/stm32g474.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>176.8–178.4</td>
+<td>13492–13588</td>
+<td>24869–25057</td>
+<td>194609–196342</td>
+<td>737777–744454</td>
+<td>745967–751658</td>
+<td>1457770–1512623</td>
+<td>1456</td>
+<td>0</td>
+<td>108</td>
+<td>548</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/stm32g474.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>101.4–102.5</td>
+<td>8162–8212</td>
+<td>14692–14824</td>
+<td>112072–113209</td>
+<td>423688–428041</td>
+<td>433541–438554</td>
+<td>1233562–1236613</td>
+<td>5809</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/stm32g474.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>88.9–89.1</td>
+<td>6704–6717</td>
+<td>12479–12500</td>
+<td>97784–98015</td>
+<td>370760–371663</td>
+<td>389779–390122</td>
+<td>1174122–1182099</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/stm32g474.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>101.6–105.2</td>
+<td>7903–8131</td>
+<td>14877–15338</td>
+<td>112422–116363</td>
+<td>424566–439643</td>
+<td>467596–483046</td>
+<td>1251596–1275366</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/stm32g474.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>140.0–140.5</td>
+<td>10083–10120</td>
+<td>19064–19132</td>
+<td>153419–154042</td>
+<td>583355–585754</td>
+<td>590254–592162</td>
+<td>1435938–1478446</td>
+<td>1176</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>118.1–121.2</td>
+<td>9288–9510</td>
+<td>16899–17313</td>
+<td>130299–133668</td>
+<td>493179–506004</td>
+<td>502495–514572</td>
+<td>1514783–1531596</td>
+<td>2084</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>95.5–95.7</td>
+<td>7878–7911</td>
+<td>14048–14088</td>
+<td>105758–105948</td>
+<td>399230–399900</td>
+<td>409126–409658</td>
+<td>1487782–1522874</td>
+<td>4656</td>
+<td>0</td>
+<td>112</td>
+<td>440</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>93.7–94.0</td>
+<td>7781–7784</td>
+<td>13834–13854</td>
+<td>103789–104109</td>
+<td>391645–392925</td>
+<td>401468–402626</td>
+<td>1481282–1514684</td>
+<td>4568</td>
+<td>0</td>
+<td>112</td>
+<td>448</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>104.1–104.4</td>
+<td>8683–8726</td>
+<td>15463–15528</td>
+<td>115363–115758</td>
+<td>435043–436494</td>
+<td>447880–449006</td>
+<td>1452846–1507976</td>
+<td>5324</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>110.0–110.1</td>
+<td>9065–9093</td>
+<td>16227–16262</td>
+<td>121872–121982</td>
+<td>459936–460286</td>
+<td>472645–472926</td>
+<td>1476766–1532741</td>
+<td>3856</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>204.5–207.8</td>
+<td>14809–15054</td>
+<td>27945–28397</td>
+<td>224220–227852</td>
+<td>852300–866108</td>
+<td>861372–874920</td>
+<td>1857532–1908072</td>
+<td>1640</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>205.5–207.0</td>
+<td>14880–15002</td>
+<td>28083–28297</td>
+<td>225363–227032</td>
+<td>856659–862984</td>
+<td>865975–871552</td>
+<td>1878263–1888576</td>
+<td>1660</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/stm32g474.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>120.8–123.8</td>
+<td>9462–9680</td>
+<td>17247–17649</td>
+<td>133257–136494</td>
+<td>504489–516798</td>
+<td>513805–525622</td>
+<td>1526093–1542646</td>
+<td>2092</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="nucleo-h723zg">NUCLEO-H723ZG</h3>
+<p>Cortex-M7, 520 MHz.</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/stm32h723.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>37.2</td>
+<td>2721–2756</td>
+<td>5116–5149</td>
+<td>40804–40883</td>
+<td>154994–155219</td>
+<td>157521–157779</td>
+<td>425653–433844</td>
+<td>1208</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/stm32h723.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>22.5–22.7</td>
+<td>1826–1829</td>
+<td>3280–3316</td>
+<td>24909–25088</td>
+<td>94029–94737</td>
+<td>96322–97093</td>
+<td>339742–350990</td>
+<td>1572</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/stm32h723.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>27.4–27.5</td>
+<td>2363–2371</td>
+<td>4122–4132</td>
+<td>30502–30575</td>
+<td>114645–114958</td>
+<td>122127–122584</td>
+<td>404301–412490</td>
+<td>6346</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/stm32h723.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>93.8–93.9</td>
+<td>6620–6625</td>
+<td>12657–12712</td>
+<td>102851–102868</td>
+<td>391091–391396</td>
+<td>400643–401140</td>
+<td>684673–700989</td>
+<td>5302</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/stm32h723.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>31.7–31.8</td>
+<td>2856–2877</td>
+<td>4921–4944</td>
+<td>35373–35491</td>
+<td>132816–133221</td>
+<td>135586–136128</td>
+<td>372455–377140</td>
+<td>3064</td>
+<td>0</td>
+<td>108</td>
+<td>636</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/stm32h723.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>39.6–40.5</td>
+<td>3328–3393</td>
+<td>5911–6045</td>
+<td>43908–44945</td>
+<td>165492–169409</td>
+<td>168334–172248</td>
+<td>409049–413270</td>
+<td>1468</td>
+<td>0</td>
+<td>108</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/stm32h723.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>28.5</td>
+<td>2578–2581</td>
+<td>4408–4416</td>
+<td>31763–31794</td>
+<td>119262–119396</td>
+<td>122280–122467</td>
+<td>386529–394746</td>
+<td>5809</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/stm32h723.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>24.3</td>
+<td>2049–2056</td>
+<td>3539–3543</td>
+<td>26885–26902</td>
+<td>101573–101638</td>
+<td>107278–107480</td>
+<td>346521–358691</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/stm32h723.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>26.3</td>
+<td>2210–2235</td>
+<td>4101–4103</td>
+<td>29365–29384</td>
+<td>110197–110264</td>
+<td>123130–123315</td>
+<td>362559–374515</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/stm32h723.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>27.8</td>
+<td>2077–2094</td>
+<td>3898–3912</td>
+<td>30573–30599</td>
+<td>115917–115991</td>
+<td>118298–118435</td>
+<td>386507–390603</td>
+<td>1180</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>27.5</td>
+<td>2541–2550</td>
+<td>4342–4394</td>
+<td>30779–30833</td>
+<td>115355–115457</td>
+<td>118501–118643</td>
+<td>444551–457363</td>
+<td>2100</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>24.0</td>
+<td>2299–2322</td>
+<td>3859–3867</td>
+<td>26861–26884</td>
+<td>100445–100516</td>
+<td>103761–103896</td>
+<td>437885–450225</td>
+<td>4660</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>23.5</td>
+<td>2271–2289</td>
+<td>3795–3806</td>
+<td>26352–26370</td>
+<td>98496–98562</td>
+<td>101744–101938</td>
+<td>439954–444247</td>
+<td>4572</td>
+<td>0</td>
+<td>112</td>
+<td>448</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>25.7–26.0</td>
+<td>2499–2512</td>
+<td>4120–4146</td>
+<td>28833–29113</td>
+<td>107888–108985</td>
+<td>112145–113315</td>
+<td>432580–443972</td>
+<td>5328</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>27.3</td>
+<td>2571–2585</td>
+<td>4310–4319</td>
+<td>30493–30501</td>
+<td>114253–114261</td>
+<td>118267–118337</td>
+<td>439549–449849</td>
+<td>3860</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>50.8–51.8</td>
+<td>4020–4097</td>
+<td>7336–7475</td>
+<td>56087–57206</td>
+<td>212087–216321</td>
+<td>215219–219523</td>
+<td>545000–553190</td>
+<td>1628</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>48.9</td>
+<td>3901–3914</td>
+<td>7106–7124</td>
+<td>54045–54109</td>
+<td>204236–204445</td>
+<td>207353–207682</td>
+<td>533453–542645</td>
+<td>1636</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>27.5–27.8</td>
+<td>2540–2552</td>
+<td>4360–4391</td>
+<td>30773–31048</td>
+<td>115253–116344</td>
+<td>118392–119470</td>
+<td>445641–453870</td>
+<td>2092</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+</tbody>
+</table></div>
+<p>The NUCLEO-H723ZG runs at 520 MHz with 3 flash wait states (voltage scale 0), as ST's template for the board sets it (<code>firmware/common/stm32h723/board.h</code>, method version 3). RM0468 (Table 16) requires 3 wait states for its AXI clock of 260 MHz. The numbers with the cache off carry the 3 wait states.</p>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/stm32h723.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>139.7–144.0</td>
+<td>10048–10294</td>
+<td>19141–19475</td>
+<td>153266–157745</td>
+<td>582386–600209</td>
+<td>593007–609195</td>
+<td>1686616–1780025</td>
+<td>1208</td>
+<td>0</td>
+<td>120</td>
+<td>336</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/stm32h723.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>86.1–103.1</td>
+<td>6881–8048</td>
+<td>12488–14708</td>
+<td>95202–113744</td>
+<td>359682–430448</td>
+<td>369253–439759</td>
+<td>1413851–1575403</td>
+<td>1572</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/stm32h723.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>83.8–90.2</td>
+<td>7160–7543</td>
+<td>12637–13411</td>
+<td>93167–100085</td>
+<td>350639–377237</td>
+<td>376025–403579</td>
+<td>1590537–1758387</td>
+<td>6346</td>
+<td>0</td>
+<td>112</td>
+<td>632</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/stm32h723.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>255.2–276.4</td>
+<td>18217–19575</td>
+<td>34739–37494</td>
+<td>279882–302908</td>
+<td>1063722–1151932</td>
+<td>1095838–1180500</td>
+<td>2311106–2463714</td>
+<td>5302</td>
+<td>0</td>
+<td>112</td>
+<td>608</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/stm32h723.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>114.8–120.7</td>
+<td>10174–10609</td>
+<td>17701–18442</td>
+<td>127921–134302</td>
+<td>480625–505054</td>
+<td>492181–517767</td>
+<td>1564625–1691574</td>
+<td>3064</td>
+<td>0</td>
+<td>108</td>
+<td>636</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/stm32h723.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>151.9–164.3</td>
+<td>12512–13386</td>
+<td>22412–24070</td>
+<td>168272–181758</td>
+<td>635024–686334</td>
+<td>647427–697963</td>
+<td>1749082–1848674</td>
+<td>1468</td>
+<td>0</td>
+<td>108</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/stm32h723.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>82.8–84.3</td>
+<td>7420–7585</td>
+<td>12844–13072</td>
+<td>92360–93982</td>
+<td>346760–352798</td>
+<td>361095–368213</td>
+<td>1247313–1380431</td>
+<td>5809</td>
+<td>0</td>
+<td>112</td>
+<td>724</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/stm32h723.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>73.4–73.9</td>
+<td>5809–5917</td>
+<td>10622–10762</td>
+<td>81062–81687</td>
+<td>306470–308631</td>
+<td>329621–331438</td>
+<td>1355453–1527448</td>
+<td>8498</td>
+<td>0</td>
+<td>104</td>
+<td>508</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/stm32h723.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>84.9–93.9</td>
+<td>6954–7524</td>
+<td>12885–14044</td>
+<td>94435–104173</td>
+<td>355171–392557</td>
+<td>394398–432851</td>
+<td>1456998–1596173</td>
+<td>1780</td>
+<td>0</td>
+<td>104</td>
+<td>700</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/stm32h723.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>116.1–137.3</td>
+<td>8300–10725</td>
+<td>15765–19284</td>
+<td>127185–150319</td>
+<td>483731–572239</td>
+<td>493400–583126</td>
+<td>1658513–1828569</td>
+<td>1180</td>
+<td>0</td>
+<td>112</td>
+<td>504</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>96.4–120.7</td>
+<td>8683–10046</td>
+<td>15033–17792</td>
+<td>107593–133658</td>
+<td>403560–504506</td>
+<td>414241–515415</td>
+<td>1642488–1875168</td>
+<td>2100</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>78.5–85.8</td>
+<td>7340–7898</td>
+<td>12648–13405</td>
+<td>88037–95817</td>
+<td>329093–359337</td>
+<td>340633–370710</td>
+<td>1636178–1747640</td>
+<td>4660</td>
+<td>0</td>
+<td>112</td>
+<td>444</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>76.4–82.7</td>
+<td>7229–7778</td>
+<td>12440–13072</td>
+<td>85940–92544</td>
+<td>320564–346656</td>
+<td>331975–357636</td>
+<td>1623076–1729640</td>
+<td>4572</td>
+<td>0</td>
+<td>112</td>
+<td>448</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>84.2–85.7</td>
+<td>7920–8252</td>
+<td>13606–13912</td>
+<td>94462–96250</td>
+<td>353182–359482</td>
+<td>368900–375836</td>
+<td>1555194–1722632</td>
+<td>5328</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-thumb2-small/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>93.0–93.9</td>
+<td>8596–8828</td>
+<td>14759–14949</td>
+<td>104210–105075</td>
+<td>389906–393555</td>
+<td>405496–408993</td>
+<td>1596542–1757362</td>
+<td>3860</td>
+<td>0</td>
+<td>112</td>
+<td>408</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>155.5–194.0</td>
+<td>12575–14702</td>
+<td>22669–27178</td>
+<td>171947–213469</td>
+<td>649547–809341</td>
+<td>660729–820000</td>
+<td>1933587–2115460</td>
+<td>1628</td>
+<td>0</td>
+<td>112</td>
+<td>556</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>158.0–194.9</td>
+<td>12720–14838</td>
+<td>23007–27413</td>
+<td>174662–214517</td>
+<td>659942–813077</td>
+<td>669338–823623</td>
+<td>1884485–2143895</td>
+<td>1636</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/stm32h723.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>94.9–116.0</td>
+<td>8574–9908</td>
+<td>15080–17469</td>
+<td>106428–128839</td>
+<td>398079–485095</td>
+<td>408574–494841</td>
+<td>1690484–1906503</td>
+<td>2092</td>
+<td>0</td>
+<td>112</td>
+<td>564</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="nucleo-g0b1re">NUCLEO-G0B1RE</h3>
+<p>Cortex-M0+, 64 MHz.</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/stm32g0b1.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>160.5–162.3</td>
+<td>10888–11010</td>
+<td>21171–21410</td>
+<td>175236–177215</td>
+<td>668244–675791</td>
+<td>674955–682501</td>
+<td>1379467–1391237</td>
+<td>1340</td>
+<td>0</td>
+<td>120</td>
+<td>372</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/stm32g0b1.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>119.2–119.3</td>
+<td>8296–8327</td>
+<td>15920–15963</td>
+<td>130310–130533</td>
+<td>496358–497157</td>
+<td>502306–503289</td>
+<td>1163042–1168057</td>
+<td>2212</td>
+<td>0</td>
+<td>112</td>
+<td>616</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/stm32g0b1.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>116.2</td>
+<td>8567–8569</td>
+<td>16199–16201</td>
+<td>127803–127821</td>
+<td>484731–484797</td>
+<td>508457–508582</td>
+<td>1213545–1221734</td>
+<td>7184</td>
+<td>0</td>
+<td>112</td>
+<td>708</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/stm32g0b1.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>218.2–218.3</td>
+<td>15096–15101</td>
+<td>29255–29267</td>
+<td>238780–238881</td>
+<td>909052–909441</td>
+<td>932837–933167</td>
+<td>1638255–1645989</td>
+<td>5554</td>
+<td>0</td>
+<td>112</td>
+<td>720</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/stm32g0b1.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>118.5–119.0</td>
+<td>8668–8694</td>
+<td>16271–16331</td>
+<td>129986–130586</td>
+<td>493874–496202</td>
+<td>500079–502341</td>
+<td>1090693–1096175</td>
+<td>4184</td>
+<td>0</td>
+<td>108</td>
+<td>692</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/stm32g0b1.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>128.6–128.9</td>
+<td>9320–9324</td>
+<td>17575–17591</td>
+<td>141070–141296</td>
+<td>536254–537152</td>
+<td>542514–543236</td>
+<td>1127556–1142642</td>
+<td>1652</td>
+<td>0</td>
+<td>108</td>
+<td>596</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/stm32g0b1.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>117.1–118.0</td>
+<td>9241–9303</td>
+<td>16768–16886</td>
+<td>129178–130211</td>
+<td>488890–492851</td>
+<td>496702–500157</td>
+<td>1084733–1101374</td>
+<td>6541</td>
+<td>0</td>
+<td>112</td>
+<td>780</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/stm32g0b1.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>110.4</td>
+<td>7997–8000</td>
+<td>15132–15137</td>
+<td>121077–121142</td>
+<td>460101–460358</td>
+<td>475926–476185</td>
+<td>1053590–1053849</td>
+<td>11196</td>
+<td>0</td>
+<td>104</td>
+<td>568</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/stm32g0b1.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>132.3–134.8</td>
+<td>9691–9848</td>
+<td>18518–18839</td>
+<td>145538–148244</td>
+<td>552002–562340</td>
+<td>585971–596500</td>
+<td>1163635–1174164</td>
+<td>2312</td>
+<td>0</td>
+<td>104</td>
+<td>732</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/stm32g0b1.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>122.5–124.9</td>
+<td>8573–8715</td>
+<td>16416–16708</td>
+<td>134016–136618</td>
+<td>510336–520330</td>
+<td>516743–526684</td>
+<td>1227143–1232796</td>
+<td>1268</td>
+<td>0</td>
+<td>112</td>
+<td>516</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>126.8–127.6</td>
+<td>9434–9485</td>
+<td>17601–17704</td>
+<td>139326–140209</td>
+<td>528846–532225</td>
+<td>537723–541034</td>
+<td>1391338–1391931</td>
+<td>2956</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>116.5–116.6</td>
+<td>8771–8787</td>
+<td>16285–16309</td>
+<td>128110–128269</td>
+<td>485950–486541</td>
+<td>495268–495728</td>
+<td>1345328–1348516</td>
+<td>7188</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>120.8–121.5</td>
+<td>9046–9099</td>
+<td>16836–16932</td>
+<td>132801–133557</td>
+<td>503889–506757</td>
+<td>513142–516009</td>
+<td>1362358–1369641</td>
+<td>7336</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>190.3–191.4</td>
+<td>13500–13569</td>
+<td>25733–25872</td>
+<td>208448–209637</td>
+<td>793136–797685</td>
+<td>802010–806497</td>
+<td>1656346–1656673</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>190.6–192.4</td>
+<td>13516–13634</td>
+<td>25765–26002</td>
+<td>208720–210742</td>
+<td>794176–801910</td>
+<td>803053–810719</td>
+<td>1657261–1661023</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>129.7–130.3</td>
+<td>9618–9659</td>
+<td>17970–18051</td>
+<td>142470–143151</td>
+<td>540870–543471</td>
+<td>549679–552348</td>
+<td>1399983–1406556</td>
+<td>2988</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/stm32g0b1.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>224.3–228.1</td>
+<td>15183–15425</td>
+<td>29550–30036</td>
+<td>244845–249021</td>
+<td>933789–949773</td>
+<td>941294–957150</td>
+<td>1779744–1780272</td>
+<td>1340</td>
+<td>0</td>
+<td>120</td>
+<td>372</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/stm32g0b1.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>168.0–168.1</td>
+<td>11599–11611</td>
+<td>22355–22375</td>
+<td>183605–183745</td>
+<td>699605–700129</td>
+<td>707008–707410</td>
+<td>1487188–1494850</td>
+<td>2212</td>
+<td>0</td>
+<td>112</td>
+<td>616</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/stm32g0b1.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>156.7–156.9</td>
+<td>11403–11413</td>
+<td>21674–21700</td>
+<td>172159–172423</td>
+<td>653455–654487</td>
+<td>681696–682986</td>
+<td>1493730–1511148</td>
+<td>7184</td>
+<td>0</td>
+<td>112</td>
+<td>708</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/stm32g0b1.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>283.6–286.9</td>
+<td>19518–19738</td>
+<td>37910–38344</td>
+<td>310208–313854</td>
+<td>1181312–1195230</td>
+<td>1209811–1223471</td>
+<td>2035505–2037973</td>
+<td>5554</td>
+<td>0</td>
+<td>112</td>
+<td>720</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/stm32g0b1.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>167.6</td>
+<td>12123–12141</td>
+<td>22885–22907</td>
+<td>183760–183842</td>
+<td>698560–698834</td>
+<td>706034–706312</td>
+<td>1382986–1390900</td>
+<td>4184</td>
+<td>0</td>
+<td>108</td>
+<td>692</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/stm32g0b1.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>179.5–180.1</td>
+<td>12900–12920</td>
+<td>24423–24481</td>
+<td>196713–197341</td>
+<td>748041–750493</td>
+<td>755505–757981</td>
+<td>1432179–1442847</td>
+<td>1652</td>
+<td>0</td>
+<td>108</td>
+<td>596</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/stm32g0b1.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>158.4–159.0</td>
+<td>12479–12521</td>
+<td>22646–22730</td>
+<td>174671–175385</td>
+<td>661151–663881</td>
+<td>669350–671958</td>
+<td>1387432–1389912</td>
+<td>6541</td>
+<td>0</td>
+<td>112</td>
+<td>780</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/stm32g0b1.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>149.0–149.1</td>
+<td>10699–10705</td>
+<td>20325–20337</td>
+<td>163410–163512</td>
+<td>621282–621672</td>
+<td>639726–639986</td>
+<td>1299056–1299060</td>
+<td>11196</td>
+<td>0</td>
+<td>104</td>
+<td>568</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/stm32g0b1.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>177.5–179.9</td>
+<td>12906–13052</td>
+<td>24739–25031</td>
+<td>195184–197696</td>
+<td>740608–750224</td>
+<td>783051–792671</td>
+<td>1442125–1452001</td>
+<td>2312</td>
+<td>0</td>
+<td>104</td>
+<td>732</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/stm32g0b1.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>171.6–173.4</td>
+<td>12023–12149</td>
+<td>23009–23251</td>
+<td>187724–189706</td>
+<td>714812–722362</td>
+<td>722131–729539</td>
+<td>1546005–1553413</td>
+<td>1268</td>
+<td>0</td>
+<td>112</td>
+<td>516</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>179.8–179.9</td>
+<td>13142–13156</td>
+<td>24733–24751</td>
+<td>197353–197431</td>
+<td>749737–750007</td>
+<td>761153–761421</td>
+<td>1805699–1806095</td>
+<td>2956</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>165.9–166.3</td>
+<td>12267–12275</td>
+<td>22978–23010</td>
+<td>182278–182670</td>
+<td>692038–693582</td>
+<td>703958–705500</td>
+<td>1749406–1749656</td>
+<td>7188</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>172.5–173.2</td>
+<td>12687–12713</td>
+<td>23818–23886</td>
+<td>189418–190116</td>
+<td>719338–722052</td>
+<td>731258–733970</td>
+<td>1776956–1777876</td>
+<td>7336</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>267.7–269.8</td>
+<td>18776–18900</td>
+<td>35991–36249</td>
+<td>292971–295239</td>
+<td>1115307–1124007</td>
+<td>1126721–1135423</td>
+<td>2171395–2179969</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>269.0–271.0</td>
+<td>18848–18988</td>
+<td>36145–36415</td>
+<td>294355–296575</td>
+<td>1120627–1129087</td>
+<td>1132043–1140501</td>
+<td>2176589–2185175</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/stm32g0b1.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>183.2–183.8</td>
+<td>13360–13410</td>
+<td>25169–25259</td>
+<td>201059–201749</td>
+<td>763907–766517</td>
+<td>775323–777931</td>
+<td>1819869–1822605</td>
+<td>2988</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sam-d20-xplained-pro">SAM D20 Xplained Pro</h3>
+<p>Cortex-M0+, 48.0051 MHz.</p>
+<p>Cache on:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/samd20.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>190.5–191.5</td>
+<td>12825–12887</td>
+<td>25029–25152</td>
+<td>207939–208962</td>
+<td>793251–797154</td>
+<td>799515–803486</td>
+<td>1508765–1520863</td>
+<td>1340</td>
+<td>0</td>
+<td>120</td>
+<td>372</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/samd20.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>134.1–134.9</td>
+<td>9254–9316</td>
+<td>17843–17954</td>
+<td>146603–147434</td>
+<td>558635–561770</td>
+<td>564828–568142</td>
+<td>1226200–1245647</td>
+<td>2212</td>
+<td>0</td>
+<td>112</td>
+<td>616</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/samd20.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>132.9</td>
+<td>9638–9640</td>
+<td>18340–18341</td>
+<td>145986–145987</td>
+<td>554226–554227</td>
+<td>577576–577702</td>
+<td>1275241–1287463</td>
+<td>7184</td>
+<td>0</td>
+<td>112</td>
+<td>708</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/samd20.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>240.5–242.3</td>
+<td>16522–16640</td>
+<td>32106–32343</td>
+<td>262997–265004</td>
+<td>1001621–1009292</td>
+<td>1025034–1032705</td>
+<td>1726667–1734858</td>
+<td>5554</td>
+<td>0</td>
+<td>112</td>
+<td>720</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/samd20.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>138.5–138.6</td>
+<td>9969–9980</td>
+<td>18865–18880</td>
+<td>151795–151900</td>
+<td>577171–577564</td>
+<td>583676–584010</td>
+<td>1155133–1167229</td>
+<td>4184</td>
+<td>0</td>
+<td>108</td>
+<td>692</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/samd20.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>150.1–150.9</td>
+<td>10710–10767</td>
+<td>20349–20454</td>
+<td>164424–165279</td>
+<td>625464–628719</td>
+<td>631851–635159</td>
+<td>1207467–1218648</td>
+<td>1652</td>
+<td>0</td>
+<td>108</td>
+<td>596</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/samd20.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>134.9–135.3</td>
+<td>10358–10383</td>
+<td>19023–19066</td>
+<td>148563–148921</td>
+<td>563091–564457</td>
+<td>570076–571250</td>
+<td>1178230–1189274</td>
+<td>6541</td>
+<td>0</td>
+<td>112</td>
+<td>780</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/samd20.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>127.4</td>
+<td>9101–9106</td>
+<td>17332–17336</td>
+<td>139659–139676</td>
+<td>531099–531164</td>
+<td>546791–546985</td>
+<td>1100328–1108393</td>
+<td>11196</td>
+<td>0</td>
+<td>104</td>
+<td>568</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/samd20.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>152.2–152.6</td>
+<td>10977–11002</td>
+<td>21085–21134</td>
+<td>167215–167594</td>
+<td>634831–636266</td>
+<td>668861–670486</td>
+<td>1222462–1232087</td>
+<td>2312</td>
+<td>0</td>
+<td>104</td>
+<td>732</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/samd20.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>137.3–139.0</td>
+<td>9518–9622</td>
+<td>18310–18520</td>
+<td>150100–151930</td>
+<td>571828–578842</td>
+<td>578032–585113</td>
+<td>1272113–1287132</td>
+<td>1268</td>
+<td>0</td>
+<td>112</td>
+<td>516</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>141.2</td>
+<td>10334–10340</td>
+<td>19440–19446</td>
+<td>154950–154971</td>
+<td>588582–588651</td>
+<td>598403–598474</td>
+<td>1492548–1500555</td>
+<td>2956</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>138.5</td>
+<td>10165–10172</td>
+<td>19110–19117</td>
+<td>152103–152119</td>
+<td>577671–577735</td>
+<td>587868–587935</td>
+<td>1481248–1489312</td>
+<td>7188</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>144.2–144.3</td>
+<td>10529–10539</td>
+<td>19835–19851</td>
+<td>158255–158346</td>
+<td>601199–601530</td>
+<td>611336–611794</td>
+<td>1500873–1513235</td>
+<td>7336</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>218.3–218.5</td>
+<td>15275–15292</td>
+<td>29321–29346</td>
+<td>238931–239091</td>
+<td>909683–910275</td>
+<td>919504–920097</td>
+<td>1810019–1818080</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>218.6–219.5</td>
+<td>15297–15353</td>
+<td>29360–29473</td>
+<td>239240–240193</td>
+<td>910856–914497</td>
+<td>920615–924380</td>
+<td>1814699–1818665</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>145.1</td>
+<td>10590–10593</td>
+<td>19945–19953</td>
+<td>159205–159273</td>
+<td>604837–605097</td>
+<td>614599–614978</td>
+<td>1504584–1516804</td>
+<td>2988</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cache off:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Tools</th>
+<th>Known answers</th>
+<th>Cycles per byte</th>
+<th>0 B</th>
+<th>64 B</th>
+<th>1024 B</th>
+<th>4096 B</th>
+<th>4096 B in 64-byte pieces</th>
+<th>4096 B in 1-byte pieces</th>
+<th>Flash bytes</th>
+<th>RAM bytes</th>
+<th>Context bytes</th>
+<th>Stack bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-2026-12-22/samd20.json">amosnier/sha-2 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>222.7</td>
+<td>15033</td>
+<td>29297</td>
+<td>243077</td>
+<td>927173</td>
+<td>934157</td>
+<td>1728717</td>
+<td>1340</td>
+<td>0</td>
+<td>120</td>
+<td>372</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/bearssl/crypto/bearssl/configs/bearssl-sha256/records/crypto-2026-12-22/samd20.json">BearSSL br_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>164.4</td>
+<td>11312</td>
+<td>21842</td>
+<td>179672</td>
+<td>684728</td>
+<td>691805</td>
+<td>1443997</td>
+<td>2212</td>
+<td>0</td>
+<td>112</td>
+<td>616</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256/records/crypto-2026-12-22/samd20.json">hmac-sha256 Hash (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>153.8</td>
+<td>11131</td>
+<td>21210</td>
+<td>168934</td>
+<td>641398</td>
+<td>668525</td>
+<td>1448941</td>
+<td>7184</td>
+<td>0</td>
+<td>112</td>
+<td>708</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/hmac-sha256/crypto/hmac-sha256/configs/hmac-sha256-opt-size/records/crypto-2026-12-22/samd20.json">hmac-sha256 Hash, opt_size (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>278.8</td>
+<td>19131</td>
+<td>37210</td>
+<td>304934</td>
+<td>1161398</td>
+<td>1188525</td>
+<td>1968941</td>
+<td>5554</td>
+<td>0</td>
+<td>112</td>
+<td>720</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-22/samd20.json">Mbed TLS mbedtls_sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>164.3</td>
+<td>11833</td>
+<td>22385</td>
+<td>180095</td>
+<td>684767</td>
+<td>691931</td>
+<td>1336091</td>
+<td>4184</td>
+<td>0</td>
+<td>108</td>
+<td>692</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256-smaller/records/crypto-2026-12-22/samd20.json">Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>175.8</td>
+<td>12570</td>
+<td>23859</td>
+<td>192624</td>
+<td>732672</td>
+<td>739836</td>
+<td>1383996</td>
+<td>1652</td>
+<td>0</td>
+<td>108</td>
+<td>596</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/orion/crypto/orion/configs/orion-sha256/records/crypto-2026-12-22/samd20.json">orion hazardous::hash::sha2::sha256 (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>155.4</td>
+<td>12082</td>
+<td>22054</td>
+<td>171199</td>
+<td>648463</td>
+<td>655893</td>
+<td>1337749</td>
+<td>6541</td>
+<td>0</td>
+<td>112</td>
+<td>780</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2/records/crypto-2026-12-22/samd20.json">RustCrypto sha2, soft (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>145.5</td>
+<td>10418</td>
+<td>19817</td>
+<td>159542</td>
+<td>606662</td>
+<td>624206</td>
+<td>1254990</td>
+<td>11196</td>
+<td>0</td>
+<td>104</td>
+<td>568</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rustcrypto-sha2/crypto/rustcrypto-sha2/configs/rustcrypto-sha2-compact/records/crypto-2026-12-22/samd20.json">RustCrypto sha2, soft compact (Rust)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>175.5</td>
+<td>12687</td>
+<td>24355</td>
+<td>192835</td>
+<td>731971</td>
+<td>771691</td>
+<td>1402475</td>
+<td>2312</td>
+<td>0</td>
+<td>104</td>
+<td>732</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wjcryptlib/crypto/wjcryptlib/configs/wjcryptlib-sha256/records/crypto-2026-12-22/samd20.json">WjCryptLib Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>166.3</td>
+<td>11607</td>
+<td>22255</td>
+<td>181885</td>
+<td>692701</td>
+<td>699485</td>
+<td>1478749</td>
+<td>1268</td>
+<td>0</td>
+<td>112</td>
+<td>516</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>175.2</td>
+<td>12730</td>
+<td>24027</td>
+<td>192207</td>
+<td>730383</td>
+<td>741619</td>
+<td>1758259</td>
+<td>2956</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>163.3</td>
+<td>11968</td>
+<td>22511</td>
+<td>179261</td>
+<td>680861</td>
+<td>692601</td>
+<td>1709561</td>
+<td>7188</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers-alt-ch-maj/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>170.0</td>
+<td>12399</td>
+<td>23373</td>
+<td>186588</td>
+<td>708876</td>
+<td>720616</td>
+<td>1737576</td>
+<td>7336</td>
+<td>0</td>
+<td>112</td>
+<td>476</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>263.5</td>
+<td>18379</td>
+<td>35325</td>
+<td>288240</td>
+<td>1097568</td>
+<td>1108804</td>
+<td>2125444</td>
+<td>2104</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-slow-alt-ch-maj/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>264.7</td>
+<td>18460</td>
+<td>35487</td>
+<td>289617</td>
+<td>1102833</td>
+<td>1114069</td>
+<td>2130709</td>
+<td>2108</td>
+<td>0</td>
+<td>112</td>
+<td>580</td>
+</tr>
+<tr>
+<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-alt-ch-maj/records/crypto-2026-12-22/samd20.json">wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</a></td>
+<td>tools v1.21.34</td>
+<td>1683 of 1683</td>
+<td>178.9</td>
+<td>12965</td>
+<td>24497</td>
+<td>196202</td>
+<td>745658</td>
+<td>756894</td>
+<td>1773534</td>
+<td>2988</td>
+<td>0</td>
+<td>112</td>
+<td>588</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="known-answers-on-the-host">Known answers on the host</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Sets</th>
+<th>Known answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>amosnier/sha-2 (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>BearSSL br_sha256 (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>hmac-sha256 Hash (Rust)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>hmac-sha256 Hash, opt_size (Rust)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>Mbed TLS mbedtls_sha256 (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>orion hazardous::hash::sha2::sha256 (Rust)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>RustCrypto sha2, soft (Rust)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>RustCrypto sha2, soft compact (Rust)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (16 of 16)</td>
+<td>38608 of 38608</td>
+</tr>
+<tr>
+<td>WjCryptLib Sha256 (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (10 of 10)</td>
+<td>38602 of 38602</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256 (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (10 of 10)</td>
+<td>38602 of 38602</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (10 of 10)</td>
+<td>38602 of 38602</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (10 of 10)</td>
+<td>38602 of 38602</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)</td>
+<td>none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the host's</td>
+<td>–</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)</td>
+<td>none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the host's</td>
+<td>–</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (10 of 10)</td>
+<td>38602 of 38602</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (10 of 10)</td>
+<td>38602 of 38602</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)</td>
+<td>CAVP SHA256ShortMsg (65 of 65); CAVP SHA256LongMsg (64 of 64); CAVP SHA256Monte (100 of 100); generated lengths (1028 of 1028); streaming splits (35723 of 35723); edge cases (1612 of 1612); large lengths (10 of 10)</td>
+<td>38602 of 38602</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:crypto --></main>
+<footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</div></footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

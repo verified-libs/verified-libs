@@ -416,6 +416,21 @@ takes the sources from the tree you have by the record's ledger (level 1).</p>
 <p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of
 yours; the images are those of <code>kinds/protobuf/bench/pbbuild.sh</code>, run by <code>kinds/protobuf/bench/run-pb.py</code> as our
 series ran them (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/bench/README.md">the bench's README</a>).</p>
+<h2 id="the-cryptographic-primitives-records">The cryptographic primitives' records</h2>
+<p>The records of the cryptographic primitives lie under their library, a directory per configuration
+(<code>libs/&lt;library&gt;/crypto/&lt;unit&gt;/configs/&lt;id&gt;/records/</code>): <code>crypto-&lt;date&gt;/&lt;board&gt;.json</code>, one per board with its eight
+images, and <code>crypto-host-&lt;date&gt;/host.json</code>, the known answers on the host. The kind's own tools check them. They need the
+toolchain image <code>verified-libs/toolchain:2026-12-02</code> (its recipe is <code>toolchain/i386/Containerfile</code>), and they fetch the
+libraries at the pins of <code>kinds/crypto/libs.lock</code>.</p>
+<p><strong>Rebuild, without a board.</strong></p>
+<pre><code class="language-sh">bash kinds/crypto/bench/cryptoverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-2*/*.json
+bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-host-*/host.json
+</code></pre>
+<p>The first builds, for each record, the board's images and compares, per image, the bytes in flash (<code>image_sha256</code>), the
+address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
+on the host again and compares the sets, their counts and the verdict. Both print <code>MATCH</code> or <code>DIFFERS</code> per record. NIST's
+test vectors are in <code>kinds/crypto/vectors/</code>, as published.</p>
+<p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of yours.</p>
 <h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
 <p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:
 a base image pinned by digest, Ubuntu packages from a dated snapshot, GenMC
