@@ -17,10 +17,10 @@ cable of the board's own debug probe. Then, in a clone of the
 ./repeat.sh             # 15-25 minutes; --level full: 2-4 hours
 ```
 
-`repeat.sh` builds the firmware we ran, byte for byte, runs it on your
-board, compares your results with ours and packs everything into one
-archive. Mail the archive to contact@verified-libs.org. The details are on
-[Reproduce](../../site/content/reproduce.md).
+`repeat.sh` builds the firmware, runs it on your board, says whether it is
+byte for byte the firmware we ran, compares your results with ours and packs
+everything into one archive. Mail the archive to contact@verified-libs.org.
+The details are on [Reproduce](../../site/content/reproduce.md).
 
 The quick level writes the board's flash three times (one benchmark bundle,
 two stress tests); the full level once per stress mode and once per
@@ -29,7 +29,7 @@ on the board is changed.
 
 ## What happens with your result
 
-- We check that the firmware is the one we ran (its checksums) and compare
+- We check whether the firmware is the one we ran (its checksums) and compare
   your numbers and stress verdicts with ours, the same way `repeat.sh` did.
 - With your consent, it is listed below, under the name or handle you choose,
   or anonymously, and the archive goes into the repository.

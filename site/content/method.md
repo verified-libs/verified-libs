@@ -71,8 +71,12 @@ at start, so that the board stays reachable after a power-on
 (`firmware/common/benchboot.c`). It changes only the stub's bytes: the
 measured part of every image is unchanged.
 
-**What was measured again.** A record is shown only if the tree builds its
-images byte for byte (the same-image rule, [change log](#log-2026-11-22-same-image)). So:
+**What was measured again.** At method version 3 a record was kept only if
+the tree built its images byte for byte (the same-image rule,
+[change log](#log-2026-11-22-same-image)). Since the libraries have
+[branches of their own](#log-2026-12-08-branches), a record stands at the tools
+version its ledger line names: its images were built again byte for byte
+with that version ([Reproduce](reproduce.md)). At version 3, so:
 - the NUCLEO-H723ZG (new clock) and the nRF5340 DK (new boot stub) were
   measured again, ring buffers and CRC; their records before method
   version 3 are kept as archived series, checked against their own

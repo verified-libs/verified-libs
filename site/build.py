@@ -430,7 +430,7 @@ DESCRIPTIONS = {
                    "interrupt stress tests with a known-bad control, model checks and contract checks.",
     "results.html": "Results for embedded ring buffer libraries on six microcontroller boards: cycles per push and pop, "
                     "code size, interrupt stress tests and model checks, each with its record.",
-    "reproduce.html": "How to rebuild the firmware bit for bit and repeat the measurements: every number comes from a "
+    "reproduce.html": "How to rebuild the firmware of a record and repeat the measurements: every number comes from a "
                       "record that names the commit, the toolchain, the flags and the pinned library versions.",
     "repeats.html": "Repeats of the tests by people outside the project, and how to send in your own.",
 }
