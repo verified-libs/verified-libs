@@ -1,0 +1,60 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "config": "adapter_wolfssl_sha256_many_registers",
+ "documented_timing": {
+  "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
+  "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
+  "where": "ChangeLog.md:3514 at v5.9.6-stable"
+ },
+ "full_name": "wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)",
+ "id": "wolfssl-sha256-many-registers",
+ "kind": "crypto",
+ "lang": "C",
+ "library": "wolfCrypt",
+ "licence": "The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...",
+ "notes": [
+  {
+   "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+   "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+  },
+  {
+   "text": "SHA256_MANY_REGISTERS: A SHA256 version that keeps all data in registers and partial unrolled (default OFF)",
+   "where": "wolfcrypt/src/sha256.c:54-55 at v5.9.6-stable"
+  },
+  {
+   "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+   "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+  },
+  {
+   "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+   "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+  }
+ ],
+ "options": [
+  "-DWOLFSSL_USER_SETTINGS",
+  "-DSHA256_MANY_REGISTERS"
+ ],
+ "own": false,
+ "primitive": "sha256",
+ "repository": "https://github.com/wolfSSL/wolfssl.git",
+ "schema": "vl-use/1"
+}

@@ -1,0 +1,59 @@
+{
+ "board": "nucleo-g0b1re",
+ "config": "wolfssl-sha256-many-registers",
+ "cores": 1,
+ "date": "2026-12-22",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "4b152273a081",
+  "board": "NUCLEO-G0B1RE",
+  "board_decoded": "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
+  "clock_hz": 64000000,
+  "core": "Cortex-M0+"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/wolfssl/crypto/wolfssl/configs/wolfssl-sha256-many-registers/records/crypto-2026-12-22/stm32g0b1.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.34",
+ "values": {
+  "pass": true,
+  "sets": [
+   {
+    "name": "CAVP SHA256ShortMsg",
+    "passed": 65,
+    "source": "SHA256ShortMsg.rsp (NIST CAVP)",
+    "vectors": 65
+   },
+   {
+    "name": "CAVP SHA256Monte",
+    "passed": 10,
+    "source": "SHA256Monte.rsp (NIST CAVP), the first 10 checkpoints",
+    "vectors": 10
+   },
+   {
+    "name": "generated lengths",
+    "passed": 204,
+    "source": "generated (ours)",
+    "vectors": 204
+   },
+   {
+    "name": "streaming splits",
+    "passed": 1334,
+    "source": "generated (ours)",
+    "vectors": 1334
+   },
+   {
+    "name": "edge cases",
+    "passed": 70,
+    "source": "generated (ours)",
+    "vectors": 70
+   }
+  ]
+ }
+}

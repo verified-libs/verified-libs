@@ -1,0 +1,232 @@
+{
+ "bench_commit": "287f9a96b3f7",
+ "board": "stm32g474",
+ "cpu": "cortex-m4",
+ "fixed_bytes": 5464,
+ "fixed_sha256": "6b47713bbe7eea0531d0c5b03cf1de05051d1ffb7817bc7af6388a59a46c9562",
+ "kind": "timers",
+ "libs_pinned": [
+  "nuttx 2b5c0de5e933281c209f954a63b99cf10c132346"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py",
+  "of": "records/timers/sizes/stm32g474.json",
+  "of_sha256": "dbd1fdb423d159a5577a1c2d7f34aa3e8a368f1d9020351188f694a03ee63183"
+ },
+ "null": {
+  "base": "0x08001000",
+  "place": 0,
+  "sha256": "c8ded2f0b452b2dac626ce70d429c6b2c7542bfbeede08156e2b8aafea1b4bab"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 456,
+  "const_bytes": 0,
+  "flash_bytes": 456,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    108,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    52,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    176,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_nuttx": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 656,
+   "const_bytes": 0,
+   "flash_bytes": 656,
+   "images": [
+    {
+     "base": "0x08038000",
+     "image_sha256": "ba807b083f0fb7d0feb660143687527158e89ac251e75a25c36ddac77d9bc736",
+     "place": 0,
+     "sha256": "eba36cfff0463c568977d43220670ed2e46a344a89f6735d767d1cc81e34a246"
+    },
+    {
+     "base": "0x0803c000",
+     "image_sha256": "016bc6b6f4f8fee3e013834885f2dd5d07ed93b66ac994311452e210b5898236",
+     "place": 4,
+     "sha256": "08961f333d39ee27aba8aac829de779bf21dc56afbe52f9cff19a8ae82c51790"
+    },
+    {
+     "base": "0x08041000",
+     "image_sha256": "540d211fa73c4c62bb6a5c804d34890f4c160362aade93012506b3410bff7a51",
+     "place": 8,
+     "sha256": "0f8bd777cdb1b120ac2b9fe348f91664d7a01583f2eaa7542ad039d789876bb9"
+    },
+    {
+     "base": "0x08045000",
+     "image_sha256": "4c33b1a83aa295cac45ab38191b285ff35a6e2eecb92a23246a36dbf9f67fc66",
+     "place": 12,
+     "sha256": "2ed7793a32b06bb2e9487db8234a0debeea0c1655ec382cc08995cc7ae5323c1"
+    },
+    {
+     "base": "0x08049000",
+     "image_sha256": "03c4e36bb12549efdf20232e1652753d1df2150381f1cb9512a7016098f2d678",
+     "place": 16,
+     "sha256": "b914d3e87e599e2372ef2700cb0e515b75abf4ca99b48d3e4b1e416be72421a7"
+    },
+    {
+     "base": "0x0804d000",
+     "image_sha256": "90fd76b73ea7dcbb5f20a0eb252a16af141ee1f34e6f4ead86935cdcc7445e91",
+     "place": 20,
+     "sha256": "6ab15282899f6e19b1e45fd5235e72273b26cd93e2259179bbaf893b47b82ff5"
+    },
+    {
+     "base": "0x08051000",
+     "image_sha256": "5d942f26b819c1795b5c75781b12fc214a7710fb3ce62e7c13d373bd66368471",
+     "place": 24,
+     "sha256": "9bb021155b23c594cabecbaafbd1467aef3798e34d56eb2b87d8bc5cf9e06b3f"
+    },
+    {
+     "base": "0x08055000",
+     "image_sha256": "108a7bf2061cec1405559b3a5bf3c37cdca9f186268a917fc3bfc15771e1d651",
+     "place": 28,
+     "sha256": "1216c3efde59be367ad197db0c2a8852ff8845c4b010799dc4ae4cd2c14563be"
+    }
+   ],
+   "kind": "c",
+   "name": "NuttX watchdog timers (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 24,
+   "ram_static_bytes": 17,
+   "sections": [
+    [
+     "adapter_nuttx.o",
+     ".bss.g_wdexpired",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".bss.g_wdtimernested",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".bss.w",
+     3072,
+     "alarm"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".data.g_wdactivelist",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_expire",
+     16,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_init",
+     56,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_start",
+     64,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_stop",
+     28,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.wd_cancel",
+     128,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.wd_start_abstick",
+     196,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.wd_timer",
+     164,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

@@ -1,0 +1,14 @@
+# configuration	field	words	where
+adapter_mbedtls_sha256	licence	Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.	LICENSE:1-2 at v3.6.8
+adapter_mbedtls_sha256	repository	https://github.com/Mbed-TLS/mbedtls.git	unit.tsv
+adapter_mbedtls_sha256	note	the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h)	include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8
+adapter_mbedtls_sha256_smaller	licence	Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.	LICENSE:1-2 at v3.6.8
+adapter_mbedtls_sha256_smaller	repository	https://github.com/Mbed-TLS/mbedtls.git	unit.tsv
+adapter_mbedtls_sha256_smaller	note	the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h)	include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8
+adapter_mbedtls_sha256_smaller	note	Enable an implementation of SHA-256 that has lower ROM footprint but also lower performance. ... Eg on Cortex-M4 it reduces the size of mbedtls_sha256_process() from ~2KB to ~0.5KB for a performance hit of about 30%.	include/mbedtls/mbedtls_config.h:1554-1562 at v3.6.8
+adapter_mbedtls_sha256	timing	Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.	SECURITY.md:57-65 at v3.6.8
+adapter_mbedtls_sha256_smaller	timing	Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.	SECURITY.md:57-65 at v3.6.8
+adapter_mbedtls_sha256	note	the streamed operations here end with mbedtls_sha256_finish and do not include mbedtls_sha256_free, which clears the context; the one-shot call mbedtls_sha256 calls it itself	library/sha256.c:233-240, 816-817 at v3.6.8
+adapter_mbedtls_sha256_smaller	note	the streamed operations here end with mbedtls_sha256_finish and do not include mbedtls_sha256_free, which clears the context; the one-shot call mbedtls_sha256 calls it itself	library/sha256.c:233-240, 816-817 at v3.6.8
+adapter_mbedtls_sha256	library	Mbed TLS	unit.tsv
+adapter_mbedtls_sha256_smaller	library	Mbed TLS	unit.tsv
