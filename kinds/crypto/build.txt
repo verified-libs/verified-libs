@@ -1,0 +1,25 @@
+# What each configuration of the cryptographic-primitives kind is built from (bench/hostbuild.py, bench/onecrypto.py),
+# one line per configuration, tab-separated: the adapter, then key=value (values space-separated): lang=c|rust;
+# src=<the library's source files, under LIBS>; inc=<its include directories, under LIBS>; defs=<the configuration's
+# defines>; kinc=<include directories under kinds/crypto: a library's own headers>; adapter=<the adapter file,
+# under kinds/crypto>; crate=<the Rust crate's directory, under kinds/crypto>;
+# cfg=<rustc cfg on the boards>; hostcfg=<rustc cfg on the host>; boards=all or the boards it applies to;
+# host=yes|no (no: its known answers run on the boards only). The libraries' frag lines add theirs.
+adapter_amosnier_sha256	lang=c	src=amosnier-sha-2/sha-256.c	inc=amosnier-sha-2	defs=	adapter=adapter_amosnier_sha_2.c	boards=all	host=yes
+adapter_bearssl_sha256	lang=c	src=bearssl/src/hash/sha2small.c bearssl/src/codec/dec32be.c bearssl/src/codec/enc32be.c	inc=bearssl/inc bearssl/src	defs=	adapter=adapter_bearssl.c	boards=all	host=yes
+adapter_hmac_sha256	lang=rust	crate=rust/hmac-sha256	cfg=	hostcfg=	adapter=adapter_hmac_sha256.c	boards=all	host=yes
+adapter_hmac_sha256_opt_size	lang=rust	crate=rust/hmac-sha256	cfg=+opt_size	hostcfg=+opt_size	adapter=adapter_hmac_sha256.c	boards=all	host=yes
+adapter_mbedtls_sha256	lang=c	src=mbedtls/library/sha256.c mbedtls/library/platform_util.c	inc=mbedtls/include mbedtls/library	defs=-DMBEDTLS_USER_CONFIG_FILE="vl_mbedtls_user_config.h"	adapter=adapter_mbedtls.c	boards=all	host=yes
+adapter_mbedtls_sha256_smaller	lang=c	src=mbedtls/library/sha256.c mbedtls/library/platform_util.c	inc=mbedtls/include mbedtls/library	defs=-DMBEDTLS_USER_CONFIG_FILE="vl_mbedtls_user_config.h" -DMBEDTLS_SHA256_SMALLER	adapter=adapter_mbedtls.c	boards=all	host=yes
+adapter_orion_sha256	lang=rust	crate=rust/orion	cfg=	hostcfg=	adapter=adapter_orion.c	boards=all	host=yes
+adapter_rustcrypto_sha2	lang=rust	crate=rust/rustcrypto-sha2	cfg=	hostcfg=sha2_backend="soft"	adapter=adapter_rustcrypto_sha2.c	boards=all	host=yes
+adapter_rustcrypto_sha2_compact	lang=rust	crate=rust/rustcrypto-sha2	cfg=sha2_backend_soft="compact"	hostcfg=sha2_backend="soft" sha2_backend_soft="compact"	adapter=adapter_rustcrypto_sha2.c	boards=all	host=yes
+adapter_wjcryptlib_sha256	lang=c	src=wjcryptlib/lib/WjCryptLib_Sha256.c	inc=wjcryptlib/lib	defs=	adapter=adapter_wjcryptlib.c	boards=all	host=yes
+adapter_wolfssl_sha256	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS	adapter=adapter_wolfssl.c	boards=all	host=yes
+adapter_wolfssl_sha256_alt_ch_maj	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS -DWOLFSSL_SHA256_ALT_CH_MAJ	adapter=adapter_wolfssl.c	boards=all	host=yes
+adapter_wolfssl_sha256_slow	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS -DUSE_SLOW_SHA256	adapter=adapter_wolfssl.c	boards=all	host=yes
+adapter_wolfssl_sha256_slow_alt_ch_maj	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS -DUSE_SLOW_SHA256 -DWOLFSSL_SHA256_ALT_CH_MAJ	adapter=adapter_wolfssl.c	boards=all	host=yes
+adapter_wolfssl_sha256_many_registers	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS -DSHA256_MANY_REGISTERS	adapter=adapter_wolfssl.c	boards=all	host=yes
+adapter_wolfssl_sha256_many_registers_alt_ch_maj	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS -DSHA256_MANY_REGISTERS -DWOLFSSL_SHA256_ALT_CH_MAJ	adapter=adapter_wolfssl.c	boards=all	host=yes
+adapter_wolfssl_sha256_thumb2	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS -DWOLFSSL_ARMASM -DWOLFSSL_ARMASM_THUMB2 -DWOLFSSL_ARMASM_INLINE -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARMASM_NO_NEON	adapter=adapter_wolfssl.c	boards=nrf5340 rp2350 stm32g474 stm32h723	host=no
+adapter_wolfssl_sha256_thumb2_small	lang=c	src=wolfssl/wolfcrypt/src/sha256.c wolfssl/wolfcrypt/src/hash.c wolfssl/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c	inc=wolfssl	kinc=wolfssl-settings	defs=-DWOLFSSL_USER_SETTINGS -DWOLFSSL_ARMASM -DWOLFSSL_ARMASM_THUMB2 -DWOLFSSL_ARMASM_INLINE -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARMASM_NO_NEON -DWOLFSSL_ARMASM_SHA256_SMALL	adapter=adapter_wolfssl.c	boards=nrf5340 rp2350 stm32g474 stm32h723	host=no
