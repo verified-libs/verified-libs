@@ -262,13 +262,29 @@ if [ ! -f "$W/pin.done" ]; then
     [ "$(echo "$old" | wc -l)" = 1 ] || die "the lock lines named $NAME are at different pins: $(echo $old)"
     url=$(awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[2]}' "$WT/$lock")
     savevar OLD "$old"; savevar URL "$url"; savevar LOCK "$lock"; savevar PIN "$PIN"; savevar UMODE "$cmd"
-    # the mirror gets the new pin the ordinary way (lib-mirror.py fill's fetch)
-    mr=$(ls -d "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}"/*-"$(basename "$url" .git)".git 2>/dev/null | head -n 1)
-    [ -n "$mr" ] || die "no mirror repository for $url"
-    savevar MR "$mr"
-    git -C "$mr" fetch -q --depth 1 "$url" "$PIN" || die "fetch of $PIN from $url"
-    full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
-    git -C "$mr" update-ref "refs/pins/$full" "$full"
+    # the mirror gets the new pin the ordinary way (lib-mirror.py fill's fetch), unless it has it; its repository is
+    # the one of exactly this URL (lib-mirror.py repo_of: the first 12 digits of the URL's sha256 begin its name;
+    # tools-v1.21.35: until then the first one with the URL's last part and .git, which BearSSL's has not)
+    md=${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}
+    case $url in
+    *.crate)   # a Rust crate (tools-v1.21.35): the pin is its archive's sha256, the archive in the mirror's crates/; the
+               # read stage gets its files as a repository of its own in the work directory, the pin a tag there
+        [ "$cmd" = add ] || die "$NAME is a crate: its lock line's name holds the version, so an update sets its lock lines by hand"
+        cr=$md/crates/$NAME.crate
+        [ -f "$cr" ] || die "no $cr (lab/tools/lib-mirror.py fill)"
+        full=$(sha256sum "$cr" | cut -d' ' -f1); [ "$full" = "$PIN" ] || die "$cr has the sha256 $full, not $PIN"
+        mr=$W/crate; rm -rf "${mr:?}"; mkdir -p "$mr"
+        tar -xzf "$cr" -C "$mr" --strip-components=1 --no-same-owner || die "$cr: not unpacked"
+        git -C "$mr" init -q && git -C "$mr" add -A -f && git -C "$mr" "${PROJ[@]}" commit -q -m "$NAME.crate" && git -C "$mr" tag "$full" || die "the repository of $cr"
+        savevar MR "$mr" ;;
+    *)
+        mr=$(ls -d "$md/$(printf %s "$url" | sha256sum | cut -c1-12)"-* 2>/dev/null | head -n 1)
+        [ -n "$mr" ] || die "no mirror repository for $url"
+        savevar MR "$mr"
+        git -C "$mr" rev-parse -q --verify "refs/pins/$PIN" > /dev/null || git -C "$mr" fetch -q --depth 1 "$url" "$PIN" || die "fetch of $PIN from $url"
+        full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
+        git -C "$mr" update-ref "refs/pins/$full" "$full" ;;
+    esac
     savevar PINFULL "$full"
     if [ "$cmd" = add ]; then
         [ "$old" = "$full" ] || die "add: the lock lines named $NAME are at ${old:0:12}, not at $PIN (RUNBOOK 4.7 step 2 sets them by hand)"
