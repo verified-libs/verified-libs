@@ -1,14 +1,18 @@
 /* micoring (Vanderhell) for the wrap check: one build per concurrency mode,
  * chosen by the mring_config.h first on the include path (the library's own,
  * MRING_CONCURRENCY_SINGLE_CONTEXT, or the benchmark's generated one,
- * MRING_CONCURRENCY_SPSC_ATOMIC; docs/API_REFERENCE.md:21-25), its public names renamed
- * through MI_PFX so both builds link together. What it permits: a capacity
+ * MRING_CONCURRENCY_SPSC_ATOMIC, or one of the three further SPSC modes' in a
+ * directory of its own; docs/API_REFERENCE.md:21-25), its public names renamed
+ * through MI_PFX so the builds link together. What it permits: a capacity
  * that is a power of two, 1 to 2^31 (mring.c: mring_init), any element size,
  * the storage the caller's. head and tail are free-running uint32_t, the slot
  * is counter & mask (mring.c:61, :195): they wrap at 2^32. The calls: push,
  * pop, push_many/pop_many (as many as fit or are held), peek_at(offset) (here
  * one element at each offset), count, free, clear; push_overwrite only in the
- * single-context mode (docs/API_REFERENCE.md:51-52: unsupported in the atomic one). */
+ * single-context mode (docs/API_REFERENCE.md:51-52: unsupported in the SPSC ones).
+ * In the shadow modes a block call may move fewer elements than fit or are held, at
+ * least one when any (docs/CONCURRENCY.md:72-77): there push_n and pop_n repeat the
+ * call until nothing moves, as a caller who wants them all does. */
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -35,11 +39,17 @@
 
 #if MRING_CONCURRENCY_MODE == MRING_CONCURRENCY_SPSC_ATOMIC
 #define MI_MODE "SPSC_ATOMIC"
-#define MI_OVER 0
+#elif MRING_CONCURRENCY_MODE == MRING_CONCURRENCY_SPSC_PADDED
+#define MI_MODE "SPSC_PADDED"
+#elif MRING_CONCURRENCY_MODE == MRING_CONCURRENCY_SPSC_SHADOW
+#define MI_MODE "SPSC_SHADOW"
+#elif MRING_CONCURRENCY_MODE == MRING_CONCURRENCY_SPSC_PADDED_SHADOW
+#define MI_MODE "SPSC_PADDED_SHADOW"
 #else
 #define MI_MODE "SINGLE_CONTEXT"
-#define MI_OVER 1
 #endif
+#define MI_OVER (MRING_CONCURRENCY_MODE == MRING_CONCURRENCY_SINGLE_CONTEXT)
+#define MI_SHADOW (MRING_CONCURRENCY_MODE == MRING_CONCURRENCY_SPSC_SHADOW || MRING_CONCURRENCY_MODE == MRING_CONCURRENCY_SPSC_PADDED_SHADOW)
 
 /* every byte of an element carries the byte pushed */
 static int mi_get(const uint8_t *e, size_t es, uint8_t *b)
@@ -75,12 +85,17 @@ static int mi_get(const uint8_t *e, size_t es, uint8_t *b)
         size_t k = n < (CAP) ? n : (CAP), done = 0; /* more than CAP never fits */                         \
         for (size_t i = 0; i < k; i++) memset(t##ID + i * (ES), ((const uint8_t *)p)[i], ES);              \
         mring_push_many(&r##ID, t##ID, k, &done);                                                          \
+        for (size_t m = done; MI_SHADOW && m && done < k; done += m)                                       \
+            mring_push_many(&r##ID, t##ID + done * (ES), k - done, &m);                                    \
         return (uint32_t)done;                                                                             \
     }                                                                                                      \
     static uint32_t on##ID(uintptr_t p, uintptr_t n)                                                       \
     {                                                                                                      \
         size_t done = 0;                                                                                   \
-        mring_pop_many(&r##ID, t##ID, n < (CAP) ? n : (CAP), &done);                                       \
+        size_t k = n < (CAP) ? n : (CAP);                                                                  \
+        mring_pop_many(&r##ID, t##ID, k, &done);                                                           \
+        for (size_t m = done; MI_SHADOW && m && done < k; done += m)                                       \
+            mring_pop_many(&r##ID, t##ID + done * (ES), k - done, &m);                                     \
         for (size_t i = 0; i < done; i++)                                                                  \
             if (!mi_get(t##ID + i * (ES), ES, (uint8_t *)p + i)) wrap_torn = wrap_torn + 1;                \
         return (uint32_t)done;                                                                             \
