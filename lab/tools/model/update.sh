@@ -39,7 +39,8 @@
 #                   each configuration's copies of its shared records (kind_copies.py);
 #         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs, and with
 #                   --kind for each kind whose images differed (tools-v1.21.26); the library's
-#                   own result and use files only (same_as_tree.py for every other library);
+#                   own result and use files only: a new result file is added, one that is there is never rewritten and
+#                   not compared, and no other library's is looked at;
 #         roll      lib/LIB fast-forwarded to refs/work/update/LIB, roll.sh onto the newest tools tag, pushed by name;
 #                   the worktree and the work ref removed; under the host lock (tools-v1.21.36).
 #       It stops only at these five, printed as "STOP (x): ..." with what it found, exit 3:
