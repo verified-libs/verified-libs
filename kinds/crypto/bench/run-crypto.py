@@ -35,7 +35,7 @@ address, ~address, a random run number) over the probe and resets the chip
 switch keeps its value over the reset, see run());
 the boot stub starts that image; the image writes its results, its own
 address and the run number at the start of RAM (bench/main.c, struct
-results, "VLS1" version 1). A run file is written only if address and run
+results, "VLC1" version 1). A run file is written only if address and run
 number are the ones asked for, the image says it is done, the cycle counter
 ran, and the configuration's results equal the reference's on every call
 (errors 0); otherwise the run is logged as giving no file.
