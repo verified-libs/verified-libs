@@ -40,6 +40,11 @@ static uint32_t run(int open, const uint8_t *key, const uint8_t *nonce, const ui
 #elif FAULT == 18
     volatile uint8_t past = al ? aad[al] : 0; (void)past;           /* and past the additional data */
 #endif
+#if FAULT == 20 || FAULT == 21
+    volatile uint8_t byte = (uint8_t)(key[3] | 0x80);
+    volatile int by = FAULT == 20 ? 24 : 32, word = byte << by;     /* into the sign bit; and by the whole width */
+    (void)word;
+#endif
     EVP_CIPHER_CTX *c = EVP_CIPHER_CTX_new();
     uint8_t none[16];
     int n = 0, good = EVP_CipherInit_ex(c, EVP_chacha20_poly1305(), NULL, key, nonce, !open) == 1;

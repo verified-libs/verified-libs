@@ -16,6 +16,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
 
 
+sys.path.insert(0, HERE)
+import hostbuild  # noqa: E402  (its flags)
+
+
 def load(name, f):
     s = importlib.util.spec_from_file_location(name, os.path.join(HERE, f))
     m = importlib.util.module_from_spec(s)
@@ -51,7 +55,7 @@ def program(work, objs, defs, adapter):
         sys.exit("main_aead.c: no VTOR line")
     open(os.path.join(work, "main_host.c"), "w").write('#include "block.h"\n' + src.replace(vtor, "VTOR").replace('"../', '"'))
     exe = os.path.join(work, "prog")
-    r = subprocess.run(["gcc", "-std=gnu11", "-w", "-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-I", d, "-I", HERE,
+    r = subprocess.run(["gcc", "-std=gnu11", "-w"] + hostbuild.VARIANTS["x86_64-sanitizers"] + ["-I", d, "-I", HERE,
                         "-I", KIND, "-I", f"{KIND}/build/gen", f"-DBENCH_ADAPTER={adapter}", "-DAEAD_BLOCK_ADDR=((uintptr_t)AEAD_BLOCK)"] + defs
                        + [os.path.join(work, "main_host.c")] + objs + ["-o", exe, "-l:libcrypto.so.3", "-lm", "-lpthread", "-ldl"], capture_output=True, text=True)
     if r.returncode:

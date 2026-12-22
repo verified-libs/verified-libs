@@ -11,6 +11,8 @@ An AEAD configuration's record (build.txt prim=) has its primitive, its own sets
 [{name, vectors, why}], the cases outside what the library takes, "refused_output", what a refused tag leaves in the output,
 and "host_other_code" where build.txt says the host runs other code of the library than the boards (host_other=) or the
 host builds have defines of their own ("host_options", hostdefs= and hostcfg=). It has no large lengths.
+"not_defined_by_c" [{check, file, line, words}]: places in the library's code that the C standard does not define, as
+hostbuild.py found them, every answer right in every build; for SHA-256's only where there is one.
 A set's "source" names its file or "generated (ours)" and the builds it ran in; "vectors" is the set's count in one
 build, "passed" the fewest any build passed. A configuration that runs on the boards only (build.txt host=no) has no
 host record. Nothing is run here."""
@@ -97,6 +99,8 @@ def main(out, hostdir):
                and board["passed"] == board["vectors"],
                "board_sets_on_host": {"vectors": board["vectors"], "passed": board["passed"],
                                                  "builds": board["builds"]}, "rows": {ad: {}}}
+        if prim or r.get("not_defined_by_c"):
+            rec["not_defined_by_c"] = r["not_defined_by_c"]
         if prim:
             some = next(iter(runs.values()))
             if any(v["not_taken"] != some["not_taken"] or v["refused_output"] != some["refused_output"] for v in runs.values()):

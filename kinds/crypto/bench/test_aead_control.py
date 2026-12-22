@@ -16,6 +16,9 @@ KIND = os.path.dirname(HERE)
 ALL = {"Wycheproof, valid", "Wycheproof, changed tags", "RFC 8439 examples", "generated lengths", "in place", "streamed", "refusals",
        "input shorter than the tag", "edge cases", "block counter", "board sets"}
 # fault: (what it does, the sets that must fail; no other set may)
+sys.path.insert(0, HERE)
+import hostbuild  # noqa: E402  (its flags and its reading of the reports)
+
 FAULTS = {
     0: ("none", set()),
     1: ("one bit of every sealed tag", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "edge cases", "board sets"}),
@@ -36,13 +39,15 @@ FAULTS = {
     16: ("no fault: the plaintext left behind a refused tag, nothing documented", set()),
     17: ("one byte read past the message", set()),
     18: ("one byte read past the additional data", set()),
+    20: ("no fault of the answers: a shift into the sign bit, recorded and not deciding", set()),
+    21: ("a shift by the whole width of an int, which decides", set()),
     19: ("shorter tags taken, their last byte not compared", {"shorter tags"}),
 }
 
 
 def build(work, fault, san):
     exe = os.path.join(work, f"t{fault}{'s' if san else ''}")
-    f = ["-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"] if san else ["-O2", "-g"]
+    f = san if isinstance(san, list) else hostbuild.VARIANTS["x86_64-sanitizers" if san else "x86_64"]
     r = subprocess.run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror"] + f + ["-I", KIND, "-I", f"{KIND}/build/gen", f"-DFAULT={fault}",
                         "-DVL_TEST_ADAPTER=adapter_control"] + [f"{KIND}/{s}" for s in ("aead_control.c", "test_aead.c", "kat_aead.c", "ref_sha256.c")]
                        + ["-o", exe, "-l:libcrypto.so.3"], capture_output=True, text=True)
@@ -64,23 +69,31 @@ def main():
         for k, (what, want) in FAULTS.items():
             for san in (False, True):
                 r, sets, failed, rep = run(build(work, k, san))
-                if k in (0, 16):
+                if k in (0, 16, 20):
                     good = r.returncode == 0 and set(sets) == ALL and not failed and rep is None \
-                        and f"REFUSED\tcontrol (OpenSSL)\t {'plaintext' if k else 'zeroed'}\n" in r.stdout
+                        and f"REFUSED\tcontrol (OpenSSL)\t {'plaintext' if k == 16 else 'zeroed'}\n" in r.stdout
                 elif k in (15, 17, 18):  # only the sanitizer sees a read
                     good = (rep == "heap-buffer-overflow" and r.returncode != 0) if san else not failed
                 elif k == 8 and san:
                     good = rep == "heap-buffer-overflow" and r.returncode != 0
+                elif k == 21:
+                    good = ("shift exponent" in (rep or "") and r.returncode != 0) if san else not failed
                 elif k == 14:
                     good = r.returncode == 1 and not failed and "FAIL control (OpenSSL): the output after a refused tag" in r.stdout
                 else:
                     good = r.returncode == 1 and rep is None and failed == want
                 bad += not good
                 print(f"{'ok ' if good else 'BAD'} fault {k:2}{' sanitizers' if san else ''}: {what}: exit {r.returncode}, "
-                      + (f"{sum(v for v, _ in sets.values())} vectors pass" if k in (0, 16) and good else "fails in " + (", ".join(sorted(failed)) or "no set"))
+                      + (f"{sum(v for v, _ in sets.values())} vectors pass" if k in (0, 16, 20) and good else "fails in " + (", ".join(sorted(failed)) or "no set"))
                       + (f"; {rep}" if rep else ""))
                 if not good:
                     print("    wanted: " + (", ".join(sorted(want)) or "-") + "\n    " + "\n    ".join((r.stdout + r.stderr).splitlines()[-14:]))
+            if k in (0, 20):             # the build that only collects: hostbuild.py's "reports"
+                r = subprocess.run([build(work, k, ["-O1", "-g", "-fsanitize=shift-base"])], capture_output=True, text=True)
+                got = hostbuild.reports(r.stderr, "shift-base")
+                good = r.returncode == 0 and [x["file"] for x in got] == (["aead_control.c"] if k else [])
+                bad += not good
+                print(f"{'ok ' if good else 'BAD'} fault {k:2} reports: exit {r.returncode}, {len(got)} places {[(x['file'], x['line']) for x in got]}")
     print(f"test_aead_control: {bad} cases not as expected")
     return bad != 0
 

@@ -10,6 +10,12 @@ Variants: "x86_64" (-O2), "x86_64-sanitizers" (address and undefined behaviour),
 the boards; not for a Rust configuration, the image has no i686 Rust target). A configuration whose build.txt line has
 host=no (code that runs on the boards only, as Thumb-2 assembly) is not built here: its known answers are the boards'.
 
+Not defined by the C standard (the same rule for every library): what the checks of NOT_DEFINED
+report is recorded and does not decide, when every answer is right in every build; every other report of either sanitizer
+stops the test, as before. So the sanitizers' build leaves these checks out, and one more build of each configuration, "reports",
+has them alone and goes on after a report: "not_defined_by_c" [{check, file, line, words}], each place once, empty where
+there is none.
+
 build.txt, one configuration per line, tab-separated: the adapter, then key=value fields (values space-separated):
   lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   kinc=<dirs under kinds/crypto, before inc: a
                    library's own headers on its branch, as wolfCrypt's user_settings.h>   defs=<-D...>
@@ -26,6 +32,7 @@ why}] and refused_output (what a refused tag leaves in the output); "pass": ever
 at least one set. Prints each run's last line and the count of runs. Exit 1 when a configuration fails a set or a sanitizer stops it."""
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -35,9 +42,12 @@ HARNESS = {None: ("ref_sha256.c", "kat.c", "test_crypto.c"),
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
 LIBS = os.environ.get("LIBS", "/libs")
+# the undefined-behaviour checks whose reports are recorded and do not decide, and why; an entry is the reviewer's to add
+NOT_DEFINED = {"shift-base": "GCC does not use the latitude the C standard gives it here and documents the result (its manual, "
+                             "\"Integers implementation\")"}
 VARIANTS = {"x86_64": ["-O2", "-g"],
             "x86_64-sanitizers": ["-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=address,undefined",
-                                  "-fno-sanitize-recover=all"],
+                                  "-fno-sanitize-recover=all"] + [f"-fno-sanitize={c}" for c in NOT_DEFINED],
             "i386": ["-m32", "-O2", "-g"]}
 
 
@@ -136,6 +146,17 @@ def build_one(ad, d, name, variant, out, harness):
     return exe, None
 
 
+def reports(stderr, check):
+    """the places a sanitizer named, each once: [{check, file (under LIBS or kinds/crypto), line, words}]"""
+    out = {}
+    for m in re.finditer(r"^(\S+?):(\d+):\d+: runtime error: (.*)$", stderr, re.M):
+        f = m.group(1)
+        for root in (LIBS, KIND):
+            f = os.path.relpath(f, root) if f.startswith(root + "/") else f
+        out.setdefault((f, int(m.group(2))), {"check": check, "file": f, "line": int(m.group(2)), "words": m.group(3)})
+    return [out[k] for k in sorted(out)]
+
+
 def main(a):
     big = a[:1] == ["--large"]
     a = a[1:] if big else a
@@ -188,6 +209,21 @@ def main(a):
                 print("\n".join("    " + t for t in tail))
         r["pass"] = all(v.get("exit") == 0 and bool(v.get("sets")) and all(s["vectors"] > 0 and s["passed"] == s["vectors"]
                                                                             for s in v["sets"]) for v in r.values())
+        if r["pass"] and not big:
+            r["not_defined_by_c"] = []
+            for check in NOT_DEFINED:
+                VARIANTS["reports"] = ["-O1", "-g", f"-fsanitize={check}"]
+                exe, err = build_one(ad, d, names.get(ad, ad), "reports", work, harness)
+                p = subprocess.run([exe], capture_output=True, text=True) if exe else None
+                if p is None or p.returncode != 0:
+                    print(f"{ad} reports: {'the ' + err + ' failed' if p is None else 'exit %d' % p.returncode}")
+                    r["pass"], bad = False, bad + 1
+                    break
+                found = reports(p.stderr, check)
+                r["not_defined_by_c"] += found
+                for x in found:
+                    print(f"{ad} reports: {x['file']}:{x['line']}: not defined by the C standard ({check}), the answers right in every build")
+            VARIANTS.pop("reports", None)
         if not r["pass"] and not bad:
             bad += 1
         res[ad] = r

@@ -32,7 +32,8 @@ configs/<id>/records/crypto-host-<date>/host.json (crypto-host/1):
           add to an image (onecrypto.py map_sizes()), its context, and the deepest stack of its operations (the first
           pass, all placements; left out where the record has none)
   of an AEAD record (crypto-aead-bench/1, /2): kat also "not_taken" ([{"name", "vectors", "why"}]: sets, or cases of the host,
-          that the library does not take) and "refused_output" (the one thing a refused tag leaves in the output); cycles
+          that the library does not take), for the host "not_defined_by_c" where the record has
+          such places ([{"what", "file", "lines", "check"[, "compiler"]}], one per file and kind of place), and "refused_output" (the one thing a refused tag leaves in the output); cycles
           its own operations, one the library does not have left out, "cpb_seal" and "cpb_open" (as cpb, from 4096 and 64
           bytes), and beside the caches "timed_buffers" ("in-place" or "separate"); size also "stream_bytes", the streamed form's context, where it has one
   a result's tools: its ledger line's (the record's path and bench commit), else a proof's, else the tools.txt beside a
@@ -208,6 +209,27 @@ def kat_board(rec):
     return {"sets": sets, "pass": bool(sets)}
 
 
+# the checks of kinds/crypto/bench/hostbuild.py NOT_DEFINED: what a report of it means, by its first words, and what the
+# compiler says of it; a report with no entry here stops the writer
+C_PLACES = {"shift-base": (("left shift of negative value", "shifts a negative int to the left"),
+                           ("left shift of ", "shifts a value to the left into the sign bit of an int"))}
+C_COMPILER = {"shift-base": "GCC documents the result it gives"}
+
+
+def not_defined(places):
+    """the host record's places, together per file and kind; the file as the library's repository has it"""
+    out = {}
+    for x in places:
+        what = next((w for start, w in C_PLACES.get(x["check"], ()) if x["words"].startswith(start)), None)
+        if what is None:
+            sys.exit(f"write_configs: no words for {x['check']}: {x['words']}")
+        d = out.setdefault((x["file"], x["check"], what), {"what": what, "file": x["file"].split("/", 1)[-1], "lines": [], "check": x["check"]})
+        d["lines"] = sorted(set(d["lines"] + [x["line"]]))
+        if x["check"] in C_COMPILER:
+            d["compiler"] = C_COMPILER[x["check"]]
+    return [out[k] for k in sorted(out)]
+
+
 def aead_cycles(rec):
     """cycles() for an AEAD record's operations"""
     out = {}
@@ -290,6 +312,8 @@ def main(tree, out):
             left.append((ad, "kat", "host", f"no unit names this adapter ({rel})")); continue
         common = {"source": [rel], "records_in_release": True, "tools": tools(rel, rec, f, True)}
         more = {"not_taken": rec["not_taken"], "refused_output": rec["refused_output"][0]} if "refused_output" in rec else {}
+        if rec.get("not_defined_by_c"):
+            more["not_defined_by_c"] = not_defined(rec["not_defined_by_c"])
         R.append((ad, "kat", "host", rec["time"][:10], dict(common, values=dict({"sets": rec["sets"], "pass": rec["pass"]}, **more),
                                                                run={"host": rec.get("host_builds")})))
     for c, u in sorted(uses.items()):
