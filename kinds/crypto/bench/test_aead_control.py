@@ -14,26 +14,26 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
 ALL = {"Wycheproof, valid", "Wycheproof, changed tags", "RFC 8439 examples", "generated lengths", "in place", "streamed", "refusals",
-       "input shorter than the tag", "edge cases", "block counter", "board sets"}
+       "input shorter than the tag", "pointer offsets and repeated calls", "block counter", "board sets"}
 # fault: (what it does, the sets that must fail; no other set may)
 sys.path.insert(0, HERE)
 import hostbuild  # noqa: E402  (its flags and its reading of the reports)
 
 FAULTS = {
     0: ("none", set()),
-    1: ("one bit of every sealed tag", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "edge cases", "board sets"}),
-    2: ("every tag accepted", {"Wycheproof, changed tags", "refusals", "edge cases", "board sets"}),
+    1: ("one bit of every sealed tag", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "pointer offsets and repeated calls", "board sets"}),
+    2: ("every tag accepted", {"Wycheproof, changed tags", "refusals", "pointer offsets and repeated calls", "board sets"}),
     3: ("byte 11 of the tag not compared", {"refusals", "board sets"}),
-    4: ("the plaintext left behind a refused tag, zeroed as documented", {"Wycheproof, changed tags", "refusals", "edge cases"}),
-    5: ("a full block of padding at multiples of 16", {"Wycheproof, valid", "generated lengths", "in place", "refusals", "edge cases", "board sets"}),
-    6: ("additional data without a message", {"Wycheproof, valid", "generated lengths", "in place", "edge cases", "board sets"}),
-    7: ("the second message on one key setup", {"Wycheproof, valid", "RFC 8439 examples", "edge cases", "board sets"}),
-    8: ("one byte written past the output", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "edge cases", "board sets"}),
+    4: ("the plaintext left behind a refused tag, zeroed as documented", {"Wycheproof, changed tags", "refusals", "pointer offsets and repeated calls"}),
+    5: ("a full block of padding at multiples of 16", {"Wycheproof, valid", "generated lengths", "in place", "refusals", "pointer offsets and repeated calls", "board sets"}),
+    6: ("additional data without a message", {"Wycheproof, valid", "generated lengths", "in place", "pointer offsets and repeated calls", "board sets"}),
+    7: ("the second message on one key setup", {"Wycheproof, valid", "RFC 8439 examples", "pointer offsets and repeated calls", "board sets"}),
+    8: ("one byte written past the output", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "pointer offsets and repeated calls", "board sets"}),
     9: ("in place, a message longer than 64 bytes", {"Wycheproof, valid", "RFC 8439 examples", "in place", "board sets"}),
     10: ("streamed, a piece across a 64-byte block", {"streamed", "board sets"}),
-    11: ("an input at an address 3 past a word", {"Wycheproof, valid", "edge cases", "board sets"}),
+    11: ("an input at an address 3 past a word", {"Wycheproof, valid", "pointer offsets and repeated calls", "board sets"}),
     12: ("the block counter wraps where a refusal is documented", {"block counter"}),
-    13: ("a message shorter than a block accepted with any tag", {"Wycheproof, changed tags", "refusals", "edge cases"}),
+    13: ("a message shorter than a block accepted with any tag", {"Wycheproof, changed tags", "refusals", "pointer offsets and repeated calls"}),
     14: ("two outputs after a refused tag, none documented", set()),
     15: ("an input shorter than the tag read past its end", set()),
     16: ("no fault: the plaintext left behind a refused tag, nothing documented", set()),

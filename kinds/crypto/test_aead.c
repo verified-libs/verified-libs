@@ -19,7 +19,8 @@
  *   shorter tags              for each tag length below 16 the library takes: sealed (the first bytes of the whole tag)
  *                             and opened, and refused with each bit changed (0 and 64 bytes of message)
  *   input shorter than the tag   0 to 15 bytes, for a call that takes ciphertext and tag as one input
- *   edge cases                every pointer at offsets 1..3; more messages on one key setup; a right message after a
+ *   pointer offsets and repeated calls
+ *                             every pointer at offsets 1..3; more messages on one key setup; a right message after a
  *                             refused one; NULL with length 0 where the library documents it
  *   block counter             Wycheproof's cases at the end of the 32-bit counter, through the library's own ChaCha20
  *   board sets                kat_aead.c's sets (as every bench image runs them), their folds against the generator's
@@ -368,7 +369,7 @@ static void joined(const struct tables *t)
 static void edges(const struct tables *t)
 {
     static const uint32_t LEN[] = { 0, 1, 15, 16, 17, 32, 63, 64, 65, 128, 200 };
-    begin("edge cases");
+    begin("pointer offsets and repeated calls");
     for (uint32_t k = 0; k < t->nkeys; k++) {
         if (!takes(t->keys[k], t->nonce_len, 16))
             continue;
