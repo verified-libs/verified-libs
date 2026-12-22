@@ -33,6 +33,9 @@ struct kat_aead_result {
     uint32_t found;                 /* 1: the block has this primitive's part */
     uint8_t vectors_sha256[32];
     uint32_t refused_output;        /* AEAD_SEEN_*, the refused tags' set */
+    uint32_t bad;                   /* answers wrong by themselves: a seal that failed, an open that refused what was just
+                                     * sealed or gave another message, a changed tag accepted. The image times nothing
+                                     * then; whether the ciphertexts are right only the folds say */
     struct kat_aead_set set[KAT_AEAD_NSETS];
 };
 
@@ -59,5 +62,7 @@ uint32_t kat_aead_streamed(const aead_adapter *ad, void *ctx, const struct aead_
  * nonce or ciphertext), so what is neither untouched nor zeroed is no class of its own, 0 */
 uint32_t kat_aead_class(const struct aead_msg *m, const uint8_t *out, const uint8_t *plain, int in_place);
 
+/* The lengths of set 1 beside the short ones: a host's SIMD code may take over at 256 bytes, and then only the boards run
+ * a library's portable code there. */
 /* ctx: AEAD_CTX_MAX bytes, 16-aligned; a, b: KAT_AEAD_BUF bytes each */
 void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, const uint8_t *block, struct kat_aead_result *r);

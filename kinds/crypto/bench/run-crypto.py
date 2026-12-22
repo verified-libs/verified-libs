@@ -47,6 +47,12 @@ and the sets, and no later bundle is written. Its result block is kept: a run
 with differing sets as its run file (the records tool refuses it), one with
 differing timed digests as differs-<run file's name>.
 
+An image of an AEAD configuration (a bundle whose manifest says family "aead"; bench/main_aead.c, "VLA2") is run and
+stopped the same way, with a result block and a run file of its own (schema "crypto-aead-bench-run/1") and its expected
+answers in ../build/gen/kat_aead_expected.json: the vector block's SHA-256, the known-answer sets, what a refused tag
+leaves in the output where the library documents it (and one thing only in every case), and the fold of each timed
+operation. The image times nothing when an answer is wrong by itself.
+
 OUTDIR gets run.log, build.json and bundle<N>.json (what was built and
 flashed) and <adapter>-p<placement>-pass<P>.json for each run (schema
 "crypto-bench-run/1"; the cycles are the board's time_call() counts less the
@@ -126,6 +132,109 @@ def decode(words, name):
     return head, libs
 
 
+# the AEAD images' result block (bench/main_aead.c struct results)
+AEAD_SCHEMA = "crypto-aead-bench-run/1"
+AEAD_MAGIC, AEAD_VERSION = 0x564C4132, 1          # "VLA2"
+AEAD_OPS = ["setup", "seal:0", "seal:64", "seal:1024", "seal:4096", "open:0", "open:64", "open:1024", "open:4096",
+            "stream:4096/64", "setup256", "seal256:4096", "open256:4096"]
+AEAD_BASE = ["sha256:64", "sha256:1024"]
+AEAD_FIELDS = ["key_lens", "nonce_lens", "tag_lens", "buffers", "tag_check", "after_refusal", "null_len0_ok", "flags"]
+AEAD_OP_WORDS = STAT_WORDS + 8
+AEAD_NWORDS = 8 + len(AEAD_FIELDS) + 11 + NSETS * 9 + 1 + 2 * len(AEAD_OPS) * AEAD_OP_WORDS + 2 * len(AEAD_BASE) * STAT_WORDS \
+    + len(AEAD_OPS) + 6
+PRIMITIVES = {1: "chacha20-poly1305", 2: "aes-gcm", 3: "aes-ccm"}
+BUFFERS = ["both", "in-place", "separate", "separate, opened in place too"]
+TAG_CHECK = ["library", "library-call", "adapter"]
+AFTER_REFUSAL = ["not stated", "untouched", "zeroed"]
+SEEN = {1: "untouched", 2: "zeroed", 4: "plaintext", 8: "other"}
+
+
+def hexwords(w):
+    return "".join(f"{x:08x}" for x in w)
+
+
+def decode_aead(words):
+    """An AEAD image's result block (AEAD_NWORDS words) -> (header dict, [per cache, per operation: result or None], in
+    order, [per cache, per baseline length: result])."""
+    if len(words) != AEAD_NWORDS:
+        raise ValueError(f"{len(words)} words, {AEAD_NWORDS} expected")
+    pos = 0
+
+    def take(n):
+        nonlocal pos
+        pos += n
+        return words[pos - n:pos]
+    magic, version, done, clock_hz, nops, primitive, ctx_bytes, stream_bytes = take(8)
+    if magic != AEAD_MAGIC or version != AEAD_VERSION or nops != len(AEAD_OPS):
+        raise ValueError("header " + " ".join(f"{x:#x}" for x in words[:8]))
+    fields = dict(zip(AEAD_FIELDS, take(len(AEAD_FIELDS))))
+    found, = take(1)
+    vectors = hexwords(take(8))
+    refused, kat_bad = take(2)
+    kat = []
+    for _ in range(NSETS):
+        w = take(9)
+        kat.append({"cases": w[0], "fold": hexwords(w[1:])})
+    first_setup, = take(1)
+    t = AEAD_NWORDS - 6
+    overhead = words[t + 2]
+    ops, base = [], []
+    for _ in range(2 * len(AEAD_OPS)):
+        w = take(AEAD_OP_WORDS)
+        s = stat(w, 0, overhead)
+        ops.append(dict(s, fold=hexwords(w[STAT_WORDS:])) if s else None)
+    for _ in range(2 * len(AEAD_BASE)):
+        base.append(stat(take(STAT_WORDS), 0, overhead))
+    stack = dict(zip(AEAD_OPS, take(len(AEAD_OPS))))
+    dwt_stalls, board_id, overhead, empty_raw, image_base, nonce = take(6)
+    head = {"done": done, "clock_hz": clock_hz, "primitive": PRIMITIVES.get(primitive, str(primitive)), "ctx_bytes": ctx_bytes,
+            "stream_bytes": stream_bytes, "fields": fields, "block_found": found, "vectors_sha256": vectors, "refused": refused,
+            "kat_bad": kat_bad, "kat": kat, "first_setup": first_setup - overhead if first_setup else None, "stack": stack,
+            "dwt_stalls": dwt_stalls, "board_id": board_id, "overhead": overhead, "empty_call_raw_min": empty_raw,
+            "image_base": image_base, "nonce": nonce}
+    return head, ops, base
+
+
+def aead_has(head, op):
+    """whether the configuration has the timed operation op, by what its image says of the library"""
+    return head["ctx_bytes"] > 0 if op.startswith("setup") else head["stream_bytes"] > 0 if op.startswith("stream") else True
+
+
+def differs_aead(head, ops, exp):
+    """What of an AEAD run's answers is not as expected, in words ("": nothing); exp: kat_aead_expected.json"""
+    e = next((p for p in exp["primitives"] if p["primitive"] == head["primitive"]), None)
+    if e is None:
+        return f"NO EXPECTED ANSWERS for the primitive {head['primitive']}"
+    if not head["block_found"] or head["vectors_sha256"] != e["vectors_sha256"]:
+        return "THE VECTOR BLOCK is not on the board, or not the one built (nothing is said of the library)"
+    f, why = head["fields"], []
+    bad = []
+    for i, (x, k) in enumerate(zip(e["sets"], head["kat"])):
+        none = (i == 2 and f["buffers"] != 0) or (i == 3 and not head["stream_bytes"])
+        if k["cases"] != (0 if none else x["vectors"]) or (not none and k["fold"] != x["fold"]):
+            bad.append(x["name"])
+    if bad:
+        why.append(f"KNOWN ANSWERS DIFFER: {', '.join(bad)}")
+    if head["kat_bad"]:
+        why.append(f"{head['kat_bad']} ANSWERS WRONG BY THEMSELVES, nothing timed")
+    seen = [n for b, n in SEEN.items() if head["refused"] & b]
+    if len(seen) != 1:
+        why.append(f"AFTER A REFUSED TAG the output is {' and '.join(seen) or 'of no kind'}")
+    elif f["after_refusal"] and seen[0] != AFTER_REFUSAL[f["after_refusal"]]:
+        why.append(f"AFTER A REFUSED TAG the output is {seen[0]}, documented {AFTER_REFUSAL[f['after_refusal']]}")
+    if not head["kat_bad"]:
+        off = []
+        for i, got in enumerate(ops):
+            op, cache = AEAD_OPS[i % len(AEAD_OPS)], CACHE[i // len(AEAD_OPS)]
+            x = e["timed"].get(op)
+            want = x is not None and aead_has(head, op)
+            if (got is not None) != want or (want and (got["count"], got["fold"]) != (x["calls"], x["fold"])):
+                off.append(f"{op}/cache_{cache}")
+        if off:
+            why.append(f"TIMED ANSWERS DIFFER: {', '.join(off)}")
+    return "; ".join(why)
+
+
 class AnswersDiffer(Exception):
     """A run's digests are not the expected ones: a possible defect (RUNBOOK 5.3), never tried again here."""
 
@@ -184,9 +293,13 @@ def main():
     built = json.load(open(os.path.join(src, "build.json")))
     if not mans or any(m["board"] != board or m.get("kind") != "crypto" for m in mans) or built["board"] != board:
         sys.exit(f"{src}: no crypto bundles of {board}")
-    if any(m["result_bytes"] != 4 * NWORDS for m in mans):
-        sys.exit(f"{src}: the images' result block is not the {4 * NWORDS} bytes this script reads")
-    exp = json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]
+    for m in mans:
+        n = 4 * (AEAD_NWORDS if m.get("family") == "aead" else NWORDS)
+        if m["result_bytes"] != n:
+            sys.exit(f"{src}: the images' result block is not the {n} bytes this script reads")
+    exp = {"sha256": json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]}
+    if any(m.get("family") == "aead" for m in mans):
+        exp["aead"] = json.load(open(os.path.join(KIND, "build", "gen", "kat_aead_expected.json")))
     if board == "samd20":   # OpenOCD stand-in for probe-rs, as run-one.py
         os.environ["PATH"] = os.path.join(RB, "../common/samd20/bin") + os.pathsep + os.environ["PATH"]
     lab_name, lab_probe = v2.lab_board(board)
@@ -250,7 +363,7 @@ def main():
                 json.dump(man, fh, indent=1)
             for p in range(1, passes + 1):
                 for im in (images if p % 2 else images[::-1]):
-                    run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp)
+                    run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp[man.get("family", "sha256")])
     except (v2.ProbeError, AnswersDiffer) as e:
         say(f"STOPPED: {e}")
         say(f"{state['runs']} runs, {state['bad']} without a file, {state['writes']} flash writes")
@@ -266,6 +379,7 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
     state["runs"] += 1
     rec, attempt, failures = None, 0, 0
     waits = state["waits"]
+    aead = man.get("family") == "aead"
     while rec is None and failures < 3 and waits.get(im["adapter"], state["wait"]) <= v2.MAX_WAIT:
         attempt += 1
         w = waits.get(im["adapter"], state["wait"])
@@ -285,11 +399,11 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
         else:
             v2.must(["reset"] + pr, f"{what}: reset", limit=60, tries=3)
         time.sleep(w)
-        rc, out = v2.probe(["read"] + pr + ["b32", f"{res_addr:#x}", str(NWORDS)], limit=60)
+        rc, out = v2.probe(["read"] + pr + ["b32", f"{res_addr:#x}", str(AEAD_NWORDS if aead else NWORDS)], limit=60)
         words = read_words(out) if rc == 0 else []
         took = time.time() - t0
         try:
-            head, libs = decode(words, im["name"])
+            head, *libs = decode_aead(words) if aead else decode(words, im["name"])
         except ValueError as e:
             why, failures = str(e), failures + 1
         else:
@@ -298,13 +412,13 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
             elif head["image_base"] != base or head["nonce"] != nonce:
                 why, failures = f"not this start: image {head['image_base']:#x}, run number {head['nonce']:#x}", failures + 1
             else:
-                rec = record(board, head, libs, im, man, built, nonce, took, w, attempt, p, probe_rs)
+                rec = (record_aead if aead else record)(board, head, *libs, im, man, built, nonce, took, w, attempt, p, probe_rs)
                 state.setdefault("finished", set()).add(w)
                 waits[im["adapter"]], state["wait"] = w, min(state["finished"])
                 break
         say(f"{what}: {why} after {w:g} s (attempt {attempt})")
     name = f"{im['adapter']}-p{im['place']}-pass{p}.json"
-    why = differs(rec, exp) if rec else ""
+    why = "" if not rec else differs_aead(head, libs[0], exp) if aead else differs(rec, exp)
     if why:
         if rec.get("invalid"):
             state["bad"], name = state["bad"] + 1, "differs-" + name
@@ -317,6 +431,11 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
         return
     with open(os.path.join(outdir, name), "w") as fh:
         json.dump(rec, fh, indent=1)
+    if aead:
+        s, o = (rec["results"][f"{k}:4096/cache_on"] for k in ("seal", "open"))
+        say(f"{what} pass {p}: seal and open 4096 cache on: {s['mean']} and {o['mean']} cycles, known-answer sets "
+            f"{sum(1 for k in rec['kat'] if k['cases'])}, after a refused tag {rec['refused_output']}, {took:.1f} s")
+        return
     key = "one:4096/cache_on"
     s, b = rec["libs"][1]["results"][key], rec["libs"][0]["results"][key]
     say(f"{what} pass {p}: one:4096 cache on: {s['mean'] if s else 'none'} cycles, reference {b['mean'] if b else 'none'}, "
@@ -388,6 +507,25 @@ def write_parts(elf, pr, outdir, name, say):
             return
         time.sleep(5)
     raise v2.ProbeError(f"{name}: the board does not answer after the last part")
+
+
+def record_aead(board, head, ops, base, im, man, built, nonce, took, wait, attempt, p, probe_rs):
+    """an AEAD image's run file: record()'s fields but for SHA-256's own, and the AEAD's"""
+    rec = record(board, dict(head, runs=None), [{"errors": 0}, {"errors": 0}], im, man, built, nonce, took, wait, attempt, p, probe_rs)
+    for k in ("libs", "runs"):
+        del rec[k]
+    f = head["fields"]
+    names = [f"{op}/cache_{c}" for c in CACHE for op in AEAD_OPS]
+    rec.update(schema=AEAD_SCHEMA, result_version=AEAD_VERSION, primitive=head["primitive"],
+               ops=[op for op in AEAD_OPS if any(ops[i] for i in range(len(ops)) if AEAD_OPS[i % len(AEAD_OPS)] == op)],
+               key_lens=[8 * i for i in (2, 3, 4) if f["key_lens"] >> i & 1], nonce_len=13 if head["primitive"] == "aes-ccm" else 12,
+               tag_len=16, tag_lens=[i for i in range(1, 17) if f["tag_lens"] >> i & 1], aad_len=12, stream_bytes=head["stream_bytes"],
+               buffers=BUFFERS[f["buffers"]], tag_check=TAG_CHECK[f["tag_check"]], after_refusal=AFTER_REFUSAL[f["after_refusal"]],
+               refused_output=[n for b, n in SEEN.items() if head["refused"] & b], vectors_sha256=head["vectors_sha256"],
+               first_setup=head["first_setup"], results={n: r for n, r in zip(names, ops) if r},
+               baseline={f"{b}/cache_{c}": r for (c, b), r in zip(((c, b) for c in CACHE for b in AEAD_BASE), base) if r})
+    rec["stack"] = {op: v for op, v in head["stack"].items() if op in rec["ops"]}
+    return rec
 
 
 def record(board, head, libs, im, man, built, nonce, took, wait, attempt, p, probe_rs):

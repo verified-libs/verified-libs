@@ -20,12 +20,18 @@ nonce, additional data and message (16 bits each), key, nonce, additional data, 
 The board sets (kat_aead.c runs exactly these, in this order; a change here is a change there):
   0  the stored cases, sealed, then opened
   1  message 0..AB_LENGTHS with 0 and 12 bytes of additional data, additional data 0..AB_LENGTHS with 0 and 64 bytes
-     of message, sealed, then opened
+     of message, then AB_LONGER bytes of message with 12, sealed, then opened
   2  the same in place, where the library takes both forms (set 1 is the in-place form where it takes only that)
   3  message 0..AB_LENGTHS with 12 bytes of additional data, sealed in equal pieces of each of AB_PIECES
   4  64 bytes of message, the tag with each one of its bits changed (refused), then the right tag (accepted)
 A set's fold is the SHA-256 of its answers in order: per seal the status byte 0, ciphertext, tag; per open the status
-byte 0 and the plaintext, or 1 alone for a refusal. Nothing here runs a library under test. Run with python3 -I."""
+byte 0 and the plaintext, or 1 alone for a refusal.
+
+The timed operations (bench/main_aead.c, in this order; a change here is a change there): OPS, each for the cache off and
+on. Per operation the message starts as the pattern; before call i its byte i is changed (xor i * 29 + 1) and the nonce is
+the pattern at NONCE_AT + i. The fold of an operation is the SHA-256 of its calls' answers: seal and stream the status
+byte 0, the tag, the ciphertext's first 16 bytes; open 0 and the plaintext's first 16; setup 0 and the tag of 64 bytes
+sealed with it. An operation of message length 0 has no text bytes. Nothing here runs a library under test. Run with python3 -I."""
 import ctypes
 import hashlib
 import json
@@ -38,7 +44,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VEC = os.path.join(HERE, "..", "vectors")
 
 MAGIC, VERSION, PARTS, ROOM = 0x42414C56, 1, 8, 32768
-LENGTHS, PIECES = 80, [1, 15, 16, 17, 63, 64, 65]
+LENGTHS, PIECES, LONGER = 80, [1, 15, 16, 17, 63, 64, 65], [256, 1024]
+# name, what it does, message length, key length by primitive id (absent: not for it)
+_K = {1: 32, 2: 16, 3: 16}
+_K256 = {2: 32, 3: 32}
+OPS = [("setup", "setup", 64, _K)] + [(f"seal:{n}", "seal", n, _K) for n in (0, 64, 1024, 4096)] \
+    + [(f"open:{n}", "open", n, _K) for n in (0, 64, 1024, 4096)] + [("stream:4096/64", "stream", 4096, _K)] \
+    + [("setup256", "setup", 64, _K256), ("seal256:4096", "seal", 4096, _K256), ("open256:4096", "open", 4096, _K256)]
+CALLS_SHORT, CALLS_LONG = 32, 8     # up to 64 bytes, above
+
+
+def calls(n):
+    return CALLS_SHORT if n <= 64 else CALLS_LONG
 KEY_AT, NONCE_AT, AAD_AT, MSG_AT = 1000, 2000, 5000, 7000
 MAX, HALF = 96, 512
 HOST_LENGTHS = 200
@@ -159,6 +176,25 @@ def generated(ossl, p, upto):
             m, a = (n, 0) if q == 0 else (n, 12) if q == 1 else (0, n) if q == 2 else (64, n)
             nonce, aad, msg = pat(p["nonce"], NONCE_AT + i), pat(a, AAD_AT), pat(m, MSG_AT)
             out.append((key, nonce, aad, msg) + ossl.seal(p["cipher"], key, nonce, aad, msg))
+        if upto == LENGTHS:
+            for i, n in enumerate(LONGER):
+                nonce, aad, msg = pat(p["nonce"], NONCE_AT + 4 * (LENGTHS + 1) + i), pat(12, AAD_AT), pat(n, MSG_AT)
+                out.append((key, nonce, aad, msg) + ossl.seal(p["cipher"], key, nonce, aad, msg))
+    return out
+
+
+def timed(ossl, p):
+    """{operation: {calls, bytes, key_bytes, fold}} of the primitive's timed operations"""
+    out = {}
+    for name, what, n, keys in OPS:
+        if p["id"] not in keys:
+            continue
+        key, msg, rows = pat(keys[p["id"]], KEY_AT), bytearray(pat(4096, MSG_AT)), []
+        for i in range(calls(n)):
+            msg[i] ^= (i * 29 + 1) & 0xFF
+            ct, tag = ossl.seal(p["cipher"], key, pat(p["nonce"], NONCE_AT + i), pat(12, AAD_AT), bytes(msg[:n]))
+            rows.append(b"\0" + (tag if what == "setup" else bytes(msg[:min(n, 16)]) if what == "open" else tag + ct[:16]))
+        out[name] = {"calls": calls(n), "bytes": n, "key_bytes": keys[p["id"]], "fold": fold(rows)}
     return out
 
 
@@ -222,6 +258,7 @@ def main(out):
         sets.append(("refused tags", "generated (ours)", s4))
         expected.append({"primitive": p["name"], "id": p["id"], "vectors_bytes": len(data), "vectors_cases": len(edge),
                          "vectors_sha256": hashlib.sha256(data).hexdigest(),
+                         "timed": timed(ossl, p),
                          "sets": [{"name": n, "source": s, "vectors": len(r), "fold": fold(r)} for n, s, r in sets]})
         # the host's tables
         g = generated(ossl, p, HOST_LENGTHS)
@@ -253,6 +290,7 @@ def main(out):
         f"#define AB_KEY_AT {KEY_AT}u", f"#define AB_NONCE_AT {NONCE_AT}u", f"#define AB_AAD_AT {AAD_AT}u", f"#define AB_MSG_AT {MSG_AT}u",
         "#define AB_KEY_LENS { " + ", ".join(kl) + " }",
         "#define AB_NONCE_LEN { " + ", ".join(str(n) for _, n in num) + " }",
+        "#define AB_LONGER { " + ", ".join(map(str, LONGER)) + " }",
         "#define AB_PIECES { " + ", ".join(map(str, PIECES)) + " }"]) + "\n")
     open(os.path.join(out, "kat_aead_host.h"), "w").write("\n".join([
         "/* bench/gen-aead.py wrote this file: the AEAD host test's tables (test_aead.c). */", "#pragma once", "#include <stdint.h>",

@@ -11,6 +11,11 @@ use.json (vl-use/1): config, id, full_name, kind, primitive ("sha256"), lang, li
 "timing-note" row: what they concern where it is not SHA-256) or else timing_searched (rows "timing-files", "timing-words"
 and "timing-searched-note": the files and words searched at the pin where nothing on SHA-256 was found), options (the configuration's defines or Rust cfg, kinds/crypto/build.txt), boards (the
 boards it applies to, always written out: build.txt's boards, all six unless it names fewer).
+An AEAD configuration (build.txt prim=): primitive is that name, and besides "host_options" (the host builds' own defines
+or cfg), "host_other_code" (host_other=) and "aead": {<field>: {"text", "where"}} from its rows "aead-<field>": tag-check
+(who compares the tag), after-refusal and buffers (the library's words on the output after a refused tag and on one
+buffer for input and output, or that it says nothing), added (what the adapter does beside the library's calls inside the
+timed part), and others as notes of the same form.
 results/<test>-<board>-none-1c-<date>.json (vl-result/1), from a configuration's dated records,
 configs/<id>/records/crypto-<date>/<board>.json (crypto-bench/1, /2; tools.txt beside it) and
 configs/<id>/records/crypto-host-<date>/host.json (crypto-host/1):
@@ -23,6 +28,10 @@ configs/<id>/records/crypto-host-<date>/host.json (crypto-host/1):
   size    {"flash_bytes", "ram_bytes", "ctx_bytes"[, "stack_bytes"]}: the bytes the configuration's adapter and library
           add to an image (onecrypto.py map_sizes()), its context, and the deepest stack of its operations (the first
           pass, all placements; left out where the record has none)
+  of an AEAD record (crypto-aead-bench/1, /2): kat also "not_taken" (the board's sets, or for the host the cases, that the
+          library does not take), "refused_output" and "after_refusal"; cycles its own operations, "cpb" for "seal" and
+          "open" from their 4096 and 64, "first_setup" (the range over both passes and all placements) beside the caches,
+          and "buffers", the form that was timed; size also "stream_bytes"
   a result's tools: its ledger line's (the record's path and bench commit), else a proof's, else the tools.txt beside a
   dated record
 """
@@ -124,6 +133,12 @@ def use_files(tree, U):
         if build.get(c, {}).get("host") == "no":   # as the board records say it (cryptorecords.py HOST_NONE)
             use["host_known_answers"] = ("none: this code runs on the boards only; its known answers are the boards' "
                                          "sets, a smaller set than the host's")
+        prim = build.get(c, {}).get("prim")
+        if prim:
+            use["primitive"] = prim
+            ho = build[c].get("hostdefs", "").split() + [f"--cfg {x}" for x in build[c].get("hostcfg", "").split()]
+            use.update({k: v for k, v in (("host_options", ho), ("host_other_code", build[c].get("host_other"))) if v})
+            use["aead"] = {k[5:].replace("-", "_"): {"text": v["quote"], "where": v["where"]} for k, v in sorted(rd.items()) if k.startswith("aead-")}
         out[c] = use
     return out
 
@@ -190,14 +205,37 @@ def kat_board(rec):
     return {"sets": sets, "pass": bool(sets)}
 
 
+def aead_cycles(rec):
+    """cycles() for an AEAD record's operations"""
+    out = {}
+    for cache in CACHE:
+        o = {op: [min(v), max(v)] for op in rec["ops"] for v in [list(first_means(rec, cache, op).values())] if v}
+        cpb = {}
+        for d in ("seal", "open"):
+            a, b = first_means(rec, cache, f"{d}:4096"), first_means(rec, cache, f"{d}:64")
+            x = [(a[p] - b[p]) / 4032 for p in a if p in b]
+            if x:
+                cpb[d] = [min(x), max(x)]
+        out[cache] = dict(o, cpb=cpb)
+    first = [r["first_setup"] for im in rec["images"] for r in im["runs"] if r.get("first_setup")]
+    if first:
+        out["first_setup"] = [min(first), max(first)]
+    out["buffers"] = "in-place" if rec["buffers"] == "in-place" else "separate"
+    return out
+
+
 STACK_PAINT = 4096   # kinds/crypto/bench/main.c: the bytes painted; a call that goes deeper reads as exactly this
+
+
+AEAD_PAINT = 8192    # main_aead.c
 
 
 def stack(rec):
     """(the deepest stack of any operation, why there is none): a value at the painted depth is a floor, not a figure"""
     v = [x for im in rec["images"] for r in im["runs"] if r["pass"] == 1 for x in (r.get("stack") or {}).values() if x]
-    if v and max(v) >= STACK_PAINT:
-        return None, f"stack: {max(v)} bytes is the whole painted depth ({STACK_PAINT}): deeper than measured, no figure"
+    paint = AEAD_PAINT if rec["schema"].startswith("crypto-aead") else STACK_PAINT
+    if v and max(v) >= paint:
+        return None, f"stack: {max(v)} bytes is the whole painted depth ({paint}): deeper than measured, no figure"
     return (max(v) if v else None), None
 
 
@@ -214,18 +252,24 @@ def main(tree, out):
         [(f, os.path.basename(f)[:-5], True) for f in sorted(glob.glob(os.path.join(tree, "libs/*/crypto/*/configs/*/records/crypto-2*/*.json")))]
     for f, bd, dated in recs:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
-        if rec.get("schema") not in ("crypto-bench/1", "crypto-bench/2"):
+        if rec.get("schema") not in ("crypto-bench/1", "crypto-bench/2", "crypto-aead-bench/1", "crypto-aead-bench/2"):
             continue
+        aead = rec["schema"].startswith("crypto-aead")
         ad, b = rec["adapter"], FW[bd]
         if ad not in U:
             left.append((ad, "cycles", b, f"no unit names this adapter ({rel})")); continue
         date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
         run = {k: rec.get(k) for k in ("board", "board_decoded", "core", "clock_hz", "bench_commit")}
         common = {"source": [rel], "records_in_release": True, "tools": tools(rel, rec, f, dated)}
-        R.append((ad, "cycles", b, date, dict(common, values=cycles(rec), run=run)))
-        R.append((ad, "kat", b, date, dict(common, values=kat_board(rec), run=run)))
+        kv = kat_board(rec)
+        if aead:
+            kv.update({k: rec[f] for k, f in (("not_taken", "kat_not_taken"), ("refused_output", "refused_output"), ("after_refusal", "after_refusal"))})
+        R.append((ad, "cycles", b, date, dict(common, values=aead_cycles(rec) if aead else cycles(rec), run=run)))
+        R.append((ad, "kat", b, date, dict(common, values=kv, run=run)))
         z = rec.get("sizes") or {}
         sv = {"flash_bytes": z.get("flash_bytes"), "ram_bytes": z.get("ram_bytes"), "ctx_bytes": rec.get("ctx_bytes")}
+        if aead:
+            sv["stream_bytes"] = rec["stream_bytes"]
         st, why = stack(rec)
         if st:
             sv["stack_bytes"] = st
@@ -242,7 +286,8 @@ def main(tree, out):
         if ad not in U:
             left.append((ad, "kat", "host", f"no unit names this adapter ({rel})")); continue
         common = {"source": [rel], "records_in_release": True, "tools": tools(rel, rec, f, True)}
-        R.append((ad, "kat", "host", rec["time"][:10], dict(common, values={"sets": rec["sets"], "pass": rec["pass"]},
+        more = {k: rec[k] for k in ("not_taken", "refused_output") if k in rec}
+        R.append((ad, "kat", "host", rec["time"][:10], dict(common, values=dict({"sets": rec["sets"], "pass": rec["pass"]}, **more),
                                                                run={"host": rec.get("host_builds")})))
     for c, u in sorted(uses.items()):
         dump(os.path.join(out, U[c][1], "configs", u["id"], "use.json"), u)

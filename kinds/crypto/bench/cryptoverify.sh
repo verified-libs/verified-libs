@@ -49,7 +49,7 @@ board_dir() { case $1 in 1) echo nrf5340 ;; 2) echo stm32g0b1 ;; 3) echo stm32g4
 declare -A group
 for rec in "$@"; do
     base=$(basename "$(dirname "$rec")")/$(basename "$rec" .json)
-    case "$(jq -r '.schema // empty' "$rec" 2>/dev/null)" in crypto-bench/1|crypto-bench/2) true ;; *) false ;; esac || { echo "$base: not a record of the cryptographic-primitives kind (crypto-bench/1 or /2)"; note 2; continue; }
+    case "$(jq -r '.schema // empty' "$rec" 2>/dev/null)" in crypto-bench/1|crypto-bench/2|crypto-aead-bench/1|crypto-aead-bench/2) true ;; *) false ;; esac || { echo "$base: not a record of the cryptographic-primitives kind (crypto-bench or crypto-aead-bench, /1 or /2)"; note 2; continue; }
     commit=$(jq -r '.bench_commit // empty' "$rec"); img=$(jq -r '.toolchain_image // empty' "$rec")
     board=$(board_dir "$(jq -r '.board_id' "$rec")")
     case "$commit" in ""|unknown|*+dirty) echo "$base: commit '$commit' cannot be rebuilt (unknown, or uncommitted changes)"; note 2; continue ;; esac
@@ -136,6 +136,10 @@ if man and man["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 if man and man["boot_image_sha256"] != rec["boot_image_sha256"]:
     bad.append("the boot stub differs")
+if "vectors_sha256" in rec:   # an AEAD record: the vector block its images read, made again (bench/gen-aead.py)
+    gen = json.load(open(os.path.join(built, "../../gen/kat_aead_expected.json")))["primitives"]
+    if rec["vectors_sha256"] not in [p["vectors_sha256"] for p in gen if p["primitive"] == rec["primitive"]]:
+        bad.append("the vector block's part for " + rec["primitive"] + " differs")
 if man and man.get("layout") != rec.get("layout"):
     bad.append(f"the layout differs (record {rec.get('layout')!r}, rebuilt {man.get('layout')!r})")
 note = f"; ELF file differs at placements {elf} (flash bytes the same)" if elf else ""

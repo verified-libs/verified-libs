@@ -182,23 +182,32 @@ static void put(struct fold *f, uint32_t status, const uint8_t *p, uint32_t n)
     ref_sha256_update(&f->c, p, n);
 }
 
+static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+
 /* a case: sealed (or sealed in pieces), then what seal gave is opened; the key set up before */
 static void both_ways(const aead_adapter *ad, void *ctx, struct aead_msg m, uint8_t *b, uint8_t *c, int in_place,
-                      uint32_t piece, struct fold *f)
+                      uint32_t piece, struct fold *f, uint32_t *bad)
 {
     uint8_t tag[KAT_AEAD_TAGBUF];
+    uint32_t first = 0, last = 0;                /* the message's ends, kept: c may be the message's own buffer */
+    if (m.len >= 4) {
+        first = le32(m.in);
+        last = le32(m.in + m.len - 4);
+    }
     uint32_t s = piece ? kat_aead_streamed(ad, ctx, &m, 0, piece, b, tag) : kat_aead_seal(ad, ctx, &m, b, tag, in_place);
     put(f, s, b, m.len);
     ref_sha256_update(&f->c, tag, m.tag_len);
+    if (s != AEAD_OK)
+        (*bad)++;
     if (!piece) {
         m.in = b;
         s = kat_aead_open(ad, ctx, &m, tag, c, in_place);
         put(f, s, c, m.len);
+        if (s != AEAD_OK || (m.len >= 4 && (le32(c) != first || le32(c + m.len - 4) != last)))
+            (*bad)++;
     }
     f->n++;
 }
-
-static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 
 /* this primitive's part of the block: its cases' first byte, or NULL */
 static const uint8_t *part_of(const uint8_t *block, uint32_t primitive, uint32_t *len, uint32_t *cases)
@@ -220,6 +229,7 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
 {
     static const uint8_t KEY_LENS[4][2] = AB_KEY_LENS, NONCE_LEN[4] = AB_NONCE_LEN;
     static const uint8_t PIECES[] = AB_PIECES;
+    static const uint16_t LONGER[] = AB_LONGER;
     const int ip = ad->buffers == AEAD_IN_PLACE;
     uint8_t key[32], nonce[16], aad[AB_MAX];
     uint32_t len = 0, cases = 0;
@@ -249,7 +259,7 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
         if (kat_aead_setup(ad, ctx, m.key, m.key_len) != AEAD_OK)
             continue;
         /* the message is read from flash; opened into the other buffer */
-        both_ways(ad, ctx, m, c, a, ip, 0, &f);
+        both_ways(ad, ctx, m, c, a, ip, 0, &f, &r->bad);
     }
     done(&f, &r->set[0]);
 
@@ -276,10 +286,20 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
             m.len = q < 2 ? n : q == 2 ? 0 : 64;
             m.aad_len = q == 0 ? 0 : q == 1 ? 12 : n;
             fill(nonce, m.nonce_len, AB_NONCE_AT + i);
-            both_ways(ad, ctx, m, c, o, ip, 0, &f);
+            both_ways(ad, ctx, m, c, o, ip, 0, &f, &r->bad);
             if (ad->buffers == AEAD_BOTH)
-                both_ways(ad, ctx, m, c, o, 1, 0, &g);
+                both_ways(ad, ctx, m, c, o, 1, 0, &g, &r->bad);
         }
+        for (uint32_t i = 0; i < sizeof LONGER / sizeof LONGER[0]; i++)
+            for (int form = ip; form <= (ad->buffers == AEAD_BOTH || ip); form++) {
+                /* the message fills its buffer, and open writes it there again */
+                m.len = LONGER[i];
+                m.aad_len = 12;
+                fill(msg, m.len, AB_MSG_AT);
+                fill(nonce, m.nonce_len, AB_NONCE_AT + 4 * (AB_LENGTHS + 1) + i);
+                both_ways(ad, ctx, m, c, msg, form, 0, form == ip ? &f : &g, &r->bad);
+            }
+        fill(msg, AB_MAX, AB_MSG_AT);
     }
     done(&f, &r->set[1]);
     done(&g, &r->set[2]);
@@ -295,7 +315,7 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
         for (m.len = 0; m.len <= AB_LENGTHS; m.len++)
             for (uint32_t j = 0; j < sizeof PIECES; j++) {
                 fill(nonce, m.nonce_len, AB_NONCE_AT + m.len);
-                both_ways(ad, ctx, m, c, o, 0, PIECES[j], &f);
+                both_ways(ad, ctx, m, c, o, 0, PIECES[j], &f, &r->bad);
             }
     }
     done(&f, &r->set[3]);
@@ -320,10 +340,14 @@ void kat_aead_run(const aead_adapter *ad, void *ctx, uint8_t *a, uint8_t *b, con
             uint32_t s = kat_aead_open(ad, ctx, &m, tag, o, ip);
             tag[i / 8] ^= (uint8_t)(1u << (i % 8));
             r->refused_output |= kat_aead_class(&m, o, msg, ip);
+            if (s != AEAD_REFUSED)
+                r->bad++;
             put(&f, s, o, 0);
             f.n++;
         }
         uint32_t s = kat_aead_open(ad, ctx, &m, tag, o, ip);
+        if (s != AEAD_OK)
+            r->bad++;
         put(&f, s, o, m.len);
         f.n++;
     }

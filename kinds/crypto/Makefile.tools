@@ -29,9 +29,11 @@
 000250	build/gen/large.h: bench/gen-vectors.py
 000260		python3 -I bench/gen-vectors.py large build/gen
 000270	
-000272	# the AEAD host test shown able to fail (bench/test_aead_control.py): no library needed
+000272	# the AEAD host test shown able to fail, and the boards' program run on the host (bench/test_aead_control.py,
+000273	# test_main_aead.py): no library needed
 000274	control: $(GEN_OK)
 000276		python3 -I bench/test_aead_control.py
+000277		python3 -I bench/test_main_aead.py
 000278	
 000280	clean:
 000290		rm -rf build
