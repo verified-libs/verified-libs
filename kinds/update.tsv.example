@@ -1,0 +1,112 @@
+# kinds/update.tsv.example: the template of a kind's descriptor for update.sh (kinds/<kind>/update.tsv; tools-v1.21.21;
+# lab/RUNBOOK.md 4.1 "Adding a kind"). A kind is added to update.sh by three files and no change to update.sh: this
+# descriptor, its board script (lab/tools/model/<kind>-board.sh) and its records script (kinds/<kind>/bench/
+# board-records.sh). lab/tools/model/kinds.py reads the descriptor; its fields:
+#
+# One field per line, "field<TAB>value"; build, fetch, series and shared may repeat. Lines starting with # are comments.
+# In values: {FB} a board (nrf5340 rp2350 samd20 stm32g0b1 stm32g474 stm32h723; empty in the host stage, where a
+# command builds every board), {A} an adapter. Commands run with bash -c in kinds/<kind> of the tree, with LIBS set.
+#
+#   adapters    a regular expression: which of a unit.tsv's configuration names are this kind's adapters (^adapter)
+#   libs_from   the environment variable that names the kind's library copies, then the directory used without it
+#   fetch       the libraries at the tree's pins, into LIBS (fetch.sh: git only, from the library mirror)
+#   build       the images: per board with {FB}, or every board with {FB} empty
+#   sizes       every configuration's size once, at its largest placement (the input of the slot program)
+#   slots       the slot program's assign over those sizes: "a line is added or the lines of the one configuration
+#               that changed are replaced; no other line is touched" (firmware/nrf5340-rb-bench/oneslots.py)
+#   slot_table  the table the slot program writes (one line per slot, its adapter first): update.sh checks that only
+#               the library's lines changed, and writes them back into the library's frag file
+#   series      NAME<TAB>BUILD<TAB>RECORD[ | RECORD...]<TAB>PLACE<TAB>RUNNER<TAB>RECORDS: one record series.
+#                 NAME     a name for the logs
+#                 BUILD    the directory of its bundles under kinds/<kind> ({FB}; a glob): bundle*.json names each
+#                          image's adapter and image_sha256
+#                 RECORD   where a stored record lies in the tree ({FB}, {A}; a glob); alternatives tried in order,
+#                          the first with a record is the adapter's; a path without {A}: a placed record whose
+#                          "adapter" field names it, the newest by name
+#                 PLACE    fixed: the records go to the unit's files/records/... as the records script made them;
+#                          dated:<dir> (tools-v1.21.23): to the configuration's configs/<id>/records/<dir>-<date>/
+#                          <board>.json (<id>: the adapter without adapter_ or pb_, _ as -; <date>: the UTC date of
+#                          the record's earliest run, the date its result carries), with tools.txt (the tools tag)
+#                          beside it; a file there with other bytes stops the update (f); a held record (.../held/...)
+#                          stays fixed. With dated, the series' first RECORD is the dated glob, the fixed path last
+#                          (the records script still writes the fixed layout into OUT: its pattern maps OUT to dated)
+#                 RUNNER   the board script: <runner> W LABBOARD FWBOARD ADAPTERS, in W/m-LABBOARD (the measuring
+#                          commit with the builds done), step markers W/boards/LABBOARD/<step>.done, W/STOP on a
+#                          fault, exit 0 done or 2 stopped
+#                 RECORDS  the records script: <records> W LABBOARD FWBOARD OUT, over W/boards/LABBOARD's real runs,
+#                          into OUT/records/... in the tree's own layout; MT names another measuring worktree; exit
+#                          0, or 2 on a failure or a problem line
+#   shared      DIR<TAB>COPYDIR: a record that holds every configuration (records/DIR/<file>.json, made by the records
+#               script) and the directory of its cut per configuration (configs/<id>/records/COPYDIR/<file>.json;
+#               lab/tools/model/kind_copies.py with shared_copies.py); the form before tools-v1.21.24, kept for the
+#               records made so; no kind uses it now
+#   sizes_record  RECORD<TAB>dated:<dir><TAB>own|<series> (tools-v1.21.24): a sizes record per configuration from the
+#               start, made by the records script or shared_build (they get KB_ADAPTERS, the library's adapters) at
+#               RECORD in OUT ({FB} a board or a core, {A} the adapter; one row each), placed as a dated record
+#               (configs/<id>/records/<dir>-<date>/<board|core>.json, tools.txt beside it); <date> its own time
+#               (own) or that of the adapter's record of <series> on the board with the same bench commit
+#   shared_build  a command that makes records once per update after the boards, in the first board's worktree
+#               under the host lock ({OUT}: the directory it writes records/... into; COMMITS: the measuring tree's
+#               commits; KB_ADAPTERS and MC); the CRC kind's sizes records (bench/crcsizes.sh, the four cores, one
+#               record per configuration and core)
+#   tools_txt   the head line of each configuration's records/tools.txt (then "<measuring commit> <its tools tag>"),
+#               or no; written only where a fixed series placed a record (a dated record has its own tools.txt)
+#   writers     the kind of write_configs.py --kind
+#   measured    (tools-v1.21.35; both forms) what its records hold, in words: the subject of the library's records commit
+#               (update.sh's place stage); without it the kind's name stands there
+#   boot_stub   yes: the kind's runners share the boot stub (the plan counts one more write per board); else no
+#   check       reserved: a host check with a verdict; this version stops on it
+#
+# Two forms (tools-v1.21.25). A kind that fits the shared stages names its series (above): kinds.py carries, plans and
+# places it, kind-boards.sh drives its boards. A kind with its own planning names instead (kinds/rb/update.tsv, the
+# ring buffers):
+#   base        its directory in the tree (the host fields run there)
+#   adapters_from  where its adapters are read: configs.txt (the units' frag <base>/configs.txt, the second field's first
+#               word of each line that begins with "adapter")
+#   fetch, bundles, sizes, build   its host fields, in that order (fetch always; the others when the library has
+#               adapters of it; build once per line "<fwboard> <bundles>" of the bundles field's output), each five
+#               columns: command, time limit in s (or -), its log in the host directory (or >FILE: its output alone), die or
+#               stop:<letter> on a failure, the words ({ADS} {PIN} {FB} {N} {H} {TAG} {MODEL} {LOG})
+#   planner     its plan from the records the update replaces: <planner> WT LIB ONLY RUNS ADAPTERS, the plan's lines on
+#               its output (into W/boards.plan)
+#   driver      its boards: <driver> W WT LIB T REPO MC MAXW BOARDS SKIPISR BENCHALL; exit 0 done, 4 boards left (it says
+#               which), 3 a board stopped (W/STOP: update.sh stops as (c)), 2 its own failure
+#   placer      its records into the library's worktree: <placer> W WT LIB MT
+# update.sh's host checks (wrap, GenMC, the contract) and its compare stage are the library's, not a kind's.
+#
+# The shared tools' registry (tools-v1.21.28; both forms): a kind's entries in the lists of check-lib.sh, prove.sh,
+# listing.sh, readinv.py and lib-mirror.py come from these fields of its descriptor (kinds.py registry), in the order of
+# the kinds' order fields:
+#   order       the kind's place in those lists (rb 1, crc 2, pools 3, timers 4, protobuf 5; a new kind the next)
+#   verify      SERIES<TAB>SCRIPT: the verify script of each of its record series (the roll's check, prove.sh); the
+#               libraries it may take: the descriptor's libs_from
+#   readinv     MAPGLOB<TAB>COMPILE DIR<TAB>/work's MEANING<TAB>LOCK<TAB>RECORDS DIR<TAB>TABLE[ TABLE...]: a series' built
+#               maps for the read inventory ("-": none)
+#   lock        a lock file of its libraries (the library mirror)
+#   no_inventory  PATH<TAB>WHAT: a kept build of a series without a read inventory, reported as such
+#   series_dir  REGEX<TAB>SERIES[<TAB>FILE PATTERN]: a records directory's series where its name is not "<series>-<date>"
+# and beside the descriptor, the kind's own rows of two shared tables, in their columns: kinds/<kind>/ownership.tsv
+# (lab/tools/model/ownership.tsv: script, gen, var, allow) and kinds/<kind>/host-side.txt (lab/tools/model/
+# host-side.txt). A row several kinds share stays in the shared table.
+#
+# The example below is the CRC kind's (kinds/crc/update.tsv).
+adapters	^adapter
+libs_from	VL_CRC_LIBS_FROM	~/vl-next/kind-crc
+fetch	bash fetch.sh
+build	bash bench/onebuild.sh table {FB}
+sizes	bash bench/onebuild.sh sizes
+slots	python3 -I bench/crcslots.py assign build/v2/*/sizes.json
+slot_table	slots.txt
+series	crc	build/v2/{FB}	libs/*/crc/*/configs/*/records/crc-2*/{FB}.json | records/crc/{FB}/{A}.json	dated:crc	lab/tools/model/crc-board.sh	bench/board-records.sh
+sizes_record	records/crc-sizes/{FB}/{A}.json	dated:crc-sizes	own
+shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc-sizes
+tools_txt	no
+writers	crc
+measured	cycles, size
+boot_stub	no
+order	2
+verify	crc	kinds/crc/bench/crcverify.sh
+verify	crc-sizes	kinds/crc/bench/crcsizecheck.sh
+readinv	kinds/crc/build/one/*/one/*/fw.map	-	-	kinds/crc/libs.lock	records/crc	kinds/crc/configs.txt
+lock	kinds/crc/libs.lock
+series_dir	^crc-sizes$	crc-sizes

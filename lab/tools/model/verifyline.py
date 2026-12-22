@@ -22,8 +22,18 @@ def find(log, rec):
     full = os.path.basename(os.path.dirname(rec)) + "/" + name
     lines = [l.rstrip("\n") for l in open(log, errors="replace") if re.match(r"^\S+: (MATCH|DIFFERS)", l)]
     m = re.search(r"/configs/([^/]+)/records/", rec)
+    # (tools-v1.21.26) a dated record of a configuration (<series>-<YYYY-MM-DD>/<name>.json): first the line naming its
+    # own directory and name; a copy of the same configuration and name (timers-sizes/<board>.json beside
+    # timers-sizes-<date>/<board>.json) has its own line and is never its line
+    if m and re.search(r"-20\d\d-\d\d-\d\d$", os.path.dirname(rec)):
+        hit = [l for l in lines if re.match(r"^(\S*/)?" + re.escape(full) + r": ", l)]
+        if hit:
+            return hit[0]
     if m:
-        own = [l for l in lines if l.startswith(m.group(1) + "/") and re.match(r"^\S*/(" + re.escape(name) + r"): ", l)]
+        # (tools-v1.21.27) never a dated record's line ("<id>/<series>-<date>/<name>"): a copy beside a dated record of the
+        # same name (v0.9.0's timers-sizes/<board>.json beside v1.0.0's timers-sizes-<date>/<board>.json) took that line
+        own = [l for l in lines if l.startswith(m.group(1) + "/") and re.match(r"^\S*/(" + re.escape(name) + r"): ", l)
+               and not re.search(r"-20\d\d-\d\d-\d\d/" + re.escape(name) + r": ", l)]
         if own:
             return own[0]
     for pat in (r"^(\S*/)?" + re.escape(full) + r": ", r"^" + re.escape(name) + r": "):

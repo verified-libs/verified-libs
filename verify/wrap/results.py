@@ -2,8 +2,11 @@
 """Write a wrap check run's results file (tsv) from its log, machine-read only.
 
 Usage: python3 -I results.py LOG OUT.tsv HELD_OUT.tsv [key=value ...]
-(keys: commit, image, flags for a log from before run.sh printed them; held_names=A,B)
+(keys: commit, image, flags for a log from before run.sh printed them; held_names=A,B; split=NAME:LIB,...)
 
+From tools-v1.20.0 a results file is one library's, verify/wrap/results/<date>-<lib>-<arch>-<flavour>.tsv on its
+branch, with the run's control rows (its gate's evidence). A run of several libraries (the Rust unit) is split with
+split=NAME:LIB,... (a row's library column NAME goes to LIB's file) and OUT holding "{lib}"; every file gets the controls.
 The log is what run.sh printed. Its "wrap meta:" lines (commit, image, flags)
 give the run's source; for a log from before run.sh printed them, the same keys
 are given as key=value arguments. Each configuration line becomes one row. The
@@ -151,7 +154,19 @@ def main():
                     die("a field holds a tab or newline: %r" % name)
                 f.write("\t".join(vals) + "\n")
 
-    write(out, rows)
+    split = [s.partition(":") for s in meta.pop("split", "").split(",") if s]
+    if split:
+        if "{lib}" not in out:
+            die("split= needs OUT with {lib}")
+        names = {n: l for n, _, l in split}
+        stray = [n for n, _ in rows if not n.startswith("control: ") and n.partition(" ")[0] not in names]
+        if stray:
+            die("split=: rows of no library named: %s" % ", ".join(stray[:3]))
+        for lib in sorted(set(names.values())):
+            write(out.replace("{lib}", lib), [(n, d) for n, d in rows
+                                              if n.startswith("control: ") or names.get(n.partition(" ")[0]) == lib])
+    else:
+        write(out, rows)
     write(held_out, held)
     lib_rows = [n for n, _ in rows if not n.startswith("control: ")]
     print("%s: %d configurations, %d controls, gate %s; %s: %d; sanitizer report lines left in the log: %d"

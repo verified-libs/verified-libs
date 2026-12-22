@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The check of the configurations' copies of the CRC sizes records (configs/<id>/records/crc-sizes/<core>.json,
-# lab/tools/model/shared_copies.py; the reviewer's ruling of 2026-12-14): each copy's configuration cross-compiled alone
+# lab/tools/model/shared_copies.py; the reviewer's ruling of 2026-12-14; and from tools-v1.21.26 a configuration's own
+# sizes record, configs/<id>/records/crc-sizes-<date>/<core>.json, as a copy): each copy's configuration cross-compiled alone
 # from this joined tree (the tools and the branches it holds), as cross.sh builds it (bench/crcsizecheck.py), and its
 # row compared with the copy's at every optimisation level; the configuration's own pins (lab/tools/ownpins.py) decide,
 # every other pin is reported. No board is needed and none is touched.
@@ -18,8 +19,11 @@ command -v jq >/dev/null && command -v podman >/dev/null || { echo "needs jq and
 abs=()
 for c in "$@"; do
     a=$(cd "$(dirname "$c")" 2>/dev/null && pwd)/$(basename "$c")
-    [ -f "$a" ] && [ "$(jq -r '.schema // empty' "$a")" = crc-sizes/1 ] && [ "$(jq -r 'has("member_copy")' "$a")" = true ] \
-        || { echo "$c: not a configuration's copy of a CRC sizes record" >&2; exit 2; }
+    # a configuration's copy (member_copy), or (tools-v1.21.26) a configuration's own sizes record, written per
+    # configuration from the start (configs/<id>/records/crc-sizes-<date>/<core>.json: one row, its own pins)
+    [ -f "$a" ] && [ "$(jq -r '.schema // empty' "$a")" = crc-sizes/1 ] \
+        && { [ "$(jq -r 'has("member_copy")' "$a")" = true ] || { case $a in */configs/*/records/crc-sizes-20*/*.json) true ;; *) false ;; esac && [ "$(jq -r '.rows | length' "$a")" = 1 ]; }; } \
+        || { echo "$c: not a configuration's copy or own record of a CRC sizes record" >&2; exit 2; }
     abs+=("$a")
 done
 img=$(jq -r .toolchain_image "${abs[0]}")
@@ -80,6 +84,8 @@ for f in outs:
             if diff:
                 bad.append(f"{b} {ad}: {', '.join(diff)} differ")
     name = f"{cfg}/crc-sizes/{rec['core']}"
+    if "member_copy" not in rec:   # its own record: named by its own directory (crc-sizes-<date>), as verifyline.py finds it
+        name = f"{cfg}/{os.path.basename(os.path.dirname(cp))}/{rec['core']}"
     what = ", ".join(f"{k} {'/'.join(r)}" for k, r in rec["rows"].items()) or ", ".join(a for u in rec.get("boards", {}).values() for a in u)
     if bad:
         print(f"{name}: DIFFERS  ({what})\n" + "\n".join("  " + b for b in bad)); worst = max(worst, 1)

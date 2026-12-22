@@ -17,8 +17,8 @@
 000170	host build's sources, shims and ports (../Makefile), and the Rust library
 000180	(../rust) for the core's target.
 000190	
-000200	Usage: python3 -I build.py BOARD...      (nrf5340 stm32g0b1 stm32g474 stm32h723 samd20 rp2350)
-000210	Output: build/b400/<board>/: img/<adapter>/fw.elf, .bin, fw.map, nm.txt;
+000200	Usage: python3 -I build.py [--bundle N] BOARD...   (nrf5340 stm32g0b1 stm32g474 stm32h723 samd20 rp2350; N: 400, the default, or 401, the SAM D20's second bundle)
+000210	Output: build/b<N>/<board>/ (one bundle per run): img/<adapter>/fw.elf, .bin, fw.map, nm.txt;
 000220	bundle<N>.elf and .json; sizes.json (per image: bytes, text, data, bss).
 000230	Exit 1 on any error.
 000240	"""
@@ -44,7 +44,8 @@
 000430-tools-01	
 000430-tools-02	
 000430-tools-03	def isr_slots():
-000430-tools-04	    """The fixed slots (tools-v1.2; ../isr-slots.txt): {(adapter, board): (bundle, base)} and {board: slot bytes}."""
+000430-tools-04	    """The fixed slots (tools-v1.2; ../isr-slots.txt): {(adapter, board, bundle): base} and {board: slot bytes}; the
+000430-tools-04a	    controls have one row per bundle of a board (the SAM D20: 400 and 401; the reviewer, 2026-12-17)."""
 000430-tools-05	    t, s = {}, {}
 000430-tools-06	    for line in open(os.path.join(KIND, "isr-slots.txt")):
 000430-tools-07	        f = line.split()
@@ -53,7 +54,7 @@
 000430-tools-10	        if f[0] == "slot":
 000430-tools-11	            s[f[1]] = int(f[3])
 000430-tools-12	        else:
-000430-tools-13	            t[(f[0], f[1])] = (int(f[2]), int(f[3], 16))
+000430-tools-13	            t[(f[0], f[1], int(f[2]))] = int(f[3], 16)
 000430-tools-14	    return t, s
 000440	# Where the images begin, from the start of flash. Every board holds the pools concurrency series' bundle 301 now
 000450	# (its boot stub and five images up to 0x15000, 11 units of 4 KB); bundle 400 lies beside it, so that a repeat of
@@ -106,10 +107,10 @@
 001050	    return {a: (CLS[s1], CLS[s2]) for a, s1, s2 in re.findall(r"\{ &(adapter_\w+), (\w+), (\w+) \}", src)}
 001060	
 001070	
-001080	def build(bname):
+001080	def build(bname, bundle=400):
 001090	    board = op.Board(bname)
-001100	    work = os.path.join(KIND, "build", "b400work", bname)
-001110	    out = os.path.join(KIND, "build", "b400", bname)
+001100	    work = os.path.join(KIND, "build", f"b{bundle}work", bname)
+001110	    out = os.path.join(KIND, "build", f"b{bundle}", bname)
 001120	    shutil.rmtree(out, ignore_errors=True)
 001130	    shutil.rmtree(work, ignore_errors=True)
 001140	    os.makedirs(out)
@@ -176,16 +177,16 @@
 001760	    # the bundles: as many images as the flash holds behind the stub, in order
 001770	    start = START.get(bname, START_DEFAULT)
 001780	    per_bundle = (board.flen - start) // slot
-001790	    missing = [i[0] for i in imgs if (i[0], bname) not in table]
+001790	    missing = [i[0] for i in imgs if not any(k[:2] == (i[0], bname) for k in table)]
 001790-tools-01	    if missing:
 001790-tools-02	        sys.exit(f"{bname}: no slot for {missing} (isr-slots.txt)")
-001790-tools-03	    groups = [[i for i in imgs if table[(i[0], bname)][0] == b] for b in sorted({table[(i[0], bname)][0] for i in imgs})]
+001790-tools-03	    groups = [g for g in [[i for i in imgs if (i[0], bname, bundle) in table]] if g] or sys.exit(f"{bname}: no image in bundle {bundle} (isr-slots.txt)")
 001800	    manifests = []
 001810	    for g, group in enumerate(groups):
 001820	        jobs, sel = [], set()
-001830	        bno = table[(group[0][0], bname)][0]
+001830	        bno = bundle
 001840	        for a, d, objs, rust, s1, s2 in group:
-001840-tools-01	            base = table[(a, bname)][1]
+001840-tools-01	            base = table[(a, bname, bundle)]
 001850	            elf = link(a, d, objs, rust, base, slot)
 001860	            img = op.ob.image(elf, base)
 001870	            if len(img) > slot:
@@ -266,8 +267,11 @@
 002630	
 002640	
 002650	def main():
-002660	    for b in sys.argv[1:] or ["nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"]:
-002670	        build(b)
+002660	    args, bundle = sys.argv[1:], 400
+002660-tools-01	    if args[:1] == ["--bundle"] and len(args) >= 2:
+002660-tools-02	        bundle, args = int(args[1]), args[2:]
+002660-tools-03	    for b in args or ["nrf5340", "stm32g0b1", "stm32g474", "stm32h723", "samd20", "rp2350"]:
+002670	        build(b, bundle)
 002680	
 002690	
 002700	if __name__ == "__main__":

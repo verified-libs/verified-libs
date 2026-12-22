@@ -1,0 +1,32 @@
+# kinds/crypto/starter.tsv: the cryptographic-primitives kind's library starter (lab/tools/model/starter.py). One line
+# per line a library's unit adds; the keyed ones at a line of the joined file's .tools part (never a library's line).
+# The input's config lines: the adapter, its name, its options (C: its defines; Rust: rustc --cfg values on the
+# boards; "-": none), its host options (Rust: --cfg values on the host, as the soft backend forced; C: "-"), the
+# boards it applies to ("all" or a list of firmware boards), and whether its known answers run on the host ("yes";
+# "no" for code only a board runs, as Thumb-2 assembly). C: one adapter file serves all the library's configurations,
+# compiled once per configuration with -DVL_ADAPTER=<adapter> -DVL_NAME="<name>" and its defines. Rust (the input
+# names the crate): the library's own glue crate under files/kinds/crypto/rust/<lib>/ (Cargo.toml laid, src/lib.rs and
+# Cargo.lock by hand), built per configuration with its cfg into libvl_<libid>.a, and the C adapter over it (laid
+# whole: it only calls the glue).
+forms	c rust
+columns	name opts hostopts boards host
+hand	c	the adapter's body, C (files/kinds/crypto/{{adapter}}): the library's own calls, each with its lines at the pin; remove its #error
+hand	rust	the glue's body, Rust (files/kinds/crypto/rust/{{lib}}/src/lib.rs): the crate's own API; remove its compile_error!
+hand	rust	Cargo.lock beside it (cargo generate-lockfile --offline over the fetched crates), and a libs.lock line for every crate in it
+hand	each configuration's options and boards, as the library's own documentation names them
+hand	use-read.tsv's rows (configuration, field, words, where): the library's own words for each configuration
+# what each configuration is built from (bench/hostbuild.py, bench/onecrypto.py) and its name
+line	kinds/crypto/build.txt	END	cfg	c	{{id}}\tlang=c\tsrc={{srcpaths}}\tinc={{incpaths}}\tdefs={{opts}}\tadapter={{adapter}}\tboards={{boards}}\thost={{host}}
+line	kinds/crypto/build.txt	END	cfg	rust	{{id}}\tlang=rust\tcrate=rust/{{lib}}\tcfg={{opts}}\thostcfg={{hostopts}}\tadapter={{adapter}}\tboards={{boards}}\thost={{host}}
+line	kinds/crypto/configs.txt	END	cfg	*	{{id}} {{form}} {{name}}
+# the pin: a git library's commit, or the crate's archive (its dependencies' lines by hand, from Cargo.lock)
+line	@lock	END	lib	c	{{lib}} {{url}} {{pin}} {{paths}}
+line	@lock	END	lib	rust	{{crate}}-{{crateversion}} https://static.crates.io/crates/{{crate}}/{{crate}}-{{crateversion}}.crate {{pin}} -
+# the unit's own files
+line	unit.tsv	-	lib	*	# unit\tkind\trepository\tconfigurations\tcomparison
+line	unit.tsv	-	lib	*	{{kind}}/{{unit}}\t{{kind}}\t{{url}}\t{{idlist}}\tshown
+line	use-read.tsv	-	lib	*	# configuration\tfield\twords\twhere
+file	kinds/crypto/{{adapter}}	c	starter/adapter.c
+file	kinds/crypto/{{adapter}}	rust	starter/adapter-rust.c
+file	kinds/crypto/rust/{{lib}}/Cargo.toml	rust	starter/Cargo.toml
+file	kinds/crypto/rust/{{lib}}/src/lib.rs	rust	starter/lib.rs
