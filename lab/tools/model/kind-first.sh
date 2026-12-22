@@ -139,7 +139,8 @@ host)
     [ ! -e "$W/host" ] || die "$W/host is there (a joint run under way)"
     lock; mkdir "$W/host"; H=$W/host
     jointree "$H/m" "$@"; T=$H/m/tree
-    cmp -s "$T/kinds/$KIND/$(kd slot_table)" "$W/slots.table" || die "the joint tree's slot table is not the slots step's ($W/slots.table)"
+    # the same lines; their order may differ: a library with lines already has its new ones after those, not at the end
+    cmp -s <(sort "$T/kinds/$KIND/$(kd slot_table)") <(sort "$W/slots.table") || die "the joint tree's slot table is not the slots step's ($W/slots.table)"
     git -C "$T" init -q && git -C "$T" add -A -f . >/dev/null && git -C "$T" "${PROJ[@]}" commit -q -m "measuring tree of $KIND's first series: $TAG and $*" || die "the measuring commit"
     MC=$(git -C "$T" rev-parse HEAD)
     a=1; while git -C "$REPO" rev-parse -q --verify "refs/measure/$(date -u +%F)-$KIND-first-a$a" >/dev/null; do a=$((a + 1)); done
