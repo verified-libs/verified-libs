@@ -15,6 +15,12 @@ A configuration whose ../build.txt boards name some boards only (wolfCrypt's Thu
 has no size on the others: its slot is sized for its own boards, and the others leave it empty, as the slots are one
 table for every board (as kinds/crc/bench/crcslots.py with its boards.txt).
 
+The kind has two families of images, SHA-256's and the AEAD primitives' (a build.txt line with prim=), each with a fixed
+part of its own, and every bundle holds one family: SHA-256 has the segments 800 to 815, the AEAD primitives those from
+816 on (both a multiple of 16, the most segments a bundle has). In every AEAD segment the last 32 KB are kept free: there
+lies the bundle's vector block (gen-aead.py), once per bundle, in its first segment (onecrypto.py), at the same address
+in every bundle of a board. It is kept free in every segment because the table is one for all boards.
+
 Usage: python3 -I cryptoslots.py assign SIZES.json...   (onecrypto.py sizes, all six boards)
        python3 -I cryptoslots.py free ADAPTER
        python3 -I cryptoslots.py show
@@ -31,6 +37,9 @@ import oneslots  # noqa: E402
 
 FIRST_SEGMENT = 800
 KIND_SEGMENTS = 96     # the kind's range: 800 to 895
+AEAD_SEGMENT = 816     # the AEAD primitives' first segment; SHA-256's lie before it
+BLOCK_BYTES = 32768    # gen-aead.py ROOM
+BLOCK_UNITS = set(range((oneslots.SEG - BLOCK_BYTES) // oneslots.UNIT, oneslots.SEG // oneslots.UNIT))
 
 oneslots.HERE = KIND                                   # configs.txt
 oneslots.TABLE = os.path.join(KIND, "slots.txt")
@@ -44,18 +53,52 @@ oneslots.HEAD = """# The slots of the cryptographic-primitives kind's benchmark 
 """
 _used = oneslots.used
 _write = oneslots.write
+_configs = oneslots.configs
 
 
 def check_range(lines):
     high = [s for _, _, s, _, _ in lines if s >= FIRST_SEGMENT + KIND_SEGMENTS]
     if high:
         sys.exit(f"slots.txt: a slot in segment {max(high)}, behind the kind's last ({FIRST_SEGMENT + KIND_SEGMENTS - 1})")
+    aead = aead_adapters()
+    for a, p, s, o, b in lines:
+        if (s >= AEAD_SEGMENT) != (a in aead):
+            sys.exit(f"slots.txt: {a} p{p} in segment {s}: SHA-256's segments are {FIRST_SEGMENT} to {AEAD_SEGMENT - 1}, "
+                     f"the AEAD primitives' those from {AEAD_SEGMENT} on")
+        if a in aead and o + b > oneslots.SEG - BLOCK_BYTES:
+            sys.exit(f"slots.txt: {a} p{p}: its slot reaches into the {BLOCK_BYTES // 1024} KB of the vector block")
 
 
 def write(lines):
     """Nothing is written if a new slot would lie behind the kind's range."""
     check_range(lines)
     _write(lines)
+
+
+def aead_adapters():
+    """the adapters of the AEAD primitives: build.txt's lines with prim="""
+    out = set()
+    for ln in open(os.path.join(KIND, "build.txt")):
+        f = ln.split("#")[0].rstrip("\n").split("\t")
+        if any(x.strip().startswith("prim=") for x in f[1:]):
+            out.add(f[0].strip())
+    return out
+
+
+class Segments(dict):
+    """segment -> units in use, of the AEAD primitives: in a segment not used yet the vector block's units are taken"""
+    def setdefault(self, s, first):
+        return dict.setdefault(self, s, set(first) | BLOCK_UNITS)
+
+
+def used_aead(lines):
+    """for the AEAD primitives: the segments before theirs count as full, and the vector block's units as taken"""
+    u = Segments(used(lines))
+    for s in range(AEAD_SEGMENT):
+        u[s] = set(range(oneslots.SEG // oneslots.UNIT))
+    for s in u:
+        u[s] |= BLOCK_UNITS
+    return u
 
 
 def used(lines):
@@ -123,6 +166,13 @@ def main():
         return
     if sys.argv[1:2] == ["assign"]:
         oneslots.json = SizesOfAllBoards(sys.argv[2:])
+        aead = aead_adapters()
+        if aead:   # the two families one after the other, each in its own segments
+            oneslots.configs = lambda: [c for c in _configs() if c[0] in aead]
+            oneslots.used = used_aead
+            oneslots.main()
+            oneslots.used = used
+            oneslots.configs = lambda: [c for c in _configs() if c[0] not in aead]
     oneslots.main()
 
 
