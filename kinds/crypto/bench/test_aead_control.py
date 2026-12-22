@@ -36,6 +36,7 @@ FAULTS = {
     16: ("no fault: the plaintext left behind a refused tag, nothing documented", set()),
     17: ("one byte read past the message", set()),
     18: ("one byte read past the additional data", set()),
+    19: ("shorter tags taken, their last byte not compared", {"shorter tags"}),
 }
 
 

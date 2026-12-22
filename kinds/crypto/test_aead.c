@@ -15,6 +15,8 @@
  *   refusals                  opened after one change: each of the tag's bits; one bit of every byte of ciphertext,
  *                             additional data, nonce and key; ciphertext and additional data cut short to every length;
  *                             each tag bit in the streamed form too. Refused, and the output as documented
+ *   shorter tags              for each tag length below 16 the library takes: sealed (the first bytes of the whole tag)
+ *                             and opened, and refused with each bit changed (0 and 64 bytes of message)
  *   input shorter than the tag   0 to 15 bytes, for a call that takes ciphertext and tag as one input
  *   edge cases                every pointer at offsets 1..3; more messages on one key setup; a right message after a
  *                             refused one; NULL with length 0 where the library documents it
@@ -307,6 +309,36 @@ static void refusals(const struct tables *t)
     report();
 }
 
+static void shorter_tags(const struct tables *t)
+{
+    begin("shorter tags");
+    for (uint32_t k = 0; k < t->nkeys && ad->primitive == AEAD_CHACHA20_POLY1305; k++)
+        for (uint32_t tl = 1; tl < 16; tl++) {
+            if (!takes(t->keys[k], t->nonce_len, tl))
+                continue;
+            for (uint32_t j = 0; j < 2; j++) {
+                uint32_t i = j ? 3 * L + 12 : 2 * L + 12;           /* 12 bytes of additional data; 64 or 0 of message */
+                struct aead_msg m = gen_msg(t, k, i);
+                const uint8_t *ct = answer(t, k, i);
+                uint8_t tag[16];
+                int ip = ad->buffers == AEAD_IN_PLACE;
+                m.tag_len = tl;
+                const char *why = key_setup(m.key, m.key_len) ? "the key setup" : seal_is(&m, ct, ct + m.len, ip);
+                if (!why) why = open_is(m, ct, ct + m.len, ip);
+                ok(why == NULL, "tag length/message", tl, m.len, why ? why : "");
+                m.in = ct;
+                memcpy(tag, ct + m.len, 16);
+                for (uint32_t b = 0; b < 8 * tl; b++) {
+                    tag[b / 8] ^= (uint8_t)(1u << (b % 8));
+                    why = refused_is(&m, tag, gmsg, ip);
+                    ok(why == NULL, "tag length/bit", tl, b, why ? why : "");
+                    tag[b / 8] ^= (uint8_t)(1u << (b % 8));
+                }
+            }
+        }
+    report();
+}
+
 static void joined(const struct tables *t)
 {
     begin("input shorter than the tag");
@@ -385,12 +417,14 @@ static void edges(const struct tables *t)
             uint8_t tg[KAT_AEAD_TAGBUF], *out = which == AEAD_NULL_MSG ? NULL : room(&X, 64);
             m = gen_msg(t, k, i);
             if (which == AEAD_NULL_AAD) m.aad = NULL; else m.in = NULL;
+            int ip = ad->buffers == AEAD_IN_PLACE;                  /* then the output holds the input before the call */
+            if (ip && m.len) memcpy(out, m.in, m.len);
             why = key_setup(m.key, m.key_len) ? "the key setup" : NULL;
-            if (!why && kat_aead_call(ad, ctx, 0, &m, out, tg, 0)) why = "seal: an error";
+            if (!why && kat_aead_call(ad, ctx, 0, &m, out, tg, ip)) why = "seal: an error";
             if (!why && ((m.len && memcmp(X, ct, m.len)) || memcmp(tg, ct + m.len, 16))) why = "seal: the answer";
-            if (which == AEAD_NULL_AAD) { m.in = ct; out = room(&Y, 64); }
+            if (which == AEAD_NULL_AAD) { m.in = ct; out = room(&Y, 64); if (ip) memcpy(out, ct, m.len); }
             memcpy(tg, ct + m.len, 16);
-            if (!why && kat_aead_call(ad, ctx, 1, &m, out, tg, 0)) why = "open: refused, or an error";
+            if (!why && kat_aead_call(ad, ctx, 1, &m, out, tg, ip)) why = "open: refused, or an error";
             if (!why && m.len && memcmp(Y, gmsg, m.len)) why = "open: the plaintext";
             ok(why == NULL, "NULL with length 0", which, 0, why ? why : "");
         }
@@ -400,7 +434,7 @@ static void edges(const struct tables *t)
 
 static void block_counter(const struct aead_vec *v, unsigned long n, const uint8_t *blob)
 {
-    unsigned long no = 0;
+    unsigned long no = 0, last = 0;
     begin("block counter");
     if (ad->keystream == NULL) {
         not_taken(S.name, n, "the library has no ChaCha20 call with a start counter");
@@ -413,6 +447,10 @@ static void block_counter(const struct aead_vec *v, unsigned long n, const uint8
             no++;
             continue;
         }
+        if (v[i].valid && (ad->flags & AEAD_COUNTER_NOT_LAST) && m.len > 64u * (0xFFFFFFFFu - v[i].counter)) {
+            last++;
+            continue;
+        }
         uint8_t *o = room(&X, m.len), *key = copy_of(m.key, m.key_len), *nonce = copy_of(m.nonce, m.nonce_len), *in = copy_of(m.in, m.len);
         uint32_t s = ad->keystream(key, nonce, v[i].counter, in, m.len, o);
         free(key); free(nonce); free(in);
@@ -421,6 +459,7 @@ static void block_counter(const struct aead_vec *v, unsigned long n, const uint8
     }
     report();
     not_taken(S.name, no, "a counter that would wrap, where the library documents no refusal");
+    not_taken(S.name, last, "the key stream's last block, which the library documents it does not give");
 }
 
 static void board_sets(const struct tables *t)
@@ -469,6 +508,7 @@ int main(void)
         lengths(&t, "in place", 1);
     streamed(&t);
     refusals(&t);
+    shorter_tags(&t);
     joined(&t);
     edges(&t);
     block_counter(CHACHA_COUNTER, N(CHACHA_COUNTER), CHACHA_COUNTER_BLOB);

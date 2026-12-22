@@ -68,7 +68,7 @@ static int wrong_here(size_t al, size_t len)
 static uint32_t seal(void *ctx, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl, const uint8_t *aad, size_t al,
                      const uint8_t *in, size_t len, uint8_t *out, uint8_t *tag, size_t tl)
 {
-    (void)kl; (void)nl; (void)tl; (void)key;
+    (void)kl; (void)nl; (void)key;
     const uint8_t *k = ctx;
 #if FAULT == 7
     uint8_t other[32];
@@ -79,7 +79,9 @@ static uint32_t seal(void *ctx, const uint8_t *key, size_t kl, const uint8_t *no
 #if FAULT == 9
     int same = in == out;
 #endif
-    uint32_t s = run(0, k, nonce, aad, al, in, len, out, tag);
+    uint8_t whole[16];
+    uint32_t s = run(0, k, nonce, aad, al, in, len, out, whole);
+    memcpy(tag, whole, tl);
     if (wrong_here(al, len)) tag[3] ^= 0x10;
 #if FAULT == 1
     tag[5] ^= 1;
@@ -96,9 +98,18 @@ static uint32_t seal(void *ctx, const uint8_t *key, size_t kl, const uint8_t *no
 static uint32_t open_(void *ctx, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl, const uint8_t *aad, size_t al,
                       const uint8_t *in, size_t len, const uint8_t *tag, size_t tl, uint8_t *out)
 {
-    (void)kl; (void)nl; (void)tl; (void)key;
+    (void)kl; (void)nl; (void)key;
     uint8_t t[16];
-    memcpy(t, tag, 16);
+    memcpy(t, tag, tl);
+#if FAULT == 19
+    if (tl < 16) {                                       /* a shorter tag: its last byte not compared */
+        uint8_t m[4096], c[4096], now[16];
+        memset(t, 0, 16);
+        run(1, ctx, nonce, aad, al, in, len, m, t);
+        run(0, ctx, nonce, aad, al, m, len, c, now);
+        if (memcmp(now, tag, tl - 1) == 0) memcpy(t, now, 16);
+    }
+#endif
     if (wrong_here(al, len)) t[3] ^= 0x10;
 #if FAULT == 3 || FAULT == 13
     /* the tag computed over what was received, then compared by hand: 3 leaves byte 11 out, 13 takes a short message */
@@ -190,7 +201,7 @@ static uint32_t open_joined(const uint8_t *key, const uint8_t *nonce, const uint
 
 const aead_adapter adapter_control = {
     .name = "control (OpenSSL)", .primitive = AEAD_CHACHA20_POLY1305, .key_lens = AEAD_KEY(32), .nonce_lens = AEAD_LEN(12),
-    .tag_lens = AEAD_LEN(16), .buffers = AEAD_BOTH, .tag_check = AEAD_TAG_LIBRARY,
+    .tag_lens = FAULT == 19 ? 0x1FFFEu : AEAD_LEN(16), .buffers = AEAD_BOTH, .tag_check = AEAD_TAG_LIBRARY,
     .after_refusal = FAULT == 14 || FAULT == 16 ? AEAD_NOT_STATED : AEAD_ZEROED, .null_len0_ok = AEAD_NULL_AAD | AEAD_NULL_MSG,
     .flags = AEAD_AAD_PIECES | AEAD_COUNTER_REFUSES, .max_call = 0x7FFFFFFF, .ctx_size = ctx_size, .stream_size = stream_size,
     .setup = setup, .seal = seal, .open = open_, .start = start, .aad = aad_, .update = update, .finish = finish,

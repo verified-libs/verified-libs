@@ -36,8 +36,12 @@ enum { AEAD_BOTH = 0, AEAD_IN_PLACE = 1, AEAD_SEPARATE = 2, AEAD_OPEN_IN_PLACE =
 enum { AEAD_TAG_LIBRARY = 0, AEAD_TAG_LIBRARY_CALL = 1, AEAD_TAG_ADAPTER = 2 };      /* tag_check */
 /* what the library documents of the output after a refused tag */
 enum { AEAD_NOT_STATED = 0, AEAD_UNTOUCHED = 1, AEAD_ZEROED = 2 };                   /* after_refusal */
-enum { AEAD_NULL_AAD = 1, AEAD_NULL_MSG = 2 };                                       /* null_len0_ok, a set */
-enum { AEAD_AAD_PIECES = 1, AEAD_COUNTER_REFUSES = 2 };                              /* flags, a set */
+/* null_len0_ok, a set: only where the library says outright that the pointer may be NULL with length 0 (in Rust: that the
+ * additional data may be None, which the glue makes of NULL) */
+enum { AEAD_NULL_AAD = 1, AEAD_NULL_MSG = 2 };
+/* flags, a set: aad may be called more than once; the ChaCha20 call documents that it refuses a counter that would wrap;
+ * it documents that it does not give the key stream's last block (counter 0xffffffff) */
+enum { AEAD_AAD_PIECES = 1, AEAD_COUNTER_REFUSES = 2, AEAD_COUNTER_NOT_LAST = 4 };
 
 #define AEAD_KEY(bytes) (1u << ((bytes) / 8u))      /* key_lens: a set of 16, 24, 32 bytes */
 #define AEAD_LEN(bytes) (1u << (bytes))             /* nonce_lens, tag_lens: a set of 1 to 31 bytes */

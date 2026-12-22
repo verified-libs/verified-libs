@@ -13,7 +13,7 @@ host=no (code that runs on the boards only, as Thumb-2 assembly) is not built he
 build.txt, one configuration per line, tab-separated: the adapter, then key=value fields (values space-separated):
   lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   kinc=<dirs under kinds/crypto, before inc: a
                    library's own headers on its branch, as wolfCrypt's user_settings.h>   defs=<-D...>
-                   adapter=<file under kinds/crypto>
+                   adapter=<file under kinds/crypto>   hostdefs=<-D... of the host builds only>
   prim=<primitive>   chacha20-poly1305 (an aead_adapter, ../aead_kind.h: test_aead.c and kat_aead.c instead of
                    test_crypto.c and kat.c); without it SHA-256
   crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
@@ -107,7 +107,7 @@ def build_one(ad, d, name, variant, out, harness):
     inc = ["-I", KIND, "-I", os.path.join(KIND, "build", "gen")] + sum((["-I", os.path.join(KIND, i)]
                                                                        for i in d.get("kinc", "").split()), []) \
         + sum((["-I", os.path.join(LIBS, i)] for i in d.get("inc", "").split()), [])
-    defs = d.get("defs", "").split()
+    defs = d.get("defs", "").split() + d.get("hostdefs", "").split()
     objs = []
     for src in harness:
         obj = os.path.join(o, src[:-2] + ".o")
