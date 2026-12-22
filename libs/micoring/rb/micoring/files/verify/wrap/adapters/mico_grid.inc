@@ -1,14 +1,14 @@
 /* micoring (Vanderhell) for the wrap check: one build per concurrency mode,
  * chosen by the mring_config.h first on the include path (the library's own,
  * MRING_CONCURRENCY_SINGLE_CONTEXT, or the benchmark's generated one,
- * MRING_CONCURRENCY_SPSC_ATOMIC; README.md:43-47), its public names renamed
+ * MRING_CONCURRENCY_SPSC_ATOMIC; docs/API_REFERENCE.md:21-25), its public names renamed
  * through MI_PFX so both builds link together. What it permits: a capacity
  * that is a power of two, 1 to 2^31 (mring.c: mring_init), any element size,
  * the storage the caller's. head and tail are free-running uint32_t, the slot
- * is counter & mask (mring.c:61, :151): they wrap at 2^32. The calls: push,
+ * is counter & mask (mring.c:61, :195): they wrap at 2^32. The calls: push,
  * pop, push_many/pop_many (as many as fit or are held), peek_at(offset) (here
  * one element at each offset), count, free, clear; push_overwrite only in the
- * single-context mode (README.md:47: unsupported in the atomic one). */
+ * single-context mode (docs/API_REFERENCE.md:51-52: unsupported in the atomic one). */
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>

@@ -9,15 +9,15 @@
    {
     "two_cores": {
      "value": "not stated",
-     "where": "README.md:8-9"
+     "where": "docs/CONCURRENCY.md:7-8"
     },
     "several": {
      "value": "no",
-     "where": "README.md:8-9"
+     "where": "docs/CONCURRENCY.md:7-8"
     },
     "overwrite": {
      "value": "another configuration",
-     "where": "README.md:47",
+     "where": "docs/API_REFERENCE.md:51-52",
      "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)",
      "tested": "wrap check"
     },
@@ -27,33 +27,39 @@
     },
     "element_types": {
      "value": "this configuration",
-     "where": "README.md:34-39; include/mring.h:45-50",
+     "where": "README.md:28; include/mring.h:52-57",
      "text": "an element size at init",
      "tested": "wrap check"
     },
     "zero_copy": {
-     "value": "no",
-     "where": "README.md:11, :17",
-     "text": "“does not provide pointer-borrow APIs”"
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released"
     },
     "library": "micoring",
     "also_offers": [
      {
+      "what": "three more SPSC modes: padded (the two counters on cache lines of their own), shadow (each side keeps a copy of the other side's counter), and both",
+      "kind": "cost option",
+      "where": "docs/CONCURRENCY.md:9-20",
+      "tested": "none"
+     },
+     {
       "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
       "kind": "cost option",
-      "where": "README.md:43-47",
+      "where": "include/mring_config.h:28-30",
       "tested": "none"
      },
      {
       "what": "mring_push_overwrite (single-context mode)",
       "kind": "overwrite",
-      "where": "README.md:47",
+      "where": "docs/API_REFERENCE.md:51-52",
       "tested": "wrap check"
      },
      {
       "what": "element sizes beyond a byte",
       "kind": "element types",
-      "where": "include/mring.h:45-50",
+      "where": "include/mring.h:52-57",
       "tested": "wrap check"
      }
     ]
@@ -65,15 +71,15 @@
    {
     "two_cores": {
      "value": "not stated",
-     "where": "README.md:43-47"
+     "where": "docs/CONCURRENCY.md:5-6"
     },
     "several": {
      "value": "not stated",
-     "where": "README.md:43-47"
+     "where": "docs/CONCURRENCY.md:5-6"
     },
     "overwrite": {
      "value": "this configuration",
-     "where": "README.md:47",
+     "where": "docs/API_REFERENCE.md:51-52",
      "text": "mring_push_overwrite",
      "tested": "wrap check"
     },
@@ -83,33 +89,39 @@
     },
     "element_types": {
      "value": "this configuration",
-     "where": "README.md:34-39; include/mring.h:45-50",
+     "where": "README.md:28; include/mring.h:52-57",
      "text": "an element size at init",
      "tested": "wrap check"
     },
     "zero_copy": {
-     "value": "no",
-     "where": "README.md:11, :17",
-     "text": "“does not provide pointer-borrow APIs”"
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released"
     },
     "library": "micoring",
     "also_offers": [
      {
+      "what": "three more SPSC modes: padded (the two counters on cache lines of their own), shadow (each side keeps a copy of the other side's counter), and both",
+      "kind": "cost option",
+      "where": "docs/CONCURRENCY.md:9-20",
+      "tested": "none"
+     },
+     {
       "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
       "kind": "cost option",
-      "where": "README.md:43-47",
+      "where": "include/mring_config.h:28-30",
       "tested": "none"
      },
      {
       "what": "mring_push_overwrite (single-context mode)",
       "kind": "overwrite",
-      "where": "README.md:47",
+      "where": "docs/API_REFERENCE.md:51-52",
       "tested": "wrap check"
      },
      {
       "what": "element sizes beyond a byte",
       "kind": "element types",
-      "where": "include/mring.h:45-50",
+      "where": "include/mring.h:52-57",
       "tested": "wrap check"
      }
     ]
