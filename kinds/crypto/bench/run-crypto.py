@@ -39,6 +39,13 @@ results, "VLC1" version 1). A run file is written only if address and run
 number are the ones asked for, the image says it is done, the cycle counter
 ran, and the configuration's results equal the reference's on every call
 (errors 0); otherwise the run is logged as giving no file.
+Every run's known-answer sets are compared at once with the expected ones
+(../build/gen/kat_expected.json, read before anything is written). The first
+run whose sets differ, or whose timed digests differ from the reference's,
+stops the script (exit 2): it names the configuration, the placement, the pass
+and the sets, and no later bundle is written. Its result block is kept: a run
+with differing sets as its run file (the records tool refuses it), one with
+differing timed digests as differs-<run file's name>.
 
 OUTDIR gets run.log, build.json and bundle<N>.json (what was built and
 flashed) and <adapter>-p<placement>-pass<P>.json for each run (schema
@@ -119,6 +126,23 @@ def decode(words, name):
     return head, libs
 
 
+class AnswersDiffer(Exception):
+    """A run's digests are not the expected ones: a possible defect (RUNBOOK 5.3), never tried again here."""
+
+
+def differs(rec, exp):
+    """What of a run's digests is not as expected, in words ("": nothing): its known-answer sets against exp
+    (kat_expected.json's sets, in order; count and fold), its timed digests against the reference's."""
+    bad = [x["name"] for x, k in zip(exp, rec["kat"]) if (k["cases"], k["fold"]) != (x["vectors"], x["fold"])]
+    if len(rec["kat"]) != len(exp):
+        bad.append(f"{len(rec['kat'])} sets instead of {len(exp)}")
+    why = [f"KNOWN ANSWERS DIFFER: {', '.join(bad)}"] if bad else []
+    ref, own = (lib["errors"] for lib in rec["libs"])
+    if ref or own:
+        why.append(f"TIMED DIGESTS DIFFER from the reference's: {own} calls, the reference's own {ref}")
+    return "; ".join(why)
+
+
 def read_words(out):
     return [int(x, 16) for x in re.sub(r"^[0-9a-fA-F]{8}:", "", out, flags=re.M).split() if re.fullmatch(r"[0-9a-fA-F]{8}", x)]
 
@@ -162,6 +186,7 @@ def main():
         sys.exit(f"{src}: no crypto bundles of {board}")
     if any(m["result_bytes"] != 4 * NWORDS for m in mans):
         sys.exit(f"{src}: the images' result block is not the {4 * NWORDS} bytes this script reads")
+    exp = json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]
     if board == "samd20":   # OpenOCD stand-in for probe-rs, as run-one.py
         os.environ["PATH"] = os.path.join(RB, "../common/samd20/bin") + os.pathsep + os.environ["PATH"]
     lab_name, lab_probe = v2.lab_board(board)
@@ -225,8 +250,8 @@ def main():
                 json.dump(man, fh, indent=1)
             for p in range(1, passes + 1):
                 for im in (images if p % 2 else images[::-1]):
-                    run(board, pr, man, built, im, p, outdir, state, say, probe_rs)
-    except v2.ProbeError as e:
+                    run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp)
+    except (v2.ProbeError, AnswersDiffer) as e:
         say(f"STOPPED: {e}")
         say(f"{state['runs']} runs, {state['bad']} without a file, {state['writes']} flash writes")
         return 2
@@ -234,7 +259,7 @@ def main():
     return 1 if state["bad"] else 0
 
 
-def run(board, pr, man, built, im, p, outdir, state, say, probe_rs):
+def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
     sel, base = int(man["select_addr"], 16), int(im["base"], 16)
     res_addr = int(man["results_addr"], 16)
     what = f"{im['adapter']} p{im['place']} {im['base']}"
@@ -278,11 +303,19 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs):
                 waits[im["adapter"]], state["wait"] = w, min(state["finished"])
                 break
         say(f"{what}: {why} after {w:g} s (attempt {attempt})")
+    name = f"{im['adapter']}-p{im['place']}-pass{p}.json"
+    why = differs(rec, exp) if rec else ""
+    if why:
+        if rec.get("invalid"):
+            state["bad"], name = state["bad"] + 1, "differs-" + name
+        with open(os.path.join(outdir, name), "w") as fh:
+            json.dump(rec, fh, indent=1)
+        raise AnswersDiffer(f"{what} pass {p} ({rec['name']}): {why} ({name})")
     if rec is None or rec.get("invalid"):
         state["bad"] += 1
         say(f"{what} pass {p}: NO RUN FILE" + (f" ({rec['invalid']})" if rec else ""))
         return
-    with open(os.path.join(outdir, f"{im['adapter']}-p{im['place']}-pass{p}.json"), "w") as fh:
+    with open(os.path.join(outdir, name), "w") as fh:
         json.dump(rec, fh, indent=1)
     key = "one:4096/cache_on"
     s, b = rec["libs"][1]["results"][key], rec["libs"][0]["results"][key]
