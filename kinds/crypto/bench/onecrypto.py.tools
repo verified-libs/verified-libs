@@ -497,7 +497,7 @@
 004545	        info[fam] = {"select_addr": state["sel"], "fixed_bytes": state["fixed"][-1][0],
 004549	                     "fixed_sha256": ob.sha256(open(name, "rb").read())}
 004553	        for j in jobs:                 # a SHA-256 image's manifest entry stays as it was
-004557	            if j["family"] == fam == "sha256":
+004557	            if j.get("family") == fam == "sha256":
 004561	                del j["family"]
 004565	    return info
 004570	
