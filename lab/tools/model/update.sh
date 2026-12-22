@@ -274,7 +274,7 @@ if [ ! -f "$W/pin.done" ]; then
         [ -f "$cr" ] || die "no $cr (lab/tools/lib-mirror.py fill)"
         full=$(sha256sum "$cr" | cut -d' ' -f1); [ "$full" = "$PIN" ] || die "$cr has the sha256 $full, not $PIN"
         mr=$W/crate; rm -rf "${mr:?}"; mkdir -p "$mr"
-        tar -xzf "$cr" -C "$mr" --strip-components=1 --no-same-owner || die "$cr: not unpacked"
+        tar -xzf "$cr" -C "$mr" --strip-components=1 --no-same-owner --exclude=.git || die "$cr: not unpacked"
         git -C "$mr" init -q && git -C "$mr" add -A -f && git -C "$mr" "${PROJ[@]}" commit -q -m "$NAME.crate" && git -C "$mr" tag "$full" || die "the repository of $cr"
         savevar MR "$mr" ;;
     *)
