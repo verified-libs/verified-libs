@@ -30,6 +30,7 @@ BASE = {"RELEASE": "tools tools-v9 abcdef1\nsite abcdef2\n",
         "records/pools/nrf5340/p.json": "{}",
         "records/stress/2026-12-02/s.json": "{}",
         "records/bench/old.json": "{}",
+        "site/kinds.json": '{"kinds": [{"unit_kind": "crc"}, {"unit_kind": "pools"}]}',
         "records/ledger/libs/x/crc/u.tsv": led(("records/crc/nrf5340/b.json", "MATCH"), ("records/crc/nrf5340/a.json", "MATCH")),
         "records/ledger/libs/y/pools/u.tsv": led(("records/pools/nrf5340/p.json", "MATCH")),
         "lab/tools/model/proofs/tools-v9.tsv": "# proof\nrecords/stress/2026-12-02/s.json\tMATCH\n"}
@@ -88,5 +89,18 @@ case("a carried line in a circle: stops", 1,
       "lab/tools/model/proofs/tools-v11-carried.tsv": "stress\ttools-v10\tx\n"})
 case("no carried line: the stress series is a note", 0,
      {"RELEASE": "tools tools-v10 abcdef1\nsite abcdef2\n"}, expect="note\trecords/stress")
+UNDER = "libs/z/hash/z/configs/%s/records/%s/nrf5340.json"
+A, B, H = UNDER % ("a", "hash-2026-12-22"), UNDER % ("b", "hash-2026-12-23"), UNDER % ("a", "hash-host-2026-12-22")
+HASH = {"site/kinds.json": '{"kinds": [{"unit_kind": "crc"}, {"unit_kind": "pools"}, {"unit_kind": "hash"}]}',
+        A: "{}", B: "{}", H: "{}", "records/ledger/libs/z/hash/u.tsv": led((B, "MATCH"), (A, "MATCH"), (H, "MATCH"))}
+out = case("a kind with its records under libs/: one record of each series, whatever the date, and its count", 0, HASH,
+           expect="kind\thash\t2 records looked at")
+if A not in out or H not in out or B in out:
+    print("FAIL the sample under libs/ is not the first record of each series"); bad += 1
+case("a record under libs/ without a ground: fails, naming its series", 1, HASH, none=(A,), expect="no ground for: libs/*/hash/hash")
+case("a series under libs/ with no MATCH: fails", 1,
+     {**HASH, "records/ledger/libs/z/hash/u.tsv": led((A, "DIFFERS"), (H, "MATCH"))}, expect="FAIL\tlibs/*/hash/hash\t")
+case("a shown kind without a record in the sample: fails with 0", 1, {"site/kinds.json": HASH["site/kinds.json"]},
+     expect="FAIL\thash\t0 records looked at")
 case("RELEASE without a tools line: fails", 1, {"RELEASE": "site abcdef2\n"})
 sys.exit(1 if bad else 0)
