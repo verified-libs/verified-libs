@@ -223,6 +223,10 @@ WT=$W/wt; UB=refs/work/update/$LIB
 # the work ref follows its worktree's commit (a stage's commit, or one made by hand in the worktree between runs)
 ubsync() { [ -d "$WT" ] || return 0; local h o; o=$(git -C "$REPO" rev-parse -q --verify "$UB") || return 0
     h=$(git -C "$WT" rev-parse HEAD) || die "$WT has no commit"; [ "$h" = "$o" ] || git -C "$REPO" update-ref "$UB" "$h" "$o" || die "$UB moved"; }
+lockholder() {   # FILE: the process that holds its flock (/proc/locks), with its command; or that none is named there
+    local p; p=$(awk -v i="$(stat -c %i "$1")" '$2 == "FLOCK" {split($6, d, ":"); if (d[3] == i) print $5}' /proc/locks | head -n 1)
+    [ -n "$p" ] || { echo "no process named in /proc/locks"; return; }
+    echo "process $p ($(cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ' | cut -c1-160 | grep . || echo "ended; a process it started has the lock"))"; }
 done_() { ubsync; touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
 need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
 . "$W/vars.sh" 2>/dev/null || true
@@ -836,9 +840,13 @@ PY
 fi
 if [ ! -f "$W/roll.done" ]; then
     # a roll rebuilds every image of the library: one heavy job, so the host lock from before the branch moves to the
-    # stage's end, as the host stage holds it (tools-v1.21.36). A caller must not hold the lock itself (flock LOCK
-    # update.sh ...): this stage would wait for it without end.
-    if [ -n "${VL_HOST_LOCK:-}" ]; then exec 8>"$VL_HOST_LOCK"; log "roll: waiting for the host lock"; flock 8; log "roll: the host lock taken"; fi
+    # stage's end, as the host stage holds it (tools-v1.21.36). It waits VL_LOCK_WAIT seconds at most (default 14400) and
+    # then says who holds it: a caller that holds the lock itself (flock LOCK update.sh ...) would else wait without end.
+    if [ -n "${VL_HOST_LOCK:-}" ]; then
+        exec 8>>"$VL_HOST_LOCK"; log "roll: waiting for the host lock"
+        flock -w "${VL_LOCK_WAIT:-14400}" 8 || die "roll: the host lock $VL_HOST_LOCK not free after ${VL_LOCK_WAIT:-14400} s, held by $(lockholder "$VL_HOST_LOCK"): nothing moved; when it is free, --from roll (never under a flock of the caller's own)"
+        log "roll: the host lock taken"
+    fi
     rw=${VL_ROLL_DIR:-$HOME/vl-dev/newmodel-roll}/lib_$LIB
     ub0=$(git -C "$REPO" rev-parse "$UB") || die "no $UB"   # the work ref as the roll takes it (roll.sh adds commits to $BR)
     # add: a new library's roll worktree, made at its branch
