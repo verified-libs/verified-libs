@@ -402,13 +402,16 @@
 004020	    j["far_code_bytes"] = (max(a + (s or 0) for a, s, t, n in syms if t in "tTwW" and a >= min(behind)) - min(behind)) if behind else 0
 004030	
 004040	
-004050	def map_sizes(mapfile):
+004050	def map_sizes(mapfile, adapter):
 004060	    """the bytes the configuration adds, from the image's link map: the input sections of its adapter's and its
 004070	    library's objects (archive members adapter_*.o and lib_*.o, and every member of a Rust crate's libvl_*.a): code
 004080	    and constant data (.text*, .rodata*) as flash,
-004090	    .data* as flash and RAM, .bss* as RAM. A new kind counts what its records claim here."""
+004090	    .data* as flash and RAM, .bss* as RAM. Only the map's linked part: before it the map lists, in the same form, the
+004091	    sections --gc-sections discarded. Not counted, as in the pools, timers and protobuf kinds: the descriptor (our
+004092	    adapter's own .rodata/.data section of that name) and strings (.rodata.str*: the linker merges those of every object
+004093	    into the first one's section, so they cannot be given to a library). A new kind counts what its records claim here."""
 004100	    flash = ram = 0
-004110	    lines = open(mapfile).read().split("\n")
+004110	    lines = open(mapfile).read().split("\nLinker script and memory map\n", 1)[1].split("\n")
 004120	    for i, ln in enumerate(lines):
 004130	        m = re.match(r"^ (\.(?:text|rodata|data|bss)\S*)(?:\s+(0x[0-9a-f]+)\s+(0x[0-9a-f]+)\s+(\S+))?\s*$", ln)
 004140	        if not m:
@@ -421,6 +424,8 @@
 004210	            addr, size, obj = n.groups()
 004220	        if not re.search(r"\((adapter_[^)]*|lib_[^)]*)\.o\)$", obj) and not re.search(r"libvl_[^/]*\.a\(", obj):
 004230	            continue
+004235	        if sec.startswith(".rodata.str") or sec.rsplit(".", 1)[-1] == adapter:
+004236	            continue
 004240	        z = int(size, 16)
 004250	        if sec.startswith((".text", ".rodata")):
 004260	            flash += z
@@ -449,7 +454,7 @@
 004490	        check(board, j, elf, syms, state, objs["libs"][j["adapter"]])
 004500	        ob.sh(["sh", "-c", f"arm-none-eabi-nm -S --size-sort -C {elf} > {d}/nm.txt"])
 004510	        j.update(bytes=len(img), elf=elf, sha256=ob.sha256(open(elf, "rb").read()), image_sha256=ob.sha256(img),
-004520	                 sizes=map_sizes(os.path.join(os.path.dirname(src), "fw.map")))
+004520	                 sizes=map_sizes(os.path.join(os.path.dirname(src), "fw.map"), j["adapter"]))
 004530	    with open(f"{out}/fixed.txt", "w") as fh:
 004540	        fh.write("".join(f"{a:#07x} {s:5d} {n}\n" for a, s, n in state["fixed"]))
 004550	    return {"select_addr": state["sel"], "fixed_bytes": state["fixed"][-1][0],
