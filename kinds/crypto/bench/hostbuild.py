@@ -14,12 +14,15 @@ build.txt, one configuration per line, tab-separated: the adapter, then key=valu
   lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   kinc=<dirs under kinds/crypto, before inc: a
                    library's own headers on its branch, as wolfCrypt's user_settings.h>   defs=<-D...>
                    adapter=<file under kinds/crypto>
+  prim=<primitive>   chacha20-poly1305 (an aead_adapter, ../aead_kind.h: test_aead.c and kat_aead.c instead of
+                   test_crypto.c and kat.c); without it SHA-256
   crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
   (a cfg or hostcfg value "+name" is a Cargo feature of the glue crate, given with --features)
 --large: test_large.c instead (the large lengths, x86_64 only, build/gen/large.h; make large), into
 OUT/host-large.json, its builds and logs in OUT/large/ (the known-answer runs' logs stay). Writes
 OUT/<variant>/<adapter>/{test,log.txt,run.txt} and OUT/host-kat.json: {adapter: {variant: {sets: [{adapter, name,
-vectors, passed}], reference, exit}, "pass": bool}}; "pass": every variant built, ended with 0 and passed every vector of
+vectors, passed}], reference, exit}, "pass": bool}}; an AEAD configuration's variants also have not_taken [{name, vectors,
+why}] and refused_output (what a refused tag leaves in the output); "pass": every variant built, ended with 0 and passed every vector of
 at least one set. Prints each run's last line and the count of runs. Exit 1 when a configuration fails a set or a sanitizer stops it."""
 import json
 import os
@@ -27,6 +30,8 @@ import shlex
 import subprocess
 import sys
 
+HARNESS = {None: ("ref_sha256.c", "kat.c", "test_crypto.c"),
+           "chacha20-poly1305": ("ref_sha256.c", "kat_aead.c", "test_aead.c")}   # by build.txt's prim
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
 LIBS = os.environ.get("LIBS", "/libs")
@@ -50,6 +55,8 @@ def read_build():
                 d[k.strip()] = v.strip()
         if d.get("lang") not in ("c", "rust"):
             sys.exit(f"build.txt:{n}: lang=c or lang=rust")
+        if d.get("prim") not in HARNESS:
+            sys.exit(f"build.txt:{n}: prim={d['prim']}: no host test for it")
         out[f[0].strip()] = d
     return out
 
@@ -92,7 +99,7 @@ def rust_lib(ad, d, variant, out, log):
     return libs[0] if len(libs) == 1 else None
 
 
-def build_one(ad, d, name, variant, out, harness=("ref_sha256.c", "kat.c", "test_crypto.c")):
+def build_one(ad, d, name, variant, out, harness):
     o = os.path.join(out, variant, ad)
     os.makedirs(o, exist_ok=True)
     log = open(os.path.join(o, "log.txt"), "w")
@@ -136,7 +143,6 @@ def main(a):
         sys.exit(__doc__)
     out, only = os.path.abspath(a[0]), set(a[1:])
     variants = ["x86_64"] if big else list(VARIANTS)
-    harness = ("test_large.c",) if big else ("ref_sha256.c", "kat.c", "test_crypto.c")
     work = os.path.join(out, "large") if big else out
     cfgs, names = read_build(), read_names()
     res, bad, runs = {}, 0, 0
@@ -147,6 +153,9 @@ def main(a):
             res[ad] = {"host": "no"}
             print(f"{ad}: not on the host (build.txt host=no): the boards' known answers only")
             continue
+        if big and d.get("prim"):     # the large lengths are SHA-256's
+            continue
+        harness = ("test_large.c",) if big else HARNESS[d.get("prim")]
         r = {}
         for variant in variants:
             if variant == "i386" and d["lang"] == "rust":
@@ -166,6 +175,11 @@ def main(a):
                      "passed": int(s["passed"])} for s in sets]
             r[variant] = {"sets": [s for s in sets if s["adapter"] != "reference"],
                           "reference": [s for s in sets if s["adapter"] == "reference"], "exit": p.returncode}
+            if d.get("prim"):
+                r[variant]["not_taken"] = [dict(zip(("name", "vectors", "why"), (f[2], int(f[3]), f[4])))
+                                           for f in (ln.split("\t") for ln in p.stdout.splitlines()) if f[0] == "NOT"]
+                r[variant]["refused_output"] = [w for ln in p.stdout.splitlines() if ln.startswith("REFUSED\t")
+                                                for w in ln.split("\t")[2].split()]
             last = (p.stdout.strip().splitlines() or ["(no output)"])[-1]
             print(f"{ad} {variant}: exit {p.returncode}: {last}")
             if p.returncode != 0:

@@ -1,7 +1,8 @@
 000010	# The cryptographic-primitives kind (kinds/crypto; made from the kind skeleton, README of kind-skeleton). Runs inside the
 000020	# toolchain image (run.sh), with the libraries fetched by fetch.sh mounted at LIBS.
 000030	#   make gen    the known answers' tables from the CAVP files and our generated lengths (bench/gen-vectors.py,
-000040	#               build/gen/); bench/onebuild.sh calls it before a board build
+000040	#               build/gen/); bench/onebuild.sh calls it before a board build. The AEAD primitives' from Wycheproof's
+000042	#               files, RFC 8439 and OpenSSL (bench/gen-aead.py), with the boards' vector block
 000050	#   make test   the host test (bench/hostbuild.py): every configuration of build.txt in a binary of its own, built
 000060	#               for x86_64, x86_64 with the address and undefined-behaviour sanitizers, and i386; results in
 000070	#               build/host/host-kat.json. ONLY=<adapter ...> for some configurations.
@@ -9,10 +10,13 @@
 000090	# The libraries' lines are in build.txt (what each configuration is built from), not here.
 000100	LIBS ?= /libs
 000110	ONLY ?=
-000120	GEN_OK := build/gen/kat_cases.h
+000120	GEN_OK := build/gen/kat_cases.h build/gen/kat_aead_expected.json
 000130	
-000140	$(GEN_OK): bench/gen-vectors.py vectors/SHA256ShortMsg.rsp vectors/SHA256LongMsg.rsp vectors/SHA256Monte.rsp
+000140	build/gen/kat_cases.h: bench/gen-vectors.py vectors/SHA256ShortMsg.rsp vectors/SHA256LongMsg.rsp vectors/SHA256Monte.rsp
 000150		python3 -I bench/gen-vectors.py build/gen
+000152	
+000154	build/gen/kat_aead_expected.json: bench/gen-aead.py vectors/rfc8439.txt vectors/wycheproof/chacha20_poly1305_test.json vectors/wycheproof/chacha20_counter_test.json
+000156		python3 -I bench/gen-aead.py build/gen
 000160	
 000170	gen: $(GEN_OK)
 000180	
@@ -25,6 +29,10 @@
 000250	build/gen/large.h: bench/gen-vectors.py
 000260		python3 -I bench/gen-vectors.py large build/gen
 000270	
+000272	# the AEAD host test shown able to fail (bench/test_aead_control.py): no library needed
+000274	control: $(GEN_OK)
+000276		python3 -I bench/test_aead_control.py
+000278	
 000280	clean:
 000290		rm -rf build
-000300	.PHONY: test large gen clean
+000300	.PHONY: test large gen control clean
