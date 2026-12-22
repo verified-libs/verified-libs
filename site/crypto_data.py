@@ -141,7 +141,11 @@ def build(root=ROOT):
                 row["not_tested"] = nt
             rows.append(row)
     cyc = [s for _, _, res, _ in cs for r in res.values() if r["test"] == "cycles" for s in r["source"]]
-    return {"kind": KIND, "about": ABOUT, "source": kindgen.source(f"libs/*/{KIND}/*/configs/*/records", cyc),
+    # in words, since the records have no directory of their own (a path here is a link the release gate follows); the
+    # toolchain image by its own name, without podman's "localhost/"
+    src = kindgen.source("libs, in each configuration's own records directory", cyc)
+    src["toolchain_image"] = [i.removeprefix("localhost/") for i in src["toolchain_image"]]
+    return {"kind": KIND, "about": ABOUT, "source": src,
             "primitives": [{"id": k, "name": v} for k, v in PRIMITIVES.items()], "ops": OPS,
             "boards": boards, "facts": {b: facts[b] for b in boards if b in facts},
             "configs": configs, "rows": rows}
