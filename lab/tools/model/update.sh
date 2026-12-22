@@ -450,9 +450,9 @@ if [ ! -f "$W/host.done" ]; then
         mapfile -t na <<< "$names"
         (cd "$T/verify/contract" && J 3600 "$H/contract.log" bash run.sh "${na[@]}") || stop a "the contract check does not build at $P8 ($H/contract.log)"
     fi
-    # the contract's own tables (verify/contract/own, own2: contract.cpp with another table, their own run.sh): their
+    # the contract's own tables (verify/contract/own, own2, own3: contract.cpp with another table, their own run.sh): their
     # rows of the library's adapters too (lwrb + PRIMASK lock is in own2's), each run's lines added to contract.log
-    for od in own own2; do
+    for od in own own2 own3; do
         [ -n "$ADS" ] && [ -f "$T/verify/contract/$od/targets.inc" ] || continue
         on=$(grep -h "&\(${ADS//,/\\|}\)\b" "$T/verify/contract/$od/targets.inc" | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
         [ -n "$on" ] || continue
