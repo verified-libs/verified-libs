@@ -531,11 +531,15 @@ if [ ! -f "$W/host.done" ]; then
         [ $kc = 0 ] && { touch "$H/kind-carried"; continue; }
         [ $kc = 3 ] || die "kinds.py carry $KIND ($H/$KIND-carry.txt)"
         if grep -q ': no stored record to carry$' "$H/$KIND-carry.txt"; then
-            [ "$cmd" = add ] || stop f "$KIND: a configuration of $LIB has no stored record to replace ($H/$KIND-carry.txt): a new configuration is added by hand (RUNBOOK 4.7)"
             # add: no record anywhere (the pin stage's check); each image built counts as DIFFERS (kinds.py first)
-            grep -q ' recorded (' "$H/$KIND-carry.txt" && die "add: $KIND: an adapter of $LIB has a stored record ($H/$KIND-carry.txt)"
-            python3 -I "$KM" first "$T" "$KIND" "$KADS" > "$H/$KIND-first.txt" || die "kinds.py first $KIND"
-            [ -s "$H/$KIND-first.txt" ] || die "add: $KIND: no image of $KADS built ($H/$KIND-first.txt)"
+            [ "$cmd" != add ] || ! grep -q ' recorded (' "$H/$KIND-carry.txt" || die "add: $KIND: an adapter of $LIB has a stored record ($H/$KIND-carry.txt)"
+            # update (tools-v1.21.37, the reviewer, 2026-12-23): the library's configurations without a record are measured for
+            # the first time, as an add's. When every recorded one is carried, byte-identical, they alone are measured;
+            # when one differs (a new pin), all of the kind's are, as before
+            KNEW=$(sed -n 's/^\(\S*\): no stored record to carry$/\1/p' "$H/$KIND-carry.txt" | paste -sd,)
+            python3 -I "$KM" first "$T" "$KIND" "$KNEW" > "$H/$KIND-first.txt" || die "kinds.py first $KIND"
+            [ -s "$H/$KIND-first.txt" ] || die "$cmd: $KIND: no image of $KNEW built ($H/$KIND-first.txt)"
+            grep -q ': DIFFERS$' "$H/$KIND-carry.txt" || KADS=$KNEW
             tee -a "$W/update.log" < "$H/$KIND-first.txt" >> "$H/$KIND-carry.txt"
         fi
         # the slots: the kind's sizes, its slot program, and the library's lines alone may change

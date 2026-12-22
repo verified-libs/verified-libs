@@ -5,10 +5,15 @@
 # finishes through its own update.sh add, which stays as it is for one library alone, and its records are repeatable
 # from its own branch without the others (the roll rebuilds them there).
 #
+# A LIB that has records of the kind already comes in with those of its configurations that have none, and with them alone
+# (tools-v1.21.37, the reviewer, 2026-12-23): its recorded ones keep their records and slot lines and are not run; it is
+# finished by update.sh update LIB PIN at its own pin, a new library by add. A LIB whose configurations all have a record
+# is refused, and so is a first measurement of a configuration that has one, by name.
+#
 #   kind-first.sh slots  KIND LIB...
 #       first slot lines for every LIB (its branch lib/LIB made by hand, RUNBOOK 4.7 steps 1 and 2, from the newest
-#       tools tag, with no record): the kind's sizes and slot program once over a tree of the tools and these
-#       libraries, then the kind's whole table for all six boards, every placement of every configuration (the
+#       tools tag, its new configurations with no record): the kind's sizes and slot program once over a tree of the
+#       tools and these libraries, then the kind's whole table for all six boards, every placement of every configuration (the
 #       descriptor's build lines per board, as kind-boards.sh builds them), and only when that passes each library's
 #       own lines cut onto its branch (kinds.py slots). Without it, add gives every new
 #       library the kind's first segment, since add's tree holds the pushable libraries only. A library that has its
@@ -63,8 +68,6 @@ checklibs() {   # LIB...: branches, tools tag, not held, no record, no update un
                 awk -F'\t' -v u="$u" '$1 == u && $5 != "shown" {f = 1} END {exit !f}' "$W/status.tsv" && die "lib/$l: its unit $u is not shown (units/status.tsv)"
             done
         done
-        f=$(git -C "$REPO" ls-tree -r --name-only "refs/heads/lib/$l" -- "libs/$l" | grep -E "^libs/[^/]+/$KIND/[^/]+/(configs/[^/]+/(records|results)/|files/records/)" | head -n 1)
-        [ -z "$f" ] || die "lib/$l holds records of $KIND already ($f)"
     done
 }
 jointree() {   # OUT LIB...: the tools, the site part and these libraries, at their tips
@@ -78,6 +81,12 @@ jointree() {   # OUT LIB...: the tools, the site part and these libraries, at th
         || die "the joint tree holds other parts than the tools, the site and the $# libraries ($out/tree/RELEASE)"
 }
 kd() { python3 -I "$KM" get "$T" "$KIND" "$1"; }
+newads() {   # LIB: in T, the library's configurations of the kind that have no record, a comma list
+    local all new; all=$(python3 -I "$KM" list "$T" "$1" | awk -v k="$KIND" '$1 == k {print $2}'); [ -n "$all" ] || die "$1 has no configuration of $KIND"
+    new=$(python3 -I "$KM" norecord "$T" "$KIND" "$all") || die "kinds.py norecord $1"
+    [ -n "$new" ] || die "$1: every configuration of $KIND has a record ($all): nothing to measure for the first time"
+    echo "$new"
+}
 fetchlibs() {   # T -> KL, the libraries at the tree's pins, from the mirror
     local lf var def c me
     lf=$(kd libs_from); var=${lf%%$'\t'*}; def=${lf#*$'\t'}; def=${def/#\~/$HOME}
@@ -107,9 +116,8 @@ slots)
         done < <(kd build)
         log "slots: $b: every image of the table builds"
     done
-    for l in "$@"; do   # the table as it would be without this library's lines: only its own are new to kinds.py slots
-        python3 -I "$KM" list "$T" "$l" | awk -v k="$KIND" '$1 == k {print $2}' | tr ',' '\n' > "$D/$l.ads"
-        [ -s "$D/$l.ads" ] || die "$l has no configuration of $KIND"
+    for l in "$@"; do   # the table as it would be without this library's new lines: only those are new to kinds.py slots
+        new=$(newads "$l") || exit 2; echo "$new" | tr ',' '\n' > "$D/$l.ads"
         awk 'NR == FNR {a[$1] = 1; next} !($1 in a)' "$D/$l.ads" "$T/kinds/$KIND/$tbl" > "$D/$l.before"
         old=$(git -C "$REPO" rev-parse "refs/heads/lib/$l")
         git -C "$REPO" worktree add -q --detach "$D/wt-$l" "$old" || die "a worktree of lib/$l"
@@ -140,8 +148,7 @@ host)
     { printf 'MC=%q\nT=%q\nREF=%q\n' "$MC" "$T" "$REF"; } > "$W/vars.sh"
     awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
     fetchlibs "$H/$KIND-libs"
-    : > "$H/libs.ads"; for l in "$@"; do printf '%s\t%s\n' "$l" "$(python3 -I "$KM" list "$T" "$l" | awk -v k="$KIND" '$1 == k {print $2}')" >> "$H/libs.ads"; done
-    awk -F'\t' '$2 == "" {exit 1}' "$H/libs.ads" || die "a library without a configuration of $KIND ($H/libs.ads)"
+    : > "$H/libs.ads"; for l in "$@"; do new=$(newads "$l") || exit 2; printf '%s\t%s\n' "$l" "$new" >> "$H/libs.ads"; done
     ALL=$(cut -f2 "$H/libs.ads" | paste -sd,); i=0
     while IFS= read -r c; do
         i=$((i + 1))
@@ -200,7 +207,7 @@ take)
     LIB=${1:-}; [ -n "$LIB" ] && [ $# = 1 ] || die "take KIND LIB"
     U=$UD/$LIB
     [ -f "$W/host.done" ] || die "no joint run ($W)"
-    [ -f "$U/host.done" ] && [ -f "$U/compare.done" ] || die "$LIB's own host stage first (update.sh add $LIB PIN --to compare)"
+    [ -f "$U/host.done" ] && [ -f "$U/compare.done" ] || die "$LIB's own host stage first (update.sh add, or update for a library with records, $LIB PIN --to compare)"
     [ ! -f "$U/boards.done" ] || die "$LIB's boards stage is done already ($U/boards.done)"
     lt=$(awk '$1 == "tools" {print $2}' "$U/host/commits.txt"); jt=$(awk '$1 == "tools" {print $2}' "$W/host/commits.txt")
     [ -n "$lt" ] && [ "$lt" = "$jt" ] || die "$LIB's tree holds the tools at ${lt:-?}, the joint run's at ${jt:-?}: nothing taken"
@@ -265,7 +272,7 @@ PY
     # the joint measuring commit is the one the records name (the place stage's commit message)
     printf 'MC=%q\n' "$(sed -n 's/^MC=//p' "$W/vars.sh")" >> "$U/vars.sh"
     touch "$U/boards.done"
-    log "take: $LIB: $(tail -n 1 "$U/first-take.txt"); its boards stage marked done: update.sh add $LIB PIN goes on with place" ;;
+    log "take: $LIB: $(tail -n 1 "$U/first-take.txt"); its boards stage marked done: update.sh $(sed -n 's/^UMODE=//p' "$U/vars.sh" | tail -n 1) $LIB PIN goes on with place" ;;
 *) die "unknown command $cmd" ;;
 esac
 exit 0
