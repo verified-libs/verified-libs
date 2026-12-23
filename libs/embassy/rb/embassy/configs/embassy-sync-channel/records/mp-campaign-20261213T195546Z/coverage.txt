@@ -1,0 +1,224 @@
+## stm32h723-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T195919Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1057155, table full 0
+
+### slot 7
+interrupts 2081766, in library code 834070 (40.1 %); boundaries in executed blocks 45: interrupted >=1x 29, >=10x 28, median 4530; in blocks never interrupted 66; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median  16511.0  unseen 0
+  chn_push                                                    7/13   >=10x    7  min      0 median     4956  unseen 21
+  chn_pop                                                    13/15   >=10x   12  min      0 median     4530  unseen 29
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    3  min      0 median   4889.0  unseen 16
+
+### slot 8
+interrupts 1828341, in library code 358110 (19.6 %); boundaries in executed blocks 64: interrupted >=1x 47, >=10x 47, median 4563.5; in blocks never interrupted 4; masked 0
+  ctl_pop_n                                                  18/24   >=10x   18  min      0 median   5009.0  unseen 4
+  ctl_push_n                                                 22/29   >=10x   22  min      0 median     4153  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median  14892.5  unseen 0
+  ctl_push                                                    6/9    >=10x    6  min      0 median     4228  unseen 0
+
+## stm32h723-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T195946Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 978334, table full 0
+
+### slot 6
+interrupts 2094589, in library code 844521 (40.3 %); boundaries in executed blocks 58: interrupted >=1x 38, >=10x 36, median 1380.0; in blocks never interrupted 71; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median  18258.5  unseen 0
+  chn_pop                                                    11/16   >=10x   11  min      0 median   3851.5  unseen 28
+  chn_push                                                   10/13   >=10x    8  min      0 median     5094  unseen 21
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    3  min      0 median   5066.5  unseen 16
+  consume_isr                                                 8/12   >=10x    8  min      0 median   1365.0  unseen 6
+
+### slot 7
+interrupts 1707543, in library code 356013 (20.8 %); boundaries in executed blocks 76: interrupted >=1x 60, >=10x 60, median 3831.5; in blocks never interrupted 10; masked 0
+  ctl_push_n                                                 19/25   >=10x   19  min      0 median     4564  unseen 4
+  ctl_pop_n                                                  22/28   >=10x   22  min      0 median   3831.5  unseen 0
+  ctl_push                                                    8/9    >=10x    8  min      0 median     4390  unseen 0
+  consume_isr                                                 9/12   >=10x    9  min      0 median   1255.0  unseen 6
+  ctl_pop                                                     2/2    >=10x    2  min   2751 median   5508.5  unseen 0
+
+## stm32h723-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T200009Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 329458, table full 0
+
+### slot 3
+interrupts 863598, in library code 426507 (49.4 %); boundaries in executed blocks 46: interrupted >=1x 33, >=10x 27, median 182.0; in blocks never interrupted 65; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  chn_push                                                   10/13   >=10x    7  min      0 median     3739  unseen 21
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   8762.0  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   2636.0  unseen 16
+  chn_pop                                                    14/16   >=10x   12  min      0 median    182.0  unseen 28
+
+### slot 4
+interrupts 553338, in library code 158383 (28.6 %); boundaries in executed blocks 60: interrupted >=1x 47, >=10x 42, median 2466.0; in blocks never interrupted 8; masked 0
+  ctl_push_n                                                 19/25   >=10x   17  min      0 median     2510  unseen 4
+  ctl_pop_n                                                  19/24   >=10x   17  min      0 median   1261.5  unseen 4
+  ctl_push                                                    8/9    >=10x    7  min      0 median     2502  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   3809.0  unseen 0
+
+## stm32h723-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T200033Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 486786, table full 0
+
+### slot 7
+interrupts 763069, in library code 372734 (48.8 %); boundaries in executed blocks 45: interrupted >=1x 29, >=10x 25, median 1683; in blocks never interrupted 66; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   7224.0  unseen 0
+  chn_pop                                                    13/15   >=10x   10  min      0 median     2391  unseen 29
+  chn_push                                                    7/13   >=10x    7  min      0 median     1683  unseen 21
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   2047.5  unseen 16
+
+### slot 8
+interrupts 680463, in library code 166434 (24.5 %); boundaries in executed blocks 64: interrupted >=1x 47, >=10x 47, median 1596.0; in blocks never interrupted 4; masked 0
+  ctl_pop_n                                                  18/24   >=10x   18  min      0 median   2737.0  unseen 4
+  ctl_push_n                                                 22/29   >=10x   22  min      0 median     1527  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   8054.0  unseen 0
+  ctl_push                                                    6/9    >=10x    6  min      0 median     1523  unseen 0
+
+## stm32h723-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T200057Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 447992, table full 0
+
+### slot 6
+interrupts 749580, in library code 366703 (48.9 %); boundaries in executed blocks 58: interrupted >=1x 38, >=10x 34, median 832.0; in blocks never interrupted 71; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   7729.0  unseen 0
+  chn_push                                                   10/13   >=10x    7  min      0 median     2649  unseen 21
+  chn_pop                                                    11/16   >=10x   11  min      0 median   1543.0  unseen 28
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   2183.0  unseen 16
+  consume_isr                                                 8/12   >=10x    8  min      0 median    824.5  unseen 6
+
+### slot 7
+interrupts 631029, in library code 169072 (26.8 %); boundaries in executed blocks 76: interrupted >=1x 60, >=10x 58, median 1453.0; in blocks never interrupted 10; masked 0
+  ctl_push_n                                                 19/25   >=10x   18  min      0 median     2452  unseen 4
+  ctl_pop_n                                                  22/28   >=10x   22  min      0 median   1432.0  unseen 0
+  ctl_push                                                    8/9    >=10x    7  min      0 median     2361  unseen 0
+  consume_isr                                                 9/12   >=10x    9  min      0 median    724.0  unseen 6
+  ctl_pop                                                     2/2    >=10x    2  min    817 median   2350.0  unseen 0
+
+## stm32h723-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T200120Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 208963, table full 0
+
+### slot 3
+interrupts 415459, in library code 249579 (60.1 %); boundaries in executed blocks 46: interrupted >=1x 32, >=10x 25, median 95.0; in blocks never interrupted 65; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  chn_push                                                   10/13   >=10x    7  min      0 median     2026  unseen 21
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   5147.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   1633.0  unseen 16
+  chn_pop                                                    13/16   >=10x   10  min      0 median     95.0  unseen 28
+
+### slot 4
+interrupts 285154, in library code 101820 (35.7 %); boundaries in executed blocks 64: interrupted >=1x 48, >=10x 41, median 1257.5; in blocks never interrupted 4; masked 0
+  ctl_push_n                                                 18/25   >=10x   17  min      0 median     1548  unseen 4
+  ctl_pop_n                                                  21/28   >=10x   17  min      0 median    928.0  unseen 0
+  ctl_push                                                    8/9    >=10x    6  min      0 median     1484  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   2785.0  unseen 0
+
+## stm32h723-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T200453Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 3, aim 1 window 160 cycles, aims 1056797, table full 0
+
+### slot 7
+interrupts 2079676, in library code 835360 (40.2 %); boundaries in executed blocks 45: interrupted >=1x 29, >=10x 28, median 4590; in blocks never interrupted 66; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median  16607.0  unseen 0
+  chn_push                                                    7/13   >=10x    7  min      0 median     4968  unseen 21
+  chn_pop                                                    13/15   >=10x   12  min      0 median     4590  unseen 29
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    3  min      0 median   4892.0  unseen 16
+
+### slot 8
+interrupts 1826378, in library code 358862 (19.6 %); boundaries in executed blocks 68: interrupted >=1x 49, >=10x 47, median 4282.5; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  20/28   >=10x   18  min      0 median   5001.5  unseen 0
+  ctl_push_n                                                 22/29   >=10x   22  min      0 median     4119  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median  15065.5  unseen 0
+  ctl_push                                                    6/9    >=10x    6  min      0 median     4276  unseen 0
+
+## stm32h723-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T200520Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 3, aim 1 window 160 cycles, aims 978801, table full 0
+
+### slot 6
+interrupts 2095727, in library code 845347 (40.3 %); boundaries in executed blocks 58: interrupted >=1x 38, >=10x 36, median 1426.5; in blocks never interrupted 71; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median  18054.5  unseen 0
+  chn_pop                                                    11/16   >=10x   11  min      0 median   3749.0  unseen 28
+  chn_push                                                   10/13   >=10x    9  min      0 median     5154  unseen 21
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   5051.0  unseen 16
+  consume_isr                                                 8/12   >=10x    8  min      0 median   1421.5  unseen 6
+
+### slot 7
+interrupts 1708796, in library code 356742 (20.9 %); boundaries in executed blocks 80: interrupted >=1x 61, >=10x 60, median 2749.0; in blocks never interrupted 6; masked 0
+  ctl_push_n                                                 19/25   >=10x   19  min      0 median     4619  unseen 4
+  ctl_pop_n                                                  22/28   >=10x   22  min      0 median   3805.0  unseen 0
+  ctl_push                                                    8/9    >=10x    8  min      0 median     4566  unseen 0
+  consume_isr                                                10/16   >=10x    9  min      0 median    664.5  unseen 2
+  ctl_pop                                                     2/2    >=10x    2  min   2759 median   5527.0  unseen 0
+
+## stm32h723-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T200543Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 3, aim 1 window 160 cycles, aims 329402, table full 0
+
+### slot 3
+interrupts 864124, in library code 425778 (49.3 %); boundaries in executed blocks 46: interrupted >=1x 33, >=10x 26, median 181.5; in blocks never interrupted 65; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  chn_push                                                   10/13   >=10x    7  min      0 median     3668  unseen 21
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   8744.0  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   2650.0  unseen 16
+  chn_pop                                                    14/16   >=10x   11  min      0 median    181.5  unseen 28
+
+### slot 4
+interrupts 554055, in library code 158218 (28.6 %); boundaries in executed blocks 64: interrupted >=1x 48, >=10x 42, median 1891.0; in blocks never interrupted 4; masked 0
+  ctl_push_n                                                 19/25   >=10x   18  min      0 median     2528  unseen 4
+  ctl_pop_n                                                  20/28   >=10x   17  min      0 median   1227.5  unseen 0
+  ctl_push                                                    8/9    >=10x    6  min      0 median     2520  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   3759.0  unseen 0
+
+## stm32h723-rb-mp-stress-mpsc-perlib-cov-aim1w160-20261213T200607Z.json
+mode MPSC: interrupts A (low prio) and B (high prio) produce, main consumes, prescaler 4, aim 1 window 160 cycles, aims 486811, table full 0
+
+### slot 7
+interrupts 763538, in library code 372962 (48.8 %); boundaries in executed blocks 45: interrupted >=1x 29, >=10x 25, median 1681; in blocks never interrupted 66; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   7063.0  unseen 0
+  chn_pop                                                    13/15   >=10x   10  min      0 median     2452  unseen 29
+  chn_push                                                    7/13   >=10x    7  min      0 median     1681  unseen 21
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   2048.5  unseen 16
+
+### slot 8
+interrupts 680932, in library code 166035 (24.4 %); boundaries in executed blocks 68: interrupted >=1x 48, >=10x 47, median 1570.5; in blocks never interrupted 0; masked 0
+  ctl_pop_n                                                  19/28   >=10x   18  min      0 median   2680.5  unseen 0
+  ctl_push_n                                                 22/29   >=10x   22  min      0 median     1454  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   8054.5  unseen 0
+  ctl_push                                                    6/9    >=10x    6  min      0 median     1527  unseen 0
+
+## stm32h723-rb-mp-stress-spmc-perlib-cov-aim1w160-20261213T200631Z.json
+mode SPMC: main produces, interrupts A (low prio) and B (high prio) consume, prescaler 4, aim 1 window 160 cycles, aims 448036, table full 0
+
+### slot 6
+interrupts 750288, in library code 366634 (48.9 %); boundaries in executed blocks 58: interrupted >=1x 38, >=10x 34, median 827.5; in blocks never interrupted 71; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   7735.5  unseen 0
+  chn_push                                                   10/13   >=10x    7  min      0 median     2681  unseen 21
+  chn_pop                                                    11/16   >=10x   11  min      0 median   1524.5  unseen 28
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   2159.5  unseen 16
+  consume_isr                                                 8/12   >=10x    8  min      0 median    816.5  unseen 6
+
+### slot 7
+interrupts 631145, in library code 168615 (26.7 %); boundaries in executed blocks 76: interrupted >=1x 60, >=10x 58, median 1425.5; in blocks never interrupted 10; masked 0
+  ctl_push_n                                                 19/25   >=10x   18  min      0 median     2452  unseen 4
+  ctl_pop_n                                                  22/28   >=10x   22  min      0 median   1392.5  unseen 0
+  ctl_push                                                    8/9    >=10x    7  min      0 median     2361  unseen 0
+  consume_isr                                                 9/12   >=10x    9  min      0 median    723.0  unseen 6
+  ctl_pop                                                     2/2    >=10x    2  min    826 median   2418.0  unseen 0
+
+## stm32h723-rb-mp-stress-mpmc-perlib-cov-aim1w160-20261213T200654Z.json
+mode MPMC: interrupt A (low prio) and main produce, interrupt B (high prio) and main consume, prescaler 4, aim 1 window 160 cycles, aims 209904, table full 0
+
+### slot 3
+interrupts 415531, in library code 249748 (60.1 %); boundaries in executed blocks 46: interrupted >=1x 32, >=10x 25, median 86.5; in blocks never interrupted 65; masked 1
+  _critical_section_1_0_release                               1/7    >=10x    1  min      0 median        0  unseen 0
+  chn_push                                                   10/13   >=10x    7  min      0 median     2045  unseen 21
+  _critical_section_1_0_acquire                               5/6    >=10x    5  min      0 median   5190.5  unseen 0
+  <embassy_sync::blocking_mutex::raw::CriticalSectionRawMu    3/4    >=10x    2  min      0 median   1592.5  unseen 16
+  chn_pop                                                    13/16   >=10x   10  min      0 median     86.5  unseen 28
+
+### slot 4
+interrupts 286444, in library code 102112 (35.6 %); boundaries in executed blocks 64: interrupted >=1x 49, >=10x 42, median 1251.5; in blocks never interrupted 4; masked 0
+  ctl_push_n                                                 19/25   >=10x   17  min      0 median     1556  unseen 4
+  ctl_pop_n                                                  21/28   >=10x   18  min      0 median    920.0  unseen 0
+  ctl_push                                                    8/9    >=10x    6  min      0 median     1532  unseen 0
+  ctl_pop                                                     1/2    >=10x    1  min      0 median   2843.0  unseen 0
+

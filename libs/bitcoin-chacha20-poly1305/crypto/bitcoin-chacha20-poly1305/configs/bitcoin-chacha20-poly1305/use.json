@@ -1,0 +1,71 @@
+{
+ "aead": {
+  "added": {
+   "text": "the crate's own types for key and nonce are made from the bytes in each call, and the tag is copied out",
+   "where": "kinds/crypto/rust/bitcoin_chacha20_poly1305/src/lib.rs"
+  },
+  "after_refusal": {
+   "text": "Decrypt the ciphertext in place if authentication tag is correct.",
+   "where": "src/lib.rs:88 (chacha20-poly1305 0.3.0)"
+  },
+  "buffers": {
+   "text": "Encrypt content in place and return the Poly1305 16-byte authentication tag.",
+   "where": "src/lib.rs:46 (chacha20-poly1305 0.3.0)"
+  },
+  "tag_check": {
+   "text": "Decrypt the ciphertext in place if authentication tag is correct.",
+   "where": "src/lib.rs:88 (chacha20-poly1305 0.3.0)"
+  }
+ },
+ "after_refusal": "untouched",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "in-place",
+ "config": "adapter_bitcoin_chacha20_poly1305",
+ "documented_timing": {
+  "note": "of the comparison of the tag alone",
+  "quote": "Performs a constant-time equality check between two 16-byte arrays. ... ensuring that the comparison time does not leak information about the contents.",
+  "where": "src/lib.rs:144-145 (chacha20-poly1305 0.3.0)"
+ },
+ "full_name": "rust-bitcoin chacha20-poly1305 (Rust)",
+ "host_other_code": "SSE2 code for each full 256 bytes of a message (src/chacha20.rs, x86_64); the boards run its portable code at every length",
+ "id": "bitcoin-chacha20-poly1305",
+ "key_lens": [
+  32
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "Rust",
+ "library": "rust-bitcoin chacha20-poly1305",
+ "licence": "CC0-1.0",
+ "nonce_lens": [
+  12
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/rust-bitcoin/rust-bitcoin",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

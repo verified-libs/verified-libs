@@ -1,0 +1,380 @@
+{
+ "about": "The kinds of library, in the order they were added: the one list a new kind is added to. Read by site/kinds_registry.py for site/build.py, site/kinds_page.py, site/tools_version.py, site/gate/leaf_diff.py, site/gate/release-gate.sh (its generators) and mcp-server/server.py. Each kind's own files (its data generator, tables, compare script, pages and MCP module) are named here; the texts are the pages' own.",
+ "kinds": [
+  {
+   "key": "ring-buffers",
+   "name": "Ring buffers",
+   "unit_kind": "rb",
+   "compare": "compare.html",
+   "results": "results.html",
+   "method": "method.html",
+   "text": {
+    "link": "ring buffers",
+    "phrase": "embedded ring buffers",
+    "title": "embedded ring buffers",
+    "search": "embedded ring buffer (FIFO) libraries",
+    "front": "**Embedded ring buffers**: interrupt or DMA to main loop on Cortex-M, in C, C++ and Rust.",
+    "readme": "embedded ring buffer (FIFO) libraries: speed, code size, interrupt stress tests and model checks",
+    "mcp": "(with the notes and published findings, and which library the project owner wrote)",
+    "data": "**[data/libs.json](data/libs.json)**: the data behind the ring buffers' comparison page as one JSON file: every number of the page, and the records and campaigns it comes from. [`site/gen_libdata.py`](../gen_libdata.py) says where each field comes from. The layout follows the page and can change with it."
+   },
+   "icon": "<path d=\"M12 4a8 8 0 1 1-7.4 5\"/><path d=\"M4 4v5h5\"/>",
+   "data": "data/libs.json",
+   "counts": "kinds_page.ring_counts",
+   "block": "kinds_page.ring_block",
+   "series": [
+    "records/bench-v2"
+   ],
+   "generators": {
+    "data": [],
+    "pages": [
+     "site/gen_libdata.py",
+     "site/results_tables.py",
+     "site/genmc_table.py",
+     "site/mp_table.py"
+    ]
+   },
+   "mcp": {
+    "builtin": "mcp-server/server.py and vlquery.py (the ring buffers' tools)"
+   }
+  },
+  {
+   "key": "crc",
+   "name": "CRC calculation",
+   "unit_kind": "crc",
+   "compare": "compare-crc.html",
+   "results": "results-crc.html",
+   "method": "method-crc.html",
+   "text": {
+    "link": "CRC",
+    "phrase": "CRC calculation",
+    "title": "CRC",
+    "search": "CRC calculation (libraries that compute a CRC in software and, on the boards that have one, the board's CRC unit beside them)",
+    "front": "**CRC calculation**: CRC-32, CRC-16 and CRC-8 on Cortex-M, by libraries in C, C++ and Rust that compute it in software and, on the boards that have one, by the board's CRC unit beside them.",
+    "readme": "CRC calculation, by libraries that compute a CRC in software and, on the boards that have one, the board's CRC unit beside them: cycles per call and per byte",
+    "mcp": "(`list_crc_configurations`, `compare_crc`)",
+    "data": "**[data/crc.json](data/crc.json)**: the data behind the CRC comparison page, written from the CRC records by [`site/crc_data.py`](../crc_data.py), which says where each field comes from (the file's `about`)."
+   },
+   "icon": "<path d=\"M5 12l4 4 10-10\"/><path d=\"M4 20h16\"/>",
+   "data": "data/crc.json",
+   "counts": "kinds_page.crc_counts",
+   "block": "kinds_page.crc_block",
+   "series": [
+    "records/crc"
+   ],
+   "generators": {
+    "data": [
+     "site/crc_data.py --write"
+    ],
+    "pages": [
+     "site/crc_tables.py --write site/content/results-crc.md"
+    ]
+   },
+   "module": "crc_data",
+   "descriptions": {
+    "results-crc.html": "CRC-32, CRC-16 and CRC-8 libraries on six Cortex-M boards: cycles per byte and per short message, flash, RAM, and the board's CRC unit on four.",
+    "method-crc.html": "One firmware image per configuration and code placement, every CRC compared with a reference, host tests and proofs; cycles, flash and RAM."
+   },
+   "titles": {
+    "results-crc.html": "CRC results on Cortex-M: cycles per byte",
+    "method-crc.html": "How we benchmark CRC on Cortex-M"
+   },
+   "compare_page": {
+    "title": "CRC-32, CRC-16, CRC-8 benchmark, Cortex-M",
+    "measured": ["cycles per call", "cycles per byte", "flash bytes", "RAM bytes"],
+    "data_id": "crcdata",
+    "js": "compare-crc.js",
+    "description": "Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one."
+   },
+   "mcp": {
+    "builtin": "mcp-server/server.py (its CRC tools, list_crc_configurations and compare_crc)"
+   }
+  },
+  {
+   "key": "pools",
+   "name": "Memory pools",
+   "unit_kind": "pools",
+   "compare": "compare-pools.html",
+   "results": "results-pools.html",
+   "method": "method-pools.html",
+   "text": {
+    "link": "memory pools",
+    "phrase": "fixed-block memory pools",
+    "title": "memory pools",
+    "search": "fixed-block memory pools",
+    "front": "**Fixed-block memory pools**: alloc and free of one block size on Cortex-M, in C, C++ and Rust, measured in one context, and their use from interrupts tested in a series of its own (an interrupt at every cycle of a call; a library used in a way it does not document is never called failing).",
+    "readme": "fixed-block memory pools: cycles per alloc and free, bytes, and their use from interrupts",
+    "mcp": "(`list_pool_configurations`, `compare_pools`)",
+    "data": "**[data/pools.json](data/pools.json)**: the data behind the memory pools' comparison page, written from the pools records by [`site/pools_data.py`](../pools_data.py), which says where each field comes from (the file's `about`)."
+   },
+   "icon": "<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\" opacity=\".4\"/>",
+   "data": "data/pools.json",
+   "counts": "kinds_page.pools_counts",
+   "block": "kinds_page.pools_block",
+   "series": [
+    "records/pools",
+    "records/pools-isr"
+   ],
+   "generators": {
+    "data": [
+     "site/pools_data.py --write"
+    ],
+    "pages": [
+     "site/pools_tables.py --write site/content/results-pools.md"
+    ]
+   },
+   "module": "pools_data",
+   "descriptions": {
+    "results-pools.html": "Fixed-block memory pools on six Cortex-M boards: cycles per alloc and free in six scenarios, flash, RAM, and tests with an interrupt at every cycle.",
+    "method-pools.html": "One firmware image per configuration and code placement, every alloc and free checked, and an interrupt at every cycle of a call."
+   },
+   "titles": {
+    "results-pools.html": "Memory pool results on Cortex-M",
+    "method-pools.html": "How we benchmark memory pools on Cortex-M"
+   },
+   "compare_page": {
+    "title": "Memory pool benchmark on Cortex-M",
+    "measured": ["cycles of one alloc", "cycles of one free", "cycles of creating the pool", "flash bytes", "RAM bytes", "what an interrupt at every cycle of a call showed"],
+    "data_id": "poolsdata",
+    "js": "compare-pools.js",
+    "description": "Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts."
+   },
+   "mcp": {
+    "module": "poolstools",
+    "flag": "--pools-data",
+    "load": "pools_data",
+    "label": "pools",
+    "configurations": "configurations",
+    "tools": [
+     [
+      "list_pool_configurations",
+      "tool_list_pools",
+      []
+     ],
+     [
+      "compare_pools",
+      "tool_compare_pools",
+      [
+       "choice",
+       "flag"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "key": "timers",
+   "name": "Software timers",
+   "unit_kind": "timers",
+   "compare": "compare-timers.html",
+   "results": "results-timers.html",
+   "method": "method-timers.html",
+   "text": {
+    "link": "software timers",
+    "phrase": "software timers",
+    "title": "timers",
+    "search": "software timers",
+    "front": "**Software timers**: many one-shot alarms on one hardware timer, on Cortex-M, in C and Rust: whether each library keeps its documented promises with an interrupt at every cycle of a start or a stop, and what it does where it promises nothing.",
+    "readme": "software timers: whether each library keeps its documented promises with an interrupt at every cycle of a start or a stop, and its bytes and cycles",
+    "mcp": "(`list_timer_configurations`, `compare_timers`)",
+    "data": "**[data/timers.json](data/timers.json)**: the data behind the software timers' comparison page, written from the timers records by [`site/timers_data.py`](../timers_data.py)."
+   },
+   "icon": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l3 2M9 2h6\"/>",
+   "data": "data/timers.json",
+   "counts": "kinds_page.timers_counts",
+   "block": "kinds_page.timers_block",
+   "series": [
+    "records/timers",
+    "records/timers-isr"
+   ],
+   "generators": {
+    "data": [
+     "site/timers_data.py --write"
+    ],
+    "pages": [
+     "site/timers_tables.py --write site/content/results-timers.md"
+    ]
+   },
+   "module": "timers_data",
+   "descriptions": {
+    "results-timers.html": "Software timer libraries on six Cortex-M boards: what each keeps of its documented promises with an interrupt at every cycle of a start or stop.",
+    "method-timers.html": "An interrupt at every cycle of a start or stop, judged by what each software timer library documents, on six Cortex-M boards and on the host."
+   },
+   "titles": {
+    "results-timers.html": "Software timer results on Cortex-M",
+    "method-timers.html": "How we test software timers on Cortex-M"
+   },
+   "compare_page": {
+    "title": "Software timer libraries on Cortex-M",
+    "measured": ["what an interrupt at every cycle of a start or stop showed", "cycles per call at 1, 10 and 100 pending alarms", "flash bytes", "RAM bytes"],
+    "data_id": "timersdata",
+    "js": "compare-timers.js",
+    "description": "Compare software timer libraries in C and Rust on Cortex-M0+, M4, M7 and M33: an interrupt at every cycle of a start or stop, cycles per call, flash, RAM."
+   },
+   "mcp": {
+    "module": "timerstools",
+    "flag": "--timers-data",
+    "load": "timers_data",
+    "label": "timers",
+    "configurations": "configs",
+    "tools": [
+     [
+      "list_timer_configurations",
+      "tool_list_timers",
+      []
+     ],
+     [
+      "compare_timers",
+      "tool_compare_timers",
+      [
+       "choice"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "key": "protobuf",
+   "name": "Protocol Buffers",
+   "unit_kind": "protobuf",
+   "compare": "compare-protobuf.html",
+   "results": "results-protobuf.html",
+   "method": "method-protobuf.html",
+   "text": {
+    "link": "Protocol Buffers",
+    "phrase": "Protocol Buffers encoders and decoders",
+    "title": "Protocol Buffers",
+    "search": "Protocol Buffers encoders and decoders",
+    "front": "**Protocol Buffers**: encoders and decoders without a heap on Cortex-M, in C, C++ and Rust: the flash, RAM and stack each takes, and the cycles of an encode and of a decode.",
+    "readme": "Protocol Buffers encoders and decoders without a heap: bytes, stack and cycles",
+    "mcp": "(`list_protobuf_configurations`, `compare_protobuf`)",
+    "data": "**[data/protobuf.json](data/protobuf.json)**: the data behind the Protocol Buffers comparison page, written from the Protocol Buffers records by [`site/protobuf_data.py`](../protobuf_data.py)."
+   },
+   "icon": "<path d=\"M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3\"/>",
+   "data": "data/protobuf.json",
+   "counts": "kinds_page.protobuf_counts",
+   "block": "kinds_page.protobuf_block",
+   "series": [
+    "records/protobuf"
+   ],
+   "generators": {
+    "data": [
+     "site/protobuf_data.py --write"
+    ],
+    "pages": [
+     "site/protobuf_data.py --page --write"
+    ]
+   },
+   "module": "protobuf_data",
+   "descriptions": {
+    "results-protobuf.html": "MicroPB (C++), nanopb, pbview and roo_pb on six Cortex-M boards: flash, RAM, stack, and cycles to encode and decode each message.",
+    "method-protobuf.html": "Five messages, one firmware image per configuration and code placement, stack use measured on the board, and two controls that must be caught."
+   },
+   "titles": {
+    "results-protobuf.html": "Protocol Buffers results on Cortex-M",
+    "method-protobuf.html": "How we benchmark Protocol Buffers, Cortex-M"
+   },
+   "compare_page": {
+    "title": "Protocol Buffers benchmark on Cortex-M",
+    "measured": ["cycles to encode", "cycles to decode and read", "flash bytes", "static RAM bytes", "stack bytes"],
+    "data_id": "protobufdata",
+    "js": "compare-protobuf.js",
+    "description": "MicroPB (C++), nanopb, pbview and roo_pb on Cortex-M0+, M4, M7 and M33: flash, RAM, stack, and cycles to encode and decode, without a heap."
+   },
+   "mcp": {
+    "module": "protobuftools",
+    "flag": "--protobuf-data",
+    "load": "protobuf_data",
+    "label": "Protocol Buffers",
+    "configurations": "configs",
+    "tools": [
+     [
+      "list_protobuf_configurations",
+      "tool_list_protobuf",
+      []
+     ],
+     [
+      "compare_protobuf",
+      "tool_compare_protobuf",
+      [
+       "choice"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "key": "crypto",
+   "name": "Cryptographic primitives",
+   "unit_kind": "crypto",
+   "compare": "compare-crypto.html",
+   "results": "results-crypto.html",
+   "method": "method-crypto.html",
+   "text": {
+    "link": "cryptographic primitives",
+    "phrase": "the cryptographic primitives",
+    "title": "cryptographic primitives",
+    "search": "software SHA-256 and ChaCha20-Poly1305 implementations",
+    "front": "**Cryptographic primitives**: software implementations of SHA-256 and ChaCha20-Poly1305, run against published known answers on up to six boards, with the cycles per byte and the bytes of flash and RAM each one takes.",
+    "readme": "cryptographic primitives: software SHA-256 and ChaCha20-Poly1305, known answers, cycles and bytes",
+    "mcp": "(`list_crypto_configurations`, `compare_crypto`)",
+    "data": "**[data/crypto.json](data/crypto.json)**: the data behind the cryptographic primitives' comparison page, written by [`site/crypto_data.py`](../crypto_data.py)."
+   },
+   "icon": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>",
+   "data": "data/crypto.json",
+   "module": "crypto_data",
+   "titles": {
+    "results-crypto.html": "SHA-256, ChaCha20-Poly1305 results",
+    "method-crypto.html": "How we test SHA-256, ChaCha20-Poly1305"
+   },
+   "compare_page": {
+    "title": "SHA-256, ChaCha20-Poly1305 on Cortex-M",
+    "measured": ["known answers given", "cycles per byte", "cycles by message length", "flash bytes", "RAM bytes", "context bytes", "stack bytes"],
+    "data_id": "cryptodata",
+    "js": "compare-crypto.js",
+    "description": "Compare SHA-256 and ChaCha20-Poly1305 libraries on Cortex-M0+, M4, M7 and M33: cycles per byte, flash, RAM and stack, checked with known answers."
+   },
+   "descriptions": {
+    "results-crypto.html": "SHA-256 and ChaCha20-Poly1305 libraries on up to six Cortex-M boards: cycles per byte and by message length, flash, RAM, stack and known answers.",
+    "method-crypto.html": "Published test vectors on the host and on the boards, cycles by message length, flash, RAM and stack, for SHA-256 and ChaCha20-Poly1305 on Cortex-M."
+   },
+   "counts": "crypto_data.counts",
+   "block": "crypto_data.block",
+   "series": [
+    "records/crypto"
+   ],
+   "generators": {
+    "data": [
+     "site/crypto_data.py --write"
+    ],
+    "pages": [
+     "site/crypto_tables.py --write site/content/results-crypto.md",
+     "site/crypto_tables.py --write site/content/method-crypto.md"
+    ]
+   },
+   "mcp": {
+    "module": "cryptotools",
+    "flag": "--crypto-data",
+    "load": "crypto_data",
+    "label": "cryptographic primitives",
+    "configurations": "configs",
+    "tools": [
+     [
+      "list_crypto_configurations",
+      "tool_list_crypto",
+      [
+       "choice"
+      ]
+     ],
+     [
+      "compare_crypto",
+      "tool_compare_crypto",
+      [
+       "choice"
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

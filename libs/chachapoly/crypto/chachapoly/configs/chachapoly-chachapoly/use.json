@@ -1,0 +1,95 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's call",
+   "where": "kinds/crypto/adapter_chachapoly.c"
+  },
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag",
+   "where": "chachapoly.h at ec7d8e03"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "chachapoly.h at ec7d8e03"
+  },
+  "tag_check": {
+   "text": "CHACHAPOLY_INVALID_MAC if auth failed when decrypting",
+   "where": "chachapoly.h:64-65 at ec7d8e03"
+  },
+  "tag_length": {
+   "text": "tag length in bytes (0-16); if 0, authentification is skipped",
+   "where": "chachapoly.h:61-62 at ec7d8e03"
+  },
+  "tag_length_note": {
+   "text": "tags of 1 to 16 bytes are tested; a tag length of 0 is never given",
+   "where": "chachapoly.h at ec7d8e03"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "config": "adapter_chachapoly_chachapoly",
+ "documented_timing": {
+  "note": "of the comparison of the tag alone",
+  "quote": "Constant-time memory compare. This should help to protect against side-channel attacks.",
+  "where": "chachapoly.c:33-34 at ec7d8e03"
+ },
+ "full_name": "chachapoly chachapoly_crypt (C)",
+ "id": "chachapoly-chachapoly",
+ "key_lens": [
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "chachapoly",
+ "licence": "In conclusion, you should consider the combined work MIT licensed.",
+ "nonce_lens": [
+  12
+ ],
+ "options": [
+  "-std=gnu11"
+ ],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/grigorig/chachapoly.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ]
+}
