@@ -82,20 +82,20 @@ for s in bench-v2 crc pools pools-isr timers-isr timers protobuf; do
         case_ "$s (pins moved): $r" 2 "ground: ledger: MATCH at" "the record's own check, at the library's commit: git -C" \
             -- env -u VL_TREE $(from "$s") VL_REPO="$t" bash "$t/${S[$s]}" "$t/$r"
     else
-        case_ "$s: $r" 0 "$g" ": MATCH " -- env -u VL_TREE $(from "$s") VL_REPO="$t" bash "$t/${S[$s]}" "$t/$r"
+        case_ "$s: $r" 0 "$g" ": MATCH$" -- env -u VL_TREE $(from "$s") VL_REPO="$t" bash "$t/${S[$s]}" "$t/$r"
     fi
 done
 # 8: a library branch's clone, these tools merged in (as roll.sh does), a record by its path under libs/
 git clone -q --single-branch --branch "$lib" "$repo" "$T/lib" && git -C "$T/lib" fetch -q "$H" HEAD --tags \
   && git -C "$T/lib" -c user.name=t -c user.email=t@t merge -q --no-edit FETCH_HEAD >/dev/null
 r=$(cd "$T/lib" && find libs -path '*/files/records/crc/*' -name '*.json' | sort | head -1)
-case_ "library clone: $r" 0 "joined into" "ground: ledger: MATCH at" ": MATCH " -- env -u VL_TREE -u VL_REPO $(from crc) bash -c "cd '$T/lib' && bash kinds/crc/bench/crcverify.sh '$r'"
+case_ "library clone: $r" 0 "joined into" "ground: ledger: MATCH at" ": MATCH$" -- env -u VL_TREE -u VL_REPO $(from crc) bash -c "cd '$T/lib' && bash kinds/crc/bench/crcverify.sh '$r'"
 # 11 (before 9 changes the tree): tools with no proof file (from tools-v1.3 a tag rests on static checks and tests): a
 # record of a library on an older tag gets its ledger ground, this tree is tried (MATCH), and the printed command, the
 # library's own check at its commit, works there (run in a clone of REPO)
 r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v t="$tag" 'index($1, "records/protobuf/") == 1 && $6 == "MATCH" && $5 != t {print $1; exit}')
 t11=$tag; proves protobuf && { t11=tools-v0.0-test; sed -i "s/^tools [^ ]* /tools $t11 /" "$T/rel/RELEASE"; }
-case_ "no proof file: $r" 0 "${NOPROOF//TAG/$t11}" ": MATCH " \
+case_ "no proof file: $r" 0 "${NOPROOF//TAG/$t11}" ": MATCH$" \
     -- env -u VL_TREE $(from protobuf) VL_REPO="$T/rel" bash "$T/rel/kinds/protobuf/bench/protoverify.sh" "$T/rel/$r"
 cmd=$(cd "$T/rel" && python3 -I lab/tools/ground.py check . "$r" | grep -o 'git -C .*')
 git clone -q --no-checkout "$repo" "$T/repo" && mkdir -p "$T/work"
