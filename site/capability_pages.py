@@ -175,17 +175,17 @@ def wrap_line(name, wrap):
             f'{e(wrap_pages.line(wrap[name], name in wrap_pages.RUST))}</p>')
 
 
-def library_page(name, confs, boards, repo, published=(), wrap=None):
+def library_page(name, confs, boards, repo, wrap=None):
     l0 = confs[0]
     pin = ", ".join(sorted({((("v" if l["version"][0].isdigit() else "") + l["version"] + " ") if l.get("version") else "") + f"({l['commit']})" for l in confs}))
     # the tools version its library's branch passed its own check on (RELEASE; libs.json "tools")
     import tools_version
     tools = ", ".join(sorted({tools_version.shown(l["tools"]) for l in confs if l.get("tools")}))
     if tools:
-        pin += f", with {tools}"
+        pin += f" · our {tools}"
     body = [f"<h1>{e(name)}</h1>",
             f'<p><a href="{e(l0["url"])}">{e(l0["url"])}</a> · {e(l0["lang"])} · {e(l0["license"])} · tested at {e(pin)}</p>',
-            '<p class="sub">What its documentation offers and what we tested of it. No ranking: the '
+            '<p class="sub">What its documentation offers and what we tested of it. The '
             '<a href="capabilities.html">capability matrix</a> has every library, the <a href="compare.html">comparison</a> '
             'the numbers.</p>']
     for k, h, t in READ_COLS:
@@ -226,14 +226,11 @@ def library_page(name, confs, boards, repo, published=(), wrap=None):
         body.append("<h2>Notes</h2><ul>" + "".join(
             f"<li><strong>[{e(n['id'])}]</strong> {ticks(n['text'])}</li>" if n["id"] else
             f"<li><strong>{e(n['of'])}:</strong> {ticks(n['text'])} Source: {e(n['where'])}</li>" for n in notes) + "</ul>")
-    fins = sorted({f for l in confs for f in (l.get("findings") or []) if f in published})
-    if fins:
-        body.append("<h2>Findings</h2><ul>" + "".join(f'<li><a href="finding-{e(f)}.html">{e(f)}</a></li>' for f in fins) + "</ul>")
     desc = f"What the {name} ring buffer library documents (two cores, several producers or consumers, more) and what verified-libs tested and timed of it."
     return f"{name}: what it documents and what was tested", "".join(body), desc
 
 
-def pages(data, repo, published=(), wrap=None):
+def pages(data, repo, wrap=None):
     """{file name: (title, body, description)}: the matrix and one page per library."""
     libs = data["libs"]
     out = {"capabilities.html": ("Ring buffer libraries: what each documents, and what was tested",
@@ -242,5 +239,5 @@ def pages(data, repo, published=(), wrap=None):
                                  "blocking calls, element types and zero-copy, as each library's documentation offers them "
                                  "and as far as they were tested here; no ranking.")}
     for name, confs in groups(libs):
-        out[slug(name)] = library_page(name, confs, data["boards"], repo, published, wrap)
+        out[slug(name)] = library_page(name, confs, data["boards"], repo, wrap)
     return out

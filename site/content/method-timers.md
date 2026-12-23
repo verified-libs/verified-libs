@@ -92,15 +92,18 @@ compiled unchanged:
   With 1, 10 and 100 alarms pending, main's call and the interrupt's at the
   first, the middle and the last place.
 
-All eight libraries pass every judged point on the host. What was observed of the
-points they do not document is in the README's table "The points not
-documented", among it:
+Every library passes every judged point on the host. What was observed of the
+points they do not document, for most of them also in the README's table "The
+points not documented":
 - NuttX's alarms fire up to 1 tick after their due time, rtic-time's up to
-  1 tick (its `delay` adds one on purpose);
-- Contiki-NG fires timers that expire together newest-set first, not in the
+  1 tick (its `delay` adds one on purpose); app_timer's up to 12,283 ticks, up
+  to 15,045 with a free-running counter (added up over sequences of 20,000
+  steps), and none so late with its option for a continuous counter;
+- Contiki-NG fires timers that expire together newest-set first; timeout.c, and
+  app_timer but for its continuous counter, do not always fire them in the
   order of their due times;
 - in S2, where the library documents nothing about calls from an interrupt,
-  MultiTimer, lwIP and Contiki-NG lose alarms in some trials.
+  MultiTimer, lwIP, Contiki-NG and timeout.c lose alarms in some trials.
 
 ## The interrupt sweep on the boards
 

@@ -164,7 +164,8 @@ def page_block(D, page_dir):
     libs = [c for c in D["configurations"] if c["role"] == "library"]
     timed = [r for r in D["rows"] if r["cycles"]]
     tl = {r["adapter"] for r in timed} & {c["adapter"] for c in libs}
-    out.append(f"{len(tl)} libraries and {len({r['adapter'] for r in timed}) - len(tl)} configuration of ours on "
+    nlibs = len({c["library"] for c in libs if c["adapter"] in tl})
+    out.append(f"{len(tl)} configurations of {nlibs} libraries and {len({r['adapter'] for r in timed}) - len(tl)} configuration of ours on "
                f"{len(D['boards'])} boards, {len(timed)} records; series at commit{'s' if len(commits) > 1 else ''} "
                + ", ".join(f"`{c}`" for c in commits) + ".\n")
     out.append(context + "\n")

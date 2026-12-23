@@ -33,6 +33,7 @@ from embargo_strip import strip_embargo   # noqa: E402
 import kinds_page   # noqa: E402
 import kinds_registry   # noqa: E402  (site/kinds.json: each kind's pages, data, texts and module)
 import capability_pages   # noqa: E402
+import library_pages   # noqa: E402
 import wrap_pages   # noqa: E402
 import findings_overview   # noqa: E402
 import published   # noqa: E402
@@ -166,6 +167,7 @@ METHOD_KINDS = [(m, n) for n, _, _, _, m in KINDS]
 OVERVIEW_ALL = ("all", "All kinds")
 # page -> {menu entry: that kind's page} for the menu of a kind's own pages
 KIND_NAV = {p: {"kinds": "kinds.html#" + k, "compare": c, "method": m} for _, k, c, r, m in KINDS for p in (c, r, m)}
+UNIT_RESULTS = {k["unit_kind"]: k["results"] for k in kinds_registry.KINDS}   # a unit's kind -> its results page
 KIND_MARK = "<!-- kind chooser -->"
 # The overview's tabs: which kind's block shows; the kind in the address; the menu's "Compare" and "Method".
 OVERVIEW_SCRIPT = """<script>(function () {
@@ -760,8 +762,18 @@ def main():
     libdata = json.load(open(os.path.join(SITE, "data/libs.json")))
     shown = {l["library"] for l in libdata["libs"]}
     wrap, _ = wrap_pages.summary(ROOT, shown)
-    for name, (title, body, desc) in capability_pages.pages(libdata, conf()["REPO_URL"], findings, wrap).items():
+    # The other kinds' libraries have a page each too, and the ring buffers' their numbers (site/library_pages.py);
+    # a kind's results page names its libraries' pages.
+    cap = capability_pages.pages(libdata, conf()["REPO_URL"], wrap)
+    own = library_pages.pages(ROOT, conf()["REPO_URL"], cap, findings)
+    for name, (title, body, desc) in cap.items():
+        if name not in own:
+            pages[name] = page(name, title, body, "compare", desc)
+    for name, (title, body, desc, _) in own.items():
         pages[name] = page(name, title, body, "compare", desc)
+    for unit_kind, results in UNIT_RESULTS.items():
+        first = pages[results].index("<p><strong><a href=\"compare")   # above the page's link to the comparison
+        pages[results] = pages[results][:first] + library_pages.links(own, ROOT, unit_kind) + pages[results][first:]
     # The wrap check's page (site/wrap_pages.py), from verify/wrap/results: shown libraries only.
     title, body, desc = wrap_pages.page(ROOT, shown, conf()["REPO_URL"])
     pages["wrap.html"] = page("wrap.html", title, body, "kinds", desc)   # "Results" in the menu (NAV's "kinds")

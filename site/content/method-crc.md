@@ -17,15 +17,15 @@ what they add up to.
 
 ## What is measured
 
-Thirty-five configurations of eight libraries: one library, one CRC and one
-implementation of it each, for three CRCs of the
+A configuration is one library, one CRC and one implementation of it,
+for three CRCs of the
 [CRC RevEng catalogue](https://reveng.sourceforge.io/crc-catalogue/all.htm):
 CRC-32/ISO-HDLC, CRC-16/IBM-3740 and CRC-8/SMBUS. The configurations, the
 class of each (bitwise, a table of 16, a table of 256, slicing by 4, zlib's
 braided words, a table-free byte step) and where its table lies are listed
-in [steps 2 and 11 of the kind's README](../../kinds/crc/README.md). Twenty
-are the libraries as they ship. Fifteen are those of them whose table lies
-in flash, with the table moved to RAM (below). The same six boards as for
+in [steps 2 and 11 of the kind's README](../../kinds/crc/README.md). They
+are the libraries as they ship and, for some of those whose table lies in
+flash, the same with the table moved to RAM (below). The same six boards as for
 the ring buffers ([method](method.md), "Hardware").
 
 **A table in RAM.**
