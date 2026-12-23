@@ -182,7 +182,7 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-chacha20-poly1305"></span>**PUBDAY, ChaCha20-Poly1305 beside SHA-256.** 17 configurations of 11
+- <span id="log-2026-12-23-chacha20-poly1305"></span>**2026-12-23, ChaCha20-Poly1305 beside SHA-256.** 17 configurations of 11
   libraries, by the rules in the [section on ChaCha20-Poly1305](#chacha20-poly1305). 15 are measured on all six boards;
   wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with
   MBEDTLS_NO_64BIT_MULTIPLICATION on the two Cortex-M0+ boards, and its note says why. Each gives every known answer on
