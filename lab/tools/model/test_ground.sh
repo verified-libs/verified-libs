@@ -15,6 +15,7 @@
 #   10   a tools checkout: refused (exit 2);
 #   11   tools with no proof file: a library on an older tag gets its ledger ground and this tree is tried (MATCH), and
 #        the command printed, the library's own check at its commit (check-lib.sh), works there.
+#   14   a record at an older tools tag than its library's branch: the page's section named instead of that command;
 #   12   a proof of one series only (as tools-v1.4's: the stress records): a record of another series keeps its ledger
 #        ground; a record of that series without a line in it has none (ground.py check, no build).
 #   13   a tools version without a proof of a series (as tools-v1.4.2 of the stress records): its record has no ground
@@ -125,6 +126,14 @@ if [ -n "$r" ]; then
 else
     n=$((n+2)); ok=$((ok+2)); echo "ok   carried (no proved series in $tag's proof: nothing to carry)"
 fi
+# 14 (tools-v1.21.37): a record whose last MATCH is at an older tools tag than its library's branch stands on: no command of
+# the library's check (it would leave the record at its tag), but the page's section that says how to rebuild it
+r=$(cat "$T/rel"/records/ledger/libs/*/*/*.tsv | grep -v '^#' | awk -F'\t' -v t="$tag" 'index($1, "records/protobuf/") == 1 && $6 == "MATCH" && $5 != t {print $1; exit}')
+l=$(basename "$(dirname "$(dirname "$(grep -rl -F "$r" "$T/rel/records/ledger/libs" | head -1)")")"); cp "$T/rel/RELEASE" "$T/RELEASE.keep"
+sed -i -E "s/^tools [^ ]* /tools tools-v0.0-test /; s/^(lib $l [^ ]+) .*/\1 tools-v9.9.8/" "$T/rel/RELEASE"
+case_ "an older tools tag than its library's: $r" 0 "Records that do not rebuild from a release tree" \
+    -- bash -c "cd '$T/rel' && python3 -I lab/tools/ground.py check . '$r' | grep -v check-lib.sh"
+cp "$T/RELEASE.keep" "$T/rel/RELEASE"
 # 9: no ledger line and no proof line
 r=records/crc/stm32g474/$(basename "$(ls "$T/rel"/records/crc/stm32g474/*.json | head -1)")
 grep -rl -F "$r" "$T/rel/records/ledger/libs" | xargs sed -i "\\#^$r	#d"

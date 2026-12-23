@@ -12,3 +12,25 @@ adapter_mbedtls_sha256	note	the streamed operations here end with mbedtls_sha256
 adapter_mbedtls_sha256_smaller	note	the streamed operations here end with mbedtls_sha256_finish and do not include mbedtls_sha256_free, which clears the context; the one-shot call mbedtls_sha256 calls it itself	library/sha256.c:233-240, 816-817 at v3.6.8
 adapter_mbedtls_sha256	library	Mbed TLS	unit.tsv
 adapter_mbedtls_sha256_smaller	library	Mbed TLS	unit.tsv
+adapter_mbedtls_chachapoly	licence	Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.	LICENSE:1-2 at v3.6.8
+adapter_mbedtls_chachapoly	repository	https://github.com/Mbed-TLS/mbedtls.git	unit.tsv
+adapter_mbedtls_chachapoly	note	the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h)	include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8
+adapter_mbedtls_chachapoly	timing	Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.	SECURITY.md:57-65 at v3.6.8
+adapter_mbedtls_chachapoly	aead-tag-check	MBEDTLS_ERR_CHACHAPOLY_AUTH_FAILED ... if the data was not authentic	include/mbedtls/chachapoly.h:321-322 at v3.6.8
+adapter_mbedtls_chachapoly	aead-after-refusal	nothing is said of the output after a refused tag	include/mbedtls/chachapoly.h at v3.6.8
+adapter_mbedtls_chachapoly	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	include/mbedtls/chachapoly.h at v3.6.8
+adapter_mbedtls_chachapoly	aead-added	in the streamed operation: mbedtls_chachapoly_init and mbedtls_chachapoly_setkey, which its start needs; no mbedtls_chachapoly_free	kinds/crypto/adapter_mbedtls_chachapoly.c
+adapter_mbedtls_chachapoly	build	default	kinds/crypto/build.txt
+adapter_mbedtls_chachapoly	build-why	MBEDTLS_NO_64BIT_MULTIPLICATION is commented out in the configuration file the library ships	include/mbedtls/mbedtls_config.h:102 at v3.6.8
+adapter_mbedtls_chachapoly	library	Mbed TLS	unit.tsv
+adapter_mbedtls_chachapoly_no64	licence	Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.	LICENSE:1-2 at v3.6.8
+adapter_mbedtls_chachapoly_no64	repository	https://github.com/Mbed-TLS/mbedtls.git	unit.tsv
+adapter_mbedtls_chachapoly_no64	note	the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h)	include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8
+adapter_mbedtls_chachapoly_no64	timing	Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet.	SECURITY.md:57-65 at v3.6.8
+adapter_mbedtls_chachapoly_no64	aead-tag-check	MBEDTLS_ERR_CHACHAPOLY_AUTH_FAILED ... if the data was not authentic	include/mbedtls/chachapoly.h:321-322 at v3.6.8
+adapter_mbedtls_chachapoly_no64	aead-after-refusal	nothing is said of the output after a refused tag	include/mbedtls/chachapoly.h at v3.6.8
+adapter_mbedtls_chachapoly_no64	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	include/mbedtls/chachapoly.h at v3.6.8
+adapter_mbedtls_chachapoly_no64	aead-added	in the streamed operation: mbedtls_chachapoly_init and mbedtls_chachapoly_setkey, which its start needs; no mbedtls_chachapoly_free	kinds/crypto/adapter_mbedtls_chachapoly.c
+adapter_mbedtls_chachapoly_no64	build	own -DMBEDTLS_NO_64BIT_MULTIPLICATION	kinds/crypto/build.txt
+adapter_mbedtls_chachapoly_no64	build-why	MBEDTLS_NO_64BIT_MULTIPLICATION is commented out in the configuration file the library ships	include/mbedtls/mbedtls_config.h:102 at v3.6.8
+adapter_mbedtls_chachapoly_no64	library	Mbed TLS	unit.tsv

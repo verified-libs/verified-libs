@@ -25,6 +25,13 @@ the reference on every call (errors 0). A run of a tree with uncommitted
 changes ("+dirty") is never taken: its image cannot be rebuilt. Anything
 else is named and the configuration left out.
 
+A run file of an AEAD configuration (schema "crypto-aead-bench-run/1") makes a record of a schema of its own
+("crypto-aead-bench/1", or /2 with option registers), whole by the same rules, with the AEAD's fields (AEAD_COMMON): what
+the library takes and documents, by its adapter's fields; what a refused tag left in the output; the digest of the vector
+block its images read, the first setup per run, and per timed operation the fold of its answers. Every answer must be the
+expected one of build/gen/kat_aead_expected.json. A configuration whose build.txt line has host_other= (code the host
+runs in the place of the boards') says so as "host_other_code".
+
 The summary also says, per board, whether the baseline (our reference, the same code at the same place in every
 image of a board) measured the same in every run. A new kind: its fields in COMMON.
 Exit: 0 every configuration found gave a record, 1 not.
@@ -40,6 +47,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "../../.."))
 SCHEMA = "crypto-bench/1"
 SCHEMA_V3 = "crypto-bench/2"   # the same, with the board's option_registers (method version 3)
 RUN_SCHEMA = "crypto-bench-run/1"
+AEAD_SCHEMA, AEAD_SCHEMA_V3, AEAD_RUN_SCHEMA = "crypto-aead-bench/1", "crypto-aead-bench/2", "crypto-aead-bench-run/1"
 
 # Method version 3 (DECISIONS 2026-11-26): the option registers of the board, read zero-write before a
 # series by lab/tools/read-options.py into the run directory (options.json, schema board-options/1). A
@@ -82,6 +90,9 @@ PASSES = [1, 2]                          # a series: two passes (decided 2026-11
 COMMON = ("board", "core", "board_id", "board_decoded", "code_location", "kind", "adapter", "lang", "name",
           "bench_commit", "toolchain_image", "result_version", "clock_hz", "runs", "ops", "ctx_bytes", "sizes",
           "overhead_subtracted", "empty_call_raw_min", "fixed_sha256", "boot_image_sha256", "far_bytes", "layout")
+AEAD_COMMON = tuple(k for k in COMMON if k != "runs") + (
+    "primitive", "key_lens", "nonce_len", "nonce_lens", "tag_len", "tag_lens", "aad_len", "stream_bytes", "key_setup", "buffers", "tag_check", "after_refusal",
+    "refused_output", "vectors_sha256")
 # the same in every run of an image
 IMAGE = ("place", "slot", "image_base", "image_bytes", "fw_sha256", "image_sha256")
 # of an image, only where its run files have them (run-crypto.py record()): the same in every run of it, never required
@@ -107,7 +118,7 @@ def collect(dirs, problems):
             continue
         for f in sorted(glob.glob(os.path.join(d, "adapter_*-p*-pass*.json"))):
             r = json.load(open(f))
-            if r.get("schema") != RUN_SCHEMA or r.get("invalid"):
+            if r.get("schema") not in (RUN_SCHEMA, AEAD_RUN_SCHEMA) or r.get("invalid"):
                 problems.append(f"{f}: not a valid run file" + (f" ({r['invalid']})" if r.get("invalid") else ""))
                 continue
             if (r.get("bench_commit") != built.get("bench_commit") or r.get("toolchain_image") != built.get("toolchain_image")
@@ -115,7 +126,9 @@ def collect(dirs, problems):
                 problems.append(f"{f}: not of the build in {d}/build.json (commit, toolchain image or board)")
                 continue
             libs = r.get("libs") or []
-            if (len(libs) != 2 or libs[0].get("name") != "baseline" or libs[1].get("name") != r.get("name")
+            if r["schema"] == AEAD_RUN_SCHEMA:
+                pass                       # its answers: aead_answers()
+            elif (len(libs) != 2 or libs[0].get("name") != "baseline" or libs[1].get("name") != r.get("name")
                     or any(lib.get("errors") != 0 for lib in libs)):
                 problems.append(f"{f}: its results are not the baseline and {r.get('name')!r}, both without errors")
                 continue
@@ -144,8 +157,51 @@ def boards_only(ad):
     return False
 
 
+def host_other(ad):
+    """build.txt host_other=<words>: code that the host runs where the boards run other code of the library"""
+    for ln in open(os.path.join(KIND, "build.txt")):
+        f = [x.strip() for x in ln.split("#")[0].rstrip("\n").split("\t")]
+        if f[0] == ad:
+            return next((x.partition("=")[2] for x in f[1:] if x.startswith("host_other=")), None)
+    return None
+
+
+def aead_expected(primitive):
+    e = json.load(open(os.path.join(KIND, "build", "gen", "kat_aead_expected.json")))["primitives"]
+    return next((p for p in e if p["primitive"] == primitive), None)
+
+
+def aead_answers(r, e):
+    """what of an AEAD run's answers is not the expected one, in words ("": nothing), as run-crypto.py differs_aead()
+    says it, from the run file"""
+    if r.get("vectors_sha256") != e["vectors_sha256"]:
+        return "the vector block is not the one of build/gen"
+    bad = []
+    for i, (x, k) in enumerate(zip(e["sets"], r.get("kat") or [])):
+        none = (i == 2 and r["buffers"] != "both") or (i == 3 and not r["stream_bytes"])
+        if k["cases"] != (0 if none else x["vectors"]) or (not none and k["fold"] != x["fold"]):
+            bad.append(x["name"])
+    if len(r.get("kat") or []) != len(e["sets"]):
+        bad.append(f"{len(r.get('kat') or [])} sets")
+    has = [op for op in e["timed"] if not (op.startswith("setup") and not r["ctx_bytes"])
+           and not (op.startswith("stream") and not r["stream_bytes"])]
+    want = {f"{op}/cache_{c}": e["timed"][op] for c in ("off", "on") for op in has}
+    if set(want) != set(r["results"]):
+        bad.append("the timed operations " + ", ".join(sorted(set(want) ^ set(r["results"]))))
+    bad += [f"timed {k}" for k, x in want.items() if k in r["results"]
+            and (r["results"][k]["count"], r["results"][k]["fold"]) != (x["calls"], x["fold"])]
+    seen, doc = r["refused_output"], r["after_refusal"]
+    if len(seen) != 1 or (doc != "not stated" and seen[0] != doc):
+        bad.append(f"after a refused tag {seen}, documented: {doc}")
+    return ", ".join(bad)
+
+
 def make(runs, built):
     """(record, None) or (None, why it is not whole)."""
+    aead = runs[0]["schema"] == AEAD_RUN_SCHEMA
+    if any((r["schema"] == AEAD_RUN_SCHEMA) != aead for r in runs):
+        return None, "runs of two schemas"
+    COMMON = AEAD_COMMON if aead else globals()["COMMON"]
     if runs[0]["bench_commit"].endswith("+dirty") or runs[0]["bench_commit"] in ("", "unknown"):
         return None, f"commit {runs[0]['bench_commit']!r} cannot be rebuilt (uncommitted changes, or unknown)"
     for k in COMMON + IMAGE + RUN:
@@ -169,27 +225,45 @@ def make(runs, built):
                 return None, f"placement {place}: the runs differ in {k}"
         im = {k: mine[0].get(k) for k in IMAGE}
         im.update({k: mine[0][k] for k in IMAGE_IF if k in mine[0]})
-        im["runs"] = [dict({k: r.get(k) for k in RUN}, errors=r["libs"][1]["errors"],
+        im["runs"] = [dict({k: r.get(k) for k in RUN}, first_setup=r["first_setup"], results=r["results"], baseline=r["baseline"],
+                           kat=r["kat"], stack=r["stack"]) for r in mine] if aead else [dict({k: r.get(k) for k in RUN}, errors=r["libs"][1]["errors"],
                            baseline_errors=r["libs"][0]["errors"], results=r["libs"][1]["results"],
                            baseline=r["libs"][0]["results"], kat=r["kat"], stack=r["stack"]) for r in mine]
         images.append(im)
     # the board's known-answer sets: every run's folds must be the expected ones (build/gen/kat_expected.json, written
     # by bench/gen-vectors.py from the CAVP files and hashlib); a run that differs makes no record: it is a possible
     # defect, reduced to a minimal sequence and sent to the reviewer (RUNBOOK 5.3), never written
-    exp = json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]
-    for r in runs:
+    if aead:
+        e = aead_expected(runs[0]["primitive"])
+        if e is None:
+            return None, f"no expected answers for {runs[0]['primitive']}"
+        for r in runs:
+            why = aead_answers(r, e)
+            if why:
+                return None, f"ANSWERS DIFFER: placement {r['place']} pass {r['pass']}: {why} (a possible defect: to the reviewer, RUNBOOK 5.3)"
+        exp = [x for i, x in enumerate(e["sets"]) if runs[0]["kat"][i]["cases"]]
+    else:
+        exp = json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]
+    for r in runs if not aead else ():
         got = [(k.get("cases"), k.get("fold")) for k in (r.get("kat") or [])]
         if got != [(x["vectors"], x["fold"]) for x in exp]:
             bad = [x["name"] for x, g in zip(exp, got + [None] * len(exp)) if g != (x["vectors"], x["fold"])]
             return None, (f"KNOWN ANSWERS DIFFER: placement {r['place']} pass {r['pass']}: {', '.join(bad)} (a possible "
                           f"defect: to the reviewer, RUNBOOK 5.3)")
-    rec = dict({"schema": SCHEMA}, **{k: runs[0].get(k) for k in COMMON})
+    rec = dict({"schema": AEAD_SCHEMA if aead else SCHEMA}, **{k: runs[0].get(k) for k in COMMON})
     rec["toolchain"], rec["libs_pinned"] = built["toolchain"], built["libs_pinned"]
     rec["kat_sets"] = [{k: x[k] for k in ("name", "source", "vectors", "fold")} for x in exp]
     if boards_only(rec["adapter"]):
         rec["host_known_answers"] = HOST_NONE
+    if aead:
+        why = {2: "the library takes one form of buffers only" if rec["buffers"] == "in-place" else
+                  "the library's own words do not say that it seals in place", 3: "the library has no streamed form"}
+        rec["kat_not_taken"] = [{"name": x["name"], "vectors": x["vectors"], "why": why[i]} for i, x in enumerate(e["sets"])
+                                if not runs[0]["kat"][i]["cases"]]
+        if host_other(rec["adapter"]):
+            rec["host_other_code"] = host_other(rec["adapter"])
     rec["passes"] = len(passes)
-    rec, why = with_options(rec, runs, SCHEMA_V3)
+    rec, why = with_options(rec, runs, AEAD_SCHEMA_V3 if aead else SCHEMA_V3)
     if why:
         return None, why
     rec["images"] = images
@@ -215,7 +289,7 @@ def main():
             problems.append(f"{board} {adapter}: left out: {why}")
             continue
         # the baseline over all runs of the board
-        note = base_note.setdefault((board, "reference"), {"runs": 0, "values": {}})
+        note = base_note.setdefault((board, "reference, AEAD images" if rec["schema"].startswith("crypto-aead") else "reference"), {"runs": 0, "values": {}})
         for im in rec["images"]:
             for r in im["runs"]:
                 note["runs"] += 1
