@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import kindgen   # noqa: E402  (the results page's writer: site/kindgen.py)
+import library_parts as P   # noqa: E402  (the library pages' sentences and cells)
 import crypto_data   # noqa: E402
 
 PAGE = "site/content/results-crypto.md"
@@ -239,6 +240,65 @@ def page_text(path=None):
                     new = kindgen.between(new, a, b, fn(D, j))
         return [now, new]
     return [now, kindgen.between(now, MARK_A, MARK_B, block(crypto_data.build(), os.path.dirname(p)))]
+
+
+def answers(c, rs, facts):
+    """the known answers of a configuration in a sentence: once where every board gives all of the same number"""
+    per = [(facts[r["board"]]["name"], sum(s["passed"] for s in r["kat"]["sets"]), sum(s["vectors"] for s in r["kat"]["sets"])) for r in rs]
+    h = [sum(s[k] for s in c["host_kat"]["sets"]) for k in ("passed", "vectors")] if c["host_kat"] else None
+    if all(a == b and b == per[0][2] for _, a, b in per) and (not h or h[0] == h[1]):
+        return (f"Every known answer given {P.on_boards(len(per)) if len(per) == 1 else f'on all {len(per)} boards measured' if len(per) < 6 else 'on all 6 boards'} "
+                f"({P.num(per[0][2])}{' on each' if len(per) > 1 else ''})" + (f" and on the host ({P.num(h[1])})." if h else "."))
+    return ("Known answers given: " + "; ".join(f"{b} {P.num(x)} of {P.num(y)}" for b, x, y in per) + (f"; the host {P.num(h[0])} of {P.num(h[1])}" if h else "") + ".")
+
+
+def library_part(D, cs, name):
+    """a library's part of the library pages (site/library_pages.py) from this kind's data: a job each, with its sentences and table"""
+    jobs, verb = [], {"seal": " to seal", "open": " to open", None: ""}
+    rows_of = lambda c, b: [r for r in D["rows"] if r["board"] == b and r["config"] == c["id"]]
+    for p in D["primitives"]:
+        mine = [c for c in cs if c["primitive"] == p["id"]]
+        if not mine:
+            continue
+        tabs, lead, body = tables_of(D, p["id"]), [], []
+        for c in mine:
+            rs = [r for b in D["boards"] for r in rows_of(c, b) if not r.get("not_tested")]
+            t = tabs[0]
+            v = P.over_boards([(D["facts"][r["board"]]["name"], (r.get(t["cpb"]) or {}).get("on")) for r in rs], "cycles per byte")
+            lead.append((c, "", f"{v}{verb[t['id']]} with the cache on; " + P.join(filter(None, [P.nums([r["flash_bytes"] for r in rs], "bytes of flash"),
+                                P.nums([r["ram_bytes"] for r in rs if r["ram_bytes"]], "bytes of RAM"), P.nums([r.get("stack_bytes") for r in rs], "bytes of stack")]))
+                         + f" {P.on_boards(len(rs))}. {answers(c, rs, D['facts'])}"))
+        setup = any(c.get("key_setup") for c in mine)
+        at64 = [(t, op) for t in tabs for op, _ in t["ops"] if op.endswith(":64")]
+        named = lambda t, s: f"{t['name']}, {s}" if t["name"] else s[0].upper() + s[1:]
+        head = (["Board", "Configuration", "Known answers"] + [named(t, f"cycles per byte, cache {x}") for t in tabs for x in ("on", "off")]
+                + (["Key setup, cycles"] if setup else []) + [named(t, "64 bytes, cycles") for t, _ in at64]
+                + ["Flash bytes", "RAM bytes", "Context bytes", "Stack bytes", "Record"])
+        for b in D["boards"]:
+            f = D["facts"][b]
+            for c in mine:
+                for r in rows_of(c, b):
+                    row = [P.board_cell(f["name"], f["core"], f["clock_hz"] / 1e6), P.short(c["name"], name)]
+                    if r.get("not_tested"):
+                        what = NOT_MEASURED if r.get("not_measured") else NOT_TESTED
+                        body.append(row + [what] + [P.DASH] * (len(head) - 3))
+                        continue
+                    on = r["cycles"]["on"]
+                    row += [kat_text(r["kat"])] + [P.rtext((r.get(t["cpb"]) or {}).get(x), P.F1) for t in tabs for x in ("on", "off")]
+                    row += ([IN_CALL if c.get("key_setup") is False else P.rtext(on.get("setup"))] if setup else []) + [P.rtext(on.get(op)) for _, op in at64]
+                    row += [P.btext(r[k]) for k in ("flash_bytes", "ram_bytes", "ctx_bytes")]
+                    body.append(row + [str(r["stack_bytes"]) if "stack_bytes" in r else NOT_MEASURED, P.record(r["record"])])
+        opts = lambda c: "built with " + ", ".join(f"<code>{P.e(o)}</code>" for o in c["options"]) if c["options"] else None
+        jobs.append({"what": p["name"], "name": p["name"], "lead": lead, "tables": [(None, head, body)], "built": P.built(mine, name, opts),
+                     "compare": f"compare-crypto.html#prim={p['id']}", "method": "method-crypto.html" + ("#" + kindgen.slug(p["name"]) if p.get("tables") else ""),
+                     "said": [c["documented_timing"] for c in mine if c.get("documented_timing")]})
+    return jobs
+
+
+# what a library's page says before this kind's part, as the comparison says it
+LIBRARY_NOTE = ("These results say whether each implementation gives the published answers, and what it costs in cycles and bytes on "
+                "these boards. They are not a review of a library's security, and not a recommendation to use it.")
+LIBRARY_TIMING = "This series does not measure whether the time taken depends on the data or the key; the library's own words:"
 
 
 if __name__ == "__main__":

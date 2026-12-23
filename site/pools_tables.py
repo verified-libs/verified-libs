@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import kindgen   # noqa: E402  (the results page's writer, a row's tools version)
+import library_parts as P   # noqa: E402  (the library pages' sentences and cells)
 
 
 def tc(adapter):
@@ -295,6 +296,42 @@ def main():
         sys.exit(__doc__)
     print(block(), end="")
     return 0
+
+
+def library_part(D, cs, name):
+    """a library's part of the library pages (site/library_pages.py) from this kind's data: its configurations' sentences and table"""
+    key = SUMMARY
+    rows_of = lambda c: [(b, r) for b in D["boards"] for r in D["rows"] if r["board"] == b["id"] and r["adapter"] == c["adapter"]]
+    lead, rows = [], []
+    for c in cs:
+        rs = [(b, r) for b, r in rows_of(c) if r["cycles"]]
+        if rs:
+            of = lambda op: P.over_boards([(b["name"], r["cycles"]["on"][f"{key}/{op}"]) for b, r in rs], "cycles", P.F0)
+            lead.append((c, "", f"alloc {of('alloc')}, free {of('free')}, with the cache on; "
+                         + P.join(filter(None, [P.nums([r["flash_bytes"] for _, r in rs], "bytes of flash"),
+                                              P.nums([r["ram_bytes"] for _, r in rs if r["ram_bytes"]], "bytes of RAM beyond the blocks")])) + f" {P.on_boards(len(rs))}."))
+    for b in D["boards"]:
+        for c in cs:
+            for bb, r in rows_of(c):
+                if bb is not b:
+                    continue
+                cy, isr = r["cycles"], r.get("isr")
+                rows.append([P.board_cell(b["name"], b["core"], b["clock_hz"] / 1e6), P.short(c["name"], name), c.get("lock") or P.DASH]
+                            + ([P.rtext(cy["on"]["init"])] + [P.rtext(cy[x][f"{key}/{o}"]) for x in ("on", "off") for o in OPS] if cy else [P.DASH] * 5)
+                            + ([P.btext(r["flash_bytes"]), P.btext(r["ram_bytes"])] if cy else [P.DASH] * 2)
+                            + [isr["text"] if isr else "not applicable" if not c["use"]["interrupts"] else P.DASH, P.record(r["record"])])
+    head = ["Board", "Configuration", "Lock as built", "Init, cycles, cache on", "Alloc, cycles, cache on", "Free, cycles, cache on",
+            "Alloc, cycles, cache off", "Free, cycles, cache off", "Flash bytes", "RAM bytes beyond the blocks",
+            "Observed with an interrupt at every cycle of a call", "Record"]
+    says = lambda c: "documented use from interrupts: " + P.md(claim_cell(c["documented_interrupts"])) if c.get("documented_interrupts") else None
+    return [{"what": "memory pool", "name": "Memory pool", "lead": lead,
+             "intro": f"{D['blocks']} blocks of {D['block_size']} bytes; {dict(SCENARIOS)[key]}.",
+             "tables": [(None, head, rows)], "built": P.built(cs, name, says)}]
+
+
+def library_name(cs):
+    """the library's name, its owner's left out"""
+    return cs[0]["library"].split("/")[-1]
 
 
 if __name__ == "__main__":

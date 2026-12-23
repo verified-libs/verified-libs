@@ -16,6 +16,7 @@ name, the board's CRC unit (on the boards that have one, labelled in its name ce
 A configuration's notes (its use file's) are numbered in the order they first appear, once at the end.
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +24,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import series_info   # noqa: E402  (the method version of a board's records, and the series archived before)
 import kindgen   # noqa: E402  (the results page's writer, a row's tools version)
+import library_parts as P   # noqa: E402  (the library pages' sentences and cells)
 PAGE_ORDER, BEFORE_OFF = kindgen.PAGE_ORDER, kindgen.BEFORE_OFF   # the pages' board order, the sentences above
 # a board's cache-off tables (site/kindgen.py)
 
@@ -178,6 +180,34 @@ def main():
     if sys.argv[1:2] in (["--write"], ["--check"]) and len(sys.argv) == 3:
         return write_page(sys.argv[2], sys.argv[1] == "--check")
     sys.exit(__doc__)
+
+
+def library_part(D, cs, name):
+    """a library's part of the library pages (site/library_pages.py) from this kind's data: its configurations' sentences and table"""
+    rows_of = lambda c: [(b, r) for b in D["boards"] for r in D["rows"] if r["board"] == b["id"] and r["adapter"] == c["adapter"]]
+    lead, rows = [], []
+    for c in cs:
+        rs = rows_of(c)
+        v = P.over_boards([(b["name"], r["per_byte"]["on"]["0"]) for b, r in rs], "cycles per byte")
+        where = re.split("[ ,]", c["table"] or "")[0]   # "flash, computed at compile time", "RAM (copied at start by the image)"
+        lead.append((c, f"{c['crc']}, {c['class']}" + (f", the table in {where}: " if where in ("flash", "RAM") else ": "),
+                     f"{v} with the cache on; " + P.join(filter(None, [P.nums([r["flash_bytes"] for _, r in rs], "bytes of flash"),
+                                                                    P.nums([r["ram_bytes"] for _, r in rs if r["ram_bytes"]], "bytes of RAM")])) + f" {P.on_boards(len(rs))}."))
+    for b in D["boards"]:
+        for c in cs:
+            for bb, r in rows_of(c):
+                if bb is b:
+                    rows.append([P.board_cell(b["name"], b["core"], b["clock_hz"] / 1e6), P.short(c["name"], name), c["crc"], c["class"], c["table"]]
+                                + [P.rtext(r["per_byte"][x]["0"], P.F1) for x in ("on", "off")] + [P.rtext(r["cycles"][x]["0"]["16"]) for x in ("on", "off")]
+                                + [P.btext(r["flash_bytes"]), P.btext(r["ram_bytes"]), P.record(r["record"])])
+    head = ["Board", "Configuration", "CRC", "Algorithm", "Table", "Cycles per byte, cache on", "Cycles per byte, cache off",
+            "16 bytes, cycles, cache on", "16 bytes, cycles, cache off", "Flash bytes", "RAM bytes", "Record"]
+    return [{"what": "CRC", "name": "CRC calculation", "lead": lead, "tables": [(None, head, rows)], "built": P.built(cs, name)}]
+
+
+def library_name(cs):
+    """the library's name, its owner's left out"""
+    return cs[0]["library"].split("/")[-1]
 
 
 if __name__ == "__main__":

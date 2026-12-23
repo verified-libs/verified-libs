@@ -8,6 +8,8 @@ names; no ranking. A reading's value is shown by a symbol and its words, never b
 import html
 import re
 
+import library_parts as P   # the library pages' sentences and cells
+
 # The symbols: one per meaning, with the words that say it (the legend, a cell's title, the library page).
 SYM = {
     "timed": ("✓", "documented; tested and timed here"),
@@ -241,3 +243,30 @@ def pages(data, repo, wrap=None):
     for name, confs in groups(libs):
         out[slug(name)] = library_page(name, confs, data["boards"], repo, wrap)
     return out
+
+
+def library_part(D, cs, name):
+    """a library's part of the library pages (site/library_pages.py) from this kind's data: the speed and size of its configurations"""
+    boards = sorted(D["boards"], key=lambda b: P.kindgen.page_key(b["name"], b["id"]))
+    head = ["Board", "Configuration", "Push, cycles", "Pop, cycles", "Block of 64 bytes, cycles per byte",
+            "Code bytes", "RAM bytes", "Results"]
+    rows = []
+    for b in boards:
+        for l in cs:
+            sp, z = (l["results"].get(f"{t}|{b['id']}||1") for t in ("speed", "size"))
+            if not sp and not z:
+                continue
+            rg = (sp or {}).get("range") or {}
+            rows.append([P.board_cell(b["name"], b["core"], b["clock_mhz"]), P.short(l["name"], name)]
+                        + [P.rtext(rg.get(k), f) for k, f in (("push", P.F0), ("pop", P.F0), ("block", P.F1))]
+                        + [P.btext(z["flash"]) if z else P.DASH, P.btext(z["ram"]) + (" + heap" if z.get("heap") else "") if z else P.DASH,
+                           P.record((sp or z)["file"], "result")])
+    return [{"what": "ring buffer", "name": "Speed and size", "lead": [], "tables": [(None, head, rows)] if rows else [], "built": []}]
+
+
+LIBRARY_HEADING = "Ring buffer"   # the heading of this kind's part on a page with other kinds beside it
+
+
+def library_name(cs):
+    """the library's name as the capability matrix has it"""
+    return cs[0]["library"]

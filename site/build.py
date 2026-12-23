@@ -765,15 +765,17 @@ def main():
     # The other kinds' libraries have a page each too, and the ring buffers' their numbers (site/library_pages.py);
     # a kind's results page names its libraries' pages.
     cap = capability_pages.pages(libdata, conf()["REPO_URL"], wrap)
-    own = library_pages.pages(ROOT, conf()["REPO_URL"], cap, findings)
+    own = library_pages.pages(ROOT, conf()["REPO_URL"], {n: (capability_pages.slug(n), cap[capability_pages.slug(n)][1]) for n in shown}, findings)
     for name, (title, body, desc) in cap.items():
         if name not in own:
             pages[name] = page(name, title, body, "compare", desc)
     for name, (title, body, desc, _) in own.items():
         pages[name] = page(name, title, body, "compare", desc)
     for unit_kind, results in UNIT_RESULTS.items():
-        first = pages[results].index("<p><strong><a href=\"compare")   # above the page's link to the comparison
-        pages[results] = pages[results][:first] + library_pages.links(own, ROOT, unit_kind) + pages[results][first:]
+        line = library_pages.links(own, unit_kind)
+        if line:   # above the page's link to the comparison
+            first = pages[results].index("<p><strong><a href=\"compare")
+            pages[results] = pages[results][:first] + line + pages[results][first:]
     # The wrap check's page (site/wrap_pages.py), from verify/wrap/results: shown libraries only.
     title, body, desc = wrap_pages.page(ROOT, shown, conf()["REPO_URL"])
     pages["wrap.html"] = page("wrap.html", title, body, "kinds", desc)   # "Results" in the menu (NAV's "kinds")

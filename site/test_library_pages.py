@@ -15,7 +15,8 @@ import library_pages      # noqa: E402
 
 libs = json.load(open(os.path.join(HERE, "data/libs.json"), encoding="utf-8"))
 cap = capability_pages.pages(libs, "https://example.org")
-own = library_pages.pages(ROOT, "https://example.org", cap)
+names = {c["library"] for c in libs["libs"]}
+own = library_pages.pages(ROOT, "https://example.org", {n: (capability_pages.slug(n), cap[capability_pages.slug(n)][1]) for n in names})
 rows = json.load(open(os.path.join(HERE, "data/row-library.json"), encoding="utf-8"))
 fail = 0
 
@@ -29,10 +30,11 @@ def check(what, ok, more=""):
 # the libraries shown, from the data's own rows, not from the units the pages are made from
 shown = {}
 for k in kinds_registry.KINDS:
+    if not k.get("library_page"):   # a kind without a part has no pages of its libraries
+        continue
     D = json.load(open(os.path.join(HERE, k["data"]), encoding="utf-8"))
     u = k["unit_kind"]
-    cs = D.get("libs") or D.get("configurations") or D["configs"]
-    for c in cs:
+    for c in D[k["library_page"]["configs"]]:
         lib = next((rows[u][x] for x in (c.get("adapter"), c.get("id"), c.get("name"), c.get("record_name")) if x in rows[u]), None)
         if lib:
             shown.setdefault(lib, set()).add(u)

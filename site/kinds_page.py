@@ -102,7 +102,8 @@ def blocks(path):
                          + listed([TEXT[k]["phrase"] for _, k, _, _, _ in KINDS])
                          + ", each with the exact versions, compiler flags and boards.", "- ", "  ")
                     + wrap("**Library pages**: one page per library with what was measured of it, its version and the "
-                           "records: " + listed([f"[{TEXT[k]['link']}]({r}#library-pages)" for _, k, _, r, _ in KINDS]) + ".", "- ", "  ")
+                           "records: " + listed([f"[{TEXT[k['key']]['link']}]({k['results']}#library-pages)"
+                                                  for k in kinds_registry.KINDS if k.get("library_page")]) + ".", "- ", "  ")
                     + wrap("**Method**: how each number is produced, and the rules that decide whether a run "
                            "counts: " + listed([f"[{TEXT[k]['link']}]({m})" for _, k, _, _, m in KINDS]) + ".",
                            "- ", "  "),

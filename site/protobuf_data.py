@@ -31,6 +31,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
 import kindgen        # noqa: E402
+import library_parts as P   # noqa: E402  (the library pages' sentences and cells)
 import lock_pin   # noqa: E402  (a library's commit: its pin in kinds/protobuf/libs.lock)
 import verdicts   # noqa: E402
 import measure   # noqa: E402
@@ -610,6 +611,45 @@ def main():
         sys.exit(0 if os.path.exists(OUT) and open(OUT).read() == t else f"{os.path.relpath(OUT, ROOT)} is not up to date (--write)")
     else:
         print(t, end="")
+
+
+def library_part(D, cs, name):
+    """a library's part of the library pages (site/library_pages.py) from this kind's data: its sentence, sizes, checks and cycles"""
+    sizes, cycles, lead = [], [], []
+    msgs = [(m["id"], m["name"]) for m in D["msgs"]]
+    for c in cs:
+        rs = [b["rows"][c["adapter"]] for b in D["boards"] if c["adapter"] in b["rows"]]
+        h = c.get("host")
+        lead.append((c, "", P.join(filter(None, [P.nums([r["sizes"]["flash"] for r in rs], "bytes of flash"), P.nums([r["sizes"]["ram_static"] for r in rs], "bytes of static RAM")]))
+                     + f" {P.on_boards(len(rs))}." + (f" The host tests' cases: {h['summary']['text']}. Fuzzing: {h['fuzz']['text']}." if h else "")))
+        for b in D["boards"]:
+            r = b["rows"].get(c["adapter"])
+            if not r:
+                continue
+            bd = P.board_cell(b["name"], b["core"], b["mhz"])
+            k = r["checks"]
+            sizes.append([bd, r["sizes"]["flash"], r["sizes"]["flash_text"], r["sizes"]["ram_static"], k["host"], k["guards"]["text"], k["read"]["text"], P.record(r["record"])])
+            for m, mn in msgs:
+                on, off = (r["cycles"].get(x, {}).get(m) for x in ("on", "off"))
+                if on or off:
+                    st = r["stack"].get(m)
+                    cycles.append([bd, mn] + [y[o]["text"] if y else P.DASH for y in (on, off) for o in ("encode", "decode")]
+                                  + [f"{st['encode']} / {st['decode']}" if st else P.DASH, r["enc_len"].get(m, P.DASH), P.record(r["record"])])
+    return [{"what": "Protocol Buffers", "name": "Protocol Buffers", "lead": lead,
+             "tables": [("Flash, RAM and checks", ["Board", "Flash (bytes)", "Of which", "Static RAM (bytes)", "The host tests on the board", "Guard words", "Read check", "Record"], sizes),
+                        ("Cycles and stack per call", ["Board", "Message", "Encode, cache on", "Decode, then read, cache on", "Encode, cache off", "Decode, then read, cache off",
+                                                       "Stack, encode / decode (bytes)", "Encoded size (bytes)", "Record"], cycles)],
+             "built": P.built(cs, name)}]
+
+
+def library_name(cs):
+    """the library's name, without its version"""
+    return cs[0]["name"].split()[0]
+
+
+def library_version(c):
+    """the version tested, which stands in the configuration's name"""
+    return c["name"].split(" (")[0].split()[-1]
 
 
 if __name__ == "__main__":

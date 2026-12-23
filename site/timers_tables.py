@@ -29,6 +29,7 @@ sys.path.insert(0, HERE)
 import crc_tables   # noqa: E402  (the board order)
 import verdicts   # noqa: E402  (the colour of a verdict cell)
 import kindgen   # noqa: E402  (the results page's writer, a row's tools version)
+import library_parts as P   # noqa: E402  (the library pages' sentences and cells)
 
 
 def tc(adapter):
@@ -288,6 +289,39 @@ def main():
     import timers_data
     print(block(timers_data.data(), "site/content"), end="")
     return 0
+
+
+def library_part(D, cs, name):
+    """a library's part of the library pages (site/library_pages.py) from this kind's data: the results page's tables, no sentence of their own"""
+    ids, sweep, sizes, cycles = [c["adapter"] for c in cs], [], [], []
+    nm = {c["adapter"]: P.short(c["name"], name) for c in cs}
+    fact = {b["name"]: P.board_cell(b["name"], b["desc"][b["desc"].rfind("("):].strip("()").split(", ")[-1], b["mhz"]) for b in D["boards"]}
+    for b in D["boards"]:
+        for a in ids:
+            c = D["cells"].get(b["name"], {}).get(a)
+            if c:
+                sweep.append([fact[b["name"]], nm[a], c["S1"]["text"], c["S2"]["text"], c["wait"], c["coverage"],
+                              P.record(c["record"]) if c.get("record") else P.DASH])
+            z = D["sizes"].get(b["name"], {}).get("rows", {}).get(a)
+            if z:
+                sizes.append([fact[b["name"]], nm[a], z["flash"], z["ram_static"], z["ram_per_alarm"], z["stubs"], P.record(z["record"])])
+            t = D["cycles"].get(b["name"], {}).get("rows", {}).get(a)
+            for op, text in OPS:
+                if t and op in t["ops"]:
+                    cycles.append([fact[b["name"]], nm[a], text] + t["ops"][op] + [P.record(t["record"])])
+    ns = [f"{n} pending, cache {x}" for x in ("on", "off") for n in CYCLE_NS]
+    said = [[nm[r["adapter"]], r["point"], r["documented"], r["source"], r["class"]] for r in D["claims"] if r["adapter"] in ids]
+    left = sorted({D["cycles"][b]["not_timed"][a] or f"{nm[a]} is not timed per call" for b in D["cycles"] for a in ids if a in D["cycles"][b]["not_timed"]})
+    return [{"what": "software timers", "name": "Software timers", "lead": [],
+             "intro": "What the library documents, with an interrupt at every cycle of a start or a stop. A point it documents is judged; "
+                      "a point it says nothing about is only observed and reported.",
+             "tables": [("The interrupt sweep", ["Board", "Configuration", "Timer interrupt runs the expiry (S1)", "Interrupt starts or stops an alarm (S2)",
+                                                 "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt", "Record"], sweep),
+                        ("Flash and RAM", ["Board", "Configuration", "Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
+                                           "Kernel stubs, counted apart (bytes)", "Record"], sizes),
+                        ("Cycles per call", ["Board", "Configuration", "Operation"] + ns + ["Record"], cycles),
+                        ("What the library documents", ["Configuration", "Point", "What it documents", "Source", "Class"], said)],
+             "after": [f"Not timed: {x}." for x in left], "built": P.built(cs, name)}]
 
 
 if __name__ == "__main__":

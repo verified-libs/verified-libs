@@ -6,6 +6,8 @@ Each entry names what the shared code needs of a kind, so that no shared file na
   icon: its card's icon; data: its data file under site/; module: its data generator (site/<module>.py, whose
   build_refusals() names what is not up to date); compare_page: its comparison page's title, data element id,
   script and description; descriptions: its results and method pages' descriptions for search engines;
+  library_page: its part of the library pages (site/library_pages.py): its module and where its configurations are;
+  without it the kind has none;
   counts, block: the overview's counts and block (module.function); series: its records' directories
   (site/tools_version.py); generators: the release gate's commands, "data" first for every kind, then "pages";
   mcp: its MCP module (mcp-server/<module>.py: data loader, tools), or "builtin" where mcp-server/server.py holds it.
