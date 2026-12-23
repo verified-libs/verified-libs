@@ -585,6 +585,11 @@ address, the fixed part, the boot stub, the toolchain and the layout. The second
 on the host again and compares the sets, their counts and the verdict. Both print `MATCH` or `DIFFERS` per record. NIST's
 test vectors are in `kinds/crypto/vectors/`, as published.
 
+Both fetch the libraries' sources into a new directory each time, so there is nothing to clear. If you build by hand
+(`kinds/crypto/run.sh`), or give the two commands sources of your own with `VL_LIBS_FROM`, and fetched those sources with
+an earlier release: delete that directory first (`~/vl-scratch/kind-crypto-libs`, unless you set `LIBS`). The script that
+fetches does not add files to a copy it already has.
+
 **Run it on your own board.** There is no script for this kind yet that writes and runs the images on a board of yours.
 
 ## 3. Rebuild the toolchain image
