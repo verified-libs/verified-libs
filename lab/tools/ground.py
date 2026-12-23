@@ -138,6 +138,11 @@ def check(tree, recs):
             # tests them when it takes them): the ledger's line stands for the library's own commit, and this tree is
             # tried; the command that checks the record exactly is the library's own check at that commit
             c = rel_lib.get(lib, (line[3],))[0]
+            if rel_lib.get(lib, ('', line[4]))[1] != line[4]:   # its library has moved on: that check would leave it at its tag
+                print(f'ground\t{r}\tledger: MATCH at {line[3]} ({line[4]}), an older version of the tools than the library now '
+                      f'stands on: this tree may build other bytes; how to rebuild it with that version: '
+                      f'site/content/reproduce.md, "Records that do not rebuild from a release tree"')
+                continue
             top = subprocess.run(['git', '-C', tree, 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip()
             repo = top or '<a clone of the repository>'
             wt = os.path.join(os.path.dirname(top) if top else '..', f'vl-lib-{lib}')

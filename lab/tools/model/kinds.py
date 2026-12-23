@@ -10,7 +10,10 @@ shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor
                                              "<a> <series> <board>: <r> recorded (<record>), <n> built: carried,
                                              byte-identical|DIFFERS" (or "<a>: no stored record to carry"); exit 3 when
                                              any differs or has no record, 0 when every one is carried
-  kinds.py first TREE KIND ADAPTERS          (tools-v1.21.30; update.sh add: a library with no stored record) each
+  kinds.py norecord TREE KIND ADAPTERS       (tools-v1.21.37) those of the adapters with no stored record of the kind on
+                                             any board, a comma list
+  kinds.py first TREE KIND ADAPTERS          (tools-v1.21.30) configurations with no stored record (one that has is
+                                             refused by name; tools-v1.21.37): each
                                              adapter's images in each series and board they are built for: "<a>
                                              <series> <board>: no stored record, <n> built (a first measurement):
                                              DIFFERS", the form plan reads
@@ -154,6 +157,15 @@ def carry(tree, kind, ads, quiet_missing=False):
         if not seen:
             missing.append(ad)
     return rows, missing
+
+
+def recorded(tree, kind, ad):
+    """a stored record of the adapter in the kind's series, on any board; None when there is none"""
+    for _, _, recs in series(descriptor(tree, kind)):
+        for fb in BOARDS:
+            for f in records_of(tree, recs, fb, ad):
+                return f
+    return None
 
 
 def units(tree, lib, kind):
@@ -431,8 +443,16 @@ def main(a):
         for ad in missing:
             print(f"{ad}: no stored record to carry")
         return 3 if missing or not all(x[-1] for x in rows) else 0
+    if cmd == "norecord":   # those of the adapters with no stored record of the kind on any board, a comma list
+        tree, kind, ads = a[1], a[2], [x for x in a[3].split(",") if x]
+        print(",".join(x for x in ads if not recorded(tree, kind, x)))
+        return 0
     if cmd == "first":
         tree, kind, ads = a[1], a[2], [x for x in a[3].split(",") if x]
+        for ad in ads:   # a first measurement is of a configuration without a record (tools-v1.21.37)
+            f = recorded(tree, kind, ad)
+            if f:
+                sys.exit(f"kinds.py first: {ad} has a stored record ({os.path.relpath(f, tree)}): not a first measurement")
         for ad in ads:
             for name, build, _ in series(descriptor(tree, kind)):
                 for fb in BOARDS:

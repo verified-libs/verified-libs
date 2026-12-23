@@ -65,3 +65,31 @@ adapter_wolfssl_sha256_many_registers	note	the streamed operations here end with
 adapter_wolfssl_sha256_many_registers_alt_ch_maj	note	the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself	wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable
 adapter_wolfssl_sha256_thumb2	note	the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself	wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable
 adapter_wolfssl_sha256_thumb2_small	note	the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself	wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable
+adapter_wolfssl_chachapoly	licence	The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...	LICENSING at v5.9.6-stable
+adapter_wolfssl_chachapoly	repository	https://github.com/wolfSSL/wolfssl.git	unit.tsv
+adapter_wolfssl_chachapoly	note	wolfCrypt alone, bare metal (wolfssl-settings/user_settings.h), with HAVE_CHACHA and HAVE_POLY1305 and without SHA-256	wolfssl/wolfcrypt/settings.h:25 at v5.9.6-stable
+adapter_wolfssl_chachapoly	timing	CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.	ChangeLog.md:3514 at v5.9.6-stable
+adapter_wolfssl_chachapoly	timing-note	from the release notes of 5.3.0 (May 2022), about the project's own tests	ChangeLog.md:3514 at v5.9.6-stable
+adapter_wolfssl_chachapoly	aead-tag-check	On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer, so no unauthenticated plaintext is released.	doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable
+adapter_wolfssl_chachapoly	aead-after-refusal	On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer	doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable
+adapter_wolfssl_chachapoly	aead-buffers	out may alias in (in-place decryption is supported)	doc/dox_comments/header_files/chacha20_poly1305.h:194-195 at v5.9.6-stable
+adapter_wolfssl_chachapoly	aead-buffers-note	said of opening; of sealing in place nothing is said, so that is not tested	doc/dox_comments/header_files/chacha20_poly1305.h at v5.9.6-stable
+adapter_wolfssl_chachapoly	aead-streamed-tag-check	Compares two authentication tags in constant time to prevent timing attacks.	doc/dox_comments/header_files/chacha20_poly1305.h:248-249 at v5.9.6-stable
+adapter_wolfssl_chachapoly	aead-added	nothing beside the library's calls; opened in the streamed form, which is not timed, the adapter calls wc_ChaCha20Poly1305_CheckTag	kinds/crypto/adapter_wolfssl_chachapoly.c
+adapter_wolfssl_chachapoly	build	default	kinds/crypto/build.txt
+adapter_wolfssl_chachapoly	build-why	the library's configure script has the ARM assembly disabled by default	configure.ac:4953-4956 at v5.9.6-stable
+adapter_wolfssl_chachapoly	library	wolfCrypt	unit.tsv
+adapter_wolfssl_chachapoly_thumb2	licence	The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...	LICENSING at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	repository	https://github.com/wolfSSL/wolfssl.git	unit.tsv
+adapter_wolfssl_chachapoly_thumb2	note	wolfCrypt alone, bare metal (wolfssl-settings/user_settings.h), with HAVE_CHACHA and HAVE_POLY1305 and without SHA-256	wolfssl/wolfcrypt/settings.h:25 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	timing	CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.	ChangeLog.md:3514 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	timing-note	from the release notes of 5.3.0 (May 2022), about the project's own tests	ChangeLog.md:3514 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	aead-tag-check	On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer, so no unauthenticated plaintext is released.	doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	aead-after-refusal	On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer	doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	aead-buffers	out may alias in (in-place decryption is supported)	doc/dox_comments/header_files/chacha20_poly1305.h:194-195 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	aead-buffers-note	said of opening; of sealing in place nothing is said, so that is not tested	doc/dox_comments/header_files/chacha20_poly1305.h at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	aead-streamed-tag-check	Compares two authentication tags in constant time to prevent timing attacks.	doc/dox_comments/header_files/chacha20_poly1305.h:248-249 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	aead-added	nothing beside the library's calls; opened in the streamed form, which is not timed, the adapter calls wc_ChaCha20Poly1305_CheckTag	kinds/crypto/adapter_wolfssl_chachapoly.c
+adapter_wolfssl_chachapoly_thumb2	build	own -DWOLFSSL_ARMASM -DWOLFSSL_ARMASM_THUMB2 -DWOLFSSL_ARMASM_INLINE -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARMASM_NO_NEON	kinds/crypto/build.txt
+adapter_wolfssl_chachapoly_thumb2	build-why	the library's configure script has the ARM assembly disabled by default	configure.ac:4953-4956 at v5.9.6-stable
+adapter_wolfssl_chachapoly_thumb2	library	wolfCrypt	unit.tsv
