@@ -3744,6 +3744,91 @@ these boards. They are not a review of a library's security, and not a recommend
 </tr>
 </tbody>
 </table></div>
+<h3 id="what-was-built-and-timed">What was built and timed</h3>
+<p>From each configuration's own file, each note with the place it comes from.</p>
+<ul>
+<li>amosnier/sha-2 (C):<ul>
+<li>Portable. Makes no assumptions on the target system's endianess or word size. (README.md:15-16 at 565f650)</li>
+<li>the context's size is the library's struct Sha_256; the 32-byte array for the result is the caller's: it is named at sha_256_init and must live until sha_256_close. The streamed final here copies it out, inside the timed call (sha-256.h:30-37, 54-68, sha-256.c:115-117, 208-217 at 565f6500)</li>
+</ul>
+</li>
+<li>BearSSL br_sha256 (C):<ul>
+<li>BearSSL has no one-shot SHA-256 call; one-shot here is br_sha256_init, br_sha256_update and br_sha256_out (inc/bearssl_hash.h:694-725 at 7bea48e)</li>
+</ul>
+</li>
+<li>hmac-sha256, every configuration:<ul>
+<li>A small, self-contained SHA256, HMAC-SHA256, and HKDF-SHA256 implementation in Rust with no_std support. (README.md:3 (hmac-sha256 1.1.17))</li>
+</ul>
+</li>
+<li>hmac-sha256 Hash, opt_size (Rust):<ul>
+<li>opt_size: Enable size optimizations. Based on benchmarks, the .text section size is reduced by 75%, at the cost of approximately 16% performance. (README.md:17 (hmac-sha256 1.1.17))</li>
+</ul>
+</li>
+<li>Mbed TLS, every configuration:<ul>
+<li>the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h) (include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8)</li>
+<li>the streamed operations here end with mbedtls_sha256_finish and do not include mbedtls_sha256_free, which clears the context; the one-shot call mbedtls_sha256 calls it itself (library/sha256.c:233-240, 816-817 at v3.6.8)</li>
+</ul>
+</li>
+<li>Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C):<ul>
+<li>Enable an implementation of SHA-256 that has lower ROM footprint but also lower performance. ... Eg on Cortex-M4 it reduces the size of mbedtls_sha256_process() from ~2KB to ~0.5KB for a performance hit of about 30%. (include/mbedtls/mbedtls_config.h:1554-1562 at v3.6.8)</li>
+</ul>
+</li>
+<li>orion hazardous::hash::sha2::sha256 (Rust):<ul>
+<li>When Orion is used in a no_std context, the high-level API is not available, since it relies on access to the systems random number generator. (src/lib.rs:50-51 (orion 0.18.2))</li>
+<li>built with the crate's default features less safe_api, which needs std (a random number generator from an OS); the feature zeroize is on, as by default: the crate then clears a Sha256 when it is dropped. The one-shot call Sha256::digest drops its own on return; in the streamed operations the drop is the last step of final. Both are inside the timed call (Cargo.toml:58-67, README.md:44-49, src/hazardous/hash/sha2/mod.rs:150-166 (orion 0.18.2))</li>
+</ul>
+</li>
+<li>RustCrypto sha2, every configuration:<ul>
+<li>All other targets: use <code>soft</code>. (README.md:84 (sha2 0.11.3))</li>
+<li>built without the crate's default features alloc, which needs an allocator, and oid, which adds no byte to the image; the feature zeroize, off by default, is a permitted option that is not measured here (Cargo.toml:45-52 (sha2 0.11.3))</li>
+</ul>
+</li>
+<li>RustCrypto sha2, soft compact (Rust):<ul>
+<li>By default <code>soft</code> and <code>riscv-zknh</code> backends unroll round loops, which results in a better performance at the cost of a bigger resulting binary. You can disable unrolling in the backends by using <code>sha2_backend_soft = "compact"</code> and <code>sha2_backend_riscv_zknh = "compact"</code> configuration flags respectively. (README.md:100-103 (sha2 0.11.3))</li>
+</ul>
+</li>
+<li>WjCryptLib Sha256 (C):<ul>
+<li>The code is portable across little-endian and big-endian architectures (ReadMe.md:8 at ea5d188)</li>
+</ul>
+</li>
+<li>wolfCrypt, every configuration:<ul>
+<li>wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h) (wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable)</li>
+<li>no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here (wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable)</li>
+<li>the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself (wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable)</li>
+</ul>
+</li>
+<li>wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C):<ul>
+<li>SHA256_MANY_REGISTERS: A SHA256 version that keeps all data in registers and partial unrolled (default OFF) (wolfcrypt/src/sha256.c:54-55 at v5.9.6-stable)</li>
+</ul>
+</li>
+<li>wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C):<ul>
+<li>SHA256_MANY_REGISTERS: A SHA256 version that keeps all data in registers and partial unrolled (default OFF) (wolfcrypt/src/sha256.c:54-55 at v5.9.6-stable)</li>
+<li>WOLFSSL_SHA256_ALT_CH_MAJ: Alternate Ch/Maj that is easier for compilers to optimize and recognize as SHA256 (default OFF) (wolfcrypt/src/sha256.c:52-53 at v5.9.6-stable)</li>
+</ul>
+</li>
+<li>wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm):<ul>
+<li>--enable-armasm on Thumb-2 (WOLFSSL_ARMASM_THUMB2, WOLFSSL_ARMASM_NO_HW_CRYPTO; with WOLFSSL_ARMASM_INLINE and WOLFSSL_ARMASM_NO_NEON as examples/configs/user_settings_arm_thumb2_aes.h:45-49 sets them): wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c; Cortex-M4, M7 and M33 only (configure.ac:5168-5169, examples/configs/user_settings_arm_thumb2_aes.h:44-49 at v5.9.6-stable)</li>
+</ul>
+</li>
+<li>wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm):<ul>
+<li>--enable-armasm on Thumb-2 (WOLFSSL_ARMASM_THUMB2, WOLFSSL_ARMASM_NO_HW_CRYPTO; with WOLFSSL_ARMASM_INLINE and WOLFSSL_ARMASM_NO_NEON as examples/configs/user_settings_arm_thumb2_aes.h:45-49 sets them): wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c; Cortex-M4, M7 and M33 only (configure.ac:5168-5169, examples/configs/user_settings_arm_thumb2_aes.h:44-49 at v5.9.6-stable)</li>
+<li>--enable-armasm=sha256-small (WOLFSSL_ARMASM_SHA256_SMALL) (configure.ac:4972-4980, 5216-5218 at v5.9.6-stable)</li>
+</ul>
+</li>
+<li>wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C):<ul>
+<li>USE_SLOW_SHA256: Reduces code size by not partially unrolling (~2KB smaller and ~25% slower) (default OFF) (wolfcrypt/src/sha256.c:48-49 at v5.9.6-stable)</li>
+</ul>
+</li>
+<li>wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C):<ul>
+<li>USE_SLOW_SHA256: Reduces code size by not partially unrolling (~2KB smaller and ~25% slower) (default OFF) (wolfcrypt/src/sha256.c:48-49 at v5.9.6-stable)</li>
+<li>WOLFSSL_SHA256_ALT_CH_MAJ: Alternate Ch/Maj that is easier for compilers to optimize and recognize as SHA256 (default OFF) (wolfcrypt/src/sha256.c:52-53 at v5.9.6-stable)</li>
+</ul>
+</li>
+<li>wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C):<ul>
+<li>WOLFSSL_SHA256_ALT_CH_MAJ: Alternate Ch/Maj that is easier for compilers to optimize and recognize as SHA256 (default OFF) (wolfcrypt/src/sha256.c:52-53 at v5.9.6-stable)</li>
+</ul>
+</li>
+</ul>
 <!-- /table:crypto --></main>
 <footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</div></footer>
 <script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

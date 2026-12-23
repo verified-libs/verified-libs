@@ -78,11 +78,11 @@ records.</li>
   "primitives": "the jobs of this kind, by key, with their names; a configuration's 'primitive' is one of them",
   "ops": "the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C the same L bytes fed in pieces of C bytes",
   "weights": "the comparison's weights: id, name, and of: where a row has the value (cycles: that operation at the chosen cache, cpb: at the chosen cache, else a number of bytes)",
-  "filters": "the comparison's filters: key and name; a configuration's values are under its own 'filters'",
+  "filters": "the comparison's filters: key and name, and shown: a value's words on the page where they are not the value itself; a configuration's values are under its own 'filters'",
   "boards": "the boards with a result, by id, in the pages' order (site/kindgen.py page_key)",
   "facts": "per board with a cycles result: its facts from that result's run (site/kindgen.py board_facts)",
   "source": "the records the cycles results name: their place, the commits measured at and the toolchain images (site/kindgen.py source)",
-  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), filters (its values under each filter: the language, the short names of its licence, one per choice, and whether it is built as the library's default or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), tools (its library's last passed check: site/tools_version.py)",
+  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), notes (what was built and timed: {text, where}, from its use file), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), filters (its values under each filter: the language, the short names of its licence, one per choice, and whether it is built as the library's default or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), tools (its library's last passed check: site/tools_version.py)",
   "rows": "per declared board and configuration: kat (its known-answer result on that board: the sets and pass), cycles {on, off}: {op: [min, max]} (its cycles result's values, a range over the placements), cpb {on, off}: [min, max] (cycles per byte, (one:4096 - one:64) / 4032 at each placement, the range over them, as its cycles result carries it; absent when not shown), flash_bytes, ram_bytes, ctx_bytes and, where measured, stack_bytes (its size result), record (the record its cycles result names), date, not_tested (the tests it has no result of on that board; all three: supported, not tested)"
  },
  "source": {
@@ -154,7 +154,10 @@ records.</li>
   },
   {
    "key": "licence",
-   "name": "Licence"
+   "name": "Licence",
+   "shown": {
+    "Unlicense": "Unlicense (public domain)"
+   }
   },
   {
    "key": "build",
@@ -303,7 +306,7 @@ records.</li>
      "the library's default"
     ]
    },
-   "licence_short": "Unlicense or 0BSD",
+   "licence_short": "Unlicense (public domain) or 0BSD",
    "documented_timing": null,
    "timing_searched": {
     "at": "at 565f650",
@@ -320,6 +323,16 @@ records.</li>
      "side channel"
     ]
    },
+   "notes": [
+    {
+     "text": "Portable. Makes no assumptions on the target system's endianess or word size.",
+     "where": "README.md:15-16 at 565f650"
+    },
+    {
+     "text": "the context's size is the library's struct Sha_256; the 32-byte array for the result is the caller's: it is named at sha_256_init and must live until sha_256_close. The streamed final here copies it out, inside the timed call",
+     "where": "sha-256.h:30-37, 54-68, sha-256.c:115-117, 208-217 at 565f6500"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -404,6 +417,12 @@ records.</li>
     "where": "https://www.bearssl.org/constanttime.html, read 2026-12-21 (the project's website, not a file at the pin)"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "BearSSL has no one-shot SHA-256 call; one-shot here is br_sha256_init, br_sha256_update and br_sha256_out",
+     "where": "inc/bearssl_hash.h:694-725 at 7bea48e"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -489,6 +508,12 @@ records.</li>
     "where": "README.md:11 (hmac-sha256 1.1.17)"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "A small, self-contained SHA256, HMAC-SHA256, and HKDF-SHA256 implementation in Rust with no_std support.",
+     "where": "README.md:3 (hmac-sha256 1.1.17)"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -576,6 +601,16 @@ records.</li>
     "where": "README.md:11 (hmac-sha256 1.1.17)"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "A small, self-contained SHA256, HMAC-SHA256, and HKDF-SHA256 implementation in Rust with no_std support.",
+     "where": "README.md:3 (hmac-sha256 1.1.17)"
+    },
+    {
+     "text": "opt_size: Enable size optimizations. Based on benchmarks, the .text section size is reduced by 75%, at the cost of approximately 16% performance.",
+     "where": "README.md:17 (hmac-sha256 1.1.17)"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -663,6 +698,16 @@ records.</li>
     "where": "SECURITY.md:57-65 at v3.6.8"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h)",
+     "where": "include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8"
+    },
+    {
+     "text": "the streamed operations here end with mbedtls_sha256_finish and do not include mbedtls_sha256_free, which clears the context; the one-shot call mbedtls_sha256 calls it itself",
+     "where": "library/sha256.c:233-240, 816-817 at v3.6.8"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -751,6 +796,20 @@ records.</li>
     "where": "SECURITY.md:57-65 at v3.6.8"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h)",
+     "where": "include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8"
+    },
+    {
+     "text": "Enable an implementation of SHA-256 that has lower ROM footprint but also lower performance. ... Eg on Cortex-M4 it reduces the size of mbedtls_sha256_process() from ~2KB to ~0.5KB for a performance hit of about 30%.",
+     "where": "include/mbedtls/mbedtls_config.h:1554-1562 at v3.6.8"
+    },
+    {
+     "text": "the streamed operations here end with mbedtls_sha256_finish and do not include mbedtls_sha256_free, which clears the context; the one-shot call mbedtls_sha256 calls it itself",
+     "where": "library/sha256.c:233-240, 816-817 at v3.6.8"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -836,6 +895,16 @@ records.</li>
     "where": "README.md:70 (orion 0.18.2)"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "When Orion is used in a no_std context, the high-level API is not available, since it relies on access to the systems random number generator.",
+     "where": "src/lib.rs:50-51 (orion 0.18.2)"
+    },
+    {
+     "text": "built with the crate's default features less safe_api, which needs std (a random number generator from an OS); the feature zeroize is on, as by default: the crate then clears a Sha256 when it is dropped. The one-shot call Sha256::digest drops its own on return; in the streamed operations the drop is the last step of final. Both are inside the timed call",
+     "where": "Cargo.toml:58-67, README.md:44-49, src/hazardous/hash/sha2/mod.rs:150-166 (orion 0.18.2)"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -938,6 +1007,16 @@ records.</li>
      "side channel"
     ]
    },
+   "notes": [
+    {
+     "text": "All other targets: use `soft`.",
+     "where": "README.md:84 (sha2 0.11.3)"
+    },
+    {
+     "text": "built without the crate's default features alloc, which needs an allocator, and oid, which adds no byte to the image; the feature zeroize, off by default, is a permitted option that is not measured here",
+     "where": "Cargo.toml:45-52 (sha2 0.11.3)"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1042,6 +1121,20 @@ records.</li>
      "side channel"
     ]
    },
+   "notes": [
+    {
+     "text": "All other targets: use `soft`.",
+     "where": "README.md:84 (sha2 0.11.3)"
+    },
+    {
+     "text": "By default `soft` and `riscv-zknh` backends unroll round loops, which results in a better performance at the cost of a bigger resulting binary. You can disable unrolling in the backends by using `sha2_backend_soft = \"compact\"` and `sha2_backend_riscv_zknh = \"compact\"` configuration flags respectively.",
+     "where": "README.md:100-103 (sha2 0.11.3)"
+    },
+    {
+     "text": "built without the crate's default features alloc, which needs an allocator, and oid, which adds no byte to the image; the feature zeroize, off by default, is a permitted option that is not measured here",
+     "where": "Cargo.toml:45-52 (sha2 0.11.3)"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1120,7 +1213,7 @@ records.</li>
      "the library's default"
     ]
    },
-   "licence_short": "Unlicense",
+   "licence_short": "Unlicense (public domain)",
    "documented_timing": null,
    "timing_searched": {
     "at": "at ea5d188 (Version_3.1.0)",
@@ -1138,6 +1231,12 @@ records.</li>
      "side channel"
     ]
    },
+   "notes": [
+    {
+     "text": "The code is portable across little-endian and big-endian architectures",
+     "where": "ReadMe.md:8 at ea5d188"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1225,6 +1324,20 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1313,6 +1426,24 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "SHA256_MANY_REGISTERS: A SHA256 version that keeps all data in registers and partial unrolled (default OFF)",
+     "where": "wolfcrypt/src/sha256.c:54-55 at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1402,6 +1533,28 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "SHA256_MANY_REGISTERS: A SHA256 version that keeps all data in registers and partial unrolled (default OFF)",
+     "where": "wolfcrypt/src/sha256.c:54-55 at v5.9.6-stable"
+    },
+    {
+     "text": "WOLFSSL_SHA256_ALT_CH_MAJ: Alternate Ch/Maj that is easier for compilers to optimize and recognize as SHA256 (default OFF)",
+     "where": "wolfcrypt/src/sha256.c:52-53 at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1446,6 +1599,24 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "--enable-armasm on Thumb-2 (WOLFSSL_ARMASM_THUMB2, WOLFSSL_ARMASM_NO_HW_CRYPTO; with WOLFSSL_ARMASM_INLINE and WOLFSSL_ARMASM_NO_NEON as examples/configs/user_settings_arm_thumb2_aes.h:45-49 sets them): wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c; Cortex-M4, M7 and M33 only",
+     "where": "configure.ac:5168-5169, examples/configs/user_settings_arm_thumb2_aes.h:44-49 at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1491,6 +1662,28 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "--enable-armasm on Thumb-2 (WOLFSSL_ARMASM_THUMB2, WOLFSSL_ARMASM_NO_HW_CRYPTO; with WOLFSSL_ARMASM_INLINE and WOLFSSL_ARMASM_NO_NEON as examples/configs/user_settings_arm_thumb2_aes.h:45-49 sets them): wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c; Cortex-M4, M7 and M33 only",
+     "where": "configure.ac:5168-5169, examples/configs/user_settings_arm_thumb2_aes.h:44-49 at v5.9.6-stable"
+    },
+    {
+     "text": "--enable-armasm=sha256-small (WOLFSSL_ARMASM_SHA256_SMALL)",
+     "where": "configure.ac:4972-4980, 5216-5218 at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1579,6 +1772,24 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "USE_SLOW_SHA256: Reduces code size by not partially unrolling (~2KB smaller and ~25% slower) (default OFF)",
+     "where": "wolfcrypt/src/sha256.c:48-49 at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1668,6 +1879,28 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "USE_SLOW_SHA256: Reduces code size by not partially unrolling (~2KB smaller and ~25% slower) (default OFF)",
+     "where": "wolfcrypt/src/sha256.c:48-49 at v5.9.6-stable"
+    },
+    {
+     "text": "WOLFSSL_SHA256_ALT_CH_MAJ: Alternate Ch/Maj that is easier for compilers to optimize and recognize as SHA256 (default OFF)",
+     "where": "wolfcrypt/src/sha256.c:52-53 at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   },
   {
@@ -1756,6 +1989,24 @@ records.</li>
     "where": "ChangeLog.md:3514 at v5.9.6-stable"
    },
    "timing_searched": null,
+   "notes": [
+    {
+     "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+     "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+    },
+    {
+     "text": "WOLFSSL_SHA256_ALT_CH_MAJ: Alternate Ch/Maj that is easier for compilers to optimize and recognize as SHA256 (default OFF)",
+     "where": "wolfcrypt/src/sha256.c:52-53 at v5.9.6-stable"
+    },
+    {
+     "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+     "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+    },
+    {
+     "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+     "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+    }
+   ],
    "tools": "tools-v1.21.34"
   }
  ],
@@ -13365,7 +13616,9 @@ var VL = (function () {
   D.boards.forEach(function (b) { opt($("cr-board"), b, facts(b).name); });
   opt($("cr-cache"), "on", "on");
   opt($("cr-cache"), "off", "off");
+  var SHOWN = {};   // per filter, a value's words where they are not the value itself
   D.filters.forEach(function (f) {
+    SHOWN[f.key] = f.shown;
     var lab = el("label", f.name + " ", "chip"), sel = $("cr-" + f.key) || el("select");
     sel.id = "cr-" + f.key; lab.id = "cr-" + f.key + "-l"; lab.appendChild(sel); $("cr-filters").appendChild(lab);
   });
@@ -13403,6 +13656,21 @@ var VL = (function () {
       if (WEIGHTS[i]) s.w[WEIGHTS[i].id] = Math.max(0, Math.min(10, parseInt(x, 10) || 0));
     });
     return s;
+  }
+  function placed(n) {   // a note with its place, a link where that is a web address
+    var web = /^https:\/\//.test(n.where), d = el("div", n.text + " (" + (web ? "" : n.where + ")"), "sub");
+    if (web) {
+      var a = el("a", n.where.slice(8));
+      a.href = n.where; d.appendChild(a); d.appendChild(document.createTextNode(")"));
+    }
+    return d;
+  }
+  // the use file's notes, folded
+  function builtNotes(c) {
+    var d = el("details", null, "libmore");
+    d.appendChild(el("summary", "what was built and timed"));
+    c.notes.forEach(function (n) { d.appendChild(placed(n)); });
+    return d;
   }
   function weighted(s) { return WEIGHTS.some(function (m) { return s.w[m.id] > 0; }); }
   function frag(s) {
@@ -13469,7 +13737,7 @@ var VL = (function () {
       var sel = $("cr-" + k), vs = valuesOf(s, k);
       sel.textContent = "";
       opt(sel, "", "any");
-      vs.forEach(function (v) { opt(sel, v, v); });
+      vs.forEach(function (v) { opt(sel, v, (SHOWN[k] || {})[v] || v); });
       $("cr-" + k + "-l").hidden = vs.length < 2;
     });
     KEYS.concat(FILTERS).forEach(function (k) { $("cr-" + k).value = s[k]; });
@@ -13498,6 +13766,7 @@ var VL = (function () {
       else name.appendChild(document.createTextNode(c.name));
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
+      if (c.notes.length) name.appendChild(builtNotes(c));
       tr.appendChild(name);
       tr.vlx = x;
       if (wd) {
