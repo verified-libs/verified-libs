@@ -113,14 +113,12 @@ commit of the library's branch that its ledger line names.
 
 To rebuild one, take two entries from the record's last `MATCH` line in
 `records/ledger/libs/<library>/<kind>/<unit>.tsv`: the fourth column, the commit of the library's branch, and the
-fifth, the version of the tools. The versions these lines name are these commits:
+fifth, the version of the tools. The versions these lines name, for the records that these scripts build, are these
+commits:
 
 | Tools version | Commit |
 |---|---|
 | tools-v1.2 | `56303ef785ba` |
-| tools-v1.10.2 | `c5fbe0d754b1` |
-| tools-v1.10.4 | `9564d15baa17` |
-| tools-v1.10.7 | `e7567287c577` |
 | tools-v1.18.1 | `7ae97bab1d30` |
 | tools-v1.19.0 | `c0ab5766c421` |
 | tools-v1.20.0 | `11cdbf8c6d8b` |
