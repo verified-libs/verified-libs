@@ -67,11 +67,11 @@ def setup(t):
     return os.path.join(t, "tools", "lab", "tools", "model", "rb-boards.sh"), repo, mc, T, wt
 
 
-def work(t, mc, T, name):
+def work(t, mc, T, name, codes="flash"):
     w = os.path.join(t, name, "lwrb")
     os.makedirs(os.path.join(w, "host"))
     open(os.path.join(w, "vars.sh"), "w").write(f"MC={mc}\n")
-    open(os.path.join(w, "boards.plan"), "w").write("".join(f"{lb}\t{fb}\tadapter_a,adapter_b\tlx@flash\tflash\t-\t-\n" for lb, fb in PAIRS))
+    open(os.path.join(w, "boards.plan"), "w").write("".join(f"{lb}\t{fb}\tadapter_a,adapter_b\tlx@{codes}\t{codes.replace('+', ' ')}\t-\t-\n" for lb, fb in PAIRS))
     return w
 
 
@@ -113,6 +113,9 @@ with tempfile.TemporaryDirectory(dir=os.path.expanduser("~/vl-scratch") if os.pa
     w = work(t, mc, T, "d")
     r, ev = run(script, w, wt, repo, mc, T, maxw="3")
     check(r.returncode == 2 and "above the cap of 3" in r.stderr and not ev, "above MAXW: exit 2, no board starts")
+    w = work(t, mc, T, "d2", "flash+sram")   # the real campaign writes the smoke's first location again (tools-v1.21.36)
+    r, ev = run(script, w, wt, repo, mc, T, maxw="7")
+    check(r.returncode == 2 and "can make 8 writes" in r.stderr and not ev, "two code locations in one ISR campaign: three writes a board, not two")
     # (6)
     w = work(t, mc, T, "e")
     r, ev = run(script, w, wt, repo, mc, T, boards="pico2", benchall="1")

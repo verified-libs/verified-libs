@@ -52,6 +52,8 @@
 #   tools_txt   the head line of each configuration's records/tools.txt (then "<measuring commit> <its tools tag>"),
 #               or no; written only where a fixed series placed a record (a dated record has its own tools.txt)
 #   writers     the kind of write_configs.py --kind
+#   measured    (tools-v1.21.35; both forms) what its records hold, in words: the subject of the library's records commit
+#               (update.sh's place stage); without it the kind's name stands there
 #   boot_stub   yes: the kind's runners share the boot stub (the plan counts one more write per board); else no
 #   check       reserved: a host check with a verdict; this version stops on it
 #
@@ -100,6 +102,7 @@ sizes_record	records/crc-sizes/{FB}/{A}.json	dated:crc-sizes	own
 shared_build	cd bench && bash crcsizes.sh {OUT}/records/crc-sizes
 tools_txt	no
 writers	crc
+measured	cycles, size
 boot_stub	no
 order	2
 verify	crc	kinds/crc/bench/crcverify.sh

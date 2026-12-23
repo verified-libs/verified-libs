@@ -12,7 +12,13 @@ code locations of overnight.sh's ROTATION as the board has them (sram only where
 eff_code), its runs overnight.sh's own (one pass over ROTATION: 13, 17 with a declared zero-copy interface, a second-core
 pass on the Pico 2 where two cores are declared); one MP campaign of the configurations the two-interrupt test takes
 (use_modes.py mp, each alone), flash, 24 runs, in the one standard form only (the one-core layout, MPSC, SPMC and MPMC
-declared): any other MP configuration is refused (exit 2), as no stored record shows a standard for it."""
+declared): any other MP configuration is refused (exit 2), as no stored record shows a standard for it.
+An update that brings new configurations (tools-v1.21.35, the reviewer's ruling of 2026-12-22, micoring's three further
+modes): an adapter with a bench slot and a use file, and a configuration the ISR test takes, neither with any record, get the standard
+plan of MODE add; and the library's ISR configurations, those with records too, then run as one campaign, from one
+bundle per code location, when use_modes.py takes them together (the same declared cores and zero-copy); when it does
+not, each new one runs alone. Without a new configuration the plan is read from the records, as before. A new MP
+configuration in an update is refused (measured by hand, RUNBOOK 4.7)."""
 import csv, glob, json, os, sys
 wt, lib, only, runs, ads = sys.argv[1:6]; ads = set(ads.split(",")) - {""}
 mode = sys.argv[6] if len(sys.argv) > 6 else "update"
@@ -33,15 +39,24 @@ def src(b, cid, key, codes):
 U = os.path.join(wt, "libs", lib)
 def add(kind, b, cid, code, n):
     d = P[b][kind].setdefault(cid, {}); d[code] = max(d.get(code, 0), n)
+import re, shlex, subprocess
+def use_modes(test, cid):   # (exit code, its assignments, its reason)
+    r = subprocess.run([sys.executable, "-I", os.path.join(wt, "firmware", "common", "use_modes.py"), test, wt, cid],
+                       capture_output=True, text=True)
+    return r.returncode, dict(shlex.split(l)[0].split("=", 1) for l in r.stdout.splitlines() if "=" in l), r.stderr.strip()
+def frag(name):   # a frag file's lines without their order field ("<order>\t<line>"), the comments dropped
+    return [l.split("\t", 1)[1].split("#")[0].split() for f in glob.glob(os.path.join(U, "*", "*", "frag", "firmware", "nrf5340-rb-bench", name))
+            for l in open(f) if "\t" in l and l.split("\t", 1)[1].split("#")[0].split()]
+def bcodes(fb):   # ROTATION's code locations by overnight.sh's eff_code: sram only where the board's board.mk names LD_SRAM; its order
+    rot = re.search(r"^ROTATION=\(\n(.*?)^\)", open(os.path.join(wt, "firmware", "nrf5340-rb-stress", "overnight.sh")).read(), re.M | re.S)
+    if not rot: sys.exit("rb-plan: no ROTATION in firmware/nrf5340-rb-stress/overnight.sh")
+    rcodes = {l.strip().strip('"').split()[3] for l in rot.group(1).splitlines() if l.strip().startswith('"')}
+    sram = any(l.startswith("LD_SRAM") for l in open(os.path.join(wt, "firmware", "common", fb, "board.mk")))
+    return [c for c in ("flash", "sram", "ccm", "itcm") if c in {x if x != "sram" or sram else "flash" for x in rcodes}]
 if mode == "add":
-    import re, shlex, subprocess
     # MP's one standard form, as every MP record of the shown libraries has it (2026-12-11 to -16: flash only, two passes
     # of campaign.sh's rotation with MPMC, 8 runs per mode, on every board)
     MP_MODES, MP_CODES = {"mpsc", "spmc", "mpmc"}, "flash:24"
-    def use_modes(test, cid):   # (exit code, its assignments, its reason)
-        r = subprocess.run([sys.executable, "-I", os.path.join(wt, "firmware", "common", "use_modes.py"), test, wt, cid],
-                           capture_output=True, text=True)
-        return r.returncode, dict(shlex.split(l)[0].split("=", 1) for l in r.stdout.splitlines() if "=" in l), r.stderr.strip()
     isr, mp = [], []
     for u in sorted(glob.glob(os.path.join(U, "rb", "*", "configs", "*", "use.json"))):
         cid = os.path.basename(os.path.dirname(u))
@@ -58,20 +73,10 @@ if mode == "add":
         else: print(f"rb-plan: {cid}: no MP campaign ({why})", file=sys.stderr)
     # the bench: the adapters with a bench slot in the library's own frag slots.txt (an adapter with a size line only,
     # as diffstorm cb's performance modes, has no bench record); a Nordic one on the Nordic chip only (onebundle.py on_board)
-    bfrag = os.path.join("frag", "firmware", "nrf5340-rb-bench")
-    def frag(name):   # a frag file's lines without their order field ("<order>\t<line>"), the comments dropped
-        return [l.split("\t", 1)[1].split("#")[0].split() for f in glob.glob(os.path.join(U, "*", "*", bfrag, name))
-                for l in open(f) if "\t" in l and l.split("\t", 1)[1].split("#")[0].split()]
     slotted = {w[0] for w in frag("slots.txt")}
     kind = {w[0]: w[1] for w in frag("configs.txt") if len(w) > 1}
     ads = ads & slotted
     if not (ads or isr or mp): sys.exit(0)   # no ring buffer in the library
-    rot = re.search(r"^ROTATION=\(\n(.*?)^\)", open(os.path.join(wt, "firmware", "nrf5340-rb-stress", "overnight.sh")).read(), re.M | re.S)
-    if not rot: sys.exit("rb-plan: no ROTATION in firmware/nrf5340-rb-stress/overnight.sh")
-    rcodes = {l.strip().strip('"').split()[3] for l in rot.group(1).splitlines() if l.strip().startswith('"')}
-    def bcodes(fb):   # overnight.sh's eff_code: sram only where the board's board.mk names LD_SRAM; its order of locations
-        sram = any(l.startswith("LD_SRAM") for l in open(os.path.join(wt, "firmware", "common", fb, "board.mk")))
-        return [c for c in ("flash", "sram", "ccm", "itcm") if c in {x if x != "sram" or sram else "flash" for x in rcodes}]
     for b in sorted(FW):
         if only and b not in only.split(","): continue
         cs = bcodes(FW[b])
@@ -145,6 +150,28 @@ for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "campaign", "*"
         if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
         for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
             for cid in cids: add("isr", b, cid, code, n); src(b, cid, "+".join(sorted(d.get("campaigns", []))), [code])
+# an update's new configurations (see above)
+kind = {w[0]: w[1] for w in frag("configs.txt") if len(w) > 1}
+uses = {json.load(open(u)).get("config"): os.path.basename(os.path.dirname(u)) for u in sorted(glob.glob(os.path.join(U, "rb", "*", "configs", "*", "use.json")))}
+named = {w[0] for w in frag("configs.txt") if " ".join(w[2:]) in uses}   # an adapter whose configuration has a use file
+newads = {a for a in ads & named & {w[0] for w in frag("slots.txt")} if not any(a in v["bench"] for v in P.values())}
+for a in newads:
+    for b in FW:
+        if kind.get(a) != "nordic" or FW[b] == "nrf5340": P[b]["bench"].add(a)
+ids = sorted(uses.values())
+newisr = [i for i in ids if not any(i in v["isr"] for v in P.values()) and use_modes("isr", i)[0] == 0] if newads else []
+for i in ids if newads else []:
+    if not any(i in v["mp"] for v in P.values()) and use_modes("mp", i)[0] == 0 and i in newisr:
+        sys.exit(f"rb-plan: {i}: a new MP configuration in an update: measured by hand (RUNBOOK 4.7)")
+if newisr:
+    old = sorted({i for v in P.values() for i in v["isr"]}); every = sorted(old + newisr)
+    rc, _, why = use_modes("isr", ",".join(every))
+    if rc: print(f"rb-plan: {','.join(every)}: not in one campaign ({why}): each new one alone", file=sys.stderr)
+    for b in FW:
+        cs = bcodes(FW[b])
+        for i in newisr if rc else every:
+            P[b]["isr"][i] = {c: 1 for c in cs}
+            SRC[(b, i)] = [("99999999T999999Z", i if rc else "one campaign of the library", set(cs))]
 for b in sorted(P):
     if only and b not in only.split(","): continue
     v = P[b]

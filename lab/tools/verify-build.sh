@@ -202,6 +202,8 @@ verify_one() {
             [ "$(jq -r '.per_lib.bip // false' "$rec")" = true ] && env+=(BIP=1)
             # one more configuration (per_lib.dq, DQ=1 since the version after tools-v1.15): library 47
             [ "$(jq -r '.per_lib.dq // false' "$rec")" = true ] && env+=(DQ=1)
+            # micoring's three further SPSC modes (per_lib.mi, MI=1): libraries 48-50
+            [ "$(jq -r '.per_lib.mi // false' "$rec")" = true ] && env+=(MI=1)
             { case "$base" in *-rb-nordic-stress-*) true ;; *) false ;; esac || [ "$(jq -r '.per_lib.nordic // false' "$rec")" = true ]; } \
                 && env+=(NORDIC=1 NRF5_SDK="${NRF5_SDK:-}")
             [ "$ims" = per_lib ] && [ "$runsh" = run.sh ] && atbases

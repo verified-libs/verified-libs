@@ -39,9 +39,10 @@
 #                   each configuration's copies of its shared records (kind_copies.py);
 #         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs, and with
 #                   --kind for each kind whose images differed (tools-v1.21.26); the library's
-#                   own result and use files only (same_as_tree.py for every other library);
+#                   own result and use files only: a new result file is added, one that is there is never rewritten and
+#                   not compared, and no other library's is looked at;
 #         roll      lib/LIB fast-forwarded to refs/work/update/LIB, roll.sh onto the newest tools tag, pushed by name;
-#                   the worktree and the work ref removed.
+#                   the worktree and the work ref removed; under the host lock (tools-v1.21.36).
 #       It stops only at these five, printed as "STOP (x): ..." with what it found, exit 3:
 #         (a) the adapter or a harness no longer builds at PIN;
 #         (b) a host verdict differs from the result it replaces;
@@ -223,9 +224,15 @@ WT=$W/wt; UB=refs/work/update/$LIB
 # the work ref follows its worktree's commit (a stage's commit, or one made by hand in the worktree between runs)
 ubsync() { [ -d "$WT" ] || return 0; local h o; o=$(git -C "$REPO" rev-parse -q --verify "$UB") || return 0
     h=$(git -C "$WT" rev-parse HEAD) || die "$WT has no commit"; [ "$h" = "$o" ] || git -C "$REPO" update-ref "$UB" "$h" "$o" || die "$UB moved"; }
+lockholder() {   # FILE: the process that holds its flock (/proc/locks), with its command; or that none is named there
+    local p; p=$(awk -v i="$(stat -c %i "$1")" '$2 == "FLOCK" {split($6, d, ":"); if (d[3] == i) print $5}' /proc/locks | head -n 1)
+    [ -n "$p" ] || { echo "no process named in /proc/locks"; return; }
+    echo "process $p ($(cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ' | cut -c1-160 | grep . || echo "ended; a process it started has the lock"))"; }
 done_() { ubsync; touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
 need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
-. "$W/vars.sh" 2>/dev/null || true
+# what the pin stage wrote, once it is done: an attempt that stopped in it left its own pin there, which would stand in the
+# place of the one given now (tools-v1.21.37)
+[ ! -f "$W/pin.done" ] || . "$W/vars.sh" 2>/dev/null || true
 ubsync
 savevar() { echo "$1=$(printf %q "$2")" >> "$W/vars.sh"; eval "$1=$(printf %q "$2")"; }
 TOOLS_TAG=$(git -C "$REPO" tag -l 'tools-v*' --sort=-v:refname | head -n 1)
@@ -262,13 +269,30 @@ if [ ! -f "$W/pin.done" ]; then
     [ "$(echo "$old" | wc -l)" = 1 ] || die "the lock lines named $NAME are at different pins: $(echo $old)"
     url=$(awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[2]}' "$WT/$lock")
     savevar OLD "$old"; savevar URL "$url"; savevar LOCK "$lock"; savevar PIN "$PIN"; savevar UMODE "$cmd"
-    # the mirror gets the new pin the ordinary way (lib-mirror.py fill's fetch)
-    mr=$(ls -d "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}"/*-"$(basename "$url" .git)".git 2>/dev/null | head -n 1)
-    [ -n "$mr" ] || die "no mirror repository for $url"
-    savevar MR "$mr"
-    git -C "$mr" fetch -q --depth 1 "$url" "$PIN" || die "fetch of $PIN from $url"
-    full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
-    git -C "$mr" update-ref "refs/pins/$full" "$full"
+    # the mirror gets the new pin the ordinary way (lib-mirror.py fill's fetch), unless it has it; its repository is
+    # the one of exactly this URL (lib-mirror.py repo_of: the first 12 digits of the URL's sha256 begin its name;
+    # tools-v1.21.35: until then the first one with the URL's last part and .git, which BearSSL's has not)
+    md=${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}
+    case $url in
+    *.crate)   # a Rust crate (tools-v1.21.35): the pin is its archive's sha256, the archive in the mirror's crates/; the
+               # read stage gets its files as a repository of its own in the work directory, the pin a tag there
+        # at its own pin a crate is updated as any library (new configurations, tools-v1.21.37); only a new version moves its name
+        [ "$cmd" = add ] || [ "$old" = "$PIN" ] || die "$NAME is a crate: its lock line's name holds the version, so an update to another sets its lock lines by hand"
+        cr=$md/crates/$NAME.crate
+        [ -f "$cr" ] || die "no $cr (lab/tools/lib-mirror.py fill)"
+        full=$(sha256sum "$cr" | cut -d' ' -f1); [ "$full" = "$PIN" ] || die "$cr has the sha256 $full, not $PIN"
+        mr=$W/crate; rm -rf "${mr:?}"; mkdir -p "$mr"
+        tar -xzf "$cr" -C "$mr" --strip-components=1 --no-same-owner --exclude=.git || die "$cr: not unpacked"
+        git -C "$mr" init -q && git -C "$mr" add -A -f && git -C "$mr" "${PROJ[@]}" commit -q -m "$NAME.crate" && git -C "$mr" tag "$full" || die "the repository of $cr"
+        savevar MR "$mr" ;;
+    *)
+        mr=$(ls -d "$md/$(printf %s "$url" | sha256sum | cut -c1-12)"-* 2>/dev/null | head -n 1)
+        [ -n "$mr" ] || die "no mirror repository for $url"
+        savevar MR "$mr"
+        git -C "$mr" rev-parse -q --verify "refs/pins/$PIN" > /dev/null || git -C "$mr" fetch -q --depth 1 "$url" "$PIN" || die "fetch of $PIN from $url"
+        full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
+        git -C "$mr" update-ref "refs/pins/$full" "$full" ;;
+    esac
     savevar PINFULL "$full"
     if [ "$cmd" = add ]; then
         [ "$old" = "$full" ] || die "add: the lock lines named $NAME are at ${old:0:12}, not at $PIN (RUNBOOK 4.7 step 2 sets them by hand)"
@@ -450,9 +474,9 @@ if [ ! -f "$W/host.done" ]; then
         mapfile -t na <<< "$names"
         (cd "$T/verify/contract" && J 3600 "$H/contract.log" bash run.sh "${na[@]}") || stop a "the contract check does not build at $P8 ($H/contract.log)"
     fi
-    # the contract's own tables (verify/contract/own, own2: contract.cpp with another table, their own run.sh): their
+    # the contract's own tables (verify/contract/own, own2, own3: contract.cpp with another table, their own run.sh): their
     # rows of the library's adapters too (lwrb + PRIMASK lock is in own2's), each run's lines added to contract.log
-    for od in own own2; do
+    for od in own own2 own3; do
         [ -n "$ADS" ] && [ -f "$T/verify/contract/$od/targets.inc" ] || continue
         on=$(grep -h "&\(${ADS//,/\\|}\)\b" "$T/verify/contract/$od/targets.inc" | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
         [ -n "$on" ] || continue
@@ -510,11 +534,15 @@ if [ ! -f "$W/host.done" ]; then
         [ $kc = 0 ] && { touch "$H/kind-carried"; continue; }
         [ $kc = 3 ] || die "kinds.py carry $KIND ($H/$KIND-carry.txt)"
         if grep -q ': no stored record to carry$' "$H/$KIND-carry.txt"; then
-            [ "$cmd" = add ] || stop f "$KIND: a configuration of $LIB has no stored record to replace ($H/$KIND-carry.txt): a new configuration is added by hand (RUNBOOK 4.7)"
             # add: no record anywhere (the pin stage's check); each image built counts as DIFFERS (kinds.py first)
-            grep -q ' recorded (' "$H/$KIND-carry.txt" && die "add: $KIND: an adapter of $LIB has a stored record ($H/$KIND-carry.txt)"
-            python3 -I "$KM" first "$T" "$KIND" "$KADS" > "$H/$KIND-first.txt" || die "kinds.py first $KIND"
-            [ -s "$H/$KIND-first.txt" ] || die "add: $KIND: no image of $KADS built ($H/$KIND-first.txt)"
+            [ "$cmd" != add ] || ! grep -q ' recorded (' "$H/$KIND-carry.txt" || die "add: $KIND: an adapter of $LIB has a stored record ($H/$KIND-carry.txt)"
+            # update (tools-v1.21.37, the reviewer, 2026-12-23): the library's configurations without a record are measured for
+            # the first time, as an add's. When every recorded one is carried, byte-identical, they alone are measured;
+            # when one differs (a new pin), all of the kind's are, as before
+            KNEW=$(sed -n 's/^\(\S*\): no stored record to carry$/\1/p' "$H/$KIND-carry.txt" | paste -sd,)
+            python3 -I "$KM" first "$T" "$KIND" "$KNEW" > "$H/$KIND-first.txt" || die "kinds.py first $KIND"
+            [ -s "$H/$KIND-first.txt" ] || die "$cmd: $KIND: no image of $KNEW built ($H/$KIND-first.txt)"
+            grep -q ': DIFFERS$' "$H/$KIND-carry.txt" || KADS=$KNEW
             tee -a "$W/update.log" < "$H/$KIND-first.txt" >> "$H/$KIND-carry.txt"
         fi
         # the slots: the kind's sizes, its slot program, and the library's lines alone may change
@@ -718,7 +746,14 @@ if [ ! -f "$W/place.done" ]; then
     fi
     git -C "$WT" add -A libs
     if git -C "$WT" diff --cached --quiet; then log "place: nothing to lay (every record carried)"; else
-    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (bench v2, ISR and MP stress, size, wrap; measuring commit ${MC:0:8})" || die "records commit"
+    # what was measured, in the words of the descriptor of each kind the staged files are of (libs/<lib>/<kind>/...; its
+    # measured field; tools-v1.21.35: until then every library's commit named the ring buffers' tests)
+    WHAT=
+    for KIND in $(git -C "$WT" diff --cached --name-only -- libs | cut -d/ -f3 | sort -u); do
+        km=$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" measured) || die "kinds.py get $KIND measured"
+        WHAT="$WHAT; ${km:-$KIND}"
+    done
+    git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (${WHAT#; }; measuring commit ${MC:0:8})" || die "records commit"
     fi
     if [ -n "$KCOPY" ]; then
         ubsync
@@ -812,6 +847,14 @@ PY
     done_ writers
 fi
 if [ ! -f "$W/roll.done" ]; then
+    # a roll rebuilds every image of the library: one heavy job, so the host lock from before the branch moves to the
+    # stage's end, as the host stage holds it (tools-v1.21.36). It waits VL_LOCK_WAIT seconds at most (default 14400) and
+    # then says who holds it: a caller that holds the lock itself (flock LOCK update.sh ...) would else wait without end.
+    if [ -n "${VL_HOST_LOCK:-}" ]; then
+        exec 8>>"$VL_HOST_LOCK"; log "roll: waiting for the host lock"
+        flock -w "${VL_LOCK_WAIT:-14400}" 8 || die "roll: the host lock $VL_HOST_LOCK not free after ${VL_LOCK_WAIT:-14400} s, held by $(lockholder "$VL_HOST_LOCK"): nothing moved; when it is free, --from roll (never under a flock of the caller's own)"
+        log "roll: the host lock taken"
+    fi
     rw=${VL_ROLL_DIR:-$HOME/vl-dev/newmodel-roll}/lib_$LIB
     ub0=$(git -C "$REPO" rev-parse "$UB") || die "no $UB"   # the work ref as the roll takes it (roll.sh adds commits to $BR)
     # add: a new library's roll worktree, made at its branch
@@ -830,6 +873,7 @@ if [ ! -f "$W/roll.done" ]; then
     env -u GIT_ALLOW_PROTOCOL git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
     git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" update-ref -d "$UB" "$ub0" || die "the worktree or $UB not removed"
     for m in "$W"/m-*; do [ -d "$m" ] && git -C "$REPO" worktree remove --force "$m"; done
+    [ -z "${VL_HOST_LOCK:-}" ] || exec 8>&-
     done_ roll
     echo "updated: $BR at ${P8}, rolled ($(tail -n 1 "$W/roll.log" | cut -c1-120)), pushed"
 fi
