@@ -6,7 +6,8 @@
 # Run on 2026-12-22 and 23 in pieces, not as one: (1) all but orion's end and the two pin refusals, with update.sh as of
 # 6edc9f48 and kind-first.sh as of 958c496d; it stopped at orion, a Rust crate (corrected in 9a04dd9d); (2) the two pin
 # refusals; the second showed the pin of a stopped attempt taken (corrected in 3db5421b); (3) both refusals again and orion
-# from compare to its roll, with the site part of the new primitive, since Cifra's results were rolled in by then.
+# from compare to its roll, with the site part of the new primitive, since Cifra's results were rolled in by then; the
+# roll as a call of its own, after the clone got orion's roll worktree, which the real repository has.
 set -u
 export LC_ALL=C
 H=$(cd "$(dirname "$0")" && pwd); SRC=$HOME/vl-dev/newmodel; C=$HOME/vl-scratch/crypto; TC=$(git -C "$SRC" rev-parse "$1^{commit}") || exit 2; OLD="mbedtls wolfssl bearssl orion" NEW="cifra"
@@ -74,6 +75,7 @@ for l in $OLD $NEW; do cmd=update; [ $l = cifra ] && cmd=add; n=(); [ "${NAMES[$
     run "$l-compare" bash "$M/update.sh" $cmd $l "${PINS[$l]}" "${n[@]}" --to compare || { bad "$l compare"; continue; }
     cat "$W/u/$l/host/kinds-differ.txt"; grep -q sha256 "$W/u/$l/host/kinds-differ.txt" && bad "$l: SHA-256 would be measured again"
     run "$l-take" bash "$M/kind-first.sh" take crypto $l || { bad "$l take"; continue; }
+    [ $l != orion ] || git -C "$R" worktree add -q "$W/rolls/lib_$l" "lib/$l"   # a library that is updated has its roll worktree already
     run "$l-end" bash "$M/update.sh" $cmd $l "${PINS[$l]}" "${n[@]}" "${to[@]}" || { bad "$l end"; continue; }
     tip=refs/work/update/$l; git -C "$R" rev-parse -q --verify "$tip" >/dev/null || tip=refs/heads/lib/$l
     git -C "$R" diff --name-status "$(cat "$W/tip0-$l")" "$tip" -- "libs/$l" > "$W/$l.changed"; grep -v '^A' "$W/$l.changed" | cut -c1-150
