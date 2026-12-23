@@ -155,6 +155,8 @@ library, and taking the difference.</li>
 the library pulls in (division or atomic helpers, a critical section, for the FreeRTOS stream buffer our minimal
 kernel stand-in). memcpy, memmove and memset are in every firmware and not counted. The compiler and flags are the
 speeds', without the 32-byte alignment of the timed functions.</li>
+<li>Where a row has zero-copy numbers, the code of its zero-copy calls is in these figures too. micoring is the
+exception: its zero-copy interface is a ring type of its own, and its figures are of the copy calls alone.</li>
 <li>Rust: bbqueue and embassy-sync Pipe bring Rust's panic and formatting code (several kilobytes), which a firmware
 written in Rust has already.</li>
 <li>"+ heap": the buffer is allocated at start-up and is not in the RAM number. Another use of the API, element type or

@@ -52,7 +52,11 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.29.0"
+SERVER_VERSION = "0.29.1"
+# What code_bytes holds of a zero-copy interface, in the words of the comparison page ("Code and RAM").
+CODE_BYTES_ZERO_COPY = ("Where a row has zero-copy numbers, the code of its zero-copy calls is in these figures too. "
+                        "micoring is the exception: its zero-copy interface is a ring type of its own, and its figures "
+                        "are of the copy calls alone.")
 # Protocol revisions this server answers in. It uses only what all of them
 # have (tools over stdio), plus the optional fields each one added.
 PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -621,7 +625,7 @@ def tool_compare(D, prov, args):
                     "64-byte block; zero_copy_*: cycles per transfer, whatever its length. A speed that is absent was not "
                     "measured: the library has no such call. placement_range: lowest and highest mean with the code at "
                     "eight positions in memory; differences inside it mean nothing. code_bytes: flash and RAM the "
-                    "configuration adds.")
+                    "configuration adds. " + CODE_BYTES_ZERO_COPY)
     out["sources"] = q.source_text(D, st)
     out["same_view_on_the_site"] = q.view_url(st)
     out["data"] = prov
@@ -683,7 +687,7 @@ def tool_get(D, prov, args):
         "boards": [_board(b) for b in D["boards"]],
         "units": "cycles: CPU cycles per call, lower is faster; block_per_byte: per byte of a 64-byte block; zero_copy_*: per "
                  "transfer. placement_range: lowest and highest mean with the code at eight positions in memory. code bytes: "
-                 "flash and RAM added. A board or speed that is absent was not measured.",
+                 "flash and RAM added. " + CODE_BYTES_ZERO_COPY + " A board or speed that is absent was not measured.",
         "more": {"results": SITE + "/results.html", "method": SITE + "/method.html",
                  "notes_per_library": SITE + "/results.html#notes-per-library", "findings": SITE + "/findings.html"},
         "data": prov,

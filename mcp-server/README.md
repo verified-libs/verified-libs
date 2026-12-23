@@ -12,7 +12,7 @@ measurements instead: the comparisons a person gets on
 as tools an agent can call.
 
 It is a small [Model Context Protocol](https://modelcontextprotocol.io)
-server over stdio, version 0.29.0. It reads six files of this checkout,
+server over stdio, version 0.29.1. It reads six files of this checkout,
 [`site/data/libs.json`](../site/data/libs.json),
 [`site/data/crc.json`](../site/data/crc.json),
 [`site/data/pools.json`](../site/data/pools.json),
