@@ -4,7 +4,7 @@ The JSON records behind the [comparison page](../site/content/compare.html),
 copied from the lab host by [`site/collect_records.py`](../site/collect_records.py).
 How to check them: [Reproduce our results](../site/content/reproduce.md).
 
-Each record's ledger line says whether this tree still builds its images byte for byte:
+Each record's ledger line says with which version of the tools its images were last rebuilt byte for byte:
 `ledger/libs/<library>/<kind>/<unit>.tsv`, one line per check (the record, the commit it was measured with, the
 library's commit that rebuilds it identically, the tools version, MATCH, whether the ELF file is the same, the wall time,
 the date), written each time a library takes a new tools version. The verify scripts print it as the record's ground
