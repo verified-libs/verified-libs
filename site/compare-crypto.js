@@ -77,7 +77,7 @@
     });
     return s;
   }
-  var NOTES = "what was built and timed (sizes and speeds here are the library\u2019s own statements)";
+  var OWN = "A size or a speed in these notes is the library\u2019s own statement.";
   function placed(n) {   // a note with its place, a link where that is a web address
     var web = /^https:\/\//.test(n.where), d = el("div", n.text + " (" + (web ? "" : n.where + ")"), "sub");
     if (web) {
@@ -89,7 +89,8 @@
   // the use file's notes, folded
   function builtNotes(c) {
     var d = el("details", null, "libmore");
-    d.appendChild(el("summary", NOTES));
+    d.appendChild(el("summary", "what was built and timed"));
+    d.appendChild(el("div", OWN, "sub"));
     c.notes.forEach(function (n) { d.appendChild(placed(n)); });
     return d;
   }

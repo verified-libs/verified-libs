@@ -171,7 +171,7 @@ def header(D, stack, wd=False):
             + (["Stack bytes"] if stack else []))
 
 
-NOTES = "what was built and timed (sizes and speeds here are the library\u2019s own statements)"
+NOTES = "what was built and timedA size or a speed in these notes is the library\u2019s own statement."   # as the cell's text runs
 
 
 def notes_cell(c, folded):
