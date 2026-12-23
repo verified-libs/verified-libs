@@ -11,6 +11,7 @@
 #     trees' RELEASE names a tag); lib/skel-lib = that commit with the starter's unit (starter.py, from
 #     lib-part/starter-input.tsv) and lib-part's hand files over it; the clone's lab with its own host lock
 #     file (tag.sh holds the real one while this runs)
+#     and its site branch at the commit the newest release tag's RELEASE names
 #   2 update.sh add skel-lib PIN1, every stage: the measuring tree, the host stage (carry: no stored record, counted as
 #     DIFFERS by kinds.py first; the slot program; independence), the plan, kind-boards.sh with the board script as it
 #     is and the stand-in runner (bench/run-standin.py, VL_SKEL_RUNNER: no board, no probe; its runs dated
@@ -44,6 +45,12 @@ git clone -q --mirror --local "$SRC" "$R" || die "clone"
 git -C "$R" remote set-url --push origin /dev/null/no-push && git -C "$R" config remote.origin.mirror false
 git -C "$R" config user.name verified-libs && git -C "$R" config user.email contact@verified-libs.org
 git -C "$R" remote | grep -qx private && git -C "$R" remote remove private
+# (tools-v1.21.39) the site as the last release published it, not the site branch's tip: a tag does not wait for pages
+# that are being worked on
+REL=$(git -C "$R" tag -l 'release-[0-9]*' --sort=-v:refname | head -n 1); [ -n "$REL" ] || die "no release tag"
+SITE=$(git -C "$R" show "$REL:RELEASE" 2>/dev/null | awk '$1 == "site" {print $2; exit}'); [ -n "$SITE" ] || die "$REL names no site commit"
+git -C "$R" rev-parse -q --verify "$SITE^{commit}" > /dev/null || die "$REL's site commit $SITE is not in the repository"
+git -C "$R" update-ref refs/heads/site "$(git -C "$R" rev-parse "$SITE^{commit}")" || die "the clone's site"
 mkdir -p "$W/sk" && git -C "$R" archive "$SK" | tar -x -C "$W/sk" || die "the parts"
 
 # 1 the tools with tools-part; lib/skel-lib; the clone's lab; its "private" remote
@@ -67,7 +74,7 @@ git -C "$W/lab" "${P[@]}" commit -q -am "the clone: its own host lock" || die "l
 git -C "$R" update-ref refs/heads/lab "$(git -C "$W/lab" rev-parse HEAD)"
 git -C "$R" worktree remove --force "$W/lab" || die "lab worktree"
 git clone -q --bare --local "$R" "$W/private.git" && git -C "$R" remote add private "$W/private.git" || die "the clone's private remote"
-ok "the parts laid in a clone whose private remote is a scratch copy: tools ${TC:0:12} ($TN), lib/skel-lib from the starter ($(grep -c '^laid: ' "$W/starter.log") files) and the hand part"
+ok "the parts laid in a clone whose private remote is a scratch copy: tools ${TC:0:12} ($TN), the site of $REL (${SITE:0:12}), lib/skel-lib from the starter ($(grep -c '^laid: ' "$W/starter.log") files) and the hand part"
 TL=$W/tw/lab/tools/model
 PIN1=$(awk -F'\t' '$1 == "pin" {print $2}' "$W/sk/lib-part/starter-input.tsv")
 read -r _ PIN2 V2 V1 < <(grep -v '^#' "$W/sk/update-pin.tsv")
