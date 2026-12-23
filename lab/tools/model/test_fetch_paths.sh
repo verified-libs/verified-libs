@@ -1,7 +1,7 @@
 #!/bin/bash
 # test_fetch_paths.sh: a kind's fetch.sh with a copy that is already there, at the pinned commit but with a shorter list of files (as after an
 # earlier release, whose lock line named fewer): the new files must come, a file no longer named must go, and a second run must change nothing.
-# Before tools-v1.21.38 the scripts of crypto, crc and pools left such a copy as it was, and the build failed with a missing file (2026-12-23).
+# Before tools-v1.21.39 the scripts of crypto, crc and pools left such a copy as it was, and the build failed with a missing file (2026-12-23).
 # A library of our own in a temporary directory; no network, no build.
 set -u
 T=$(cd "$(dirname "$0")/../../.." && pwd); W=$(mktemp -d "${TMPDIR:-/tmp}/fp.XXXXXX") || exit 2; trap 'rm -rf "${W:?}"' EXIT

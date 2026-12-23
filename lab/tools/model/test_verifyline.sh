@@ -36,7 +36,7 @@ w records/pools/stm32g474/adapter_y.json >/dev/null && bad "a board without a li
 [ "$(w records/timers-isr/400/rp2350/adapter_z.json | cut -d' ' -f1-2)" = "400/rp2350/adapter_z: MATCH" ] && ok "<dir>/<name> after a longer path (timersverify.sh)" || bad "longer path"
 a=$(python3 -I -B $H/verifyline.py --log /w stress/2026-12-02 records/stress); b=$(python3 -I -B $H/verifyline.py --log /w stress/2026-12-03-two-core records/stress)
 [ "$a" != "$b" ] && ok "two series of one group: two log files ($(basename $a), $(basename $b))" || bad "one log for two series"
-# the verdict first and alone, the rest under it (tools-v1.21.38): joined to one line, so that the ledger's ELF column reads as before
+# the verdict first and alone, the rest under it (tools-v1.21.39): joined to one line, so that the ledger's ELF column reads as before
 cat > $W/log3 <<'L'
 a library branch's checkout: something before
 crypto-2026-12-22/nrf5340: MATCH

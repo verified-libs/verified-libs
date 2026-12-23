@@ -20,7 +20,7 @@ def find(log, rec):
     1.19: the bare name was taken after any path, so a board's record could get the first board's line)."""
     name = os.path.splitext(os.path.basename(rec))[0]
     full = os.path.basename(os.path.dirname(rec)) + "/" + name
-    # the verdict stands first and alone (tools-v1.21.38), what belongs to it indented under it: joined to one line here
+    # the verdict stands first and alone (tools-v1.21.39), what belongs to it indented under it: joined to one line here
     # ("; " between), so that a ledger line and results.tsv say what they said before; where a build was kept is not it
     lines, own = [], False
     for l in open(log, errors="replace"):
