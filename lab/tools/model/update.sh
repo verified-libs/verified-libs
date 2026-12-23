@@ -39,9 +39,10 @@
 #                   each configuration's copies of its shared records (kind_copies.py);
 #         writers   write_configs.py over the measuring tree with the stage's contract and GenMC logs, and with
 #                   --kind for each kind whose images differed (tools-v1.21.26); the library's
-#                   own result and use files only (same_as_tree.py for every other library);
+#                   own result and use files only: a new result file is added, one that is there is never rewritten and
+#                   not compared, and no other library's is looked at;
 #         roll      lib/LIB fast-forwarded to refs/work/update/LIB, roll.sh onto the newest tools tag, pushed by name;
-#                   the worktree and the work ref removed.
+#                   the worktree and the work ref removed; under the host lock (tools-v1.21.36).
 #       It stops only at these five, printed as "STOP (x): ..." with what it found, exit 3:
 #         (a) the adapter or a harness no longer builds at PIN;
 #         (b) a host verdict differs from the result it replaces;
@@ -223,6 +224,10 @@ WT=$W/wt; UB=refs/work/update/$LIB
 # the work ref follows its worktree's commit (a stage's commit, or one made by hand in the worktree between runs)
 ubsync() { [ -d "$WT" ] || return 0; local h o; o=$(git -C "$REPO" rev-parse -q --verify "$UB") || return 0
     h=$(git -C "$WT" rev-parse HEAD) || die "$WT has no commit"; [ "$h" = "$o" ] || git -C "$REPO" update-ref "$UB" "$h" "$o" || die "$UB moved"; }
+lockholder() {   # FILE: the process that holds its flock (/proc/locks), with its command; or that none is named there
+    local p; p=$(awk -v i="$(stat -c %i "$1")" '$2 == "FLOCK" {split($6, d, ":"); if (d[3] == i) print $5}' /proc/locks | head -n 1)
+    [ -n "$p" ] || { echo "no process named in /proc/locks"; return; }
+    echo "process $p ($(cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ' | cut -c1-160 | grep . || echo "ended; a process it started has the lock"))"; }
 done_() { ubsync; touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
 need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
 . "$W/vars.sh" 2>/dev/null || true
@@ -835,6 +840,14 @@ PY
     done_ writers
 fi
 if [ ! -f "$W/roll.done" ]; then
+    # a roll rebuilds every image of the library: one heavy job, so the host lock from before the branch moves to the
+    # stage's end, as the host stage holds it (tools-v1.21.36). It waits VL_LOCK_WAIT seconds at most (default 14400) and
+    # then says who holds it: a caller that holds the lock itself (flock LOCK update.sh ...) would else wait without end.
+    if [ -n "${VL_HOST_LOCK:-}" ]; then
+        exec 8>>"$VL_HOST_LOCK"; log "roll: waiting for the host lock"
+        flock -w "${VL_LOCK_WAIT:-14400}" 8 || die "roll: the host lock $VL_HOST_LOCK not free after ${VL_LOCK_WAIT:-14400} s, held by $(lockholder "$VL_HOST_LOCK"): nothing moved; when it is free, --from roll (never under a flock of the caller's own)"
+        log "roll: the host lock taken"
+    fi
     rw=${VL_ROLL_DIR:-$HOME/vl-dev/newmodel-roll}/lib_$LIB
     ub0=$(git -C "$REPO" rev-parse "$UB") || die "no $UB"   # the work ref as the roll takes it (roll.sh adds commits to $BR)
     # add: a new library's roll worktree, made at its branch
@@ -853,6 +866,7 @@ if [ ! -f "$W/roll.done" ]; then
     env -u GIT_ALLOW_PROTOCOL git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
     git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" update-ref -d "$UB" "$ub0" || die "the worktree or $UB not removed"
     for m in "$W"/m-*; do [ -d "$m" ] && git -C "$REPO" worktree remove --force "$m"; done
+    [ -z "${VL_HOST_LOCK:-}" ] || exec 8>&-
     done_ roll
     echo "updated: $BR at ${P8}, rolled ($(tail -n 1 "$W/roll.log" | cut -c1-120)), pushed"
 fi

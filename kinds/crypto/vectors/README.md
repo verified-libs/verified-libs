@@ -18,9 +18,36 @@ These test vectors are a work of the United States Government (NIST) and, as suc
 protection within the United States. They are provided by NIST as is, without warranty of any kind; we attribute them
 to the National Institute of Standards and Technology, Cryptographic Algorithm Validation Program.
 
+## Wycheproof, ChaCha20-Poly1305
+
+wycheproof/chacha20_poly1305_test.json, wycheproof/chacha20_counter_test.json and wycheproof/LICENSE, unchanged, from
+Project Wycheproof (https://github.com/C2SP/wycheproof, testvectors_v1/, commit
+cb2308fa39a7451e03405ef4796d62dc9924d82d, fetched 2026-12-22). Apache License 2.0, wycheproof/LICENSE.
+
+| File | sha256 | Cases |
+|---|---|---|
+| chacha20_poly1305_test.json | fe61d25f90e1bde4461d00eafe61049e5f29bd999f36b766df9cda90906ad53d | 325: 256 valid, 60 with a changed tag, 9 with a nonce length the algorithm does not have |
+| chacha20_counter_test.json | 9d6f49de8bbcd75f97c41911f8132a44b8b968fcf50129ee7fada261b6f75f01 | 42 of the bare cipher near the end of its block counter; used: the 14 with the 96-bit nonce |
+| LICENSE | 58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd | |
+
+The boards run the 135 valid cases Wycheproof marks as edge cases (bench/gen-aead.py), the host test all of them.
+
+## RFC 8439
+
+rfc8439.txt, the whole document, unchanged, from https://www.rfc-editor.org/rfc/rfc8439.txt (fetched 2026-12-22, sha256
+25bef70fbf7a07ff45c2fe4cb7c6ce954eac687413d8610603268b4e4415324c): Y. Nir and A. Langley, "ChaCha20 and Poly1305 for
+IETF Protocols", June 2018. Copyright (c) 2018 IETF Trust and the persons identified as the document authors; the IETF
+Trust's Legal Provisions (https://trustee.ietf.org/license-info) allow copies in full and without modification, so it is
+kept whole. bench/gen-aead.py reads its two AEAD examples out of it: section 2.8.2 (encryption; also Wycheproof's case
+1) and appendix A.5 (decryption).
+
 ## Ours: generated lengths
 
 The kind's own vectors (bench/gen-vectors.py): messages of a fixed pattern (byte i is (i * 167 + 13) mod 256, xor
 (i >> 8) mod 256) at the lengths the host test and the board images use, with their digests from the toolchain
 image's Python hashlib (OpenSSL), checked against the CAVP files through our reference (ref_sha256.c) before use.
 They are generated at build time, not stored.
+
+The AEAD primitives' generated cases (bench/gen-aead.py) use the same pattern for key, nonce, additional data and
+message. We have no AEAD of our own: their answers come from the toolchain image's OpenSSL, which the generator first
+checks against every valid published case above.
