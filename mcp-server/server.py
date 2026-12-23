@@ -52,7 +52,7 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.29.2"
+SERVER_VERSION = "0.29.3"
 # What code_bytes holds of a zero-copy interface, in the words of the comparison page ("Code and RAM").
 CODE_BYTES_ZERO_COPY = ("Where a row has zero-copy numbers, the code of its zero-copy calls is in these figures too. "
                         "micoring is the exception: its zero-copy interface is a ring type of its own, and its figures "

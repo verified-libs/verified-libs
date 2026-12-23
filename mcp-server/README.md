@@ -12,7 +12,7 @@ measurements instead: the comparisons a person gets on
 as tools an agent can call.
 
 It is a small [Model Context Protocol](https://modelcontextprotocol.io)
-server over stdio, version 0.29.2. It answers from six data files, the ones
+server over stdio, version 0.29.3. It answers from six data files, the ones
 the website's comparisons are built from:
 [`libs.json`](https://verified-libs.org/data/libs.json),
 [`crc.json`](https://verified-libs.org/data/crc.json),
