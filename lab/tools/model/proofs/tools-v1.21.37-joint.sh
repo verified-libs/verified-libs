@@ -3,6 +3,10 @@
 # orion) and a new one (cifra), stand-in boards, in a mirror clone that cannot push. Their ChaCha20-Poly1305
 # configurations alone are measured; SHA-256's records, results and slot lines must stay as they are, byte for byte.
 # Each step takes the lab host's lock on its own. No board, no probe.
+# Run on 2026-12-22 and 23 in pieces, not as one: (1) all but orion's end and the two pin refusals, with update.sh as of
+# 6edc9f48 and kind-first.sh as of 958c496d; it stopped at orion, a Rust crate (corrected in 9a04dd9d); (2) the two pin
+# refusals; the second showed the pin of a stopped attempt taken (corrected in 3db5421b); (3) both refusals again and orion
+# from compare to its roll, with the site part of the new primitive, since Cifra's results were rolled in by then.
 set -u
 export LC_ALL=C
 H=$(cd "$(dirname "$0")" && pwd); SRC=$HOME/vl-dev/newmodel; C=$HOME/vl-scratch/crypto; TC=$(git -C "$SRC" rev-parse "$1^{commit}") || exit 2; OLD="mbedtls wolfssl bearssl orion" NEW="cifra"
