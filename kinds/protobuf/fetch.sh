@@ -13,15 +13,14 @@ locks=libs.lock; [ -f held/libs.lock ] && locks="libs.lock held/libs.lock"   # a
 cat $locks | grep -v '^\s*#' | while read -r name url commit paths; do
   [ -z "$name" ] && continue
   d="$LIBS/$name"
-  if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" != "$commit" ]; then
+  # another commit, or the same with another list of paths: fetched afresh
+  if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null) $(git -C "$d" sparse-checkout list 2>/dev/null | tr '\n' ' ')" != "$commit $paths " ]; then
     rm -rf "$d"
     git init -q "$d"
     git -C "$d" remote add origin "$url"
     git -C "$d" sparse-checkout set --no-cone $paths
     timeout 600 git -C "$d" fetch -q --depth 1 --filter=blob:none origin "$commit"
     git -C "$d" checkout -q FETCH_HEAD
-  elif [ "$(git -C "$d" sparse-checkout list | tr '\n' ' ')" != "$paths " ]; then
-    timeout 600 git -C "$d" sparse-checkout set --no-cone $paths   # the pin's paths changed, not its commit
   fi
   echo "$name $(git -C "$d" rev-parse HEAD)"
 done
