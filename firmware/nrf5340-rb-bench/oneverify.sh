@@ -117,13 +117,13 @@ if man and man["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 if man and man["boot_image_sha256"] != rec["boot_image_sha256"]:
     bad.append("the boot stub differs")
-note = f"; ELF file differs at placements {elf} (flash bytes the same)" if elf else ""
+note = f"\n  note: the ELF file differs at placements {elf}; the flash bytes are the same, and they decide" if elf else ""
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(1)
-print(f"{base}: MATCH  {len(rec['images'])} images  ({src}){note}")
+print(f"{base}: MATCH\n  {len(rec['images'])} images  ({src}){note}")
 EOF
-        note $?
+        note $?; ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done

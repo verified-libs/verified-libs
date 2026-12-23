@@ -53,10 +53,10 @@ for p in recs:
     key = lambda x: (x["sets"], x["host_builds"], x["pass"], x.get("board_sets_on_host"), x.get("not_taken"), x.get("refused_output"), x.get("not_defined_by_c"))
     if key(new) == key(rec):
         n = sum(s["vectors"] for s in rec["sets"])
-        print(f"{name}: MATCH  host known answers run again: {len(rec['sets'])} sets, {n} vectors, the same counts "
+        print(f"{name}: MATCH\n  host known answers run again: {len(rec['sets'])} sets, {n} vectors, the same counts "
               f"({', '.join(rec['host_builds'])})")
     else:
-        print(f"{name}: DIFFERS  host known answers run again: {json.dumps(key(new))} against the record's "
+        print(f"{name}: DIFFERS\n  host known answers run again: {json.dumps(key(new))} against the record's "
               f"{json.dumps(key(rec))}")
         worst = max(worst, 1)
 sys.exit(worst)

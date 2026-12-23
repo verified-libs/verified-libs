@@ -36,4 +36,23 @@ w records/pools/stm32g474/adapter_y.json >/dev/null && bad "a board without a li
 [ "$(w records/timers-isr/400/rp2350/adapter_z.json | cut -d' ' -f1-2)" = "400/rp2350/adapter_z: MATCH" ] && ok "<dir>/<name> after a longer path (timersverify.sh)" || bad "longer path"
 a=$(python3 -I -B $H/verifyline.py --log /w stress/2026-12-02 records/stress); b=$(python3 -I -B $H/verifyline.py --log /w stress/2026-12-03-two-core records/stress)
 [ "$a" != "$b" ] && ok "two series of one group: two log files ($(basename $a), $(basename $b))" || bad "one log for two series"
+# the verdict first and alone, the rest under it (tools-v1.21.38): joined to one line, so that the ledger's ELF column reads as before
+cat > $W/log3 <<'L'
+a library branch's checkout: something before
+crypto-2026-12-22/nrf5340: MATCH
+  8 images  (this tree, records made at 0123456789ab, verified-libs/toolchain:2026-12-02)
+  note: the ELF file differs at placements [0, 4]; the flash bytes are the same, and they decide
+  note: ground: ledger: MATCH at 0123456789ab (tools-v1.21.35)
+  kept: /tmp/vl-x
+crypto-2026-12-22/samd20: MATCH
+  8 images  (this tree)
+crypto-2026-12-22/rp2350: DIFFERS
+  placement 4: flash bytes differ (record 00, rebuilt 11)
+  (this tree)
+L
+x() { python3 -I -B $H/verifyline.py $W/log3 "libs/l/crypto/l/configs/c/records/crypto-2026-12-22/$1.json"; }
+[ "$(x nrf5340)" = "crypto-2026-12-22/nrf5340: MATCH  8 images  (this tree, records made at 0123456789ab, verified-libs/toolchain:2026-12-02); note: the ELF file differs at placements [0, 4]; the flash bytes are the same, and they decide; note: ground: ledger: MATCH at 0123456789ab (tools-v1.21.35)" ] \
+  && ok "the new form: the verdict and the lines under it as one, without the kept build" || bad "new form: '$(x nrf5340)'"
+[ "$(x samd20)" = "crypto-2026-12-22/samd20: MATCH  8 images  (this tree)" ] && ok "the new form: no note" || bad "new form, no note: '$(x samd20)'"
+case "$(x rp2350)" in *": DIFFERS  placement 4: flash bytes differ"*) ok "the new form: DIFFERS with its reason" ;; *) bad "new form, DIFFERS: '$(x rp2350)'" ;; esac
 exit $fail

@@ -143,7 +143,7 @@ else:
                       [os.path.join(sys.argv[4], "kinds/timers/libs.lock")]) if ad else None
     b_, n_ = ownpins.decide(have, want, own)
     bad += b_
-    note += "".join("; " + x for x in n_)
+    note += "".join("\n  note: " + x for x in n_)
 if s["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes",
@@ -200,16 +200,17 @@ else:
             bad.append(f"placement {im['place']}: flash bytes differ (record {im['image_sha256'][:16]}, "
                        f"rebuilt {r['image_sha256'][:16]})")
         elif r["sha256"] != im.get("fw_sha256"):
-            note += "" if "ELF" in note else "; ELF file differs (flash bytes the same)"
+            note += "" if "ELF" in note else "\n  note: the ELF file differs; the flash bytes are the same, and they decide"
     c = s["configurations"].get(rec["adapter"])
     if c is None or any(c[k] != rec["sizes"][k] for k in NUM):
         bad.append("the sizes copied into the record are not the rebuilt ones")
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
-print(f"{base}: MATCH  {what}  ({src}){note}")
+print(f"{base}: MATCH\n  {what}  ({src}){note}")
 EOF
         case $? in 0) ;; 3) note 1 ;; *) echo "$(name "$rec"): could not be compared (error above)"; note 2 ;; esac
+        ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done

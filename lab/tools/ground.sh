@@ -3,8 +3,9 @@
 #   ground_enter SCRIPT ARGS...   a library branch's checkout is joined into a temporary tree (removed after) and the
 #                                 script runs there on the same records; a tree of no known form is refused
 #   ground_here                   in the loop over commits: when the tree names its tools (RELEASE, or TOOLS of a
-#                                 joined checkout), each record of $recs gets its ground printed, or stops with
+#                                 joined checkout), each record of $recs gets its ground, or stops with
 #                                 a line; $recs keeps the grounded ones. Returns 1 when the tree names no tools.
+#   ground_note REC               REC's ground as a note, printed under its verdict (MATCH or DIFFERS stands first and alone)
 #   ground_copy DIR               this tree's sources into DIR (what is committed at HEAD in a git clone), without
 #                                 a release's libs/ (the libraries' own files; the scripts fetch the sources there)
 
@@ -15,7 +16,7 @@ ground_enter() {
         library)
             t=$(mktemp -d "${TMPDIR:-/tmp}/vl-ground.XXXXXX") || exit 2
             python3 -I "$REPO/lab/tools/ground.py" join "$REPO" "$t/tree" || { rm -rf "${t:?}"; exit 2; }
-            echo "a library branch's checkout: joined into $t/tree ($(cat "$t/tree/TOOLS")), removed after"
+            echo "a library branch's checkout: joined into $t/tree ($(cat "$t/tree/TOOLS")), removed after" >&2
             local a=()
             for x in "$@"; do
                 x=$(realpath -m "$x")
@@ -31,13 +32,16 @@ ground_enter() {
     esac
 }
 
+declare -A GROUND_OF=()
+ground_note() { [ -z "${GROUND_OF[$1]:-}" ] || echo "  note: ground: ${GROUND_OF[$1]}"; }
+
 ground_here() {
     [ -f "$REPO/RELEASE" ] || [ -f "$REPO/TOOLS" ] || return 1
     local k r g kept=""
     while IFS=$'\t' read -r k r g; do
         [ -n "$k" ] || continue
         if [ "$k" = ground ]; then
-            echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): ground: $g"; kept="$kept$r"$'\n'
+            GROUND_OF[$r]=$g; kept="$kept$r"$'\n'
         else
             echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $g"; note 2
         fi
