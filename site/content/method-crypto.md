@@ -116,6 +116,10 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-23-built-and-timed"></span>**2026-12-23, What was built and timed is shown for every
+  configuration.** The notes in the configurations' own files, for instance which options are off, what was left out and
+  what a timed call does not include, now stand on the [results page](results-crypto.md) under "What was built and timed",
+  and folded at each row of the comparison. No number moved.
 - <span id="log-2026-12-22-first-series"></span>**2026-12-22, The first series.**
     - SHA-256: 18 configurations of 8 libraries on six boards (16 on the two Cortex-M0+), each against the known
       answers on the boards and, but for wolfCrypt's two assembly configurations, on the host.

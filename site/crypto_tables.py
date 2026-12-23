@@ -24,6 +24,33 @@ OP_HEAD = {"one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "
            "stream:4096/64": "4096 B in 64-byte pieces", "stream:4096/1": "4096 B in 1-byte pieces"}
 
 
+def placed(n):
+    """a note of a use file with its place, a web address as a link"""
+    w = n["where"]
+    return f"{n['text']} ({f'[{w[8:]}]({w})' if w.startswith('https://') else w})"
+
+
+def built_block(cs):
+    """what was built and timed, of a job's configurations: a library's notes that all of its configurations have once,
+    then each configuration's own, its build's note first. The use files do not say which words are the library's own,
+    so none is in quotation marks and each has its place"""
+    out, libs = [], {}
+    for c in cs:
+        libs.setdefault(c["library_name"], []).append(c)
+    for lib, mine in libs.items():
+        notes = [([c["build_note"]] if c.get("build_note") else []) + c["notes"] for c in mine]
+        shared = [n for n in notes[0] if all(n in x for x in notes)] if len(mine) > 1 else []
+        lines = [f"    - {placed(n)}\n" for n in shared]
+        if shared:
+            lines.insert(0, f"- {lib}, every configuration:\n")
+        for c, x in zip(mine, notes):
+            own = [n for n in x if n not in shared]
+            if own:
+                lines += [f"- {c['name']}:\n"] + [f"    - {placed(n)}\n" for n in own]
+        out += lines
+    return "### What was built and timed\n\nFrom each configuration's own file, each note with the place it comes from.\n\n" + "".join(out) + "\n" if out else ""
+
+
 def kat_text(k):
     """known answers as the tables write them: "passed of vectors", "–" for none"""
     if not k:
@@ -87,6 +114,7 @@ def block(D, page_dir):
             sets = "; ".join(f"{s['name']} ({s['passed']} of {s['vectors']})" for s in k["sets"]) if k else c["host_known_answers"] or "none"
             out.append(f"| {c['name']} | {sets} | {kat_text(k)} |\n")
         out.append("\n")
+        out.append(built_block(hk))
     return "".join(out)
 
 

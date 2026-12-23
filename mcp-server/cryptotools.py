@@ -171,8 +171,16 @@ def header(D, stack, wd=False):
             + (["Stack bytes"] if stack else []))
 
 
-def page_view(D, st):
-    """the view as the page draws it: address, header, rows (each cell's text), count, note and source line"""
+def notes_cell(c, folded):
+    """where folded, the fold of the use file's notes as the page's cell has them: a web address without its https://"""
+    ns = c.get("notes") or []
+    fold = "what was built and timed" + "".join(f"{n['text']} ({n['where']})" for n in ns) if folded and ns else ""
+    return fold.replace("(https://", "(")
+
+
+def page_view(D, st, folded=True):
+    """the view as the page draws it: address, header, rows (each cell's text), count, note and source line; folded:
+    with the notes folded away under each name (an answer to compare_crypto leaves them out)"""
     by = {c["id"]: c for c in D["configs"]}
     xs, wd = ordered(D, st), weighted(st)
     rs = [x["r"] for x in xs]
@@ -181,7 +189,7 @@ def page_view(D, st):
     for j, x in enumerate(xs):
         r = x["r"]
         c = by[r["config"]]
-        name = c["name"] + (tools_text(c["tools"]) if c.get("tools") else "") + opt_text(c.get("options"))
+        name = c["name"] + (tools_text(c["tools"]) if c.get("tools") else "") + opt_text(c.get("options")) + notes_cell(c, folded)
         every = len(r.get("not_tested") or []) == 3
         untested += every
         cy = (r.get("cycles") or {}).get(st["cache"]) or {}
@@ -232,8 +240,10 @@ def tool_defs():
                         "built, the boards its use file declares, its known answers on the host, and the library's own words on its "
                         "timing (documented_timing: quoted with their source, never graded and never tested by this "
                         "series; absent where it says nothing, with timing_searched naming what was searched). No numbers and "
-                        "no ranking; use compare_crypto. " + NOT_MEASURED + " " + NOT_A_REVIEW,
-         "inputSchema": {"type": "object", "additionalProperties": False}},
+                        "no ranking; use compare_crypto. With 'configuration' (an id of this list) that one alone, with its notes: "
+                        "what was built and timed, each with its place. " + NOT_MEASURED + " " + NOT_A_REVIEW,
+         "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
+             "configuration": {"type": "string", "enum": [c["id"] for c in D["configs"]]}}}},
         {"name": "compare_crypto", "title": "Compare the cryptographic primitives",
          "description": "The comparison table of compare-crypto.html for one job, board and cache, with the page's "
                         "filters: per configuration whose use file declares the board, its known answers on the "
@@ -254,13 +264,14 @@ def tool_defs():
     ]
 
 
-def tool_list_crypto(args, check_args):
-    check_args(args, [])
+def tool_list_crypto(args, check_args, choice):
+    check_args(args, ["configuration"])
     D, prov = crypto_data()
-    return {"configurations": [{k: c.get(k) for k in ("id", "name", "library", "library_name", "lang", "licence",
+    one = choice(args, "configuration", [c["id"] for c in D["configs"]], None) if args.get("configuration") is not None else None
+    return {"configurations": [{**{k: c.get(k) for k in ("id", "name", "library", "library_name", "lang", "licence",
                                                       "primitive", "options", "filters", "licence_short", "boards", "host_kat", "host_known_answers", "documented_timing",
-                                                      "timing_searched", "tools")}
-                               for c in D["configs"]],
+                                                      "timing_searched", "tools")}, **({"notes": c["notes"]} if one else {})}
+                               for c in D["configs"] if one in (None, c["id"])],
             "primitives": D["primitives"], "boards": D["boards"], "not_measured": NOT_MEASURED,
             "not_a_review": NOT_A_REVIEW, "data": prov}
 
@@ -282,7 +293,7 @@ def tool_compare_crypto(args, check_args, choice):
         if isinstance(x, bool) or not isinstance(x, int) or not 0 <= x <= 10:
             raise ToolError(f"Weight '{k}' must be a whole number from 0 to 10. Got {json.dumps(x)}.")
     st["w"] = {k: w.get(k, 0) for k in ids}
-    v = page_view(D, st)
+    v = page_view(D, st, folded=False)
     by = {c["id"]: c for c in D["configs"]}
     rows = []
     for j, (x, cells) in enumerate(zip(v["xs"], v["rows"])):

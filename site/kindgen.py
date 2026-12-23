@@ -104,6 +104,11 @@ def source(records, paths, images=True):
     return out
 
 
+# a licence's short name as the pages show it, where the name alone is easily read as something else; the data's filter
+# values and the links keep the name itself
+LICENCE_SHOWN = {"Unlicense": "Unlicense (public domain)"}
+
+
 _RECORDS = {}
 
 

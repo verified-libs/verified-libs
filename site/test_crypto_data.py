@@ -93,6 +93,26 @@ for c in data["configs"]:
           f"{c['id']}: with options of its own only where another configuration of the library is without them")
     check((f["lang"] == [crypto_data.ASM]) == (", asm)" in c["name"]) and f["licence"] and
           all(x in c["licence_short"] for x in f["licence"]), f"{c['id']}: its language and licence")
+    check(("Unlicense" in f["licence"]) == ("Unlicense (public domain)" in c["licence_short"]), f"{c['id']}: the Unlicense says what it is")
+# every note of a use file stands on the results page once under its own configuration, or once for all of its library's
+for p in data["primitives"]:
+    part = now.split(f"## {p['name']}\n")[1].split("\n## ")[0]
+    part = part.split("### What was built and timed\n")[1] if "### What was built and timed\n" in part else ""
+    said = {}
+    head = None
+    for ln in part.splitlines():
+        if ln.startswith("- "):
+            head = ln[2:-1]
+        elif ln.startswith("    - "):
+            said.setdefault(head, []).append(ln[6:])
+    for c in [c for c in data["configs"] if c["primitive"] == p["id"]]:
+        u = by_config[c["id"]]
+        want = [n for n in [(u.get("build") or {}).get("note")] + (u.get("notes") or []) if n]
+        got = said.get(f"{c['library_name']}, every configuration", []) + said.get(c["name"], [])
+        check(sorted(x.split(" (")[0] for x in got) == sorted(n["text"].split(" (")[0] for n in want) and
+              all(any(x.startswith(n["text"] + " (") and n["where"].removeprefix("https://") in x for x in got) for n in want),
+              f"{c['id']}: the results page has its use file's notes, each once with its place")
+        check(c["notes"] == (u.get("notes") or []), f"{c['id']}: its notes are its use file's")
 # a known-answer result that failed, does not say it passed, or names no vectors stops the build
 one = {"name": "s", "source": "x", "vectors": 2, "passed": 2}
 for what, v in (("pass false", {"pass": False, "sets": [one]}), ("no pass", {"sets": [one]}),

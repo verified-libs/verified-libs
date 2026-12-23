@@ -60,7 +60,8 @@ ABOUT = {
            "fed in pieces of C bytes",
     "weights": "the comparison's weights: id, name, and of: where a row has the value (cycles: that operation at the chosen "
                "cache, cpb: at the chosen cache, else a number of bytes)",
-    "filters": "the comparison's filters: key and name; a configuration's values are under its own 'filters'",
+    "filters": "the comparison's filters: key and name, and shown: a value's words on the page where they are not the value "
+               "itself; a configuration's values are under its own 'filters'",
     "boards": "the boards with a result, by id, in the pages' order (site/kindgen.py page_key)",
     "facts": "per board with a cycles result: its facts from that result's run (site/kindgen.py board_facts)",
     "source": "the records the cycles results name: their place, the commits measured at and the toolchain images "
@@ -69,7 +70,7 @@ ABOUT = {
                "under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the "
                "boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, "
                "note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: "
-               "the files and words searched), host_kat (its known-answer result on the host: the sets, each with "
+               "the files and words searched), notes (what was built and timed: {text, where}, from its use file), host_kat (its known-answer result on the host: the sets, each with "
                "its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in "
                "its use file's words; null where it has a result), filters (its values under each filter: the "
                "language, the short names of its licence, one per choice, and whether it is built as the library's default "
@@ -109,7 +110,7 @@ def filters_of(use, uses):
 def licence_short(use):
     """the licence's short name as the comparison shows it: "MIT or Apache-2.0" """
     ns = LICENCES[use["licence"]]
-    return " or ".join(ns) + "".join(f"; {LICENCE_ALSO[n]}" for n in ns if n in LICENCE_ALSO)
+    return " or ".join(kindgen.LICENCE_SHOWN.get(n, n) for n in ns) + "".join(f"; {LICENCE_ALSO[n]}" for n in ns if n in LICENCE_ALSO)
 
 
 def kat_of(r, where):
@@ -148,6 +149,7 @@ def build(root=ROOT):
                         "host_kat": kat_of(hk, f"{i}, host") if hk else None, "host_known_answers": no_host,
                         "filters": filters_of(use, [u for _, u, _, _ in cs]), "licence_short": licence_short(use),
                         "documented_timing": use.get("documented_timing"), "timing_searched": use.get("timing_searched"),
+                        "notes": use.get("notes") or [],
                         "tools": tools_version.tools_of(rel, lmap, KIND, use["config"])})
         for r in res.values():
             if r["board"] == "host":
@@ -191,9 +193,11 @@ def build(root=ROOT):
     # toolchain image by its own name, without podman's "localhost/"
     src = kindgen.source("libs, in each configuration's own records directory", cyc)
     src["toolchain_image"] = [i.removeprefix("localhost/") for i in src["toolchain_image"]]
+    shown = {k: v for k, v in kindgen.LICENCE_SHOWN.items() if any(k in c["filters"]["licence"] for c in configs)}
     return {"kind": KIND, "about": ABOUT, "source": src,
             "primitives": [{"id": k, "name": v} for k, v in PRIMITIVES.items()], "ops": OPS,
-            "weights": WEIGHTS, "filters": [{"key": k, "name": v} for k, v in FILTERS],
+            "weights": WEIGHTS, "filters": [{"key": k, "name": v, **({"shown": shown} if k == "licence" and shown else {})}
+                                            for k, v in FILTERS],
             "boards": boards, "facts": {b: facts[b] for b in boards if b in facts},
             "configs": configs, "rows": rows}
 

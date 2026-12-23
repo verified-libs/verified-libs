@@ -36,7 +36,9 @@
   D.boards.forEach(function (b) { opt($("cr-board"), b, facts(b).name); });
   opt($("cr-cache"), "on", "on");
   opt($("cr-cache"), "off", "off");
+  var SHOWN = {};   // per filter, a value's words where they are not the value itself
   D.filters.forEach(function (f) {
+    SHOWN[f.key] = f.shown;
     var lab = el("label", f.name + " ", "chip"), sel = $("cr-" + f.key) || el("select");
     sel.id = "cr-" + f.key; lab.id = "cr-" + f.key + "-l"; lab.appendChild(sel); $("cr-filters").appendChild(lab);
   });
@@ -74,6 +76,21 @@
       if (WEIGHTS[i]) s.w[WEIGHTS[i].id] = Math.max(0, Math.min(10, parseInt(x, 10) || 0));
     });
     return s;
+  }
+  function placed(n) {   // a note with its place, a link where that is a web address
+    var web = /^https:\/\//.test(n.where), d = el("div", n.text + " (" + (web ? "" : n.where + ")"), "sub");
+    if (web) {
+      var a = el("a", n.where.slice(8));
+      a.href = n.where; d.appendChild(a); d.appendChild(document.createTextNode(")"));
+    }
+    return d;
+  }
+  // the use file's notes, folded
+  function builtNotes(c) {
+    var d = el("details", null, "libmore");
+    d.appendChild(el("summary", "what was built and timed"));
+    c.notes.forEach(function (n) { d.appendChild(placed(n)); });
+    return d;
   }
   function weighted(s) { return WEIGHTS.some(function (m) { return s.w[m.id] > 0; }); }
   function frag(s) {
@@ -140,7 +157,7 @@
       var sel = $("cr-" + k), vs = valuesOf(s, k);
       sel.textContent = "";
       opt(sel, "", "any");
-      vs.forEach(function (v) { opt(sel, v, v); });
+      vs.forEach(function (v) { opt(sel, v, (SHOWN[k] || {})[v] || v); });
       $("cr-" + k + "-l").hidden = vs.length < 2;
     });
     KEYS.concat(FILTERS).forEach(function (k) { $("cr-" + k).value = s[k]; });
@@ -169,6 +186,7 @@
       else name.appendChild(document.createTextNode(c.name));
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
+      if (c.notes.length) name.appendChild(builtNotes(c));
       tr.appendChild(name);
       tr.vlx = x;
       if (wd) {

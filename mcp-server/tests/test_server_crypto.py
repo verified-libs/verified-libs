@@ -3,6 +3,7 @@
 gives the data's rows of the job and board, in the data's order, with the record's address, the rows without a result
 as not tested, and the two fixed sentences in every answer.
 Usage: python3 mcp-server/tests/test_server_crypto.py"""
+import json
 import os
 import sys
 import unittest
@@ -30,6 +31,16 @@ class CryptoAnswers(unittest.TestCase):
         self.assertEqual(out["not_measured"], ct.NOT_MEASURED)
         self.assertEqual(out["not_a_review"], ct.NOT_A_REVIEW)
         self.assertEqual([c["id"] for c in out["configurations"]], [c["id"] for c in self.C["configs"]])
+        self.assertFalse([c["id"] for c in out["configurations"] if "notes" in c])
+
+    def test_one_configuration_has_its_notes(self):
+        for c in self.C["configs"]:
+            one, = server.call_tool(self.D, self.prov, "list_crypto_configurations", {"configuration": c["id"]})["configurations"]
+            self.assertEqual((one["id"], one["notes"]), (c["id"], c["notes"]))
+        with self.assertRaises(server.ToolError):
+            server.call_tool(self.D, self.prov, "list_crypto_configurations", {"configuration": "nothing"})
+        shown = json.dumps(server.call_tool(self.D, self.prov, "compare_crypto", {}), ensure_ascii=False)
+        self.assertNotIn("what was built and timed", shown)   # the fold is the page's, not an answer's
 
     def test_compare_is_the_data(self):
         prim = {c["id"]: c["primitive"] for c in self.C["configs"]}
