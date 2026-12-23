@@ -71,7 +71,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img bundle <<<"$key"
     recs=${group["$commit $board $img $bundle"]}
     case "$bundle" in 300) out=v1 ;; *) out=b$bundle ;; esac
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-isrverify.XXXXXX")
     src=$commit

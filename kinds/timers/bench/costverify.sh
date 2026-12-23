@@ -55,7 +55,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img <<<"$key"
     recs=${group["$commit $board $img"]}
     name() { if [ "$(jq -r .schema "$1")" = timers-sizes/1 ]; then echo "sizes/$(basename "$1" .json)"; else echo "$(basename "$(dirname "$1")")/$(basename "$1" .json)"; fi; }
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(name "$r"): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(name "$r"): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-costverify.XXXXXX")
     src=$commit
