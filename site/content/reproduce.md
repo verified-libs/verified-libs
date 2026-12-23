@@ -15,13 +15,56 @@ and each level needs less trust in us than the one before.
 
 ## 1. Rebuild the firmware, without a board
 
+**First the toolchain image.** Every record names the image its firmware was built in. There are four, each built on
+top of the one before, so build as far as the kind you want:
+
+| To rebuild the records of | Build the images |
+|---|---|
+| ring buffers, CRC, memory pools, software timers | 2026-11-05 and 2026-11-13 |
+| Protocol Buffers | these two and 2026-11-29 |
+| cryptographic primitives | all four |
+
+In a clone of the public repository, at its top:
+
 ```sh
+# 2026-11-05: compilers, GenMC, CBMC, Rust
 podman build -t verified-libs/toolchain:2026-11-05 -f toolchain/Containerfile toolchain
-# records that name image 2026-11-13 (Rust and multi-producer sets, stress tests)
-# need the second image too: toolchain/README.md, "2026-11-13"
-# the speed benchmark: one record per board and configuration, eight images each
+
+# 2026-11-13: ring buffers, CRC, pools and timers
+mkdir -p ../images/rust ../images/wheels
+curl -f --fail-early "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-{thumbv7em,thumbv8m.main}-none-eabi.tar.xz" -o "../images/rust/rust-std-1.99.1-#1-none-eabi.tar.xz"
+podman build -t verified-libs/toolchain:2026-11-13 -f toolchain/rust-targets/Containerfile ../images/rust
+```
+
+For Protocol Buffers and the cryptographic primitives, go on:
+
+```sh
+# 2026-11-29: Protocol Buffers
+H=https://files.pythonhosted.org/packages
+curl -f --fail-early --remote-name-all --output-dir ../images/wheels \
+    $H/22/df/c799fe7a05ef16ba853a59db01f3a2c5f7d0676469589ccc4874f76a2a88/protobuf-7.36.1-cp310-abi3-manylinux2014_x86_64.whl \
+    $H/50/91/1bc18ec13f07fb77e1327cbbaeabbeb5dcf1cfe17fe8def9f4cd86fec4b4/grpcio_tools-1.84.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl \
+    $H/21/d7/94240c7fae121ff1f116dcf04a3b7ee0216a06832c704310363f72638d4c/grpcio-1.84.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl \
+    $H/a3/dc/17031897dae0efacfea57dfd3a82fdd2a2aeb58e0ff71b77b87e44edc772/setuptools-80.9.0-py3-none-any.whl \
+    $H/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl
+podman build -t verified-libs/toolchain:2026-11-29 -f toolchain/protobuf/Containerfile ../images/wheels
+```
+
+For the cryptographic primitives, one more:
+
+```sh
+# 2026-12-02: cryptographic primitives
+podman build -t verified-libs/toolchain:2026-12-02 -f toolchain/i386/Containerfile toolchain/i386
+```
+
+**Then the records.** The speed benchmark, one record per board and configuration, eight images each:
+
+```sh
 bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
 ```
+
+`MATCH` or `DIFFERS` is the answer for a record. The lines around it are notes: which sources the script takes (the
+"ground"), and where the ELF file around the image differs though the bytes in flash are the same.
 
 `verify-build.sh` takes the source of the record's commit, builds the
 firmware with the record's settings in the image the record names, and
@@ -501,7 +544,7 @@ of `kinds/protobuf/pywheels.lock` (each checked by its sha256) and the Rust crat
 **Rebuild, without a board.**
 
 ```sh
-bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/*.json
+bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/pb_{micropb_cpp,nanopb,pbview,roo_pb}.json
 ```
 
 For each record it builds the board's images from the sources of the record's commit, in the toolchain image the

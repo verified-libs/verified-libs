@@ -16,7 +16,7 @@ the cycles of a call. There is no ranking unless you set weights. All rows and h
 </div>
 <div class="filters"><span class="pick-label">Filters</span>
 <label class="chip">Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
-<label class="chip">Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="ours">ours and our controls</option></select></label>
+<label class="chip">Rows <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="ours">ours and our controls</option></select></label>
 </div>
 <details class="weights" open><summary>Weights (0 = ignore, 10 = most important; per call, on one board)</summary>
 <p id="tm-wnote" class="mute"></p>
@@ -25,13 +25,12 @@ the cycles of a call. There is no ranking unless you set weights. All rows and h
 </details>
 </form>
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
-<p><strong>S1 and S2</strong> are the interrupt sweep's two scenarios: in S1 the timer interrupt runs the expiry
-while the main context starts or stops an alarm; in S2 the interrupt starts or stops one itself. An interrupt lands
-at every cycle of main's call, with the cache off and on.</p>
-<p><strong>Classes.</strong> Each S1 and S2 cell is in the class the library's own documentation gives it: within
-its documentation (passed, or a finding), ours, or our control, which must be caught. A library is tested only in the
-use its documentation covers: a scenario it does not cover says "not applicable", with the reason. The classes are a
-column and a filter, never part of a score. What each library documents, point by point, is under its name's
+<p><strong>The interrupt sweep</strong> has two scenarios: while the main context starts or stops an alarm, the timer
+interrupt runs the expiry; or the interrupt starts or stops an alarm itself. An interrupt lands at every cycle of
+main's call, with the cache off and on. The records call the two S1 and S2.</p>
+<p><strong>What a cell says.</strong> A library is tested only in the use its documentation covers: a scenario it does
+not cover says "not applicable", with the reason. Our own rows are under headings of their own: our reference, and our
+controls, each with a fault put in on purpose, which must be caught. What each library documents, point by point, is under its name's
 "more", the library's own words in quotation marks.</p>
 <p><strong>Per call.</strong> The cost of a call, in "bytes and cycles per call", is that of one call nothing
 interrupts, as opposed to the interrupt sweep. Each cycle number is the range of the means over the eight placements
@@ -44,12 +43,12 @@ weights, which are stored in the address so the view can be linked.</p>
 </details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Start (|Stop (|Expiry|?Configuration|?Board|?Score ; : N = |?Configuration|?Board|?Score ; S1:|S2:|?Configuration|?Board|?Score"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Start (|Stop (|Expiry|?Configuration|?Board|?Score ; : N = |?Configuration|?Board|?Score ; Timer interrupt|Interrupt starts|?Configuration|?Board|?Score"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>
 </details>
-<details id="colours"><summary><strong>Colours of S1 and S2</strong></summary>
+<details id="colours"><summary><strong>Colours of the interrupt sweep</strong></summary>
 <ul>
 <li><span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span>:
 passed within its documentation, or our control caught.</li>

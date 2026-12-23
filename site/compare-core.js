@@ -13,7 +13,7 @@ var VL = (function () {
     return e;
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  function toolsText(t) { return /^tools-/.test(t) ? "our tools " + t.slice(6) : t; }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;

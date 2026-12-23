@@ -1097,6 +1097,12 @@ def serve(session, fin, fout):
                 send(r)
 
 
+def _counted(cs):
+    """the configurations as the site counts them, and the rows that are not a library's apart"""
+    own = sum(1 for c in cs if c.get("ours") or c.get("role") in ("ours", "hardware"))
+    return f"{len(cs) - own} configurations" + (f" and {own} rows of our own" if own > 1 else " and a row of our own" if own else "")
+
+
 def main(argv):
     data_path, crc_path, call, show_tools = None, None, None, False
     kind_paths = {m["flag"]: None for m in KIND_MCP}
@@ -1140,9 +1146,9 @@ def main(argv):
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
     print(f"verified-libs MCP server {SERVER_VERSION}: ring buffers {len(D['libs'])} configurations, {len(D['boards'])} boards, "
-          f"data sha256 {prov['sha256'][:12]}; CRC {len(C['configurations'])} configurations, {len(C['boards'])} boards, "
+          f"data sha256 {prov['sha256'][:12]}; CRC {_counted(C['configurations'])}, {len(C['boards'])} boards, "
           f"data sha256 {cprov['sha256'][:12]}; "
-          + "".join(f"{m['label']} {len(X[m['configurations']])} configurations, {len(X['boards'])} boards, "
+          + "".join(f"{m['label']} {_counted(X[m['configurations']])}, {len(X['boards'])} boards, "
                     f"data sha256 {xprov['sha256'][:12]}; " for m, (X, xprov) in kinds)
           + "waiting for an MCP client on stdin", file=sys.stderr)
     try:

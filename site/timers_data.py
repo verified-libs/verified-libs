@@ -23,6 +23,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
 import kindgen        # noqa: E402
+import lock_pin       # noqa: E402  (a library's version: its pin in the kind's libs.lock)
 import timers_tables as t   # noqa: E402
 import measure   # noqa: E402
 import tools_version   # noqa: E402
@@ -154,6 +155,7 @@ def data(root=ROOT):
             continue
         c = {"adapter": use["config"], "id": i, "name": use["full_name"], "library": None if mine else use["_lib"],
              "ours": mine, "masks": bool(use.get("masks")),
+             "version": None if mine else lock_pin.version(root, "timers", use),
              "tools": tools_version.tools_of(rel, lmap, "timers", use["config"])}
         c["use"] = {k: reading(use.get(k)) for k in ("interrupts", "concurrent_contexts", "masks", "not_timed")}
         c["use"]["contract"] = {k: reading(v) for k, v in (use.get("contract") or {}).items()}

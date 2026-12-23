@@ -94,11 +94,11 @@ footer div{max-width:1120px;margin:0 auto;padding:22px 20px 40px}
 .btn:hover{border-color:var(--acc)}
 .btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
 .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;max-width:760px}
-.figures div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px}
-.figures dt{font-size:.85rem;color:var(--mute);font-weight:550}
+.figures div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px 20px;
+  display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:10px}
+.figures dt{font-size:1.05rem;color:var(--fg2);font-weight:550}
 .figures dd{margin:2px 0 0;font-size:clamp(1.9rem,1.4rem + 1.8vw,2.7rem);font-weight:750;letter-spacing:-.03em;
   line-height:1.1;font-variant-numeric:tabular-nums;color:var(--acc)}
-.figures small{display:block;color:var(--mute);font-size:.8rem;margin-top:4px;line-height:1.35}
 .byline{color:var(--mute);font-size:.92rem;margin:18px 0 0}
 .kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0 8px}
 a.kind{display:flex;flex-direction:column;gap:8px;padding:22px 22px 18px;border-radius:var(--r-card);background:var(--surface);
@@ -113,10 +113,8 @@ a.kind .k-meta{color:var(--mute);font-size:.85rem;font-variant-numeric:tabular-n
 a.kind .k-go{color:var(--acc);font-weight:600;font-size:.92rem}
 @media (max-width:640px){
   .hero{padding:30px 0 4px}
-  .figures{grid-template-columns:1fr;gap:10px}
-  .figures div{display:grid;grid-template-columns:5.2rem 1fr;column-gap:16px;align-items:baseline;padding:14px 16px}
-  .figures dd{grid-row:1/3;grid-column:1;margin:0}
-  .figures dt{grid-column:2}.figures small{grid-column:2;margin:0}
+  .figures{grid-template-columns:1fr 1fr;gap:10px}
+  .figures div{padding:12px 16px}
   a.kind{min-height:0;padding:16px 18px;display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:6px;align-items:center}
   a.kind .k-ico{width:34px;height:34px}
   a.kind>span:not(.k-ico):not(.k-name){grid-column:1/-1}
@@ -315,9 +313,17 @@ table.cmp .mkc,tr.det,.mklegend,.viewsw{display:none}
   .cmpt .mk{display:flex;margin:0 0 3px}
   .cmpt .mklegend{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:.74rem;color:var(--mute);margin:6px 0 4px}
   .cmpt .mklegend .mk{display:inline-flex;font-size:.74rem;margin:0}
+  .cmpt table.cmp .st-na{white-space:normal}
   .dl .dr{display:grid;grid-template-columns:6.8rem minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
   .dl .dk{font-size:.64rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700;padding-top:3px;line-height:1.3}
   .dl .dv{font-size:.82rem;white-space:normal}
   .dl .dv .cl{flex-wrap:wrap}
   .dl>.sub,.dl>.tag{padding:3px 0}
+}
+/* a narrow phone: the ring buffers' last column in sight, a long control on two lines */
+@media (max-width:430px){
+  .cmpt table.cmp:has(th[data-col=mk-xc]) :is(th,td){padding:8px 4px}
+  .cmpt table.cmp:has(th[data-col=mk-xc]) :is(th,td):first-child{max-width:9.2rem;padding-left:12px}
+  .cmpt table.cmp:has(th[data-col=mk-xc]) thead th{letter-spacing:0;font-size:.6rem}
+  .cmpt table.cmp:has(th[data-col=mk-xc]) .fbtn{white-space:normal;text-align:left;border-radius:12px}
 }

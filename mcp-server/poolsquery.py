@@ -17,7 +17,7 @@ row leaves it out. What each library documents about use from interrupts is
 in a row's "more", with its source, and used in no score; a filter keeps the
 libraries that document it. What the concurrency series observed is a column
 with a filter of its own; a library that documents no use from interrupts is
-not tested in it ("not applicable"). A configuration its use file declares on
+not tested in it ("not documented"). A configuration its use file declares on
 a board without results there is a row "not tested". The reference free list,
 the baseline, stays apart, last.
 
@@ -107,10 +107,10 @@ def default_state(P):
 
 
 def isr_cell(c, r):
-    """The concurrency series' cell of a row, as compare-pools.js writes it: the row's result ("not applicable" for a
+    """The concurrency series' cell of a row, as compare-pools.js writes it: the row's result ("not documented" for a
     library that documents no use from interrupts, "not tested" for one that does without a result)."""
     if c.get("role") == "library" and not c["use"]["interrupts"]:
-        return ["not applicable", NA_TEXT]
+        return ["not documented", NA_TEXT]
     if c.get("role") == "library" and not r.get("isr"):
         return ["not tested"]
     return q.verdict_pieces("", short_of(r.get("isr")))
@@ -329,7 +329,7 @@ def header(st, isr=False):
         return text + (" ↓" if st["dir"] < 0 else " ↑") if st["sort"] == key else text
     return ([h("name", "Configuration")] + (["Score (your weights)"] if weighted(st) else [])
             + ["Library", "Version", "Lang.", "Lock as built", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
-               "Cycles, init", "Cycles, alloc (" + st["scen"] + ")", "Cycles, free (" + st["scen"] + ")"]
+               "Cycles, init", "Cycles, alloc", "Cycles, free"]
             + (ISR_HEADERS if isr else []))
 
 
@@ -368,7 +368,7 @@ def page_view(P, st):
         c, r = x["c"], x["r"]
         more = more_lines(c)
         first = ([c["name"]] + (["record"] if r.get("record") else ["supported, not tested"])
-                 + ([q.tools_text(c["tools"])] if c.get("tools") else [])
+                 + ([c["version"]] if c.get("version") else []) + ([q.tools_text(c["tools"])] if c.get("tools") else [])
                  + ([OURS_LABEL] if is_ours(c) else []) + (["chosen"] if x is ch else []) + (["more"] + more if more else []))
 
         sc = []
@@ -401,7 +401,7 @@ def page_view(P, st):
                                  + ISR_FILTER + "); not a score.") if st.get("isr") == "passed" else "",
                                 "Shown: the libraries whose documentation states use from interrupts; not a score."
                                 if st.get("isr") == "documented" else "",
-                                st["scen"] + ": " + scenario_text(P, st) + ".",
+                                (lambda t: t[0].upper() + t[1:])(scenario_text(P, st)) + " (" + st["scen"] + ").",
                                 "No block is freed in this scenario." if st["scen"] == "empty" else "",
                                 bd["note_cache_off"] if st["cache"] == "off" and bd.get("note_cache_off") else "") if t)
     src = (f"{bd['name']} ({bd['core']}, {math.floor(bd['clock_hz'] / 1e6 + 0.5)} MHz). Records: {P['source']['records']}, "

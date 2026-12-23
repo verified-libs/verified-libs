@@ -75,7 +75,15 @@
     return out;
   }
   // the first cell of a configuration's row: its name and its "more"
-  function nameCell(text, c) { return VL.moreIn(el("td", text), c ? moreLines(c) : []); }
+  function nameCell(text, c) {
+    var td = el("td", text);
+    if (c && c.version) td.appendChild(VL.el("div", c.version, "sub"));
+    return VL.moreIn(td, c ? moreLines(c) : []);
+  }
+  // our own rows under headings of their own: the reference, and the controls, whose breaks the sweep must catch. The
+  // reference without a lock is a control of the sweep, and the plain baseline of the one-context view
+  var OURS = ["Our reference, not a library", "Our controls, which must be caught"];
+  function groupOf(c, cost) { return !c.ours ? 0 : /\(our control\)$/.test(c.name) && !(cost && c.adapter === BASE) ? 2 : 1; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   D.boards.forEach(function (b) { opt($("tm-board"), b.name, b.name + (b.preview ? " (preview)" : "")); });
   opt($("tm-board"), ALL, "every board (one configuration)");
@@ -299,7 +307,7 @@
   }
   // the configuration's tools version, under its record (site/tools_version.py)
   function toolsSub(td, c) { if (c && c.tools) td.appendChild(el("div", toolsText(c.tools))); }
-  var S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"];
+  var S_HEAD = ["Timer interrupt runs the expiry", "Interrupt starts or stops an alarm"];   // the data's S1 and S2
   var HEAD = ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
               "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"].concat(S_HEAD, [""]);
   // the titles of the sweep's two record-level columns: over the whole run, a scenario not shown included
@@ -388,13 +396,15 @@
         xs.sort(function (a, b) { var d = b.score[1] - a.score[1]; return (d > 0) - (d < 0) || a.i - b.i; });
         xs = xs.concat(base);
       }
+      xs = [0, 1, 2].reduce(function (a, g) { return a.concat(xs.filter(function (x) { return groupOf(x.c, cost) === g; })); }, []);
       xs.forEach(function (x, j) {
-        var c = x.c, sc = null;
+        var c = x.c, sc = null, g = groupOf(c, cost), first = !j || groupOf(xs[j - 1].c, cost) !== g;
         n++;
+        if (g && first) tbody.appendChild(VL.sepRow(OURS[g - 1], htr.children.length));
         if (scored(s)) {
           sc = el("td", x.score ? scoreText(x.score) : "–");
           sc.className = "n score";
-          if (x.score && j > 0 && overlap(xs[j - 1].score, x.score)) {
+          if (x.score && !first && overlap(xs[j - 1].score, x.score)) {
             var ov = el("div", "overlaps above");
             ov.className = "sub ova";
             sc.appendChild(ov);

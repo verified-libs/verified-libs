@@ -29,7 +29,7 @@ BASE = "adapter_ref"
 NO_SCORE = "Your weights score the view of bytes and cycles per call on one board; this view has no score."
 RANGE_NOTE = ("Cycles per call: the range of the means over the eight placements, first pass; two rows differ "
               "only where their ranges do not overlap.")
-S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"]
+S_HEAD = ["Timer interrupt runs the expiry", "Interrupt starts or stops an alarm"]   # the data's S1 and S2
 GROUP_HEAD = ["Start (cycles)", "Stop (cycles)", "Expiry and poll (cycles)"]   # N and the cache are in the note
 # the sweep's two record-level columns carry a title (compare-timers.js TITLE): over the whole run, a scenario not
 # shown included; the page's column name in full is that title
@@ -75,7 +75,15 @@ def more_lines(c):
 def first_cell(first, c, named):
     """the first cell: the name, and with a configuration's row its "more" (compare-timers.js nameCell)"""
     more = more_lines(c) if named else []
-    return [first] + (["more"] + more if more else [])
+    return [first] + ([c["version"]] if named and c.get("version") else []) + (["more"] + more if more else [])
+
+
+OURS = ["Our reference, not a library", "Our controls, which must be caught"]
+
+
+def group_of(c, cost):
+    """0 a library, 1 our reference, 2 a control of ours (compare-timers.js groupOf)"""
+    return 0 if not c.get("ours") else 2 if c["name"].endswith("(our control)") and not (cost and c["adapter"] == BASE) else 1
 
 
 def default_data_path():
@@ -302,6 +310,7 @@ def rows(T, st):
             xs = [x for x in xs if x["c"]["adapter"] != BASE]
             score(T, st, st["board"], xs)
             xs = sorted(xs, key=lambda x: (-x["score"][1], x["i"])) + base
+        xs = sorted(xs, key=lambda x: group_of(x["c"], cost))   # stable: the libraries, our reference, our controls
         for x in xs:
             c = x["c"]
             out.append((T["ref_name"] if cost and c["adapter"] == BASE else c["name"], c, bd, x["cell"], x["score"]))
@@ -430,7 +439,12 @@ def page_view(T, st):
     body = []
     shown = []
     sc_on = scored(st)
+    seps = []
     for j, (first, c, b, cell, sc) in enumerate(rs):
+        g = group_of(c, cost)
+        new = not j or group_of(rs[j - 1][1], cost) != g
+        if g and new and st["board"] != ALL:
+            seps.append([j, OURS[g - 1]])
         board = b["name"] if st["board"] == ALL else st["board"]
         fc = first_cell(first, c, st["board"] != ALL)
         z = bytes_of(T, board, c["adapter"])
@@ -441,7 +455,7 @@ def page_view(T, st):
             sct = []
             if sc_on:
                 sct = [[score_text(sc) if sc else "–"]
-                       + (["overlaps above"] if sc and j > 0 and overlap(rs[j - 1][4], sc) else [])]
+                       + (["overlaps above"] if sc and not new and overlap(rs[j - 1][4], sc) else [])]
             body.append([fc] + sct + [[z["flash"] if z else "–"], [ram_text(z, st["n"])]]
                         + [group_cell(T, board, c["adapter"], st, parts) for _, _, parts in WEIGHTS[2:]]
                         + short_cells(T, board, c["adapter"]) + [(["record"] if rec else []) + tools_sub(c)])
@@ -473,7 +487,7 @@ def page_view(T, st):
                         "is not told apart from the row above by this series" if sc_on else
                         "the libraries by name, then ours; this is not a ranking") + "."
     return {"written": frag(st), "header": ["Board" if st["board"] == ALL else "Configuration"]
-            + (["Score (your weights)"] if sc_on else []) + head, "rows": body,
+            + (["Score (your weights)"] if sc_on else []) + head, "rows": body, "seps": seps,
             "count": (f"{n} row" + ("" if n == 1 else "s") + order) if T["boards"] else "The series has no records yet.",
             "src": (bytes_src(T, shown)[1:] + cycles_src(T, shown)) if cost else
             f"Rows from the records under records/timers-isr ({T['series']})." + bytes_src(T, shown),

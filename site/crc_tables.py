@@ -131,7 +131,7 @@ def page_block(D, page_dir):
                     t.append(b["note_cache_off"] + "\n")
                 t.append(f"Cycles, cache {cache}: the range over the eight placements (min–max), first pass.\n")
                 tcol = kindgen.tools_cell("crc", rows[0]["adapter"]) is not None
-                t.append("| Configuration | " + ("Tools | " if tcol else "") + "Class | Table | Flash bytes | RAM bytes | 16 B | per byte |")
+                t.append("| Configuration | " + ("Tools | " if tcol else "") + "Algorithm | Table | Flash bytes | RAM bytes | 16 B | per byte |")
                 t.append("|---|" + ("---|" if tcol else "") + "---|---|---:|---:|---:|---:|")
                 for r in rows:
                     c = cfg[r["adapter"]]

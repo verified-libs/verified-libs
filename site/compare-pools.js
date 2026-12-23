@@ -203,7 +203,7 @@
     function h(key, text) { return st.sort === key ? text + (st.dir < 0 ? " ↓" : " ↑") : text; }
     return [h("name", "Configuration")].concat(weighted() ? ["Score (your weights)"] : []).concat(
       ["Library", "Version", "Lang.", "Lock as built", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
-       "Cycles, init", "Cycles, alloc (" + st.scen + ")", "Cycles, free (" + st.scen + ")"]).concat(
+       "Cycles, init", "Cycles, alloc", "Cycles, free"]).concat(
       ISR ? ["Use from interrupts: observed (concurrency series)"] : []);
   }
   // a row's "more": its licence, what its documentation says about use from interrupts and threads (the library's own
@@ -277,6 +277,7 @@
         rec.appendChild(a);
         td.appendChild(rec);
       } else td.appendChild(el("div", "supported, not tested", "sub"));
+      if (c.version) td.appendChild(el("div", c.version, "sub"));
       if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));
       if (c.role === "ours") td.appendChild(el("div", OURS_LABEL, "sub"));
       if (isChosen) td.appendChild(el("div", "chosen", "sub"));
@@ -298,7 +299,7 @@
       if (ISR) {
         var it;
         if (c.role === "library" && !c.use.interrupts) {   // a library is tested only in the use its documentation covers
-          it = el("td"); it.appendChild(el("span", "not applicable", "st st-na")); it.appendChild(el("div", NA_TEXT, "sub"));
+          it = el("td"); it.appendChild(el("span", "not documented", "st st-na")); it.appendChild(el("div", NA_TEXT, "sub"));
         } else if (!r.isr && c.role === "library") { it = el("td"); it.appendChild(el("span", "not tested", "st st-nt")); }
         else it = verdict("td", "", shortOf(r.isr));
         tr.appendChild(it);
@@ -332,7 +333,7 @@
       D.SYNTHETIC_ISR ? "SYNTHETIC: " + D.SYNTHETIC_ISR + "." : "",
       st.isr === "passed" ? "Shown: the rows that passed the concurrency series within their documentation (" + ISR_FILTER + "); not a score." : "",
       st.isr === "documented" ? "Shown: the libraries whose documentation states use from interrupts; not a score." : "",
-      st.scen + ": " + sc.text + ".", st.scen === "empty" ? "No block is freed in this scenario." : "",
+      sc.text.charAt(0).toUpperCase() + sc.text.slice(1) + " (" + st.scen + ").", st.scen === "empty" ? "No block is freed in this scenario." : "",
       st.cache === "off" && bd.note_cache_off ? bd.note_cache_off : ""]
       .filter(function (x) { return x; }).join(" ");
     setSrc(bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). Records: " +
@@ -379,7 +380,7 @@
       a.href = "method-pools.html#use-from-interrupts";
       box.appendChild(a);
       box.appendChild(el("span", "). The last column says what it observed. A library is tested only in the use its " +
-        "documentation covers: where it documents no use from interrupts, the column says not applicable. The column is " +
+        "documentation covers: where it documents no use from interrupts, the column says not documented. The column is " +
         "part of no score. The cycles are of one context."));
     }
     if (!ISR) $("pools-isr-legend").hidden = true;   // the colours are of the concurrency series' column

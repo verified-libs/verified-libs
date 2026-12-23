@@ -5,6 +5,7 @@ line is the one with its repository's address (the unit's unit.tsv, or the confi
 where a repository has more than one line (a tag and a later head), the line whose commit the configuration's own text
 names (its use.json "pin") is the one it uses."""
 import glob
+import json
 import os
 import re
 
@@ -50,3 +51,22 @@ def label(text, full):
         return text
     m = HEX.search(text)
     return text if not m else text[:m.start()] + full[:len(m.group(0))] + text[m.end():]
+
+
+def names(root):
+    """{commit: release name} of site/library-versions.tsv"""
+    return dict(line.split("\t")[:2] for line in open(os.path.join(root, "site", "library-versions.tsv"), encoding="utf-8")
+                if line.strip() and not line.startswith("#"))
+
+
+def version(root, kind, use):
+    """the version a comparison shows under a configuration's name: the release name of the library's pin, or the pin's
+    first 8 digits; of a crate that the lock names with its version, that version (the crate is the one the use file's
+    own places name). None for a configuration of no library"""
+    pins = lock(root, kind)
+    crates = {n for n, _, _ in pins}
+    for m in re.finditer(r"\(([\w-]+) (\d[\w.]*)\)\"", json.dumps(use)):
+        if f"{m[1]}-{m[2]}" in crates:
+            return m[2]
+    c = commit(root, kind, use.get("repository") or unit_repo(root, kind, use["config"]), use.get("pin"))
+    return (names(root).get(c) or c[:8]) if c else None

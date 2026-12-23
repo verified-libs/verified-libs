@@ -7,7 +7,7 @@ and compare_pools.
 - On the committed data: the rows are the page's (poolsquery.py, tested
   against site/compare-pools.js), our row is labelled, what a library
   documents is given as not tested and with its use file's readings, a
-  library that documents no use from interrupts is "not applicable" in the
+  library that documents no use from interrupts is "not documented" in the
   concurrency series, the baseline is last, and bad arguments are refused.
 - The other tools: their definitions are those of the server without the pools
   tools, and the pools tools come last.
@@ -208,7 +208,7 @@ class PoolsIsr(unittest.TestCase):
                 # variant of the same library
                 want = "".join(cells[-1])
                 if obs and obs.get("not_applicable"):
-                    self.assertTrue(want.startswith("not applicable" + obs["reason"]), (want, args))
+                    self.assertTrue(want.startswith("not documented" + obs["reason"]), (want, args))
                     continue
                 got = "–" if obs is None else (("our control without a lock: " if r.get("reference_baseline_not_a_library") else "")
                                                 + obs["as_on_the_page"])

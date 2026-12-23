@@ -310,7 +310,7 @@ def header(st):
     def h(key, text):
         return text + (" ↓" if st["dir"] < 0 else " ↑") if st["sort"] == key else text
     return ([h("name", "Configuration")] + (["Score (your weights)"] if weighted(st) else [])
-            + ["Library", "Lang.", "Class", "Table", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
+            + ["Library", "Lang.", "Algorithm", "Table", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
                "Cycles, " + st["len"] + " bytes", "Cycles per byte"])
 
 
@@ -342,7 +342,8 @@ def page_view(C, st):
     for j, x in enumerate(rs):
         c, r = x["c"], x["r"]
         more = [n["text"] + ("" if n["where"] in n["text"] else " (" + n["where"] + ")") for n in c.get("notes") or []]
-        first = ([c["name"], "record"] + ([q.tools_text(c["tools"])] if c.get("tools") else [])
+        first = ([c["name"], "record"] + ([c["version"]] if c.get("version") else [])
+                 + ([q.tools_text(c["tools"])] if c.get("tools") else [])
                  + ([HW_LABEL] if is_hardware(c) else []) + (["chosen"] if x is ch else [])
                  + (["more"] + more if more else []))   # its notes (compare-crc.js: the row's "more")
         sc = []

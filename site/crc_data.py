@@ -24,6 +24,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import config_files   # noqa: E402
 import kindgen        # noqa: E402
+import lock_pin       # noqa: E402  (a library's version: its pin in the kind's libs.lock)
 import crc_tables   # noqa: E402
 import series_info   # noqa: E402
 import measure   # noqa: E402
@@ -124,6 +125,7 @@ def build(root=ROOT):
              "table": use["table"], "role": "hardware" if hw else "library"}
         if hw:
             c["note"] = crc_tables.HW_TEXT
+        c["version"] = None if hw else lock_pin.version(root, "crc", use)
         c["tools"] = tools_version.tools_of(rel, lmap, "crc", use["config"])
         c["notes"] = [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
                       for n in use.get("notes") or [] if not (hw and n["text"] == crc_tables.HW_TEXT)]

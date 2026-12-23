@@ -181,7 +181,7 @@
   function header() {
     function h(key, text) { return st.sort === key ? text + (st.dir < 0 ? " ↓" : " ↑") : text; }
     return [h("name", "Configuration")].concat(weighted() ? ["Score (your weights)"] : []).concat(
-      ["Library", "Lang.", "Class", "Table", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
+      ["Library", "Lang.", "Algorithm", "Table", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
        "Cycles, " + st.len + " bytes", "Cycles per byte"]);
   }
 
@@ -232,6 +232,7 @@
       a.href = REPO + r.record;
       rec.appendChild(a);
       td.appendChild(rec);
+      if (c.version) td.appendChild(el("div", c.version, "sub"));
       if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));
       if (c.role === "hardware") td.appendChild(el("div", HW_LABEL, "sub"));
       if (isChosen) td.appendChild(el("div", "chosen", "sub"));

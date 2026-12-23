@@ -48,7 +48,7 @@ def built_block(cs):
             if own:
                 lines += [f"- {c['name']}:\n"] + [f"    - {placed(n)}\n" for n in own]
         out += lines
-    return "### What was built and timed\n\nFrom each configuration's own file, each note with the place it comes from.\n\n" + "".join(out) + "\n" if out else ""
+    return "### What was built and timed\n\nFrom each configuration's own file, each note with the place it comes from. Where a note gives a size or a speed, that is the library's own statement; what we measured is in the tables above.\n\n" + "".join(out) + "\n" if out else ""
 
 
 def kat_text(k):

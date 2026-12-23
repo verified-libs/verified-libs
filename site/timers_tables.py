@@ -224,7 +224,7 @@ def board_fold(bd, D, page_dir):
                      "QSPI flash, and the full sweep would take days ([method](method-timers.md)).\n")
     lines.append("The longest wait of an interrupt and the instructions reached are over all trials of the series' "
                  "run on this board, the trials of a scenario not shown for that library included.\n")
-    lines += [f"| Configuration |{th()[0]} S1: the timer interrupt runs the expiry | S2: the interrupt starts or stops | "
+    lines += [f"| Configuration |{th()[0]} Timer interrupt runs the expiry (S1) | Interrupt starts or stops an alarm (S2) | "
               "Longest wait of an interrupt, cache off / on (cycles) | Instructions reached by an interrupt |",
               "|---|" + th()[1] + "---|---|---:|---:|"]
     cells = D["cells"].get(board, {})

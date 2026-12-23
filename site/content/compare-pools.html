@@ -9,12 +9,12 @@ All numbers and how they were measured: <a href="results-pools.html">Memory pool
 <form class="cmp" onsubmit="return false">
 <div class="pick">
 <div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="pools-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="pools-board"></select></label></div>
-<div class="pick-row"><span class="pick-label" id="pl-scen">Scenario</span><div class="seg" data-for="pools-scen" role="group" aria-labelledby="pl-scen"></div><label class="vh">Scenario <select id="pools-scen"><option value="pair">pair: alloc then free, the pool almost empty</option>
-<option value="pair_full">pair_full: the same, 31 of 32 blocks held</option>
-<option value="fill_drain_lifo">fill_drain_lifo: 32 allocs, 32 frees in reverse order</option>
-<option value="fill_drain_fifo">fill_drain_fifo: 32 allocs, 32 frees in the same order</option>
-<option value="mixed">mixed: a fixed-seed sequence, 25–75 % full</option>
-<option value="empty">empty: alloc on an exhausted pool</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-scen">Scenario</span><div class="seg" data-for="pools-scen" role="group" aria-labelledby="pl-scen"></div><label class="vh">Scenario <select id="pools-scen"><option value="pair">Alloc then free, the pool almost empty: pair</option>
+<option value="pair_full">Alloc then free, 31 of 32 blocks held: pair_full</option>
+<option value="fill_drain_lifo">32 allocs, 32 frees in reverse order: fill_drain_lifo</option>
+<option value="fill_drain_fifo">32 allocs, 32 frees in the same order: fill_drain_fifo</option>
+<option value="mixed">Mixed, the pool 25–75 % full: mixed</option>
+<option value="empty">Alloc on an exhausted pool: empty</option></select></label></div>
 <div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="pools-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="pools-cache"><option value="on">on</option><option value="off">off</option></select></label></div>
 </div>
 <div class="filters"><span class="pick-label">Filters</span>
@@ -32,7 +32,7 @@ Whether a pool stays correct when an interrupt calls it is tested by a series of
 concurrency series (<a href="method-pools.html#use-from-interrupts">method</a>). What each library documents
 about use from interrupts is under its name's "more", in its own words with their source; no score uses it. A
 library is tested only in the use its documentation covers: where it documents no use from interrupts, the
-series' column says "not applicable".</p>
+series' column says "not documented".</p>
 <p>Pick a board, a scenario and the cache, and set weights for what you care about. There is no
 ranking of ours: without weights the rows are the libraries by name, then our row, and any order
 is the result of your weights, which are stored in the address so the view can be linked. Every

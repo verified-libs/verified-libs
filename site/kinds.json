@@ -72,14 +72,19 @@
    },
    "module": "crc_data",
    "descriptions": {
-    "results-crc.html": "Results for CRC calculation on six microcontroller boards, by libraries that compute a CRC in software and, on four boards, the board's CRC unit beside them: cycles for a short message and per byte, cache on and off, flash and RAM bytes, each with its record.",
-    "method-crc.html": "How the CRC libraries are measured and checked: one image per configuration and placement, every call compared with a reference, host tests and CBMC proofs."
+    "results-crc.html": "CRC-32, CRC-16 and CRC-8 libraries on six Cortex-M boards: cycles per byte and per short message, flash, RAM, and the board's CRC unit on four.",
+    "method-crc.html": "One firmware image per configuration and code placement, every CRC compared with a reference, host tests and proofs; cycles, flash and RAM."
+   },
+   "titles": {
+    "results-crc.html": "CRC results on Cortex-M: cycles per byte",
+    "method-crc.html": "How we benchmark CRC on Cortex-M"
    },
    "compare_page": {
-    "title": "Compare CRC calculation",
+    "title": "CRC-32, CRC-16, CRC-8 benchmark, Cortex-M",
+    "measured": ["cycles per call", "cycles per byte", "flash bytes", "RAM bytes"],
     "data_id": "crcdata",
     "js": "compare-crc.js",
-    "description": "Compare CRC calculation by CRC, board and message: libraries that compute a CRC in software and, on the boards that have one, the board's CRC unit beside them; cycles per call and per byte as ranges over eight code placements, flash and RAM bytes, the reference as a row; no ranking."
+    "description": "Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one."
    },
    "mcp": {
     "builtin": "mcp-server/server.py (its CRC tools, list_crc_configurations and compare_crc)"
@@ -120,14 +125,19 @@
    },
    "module": "pools_data",
    "descriptions": {
-    "results-pools.html": "Results for fixed-block memory pool libraries on six microcontroller boards: cycles per alloc and free in six scenarios, cache on and off, flash and RAM bytes, measured in one context, and what the concurrency series observed with an interrupt at every cycle of a call, each with its record.",
-    "method-pools.html": "How the fixed-block memory pools are measured and checked: one image per configuration and placement, every call checked on the board, host tests with broken controls, a CBMC proof of the reference; use from interrupts tested in a series of its own, with an interrupt at every cycle of a call."
+    "results-pools.html": "Fixed-block memory pools on six Cortex-M boards: cycles per alloc and free in six scenarios, flash, RAM, and tests with an interrupt at every cycle.",
+    "method-pools.html": "One firmware image per configuration and code placement, every alloc and free checked, and an interrupt at every cycle of a call."
+   },
+   "titles": {
+    "results-pools.html": "Memory pool results on Cortex-M",
+    "method-pools.html": "How we benchmark memory pools on Cortex-M"
    },
    "compare_page": {
-    "title": "Compare fixed-block memory pools",
+    "title": "Memory pool benchmark on Cortex-M",
+    "measured": ["cycles of one alloc", "cycles of one free", "cycles of creating the pool", "flash bytes", "RAM bytes", "what an interrupt at every cycle of a call showed"],
     "data_id": "poolsdata",
     "js": "compare-pools.js",
-    "description": "Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc and free as ranges over eight code placements, flash and RAM bytes, what each library documents about interrupts and what the concurrency series observed; no ranking."
+    "description": "Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts."
    },
    "mcp": {
     "module": "poolstools",
@@ -187,14 +197,19 @@
    },
    "module": "timers_data",
    "descriptions": {
-    "results-timers.html": "Results for software timer libraries on six microcontroller boards: whether each keeps its documented promises with an interrupt at every cycle of a start or a stop, and what was observed where it promises nothing, each with its record.",
-    "method-timers.html": "How the software timers are checked: one-shot alarms on virtual time, every point of the contract classed from the library's own documentation, host tests with an interrupt at every instruction, and an interrupt at every cycle of a call on the boards."
+    "results-timers.html": "Software timer libraries on six Cortex-M boards: what each keeps of its documented promises with an interrupt at every cycle of a start or stop.",
+    "method-timers.html": "An interrupt at every cycle of a start or stop, judged by what each software timer library documents, on six Cortex-M boards and on the host."
+   },
+   "titles": {
+    "results-timers.html": "Software timer results on Cortex-M",
+    "method-timers.html": "How we test software timers on Cortex-M"
    },
    "compare_page": {
-    "title": "Compare software timers",
+    "title": "Software timer libraries on Cortex-M",
+    "measured": ["what an interrupt at every cycle of a start or stop showed", "cycles per call at 1, 10 and 100 pending alarms", "flash bytes", "RAM bytes"],
     "data_id": "timersdata",
     "js": "compare-timers.js",
-    "description": "Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; no ranking."
+    "description": "Compare software timer libraries in C and Rust on Cortex-M0+, M4, M7 and M33: an interrupt at every cycle of a start or stop, cycles per call, flash, RAM."
    },
    "mcp": {
     "module": "timerstools",
@@ -252,14 +267,19 @@
    },
    "module": "protobuf_data",
    "descriptions": {
-    "results-protobuf.html": "Results for Protocol Buffers encoders and decoders without a heap on five microcontroller boards: flash, RAM and stack, the cycles of encode and of decode per message, cache on and off, and the checks on the board, each with its record.",
-    "method-protobuf.html": "How the Protocol Buffers encoders and decoders are measured: five messages, one image per configuration and placement, soft float in every language, stack painting, guard words and a read check on the boards, and two controls that must be caught."
+    "results-protobuf.html": "MicroPB (C++), nanopb, pbview and roo_pb on six Cortex-M boards: flash, RAM, stack, and cycles to encode and decode each message.",
+    "method-protobuf.html": "Five messages, one firmware image per configuration and code placement, stack use measured on the board, and two controls that must be caught."
+   },
+   "titles": {
+    "results-protobuf.html": "Protocol Buffers results on Cortex-M",
+    "method-protobuf.html": "How we benchmark Protocol Buffers, Cortex-M"
    },
    "compare_page": {
-    "title": "Compare Protocol Buffers encoders and decoders",
+    "title": "Protocol Buffers benchmark on Cortex-M",
+    "measured": ["cycles to encode", "cycles to decode and read", "flash bytes", "static RAM bytes", "stack bytes"],
     "data_id": "protobufdata",
     "js": "compare-protobuf.js",
-    "description": "Compare Protocol Buffers encoders and decoders for microcontrollers by board and message: flash, RAM, stack, the cycles of encode and of decode, the licence and the checks on the board; no ranking."
+    "description": "MicroPB (C++), nanopb, pbview and roo_pb on Cortex-M0+, M4, M7 and M33: flash, RAM, stack, and cycles to encode and decode, without a heap."
    },
    "mcp": {
     "module": "protobuftools",
@@ -303,15 +323,20 @@
    "icon": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>",
    "data": "data/crypto.json",
    "module": "crypto_data",
+   "titles": {
+    "results-crypto.html": "SHA-256 results on Cortex-M",
+    "method-crypto.html": "How we benchmark SHA-256 on Cortex-M"
+   },
    "compare_page": {
-    "title": "Compare the cryptographic primitives",
+    "title": "SHA-256 benchmark on Cortex-M",
+    "measured": ["known answers given", "cycles per byte", "cycles by message length", "flash bytes", "RAM bytes", "context bytes", "stack bytes"],
     "data_id": "cryptodata",
     "js": "compare-crypto.js",
-    "description": "Compare SHA-256 implementations by board: known answers, cycles per byte and bytes, as ranges."
+    "description": "Compare SHA-256 libraries in C, assembly and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash, RAM and stack, checked with NIST test vectors."
    },
    "descriptions": {
-    "results-crypto.html": "Results for the cryptographic primitives: known answers, cycles and bytes per board, each with its record.",
-    "method-crypto.html": "How the cryptographic primitives are tested: published test vectors, cycles one-shot and streaming, bytes."
+    "results-crypto.html": "SHA-256 libraries on six Cortex-M boards: cycles per byte, cycles from 0 to 4096 bytes, flash, RAM and stack, and the NIST test vectors passed.",
+    "method-crypto.html": "NIST test vectors on the host and on six Cortex-M boards, cycles for whole and pieced messages, flash, RAM and stack."
    },
    "counts": "crypto_data.counts",
    "block": "crypto_data.block",

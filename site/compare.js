@@ -267,10 +267,10 @@
 
   // [sort key, the column's name in full (its title, and the label in a row's fold-out on a phone), its short name in
   // the header, the column's key (data-col: site/style.css and the phone's compact form)]
-  var COLS = [["name", "Library", null, "name"], ["license", "License", null, "license"], ["lang", "Lang.", null, "lang"],
-              ["push", "1-byte push, cycles", "Push", "push"], ["pop", "1-byte pop, cycles", "Pop", "pop"],
-              ["block", "64-byte block, cycles/byte", "Block", "block"], ["dma", "Zero-copy write / read, cycles", "DMA w / r", "dma"],
-              ["size", "Code / RAM, bytes", "Code / RAM", "size"], ["stress", "ISR stress, this board", "ISR", "isr"],
+  var COLS = [["name", "Library", null, "name"], ["license", "Licence", null, "license"], ["lang", "Lang.", null, "lang"],
+              ["push", "1-byte push, cycles", "Push, cycles", "push"], ["pop", "1-byte pop, cycles", "Pop, cycles", "pop"],
+              ["block", "64-byte block, cycles/byte", "Block, cycles/byte", "block"], ["dma", "Zero-copy write / read, cycles", "DMA w / r, cycles", "dma"],
+              ["size", "Code / RAM, bytes", "Code / RAM, bytes", "size"], ["stress", "ISR stress, this board", "ISR", "isr"],
               [null, "Two interrupts, this board", "2 IRQ", "two"], [null, "Two cores, this board", "2 cores", "xcore"],
               [null, "GenMC (C11)", "GenMC", "genmc"], [null, "One-core contract, every instruction", "Contract", "contract"]];
   var SCORE = ["score", "Score (your weights)", "Score", "score"];

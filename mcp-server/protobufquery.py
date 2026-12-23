@@ -14,8 +14,8 @@ import vlquery as q
 
 
 def tools_text(t):
-    """The tools tag as the page shows it: "tools v1.0" for tools-v1.0 (compare-protobuf.js toolsText)."""
-    return "tools " + t[len("tools-"):] if t.startswith("tools-") else t
+    """The tools tag as the page shows it: "our tools v1.0" for tools-v1.0 (compare-protobuf.js toolsText)."""
+    return "our tools " + t[len("tools-"):] if t.startswith("tools-") else t
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://verified-libs.org"

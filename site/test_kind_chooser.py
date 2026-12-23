@@ -201,7 +201,7 @@ def results_check(t):
 ON = {"Results": lambda f: f == "kinds.html" or f.startswith("results") or f == "wrap.html",
       "Compare": lambda f: f.startswith("compare") or f == "capabilities.html" or f.startswith("lib-"),
       "Method": lambda f: f.startswith("method"), "Reproduce": lambda f: f == "reproduce.html",
-      "Repeats": lambda f: f == "repeats.html", "Findings": lambda f: f.startswith("finding"),
+      "Repeated by others": lambda f: f == "repeats.html", "Findings": lambda f: f.startswith("finding"),
       "Reports": lambda f: f.startswith("report")}
 
 

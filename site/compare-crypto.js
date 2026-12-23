@@ -77,6 +77,7 @@
     });
     return s;
   }
+  var NOTES = "what was built and timed (sizes and speeds here are the library\u2019s own statements)";
   function placed(n) {   // a note with its place, a link where that is a web address
     var web = /^https:\/\//.test(n.where), d = el("div", n.text + " (" + (web ? "" : n.where + ")"), "sub");
     if (web) {
@@ -88,7 +89,7 @@
   // the use file's notes, folded
   function builtNotes(c) {
     var d = el("details", null, "libmore");
-    d.appendChild(el("summary", "what was built and timed"));
+    d.appendChild(el("summary", NOTES));
     c.notes.forEach(function (n) { d.appendChild(placed(n)); });
     return d;
   }
@@ -184,6 +185,7 @@
       var r = x.r, c = BY[r.config], tr = el("tr"), name = el("td");
       if (r.record) { var a = el("a", c.name); a.href = REPO + r.record; name.appendChild(a); }
       else name.appendChild(document.createTextNode(c.name));
+      if (c.version) name.appendChild(el("div", c.version, "sub"));
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
       if (c.notes.length) name.appendChild(builtNotes(c));

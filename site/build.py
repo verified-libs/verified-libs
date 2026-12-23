@@ -23,6 +23,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 
 import markdown
@@ -64,7 +65,7 @@ def embargo_words():
 CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css")).read()
 
 NAV = [("index", "Home"), ("kinds", "Results"), ("compare", "Compare"), ("method", "Method"),
-       ("reproduce", "Reproduce"), ("repeats", "Repeats"), ("findings", "Findings"), ("reports", "Reports")]
+       ("reproduce", "Reproduce"), ("repeats", "Repeated by others"), ("findings", "Findings"), ("reports", "Reports")]
 
 
 SITE_URL = ""   # from site.conf (main): the address the pages are served at, for search engines
@@ -366,8 +367,29 @@ def compare_page(own, content):
     return content.replace(TABLE_BOX, VIEW_SWITCH + TABLE_BOX)
 
 
-def page(slug, title, body, nav_on, desc="", listed=True):
-    """One page. listed=False: a page that is not content (404.html): no address of its own, not for search engines."""
+def last_changed():
+    """{page: day} of site/lastmod.tsv: the day a page's text last changed (site/gate/lastmod.py, before a release)"""
+    p = os.path.join(SITE, "lastmod.tsv")
+    return dict(line.rstrip("\n").split("\t") for line in open(p, encoding="utf-8")
+                if line.strip() and not line.startswith("#")) if os.path.exists(p) else {}
+
+
+def dataset_block(name, title, desc, data, measured):
+    """a comparison page's data file as schema.org's Dataset, for the searches that look for data"""
+    day = last_changed().get(name)
+    return json.dumps({"@context": "https://schema.org", "@type": "Dataset", "name": title, "description": desc,
+                       "url": f"{SITE_URL}/{name}", "license": "https://creativecommons.org/licenses/by/4.0/",
+                       "creator": {"@type": "Organization", "name": "verified-libs", "url": SITE_URL + "/"},
+                       "isAccessibleForFree": True, "variableMeasured": measured,
+                       "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
+                                         "contentUrl": f"{SITE_URL}/{data}"}],
+                       **({"dateModified": day} if day else {})}, ensure_ascii=False).replace("</", "<\\/")
+
+
+def page(slug, title, body, nav_on, desc="", listed=True, index=True, dataset=None):
+    """One page. listed=False: a page that is not content (404.html): no address of its own, not for search engines.
+    index=False: a page that keeps its address and its links, and that search engines are asked to leave out (the dated
+    reports). dataset: (its data file, what is measured), for a comparison page."""
     name = slug if slug.endswith(".html") else slug + ".html"
     href = KIND_NAV.get(name, {})   # on a kind's own pages the menu goes to that kind's pages
 
@@ -384,6 +406,8 @@ def page(slug, title, body, nav_on, desc="", listed=True):
         if SITE_URL:   # served for any address that does not exist: the links must not depend on it
             seo += f'<base href="{SITE_URL}/">\n'
     elif SITE_URL:   # one address per page: the front page is the site's root
+        if not index:
+            seo += '<meta name="robots" content="noindex">\n'
         url = f'{SITE_URL}/{"" if name == "index.html" else name}'
         seo += f'<link rel="canonical" href="{url}">\n'
         # What a link to the page shows where it is shared (Open Graph, read by most sites and chat programs).
@@ -391,7 +415,11 @@ def page(slug, title, body, nav_on, desc="", listed=True):
                 f'<meta property="og:type" content="{"website" if name == "index.html" else "article"}">\n'
                 f'<meta property="og:title" content="{html.escape(full)}">\n'
                 + (f'<meta property="og:description" content="{html.escape(desc)}">\n' if desc else "")
-                + f'<meta property="og:url" content="{url}">\n<meta name="twitter:card" content="summary">\n')
+                + f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{SITE_URL}/preview.png">\n'
+                '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+                '<meta name="twitter:card" content="summary_large_image">\n')
+        if dataset:
+            seo += f'<script type="application/ld+json">{dataset_block(name, title, desc, *dataset)}</script>\n'
         if name == "index.html":   # the site's name for search engines
             seo += ('<script type="application/ld+json">'
                     + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "verified-libs", "url": SITE_URL + "/"})
@@ -410,32 +438,24 @@ def page(slug, title, body, nav_on, desc="", listed=True):
 """
 
 
-# The front page's heading is the project's name; its browser title says more.
-# The project is a registry of more than one kind of library; the kinds come from site/kinds_page.py. Name the
-# project first.
-_T = kinds_page.TEXT
-INDEX_TITLE = ("verified-libs: libraries tested on real hardware: "
-               + kinds_page.listed([_T[k]["title"] for _, k, _, _, _ in KINDS]))
-INDEX_DESC = ("An open registry of specialist libraries, measured, stress-tested and model-checked on real hardware. "
-              f"{kinds_page.count_word().capitalize()} kinds so far: "
-              + kinds_page.listed([_T[k]["search"] for _, k, _, _, _ in KINDS])
-              + ", for microcontrollers on six boards, every number with its record and source.")
-# What a search engine shows under the page's title. Pages not named here
-# (reports, findings) get their first paragraph (describe).
 DESCRIPTIONS = {
-    "index.html": INDEX_DESC,
-    "kinds.html": ("The kinds of library tested so far, " + kinds_page.listed([_T[k]["phrase"] for _, k, _, _, _ in KINDS])
-                   + ": what is measured, how many libraries and boards, and where the results, method and records are."),
-    "method.html": "How the ring buffer libraries are tested: cycle-counted benchmarks on six microcontroller boards, "
-                   "interrupt stress tests with a known-bad control, model checks and contract checks.",
-    "results.html": "Results for embedded ring buffer libraries on six microcontroller boards: cycles per push and pop, "
-                    "code size, interrupt stress tests and model checks, each with its record.",
+    "index.html": "Ring buffer, CRC, memory pool, timer, Protocol Buffers and SHA-256 libraries measured on six Cortex-M boards: cycles, flash, RAM, each with its record.",
+    "kinds.html": "Every kind of library measured so far on six Cortex-M boards: ring buffers, CRC, memory pools, software timers, Protocol Buffers and SHA-256.",
+    "method.html": "Cycle counts on six Cortex-M boards, interrupt stress tests in which a broken buffer must be caught, model checks and contract checks.",
+    "results.html": "Ring buffer libraries on six Cortex-M boards: cycles per push, pop and 64-byte block, flash, RAM, interrupt stress tests and model checks.",
     "reproduce.html": "How to rebuild the firmware of a record and repeat the measurements: every number comes from a "
                       "record that names the commit, the toolchain, the flags and the pinned library versions.",
     "repeats.html": "Repeats of the tests by people outside the project, and how to send in your own.",
 }
-for _k in kinds_registry.KINDS:   # each kind's results and method page (site/kinds.json "descriptions")
+TITLES = {   # for search engines and the browser's tab; a page not here has its heading
+    "index.html": "Embedded library benchmarks on Cortex-M",
+    "kinds.html": "All benchmark results on Cortex-M",
+    "method.html": "How we benchmark ring buffers on Cortex-M",
+    "results.html": "Ring buffer results on Cortex-M",
+}
+for _k in kinds_registry.KINDS:   # each kind's results and method page (site/kinds.json "descriptions", "titles")
     DESCRIPTIONS.update(_k.get("descriptions") or {})
+    TITLES.update(_k.get("titles") or {})
 
 SITE_PAGES = {"reports.html", "findings.html", "capabilities.html", "wrap.html"}   # pages with no markdown source
 def page_script(name):
@@ -618,9 +638,9 @@ def front(text, c, pagemap):
     figs = []
     libs, boards = shown_libraries(), boards_of_data()
     if libs:
-        figs.append(f"<div><dt>Libraries</dt><dd>{len(libs)}</dd><small>libraries, each counted once</small></div>")
+        figs.append(f"<div><dt>libraries</dt><dd>{len(libs)}</dd></div>")
     if boards:
-        figs.append(f"<div><dt>Boards</dt><dd>{len(boards)}</dd><small>boards with results, in any kind</small></div>")
+        figs.append(f"<div><dt>boards</dt><dd>{len(boards)}</dd></div>")
     byline = render(m["byline"], "site/content/index.md", c, pagemap).strip()
     byline = re.sub(r"^<p>", '<p class="byline">', byline)
     return (f'<div class="heroband"><section class="hero">\n<p class="eyebrow">Open registry · real hardware</p>\n'
@@ -686,13 +706,13 @@ def main():
                      for pg, nav in ((k["results"], "kinds"), (k["method"], "method"))},
                   "reproduce.html": "reproduce", "repeats.html": "repeats"}.get(
             dst, "reports" if dst.startswith("report-") else "findings")
-        title = INDEX_TITLE if dst == "index.html" else title_of(text, dst)
+        title = TITLES.get(dst) or title_of(text, dst)
         body = front(text, c, pagemap) if dst == "index.html" else render(text, src, c, pagemap)
         if dst == "kinds.html":   # the overview: a block per kind, the chooser of which shows
             body = overview(body)
         elif dst in dict(METHOD_KINDS):   # a method page: the kind tabs before its heading
             body = kind_tabs(dst, METHOD_KINDS) + body
-        pages[dst] = page(dst, title, body, nav_on, DESCRIPTIONS.get(dst) or describe(text))
+        pages[dst] = page(dst, title, body, nav_on, DESCRIPTIONS.get(dst) or describe(text), index=not dst.startswith("report-"))
 
     rep = "".join(f'<li><a href="{pagemap["reports/" + r]}">{html.escape(title_of(open(os.path.join(ROOT, "reports", r)).read(), r))}</a> '
                   f'<span style="color:var(--mute)">({r[:10]})</span></li>' for r in reversed(reports))
@@ -715,12 +735,14 @@ def main():
     # parts no kind owns), all inline. The embargo check below covers the data
     # like any other page text.
     data = open(os.path.join(SITE, "data/libs.json")).read().replace("</", "<\\/")
-    pages["compare.html"] = page("compare", "Compare embedded ring buffers", (
+    pages["compare.html"] = page("compare", "Ring buffer benchmark on Cortex-M", (
         compare_page("compare.html", open(os.path.join(SITE, "content/compare.html")).read())
         + f'<script type="application/json" id="libdata" data-repo="{conf()["REPO_URL"]}">{data}</script>'
         + f'<script>{page_script("compare.js")}</script>'), "compare",
-        "Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, "
-        "with filters and your own weights.")
+        "Compare ring buffer (FIFO) libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.",
+        dataset=("data/libs.json", ["cycles per push", "cycles per pop", "cycles per byte of a 64-byte block",
+                                    "cycles of a zero-copy write and read", "flash bytes", "RAM bytes",
+                                    "errors in the interrupt stress tests"]))
     # Each kind's comparison (site/kinds.json "compare_page"): site/content/<its page> with its data (site/data/<kind>.json,
     # inline) and its script after site/compare-core.js, all inline, as for the ring buffers.
     for k in kinds_registry.KINDS:
@@ -731,7 +753,7 @@ def main():
         pages[k["compare"]] = page(k["compare"][:-len(".html")], cp["title"], (
             compare_page(k["compare"], open(os.path.join(SITE, "content", k["compare"])).read())
             + f'<script type="application/json" id="{cp["data_id"]}">{kdata}</script>'
-            + f'<script>{page_script(cp["js"])}</script>'), "compare", cp["description"])
+            + f'<script>{page_script(cp["js"])}</script>'), "compare", cp["description"], dataset=(k["data"], cp["measured"]))
 
     # The ring-buffer kind's capability matrix and one page per library (site/capability_pages.py), from the same
     # data as the comparison: a held configuration is not in libs.json, so it has neither a row nor a page.
@@ -762,10 +784,14 @@ def main():
     files["style.css"] = CSS
     # For search engines: every page by its address, and where the list is.
     if SITE_URL:
-        urls = [SITE_URL + "/"] + [f"{SITE_URL}/{n}" for n in sorted(pages) if n not in ("index.html", "404.html")]
+        # the dated reports are left out (noindex); a page with a day in site/lastmod.tsv says when it last changed
+        day = last_changed()
+        urls = [("", day.get("index.html"))] + [(n, day.get(n)) for n in sorted(pages)
+                                                if n not in ("index.html", "404.html") and not n.startswith("report-")]
         files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                + "".join(f"<url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
+                                + "".join(f"<url><loc>{html.escape(SITE_URL + '/' + n)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "")
+                                          + "</url>\n" for n, d in urls) + "</urlset>\n")
         files["robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
     words = embargo_words()
     held = [(name, w) for name, body in files.items() for w in words if w in body.lower()]
@@ -786,6 +812,7 @@ def main():
     for name, body in {**pages, **files}.items():
         os.makedirs(os.path.dirname(os.path.join(out, name)), exist_ok=True)
         open(os.path.join(out, name), "w").write(body)
+    shutil.copyfile(os.path.join(SITE, "preview.png"), os.path.join(out, "preview.png"))   # what a shared link shows
     print(f"{len(pages)} pages and {len(files)} other file{'s' if len(files) != 1 else ''} written to {out}")
 
 

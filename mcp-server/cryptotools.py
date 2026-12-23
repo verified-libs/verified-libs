@@ -171,10 +171,13 @@ def header(D, stack, wd=False):
             + (["Stack bytes"] if stack else []))
 
 
+NOTES = "what was built and timed (sizes and speeds here are the library\u2019s own statements)"
+
+
 def notes_cell(c, folded):
     """where folded, the fold of the use file's notes as the page's cell has them: a web address without its https://"""
     ns = c.get("notes") or []
-    fold = "what was built and timed" + "".join(f"{n['text']} ({n['where']})" for n in ns) if folded and ns else ""
+    fold = NOTES + "".join(f"{n['text']} ({n['where']})" for n in ns) if folded and ns else ""
     return fold.replace("(https://", "(")
 
 
@@ -189,7 +192,7 @@ def page_view(D, st, folded=True):
     for j, x in enumerate(xs):
         r = x["r"]
         c = by[r["config"]]
-        name = c["name"] + (tools_text(c["tools"]) if c.get("tools") else "") + opt_text(c.get("options")) + notes_cell(c, folded)
+        name = c["name"] + (c.get("version") or "") + (tools_text(c["tools"]) if c.get("tools") else "") + opt_text(c.get("options")) + notes_cell(c, folded)
         every = len(r.get("not_tested") or []) == 3
         untested += every
         cy = (r.get("cycles") or {}).get(st["cache"]) or {}
@@ -226,7 +229,7 @@ def round_half_up(x):
 
 def tools_text(t):
     """compare-core.js toolsText"""
-    return "tools " + t[6:] if t.startswith("tools-") else t
+    return "our tools " + t[6:] if t.startswith("tools-") else t
 
 
 # ---- the tools ----
@@ -270,7 +273,7 @@ def tool_list_crypto(args, check_args, choice):
     one = choice(args, "configuration", [c["id"] for c in D["configs"]], None) if args.get("configuration") is not None else None
     return {"configurations": [{**{k: c.get(k) for k in ("id", "name", "library", "library_name", "lang", "licence",
                                                       "primitive", "options", "filters", "licence_short", "boards", "host_kat", "host_known_answers", "documented_timing",
-                                                      "timing_searched", "tools")}, **({"notes": c["notes"]} if one else {})}
+                                                      "timing_searched", "version", "tools")}, **({"notes": c["notes"]} if one else {})}
                                for c in D["configs"] if one in (None, c["id"])],
             "primitives": D["primitives"], "boards": D["boards"], "not_measured": NOT_MEASURED,
             "not_a_review": NOT_A_REVIEW, "data": prov}

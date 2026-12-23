@@ -42,7 +42,7 @@ GROUP_TEXT = {
     "errors": "Errors in a stress test, on this or another board",
     "supported": "Supported, not tested: no numbers",
 }
-COLS = [("name", "Library"), ("license", "License"), ("lang", "Lang."), ("push", "1-byte push, cycles"), ("pop", "1-byte pop, cycles"),
+COLS = [("name", "Library"), ("license", "Licence"), ("lang", "Lang."), ("push", "1-byte push, cycles"), ("pop", "1-byte pop, cycles"),
         ("block", "64-byte block, cycles/byte"), ("dma", "Zero-copy write / read, cycles"), ("size", "Code / RAM, bytes"),
         ("stress", "ISR stress, this board"), (None, "Two interrupts, this board"), (None, "Two cores, this board"),
         (None, "GenMC (C11)"), (None, "One-core contract, every instruction")]
@@ -354,8 +354,8 @@ def _runs(n):
 
 
 def tools_text(t):
-    """The tools tag as the page shows it: "tools v1.0" for tools-v1.0 (compare.js toolsText)."""
-    return "tools " + t[len("tools-"):] if t.startswith("tools-") else t
+    """The tools tag as the page shows it: "our tools v1.0" for tools-v1.0 (compare.js toolsText)."""
+    return "our tools " + t[len("tools-"):] if t.startswith("tools-") else t
 
 
 def source_line(r):

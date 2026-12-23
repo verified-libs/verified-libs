@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import kindgen   # noqa: E402  (what every kind shares: site/kindgen.py)
+import lock_pin   # noqa: E402  (a library's version: its pin in kinds/crypto/libs.lock)
 import measure   # noqa: E402
 import tools_version   # noqa: E402
 
@@ -74,7 +75,7 @@ ABOUT = {
                "its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in "
                "its use file's words; null where it has a result), filters (its values under each filter: the "
                "language, the short names of its licence, one per choice, and whether it is built as the library's default "
-               "or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), tools (its library's last passed "
+               "or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), version (the library's release, or its commit, at the pin tested), tools (its library's last passed "
                "check: site/tools_version.py)",
     "rows": "per declared board and configuration: kat (its known-answer result on that board: the sets and pass), "
             "cycles {on, off}: {op: [min, max]} (its cycles result's values, a range over the placements), cpb "
@@ -150,6 +151,7 @@ def build(root=ROOT):
                         "filters": filters_of(use, [u for _, u, _, _ in cs]), "licence_short": licence_short(use),
                         "documented_timing": use.get("documented_timing"), "timing_searched": use.get("timing_searched"),
                         "notes": use.get("notes") or [],
+                        "version": lock_pin.version(root, KIND, use),
                         "tools": tools_version.tools_of(rel, lmap, KIND, use["config"])})
         for r in res.values():
             if r["board"] == "host":

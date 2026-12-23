@@ -283,6 +283,8 @@ class Answers(unittest.TestCase):
         for u in urls:
             self.assertTrue(u.startswith(server.SITE + "/") or u.startswith(server.REPO), u)
 
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "site", "data", "kind-findings.json")),
+                         "needs a file that only the site's build makes")
     def test_notes_are_those_of_the_results_page(self):
         """libs.json carries the notes and findings as the repository has them now (site/gen_libdata.py)."""
         sys.path.insert(0, os.path.join(ROOT, "site"))

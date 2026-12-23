@@ -161,6 +161,7 @@ def build(root=ROOT):
              "library": use.get("library"), "pin": None if mine else lock_pin.label(use.get("pin"), lock_pin.commit(
                  root, "pools", lock_pin.unit_repo(root, "pools", use["config"]), use.get("pin"))), "licence": use.get("licence"), "lock": use.get("lock"),
              "role": "ours" if mine else "library", "documented_interrupts": documented(use),
+             "version": None if mine else lock_pin.version(root, "pools", use),
              "tools": tools_version.tools_of(rel, lmap, "pools", use["config"])}
         if mine:
             c["note"] = t.OURS_LABEL

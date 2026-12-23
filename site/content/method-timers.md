@@ -230,8 +230,8 @@ so the runner's default there is 1200 s (`MAX_WAIT_BOARD` in
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | 2.2.1 (`77dcd25`) | in the main loop | 32 bits |
 | RIOT `ztimer` | LGPL-2.1 | 2026.10 (`78acd33`) | in the timer interrupt | 32 bits |
-| NuttX watchdog | Apache-2.0 | 13.1.0 (`2b5c0de`) | in the timer interrupt | 64 bits |
-| ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603 (`93387b0`) | in the periodic tick interrupt | 32 bits |
+| NuttX watchdog | Apache-2.0 | 13.1.1 (`4268617`) | in the timer interrupt | 64 bits |
+| ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603b (`b2868c3`) | in the periodic tick interrupt | 32 bits |
 | Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
 | embassy-time-queue-utils, generic queue (Rust) | MIT OR Apache-2.0 | 0.3.2 (`58979ca`) | in our driver's alarm interrupt | 64 bits |
 | rtic-time (Rust) | MIT OR Apache-2.0 | 3.1.0 (`fdb6fdb`) | in the timer interrupt | 32 bits |

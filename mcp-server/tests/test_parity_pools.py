@@ -141,7 +141,7 @@ class _Parity:
             stats["chosen"] += any("chosen" in r[0] for r in port["rows"])
             stats["above"] += sum(1 for r in port["rows"] for c in r if pq.ABOVE_TEXT in c)
             stats["scored"] += "Score (your weights)" in port["header"]
-            stats["na"] += sum(1 for r in port["rows"] for c in r if c[:1] == ["not applicable"])
+            stats["na"] += sum(1 for r in port["rows"] for c in r if c[:1] == ["not documented"])
             stats["nt"] += sum(1 for r in port["rows"] if "supported, not tested" in r[0])
             stats["more"] += sum(1 for r in port["rows"] if "more" in r[0])
         return stats

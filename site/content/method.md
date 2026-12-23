@@ -333,7 +333,7 @@ the application's own lock* (a no: the documentation leaves it to the
 application to lock around the calls), *no* (the documentation says no),
 *not stated* (it says nothing) or *not read*. A form a library offers in
 another configuration is never shown as a plain "no". The answers, with
-file and line, are in `site/data/capabilities.json`, and the
+file and line, are in `page/capabilities.json` of each library under `libs/`, and the
 [capability matrix](capabilities.html) shows them library by library. A
 "no" is the documentation's own where it says so; where it is our reading
 of the calls, it says that instead: "its calls return at once" (a

@@ -544,7 +544,7 @@ library configurations' block numbers move by more than 5 %:
 All results above are for one producer and one consumer (SPSC). From the
 libraries' own documentation, read at their pins (2026-12-04; what each
 reading means: [method](site/content/method.md#capabilities); the places,
-file and line, in [`site/data/capabilities.json`](site/data/capabilities.json); library by library,
+file and line, in `page/capabilities.json` of each library under [`libs/`](libs/); library by library,
 with overwrite, blocking calls, element types and zero-copy too: the
 [capability matrix](https://verified-libs.org/capabilities.html)):
 
