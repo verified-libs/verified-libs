@@ -24,6 +24,9 @@ top of the one before, so build as far as the kind you want:
 | Protocol Buffers | these two and 2026-11-29 |
 | cryptographic primitives | all four |
 
+The first two take about 8 GB of disk, all four about 10 GB. All four download about 1.5 GB, most of it for the first.
+Built from nothing on 2026-12-23, on a connection of about 1 MB/s, they took 36 minutes, 32 of them for the first.
+
 In a clone of the public repository, at its top:
 
 ```sh
@@ -633,6 +636,12 @@ another name, and rebuilt the firmware of nine records in the rebuilt images
 (benchmark, Rust set, multi-producer set and stress tests, on six boards):
 all nine were byte-identical to the firmware that had run. The tool versions
 the rebuilt image reports were the same as the original's.
+
+On 2026-12-23 we built all four images from nothing, from a clone of the public repository and with the commands of
+[level 1](#1-rebuild-the-firmware-without-a-board), and rebuilt a record of each kind in them: a benchmark and a stress
+test of the ring buffers, and one record each of CRC, memory pools, software timers, Protocol Buffers and the
+cryptographic primitives, all of the NUCLEO-G474RE. Every image had the bytes that had run on the board. The
+cryptographic primitives' known answers on the host, run again in the new image, gave the same counts.
 
 ## Send us your result
 
