@@ -1,0 +1,9 @@
+# the declared use and page facts of the pools configurations (the pools trial, 2026-12-12): configuration (adapter), field, quoted words, where; written once from kinds/pools/README.md "The set", kinds/pools/claims.tsv and the pages' tables of release-22 (site/pools_isr.py, site/pools_tables.py); read by write_configs.py --kind pools
+adapter_heapless	library	heapless	kinds/pools/README.md, The set
+adapter_heapless	pin	e1b4a3f (the ring buffers' pin, version 0.9.4)	kinds/pools/README.md, The set
+adapter_heapless	licence	MIT OR Apache-2.0	kinds/pools/README.md, The set
+adapter_heapless	lock	lock-free: LL/SC on the boards, a tagged CAS on the host; not on Cortex-M0+	kinds/pools/README.md, The set
+adapter_heapless	documented	`std::boxed::Box`-like API on top of a lock-free memory pool	src/pool/boxed.rs:1 at e1b4a3f
+adapter_heapless	interrupts	`std::boxed::Box`-like API on top of a lock-free memory pool	src/pool/boxed.rs:1 at e1b4a3f
+adapter_heapless	boards	nrf5340dk,pico2,nucleo-g474re,nucleo-h723zg	This module/API is only available on these compilation targets: ... ARM architectures which instruction set include the LDREX, CLREX and STREX instructions (src/pool.rs:5-7 at e1b4a3f); the Cortex-M0+ boards have none
+adapter_heapless	note	The adapter changed with the pin (tools-v1.18): since 0.9.4 it carries a block across the C interface with Box::into_raw/from_raw; at 0.9.1 it kept the live boxes in a table, about twenty more instructions per call and a 128-byte table, both in that pin's numbers. At 0.9.4 each block is 4 bytes longer, which takes the table's 128 bytes back, so the RAM moves by 4 bytes only. The cost numbers of the two pins are not of the same adapter. heapless is not built for the Cortex-M0+ (its documentation).	kinds/pools/rust/src/lib.rs (tools-v1.18); src/pool/boxed.rs at e1b4a3f

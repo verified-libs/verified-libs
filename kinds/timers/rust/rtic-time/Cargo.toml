@@ -1,0 +1,30 @@
+# One crate per library (the reviewer's ruling of 2026-12-14): rtic-time alone, built as the one timers crate was.
+[package]
+name = "vl-timers-rtic-time"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+rtic-time = { path = "/libs/rtic/rtic-time" }
+critical-section = { path = "/libs/rs-critical-section", features = ["restore-state-u32"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+critical-section = { path = "/libs/rs-critical-section" }
+portable-atomic = { path = "/libs/rs-portable-atomic" }
+embedded-hal = { path = "/libs/rs-embedded-hal/embedded-hal" }
+embedded-hal-async = { path = "/libs/rs-embedded-hal/embedded-hal-async" }
+fugit = { path = "/libs/rs-fugit" }
+gcd = { path = "/libs/rs-gcd" }
+rtic-common = { path = "/libs/rtic/rtic-common" }
+loom = { path = "../stubs/loom" }

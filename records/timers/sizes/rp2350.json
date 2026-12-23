@@ -1,0 +1,2151 @@
+{
+ "schema": "timers-sizes/1",
+ "kind": "timers",
+ "board": "rp2350",
+ "cpu": "cortex-m33",
+ "opt": "-O2",
+ "timer_n": 128,
+ "bench_commit": "287f9a96b3f7",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "multitimer 78a829ff49d0192cceb5a10bbc69f9db00f61a1f",
+  "lwip 77dcd25a72509eb83f72b033d219b1d40cd8eb95",
+  "riot 78acd33c53c0148496dfc0112c00404f838c4ef7",
+  "zephyr 41d10b59730406bbab4ca9f1fbbe9e96aafb4966",
+  "nuttx 2b5c0de5e933281c209f954a63b99cf10c132346",
+  "threadx 93387b0a60382a29579bbad5045c68328e3751df",
+  "contiki-ng 4ccd1a3b9e767f168d12ec3df187fe6b7dc736b5",
+  "embassy 58979cacefa1c1c7088cb8d2412c0d52f44f75f4",
+  "heapless 19188229ac2b76fc91ad79f57dee01fa362a1e15",
+  "rs-stable-deref-trait 66f9d8a15b7209c45f58edee6c1b6bb497b7bd31",
+  "rs-hash32 d44eb33a01be4582669d9a1fa3f7c58455a21de9",
+  "rs-byteorder ec068eefa042d494475db125c4b034bd8e9e34dd",
+  "rtic fdb6fdbcd7de23180a7b97e09e16ca5bb12fbf40",
+  "rs-critical-section d81c423eeca4aed9234fbdf7c9d2f908068a079f",
+  "rs-portable-atomic e4595528211f1d53b7f4d93e528ef84b491fc871",
+  "rs-embedded-hal f8c79fee1df1900ee59e90160729edfa16a99b63",
+  "rs-fugit 20c547ce4eca16a353d027e2a3dbbee24ec238f4",
+  "rs-gcd df6ba81825b2cb4f1e328f2283fb0fda8f8bda27"
+ ],
+ "fixed_bytes": 5480,
+ "fixed_sha256": "8604ddadeec5b2fcf6b38e613d8a4c5cfcb17021e367e3ae344e1fe4fade3b90",
+ "null": {
+  "sha256": "d2739d5cac746221062fb7ae5f2a20b60c7887069509b5c6c22bdcff1d3c052c",
+  "place": 0,
+  "base": "0x10001000"
+ },
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "reference": {
+  "flash_bytes": 456,
+  "code_bytes": 456,
+  "const_bytes": 0,
+  "ram_static_bytes": 4,
+  "ram_per_alarm_bytes": 12,
+  "adapter_per_alarm_bytes": 0,
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    108,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    52,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    176,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_multitimer": {
+   "name": "MultiTimer (C)",
+   "kind": "c",
+   "flash_bytes": 376,
+   "code_bytes": 376,
+   "const_bytes": 0,
+   "ram_static_bytes": 8,
+   "ram_per_alarm_bytes": 24,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_multitimer.o",
+     ".bss.platformTicksFunction",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".bss.t",
+     3072,
+     "alarm"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".bss.timerList",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.cb",
+     8,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_init",
+     44,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_poll",
+     4,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_start",
+     44,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.mt_stop",
+     60,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.multiTimerStart",
+     124,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.multiTimerYield",
+     88,
+     "code"
+    ],
+    [
+     "adapter_multitimer.o",
+     ".text.ticks",
+     4,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x10001000",
+     "sha256": "d9e4695656af834fcac357ae645654cd5c805c2ba149273b40c58e6b96bf4075",
+     "image_sha256": "af34d7d48ae356a0ba3ac5a37e80e18e072b11e929ea5e61dd74f9c180fcd4ef"
+    },
+    {
+     "place": 4,
+     "base": "0x10005000",
+     "sha256": "6365eb954b1642764af45360b044952c6b1f4829715a53fca2637b98cc8b4caa",
+     "image_sha256": "45d1c66cbb96b158862c97042dfd24ffc498f1d2e2e78ac861284c9db1275971"
+    },
+    {
+     "place": 8,
+     "base": "0x10009000",
+     "sha256": "522cc6048e115215099c839acc8ce6161fc6c14badbbfd77ac0de5974e7388d5",
+     "image_sha256": "77ff74ee476b04a31172447bec5d035a870015af045160ac38e76b9a867b1de0"
+    },
+    {
+     "place": 12,
+     "base": "0x1000d000",
+     "sha256": "e3bd332a642f302a24f215842537d5da9029b96d8b9d5884f6982e6b061a54a7",
+     "image_sha256": "d84d1120422b998e858d6f770ea31b4b2c710235536a38c8f9651ec06e7e407f"
+    },
+    {
+     "place": 16,
+     "base": "0x10011000",
+     "sha256": "0810edd404447693c9d10de7cdd83ac4d0a64bfc3db372221d38844683508fa5",
+     "image_sha256": "e5c7714a06660b24f540f264179c36574d6ae4a7717d93cba8e8af1d7d2737e5"
+    },
+    {
+     "place": 20,
+     "base": "0x10015000",
+     "sha256": "0740bc4b7b125df4bbbd23fced9fc1645c17ebf57b28269b9e048d3cc79e4b6a",
+     "image_sha256": "12725d65ff79364722c85d381a5252343f72c01b3f0c9be4bcf190cfbab7b9ba"
+    },
+    {
+     "place": 24,
+     "base": "0x10019000",
+     "sha256": "f39c72367a5f31ce6ce99f62218260c5606da6efb02417172f590abebc9a88e0",
+     "image_sha256": "aff7ad177773763e4b990da3b5acc0066559af842e5023bb079c79ae2de24994"
+    },
+    {
+     "place": 28,
+     "base": "0x1001d000",
+     "sha256": "a50ed805a7cc47d3af60419c88ce0ed4732c69ec9dcb75b2febb81836936ee10",
+     "image_sha256": "46480c865775fa28a78d36fdd8718392f99294825707a39605bb18a8537ad84e"
+    }
+   ]
+  },
+  "adapter_lwip": {
+   "name": "lwIP timeouts, NO_SYS (C)",
+   "kind": "c",
+   "flash_bytes": 512,
+   "code_bytes": 464,
+   "const_bytes": 48,
+   "ram_static_bytes": 25,
+   "ram_per_alarm_bytes": 16,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_lwip.o",
+     ".bss.next_timeout",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.handler",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_init",
+     16,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_poll",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_start",
+     36,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.lw_stop",
+     20,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.sys_check_timeouts",
+     52,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.sys_timeout_abs",
+     60,
+     "code"
+    ],
+    [
+     "adapter_lwip.o",
+     ".text.sys_untimeout",
+     60,
+     "code"
+    ],
+    [
+     "adapter_lwip_port.o",
+     ".text.sys_arch_protect",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip_port.o",
+     ".text.sys_arch_unprotect",
+     4,
+     "code"
+    ],
+    [
+     "adapter_lwip_port.o",
+     ".text.sys_now",
+     8,
+     "code"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_memory_PBUF_POOL_base",
+     3,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_memory_PBUF_base",
+     3,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_memory_SYS_TIMEOUT_base",
+     2051,
+     "alarm"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_tab_PBUF",
+     4,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_tab_PBUF_POOL",
+     4,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".bss.memp_tab_SYS_TIMEOUT",
+     4,
+     "ram"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_PBUF",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_PBUF_POOL",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_SYS_TIMEOUT",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".rodata.memp_pools",
+     12,
+     "const"
+    ],
+    [
+     "lib_memp.o",
+     ".text.memp_free",
+     52,
+     "code"
+    ],
+    [
+     "lib_memp.o",
+     ".text.memp_init",
+     88,
+     "code"
+    ],
+    [
+     "lib_memp.o",
+     ".text.memp_malloc",
+     56,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x10021000",
+     "sha256": "f9b418f9a62da89eac701cd36704ecd290e12002e0d51bd420f75659c296bdda",
+     "image_sha256": "894b2a4984bee6b319fd16d9a40fb043bb6902fb4f33a700b159e61e73da7825"
+    },
+    {
+     "place": 4,
+     "base": "0x10025000",
+     "sha256": "9df60f41d615013e16b3925a5501721e5c7ef0ccbf8906158f3d1233ccb3f47d",
+     "image_sha256": "2f3fb5e7a6e4131a3e3849bf6b24c78995dd1a142c1804086b03a5904b755a22"
+    },
+    {
+     "place": 8,
+     "base": "0x10029000",
+     "sha256": "77abedcd116df09d4b4e0b1baab029c22d251d0148bf880d4e4b1771b05e9954",
+     "image_sha256": "09afd75780d5fa2b7a34d73338771a3bbbd3702ff3749618d4b52e55f1e46499"
+    },
+    {
+     "place": 12,
+     "base": "0x1002d000",
+     "sha256": "aa156806d8c986a0188710a76db0902e4826f9b431c1fa28aac7349b36f1636a",
+     "image_sha256": "d3437b6dff1fda68d247d89376f3d8a7c75f90d205a4696353b90c44ae20d663"
+    },
+    {
+     "place": 16,
+     "base": "0x10031000",
+     "sha256": "e6bc953b4344642086e33fbbc62f610aee6a84a5e5ec424a384c34eef1e94706",
+     "image_sha256": "65f941973794d61efd52ce600da934f49932d68d059178b2caca6c823cd60c6a"
+    },
+    {
+     "place": 20,
+     "base": "0x10035000",
+     "sha256": "860d7ed188c938ba373e7ed3f7d885df51b0d91a076c7120a1918a18878b153d",
+     "image_sha256": "d1505560212e4e3bb2312e2ec0116344759d8e3a78580e74d8b3d857efe95402"
+    },
+    {
+     "place": 24,
+     "base": "0x10039000",
+     "sha256": "6e59be69a3520073963521b7538c588864e3b16c9cff625defc5f4868cdaef3a",
+     "image_sha256": "c8b0eb9d72c5a7e0236f5625a6687433212d8cda9257c73f83b8d486acf319f8"
+    },
+    {
+     "place": 28,
+     "base": "0x10041000",
+     "sha256": "a05bf5ad0b6c95634fb99ac2f426298e63b67982ce46058a7ff6901a61dba2d4",
+     "image_sha256": "5c5fb16c3210a5b49870aa3cda17e0b5e15721aafb60fbf1008a5d970507163a"
+    }
+   ]
+  },
+  "adapter_riot_ztimer": {
+   "name": "RIOT ztimer (C)",
+   "kind": "c",
+   "flash_bytes": 844,
+   "code_bytes": 832,
+   "const_bytes": 12,
+   "ram_static_bytes": 24,
+   "ram_per_alarm_bytes": 16,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 12,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_riot_ztimer.o",
+     ".bss.clk",
+     20,
+     "ram"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".bss.in_handler",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".bss.t",
+     2048,
+     "alarm"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".rodata.ops",
+     12,
+     "const"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.be_cancel",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.be_now",
+     8,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.be_set",
+     44,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.irq_disable",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.irq_is_in",
+     16,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.irq_restore",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_expire",
+     28,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_init",
+     68,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_start",
+     32,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_stop",
+     28,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.unlikely._assert_panic",
+     6,
+     "stub"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.unlikely.thread_yield_higher",
+     6,
+     "stub"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text._del_entry_from_list",
+     84,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text._ztimer_update_head_offset",
+     56,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text.ztimer_handler",
+     168,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text.ztimer_remove",
+     92,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text.ztimer_set",
+     192,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x10045000",
+     "sha256": "7c05e4c0a6ec6902d91738c7a1933d53a313e16ac9deb4eed3e8dfde0b5d82e5",
+     "image_sha256": "79ff48bab35500974f6e6e78133d370d8bddd1b0e61a35c837d80422dc5234ec"
+    },
+    {
+     "place": 4,
+     "base": "0x10049000",
+     "sha256": "0fbffcf66853910fcdbc4c08a6d3a4c7070c89cfbf552459afe7e53197d08395",
+     "image_sha256": "45731ba3d9dd48a57e84b1e9a4502b1b28af4daeca687ab297040ad986efff4d"
+    },
+    {
+     "place": 8,
+     "base": "0x1004d000",
+     "sha256": "f758cb6a40aab9355eea402e9dc23b1c4a6f8afaded7b8b0971a9dfb3970ecfe",
+     "image_sha256": "8a8f2e1a8f1bb462d05818cc1adce7fd7d1ab7006e81c121fce2a043dcdf2dab"
+    },
+    {
+     "place": 12,
+     "base": "0x10051000",
+     "sha256": "9bea74595f1fdc797b838fcad2047183821ae6e092607a81b70fc453bba1eeb4",
+     "image_sha256": "de8626f2a52ad919831624ad57f27514d645f80cd6f2575c94157e3cc7fc2023"
+    },
+    {
+     "place": 16,
+     "base": "0x10055000",
+     "sha256": "faa1f258353d37f7ca35f0c30e8aaf36bf89892bd4e83d2cd3dccf35eb6d21e9",
+     "image_sha256": "543ba96e4b85c4fe86aebe48694862de0ec56eb125deb7298487164faa372bc4"
+    },
+    {
+     "place": 20,
+     "base": "0x10059000",
+     "sha256": "8148564fec6f99b61fd9f9eb3a1ef03fba429d05a96841efb549f36470385127",
+     "image_sha256": "af28c033f210a540bad1ddc127f5ba81917d6de66ef3a998c60b9c7a87e5ac04"
+    },
+    {
+     "place": 24,
+     "base": "0x1005d000",
+     "sha256": "158b47b08bbb34df7dbfa17085b0b7e68cd44c12dd11ac1fd5dd3c6fdcf5a410",
+     "image_sha256": "87c58f0c523292341c5759fa39abfb73b83fe61bcebb3079d79bfae813a8445a"
+    },
+    {
+     "place": 28,
+     "base": "0x10061000",
+     "sha256": "17ffc70a73943f92eb2294b2fc629fa9f0e4f363a3f564b9e3ce0151bc2cb688",
+     "image_sha256": "e02010e5a11c40dfc0ead6fc8c2549a9b7c28ac713b208ec89849ad7cf02cabb"
+    }
+   ]
+  },
+  "adapter_zephyr": {
+   "name": "Zephyr k_timer, DLIST (C)",
+   "kind": "c",
+   "flash_bytes": 1928,
+   "code_bytes": 1928,
+   "const_bytes": 0,
+   "ram_static_bytes": 32,
+   "ram_per_alarm_bytes": 56,
+   "adapter_per_alarm_bytes": 4,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [
+    [
+     "stub",
+     ".text.unlikely.z_fatal_error"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_pend_curr"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_ready_thread"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_reschedule"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_sched_ready_locked"
+    ],
+    [
+     "stub",
+     ".text.z_unpend1_no_timeout"
+    ]
+   ],
+   "sections": [
+    [
+     "adapter_zephyr_dlist.o",
+     ".bss.announce_remaining",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".bss.curr_tick",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".bss.inflight_timeout",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".bss.last",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".bss.stops",
+     512,
+     "adapter"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".bss.t",
+     7168,
+     "alarm"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".data.announcing_cpu",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".data.timeout_list",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.expired",
+     24,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.stopped",
+     40,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.sys_clock_announce_locked",
+     412,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.sys_clock_set_timeout",
+     44,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_add_timeout",
+     396,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_expire",
+     36,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_impl_k_timer_stop",
+     52,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_init",
+     136,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_start",
+     80,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_stop",
+     44,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_timer_expiration_handler",
+     380,
+     "code"
+    ],
+    [
+     "adapter_zephyr_dlist.o",
+     ".text.z_try_abort_timeout",
+     284,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x10065000",
+     "sha256": "8c1849b15550d4ef85ce4d1555e2e743ddb0cbf76fa4f7761f71bc9ec6d0550a",
+     "image_sha256": "f96e88411f3d2e1efc1a05588e6685059008686176486631121d09bc8002b550"
+    },
+    {
+     "place": 4,
+     "base": "0x1006a000",
+     "sha256": "2ab41ce033c0c6d7e30c5351159c3cdd8880c8d5bc30719ad89ce002ec9fa4a1",
+     "image_sha256": "ce0ad8e897e32070dc06cdc81e81bcbd5d590847136cea324a4885bd346788db"
+    },
+    {
+     "place": 8,
+     "base": "0x1006f000",
+     "sha256": "798a338754ec24e723b2327bfdc670342e2def75874e0c6d1f65ae191d025108",
+     "image_sha256": "f073414559f170cc5933b885612b4197ea7e7a379a8a87efe6347a261bb0d1f8"
+    },
+    {
+     "place": 12,
+     "base": "0x10074000",
+     "sha256": "3b7d73b9731adb02eba2977e90d326db48cec9161107c84019d9e1dc2ef72b4a",
+     "image_sha256": "0755adffc2c2eb44d977cd76a727f6ff19e7e5101a1efa300d5e912dd0a38210"
+    },
+    {
+     "place": 16,
+     "base": "0x10079000",
+     "sha256": "b2463dcbdd85c2c0f0aac3ed3b3223ec2266a174e276b5454517d0303b38f3b2",
+     "image_sha256": "d3a10a514a14166d61625fbc638ccc210362d9664e0fc45c0c5e72672378a06b"
+    },
+    {
+     "place": 20,
+     "base": "0x10081000",
+     "sha256": "a958cee37f940fd3f468ce155fbb8ebf0dd80fa994cd89dfebc6b35a0bad97c4",
+     "image_sha256": "fa6adbaef6e9f1c417be7e7f7d98788f19b58d01ba8a4283a2349b41f6fb66a2"
+    },
+    {
+     "place": 24,
+     "base": "0x10086000",
+     "sha256": "ef00d69388eab32ab56e9add5ebacdbbe7bd1361b9f46eba67ff1e6fef98578c",
+     "image_sha256": "a057c19b92741cf7a353602cc5ca3cc967b1dd27000faaf5785202a7948ec87c"
+    },
+    {
+     "place": 28,
+     "base": "0x1008b000",
+     "sha256": "9b46afca644456e0c5e45661739d85f5e6f5b7a9f65a866780692165325059f4",
+     "image_sha256": "b3dad1692faee16cb9dc87021ef61795d5b42684018c4b762093c0eaf086dabf"
+    }
+   ]
+  },
+  "adapter_zephyr_minheap": {
+   "name": "Zephyr k_timer, MINHEAP (C)",
+   "kind": "c",
+   "flash_bytes": 2072,
+   "code_bytes": 2072,
+   "const_bytes": 0,
+   "ram_static_bytes": 40,
+   "ram_per_alarm_bytes": 52,
+   "adapter_per_alarm_bytes": 4,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [
+    [
+     "stub",
+     ".text.unlikely.z_fatal_error"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_pend_curr"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_ready_thread"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_reschedule"
+    ],
+    [
+     "stub",
+     ".text.unlikely.z_sched_ready_locked"
+    ],
+    [
+     "stub",
+     ".text.z_unpend1_no_timeout"
+    ]
+   ],
+   "sections": [
+    [
+     "adapter_zephyr_minheap.o",
+     ".bss.announce_remaining",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".bss.curr_tick",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".bss.inflight_timeout",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".bss.last",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".bss.stops",
+     512,
+     "adapter"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".bss.t",
+     6144,
+     "alarm"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".bss.timeout_heap_inst_storage",
+     512,
+     "alarm"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".data.announcing_cpu",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".data.timeout_heap_inst",
+     16,
+     "ram"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.expired",
+     24,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.min_heap_ref_remove.constprop.0.isra.0",
+     288,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.next_timeout",
+     116,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.stopped",
+     40,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.sys_clock_announce_locked",
+     324,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.sys_clock_set_timeout",
+     44,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.timeout_cmp",
+     52,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_add_timeout",
+     356,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_expire",
+     36,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_impl_k_timer_stop",
+     52,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_init",
+     132,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_start",
+     80,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_stop",
+     44,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_timer_expiration_handler",
+     380,
+     "code"
+    ],
+    [
+     "adapter_zephyr_minheap.o",
+     ".text.z_try_abort_timeout",
+     104,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x10090000",
+     "sha256": "b709205ea4806941bb70559471a530f3bd152db91f1ab6dc81df3af8b85014ec",
+     "image_sha256": "baa57a3c081b5dfdc8e4f1ba2e49ef53f116d3609858d17418182a92e1129663"
+    },
+    {
+     "place": 4,
+     "base": "0x10095000",
+     "sha256": "481a70d8f20d8a67dfa2cff7714d0884e6beabe75999b52bff5a5912bec8946a",
+     "image_sha256": "ae475bf64b8e53ebd628638457b38677432b37e44ac254f5244d0849682a54fa"
+    },
+    {
+     "place": 8,
+     "base": "0x1009a000",
+     "sha256": "24e8b903d1b9a43a9c6bbfbcdfdcdd144040f299ee0fcbeb186c3eeec63cd0af",
+     "image_sha256": "bea492bd639a78d35ed914335ab66221ded61c546ac49d94f1f47bfa86b9cf85"
+    },
+    {
+     "place": 12,
+     "base": "0x1009f000",
+     "sha256": "156a12b2a588eebaa3f6b9518d8590a80c0396abc35794af65500babb0314403",
+     "image_sha256": "fa4f3fa9475ba6268d10278893f715bd35f97b2a141752307fae99c8ee4a5d2d"
+    },
+    {
+     "place": 16,
+     "base": "0x100a4000",
+     "sha256": "aa4c673db89138e75d1ed4b7312ae395bb0719397028dbb24447dc834a95c6d8",
+     "image_sha256": "9af3883a9ae5a565fa0a4ba22a9dde77038ea9901b0899019f056a8d9ea44d08"
+    },
+    {
+     "place": 20,
+     "base": "0x100a9000",
+     "sha256": "1461bac4b4a6a29240d270d9d45f99b75ae51c3f723974e164273471b0f007b4",
+     "image_sha256": "b95d6151113ecc9aeffd98ed2e2b678d42a32b6e2c8e82a833657b78cc7d5f98"
+    },
+    {
+     "place": 24,
+     "base": "0x100ae000",
+     "sha256": "46956a138a4828d7237048895c73ff7fb4017017ae0e771f1cdc1ad6d91df77e",
+     "image_sha256": "950704772c060140df218404d6bc0d68c84c0ff98f2d18628f5f551d03980ca2"
+    },
+    {
+     "place": 28,
+     "base": "0x100b3000",
+     "sha256": "b64a5e0c3f2bbf7ae191310219c058f07f74222244537c394114b0d41a0996e9",
+     "image_sha256": "0372ac8dbd471ec7b3fffaa5352691276a287f72f17a9b1597ca32337510646b"
+    }
+   ]
+  },
+  "adapter_nuttx": {
+   "name": "NuttX watchdog timers (C)",
+   "kind": "c",
+   "flash_bytes": 652,
+   "code_bytes": 652,
+   "const_bytes": 0,
+   "ram_static_bytes": 17,
+   "ram_per_alarm_bytes": 24,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_nuttx.o",
+     ".bss.g_wdexpired",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".bss.g_wdtimernested",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".bss.w",
+     3072,
+     "alarm"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".data.g_wdactivelist",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_expire",
+     16,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_init",
+     56,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_start",
+     64,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.nx_stop",
+     28,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.wd_cancel",
+     124,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.wd_start_abstick",
+     196,
+     "code"
+    ],
+    [
+     "adapter_nuttx.o",
+     ".text.wd_timer",
+     164,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x100b8000",
+     "sha256": "0715a89ed56dda964d6d4ccdd449513b189b1c2e771ed25feec4b156ef944080",
+     "image_sha256": "b620aa349dd3d1f521af567cc405b352bd1f2d4afcad08557a814d164ff6cd47"
+    },
+    {
+     "place": 4,
+     "base": "0x100bc000",
+     "sha256": "d3a4ba0e357aea26145c0ec1ae6d261d82640c07406c9dc01769524b82a99acd",
+     "image_sha256": "beb98b4ba46c1d51bca83b01d0976c17ff8c0c437d3a1ec73d6f86ff727d2d56"
+    },
+    {
+     "place": 8,
+     "base": "0x100c1000",
+     "sha256": "ca5f6bbe275bfa8f878114890eaf332febea9cdf0bb29d6b1e623bfea8e670e3",
+     "image_sha256": "59f5c438aae0745cbcf6b53989f39742eba4a8031653430b9cfb268d30fdbfb5"
+    },
+    {
+     "place": 12,
+     "base": "0x100c5000",
+     "sha256": "9d6521487ec37d4ea81fdced307de0b0c4c61919de1f7b6d5d32a432e5ad4f7f",
+     "image_sha256": "ab53e83af2d54c9140dd033aab2fc0c5ce25307c8ccf802b496608e4135f8e29"
+    },
+    {
+     "place": 16,
+     "base": "0x100c9000",
+     "sha256": "da7dd5c06239cf397520e410977807a807e0afe3307613ab310a9d6983eafd22",
+     "image_sha256": "c222de004aa574ed092e22d9b2ea129005bf70e4c8bd8b63541d12bf364b45eb"
+    },
+    {
+     "place": 20,
+     "base": "0x100cd000",
+     "sha256": "a25ec5267a6075ed53a6ee642567197a9fc020e1fec54b412bba221e303a4850",
+     "image_sha256": "ab8880832e1180aabe36844a357c2ddf29a2ae7c7eb3fc58d39b9c5dcd11a6ed"
+    },
+    {
+     "place": 24,
+     "base": "0x100d1000",
+     "sha256": "93bc1fd7d3786a6ca1e2955cb0ce11ed63fe0300c85fa454bdd387bfd477426d",
+     "image_sha256": "c0a4067a9f540c7341f3da7b1c8ddd6ce1a5d56b0a6f71a4f5a5eb7725b47f45"
+    },
+    {
+     "place": 28,
+     "base": "0x100d5000",
+     "sha256": "80599e5a56e4318244b29d4d263af662500494990bcedeba1ffa3fa8ba27ab12",
+     "image_sha256": "50c6627b839f61512dd3432167e5e1f6cad38c6b75d17f060c5e28492745dfc0"
+    }
+   ]
+  },
+  "adapter_threadx": {
+   "name": "ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)",
+   "kind": "c",
+   "flash_bytes": 1056,
+   "code_bytes": 1056,
+   "const_bytes": 0,
+   "ram_static_bytes": 172,
+   "ram_per_alarm_bytes": 44,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [
+    [
+     "stub",
+     ".text.unlikely._tx_thread_time_slice"
+    ],
+    [
+     "stub",
+     ".bss._tx_thread_current_ptr"
+    ],
+    [
+     "stub",
+     ".bss._tx_thread_preempt_disable"
+    ],
+    [
+     "stub",
+     ".bss._tx_thread_system_state"
+    ]
+   ],
+   "sections": [
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_created_count",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_created_ptr",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_current_ptr",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_expired",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_expired_time_slice",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_expired_timer_ptr",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_list",
+     128,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_list_end",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_list_start",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_processing_active",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_system_clock",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss._tx_timer_time_slice",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_threadx.o",
+     ".bss.t",
+     5632,
+     "alarm"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text._tx_timer_deactivate",
+     160,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text._tx_timer_expiration_process",
+     264,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text._tx_timer_interrupt",
+     160,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text._tx_timer_system_activate",
+     88,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text.expired",
+     4,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text.tx_expire",
+     4,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text.tx_init",
+     248,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text.tx_start",
+     104,
+     "code"
+    ],
+    [
+     "adapter_threadx.o",
+     ".text.tx_stop",
+     24,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x100d9000",
+     "sha256": "41f0b0c641efdf2b6ad3d7f3a0f8073f1ec54c86ea686c2dc447f75363b8561e",
+     "image_sha256": "09a6d4bbc2303de2395ddd2a8140ac4c1b04b4b1ed08f8bef1c3657b6e8b1c78"
+    },
+    {
+     "place": 4,
+     "base": "0x100dd000",
+     "sha256": "fb4cffbe44f4f2607b2aa845ad74255b8c349f2bbafcfbdcb2376b9d1c9cccf5",
+     "image_sha256": "fcf68e47591d28cd7e483baa0d576fcdf2ac2e093c5ffbe9fe2e3179fcbf7435"
+    },
+    {
+     "place": 8,
+     "base": "0x100e1000",
+     "sha256": "0f5cf03aa37c7f50047e3c1eca815b1869c067dd681d3a22745854c52e049cdb",
+     "image_sha256": "61dc2e4b371471e72369c7037e5a3e4d44b34f0b99a17f2fc8033dd8f24d3823"
+    },
+    {
+     "place": 12,
+     "base": "0x100e5000",
+     "sha256": "d5946ffbd8c33c17672d7c050ab1a4d92474094590ee1bc11bcae1d4b5e0b55c",
+     "image_sha256": "202dafa4715e316712366ee71ae0997e0c3c50fd53a77b930cb845cbe131598b"
+    },
+    {
+     "place": 16,
+     "base": "0x100e9000",
+     "sha256": "e416d3551e56955f38c3972d9fcbddacca38158f248eec1fe3dc0029911b8df8",
+     "image_sha256": "7844e28cfa87cfc726ade17d5b68f3ca0332b602653de9bfbfb40a72707d8f4a"
+    },
+    {
+     "place": 20,
+     "base": "0x100ed000",
+     "sha256": "03177cc8acccf873f253cb9f3d17954f2ad6afb5321f0da2d976ed92024021fe",
+     "image_sha256": "98786ffce823234f5e56156e1c101a905c1aa1bc8ba274fab5c9e7b8079f1bdd"
+    },
+    {
+     "place": 24,
+     "base": "0x100f1000",
+     "sha256": "816c265b155ee4be1df6a2cd4677a0f7d2de1401a6934505b409b6baa6351ac9",
+     "image_sha256": "1ba21d6006050d4ad756bb7bf5c7e261d4c419a9750aef371de480cc591e4271"
+    },
+    {
+     "place": 28,
+     "base": "0x100f5000",
+     "sha256": "9071957c0c798bab14708d5fab41c26696fde0642fab9f9829d854df87d081c2",
+     "image_sha256": "7d6a1c6bb83f243f7333c15f4f7dbbeaf733f084767c15e39d3082ffa791e289"
+    }
+   ]
+  },
+  "adapter_contiki": {
+   "name": "Contiki-NG ctimer (C)",
+   "kind": "c",
+   "flash_bytes": 1804,
+   "code_bytes": 1804,
+   "const_bytes": 0,
+   "ram_static_bytes": 441,
+   "ram_per_alarm_bytes": 32,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_contiki.o",
+     ".bss.ctimer_list_list",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.events",
+     384,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.fevent",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.initialized",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.lastevent",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.nevents",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.next_expiration",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.poll_requested",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.process_current",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.process_list",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.t",
+     4096,
+     "alarm"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.timerlist",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".data.ctimer_process",
+     16,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".data.etimer_process",
+     16,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.add_timer",
+     84,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.call_process.part.0",
+     56,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_init",
+     112,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_poll",
+     12,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_start",
+     180,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_stop",
+     100,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_tick",
+     28,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.do_poll",
+     92,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.etimer_stop",
+     84,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.exit_process",
+     220,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_run",
+     216,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_start",
+     92,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_thread_ctimer_process",
+     156,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_thread_etimer_process",
+     308,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.update_time.part.0",
+     60,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x100f9000",
+     "sha256": "148209cb57b386a7d3741edab59da1a045d4a70a3bd931838f5129ee73687989",
+     "image_sha256": "fd7094eaf730fd07c0e3bfa1f6a4e1e4485c453d4ef4d1ea14df91b279844202"
+    },
+    {
+     "place": 4,
+     "base": "0x10101000",
+     "sha256": "d21c5936748d14a593107a269902f9543c9a93e4c0fcb65c65c7c8006e1172a4",
+     "image_sha256": "e86eb56370ce189690eba1a00c6158b43681f431b6dd9090debf8ff2d039da9f"
+    },
+    {
+     "place": 8,
+     "base": "0x10105000",
+     "sha256": "5fcf48209ddef15d87cb3b2dfa22997d6aa2a5a07372cea033706c749de4d628",
+     "image_sha256": "5ffb9a962ea2027306a7628bd00eb2222aa44fff987585b6084f72c57842cb47"
+    },
+    {
+     "place": 12,
+     "base": "0x10109000",
+     "sha256": "97ec0cc34dc5a9fb05fc975042efcd8b2bb0e1744383fea7acb2a0fa1a56b926",
+     "image_sha256": "d55db998dd0392722bfc0805af7add83492dea3867cd6f0400100ec7d0c1897d"
+    },
+    {
+     "place": 16,
+     "base": "0x1010d000",
+     "sha256": "8e43d7f30f66c44972c500397e4c223596bc6683c68e247e88bd3ca60f784f6f",
+     "image_sha256": "a2b9f65ed3a19af71b8e339216d7e479d215b0124dfe55c6f9fbcb5cb981a419"
+    },
+    {
+     "place": 20,
+     "base": "0x10111000",
+     "sha256": "48b9fe65417c8475c411241a63c285aed9cebfe93fa1560f818e171ecd02ba9c",
+     "image_sha256": "7dd0d2ef880fa024e19763ecb1dc8a7781b27249a3a9317d3cc5ecbfe58f11e3"
+    },
+    {
+     "place": 24,
+     "base": "0x10115000",
+     "sha256": "ad1b65ea6b2049c9b4c5077ada3aa3193ced4f68288a44aed1631308e3c9c104",
+     "image_sha256": "31fe6846edbc35bc9b05bac30d5839385f5dac857ed33ce2d82a1634097e003f"
+    },
+    {
+     "place": 28,
+     "base": "0x10119000",
+     "sha256": "680a1f47a7dd3d500a7589ff95b8917dbe1b310aa9a8304fa7699e4b3c74b37c",
+     "image_sha256": "d5fafd3ec609a2915804eb13dd7cc85942626ee4a7d6c62e49440d2de1b8ef51"
+    }
+   ]
+  },
+  "adapter_embassy": {
+   "name": "embassy-time-queue-utils, generic queue (Rust)",
+   "kind": "rust",
+   "flash_bytes": 953,
+   "code_bytes": 878,
+   "const_bytes": 75,
+   "ram_static_bytes": 8,
+   "ram_per_alarm_bytes": 16,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_embassy.o",
+     ".text.em_start",
+     4,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".rodata..Lanon.22edba37ea9e512ea78c69b154b5e48b.172",
+     43,
+     "const"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCsyZ4QVZLlNQ_4core6option13unwrap_failed",
+     20,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCsyZ4QVZLlNQ_4core9panicking5panic",
+     12,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCsyZ4QVZLlNQ_4core9panicking9panic_fmt",
+     28,
+     "code"
+    ],
+    [
+     "embassy_time_queue_utils-6cb513fcba5d18dc.embassy_time_queue_utils.d51c991553ae2dae-cgu.0.rcgu.o",
+     ".rodata..Lanon.c3c465a47acd8914b085a382023c2ded.1",
+     16,
+     "const"
+    ],
+    [
+     "embassy_time_queue_utils-6cb513fcba5d18dc.embassy_time_queue_utils.d51c991553ae2dae-cgu.0.rcgu.o",
+     ".text._RNvMCsiio5UU7W2Hq_24embassy_time_queue_utilsNtB2_5Queue13schedule_wake",
+     316,
+     "code"
+    ],
+    [
+     "embassy_time_queue_utils-6cb513fcba5d18dc.embassy_time_queue_utils.d51c991553ae2dae-cgu.0.rcgu.o",
+     ".text._RNvMCsiio5UU7W2Hq_24embassy_time_queue_utilsNtB2_5Queue15next_expiration",
+     160,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".bss._RNvCshnhyghM7kSK_14vl_timers_rust5QUEUE",
+     2056,
+     "alarm"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".rodata._RNvCshnhyghM7kSK_14vl_timers_rust6VTABLE",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind",
+     6,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCshnhyghM7kSK_14vl_timers_rust10reschedule",
+     120,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCshnhyghM7kSK_14vl_timers_rust6w_drop",
+     6,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCshnhyghM7kSK_14vl_timers_rust6w_wake",
+     12,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCshnhyghM7kSK_14vl_timers_rust7w_clone",
+     16,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text.vl_embassy_expire",
+     24,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text.vl_embassy_init",
+     72,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text.vl_embassy_start",
+     82,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x1011d000",
+     "sha256": "bf8f2835087babf2c09000ab0378d97d26be74aa5b84db2db03bf924add1ccb0",
+     "image_sha256": "aa9228a3a4266b2f2b154a977f481194a89fd471b542f64eccc081f063832ec6"
+    },
+    {
+     "place": 4,
+     "base": "0x10121000",
+     "sha256": "266ca12be6ad63e1d62386477c619380acc211ce7d00928fd5aff13ac4a995e3",
+     "image_sha256": "d3118e581579bed5169ba12d9cea11ba2bf72aa07ec32630628f6dd5b556ddcb"
+    },
+    {
+     "place": 8,
+     "base": "0x10125000",
+     "sha256": "6cef9871b2b18ddbffebf78b45796d8dfb65e0c0b3b51e4c09d95dd2b62c1ec9",
+     "image_sha256": "d61c43241ae1651d930df390517901319471ce0c39a2639c97995c77521880bf"
+    },
+    {
+     "place": 12,
+     "base": "0x10129000",
+     "sha256": "af34b8663c51a244298437eff2b6106db11e8e539170f42dd4bc4d3f060d8d1f",
+     "image_sha256": "fe916ffa55e61ae14a141cdc200423c241a0d7a479d8d76301043ae7c63d51aa"
+    },
+    {
+     "place": 16,
+     "base": "0x1012d000",
+     "sha256": "c2137c088b15344108d571668d77fcd04a21a4dd6dcaae60a366bd15d4afb7aa",
+     "image_sha256": "696adb97dc4da82ab637dbfca366a86f168d448ecf38283aee849a294259b272"
+    },
+    {
+     "place": 20,
+     "base": "0x10131000",
+     "sha256": "01bfae39d8492c46ed3ddeced5dbcde24b96b0bc258f6032bcd6564c2bc9ee53",
+     "image_sha256": "3a8a2c845f50f0c9b22654fd6eb85a3130e0cf66046dc4f5f0946e8f595b81dc"
+    },
+    {
+     "place": 24,
+     "base": "0x10135000",
+     "sha256": "b564b5a5025335224f15117a3e131561c1b8ca5d9da0076ecaf6dfd9956b0ed6",
+     "image_sha256": "77e62e6adfe79babcb2adadf140987e8372a54aceb8cd8a86ac271b70a163c19"
+    },
+    {
+     "place": 28,
+     "base": "0x10139000",
+     "sha256": "8bf7da7367d6746b0773de9cc699f712e665aa93609f48cae007972283da3287",
+     "image_sha256": "60e40382580b52cae553463f8c4269e57182c5b4101d1cae463e8570bb05ab87"
+    }
+   ]
+  },
+  "adapter_rtic": {
+   "name": "rtic-time timer queue (Rust)",
+   "kind": "rust",
+   "flash_bytes": 4497,
+   "code_bytes": 4152,
+   "const_bytes": 345,
+   "ram_static_bytes": 8,
+   "ram_per_alarm_bytes": 32,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_rtic.o",
+     ".text.rt_start",
+     4,
+     "code"
+    ],
+    [
+     "adapter_rtic.o",
+     ".text.rt_stop",
+     4,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".rodata..Lanon.22edba37ea9e512ea78c69b154b5e48b.193",
+     200,
+     "const"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text._RNvMsa_NtCsyZ4QVZLlNQ_4core3fmtNtB5_9Formatter12pad_integral",
+     686,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text._RNvNtNtCsyZ4QVZLlNQ_4core3str5count14do_count_chars",
+     1246,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text._RNvNvMsa_NtCsyZ4QVZLlNQ_4core3fmtNtB7_9Formatter12pad_integral12write_prefix",
+     68,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text._RNvXs8_NtNtNtCsyZ4QVZLlNQ_4core3fmt3num3impmNtB9_7Display3fmt",
+     228,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCsyZ4QVZLlNQ_4core9panicking18panic_bounds_check",
+     40,
+     "code"
+    ],
+    [
+     "core-9a930f6b5ac4e54e.core.6928dc3a2c8bfa0-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCsyZ4QVZLlNQ_4core9panicking9panic_fmt",
+     28,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".bss._RNvNtCshnhyghM7kSK_14vl_timers_rust4rtic2TQ",
+     8,
+     "ram"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".bss._RNvNtCshnhyghM7kSK_14vl_timers_rust4rtic5SLOTS",
+     4096,
+     "alarm"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.0",
+     81,
+     "const"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.2",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.4",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.5",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".rodata._RNvNtCshnhyghM7kSK_14vl_timers_rust4rtic6VTABLE",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind",
+     6,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCshnhyghM7kSK_14vl_timers_rust6w_drop",
+     6,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvCshnhyghM7kSK_14vl_timers_rust6w_wake",
+     12,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text._RNvNtCshnhyghM7kSK_14vl_timers_rust4rtic7w_clone",
+     16,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text.vl_rtic_expire",
+     158,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text.vl_rtic_init",
+     924,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text.vl_rtic_start",
+     556,
+     "code"
+    ],
+    [
+     "vl_timers_rust-4b21ce1c4e7376ba.vl_timers_rust.ca623307d4c33d3c-cgu.0.rcgu.o",
+     ".text.vl_rtic_stop",
+     170,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x10141000",
+     "sha256": "43452b70195243295d083acb6f944df371b71477e7653067988b9c70a52f7b4d",
+     "image_sha256": "e65142e8477c9b737a29156398978289b98b3107f1fc22b2cfcecb9ccd1897fb"
+    },
+    {
+     "place": 4,
+     "base": "0x10147000",
+     "sha256": "3cc465b621aac212155571dce1187207267e1cf2973a3d8df1950b459202fcef",
+     "image_sha256": "5936c6a44a7933e82842cd9c6f9e11957085ba7edfdddfcab64b460bd814fddb"
+    },
+    {
+     "place": 8,
+     "base": "0x1014d000",
+     "sha256": "2f5f110bebf094115185b3d0dcd317b44fa1484a6ba4abd7cac03275ec17c900",
+     "image_sha256": "c983ca94acd25ac6c25a2185cd48f5277c99f1f3ce5a8ea47edd571d5b3e1989"
+    },
+    {
+     "place": 12,
+     "base": "0x10153000",
+     "sha256": "1f19170da27a799e2c5be4e0b11c3dcfe1045c49116646b6684e2ac2e9ddc466",
+     "image_sha256": "04fee33f15e8f39972e607baec808df7bb86bb1a7c97287c906e7c1f7a4595a2"
+    },
+    {
+     "place": 16,
+     "base": "0x10159000",
+     "sha256": "d8d69e26eb1a1a9d7ee9a5f09dec6318e6714cefb6ddd4fb5e2dc85057b93cf8",
+     "image_sha256": "9892ac25a0c1d768f0d0db77c27ba5346c6f76897283cde71c48c595df12350f"
+    },
+    {
+     "place": 20,
+     "base": "0x1015f000",
+     "sha256": "02fae93e41371a4389544ae5de4dbe080fa316689f711435022d94d945dd596b",
+     "image_sha256": "fc11eb0d1bc69a59066d7a28ba77cc96a5b4095484a572e6abf01ec18fa3793f"
+    },
+    {
+     "place": 24,
+     "base": "0x10165000",
+     "sha256": "65ec5db9f4e2e30864a5c43ebb1029941d893f9bbf4385d958e28e3186991db8",
+     "image_sha256": "8eae5168a32656bacec719eacd4b27310effe5554d69c4dbf1f6b2da1b286774"
+    },
+    {
+     "place": 28,
+     "base": "0x1016b000",
+     "sha256": "fa2286f04c8ca109d591a32d821b08e9897a57ab7ead50af67ad1ecae89ae5bf",
+     "image_sha256": "d47b31ed95918c4712d45b9efb8425704e53ea97fba33dc494b3d34514cdffcb"
+    }
+   ]
+  },
+  "adapter_ref_primask": {
+   "name": "reference, interrupts off (ours)",
+   "kind": "c",
+   "flash_bytes": 484,
+   "code_bytes": 484,
+   "const_bytes": 0,
+   "ram_static_bytes": 4,
+   "ram_per_alarm_bytes": 12,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_ref_primask.o",
+     ".bss.head",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_ref_primask.o",
+     ".bss.nodes",
+     1536,
+     "alarm"
+    ],
+    [
+     "adapter_ref_primask.o",
+     ".text.ref_expire",
+     108,
+     "code"
+    ],
+    [
+     "adapter_ref_primask.o",
+     ".text.ref_init",
+     52,
+     "code"
+    ],
+    [
+     "adapter_ref_primask.o",
+     ".text.ref_start",
+     188,
+     "code"
+    ],
+    [
+     "adapter_ref_primask.o",
+     ".text.ref_stop",
+     136,
+     "code"
+    ]
+   ],
+   "on_boards": false,
+   "why_not_on_boards": "ours, not a library; its one-context cost is the reference's plus a PRIMASK save and restore, and the concurrency series (bundle 400) measures it on the boards",
+   "images": [
+    {
+     "place": 28,
+     "base": "0x10001000",
+     "sha256": "f4d310e728db22bd5e72befdbd7ebf371e2f11e14db31768b47fdde07346fdd0",
+     "image_sha256": "b8ef747df1e24bfe6967d66c7814004758978cbbb97ab2a80ec1a81277e62a63"
+    }
+   ]
+  }
+ }
+}

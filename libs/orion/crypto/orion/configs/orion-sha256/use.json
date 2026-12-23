@@ -1,0 +1,49 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "config": "adapter_orion_sha256",
+ "documented_timing": {
+  "note": "about the crate, not SHA-256 alone; the CI targets are x86_64-unknown-linux-gnu, aarch64-unknown-none and thumbv7em-none-eabihf (\"supported\"), and thumbv7m-none-eabi, thumbv6m-none-eabi and riscv32imac-unknown-none-elf (\"best-effort\": a failure does not stop the CI job); its cargo-checkct drivers name no SHA-2 function",
+  "quote": "Constant-time execution tests can be found at orion-dudect and orion-sidefuzz. The generated machine code is verified constant-time in CI with cargo-checkct on a set of targets.",
+  "where": "README.md:70 (orion 0.18.2)"
+ },
+ "full_name": "orion hazardous::hash::sha2::sha256 (Rust)",
+ "id": "orion-sha256",
+ "kind": "crypto",
+ "lang": "Rust",
+ "library": "orion",
+ "licence": "MIT",
+ "notes": [
+  {
+   "text": "When Orion is used in a no_std context, the high-level API is not available, since it relies on access to the systems random number generator.",
+   "where": "src/lib.rs:50-51 (orion 0.18.2)"
+  },
+  {
+   "text": "built with the crate's default features less safe_api, which needs std (a random number generator from an OS); the feature zeroize is on, as by default: the crate then clears a Sha256 when it is dropped. The one-shot call Sha256::digest drops its own on return; in the streamed operations the drop is the last step of final. Both are inside the timed call",
+   "where": "Cargo.toml:58-67, README.md:44-49, src/hazardous/hash/sha2/mod.rs:150-166 (orion 0.18.2)"
+  }
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "sha256",
+ "repository": "https://github.com/orion-rs/orion",
+ "schema": "vl-use/1"
+}
