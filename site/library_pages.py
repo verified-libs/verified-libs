@@ -503,4 +503,4 @@ def pages(root, repo, cap, published=()):
 def links(all_pages, root, kind):
     """the line on a kind's results page: the pages of its libraries, by name"""
     found = sorted(((t.split(" on Cortex-M: ")[0], f) for f, (t, _, _, kinds) in all_pages.items() if kind in kinds), key=lambda x: x[0].casefold())
-    return "<p>Library pages: " + ", ".join(f'<a href="{e(f)}">{e(n)}</a>' for n, f in found) + ".</p>"
+    return '<p id="library-pages">Library pages: ' + ", ".join(f'<a href="{e(f)}">{e(n)}</a>' for n, f in found) + ".</p>"

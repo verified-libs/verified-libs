@@ -101,6 +101,8 @@ def blocks(path):
             "find": wrap("**[Results](kinds.html)**: the results of each kind, "
                          + listed([TEXT[k]["phrase"] for _, k, _, _, _ in KINDS])
                          + ", each with the exact versions, compiler flags and boards.", "- ", "  ")
+                    + wrap("**Library pages**: one page per library with what was measured of it, its version and the "
+                           "records: " + listed([f"[{TEXT[k]['link']}]({r}#library-pages)" for _, k, _, r, _ in KINDS]) + ".", "- ", "  ")
                     + wrap("**Method**: how each number is produced, and the rules that decide whether a run "
                            "counts: " + listed([f"[{TEXT[k]['link']}]({m})" for _, k, _, _, m in KINDS]) + ".",
                            "- ", "  "),
