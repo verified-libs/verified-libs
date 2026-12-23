@@ -230,7 +230,9 @@ lockholder() {   # FILE: the process that holds its flock (/proc/locks), with it
     echo "process $p ($(cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ' | cut -c1-160 | grep . || echo "ended; a process it started has the lock"))"; }
 done_() { ubsync; touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
 need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
-. "$W/vars.sh" 2>/dev/null || true
+# what the pin stage wrote, once it is done: an attempt that stopped in it left its own pin there, which would stand in the
+# place of the one given now (tools-v1.21.37)
+[ ! -f "$W/pin.done" ] || . "$W/vars.sh" 2>/dev/null || true
 ubsync
 savevar() { echo "$1=$(printf %q "$2")" >> "$W/vars.sh"; eval "$1=$(printf %q "$2")"; }
 TOOLS_TAG=$(git -C "$REPO" tag -l 'tools-v*' --sort=-v:refname | head -n 1)
