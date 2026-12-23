@@ -1,0 +1,69 @@
+{
+ "aead": {
+  "added": {
+   "text": "crypto_aead_init_ietf before and crypto_wipe of the context after each message, as the library's own crypto_aead_lock does",
+   "where": "kinds/crypto/adapter_monocypher_chachapoly.c"
+  },
+  "after_refusal": {
+   "text": "If it has been corrupted, crypto_aead_unlock does nothing and returns -1 immediately. ... plain_text does not need to be wiped if the decryption fails.",
+   "where": "doc/crypto_aead_lock.3monocypher at 4.0.3"
+  },
+  "buffers": {
+   "text": "The cipher_text and plain_text arguments may point to the same buffer for in-place encryption. Otherwise, the buffers they point to must not overlap.",
+   "where": "doc/crypto_aead_lock.3monocypher at 4.0.3"
+  },
+  "tag_check": {
+   "text": "crypto_aead_unlock first checks the integrity of an encrypted message. ... Just like crypto_aead_unlock, crypto_aead_read first checks the integrity of the encrypted chunk, then returns -1 immediately if it has been corrupted.",
+   "where": "doc/crypto_aead_lock.3monocypher at 4.0.3"
+  }
+ },
+ "after_refusal": "untouched",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "both",
+ "config": "adapter_monocypher_chachapoly",
+ "documented_timing": {
+  "quote": "Monocypher runs in “constant time”. There is no flow from secrets to timings. ... The Poly1305 authenticator, X25519, and EdDSA use multiplication. Some older processors do not multiply in constant time. ... In particular, ARM Cortex-M CPUs may lack constant-time multiplication.",
+  "where": "doc/intro.3monocypher:246-268 at 4.0.3"
+ },
+ "full_name": "Monocypher crypto_aead_write, crypto_aead_init_ietf (C)",
+ "id": "monocypher-chachapoly",
+ "key_lens": [
+  32
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "Monocypher",
+ "licence": "Monocypher as a whole is dual-licensed. ... The first licence is a regular 2-clause BSD licence. The second licence is the CC-0 from Creative Commons.",
+ "nonce_lens": [
+  12
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/LoupVaillant/Monocypher.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}
