@@ -66,8 +66,19 @@ podman build -t verified-libs/toolchain:2026-12-02 -f toolchain/i386/Containerfi
 bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
 ```
 
-`MATCH` or `DIFFERS` is the answer for a record. The lines around it are notes: which sources the script takes (the
-"ground"), and where the ELF file around the image differs though the bytes in flash are the same.
+The answer for a record stands first and alone on its line, `MATCH` or `DIFFERS`. What belongs to it is indented below
+it: how many images were compared, the reasons where it differs, and notes. For example:
+
+```
+samd20/adapter_etl_mpmc_mutex: MATCH
+  8 images  (this tree, records made at b578a70b435e, verified-libs/toolchain:2026-11-13)
+  note: the ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28]; the flash bytes are the same, and they decide
+```
+
+A note never decides. It says which sources the script took (the "ground"), that the ELF file around the image differs
+though the bytes in flash are the same, or that the bundle or the pins of other libraries in this tree are not the
+record's. The exit code is 0 when every record matched, 1 when one differs, and 2 when one could not be checked. A record
+that holds no result for its board says `nothing to compare`, which is neither answer, and gives exit code 2 as well.
 
 `verify-build.sh` takes the source of the record's commit, builds the
 firmware with the record's settings in the image the record names, and
@@ -97,14 +108,14 @@ tells the scripts that the tree you have builds a record's images is the
 record's ledger, `records/ledger/libs/<library>/<kind>/<unit>.tsv`: one line
 each time a check built the record again, with the image's checksum, the
 commit of the library's branch it was built at, the tools version and
-`MATCH` or `DIFFERS` ([change log](method.md#log-2026-12-08-branches)). Before
-it builds, the script prints the ground it takes for each record, one of:
+`MATCH` or `DIFFERS` ([change log](method.md#log-2026-12-08-branches)). Below
+its answer the script notes the ground it took for the record, one of:
 
 ```
-<board>/<config>: ground: ledger: MATCH at <library commit> (tools-vX.Y)
-<board>/<config>: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib <library> at <commit> rebuilds it exactly
-<board>/<config>: ground: ledger: MATCH at <library commit> (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: <command>
-<board>/<config>: ground: ledger: MATCH at <library commit> (tools-vX.Y), an older version of the tools than the library now stands on: this tree may build other bytes; how to rebuild it with that version: site/content/reproduce.md, "Records that do not rebuild from a release tree"
+  note: ground: ledger: MATCH at <library commit> (tools-vX.Y)
+  note: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib <library> at <commit> rebuilds it exactly
+  note: ground: ledger: MATCH at <library commit> (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: <command>
+  note: ground: ledger: MATCH at <library commit> (tools-vX.Y), an older version of the tools than the library now stands on: this tree may build other bytes; how to rebuild it with that version: site/content/reproduce.md, "Records that do not rebuild from a release tree"
 ```
 
 The first when the record's ledger line says `MATCH` at the tree's tools
@@ -220,7 +231,7 @@ VL_TREE=1 bash firmware/nrf5340-rb-bench/oneverify.sh \
     "$PWD"/../lib/libs/bbqueue/rb/bbqueue/configs/bbqueue/records/bench-v2-2026-12-13/stm32g474.json
 ```
 
-It prints:
+It prints, all on one line as the scripts of that version did:
 
 ```
 bench-v2-2026-12-13/stm32g474: MATCH  8 images  (this tree, records made at fbe87f85304d, verified-libs/toolchain:2026-11-13); ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28] (flash bytes the same)
@@ -618,11 +629,6 @@ The first builds, for each record, the board's images and compares, per image, t
 address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
 on the host again and compares the sets, their counts and the verdict. Both print `MATCH` or `DIFFERS` per record. NIST's
 test vectors are in `kinds/crypto/vectors/`, as published.
-
-Both fetch the libraries' sources into a new directory each time, so there is nothing to clear. If you build by hand
-(`kinds/crypto/run.sh`), or give the two commands sources of your own with `VL_LIBS_FROM`, and fetched those sources with
-an earlier release: delete that directory first (`~/vl-scratch/kind-crypto-libs`, unless you set `LIBS`). The script that
-fetches does not add files to a copy it already has.
 
 **Run it on your own board.** There is no script for this kind yet that writes and runs the images on a board of yours.
 
