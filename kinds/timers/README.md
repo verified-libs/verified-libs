@@ -312,12 +312,11 @@ service that began at or after its due time ended without it.
 | Contiki-NG | every alarm by the end of the first service at or after its due time | out of order: 609,022 fires | |
 | embassy-time-queue-utils | every alarm by the end of the first service at or after its due time | in order | no stop (C4 and stop's answer do not apply) |
 | rtic-time | 455,638 alarms fired later, in a service that began at most 1 tick after the due time (its `delay` adds one tick) | in order | |
-| app_timer; the same reconfigured without stopping | 594,262 alarms fired later, in a service that began at most 12,283 ticks after the due time | out of order: 68,189 fires | |
-| app_timer, free-running counter | 678,971 alarms fired later, in a service that began at most 15,045 ticks after the due time | out of order: 64,869 fires | |
+| app_timer; the same reconfigured without stopping | 594,262 alarms fired later, in a service that began at most 12,283 ticks after the due time, in sequences of 20,000 steps, over which the time it loses adds up | out of order: 68,189 fires | |
+| app_timer, free-running counter | 678,971 alarms fired later, in a service that began at most 15,045 ticks after the due time, in sequences of 20,000 steps, over which the time it loses adds up | out of order: 64,869 fires | |
 | app_timer, continuous counter | every alarm by the end of the first service at or after its due time | in order | |
 | equeue | every alarm by the end of the first service at or after its due time | in order | |
 | timeout.c | every alarm by the end of the first service at or after its due time | out of order: 54,133 fires | |
-
 
 timeout.c in S2 (the interrupt starts or stops an alarm), outside its documentation: in 68 of 8,118
 trials an alarm never fired. app_timer in S1 and S2 and equeue in S2, within their documentation: pass.

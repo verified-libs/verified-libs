@@ -24,7 +24,8 @@
 #                 instead of from the records' commit: does this tree still
 #                 build the images the records were measured from?
 #   VL_KEEP=1     keep the build directories (they are printed)
-# Exit: 0 every record matched, 1 one did not, 2 one could not be checked.
+# Exit: 0 every record matched, 1 one did not, 2 one could not be checked (or there was nothing to compare: a record
+# without a result for its board, which the tree does not build there).
 set -uo pipefail
 export LC_ALL=C
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -98,6 +99,13 @@ for f in glob.glob(os.path.join(built, "bundle*.json")):
     for im in m["images"]:
         if im["adapter"] == rec["adapter"]:
             new[im["place"]], man = im, m
+def results(o):
+    """whether anything in a record's results is a value"""
+    return any(map(results, o.values())) if isinstance(o, dict) else any(map(results, o)) if isinstance(o, list) else o is not None
+if not new and not any(results(r.get("results")) for im in rec["images"] for r in im["runs"]):
+    # neither MATCH nor DIFFERS: the tree leaves the configuration out of this board's bundles, and the record has no number
+    print(f"{base}: nothing to compare: the record holds no result for this board, and this tree builds no image of it there\n  ({src})")
+    sys.exit(2)
 bad, elf = [], []
 if rec["toolchain"] != json.load(open(os.path.join(built, "build.json")))["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
