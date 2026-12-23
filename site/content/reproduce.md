@@ -67,18 +67,19 @@ bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
 ```
 
 The answer for a record stands first and alone on its line, `MATCH` or `DIFFERS`. What belongs to it is indented below
-it: how many images were compared, the reasons where it differs, and notes. For example:
+it: how many images were compared, the reasons where it differs, and notes. For example, of a CRC record:
 
 ```
-samd20/adapter_etl_mpmc_mutex: MATCH
-  8 images  (this tree, records made at b578a70b435e, verified-libs/toolchain:2026-11-13)
+samd20/adapter_etl_crc8_t256_ram: MATCH
+  8 images  (this tree, records made at 04a2197a9bf1, verified-libs/toolchain:2026-11-13)
   note: the ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28]; the flash bytes are the same, and they decide
 ```
 
 A note never decides. It says which sources the script took (the "ground"), that the ELF file around the image differs
 though the bytes in flash are the same, or that the bundle or the pins of other libraries in this tree are not the
 record's. The exit code is 0 when every record matched, 1 when one differs, and 2 when one could not be checked. A record
-that holds no result for its board says `nothing to compare`, which is neither answer, and gives exit code 2 as well.
+that holds no result for its board, and that this tree does not build there because its use file leaves it out, says
+`nothing to compare`, which is neither answer, and gives exit code 2 as well.
 
 `verify-build.sh` takes the source of the record's commit, builds the
 firmware with the record's settings in the image the record names, and
