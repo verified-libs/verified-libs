@@ -18,11 +18,11 @@
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#timers" data-nav="kinds" class="on" aria-current="page">Results</a><a href="compare-timers.html" data-nav="compare">Compare</a><a href="method-timers.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-timers.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><h1 id="results-software-timers">Results: software timers</h1>
 <p>The results of one of the kinds of library (<a href="kinds.html">all kinds</a>).</p>
-<p>Whether eight software-timer libraries keep their promises when an interrupt comes at every cycle of a start or a
+<p>Whether software-timer libraries keep their promises when an interrupt comes at every cycle of a start or a
 stop, on six boards; every row comes from a record. A point a library documents is judged; a point it says nothing
 about is only observed and reported, never called failing. And the flash and RAM each configuration takes on each
 board, read from its built images. The same rows by board and configuration:</p>
-<p><strong><a href="compare-timers.html">Compare them →</a></strong></p>
+<p>Library pages: <a href="lib-app-timer.html">app_timer</a>, <a href="lib-contiki-ng-ringbuf.html">Contiki-NG</a>, <a href="lib-embassy-sync-pipe.html">embassy</a>, <a href="lib-equeue.html">equeue</a>, <a href="lib-lwip.html">lwIP</a>, <a href="lib-multitimer.html">MultiTimer</a>, <a href="lib-nuttx.html">NuttX watchdog timers</a>, <a href="lib-riot-tsrb.html">RIOT</a>, <a href="lib-rtic-time.html">rtic-time timer queue</a>, <a href="lib-threadx.html">ThreadX</a>, <a href="lib-timeout.html">timeout.c</a>.</p><p><strong><a href="compare-timers.html">Compare them →</a></strong></p>
 <p>Each part below opens with a click.</p>
 <details id="what-was-tested">
 <summary><strong>What was tested</strong>: the alarms, the time, the two scenarios</summary>
@@ -10165,15 +10165,18 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <summary><strong>On the host</strong>: the scenario test, and what was observed of the points not documented</summary>
 <p>On the host every library also ran the scenario test (random sequences of start, stop and time passing, with
 AddressSanitizer and UndefinedBehaviorSanitizer) and the concurrency check with an interrupt at every instruction.
-All eight pass every judged point there. What was observed of the points they do not document is in
-<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/timers/README.md"><code>kinds/timers/README.md</code></a> ("The points not documented"), among it:</p>
+Every library passes every judged point there. What was observed of the points they do not document, for most of them
+also in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/timers/README.md"><code>kinds/timers/README.md</code></a> ("The points not documented"):</p>
 <ul>
-<li>how late an alarm fires where no bound is documented: NuttX and rtic-time up to 1 tick after its due time, the
+<li>how late an alarm fires where no bound is documented: app_timer up to 12,283 ticks after its due time, up to 15,045
+    with a free-running counter (in sequences of 20,000 steps, over which the time it loses adds up; its documentation
+    names the loss: <a href="finding-app-timer-lost-time.html">the finding</a>), and with its option for a
+    continuous counter by the end of the first service at or after it; NuttX and rtic-time up to 1 tick after it; the
     others by the end of the first service at or after it;</li>
-<li>the order of alarms that expire together, where none is documented: Contiki-NG newest-set first, the others in
-    the order of their due times;</li>
-<li>in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP and Contiki-NG lose
-    alarms in some trials; RIOT, embassy-time and rtic-time showed nothing.</li>
+<li>the order of alarms that expire together, where none is documented: Contiki-NG newest-set first; timeout.c, and
+    app_timer but for its continuous counter, not always in the order of their due times; the others in that order;</li>
+<li>in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP, Contiki-NG and timeout.c
+    lose alarms in some trials; RIOT, embassy-time and rtic-time showed nothing.</li>
 </ul>
 </details></main><script>(function () {
   function show() {
