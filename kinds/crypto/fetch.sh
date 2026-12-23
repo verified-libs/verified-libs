@@ -8,6 +8,7 @@
 #                   where it is, else downloaded; its sha256 checked before it is unpacked into LIBS/crates/<name-
 #                   version>/ with the .cargo-checksum.json cargo's directory source needs (offline builds:
 #                   bench/hostbuild.py, bench/onecrypto.py). A crate two libraries both name is fetched once.
+# When this script changes: bash lab/tools/model/test_fetch_paths.sh (no network, no build).
 set -euo pipefail
 cd "$(dirname "$0")"
 LIBS=${LIBS:-$HOME/vl-scratch/kind-crypto-libs}

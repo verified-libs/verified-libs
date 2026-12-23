@@ -3,6 +3,7 @@
 # ~/vl-scratch/kind-protobuf-libs), one directory each, sparse. Only git runs here;
 # the sources are compiled and run inside the toolchain image (the image of 2026-11-29).
 # Prints "name commit" per library, for the record of a run.
+# When this script changes: bash lab/tools/model/test_fetch_paths.sh (no network, no build).
 set -euo pipefail
 set -f   # the sparse paths are patterns for git, never for the shell (a path "/*" is the whole tree)
 cd "$(dirname "$0")"

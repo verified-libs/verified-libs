@@ -3,6 +3,7 @@
 # ~/vl-next/kind-crc), one directory each, sparse. Only git runs here;
 # the sources are compiled and run inside the toolchain image (run.sh).
 # Prints "name commit" per library, for the record of a run.
+# When this script changes: bash lab/tools/model/test_fetch_paths.sh (no network, no build).
 set -euo pipefail
 cd "$(dirname "$0")"
 LIBS=${LIBS:-$HOME/vl-next/kind-crc}
