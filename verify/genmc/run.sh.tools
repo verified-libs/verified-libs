@@ -40,12 +40,16 @@
 000880	podman run --rm -v "$PWD/../..":/work:Z -w /work "$IMG" bash -c "
 000890	  check() {  # name, expect (pass|fail), test file, extra args...
 000900	    name=\$1; expect=\$2; file=\$3; shift 3
-000910	    out=\$(genmc --rc11 \${GOPTS:-} -- \"\$@\" verify/genmc/\$file 2>&1 || true)
-000920	    if echo \"\$out\" | grep -q 'No errors were detected'; then got=pass; else got=fail; fi
+000910	    rc=0; out=\$(genmc --rc11 \${GOPTS:-} -- \"\$@\" verify/genmc/\$file 2>&1) || rc=\$?
+000912	    err=\$(echo \"\$out\" | grep -m1 -E '^Error|violation|race|Mixed-size|^Warning: Unordered writes' || true)
+000914	    # pass: GenMC says so. fail: GenMC itself found an error: its exit code 42, and the text of it. Anything else (its own
+000916	    # crash 134, a harness that does not compile 5, a missing file 17, a time limit) checked nothing: neither a pass nor
+000918	    # a control that was caught (the reviewer, 2026-12-22)
+000920	    if [ \$rc = 0 ] && echo \"\$out\" | grep -q 'No errors were detected'; then got=pass
+000922	    elif [ \$rc = 42 ] && [ -n \"\$err\" ]; then got=fail; else got=crash; fi
 000930	    execs=\$(echo \"\$out\" | sed -n 's/Number of complete executions explored: //p')
 000940	    # A pass with 0 complete executions checked nothing (bounds too tight).
 000950	    [ \$got = pass ] && [ \"\${execs:-0}\" = 0 ] && got=vacuous
-000960	    err=\$(echo \"\$out\" | grep -m1 -E '^Error|violation|race|Mixed-size' || true)
 000970	    printf '%-52s expect %-4s got %-4s executions %-6s %s\n' \"\$name\" \$expect \$got \"\${execs:--}\" \"\$err\"
 000980	    [ \$got = \$expect ] || { echo \"\$out\" | tail -n 8 | sed 's/^/    | /'; return 1; }
 000990	  }

@@ -23,17 +23,20 @@
 # What it does: finds the board by its probe's USB identity; for each test
 # takes the source at the commit of OUR record of that test (a git worktree
 # of it, or this tree itself if it was exported from that commit or from one
-# with the same test sources, files EXPORTED_FROM and SAME_SOURCES), so your
-# firmware is byte for byte the one we ran
-# (fw_sha256 shows it); --out must then be outside any git clone;
+# with the same test sources, files EXPORTED_FROM and SAME_SOURCES), so that
+# your firmware is the one we ran, byte for byte (fw_sha256 shows whether it
+# is); --out must then be outside any git clone;
 # runs it; compares your record with ours (lab/tools/compare-records.py for
 # the benchmark, firmware/nrf5340-rb-stress/reference.py against our night
 # campaign, records/campaign, for the stress test);
 # The benchmark (version 2, records/bench-v2) is built from this tree as it
-# is: one image per configuration and placement, packed into bundles. The
-# tree builds the images of our records byte for byte (bash
-# firmware/nrf5340-rb-bench/oneverify.sh checks that without a board), and
-# the comparison says for every image whether yours is the same.
+# is: one image per configuration and placement, packed into bundles. For
+# most of our records it builds the same images byte for byte; some records
+# rebuild only with an older version of the tools or of the library, which
+# their ledger lines name (site/content/reproduce.md, "Records that do not
+# rebuild from a release tree"). bash firmware/nrf5340-rb-bench/oneverify.sh
+# says it per record without a board, and the comparison says for every
+# image whether yours is the same.
 # and packs everything into one archive to send us
 # (site/content/reproduce.md, "Send us your result").
 #
@@ -64,7 +67,7 @@ while [ $# -gt 0 ]; do
         --only) ONLY=$2; shift ;;
         --check) CHECK_ONLY=1 ;;
         --build-image) BUILD_IMAGE=1 ;;
-        -h|--help) sed -n '2,50p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,55p' "$0"; exit 0 ;;
         *) echo "unknown argument $1 (--help)" >&2; exit 2 ;;
     esac
     shift
