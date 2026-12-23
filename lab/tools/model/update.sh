@@ -274,7 +274,8 @@ if [ ! -f "$W/pin.done" ]; then
     case $url in
     *.crate)   # a Rust crate (tools-v1.21.35): the pin is its archive's sha256, the archive in the mirror's crates/; the
                # read stage gets its files as a repository of its own in the work directory, the pin a tag there
-        [ "$cmd" = add ] || die "$NAME is a crate: its lock line's name holds the version, so an update sets its lock lines by hand"
+        # at its own pin a crate is updated as any library (new configurations, tools-v1.21.37); only a new version moves its name
+        [ "$cmd" = add ] || [ "$old" = "$PIN" ] || die "$NAME is a crate: its lock line's name holds the version, so an update to another sets its lock lines by hand"
         cr=$md/crates/$NAME.crate
         [ -f "$cr" ] || die "no $cr (lab/tools/lib-mirror.py fill)"
         full=$(sha256sum "$cr" | cut -d' ' -f1); [ "$full" = "$PIN" ] || die "$cr has the sha256 $full, not $PIN"
