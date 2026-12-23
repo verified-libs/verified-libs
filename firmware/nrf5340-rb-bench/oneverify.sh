@@ -89,7 +89,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     fi
     while read -r rec; do
         [ -n "$rec" ] || continue
-        python3 -I - "$rec" "$fw/build/v2/$board" "$src, $img" <<'EOF'
+        python3 -I - "$rec" "$fw/build/v2/$board" "$src, $img" "$(sed -n "s/^$board: left out of the bundles (their use files): //p" "$tree/build.log")" <<'EOF'
 import glob, json, os, sys
 rec, built, src = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + os.path.basename(sys.argv[1])[:-5]
@@ -102,9 +102,10 @@ for f in glob.glob(os.path.join(built, "bundle*.json")):
 def results(o):
     """whether anything in a record's results is a value"""
     return any(map(results, o.values())) if isinstance(o, dict) else any(map(results, o)) if isinstance(o, list) else o is not None
-if not new and not any(results(r.get("results")) for im in rec["images"] for r in im["runs"]):
-    # neither MATCH nor DIFFERS: the tree leaves the configuration out of this board's bundles, and the record has no number
-    print(f"{base}: nothing to compare: the record holds no result for this board, and this tree builds no image of it there\n  ({src})")
+if not new and rec["adapter"] in sys.argv[4].split(",") and not any(results(r.get("results")) for im in rec["images"] for r in im["runs"]):
+    # neither MATCH nor DIFFERS: the tree's own data (the use file) leaves the configuration out of this board's bundles, as onebuild.sh says in its log,
+    # and the record has no number. Missing for any other reason it is "not built", and a build that fails says so above
+    print(f"{base}: nothing to compare: the record holds no result for this board, and this tree leaves it out there (its use file)\n  ({src})")
     sys.exit(2)
 bad, elf = [], []
 if rec["toolchain"] != json.load(open(os.path.join(built, "build.json")))["toolchain"]:
