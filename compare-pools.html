@@ -1,18 +1,22 @@
 <!doctype html>
 <html lang="en" class="cmpt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc and free as ranges over eight code placements, flash and RAM bytes, what each library documents about interrupts and what the concurrency series observed; no ranking.">
+<meta name="description" content="Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts.">
 <link rel="canonical" href="https://verified-libs.org/compare-pools.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Compare fixed-block memory pools - verified-libs">
-<meta property="og:description" content="Compare fixed-block memory pool libraries for microcontrollers by board, scenario and cache: cycles per alloc and free as ranges over eight code placements, flash and RAM bytes, what each library documents about interrupts and what the concurrency series observed; no ranking.">
+<meta property="og:title" content="Memory pool benchmark on Cortex-M - verified-libs">
+<meta property="og:description" content="Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts.">
 <meta property="og:url" content="https://verified-libs.org/compare-pools.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Memory pool benchmark on Cortex-M", "description": "Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts.", "url": "https://verified-libs.org/compare-pools.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles of one alloc", "cycles of one free", "cycles of creating the pool", "flash bytes", "RAM bytes", "what an interrupt at every cycle of a call showed"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/pools.json"}], "dateModified": "2026-12-23"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Compare fixed-block memory pools - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#pools" data-nav="kinds">Results</a><a href="compare-pools.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-pools.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-pools.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>Memory pool benchmark on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#pools" data-nav="kinds">Results</a><a href="compare-pools.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-pools.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-pools.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="compare.html">Ring buffers</a><a href="compare-crc.html">CRC calculation</a><strong aria-current="page">Memory pools</strong><a href="compare-timers.html">Software timers</a><a href="compare-protobuf.html">Protocol Buffers</a><a href="compare-crypto.html">Cryptographic primitives</a></nav>
 <h1>Compare fixed-block memory pools</h1>
 <p>Fixed-block memory pools side by side: the cycles of alloc and free and the bytes each takes on each board, and
@@ -24,12 +28,12 @@ All numbers and how they were measured: <a href="results-pools.html">Memory pool
 <form class="cmp" onsubmit="return false">
 <div class="pick">
 <div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="pools-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="pools-board"></select></label></div>
-<div class="pick-row"><span class="pick-label" id="pl-scen">Scenario</span><div class="seg" data-for="pools-scen" role="group" aria-labelledby="pl-scen"></div><label class="vh">Scenario <select id="pools-scen"><option value="pair">pair: alloc then free, the pool almost empty</option>
-<option value="pair_full">pair_full: the same, 31 of 32 blocks held</option>
-<option value="fill_drain_lifo">fill_drain_lifo: 32 allocs, 32 frees in reverse order</option>
-<option value="fill_drain_fifo">fill_drain_fifo: 32 allocs, 32 frees in the same order</option>
-<option value="mixed">mixed: a fixed-seed sequence, 25–75 % full</option>
-<option value="empty">empty: alloc on an exhausted pool</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-scen">Scenario</span><div class="seg" data-for="pools-scen" role="group" aria-labelledby="pl-scen"></div><label class="vh">Scenario <select id="pools-scen"><option value="pair">Alloc then free, the pool almost empty: pair</option>
+<option value="pair_full">Alloc then free, 31 of 32 blocks held: pair_full</option>
+<option value="fill_drain_lifo">32 allocs, 32 frees in reverse order: fill_drain_lifo</option>
+<option value="fill_drain_fifo">32 allocs, 32 frees in the same order: fill_drain_fifo</option>
+<option value="mixed">Mixed, the pool 25–75 % full: mixed</option>
+<option value="empty">Alloc on an exhausted pool: empty</option></select></label></div>
 <div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="pools-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="pools-cache"><option value="on">on</option><option value="off">off</option></select></label></div>
 </div>
 <div class="filters"><span class="pick-label">Filters</span>
@@ -47,7 +51,7 @@ Whether a pool stays correct when an interrupt calls it is tested by a series of
 concurrency series (<a href="method-pools.html#use-from-interrupts">method</a>). What each library documents
 about use from interrupts is under its name's "more", in its own words with their source; no score uses it. A
 library is tested only in the use its documentation covers: where it documents no use from interrupts, the
-series' column says "not applicable".</p>
+series' column says "not documented".</p>
 <p>Pick a board, a scenario and the cache, and set weights for what you care about. There is no
 ranking of ours: without weights the rows are the libraries by name, then our row, and any order
 is the result of your weights, which are stored in the address so the view can be linked. Every
@@ -267,6 +271,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "unsafe impl<T, const N: usize, const K: usize> Sync for PoolStorageImpl<T, N, K> {}",
     "source": "src/lib.rs:35 at ab88f3c (code)"
    },
+   "version": "2.0.1",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -339,6 +344,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt.",
     "source": "README.md:390 at 497b465"
    },
+   "version": "v2.1.0",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -399,6 +405,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
     "source": "src/LockGuard.h:20-21, :30-32 at 497b465"
    },
+   "version": "v2.1.0",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -473,6 +480,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "May be called from Interrupt Service Routines if the parameter timeout is set to 0. ... This function may be called from Interrupt Service Routines.",
     "source": "https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)"
    },
+   "version": "v5.9.1",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -536,6 +544,7 @@ interrupts, language, licence, the lock, the API.</li>
    "lock": "none (cooperative processes)",
    "role": "library",
    "documented_interrupts": null,
+   "version": "v5.2",
    "tools": "tools-v1.20.0",
    "use": {
     "documented": null,
@@ -590,6 +599,7 @@ interrupts, language, licence, the lock, the API.</li>
    "lock": "none (the header documents none)",
    "role": "library",
    "documented_interrupts": null,
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "use": {
     "documented": null,
@@ -647,6 +657,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "`std::boxed::Box`-like API on top of a lock-free memory pool",
     "source": "src/pool/boxed.rs:1 at e1b4a3f"
    },
+   "version": "0.9.4",
    "tools": "tools-v1.21.1",
    "use": {
     "documented": {
@@ -713,6 +724,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
     "source": "src/include/lwip/sys.h:486-488 at 77dcd25"
    },
+   "version": "2.2.1",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -782,6 +794,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "The memory pool is not thread safe",
     "source": "src/Fixed.h:16 at 5073178 (#warning)"
    },
+   "version": "50731786",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -842,6 +855,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
     "source": "README.md:71-72 at 8ae5a2c"
    },
+   "version": "8ae5a2ca",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -902,6 +916,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
     "source": "README.md:71-72 at 8ae5a2c"
    },
+   "version": "8ae5a2ca",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -971,6 +986,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1031,6 +1047,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1091,6 +1108,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1151,6 +1169,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
     "source": "docs/design.md:51 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1220,6 +1239,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1277,6 +1297,7 @@ interrupts, language, licence, the lock, the API.</li>
    "lock": "none",
    "role": "library",
    "documented_interrupts": null,
+   "version": "9c9a6abe",
    "tools": "tools-v1.20.0",
    "use": {
     "documented": null,
@@ -1334,6 +1355,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR.",
     "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option)"
    },
+   "version": "v6.5.2.202603b",
    "tools": "tools-v1.21.7",
    "use": {
     "documented": {
@@ -1403,6 +1425,7 @@ interrupts, language, licence, the lock, the API.</li>
     "text": "the reference with interrupts off (PRIMASK) around each call: a row of ours, not a library",
     "source": "kinds/pools/adapter_ref.c (POOL_PRIMASK)"
    },
+   "version": null,
    "tools": "tools-v1.2",
    "note": "our reference free list with interrupts off; not a library",
    "use": {
@@ -14912,7 +14935,7 @@ var VL = (function () {
     return e;
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  function toolsText(t) { return /^tools-/.test(t) ? "our tools " + t.slice(6) : t; }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
@@ -15331,7 +15354,7 @@ var VL = (function () {
     function h(key, text) { return st.sort === key ? text + (st.dir < 0 ? " ↓" : " ↑") : text; }
     return [h("name", "Configuration")].concat(weighted() ? ["Score (your weights)"] : []).concat(
       ["Library", "Version", "Lang.", "Lock as built", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
-       "Cycles, init", "Cycles, alloc (" + st.scen + ")", "Cycles, free (" + st.scen + ")"]).concat(
+       "Cycles, init", "Cycles, alloc", "Cycles, free"]).concat(
       ISR ? ["Use from interrupts: observed (concurrency series)"] : []);
   }
   // a row's "more": its licence, what its documentation says about use from interrupts and threads (the library's own
@@ -15405,6 +15428,7 @@ var VL = (function () {
         rec.appendChild(a);
         td.appendChild(rec);
       } else td.appendChild(el("div", "supported, not tested", "sub"));
+      if (c.version) td.appendChild(el("div", c.version, "sub"));
       if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));
       if (c.role === "ours") td.appendChild(el("div", OURS_LABEL, "sub"));
       if (isChosen) td.appendChild(el("div", "chosen", "sub"));
@@ -15426,7 +15450,7 @@ var VL = (function () {
       if (ISR) {
         var it;
         if (c.role === "library" && !c.use.interrupts) {   // a library is tested only in the use its documentation covers
-          it = el("td"); it.appendChild(el("span", "not applicable", "st st-na")); it.appendChild(el("div", NA_TEXT, "sub"));
+          it = el("td"); it.appendChild(el("span", "not documented", "st st-na")); it.appendChild(el("div", NA_TEXT, "sub"));
         } else if (!r.isr && c.role === "library") { it = el("td"); it.appendChild(el("span", "not tested", "st st-nt")); }
         else it = verdict("td", "", shortOf(r.isr));
         tr.appendChild(it);
@@ -15460,7 +15484,7 @@ var VL = (function () {
       D.SYNTHETIC_ISR ? "SYNTHETIC: " + D.SYNTHETIC_ISR + "." : "",
       st.isr === "passed" ? "Shown: the rows that passed the concurrency series within their documentation (" + ISR_FILTER + "); not a score." : "",
       st.isr === "documented" ? "Shown: the libraries whose documentation states use from interrupts; not a score." : "",
-      st.scen + ": " + sc.text + ".", st.scen === "empty" ? "No block is freed in this scenario." : "",
+      sc.text.charAt(0).toUpperCase() + sc.text.slice(1) + " (" + st.scen + ").", st.scen === "empty" ? "No block is freed in this scenario." : "",
       st.cache === "off" && bd.note_cache_off ? bd.note_cache_off : ""]
       .filter(function (x) { return x; }).join(" ");
     setSrc(bd.name + " (" + bd.core + ", " + Math.round(bd.clock_hz / 1e6) + " MHz). Records: " +
@@ -15507,7 +15531,7 @@ var VL = (function () {
       a.href = "method-pools.html#use-from-interrupts";
       box.appendChild(a);
       box.appendChild(el("span", "). The last column says what it observed. A library is tested only in the use its " +
-        "documentation covers: where it documents no use from interrupts, the column says not applicable. The column is " +
+        "documentation covers: where it documents no use from interrupts, the column says not documented. The column is " +
         "part of no score. The cycles are of one context."));
     }
     if (!ISR) $("pools-isr-legend").hidden = true;   // the colours are of the concurrency series' column

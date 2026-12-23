@@ -1,18 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="How the cryptographic primitives are tested: published test vectors, cycles one-shot and streaming, bytes.">
+<meta name="description" content="NIST test vectors on the host and on six Cortex-M boards, cycles for whole and pieced messages, flash, RAM and stack.">
 <link rel="canonical" href="https://verified-libs.org/method-crypto.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Method: how the cryptographic primitives are tested - verified-libs">
-<meta property="og:description" content="How the cryptographic primitives are tested: published test vectors, cycles one-shot and streaming, bytes.">
+<meta property="og:title" content="How we benchmark SHA-256 on Cortex-M - verified-libs">
+<meta property="og:description" content="NIST test vectors on the host and on six Cortex-M boards, cycles for whole and pieced messages, flash, RAM and stack.">
 <meta property="og:url" content="https://verified-libs.org/method-crypto.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Method: how the cryptographic primitives are tested - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crypto" data-nav="kinds">Results</a><a href="compare-crypto.html" data-nav="compare">Compare</a><a href="method-crypto.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crypto.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>How we benchmark SHA-256 on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crypto" data-nav="kinds">Results</a><a href="compare-crypto.html" data-nav="compare">Compare</a><a href="method-crypto.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crypto.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="method.html">Ring buffers</a><a href="method-crc.html">CRC calculation</a><a href="method-pools.html">Memory pools</a><a href="method-timers.html">Software timers</a><a href="method-protobuf.html">Protocol Buffers</a><strong aria-current="page">Cryptographic primitives</strong></nav><h1 id="method-how-the-cryptographic-primitives-are-tested">Method: how the cryptographic primitives are tested</h1>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
 the other kinds': <a href="method.html">embedded ring buffers</a>, <a href="method-crc.html">CRC

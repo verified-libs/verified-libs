@@ -1,18 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="How the software timers are checked: one-shot alarms on virtual time, every point of the contract classed from the library&#x27;s own documentation, host tests with an interrupt at every instruction, and an interrupt at every cycle of a call on the boards.">
+<meta name="description" content="An interrupt at every cycle of a start or stop, judged by what each software timer library documents, on six Cortex-M boards and on the host.">
 <link rel="canonical" href="https://verified-libs.org/method-timers.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Method: how software timers are checked - verified-libs">
-<meta property="og:description" content="How the software timers are checked: one-shot alarms on virtual time, every point of the contract classed from the library&#x27;s own documentation, host tests with an interrupt at every instruction, and an interrupt at every cycle of a call on the boards.">
+<meta property="og:title" content="How we test software timers on Cortex-M - verified-libs">
+<meta property="og:description" content="An interrupt at every cycle of a start or stop, judged by what each software timer library documents, on six Cortex-M boards and on the host.">
 <meta property="og:url" content="https://verified-libs.org/method-timers.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Method: how software timers are checked - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#timers" data-nav="kinds">Results</a><a href="compare-timers.html" data-nav="compare">Compare</a><a href="method-timers.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-timers.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>How we test software timers on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#timers" data-nav="kinds">Results</a><a href="compare-timers.html" data-nav="compare">Compare</a><a href="method-timers.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-timers.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="method.html">Ring buffers</a><a href="method-crc.html">CRC calculation</a><a href="method-pools.html">Memory pools</a><strong aria-current="page">Software timers</strong><a href="method-protobuf.html">Protocol Buffers</a><a href="method-crypto.html">Cryptographic primitives</a></nav><h1 id="method-how-software-timers-are-checked">Method: how software timers are checked</h1>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
 the other kinds': <a href="method.html">embedded ring buffers</a>, <a href="method-crc.html">CRC
@@ -270,14 +273,14 @@ so the runner's default there is 1200 s (<code>MAX_WAIT_BOARD</code> in
 <tr>
 <td>NuttX watchdog</td>
 <td>Apache-2.0</td>
-<td>13.1.0 (<code>2b5c0de</code>)</td>
+<td>13.1.1 (<code>4268617</code>)</td>
 <td>in the timer interrupt</td>
 <td>64 bits</td>
 </tr>
 <tr>
 <td>ThreadX timers, <code>TX_TIMER_PROCESS_IN_ISR</code></td>
 <td>MIT</td>
-<td>6.5.2.202603 (<code>93387b0</code>)</td>
+<td>6.5.2.202603b (<code>b2868c3</code>)</td>
 <td>in the periodic tick interrupt</td>
 <td>32 bits</td>
 </tr>
@@ -345,6 +348,8 @@ and the backend of rtic-time.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-23-versions"></span><strong>2026-12-23, The versions of NuttX and ThreadX corrected.</strong> The table named 13.1.0
+    and 6.5.2.202603; the versions measured are 13.1.1 and 6.5.2.202603b. No number moved.</li>
 <li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
     Both pages rounded it to the even digit, where the other kinds' comparison pages round up. Now every page rounds up:
     two cells, on the results page and on the comparison page, change by one in the last digit. No measurement changed.</li>

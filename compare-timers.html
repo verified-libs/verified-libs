@@ -1,18 +1,22 @@
 <!doctype html>
 <html lang="en" class="cmpt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; no ranking.">
+<meta name="description" content="Compare software timer libraries in C and Rust on Cortex-M0+, M4, M7 and M33: an interrupt at every cycle of a start or stop, cycles per call, flash, RAM.">
 <link rel="canonical" href="https://verified-libs.org/compare-timers.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Compare software timers - verified-libs">
-<meta property="og:description" content="Compare software timer libraries for microcontrollers by board: what the interrupt sweep found where each library documents the use and observed where it does not, the longest wait of an interrupt, the coverage; no ranking.">
+<meta property="og:title" content="Software timer libraries on Cortex-M - verified-libs">
+<meta property="og:description" content="Compare software timer libraries in C and Rust on Cortex-M0+, M4, M7 and M33: an interrupt at every cycle of a start or stop, cycles per call, flash, RAM.">
 <meta property="og:url" content="https://verified-libs.org/compare-timers.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Software timer libraries on Cortex-M", "description": "Compare software timer libraries in C and Rust on Cortex-M0+, M4, M7 and M33: an interrupt at every cycle of a start or stop, cycles per call, flash, RAM.", "url": "https://verified-libs.org/compare-timers.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["what an interrupt at every cycle of a start or stop showed", "cycles per call at 1, 10 and 100 pending alarms", "flash bytes", "RAM bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/timers.json"}], "dateModified": "2026-12-23"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Compare software timers - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#timers" data-nav="kinds">Results</a><a href="compare-timers.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-timers.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-timers.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>Software timer libraries on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#timers" data-nav="kinds">Results</a><a href="compare-timers.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-timers.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-timers.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="compare.html">Ring buffers</a><a href="compare-crc.html">CRC calculation</a><a href="compare-pools.html">Memory pools</a><strong aria-current="page">Software timers</strong><a href="compare-protobuf.html">Protocol Buffers</a><a href="compare-crypto.html">Cryptographic primitives</a></nav>
 <h1>Compare software timers</h1>
 <p>Software-timer libraries side by side: what the interrupt sweep found on each board, the bytes each takes, and
@@ -31,7 +35,7 @@ the cycles of a call. There is no ranking unless you set weights. All rows and h
 </div>
 <div class="filters"><span class="pick-label">Filters</span>
 <label class="chip">Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
-<label class="chip">Class in S1 or S2 <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="ours">ours and our controls</option></select></label>
+<label class="chip">Rows <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="ours">ours and our controls</option></select></label>
 </div>
 <details class="weights" open><summary>Weights (0 = ignore, 10 = most important; per call, on one board)</summary>
 <p id="tm-wnote" class="mute"></p>
@@ -40,13 +44,12 @@ the cycles of a call. There is no ranking unless you set weights. All rows and h
 </details>
 </form>
 <details id="how-to-read"><summary><strong>How to read this page</strong></summary>
-<p><strong>S1 and S2</strong> are the interrupt sweep's two scenarios: in S1 the timer interrupt runs the expiry
-while the main context starts or stops an alarm; in S2 the interrupt starts or stops one itself. An interrupt lands
-at every cycle of main's call, with the cache off and on.</p>
-<p><strong>Classes.</strong> Each S1 and S2 cell is in the class the library's own documentation gives it: within
-its documentation (passed, or a finding), ours, or our control, which must be caught. A library is tested only in the
-use its documentation covers: a scenario it does not cover says "not applicable", with the reason. The classes are a
-column and a filter, never part of a score. What each library documents, point by point, is under its name's
+<p><strong>The interrupt sweep</strong> has two scenarios: while the main context starts or stops an alarm, the timer
+interrupt runs the expiry; or the interrupt starts or stops an alarm itself. An interrupt lands at every cycle of
+main's call, with the cache off and on. The records call the two S1 and S2.</p>
+<p><strong>What a cell says.</strong> A library is tested only in the use its documentation covers: a scenario it does
+not cover says "not applicable", with the reason. Our own rows are under headings of their own: our reference, and our
+controls, each with a fault put in on purpose, which must be caught. What each library documents, point by point, is under its name's
 "more", the library's own words in quotation marks.</p>
 <p><strong>Per call.</strong> The cost of a call, in "bytes and cycles per call", is that of one call nothing
 interrupts, as opposed to the interrupt sweep. Each cycle number is the range of the means over the eight placements
@@ -60,12 +63,12 @@ weights, which are stored in the address so the view can be linked.</p>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="viewsw" role="group" aria-label="Table form"><button type="button" value="cmpt" aria-pressed="true">Compact</button><button type="button" value="all" aria-pressed="false">All columns</button></div>
-<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Start (|Stop (|Expiry|?Configuration|?Board|?Score ; : N = |?Configuration|?Board|?Score ; S1:|S2:|?Configuration|?Board|?Score"></table></div>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Start (|Stop (|Expiry|?Configuration|?Board|?Score ; : N = |?Configuration|?Board|?Score ; Timer interrupt|Interrupt starts|?Configuration|?Board|?Score"></table></div>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>
 </details>
-<details id="colours"><summary><strong>Colours of S1 and S2</strong></summary>
+<details id="colours"><summary><strong>Colours of the interrupt sweep</strong></summary>
 <ul>
 <li><span class="v-ok">passed</span> <span class="v-ok">nothing observed</span> <span class="v-ok">caught</span>:
 passed within its documentation, or our control caught.</li>
@@ -197,6 +200,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "app-timer",
    "ours": false,
    "masks": true,
+   "version": "v1.0.0",
    "tools": "tools-v1.21.18",
    "use": {
     "interrupts": {
@@ -302,6 +306,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "app-timer",
    "ours": false,
    "masks": true,
+   "version": "v1.0.0",
    "tools": "tools-v1.21.18",
    "use": {
     "interrupts": {
@@ -407,6 +412,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "app-timer",
    "ours": false,
    "masks": true,
+   "version": "v1.0.0",
    "tools": "tools-v1.21.18",
    "use": {
     "interrupts": {
@@ -512,6 +518,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "app-timer",
    "ours": false,
    "masks": true,
+   "version": "v1.0.0",
    "tools": "tools-v1.21.18",
    "use": {
     "interrupts": {
@@ -617,6 +624,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "contiki-ng",
    "ours": false,
    "masks": false,
+   "version": "v5.2",
    "tools": "tools-v1.20.0",
    "use": {
     "interrupts": null,
@@ -707,6 +715,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "embassy",
    "ours": false,
    "masks": true,
+   "version": "0.3.2",
    "tools": "tools-v1.20.0",
    "use": {
     "interrupts": {
@@ -808,6 +817,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "equeue",
    "ours": false,
    "masks": false,
+   "version": "v1.1.0",
    "tools": "tools-v1.21.7",
    "use": {
     "interrupts": {
@@ -910,6 +920,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "lwip",
    "ours": false,
    "masks": true,
+   "version": "2.2.1",
    "tools": "tools-v1.19.0",
    "use": {
     "interrupts": null,
@@ -1003,6 +1014,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "multitimer",
    "ours": false,
    "masks": false,
+   "version": "78a829ff",
    "tools": "tools-v1.19.0",
    "use": {
     "interrupts": null,
@@ -1095,6 +1107,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "nuttx",
    "ours": false,
    "masks": true,
+   "version": "13.1.1",
    "tools": "tools-v1.21.7",
    "use": {
     "interrupts": {
@@ -1198,6 +1211,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "riot",
    "ours": false,
    "masks": true,
+   "version": "2026.10",
    "tools": "tools-v1.20.0",
    "use": {
     "interrupts": {
@@ -1297,6 +1311,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "rtic-time",
    "ours": false,
    "masks": true,
+   "version": "3.1.0",
    "tools": "tools-v1.19.1",
    "use": {
     "interrupts": {
@@ -1404,6 +1419,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "threadx",
    "ours": false,
    "masks": true,
+   "version": "v6.5.2.202603b",
    "tools": "tools-v1.21.7",
    "use": {
     "interrupts": {
@@ -1507,6 +1523,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": "timeout",
    "ours": false,
    "masks": false,
+   "version": "671d2046",
    "tools": "tools-v1.21.6",
    "use": {
     "interrupts": null,
@@ -1601,6 +1618,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": null,
    "ours": true,
    "masks": true,
+   "version": null,
    "tools": "tools-v1.2",
    "use": {
     "interrupts": null,
@@ -1656,6 +1674,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": null,
    "ours": true,
    "masks": true,
+   "version": null,
    "tools": "tools-v1.2",
    "use": {
     "interrupts": null,
@@ -1708,6 +1727,7 @@ API; the time is virtual, so no score says how accurate a timer is.</li>
    "library": null,
    "ours": true,
    "masks": false,
+   "version": null,
    "tools": "tools-v1.2",
    "use": {
     "interrupts": null,
@@ -29100,7 +29120,7 @@ var VL = (function () {
     return e;
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  function toolsText(t) { return /^tools-/.test(t) ? "our tools " + t.slice(6) : t; }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
@@ -29391,7 +29411,15 @@ var VL = (function () {
     return out;
   }
   // the first cell of a configuration's row: its name and its "more"
-  function nameCell(text, c) { return VL.moreIn(el("td", text), c ? moreLines(c) : []); }
+  function nameCell(text, c) {
+    var td = el("td", text);
+    if (c && c.version) td.appendChild(VL.el("div", c.version, "sub"));
+    return VL.moreIn(td, c ? moreLines(c) : []);
+  }
+  // our own rows under headings of their own: the reference, and the controls, whose breaks the sweep must catch. The
+  // reference without a lock is a control of the sweep, and the plain baseline of the one-context view
+  var OURS = ["Our reference, not a library", "Our controls, which must be caught"];
+  function groupOf(c, cost) { return !c.ours ? 0 : /\(our control\)$/.test(c.name) && !(cost && c.adapter === BASE) ? 2 : 1; }
   function opt(sel, value, text) { var o = el("option", text); o.value = value; sel.appendChild(o); }
   D.boards.forEach(function (b) { opt($("tm-board"), b.name, b.name + (b.preview ? " (preview)" : "")); });
   opt($("tm-board"), ALL, "every board (one configuration)");
@@ -29615,7 +29643,7 @@ var VL = (function () {
   }
   // the configuration's tools version, under its record (site/tools_version.py)
   function toolsSub(td, c) { if (c && c.tools) td.appendChild(el("div", toolsText(c.tools))); }
-  var S_HEAD = ["S1: the timer interrupt runs the expiry", "S2: the interrupt starts or stops"];
+  var S_HEAD = ["Timer interrupt runs the expiry", "Interrupt starts or stops an alarm"];   // the data's S1 and S2
   var HEAD = ["Flash (bytes)", "RAM, static (bytes)", "RAM per alarm (bytes)",
               "Longest wait of an interrupt, cache off / on (cycles)", "Instructions reached by an interrupt"].concat(S_HEAD, [""]);
   // the titles of the sweep's two record-level columns: over the whole run, a scenario not shown included
@@ -29704,13 +29732,15 @@ var VL = (function () {
         xs.sort(function (a, b) { var d = b.score[1] - a.score[1]; return (d > 0) - (d < 0) || a.i - b.i; });
         xs = xs.concat(base);
       }
+      xs = [0, 1, 2].reduce(function (a, g) { return a.concat(xs.filter(function (x) { return groupOf(x.c, cost) === g; })); }, []);
       xs.forEach(function (x, j) {
-        var c = x.c, sc = null;
+        var c = x.c, sc = null, g = groupOf(c, cost), first = !j || groupOf(xs[j - 1].c, cost) !== g;
         n++;
+        if (g && first) tbody.appendChild(VL.sepRow(OURS[g - 1], htr.children.length));
         if (scored(s)) {
           sc = el("td", x.score ? scoreText(x.score) : "–");
           sc.className = "n score";
-          if (x.score && j > 0 && overlap(xs[j - 1].score, x.score)) {
+          if (x.score && !first && overlap(xs[j - 1].score, x.score)) {
             var ov = el("div", "overlaps above");
             ov.className = "sub ova";
             sc.appendChild(ov);

@@ -1,18 +1,22 @@
 <!doctype html>
 <html lang="en" class="cmpt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, with filters and your own weights.">
+<meta name="description" content="Compare ring buffer (FIFO) libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.">
 <link rel="canonical" href="https://verified-libs.org/compare.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Compare embedded ring buffers - verified-libs">
-<meta property="og:description" content="Compare embedded ring buffer libraries by board: speed, code size, stress test and model check results, with filters and your own weights.">
+<meta property="og:title" content="Ring buffer benchmark on Cortex-M - verified-libs">
+<meta property="og:description" content="Compare ring buffer (FIFO) libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.">
 <meta property="og:url" content="https://verified-libs.org/compare.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Ring buffer benchmark on Cortex-M", "description": "Compare ring buffer (FIFO) libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.", "url": "https://verified-libs.org/compare.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per push", "cycles per pop", "cycles per byte of a 64-byte block", "cycles of a zero-copy write and read", "flash bytes", "RAM bytes", "errors in the interrupt stress tests"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/libs.json"}], "dateModified": "2026-12-23"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Compare embedded ring buffers - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#ring-buffers" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>Ring buffer benchmark on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#ring-buffers" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><strong aria-current="page">Ring buffers</strong><a href="compare-crc.html">CRC calculation</a><a href="compare-pools.html">Memory pools</a><a href="compare-timers.html">Software timers</a><a href="compare-protobuf.html">Protocol Buffers</a><a href="compare-crypto.html">Cryptographic primitives</a></nav>
 <h1>Compare embedded ring buffers by what matters to you</h1>
 <p>Ring buffer libraries side by side: their speed on each board, the bytes each takes, and what the stress tests
@@ -37,7 +41,7 @@ and the contract check found. There is no ranking unless you set weights. All nu
 <div class="filters"><span class="pick-label">Requirements</span>
 <label class="chip"><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
 <label class="chip"><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
-<label class="chip"><input type="checkbox" id="f-permissive"> permissive license (MIT, BSD, Apache-2.0, CC0)</label>
+<label class="chip"><input type="checkbox" id="f-permissive"> permissive licence (MIT, BSD, Apache-2.0, CC0)</label>
 <label class="chip"><input type="checkbox" id="f-block"> block API measured</label>
 <label class="chip"><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
 <label class="chip"><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
@@ -64,8 +68,8 @@ groups count only the stress results of that choice on this board.</li>
 <li>Under each name: its version and tools version, and "more" with what its documentation declares, with file and
 line.</li>
 <li>Configurations without documented interrupt use are hidden until you clear that box.</li>
-<li>Column names in short (each in full when you point at it): Push and Pop, cycles of a 1-byte push and pop; Block,
-cycles per byte of a 64-byte block; DMA w / r, cycles of a zero-copy write and read; Code / RAM, bytes; ISR, the ISR
+<li>Column names in short (each in full when you point at it): Push and Pop, of one byte; Block, a 64-byte block;
+DMA w / r, a zero-copy write and read; ISR, the ISR
 stress test on this board; 2 IRQ, two interrupts on this board; 2 cores, two cores on this board; Contract, the
 one-core contract check at every instruction.</li>
 <li>On a phone the table is compact: the name, the two speeds and a mark per stress test; "All columns" above the
@@ -29837,7 +29841,7 @@ var VL = (function () {
     return e;
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  function toolsText(t) { return /^tools-/.test(t) ? "our tools " + t.slice(6) : t; }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
@@ -30320,10 +30324,10 @@ var VL = (function () {
 
   // [sort key, the column's name in full (its title, and the label in a row's fold-out on a phone), its short name in
   // the header, the column's key (data-col: site/style.css and the phone's compact form)]
-  var COLS = [["name", "Library", null, "name"], ["license", "License", null, "license"], ["lang", "Lang.", null, "lang"],
-              ["push", "1-byte push, cycles", "Push", "push"], ["pop", "1-byte pop, cycles", "Pop", "pop"],
-              ["block", "64-byte block, cycles/byte", "Block", "block"], ["dma", "Zero-copy write / read, cycles", "DMA w / r", "dma"],
-              ["size", "Code / RAM, bytes", "Code / RAM", "size"], ["stress", "ISR stress, this board", "ISR", "isr"],
+  var COLS = [["name", "Library", null, "name"], ["license", "Licence", null, "license"], ["lang", "Lang.", null, "lang"],
+              ["push", "1-byte push, cycles", "Push, cycles", "push"], ["pop", "1-byte pop, cycles", "Pop, cycles", "pop"],
+              ["block", "64-byte block, cycles/byte", "Block, cycles/byte", "block"], ["dma", "Zero-copy write / read, cycles", "DMA w / r, cycles", "dma"],
+              ["size", "Code / RAM, bytes", "Code / RAM, bytes", "size"], ["stress", "ISR stress, this board", "ISR", "isr"],
               [null, "Two interrupts, this board", "2 IRQ", "two"], [null, "Two cores, this board", "2 cores", "xcore"],
               [null, "GenMC (C11)", "GenMC", "genmc"], [null, "One-core contract, every instruction", "Contract", "contract"]];
   var SCORE = ["score", "Score (your weights)", "Score", "score"];

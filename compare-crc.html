@@ -1,18 +1,22 @@
 <!doctype html>
 <html lang="en" class="cmpt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare CRC calculation by CRC, board and message: libraries that compute a CRC in software and, on the boards that have one, the board&#x27;s CRC unit beside them; cycles per call and per byte as ranges over eight code placements, flash and RAM bytes, the reference as a row; no ranking.">
+<meta name="description" content="Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one.">
 <link rel="canonical" href="https://verified-libs.org/compare-crc.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Compare CRC calculation - verified-libs">
-<meta property="og:description" content="Compare CRC calculation by CRC, board and message: libraries that compute a CRC in software and, on the boards that have one, the board&#x27;s CRC unit beside them; cycles per call and per byte as ranges over eight code placements, flash and RAM bytes, the reference as a row; no ranking.">
+<meta property="og:title" content="CRC-32, CRC-16, CRC-8 benchmark, Cortex-M - verified-libs">
+<meta property="og:description" content="Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one.">
 <meta property="og:url" content="https://verified-libs.org/compare-crc.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "CRC-32, CRC-16, CRC-8 benchmark, Cortex-M", "description": "Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one.", "url": "https://verified-libs.org/compare-crc.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per call", "cycles per byte", "flash bytes", "RAM bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crc.json"}], "dateModified": "2026-12-23"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Compare CRC calculation - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crc" data-nav="kinds">Results</a><a href="compare-crc.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-crc.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crc.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>CRC-32, CRC-16, CRC-8 benchmark, Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crc" data-nav="kinds">Results</a><a href="compare-crc.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-crc.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crc.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="compare.html">Ring buffers</a><strong aria-current="page">CRC calculation</strong><a href="compare-pools.html">Memory pools</a><a href="compare-timers.html">Software timers</a><a href="compare-protobuf.html">Protocol Buffers</a><a href="compare-crypto.html">Cryptographic primitives</a></nav>
 <h1>Compare CRC calculation</h1>
 <p>CRC libraries side by side, with the board's own CRC unit where it has one: the cycles of a CRC and the bytes
@@ -31,7 +35,7 @@ each takes on each board. There is no ranking unless you set weights. All number
 </div>
 <div class="filters"><span class="pick-label">Filters</span>
 <label class="chip">Language <select id="crc-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
-<label class="chip">Class <select id="crc-class"><option value="">any</option></select></label>
+<label class="chip">Algorithm <select id="crc-class"><option value="">any</option></select></label>
 <label class="chip">Table <select id="crc-table"><option value="">any</option><option value="flash">in flash</option><option value="RAM">in RAM</option><option value="none">no table</option></select></label>
 <label class="chip">Kind of row <select id="crc-kind"><option value="">any</option><option value="library">library</option><option value="hardware">the board's CRC unit</option></select></label>
 </div>
@@ -263,6 +267,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
+   "version": "v1.1.1",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -303,6 +308,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "v1.1.1",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -343,6 +349,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [
     {
@@ -389,6 +396,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [],
    "boards": [
@@ -429,6 +437,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: two tables of 16",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [
     {
@@ -475,6 +484,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [
     {
@@ -521,6 +531,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [],
    "boards": [
@@ -561,6 +572,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: two tables of 16",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [
     {
@@ -607,6 +619,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [
     {
@@ -653,6 +666,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [],
    "boards": [
@@ -693,6 +707,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: two tables of 16",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "v1.1",
    "tools": "tools-v1.21.13",
    "notes": [
     {
@@ -739,6 +754,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash, computed at compile time",
    "role": "library",
+   "version": "3.4.0",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -779,6 +795,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "3.4.0",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -819,6 +836,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -859,6 +877,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -899,6 +918,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "bitwise",
    "table": "none",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -939,6 +959,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [
     {
@@ -985,6 +1006,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -1025,6 +1047,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "slicing by 4",
    "table": "flash (4 KB)",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -1065,6 +1088,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "slicing by 4",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -1105,6 +1129,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -1145,6 +1170,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "8fc795d6",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -1185,6 +1211,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM, built by the table's constructor",
    "role": "library",
+   "version": "1.2.3.0",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -1225,6 +1252,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1265,6 +1293,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1305,6 +1334,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1345,6 +1375,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1385,6 +1416,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1425,6 +1457,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1465,6 +1498,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1505,6 +1539,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1545,6 +1580,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1585,6 +1621,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1625,6 +1662,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "flash",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1665,6 +1703,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1705,6 +1744,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM, built at the first call",
    "role": "library",
+   "version": "v2.0",
    "tools": "tools-v1.19.0",
    "notes": [
     {
@@ -1751,6 +1791,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM, built at the first call",
    "role": "library",
+   "version": "v2.0",
    "tools": "tools-v1.19.0",
    "notes": [
     {
@@ -1797,6 +1838,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: shifts and XORs",
    "table": "none",
    "role": "library",
+   "version": "v4.5.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1837,6 +1879,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
+   "version": "v4.5.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1877,6 +1920,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "v4.5.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1917,6 +1961,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "flash",
    "role": "library",
+   "version": "v4.5.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1957,6 +2002,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 16",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "v4.5.0",
    "tools": "tools-v1.20.0",
    "notes": [],
    "boards": [
@@ -1997,6 +2043,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: \"braided\" words",
    "table": "flash",
    "role": "library",
+   "version": "v1.4",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -2037,6 +2084,7 @@ are for you to judge, with the filters and the records.</li>
    "class": "other: \"braided\" words",
    "table": "RAM (copied at start by the image)",
    "role": "library",
+   "version": "v1.4",
    "tools": "tools-v1.19.0",
    "notes": [],
    "boards": [
@@ -2078,6 +2126,7 @@ are for you to judge, with the filters and the records.</li>
    "table": "none",
    "role": "hardware",
    "note": "The board's CRC unit, driven by our code; not a library",
+   "version": null,
    "tools": "tools-v1.2",
    "notes": [],
    "boards": [
@@ -2119,6 +2168,7 @@ are for you to judge, with the filters and the records.</li>
    "table": "none",
    "role": "hardware",
    "note": "The board's CRC unit, driven by our code; not a library",
+   "version": null,
    "tools": "tools-v1.2",
    "notes": [],
    "boards": [
@@ -2160,6 +2210,7 @@ are for you to judge, with the filters and the records.</li>
    "table": "none",
    "role": "hardware",
    "note": "The board's CRC unit, driven by our code; not a library",
+   "version": null,
    "tools": "tools-v1.2",
    "notes": [],
    "boards": [
@@ -42883,7 +42934,7 @@ var VL = (function () {
     return e;
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  function toolsText(t) { return /^tools-/.test(t) ? "our tools " + t.slice(6) : t; }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
@@ -43280,7 +43331,7 @@ var VL = (function () {
   function header() {
     function h(key, text) { return st.sort === key ? text + (st.dir < 0 ? " ↓" : " ↑") : text; }
     return [h("name", "Configuration")].concat(weighted() ? ["Score (your weights)"] : []).concat(
-      ["Library", "Lang.", "Class", "Table", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
+      ["Library", "Lang.", "Algorithm", "Table", h("flash", "Flash bytes"), h("ram", "RAM bytes"),
        "Cycles, " + st.len + " bytes", "Cycles per byte"]);
   }
 
@@ -43331,6 +43382,7 @@ var VL = (function () {
       a.href = REPO + r.record;
       rec.appendChild(a);
       td.appendChild(rec);
+      if (c.version) td.appendChild(el("div", c.version, "sub"));
       if (c.tools) td.appendChild(el("div", toolsText(c.tools), "sub"));
       if (c.role === "hardware") td.appendChild(el("div", HW_LABEL, "sub"));
       if (isChosen) td.appendChild(el("div", "chosen", "sub"));

@@ -1,18 +1,22 @@
 <!doctype html>
 <html lang="en" class="cmpt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare Protocol Buffers encoders and decoders for microcontrollers by board and message: flash, RAM, stack, the cycles of encode and of decode, the licence and the checks on the board; no ranking.">
+<meta name="description" content="MicroPB (C++), nanopb, pbview and roo_pb on Cortex-M0+, M4, M7 and M33: flash, RAM, stack, and cycles to encode and decode, without a heap.">
 <link rel="canonical" href="https://verified-libs.org/compare-protobuf.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Compare Protocol Buffers encoders and decoders - verified-libs">
-<meta property="og:description" content="Compare Protocol Buffers encoders and decoders for microcontrollers by board and message: flash, RAM, stack, the cycles of encode and of decode, the licence and the checks on the board; no ranking.">
+<meta property="og:title" content="Protocol Buffers benchmark on Cortex-M - verified-libs">
+<meta property="og:description" content="MicroPB (C++), nanopb, pbview and roo_pb on Cortex-M0+, M4, M7 and M33: flash, RAM, stack, and cycles to encode and decode, without a heap.">
 <meta property="og:url" content="https://verified-libs.org/compare-protobuf.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Protocol Buffers benchmark on Cortex-M", "description": "MicroPB (C++), nanopb, pbview and roo_pb on Cortex-M0+, M4, M7 and M33: flash, RAM, stack, and cycles to encode and decode, without a heap.", "url": "https://verified-libs.org/compare-protobuf.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles to encode", "cycles to decode and read", "flash bytes", "static RAM bytes", "stack bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/protobuf.json"}], "dateModified": "2026-12-23"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Compare Protocol Buffers encoders and decoders - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#protobuf" data-nav="kinds">Results</a><a href="compare-protobuf.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-protobuf.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-protobuf.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>Protocol Buffers benchmark on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#protobuf" data-nav="kinds">Results</a><a href="compare-protobuf.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-protobuf.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-protobuf.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="compare.html">Ring buffers</a><a href="compare-crc.html">CRC calculation</a><a href="compare-pools.html">Memory pools</a><a href="compare-timers.html">Software timers</a><strong aria-current="page">Protocol Buffers</strong><a href="compare-crypto.html">Cryptographic primitives</a></nav>
 <h1>Compare Protocol Buffers encoders and decoders</h1>
 <p>Libraries that encode and decode Protocol Buffers messages without a heap, side by side on one board and one
@@ -9863,7 +9867,7 @@ var VL = (function () {
     return e;
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  function toolsText(t) { return /^tools-/.test(t) ? "our tools " + t.slice(6) : t; }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;

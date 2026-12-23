@@ -144,6 +144,7 @@
     "text": "unsafe impl<T, const N: usize, const K: usize> Sync for PoolStorageImpl<T, N, K> {}",
     "source": "src/lib.rs:35 at ab88f3c (code)"
    },
+   "version": "2.0.1",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -216,6 +217,7 @@
     "text": "Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt.",
     "source": "README.md:390 at 497b465"
    },
+   "version": "v2.1.0",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -276,6 +278,7 @@
     "text": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
     "source": "src/LockGuard.h:20-21, :30-32 at 497b465"
    },
+   "version": "v2.1.0",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -350,6 +353,7 @@
     "text": "May be called from Interrupt Service Routines if the parameter timeout is set to 0. ... This function may be called from Interrupt Service Routines.",
     "source": "https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)"
    },
+   "version": "v5.9.1",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -413,6 +417,7 @@
    "lock": "none (cooperative processes)",
    "role": "library",
    "documented_interrupts": null,
+   "version": "v5.2",
    "tools": "tools-v1.20.0",
    "use": {
     "documented": null,
@@ -467,6 +472,7 @@
    "lock": "none (the header documents none)",
    "role": "library",
    "documented_interrupts": null,
+   "version": "20.49.0",
    "tools": "tools-v1.20.0",
    "use": {
     "documented": null,
@@ -524,6 +530,7 @@
     "text": "`std::boxed::Box`-like API on top of a lock-free memory pool",
     "source": "src/pool/boxed.rs:1 at e1b4a3f"
    },
+   "version": "0.9.4",
    "tools": "tools-v1.21.1",
    "use": {
     "documented": {
@@ -590,6 +597,7 @@
     "text": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
     "source": "src/include/lwip/sys.h:486-488 at 77dcd25"
    },
+   "version": "2.2.1",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -659,6 +667,7 @@
     "text": "The memory pool is not thread safe",
     "source": "src/Fixed.h:16 at 5073178 (#warning)"
    },
+   "version": "50731786",
    "tools": "tools-v1.19.0",
    "use": {
     "documented": {
@@ -719,6 +728,7 @@
     "text": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
     "source": "README.md:71-72 at 8ae5a2c"
    },
+   "version": "8ae5a2ca",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -779,6 +789,7 @@
     "text": "\"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护\" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English]",
     "source": "README.md:71-72 at 8ae5a2c"
    },
+   "version": "8ae5a2ca",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -848,6 +859,7 @@
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -908,6 +920,7 @@
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -968,6 +981,7 @@
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1028,6 +1042,7 @@
     "text": "\"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt.\"",
     "source": "docs/design.md:51 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1097,6 +1112,7 @@
     "text": "One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.",
     "source": "docs/design.md:48 at 54d9610"
    },
+   "version": "v2.2.0",
    "tools": "tools-v1.21.13",
    "use": {
     "documented": {
@@ -1154,6 +1170,7 @@
    "lock": "none",
    "role": "library",
    "documented_interrupts": null,
+   "version": "9c9a6abe",
    "tools": "tools-v1.20.0",
    "use": {
     "documented": null,
@@ -1211,6 +1228,7 @@
     "text": "Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR.",
     "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option)"
    },
+   "version": "v6.5.2.202603b",
    "tools": "tools-v1.21.7",
    "use": {
     "documented": {
@@ -1280,6 +1298,7 @@
     "text": "the reference with interrupts off (PRIMASK) around each call: a row of ours, not a library",
     "source": "kinds/pools/adapter_ref.c (POOL_PRIMASK)"
    },
+   "version": null,
    "tools": "tools-v1.2",
    "note": "our reference free list with interrupts off; not a library",
    "use": {

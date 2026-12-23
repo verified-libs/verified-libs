@@ -8,11 +8,14 @@
 <meta property="og:title" content="Reproduce our results - verified-libs">
 <meta property="og:description" content="How to rebuild the firmware of a record and repeat the measurements: every number comes from a record that names the commit, the toolchain, the flags and the pinned library versions.">
 <meta property="og:url" content="https://verified-libs.org/reproduce.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>Reproduce our results - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x on" aria-current="page">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce" class="on" aria-current="page">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x on" aria-current="page">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce" class="on" aria-current="page">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><h1 id="reproduce-our-results">Reproduce our results</h1>
 <p>Every number on this site comes from a result record: a JSON file that names
 the source commit, the toolchain image, the compiler flags, the pinned
@@ -47,12 +50,59 @@ and each level needs less trust in us than the one before.</p>
 </tbody>
 </table></div>
 <h2 id="1-rebuild-the-firmware-without-a-board">1. Rebuild the firmware, without a board</h2>
-<pre><code class="language-sh">podman build -t verified-libs/toolchain:2026-11-05 -f toolchain/Containerfile toolchain
-# records that name image 2026-11-13 (Rust and multi-producer sets, stress tests)
-# need the second image too: toolchain/README.md, &quot;2026-11-13&quot;
-# the speed benchmark: one record per board and configuration, eight images each
-bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
+<p><strong>First the toolchain image.</strong> Every record names the image its firmware was built in. There are four, each built on
+top of the one before, so build as far as the kind you want:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>To rebuild the records of</th>
+<th>Build the images</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ring buffers, CRC, memory pools, software timers</td>
+<td>2026-11-05 and 2026-11-13</td>
+</tr>
+<tr>
+<td>Protocol Buffers</td>
+<td>these two and 2026-11-29</td>
+</tr>
+<tr>
+<td>cryptographic primitives</td>
+<td>all four</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a clone of the public repository, at its top:</p>
+<pre><code class="language-sh"># 2026-11-05: compilers, GenMC, CBMC, Rust
+podman build -t verified-libs/toolchain:2026-11-05 -f toolchain/Containerfile toolchain
+
+# 2026-11-13: ring buffers, CRC, pools and timers
+mkdir -p ../images/rust ../images/wheels
+curl -f --fail-early &quot;https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-{thumbv7em,thumbv8m.main}-none-eabi.tar.xz&quot; -o &quot;../images/rust/rust-std-1.99.1-#1-none-eabi.tar.xz&quot;
+podman build -t verified-libs/toolchain:2026-11-13 -f toolchain/rust-targets/Containerfile ../images/rust
 </code></pre>
+<p>For Protocol Buffers and the cryptographic primitives, go on:</p>
+<pre><code class="language-sh"># 2026-11-29: Protocol Buffers
+H=https://files.pythonhosted.org/packages
+curl -f --fail-early --remote-name-all --output-dir ../images/wheels \
+    $H/22/df/c799fe7a05ef16ba853a59db01f3a2c5f7d0676469589ccc4874f76a2a88/protobuf-7.36.1-cp310-abi3-manylinux2014_x86_64.whl \
+    $H/50/91/1bc18ec13f07fb77e1327cbbaeabbeb5dcf1cfe17fe8def9f4cd86fec4b4/grpcio_tools-1.84.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl \
+    $H/21/d7/94240c7fae121ff1f116dcf04a3b7ee0216a06832c704310363f72638d4c/grpcio-1.84.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl \
+    $H/a3/dc/17031897dae0efacfea57dfd3a82fdd2a2aeb58e0ff71b77b87e44edc772/setuptools-80.9.0-py3-none-any.whl \
+    $H/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl
+podman build -t verified-libs/toolchain:2026-11-29 -f toolchain/protobuf/Containerfile ../images/wheels
+</code></pre>
+<p>For the cryptographic primitives, one more:</p>
+<pre><code class="language-sh"># 2026-12-02: cryptographic primitives
+podman build -t verified-libs/toolchain:2026-12-02 -f toolchain/i386/Containerfile toolchain/i386
+</code></pre>
+<p><strong>Then the records.</strong> The speed benchmark, one record per board and configuration, eight images each:</p>
+<pre><code class="language-sh">bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
+</code></pre>
+<p><code>MATCH</code> or <code>DIFFERS</code> is the answer for a record. The lines around it are notes: which sources the script takes (the
+"ground"), and where the ELF file around the image differs though the bytes in flash are the same.</p>
 <p><code>verify-build.sh</code> takes the source of the record's commit, builds the
 firmware with the record's settings in the image the record names, and
 compares the SHA-256 of the result with the record's <code>fw_sha256</code>. It prints
@@ -107,13 +157,16 @@ and the record's own pins decide, as before; the ledger only says which
 sources to take. Run the scripts from the top of a release tree, or of a
 library's branch with the record at its path under <code>libs/</code> (the script first
 joins the branch with its tools into a temporary tree).</p>
-<p><strong>The stress tests' records and the records of version 1</strong> are not built from
-a release tree: their sources are the frozen tree of the archive of version 1
-(the <code>archive v1</code> line of <code>RELEASE</code>). <code>verify-build.sh</code> and <code>repeat.sh</code> say so
-for such a record and print the command, which is run in that archive:</p>
-<pre><code class="language-sh">git -C &lt;repository&gt; worktree add ../vl-archive-v1 &lt;archive v1 commit&gt;
-cd ../vl-archive-v1 &amp;&amp; VL_TREE=1 bash lab/tools/verify-build.sh records/stress/stm32g474-rb-stress-*.json
+<p><strong>The stress tests' records</strong> are of two sorts. Those under <code>records/stress/</code> are of an archived series; the script takes
+their sources from the public repository's own history, so the clone must have it (no <code>--depth</code>):</p>
+<pre><code class="language-sh">bash lab/tools/verify-build.sh records/stress/stm32g474-rb-stress-*.json
 </code></pre>
+<p>Those under a library, <code>libs/&lt;library&gt;/rb/&lt;unit&gt;/configs/&lt;id&gt;/records/</code>, are rebuilt from the tree you have:</p>
+<pre><code class="language-sh">VL_TREE=1 bash lab/tools/verify-build.sh \
+    libs/deaod-spsc-queue/rb/deaod-spsc-queue/configs/deaod-spsc-queue/records/overnight-20261212T181843Z/stm32g474-rb-stress-single-20261212T181932Z.json
+</code></pre>
+<p>Not all of them: where the record's last <code>MATCH</code> line names an older version of the tools than its library's line in
+<code>RELEASE</code>, the script may say <code>DIFFERS</code>, and this page has no recipe for those.</p>
 <p>What cannot be checked this way: a record whose commit is <code>unknown</code> or ends
 in <code>+dirty</code> (made from uncommitted changes). The comparison page uses no
 such record; the generator warns if one slips in. Records made with ST's
@@ -474,7 +527,7 @@ packages, the fuzzer and sanitizer runtime; its recipe is <code>toolchain/protob
 libraries at their pins: the C, C++ and pbview sources of <code>kinds/protobuf/libs.lock</code>, the generators' Python packages
 of <code>kinds/protobuf/pywheels.lock</code> (each checked by its sha256) and the Rust crates of <code>kinds/protobuf/rust/Cargo.lock</code>.</p>
 <p><strong>Rebuild, without a board.</strong></p>
-<pre><code class="language-sh">bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/*.json
+<pre><code class="language-sh">bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/pb_{micropb_cpp,nanopb,pbview,roo_pb}.json
 </code></pre>
 <p>For each record it builds the board's images from the sources of the record's commit, in the toolchain image the
 record names, and compares: the toolchain, the libraries' pins, the generated code (its sha256: the generated code is

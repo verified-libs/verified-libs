@@ -1,20 +1,24 @@
 <!doctype html>
 <html lang="en" class="cmpt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare SHA-256 implementations by board: known answers, cycles per byte and bytes, as ranges.">
+<meta name="description" content="Compare SHA-256 libraries in C, assembly and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash, RAM and stack, checked with NIST test vectors.">
 <link rel="canonical" href="https://verified-libs.org/compare-crypto.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Compare the cryptographic primitives - verified-libs">
-<meta property="og:description" content="Compare SHA-256 implementations by board: known answers, cycles per byte and bytes, as ranges.">
+<meta property="og:title" content="SHA-256 benchmark on Cortex-M - verified-libs">
+<meta property="og:description" content="Compare SHA-256 libraries in C, assembly and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash, RAM and stack, checked with NIST test vectors.">
 <meta property="og:url" content="https://verified-libs.org/compare-crypto.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "SHA-256 benchmark on Cortex-M", "description": "Compare SHA-256 libraries in C, assembly and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash, RAM and stack, checked with NIST test vectors.", "url": "https://verified-libs.org/compare-crypto.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["known answers given", "cycles per byte", "cycles by message length", "flash bytes", "RAM bytes", "context bytes", "stack bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crypto.json"}], "dateModified": "2026-12-23"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Compare the cryptographic primitives - verified-libs</title></head>
-<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crypto" data-nav="kinds">Results</a><a href="compare-crypto.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-crypto.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeats</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crypto.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeats</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<title>SHA-256 benchmark on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crypto" data-nav="kinds">Results</a><a href="compare-crypto.html" data-nav="compare" class="on" aria-current="page">Compare</a><a href="method-crypto.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crypto.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="compare.html">Ring buffers</a><a href="compare-crc.html">CRC calculation</a><a href="compare-pools.html">Memory pools</a><a href="compare-timers.html">Software timers</a><a href="compare-protobuf.html">Protocol Buffers</a><strong aria-current="page">Cryptographic primitives</strong></nav>
-<h1>Compare the cryptographic primitives</h1>
+<h1>Compare cryptographic primitives: SHA-256</h1>
 <p>Software implementations of SHA-256 side by side on one board: whether each
 gives the published answers, the cycles of a hash at several lengths, and the bytes it takes.
 All rows and how they were made: <a href="results-crypto.html">results</a> and <a href="method-crypto.html">method</a>.</p>
@@ -82,7 +86,7 @@ records.</li>
   "boards": "the boards with a result, by id, in the pages' order (site/kindgen.py page_key)",
   "facts": "per board with a cycles result: its facts from that result's run (site/kindgen.py board_facts)",
   "source": "the records the cycles results name: their place, the commits measured at and the toolchain images (site/kindgen.py source)",
-  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), notes (what was built and timed: {text, where}, from its use file), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), filters (its values under each filter: the language, the short names of its licence, one per choice, and whether it is built as the library's default or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), tools (its library's last passed check: site/tools_version.py)",
+  "configs": "per configuration (libs/<lib>/crypto/<unit>/configs/<id>/use.json): id, name, library (its directory under libs/), library_name (its name as its use file gives it), lang, licence, primitive, options (the library's own options as built), boards (the boards its use file declares), documented_timing (the library's own words on its timing, {quote, where, note}, quoted, never graded; absent where it says nothing), timing_searched (where it says nothing: the files and words searched), notes (what was built and timed: {text, where}, from its use file), host_kat (its known-answer result on the host: the sets, each with its name, source, vectors and passed; null where it has none), host_known_answers (why it has none, in its use file's words; null where it has a result), filters (its values under each filter: the language, the short names of its licence, one per choice, and whether it is built as the library's default or with options of its own, those not every configuration of the library has), licence_short (the licence's short name as the comparison shows it), version (the library's release, or its commit, at the pin tested), tools (its library's last passed check: site/tools_version.py)",
   "rows": "per declared board and configuration: kat (its known-answer result on that board: the sets and pass), cycles {on, off}: {op: [min, max]} (its cycles result's values, a range over the placements), cpb {on, off}: [min, max] (cycles per byte, (one:4096 - one:64) / 4032 at each placement, the range over them, as its cycles result carries it; absent when not shown), flash_bytes, ram_bytes, ctx_bytes and, where measured, stack_bytes (its size result), record (the record its cycles result names), date, not_tested (the tests it has no result of on that board; all three: supported, not tested)"
  },
  "source": {
@@ -333,6 +337,7 @@ records.</li>
      "where": "sha-256.h:30-37, 54-68, sha-256.c:115-117, 208-217 at 565f6500"
     }
    ],
+   "version": "565f6500",
    "tools": "tools-v1.21.34"
   },
   {
@@ -423,6 +428,7 @@ records.</li>
      "where": "inc/bearssl_hash.h:694-725 at 7bea48e"
     }
    ],
+   "version": "7bea48e5",
    "tools": "tools-v1.21.34"
   },
   {
@@ -514,6 +520,7 @@ records.</li>
      "where": "README.md:3 (hmac-sha256 1.1.17)"
     }
    ],
+   "version": "1.1.17",
    "tools": "tools-v1.21.34"
   },
   {
@@ -611,6 +618,7 @@ records.</li>
      "where": "README.md:17 (hmac-sha256 1.1.17)"
     }
    ],
+   "version": "1.1.17",
    "tools": "tools-v1.21.34"
   },
   {
@@ -708,6 +716,7 @@ records.</li>
      "where": "library/sha256.c:233-240, 816-817 at v3.6.8"
     }
    ],
+   "version": "v3.6.8",
    "tools": "tools-v1.21.34"
   },
   {
@@ -810,6 +819,7 @@ records.</li>
      "where": "library/sha256.c:233-240, 816-817 at v3.6.8"
     }
    ],
+   "version": "v3.6.8",
    "tools": "tools-v1.21.34"
   },
   {
@@ -905,6 +915,7 @@ records.</li>
      "where": "Cargo.toml:58-67, README.md:44-49, src/hazardous/hash/sha2/mod.rs:150-166 (orion 0.18.2)"
     }
    ],
+   "version": "0.18.2",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1017,6 +1028,7 @@ records.</li>
      "where": "Cargo.toml:45-52 (sha2 0.11.3)"
     }
    ],
+   "version": "0.11.3",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1135,6 +1147,7 @@ records.</li>
      "where": "Cargo.toml:45-52 (sha2 0.11.3)"
     }
    ],
+   "version": "0.11.3",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1237,6 +1250,7 @@ records.</li>
      "where": "ReadMe.md:8 at ea5d188"
     }
    ],
+   "version": "3.1.0",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1338,6 +1352,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1444,6 +1459,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1555,6 +1571,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1617,6 +1634,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1684,6 +1702,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1790,6 +1809,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   },
   {
@@ -1901,6 +1921,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   },
   {
@@ -2007,6 +2028,7 @@ records.</li>
      "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
     }
    ],
+   "version": "v5.9.6",
    "tools": "tools-v1.21.34"
   }
  ],
@@ -13364,7 +13386,7 @@ var VL = (function () {
     return e;
   }
   function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  function toolsText(t) { return /^tools-/.test(t) ? "tools " + t.slice(6) : t; }
+  function toolsText(t) { return /^tools-/.test(t) ? "our tools " + t.slice(6) : t; }
   // the configuration's result of (test, board, mode, cores), or null
   function result(l, test, board, mode, cores) {
     return l.results[[test, board || "", mode || "", String(cores || 1)].join("|")] || null;
@@ -13657,6 +13679,7 @@ var VL = (function () {
     });
     return s;
   }
+  var OWN = "A size or a speed in these notes is the library\u2019s own statement.";
   function placed(n) {   // a note with its place, a link where that is a web address
     var web = /^https:\/\//.test(n.where), d = el("div", n.text + " (" + (web ? "" : n.where + ")"), "sub");
     if (web) {
@@ -13669,6 +13692,7 @@ var VL = (function () {
   function builtNotes(c) {
     var d = el("details", null, "libmore");
     d.appendChild(el("summary", "what was built and timed"));
+    d.appendChild(el("div", OWN, "sub"));
     c.notes.forEach(function (n) { d.appendChild(placed(n)); });
     return d;
   }
@@ -13764,6 +13788,7 @@ var VL = (function () {
       var r = x.r, c = BY[r.config], tr = el("tr"), name = el("td");
       if (r.record) { var a = el("a", c.name); a.href = REPO + r.record; name.appendChild(a); }
       else name.appendChild(document.createTextNode(c.name));
+      if (c.version) name.appendChild(el("div", c.version, "sub"));
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
       if (c.notes.length) name.appendChild(builtNotes(c));
