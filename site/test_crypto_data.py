@@ -46,9 +46,12 @@ for u in uses.values():
           f"{u['id']}: the method page quotes the library's own words on timing as its use file has them")
 check(len(data["rows"]) > 0, "the data has rows (the writers' results are in the tree)")
 measured = {b for (c, t, b) in newest if b != "host"}
-want_rows = {(u["config"], b["id"]) for u in uses.values() for b in u.get("boards") or [] if b["id"] in measured}
+said_not = {(u["config"], b) for u in uses.values() for b in ((u.get("aead") or {}).get("not_measured") or {}).get("text", "").split()}
+want_rows = {(u["config"], b["id"]) for u in uses.values() for b in u.get("boards") or [] if b["id"] in measured} | {x for x in said_not if x[1] in measured}
+check({(r["config"], r["board"]) for r in data["rows"] if r.get("not_measured")} == {x for x in said_not if x[1] in measured},
+      "the rows that say \"not measured\" are those the use files name")
 check({(r["config"], r["board"]) for r in data["rows"]} == want_rows,
-      "every declared board with any result there has a row, and no other")
+      "every declared board with any result there has a row, one named as not measured too, and no other")
 by_config = {u["config"]: u for u in uses.values()}
 for r in data["rows"]:
     u = by_config[r["config"]]
@@ -56,14 +59,19 @@ for r in data["rows"]:
     check(r.get("not_tested", []) == [t for t, x in (("kat", ka), ("cycles", cy), ("size", sz)) if not x],
           f"{r['config']} {r['board']}: not_tested names the tests without a result")
     if cy:
-        check(r["cycles"] == {c: {op: (cy["values"].get(c) or {}).get(op) for op in crypto_data.OPS}
+        tabs = crypto_data.TABLES.get(u["primitive"])   # a job with a table per direction: the operations the result has
+        check(r["cycles"] == {c: {k: v for k, v in cy["values"][c].items() if not k.startswith("cpb")} if tabs else
+                              {op: (cy["values"].get(c) or {}).get(op) for op in crypto_data.OPS}
                               for c in ("on", "off")}, f"{r['config']} {r['board']}: the cycles are the result's")
+        for t in tabs or []:
+            check(r.get(t["cpb"]) == {c: cy["values"][c][t["cpb"]] for c in ("on", "off")}, f"{r['config']} {r['board']}: {t['cpb']} is the result's")
+        check(not tabs or r["timed_buffers"] == cy["values"]["timed_buffers"], f"{r['config']} {r['board']}: the form timed is the result's")
         check(r["record"] == cy["source"][0], f"{r['config']} {r['board']}: the record is the cycles result's")
         want_cpb = {c: cy["values"][c]["cpb"] for c in ("on", "off") if (cy["values"].get(c) or {}).get("cpb")}
         check(r.get("cpb") == (want_cpb or None) if crypto_data.CPB_SHOWN else "cpb" not in r,
               f"{r['config']} {r['board']}: cycles per byte is the cycles result's")
     if sz:
-        for k in ("flash_bytes", "ram_bytes", "ctx_bytes", "stack_bytes"):
+        for k in ("flash_bytes", "ram_bytes", "ctx_bytes", "stream_bytes", "stack_bytes"):
             check(r.get(k) == sz["values"].get(k), f"{r['config']} {r['board']}: {k} is the size result's")
         if any("stack_bytes" in x for x in data["rows"] if x["board"] == r["board"]) and "stack_bytes" not in r:
             check(any(ln.startswith(f"| [{u['full_name']}]({os.path.relpath(os.path.join(ROOT, r['record']), os.path.join(ROOT, 'site/content'))}) |")
@@ -76,12 +84,13 @@ for r in data["rows"]:
         link = os.path.relpath(os.path.join(ROOT, r["record"]), os.path.join(ROOT, "site/content"))
         check(f"]({link}) |" in now, f"{r['config']} {r['board']}: the results page links its record")
     else:
-        check(any(ln.startswith(f"| {u['full_name']} |") and f"| {crypto_tables.NOT_TESTED} |" in ln
+        check(any(ln.startswith(f"| {u['full_name']} |") and f"| {crypto_tables.NOT_MEASURED if r.get('not_measured') else crypto_tables.NOT_TESTED} |" in ln
                   for ln in now.splitlines()),
-              f"{r['config']} {r['board']}: the results page says supported, not tested")
+              f"{r['config']} {r['board']}: the results page says supported, not tested, or not measured")
 for c in data["configs"]:
     hk = newest.get((uses_id := next(i for i, u in uses.items() if u["config"] == c["id"]), "kat", "host"))
-    check(c["host_kat"] == ({"sets": hk["values"]["sets"], "pass": True} if hk else None),
+    check(c["host_kat"] == ({"sets": hk["values"]["sets"], "pass": True, **{k: hk["values"][k] for k in
+                             ("not_taken", "refused_output", "not_defined_by_c") if hk["values"].get(k)}} if hk else None),
           f"{c['id']}: the host's known answers are the result's")
     check(c["boards"] == [b["id"] for b in uses[uses_id].get("boards") or []], f"{c['id']}: the declared boards")
     why = uses[uses_id].get("host_known_answers")
@@ -89,8 +98,13 @@ for c in data["configs"]:
           f"{c['id']}: the results page says why it has no known answers on the host")
     f, own = c["filters"], set(uses[uses_id].get("options") or [])
     same = [set(u.get("options") or []) for u in uses.values() if u["library"] == uses[uses_id]["library"] and u["primitive"] == c["primitive"]]
-    check(f["build"] == [crypto_data.OWN if own - set.intersection(*same) else crypto_data.DEFAULT],
-          f"{c['id']}: with options of its own only where another configuration of the library is without them")
+    said = uses[uses_id].get("build")
+    if said:
+        check(f["build"] == [{"default": "the library's default", "own": "with options of its own", "one-of": "one of the library's implementations"}[said["is"]]]
+              and c.get("build_note") == said.get("note"), f"{c['id']}: its build is what its use file says")
+    else:
+        check(f["build"] == [crypto_data.OWN if own - set.intersection(*same) else crypto_data.DEFAULT],
+              f"{c['id']}: with options of its own only where another configuration of the library is without them")
     check((f["lang"] == [crypto_data.ASM]) == (", asm)" in c["name"]) and f["licence"] and
           all(x in c["licence_short"] for x in f["licence"]), f"{c['id']}: its language and licence")
     check(("Unlicense" in f["licence"]) == ("Unlicense (public domain)" in c["licence_short"]), f"{c['id']}: the Unlicense says what it is")
@@ -113,6 +127,11 @@ for p in data["primitives"]:
               all(any(x.startswith(n["text"] + " (") and n["where"].removeprefix("https://") in x for x in got) for n in want),
               f"{c['id']}: the results page has its use file's notes, each once with its place")
         check(c["notes"] == (u.get("notes") or []), f"{c['id']}: its notes are its use file's")
+# a set the host's test does not take has a line with its count and its reason, the configurations after it
+for c in data["configs"]:
+    for x in (c["host_kat"] or {}).get("not_taken") or []:
+        got = [ln for ln in now.splitlines() if ln.startswith(f"- {x['name']}, {x['vectors']} vector") and f": {x['why']}. " in ln]
+        check(len(got) == 1 and c["name"] in got[0].split(f": {x['why']}. ")[1].rstrip(".").split("; "), f"{c['id']}: {x['name']} not taken, and why")
 # a known-answer result that failed, does not say it passed, or names no vectors stops the build
 one = {"name": "s", "source": "x", "vectors": 2, "passed": 2}
 for what, v in (("pass false", {"pass": False, "sets": [one]}), ("no pass", {"sets": [one]}),

@@ -18,10 +18,34 @@ MARK_A, MARK_B = "<!-- table:crypto -->\n", "<!-- /table:crypto -->"
 METHOD = "site/content/method-crypto.md"
 MARK_TA, MARK_TB = "<!-- table:crypto-timing -->\n", "<!-- /table:crypto-timing -->"
 NOT_TESTED = "supported, not tested"
-NOT_MEASURED = "not measured"   # a size result without a stack figure (never 0; the method page says when)
+NOT_MEASURED = "not measured"   # a size result without a stack figure (never 0; the method page says when), and a board
+#   that a configuration is not measured on though it could run there (its note says why)
 # the columns of the timed operations, by op
 OP_HEAD = {"one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "4096 B",
            "stream:4096/64": "4096 B in 64-byte pieces", "stream:4096/1": "4096 B in 1-byte pieces"}
+
+# the words for what a row of a job with a table per direction says beside its numbers (site/compare-crypto.js and
+# mcp-server/cryptotools.py have the same)
+IN_CALL = "in each call"   # no key setup of its own: seal and open contain it
+TIMED_IN = {"in-place": "in place", "separate": "separate buffers"}
+TAG_BY = {"library": "the library", "library-call": "the library, in a call of its own", "adapter": "our adapter"}
+
+
+def refused_text(r, c):
+    """what a refused tag left in the output on the board, and whether the library documents it (a documented one that
+    was not seen is a failed known answer, never shown)"""
+    seen = (r["kat"] or {}).get("refused_output")
+    if not seen:
+        return "–"
+    return seen + (", as documented" if c.get("after_refusal") == seen else "; the library does not say")
+
+
+def c_note(c):
+    """the note at a library whose code uses C in a way the C standard does not define, every answer right (never
+    counted against its known answers: the method page)"""
+    return " ".join(f"Its code {x['what']} ({x['file']}:{', '.join(str(n) for n in x['lines'])}), which the C standard does not "
+                    "define. Every answer was right in all our builds" + (f", and {x['compiler']}." if x.get("compiler") else ".")
+                    for x in (c.get("host_kat") or {}).get("not_defined_by_c") or [])
 
 
 def placed(n):
@@ -51,6 +75,12 @@ def built_block(cs):
     return "### What was built and timed\n\nFrom each configuration's own file, each note with the place it comes from. Where a note gives a size or a speed, that is the library's own statement; what we measured is in the tables above.\n\n" + "".join(out) + "\n" if out else ""
 
 
+def tables_of(D, prim):
+    """the tables of a job: one, or one per direction (site/crypto_data.py TABLES)"""
+    p = next(p for p in D["primitives"] if p["id"] == prim)
+    return p.get("tables") or [{"id": None, "name": None, "cpb": crypto_data.CPB, "ops": [[op, OP_HEAD[op]] for op in D["ops"]]}]
+
+
 def kat_text(k):
     """known answers as the tables write them: "passed of vectors", "–" for none"""
     if not k:
@@ -58,12 +88,15 @@ def kat_text(k):
     return f"{sum(s['passed'] for s in k['sets'])} of {sum(s['vectors'] for s in k['sets'])}"
 
 
-def table(D, rows, cache, names, page_dir):
+def table(D, rows, cache, names, page_dir, tab):
     cpb = crypto_data.CPB_SHOWN
+    by = {c["id"]: c for c in D["configs"]}
+    stream = any("stream_bytes" in r for r in rows)
     th = kindgen.tools_head(crypto_data.KIND, rows[0]["config"])
     head = (["Configuration"] + ([th[0].strip(" |")] if th[0] else []) + ["Known answers"]
-            + (["Cycles per byte"] if cpb else []) + [OP_HEAD[op] for op in D["ops"]]
-            + ["Flash bytes", "RAM bytes", "Context bytes"])
+            + (["Cycles per byte"] if cpb else []) + [h[0].upper() + h[1:] for _, h in tab["ops"]]
+            + (["Timed in"] if tab["id"] else []) + (["Tag compared by", "Output after a refused tag"] if tab["id"] == "open" else [])
+            + ["Flash bytes", "RAM bytes", "Context bytes"] + (["Streamed context bytes"] if stream else []))
     if any("stack_bytes" in r for r in rows):
         head.append("Stack bytes")
     out = ["| " + " | ".join(head) + " |\n", "|" + "---|" * len(head) + "\n"]
@@ -72,15 +105,22 @@ def table(D, rows, cache, names, page_dir):
                 if r["record"] else names[r["config"]])
         cells = [link] + ([kindgen.tools_md(crypto_data.KIND, r["config"]).strip(" |")] if th[0] else [])
         if r.get("not_tested") == list(crypto_data.TESTS):
-            cells += [NOT_TESTED] + ["–"] * (len(head) - len(cells) - 1)
+            cells += [NOT_MEASURED if r.get("not_measured") else NOT_TESTED] + ["–"] * (len(head) - len(cells) - 1)
         else:
             cy = (r["cycles"] or {}).get(cache) or {}
             cells.append(kat_text(r["kat"]))
             if cpb:
-                cells.append(kindgen.rtext((r.get("cpb") or {}).get(cache), kindgen.F1))
-            cells += [kindgen.rtext(cy.get(op)) for op in D["ops"]]
+                cells.append(kindgen.rtext((r.get(tab["cpb"]) or {}).get(cache), kindgen.F1))
+            c = by[r["config"]]
+            cells += [IN_CALL if op == "setup" and c.get("key_setup") is False else kindgen.rtext(cy.get(op)) for op, _ in tab["ops"]]
+            if tab["id"]:
+                cells.append(TIMED_IN.get(r.get("timed_buffers"), "–"))
+            if tab["id"] == "open":
+                cells += [TAG_BY.get(c.get("tag_check"), "–"), refused_text(r, c)]
             sized = "size" not in (r.get("not_tested") or [])
             cells += [kindgen.btext(r[k]) if sized else "–" for k in ("flash_bytes", "ram_bytes", "ctx_bytes")]
+            if stream:
+                cells.append(str(r["stream_bytes"]) if "stream_bytes" in r else "–")
             if "Stack bytes" in head:
                 cells.append(str(r["stack_bytes"]) if "stack_bytes" in r else NOT_MEASURED if sized else "–")
         out.append("| " + " | ".join(cells) + " |\n")
@@ -103,28 +143,43 @@ def block(D, page_dir):
             out.append(f"### {f.get('name', b)}\n\n")
             if f.get("core"):
                 out.append(f"{f['core']}, {f['clock_hz'] / 1e6:g} MHz.\n\n")
-            out.append("Cache on:\n\n" + table(D, rows, "on", names, page_dir) + "\n")
-            if f.get("note_cache_off"):
-                out.append(f["note_cache_off"] + "\n\n")
-            out.append("Cache off:\n\n" + table(D, rows, "off", names, page_dir) + "\n")
+            tabs = tables_of(D, p["id"])
+            for cache in ("on", "off"):
+                if cache == "off" and f.get("note_cache_off"):
+                    out.append(f["note_cache_off"] + "\n\n")
+                for t in tabs:
+                    out.append((f"{t['name']}, cache {cache}" if t["name"] else f"Cache {cache}") + ":\n\n"
+                               + table(D, rows, cache, names, page_dir, t) + "\n")
         hk = [c for c in D["configs"] if c["primitive"] == p["id"]]
         out.append(f"### Known answers on the host\n\n| Configuration | Sets | Known answers |\n|---|---|---|\n")
         for c in hk:
             k = c["host_kat"]
             sets = "; ".join(f"{s['name']} ({s['passed']} of {s['vectors']})" for s in k["sets"]) if k else c["host_known_answers"] or "none"
             out.append(f"| {c['name']} | {sets} | {kat_text(k)} |\n")
+        left = {}   # a line per set, count and reason, the configurations after it
+        for c in hk:
+            for x in (c["host_kat"] or {}).get("not_taken") or []:
+                left.setdefault((x["name"], x["vectors"], x["why"]), []).append(c["name"])
+        if left:
+            out.append("\nNot taken by the library, and so in no count:\n\n")
+            out += [f"- {s}, {n} vector{'' if n == 1 else 's'}: {why}. {'; '.join(cs)}.\n" for (s, n, why), cs in sorted(left.items())]
+        for c in hk:
+            if c.get("host_other_code"):   # what the boards run is then checked by the boards' own known answers
+                out.append(f"\nOn the host {c['name']} runs other code than on the boards: {c['host_other_code']}.\n")
+            if c_note(c):
+                out.append(f"\n{c['name']}: {c_note(c)}\n")
         out.append("\n")
         out.append(built_block(hk))
     return "".join(out)
 
 
-def timing_block(D):
-    """the method page's table of each library's own words on timing, from the use files (one row per library), and
-    under it the files and words searched for the libraries that say nothing"""
+def timing_block(D, job="sha256"):
+    """the method page's table of each library's own words on timing, of one job, from the use files (one row per
+    library), and under it the files and words searched for the libraries that say nothing"""
     out = ["| Library | Its own words | Where |\n", "|---|---|---|\n"]
     seen, searched = set(), []
     for c in sorted(D["configs"], key=lambda c: c["library_name"].lower()):
-        if c["library_name"] in seen:
+        if c["primitive"] != job or c["library_name"] in seen:
             continue
         seen.add(c["library_name"])
         t, s = c.get("documented_timing"), c.get("timing_searched")
@@ -148,13 +203,41 @@ def timing_block(D):
     return "".join(out)
 
 
+def words_block(D, job):
+    """the method page's table of what each library says of the tag, of the output after a refused one and of one buffer
+    for input and output, and what our adapter does beside its calls inside the time (one row per library, its use
+    file's words with their places; "nothing found" where the use file says that it says nothing)"""
+    def said(k, x):   # the library's own words in quotation marks; ours (what the adapter adds, that nothing is said) without
+        if not x:
+            return "–"
+        ours = k == "added" or x["text"].startswith("nothing is said")
+        return (x["text"] if ours else f'"{x["text"]}"') + f" ({x['where']})"
+    F = [("tag_check", "Who compares the tag"), ("after_refusal", "The output after a refused tag"),
+         ("buffers", "One buffer for input and output"), ("added", "Beside the library's calls, inside the time")]
+    out, seen = ["| Library | " + " | ".join(h for _, h in F) + " |\n", "|---|" + "---|" * len(F) + "\n"], set()
+    for c in sorted(D["configs"], key=lambda c: c["library_name"].lower()):
+        if c["primitive"] != job or c["library_name"] in seen:
+            continue
+        seen.add(c["library_name"])
+        a = c.get("aead") or {}
+        out.append(f"| {c['library_name']} | " + " | ".join(said(k, a.get(k)) for k, _ in F) + " |\n")
+    return "".join(out)
+
+
 def page_text(path=None):
     """[the page as it is, the page as this program writes it]: the results page's tables, or the method page's
     table of the libraries' own words on timing"""
     p = os.path.join(ROOT, path or PAGE)
     now = open(p).read()
     if (path or PAGE) == METHOD:
-        return [now, kindgen.between(now, MARK_TA, MARK_TB, timing_block(crypto_data.build()))]
+        D = crypto_data.build()
+        new = kindgen.between(now, MARK_TA, MARK_TB, timing_block(D))
+        for j in crypto_data.TABLES:   # a job with a table per direction has its two tables where the page has their markers
+            for name, fn in (("timing", timing_block), ("words", words_block)):
+                a, b = f"<!-- table:crypto-{name}-{j} -->\n", f"<!-- /table:crypto-{name}-{j} -->"
+                if a in now:
+                    new = kindgen.between(new, a, b, fn(D, j))
+        return [now, new]
     return [now, kindgen.between(now, MARK_A, MARK_B, block(crypto_data.build(), os.path.dirname(p)))]
 
 

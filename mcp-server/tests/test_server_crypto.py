@@ -52,11 +52,16 @@ class CryptoAnswers(unittest.TestCase):
                     want = [r for r in self.C["rows"] if r["board"] == b and prim[r["config"]] == p["id"]]
                     self.assertEqual([r["record"] for r in out["rows"]],
                                      [ct.REPO + r["record"] if r["record"] else None for r in want])
+                    ops = [o for o, _ in ct.table_of(self.C, ct.state(self.C, "#prim=" + p["id"]))["ops"]]
                     self.assertEqual([r["cycles"] for r in out["rows"]],
-                                     [{o: ((r["cycles"] or {}).get(cache) or {}).get(o) for o in self.C["ops"]}
-                                      for r in want])
+                                     [{o: ((r["cycles"] or {}).get(cache) or {}).get(o) for o in ops} for r in want])
+                    self.assertEqual("direction" in out, "tables" in p)
                     self.assertEqual([r.get("not_tested") for r in out["rows"]], [r.get("not_tested") for r in want])
                     self.assertEqual(out["not_a_review"], ct.NOT_A_REVIEW)
+
+    def test_direction_only_where_the_job_has_one(self):
+        with self.assertRaises(server.ToolError):
+            server.call_tool(self.D, self.prov, "compare_crypto", {"primitive": "sha256", "direction": "seal"})
 
     def test_weights_and_filters(self):
         out = server.call_tool(self.D, self.prov, "compare_crypto", {"weights": {"flash": 5}})

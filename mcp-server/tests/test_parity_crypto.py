@@ -3,7 +3,8 @@
 (site/compare-crypto.js), as test_parity_protobuf.py does: the script run as it is under gjs with the page's stand-in
 (page_harness.js), for every job, board, cache and language, addresses written by hand and views drawn with a fixed
 seed. For each view the port must give the same address, header, rows in the same order with the same text in every
-cell, count, note and source line. On the committed site/data/crypto.json. Skipped if gjs is not installed.
+cell, count, note and source line. On the committed site/data/crypto.json, and on copies of it made
+here (never in the tree): with rows without results, and with a second job that has a table per direction. Skipped if gjs is not installed.
 
     python3 -m unittest discover -s mcp-server/tests
 """
@@ -26,11 +27,54 @@ COMPARE_JS = os.path.join(ROOT, "site", "compare-core.js") + ":" + os.path.join(
 HARNESS = os.path.join(HERE, "page_harness.js")
 
 
+def with_directions(D):
+    """a copy of the data with a made-up job of two directions: each SHA-256 configuration again, in turn with and without
+    a key setup, with every value of what a row says in words, one without a result"""
+    D = json.loads(json.dumps(D))
+    lens = ["0", "64", "1024", "4096"]
+    tabs = [{"id": d, "name": d.capitalize(), "cpb": "cpb_" + d, "ops": [["setup", "key setup"]] + [[f"{d}:{n}", n + " B"] for n in lens]
+             + ([["stream:4096/64", "4096 B in 64-byte pieces"]] if d == "seal" else []),
+             "weights": [{"id": "short", "name": "64 B", "of": ["cycles", d + ":64"]}, {"id": "cpb", "name": "per byte", "of": ["cpb_" + d]}]
+             + ([{"id": "pieces", "name": "pieces", "of": ["cycles", "stream:4096/64"]}] if d == "seal" else [])
+             + [m for m in D["weights"] if m["id"] in ("flash", "stack")]} for d in ("seal", "open")]
+    have = {f["key"] for f in D["filters"]}
+    D["filters"] += [{"key": k, "name": n} for k, n in (("tag", "Tag compared by"), ("stream", "Streamed form")) if k not in have]
+    D["primitives"].append({"id": "made-up", "name": "Made-up", "tables": tabs})
+    new, of = {}, {}
+    for i, c in enumerate([c for c in D["configs"] if c["primitive"] == D["primitives"][0]["id"]]):
+        n = dict(c, id="m_" + c["id"], name="M " + c["name"], primitive="made-up", key_setup=i % 2 == 0,
+                 tag_check=["library", "library-call", "adapter"][i % 3], after_refusal=["zeroed", "not stated"][i % 2])
+        if i == 2:
+            n["build_note"] = {"text": "taken by a made-up layer", "where": "src/y.c:7"}
+        if i == 5:
+            n["build_note"] = {"text": "not measured on some boards for a made-up reason", "where": "https://example.org/x?id=1"}
+        if i == 1 and n["host_kat"]:
+            n["host_kat"] = dict(n["host_kat"], not_defined_by_c=[{"what": "does a made-up thing", "file": "src/x.h", "lines": [5, 6], "compiler": "GCC documents it"}])
+        n["filters"] = dict(c["filters"], tag=[["the library", "our adapter"][i % 2]] if i != 5 else [], stream=["yes" if i % 3 else "no"])
+        new[c["id"]], of[c["id"]] = n, i
+    D["configs"] += new.values()
+    for r in [r for r in D["rows"] if r["config"] in new]:
+        i = of[r["config"]]
+        m = dict(r, config="m_" + r["config"], timed_buffers=["in-place", "separate"][i % 2])
+        m["kat"] = dict(r["kat"], refused_output=["zeroed", "plaintext"][i % 2]) if r["kat"] else None
+        m["cycles"] = {c: {**{f"{d}:{n}": v[f"one:{n}"] for d in ("seal", "open") for n in lens},
+                           **({"setup": v["one:0"]} if i % 2 == 0 else {}), **({"stream:4096/64": v["stream:4096/64"]} if i % 3 else {})}
+                       for c, v in (r["cycles"] or {}).items()}
+        cpb = m.pop("cpb", None)
+        m.update(cpb_seal=cpb, cpb_open=cpb, **({"stream_bytes": 200 + i} if i % 3 else {}))
+        if i == 5:
+            m.update(kat=None, cycles=None, cpb_seal=None, cpb_open=None, record=None, not_tested=["kat", "cycles", "size"])
+            if D["boards"].index(r["board"]) % 2:
+                m["not_measured"] = True
+        D["rows"].append(m)
+    return D
+
+
 def fragments(D, seed=20261221, random_views=200):
     none = [0] * len(D["weights"])
 
-    def f(prim, board, cache, lang, lic="", build="", w=none):
-        return ct.frag({"prim": prim, "board": board, "cache": cache, "lang": lang, "licence": lic, "build": build,
+    def f(prim, board, cache, lang, lic="", build="", w=none, dir_=None, **more):
+        return ct.frag({**more, "dir": dir_, "prim": prim, "board": board, "cache": cache, "lang": lang, "licence": lic, "build": build,
                         "w": {m["id"]: x for m, x in zip(D["weights"], w)}})
 
     prims, boards, ls = [p["id"] for p in D["primitives"]], D["boards"], [""] + ct.every_value(D, "lang")
@@ -40,6 +84,9 @@ def fragments(D, seed=20261221, random_views=200):
             for c in ("on", "off"):
                 for lg in ls:
                     out.append(f(p, b, c, lg))
+                for t in ct.tables(D, p):
+                    out += [f(p, b, c, "", dir_=t["id"]), f(p, b, c, "", dir_=t["id"], w=[1, 2, 3, 4, 5]), f(p, b, c, "", dir_=t["id"], tag="our adapter"),
+                            f(p, b, c, "", dir_=t["id"], stream="no", w=[0, 0, 5, 0, 0]), f(p, b, c, "", dir_="x")]
                 for k in range(len(none)):
                     out.append(f(p, b, c, "", w=[5 if i == k else 0 for i in range(len(none))]))
                 out += [f(p, b, c, "", lic=x) for x in ct.every_value(D, "licence")] + [f(p, b, c, "", build=x) for x in ct.every_value(D, "build")]
@@ -84,20 +131,47 @@ class Parity(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
     def test_a_row_without_results(self):
-        """a declared configuration without a result and one without a stack figure, made here (never in the tree): under
-        every filter it belongs to; with weights without a score and last"""
+        """of each job, a declared configuration without a result and one without a stack figure, made here (never in the
+        tree): under every filter it belongs to; with weights without a score and last"""
         D = json.loads(json.dumps(ct.crypto_data()[0]))
-        for b in D["boards"]:
-            rs = [r for r in D["rows"] if r["board"] == b]
-            rs[1].update(kat=None, cycles=None, flash_bytes=None, ram_bytes=None, ctx_bytes=None, record=None,
-                         not_tested=["kat", "cycles", "size"])
-            rs[1].pop("cpb"), rs[1].pop("stack_bytes"), rs[2].pop("stack_bytes")
+        job = {c["id"]: c["primitive"] for c in D["configs"]}
+        for b, p in [(b, p["id"]) for b in D["boards"] for p in D["primitives"]]:
+            rs = [r for r in D["rows"] if r["board"] == b and job[r["config"]] == p]
+            of = [r for r in rs if not r.get("not_measured")]
+            x = of[len(of) // 2]   # (a job may have one row on a board)
+            for k in ("cpb", "cpb_seal", "cpb_open", "timed_buffers", "stream_bytes", "stack_bytes"):
+                x.pop(k, None)
+            x.update(kat=None, cycles=None, flash_bytes=None, ram_bytes=None, ctx_bytes=None, record=None,
+                     not_tested=["kat", "cycles", "size"])
+            rs[-1].pop("stack_bytes", None)
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as t:
             json.dump(D, t)
         try:
             self.check(t.name)
-            v = ct.page_view(D, ct.state(D, "#w=5"))
-            self.assertEqual((v["rows"][-1][1], v["rows"][-1][3]), ("–", ct.NOT_TESTED))
+            for p in D["primitives"]:
+                v = ct.page_view(D, ct.state(D, f"#prim={p['id']}&w=5"))
+                none = [r[3] for r in v["rows"] if r[1] == "–"]   # the rows without a score: one made here, and those not measured
+                self.assertEqual(none.count(ct.NOT_TESTED), 1, p["id"])
+                self.assertLessEqual(set(none), {ct.NOT_TESTED, "not measured"}, p["id"])
+                self.assertEqual([r[3] for r in v["rows"][-len(none):]], none, p["id"])
+        finally:
+            os.unlink(t.name)
+            ct._D.clear()
+
+    @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
+    def test_a_job_with_two_directions(self):
+        D = with_directions(ct.crypto_data()[0])
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as t:
+            json.dump(D, t)
+        try:
+            self.check(t.name)
+            rows = ct.page_view(D, ct.state(D, "#prim=made-up&dir=open"))["rows"]
+            words = {x for r in rows for x in r}
+            for w in (ct.IN_CALL, "in place", "separate buffers", "the library", "the library, in a call of its own", "our adapter",
+                      "zeroed, as documented", "plaintext; the library does not say", ct.NOT_TESTED):
+                self.assertIn(w, words)
+            self.assertTrue(any("taken by a made-up layer (src/y.c:7)" in x for x in words))
+            self.assertTrue(any("Its code does a made-up thing (src/x.h:5, 6), which the C standard does not define." in x for x in words))
         finally:
             os.unlink(t.name)
             ct._D.clear()

@@ -65,8 +65,12 @@ def version(root, kind, use):
     own places name). None for a configuration of no library"""
     pins = lock(root, kind)
     crates = {n for n, _, _ in pins}
-    for m in re.finditer(r"\(([\w-]+) (\d[\w.]*)\)\"", json.dumps(use)):
-        if f"{m[1]}-{m[2]}" in crates:
-            return m[2]
+    named = {m.groups() for m in re.finditer(r"\(([\w-]+) (\d[\w.]*)\)\"", json.dumps(use)) if "-".join(m.groups()) in crates}
+    if len(named) > 1:   # it quotes other crates too: its own is the one in its name
+        named = {(n, v) for n, v in named if n in re.findall(r"[\w-]+", use.get("full_name") or "")}
+    if len(named) > 1:
+        raise SystemExit(f"{use['config']}: its places name more than one crate of its name: {sorted(named)}")
+    if named:
+        return named.pop()[1]
     c = commit(root, kind, use.get("repository") or unit_repo(root, kind, use["config"]), use.get("pin"))
     return (names(root).get(c) or c[:8]) if c else None

@@ -3,9 +3,10 @@
 <!-- written by site/kinds_page.py: opening -->
 <!-- end of opening -->
 
-The first job of this kind is SHA-256: software implementations of it, each built with one set of its own options per
-configuration, run against published known answers on the host and on six boards, with the cycles of a hash and the
-bytes it takes. The numbers are on the [results page](results-crypto.md).
+The jobs of this kind are SHA-256 and ChaCha20-Poly1305: software implementations, each built with one set of its own
+options per configuration, run against published known answers on the host and on up to six boards, with the cycles and the
+bytes each takes. The numbers are on the [results page](results-crypto.md). What follows is about SHA-256; what is
+different for ChaCha20-Poly1305 has a [section of its own](#chacha20-poly1305).
 
 ## What is not measured
 
@@ -49,6 +50,8 @@ digest at offsets 1, 2 and 3 from a word boundary. On the 64-bit host only, eigh
 where a message's length in bits or in bytes passes 32 bits, each in one call and in pieces of 1 MiB.
 
 A configuration passes when every vector gives its digest; the count is shown per board, and for the host set by set.
+Where a library's code uses C in a way the standard does not define and every answer is right, that is noted at the
+library; it does not count against the known answers.
 The host's count is over seven sets: the three of NIST's, our generated lengths, the messages fed in pieces, the edge
 cases and the large lengths (16 cases; 10 for WjCryptLib and wolfCrypt, whose calls take a 32-bit length, so that the
 six lengths from 2^32 bytes up are given to them in pieces only). wolfCrypt's two Thumb-2 assembly configurations have
@@ -104,6 +107,69 @@ is in the figure too. So are our own functions between the timer and the library
 they are 8 bytes of 336. BearSSL has no one-call function for SHA-256; ours calls its init, update and out functions
 and holds its context.
 
+## ChaCha20-Poly1305
+
+A library seals a message, which is to encrypt it and make a tag over it and the additional data, and opens it, which is
+to check the tag and decrypt. The rules above hold: configurations, placements, two runs of every image, the first
+run's numbers, bytes and context. This section says what is different.
+
+**Known answers.** Published ones are the examples of RFC 8439 and the test vectors of Project Wycheproof (Apache-2.0),
+valid messages and messages with a changed tag. Beside them, our own generated messages, with answers from OpenSSL,
+which was first checked against every valid published case that it takes. On the host: messages and additional data of
+every length from 0 to 200 bytes and a message of 4096 bytes; in place and in separate buffers, where the library
+documents both; in pieces, where it has a streamed form; after a change of each bit of the tag, and of one bit in every
+byte of the ciphertext, the additional data, the nonce and the key; with shorter tags, where the library takes them;
+and, for a call that takes ciphertext and tag as one input, with inputs of 0 to 15 bytes, shorter than the tag.
+Beside these, Wycheproof's 14 cases near the end of the 32-bit block counter, run through the library's own ChaCha20
+where it has a call that takes a start counter; and a set of our own, "pointer offsets and repeated calls": every pointer
+moved by 1 to 3 bytes, several messages on one key setup with a refused one between them, and no pointer for an empty
+message or empty additional data where the library documents that. Where a library documents opening in place but not
+sealing, only the opening is tested, on the host, as "in place, opened".
+
+On the boards, in the image that is timed: Wycheproof's 135 edge cases; generated messages of 0 to 80,
+256 and 1024 bytes and additional data of 0 to 80, in place and in separate buffers as above; the messages of 0 to 80
+bytes also sealed in pieces; and a change of each of the tag's 128 bits, each refused, after which the right tag must
+be accepted. A set, or cases of one, that a library does not take by its own
+documentation is named under the host's table and is in no count. Where a library runs other code on the host than on
+the boards, its record says so; the boards' own known answers are then what checks that code. The host test cannot see a
+fault of the compiler that builds the boards' images; the known answers on each board can, and one configuration showed
+such a fault (Mbed TLS with MBEDTLS_NO_64BIT_MULTIPLICATION,
+[GCC PR 119417](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=119417)).
+
+**A refused tag.** A changed message must be refused. What then stands in the output is recorded: the buffer as it was,
+zeros, the decrypted text, or something else. Where the library documents what is left there, the case passes only if
+that is what we see; where it says nothing, what we saw is shown and not judged. Refusing is not timed.
+
+**Who compares the tag.** Most libraries do it themselves. Where a library leaves it to the caller, our adapter compares
+all 16 bytes, without stopping at the first that differs, and that comparison is inside the time of opening.
+
+**Cycles.** Sealing and opening a message of 0, 64, 1024 and 4096 bytes, and sealing 4096 bytes in pieces of 64 where
+the library has a streamed form; a nonce of 12 bytes, 12 bytes of additional data, a tag of 16 bytes. A library's own
+key setup is timed apart, and is then not in the other times; where a library takes the key in each call, the key setup
+is in them. In separate buffers where the library documents that, else in place; the copy a message in place needs is
+outside the time. Messages above 64 bytes are timed over 8 calls instead of 32.
+
+**The two runs.** With the cache off, and on five of the six boards with it on too, both runs give the same numbers. On
+the Pico 2 with the cache on, 829 of the 1,088 means differ between the runs: by at most 11.9 % for a library's own key
+setup, the shortest call that is timed, by at most 2.6 % for messages of 0 and 64 bytes, and by at most 0.5 % for 1024
+and 4096 bytes. The record holds both runs.
+
+**Text strings.** Left out of the bytes as above. The image's strings are 5,281 bytes with orion, 3,635 with
+kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most 69 with
+any other, the same on every board.
+
+**Stack.** 8192 bytes are painted instead of 4096.
+
+**What each library says.** Quoted as the libraries say it, with the place.
+
+<!-- table:crypto-words-chacha20-poly1305 -->
+<!-- /table:crypto-words-chacha20-poly1305 -->
+
+**Each library's own words on timing.** As for SHA-256: quoted, with the place; none of it was tested by this series.
+
+<!-- table:crypto-timing-chacha20-poly1305 -->
+<!-- /table:crypto-timing-chacha20-poly1305 -->
+
 ## Each library's own words on timing
 
 Quoted as the libraries say it, with the place; none of it was tested by this series.
@@ -116,6 +182,13 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-PUBDAY-chacha20-poly1305"></span>**PUBDAY, ChaCha20-Poly1305 beside SHA-256.** 17 configurations of 11
+  libraries, by the rules in the [section on ChaCha20-Poly1305](#chacha20-poly1305). 15 are measured on all six boards;
+  wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with
+  MBEDTLS_NO_64BIT_MULTIPLICATION on the two Cortex-M0+ boards, and its note says why. Each gives every known answer on
+  the boards it is measured on and, but for the assembly, on the host. The results page and the comparison show the two
+  jobs apart, and sealing apart from opening; a configuration's notes stand at its row where it has any. No number of
+  SHA-256 moved.
 - <span id="log-2026-12-23-built-and-timed"></span>**2026-12-23, What was built and timed is shown for every
   configuration.** The notes in the configurations' own files, for instance which options are off, what was left out and
   what a timed call does not include, now stand on the [results page](results-crypto.md) under "What was built and timed",

@@ -24,7 +24,12 @@
   var REPO = "https://github.com/verified-libs/verified-libs/blob/main/";
   var KEYS = ["prim", "board", "cache", "lang"];   // always in the address; the other filters and the weights when set
   var FILTERS = D.filters.map(function (f) { return f.key; }), WEIGHTS = D.weights;
-  var NOT_TESTED = "supported, not tested";
+  // the words for what a row of a job with a table per direction (site/crypto_data.py "tables"; the choice "dir") says
+  // beside its numbers (site/crypto_tables.py and cryptotools.py have the same)
+  var IN_CALL = "in each call";
+  var TIMED_IN = { "in-place": "in place", "separate": "separate buffers" };
+  var TAG_BY = { "library": "the library", "library-call": "the library, in a call of its own", "adapter": "our adapter" };
+  var NOT_TESTED = "supported, not tested", NOT_MEASURED = "not measured";
   var OP_HEAD = { "one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "4096 B",
                   "stream:4096/64": "4096 B in 64-byte pieces", "stream:4096/1": "4096 B in 1-byte pieces" };
   var el = VL.el, $ = function (id) { return document.getElementById(id); };
@@ -36,6 +41,11 @@
   D.boards.forEach(function (b) { opt($("cr-board"), b, facts(b).name); });
   opt($("cr-cache"), "on", "on");
   opt($("cr-cache"), "off", "off");
+  function tables(prim) { return D.primitives.filter(function (p) { return p.id === prim; })[0].tables || null; }
+  D.primitives.some(function (p) {
+    (p.tables || []).forEach(function (t) { opt($("cr-dir"), t.id, t.name); });
+    return p.tables;
+  });
   var SHOWN = {};   // per filter, a value's words where they are not the value itself
   D.filters.forEach(function (f) {
     SHOWN[f.key] = f.shown;
@@ -44,7 +54,8 @@
   });
   WEIGHTS.forEach(function (m) {
     var lab = el("label", null, "w"), inp = el("input"), out = el("output", "0");
-    lab.appendChild(el("span", m.name));
+    var nm = el("span", m.name);
+    nm.id = "wn-" + m.id; lab.id = "wl-" + m.id; lab.appendChild(nm);
     inp.type = "range"; inp.min = 0; inp.max = 10; inp.step = 1; inp.id = "w-" + m.id; out.id = "wv-" + m.id;
     lab.appendChild(inp); lab.appendChild(out); $("cr-weights").appendChild(lab);
   });
@@ -61,7 +72,7 @@
   function rowsOf(s) { return D.rows.filter(function (r) { return r.board === s.board && BY[r.config].primitive === s.prim; }); }
   function valuesOf(s, key) {
     var out = [];
-    rowsOf(s).forEach(function (r) { BY[r.config].filters[key].forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); }); });
+    rowsOf(s).forEach(function (r) { (BY[r.config].filters[key] || []).forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); }); });
     return out.sort();
   }
   function state() {
@@ -70,13 +81,35 @@
     s.board = D.boards.indexOf(h.board) >= 0 ? h.board : (D.boards.length ? D.boards[0] : "");
     s.cache = h.cache === "off" ? "off" : "on";
     FILTERS.forEach(function (k) { var vs = valuesOf(s, k); s[k] = vs.length > 1 && vs.indexOf(h[k]) >= 0 ? h[k] : ""; });
+    var ts = tables(s.prim);
+    if (ts) s.dir = ts.some(function (t) { return t.id === h.dir; }) ? h.dir : ts[0].id;
     s.w = {};
     WEIGHTS.forEach(function (m) { s.w[m.id] = 0; });
     if (h.w !== undefined) h.w.split(",").forEach(function (x, i) {
       if (WEIGHTS[i]) s.w[WEIGHTS[i].id] = Math.max(0, Math.min(10, parseInt(x, 10) || 0));
     });
+    var mine = tableOf(s).weights;   // a weight the table has no value for does nothing there
+    WEIGHTS.forEach(function (m) { if (!mine.some(function (x) { return x.id === m.id; })) s.w[m.id] = 0; });
     return s;
   }
+  // the table of the view: its operations with their heads, where its cycles per byte stand, and its weights
+  function tableOf(s) {
+    var ts = tables(s.prim);
+    return ts ? ts.filter(function (t) { return t.id === s.dir; })[0]
+      : { id: null, cpb: "cpb", ops: D.ops.map(function (o) { return [o, OP_HEAD[o]]; }), weights: WEIGHTS };
+  }
+  function refused(r, c) {
+    var seen = (r.kat || {}).refused_output;
+    return seen ? seen + (c.after_refusal === seen ? ", as documented" : "; the library does not say") : "–";
+  }
+  // the note at a library whose code uses C in a way the C standard does not define, every answer right
+  function cNote(c) {
+    return ((c.host_kat || {}).not_defined_by_c || []).map(function (x) {
+      return "Its code " + x.what + " (" + x.file + ":" + x.lines.join(", ") + "), which the C standard does not define. " +
+        "Every answer was right in all our builds" + (x.compiler ? ", and " + x.compiler + "." : ".");
+    }).join(" ");
+  }
+  // what else the use file says of the implementation the row is
   var OWN = "A size or a speed in these notes is the library\u2019s own statement.";
   function placed(n) {   // a note with its place, a link where that is a web address
     var web = /^https:\/\//.test(n.where), d = el("div", n.text + " (" + (web ? "" : n.where + ")"), "sub");
@@ -98,19 +131,19 @@
   function frag(s) {
     var more = FILTERS.filter(function (k) { return KEYS.indexOf(k) < 0 && s[k]; });
     return "#" + KEYS.concat(more).map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&") +
-      (weighted(s) ? "&w=" + WEIGHTS.map(function (m) { return s.w[m.id]; }).join(",") : "");
+      (s.dir ? "&dir=" + s.dir : "") + (weighted(s) ? "&w=" + WEIGHTS.map(function (m) { return s.w[m.id]; }).join(",") : "");
   }
   // a row's value of a weight as a range [lower end, upper end]; bytes are exact; null where it has none
   function valueOf(r, m, cache) {
-    var v = m.of[0] === "cycles" ? ((r.cycles || {})[cache] || {})[m.of[1]] : m.of[0] === "cpb" ? (r.cpb || {})[cache] : r[m.of[0]];
+    var v = m.of[0] === "cycles" ? ((r.cycles || {})[cache] || {})[m.of[1]] : /^cpb/.test(m.of[0]) ? (r[m.of[0]] || {})[cache] : r[m.of[0]];
     return v == null ? null : typeof v === "number" ? [v, v] : v;
   }
   // The score as on the other comparison pages (smallest value / own value, weighted mean x 100), as a range; a value
   // that is missing counts 0; a row without any result has no score.
   function score(xs, s) {
-    var wsum = WEIGHTS.reduce(function (a, m) { return a + s.w[m.id]; }, 0), best = {};
+    var WS = tableOf(s).weights, wsum = WS.reduce(function (a, m) { return a + s.w[m.id]; }, 0), best = {};
     xs = xs.filter(function (x) { return (x.r.not_tested || []).length < 3; });
-    WEIGHTS.forEach(function (m) {
+    WS.forEach(function (m) {
       xs.forEach(function (x) {
         var v = valueOf(x.r, m, s.cache);
         if (v && v[0] > 0 && (best[m.id] == null || v[0] < best[m.id])) best[m.id] = v[0];
@@ -118,7 +151,7 @@
     });
     xs.forEach(function (x) {
       var lo = 0, hi = 0;
-      WEIGHTS.forEach(function (m) {
+      WS.forEach(function (m) {
         var v = valueOf(x.r, m, s.cache);
         if (!s.w[m.id] || !v || !(v[0] > 0)) return;
         lo += s.w[m.id] * best[m.id] / v[1];
@@ -148,10 +181,11 @@
     return Object.keys(o).map(function (k) { return o[k] === true ? k : k + "=" + o[k]; }).join(", ");
   }
   function bytes(row, k) { return (row.not_tested || []).indexOf("size") >= 0 ? "–" : (row[k] == null ? "?" : String(row[k])); }
-  function head(stack, wd) {
+  function head(tab, stream, stack, wd) {
     return ["Configuration"].concat(wd ? ["Score (your weights)"] : []).concat(["Licence", "Known answers, this board", "Known answers, host", "Cycles per byte"])
-      .concat(D.ops.map(function (o) { return "Cycles, " + OP_HEAD[o]; }))
-      .concat(["Flash bytes", "RAM bytes", "Context bytes"]).concat(stack ? ["Stack bytes"] : []);
+      .concat(tab.ops.map(function (o) { return "Cycles, " + o[1]; }))
+      .concat(tab.id ? ["Timed in"] : []).concat(tab.id === "open" ? ["Tag compared by", "Output after a refused tag"] : [])
+      .concat(["Flash bytes", "RAM bytes", "Context bytes"]).concat(stream ? ["Streamed context bytes"] : []).concat(stack ? ["Stack bytes"] : []);
   }
   function draw() {
     var s = state(), wd = weighted(s);
@@ -163,10 +197,17 @@
       $("cr-" + k + "-l").hidden = vs.length < 2;
     });
     KEYS.concat(FILTERS).forEach(function (k) { $("cr-" + k).value = s[k]; });
-    WEIGHTS.forEach(function (m) { $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id]; });
+    var tab = tableOf(s);
+    $("cr-dir-row").hidden = !s.dir;
+    if (s.dir) $("cr-dir").value = s.dir;
+    WEIGHTS.forEach(function (m) {
+      var mine = tab.weights.filter(function (x) { return x.id === m.id; })[0];
+      $("w-" + m.id).value = s.w[m.id]; $("wv-" + m.id).textContent = s.w[m.id];
+      $("wl-" + m.id).hidden = !mine; $("wn-" + m.id).textContent = (mine || m).name;
+    });
     history.replaceState(null, "", frag(s));
     var all = rowsOf(s), xs = all.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) {
-      return FILTERS.every(function (k) { return !s[k] || BY[x.r.config].filters[k].indexOf(s[k]) >= 0; });
+      return FILTERS.every(function (k) { return !s[k] || (BY[x.r.config].filters[k] || []).indexOf(s[k]) >= 0; });
     });
     if (wd) {
       score(xs, s);
@@ -177,11 +218,12 @@
       });
     }
     var rows = xs.map(function (x) { return x.r; });
+    var stream = rows.some(function (r) { return r.stream_bytes !== undefined; });
     var stack = rows.some(function (r) { return r.stack_bytes !== undefined; });
     var table = $("cmp-table"), thead = el("thead"), tbody = el("tbody"), htr = el("tr");
-    head(stack, wd).forEach(function (h) { htr.appendChild(el("th", h)); });
+    head(tab, stream, stack, wd).forEach(function (h) { htr.appendChild(el("th", h)); });
     thead.appendChild(htr);
-    var untested = 0;
+    var untested = 0, unmeasured = 0;
     xs.forEach(function (x, j) {
       var r = x.r, c = BY[r.config], tr = el("tr"), name = el("td");
       if (r.record) { var a = el("a", c.name); a.href = REPO + r.record; name.appendChild(a); }
@@ -189,7 +231,9 @@
       if (c.version) name.appendChild(el("div", c.version, "sub"));
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
+      if (c.build_note) name.appendChild(placed(c.build_note));
       if (c.notes.length) name.appendChild(builtNotes(c));
+      if (cNote(c)) name.appendChild(el("div", cNote(c), "sub"));
       tr.appendChild(name);
       tr.vlx = x;
       if (wd) {
@@ -199,13 +243,21 @@
       }
       tr.appendChild(el("td", c.licence_short));
       var all = (r.not_tested || []).length === 3;
-      if (all) untested++;
-      tr.appendChild(el("td", all ? NOT_TESTED : kat(r.kat)));
+      if (all && r.not_measured) unmeasured++; else if (all) untested++;
+      tr.appendChild(el("td", all ? (r.not_measured ? NOT_MEASURED : NOT_TESTED) : kat(r.kat)));
       tr.appendChild(el("td", c.host_kat ? kat(c.host_kat) : c.host_known_answers || "–"));
       var cy = (r.cycles || {})[s.cache] || {};
-      tr.appendChild(el("td", rng((r.cpb || {})[s.cache], 1)));
-      D.ops.forEach(function (o) { tr.appendChild(el("td", rng(cy[o]))); });
+      tr.appendChild(el("td", rng((r[tab.cpb] || {})[s.cache], 1)));
+      tab.ops.forEach(function (o) {
+        tr.appendChild(el("td", o[0] === "setup" && c.key_setup === false ? IN_CALL : rng(cy[o[0]])));
+      });
+      if (tab.id) tr.appendChild(el("td", TIMED_IN[r.timed_buffers] || "–"));
+      if (tab.id === "open") {
+        tr.appendChild(el("td", TAG_BY[c.tag_check] || "–"));
+        tr.appendChild(el("td", refused(r, c)));
+      }
       ["flash_bytes", "ram_bytes", "ctx_bytes"].forEach(function (k) { tr.appendChild(el("td", bytes(r, k))); });
+      if (stream) tr.appendChild(el("td", r.stream_bytes !== undefined ? String(r.stream_bytes) : "–"));
       if (stack) tr.appendChild(el("td", r.stack_bytes !== undefined ? String(r.stack_bytes) :
         (r.not_tested || []).indexOf("size") >= 0 ? "–" : "not measured"));
       tr.setAttribute("data-lib", c.library || c.name);
@@ -218,7 +270,7 @@
     $("cmp-note").textContent = s.board ? f.name + (f.core ? ", " + f.core + ", at " + Math.round(f.clock_hz / 1e6) + " MHz" : "") +
       "; the cache " + s.cache + "." + (s.cache === "off" && f.note_cache_off ? " " + f.note_cache_off : "") : "";
     $("cmp-count").textContent = s.board ? rows.length + " of " + all.length + " configurations shown" +
-      (untested ? " (" + untested + " supported, not tested)" : "") + ", " +
+      (untested ? " (" + untested + " supported, not tested)" : "") + (unmeasured ? " (" + unmeasured + " not measured)" : "") + ", " +
       (wd ? "ordered by the score of your weights, its highest end first; a score marked \u201coverlaps above\u201d is not told apart from the row above by this series."
           : "by name; this is not a ranking.") :
       "The series has no records yet.";
@@ -227,7 +279,7 @@
       ", toolchain image " + D.source.toolchain_image.join(", ") + ")." : "");
   }
   function go(s) { location.hash = frag(s); draw(); }
-  KEYS.concat(FILTERS.filter(function (k) { return KEYS.indexOf(k) < 0; })).forEach(function (k) {
+  KEYS.concat(FILTERS.filter(function (k) { return KEYS.indexOf(k) < 0; }), ["dir"]).forEach(function (k) {
     $("cr-" + k).addEventListener("change", function () { var s = state(); s[k] = $("cr-" + k).value; go(s); });
   });
   WEIGHTS.forEach(function (m) {
