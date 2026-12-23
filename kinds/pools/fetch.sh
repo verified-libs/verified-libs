@@ -18,6 +18,8 @@ grep -v '^\s*#' libs.lock | while read -r name url commit paths; do
     git -C "$d" sparse-checkout set --no-cone $paths
     timeout 600 git -C "$d" fetch -q --depth 1 --filter=blob:none origin "$commit"
     git -C "$d" checkout -q FETCH_HEAD
+  elif [ "$(git -C "$d" sparse-checkout list | tr '\n' ' ')" != "$paths " ]; then
+    timeout 600 git -C "$d" sparse-checkout set --no-cone $paths   # the pin's paths changed, not its commit
   fi
   echo "$name $(git -C "$d" rev-parse HEAD)"
 done
