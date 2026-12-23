@@ -1,0 +1,22 @@
+# The configurations of the cryptographic-primitives kind's board series, one image per configuration and placement
+# (bench/onecrypto.py, slots.txt). Fields: adapter, kind (c or rust: what its library is written in), the name a record
+# carries (sha256_adapter.name). What each is built from is in build.txt. The libraries' frag lines add theirs. Our
+# reference is the baseline in every image (bench/main.c).
+adapter_amosnier_sha256 c amosnier/sha-2 (C)
+adapter_bearssl_sha256 c BearSSL br_sha256 (C)
+adapter_hmac_sha256 rust hmac-sha256 Hash (Rust)
+adapter_hmac_sha256_opt_size rust hmac-sha256 Hash, opt_size (Rust)
+adapter_mbedtls_sha256 c Mbed TLS mbedtls_sha256 (C)
+adapter_mbedtls_sha256_smaller c Mbed TLS mbedtls_sha256, MBEDTLS_SHA256_SMALLER (C)
+adapter_orion_sha256 rust orion hazardous::hash::sha2::sha256 (Rust)
+adapter_rustcrypto_sha2 rust RustCrypto sha2, soft (Rust)
+adapter_rustcrypto_sha2_compact rust RustCrypto sha2, soft compact (Rust)
+adapter_wjcryptlib_sha256 c WjCryptLib Sha256 (C)
+adapter_wolfssl_sha256 c wolfCrypt wc_Sha256 (C)
+adapter_wolfssl_sha256_alt_ch_maj c wolfCrypt wc_Sha256, WOLFSSL_SHA256_ALT_CH_MAJ (C)
+adapter_wolfssl_sha256_slow c wolfCrypt wc_Sha256, USE_SLOW_SHA256 (C)
+adapter_wolfssl_sha256_slow_alt_ch_maj c wolfCrypt wc_Sha256, USE_SLOW_SHA256, WOLFSSL_SHA256_ALT_CH_MAJ (C)
+adapter_wolfssl_sha256_many_registers c wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS (C)
+adapter_wolfssl_sha256_many_registers_alt_ch_maj c wolfCrypt wc_Sha256, SHA256_MANY_REGISTERS, WOLFSSL_SHA256_ALT_CH_MAJ (C)
+adapter_wolfssl_sha256_thumb2 c wolfCrypt wc_Sha256, Thumb-2 assembly (C, asm)
+adapter_wolfssl_sha256_thumb2_small c wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)

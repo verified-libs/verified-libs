@@ -1,0 +1,69 @@
+# the declared use and page facts of the timers configurations (2026-12-12): configuration (adapter), field, quoted words, where; written once from kinds/timers/claims.tsv (each point: the documented words and source, then its class) and the pages' tables of release-22 (site/timers_tables.py); read by write_configs.py --kind timers
+adapter_app_timer	contract-C2-note	nothing stated: never early is judged	app_timer_api.h at 56f1c98 (no statement)
+adapter_app_timer	contract-C2-class	judged	-
+adapter_app_timer	contract-C2a	may cause future timer instances to expire at unexpected times	app_timer_api.h:314-315 at 56f1c98
+adapter_app_timer	contract-C2a-note	no bound on lateness; by default "the time between app_timer reading the counter and the counter restarting can't be measured, and is lost", and "it makes all running timers later by that much each time (it adds up, for as long as any timers are running ...)"; "Any time between the target count being reached and app_timer_target_count_reached running (e.g. interrupt latency) is not counted, and is lost"; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times"	README.rst:49-54, 112-115, app_timer_api.h:311-315 at 56f1c98
+adapter_app_timer	contract-C2a-class	observed	-
+adapter_app_timer	contract-C3-note	nothing stated	app_timer_api.h, README.rst at 56f1c98 (no statement)
+adapter_app_timer	contract-C3-class	observed	-
+adapter_app_timer	contract-stop	@return #APP_TIMER_OK if successful	app_timer_api.h:350 at 56f1c98
+adapter_app_timer	contract-stop-note	app_timer_stop: "@return #APP_TIMER_OK if successful"; not whether it was pending	app_timer_api.h:345-350 at 56f1c98
+adapter_app_timer	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_app_timer	scenario-S1	call this function inside the interrupt handler for expiration of the timer/counter	app_timer_api.h:300 at 56f1c98
+adapter_app_timer	scenario-S1-note	app_timer_target_count_reached: "call this function inside the interrupt handler for expiration of the timer/counter"	app_timer_api.h:297-301 at 56f1c98
+adapter_app_timer	scenario-S1-class	within its documentation	-
+adapter_app_timer	scenario-S2	'app_timer_start'/'app_timer_stop' in higher-priority interrupt contexts	app_timer_api.h:261-262 at 56f1c98
+adapter_app_timer	scenario-S2-note	'app_timer_start'/'app_timer_stop' "in higher-priority interrupt contexts", protected by set_interrupts_enabled	app_timer_api.h:260-263 at 56f1c98
+adapter_app_timer	scenario-S2-class	within its documentation	-
+adapter_app_timer	masks	takes interrupts off as built (its port, driver or library)	app_timer.c:418, 588, 672 at 56f1c98 (set_interrupts_enabled(false, ...)); our port kinds/timers/adapter_app_timer.h:145
+adapter_app_timer_cc	contract-C2-note	nothing stated: never early is judged	app_timer_api.h at 56f1c98 (no statement)
+adapter_app_timer_cc	contract-C2-class	judged	-
+adapter_app_timer_cc	contract-C2a	may cause future timer instances to expire at unexpected times	app_timer_api.h:314-315 at 56f1c98
+adapter_app_timer_cc	contract-C2a-note	no bound on lateness; with APP_TIMER_CONTINUOUS_COUNTER, "app_timer will keep track of time without losing any counts, so timers don't get later over time"; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times"	README.rst:141-142, app_timer_api.h:311-315 at 56f1c98
+adapter_app_timer_cc	contract-C2a-class	observed	-
+adapter_app_timer_cc	contract-C3-note	nothing stated	app_timer_api.h, README.rst at 56f1c98 (no statement)
+adapter_app_timer_cc	contract-C3-class	observed	-
+adapter_app_timer_cc	contract-stop	@return #APP_TIMER_OK if successful	app_timer_api.h:350 at 56f1c98
+adapter_app_timer_cc	contract-stop-note	app_timer_stop: "@return #APP_TIMER_OK if successful"; not whether it was pending	app_timer_api.h:345-350 at 56f1c98
+adapter_app_timer_cc	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_app_timer_cc	scenario-S1	call this function inside the interrupt handler for expiration of the timer/counter	app_timer_api.h:300 at 56f1c98
+adapter_app_timer_cc	scenario-S1-note	app_timer_target_count_reached: "call this function inside the interrupt handler for expiration of the timer/counter"	app_timer_api.h:297-301 at 56f1c98
+adapter_app_timer_cc	scenario-S1-class	within its documentation	-
+adapter_app_timer_cc	scenario-S2	'app_timer_start'/'app_timer_stop' in higher-priority interrupt contexts	app_timer_api.h:261-262 at 56f1c98
+adapter_app_timer_cc	scenario-S2-note	'app_timer_start'/'app_timer_stop' "in higher-priority interrupt contexts", protected by set_interrupts_enabled	app_timer_api.h:260-263 at 56f1c98
+adapter_app_timer_cc	scenario-S2-class	within its documentation	-
+adapter_app_timer_cc	masks	takes interrupts off as built (its port, driver or library)	app_timer.c:418, 588, 672 at 56f1c98 (set_interrupts_enabled(false, ...)); our port kinds/timers/adapter_app_timer.h:145
+adapter_app_timer_fr	contract-C2-note	nothing stated: never early is judged	app_timer_api.h at 56f1c98 (no statement)
+adapter_app_timer_fr	contract-C2-class	judged	-
+adapter_app_timer_fr	contract-C2a	may cause future timer instances to expire at unexpected times	app_timer_api.h:314-315 at 56f1c98
+adapter_app_timer_fr	contract-C2a-note	no bound on lateness; with APP_TIMER_FREERUNNING_COUNTER, app_timer "will instead read the counter when a timer expires, so that the time until app_timer_target_count_reached runs is also counted", and "the time between reading the counter and it restarting is still lost"; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times"	README.rst:117-119, 121-123, app_timer_api.h:311-315 at 56f1c98
+adapter_app_timer_fr	contract-C2a-class	observed	-
+adapter_app_timer_fr	contract-C3-note	nothing stated	app_timer_api.h, README.rst at 56f1c98 (no statement)
+adapter_app_timer_fr	contract-C3-class	observed	-
+adapter_app_timer_fr	contract-stop	@return #APP_TIMER_OK if successful	app_timer_api.h:350 at 56f1c98
+adapter_app_timer_fr	contract-stop-note	app_timer_stop: "@return #APP_TIMER_OK if successful"; not whether it was pending	app_timer_api.h:345-350 at 56f1c98
+adapter_app_timer_fr	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_app_timer_fr	scenario-S1	call this function inside the interrupt handler for expiration of the timer/counter	app_timer_api.h:300 at 56f1c98
+adapter_app_timer_fr	scenario-S1-note	app_timer_target_count_reached: "call this function inside the interrupt handler for expiration of the timer/counter"	app_timer_api.h:297-301 at 56f1c98
+adapter_app_timer_fr	scenario-S1-class	within its documentation	-
+adapter_app_timer_fr	scenario-S2	'app_timer_start'/'app_timer_stop' in higher-priority interrupt contexts	app_timer_api.h:261-262 at 56f1c98
+adapter_app_timer_fr	scenario-S2-note	'app_timer_start'/'app_timer_stop' "in higher-priority interrupt contexts", protected by set_interrupts_enabled	app_timer_api.h:260-263 at 56f1c98
+adapter_app_timer_fr	scenario-S2-class	within its documentation	-
+adapter_app_timer_fr	masks	takes interrupts off as built (its port, driver or library)	app_timer.c:418, 588, 672 at 56f1c98 (set_interrupts_enabled(false, ...)); our port kinds/timers/adapter_app_timer.h:145
+adapter_app_timer_rw	contract-C2-note	nothing stated: never early is judged	app_timer_api.h at 56f1c98 (no statement)
+adapter_app_timer_rw	contract-C2-class	judged	-
+adapter_app_timer_rw	contract-C2a	may cause future timer instances to expire at unexpected times	app_timer_api.h:314-315 at 56f1c98
+adapter_app_timer_rw	contract-C2a-note	no bound on lateness; with APP_TIMER_RECONFIG_WITHOUT_STOPPING, the counter "will not be stopped to set a new timer period"; "by default, the hardware model is allowed to reset the counter when a new period is set, so the time between app_timer reading the counter and the counter restarting can't be measured, and is lost"; a handler that runs longer than max_count "may cause future timer instances to expire at unexpected times"	README.rst:49-51, 200, app_timer_api.h:311-315 at 56f1c98
+adapter_app_timer_rw	contract-C2a-class	observed	-
+adapter_app_timer_rw	contract-C3-note	nothing stated	app_timer_api.h, README.rst at 56f1c98 (no statement)
+adapter_app_timer_rw	contract-C3-class	observed	-
+adapter_app_timer_rw	contract-stop	@return #APP_TIMER_OK if successful	app_timer_api.h:350 at 56f1c98
+adapter_app_timer_rw	contract-stop-note	app_timer_stop: "@return #APP_TIMER_OK if successful"; not whether it was pending	app_timer_api.h:345-350 at 56f1c98
+adapter_app_timer_rw	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_app_timer_rw	scenario-S1	call this function inside the interrupt handler for expiration of the timer/counter	app_timer_api.h:300 at 56f1c98
+adapter_app_timer_rw	scenario-S1-note	app_timer_target_count_reached: "call this function inside the interrupt handler for expiration of the timer/counter"	app_timer_api.h:297-301 at 56f1c98
+adapter_app_timer_rw	scenario-S1-class	within its documentation	-
+adapter_app_timer_rw	scenario-S2	'app_timer_start'/'app_timer_stop' in higher-priority interrupt contexts	app_timer_api.h:261-262 at 56f1c98
+adapter_app_timer_rw	scenario-S2-note	'app_timer_start'/'app_timer_stop' "in higher-priority interrupt contexts", protected by set_interrupts_enabled	app_timer_api.h:260-263 at 56f1c98
+adapter_app_timer_rw	scenario-S2-class	within its documentation	-
+adapter_app_timer_rw	masks	takes interrupts off as built (its port, driver or library)	app_timer.c:418, 588, 672 at 56f1c98 (set_interrupts_enabled(false, ...)); our port kinds/timers/adapter_app_timer.h:145

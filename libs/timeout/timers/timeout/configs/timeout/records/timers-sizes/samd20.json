@@ -1,0 +1,262 @@
+{
+ "bench_commit": "e503f9513e8a",
+ "board": "samd20",
+ "cpu": "cortex-m0plus",
+ "fixed_bytes": 5692,
+ "fixed_sha256": "f659f71c4a0aac607abed82107db4c181553022544071908e2029f7d2482dcf0",
+ "kind": "timers",
+ "libs_pinned": [
+  "timeout 671d204671ca66bc0b34c4a6338a02d837061595"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py's cut, by hand (as app_timer's, the reviewer's ruling of 2026-12-17)",
+  "of": "records/timers/sizes/samd20.json of the measuring commit e503f951 (bench/costrecords.py sizes; that record is kept nowhere: a library's branch holds only its own records)",
+  "of_sha256": "00b5f560273fabc74d2f82df8913d6cdc4fc9db48a8f9e4866761ad287eb6179"
+ },
+ "null": {
+  "base": "0x00001000",
+  "place": 0,
+  "sha256": "6b6222a5c883214fc373656dc31a5151d3e73ad2be44ab1ed2988724f6a6807d"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 472,
+  "const_bytes": 0,
+  "flash_bytes": 472,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    112,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    44,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    196,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_timeout": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 3056,
+   "const_bytes": 0,
+   "flash_bytes": 3056,
+   "images": [
+    {
+     "base": "0x00009000",
+     "image_sha256": "0cd561569a37988d50b827ed7e4d3c3c22b00f09eede03d4039a26f71805d209",
+     "place": 0,
+     "sha256": "92b446edfa0c88989867f00e088d41a8f1d5c85a53fbf635c35ebf58b9c5d3a1"
+    },
+    {
+     "base": "0x0000e000",
+     "image_sha256": "5f1964521f1ac9c9e449d780657602595fd68858c3f7b0d8da16488a6c41d5f9",
+     "place": 4,
+     "sha256": "76ee09ae0d7fda17fdfa6b61299fcabf97070838c7b67de09006d7a5493b6150"
+    },
+    {
+     "base": "0x00013000",
+     "image_sha256": "aca913f88e70bd5f67f71e4c9dc37ef2413b69b318a3e8288a95e8818d132a1f",
+     "place": 8,
+     "sha256": "81292dff50ba450f4ace88252bd66d5c44126219a5575175c8d7279b6a155af6"
+    },
+    {
+     "base": "0x00018000",
+     "image_sha256": "179879df135d6b3d2c57d41a1b87a61e480f4eaac6fc517bcd565a54e38b104c",
+     "place": 12,
+     "sha256": "102586ab1b8e0ae069ef93d9b3fc4ef83cbe1e209c15c20aefa2f424829413af"
+    },
+    {
+     "base": "0x0001d000",
+     "image_sha256": "78b1562b1d228cd9d2e1701d8c202a85642a56bf37a4b1fc0cf64e45934f386f",
+     "place": 16,
+     "sha256": "a2734f33f41a5ca9fe15c320c8da5d19f46cbd097fa7afbbad709373d3ac3906"
+    },
+    {
+     "base": "0x00022000",
+     "image_sha256": "3d460fa07f4ff05b0b4a8a29ef1dd86851580aa7385e9f860e3b4e336fa1d0e0",
+     "place": 20,
+     "sha256": "8fc778cf45dc28f3b1af85e9e117d70254e304c42aa39198f4abfe8523adfe4a"
+    },
+    {
+     "base": "0x00027000",
+     "image_sha256": "021fba25968766e26c5385bb24d80c1921c112ee011f5c8512e9c33e11388655",
+     "place": 24,
+     "sha256": "67c7a5b62378e38dafdff590791272058968716998331fe6ff921d531c4fa4fd"
+    },
+    {
+     "base": "0x0002c000",
+     "image_sha256": "d1c393a29dd8b18fc00ec6a9065a3bf685fd35f5b444728c63e802c218dbb0a9",
+     "place": 28,
+     "sha256": "6af5731b66480d57f6d43254b8317297640a6dab0e788264a96860267dfb1a17"
+    }
+   ],
+   "kind": "c",
+   "name": "timeout.c, timing wheel (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 56,
+   "ram_static_bytes": 2104,
+   "sections": [
+    [
+     "_aeabi_uldivmod.o",
+     ".text",
+     64,
+     "code"
+    ],
+    [
+     "_clzdi2.o",
+     ".text",
+     24,
+     "code"
+    ],
+    [
+     "_clzsi2.o",
+     ".text",
+     60,
+     "code"
+    ],
+    [
+     "_ctzdi2.o",
+     ".text",
+     20,
+     "code"
+    ],
+    [
+     "_ctzsi2.o",
+     ".text",
+     64,
+     "code"
+    ],
+    [
+     "_divsi3.o",
+     ".text",
+     468,
+     "code"
+    ],
+    [
+     "_udivmoddi4.o",
+     ".text",
+     408,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".bss.t",
+     7168,
+     "alarm"
+    ],
+    [
+     "adapter_timeout.o",
+     ".bss.wheel",
+     2104,
+     "ram"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_get",
+     172,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_init",
+     152,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_sched",
+     320,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_update",
+     924,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_init",
+     64,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_poll",
+     72,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_start",
+     96,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_stop",
+     148,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

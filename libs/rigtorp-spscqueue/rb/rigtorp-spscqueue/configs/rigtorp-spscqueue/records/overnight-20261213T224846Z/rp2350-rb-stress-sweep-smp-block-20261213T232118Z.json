@@ -1,0 +1,206 @@
+{
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 0,
+ "params": {
+  "main_seed": "0xaf5725f8",
+  "cache_on": true,
+  "code_in_sram": false,
+  "board_id": 6,
+  "board_decoded": "Raspberry Pi Pico 2 H (RP2350A, Cortex-M33)",
+  "clock_hz": 150000000
+ },
+ "libs": [
+  {
+   "name": "rigtorp SPSCQueue (C++)",
+   "isr_to_main": {
+    "transferred": 10087459,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 85417,
+    "empty_events": 51215,
+    "irqs": 1339122,
+    "trials": 1339122,
+    "interrupted_during_call": 1050516,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 1046.2,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "main_to_isr": {
+    "transferred": 8734821,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 66396,
+    "empty_events": 99897,
+    "irqs": 1222749,
+    "trials": 1222749,
+    "interrupted_during_call": 970969,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 955.3,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "capacity_bytes": 128,
+   "n/a": false
+  },
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 6481236,
+    "errors": 83044,
+    "first_error_at": 658,
+    "first_error_got": 18,
+    "first_error_want": 146,
+    "full_events": 87677,
+    "empty_events": 41470,
+    "irqs": 900946,
+    "trials": 900946,
+    "interrupted_during_call": 763513,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 703.9,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "main_to_isr": {
+    "transferred": 7077521,
+    "errors": 136134,
+    "first_error_at": 3222,
+    "first_error_got": 22,
+    "first_error_want": 150,
+    "full_events": 98905,
+    "empty_events": 100768,
+    "irqs": 1064954,
+    "trials": 1064954,
+    "interrupted_during_call": 962209,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 832.0,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "capacity_bytes": 127,
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-13T23:21:18Z",
+ "host": "lib-lab1",
+ "board": "Raspberry Pi Pico 2 H",
+ "core": "RP2350 Cortex-M33, 150 MHz",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
+  "not_run": [],
+  "bundle_of_libs": true,
+  "bundle_libs": [
+   14,
+   35
+  ]
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=2 sweep=1 smp=1 main_seed=0xaf5725f8 isr_seed=0x85329a1e cache=1 reps=256",
+ "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000001 smp=0x00000001 main_seed=0xaf5725f8 isr_seed=0x85329a1e prescaler=0x00000000 cache=0x00000001 transfers=0x000493e0 reps=0x00000100",
+ "images": {
+  "kind": "per_library",
+  "select_addr": "0x400d800c",
+  "align": 4096,
+  "boot_len": 4096,
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "03e267b3cda39e7960c33880665baf338970e00603c0600677839810e04ada93",
+    "boot_sha256": "a4c90887bdd90c236432d05e0dfd41c9ef5f53751e8ad3d4191168ab6ef914f0",
+    "flash_bytes": 108352,
+    "libs": [
+     14,
+     35
+    ]
+   }
+  ],
+  "libs": {
+   "14": {
+    "sha256": "928892f98d8ac85378dc215cf2e1d618d3a8e931c04d616446eb691789e2725d",
+    "image_sha256": "47dfa11912f3a0d5bbc9540567b038f183cfe57bcd4bec6730df3666ea9133b0",
+    "base": "0x10007000",
+    "bytes": 9880,
+    "bundle": 0,
+    "dir": null
+   },
+   "35": {
+    "sha256": "6127107017513807068f64c4677e79e6aeb89db3a68f744b57505549caf3bfbc",
+    "image_sha256": "a3cef3e6dd818959400c3f22fd8dac4826da95b20fa017ccaa3c67e5a03d3779",
+    "base": "0x10018000",
+    "bytes": 10048,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "build_flags": "",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "0a5cf13b44e9a32b19b719a6658bae9ec99e351a25399f789d158c86dc151573",
+ "source_commit": "fbe87f85304d",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "rigtorp-spscqueue cd49c7cb430f"
+ ],
+ "record_form": 2,
+ "sweep": {
+  "start_positions": 256,
+  "fill_states": [
+   "empty",
+   "1 byte",
+   "half",
+   "full - 1",
+   "full"
+  ],
+  "coverage_base": null,
+  "pcs_outside_bitmap": 0,
+  "pcs_interrupted": 0,
+  "coverage": "n/a: SMP sweep (the other side runs on core 1)",
+  "interrupts_per_call": 1
+ },
+ "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR); SMP: the other side runs on core 1 (no interrupt; 'irqs' = core-1 loop turns); SMP sweep: core 1 makes one call per trial, 0, 1, 2 ... delay steps (about one cycle each) after the start, 5 fill states x 256 start positions ('irqs' = trials)",
+ "smp": true,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {},
+ "member_copy": {
+  "of": "rp2350-rb-stress-sweep-smp-block-20261213T232118Z.json",
+  "of_sha256": "10ae81ae2d484f4f92c7ec9f01234e60f0cc66fc20461d38fe13c84486a4b4e6",
+  "kept": [
+   14,
+   35
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
+}
