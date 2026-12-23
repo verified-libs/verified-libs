@@ -1,0 +1,10 @@
+# configuration	field	words	where
+adapter_cifra_chachapoly	licence	CC0 1.0 Universal	COPYING:3 at 90f76314
+adapter_cifra_chachapoly	repository	https://github.com/ctz/cifra.git	unit.tsv
+adapter_cifra_chachapoly	timing	Where a side-channel free option is cheap or free (like checking a MAC) this is always done in a side-channel free way. ... The default is on for all available protections.	src/cf_config.h:27-31 at 90f76314
+adapter_cifra_chachapoly	aead-tag-check	0 on success, non-zero on error. Plaintext is zeroed on error.	src/chacha20poly1305.h:55 at 90f76314
+adapter_cifra_chachapoly	aead-after-refusal	Plaintext is zeroed on error.	src/chacha20poly1305.h:55 at 90f76314
+adapter_cifra_chachapoly	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	src/chacha20poly1305.h at 90f76314
+adapter_cifra_chachapoly	aead-added	nothing beside the library's call; on the boards also abort, which the library requires and a board without an operating system does not have	kinds/crypto/adapter_cifra_chachapoly.c
+adapter_cifra_chachapoly	note	Cifra requires memcpy, memset and abort. The boards have no operating system, so the board build supplies abort: an endless loop of 4 bytes, counted in the flash size.	README.md:220 at 90f76314
+adapter_cifra_chachapoly	library	Cifra	unit.tsv
