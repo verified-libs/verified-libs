@@ -12,21 +12,35 @@ measurements instead: the comparisons a person gets on
 as tools an agent can call.
 
 It is a small [Model Context Protocol](https://modelcontextprotocol.io)
-server over stdio, version 0.29.1. It reads six files of this checkout,
-[`site/data/libs.json`](../site/data/libs.json),
-[`site/data/crc.json`](../site/data/crc.json),
-[`site/data/pools.json`](../site/data/pools.json),
-[`site/data/timers.json`](../site/data/timers.json),
-[`site/data/protobuf.json`](../site/data/protobuf.json) and
-[`site/data/crypto.json`](../site/data/crypto.json) (the files the website's
-comparisons are built from), and nothing else: no network, no other files,
-no writing. Python 3.9 or newer (tested with 3.14), standard library only;
-nothing to install.
+server over stdio, version 0.29.2. It answers from six data files, the ones
+the website's comparisons are built from:
+[`libs.json`](https://verified-libs.org/data/libs.json),
+[`crc.json`](https://verified-libs.org/data/crc.json),
+[`pools.json`](https://verified-libs.org/data/pools.json),
+[`timers.json`](https://verified-libs.org/data/timers.json),
+[`protobuf.json`](https://verified-libs.org/data/protobuf.json) and
+[`crypto.json`](https://verified-libs.org/data/crypto.json). They are made when
+the website is built and are not in the repository: you fetch them once, as
+below. The server itself uses no network and writes nothing; beside its own
+code it reads those six files and the repository's list of kinds. Python 3.9
+or newer (tested with 3.14), standard library only; nothing to install.
+
+## Get the data
+
+Clone the repository and fetch the six data files into its `site/data`:
+
+```sh
+git clone https://github.com/verified-libs/verified-libs.git
+cd verified-libs
+curl -f --fail-early "https://verified-libs.org/data/{libs,crc,pools,timers,protobuf,crypto}.json" -o "site/data/#1.json"
+```
+
+For new results, run `git pull` and the same `curl` command again.
 
 ## Use it
 
-Clone the repository, then tell your client to start
-`python3 mcp-server/server.py` (on Windows: `python`).
+Tell your client to start `python3 mcp-server/server.py` (on Windows:
+`python`).
 
 Claude Code:
 
@@ -56,8 +70,8 @@ python3 mcp-server/server.py --call compare_ring_buffers \
 python3 mcp-server/server.py --call compare_crc '{"crc": "CRC-16/IBM-3740", "board": "nucleo-g0b1re", "length": 64}'
 ```
 
-The data is the one in your checkout: `git pull` to get new results. Every
-answer carries the SHA-256 of the data file it was computed from.
+The data is what you fetched last. Every answer carries the SHA-256 of the
+data file it was computed from.
 `--data FILE`, `--crc-data FILE` and `--pools-data FILE` take another file
 of the same kind.
 
@@ -79,7 +93,7 @@ of the same kind.
 | `compare_timers` | The timers comparison table for one board (or `board: "every"` with one `configuration`): per configuration what the interrupt sweep found or observed in S1 (the timer interrupt runs the expiry) and S2 (the interrupt starts or stops), each with its `class` from the library's own documentation (`within`: passed, or a finding; `ours`; `control`; `na`: not applicable, with the reason, where the library's documentation does not cover the scenario, with `not_applicable: true`) and its text as on the page, its `declared_use` (each point and scenario: class, the library's own sentence and where, or our note), the longest wait of an interrupt where the configuration takes interrupts off, the coverage, the bytes of the one-context series (flash, static RAM, RAM per alarm, the kernel stubs counted apart; `preview` where they come from the host build before their records exist), and the link to its record. With `view: "one_context"` the values the weights score, at `pending_alarms` and `cache`: flash, RAM at N (static + N × per alarm) and the cycles of one call where nothing interrupts it for each operation of start, stop, and expiry and poll that the configuration has; with `view: "one_operation"` the bytes and one `operation`'s cycles at 1, 10 and 100 pending alarms. Optional `weights` (0 to 10: `flash`, `ram`, `start`, `stop`, `expiry`) give each row of the `one_context` view on one board a score range, as the page does, and order the rows by it; the reference without a lock stays last, unscored. Filters `language` and `class`, never part of a score; without weights no ranking. |
 | `list_protobuf_configurations` | The Protocol Buffers encoders and decoders without a heap (one configuration per library) with language, licence (and its note, where generated code is under the library's licence), repository, commit, the messages each claims and its `declared_use` (each point of the host tests: its class, the library's own words and where, or our note); the boards. No results and no ranking. |
 | `compare_protobuf` | The Protocol Buffers comparison table for one `board` and one `message` (`cache` on or off): per configuration that claims the message its licence, flash (and its parts) and static RAM, the stack of encode and decode, the cycles of encode and of decode-then-read-every-field as ranges over the eight placements (⚑ where the two passes differ by more than 1 % at one placement, both given), the encoded size, the checks on the board in their class, the link to its record and its `declared_use`; our reference beside them and the controls caught. Optional `weights` (0 to 10: `flash`, `ram`, `stack`, `encode`, `decode`) give a score range, as the page does, and order the rows by it; without weights no ranking. A library that does not claim the message is named in `not_claimed_by`, never scored down. |
-| `list_crypto_configurations` | The cryptographic primitives' configurations (first job: SHA-256; one library built with one set of its own options each) with library, language, licence, the job, the options as built, the boards each use file declares, its known answers on the host, and the library's own words on its timing (`documented_timing`: quoted with their source, never graded and never tested by this series; where it says nothing, `timing_searched` names what was searched). No numbers and no ranking. |
+| `list_crypto_configurations` | The cryptographic primitives' configurations (first job: SHA-256; one library built with one set of its own options each) with library, language, licence, the job, the options as built, the boards each use file declares, its known answers on the host, and the library's own words on its timing (`documented_timing`: quoted with their source, never graded and never tested by this series; where it says nothing, `timing_searched` names what was searched). With `configuration`, that one alone with its notes: what was built and timed, each with its place. No numbers and no ranking. |
 | `compare_crypto` | The cryptographic primitives' comparison table for one job, `board` and `cache`, with the page's filters (`language`, `licence`, `build`): per configuration its licence, its known answers on the board and on the host, cycles per byte and the cycles of each timed operation as `{min, max}` over eight placements of the code, flash, RAM, context and stack bytes, the link to its record, and `not_tested` (a configuration without a result on the board: supported, not tested). The configurations by name; no ranking of ours. Optional `weights` (0 to 10: a 64-byte message, cycles per byte, 4096 bytes in 1-byte pieces, flash, stack) give a score range, as the page does, and order the rows by it. Both tools' answers say that whether the time depends on the data or the key is not measured, and that the results are not a review of a library's security. |
 
 All are read-only and take a fraction of a second. A full comparison
@@ -154,10 +168,10 @@ What follows from that:
   lets a person check what the agent says.
 - Of the notes per library on the
   [results page](https://verified-libs.org/results.html#notes-per-library),
-  the tools have those that say something about the version shown
-  (`site/data/libs-meta.json` names them); notes about earlier versions and
-  earlier campaigns are on the results page only. Findings still under the
-  notice period to the maintainer are not in the data.
+  the tools have those that say something about the version shown; notes
+  about earlier versions and earlier campaigns are on the results page only.
+  Findings still under the notice period to the maintainer are not in the
+  data.
 - The stress results of the multi-producer and multi-consumer modes are on
   the results page, not in this data (as on the comparison page).
 - stdio only: the server runs on your machine, from your checkout. There is

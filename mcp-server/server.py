@@ -11,9 +11,9 @@ https://verified-libs.org/compare-timers.html (software timers) and
 https://verified-libs.org/compare-protobuf.html (Protocol Buffers) and
 https://verified-libs.org/compare-crypto.html (cryptographic primitives): the same data
 (site/data/libs.json, site/data/crc.json, site/data/pools.json,
-site/data/timers.json, site/data/protobuf.json and site/data/crypto.json of this checkout), the same
-filters and the same order, computed by vlquery.py, crcquery.py, poolsquery.py,
-timersquery.py and protobufquery.py, ports of the pages' own scripts that are
+site/data/timers.json, site/data/protobuf.json and site/data/crypto.json,
+fetched as the README's "Get the data" says), the same filters and the same
+order, computed by vlquery.py, crcquery.py, poolsquery.py, timersquery.py and protobufquery.py, ports of the pages' own scripts that are
 tested against them. The pools tools are in poolstools.py, the timers tools in
 timerstools.py, the Protocol Buffers tools in protobuftools.py, the cryptographic
 primitives' in cryptotools.py.
@@ -52,7 +52,7 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.29.1"
+SERVER_VERSION = "0.29.2"
 # What code_bytes holds of a zero-copy interface, in the words of the comparison page ("Code and RAM").
 CODE_BYTES_ZERO_COPY = ("Where a row has zero-copy numbers, the code of its zero-copy calls is in these figures too. "
                         "micoring is the exception: its zero-copy interface is a ring type of its own, and its figures "
@@ -1121,7 +1121,9 @@ def main(argv):
         C, cprov = crc_data(crc_path)
         kinds = [(m, getattr(mod, m["load"])(kind_paths[m["flag"]])) for m, mod in zip(KIND_MCP, KIND_MODULES)]
     except (OSError, ValueError) as e:
-        print(f"verified-libs MCP server: cannot read the data: {e}", file=sys.stderr)
+        print(f"verified-libs MCP server: cannot read the data: {e}\n"
+              "The data files are not in the repository. The command that fetches them is in mcp-server/README.md, "
+              "\"Get the data\".", file=sys.stderr)
         return 1
     if show_tools:
         print(json.dumps(tool_list(D), ensure_ascii=False, indent=1))
