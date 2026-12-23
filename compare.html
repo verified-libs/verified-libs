@@ -171,6 +171,8 @@ library, and taking the difference.</li>
 the library pulls in (division or atomic helpers, a critical section, for the FreeRTOS stream buffer our minimal
 kernel stand-in). memcpy, memmove and memset are in every firmware and not counted. The compiler and flags are the
 speeds', without the 32-byte alignment of the timed functions.</li>
+<li>Where a row has zero-copy numbers, the code of its zero-copy calls is in these figures too. micoring is the
+exception: its zero-copy interface is a ring type of its own, and its figures are of the copy calls alone.</li>
 <li>Rust: bbqueue and embassy-sync Pipe bring Rust's panic and formatting code (several kilobytes), which a firmware
 written in Rust has already.</li>
 <li>"+ heap": the buffer is allocated at start-up and is not in the RAM number. Another use of the API, element type or
@@ -205,7 +207,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "clock_mhz": 64,
    "bench2": {
     "records": "records/bench-v2/nrf5340",
-    "commit": "4032f809fd8d, 62ea8ce7a80e, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232, 4f6e1f106f53",
+    "commit": "4032f809fd8d, 62ea8ce7a80e, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232, 4f6e1f106f53, 37da5e081418",
     "passes": 2,
     "placements": [
      0,
@@ -245,7 +247,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "clock_mhz": 64,
    "bench2": {
     "records": "records/bench-v2/stm32g0b1",
-    "commit": "d06180e914ab, 90fa299ae7f6, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232",
+    "commit": "d06180e914ab, 90fa299ae7f6, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232, 37da5e081418",
     "passes": 2,
     "placements": [
      0,
@@ -267,7 +269,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     "method_version": 2,
     "time": "2026-11-23T18:25:28Z",
     "archived": [],
-    "method_text": "Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C).",
+    "method_text": "Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C).",
     "method_3_records": [
      "bbqueue (Rust)",
      "deaod spsc_queue (C++)",
@@ -281,6 +283,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "heapless mpmc::Queue (Rust)",
      "heapless spsc::Queue (Rust)",
      "lwrb + PRIMASK lock (C)",
+     "micoring default, single-context (C)",
+     "micoring SPSC mode (C)",
+     "micoring SPSC padded + shadow mode (C)",
+     "micoring SPSC padded mode (C)",
+     "micoring SPSC shadow mode (C)",
      "polycratia spscring (C++)",
      "pxq Topology::CrossCore (C++)",
      "pxq Topology::CrossCore MPSC, OneCoreLock (C++)",
@@ -300,7 +307,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "clock_mhz": 170,
    "bench2": {
     "records": "records/bench-v2/stm32g474",
-    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232",
+    "commit": "d06180e914ab, 62ea8ce7a80e, 90fa299ae7f6, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232, 37da5e081418",
     "passes": 2,
     "placements": [
      0,
@@ -322,7 +329,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     "method_version": 2,
     "time": "2026-11-23T18:25:57Z",
     "archived": [],
-    "method_text": "Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C).",
+    "method_text": "Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C).",
     "method_3_records": [
      "bbqueue (Rust)",
      "deaod spsc_queue (C++)",
@@ -336,6 +343,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "heapless mpmc::Queue (Rust)",
      "heapless spsc::Queue (Rust)",
      "lwrb + PRIMASK lock (C)",
+     "micoring default, single-context (C)",
+     "micoring SPSC mode (C)",
+     "micoring SPSC padded + shadow mode (C)",
+     "micoring SPSC padded mode (C)",
+     "micoring SPSC shadow mode (C)",
      "polycratia spscring (C++)",
      "pxq RingBuffer_PackedState (C++)",
      "pxq Topology::CrossCore (C++)",
@@ -359,7 +371,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "clock_mhz": 520,
    "bench2": {
     "records": "records/bench-v2/stm32h723",
-    "commit": "4032f809fd8d, 62ea8ce7a80e, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232",
+    "commit": "4032f809fd8d, 62ea8ce7a80e, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232, 37da5e081418",
     "passes": 2,
     "placements": [
      0,
@@ -399,7 +411,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "clock_mhz": 48,
    "bench2": {
     "records": "records/bench-v2/samd20",
-    "commit": "d06180e914ab, 90fa299ae7f6, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232, 4f6e1f106f53",
+    "commit": "d06180e914ab, 90fa299ae7f6, b578a70b435e, a90086ee2ba4, cd51695c5951, a34514524e43, fbe87f85304d, 23f53fa0a824, 055f55d4e232, 4f6e1f106f53, 37da5e081418",
     "passes": 2,
     "placements": [
      0,
@@ -421,7 +433,7 @@ in the repository gives this table as tools: the same rows in the same order, an
     "method_version": 2,
     "time": "2026-11-23T18:25:20Z",
     "archived": [],
-    "method_text": "Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb (C), lwrb + PRIMASK lock (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++), wizard97 + PRIMASK macros (C++).",
+    "method_text": "Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb (C), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), rigtorp SPSCQueue (C++), wizard97 + PRIMASK macros (C++).",
     "method_3_records": [
      "deaod spsc_queue (C++)",
      "diffstorm cb (C)",
@@ -435,6 +447,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "heapless spsc::Queue (Rust)",
      "lwrb (C)",
      "lwrb + PRIMASK lock (C)",
+     "micoring default, single-context (C)",
+     "micoring SPSC mode (C)",
+     "micoring SPSC padded + shadow mode (C)",
+     "micoring SPSC padded mode (C)",
+     "micoring SPSC shadow mode (C)",
      "polycratia spscring (C++)",
      "pxq Topology::CrossCore (C++)",
      "pxq Topology::CrossCore MPSC, OneCoreLock (C++)",
@@ -452,7 +469,7 @@ in the repository gives this table as tools: the same rows in the same order, an
    "clock_mhz": 150,
    "bench2": {
     "records": "records/bench-v2/rp2350",
-    "commit": "fbe87f85304d, 23f53fa0a824, 055f55d4e232",
+    "commit": "fbe87f85304d, 23f53fa0a824, 055f55d4e232, 37da5e081418",
     "passes": 2,
     "placements": [
      0,
@@ -15601,18 +15618,18 @@ in the repository gives this table as tools: the same rows in the same order, an
    "lang": "C",
    "license": "MIT",
    "license_note": null,
-   "version": "v1.0.0",
-   "commit": "a6f91ee2",
+   "version": "v1.0.1",
+   "commit": "253fd7a7",
    "url": "https://github.com/Vanderhell/micoring",
    "own": false,
-   "tools": "tools-v1.20.0",
+   "tools": "tools-v1.21.36",
    "use": {
     "modes": {},
     "cores": {},
     "interrupts": null,
     "concurrent": null,
     "interrupts_not": null,
-    "zero_copy": null,
+    "zero_copy": "README.md:53",
     "boards": [
      {
       "id": "nrf5340dk"
@@ -15635,7 +15652,14 @@ in the repository gives this table as tools: the same rows in the same order, an
     ],
     "quotes": {}
    },
-   "notes": [],
+   "notes": [
+    {
+     "id": null,
+     "text": "The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.",
+     "where": "README.md:53",
+     "links": []
+    }
+   ],
    "findings": [],
    "results": {
     "size|nrf5340dk||1": {
@@ -15643,11 +15667,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nrf5340dk",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nrf5340dk-none-1c-2026-12-13.json",
-     "flash": 564,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nrf5340dk-none-1c-2026-12-22.json",
+     "flash": 704,
      "heap": false,
      "ram": 160
     },
@@ -15656,11 +15680,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g0b1re",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nucleo-g0b1re-none-1c-2026-12-13.json",
-     "flash": 672,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "flash": 1072,
      "heap": false,
      "ram": 156
     },
@@ -15669,11 +15693,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g474re",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nucleo-g474re-none-1c-2026-12-13.json",
-     "flash": 568,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nucleo-g474re-none-1c-2026-12-22.json",
+     "flash": 704,
      "heap": false,
      "ram": 160
     },
@@ -15682,11 +15706,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-h723zg",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nucleo-h723zg-none-1c-2026-12-13.json",
-     "flash": 624,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-nucleo-h723zg-none-1c-2026-12-22.json",
+     "flash": 772,
      "heap": false,
      "ram": 160
     },
@@ -15695,11 +15719,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "pico2",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-14",
-     "tools": "tools-v1.18.1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-pico2-none-1c-2026-12-14.json",
-     "flash": 564,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-pico2-none-1c-2026-12-22.json",
+     "flash": 704,
      "heap": false,
      "ram": 160
     },
@@ -15708,11 +15732,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "sam-d20-xpro",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-sam-d20-xpro-none-1c-2026-12-13.json",
-     "flash": 672,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/size-sam-d20-xpro-none-1c-2026-12-22.json",
+     "flash": 1072,
      "heap": false,
      "ram": 156
     },
@@ -15721,27 +15745,35 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nrf5340dk",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-26",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nrf5340dk-none-1c-2026-11-26.json",
-     "block": 76.96,
-     "dma_r": null,
-     "dma_w": null,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nrf5340dk-none-1c-2026-12-22.json",
+     "block": 4.29,
+     "dma_r": 383.0,
+     "dma_w": 383.0,
      "pop": 98.016,
-     "push": 96.038,
+     "push": 96.046,
      "range": {
       "block": [
-       76.96,
-       78.45
+       4.27,
+       4.3
+      ],
+      "dma_r": [
+       382.0,
+       385.0
+      ],
+      "dma_w": [
+       382.0,
+       385.0
       ],
       "pop": [
        98.016,
        98.016
       ],
       "push": [
-       96.038,
-       96.038
+       96.046,
+       96.046
       ]
      }
     },
@@ -15750,19 +15782,27 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g0b1re",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-23",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
-     "block": 91.85,
-     "dma_r": null,
-     "dma_w": null,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "block": 13.35,
+     "dma_r": 509.0,
+     "dma_w": 515.0,
      "pop": 99.0,
      "push": 103.0,
      "range": {
       "block": [
-       91.85,
-       93.36
+       13.35,
+       13.35
+      ],
+      "dma_r": [
+       509.0,
+       514.0
+      ],
+      "dma_w": [
+       515.0,
+       517.0
       ],
       "pop": [
        99.0,
@@ -15779,19 +15819,27 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g474re",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-23",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
-     "block": 66.49,
-     "dma_r": null,
-     "dma_w": null,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nucleo-g474re-none-1c-2026-12-22.json",
+     "block": 4.87,
+     "dma_r": 479.017,
+     "dma_w": 507.021,
      "pop": 75.02,
      "push": 78.039,
      "range": {
       "block": [
-       66.48,
-       66.49
+       4.78,
+       4.91
+      ],
+      "dma_r": [
+       475.015,
+       528.001
+      ],
+      "dma_w": [
+       507.021,
+       528.005
       ],
       "pop": [
        75.02,
@@ -15808,27 +15856,35 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-h723zg",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-26",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
-     "block": 36.81,
-     "dma_r": null,
-     "dma_w": null,
-     "pop": 48.048,
-     "push": 43.103,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-nucleo-h723zg-none-1c-2026-12-22.json",
+     "block": 3.55,
+     "dma_r": 303.013,
+     "dma_w": 322.989,
+     "pop": 45.04,
+     "push": 47.09,
      "range": {
       "block": [
-       36.78,
-       36.82
+       3.55,
+       3.59
+      ],
+      "dma_r": [
+       300.006,
+       304.013
+      ],
+      "dma_w": [
+       310.012,
+       323.99
       ],
       "pop": [
-       45.041,
-       48.048
+       45.04,
+       45.041
       ],
       "push": [
-       43.103,
-       47.103
+       47.09,
+       47.09
       ]
      }
     },
@@ -15837,19 +15893,27 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "pico2",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-pico2-none-1c-2026-12-13.json",
-     "block": 50.7,
-     "dma_r": null,
-     "dma_w": null,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-pico2-none-1c-2026-12-22.json",
+     "block": 3.38,
+     "dma_r": 290.0,
+     "dma_w": 290.107,
      "pop": 59.604,
      "push": 60.172,
      "range": {
       "block": [
-       50.7,
-       50.7
+       3.38,
+       3.38
+      ],
+      "dma_r": [
+       290.0,
+       290.0
+      ],
+      "dma_w": [
+       290.0,
+       290.107
       ],
       "pop": [
        59.594,
@@ -15866,27 +15930,35 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "sam-d20-xpro",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-23",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
-     "block": 91.06,
-     "dma_r": null,
-     "dma_w": null,
-     "pop": 99.0,
-     "push": 102.0,
+     "file": "libs/micoring/rb/micoring/configs/micoring-default-single-context/results/speed-sam-d20-xpro-none-1c-2026-12-22.json",
+     "block": 13.59,
+     "dma_r": 546.0,
+     "dma_w": 552.0,
+     "pop": 98.999,
+     "push": 100.999,
      "range": {
       "block": [
-       91.06,
-       93.02
+       13.57,
+       13.59
+      ],
+      "dma_r": [
+       546.0,
+       547.0
+      ],
+      "dma_w": [
+       552.0,
+       552.0
       ],
       "pop": [
-       99.0,
-       99.0
+       98.999,
+       98.999
       ],
       "push": [
-       102.0,
-       102.0
+       100.999,
+       100.999
       ]
      }
     }
@@ -15894,15 +15966,15 @@ in the repository gives this table as tools: the same rows in the same order, an
    "capabilities": {
     "two_cores": {
      "value": "not stated",
-     "where": "README.md:43-47"
+     "where": "docs/CONCURRENCY.md:5-6"
     },
     "several": {
      "value": "not stated",
-     "where": "README.md:43-47"
+     "where": "docs/CONCURRENCY.md:5-6"
     },
     "overwrite": {
      "value": "this configuration",
-     "where": "README.md:47",
+     "where": "docs/API_REFERENCE.md:51-52",
      "text": "mring_push_overwrite",
      "tested": "wrap check"
     },
@@ -15912,33 +15984,35 @@ in the repository gives this table as tools: the same rows in the same order, an
     },
     "element_types": {
      "value": "this configuration",
-     "where": "README.md:34-39; include/mring.h:45-50",
+     "where": "README.md:28; include/mring.h:52-57",
      "text": "an element size at init",
      "tested": "wrap check"
     },
     "zero_copy": {
-     "value": "no",
-     "where": "README.md:11, :17",
-     "text": "“does not provide pointer-borrow APIs”"
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released",
+     "tested": "the benchmark's zero-copy (DMA) scenarios, timed; wrap check",
+     "timed": true
     }
    },
    "also_offers": [
     {
      "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
      "kind": "cost option",
-     "where": "README.md:43-47",
+     "where": "include/mring_config.h:28-30",
      "tested": "none"
     },
     {
      "what": "mring_push_overwrite (single-context mode)",
      "kind": "overwrite",
-     "where": "README.md:47",
+     "where": "docs/API_REFERENCE.md:51-52",
      "tested": "wrap check"
     },
     {
      "what": "element sizes beyond a byte",
      "kind": "element types",
-     "where": "include/mring.h:45-50",
+     "where": "include/mring.h:52-57",
      "tested": "wrap check"
     }
    ]
@@ -15950,22 +16024,22 @@ in the repository gives this table as tools: the same rows in the same order, an
    "lang": "C",
    "license": "MIT",
    "license_note": null,
-   "version": "v1.0.0",
-   "commit": "a6f91ee2",
+   "version": "v1.0.1",
+   "commit": "253fd7a7",
    "url": "https://github.com/Vanderhell/micoring",
    "own": false,
-   "tools": "tools-v1.20.0",
+   "tools": "tools-v1.21.36",
    "use": {
     "modes": {
-     "SPSC": "README.md:8-10"
+     "SPSC": "docs/CONCURRENCY.md:7-8"
     },
     "cores": {
-     "1": "README.md:8-10"
+     "1": "docs/CONCURRENCY.md:7-8"
     },
-    "interrupts": "README.md:8-10",
-    "concurrent": "README.md:8-10",
+    "interrupts": "docs/CONCURRENCY.md:37-38",
+    "concurrent": "docs/CONCURRENCY.md:7-8",
     "interrupts_not": null,
-    "zero_copy": null,
+    "zero_copy": "README.md:53",
     "boards": [
      {
       "id": "nrf5340dk"
@@ -15988,16 +16062,29 @@ in the repository gives this table as tools: the same rows in the same order, an
     ],
     "quotes": {
      "modes": {
-      "SPSC": "configuration supports one producer and one consumer with release/acquire publication"
+      "SPSC": "`spsc-atomic` uses the compact `mring_t` layout and supports exactly one producer and one consumer"
      },
      "cores": {
-      "1": "configuration supports one producer and one consumer with release/acquire publication"
+      "1": "`spsc-atomic` uses the compact `mring_t` layout and supports exactly one producer and one consumer"
      },
-     "interrupts": "configuration supports one producer and one consumer with release/acquire publication",
-     "concurrent": "configuration supports one producer and one consumer with release/acquire publication"
+     "interrupts": "It makes no ISR-safety claim.",
+     "concurrent": "`spsc-atomic` uses the compact `mring_t` layout and supports exactly one producer and one consumer"
     }
    },
-   "notes": [],
+   "notes": [
+    {
+     "id": null,
+     "text": "The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.",
+     "where": "docs/CONCURRENCY.md:37-38",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.",
+     "where": "README.md:53",
+     "links": []
+    }
+   ],
    "findings": [],
    "results": {
     "contract|||1": {
@@ -16005,11 +16092,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": null,
      "mode": null,
      "cores": 1,
-     "date": "2026-12-06",
-     "tools": "archive/v1",
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
      "records_in_release": false,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/contract-host-none-1c-2026-12-06.json",
-     "trials": 196034,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/contract-host-none-1c-2026-12-23.json",
+     "trials": 183739,
      "verdict": "pass"
     },
     "genmc||SPSC|1": {
@@ -16017,30 +16104,36 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": null,
      "mode": "SPSC",
      "cores": 1,
-     "date": "2026-12-09",
-     "tools": "tools-v1.4.2",
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
      "records_in_release": false,
      "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results",
      "verdict": "pass",
-     "executions": 22085,
+     "executions": 17068,
      "scenarios": [
       {
        "scenario": "block",
        "verdict": "pass",
-       "executions": 5133,
-       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/genmc-host-SPSC-1c-2026-12-09-block.json"
+       "executions": 58,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/genmc-host-SPSC-1c-2026-12-23-block.json"
       },
       {
        "scenario": "peek + pop",
        "verdict": "pass",
        "executions": 10820,
-       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/genmc-host-SPSC-1c-2026-12-09-peek-pop.json"
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/genmc-host-SPSC-1c-2026-12-23-peek-pop.json"
       },
       {
        "scenario": "single",
        "verdict": "pass",
        "executions": 6132,
-       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/genmc-host-SPSC-1c-2026-12-09-single.json"
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/genmc-host-SPSC-1c-2026-12-23-single.json"
+      },
+      {
+       "scenario": "zero-copy",
+       "verdict": "pass",
+       "executions": 58,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/genmc-host-SPSC-1c-2026-12-23-zero-copy.json"
       }
      ]
     },
@@ -16049,11 +16142,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nrf5340dk",
      "mode": "SPSC",
      "cores": 1,
-     "date": "2026-12-02",
-     "tools": "archive/v1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nrf5340dk-SPSC-1c-2026-12-02.json",
-     "runs": 13,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nrf5340dk-SPSC-1c-2026-12-22-20261222T210551Z.json",
+     "runs": 17,
      "errors": 0,
      "runs_with_errors": 0
     },
@@ -16062,11 +16155,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g0b1re",
      "mode": "SPSC",
      "cores": 1,
-     "date": "2026-12-02",
-     "tools": "archive/v1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nucleo-g0b1re-SPSC-1c-2026-12-02.json",
-     "runs": 13,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nucleo-g0b1re-SPSC-1c-2026-12-22-20261222T224733Z.json",
+     "runs": 17,
      "errors": 0,
      "runs_with_errors": 0
     },
@@ -16075,11 +16168,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g474re",
      "mode": "SPSC",
      "cores": 1,
-     "date": "2026-12-02",
-     "tools": "archive/v1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nucleo-g474re-SPSC-1c-2026-12-02.json",
-     "runs": 13,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nucleo-g474re-SPSC-1c-2026-12-22-20261222T225008Z.json",
+     "runs": 17,
      "errors": 0,
      "runs_with_errors": 0
     },
@@ -16088,11 +16181,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-h723zg",
      "mode": "SPSC",
      "cores": 1,
-     "date": "2026-12-02",
-     "tools": "archive/v1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nucleo-h723zg-SPSC-1c-2026-12-02.json",
-     "runs": 13,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-nucleo-h723zg-SPSC-1c-2026-12-22-20261222T224721Z.json",
+     "runs": 17,
      "errors": 0,
      "runs_with_errors": 0
     },
@@ -16101,11 +16194,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "pico2",
      "mode": "SPSC",
      "cores": 1,
-     "date": "2026-12-02",
-     "tools": "archive/v1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-pico2-SPSC-1c-2026-12-02.json",
-     "runs": 13,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-pico2-SPSC-1c-2026-12-22-20261222T225453Z.json",
+     "runs": 17,
      "errors": 0,
      "runs_with_errors": 0
     },
@@ -16114,11 +16207,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "sam-d20-xpro",
      "mode": "SPSC",
      "cores": 1,
-     "date": "2026-12-02",
-     "tools": "archive/v1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-sam-d20-xpro-SPSC-1c-2026-12-02.json",
-     "runs": 13,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/isr-sam-d20-xpro-SPSC-1c-2026-12-22-20261222T225006Z.json",
+     "runs": 17,
      "errors": 0,
      "runs_with_errors": 0
     },
@@ -16127,11 +16220,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nrf5340dk",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nrf5340dk-none-1c-2026-12-13.json",
-     "flash": 724,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nrf5340dk-none-1c-2026-12-22.json",
+     "flash": 904,
      "heap": false,
      "ram": 156
     },
@@ -16140,11 +16233,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g0b1re",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nucleo-g0b1re-none-1c-2026-12-13.json",
-     "flash": 832,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "flash": 1296,
      "heap": false,
      "ram": 156
     },
@@ -16153,11 +16246,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g474re",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nucleo-g474re-none-1c-2026-12-13.json",
-     "flash": 724,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nucleo-g474re-none-1c-2026-12-22.json",
+     "flash": 872,
      "heap": false,
      "ram": 156
     },
@@ -16166,11 +16259,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-h723zg",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nucleo-h723zg-none-1c-2026-12-13.json",
-     "flash": 760,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-nucleo-h723zg-none-1c-2026-12-22.json",
+     "flash": 948,
      "heap": false,
      "ram": 156
     },
@@ -16179,11 +16272,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "pico2",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-14",
-     "tools": "tools-v1.18.1",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-pico2-none-1c-2026-12-14.json",
-     "flash": 724,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-pico2-none-1c-2026-12-22.json",
+     "flash": 904,
      "heap": false,
      "ram": 156
     },
@@ -16192,11 +16285,11 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "sam-d20-xpro",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.2",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-sam-d20-xpro-none-1c-2026-12-13.json",
-     "flash": 832,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/size-sam-d20-xpro-none-1c-2026-12-22.json",
+     "flash": 1296,
      "heap": false,
      "ram": 156
     },
@@ -16205,27 +16298,35 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nrf5340dk",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-26",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nrf5340dk-none-1c-2026-11-26.json",
-     "block": 118.41,
-     "dma_r": null,
-     "dma_w": null,
-     "pop": 123.019,
-     "push": 118.043,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nrf5340dk-none-1c-2026-12-22.json",
+     "block": 4.36,
+     "dma_r": 453.0,
+     "dma_w": 452.0,
+     "pop": 126.027,
+     "push": 123.053,
      "range": {
       "block": [
-       117.9,
-       118.41
+       4.36,
+       4.39
+      ],
+      "dma_r": [
+       450.0,
+       453.0
+      ],
+      "dma_w": [
+       452.0,
+       452.0
       ],
       "pop": [
-       123.014,
-       123.021
+       123.013,
+       126.027
       ],
       "push": [
-       118.043,
-       118.054
+       120.042,
+       123.053
       ]
      }
     },
@@ -16234,19 +16335,27 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g0b1re",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-23",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nucleo-g0b1re-none-1c-2026-11-23.json",
-     "block": 128.74,
-     "dma_r": null,
-     "dma_w": null,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "block": 13.36,
+     "dma_r": 572.0,
+     "dma_w": 580.0,
      "pop": 132.0,
      "push": 127.0,
      "range": {
       "block": [
-       128.74,
-       131.19
+       13.32,
+       13.36
+      ],
+      "dma_r": [
+       569.0,
+       572.0
+      ],
+      "dma_w": [
+       580.0,
+       583.0
       ],
       "pop": [
        132.0,
@@ -16263,27 +16372,35 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-g474re",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-23",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nucleo-g474re-none-1c-2026-11-23.json",
-     "block": 96.89,
-     "dma_r": null,
-     "dma_w": null,
-     "pop": 97.026,
-     "push": 98.043,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nucleo-g474re-none-1c-2026-12-22.json",
+     "block": 4.89,
+     "dma_r": 552.016,
+     "dma_w": 572.03,
+     "pop": 97.021,
+     "push": 97.052,
      "range": {
       "block": [
-       96.8,
-       96.95
+       4.81,
+       4.92
+      ],
+      "dma_r": [
+       547.016,
+       563.016
+      ],
+      "dma_w": [
+       566.036,
+       579.027
       ],
       "pop": [
        97.021,
        97.026
       ],
       "push": [
-       98.043,
-       98.048
+       97.043,
+       97.052
       ]
      }
     },
@@ -16292,27 +16409,35 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "nucleo-h723zg",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-26",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nucleo-h723zg-none-1c-2026-11-26.json",
-     "block": 59.95,
-     "dma_r": null,
-     "dma_w": null,
-     "pop": 71.043,
-     "push": 78.132,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-nucleo-h723zg-none-1c-2026-12-22.json",
+     "block": 3.88,
+     "dma_r": 338.0,
+     "dma_w": 356.008,
+     "pop": 71.058,
+     "push": 78.091,
      "range": {
       "block": [
-       59.95,
-       59.96
+       3.72,
+       3.88
+      ],
+      "dma_r": [
+       336.0,
+       338.0
+      ],
+      "dma_w": [
+       356.008,
+       359.0
       ],
       "pop": [
-       71.04,
-       71.079
+       71.044,
+       71.068
       ],
       "push": [
-       78.105,
-       78.132
+       78.091,
+       79.102
       ]
      }
     },
@@ -16321,27 +16446,35 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "pico2",
      "mode": null,
      "cores": 1,
-     "date": "2026-12-13",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-pico2-none-1c-2026-12-13.json",
-     "block": 75.66,
-     "dma_r": null,
-     "dma_w": null,
-     "pop": 76.836,
-     "push": 74.478,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-pico2-none-1c-2026-12-22.json",
+     "block": 3.47,
+     "dma_r": 332.0,
+     "dma_w": 336.0,
+     "pop": 76.84,
+     "push": 74.693,
      "range": {
       "block": [
-       75.66,
-       75.66
+       3.47,
+       3.48
+      ],
+      "dma_r": [
+       332.0,
+       332.221
+      ],
+      "dma_w": [
+       336.0,
+       336.0
       ],
       "pop": [
-       76.825,
-       76.836
+       76.826,
+       76.841
       ],
       "push": [
-       74.473,
-       74.599
+       74.476,
+       75.157
       ]
      }
     },
@@ -16350,26 +16483,34 @@ in the repository gives this table as tools: the same rows in the same order, an
      "board": "sam-d20-xpro",
      "mode": null,
      "cores": 1,
-     "date": "2026-11-23",
-     "tools": "tools-v1.19.0",
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
      "records_in_release": true,
-     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-sam-d20-xpro-none-1c-2026-11-23.json",
-     "block": 131.39,
-     "dma_r": null,
-     "dma_w": null,
-     "pop": 132.0,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-mode/results/speed-sam-d20-xpro-none-1c-2026-12-22.json",
+     "block": 13.59,
+     "dma_r": 607.0,
+     "dma_w": 612.0,
+     "pop": 131.0,
      "push": 128.0,
      "range": {
       "block": [
-       131.39,
-       134.85
+       13.58,
+       13.61
+      ],
+      "dma_r": [
+       607.0,
+       607.0
+      ],
+      "dma_w": [
+       612.0,
+       615.0
       ],
       "pop": [
-       132.0,
+       130.999,
        134.0
       ],
       "push": [
-       128.0,
+       127.0,
        128.0
       ]
      }
@@ -16378,15 +16519,15 @@ in the repository gives this table as tools: the same rows in the same order, an
    "capabilities": {
     "two_cores": {
      "value": "not stated",
-     "where": "README.md:8-9"
+     "where": "docs/CONCURRENCY.md:7-8"
     },
     "several": {
      "value": "no",
-     "where": "README.md:8-9"
+     "where": "docs/CONCURRENCY.md:7-8"
     },
     "overwrite": {
      "value": "another configuration",
-     "where": "README.md:47",
+     "where": "docs/API_REFERENCE.md:51-52",
      "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)",
      "tested": "wrap check"
     },
@@ -16396,33 +16537,1730 @@ in the repository gives this table as tools: the same rows in the same order, an
     },
     "element_types": {
      "value": "this configuration",
-     "where": "README.md:34-39; include/mring.h:45-50",
+     "where": "README.md:28; include/mring.h:52-57",
      "text": "an element size at init",
      "tested": "wrap check"
     },
     "zero_copy": {
-     "value": "no",
-     "where": "README.md:11, :17",
-     "text": "“does not provide pointer-borrow APIs”"
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+     "timed": true
     }
    },
    "also_offers": [
     {
      "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
      "kind": "cost option",
-     "where": "README.md:43-47",
+     "where": "include/mring_config.h:28-30",
      "tested": "none"
     },
     {
      "what": "mring_push_overwrite (single-context mode)",
      "kind": "overwrite",
-     "where": "README.md:47",
+     "where": "docs/API_REFERENCE.md:51-52",
      "tested": "wrap check"
     },
     {
      "what": "element sizes beyond a byte",
      "kind": "element types",
-     "where": "include/mring.h:45-50",
+     "where": "include/mring.h:52-57",
+     "tested": "wrap check"
+    }
+   ]
+  },
+  {
+   "name": "micoring SPSC padded + shadow mode",
+   "record_name": "micoring SPSC padded + shadow mode (C)",
+   "library": "micoring",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": "v1.0.1",
+   "commit": "253fd7a7",
+   "url": "https://github.com/Vanderhell/micoring",
+   "own": false,
+   "tools": "tools-v1.21.36",
+   "use": {
+    "modes": {
+     "SPSC": "README.md:5-6"
+    },
+    "cores": {
+     "1": "README.md:5-6"
+    },
+    "interrupts": "docs/CONCURRENCY.md:37-38",
+    "concurrent": "README.md:5-6",
+    "interrupts_not": null,
+    "zero_copy": "README.md:53",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Optional SPSC profiles support one producer and one consumer"
+     },
+     "cores": {
+      "1": "Optional SPSC profiles support one producer and one consumer"
+     },
+     "interrupts": "It makes no ISR-safety claim.",
+     "concurrent": "Optional SPSC profiles support one producer and one consumer"
+    }
+   },
+   "notes": [
+    {
+     "id": null,
+     "text": "The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.",
+     "where": "docs/CONCURRENCY.md:37-38",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "The producer's and the consumer's counters lie on cache lines of their own, 64 bytes by default as here. The ring object therefore takes more RAM and must itself be aligned to 64 bytes.",
+     "where": "docs/CONCURRENCY.md:9-16",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "Each side keeps its own copy of the other side's counter and reads the real one only when the copy says full or empty. A block call may therefore move fewer elements than are free or held, and returns how many it moved. The measured block transfers call again for the rest.",
+     "where": "docs/CONCURRENCY.md:16-17, :70-79",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.",
+     "where": "README.md:53",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {
+    "contract|||1": {
+     "test": "contract",
+     "board": null,
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
+     "records_in_release": false,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/contract-host-none-1c-2026-12-23.json",
+     "trials": 191779,
+     "verdict": "pass"
+    },
+    "genmc||SPSC|1": {
+     "test": "genmc",
+     "board": null,
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
+     "records_in_release": false,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results",
+     "verdict": "pass",
+     "executions": 3658,
+     "scenarios": [
+      {
+       "scenario": "block",
+       "verdict": "pass",
+       "executions": 30,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-block.json"
+      },
+      {
+       "scenario": "peek + pop",
+       "verdict": "pass",
+       "executions": 2462,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-peek-pop.json"
+      },
+      {
+       "scenario": "single",
+       "verdict": "pass",
+       "executions": 1136,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-single.json"
+      },
+      {
+       "scenario": "zero-copy",
+       "verdict": "pass",
+       "executions": 30,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-zero-copy.json"
+      }
+     ]
+    },
+    "isr|nrf5340dk|SPSC|1": {
+     "test": "isr",
+     "board": "nrf5340dk",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/isr-nrf5340dk-SPSC-1c-2026-12-22-20261222T210551Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-g0b1re|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-g0b1re",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/isr-nucleo-g0b1re-SPSC-1c-2026-12-22-20261222T224733Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-g474re|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-g474re",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/isr-nucleo-g474re-SPSC-1c-2026-12-22-20261222T225008Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-h723zg|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-h723zg",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/isr-nucleo-h723zg-SPSC-1c-2026-12-22-20261222T224721Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|pico2|SPSC|1": {
+     "test": "isr",
+     "board": "pico2",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/isr-pico2-SPSC-1c-2026-12-22-20261222T225453Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|sam-d20-xpro|SPSC|1": {
+     "test": "isr",
+     "board": "sam-d20-xpro",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/isr-sam-d20-xpro-SPSC-1c-2026-12-22-20261222T225006Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "size|nrf5340dk||1": {
+     "test": "size",
+     "board": "nrf5340dk",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/size-nrf5340dk-none-1c-2026-12-22.json",
+     "flash": 1084,
+     "heap": false,
+     "ram": 380
+    },
+    "size|nucleo-g0b1re||1": {
+     "test": "size",
+     "board": "nucleo-g0b1re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/size-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "flash": 1528,
+     "heap": false,
+     "ram": 380
+    },
+    "size|nucleo-g474re||1": {
+     "test": "size",
+     "board": "nucleo-g474re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/size-nucleo-g474re-none-1c-2026-12-22.json",
+     "flash": 1052,
+     "heap": false,
+     "ram": 380
+    },
+    "size|nucleo-h723zg||1": {
+     "test": "size",
+     "board": "nucleo-h723zg",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/size-nucleo-h723zg-none-1c-2026-12-22.json",
+     "flash": 1128,
+     "heap": false,
+     "ram": 380
+    },
+    "size|pico2||1": {
+     "test": "size",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/size-pico2-none-1c-2026-12-22.json",
+     "flash": 1084,
+     "heap": false,
+     "ram": 380
+    },
+    "size|sam-d20-xpro||1": {
+     "test": "size",
+     "board": "sam-d20-xpro",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/size-sam-d20-xpro-none-1c-2026-12-22.json",
+     "flash": 1528,
+     "heap": false,
+     "ram": 376
+    },
+    "speed|nrf5340dk||1": {
+     "test": "speed",
+     "board": "nrf5340dk",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/speed-nrf5340dk-none-1c-2026-12-22.json",
+     "block": 4.77,
+     "dma_r": 461.004,
+     "dma_w": 457.486,
+     "pop": 131.03,
+     "push": 117.137,
+     "range": {
+      "block": [
+       4.77,
+       4.78
+      ],
+      "dma_r": [
+       461.003,
+       461.013
+      ],
+      "dma_w": [
+       456.487,
+       461.486
+      ],
+      "pop": [
+       131.028,
+       131.035
+      ],
+      "push": [
+       117.137,
+       117.139
+      ]
+     }
+    },
+    "speed|nucleo-g0b1re||1": {
+     "test": "speed",
+     "board": "nucleo-g0b1re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/speed-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "block": 13.93,
+     "dma_r": 619.0,
+     "dma_w": 600.973,
+     "pop": 150.0,
+     "push": 124.171,
+     "range": {
+      "block": [
+       13.93,
+       13.95
+      ],
+      "dma_r": [
+       619.0,
+       620.0
+      ],
+      "dma_w": [
+       600.973,
+       602.975
+      ],
+      "pop": [
+       147.0,
+       150.0
+      ],
+      "push": [
+       124.171,
+       124.171
+      ]
+     }
+    },
+    "speed|nucleo-g474re||1": {
+     "test": "speed",
+     "board": "nucleo-g474re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/speed-nucleo-g474re-none-1c-2026-12-22.json",
+     "block": 5.91,
+     "dma_r": 586.016,
+     "dma_w": 590.002,
+     "pop": 105.035,
+     "push": 95.137,
+     "range": {
+      "block": [
+       5.85,
+       5.91
+      ],
+      "dma_r": [
+       585.016,
+       600.016
+      ],
+      "dma_w": [
+       576.509,
+       591.001
+      ],
+      "pop": [
+       105.035,
+       105.036
+      ],
+      "push": [
+       95.137,
+       95.143
+      ]
+     }
+    },
+    "speed|nucleo-h723zg||1": {
+     "test": "speed",
+     "board": "nucleo-h723zg",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/speed-nucleo-h723zg-none-1c-2026-12-22.json",
+     "block": 4.34,
+     "dma_r": 363.0,
+     "dma_w": 353.495,
+     "pop": 74.101,
+     "push": 73.201,
+     "range": {
+      "block": [
+       4.22,
+       4.35
+      ],
+      "dma_r": [
+       355.0,
+       363.0
+      ],
+      "dma_w": [
+       353.495,
+       370.465
+      ],
+      "pop": [
+       74.068,
+       75.104
+      ],
+      "push": [
+       72.191,
+       74.188
+      ]
+     }
+    },
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/speed-pico2-none-1c-2026-12-22.json",
+     "block": 3.77,
+     "dma_r": 345.48,
+     "dma_w": 341.988,
+     "pop": 85.064,
+     "push": 73.709,
+     "range": {
+      "block": [
+       3.77,
+       3.77
+      ],
+      "dma_r": [
+       345.0,
+       345.659
+      ],
+      "dma_w": [
+       341.988,
+       341.988
+      ],
+      "pop": [
+       84.995,
+       85.074
+      ],
+      "push": [
+       73.701,
+       73.709
+      ]
+     }
+    },
+    "speed|sam-d20-xpro||1": {
+     "test": "speed",
+     "board": "sam-d20-xpro",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-shadow-mode/results/speed-sam-d20-xpro-none-1c-2026-12-22.json",
+     "block": 14.21,
+     "dma_r": 662.0,
+     "dma_w": 634.975,
+     "pop": 147.0,
+     "push": 124.15,
+     "range": {
+      "block": [
+       14.2,
+       14.22
+      ],
+      "dma_r": [
+       662.0,
+       662.0
+      ],
+      "dma_w": [
+       634.975,
+       636.476
+      ],
+      "pop": [
+       146.0,
+       147.0
+      ],
+      "push": [
+       124.15,
+       125.157
+      ]
+     }
+    }
+   },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:5-6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:5-6"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:28; include/mring.h:52-57",
+     "text": "an element size at init",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+     "timed": true
+    }
+   },
+   "also_offers": [
+    {
+     "what": "MRING_CACHE_LINE_SIZE (the line size of the padded modes, 64 bytes by default)",
+     "kind": "cost option",
+     "where": "docs/CONCURRENCY.md:11-12",
+     "tested": "none"
+    },
+    {
+     "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
+     "kind": "cost option",
+     "where": "include/mring_config.h:28-30",
+     "tested": "none"
+    },
+    {
+     "what": "mring_push_overwrite (single-context mode)",
+     "kind": "overwrite",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element sizes beyond a byte",
+     "kind": "element types",
+     "where": "include/mring.h:52-57",
+     "tested": "wrap check"
+    }
+   ]
+  },
+  {
+   "name": "micoring SPSC padded mode",
+   "record_name": "micoring SPSC padded mode (C)",
+   "library": "micoring",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": "v1.0.1",
+   "commit": "253fd7a7",
+   "url": "https://github.com/Vanderhell/micoring",
+   "own": false,
+   "tools": "tools-v1.21.36",
+   "use": {
+    "modes": {
+     "SPSC": "README.md:5-6"
+    },
+    "cores": {
+     "1": "README.md:5-6"
+    },
+    "interrupts": "docs/CONCURRENCY.md:37-38",
+    "concurrent": "README.md:5-6",
+    "interrupts_not": null,
+    "zero_copy": "README.md:53",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Optional SPSC profiles support one producer and one consumer"
+     },
+     "cores": {
+      "1": "Optional SPSC profiles support one producer and one consumer"
+     },
+     "interrupts": "It makes no ISR-safety claim.",
+     "concurrent": "Optional SPSC profiles support one producer and one consumer"
+    }
+   },
+   "notes": [
+    {
+     "id": null,
+     "text": "The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.",
+     "where": "docs/CONCURRENCY.md:37-38",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "The producer's and the consumer's counters lie on cache lines of their own, 64 bytes by default as here. The ring object therefore takes more RAM and must itself be aligned to 64 bytes.",
+     "where": "docs/CONCURRENCY.md:9-16",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.",
+     "where": "README.md:53",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {
+    "contract|||1": {
+     "test": "contract",
+     "board": null,
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
+     "records_in_release": false,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/contract-host-none-1c-2026-12-23.json",
+     "trials": 185773,
+     "verdict": "pass"
+    },
+    "genmc||SPSC|1": {
+     "test": "genmc",
+     "board": null,
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
+     "records_in_release": false,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results",
+     "verdict": "pass",
+     "executions": 17068,
+     "scenarios": [
+      {
+       "scenario": "block",
+       "verdict": "pass",
+       "executions": 58,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/genmc-host-SPSC-1c-2026-12-23-block.json"
+      },
+      {
+       "scenario": "peek + pop",
+       "verdict": "pass",
+       "executions": 10820,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/genmc-host-SPSC-1c-2026-12-23-peek-pop.json"
+      },
+      {
+       "scenario": "single",
+       "verdict": "pass",
+       "executions": 6132,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/genmc-host-SPSC-1c-2026-12-23-single.json"
+      },
+      {
+       "scenario": "zero-copy",
+       "verdict": "pass",
+       "executions": 58,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/genmc-host-SPSC-1c-2026-12-23-zero-copy.json"
+      }
+     ]
+    },
+    "isr|nrf5340dk|SPSC|1": {
+     "test": "isr",
+     "board": "nrf5340dk",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/isr-nrf5340dk-SPSC-1c-2026-12-22-20261222T210551Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-g0b1re|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-g0b1re",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/isr-nucleo-g0b1re-SPSC-1c-2026-12-22-20261222T224733Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-g474re|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-g474re",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/isr-nucleo-g474re-SPSC-1c-2026-12-22-20261222T225008Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-h723zg|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-h723zg",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/isr-nucleo-h723zg-SPSC-1c-2026-12-22-20261222T224721Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|pico2|SPSC|1": {
+     "test": "isr",
+     "board": "pico2",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/isr-pico2-SPSC-1c-2026-12-22-20261222T225453Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|sam-d20-xpro|SPSC|1": {
+     "test": "isr",
+     "board": "sam-d20-xpro",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/isr-sam-d20-xpro-SPSC-1c-2026-12-22-20261222T225006Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "size|nrf5340dk||1": {
+     "test": "size",
+     "board": "nrf5340dk",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/size-nrf5340dk-none-1c-2026-12-22.json",
+     "flash": 920,
+     "heap": false,
+     "ram": 380
+    },
+    "size|nucleo-g0b1re||1": {
+     "test": "size",
+     "board": "nucleo-g0b1re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/size-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "flash": 1336,
+     "heap": false,
+     "ram": 380
+    },
+    "size|nucleo-g474re||1": {
+     "test": "size",
+     "board": "nucleo-g474re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/size-nucleo-g474re-none-1c-2026-12-22.json",
+     "flash": 896,
+     "heap": false,
+     "ram": 380
+    },
+    "size|nucleo-h723zg||1": {
+     "test": "size",
+     "board": "nucleo-h723zg",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/size-nucleo-h723zg-none-1c-2026-12-22.json",
+     "flash": 972,
+     "heap": false,
+     "ram": 380
+    },
+    "size|pico2||1": {
+     "test": "size",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/size-pico2-none-1c-2026-12-22.json",
+     "flash": 920,
+     "heap": false,
+     "ram": 380
+    },
+    "size|sam-d20-xpro||1": {
+     "test": "size",
+     "board": "sam-d20-xpro",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/size-sam-d20-xpro-none-1c-2026-12-22.json",
+     "flash": 1336,
+     "heap": false,
+     "ram": 376
+    },
+    "speed|nrf5340dk||1": {
+     "test": "speed",
+     "board": "nrf5340dk",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/speed-nrf5340dk-none-1c-2026-12-22.json",
+     "block": 4.37,
+     "dma_r": 455.002,
+     "dma_w": 455.0,
+     "pop": 124.024,
+     "push": 120.055,
+     "range": {
+      "block": [
+       4.37,
+       4.39
+      ],
+      "dma_r": [
+       454.001,
+       456.002
+      ],
+      "dma_w": [
+       455.0,
+       456.0
+      ],
+      "pop": [
+       123.014,
+       124.024
+      ],
+      "push": [
+       119.052,
+       120.058
+      ]
+     }
+    },
+    "speed|nucleo-g0b1re||1": {
+     "test": "speed",
+     "board": "nucleo-g0b1re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/speed-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "block": 13.45,
+     "dma_r": 600.0,
+     "dma_w": 591.0,
+     "pop": 135.0,
+     "push": 129.0,
+     "range": {
+      "block": [
+       13.45,
+       13.46
+      ],
+      "dma_r": [
+       600.0,
+       600.0
+      ],
+      "dma_w": [
+       591.0,
+       595.0
+      ],
+      "pop": [
+       135.0,
+       135.0
+      ],
+      "push": [
+       129.0,
+       129.0
+      ]
+     }
+    },
+    "speed|nucleo-g474re||1": {
+     "test": "speed",
+     "board": "nucleo-g474re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/speed-nucleo-g474re-none-1c-2026-12-22.json",
+     "block": 4.88,
+     "dma_r": 567.016,
+     "dma_w": 581.029,
+     "pop": 97.021,
+     "push": 97.048,
+     "range": {
+      "block": [
+       4.84,
+       4.96
+      ],
+      "dma_r": [
+       563.016,
+       578.016
+      ],
+      "dma_w": [
+       577.033,
+       582.028
+      ],
+      "pop": [
+       97.021,
+       97.025
+      ],
+      "push": [
+       97.048,
+       97.051
+      ]
+     }
+    },
+    "speed|nucleo-h723zg||1": {
+     "test": "speed",
+     "board": "nucleo-h723zg",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/speed-nucleo-h723zg-none-1c-2026-12-22.json",
+     "block": 3.7,
+     "dma_r": 331.0,
+     "dma_w": 364.67,
+     "pop": 72.057,
+     "push": 78.105,
+     "range": {
+      "block": [
+       3.7,
+       3.74
+      ],
+      "dma_r": [
+       331.0,
+       334.003
+      ],
+      "dma_w": [
+       364.003,
+       367.997
+      ],
+      "pop": [
+       72.046,
+       72.08
+      ],
+      "push": [
+       78.105,
+       79.107
+      ]
+     }
+    },
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/speed-pico2-none-1c-2026-12-22.json",
+     "block": 3.47,
+     "dma_r": 335.148,
+     "dma_w": 339.0,
+     "pop": 76.877,
+     "push": 74.482,
+     "range": {
+      "block": [
+       3.47,
+       3.47
+      ],
+      "dma_r": [
+       335.0,
+       335.323
+      ],
+      "dma_w": [
+       339.0,
+       339.0
+      ],
+      "pop": [
+       76.837,
+       76.879
+      ],
+      "push": [
+       74.478,
+       74.809
+      ]
+     }
+    },
+    "speed|sam-d20-xpro||1": {
+     "test": "speed",
+     "board": "sam-d20-xpro",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-padded-mode/results/speed-sam-d20-xpro-none-1c-2026-12-22.json",
+     "block": 13.7,
+     "dma_r": 644.0,
+     "dma_w": 626.0,
+     "pop": 136.0,
+     "push": 130.0,
+     "range": {
+      "block": [
+       13.7,
+       13.72
+      ],
+      "dma_r": [
+       644.0,
+       644.0
+      ],
+      "dma_w": [
+       626.0,
+       630.0
+      ],
+      "pop": [
+       135.0,
+       136.0
+      ],
+      "push": [
+       130.0,
+       131.0
+      ]
+     }
+    }
+   },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:5-6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:5-6"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:28; include/mring.h:52-57",
+     "text": "an element size at init",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+     "timed": true
+    }
+   },
+   "also_offers": [
+    {
+     "what": "MRING_CACHE_LINE_SIZE (the line size of the padded modes, 64 bytes by default)",
+     "kind": "cost option",
+     "where": "docs/CONCURRENCY.md:11-12",
+     "tested": "none"
+    },
+    {
+     "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
+     "kind": "cost option",
+     "where": "include/mring_config.h:28-30",
+     "tested": "none"
+    },
+    {
+     "what": "mring_push_overwrite (single-context mode)",
+     "kind": "overwrite",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element sizes beyond a byte",
+     "kind": "element types",
+     "where": "include/mring.h:52-57",
+     "tested": "wrap check"
+    }
+   ]
+  },
+  {
+   "name": "micoring SPSC shadow mode",
+   "record_name": "micoring SPSC shadow mode (C)",
+   "library": "micoring",
+   "lang": "C",
+   "license": "MIT",
+   "license_note": null,
+   "version": "v1.0.1",
+   "commit": "253fd7a7",
+   "url": "https://github.com/Vanderhell/micoring",
+   "own": false,
+   "tools": "tools-v1.21.36",
+   "use": {
+    "modes": {
+     "SPSC": "README.md:5-6"
+    },
+    "cores": {
+     "1": "README.md:5-6"
+    },
+    "interrupts": "docs/CONCURRENCY.md:37-38",
+    "concurrent": "README.md:5-6",
+    "interrupts_not": null,
+    "zero_copy": "README.md:53",
+    "boards": [
+     {
+      "id": "nrf5340dk"
+     },
+     {
+      "id": "nucleo-g0b1re"
+     },
+     {
+      "id": "nucleo-g474re"
+     },
+     {
+      "id": "nucleo-h723zg"
+     },
+     {
+      "id": "pico2"
+     },
+     {
+      "id": "sam-d20-xpro"
+     }
+    ],
+    "quotes": {
+     "modes": {
+      "SPSC": "Optional SPSC profiles support one producer and one consumer"
+     },
+     "cores": {
+      "1": "Optional SPSC profiles support one producer and one consumer"
+     },
+     "interrupts": "It makes no ISR-safety claim.",
+     "concurrent": "Optional SPSC profiles support one producer and one consumer"
+    }
+   },
+   "notes": [
+    {
+     "id": null,
+     "text": "The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.",
+     "where": "docs/CONCURRENCY.md:37-38",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "Each side keeps its own copy of the other side's counter and reads the real one only when the copy says full or empty. A block call may therefore move fewer elements than are free or held, and returns how many it moved. The measured block transfers call again for the rest.",
+     "where": "docs/CONCURRENCY.md:16-17, :70-79",
+     "links": []
+    },
+    {
+     "id": null,
+     "text": "The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.",
+     "where": "README.md:53",
+     "links": []
+    }
+   ],
+   "findings": [],
+   "results": {
+    "contract|||1": {
+     "test": "contract",
+     "board": null,
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
+     "records_in_release": false,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/contract-host-none-1c-2026-12-23.json",
+     "trials": 191779,
+     "verdict": "pass"
+    },
+    "genmc||SPSC|1": {
+     "test": "genmc",
+     "board": null,
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-23",
+     "tools": "tools-v1.21.36",
+     "records_in_release": false,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results",
+     "verdict": "pass",
+     "executions": 3658,
+     "scenarios": [
+      {
+       "scenario": "block",
+       "verdict": "pass",
+       "executions": 30,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-block.json"
+      },
+      {
+       "scenario": "peek + pop",
+       "verdict": "pass",
+       "executions": 2462,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-peek-pop.json"
+      },
+      {
+       "scenario": "single",
+       "verdict": "pass",
+       "executions": 1136,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-single.json"
+      },
+      {
+       "scenario": "zero-copy",
+       "verdict": "pass",
+       "executions": 30,
+       "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/genmc-host-SPSC-1c-2026-12-23-zero-copy.json"
+      }
+     ]
+    },
+    "isr|nrf5340dk|SPSC|1": {
+     "test": "isr",
+     "board": "nrf5340dk",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/isr-nrf5340dk-SPSC-1c-2026-12-22-20261222T210551Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-g0b1re|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-g0b1re",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/isr-nucleo-g0b1re-SPSC-1c-2026-12-22-20261222T224733Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-g474re|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-g474re",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/isr-nucleo-g474re-SPSC-1c-2026-12-22-20261222T225008Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|nucleo-h723zg|SPSC|1": {
+     "test": "isr",
+     "board": "nucleo-h723zg",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/isr-nucleo-h723zg-SPSC-1c-2026-12-22-20261222T224721Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|pico2|SPSC|1": {
+     "test": "isr",
+     "board": "pico2",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/isr-pico2-SPSC-1c-2026-12-22-20261222T225453Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "isr|sam-d20-xpro|SPSC|1": {
+     "test": "isr",
+     "board": "sam-d20-xpro",
+     "mode": "SPSC",
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/isr-sam-d20-xpro-SPSC-1c-2026-12-22-20261222T225006Z.json",
+     "runs": 17,
+     "errors": 0,
+     "runs_with_errors": 0
+    },
+    "size|nrf5340dk||1": {
+     "test": "size",
+     "board": "nrf5340dk",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/size-nrf5340dk-none-1c-2026-12-22.json",
+     "flash": 1064,
+     "heap": false,
+     "ram": 164
+    },
+    "size|nucleo-g0b1re||1": {
+     "test": "size",
+     "board": "nucleo-g0b1re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/size-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "flash": 1480,
+     "heap": false,
+     "ram": 164
+    },
+    "size|nucleo-g474re||1": {
+     "test": "size",
+     "board": "nucleo-g474re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/size-nucleo-g474re-none-1c-2026-12-22.json",
+     "flash": 1024,
+     "heap": false,
+     "ram": 164
+    },
+    "size|nucleo-h723zg||1": {
+     "test": "size",
+     "board": "nucleo-h723zg",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/size-nucleo-h723zg-none-1c-2026-12-22.json",
+     "flash": 1100,
+     "heap": false,
+     "ram": 164
+    },
+    "size|pico2||1": {
+     "test": "size",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/size-pico2-none-1c-2026-12-22.json",
+     "flash": 1064,
+     "heap": false,
+     "ram": 164
+    },
+    "size|sam-d20-xpro||1": {
+     "test": "size",
+     "board": "sam-d20-xpro",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/size-sam-d20-xpro-none-1c-2026-12-22.json",
+     "flash": 1480,
+     "heap": false,
+     "ram": 164
+    },
+    "speed|nrf5340dk||1": {
+     "test": "speed",
+     "board": "nrf5340dk",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/speed-nrf5340dk-none-1c-2026-12-22.json",
+     "block": 4.8,
+     "dma_r": 458.499,
+     "dma_w": 456.986,
+     "pop": 130.03,
+     "push": 117.128,
+     "range": {
+      "block": [
+       4.79,
+       4.8
+      ],
+      "dma_r": [
+       457.999,
+       460.002
+      ],
+      "dma_w": [
+       455.488,
+       458.488
+      ],
+      "pop": [
+       130.027,
+       130.034
+      ],
+      "push": [
+       117.119,
+       117.137
+      ]
+     }
+    },
+    "speed|nucleo-g0b1re||1": {
+     "test": "speed",
+     "board": "nucleo-g0b1re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/speed-nucleo-g0b1re-none-1c-2026-12-22.json",
+     "block": 13.85,
+     "dma_r": 593.0,
+     "dma_w": 589.977,
+     "pop": 144.0,
+     "push": 124.15,
+     "range": {
+      "block": [
+       13.85,
+       13.87
+      ],
+      "dma_r": [
+       583.0,
+       593.0
+      ],
+      "dma_w": [
+       589.977,
+       592.476
+      ],
+      "pop": [
+       144.0,
+       149.0
+      ],
+      "push": [
+       124.15,
+       124.164
+      ]
+     }
+    },
+    "speed|nucleo-g474re||1": {
+     "test": "speed",
+     "board": "nucleo-g474re",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/speed-nucleo-g474re-none-1c-2026-12-22.json",
+     "block": 5.85,
+     "dma_r": 582.016,
+     "dma_w": 573.011,
+     "pop": 105.033,
+     "push": 95.14,
+     "range": {
+      "block": [
+       5.81,
+       5.91
+      ],
+      "dma_r": [
+       572.016,
+       585.016
+      ],
+      "dma_w": [
+       569.015,
+       584.0
+      ],
+      "pop": [
+       105.032,
+       105.033
+      ],
+      "push": [
+       95.136,
+       95.142
+      ]
+     }
+    },
+    "speed|nucleo-h723zg||1": {
+     "test": "speed",
+     "board": "nucleo-h723zg",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/speed-nucleo-h723zg-none-1c-2026-12-22.json",
+     "block": 4.37,
+     "dma_r": 357.008,
+     "dma_w": 364.97,
+     "pop": 74.103,
+     "push": 72.191,
+     "range": {
+      "block": [
+       4.25,
+       4.38
+      ],
+      "dma_r": [
+       350.0,
+       358.008
+      ],
+      "dma_w": [
+       363.481,
+       364.97
+      ],
+      "pop": [
+       74.069,
+       74.106
+      ],
+      "push": [
+       72.191,
+       73.215
+      ]
+     }
+    },
+    "speed|pico2||1": {
+     "test": "speed",
+     "board": "pico2",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/speed-pico2-none-1c-2026-12-22.json",
+     "block": 3.78,
+     "dma_r": 344.213,
+     "dma_w": 338.988,
+     "pop": 84.022,
+     "push": 73.702,
+     "range": {
+      "block": [
+       3.78,
+       3.78
+      ],
+      "dma_r": [
+       344.0,
+       344.539
+      ],
+      "dma_w": [
+       338.988,
+       338.988
+      ],
+      "pop": [
+       83.945,
+       84.023
+      ],
+      "push": [
+       73.699,
+       73.709
+      ]
+     }
+    },
+    "speed|sam-d20-xpro||1": {
+     "test": "speed",
+     "board": "sam-d20-xpro",
+     "mode": null,
+     "cores": 1,
+     "date": "2026-12-22",
+     "tools": "tools-v1.21.35",
+     "records_in_release": true,
+     "file": "libs/micoring/rb/micoring/configs/micoring-spsc-shadow-mode/results/speed-sam-d20-xpro-none-1c-2026-12-22.json",
+     "block": 14.1,
+     "dma_r": 623.0,
+     "dma_w": 620.979,
+     "pop": 141.0,
+     "push": 124.123,
+     "range": {
+      "block": [
+       14.1,
+       14.11
+      ],
+      "dma_r": [
+       620.0,
+       623.0
+      ],
+      "dma_w": [
+       620.979,
+       623.478
+      ],
+      "pop": [
+       141.0,
+       144.0
+      ],
+      "push": [
+       124.123,
+       125.144
+      ]
+     }
+    }
+   },
+   "capabilities": {
+    "two_cores": {
+     "value": "not stated",
+     "where": "README.md:5-6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:5-6"
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "config": "the default single-context mode (mring_push_overwrite; in the atomic mode it returns MRING_ERR_UNSUPPORTED)",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "not stated",
+     "where": "README.md"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:28; include/mring.h:52-57",
+     "text": "an element size at init",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "README.md:6-7, :53-56; include/mring_zc.h",
+     "text": "a control type of its own, mring_zc_t: spans of the storage reserved, then committed or released",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+     "timed": true
+    }
+   },
+   "also_offers": [
+    {
+     "what": "MRING_HAVE_USER_ATOMICS (the user's load and store)",
+     "kind": "cost option",
+     "where": "include/mring_config.h:28-30",
+     "tested": "none"
+    },
+    {
+     "what": "mring_push_overwrite (single-context mode)",
+     "kind": "overwrite",
+     "where": "docs/API_REFERENCE.md:51-52",
+     "tested": "wrap check"
+    },
+    {
+     "what": "element sizes beyond a byte",
+     "kind": "element types",
+     "where": "include/mring.h:52-57",
      "tested": "wrap check"
     }
    ]

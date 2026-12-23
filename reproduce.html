@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="How to rebuild the firmware bit for bit and repeat the measurements: every number comes from a record that names the commit, the toolchain, the flags and the pinned library versions.">
+<meta name="description" content="How to rebuild the firmware of a record and repeat the measurements: every number comes from a record that names the commit, the toolchain, the flags and the pinned library versions.">
 <link rel="canonical" href="https://verified-libs.org/reproduce.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Reproduce our results - verified-libs">
-<meta property="og:description" content="How to rebuild the firmware bit for bit and repeat the measurements: every number comes from a record that names the commit, the toolchain, the flags and the pinned library versions.">
+<meta property="og:description" content="How to rebuild the firmware of a record and repeat the measurements: every number comes from a record that names the commit, the toolchain, the flags and the pinned library versions.">
 <meta property="og:url" content="https://verified-libs.org/reproduce.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -84,24 +84,29 @@ it builds, the script prints the ground it takes for each record, one of:</p>
 <pre><code>&lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y)
 &lt;board&gt;/&lt;config&gt;: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib &lt;library&gt; at &lt;commit&gt; rebuilds it exactly
 &lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: &lt;command&gt;
+&lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y), an older version of the tools than the library now stands on: this tree may build other bytes; how to rebuild it with that version: site/content/reproduce.md, &quot;Records that do not rebuild from a release tree&quot;
 </code></pre>
 <p>The first when the record's ledger line says <code>MATCH</code> at the tree's tools
-version (the <code>tools</code> line of the file <code>RELEASE</code> at the root of the tree). The
-second when the library last passed its check on an older tools version and
-the proof of the tree's tools version (<code>lab/tools/model/proofs/&lt;version&gt;.tsv</code>,
-which built every record with those tools) says <code>MATCH</code> for it. The third
-when the library last passed its check on an older tools version and the
-tree's tools version has no such proof: the script still builds the record
-from the tree you have and compares it, and it prints the command that runs
-the library's own check at the library's commit (a worktree of that commit
-and <code>lab/tools/model/check-lib.sh</code>), which builds the record with the tools
-its ledger line names. With no ledger line saying <code>MATCH</code>, the script stops
-for that record (<code>this tree is not known to rebuild it</code>) and names the
-library's commit to check it at. The bytes in flash, the address and the
-record's own pins decide, as before; the ledger only says which sources to
-take. Run the scripts from the top of a release tree, or of a library's
-branch with the record at its path under <code>libs/</code> (the script first joins the
-branch with its tools into a temporary tree).</p>
+version (the <code>tools</code> line of the file <code>RELEASE</code> at the root of the tree).
+The second when the library last passed its check on an older tools version
+and the proof of the tree's tools version
+(<code>lab/tools/model/proofs/&lt;version&gt;.tsv</code>, which built every record with those
+tools) says <code>MATCH</code> for it. The third when the library last passed its check
+on an older tools version and the tree's tools version has no such proof:
+the script still builds the record from the tree you have and compares it,
+and it prints the command that runs the library's own check at the library's
+commit (a worktree of that commit and <code>lab/tools/model/check-lib.sh</code>), which
+builds the record with the library's own version of the tools. The fourth
+when the library has moved on to a newer version since: the script builds
+and compares here too, and <a href="#records-that-do-not-rebuild-from-a-release-tree">the section
+below</a> says how to rebuild
+the record with its own version. With no ledger line saying <code>MATCH</code>, the
+script stops for that record (<code>this tree is not known to rebuild it</code>) and
+names the library's commit to check it at. The bytes in flash, the address
+and the record's own pins decide, as before; the ledger only says which
+sources to take. Run the scripts from the top of a release tree, or of a
+library's branch with the record at its path under <code>libs/</code> (the script first
+joins the branch with its tools into a temporary tree).</p>
 <p><strong>The stress tests' records and the records of version 1</strong> are not built from
 a release tree: their sources are the frozen tree of the archive of version 1
 (the <code>archive v1</code> line of <code>RELEASE</code>). <code>verify-build.sh</code> and <code>repeat.sh</code> say so
@@ -114,6 +119,65 @@ in <code>+dirty</code> (made from uncommitted changes). The comparison page uses
 such record; the generator warns if one slips in. Records made with ST's
 compilers (<code>COMPILER=st-gcc</code>, <code>st-clang</code>) need ST's own installer, which we
 may not redistribute; those records are not on the comparison page.</p>
+<h3 id="records-that-do-not-rebuild-from-a-release-tree">Records that do not rebuild from a release tree</h3>
+<p>Some records do not rebuild from a release tree, and the script says <code>DIFFERS</code>. There are two reasons. The
+measurements stand in both cases: each of these records rebuilds byte for byte with the version of the tools and the
+commit of the library's branch that its ledger line names.</p>
+<ul>
+<li><strong>Some Rust configurations:</strong> bbqueue, embassy-sync's Pipe, heapless and atomic-pool among the pools, rtic-time, and
+    embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were built together as one crate; each
+    library now has its own.</li>
+<li><strong>A record of a library's earlier version.</strong> The release tree holds the version measured last; the older record
+    rebuilds with the source of its own version. diffstorm's circular buffer and micoring have such records.</li>
+</ul>
+<p>To rebuild one, take two entries from the record's last <code>MATCH</code> line in
+<code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>: the fourth column, the commit of the library's branch, and the
+fifth, the version of the tools. The versions these lines name, for the records that these scripts build, are these
+commits:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tools version</th>
+<th>Commit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tools-v1.2</td>
+<td><code>56303ef785ba</code></td>
+</tr>
+<tr>
+<td>tools-v1.18.1</td>
+<td><code>7ae97bab1d30</code></td>
+</tr>
+<tr>
+<td>tools-v1.19.0</td>
+<td><code>c0ab5766c421</code></td>
+</tr>
+<tr>
+<td>tools-v1.20.0</td>
+<td><code>11cdbf8c6d8b</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>In a clone of the public repository, for bbqueue's record of 2026-12-13 on the NUCLEO-G474RE:</p>
+<pre><code class="language-sh">tools=7ae97bab1d30 lib=bbqueue commit=82e30dc3b57e
+mkdir -p ../old/tools ../old/lib
+git archive $tools | tar -x -C ../old/tools
+git archive $commit libs/$lib | tar -x -C ../old/lib
+python3 -I ../old/tools/lab/tools/model/join.py ../old/tree ../old/tools ../old/lib
+cd ../old/tree
+VL_TREE=1 bash firmware/nrf5340-rb-bench/oneverify.sh \
+    &quot;$PWD&quot;/../lib/libs/bbqueue/rb/bbqueue/configs/bbqueue/records/bench-v2-2026-12-13/stm32g474.json
+</code></pre>
+<p>It prints:</p>
+<pre><code>bench-v2-2026-12-13/stm32g474: MATCH  8 images  (this tree, records made at fbe87f85304d, verified-libs/toolchain:2026-11-13); ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28] (flash bytes the same)
+</code></pre>
+<p>For the other kinds the script is the one its section names. A record whose ledger path begins with <code>records/</code> lies in
+the library's branch under <code>libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;/files/</code>.</p>
+<p><strong>Our own reference and test configurations</strong> (the reference pools and timers, the boards' CRC units, and the
+deliberately wrong ones that show that a test can fail) have no ledger line, since they belong to no library. For
+them the script says <code>this tree is not known to rebuild it</code> and ends with exit code 2.</p>
 <h2 id="2-run-it-on-your-own-board">2. Run it on your own board</h2>
 <h3 id="with-one-command">With one command</h3>
 <p>Connect one of the six boards by its debug USB port: the board's own debug
@@ -127,8 +191,11 @@ repository:</p>
 <p><code>repeat.sh</code> recognises the board by its probe's USB identity (with several
 connected, choose one with <code>--board</code>). For each stress test it takes the
 source at the commit of our record of that test; the benchmark it builds
-from the tree as it is, which builds the images of our records byte for
-byte (level 1 checks that). So the firmware that runs on your board is the
+from the tree as it is. For most of our records that gives the same images
+byte for byte; level 1 says it per record, and <a href="#records-that-do-not-rebuild-from-a-release-tree">the section on records that
+do not rebuild from a release
+tree</a> names the others.
+Where the images are the same, the firmware that runs on your board is the
 one we ran. It builds in the toolchain image, runs, compares your record
 with ours (the benchmark image by image and mean by mean, the stress test
 library by library against our night campaign) and packs everything, with
@@ -316,7 +383,8 @@ record's commit and compares, per image, the bytes in flash
 (<code>image_sha256</code>), the address, the fixed part, the boot stub, the
 toolchain, the layout of the image and the configuration's sizes: <code>MATCH</code>
 or <code>DIFFERS</code>. It takes the sources from the tree you have by the record's
-ledger (level 1).</p>
+ledger (level 1). Some records of this kind
+<a href="#records-that-do-not-rebuild-from-a-release-tree">do not rebuild from a release tree</a>.</p>
 <p><strong>Run it on your own board.</strong></p>
 <pre><code class="language-sh">kinds/pools/repeat.sh --check          # the tools, the image and the board
 kinds/pools/repeat.sh                  # quick: up to three configurations of one bundle, two passes
@@ -364,7 +432,8 @@ the libraries at their pins (<code>kinds/timers/libs.lock</code>).</p>
 <p>For each record it builds the record's bundle for its board from the sources of the record's commit and
 compares the record's image: the bytes in flash (<code>image_sha256</code>) decide, and the image's address, the boot stub,
 the bundle's number and checksum, the toolchain and the libraries' pins must be the record's: <code>MATCH</code> or
-<code>DIFFERS</code>. It takes the sources from the tree you have by the record's ledger (level 1).</p>
+<code>DIFFERS</code>. It takes the sources from the tree you have by the record's ledger (level 1). Some records of this kind
+<a href="#records-that-do-not-rebuild-from-a-release-tree">do not rebuild from a release tree</a>.</p>
 <p><strong>Run it on your own board.</strong></p>
 <pre><code class="language-sh">kinds/timers/repeat.sh --check          # the tools, the image and the board
 kinds/timers/repeat.sh                  # quick: five images at 1 pending alarm, the cache off and on

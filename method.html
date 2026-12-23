@@ -117,8 +117,12 @@ stub copies UICR.APPROTECT and SECUREAPPROTECT into the debug access port
 at start, so that the board stays reachable after a power-on
 (<code>firmware/common/benchboot.c</code>). It changes only the stub's bytes: the
 measured part of every image is unchanged.</p>
-<p><strong>What was measured again.</strong> A record is shown only if the tree builds its
-images byte for byte (the same-image rule, <a href="#log-2026-11-22-same-image">change log</a>). So:</p>
+<p><strong>What was measured again.</strong> At method version 3 a record was kept only if
+the tree built its images byte for byte (the same-image rule,
+<a href="#log-2026-11-22-same-image">change log</a>). Since the libraries have
+<a href="#log-2026-12-08-branches">branches of their own</a>, a record stands at the tools
+version its ledger line names: its images were built again byte for byte
+with that version (<a href="reproduce.html">Reproduce</a>). At version 3, so:</p>
 <ul>
 <li>the NUCLEO-H723ZG (new clock) and the nRF5340 DK (new boot stub) were
     measured again, ring buffers and CRC; their records before method
@@ -456,16 +460,78 @@ useful. This is how we handle it, and where it is not even:</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 <ul>
+<li>
+<p><span id="log-2026-12-23-micoring"></span><strong>2026-12-23, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
+    its zero-copy interface measured.</strong></p>
+<ul>
+<li>Its rows go from two to five. The single-context mode and the atomic SPSC mode were here before; the padded, the
+    shadow, and the padded + shadow SPSC modes are new. All five were measured on the six boards.</li>
+<li>
+<p>Block transfers changed most. In 1.0.0 the library's block calls (<code>mring_push_many</code>/<code>mring_pop_many</code>) called its
+    single push or pop once per element. In 1.0.1 they copy the block with one <code>memcpy</code>, or two where it crosses the
+    end of the storage. Our adapter calls the same two functions as before. The "block" speed cell, in cycles per
+    byte, 1.0.0 → 1.0.1:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Single-context</th>
+<th>Atomic SPSC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nRF5340 DK</td>
+<td>77.0 → 4.3</td>
+<td>118.4 → 4.4</td>
+</tr>
+<tr>
+<td>Pico 2</td>
+<td>50.7 → 3.4</td>
+<td>75.7 → 3.5</td>
+</tr>
+<tr>
+<td>SAM D20</td>
+<td>91.1 → 13.6</td>
+<td>131.4 → 13.6</td>
+</tr>
+<tr>
+<td>G0B1</td>
+<td>91.8 → 13.3</td>
+<td>128.7 → 13.4</td>
+</tr>
+<tr>
+<td>G474</td>
+<td>66.5 → 4.9</td>
+<td>96.9 → 4.9</td>
+</tr>
+<tr>
+<td>H723</td>
+<td>36.8 → 3.5</td>
+<td>60.0 → 3.9</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>In these two modes single push and pop moved by between 3 cycles less and 5 more. Flash, over the six boards:
+    564–672 bytes at 1.0.0, 704–1072 at 1.0.1 in the single-context mode; 724–832 and 872–1296 in the atomic one. It
+    holds the single and the block calls and not the zero-copy interface. RAM is unchanged.</p>
+</li>
+<li>In the shadow and the padded + shadow mode a block call may move fewer elements than are free or held, and
+    returns how many it moved. The measured block transfers there call again for the rest.</li>
+<li>The zero-copy interface, <code>mring_zc_t</code>, is a ring of its own with its own storage. It is timed in all five modes
+    and runs in the interrupt stress test in the four SPSC modes.</li>
 <li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
-    The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
-    digit. Both now round up: two cells of the results page's speed table change by one in the last digit. No
-    measurement changed.</li>
+The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
+digit. Both now round up: two cells of the results page's speed table change by one in the last digit. No
+measurement changed.</li>
 <li><span id="log-2026-12-21-isr-one-day"></span><strong>2026-12-21, Interrupt stress campaigns of one day shown together.</strong> Where a
-    configuration ran more than one interrupt stress campaign on the same day with the same library version, its cell
-    now counts the runs of all of them. This concerns diffstorm cb's campaigns of 2026-12-15: its cells on five boards
-    count 13 runs instead of 9, still without an error.</li>
+configuration ran more than one interrupt stress campaign on the same day with the same library version, its cell
+now counts the runs of all of them. This concerns diffstorm cb's campaigns of 2026-12-15: its cells on five boards
+count 13 runs instead of 9, still without an error.</li>
 <li><span id="log-2026-12-15-diffstorm-cb"></span><strong>2026-12-15, diffstorm cb updated from 1.3 to 1.5; its block transfers
-    now use the library's block calls.</strong><ul>
+now use the library's block calls.</strong></li>
 <li>Until now our adapter for diffstorm cb made a block transfer as a loop over the library's element calls
     (<code>cb_insert</code>/<code>cb_remove</code>), although the library has block calls (<code>cb_insert_bulk</code>/<code>cb_remove_bulk</code>). From 1.5 on
     the adapter calls them. For this library that changes: the "block" speed cell on every board, in cycles per
@@ -475,25 +541,21 @@ useful. This is how we handle it, and where it is not even:</p>
     756 → 1248; G474: 464 → 928; H723: 476 → 948). RAM is unchanged (164 bytes). The "push" and "pop" cells and
     the single-element modes mean the same as before.</li>
 <li>Why: the numbers should show the library's own block path, which is what a user of block transfers calls.</li>
-</ul>
-</li>
 <li><span id="log-2026-12-15-results-records"></span><strong>2026-12-15, The results page reads the same records as the
-    comparison page.</strong> Since the records of 2026-12-13 were added, the comparison page has shown each configuration's
-    newest speed record, while the results page's speed table and the board lines under it still read an older set of
-    records. Where a configuration had been measured again on 2026-12-13, the two pages could differ. Three cells on
-    the Pico 2 did, by one cycle after rounding: DNedic lockfree spsc::RingBuf (C++) push (83, now 84), FreeRTOS
-    stream buffer (C) push and pop (209 / 172, now 210 / 171) and RT-Thread rt_ringbuffer + interrupt lock (C) push
-    (58, now 59). The board lines now also name the configurations measured again on 2026-12-13. Both pages now read
-    each configuration's newest record. No measurement changed.</li>
+comparison page.</strong> Since the records of 2026-12-13 were added, the comparison page has shown each configuration's
+newest speed record, while the results page's speed table and the board lines under it still read an older set of
+records. Where a configuration had been measured again on 2026-12-13, the two pages could differ. Three cells on
+the Pico 2 did, by one cycle after rounding: DNedic lockfree spsc::RingBuf (C++) push (83, now 84), FreeRTOS
+stream buffer (C) push and pop (209 / 172, now 210 / 171) and RT-Thread rt_ringbuffer + interrupt lock (C) push
+(58, now 59). The board lines now also name the configurations measured again on 2026-12-13. Both pages now read
+each configuration's newest record. No measurement changed.</li>
 <li><span id="log-2026-12-15-contract-crates"></span><strong>2026-12-15, The host contract check builds each Rust library
-    from its own crate.</strong> Since the change of 2026-12-15 (<a href="#log-2026-12-15-rust-crates">that entry</a>) the contract
-    script stopped before checking any library, because it still looked for the Rust adapters in one shared
-    directory. It now builds each library's crate from its own directory. No shown result changes: every contract
-    result shown was made before that change or with the corrected script.</li>
-<li>
-<p><span id="log-2026-12-15-rust-crates"></span><strong>2026-12-15, Each Rust library built as its own crate; bbqueue's and
-    <code>Pipe</code>'s flash.</strong></p>
-<ul>
+from its own crate.</strong> Since the change of 2026-12-15 (<a href="#log-2026-12-15-rust-crates">that entry</a>) the contract
+script stopped before checking any library, because it still looked for the Rust adapters in one shared
+directory. It now builds each library's crate from its own directory. No shown result changes: every contract
+result shown was made before that change or with the corrected script.</li>
+<li><span id="log-2026-12-15-rust-crates"></span><strong>2026-12-15, Each Rust library built as its own crate; bbqueue's and
+<code>Pipe</code>'s flash.</strong></li>
 <li>Until now our Rust adapters for bbqueue, heapless and embassy-sync were built as one crate, which every Rust
     configuration's image linked. Now each Rust library is built as its own crate, with its own pins, under its
     library (<code>libs/&lt;library&gt;/</code>), and an image links its own library's crate.</li>
