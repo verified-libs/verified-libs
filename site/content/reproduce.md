@@ -140,8 +140,39 @@ VL_TREE=1 bash lab/tools/verify-build.sh \
     libs/deaod-spsc-queue/rb/deaod-spsc-queue/configs/deaod-spsc-queue/records/overnight-20261212T181843Z/stm32g474-rb-stress-single-20261212T181932Z.json
 ```
 
-Not all of them: where the record's last `MATCH` line names an older version of the tools than its library's line in
-`RELEASE`, the script may say `DIFFERS`, and this page has no recipe for those.
+Where the record's last `MATCH` line in the ledger names an older version of the tools than its library's line in
+`RELEASE`, build it from the sources of that time instead. Take the row of its library and version:
+
+| Library | Version of the tools | Commit of the tools | Commit of the library |
+|---|---|---|---|
+| embassy | tools-v1.10.7 | `e7567287c577` | `3eb3ca9614c2` |
+| embassy | tools-v1.18.1 | `7ae97bab1d30` | `5c302d0c7477` |
+| etl | tools-v1.10.2 | `c5fbe0d754b1` | `e24f4ec38ff5` |
+| freertos-kernel | tools-v1.10.4 | `9564d15baa17` | `97fc2beafd95` |
+| heapless | tools-v1.10.4 | `9564d15baa17` | `8eff893a551d` |
+| heapless | tools-v1.18.1 | `7ae97bab1d30` | `fd834ddbfaad` |
+| lockfree-dnedic | tools-v1.10.2 | `c5fbe0d754b1` | `b778c0f3e668` |
+| lockfree-dnedic | tools-v1.10.4 | `9564d15baa17` | `30fa9196d2a7` |
+| lwrb | tools-v1.10.4 | `9564d15baa17` | `c35e8c83370a` |
+| pxq-ringbuffer-cortex | tools-v1.10.4 | `9564d15baa17` | `5dc6fafcdd8b` |
+
+and put it into the first line, and the record's path into the second. `../older` must not be there from another row:
+
+```sh
+lib=heapless tools=7ae97bab1d30 commit=fd834ddbfaad
+record=libs/heapless/rb/heapless/configs/heapless-spsc-queue/records/overnight-20261213T083829Z/stm32g474-rb-stress-block-20261213T084240Z.json
+mkdir -p ../older/tools ../older/lib
+git archive $tools | tar -x -C ../older/tools
+git archive $commit libs/$lib | tar -x -C ../older/lib
+python3 -I lab/tools/model/join.py ../older/tree ../older/tools ../older/lib
+git archive c0ab5766c421 firmware/common/bundle.py firmware/nrf5340-rb-stress/run.sh \
+    firmware/rb-mp-stress/run.sh | tar -x -C ../older/tree
+VL_REPO=$(realpath ../older/tree) VL_TREE=1 bash lab/tools/verify-build.sh $record
+```
+
+Three build files, from commit `c0ab5766c421`, are newer than the record: they can place an image at the address the
+record names. The check is the same: what the rebuilt image puts in flash must be the record's, byte for byte and at
+the same address. `VL_REPO` tells the script which tree to build from; without it, it takes the one it lies in.
 
 What cannot be checked this way: a record whose commit is `unknown` or ends
 in `+dirty` (made from uncommitted changes). The comparison page uses no
