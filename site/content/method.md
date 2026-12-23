@@ -421,6 +421,31 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-PUBDAY-micoring"></span>**PUBDAY, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
+  its zero-copy interface measured.**
+    - Its rows go from two to five. The single-context mode and the atomic SPSC mode were here before; the padded, the
+      shadow, and the padded + shadow SPSC modes are new. All five were measured on the six boards.
+    - Block transfers changed most. In 1.0.0 the library's block calls (`mring_push_many`/`mring_pop_many`) called its
+      single push or pop once per element. In 1.0.1 they copy the block with one `memcpy`, or two where it crosses the
+      end of the storage. Our adapter calls the same two functions as before. The "block" speed cell, in cycles per
+      byte, 1.0.0 → 1.0.1:
+
+      | Board | Single-context | Atomic SPSC |
+      |---|---|---|
+      | nRF5340 DK | 77.0 → 4.3 | 118.4 → 4.4 |
+      | Pico 2 | 50.7 → 3.4 | 75.7 → 3.5 |
+      | SAM D20 | 91.1 → 13.6 | 131.4 → 13.6 |
+      | G0B1 | 91.8 → 13.3 | 128.7 → 13.4 |
+      | G474 | 66.5 → 4.9 | 96.9 → 4.9 |
+      | H723 | 36.8 → 3.5 | 60.0 → 3.9 |
+
+    - In these two modes single push and pop moved by between 3 cycles less and 5 more. Flash, over the six boards:
+      564–672 bytes at 1.0.0, 704–1072 at 1.0.1 in the single-context mode; 724–832 and 872–1296 in the atomic one. It
+      holds the single and the block calls and not the zero-copy interface. RAM is unchanged.
+    - In the shadow and the padded + shadow mode a block call may move fewer elements than are free or held, and
+      returns how many it moved. The measured block transfers there call again for the rest.
+    - The zero-copy interface, `mring_zc_t`, is a ring of its own with its own storage. It is timed in all five modes
+      and runs in the interrupt stress test in the four SPSC modes.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up.**
   The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
   digit. Both now round up: two cells of the results page's speed table change by one in the last digit. No
