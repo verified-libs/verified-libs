@@ -421,7 +421,7 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
-- <span id="log-PUBDAY-micoring"></span>**PUBDAY, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
+- <span id="log-2026-12-23-micoring"></span>**2026-12-23, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
   its zero-copy interface measured.**
     - Its rows go from two to five. The single-context mode and the atomic SPSC mode were here before; the padded, the
       shadow, and the padded + shadow SPSC modes are new. All five were measured on the six boards.
