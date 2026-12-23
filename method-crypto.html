@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="NIST test vectors on the host and on six Cortex-M boards, cycles for whole and pieced messages, flash, RAM and stack.">
+<meta name="description" content="Published test vectors on the host and on the boards, cycles by message length, flash, RAM and stack, for SHA-256 and ChaCha20-Poly1305 on Cortex-M.">
 <link rel="canonical" href="https://verified-libs.org/method-crypto.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How we benchmark SHA-256 on Cortex-M - verified-libs">
-<meta property="og:description" content="NIST test vectors on the host and on six Cortex-M boards, cycles for whole and pieced messages, flash, RAM and stack.">
+<meta property="og:title" content="How we test SHA-256, ChaCha20-Poly1305 - verified-libs">
+<meta property="og:description" content="Published test vectors on the host and on the boards, cycles by message length, flash, RAM and stack, for SHA-256 and ChaCha20-Poly1305 on Cortex-M.">
 <meta property="og:url" content="https://verified-libs.org/method-crypto.html">
 <meta property="og:image" content="https://verified-libs.org/preview.png">
 <meta property="og:image:width" content="1200">
@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>How we benchmark SHA-256 on Cortex-M - verified-libs</title></head>
+<title>How we test SHA-256, ChaCha20-Poly1305 - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crypto" data-nav="kinds">Results</a><a href="compare-crypto.html" data-nav="compare">Compare</a><a href="method-crypto.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crypto.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="method.html">Ring buffers</a><a href="method-crc.html">CRC calculation</a><a href="method-pools.html">Memory pools</a><a href="method-timers.html">Software timers</a><a href="method-protobuf.html">Protocol Buffers</a><strong aria-current="page">Cryptographic primitives</strong></nav><h1 id="method-how-the-cryptographic-primitives-are-tested">Method: how the cryptographic primitives are tested</h1>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
@@ -22,9 +22,10 @@ the other kinds': <a href="method.html">embedded ring buffers</a>, <a href="meth
 calculation</a>, <a href="method-pools.html">fixed-block memory pools</a>,
 <a href="method-timers.html">software timers</a> and <a href="method-protobuf.html">Protocol Buffers encoders and
 decoders</a>.</p>
-<p>The first job of this kind is SHA-256: software implementations of it, each built with one set of its own options per
-configuration, run against published known answers on the host and on six boards, with the cycles of a hash and the
-bytes it takes. The numbers are on the <a href="results-crypto.html">results page</a>.</p>
+<p>The jobs of this kind are SHA-256 and ChaCha20-Poly1305: software implementations, each built with one set of its own
+options per configuration, run against published known answers on the host and on up to six boards, with the cycles and the
+bytes each takes. The numbers are on the <a href="results-crypto.html">results page</a>. What follows is about SHA-256; what is
+different for ChaCha20-Poly1305 has a <a href="#chacha20-poly1305">section of its own</a>.</p>
 <h2 id="what-is-not-measured">What is not measured</h2>
 <p>This series does not measure whether the time taken depends on the data or the key; where a library says something
 about its timing, its own words are quoted with their source.</p>
@@ -57,6 +58,8 @@ message on the same context, initialised again unless the library documents that
 digest at offsets 1, 2 and 3 from a word boundary. On the 64-bit host only, eight lengths from 2^29 bytes to 5 GiB,
 where a message's length in bits or in bytes passes 32 bits, each in one call and in pieces of 1 MiB.</p>
 <p>A configuration passes when every vector gives its digest; the count is shown per board, and for the host set by set.
+Where a library's code uses C in a way the standard does not define and every answer is right, that is noted at the
+library; it does not count against the known answers.
 The host's count is over seven sets: the three of NIST's, our generated lengths, the messages fed in pieces, the edge
 cases and the large lengths (16 cases; 10 for WjCryptLib and wolfCrypt, whose calls take a 32-bit length, so that the
 six lengths from 2^32 bytes up are given to them in pieces only). wolfCrypt's two Thumb-2 assembly configurations have
@@ -103,6 +106,213 @@ measured" where one goes at least that deep. A hash in one call has the library'
 is in the figure too. So are our own functions between the timer and the library: for amosnier/sha-2 on the nRF5340
 they are 8 bytes of 336. BearSSL has no one-call function for SHA-256; ours calls its init, update and out functions
 and holds its context.</p>
+<h2 id="chacha20-poly1305">ChaCha20-Poly1305</h2>
+<p>A library seals a message, which is to encrypt it and make a tag over it and the additional data, and opens it, which is
+to check the tag and decrypt. The rules above hold: configurations, placements, two runs of every image, the first
+run's numbers, bytes and context. This section says what is different.</p>
+<p><strong>Known answers.</strong> Published ones are the examples of RFC 8439 and the test vectors of Project Wycheproof (Apache-2.0),
+valid messages and messages with a changed tag. Beside them, our own generated messages, with answers from OpenSSL,
+which was first checked against every valid published case that it takes. On the host: messages and additional data of
+every length from 0 to 200 bytes and a message of 4096 bytes; in place and in separate buffers, where the library
+documents both; in pieces, where it has a streamed form; after a change of each bit of the tag, and of one bit in every
+byte of the ciphertext, the additional data, the nonce and the key; with shorter tags, where the library takes them;
+and, for a call that takes ciphertext and tag as one input, with inputs of 0 to 15 bytes, shorter than the tag.
+Beside these, Wycheproof's 14 cases near the end of the 32-bit block counter, run through the library's own ChaCha20
+where it has a call that takes a start counter; and a set of our own, "pointer offsets and repeated calls": every pointer
+moved by 1 to 3 bytes, several messages on one key setup with a refused one between them, and no pointer for an empty
+message or empty additional data where the library documents that. Where a library documents opening in place but not
+sealing, only the opening is tested, on the host, as "in place, opened".</p>
+<p>On the boards, in the image that is timed: Wycheproof's 135 edge cases; generated messages of 0 to 80,
+256 and 1024 bytes and additional data of 0 to 80, in place and in separate buffers as above; the messages of 0 to 80
+bytes also sealed in pieces; and a change of each of the tag's 128 bits, each refused, after which the right tag must
+be accepted. A set, or cases of one, that a library does not take by its own
+documentation is named under the host's table and is in no count. Where a library runs other code on the host than on
+the boards, its record says so; the boards' own known answers are then what checks that code. The host test cannot see a
+fault of the compiler that builds the boards' images; the known answers on each board can, and one configuration showed
+such a fault (Mbed TLS with MBEDTLS_NO_64BIT_MULTIPLICATION,
+<a href="https://gcc.gnu.org/bugzilla/show_bug.cgi?id=119417">GCC PR 119417</a>).</p>
+<p><strong>A refused tag.</strong> A changed message must be refused. What then stands in the output is recorded: the buffer as it was,
+zeros, the decrypted text, or something else. Where the library documents what is left there, the case passes only if
+that is what we see; where it says nothing, what we saw is shown and not judged. Refusing is not timed.</p>
+<p><strong>Who compares the tag.</strong> Most libraries do it themselves. Where a library leaves it to the caller, our adapter compares
+all 16 bytes, without stopping at the first that differs, and that comparison is inside the time of opening.</p>
+<p><strong>Cycles.</strong> Sealing and opening a message of 0, 64, 1024 and 4096 bytes, and sealing 4096 bytes in pieces of 64 where
+the library has a streamed form; a nonce of 12 bytes, 12 bytes of additional data, a tag of 16 bytes. A library's own
+key setup is timed apart, and is then not in the other times; where a library takes the key in each call, the key setup
+is in them. In separate buffers where the library documents that, else in place; the copy a message in place needs is
+outside the time. Messages above 64 bytes are timed over 8 calls instead of 32.</p>
+<p><strong>The two runs.</strong> With the cache off, and on five of the six boards with it on too, both runs give the same numbers. On
+the Pico 2 with the cache on, 829 of the 1,088 means differ between the runs: by at most 11.9 % for a library's own key
+setup, the shortest call that is timed, by at most 2.6 % for messages of 0 and 64 bytes, and by at most 0.5 % for 1024
+and 4096 bytes. The record holds both runs.</p>
+<p><strong>Text strings.</strong> Left out of the bytes as above. The image's strings are 5,281 bytes with orion, 3,635 with
+kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most 69 with
+any other, the same on every board.</p>
+<p><strong>Stack.</strong> 8192 bytes are painted instead of 4096.</p>
+<p><strong>What each library says.</strong> Quoted as the libraries say it, with the place.</p>
+<!-- table:crypto-words-chacha20-poly1305 -->
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Who compares the tag</th>
+<th>The output after a refused tag</th>
+<th>One buffer for input and output</th>
+<th>Beside the library's calls, inside the time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BearSSL</td>
+<td>"After decryption, the caller is responsible for checking that the computed tag matches the expected value." (inc/bearssl_block.h:2500-2501 at 7bea48e5)</td>
+<td>nothing is said of the output after a refused tag; the text is decrypted before the caller can compare the tag (inc/bearssl_block.h at 7bea48e5)</td>
+<td>"data to encrypt or decrypt." (inc/bearssl_block.h:558 at 7bea48e5)</td>
+<td>in open: the comparison of the 16 bytes of the tag, all of them, with no early exit (aead_tag_differs) (kinds/crypto/aead_kind.h, kinds/crypto/adapter_bearssl_chachapoly.c)</td>
+</tr>
+<tr>
+<td>chachapoly</td>
+<td>"CHACHAPOLY_INVALID_MAC if auth failed when decrypting" (chachapoly.h:64-65 at ec7d8e03)</td>
+<td>nothing is said of the output after a refused tag (chachapoly.h at ec7d8e03)</td>
+<td>nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested (chachapoly.h at ec7d8e03)</td>
+<td>nothing beside the library's call (kinds/crypto/adapter_chachapoly.c)</td>
+</tr>
+<tr>
+<td>ChaChaSlide</td>
+<td>"CCS_VERIFICATION_FAILED if tag verification fails" (include/ccs_chacha_poly1305.h:112 at 4c50f35a)</td>
+<td>nothing is said of the output after a refused tag (include/ccs_chacha_poly1305.h at 4c50f35a)</td>
+<td>nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested (include/ccs_chacha_poly1305.h at 4c50f35a)</td>
+<td>nothing beside the library's call (kinds/crypto/adapter_chachaslide_chachapoly.c)</td>
+</tr>
+<tr>
+<td>Cifra</td>
+<td>"0 on success, non-zero on error. Plaintext is zeroed on error." (src/chacha20poly1305.h:55 at 90f76314)</td>
+<td>"Plaintext is zeroed on error." (src/chacha20poly1305.h:55 at 90f76314)</td>
+<td>nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested (src/chacha20poly1305.h at 90f76314)</td>
+<td>nothing beside the library's call; on the boards also abort, which the library requires and a board without an operating system does not have (kinds/crypto/adapter_cifra_chachapoly.c)</td>
+</tr>
+<tr>
+<td>kevy-crypto</td>
+<td>"Verify tag over aad and the ciphertext in buf, then decrypt buf in place. On a mismatch nothing is decrypted." (src/aead.rs:67-68 (kevy-crypto 7.0.0))</td>
+<td>"The tag did not verify; the buffer was left as it arrived." (src/aead.rs:11 (kevy-crypto 7.0.0))</td>
+<td>"Encrypt buf in place and return the 16-byte tag over aad and the ciphertext." (src/aead.rs:46-47 (kevy-crypto 7.0.0))</td>
+<td>the tag is copied out (kinds/crypto/rust/kevy_crypto/src/lib.rs)</td>
+</tr>
+<tr>
+<td>Mbed TLS</td>
+<td>"MBEDTLS_ERR_CHACHAPOLY_AUTH_FAILED ... if the data was not authentic" (include/mbedtls/chachapoly.h:321-322 at v3.6.8)</td>
+<td>nothing is said of the output after a refused tag (include/mbedtls/chachapoly.h at v3.6.8)</td>
+<td>nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested (include/mbedtls/chachapoly.h at v3.6.8)</td>
+<td>in the streamed operation: mbedtls_chachapoly_init and mbedtls_chachapoly_setkey, which its start needs; no mbedtls_chachapoly_free (kinds/crypto/adapter_mbedtls_chachapoly.c)</td>
+</tr>
+<tr>
+<td>Monocypher</td>
+<td>"crypto_aead_unlock first checks the integrity of an encrypted message. ... Just like crypto_aead_unlock, crypto_aead_read first checks the integrity of the encrypted chunk, then returns -1 immediately if it has been corrupted." (doc/crypto_aead_lock.3monocypher at 4.0.3)</td>
+<td>"If it has been corrupted, crypto_aead_unlock does nothing and returns -1 immediately. ... plain_text does not need to be wiped if the decryption fails." (doc/crypto_aead_lock.3monocypher at 4.0.3)</td>
+<td>"The cipher_text and plain_text arguments may point to the same buffer for in-place encryption. Otherwise, the buffers they point to must not overlap." (doc/crypto_aead_lock.3monocypher at 4.0.3)</td>
+<td>crypto_aead_init_ietf before and crypto_wipe of the context after each message, as the library's own crypto_aead_lock does (kinds/crypto/adapter_monocypher_chachapoly.c)</td>
+</tr>
+<tr>
+<td>orion</td>
+<td>"Verify authenticity of tag and decrypt bytes in-place if successful." (src/hazardous/aead/chacha20poly1305.rs:271-272 (orion 0.18.2))</td>
+<td>"Verify authenticity of tag and decrypt bytes in-place if successful." (src/hazardous/aead/chacha20poly1305.rs:271-272 (orion 0.18.2))</td>
+<td>"Encrypt bytes in-place and return the authentication Tag." (src/hazardous/aead/chacha20poly1305.rs:201 (orion 0.18.2))</td>
+<td>the crate's own types for key, nonce and tag are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/orion_aead/src/lib.rs)</td>
+</tr>
+<tr>
+<td>rust-bitcoin chacha20-poly1305</td>
+<td>"Decrypt the ciphertext in place if authentication tag is correct." (src/lib.rs:88 (chacha20-poly1305 0.3.0))</td>
+<td>"Decrypt the ciphertext in place if authentication tag is correct." (src/lib.rs:88 (chacha20-poly1305 0.3.0))</td>
+<td>"Encrypt content in place and return the Poly1305 16-byte authentication tag." (src/lib.rs:46 (chacha20-poly1305 0.3.0))</td>
+<td>the crate's own types for key and nonce are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/bitcoin_chacha20_poly1305/src/lib.rs)</td>
+</tr>
+<tr>
+<td>RustCrypto chacha20poly1305</td>
+<td>"returning an error in the event the provided authentication tag is invalid for the given ciphertext" (src/lib.rs:232-233 (aead 0.6.1))</td>
+<td>nothing is said of the output after a refused tag (src/lib.rs (aead 0.6.1))</td>
+<td>"Custom reference types for code generic over in-place and buffer-to-buffer modes of operation." (README.md:10 (inout 0.2.6))</td>
+<td>the crate's own types for nonce and tag are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/rustcrypto_chacha20poly1305/src/lib.rs)</td>
+</tr>
+<tr>
+<td>wolfCrypt</td>
+<td>"On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer, so no unauthenticated plaintext is released." (doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable)</td>
+<td>"On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer" (doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable)</td>
+<td>"out may alias in (in-place decryption is supported)" (doc/dox_comments/header_files/chacha20_poly1305.h:194-195 at v5.9.6-stable)</td>
+<td>nothing beside the library's calls; opened in the streamed form, which is not timed, the adapter calls wc_ChaCha20Poly1305_CheckTag (kinds/crypto/adapter_wolfssl_chachapoly.c)</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:crypto-words-chacha20-poly1305 -->
+
+<p><strong>Each library's own words on timing.</strong> As for SHA-256: quoted, with the place; none of it was tested by this series.</p>
+<!-- table:crypto-timing-chacha20-poly1305 -->
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Its own words</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BearSSL</td>
+<td>"chacha20_ct is a straightforward implementation of ChaCha20 in plain C; it is constant-time, small, and reasonably fast."</td>
+<td>inc/bearssl_block.h:362-363 at 7bea48e5</td>
+</tr>
+<tr>
+<td>chachapoly</td>
+<td>"Constant-time memory compare. This should help to protect against side-channel attacks." (of the comparison of the tag alone)</td>
+<td>chachapoly.c:33-34 at ec7d8e03</td>
+</tr>
+<tr>
+<td>ChaChaSlide</td>
+<td>"All functions are constant time (on tested platforms with GCC), with the exception of Poly1305, which depends on the selected multiply implementation and CPU architecture (read below)."</td>
+<td>readme.md:250 at 4c50f35a</td>
+</tr>
+<tr>
+<td>Cifra</td>
+<td>"Where a side-channel free option is cheap or free (like checking a MAC) this is always done in a side-channel free way. ... The default is on for all available protections."</td>
+<td>src/cf_config.h:27-31 at 90f76314</td>
+</tr>
+<tr>
+<td>kevy-crypto</td>
+<td>"No branch and no memory index depends on a key, a scalar or a tag. That is how the code is written, and statistical timing checks on x86_64 and aarch64 found no dependence; a compiler does not promise it, and the crate has not been audited by a third party."</td>
+<td>src/lib.rs:6-9 (kevy-crypto 7.0.0)</td>
+</tr>
+<tr>
+<td>Mbed TLS</td>
+<td>"Mbed TLS provides limited protection against timing attacks. ... We are only aiming to provide protection against publicly documented attack techniques. ... Mbed TLS is moving towards a model of fully timing-invariant code, but has not reached this point yet."</td>
+<td>SECURITY.md:57-65 at v3.6.8</td>
+</tr>
+<tr>
+<td>Monocypher</td>
+<td>"Monocypher runs in “constant time”. There is no flow from secrets to timings. ... The Poly1305 authenticator, X25519, and EdDSA use multiplication. Some older processors do not multiply in constant time. ... In particular, ARM Cortex-M CPUs may lack constant-time multiplication."</td>
+<td>doc/intro.3monocypher:246-268 at 4.0.3</td>
+</tr>
+<tr>
+<td>orion</td>
+<td>"CI checks the release machine code of Orion with ... to ensure no variable-time code is introduced in secret-dependent code. The following targets fail CI when a leak is found." (the targets named there are x86_64-unknown-linux-gnu, aarch64-unknown-none and thumbv7em-none-eabihf (Cortex-M4/M7); Cortex-M0+ is checked for information only, Cortex-M33 is not named)</td>
+<td>SECURITY.md:25 (orion 0.18.2)</td>
+</tr>
+<tr>
+<td>rust-bitcoin chacha20-poly1305</td>
+<td>"Performs a constant-time equality check between two 16-byte arrays. ... ensuring that the comparison time does not leak information about the contents." (of the comparison of the tag alone)</td>
+<td>src/lib.rs:144-145 (chacha20-poly1305 0.3.0)</td>
+</tr>
+<tr>
+<td>RustCrypto chacha20poly1305</td>
+<td>"All implementations contained in the crate are designed to execute in constant time, either by relying on hardware intrinsics (i.e. AVX2 on x86/x86_64), or using a portable implementation which is only constant time on processors which implement constant-time multiplication."</td>
+<td>README.md:38-41 (chacha20poly1305 0.11.0)</td>
+</tr>
+<tr>
+<td>wolfCrypt</td>
+<td>"CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519." (from the release notes of 5.3.0 (May 2022), about the project's own tests)</td>
+<td>ChangeLog.md:3514 at v5.9.6-stable</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:crypto-timing-chacha20-poly1305 -->
+
 <h2 id="each-librarys-own-words-on-timing">Each library's own words on timing</h2>
 <p>Quoted as the libraries say it, with the place; none of it was tested by this series.</p>
 <!-- table:crypto-timing -->
@@ -169,6 +379,13 @@ and holds its context.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-23-chacha20-poly1305"></span><strong>2026-12-23, ChaCha20-Poly1305 beside SHA-256.</strong> 17 configurations of 11
+    libraries, by the rules in the <a href="#chacha20-poly1305">section on ChaCha20-Poly1305</a>. 15 are measured on all six boards;
+    wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with
+    MBEDTLS_NO_64BIT_MULTIPLICATION on the two Cortex-M0+ boards, and its note says why. Each gives every known answer on
+    the boards it is measured on and, but for the assembly, on the host. The results page and the comparison show the two
+    jobs apart, and sealing apart from opening; a configuration's notes stand at its row where it has any. No number of
+    SHA-256 moved.</li>
 <li><span id="log-2026-12-23-built-and-timed"></span><strong>2026-12-23, What was built and timed is shown for every
     configuration.</strong> The notes in the configurations' own files, for instance which options are off, what was left out and
     what a timed call does not include, now stand on the <a href="results-crypto.html">results page</a> under "What was built and timed",

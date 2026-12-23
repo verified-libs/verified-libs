@@ -74,6 +74,8 @@ top of the one before, so build as far as the kind you want:</p>
 </tr>
 </tbody>
 </table></div>
+<p>The first two take about 8 GB of disk, all four about 10 GB. All four download about 1.5 GB, most of it for the first.
+Built from nothing on 2026-12-23, on a connection of about 1 MB/s, they took 36 minutes, 32 of them for the first.</p>
 <p>In a clone of the public repository, at its top:</p>
 <pre><code class="language-sh"># 2026-11-05: compilers, GenMC, CBMC, Rust
 podman build -t verified-libs/toolchain:2026-11-05 -f toolchain/Containerfile toolchain
@@ -165,8 +167,94 @@ their sources from the public repository's own history, so the clone must have i
 <pre><code class="language-sh">VL_TREE=1 bash lab/tools/verify-build.sh \
     libs/deaod-spsc-queue/rb/deaod-spsc-queue/configs/deaod-spsc-queue/records/overnight-20261212T181843Z/stm32g474-rb-stress-single-20261212T181932Z.json
 </code></pre>
-<p>Not all of them: where the record's last <code>MATCH</code> line names an older version of the tools than its library's line in
-<code>RELEASE</code>, the script may say <code>DIFFERS</code>, and this page has no recipe for those.</p>
+<p>Where the record's last <code>MATCH</code> line in the ledger names an older version of the tools than its library's line in
+<code>RELEASE</code>, build it from the sources of that time instead. Take the row of its library and version:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Version of the tools</th>
+<th>Commit of the tools</th>
+<th>Commit of the library</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>embassy</td>
+<td>tools-v1.10.7</td>
+<td><code>e7567287c577</code></td>
+<td><code>3eb3ca9614c2</code></td>
+</tr>
+<tr>
+<td>embassy</td>
+<td>tools-v1.18.1</td>
+<td><code>7ae97bab1d30</code></td>
+<td><code>5c302d0c7477</code></td>
+</tr>
+<tr>
+<td>etl</td>
+<td>tools-v1.10.2</td>
+<td><code>c5fbe0d754b1</code></td>
+<td><code>e24f4ec38ff5</code></td>
+</tr>
+<tr>
+<td>freertos-kernel</td>
+<td>tools-v1.10.4</td>
+<td><code>9564d15baa17</code></td>
+<td><code>97fc2beafd95</code></td>
+</tr>
+<tr>
+<td>heapless</td>
+<td>tools-v1.10.4</td>
+<td><code>9564d15baa17</code></td>
+<td><code>8eff893a551d</code></td>
+</tr>
+<tr>
+<td>heapless</td>
+<td>tools-v1.18.1</td>
+<td><code>7ae97bab1d30</code></td>
+<td><code>fd834ddbfaad</code></td>
+</tr>
+<tr>
+<td>lockfree-dnedic</td>
+<td>tools-v1.10.2</td>
+<td><code>c5fbe0d754b1</code></td>
+<td><code>b778c0f3e668</code></td>
+</tr>
+<tr>
+<td>lockfree-dnedic</td>
+<td>tools-v1.10.4</td>
+<td><code>9564d15baa17</code></td>
+<td><code>30fa9196d2a7</code></td>
+</tr>
+<tr>
+<td>lwrb</td>
+<td>tools-v1.10.4</td>
+<td><code>9564d15baa17</code></td>
+<td><code>c35e8c83370a</code></td>
+</tr>
+<tr>
+<td>pxq-ringbuffer-cortex</td>
+<td>tools-v1.10.4</td>
+<td><code>9564d15baa17</code></td>
+<td><code>5dc6fafcdd8b</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>and put it into the first line, and the record's path into the second. <code>../older</code> must not be there from another row:</p>
+<pre><code class="language-sh">lib=heapless tools=7ae97bab1d30 commit=fd834ddbfaad
+record=libs/heapless/rb/heapless/configs/heapless-spsc-queue/records/overnight-20261213T083829Z/stm32g474-rb-stress-block-20261213T084240Z.json
+mkdir -p ../older/tools ../older/lib
+git archive $tools | tar -x -C ../older/tools
+git archive $commit libs/$lib | tar -x -C ../older/lib
+python3 -I lab/tools/model/join.py ../older/tree ../older/tools ../older/lib
+git archive c0ab5766c421 firmware/common/bundle.py firmware/nrf5340-rb-stress/run.sh \
+    firmware/rb-mp-stress/run.sh | tar -x -C ../older/tree
+VL_REPO=$(realpath ../older/tree) VL_TREE=1 bash lab/tools/verify-build.sh $record
+</code></pre>
+<p>Three build files, from commit <code>c0ab5766c421</code>, are newer than the record: they can place an image at the address the
+record names. The check is the same: what the rebuilt image puts in flash must be the record's, byte for byte and at
+the same address. <code>VL_REPO</code> tells the script which tree to build from; without it, it takes the one it lies in.</p>
 <p>What cannot be checked this way: a record whose commit is <code>unknown</code> or ends
 in <code>+dirty</code> (made from uncommitted changes). The comparison page uses no
 such record; the generator warns if one slips in. Records made with ST's
@@ -552,6 +640,10 @@ bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/reco
 address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
 on the host again and compares the sets, their counts and the verdict. Both print <code>MATCH</code> or <code>DIFFERS</code> per record. NIST's
 test vectors are in <code>kinds/crypto/vectors/</code>, as published.</p>
+<p>Both fetch the libraries' sources into a new directory each time, so there is nothing to clear. If you build by hand
+(<code>kinds/crypto/run.sh</code>), or give the two commands sources of your own with <code>VL_LIBS_FROM</code>, and fetched those sources with
+an earlier release: delete that directory first (<code>~/vl-scratch/kind-crypto-libs</code>, unless you set <code>LIBS</code>). The script that
+fetches does not add files to a copy it already has.</p>
 <p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of yours.</p>
 <h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
 <p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:
@@ -562,6 +654,11 @@ another name, and rebuilt the firmware of nine records in the rebuilt images
 (benchmark, Rust set, multi-producer set and stress tests, on six boards):
 all nine were byte-identical to the firmware that had run. The tool versions
 the rebuilt image reports were the same as the original's.</p>
+<p>On 2026-12-23 we built all four images from nothing, from a clone of the public repository and with the commands of
+<a href="#1-rebuild-the-firmware-without-a-board">level 1</a>, and rebuilt a record of each kind in them: a benchmark and a stress
+test of the ring buffers, and one record each of CRC, memory pools, software timers, Protocol Buffers and the
+cryptographic primitives, all of the NUCLEO-G474RE. Every image had the bytes that had run on the board. The
+cryptographic primitives' known answers on the host, run again in the new image, gave the same counts.</p>
 <h2 id="send-us-your-result">Send us your result</h2>
 <p>If you have run a benchmark or a stress test on your own board, we would
 like the record, whether it agrees with ours or not. <code>repeat.sh</code> packs all
