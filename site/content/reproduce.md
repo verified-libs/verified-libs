@@ -126,15 +126,22 @@ sources to take. Run the scripts from the top of a release tree, or of a
 library's branch with the record at its path under `libs/` (the script first
 joins the branch with its tools into a temporary tree).
 
-**The stress tests' records and the records of version 1** are not built from
-a release tree: their sources are the frozen tree of the archive of version 1
-(the `archive v1` line of `RELEASE`). `verify-build.sh` and `repeat.sh` say so
-for such a record and print the command, which is run in that archive:
+**The stress tests' records** are of two sorts. Those under `records/stress/` are of an archived series; the script takes
+their sources from the public repository's own history, so the clone must have it (no `--depth`):
 
 ```sh
-git -C <repository> worktree add ../vl-archive-v1 <archive v1 commit>
-cd ../vl-archive-v1 && VL_TREE=1 bash lab/tools/verify-build.sh records/stress/stm32g474-rb-stress-*.json
+bash lab/tools/verify-build.sh records/stress/stm32g474-rb-stress-*.json
 ```
+
+Those under a library, `libs/<library>/rb/<unit>/configs/<id>/records/`, are rebuilt from the tree you have:
+
+```sh
+VL_TREE=1 bash lab/tools/verify-build.sh \
+    libs/deaod-spsc-queue/rb/deaod-spsc-queue/configs/deaod-spsc-queue/records/overnight-20261212T181843Z/stm32g474-rb-stress-single-20261212T181932Z.json
+```
+
+Not all of them: where the record's last `MATCH` line names an older version of the tools than its library's line in
+`RELEASE`, the script may say `DIFFERS`, and this page has no recipe for those.
 
 What cannot be checked this way: a record whose commit is `unknown` or ends
 in `+dirty` (made from uncommitted changes). The comparison page uses no

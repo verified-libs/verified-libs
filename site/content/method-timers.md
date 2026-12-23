@@ -262,6 +262,8 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-23-versions"></span>**2026-12-23, The versions of NuttX and ThreadX corrected.** The table named 13.1.0
+  and 6.5.2.202603; the versions measured are 13.1.1 and 6.5.2.202603b. No number moved.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up.**
   Both pages rounded it to the even digit, where the other kinds' comparison pages round up. Now every page rounds up:
   two cells, on the results page and on the comparison page, change by one in the last digit. No measurement changed.

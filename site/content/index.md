@@ -2,8 +2,8 @@
 
 An open, verified registry of specialist libraries: measured on real
 hardware, stress-tested with a negative control that must be caught, and
-model-checked where the library promises lock-free concurrency. Every
-record can be [rebuilt and checked](reproduce.md).
+model-checked where the library promises lock-free concurrency. Most
+records can be [rebuilt and checked](reproduce.md) from the repository.
 
 <!-- written by site/kinds_page.py: kinds -->
 Five kinds of library so far:
