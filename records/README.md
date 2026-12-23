@@ -132,8 +132,8 @@ series, six boards, two passes each, and of method version 3 on two boards:
 Every record was rebuilt byte for byte from its commit. The records of
 `4032f80` have this tree's CRC test sources; those of `6301058`, `04a2197`
 and `40f1958` also rebuild from this tree's sources, and
-the export's ledger said so ([`ledger/crc/`](ledger/crc/), kept from `archive/v1`), and each record's ledger line
-says so now (`ledger/libs/<library>/crc/`). Fields:
+the export's ledger said so ([`ledger/crc/`](ledger/crc/), kept from `archive/v1`), and the libraries' ledger lines
+say so now (`ledger/libs/<library>/crc/`; the boards' own CRC units belong to no library and have none). Fields:
 
 | Field | What it holds |
 |---|---|
