@@ -34,8 +34,9 @@ The C code is compiled with `-O2 -ffreestanding`. With `-ffreestanding` GCC call
 bytes, where a build without it uses a single load or store on a core that can read an unaligned word. Mbed TLS copies
 its words this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its
 cycle counts can be higher. In a trial without the flag on the NUCLEO-G474RE, Mbed TLS's ChaCha20-Poly1305 took about
-half the cycles for 4,096 bytes. Its SHA-256 took from about the same to a third fewer, depending on the configuration
-and the cache.
+half the cycles for 4,096 bytes. Its SHA-256 took 23 to 34 % fewer with `MBEDTLS_SHA256_SMALLER`. Without that option
+it took 15 % fewer with the cache off, and with the cache on from 8 % fewer to 15 % more, depending on the placement of
+the code.
 
 ## Known answers
 
