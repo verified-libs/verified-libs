@@ -43,6 +43,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
+sys.path.append(HERE)
+import aeadsets  # noqa: E402
 ROOT = os.path.normpath(os.path.join(HERE, "../../.."))
 SCHEMA = "crypto-bench/1"
 SCHEMA_V3 = "crypto-bench/2"   # the same, with the board's option_registers (method version 3)
@@ -157,12 +159,12 @@ def boards_only(ad):
     return False
 
 
-def host_other(ad):
-    """build.txt host_other=<words>: code that the host runs where the boards run other code of the library"""
+def line_field(ad, field):
+    """a field of the configuration's line in build.txt, or None"""
     for ln in open(os.path.join(KIND, "build.txt")):
         f = [x.strip() for x in ln.split("#")[0].rstrip("\n").split("\t")]
         if f[0] == ad:
-            return next((x.partition("=")[2] for x in f[1:] if x.startswith("host_other=")), None)
+            return next((x.partition("=")[2] for x in f[1:] if x.startswith(field + "=")), None)
     return None
 
 
@@ -177,19 +179,19 @@ def aead_answers(r, e):
     if r.get("vectors_sha256") != e["vectors_sha256"]:
         return "the vector block is not the one of build/gen"
     bad = []
-    for i, (x, k) in enumerate(zip(e["sets"], r.get("kat") or [])):
+    for i, (x, k) in enumerate(zip(aeadsets.sets(e, r["key_lens"], r["nonce_lens"]), r.get("kat") or [])):
         none = (i == 2 and r["buffers"] != "both") or (i == 3 and not r["stream_bytes"])
         if k["cases"] != (0 if none else x["vectors"]) or (not none and k["fold"] != x["fold"]):
             bad.append(x["name"])
     if len(r.get("kat") or []) != len(e["sets"]):
         bad.append(f"{len(r.get('kat') or [])} sets")
-    has = [op for op in e["timed"] if not (op.startswith("setup") and not r["ctx_bytes"])
-           and not (op.startswith("stream") and not r["stream_bytes"])]
-    want = {f"{op}/cache_{c}": e["timed"][op] for c in ("off", "on") for op in has}
+    has = aeadsets.timed(e, r["key_lens"], r["ctx_bytes"], r["stream_bytes"])
+    left = r.get("not_timed", [])
+    want = {k: x for k, x in ((f"{op}/cache_{c}", x) for c in ("off", "on") for op, x in has.items()) if k not in left}
     if set(want) != set(r["results"]):
         bad.append("the timed operations " + ", ".join(sorted(set(want) ^ set(r["results"]))))
     bad += [f"timed {k}" for k, x in want.items() if k in r["results"]
-            and (r["results"][k]["count"], r["results"][k]["fold"]) != (x["calls"], x["fold"])]
+            and (r["results"][k]["count"], r["results"][k]["fold"]) not in aeadsets.folds(x, r["result_version"])]
     seen, doc = r["refused_output"], r["after_refusal"]
     if len(seen) != 1 or (doc != "not stated" and seen[0] != doc):
         bad.append(f"after a refused tag {seen}, documented: {doc}")
@@ -207,7 +209,7 @@ def make(runs, built):
     for k in COMMON + IMAGE + RUN:
         if any(r.get(k) is None for r in runs):
             return None, f"a run without {k}"
-    for k in COMMON:
+    for k in COMMON + ("not_timed",):
         if any(r.get(k) != runs[0].get(k) for r in runs):
             return None, f"the runs differ in {k}"
     if any(r["place"] not in PLACES for r in runs):
@@ -241,7 +243,8 @@ def make(runs, built):
             why = aead_answers(r, e)
             if why:
                 return None, f"ANSWERS DIFFER: placement {r['place']} pass {r['pass']}: {why} (a possible defect: to the reviewer, RUNBOOK 5.3)"
-        exp = [x for i, x in enumerate(e["sets"]) if runs[0]["kat"][i]["cases"]]
+        owed = aeadsets.sets(e, runs[0]["key_lens"], runs[0]["nonce_lens"])
+        exp = [x for i, x in enumerate(owed) if runs[0]["kat"][i]["cases"]]
     else:
         exp = json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]
     for r in runs if not aead else ():
@@ -251,17 +254,22 @@ def make(runs, built):
             return None, (f"KNOWN ANSWERS DIFFER: placement {r['place']} pass {r['pass']}: {', '.join(bad)} (a possible "
                           f"defect: to the reviewer, RUNBOOK 5.3)")
     rec = dict({"schema": AEAD_SCHEMA if aead else SCHEMA}, **{k: runs[0].get(k) for k in COMMON})
+    if runs[0].get("not_timed"):          # operations of which one call is longer than 2^32 cycles (main_aead.c too_long())
+        rec["not_timed"] = runs[0]["not_timed"]
     rec["toolchain"], rec["libs_pinned"] = built["toolchain"], built["libs_pinned"]
     rec["kat_sets"] = [{k: x[k] for k in ("name", "source", "vectors", "fold")} for x in exp]
     if boards_only(rec["adapter"]):
         rec["host_known_answers"] = HOST_NONE
     if aead:
-        why = {2: "the library takes one form of buffers only" if rec["buffers"] == "in-place" else
-                  "the library's own words do not say that it seals in place", 3: "the library has no streamed form"}
+        why = {2: line_field(rec["adapter"], "no_in_place") or (
+                  "the library takes one form of buffers only" if rec["buffers"] == "in-place" else
+                  "the library's own words do not say that it seals in place"), 3: line_field(rec["adapter"], "no_stream") or "the library has no streamed form"}
         rec["kat_not_taken"] = [{"name": x["name"], "vectors": x["vectors"], "why": why[i]} for i, x in enumerate(e["sets"])
                                 if not runs[0]["kat"][i]["cases"]]
-        if host_other(rec["adapter"]):
-            rec["host_other_code"] = host_other(rec["adapter"])
+        rec["kat_not_taken"] += [{"name": x["name"], "vectors": x["vectors"] - o["vectors"], "why": line_field(rec["adapter"], "no_lengths") or "a key or nonce length the library does not take"}
+                                 for x, o, k in zip(e["sets"], owed, runs[0]["kat"]) if k["cases"] and x["vectors"] > o["vectors"]]
+        if line_field(rec["adapter"], "host_other"):    # code the host runs where the boards run other code of the library
+            rec["host_other_code"] = line_field(rec["adapter"], "host_other")
     rec["passes"] = len(passes)
     rec, why = with_options(rec, runs, AEAD_SCHEMA_V3 if aead else SCHEMA_V3)
     if why:

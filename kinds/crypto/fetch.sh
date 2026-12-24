@@ -8,8 +8,29 @@
 #                   where it is, else downloaded; its sha256 checked before it is unpacked into LIBS/crates/<name-
 #                   version>/ with the .cargo-checksum.json cargo's directory source needs (offline builds:
 #                   bench/hostbuild.py, bench/onecrypto.py). A crate two libraries both name is fetched once.
+# fetch.sh --vectors [all]: instead of the libraries, the host test's vector files that are not in the repository
+# (vectors/vectors.lock), those of the primitives in build.txt, or all: from the library mirror's vectors/ where they are
+# there, else downloaded; the sha256 checked before a file is put in its place. The board builds never ask for them.
+# When this script changes: bash lab/tools/model/test_fetch_paths.sh (no network, no build).
 set -euo pipefail
 cd "$(dirname "$0")"
+if [ "${1:-}" = --vectors ]; then
+  VECTORS_FROM=${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}/vectors
+  grep -v '^\s*#' vectors/vectors.lock | while read -r path url sum prim; do
+    [ -z "$path" ] && continue
+    [ "${2:-}" = all ] || grep -q "$(printf '\t')prim=$prim$(printf '\t')" build.txt || continue
+    if [ "$(sha256sum "vectors/$path" 2>/dev/null | cut -d' ' -f1)" != "$sum" ]; then
+      mkdir -p "$(dirname "vectors/$path")"
+      t=$(mktemp "$(dirname "vectors/$path")/.new.XXXXXX")
+      if [ -f "$VECTORS_FROM/$(basename "$path")" ]; then cp "$VECTORS_FROM/$(basename "$path")" "$t"
+      else timeout 600 curl -fsSL --max-filesize 50000000 -o "$t" "$url" || { echo "$path: not fetched from $url" >&2; rm -f "$t"; exit 1; }; fi
+      [ "$(sha256sum "$t" | cut -d' ' -f1)" = "$sum" ] || { echo "$path: the file's sha256 is not the pinned one" >&2; rm -f "$t"; exit 1; }
+      chmod 644 "$t"; mv "$t" "vectors/$path"
+    fi
+    echo "$path $sum"
+  done
+  exit 0
+fi
 LIBS=${LIBS:-$HOME/vl-scratch/kind-crypto-libs}
 CRATES_FROM=${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}/crates
 mkdir -p "$LIBS"
@@ -32,7 +53,8 @@ grep -v '^\s*#' libs.lock | sort -u | while read -r name url commit paths; do
     echo "$name $commit" ;;
   *)
     d="$LIBS/$name"
-    if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" != "$commit" ]; then
+    # another commit, or the same with another list of paths: fetched afresh
+    if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null) $(git -C "$d" sparse-checkout list 2>/dev/null | tr '\n' ' ')" != "$commit $paths " ]; then
       rm -rf "$d"
       git init -q "$d"
       git -C "$d" remote add origin "$url"

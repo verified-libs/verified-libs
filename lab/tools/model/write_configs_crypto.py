@@ -37,7 +37,8 @@ configs/<id>/records/crypto-host-<date>/host.json (crypto-host/1):
           that the library does not take), for the host "not_defined_by_c" where the record has
           such places ([{"what", "file", "lines", "check"[, "compiler"]}], one per file and kind of place), and "refused_output" (the one thing a refused tag leaves in the output); cycles
           its own operations, one the library does not have left out, "cpb_seal" and "cpb_open" (as cpb, from 4096 and 64
-          bytes), and beside the caches "timed_buffers" ("in-place" or "separate"); size also "stream_bytes", the streamed form's context, where it has one
+          bytes), and beside the caches "timed_buffers" ("in-place" or "separate") and, where the record has any, "not_timed" ({"on"|"off":
+          ["<op>", ...]}: the operations whose call may be longer than the program can count); size also "stream_bytes", the streamed form's context, where it has one
   a result's tools: its ledger line's (the record's path and bench commit), else a proof's, else the tools.txt beside a
   dated record
 """
@@ -145,7 +146,8 @@ def use_files(tree, U):
             ho = build[c].get("hostdefs", "").split() + [f"--cfg {x}" for x in build[c].get("hostcfg", "").split()]
             use.update({k: v for k, v in (("host_options", ho), ("host_other_code", build[c].get("host_other"))) if v})
             if "build" in rd:   # which of the library's builds this is, where it has more than one here
-                kind, *o = rd["build"]["quote"].split()
+                kind, _, o = rd["build"]["quote"].partition(" ")
+                o = re.split(r" (?=-)", o) if o else []   # a Rust option has a space of its own: --cfg name="value"
                 if kind not in ("default", "own", "one-of") or (kind == "own") != bool(o) or not set(o) <= set(opts) or "build-why" not in rd:
                     sys.exit(f"write_configs: {c}: its build row does not fit its options, or says no why")
                 use["build"] = {"is": kind, "options": o}
@@ -251,6 +253,10 @@ def aead_cycles(rec):
                 o[f"cpb_{d}"] = [min(x), max(x)]
         out[cache] = o
     out["timed_buffers"] = "in-place" if rec["buffers"] == "in-place" else "separate"
+    if rec.get("not_timed"):
+        for x in rec["not_timed"]:
+            op, _, cache = x.rpartition("/cache_")
+            out.setdefault("not_timed", {}).setdefault(cache, []).append(op)
     return out
 
 

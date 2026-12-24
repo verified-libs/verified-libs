@@ -30,9 +30,15 @@ BUILDS = {"x86_64": "x86_64", "x86_64-sanitizers": "x86_64 with the address and 
 W = "chacha20_poly1305_test.json (Wycheproof)"
 AEAD_SOURCE = {"Wycheproof, valid": W, "Wycheproof, changed tags": W, "RFC 8439 examples": "RFC 8439, sections 2.8.2 and A.5",
                "block counter": "chacha20_counter_test.json (Wycheproof)", "board sets": "the boards' five sets, run on the host (kat_aead.c)",
-               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "in place, opened", "streamed", "shorter tags")},
+               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "in place, opened", "in place, host only", "streamed", "streamed, sealed", "shorter tags")},
                **{k: "generated (ours)" for k in ("refusals", "input shorter than the tag", "pointer offsets and repeated calls")}}
-AEAD_ALWAYS = {"Wycheproof, valid", "Wycheproof, changed tags", "RFC 8439 examples", "generated lengths", "refusals", "pointer offsets and repeated calls", "board sets"}
+G, N = "aes_gcm_test.json (Wycheproof)", "gcmtestvectors.zip (NIST CAVP)"
+GCM_SOURCE = dict(AEAD_SOURCE, **{"Wycheproof, valid": G, "Wycheproof, changed tags": G, "NIST CAVP, encrypt": N, "NIST CAVP, decrypt": N,
+                                  "counter wrap, ours": "generated (ours, bench/gcm_wrap_vectors.py), answers of our own second implementation and OpenSSL's",
+                                  "long messages": "generated (ours), answers from OpenSSL"})
+for k in ("RFC 8439 examples", "block counter"):
+    del GCM_SOURCE[k]
+AEAD_ALWAYS = {"Wycheproof, valid", "Wycheproof, changed tags", "generated lengths", "refusals", "pointer offsets and repeated calls", "board sets"}
 # a Rust configuration's sanitizer build: the harness and the adapter are instrumented, the crate is not (hostbuild.py
 # rust_lib(): the toolchain's stable rustc builds it), so the record does not claim it
 RUST_SANITIZERS = ("x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the "
@@ -67,6 +73,8 @@ def main(out, hostdir):
     n, rust, lines = 0, rust_configs(), build_lines()
     for ad in ads:
         names = dict(BUILDS, **({"x86_64-sanitizers": RUST_SANITIZERS} if ad in rust else {}))
+        if lines.get(ad, {}).get("host_more"):
+            names["x86_64-more"] = f"x86_64 with {lines[ad]['host_more'].replace('-D', '')} ({lines[ad]['host_more_is']})"
         r = kat.get(ad)
         if r is None or r.get("host") == "no":
             print(f"{ad}: no host record (its known answers are the boards')")
@@ -86,8 +94,9 @@ def main(out, hostdir):
         for x in big[ad]["x86_64"]["sets"] if not prim else ():
             sets[x["name"]] = {"builds": [BUILDS["x86_64"]], "vectors": x["vectors"], "passed": x["passed"]}
         board = sets.pop("board sets", None)
-        source = AEAD_SOURCE if prim else SOURCE
-        if board is None or (not AEAD_ALWAYS <= set(sets) | {"board sets"} or not set(sets) <= set(source) if prim
+        source = {None: SOURCE, "aes-gcm": GCM_SOURCE}.get(prim, AEAD_SOURCE)
+        always = AEAD_ALWAYS | ({"NIST CAVP, encrypt", "NIST CAVP, decrypt"} if prim == "aes-gcm" else {"RFC 8439 examples"})
+        if board is None or (not always <= set(sets) | {"board sets"} or not set(sets) <= set(source) if prim
                              else set(sets) != set(SOURCE) - {"board sets"}):
             sys.exit(f"{ad}: the host's sets are {sorted(sets)}, not the kind's: no record")
         rows = [{"name": k, "source": f"{source.get(k, k)}; {', '.join(v['builds'])}", "vectors": v["vectors"],
