@@ -30,12 +30,14 @@ A configuration its use file declares for a board but that has no result there y
 
 ## Compiler flags
 
-All C code is compiled with `-O2`. On the NUCLEO-G474RE, the NUCLEO-H723ZG, the nRF5340 DK and the Pico 2 the
-libraries' C code and our adapters are compiled without `-ffreestanding`. On the two Cortex-M0+ boards, the
-NUCLEO-G0B1RE and the SAM D20 Xplained Pro, they are compiled with it. With the flag GCC calls `memcpy` even for a copy
-of a few bytes, where a build without it uses single loads and stores on a core that can read an unaligned word. That
-cost Mbed TLS most. The rest of the test program, the timer included, is compiled with the flag on every board, and Rust
-code without it on every board.
+All C code is compiled with `-O2`. In our tools from vX on, the libraries' C code and our adapters are compiled without
+`-ffreestanding`; in earlier versions with it. A row's record names the commit of our tools that it was measured with.
+The version at the row can be a newer one: it is the one its library last passed our checks with. At PUBDAY the C rows of
+the two Cortex-M0+ boards, the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, are from builds with the flag, and those of
+the four other boards from builds without it. With the flag GCC calls `memcpy` even for a copy of a few bytes, where a
+build without it uses single loads and stores on a core that can read an unaligned word. That cost Mbed TLS most. The
+rest of the test program, the timer included, is compiled with the flag on every board, and Rust code without it on every
+board.
 
 The comparison and the results tables show one board at a time, so the C rows beside each other are built the same way.
 A library's own page has all its boards in one table; there the C rows of the two Cortex-M0+ boards are the ones built
