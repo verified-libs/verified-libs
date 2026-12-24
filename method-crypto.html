@@ -40,6 +40,17 @@ exists only for some cores (wolfCrypt's Thumb-2 assembly, not on the Cortex-M0+)
 the options we found that the libraries permit on these boards, two are not measured: wolfCrypt's WOLFSSL_SMALL_STACK,
 which moves working memory from the stack to the heap, and RustCrypto sha2's feature zeroize, which is off by default.
 A configuration its use file declares for a board but that has no result there yet is shown as "supported, not tested".</p>
+<h2 id="compiler-flags">Compiler flags</h2>
+<p>The C code is compiled with <code>-O2 -ffreestanding</code>. With <code>-ffreestanding</code> GCC calls <code>memcpy</code> even for a copy of four
+bytes, where a build without it uses a single load or store on a core that can read an unaligned word. Mbed TLS copies
+its words this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its
+cycle counts can be higher. In a trial without the flag on the NUCLEO-G474RE, Mbed TLS's ChaCha20-Poly1305 took about
+half the cycles for 4,096 bytes. Its SHA-256 took 23 to 34 % fewer with <code>MBEDTLS_SHA256_SMALLER</code>. Without that option
+it took 15 % fewer with the cache off, and with the cache on from 8 % fewer to 15 % more, depending on the placement of
+the code.</p>
+<p>The other C libraries' code changes without the flag too. Of those, wolfCrypt's two Thumb-2 forms of SHA-256 were in the
+trial: they took up to 3 % fewer cycles for 4,096 bytes and up to 6 % fewer for an empty message. Rust code is compiled
+without the flag.</p>
 <h2 id="known-answers">Known answers</h2>
 <p>The published answers are NIST's SHA-256 test vectors from the Cryptographic Algorithm Validation Program: the short
 messages (65 vectors, 0 to 64 bytes), the long messages (64 vectors, up to 6.4 KB) and the Monte Carlo test (100
@@ -379,6 +390,11 @@ any other, the same on every board.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flags are described.</strong> The C code is compiled with
+    <code>-O2 -ffreestanding</code>. With that flag GCC calls <code>memcpy</code> even for a copy of four bytes, and Mbed TLS copies its words
+    this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its cycle
+    counts can be higher. The <a href="#compiler-flags">section on compiler flags</a> says so, and so does a note at Mbed TLS's rows.
+    No number changed.</li>
 <li><span id="log-2026-12-23-chacha20-poly1305"></span><strong>2026-12-23, ChaCha20-Poly1305 beside SHA-256.</strong> 17 configurations of 11
     libraries, by the rules in the <a href="#chacha20-poly1305">section on ChaCha20-Poly1305</a>. 15 are measured on all six boards;
     wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with

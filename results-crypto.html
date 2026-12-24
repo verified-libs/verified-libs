@@ -25,6 +25,8 @@ RAM each takes; every number comes from a record.</p>
 about its timing, its own words are quoted with their source.</p>
 <p>These results say whether each implementation gives the published answers, and what it costs in cycles and bytes on
 these boards. They are not a review of a library's security, and not a recommendation to use it.</p>
+<p>Mbed TLS is built with <code>-ffreestanding</code>, which makes its code larger on the Cortex-M4, M7 and M33 and
+can cost it cycles (<a href="method-crypto.html#compiler-flags">see the method</a>).</p>
 <p id="library-pages">Library pages: <a href="lib-amosnier-sha-2.html">amosnier/sha-2</a>, <a href="lib-bearssl.html">BearSSL</a>, <a href="lib-chachapoly.html">chachapoly</a>, <a href="lib-chachaslide.html">ChaChaSlide</a>, <a href="lib-cifra.html">Cifra</a>, <a href="lib-hmac-sha256.html">hmac-sha256</a>, <a href="lib-kevy-crypto.html">kevy-crypto</a>, <a href="lib-mbedtls.html">Mbed TLS</a>, <a href="lib-monocypher.html">Monocypher</a>, <a href="lib-orion.html">orion</a>, <a href="lib-bitcoin-chacha20-poly1305.html">rust-bitcoin chacha20-poly1305</a>, <a href="lib-rustcrypto-chacha20poly1305.html">RustCrypto chacha20poly1305</a>, <a href="lib-rustcrypto-sha2.html">RustCrypto sha2</a>, <a href="lib-wjcryptlib.html">WjCryptLib</a>, <a href="lib-wolfssl.html">wolfCrypt</a>.</p><p><strong><a href="compare-crypto.html">Compare them →</a></strong></p>
 <!-- table:crypto -->
 <h2 id="sha-256">SHA-256</h2>
@@ -3768,6 +3770,7 @@ these boards. They are not a review of a library's security, and not a recommend
 </ul>
 </li>
 <li>Mbed TLS, every configuration:<ul>
+<li>Built with -ffreestanding, which makes Mbed TLS's code larger on the Cortex-M4, M7 and M33 and can cost it cycles (<a href="https://verified-libs.org/method-crypto.html#compiler-flags">verified-libs.org/method-crypto.html#compiler-flags</a>)</li>
 <li>the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h) (include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8)</li>
 <li>the streamed operations here end with mbedtls_sha256_finish and do not include mbedtls_sha256_free, which clears the context; the one-shot call mbedtls_sha256 calls it itself (library/sha256.c:233-240, 816-817 at v3.6.8)</li>
 </ul>
@@ -12001,6 +12004,10 @@ these boards. They are not a review of a library's security, and not a recommend
 </li>
 <li>Mbed TLS, every configuration:<ul>
 <li>the default configuration as shipped, with MBEDTLS_HAVE_TIME and MBEDTLS_HAVE_TIME_DATE off (no OS clock on a board; vl_mbedtls_user_config.h) (include/mbedtls/mbedtls_config.h:125, 142 at v3.6.8)</li>
+</ul>
+</li>
+<li>Mbed TLS mbedtls_chachapoly (C):<ul>
+<li>Built with -ffreestanding, which makes Mbed TLS's code larger on the Cortex-M4, M7 and M33 and can cost it cycles (<a href="https://verified-libs.org/method-crypto.html#compiler-flags">verified-libs.org/method-crypto.html#compiler-flags</a>)</li>
 </ul>
 </li>
 <li>Mbed TLS mbedtls_chachapoly, MBEDTLS_NO_64BIT_MULTIPLICATION (C):<ul>

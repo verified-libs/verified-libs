@@ -12,7 +12,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Ring buffer benchmark on Cortex-M", "description": "Compare ring buffer (FIFO) libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.", "url": "https://verified-libs.org/compare.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per push", "cycles per pop", "cycles per byte of a 64-byte block", "cycles of a zero-copy write and read", "flash bytes", "RAM bytes", "errors in the interrupt stress tests"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/libs.json"}], "dateModified": "2026-12-23"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Ring buffer benchmark on Cortex-M", "description": "Compare ring buffer (FIFO) libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.", "url": "https://verified-libs.org/compare.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per push", "cycles per pop", "cycles per byte of a 64-byte block", "cycles of a zero-copy write and read", "flash bytes", "RAM bytes", "errors in the interrupt stress tests"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/libs.json"}], "dateModified": "2026-12-24"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>Ring buffer benchmark on Cortex-M - verified-libs</title></head>
@@ -201,7 +201,7 @@ columns.</li>
 in the repository gives this table as tools: the same rows in the same order, and a link back to the same view here.</p>
 </details>
 </div>
-<script type="application/json" id="libdata" data-repo="https://github.com/verified-libs/verified-libs/blob/main">{
+<script type="application/json" id="libpages">{"AndersKaloer Ring-Buffer": "lib-anderskaloer-ring-buffer.html", "Arduino RingBufferN": "lib-arduino-ringbuffern.html", "Arduino SafeRingBufferN": "lib-arduino-saferingbuffern.html", "Contiki-NG ringbuf": "lib-contiki-ng-ringbuf.html", "DNedic lockfree": "lib-dnedic-lockfree.html", "ETL": "lib-etl.html", "EmbeddedArtistry circular_buffer": "lib-embeddedartistry-circular-buffer.html", "FreeRTOS stream buffer": "lib-freertos-stream-buffer.html", "Mbed CE CircularBuffer": "lib-mbed-ce-circularbuffer.html", "Nordic nrf_ringbuf": "lib-nordic-nrf-ringbuf.html", "QuantumLeaps LFRB": "lib-quantumleaps-lfrb.html", "RIOT tsrb": "lib-riot-tsrb.html", "RT-Thread rt_ringbuffer": "lib-rt-thread-rt-ringbuffer.html", "Zephyr ring_buf": "lib-zephyr-ring-buf.html", "bbqueue": "lib-bbqueue.html", "deaod spsc_queue": "lib-deaod-spsc-queue.html", "diffstorm cb": "lib-diffstorm-cb.html", "embassy-sync Pipe": "lib-embassy-sync-pipe.html", "heapless": "lib-heapless.html", "lwrb": "lib-lwrb.html", "micoring": "lib-micoring.html", "moodycamel ReaderWriterQueue": "lib-moodycamel-readerwriterqueue.html", "polycratia spscring": "lib-polycratia-spscring.html", "pxq": "lib-pxq.html", "rigtorp SPSCQueue": "lib-rigtorp-spscqueue.html", "rt-spsc": "lib-rt-spsc.html", "wizard97 RingBufCPP": "lib-wizard97-ringbufcpp.html"}</script><script type="application/json" id="libdata" data-repo="https://github.com/verified-libs/verified-libs/blob/main">{
  "boards": [
   {
    "id": "nrf5340dk",
@@ -29945,7 +29945,28 @@ var VL = (function () {
   // Nothing is stored: a reload opens folded. A row with data-keep (a chosen configuration) keeps its library
   // unfolded. opts.above(a, b), where the page marks a score "overlaps above" (a div .ova): whether row b's score
   // overlaps row a's; the mark is set again against the row shown above it.
-  var FOLD = { flat: false, open: {} };
+  var FOLD = { flat: false, open: {} }, PAGES = null;
+  // the link to the row's library page, where it makes no row taller: after the link "record" in a row that has that line
+  // under its name, else first in the row's "more" (and in its fold-out on a phone), else at the end of the first small
+  // line under the name. The pages are the element "libpages", {data-lib: page}, written by site/build.py; without it
+  // there is no link.
+  function pageLink(u) {
+    if (!PAGES) { var p = document.getElementById("libpages"); PAGES = p ? JSON.parse(p.textContent) : {}; }
+    if (u.sep || !u.lib || !PAGES.hasOwnProperty(u.lib)) return;
+    var nc = u.tr.children[0], lm = nc.querySelector("details.libmore"), dl = u.more.length && u.more[0].querySelector(".dl");
+    var rec = Array.prototype.filter.call(nc.children, function (d) { return d.className === "sub" && d.textContent === "record"; })[0];
+    var small = rec || nc.querySelector(".sub"), name = nc.firstChild.textContent;
+    function link() {
+      var a = el("a", "library page");
+      a.href = PAGES[u.lib]; a.setAttribute("aria-label", "library page of " + name);
+      return a;
+    }
+    function line() { var d = el("div", null, "sub"); d.appendChild(link()); return d; }
+    if (lm && !rec) lm.insertBefore(line(), lm.children[1] || null);
+    else if (small) { small.appendChild(document.createTextNode(" · ")); small.appendChild(link()); }
+    else nc.appendChild(line());
+    if (dl) dl.insertBefore(line(), dl.firstChild);
+  }
   function foldSwitch(tb, redo) {
     var box = tb.parentNode.parentNode, sw = document.getElementById("foldsw");
     if (!sw) {
@@ -29970,6 +29991,7 @@ var VL = (function () {
       else if (cur && tr.classList.contains("det")) cur.more.push(tr);
       else { cur = { tr: tr, more: [], seg: seg, lib: tr.getAttribute("data-lib") }; units.push(cur); }
     });
+    units.forEach(pageLink);
     var groups = {}, keys = [], libs = {};
     units.forEach(function (u) {
       if (u.sep || !u.lib) return;

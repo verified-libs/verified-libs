@@ -217,6 +217,12 @@ Flash: the library's and the adapter's code and constant data at <code>-O2</code
 RAM: what the pool needs beyond the 32 blocks of 32 bytes and the canaries
 around them (1056 bytes, the same for every library): its control data and
 any overhead per block.</p>
+<h2 id="compiler-flags">Compiler flags</h2>
+<p>The C code is compiled with <code>-ffreestanding</code>. With the flag GCC calls
+<code>memcpy</code> even to copy one pointer. RIOT memarray's free does that; on the
+Cortex-M4, M7 and M33 a build without the flag has no such call, so its free
+can take fewer cycles there than shown. No other pool loses a call in alloc
+or free.</p>
 <h2 id="what-is-checked-on-every-call">What is checked on every call</h2>
 <p>Every call is checked on the board, outside the timed window, as in the
 host test:</p>
@@ -343,6 +349,10 @@ row, is on the <a href="results-pools.html#what-the-tables-show">results page</a
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flag <code>-ffreestanding</code> is described.</strong> The C code is
+    compiled with it. In a build without it RIOT memarray's free has no call of <code>memcpy</code> on the Cortex-M4, M7 and M33, so
+    it can take fewer cycles there than shown. The <a href="#compiler-flags">section on compiler flags</a> says so, and so does a
+    sentence on the results page. No number changed.</li>
 <li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
     The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
     digit. Both now round up: 25 cells of this kind's results page change by one in the last digit. No measurement

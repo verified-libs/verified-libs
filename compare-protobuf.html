@@ -12,7 +12,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Protocol Buffers benchmark on Cortex-M", "description": "MicroPB (C++), nanopb, pbview and roo_pb on Cortex-M0+, M4, M7 and M33: flash, RAM, stack, and cycles to encode and decode, without a heap.", "url": "https://verified-libs.org/compare-protobuf.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles to encode", "cycles to decode and read", "flash bytes", "static RAM bytes", "stack bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/protobuf.json"}], "dateModified": "2026-12-23"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Protocol Buffers benchmark on Cortex-M", "description": "MicroPB (C++), nanopb, pbview and roo_pb on Cortex-M0+, M4, M7 and M33: flash, RAM, stack, and cycles to encode and decode, without a heap.", "url": "https://verified-libs.org/compare-protobuf.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles to encode", "cycles to decode and read", "flash bytes", "static RAM bytes", "stack bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/protobuf.json"}], "dateModified": "2026-12-24"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>Protocol Buffers benchmark on Cortex-M - verified-libs</title></head>
@@ -103,7 +103,7 @@ API.</li>
 </ul>
 </details>
 </div>
-<script type="application/json" id="protobufdata">{
+<script type="application/json" id="libpages">{"MicroPB 0.9.2 (C++23)": "lib-micropb-cpp.html", "nanopb 0.4.9.3 (C)": "lib-nanopb.html", "pbview b03fbf6 (Rust)": "lib-pbview.html", "roo_pb 1.0.1 (C++17)": "lib-roo_pb.html"}</script><script type="application/json" id="protobufdata">{
  "boards": [
   {
    "commits": [
@@ -9971,7 +9971,28 @@ var VL = (function () {
   // Nothing is stored: a reload opens folded. A row with data-keep (a chosen configuration) keeps its library
   // unfolded. opts.above(a, b), where the page marks a score "overlaps above" (a div .ova): whether row b's score
   // overlaps row a's; the mark is set again against the row shown above it.
-  var FOLD = { flat: false, open: {} };
+  var FOLD = { flat: false, open: {} }, PAGES = null;
+  // the link to the row's library page, where it makes no row taller: after the link "record" in a row that has that line
+  // under its name, else first in the row's "more" (and in its fold-out on a phone), else at the end of the first small
+  // line under the name. The pages are the element "libpages", {data-lib: page}, written by site/build.py; without it
+  // there is no link.
+  function pageLink(u) {
+    if (!PAGES) { var p = document.getElementById("libpages"); PAGES = p ? JSON.parse(p.textContent) : {}; }
+    if (u.sep || !u.lib || !PAGES.hasOwnProperty(u.lib)) return;
+    var nc = u.tr.children[0], lm = nc.querySelector("details.libmore"), dl = u.more.length && u.more[0].querySelector(".dl");
+    var rec = Array.prototype.filter.call(nc.children, function (d) { return d.className === "sub" && d.textContent === "record"; })[0];
+    var small = rec || nc.querySelector(".sub"), name = nc.firstChild.textContent;
+    function link() {
+      var a = el("a", "library page");
+      a.href = PAGES[u.lib]; a.setAttribute("aria-label", "library page of " + name);
+      return a;
+    }
+    function line() { var d = el("div", null, "sub"); d.appendChild(link()); return d; }
+    if (lm && !rec) lm.insertBefore(line(), lm.children[1] || null);
+    else if (small) { small.appendChild(document.createTextNode(" · ")); small.appendChild(link()); }
+    else nc.appendChild(line());
+    if (dl) dl.insertBefore(line(), dl.firstChild);
+  }
   function foldSwitch(tb, redo) {
     var box = tb.parentNode.parentNode, sw = document.getElementById("foldsw");
     if (!sw) {
@@ -9996,6 +10017,7 @@ var VL = (function () {
       else if (cur && tr.classList.contains("det")) cur.more.push(tr);
       else { cur = { tr: tr, more: [], seg: seg, lib: tr.getAttribute("data-lib") }; units.push(cur); }
     });
+    units.forEach(pageLink);
     var groups = {}, keys = [], libs = {};
     units.forEach(function (u) {
       if (u.sep || !u.lib) return;

@@ -12,7 +12,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "CRC-32, CRC-16, CRC-8 benchmark, Cortex-M", "description": "Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one.", "url": "https://verified-libs.org/compare-crc.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per call", "cycles per byte", "flash bytes", "RAM bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crc.json"}], "dateModified": "2026-12-23"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "CRC-32, CRC-16, CRC-8 benchmark, Cortex-M", "description": "Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one.", "url": "https://verified-libs.org/compare-crc.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per call", "cycles per byte", "flash bytes", "RAM bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crc.json"}], "dateModified": "2026-12-24"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>CRC-32, CRC-16, CRC-8 benchmark, Cortex-M - verified-libs</title></head>
@@ -112,7 +112,7 @@ are for you to judge, with the filters and the records.</li>
 </ul>
 </details>
 </div>
-<script type="application/json" id="crcdata">{
+<script type="application/json" id="libpages">{"CRaC": "lib-crac.html", "acecrc": "lib-acecrc.html", "crc": "lib-crc-rs.html", "crcany": "lib-crcany.html", "crcpp": "lib-crcpp.html", "etl": "lib-etl.html", "libcrc": "lib-libcrc.html", "zephyr": "lib-zephyr-ring-buf.html", "zlib": "lib-zlib.html"}</script><script type="application/json" id="crcdata">{
  "schema": "crc-data/3",
  "about": {
   "boards": "per board with a cycles result (records_dir: its records' directory under records/crc): id (the board's id in libs.json and in kinds/crc/repeat.sh), and the result's run: board, board_decoded, core and clock_hz; of the records the results name: method_version (3 for the records of crc-bench/2, with the board's option registers; 2 for crc-bench/1; 2 for a board that method version 3 changed nothing on and whose table holds both versions; method_text then names the libraries whose rows are of version 3), archived (the series of records/archived.json that held this board's records before method version 3, where the present records replaced them; with its public commit), method_text (the sentence the pages put under the board's numbers; site/series_info.py); note_cache_off: the sentence the results page puts above the board's cache-off tables (site/crc_tables.py, before_off: by the board and the clock its records ran at), or null; note_hw_unit: the sentence about the board's CRC unit that the pages show where its row is shown (site/crc_tables.py, hw_unit_note: by the board and the clock), or null",
@@ -43038,7 +43038,28 @@ var VL = (function () {
   // Nothing is stored: a reload opens folded. A row with data-keep (a chosen configuration) keeps its library
   // unfolded. opts.above(a, b), where the page marks a score "overlaps above" (a div .ova): whether row b's score
   // overlaps row a's; the mark is set again against the row shown above it.
-  var FOLD = { flat: false, open: {} };
+  var FOLD = { flat: false, open: {} }, PAGES = null;
+  // the link to the row's library page, where it makes no row taller: after the link "record" in a row that has that line
+  // under its name, else first in the row's "more" (and in its fold-out on a phone), else at the end of the first small
+  // line under the name. The pages are the element "libpages", {data-lib: page}, written by site/build.py; without it
+  // there is no link.
+  function pageLink(u) {
+    if (!PAGES) { var p = document.getElementById("libpages"); PAGES = p ? JSON.parse(p.textContent) : {}; }
+    if (u.sep || !u.lib || !PAGES.hasOwnProperty(u.lib)) return;
+    var nc = u.tr.children[0], lm = nc.querySelector("details.libmore"), dl = u.more.length && u.more[0].querySelector(".dl");
+    var rec = Array.prototype.filter.call(nc.children, function (d) { return d.className === "sub" && d.textContent === "record"; })[0];
+    var small = rec || nc.querySelector(".sub"), name = nc.firstChild.textContent;
+    function link() {
+      var a = el("a", "library page");
+      a.href = PAGES[u.lib]; a.setAttribute("aria-label", "library page of " + name);
+      return a;
+    }
+    function line() { var d = el("div", null, "sub"); d.appendChild(link()); return d; }
+    if (lm && !rec) lm.insertBefore(line(), lm.children[1] || null);
+    else if (small) { small.appendChild(document.createTextNode(" · ")); small.appendChild(link()); }
+    else nc.appendChild(line());
+    if (dl) dl.insertBefore(line(), dl.firstChild);
+  }
   function foldSwitch(tb, redo) {
     var box = tb.parentNode.parentNode, sw = document.getElementById("foldsw");
     if (!sw) {
@@ -43063,6 +43084,7 @@ var VL = (function () {
       else if (cur && tr.classList.contains("det")) cur.more.push(tr);
       else { cur = { tr: tr, more: [], seg: seg, lib: tr.getAttribute("data-lib") }; units.push(cur); }
     });
+    units.forEach(pageLink);
     var groups = {}, keys = [], libs = {};
     units.forEach(function (u) {
       if (u.sep || !u.lib) return;

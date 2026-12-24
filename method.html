@@ -154,6 +154,14 @@ half the core clock. The arithmetic is on the
 newlib-nano, clang 21 for the libraries in clang runs, and GenMC for model
 checking. Library versions are pinned by commit in <code>libs.lock</code>. Each result
 record stores the toolchain, flags, firmware hash and library commits.</p>
+<p>The C code is compiled with <code>-ffreestanding</code>, and so is pxq, which is C++;
+the other C++ code and the Rust code are not. With the flag GCC calls
+<code>memcpy</code> even for a copy of a few bytes. In a build without it, that call is
+gone when Zephyr's ring buffer (both forms) puts or gets one byte, and
+micoring's single-context form calls <code>memcpy</code> in place of <code>memmove</code> when it
+puts one element, so those operations can take fewer cycles than shown. No
+other C library loses a call in a push or a pop. In pxq no such call
+changes; on the Cortex-M4, M7 and M33 the code of its block read does.</p>
 <h2 id="benchmark">Benchmark</h2>
 <p>Each library operation is timed around a single call with the board's cycle
 counter: one byte push and pop, bursts, blocks of 4, 16 and 64 bytes, and
@@ -463,6 +471,11 @@ useful. This is how we handle it, and where it is not even:</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 <ul>
+<li><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flag <code>-ffreestanding</code> is described.</strong> The C code, and
+    pxq's C++, is compiled with it. In a build without it Zephyr's ring buffer puts and gets one byte without a call of
+    <code>memcpy</code>, and micoring's single-context form calls another function when it puts one element, so those operations can
+    take fewer cycles than shown. The <a href="#toolchain">toolchain section</a> says so, and so does a sentence on the results page.
+    No number changed.</li>
 <li>
 <p><span id="log-2026-12-23-micoring"></span><strong>2026-12-23, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
     its zero-copy interface measured.</strong></p>

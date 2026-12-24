@@ -12,7 +12,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "SHA-256, ChaCha20-Poly1305 on Cortex-M", "description": "Compare SHA-256 and ChaCha20-Poly1305 libraries on Cortex-M0+, M4, M7 and M33: cycles per byte, flash, RAM and stack, checked with known answers.", "url": "https://verified-libs.org/compare-crypto.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["known answers given", "cycles per byte", "cycles by message length", "flash bytes", "RAM bytes", "context bytes", "stack bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crypto.json"}], "dateModified": "2026-12-23"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "SHA-256, ChaCha20-Poly1305 on Cortex-M", "description": "Compare SHA-256 and ChaCha20-Poly1305 libraries on Cortex-M0+, M4, M7 and M33: cycles per byte, flash, RAM and stack, checked with known answers.", "url": "https://verified-libs.org/compare-crypto.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["known answers given", "cycles per byte", "cycles by message length", "flash bytes", "RAM bytes", "context bytes", "stack bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crypto.json"}], "dateModified": "2026-12-24"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>SHA-256, ChaCha20-Poly1305 on Cortex-M - verified-libs</title></head>
@@ -84,7 +84,7 @@ records.</li>
 </ul>
 </details>
 </div>
-<script type="application/json" id="cryptodata">{
+<script type="application/json" id="libpages">{"amosnier-sha-2": "lib-amosnier-sha-2.html", "bearssl": "lib-bearssl.html", "bitcoin-chacha20-poly1305": "lib-bitcoin-chacha20-poly1305.html", "chachapoly": "lib-chachapoly.html", "chachaslide": "lib-chachaslide.html", "cifra": "lib-cifra.html", "hmac-sha256": "lib-hmac-sha256.html", "kevy-crypto": "lib-kevy-crypto.html", "mbedtls": "lib-mbedtls.html", "monocypher": "lib-monocypher.html", "orion": "lib-orion.html", "rustcrypto-chacha20poly1305": "lib-rustcrypto-chacha20poly1305.html", "rustcrypto-sha2": "lib-rustcrypto-sha2.html", "wjcryptlib": "lib-wjcryptlib.html", "wolfssl": "lib-wolfssl.html"}</script><script type="application/json" id="cryptodata">{
  "kind": "crypto",
  "about": {
   "primitives": "the jobs of this kind, by key, with their names; a configuration's 'primitive' is one of them; one with 'tables' has a table per direction (seal: encrypt and make the tag; open: check the tag and decrypt), each with its operations and their column heads, the key of its cycles per byte, and its weights",
@@ -2404,6 +2404,10 @@ records.</li>
      "text": "MBEDTLS_ERR_CHACHAPOLY_AUTH_FAILED ... if the data was not authentic",
      "where": "include/mbedtls/chachapoly.h:321-322 at v3.6.8"
     }
+   },
+   "build_note": {
+    "text": "Built with -ffreestanding, which makes Mbed TLS's code larger on the Cortex-M4, M7 and M33 and can cost it cycles",
+    "where": "https://verified-libs.org/method-crypto.html#compiler-flags"
    }
   },
   {
@@ -2663,7 +2667,11 @@ records.</li>
     }
    ],
    "version": "v3.6.8",
-   "tools": "tools-v1.21.37"
+   "tools": "tools-v1.21.37",
+   "build_note": {
+    "text": "Built with -ffreestanding, which makes Mbed TLS's code larger on the Cortex-M4, M7 and M33 and can cost it cycles",
+    "where": "https://verified-libs.org/method-crypto.html#compiler-flags"
+   }
   },
   {
    "id": "adapter_mbedtls_sha256_smaller",
@@ -2766,7 +2774,11 @@ records.</li>
     }
    ],
    "version": "v3.6.8",
-   "tools": "tools-v1.21.37"
+   "tools": "tools-v1.21.37",
+   "build_note": {
+    "text": "Built with -ffreestanding, which makes Mbed TLS's code larger on the Cortex-M4, M7 and M33 and can cost it cycles",
+    "where": "https://verified-libs.org/method-crypto.html#compiler-flags"
+   }
   },
   {
    "id": "adapter_monocypher_chachapoly",
@@ -29995,7 +30007,28 @@ var VL = (function () {
   // Nothing is stored: a reload opens folded. A row with data-keep (a chosen configuration) keeps its library
   // unfolded. opts.above(a, b), where the page marks a score "overlaps above" (a div .ova): whether row b's score
   // overlaps row a's; the mark is set again against the row shown above it.
-  var FOLD = { flat: false, open: {} };
+  var FOLD = { flat: false, open: {} }, PAGES = null;
+  // the link to the row's library page, where it makes no row taller: after the link "record" in a row that has that line
+  // under its name, else first in the row's "more" (and in its fold-out on a phone), else at the end of the first small
+  // line under the name. The pages are the element "libpages", {data-lib: page}, written by site/build.py; without it
+  // there is no link.
+  function pageLink(u) {
+    if (!PAGES) { var p = document.getElementById("libpages"); PAGES = p ? JSON.parse(p.textContent) : {}; }
+    if (u.sep || !u.lib || !PAGES.hasOwnProperty(u.lib)) return;
+    var nc = u.tr.children[0], lm = nc.querySelector("details.libmore"), dl = u.more.length && u.more[0].querySelector(".dl");
+    var rec = Array.prototype.filter.call(nc.children, function (d) { return d.className === "sub" && d.textContent === "record"; })[0];
+    var small = rec || nc.querySelector(".sub"), name = nc.firstChild.textContent;
+    function link() {
+      var a = el("a", "library page");
+      a.href = PAGES[u.lib]; a.setAttribute("aria-label", "library page of " + name);
+      return a;
+    }
+    function line() { var d = el("div", null, "sub"); d.appendChild(link()); return d; }
+    if (lm && !rec) lm.insertBefore(line(), lm.children[1] || null);
+    else if (small) { small.appendChild(document.createTextNode(" · ")); small.appendChild(link()); }
+    else nc.appendChild(line());
+    if (dl) dl.insertBefore(line(), dl.firstChild);
+  }
   function foldSwitch(tb, redo) {
     var box = tb.parentNode.parentNode, sw = document.getElementById("foldsw");
     if (!sw) {
@@ -30020,6 +30053,7 @@ var VL = (function () {
       else if (cur && tr.classList.contains("det")) cur.more.push(tr);
       else { cur = { tr: tr, more: [], seg: seg, lib: tr.getAttribute("data-lib") }; units.push(cur); }
     });
+    units.forEach(pageLink);
     var groups = {}, keys = [], libs = {};
     units.forEach(function (u) {
       if (u.sep || !u.lib) return;

@@ -21,8 +21,10 @@
 <p>Cycles and bytes of fixed-block memory pools on six boards, alloc and free
 in six patterns, measured in one context; every number comes from a record.
 Every number is the range over eight placements of the code: two rows whose
-ranges overlap are not told apart. The same numbers by board, pattern and
-cache:</p>
+ranges overlap are not told apart. The C libraries are built with
+<code>-ffreestanding</code>, which can cost RIOT memarray's free cycles on the
+Cortex-M4, M7 and M33 (<a href="method-pools.html#compiler-flags">see the method</a>).
+The same numbers by board, pattern and cache:</p>
 <p id="library-pages">Library pages: <a href="lib-atomic-pool.html">atomic-pool</a>, <a href="lib-c-allocator.html">C_Allocator</a>, <a href="lib-cmsis-rtx-mempool.html">CMSIS-RTX</a>, <a href="lib-contiki-ng-ringbuf.html">Contiki-NG</a>, <a href="lib-etl.html">ETL</a>, <a href="lib-heapless.html">heapless</a>, <a href="lib-lwip.html">lwIP</a>, <a href="lib-memorypool.html">MemoryPool</a>, <a href="lib-memx.html">memx</a>, <a href="lib-pool-allocator.html">pool-allocator</a>, <a href="lib-riot-tsrb.html">RIOT</a>, <a href="lib-threadx.html">ThreadX</a>.</p><p><strong><a href="compare-pools.html">Compare them with your own weights →</a></strong></p>
 <p>Each part below opens with a click. In each board's first table the last
 column is what each library documents about use from interrupts, with its
