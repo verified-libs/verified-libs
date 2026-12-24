@@ -22,7 +22,8 @@
 #                   descriptor (kinds/<kind>/update.tsv): its images on every board, carried when byte-identical to the
 #                   stored records; where they differ, the kind's slot program (only the library's slot lines may
 #                   change; changed ones are committed and the stage runs again) and every other library's image in
-#                   the bundles must carry (kinds.py: carry, slots, others); a kind with its own planning (from
+#                   the bundles must carry (kinds.py: carry, slots, others; one that is not its record's is compared with
+#                   a build of the same tree without this library's change); a kind with its own planning (from
 #                   tools-v1.21.25 the ring buffers, kinds/rb/update.tsv) by its descriptor's host fields (its bench
 #                   images, size records); its boards and place stages by its planner, driver and placer (rb-plan.py,
 #                   rb-boards.sh, rb-place.sh: the ring buffers' steps below, moved there verbatim);
@@ -95,7 +96,7 @@ bsel() { [ -z "$BOARDS" ] || case ",$BOARDS," in *",$1,"*) true ;; *) false ;; e
 bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC:-}" ]; }        # finished clean at this measuring commit
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
-[ $# -ge 2 ] || { sed -n '2,68p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,69p' "$0" >&2; exit 2; }
 ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from; --to kept, tools-v1.21.32)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
@@ -561,6 +562,32 @@ if [ ! -f "$W/host.done" ]; then
             exec bash "$0" "${RA[@]}"
         fi
         python3 -I "$KM" others "$T" "$KIND" "$KADS" > "$H/$KIND-others.txt"; ko=$?
+        if [ $ko = 3 ]; then
+            # another library's image is not as its record: a newer tools version may have moved it (the record stays at the
+            # version it names). Compared with the same tree without this library's change: at its branch's tip (add:
+            # without the library). Nothing is built when the change reaches no build input
+            B=$H/base
+            if [ ! -d "$B/tree" ]; then
+                if [ "$cmd" = add ]; then grep -vx "$BR" "$H/pushable.txt" > "$H/base.pushable"; else cp "$H/pushable.txt" "$H/base.pushable"; fi
+                TREE_ONLY=1 TIPS=1 bash "$HERE/release.sh" "$REPO" "$B" "$H/base.pushable" refs/scratch/unused > "$H/base.log" 2>&1 < /dev/null || [ -f "$B/tree/RELEASE" ] || die "the tree without $LIB's change ($H/base.log)"
+                git -C "$B/tree" init -q && git -C "$B/tree" add -A >/dev/null && git -C "$B/tree" "${PROJ[@]}" commit -q -m "the tree without $LIB's change (update.sh: independence)" || die "the commit of $B/tree"
+            fi
+            # as committed: the measuring tree also holds what its build made there
+            ib=$(git -C "$B/tree" rev-parse "HEAD:kinds/$KIND" HEAD:firmware) && it=$(git -C "$T" rev-parse "HEAD:kinds/$KIND" HEAD:firmware) || die "the build inputs of $B/tree and $T"
+            if [ "$ib" = "$it" ]; then
+                log "independence: $LIB's change reaches no build input of $KIND: the same images without it"
+                python3 -I "$KM" others "$T" "$KIND" "$KADS" "$T" > "$H/$KIND-others.txt"; ko=$?
+            else
+                BL=$H/$KIND-base-libs; rm -rf "${BL:?}"; cp -a "$KL" "$BL" || die "the $KIND libraries of $B"
+                while IFS= read -r c; do (cd "$B/tree/kinds/$KIND" && LIBS=$BL bash -c "$c") >> "$H/$KIND-fetch.log" 2>&1 < /dev/null || die "$KIND fetch, the tree without the change ($H/$KIND-fetch.log)"; done < <(kd fetch)
+                for b in nrf5340 rp2350 samd20 stm32g0b1 stm32g474 stm32h723; do
+                    while IFS= read -r c; do
+                        (cd "$B/tree/kinds/$KIND" && LIBS=$BL J 7200 "$H/$KIND-base-$b.log" bash -c "${c//\{FB\}/$b}") < /dev/null || die "the $KIND images of $b without $LIB's change ($H/$KIND-base-$b.log)"
+                    done < <(kd build)
+                done
+                python3 -I "$KM" others "$T" "$KIND" "$KADS" "$B/tree" > "$H/$KIND-others.txt"; ko=$?
+            fi
+        fi
         tee -a "$W/update.log" < "$H/$KIND-others.txt"
         [ $ko = 3 ] && stop f "$LIB's new $KIND images would move another library's image ($(grep '^MOVED' "$H/$KIND-others.txt" | paste -sd';')): the reviewer's ruling"
         [ $ko = 0 ] || die "kinds.py others $KIND ($H/$KIND-others.txt)"
