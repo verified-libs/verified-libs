@@ -524,7 +524,8 @@ static void board_sets(const struct tables *t)
             memcpy(counts + 1, t->sets[i].counts, sizeof t->sets[i].counts);
             memcpy(folds[1], t->sets[i].folds, sizeof t->sets[i].folds);
         }
-    ok(counts[1] != 0, "the library's key lengths", mask, 0, "no expected answers for them");
+    if (counts[1] == 0)   /* a fault of the generator's or the adapter's, and no case: counted only when it is one */
+        ok(0, "the library's key lengths", mask, 0, "no expected answers for them");
     for (unsigned k = 0; k < KAT_AEAD_NSETS; k++) {
         int none = (k == 2 && ad->buffers != AEAD_BOTH) || (k == 3 && ad->start == NULL);
         if (none && r.set[k].cases == 0)
