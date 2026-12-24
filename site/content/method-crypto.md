@@ -30,17 +30,16 @@ A configuration its use file declares for a board but that has no result there y
 
 ## Compiler flags
 
-The C code is compiled with `-O2 -ffreestanding`. With `-ffreestanding` GCC calls `memcpy` even for a copy of four
-bytes, where a build without it uses a single load or store on a core that can read an unaligned word. Mbed TLS copies
-its words this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its
-cycle counts can be higher. In a trial without the flag on the NUCLEO-G474RE, Mbed TLS's ChaCha20-Poly1305 took about
-half the cycles for 4,096 bytes. Its SHA-256 took 23 to 34 % fewer with `MBEDTLS_SHA256_SMALLER`. Without that option
-it took 15 % fewer with the cache off, and with the cache on from 8 % fewer to 15 % more, depending on the placement of
-the code.
+All C code is compiled with `-O2`. On the NUCLEO-G474RE, the NUCLEO-H723ZG, the nRF5340 DK and the Pico 2 the
+libraries' C code and our adapters are compiled without `-ffreestanding`. On the two Cortex-M0+ boards, the
+NUCLEO-G0B1RE and the SAM D20 Xplained Pro, they are compiled with it. With the flag GCC calls `memcpy` even for a copy
+of a few bytes, where a build without it uses single loads and stores on a core that can read an unaligned word. That
+cost Mbed TLS most. The rest of the test program, the timer included, is compiled with the flag on every board, and Rust
+code without it on every board.
 
-The other C libraries' code changes without the flag too. Of those, wolfCrypt's two Thumb-2 forms of SHA-256 were in the
-trial: they took up to 3 % fewer cycles for 4,096 bytes and up to 6 % fewer for an empty message. Rust code is compiled
-without the flag.
+The comparison and the results tables show one board at a time, so the C rows beside each other are built the same way.
+A library's own page has all its boards in one table; there the C rows of the two Cortex-M0+ boards are the ones built
+with the flag.
 
 ## Known answers
 
@@ -81,8 +80,8 @@ reading the counter; each number is the range of these means over the placements
 between a 4096-byte and a 64-byte hash, divided by the 4032 bytes between them, so that the fixed cost of starting and
 finishing a hash is left out; taken at each placement, shown as the range over them.
 
-Every image is run twice. On five of the six boards both runs give the same numbers. On the Pico 2, 568 of the
-libraries' 1,728 means differ between the runs, all of them with the cache on, by at most 2.0 %; the tables show the
+Every image is run twice. On N of the six boards both runs give the same numbers. On the Pico 2, N of the
+libraries' N means differ between the runs, all of them with the cache on, by at most N %; the tables show the
 first run's, and the record holds both.
 
 A library's constant table whose own section asks for an alignment stays on that boundary while the code moves with the
@@ -108,7 +107,7 @@ them. Three things are left out:
   it.
 - The adapter's table of its functions (40 bytes), which only the test program needs.
 - Text strings. The linker merges those of the whole image, so they cannot be counted per library. On every board the
-  image's strings are 5,289 bytes with orion, 3,554 and 3,564 with hmac-sha256's two configurations, and at most 88
+  image's strings are 5,289 bytes with orion, 3,554 and 3,564 with hmac-sha256's two configurations, and at most N
   with any other.
 
 The context is the size of the library's own context type. amosnier/sha-2 also needs a 32-byte array for the result,
@@ -118,7 +117,7 @@ The stack is the deepest a hash goes: 4096 bytes of the stack are painted before
 more, and what is still painted after it was not used. The largest figure of the operations is shown, and "not
 measured" where one goes at least that deep. A hash in one call has the library's context on the stack, so the context
 is in the figure too. So are our own functions between the timer and the library: for amosnier/sha-2 on the nRF5340
-they are 8 bytes of 336. BearSSL has no one-call function for SHA-256; ours calls its init, update and out functions
+they are N bytes of N. BearSSL has no one-call function for SHA-256; ours calls its init, update and out functions
 and holds its context.
 
 ## ChaCha20-Poly1305
@@ -163,13 +162,13 @@ key setup is timed apart, and is then not in the other times; where a library ta
 is in them. In separate buffers where the library documents that, else in place; the copy a message in place needs is
 outside the time. Messages above 64 bytes are timed over 8 calls instead of 32.
 
-**The two runs.** With the cache off, and on five of the six boards with it on too, both runs give the same numbers. On
-the Pico 2 with the cache on, 829 of the 1,088 means differ between the runs: by at most 11.9 % for a library's own key
-setup, the shortest call that is timed, by at most 2.6 % for messages of 0 and 64 bytes, and by at most 0.5 % for 1024
+**The two runs.** With the cache off, and on N of the six boards with it on too, both runs give the same numbers. On
+the Pico 2 with the cache on, N of the N means differ between the runs: by at most N % for a library's own key
+setup, the shortest call that is timed, by at most N % for messages of 0 and 64 bytes, and by at most N % for 1024
 and 4096 bytes. The record holds both runs.
 
 **Text strings.** Left out of the bytes as above. The image's strings are 5,281 bytes with orion, 3,635 with
-kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most 69 with
+kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most N with
 any other, the same on every board.
 
 **Stack.** 8192 bytes are painted instead of 4096.
@@ -263,7 +262,19 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
   where each configuration keeps its AES tables, as a column and a filter. Each configuration is measured on all six boards
   but for two: wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with its tables in
   RAM on five, and its note says why. Each gives every known answer on the boards it is measured on and, but for the
-  assembly, on the host. No number of SHA-256 or ChaCha20-Poly1305 moved.
+  assembly, on the host. No number of SHA-256 or ChaCha20-Poly1305 moved because of it.
+- <span id="log-PUBDAY-measured-again"></span>**PUBDAY, SHA-256 and ChaCha20-Poly1305 measured again on four boards.** The C
+  configurations' cycles and bytes on the NUCLEO-G474RE, the NUCLEO-H723ZG, the nRF5340 DK and the Pico 2 are from new
+  builds, in which the libraries' C code and our adapters are compiled without `-ffreestanding`. With that flag a copy of a
+  few bytes is a call of `memcpy` ([compiler flags](#compiler-flags)). What moved, from the old build to the new, over the
+  four boards with the cache on:
+    - Mbed TLS: ChaCha20-Poly1305 takes N to N % fewer cycles to seal 4,096 bytes; SHA-256 of 4,096 bytes N to N % fewer
+      with `MBEDTLS_SHA256_SMALLER`, and from N % fewer to N % more without it. Its flash is N to N bytes smaller.
+    - The other C configurations: from N % fewer to N % more cycles for 4,096 bytes, and from N bytes smaller to N bytes
+      larger in flash.
+    - Not measured again, and unchanged: the Rust configurations, and every configuration on the two Cortex-M0+ boards.
+
+  Every known answer is given, as before. The note on the flag at Mbed TLS's rows is gone.
 - <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flags are described.** The C code is compiled with
   `-O2 -ffreestanding`. With that flag GCC calls `memcpy` even for a copy of four bytes, and Mbed TLS copies its words
   this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its cycle

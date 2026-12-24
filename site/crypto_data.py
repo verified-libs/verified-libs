@@ -164,21 +164,6 @@ ABOUT_AEAD = {
 }
 
 
-# what our own build does to a library's numbers, said at its configurations as a build's note is (not in its use file,
-# whose words are of the library); by configuration, with its place
-FREESTANDING = {"text": "Built with -ffreestanding, which makes Mbed TLS's code larger on the Cortex-M4, M7 and M33 and can cost it cycles",
-                "where": "https://verified-libs.org/method-crypto.html#compiler-flags"}
-OUR_BUILD = {c: FREESTANDING for c in ("adapter_mbedtls_sha256", "adapter_mbedtls_sha256_smaller", "adapter_mbedtls_chachapoly")}
-
-
-def build_note_of(use):
-    """the note of what a configuration's build is: its use file's, or ours of our build (one with both stops the build)"""
-    said, ours = (use.get("build") or {}).get("note"), OUR_BUILD.get(use["config"])
-    if said and ours:
-        sys.exit(f"crypto: {use['config']}: a build's note in its use file and one of ours (OUR_BUILD): a row shows one")
-    return said or ours
-
-
 def load(root=ROOT):
     """[(id, use, {key: result}, ours)]: the libraries' configurations by name (no rows of our own in this kind);
     use["_lib"]: a library's directory under libs/"""
@@ -302,8 +287,8 @@ def build(root=ROOT):
         if use["primitive"] in AES:
             aead.update(aes_of(use))
             fs["tables"] = [use["aead"]["tables"]["text"]]
-        if build_note_of(use):
-            aead["build_note"] = build_note_of(use)
+        if (use.get("build") or {}).get("note"):
+            aead["build_note"] = use["build"]["note"]
         configs.append({"id": use["config"], "name": name_of(use), "library": use.get("_lib"),
                         "library_name": use.get("library"),
                         "lang": use.get("lang"), "licence": use.get("licence"), "primitive": use["primitive"],

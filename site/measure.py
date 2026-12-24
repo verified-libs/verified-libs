@@ -20,8 +20,10 @@ list is for the reviewer to rule on). A hash over the fields of a record that de
                        ranges are over them
 
 Covered by a field above, so not a field of its own (the reviewer's questions, 2026-12-07):
-  compiler flags (optimisation level, LTO): one set for the whole image, the fixed part included, so a change
-                       changes fixed_sha256; the compilers themselves are toolchain_image's
+  compiler flags (optimisation level, LTO): the fixed part has them too, so a change changes fixed_sha256; the
+                       compilers themselves are toolchain_image's. Not covered: a flag of the library's code and
+                       our adapter alone (the cryptographic primitives' -ffreestanding: the method page says on which
+                       boards)
   the cache setting:   set by the fixed part's start-up code (fixed_sha256); flash or SRAM is code_location
   wait states, flash settings: set by the fixed part's clock set-up for clock_hz (fixed_sha256, clock_hz); the
                        board's option registers are read only to show they are the board's defaults, so not in it
