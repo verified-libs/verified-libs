@@ -7,6 +7,10 @@ buffer libraries on six boards; every number comes from a record. Every
 speed is one placement of the code: two numbers within each other's
 placement range are not told apart (the ranges are on the comparison page).
 
+The C libraries are built with `-ffreestanding`, which can cost Zephyr's ring
+buffer and micoring's single-context form cycles on single elements
+([see the method](site/content/method.md#toolchain)).
+
 **[Compare them on your board, with your own weights →](site/content/compare.html)**
 
 Each part below opens with a click.

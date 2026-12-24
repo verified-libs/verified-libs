@@ -106,6 +106,15 @@ newlib-nano, clang 21 for the libraries in clang runs, and GenMC for model
 checking. Library versions are pinned by commit in `libs.lock`. Each result
 record stores the toolchain, flags, firmware hash and library commits.
 
+The C code is compiled with `-ffreestanding`, and so is pxq, which is C++;
+the other C++ code and the Rust code are not. With the flag GCC calls
+`memcpy` even for a copy of a few bytes. In a build without it, that call is
+gone when Zephyr's ring buffer (both forms) puts or gets one byte, and
+micoring's single-context form calls `memcpy` in place of `memmove` when it
+puts one element, so those operations can take fewer cycles than shown. No
+other C library loses a call in a push or a pop. In pxq no such call
+changes; on the Cortex-M4, M7 and M33 the code of its block read does.
+
 ## Benchmark
 
 Each library operation is timed around a single call with the board's cycle
@@ -421,6 +430,11 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flag `-ffreestanding` is described.** The C code, and
+  pxq's C++, is compiled with it. In a build without it Zephyr's ring buffer puts and gets one byte without a call of
+  `memcpy`, and micoring's single-context form calls another function when it puts one element, so those operations can
+  take fewer cycles than shown. The [toolchain section](#toolchain) says so, and so does a sentence on the results page.
+  No number changed.
 - <span id="log-2026-12-23-micoring"></span>**2026-12-23, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
   its zero-copy interface measured.**
     - Its rows go from two to five. The single-context mode and the atomic SPSC mode were here before; the padded, the

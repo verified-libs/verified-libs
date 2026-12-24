@@ -163,6 +163,14 @@ RAM: what the pool needs beyond the 32 blocks of 32 bytes and the canaries
 around them (1056 bytes, the same for every library): its control data and
 any overhead per block.
 
+## Compiler flags
+
+The C code is compiled with `-ffreestanding`. With the flag GCC calls
+`memcpy` even to copy one pointer. RIOT memarray's free does that; on the
+Cortex-M4, M7 and M33 a build without the flag has no such call, so its free
+can take fewer cycles there than shown. No other pool loses a call in alloc
+or free.
+
 ## What is checked on every call
 
 Every call is checked on the board, outside the timed window, as in the
@@ -247,6 +255,10 @@ README lists every such difference per row.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flag `-ffreestanding` is described.** The C code is
+  compiled with it. In a build without it RIOT memarray's free has no call of `memcpy` on the Cortex-M4, M7 and M33, so
+  it can take fewer cycles there than shown. The [section on compiler flags](#compiler-flags) says so, and so does a
+  sentence on the results page. No number changed.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up.**
   The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
   digit. Both now round up: 25 cells of this kind's results page change by one in the last digit. No measurement

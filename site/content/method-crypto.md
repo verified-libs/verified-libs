@@ -38,6 +38,10 @@ half the cycles for 4,096 bytes. Its SHA-256 took 23 to 34 % fewer with `MBEDTLS
 it took 15 % fewer with the cache off, and with the cache on from 8 % fewer to 15 % more, depending on the placement of
 the code.
 
+The other C libraries' code changes without the flag too. Of those, wolfCrypt's two Thumb-2 forms of SHA-256 were in the
+trial: they took up to 3 % fewer cycles for 4,096 bytes and up to 6 % fewer for an empty message. Rust code is compiled
+without the flag.
+
 ## Known answers
 
 The published answers are NIST's SHA-256 test vectors from the Cryptographic Algorithm Validation Program: the short
@@ -192,7 +196,7 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-freestanding"></span>**PUBDAY, The compiler flags are described.** The C code is compiled with
+- <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flags are described.** The C code is compiled with
   `-O2 -ffreestanding`. With that flag GCC calls `memcpy` even for a copy of four bytes, and Mbed TLS copies its words
   this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its cycle
   counts can be higher. The [section on compiler flags](#compiler-flags) says so, and so does a note at Mbed TLS's rows.

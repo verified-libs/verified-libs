@@ -5,8 +5,10 @@ The results of one of the kinds of library ([all kinds](kinds.md)).
 Cycles and bytes of fixed-block memory pools on six boards, alloc and free
 in six patterns, measured in one context; every number comes from a record.
 Every number is the range over eight placements of the code: two rows whose
-ranges overlap are not told apart. The same numbers by board, pattern and
-cache:
+ranges overlap are not told apart. The C libraries are built with
+`-ffreestanding`, which can cost RIOT memarray's free cycles on the
+Cortex-M4, M7 and M33 ([see the method](method-pools.md#compiler-flags)).
+The same numbers by board, pattern and cache:
 
 **[Compare them with your own weights →](compare-pools.html)**
 
