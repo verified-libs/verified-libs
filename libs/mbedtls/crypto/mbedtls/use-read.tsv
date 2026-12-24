@@ -47,8 +47,9 @@ adapter_mbedtls_gcm	aead-tables	in RAM, made at the start	library/aes.c:400-408,
 adapter_mbedtls_gcm	aead-added	in the streamed operation: mbedtls_gcm_init and mbedtls_gcm_setkey, which its start needs; no mbedtls_gcm_free. Opened in the streamed form, which is not timed, the adapter compares the tag	kinds/crypto/adapter_mbedtls_gcm.c
 adapter_mbedtls_gcm	build	own -DMBEDTLS_CONFIG_FILE="vl_mbedtls_gcm_config.h"	kinds/crypto/build.txt
 adapter_mbedtls_gcm	build-why	Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. "In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C."	ChangeLog:940-941 at v3.6.8
-adapter_mbedtls_gcm	build-note	Not measured on the SAM D20: beside our program's own buffers its tables leave less stack than we ask for on this board's 32 KB	kinds/crypto/build.txt
-adapter_mbedtls_gcm	aead-not-measured	sam-d20-xpro	kinds/crypto/build.txt
+adapter_mbedtls_gcm	note	Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. "In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C."	ChangeLog:940-941 at v3.6.8
+adapter_mbedtls_gcm	build-note	Not tested on the SAM D20: beside our program's own buffers its tables leave less stack than we ask for on this board's 32 KB	kinds/crypto/build.txt
+adapter_mbedtls_gcm	aead-not-tested	sam-d20-xpro	kinds/crypto/build.txt
 adapter_mbedtls_gcm	library	Mbed TLS	unit.tsv
 adapter_mbedtls_gcm_rom_fewer	licence	Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.	LICENSE:1-2 at v3.6.8
 adapter_mbedtls_gcm_rom_fewer	repository	https://github.com/Mbed-TLS/mbedtls.git	unit.tsv
@@ -61,5 +62,6 @@ adapter_mbedtls_gcm_rom_fewer	aead-tables	in flash	library/aes.c:134 at v3.6.8
 adapter_mbedtls_gcm_rom_fewer	aead-added	in the streamed operation: mbedtls_gcm_init and mbedtls_gcm_setkey, which its start needs; no mbedtls_gcm_free. Opened in the streamed form, which is not timed, the adapter compares the tag	kinds/crypto/adapter_mbedtls_gcm.c
 adapter_mbedtls_gcm_rom_fewer	build	own -DMBEDTLS_CONFIG_FILE="vl_mbedtls_gcm_config.h" -DMBEDTLS_AES_ROM_TABLES -DMBEDTLS_AES_FEWER_TABLES	kinds/crypto/build.txt
 adapter_mbedtls_gcm_rom_fewer	build-why	Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. "In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C."	ChangeLog:940-941 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	note	Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. "In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C."	ChangeLog:940-941 at v3.6.8
 adapter_mbedtls_gcm_rom_fewer	build-note	The library on the two options: "Using precomputed ROM tables reduces RAM usage by ~8kb" and "Uncommenting this macro omits 75% of the AES tables from ROM / RAM"	include/mbedtls/mbedtls_config.h:553, 580-581 at v3.6.8
 adapter_mbedtls_gcm_rom_fewer	library	Mbed TLS	unit.tsv
