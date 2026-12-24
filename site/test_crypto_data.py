@@ -101,7 +101,7 @@ for c in data["configs"]:
     said = uses[uses_id].get("build")
     if said:
         check(f["build"] == [{"default": "the library's default", "own": "with options of its own", "one-of": "one of the library's implementations"}[said["is"]]]
-              and c.get("build_note") == said.get("note"), f"{c['id']}: its build is what its use file says")
+              and c.get("build_note") == (said.get("note") or crypto_data.OUR_BUILD.get(c["id"])), f"{c['id']}: its build is what its use file says")
     else:
         check(f["build"] == [crypto_data.OWN if own - set.intersection(*same) else crypto_data.DEFAULT],
               f"{c['id']}: with options of its own only where another configuration of the library is without them")
@@ -121,12 +121,14 @@ for p in data["primitives"]:
             said.setdefault(head, []).append(ln[6:])
     for c in [c for c in data["configs"] if c["primitive"] == p["id"]]:
         u = by_config[c["id"]]
-        want = [n for n in [(u.get("build") or {}).get("note")] + (u.get("notes") or []) if n]
+        want = [n for n in [(u.get("build") or {}).get("note") or crypto_data.OUR_BUILD.get(c["id"])] + (u.get("notes") or []) if n]
         got = said.get(f"{c['library_name']}, every configuration", []) + said.get(c["name"], [])
         check(sorted(x.split(" (")[0] for x in got) == sorted(n["text"].split(" (")[0] for n in want) and
               all(any(x.startswith(n["text"] + " (") and n["where"].removeprefix("https://") in x for x in got) for n in want),
               f"{c['id']}: the results page has its use file's notes, each once with its place")
         check(c["notes"] == (u.get("notes") or []), f"{c['id']}: its notes are its use file's")
+check(set(crypto_data.OUR_BUILD) <= {c["id"] for c in data["configs"] if c["library"] == "mbedtls"}
+      and all(c.get("build_note") for c in data["configs"] if c["id"] in crypto_data.OUR_BUILD), "our build's note stands at configurations that are there")
 # a set the host's test does not take has a line with its count and its reason, the configurations after it
 for c in data["configs"]:
     for x in (c["host_kat"] or {}).get("not_taken") or []:
