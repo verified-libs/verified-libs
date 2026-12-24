@@ -16,7 +16,21 @@
  tests' run.sh PER_LIB=1 on a board with common/<board>/board_uart.h:
  nrf5340-rb-stress, and rb-mp-stress since 2026-11-17; the firmware side is
  common/vls_uart.h).
-@@ -58,6 +67,12 @@
+@@ -46,10 +55,11 @@
+ 
+ STATE_DIR = os.path.expanduser("~/.cache/verified-libs/flash")
+ 
+-# the flash wear store (flashlog.py beside this file): each write's erase units; a failure never stops a campaign
++# the flash wear store (firmware/common/flashlog.py): each write's erase units; a failure never stops a campaign
+ try:
+     import importlib.util
+-    _fl = importlib.util.spec_from_file_location("flashlog", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flashlog.py"))
++    _fl = importlib.util.spec_from_file_location(
++        "flashlog", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common", "flashlog.py"))
+     flashlog = importlib.util.module_from_spec(_fl)
+     _fl.loader.exec_module(flashlog)
+ except Exception as _e:  # noqa: BLE001
+@@ -68,6 +78,12 @@
      tty, nlibs, nwords, limit, outdir, reset, fw = a[:sep]
      pr = a[sep + 1:]
      nlibs, nwords, limit = int(nlibs), int(nwords), float(limit)
@@ -29,7 +43,74 @@
      s = serial.Serial(tty, 115200, timeout=0.2)
  
      def line(until):
-@@ -183,12 +198,12 @@
+@@ -104,38 +120,19 @@
+         return subprocess.run(["probe-rs", cmd, *pr, *args], capture_output=True, text=True, timeout=timeout)
+ 
+     def download(elf, *extra):
+-        """True when it wrote: --preverify writes nothing if the board holds the file. Every download is said in one
+-        line (stderr, the campaign's log): a write as "FLASH WRITE <file>: <how much>", as run-one.py does (probe-rs's
+-        flashing log names each erase, "Erase sector addr" or "Doing chip erase"; the SAM D20's OpenOCD stand-in says
+-        "Programming Started", the whole image), one that wrote nothing as "FLASH CHECKED <file>: on the board, nothing
+-        written" (the reviewer, 2026-12-15: a campaign's writes are counted from its log)."""
+         dbg(f"download {elf} {' '.join(extra)}")
+         fwl = flashlog.Write(flashlog.board_of_chip(pr), pr, elf, os.path.basename(elf), compare=False) if flashlog else None
+         try:
+             # the firmware file last: the SAM D20's OpenOCD stand-in takes the last argument
+             r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra,
+                                 *(fwl.args() if fwl else []), elf],
+-                               capture_output=True, text=True, timeout=180,
+-                               env=dict(os.environ, RUST_LOG="probe_rs::flashing=debug"))
++                               capture_output=True, text=True, timeout=180)
+         except subprocess.TimeoutExpired:
+             fail(f"flashing {elf} failed (time limit)")
+         if r.returncode != 0:
+             fail(f"flashing {elf} failed")
+-        out = r.stdout + r.stderr
+-        # probe-rs's own erase line is "Erasing sector at address" (a flash algorithm's "Erase sector addr" only
+-        # where the algorithm says it); its log file (flashlog) decides as well
+-        wrote = any(w in out for w in ("Erase sector addr", "Erasing sector at address", "Doing chip erase",
+-                                       "Erasing entire chip", "Programming Started"))
+-        if fwl:
+-            wrote = bool(fwl.done(wrote_by_caller=wrote)) or wrote
+-        if wrote:
+-            n = max(out.count("Erase sector addr"), out.count("Erasing sector at address"), len(fwl.hits) if fwl else 0)
+-            how = ("chip erase" if "Doing chip erase" in out or "Erasing entire chip" in out else f"{n} sector(s) erased" if n
+-                   else "the whole image (OpenOCD)")
+-            print(f"FLASH WRITE {os.path.basename(elf)}: {how}", file=sys.stderr)
+-        else:
+-            print(f"FLASH CHECKED {os.path.basename(elf)}: on the board, nothing written", file=sys.stderr)
+-        return wrote
++        if fwl:   # the wear store only; this runner's output stays as it was
++            fwl.done(wrote_by_caller="Programming Started" in r.stdout + r.stderr)
+ 
+     bundle = json.load(open(fw)) if fw.endswith(".json") else None
+     # paths in bundle.json are relative to the firmware directory it was
+@@ -175,20 +172,17 @@
+                 os.remove(state)   # unknown until the bundle is confirmed
+             except OSError:
+                 pass
+-        wrote = False
+-        if st.get("sha256") != b["sha256"]:
+             if old and len(changed) * 2 <= len(b["libs"]):
+                 if st.get("boot_sha256") != b["boot_sha256"]:
+-                    wrote |= download(bpath(b["boot_elf"]), "--restore-unwritten")
++                    download(bpath(b["boot_elf"]), "--restore-unwritten")
+                 for l in changed:
+-                    wrote |= download(bpath(bundle["libs"][str(l)]["elf"]), "--restore-unwritten")
++                    download(bpath(bundle["libs"][str(l)]["elf"]), "--restore-unwritten")
+                 print(f"bundle {k}: {len(changed)} of {len(b['libs'])} images written", file=sys.stderr)
+-        wrote |= download(bpath(b["elf"]))
++        download(bpath(b["elf"]))
+         os.makedirs(STATE_DIR, exist_ok=True)
+-        # the time of the last write: a call that wrote nothing keeps the earlier one
+         with open(state, "w") as fh:
+             json.dump({"sha256": b["sha256"], "boot_sha256": b["boot_sha256"], "slots": slots,
+-                       "elf": bpath(b["elf"]), "time": time.time() if wrote or "time" not in st else st["time"]}, fh)
++                       "elf": bpath(b["elf"]), "time": time.time()}, fh)
+         cur["k"] = k
+ 
+     def flash():
+@@ -219,12 +213,12 @@
      def read_block(l):
          for _ in range(3):
              try:
@@ -44,7 +125,7 @@
                      with open(f"{outdir}/words_{l}.txt", "w") as fh:
                          fh.write("\n".join(words) + "\n")
                      return
-@@ -240,7 +255,7 @@
+@@ -276,7 +270,7 @@
              read_block(l)
              return
          for _ in range(3):
@@ -53,7 +134,7 @@
              if words is not None:
                  break
          else:
-@@ -264,7 +279,7 @@
+@@ -300,7 +294,7 @@
              read_block(l)
              swd = [int(x, 16) for x in open(f"{outdir}/words_{l}.txt").read().split()]
              if swd != words:

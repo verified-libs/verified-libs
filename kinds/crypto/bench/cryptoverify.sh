@@ -49,7 +49,7 @@ board_dir() { case $1 in 1) echo nrf5340 ;; 2) echo stm32g0b1 ;; 3) echo stm32g4
 declare -A group
 for rec in "$@"; do
     base=$(basename "$(dirname "$rec")")/$(basename "$rec" .json)
-    case "$(jq -r '.schema // empty' "$rec" 2>/dev/null)" in crypto-bench/1|crypto-bench/2) true ;; *) false ;; esac || { echo "$base: not a record of the cryptographic-primitives kind (crypto-bench/1 or /2)"; note 2; continue; }
+    case "$(jq -r '.schema // empty' "$rec" 2>/dev/null)" in crypto-bench/1|crypto-bench/2|crypto-aead-bench/1|crypto-aead-bench/2) true ;; *) false ;; esac || { echo "$base: not a record of the cryptographic-primitives kind (crypto-bench or crypto-aead-bench, /1 or /2)"; note 2; continue; }
     commit=$(jq -r '.bench_commit // empty' "$rec"); img=$(jq -r '.toolchain_image // empty' "$rec")
     board=$(board_dir "$(jq -r '.board_id' "$rec")")
     case "$commit" in ""|unknown|*+dirty) echo "$base: commit '$commit' cannot be rebuilt (unknown, or uncommitted changes)"; note 2; continue ;; esac
@@ -60,7 +60,7 @@ done
 for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img <<<"$key"
     recs=${group["$commit $board $img"]}
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-cryptoverify.XXXXXX")
     src=$commit
@@ -136,15 +136,20 @@ if man and man["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 if man and man["boot_image_sha256"] != rec["boot_image_sha256"]:
     bad.append("the boot stub differs")
+if "vectors_sha256" in rec:   # an AEAD record: the vector block its images read, made again (bench/gen-aead.py)
+    gen = json.load(open(os.path.join(built, "../../gen/kat_aead_expected.json")))["primitives"]
+    if rec["vectors_sha256"] not in [p["vectors_sha256"] for p in gen if p["primitive"] == rec["primitive"]]:
+        bad.append("the vector block's part for " + rec["primitive"] + " differs")
 if man and man.get("layout") != rec.get("layout"):
     bad.append(f"the layout differs (record {rec.get('layout')!r}, rebuilt {man.get('layout')!r})")
-note = f"; ELF file differs at placements {elf} (flash bytes the same)" if elf else ""
+note = f"\n  note: the ELF file differs at placements {elf}; the flash bytes are the same, and they decide" if elf else ""
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
-print(f"{base}: MATCH  {len(rec['images'])} images  ({src}){note}")
+print(f"{base}: MATCH\n  {len(rec['images'])} images  ({src}){note}")
 EOF
         case $? in 0) ;; 3) note 1 ;; *) echo "$(basename "$(dirname "$rec")")/$(basename "$rec" .json): could not be compared (error above)"; note 2 ;; esac
+        ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done

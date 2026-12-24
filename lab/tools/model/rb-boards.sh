@@ -56,15 +56,17 @@ open(plan, "w").write("".join(r + "\n" for r in rows))
 open(out, "w").write("".join(k + "\n" for k in keep))
 PY
     cat "$W/host/bench-carried.txt" | tee -a "$W/update.log"
-    # the wear budget: the writes this plan can make (each bench bundle and each code location's stress bundle, once
-    # per board, if the board does not hold it already), printed into status before any write; refused above the cap
+    # the wear budget: the writes this plan can make (each bench bundle and each code location's stress bundle once per
+    # board, if the board does not hold it already; and in an ISR campaign each location but the last of its smoke once
+    # more: the smoke runs them backwards and ends where the real campaign begins, which then writes the others again;
+    # tools-v1.21.36), printed into status before any write; refused above the cap
     total=0; : > "$W/writes.txt"
     while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
         bsel "$LB" || continue
         bdone "$LB" && { echo "$LB: done earlier at ${MC:0:8}: not run again" >> "$W/writes.txt"; continue; }
         [ "$CODES" = - ] && CODES=; [ "$MPCODES" = - ] && MPCODES=
         nb=0; [ -n "$BADS" ] && nb=$(awk -v b="$FB" '$1 == b {print $2}' "$W/host/bundles-run.txt" | tr ',' '\n' | grep -c .)
-        nc=0; for g in ${CFGS//;/ }; do gn=${g%@*}; case " ${SKIPISR//,/ } " in *" $LB:${gn//,/_} "*) continue ;; esac; [ "$g" = "${g#*@}" ] || nc=$((nc + $(echo "${g#*@}" | tr '+' ' ' | wc -w))); done; nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
+        nc=0; for g in ${CFGS//;/ }; do gn=${g%@*}; case " ${SKIPISR//,/ } " in *" $LB:${gn//,/_} "*) continue ;; esac; [ "$g" = "${g#*@}" ] || nc=$((nc + 2 * $(echo "${g#*@}" | tr '+' ' ' | wc -w) - 1)); done; nm=$(echo ${MPCODES//,/ } | wc -w); n=$((nb + nc + nm)); total=$((total + n))
         echo "$LB: up to $n writes (bench bundles ${nb}; ISR stress at ${CODES:-none}; MP stress at ${MPCODES:-none})" >> "$W/writes.txt"
     done < "$W/boards.plan"
     echo "in total: up to $total writes (the cap: $MAXW)" >> "$W/writes.txt"

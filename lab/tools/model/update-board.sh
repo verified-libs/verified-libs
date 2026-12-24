@@ -21,6 +21,11 @@ WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
 log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
 stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
 halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
+# step markers inside a board: a step done at this measuring commit is not run again (lost on 2026-12-16 by 92a2f6d3; the
+# calls stood, so every step ran and a restart began again)
+MCW=$(git -C "$WT" rev-parse HEAD) || stop "no measuring commit in $WT"
+sdone() { [ "$(cat "$O/$1.done" 2>/dev/null)" = "$MCW" ]; }
+mark() { echo "$MCW" > "$O/$1.done"; }
 ME=$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || stop "lib-mirror env"; eval "$ME"   # an eval of a failed $(...) would pass
 log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
 if [ -n "$ADS" ] && sdone bench; then
@@ -70,8 +75,12 @@ elif [ -n "$ADS" ]; then
         grep -qE 'errors [1-9]' "$O/log/rb-smoke-$b.out" && stop "bench smoke, bundle $b: errors"
         bw=$((bw + $(grep -c 'FLASH WRITE [0-9]' "$O/log/rb-smoke-$b.out")))
         python3 -I onerecords.py --check "$O/rb-smoke-$b" > "$O/log/rb-smoke-$b-records.out" 2>&1
-        grep -qE '^[1-9][0-9]* records .* 0 configurations left out, 0 other problems' "$O/log/rb-smoke-$b-records.out" \
-            || stop "bench smoke, bundle $b: no record from it ($O/log/rb-smoke-$b-records.out)"
+        # whole records of the configurations whose placements are all in this bundle; one whose placements lie in another
+        # bundle of the board too is whole only over every bundle (the records step below wants each whole), as crypto-board.sh
+        grep -qE 'done: [1-9][0-9]* runs, 0 without a file' "$O/log/rb-smoke-$b.out" \
+            && grep -qE '^[0-9]+ records .* [0-9]+ configurations left out, 0 other problems$' "$O/log/rb-smoke-$b-records.out" \
+            && ! grep 'left out:' "$O/log/rb-smoke-$b-records.out" | grep -qvE 'left out: placement [0-9]+: passes \[\] of \[1\]$' \
+            || stop "bench smoke, bundle $b: records not clean ($O/log/rb-smoke-$b-records.out)"
         halted
         timeout 7200 python3 -I run-one.py "$FB" "$O/rb-$b" --bundle "$b" --adapter "$ADS" --passes 2 > "$O/log/rb-$b.out" 2>&1 || stop "bench real, bundle $b (rc $?)"
         grep -qE 'errors [1-9]' "$O/log/rb-$b.out" && stop "bench real, bundle $b: a run with errors"

@@ -4,4 +4,8 @@
 000040	# defines>; kinc=<include directories under kinds/crypto: a library's own headers>; adapter=<the adapter file,
 000045	# under kinds/crypto>; crate=<the Rust crate's directory, under kinds/crypto>;
 000050	# cfg=<rustc cfg on the boards>; hostcfg=<rustc cfg on the host>; boards=all or the boards it applies to;
+000052	# prim=<the primitive, where it is not SHA-256: chacha20-poly1305, aes-gcm>; hostdefs=<defines of the host builds only, never of
+000054	# a board's image>; host_other=<in words, code of the library that the host runs where the boards run other code>;
+000056	# host_more=<defines of one more host build>, host_more_is=<what it is, in words>; no_stream=, no_in_place=,
+000058	# no_lengths=<why this build, not the library, has no such form or leaves out some lengths> (bench/hostbuild.py);
 000060	# host=yes|no (no: its known answers run on the boards only). The libraries' frag lines add theirs.

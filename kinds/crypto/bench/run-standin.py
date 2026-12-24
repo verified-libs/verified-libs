@@ -3,7 +3,8 @@
 own). The same arguments and the same output: per run a file as run-crypto.py's record() writes it, its numbers made
 up but fixed (per operation of length L: the baseline's mean 100 + 20 L + the placement / 100, the configuration's
 150 + 15 L + the placement / 10, cache on a tenth lower; its known-answer sets the expected ones of build/gen/
-kat_expected.json, so they pass; a context of 112 bytes and a stack of 200 bytes per operation; their date
+kat_expected.json, so they pass (an AEAD image's of kat_aead_expected.json, for a library that takes everything: both
+buffer forms, a key setup, a streamed form, output zeroed after a refused tag); a context of 112 bytes and a stack of 200 bytes per operation; their date
 VL_STANDIN_DATE's when set), run.log, build.json and bundle<N>.json in OUTDIR, and the last line
 "done: N runs, 0 without a file, W flash writes, wait S s". A bundle is "written" when --flash is given and the
 stand-in board (a file beside OUTDIR: .standin-<board>) does not hold it yet: one write, counted as run-crypto.py counts.
@@ -90,11 +91,32 @@ def main():
             for im in (images if p % 2 else images[::-1]):
                 runs += 1
                 nonce = random.getrandbits(32)
+                bid = {"nrf5340": 1, "stm32g0b1": 2, "stm32g474": 3, "stm32h723": 4, "samd20": 5, "rp2350": 6}[board]
+                if rs.aead(man):
+                    long = man["family"] == "aead-long"     # the primitives of AES: the first of them stands for each
+                    e = next(x for x in json.load(open(os.path.join(KIND, "build", "gen", "kat_aead_expected.json")))["primitives"]
+                             if x["primitive"].startswith("aes-") == long)
+                    head = {"done": 1, "clock_hz": 64000000, "primitive": e["primitive"], "ctx_bytes": 112, "stream_bytes": 200, "refused": 2,
+                            "version": 2 if long else 1, "not_timed": [], "fields": {"key_lens": 28 if long else 16, "nonce_lens": 0xFFFFFFFF if long else 4096, "tag_lens": 65536, "buffers": 0, "tag_check": 0, "after_refusal": 2,
+                                       "null_len0_ok": 0, "flags": 0}, "block_found": 1, "vectors_sha256": e["vectors_sha256"], "kat_bad": 0,
+                            "kat": [{"cases": x["vectors"], "fold": x["fold"]} for x in e["sets"]], "first_setup": 900,
+                            "stack": {op: 300 for op in rs.AEAD_OPS}, "dwt_stalls": 0, "board_id": bid, "overhead": 0,
+                            "empty_call_raw_min": 5, "image_base": int(im["base"], 16), "nonce": nonce}
+                    ops = [dict(stat((400 + im["place"] / 10 + 20 * x["bytes"]) * f, x["calls"]), fold=x["fold"]) if x else None
+                           for f in (1.0, 0.9) for x in (e["timed"].get(op) for op in rs.AEAD_OPS)]
+                    base = [stat(n * f, 8) for f in (1.0, 0.9) for n in (3000, 20000)]
+                    rec = rs.record_aead(board, head, ops, base, im, man, built, nonce, 1.0, wait, 1, p, "stand-in (no probe)")
+                    if os.environ.get("VL_STANDIN_DATE"):
+                        rec["time"] = os.environ["VL_STANDIN_DATE"] + rec["time"][10:]
+                    with open(os.path.join(outdir, f"{im['adapter']}-p{im['place']}-pass{p}.json"), "w") as fh:
+                        json.dump(rec, fh, indent=1)
+                    say(f"{im['adapter']} p{im['place']} {im['base']} pass {p}: stand-in run")
+                    continue
                 exp = json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]
                 head = {"done": 1, "clock_hz": 64000000, "runs": 32, "dwt_stalls": 0, "ctx_bytes": 112,
                         "kat": [{"cases": x["vectors"], "fold": x["fold"]} for x in exp],
                         "stack": {op: 200 for op in rs.OPS},
-                        "board_id": {"nrf5340": 1, "stm32g0b1": 2, "stm32g474": 3, "stm32h723": 4, "samd20": 5, "rp2350": 6}[board],
+                        "board_id": bid,
                         "overhead": 0, "empty_call_raw_min": 5, "image_base": int(im["base"], 16), "nonce": nonce}
                 libs = []
                 lens = {op: int(op.split(":")[1].split("/")[0]) for op in rs.OPS}
