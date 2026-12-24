@@ -118,21 +118,23 @@ var VL = (function () {
   // unfolded. opts.above(a, b), where the page marks a score "overlaps above" (a div .ova): whether row b's score
   // overlaps row a's; the mark is set again against the row shown above it.
   var FOLD = { flat: false, open: {} }, PAGES = null;
-  // the link to the row's library page, where it makes no row taller: first in the row's "more" (and in its fold-out on a
-  // phone), else at the end of the first small line under the name. The pages are the element "libpages", {data-lib:
-  // page}, written by site/build.py; without it there is no link.
+  // the link to the row's library page, where it makes no row taller: after the link "record" in a row that has that line
+  // under its name, else first in the row's "more" (and in its fold-out on a phone), else at the end of the first small
+  // line under the name. The pages are the element "libpages", {data-lib: page}, written by site/build.py; without it
+  // there is no link.
   function pageLink(u) {
     if (!PAGES) { var p = document.getElementById("libpages"); PAGES = p ? JSON.parse(p.textContent) : {}; }
     if (u.sep || !u.lib || !PAGES.hasOwnProperty(u.lib)) return;
     var nc = u.tr.children[0], lm = nc.querySelector("details.libmore"), dl = u.more.length && u.more[0].querySelector(".dl");
-    var small = nc.querySelector(".sub"), name = nc.firstChild.textContent;
+    var rec = Array.prototype.filter.call(nc.children, function (d) { return d.className === "sub" && d.textContent === "record"; })[0];
+    var small = rec || nc.querySelector(".sub"), name = nc.firstChild.textContent;
     function link() {
       var a = el("a", "library page");
       a.href = PAGES[u.lib]; a.setAttribute("aria-label", "library page of " + name);
       return a;
     }
     function line() { var d = el("div", null, "sub"); d.appendChild(link()); return d; }
-    if (lm) lm.insertBefore(line(), lm.children[1] || null);
+    if (lm && !rec) lm.insertBefore(line(), lm.children[1] || null);
     else if (small) { small.appendChild(document.createTextNode(" · ")); small.appendChild(link()); }
     else nc.appendChild(line());
     if (dl) dl.insertBefore(line(), dl.firstChild);
