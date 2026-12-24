@@ -52,7 +52,7 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.30.0"
+SERVER_VERSION = "0.31.0"
 # What code_bytes holds of a zero-copy interface, in the words of the comparison page ("Code and RAM").
 CODE_BYTES_ZERO_COPY = ("Where a row has zero-copy numbers, the code of its zero-copy calls is in these figures too. "
                         "micoring is the exception: its zero-copy interface is a ring type of its own, and its figures "
@@ -102,10 +102,10 @@ INSTRUCTIONS = (
     "Protocol Buffers encoders and decoders without a heap: list_protobuf_configurations and compare_protobuf, one board "
     "and one message at a time; a library is compared only on the messages it claims; give the licence with any "
     "recommendation; no ranking without the caller's weights.\n"
-    "Cryptographic primitives (SHA-256 and ChaCha20-Poly1305): list_crypto_configurations and compare_crypto. Known answers, cycles "
+    "Cryptographic primitives (SHA-256, ChaCha20-Poly1305 and AES-GCM): list_crypto_configurations and compare_crypto. Known answers, cycles "
     "and bytes only; say that whether the time depends on the data or the key is not measured, and that the results are "
-    "not a review of a library's security; for ChaCha20-Poly1305 give the direction (seal or open), and say who compares "
-    "the tag where it is not the library; what a library says about its timing is its own words: quote them as such; "
+    "not a review of a library's security; for ChaCha20-Poly1305 and AES-GCM give the direction (seal or open), and say who "
+    "compares the tag where it is not the library; for AES, say where the tables are and which key length the cycles are for; what a library says about its timing is its own words: quote them as such; "
     "there is no ranking without the caller's weights, do not present one.")
 
 REQUIRE = {   # tool word -> the page's filter
@@ -756,7 +756,7 @@ def tool_about(D, prov, args):
                    "interrupts tested in a series of its own), software timers (the tools list_timer_configurations "
                    "and compare_timers; an interrupt at every cycle of a start or a stop, each point classed from the "
                    "library's own documentation), Protocol Buffers encoders and decoders (the tools "
-                   "list_protobuf_configurations and compare_protobuf) and cryptographic primitives (software SHA-256 and ChaCha20-Poly1305; the "
+                   "list_protobuf_configurations and compare_protobuf) and cryptographic primitives (software SHA-256, ChaCha20-Poly1305 and AES-GCM; the "
                    "tools list_crypto_configurations and compare_crypto). The rest of this answer is about the ring buffers; for CRC see " + SITE +
                    "/method-crc.html, for the memory pools " + SITE + "/method-pools.html, for the software timers "
                    + SITE + "/method-timers.html, for Protocol Buffers " + SITE + "/method-protobuf.html, for the "

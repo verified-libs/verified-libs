@@ -47,7 +47,8 @@ for u in uses.values():
 check(len(data["rows"]) > 0, "the data has rows (the writers' results are in the tree)")
 measured = {b for (c, t, b) in newest if b != "host"}
 said_not = {(u["config"], b) for u in uses.values() for b in ((u.get("aead") or {}).get("not_measured") or {}).get("text", "").split()}
-want_rows = {(u["config"], b["id"]) for u in uses.values() for b in u.get("boards") or [] if b["id"] in measured} | {x for x in said_not if x[1] in measured}
+left_out = {(u["config"], b) for u in uses.values() for b in ((u.get("aead") or {}).get("not_tested") or {}).get("text", "").split()}
+want_rows = {(u["config"], b["id"]) for u in uses.values() for b in u.get("boards") or [] if b["id"] in measured} | {x for x in said_not | left_out if x[1] in measured}
 check({(r["config"], r["board"]) for r in data["rows"] if r.get("not_measured")} == {x for x in said_not if x[1] in measured},
       "the rows that say \"not measured\" are those the use files name")
 check({(r["config"], r["board"]) for r in data["rows"]} == want_rows,
@@ -66,6 +67,7 @@ for r in data["rows"]:
         for t in tabs or []:
             check(r.get(t["cpb"]) == {c: cy["values"][c][t["cpb"]] for c in ("on", "off")}, f"{r['config']} {r['board']}: {t['cpb']} is the result's")
         check(not tabs or r["timed_buffers"] == cy["values"]["timed_buffers"], f"{r['config']} {r['board']}: the form timed is the result's")
+        check(r.get("not_timed") == cy["values"].get("not_timed"), f"{r['config']} {r['board']}: what was not timed is the result's")
         check(r["record"] == cy["source"][0], f"{r['config']} {r['board']}: the record is the cycles result's")
         want_cpb = {c: cy["values"][c]["cpb"] for c in ("on", "off") if (cy["values"].get(c) or {}).get("cpb")}
         check(r.get("cpb") == (want_cpb or None) if crypto_data.CPB_SHOWN else "cpb" not in r,
@@ -108,6 +110,15 @@ for c in data["configs"]:
     check((f["lang"] == [crypto_data.ASM]) == (", asm)" in c["name"]) and f["licence"] and
           all(x in c["licence_short"] for x in f["licence"]), f"{c['id']}: its language and licence")
     check(("Unlicense" in f["licence"]) == ("Unlicense (public domain)" in c["licence_short"]), f"{c['id']}: the Unlicense says what it is")
+    if c["primitive"] in crypto_data.AES:
+        a, ks = uses[uses_id]["aead"], uses[uses_id].get("key_lens")
+        check(f["tables"] == [a["tables"]["text"]] == [c["aead"]["tables"]["text"]] and a["tables"]["where"], f"{c['id']}: its AES tables are its use file's word")
+        check([int(x) for x in c.get("keys", "").replace(" and ", " ").replace(",", "").split()[:-1]] == [8 * k for k in ks or []], f"{c['id']}: its key lengths")
+        check((c.get("after_refusal") == "undefined") == (bool(ks) and "output data is undefined" in a["after_refusal"]["text"]), f"{c['id']}: documented as undefined")
+        for k in ("limits", "limits_tag"):
+            check(k not in a or (f'"{a[k]["text"]}" ({a[k]["where"]})' in mnow), f"{c['id']}: the method page quotes its {k}")
+    else:
+        check("tables" not in f and "keys" not in c, f"{c['id']}: no AES tables")
 # every note of a use file stands on the results page once under its own configuration, or once for all of its library's
 for p in data["primitives"]:
     part = now.split(f"## {p['name']}\n")[1].split("\n## ")[0]

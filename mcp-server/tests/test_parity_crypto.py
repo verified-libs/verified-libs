@@ -90,6 +90,7 @@ def fragments(D, seed=20261221, random_views=200):
                 for k in range(len(none)):
                     out.append(f(p, b, c, "", w=[5 if i == k else 0 for i in range(len(none))]))
                 out += [f(p, b, c, "", lic=x) for x in ct.every_value(D, "licence")] + [f(p, b, c, "", build=x) for x in ct.every_value(D, "build")]
+                out += [f(p, b, c, "", dir_="open", tables=x) for x in ct.every_value(D, "tables")]
     rnd = random.Random(seed)
     for _ in range(random_views):
         out.append(f(rnd.choice(prims + ["x"]), rnd.choice(boards + ["x"]), rnd.choice(["on", "off", "x"]),
@@ -101,6 +102,38 @@ def fragments(D, seed=20261221, random_views=200):
 
 def joined(r):
     return [["".join(c) for c in row] for row in r["rows"]]
+
+
+def with_every_aes_word(D):
+    """a copy of the data in which the AES configurations say everything a row of theirs can: results on every board, each
+    value of the column "AES tables", a library with 128-bit keys only, one with more than its build has, an operation that
+    was not timed, no key setup, and an output documented as undefined"""
+    D = json.loads(json.dumps(D))
+    ops = [o for p in D["primitives"] if p["id"] == "aes-gcm" for t in p["tables"] for o, _ in t["ops"]]
+    cs = [c for c in D["configs"] if c["primitive"] == "aes-gcm"]
+    place = {c["id"]: i for i, c in enumerate(cs)}
+    for i, c in enumerate(cs):
+        c.update(key_lens=[[16], [16], [16, 24, 32], [16, 32]][i % 4], keys=["128 bits", "128 bits", "128, 192 and 256 bits", "128 and 256 bits"][i % 4],
+                 key_setup=i % 5 != 2, tag_check="library", after_refusal=["undefined", "zeroed", "not stated"][i % 3])
+        c.pop("keys_limited", None)
+        if i % 4 == 1:
+            c["keys_limited"] = True
+        word = ["none", "in flash", "in RAM, made at the start", "in RAM, one set per context"][i % 4]
+        c["aead"] = dict(c["aead"], tables={"text": word, "where": "src/x.c:1"})
+        c["filters"] = dict(c["filters"], tables=[word], tag=["the library"], refused=["documented as undefined"], stream=["no"], inplace=[])
+    for r in [r for r in D["rows"] if r["config"] in place]:
+        i = place[r["config"]]
+        for k in ("not_tested", "not_measured", "not_timed"):
+            r.pop(k, None)
+        r.update(kat={"sets": [{"name": "s", "source": "x", "vectors": 9, "passed": 9}], "pass": True, "refused_output": ["other", "zeroed", "plaintext"][i % 3]},
+                 cycles={c: {o: [1000.0 + 7 * i, 1100.0 + 9 * i] for o in ops} for c in ("on", "off")}, timed_buffers="separate",
+                 cpb_seal={"on": [9.1, 9.4 + i], "off": [9.2, 9.6]}, cpb_open={"on": [9.1, 9.4], "off": [9.2, 9.6 + i]},
+                 flash_bytes=4000 + i, ram_bytes=0, ctx_bytes=200, stack_bytes=300 + i, record="records/x.json")
+        if i % 4 == 2:
+            r["not_timed"] = {"off": ["seal256:4096", "open256:4096"]}
+            for o in r["not_timed"]["off"]:
+                del r["cycles"]["off"][o]
+    return D
 
 
 class Parity(unittest.TestCase):
@@ -151,9 +184,33 @@ class Parity(unittest.TestCase):
             for p in D["primitives"]:
                 v = ct.page_view(D, ct.state(D, f"#prim={p['id']}&w=5"))
                 none = [r[3] for r in v["rows"] if r[1] == "–"]   # the rows without a score: one made here, and those not measured
-                self.assertEqual(none.count(ct.NOT_TESTED), 1, p["id"])
+                left = [r for r in ct.rows_on(D, p["id"], D["boards"][0]) if len(r.get("not_tested") or []) == 3 and not r.get("not_measured")]
+                self.assertTrue(left, p["id"])
+                self.assertEqual(none.count(ct.NOT_TESTED), len(left), p["id"])   # the one made here, and any the data has
                 self.assertLessEqual(set(none), {ct.NOT_TESTED, "not measured"}, p["id"])
                 self.assertEqual([r[3] for r in v["rows"][-len(none):]], none, p["id"])
+        finally:
+            os.unlink(t.name)
+            ct._D.clear()
+
+    @unittest.skipUnless(shutil.which("gjs"), "gjs is not installed")
+    def test_every_word_of_an_aes_row(self):
+        if "aes-gcm" not in [p["id"] for p in ct.crypto_data()[0]["primitives"]]:
+            self.skipTest("no AES configuration in the data")
+        D = with_every_aes_word(ct.crypto_data()[0])
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as t:
+            json.dump(D, t)
+        try:
+            self.check(t.name)
+            rows = ct.page_view(D, ct.state(D, "#prim=aes-gcm&dir=open&cache=off"))["rows"]
+            words = {x for r in rows for x in r}
+            for w in (ct.NOT_BUILT, ct.NOT_TIMED, ct.IN_CALL, "none", "in flash", "in RAM, made at the start", "in RAM, one set per context",
+                      "other; documented as undefined"):
+                self.assertIn(w, words)
+            self.assertTrue(any(ct.NOT_TIMED_NOTE in x for x in words))
+            self.assertFalse(any(ct.NOT_TIMED_NOTE in x for r in ct.page_view(D, ct.state(D, "#prim=aes-gcm&dir=open&cache=on"))["rows"] for x in r))
+            one = ct.page_view(D, ct.state(D, "#prim=aes-gcm&tables=in%20flash"))
+            self.assertEqual({r[one["header"].index("AES tables")] for r in one["rows"]}, {"in flash"})
         finally:
             os.unlink(t.name)
             ct._D.clear()

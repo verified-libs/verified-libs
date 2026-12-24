@@ -22,7 +22,7 @@ import tools_version   # noqa: E402
 
 KIND = "crypto"   # the kind's directory under libs/<lib>/ and its unit_kind (site/kinds.json)
 OUT = os.path.join(HERE, "data/crypto.json")
-PRIMITIVES = {"sha256": "SHA-256", "chacha20-poly1305": "ChaCha20-Poly1305"}   # the jobs, in the pages' order, and
+PRIMITIVES = {"sha256": "SHA-256", "chacha20-poly1305": "ChaCha20-Poly1305", "aes-gcm": "AES-GCM"}   # the jobs, in the pages' order, and
 #   their names; the data names a job once a configuration of it is in the tree
 # the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C L bytes fed in pieces of C
 OPS = ["one:0", "one:64", "one:1024", "one:4096", "stream:4096/64", "stream:4096/1"]
@@ -44,19 +44,31 @@ LENGTHS = [("0", "0 B"), ("64", "64 B"), ("1024", "1024 B"), ("4096", "4096 B")]
 SETUP = ["setup", "key setup"]
 
 
-def aead_table(d, name, more):
-    """the table of a direction; more: its operations beside the lengths, each a weight "pieces" too"""
+def aead_table(d, name, more, aes=False):
+    """the table of a direction; more: its operations beside the lengths, each a weight "pieces" too; aes: a key length more,
+    timed at its key setup and at 4096 bytes, and the column "AES tables" ("aes_tables")"""
     w = {"short": ("Cycles, 64 B", ["cycles", f"{d}:64"]), "cpb": ("Cycles per byte", [f"cpb_{d}"]),
          **{"pieces": (f"Cycles, {h}", ["cycles", op]) for op, h in more}}
-    return {"id": d, "name": name, "cpb": f"cpb_{d}", "ops": [SETUP] + [[f"{d}:{n}", h] for n, h in LENGTHS] + more,
+    return {"id": d, "name": name, "cpb": f"cpb_{d}", **({"aes_tables": True} if aes else {}),
+            "ops": ([["setup", "key setup, 128-bit key"], ["setup256", "key setup, 256-bit key"]] if aes else [SETUP])
+            + [[f"{d}:{n}", h] for n, h in LENGTHS] + ([[f"{d}256:4096", "4096 B, 256-bit key"]] if aes else []) + more,
             "weights": [{"id": m["id"], "name": w[m["id"]][0], "of": w[m["id"]][1]} if m["id"] in w else m for m in WEIGHTS
                         if m["id"] in w or len(m["of"]) == 1 and m["id"] != "cpb"]}
 
 
-AEAD_TABLES = [aead_table("seal", "Seal", [["stream:4096/64", "4096 B in 64-byte pieces"]]), aead_table("open", "Open", [])]
-TABLES = {"chacha20-poly1305": AEAD_TABLES}
+def aead_tables(aes=False):
+    return [aead_table("seal", "Seal", [["stream:4096/64", "4096 B in 64-byte pieces"]], aes), aead_table("open", "Open", [], aes)]
+
+
+TABLES = {"chacha20-poly1305": aead_tables(), "aes-gcm": aead_tables(aes=True)}
+AES = tuple(p for p, ts in TABLES.items() if ts[0].get("aes_tables"))
+# where an AES configuration keeps the tables its AES reads while it works: its use file's word (aead.tables), one of these
+AES_TABLES = ("none", "in flash", "in RAM, made at the start", "in RAM, one set per context")
+KEYS_ONLY = "-DVL_KEY_LENS="   # the build option that keeps a configuration to fewer key lengths than its library has
 # such a job's filters beside FILTERS, from what the library takes (AEAD_USE) and its results
 AEAD_FILTERS = [("tag", "Tag compared by"), ("refused", "Output after a refused tag"), ("inplace", "In place"), ("stream", "Streamed form")]
+AES_FILTERS = [("tables", "AES tables")]
+REFUSED = {"not stated": "the library does not say", "undefined": "documented as undefined"}   # the others as they are
 TAG_BY = {"library": "the library", "library-call": "the library, in a call of its own", "adapter": "our adapter"}
 IN_PLACE = {"both": "in place or into a second buffer", "in-place": "in place only", "separate": "into a second buffer only",
             "open-in-place": "open only"}
@@ -77,6 +89,8 @@ LICENCES = {
     "this project is licensed under the Unlicense ... or the Zero Clause BSD license ..., at your option": ["Unlicense", "0BSD"],
     "Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...": ["MIT"],
     "ISC": ["ISC"], "MIT": ["MIT"], "MIT License": ["MIT"], "CC0-1.0": ["CC0-1.0"], "CC0 1.0 Universal": ["CC0-1.0"],
+    "Project code is licensed under GPL-2.0-or-later, with an additional permission to link": ["GPL-2.0-or-later"],
+    "This is free and unencumbered software released into the public domain.": ["Unlicense"],
     "MIT OR Apache-2.0": ["MIT", "Apache-2.0"], "Apache-2.0 OR MIT": ["MIT", "Apache-2.0"],
     "In conclusion, you should consider the combined work MIT licensed.": ["MIT"],
     "Monocypher as a whole is dual-licensed. ... The first licence is a regular 2-clause BSD licence. The second licence is "
@@ -87,8 +101,9 @@ LICENCES = {
     "General Public License version 3 (\u201cGPLv3\u201d) with the following exception: ...": ["GPL-3.0"],
 }
 # what the licence file says besides, shown after the name: wolfSSL's LICENSING, "a commercial license to wolfSSL and wolfCrypt
-# is available"
-LICENCE_ALSO = {"GPL-3.0": "commercial licence available"}
+# is available"; by the words the use files quote: tiny-crypto-c's "additional permission to link" (of Espressif's ESP-IDF)
+LICENCE_ALSO = {"GPL-3.0": "commercial licence available",
+                "Project code is licensed under GPL-2.0-or-later, with an additional permission to link": "additional linking permission"}
 ABOUT = {
     "primitives": "the jobs of this kind, by key, with their names; a configuration's 'primitive' is one of them",
     "ops": "the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C the same L bytes "
@@ -132,6 +147,11 @@ ABOUT_AEAD = {
                "of the library the caller must call, adapter: our adapter), after_refusal (what the library documents of the "
                "output after a refused tag: untouched, zeroed, not stated); aead: its own words on these, each with its place; "
                "host_options, host_other_code: where the host's build differs from the boards'",
+    "configs_aes": "; of an AES job: keys (key_lens in words, as built), keys_limited (true: the library has more key lengths "
+                   "than this build), after_refusal also undefined (the library documents the output as undefined), and in "
+                   "aead tables (where the tables its AES reads while it works are: " + "; ".join(AES_TABLES) + ")",
+    "rows_not_timed": "; not_timed {on, off}: the operations of which one call may take more than 4,294,967,295 cycles, the "
+                      "most our program counts",
     "rows": "; of a job with tables: cycles by the operations the library has, cpb_seal and cpb_open in place of cpb, "
             "timed_buffers (in-place or separate: the form that is timed), stream_bytes (the streamed form's context), and in "
             "kat not_taken (the sets or cases the library does not take, and why) and refused_output (what a refused tag left "
@@ -185,20 +205,42 @@ def filters_of(use, uses):
             "build": [BUILD_IS[said["is"]] if said else OWN if own else DEFAULT]}
 
 
+def after_refusal(use):
+    """what the library documents of the output after a refused tag; "undefined" where its own words say so"""
+    said = ((use.get("aead") or {}).get("after_refusal") or {}).get("text", "")
+    return "undefined" if use["after_refusal"] == "not stated" and "output data is undefined" in said else use["after_refusal"]
+
+
+def in_place(use):
+    """the forms the library documents: a configuration timed with separate buffers only takes both where the library's
+    own words are of one buffer too"""
+    said = ((use.get("aead") or {}).get("buffers") or {}).get("text", "nothing is said")
+    return "both" if use["buffers"] == "separate" and not said.startswith("nothing is said") else use["buffers"]
+
+
+def aes_of(use):
+    """what the data says of an AES configuration besides: its key lengths in words, and whether its library has more"""
+    if (use["aead"].get("tables") or {}).get("text") not in AES_TABLES:
+        sys.exit(f"crypto: {use['config']}: where its AES tables are is not one of {AES_TABLES}")
+    ks = [str(8 * k) for k in use.get("key_lens") or []]
+    return {**({"keys": (", ".join(ks[:-1]) + " and " if ks[1:] else "") + ks[-1] + " bits"} if ks else {}),
+            **({"keys_limited": True} if any(o.startswith(KEYS_ONLY) for o in use.get("options") or []) else {})}
+
+
 def aead_filters_of(use, res):
     """such a job's values under AEAD_FILTERS; none before its first result, which says what the library takes"""
     if not use.get("tag_check"):
         return {k: [] for k, _ in AEAD_FILTERS}
-    after = use["after_refusal"]
+    after = after_refusal(use)
     stream = any("stream:4096/64" in r["values"]["on"] for r in res.values() if r["test"] == "cycles")
-    return {"tag": [TAG_BY[use["tag_check"]]], "refused": ["the library does not say" if after == "not stated" else after],
-            "inplace": [IN_PLACE[use["buffers"]]], "stream": ["yes" if stream else "no"]}
+    return {"tag": [TAG_BY[use["tag_check"]]], "refused": [REFUSED.get(after, after)],
+            "inplace": [IN_PLACE[in_place(use)]], "stream": ["yes" if stream else "no"]}
 
 
 def licence_short(use):
     """the licence's short name as the comparison shows it: "MIT or Apache-2.0" """
     ns = LICENCES[use["licence"]]
-    return " or ".join(kindgen.LICENCE_SHOWN.get(n, n) for n in ns) + "".join(f"; {LICENCE_ALSO[n]}" for n in ns if n in LICENCE_ALSO)
+    return " or ".join(kindgen.LICENCE_SHOWN.get(n, n) for n in ns) + "".join(f"; {LICENCE_ALSO[n]}" for n in [*ns, use["licence"]] if n in LICENCE_ALSO)
 
 
 def not_measured_on(use):
@@ -208,6 +250,15 @@ def not_measured_on(use):
     declared = [b["id"] for b in use.get("boards") or []]
     if ids and (set(ids) & set(declared) or not (use.get("build") or {}).get("note")):
         sys.exit(f"crypto: {use['config']}: not_measured names a board it declares, or its build has no note that says why")
+    return ids
+
+
+def not_tested_on(use):
+    """the boards a configuration's library supports that it was not built for, by id, from its use file's own words
+    (aead.not_tested; the reason is its build's note); such a board gets a row that says "supported, not tested"."""
+    ids = ((use.get("aead") or {}).get("not_tested") or {}).get("text", "").split()
+    if ids and (set(ids) & {b["id"] for b in use.get("boards") or []} or not (use.get("build") or {}).get("note")):
+        sys.exit(f"crypto: {use['config']}: not_tested names a board it declares, or its build has no note that says why")
     return ids
 
 
@@ -246,6 +297,11 @@ def build(root=ROOT):
         fs = filters_of(use, [u for _, u, _, _ in cs])
         if use["primitive"] in TABLES:
             fs.update(aead_filters_of(use, res))
+            if "after_refusal" in aead:
+                aead["after_refusal"] = after_refusal(use)
+        if use["primitive"] in AES:
+            aead.update(aes_of(use))
+            fs["tables"] = [use["aead"]["tables"]["text"]]
         if build_note_of(use):
             aead["build_note"] = build_note_of(use)
         configs.append({"id": use["config"], "name": name_of(use), "library": use.get("_lib"),
@@ -278,7 +334,7 @@ def build(root=ROOT):
             if b not in c["boards"]:
                 if any(got.values()):
                     sys.exit(f"crypto: {i} has a result on {b}, which its use file does not declare")
-                if not unmeasured:
+                if not unmeasured and b not in not_tested_on(use):
                     continue
             cy, sz, tables = got["cycles"], got["size"], TABLES.get(use["primitive"])
             ops = list(dict.fromkeys(op for t in tables for op, _ in t["ops"])) if tables else OPS
@@ -292,6 +348,8 @@ def build(root=ROOT):
                     row[key] = p
             if tables and cy:
                 row["timed_buffers"] = cy["values"]["timed_buffers"]
+                if cy["values"].get("not_timed"):
+                    row["not_timed"] = cy["values"]["not_timed"]
             for k in ("flash_bytes", "ram_bytes", "ctx_bytes", "stream_bytes", "stack_bytes"):
                 if sz and k in sz["values"]:
                     row[k] = sz["values"][k]
@@ -318,12 +376,17 @@ def build(root=ROOT):
         about["configs"] += ABOUT_AEAD["configs_c"]
     if any("build_note" in c for c in configs):
         about["configs"] += ABOUT_AEAD["configs_build"]
+    if used & set(AES):
+        about["configs"] += ABOUT_AEAD["configs_aes"]
+    if any(r.get("not_timed") for r in rows):
+        about["rows"] += ABOUT_AEAD["rows_not_timed"]
     if any(r.get("not_measured") for r in rows):
         about["rows"] += ABOUT_AEAD["rows_not_measured"]
     shown = {k: v for k, v in kindgen.LICENCE_SHOWN.items() if any(k in c["filters"]["licence"] for c in configs)}
     return {"kind": KIND, "about": about, "source": src, "primitives": prims, "ops": OPS,
             "weights": WEIGHTS, "filters": [{"key": k, "name": v, **({"shown": shown} if k == "licence" and shown else {})}
-                                            for k, v in FILTERS + (AEAD_FILTERS if used & set(TABLES) else [])],
+                                            for k, v in FILTERS + (AEAD_FILTERS if used & set(TABLES) else [])
+                                            + (AES_FILTERS if used & set(AES) else [])],
             "boards": boards, "facts": {b: facts[b] for b in boards if b in facts},
             "configs": configs, "rows": rows}
 

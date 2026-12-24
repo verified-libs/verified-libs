@@ -26,7 +26,8 @@
   var FILTERS = D.filters.map(function (f) { return f.key; }), WEIGHTS = D.weights;
   // the words for what a row of a job with a table per direction (site/crypto_data.py "tables"; the choice "dir") says
   // beside its numbers (site/crypto_tables.py and cryptotools.py have the same)
-  var IN_CALL = "in each call";
+  var IN_CALL = "in each call", NOT_BUILT = "not in this build", NOT_TIMED = "not timed";
+  var NOT_TIMED_NOTE = "not timed: one call may take more than 4,294,967,295 cycles, the most our program counts";
   var TIMED_IN = { "in-place": "in place", "separate": "separate buffers" };
   var TAG_BY = { "library": "the library", "library-call": "the library, in a call of its own", "adapter": "our adapter" };
   var NOT_TESTED = "supported, not tested", NOT_MEASURED = "not measured";
@@ -100,7 +101,15 @@
   }
   function refused(r, c) {
     var seen = (r.kat || {}).refused_output;
-    return seen ? seen + (c.after_refusal === seen ? ", as documented" : "; the library does not say") : "–";
+    return seen ? seen + (c.after_refusal === seen ? ", as documented" :
+      c.after_refusal === "undefined" ? "; documented as undefined" : "; the library does not say") : "–";
+  }
+  function untimed(r, op, cache) { return ((r.not_timed || {})[cache] || []).indexOf(op) >= 0; }
+  // the cell of a timed operation
+  function cyclesText(r, c, op, cache) {
+    if (op.indexOf("256") >= 0 && c.key_lens && c.key_lens.indexOf(32) < 0) return c.keys_limited ? NOT_BUILT : "–";
+    if (/^setup/.test(op) && c.key_setup === false) return IN_CALL;
+    return untimed(r, op, cache) ? NOT_TIMED : rng(((r.cycles || {})[cache] || {})[op]);
   }
   // the note at a library whose code uses C in a way the C standard does not define, every answer right
   function cNote(c) {
@@ -123,7 +132,8 @@
   function builtNotes(c) {
     var d = el("details", null, "libmore");
     d.appendChild(el("summary", "what was built and timed"));
-    d.appendChild(el("div", OWN, "sub"));
+    if (c.keys) d.appendChild(el("div", "Keys in this build: " + c.keys + ".", "sub"));
+    if (c.notes.length) d.appendChild(el("div", OWN, "sub"));
     c.notes.forEach(function (n) { d.appendChild(placed(n)); });
     return d;
   }
@@ -184,7 +194,7 @@
   function head(tab, stream, stack, wd) {
     return ["Configuration"].concat(wd ? ["Score (your weights)"] : []).concat(["Licence", "Known answers, this board", "Known answers, host", "Cycles per byte"])
       .concat(tab.ops.map(function (o) { return "Cycles, " + o[1]; }))
-      .concat(tab.id ? ["Timed in"] : []).concat(tab.id === "open" ? ["Tag compared by", "Output after a refused tag"] : [])
+      .concat(tab.id ? ["Timed in"] : []).concat(tab.aes_tables ? ["AES tables"] : []).concat(tab.id === "open" ? ["Tag compared by", "Output after a refused tag"] : [])
       .concat(["Flash bytes", "RAM bytes", "Context bytes"]).concat(stream ? ["Streamed context bytes"] : []).concat(stack ? ["Stack bytes"] : []);
   }
   function draw() {
@@ -232,8 +242,9 @@
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
       if (c.build_note) name.appendChild(placed(c.build_note));
-      if (c.notes.length) name.appendChild(builtNotes(c));
+      if (c.notes.length || c.keys) name.appendChild(builtNotes(c));
       if (cNote(c)) name.appendChild(el("div", cNote(c), "sub"));
+      if (tab.ops.some(function (o) { return untimed(r, o[0], s.cache); })) name.appendChild(el("div", NOT_TIMED_NOTE, "sub"));
       tr.appendChild(name);
       tr.vlx = x;
       if (wd) {
@@ -246,12 +257,12 @@
       if (all && r.not_measured) unmeasured++; else if (all) untested++;
       tr.appendChild(el("td", all ? (r.not_measured ? NOT_MEASURED : NOT_TESTED) : kat(r.kat)));
       tr.appendChild(el("td", c.host_kat ? kat(c.host_kat) : c.host_known_answers || "–"));
-      var cy = (r.cycles || {})[s.cache] || {};
       tr.appendChild(el("td", rng((r[tab.cpb] || {})[s.cache], 1)));
       tab.ops.forEach(function (o) {
-        tr.appendChild(el("td", o[0] === "setup" && c.key_setup === false ? IN_CALL : rng(cy[o[0]])));
+        tr.appendChild(el("td", cyclesText(r, c, o[0], s.cache)));
       });
       if (tab.id) tr.appendChild(el("td", TIMED_IN[r.timed_buffers] || "–"));
+      if (tab.aes_tables) tr.appendChild(el("td", c.aead.tables.text));
       if (tab.id === "open") {
         tr.appendChild(el("td", TAG_BY[c.tag_check] || "–"));
         tr.appendChild(el("td", refused(r, c)));

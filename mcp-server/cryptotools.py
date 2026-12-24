@@ -19,12 +19,13 @@ REPO = "https://github.com/verified-libs/verified-libs/blob/main/"
 KEYS = ["prim", "board", "cache", "lang"]   # always in the address; the other filters and the weights when set
 # the page's filters as the tool's arguments
 ARGS = {"lang": "language", "licence": "licence", "build": "build", "tag": "tag_compared_by", "refused": "after_refused_tag",
-        "inplace": "in_place", "stream": "streamed_form"}
+        "inplace": "in_place", "stream": "streamed_form", "tables": "aes_tables"}
 NOT_TESTED = "supported, not tested"
 OP_HEAD = {"one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "4096 B",
            "stream:4096/64": "4096 B in 64-byte pieces", "stream:4096/1": "4096 B in 1-byte pieces"}
 # the words for what a row of a job with a table per direction says beside its numbers (as site/compare-crypto.js)
-IN_CALL = "in each call"
+IN_CALL, NOT_BUILT, NOT_TIMED = "in each call", "not in this build", "not timed"
+NOT_TIMED_NOTE = "not timed: one call may take more than 4,294,967,295 cycles, the most our program counts"
 TIMED_IN = {"in-place": "in place", "separate": "separate buffers"}
 TAG_BY = {"library": "the library", "library-call": "the library, in a call of its own", "adapter": "our adapter"}
 # the two sentences every answer carries (the owner's word, 2026-12-21)
@@ -118,7 +119,21 @@ def table_of(D, st):
 
 def refused(r, c):
     seen = (r.get("kat") or {}).get("refused_output")
-    return seen + (", as documented" if c.get("after_refusal") == seen else "; the library does not say") if seen else "–"
+    return seen + (", as documented" if c.get("after_refusal") == seen else "; documented as undefined"
+                   if c.get("after_refusal") == "undefined" else "; the library does not say") if seen else "–"
+
+
+def untimed(r, op, cache):
+    return op in (r.get("not_timed") or {}).get(cache, [])
+
+
+def cycles_text(r, c, op, cache):
+    """the cell of a timed operation"""
+    if "256" in op and c.get("key_lens") and 32 not in c["key_lens"]:
+        return NOT_BUILT if c.get("keys_limited") else "–"
+    if op.startswith("setup") and c.get("key_setup") is False:
+        return IN_CALL
+    return NOT_TIMED if untimed(r, op, cache) else rng(((r.get("cycles") or {}).get(cache) or {}).get(op))
 
 
 def c_note(c):
@@ -139,7 +154,8 @@ def notes_cell(c, folded):
     """the build's note and, where folded, the fold of the use file's notes as the page's cell has them: a web address
     without its https://"""
     ns = c.get("notes") or []
-    fold = NOTES + "".join(f"{n['text']} ({n['where']})" for n in ns) if folded and ns else ""
+    keys = f"Keys in this build: {c['keys']}." if c.get("keys") else ""
+    fold = FOLD + keys + (OWN if ns else "") + "".join(f"{n['text']} ({n['where']})" for n in ns) if folded and (ns or keys) else ""
     return (build_note(c) + fold).replace("(https://", "(")
 
 
@@ -218,12 +234,13 @@ def above(xs, j):
 def header(tab, stream, stack, wd=False):
     return (["Configuration"] + (["Score (your weights)"] if wd else []) + ["Licence", "Known answers, this board", "Known answers, host", "Cycles per byte"]
             + ["Cycles, " + h for _, h in tab["ops"]] + (["Timed in"] if tab["id"] else [])
+            + (["AES tables"] if tab.get("aes_tables") else [])
             + (["Tag compared by", "Output after a refused tag"] if tab["id"] == "open" else [])
             + ["Flash bytes", "RAM bytes", "Context bytes"] + (["Streamed context bytes"] if stream else [])
             + (["Stack bytes"] if stack else []))
 
 
-NOTES = "what was built and timedA size or a speed in these notes is the library\u2019s own statement."   # as the cell's text runs
+FOLD, OWN = "what was built and timed", "A size or a speed in these notes is the library\u2019s own statement."   # as the cell's text runs
 
 
 def page_view(D, st, folded=True):
@@ -239,16 +256,19 @@ def page_view(D, st, folded=True):
         r = x["r"]
         c = by[r["config"]]
         name = c["name"] + (c.get("version") or "") + (tools_text(c["tools"]) if c.get("tools") else "") + opt_text(c.get("options")) + notes_cell(c, folded) + c_note(c)
+        if any(untimed(r, o, st["cache"]) for o, _ in tab["ops"]):
+            name += NOT_TIMED_NOTE
         every = len(r.get("not_tested") or []) == 3
         untested += every and not r.get("not_measured")
         unmeasured += every and bool(r.get("not_measured"))
-        cy = (r.get("cycles") or {}).get(st["cache"]) or {}
         cells = [name] + ([rng(x.get("score"), 1) + ("overlaps above" if above(xs, j) else "")] if wd else []) + [
                  c["licence_short"], ("not measured" if r.get("not_measured") else NOT_TESTED) if every else kat(r.get("kat")), kat(c["host_kat"]) if c.get("host_kat") else c.get("host_known_answers") or "–",
                  rng((r.get(tab["cpb"]) or {}).get(st["cache"]), 1)]
-        cells += [IN_CALL if o == "setup" and c.get("key_setup") is False else rng(cy.get(o)) for o, _ in tab["ops"]]
+        cells += [cycles_text(r, c, o, st["cache"]) for o, _ in tab["ops"]]
         if tab["id"]:
             cells.append(TIMED_IN.get(r.get("timed_buffers"), "–"))
+        if tab.get("aes_tables"):
+            cells.append(c["aead"]["tables"]["text"])
         if tab["id"] == "open":
             cells += [TAG_BY.get(c.get("tag_check"), "–"), refused(r, c)]
         cells += [bytes_text(r, k) for k in ("flash_bytes", "ram_bytes", "ctx_bytes")]
@@ -295,7 +315,7 @@ def tool_defs():
                  + " and ".join(p["name"] for p in D["primitives"] if p.get("tables")) + " only: " + " or ".join(t["id"] for t in ts)}} if ts else {}
     return [
         {"name": "list_crypto_configurations", "title": "List the cryptographic primitives' configurations",
-         "description": "The cryptographic primitives' configurations (jobs: SHA-256 and ChaCha20-Poly1305; one library built with "
+         "description": "The cryptographic primitives' configurations (jobs: SHA-256, ChaCha20-Poly1305 and AES-GCM; one library built with "
                         "one set of its own options each): library, language, licence, the job, the options as "
                         "built, the boards its use file declares, its known answers on the host, and the library's own words on its "
                         "timing (documented_timing: quoted with their source, never graded and never tested by this "
@@ -330,7 +350,7 @@ def tool_list_crypto(args, check_args, choice):
     check_args(args, ["configuration"])
     D, prov = crypto_data()
     one = choice(args, "configuration", [c["id"] for c in D["configs"]], None) if args.get("configuration") is not None else None
-    more = ("key_lens", "nonce_lens", "tag_lens", "key_setup", "buffers", "tag_check", "after_refusal", "aead", "build_note", "host_options", "host_other_code")
+    more = ("key_lens", "nonce_lens", "tag_lens", "key_setup", "buffers", "tag_check", "after_refusal", "aead", "keys", "keys_limited", "build_note", "host_options", "host_other_code")
     return {"configurations": [{**{k: c.get(k) for k in ("id", "name", "library", "library_name", "lang", "licence",
                                                       "primitive", "options", "filters", "licence_short", "boards", "host_kat", "host_known_answers", "documented_timing",
                                                       "timing_searched", "version", "tools")}, **{k: c[k] for k in more if k in c},
@@ -383,6 +403,11 @@ def tool_compare_crypto(args, check_args, choice):
                 row[k] = r[k]
         if tab["id"]:   # the key setup in each call or apart, who compares the tag, the library's words on a refused one
             row.update({k: c.get(k) for k in ("key_setup", "tag_check", "after_refusal")})
+        if tab.get("aes_tables"):   # where its tables are, its key lengths, and what was not timed at this cache, with why
+            row.update(aes_tables=c["aead"]["tables"]["text"], keys_in_this_build=c.get("keys"))
+            left = [o for o, _ in tab["ops"] if untimed(r, o, st["cache"])]
+            if left:
+                row.update(not_timed=left, not_timed_why=NOT_TIMED_NOTE)
         if build_note(c):
             row["build_note"] = build_note(c)
         if c_note(c):

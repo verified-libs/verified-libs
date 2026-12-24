@@ -3,10 +3,10 @@
 <!-- written by site/kinds_page.py: opening -->
 <!-- end of opening -->
 
-The jobs of this kind are SHA-256 and ChaCha20-Poly1305: software implementations, each built with one set of its own
+The jobs of this kind are SHA-256, ChaCha20-Poly1305 and AES-GCM: software implementations, each built with one set of its own
 options per configuration, run against published known answers on the host and on up to six boards, with the cycles and the
 bytes each takes. The numbers are on the [results page](results-crypto.md). What follows is about SHA-256; what is
-different for ChaCha20-Poly1305 has a [section of its own](#chacha20-poly1305).
+different for [ChaCha20-Poly1305](#chacha20-poly1305) and for [AES-GCM](#aes-gcm) has a section of its own.
 
 ## What is not measured
 
@@ -184,6 +184,65 @@ any other, the same on every board.
 <!-- table:crypto-timing-chacha20-poly1305 -->
 <!-- /table:crypto-timing-chacha20-poly1305 -->
 
+## AES-GCM
+
+AES-GCM seals and opens a message as ChaCha20-Poly1305 does, and it is checked, timed and shown in the same way: a refused
+tag, who compares the tag, the cycles, the stack and what each library says are as in the section above. This section
+says what is different.
+
+**Known answers.** The published ones are the test vectors of NIST's validation program (CAVP) for AES-GCM and those
+of Project Wycheproof (Apache-2.0). Wycheproof's also have nonces for which the counter wraps, short and long
+nonces, and changed tags. On the host both are run with every key length the configuration has as it is built for
+the boards: 128, 192 and 256 bits, or fewer. Beside them, our own generated messages for keys of 128 and 256 bits,
+with answers from OpenSSL, which was first checked against every valid published case that it takes. On the boards,
+in the image that is timed: Wycheproof's 75 cases for keys of 128 and 256 bits that are not its random ones, our
+generated messages, and a change of each of the tag's 128 bits. A key, nonce or tag length that a library does not
+take by its own documentation is named under the host's table and is in no count.
+
+**Keys.** The cycles are those of a 128-bit key. Sealing and opening 4096 bytes is timed with a 256-bit key too, where the
+library takes one. The key setup is timed for both. A configuration's flash is that of a build that takes both lengths,
+unless the configuration has 128 bits only.
+
+**Tables.** Many AES implementations read tables while they work. Where the tables lie is a choice of the library or of
+its options, and it changes the bytes and the cycles. Tables in flash are counted as flash, and are read from flash while
+the code runs, so the cache can change their time. Tables in RAM are counted as RAM, or as context where every key has its
+own. A library that makes its tables at the start does so once, before anything is timed. Each row says where its tables
+are.
+
+**GHASH.** The tag's calculation, GHASH, is a second part with options of its own in several libraries. A configuration
+names both choices.
+
+**Software only.** One of the six boards, the nRF5340 DK, has a unit that computes AES-GCM. It is not used here: every row
+is a library's own code on the processor core.
+
+**Long calls.** On a small core some of these configurations take long: Cifra seals 4096 bytes on the SAM D20 in about 187
+million cycles with the cache on, 3.9 seconds. So three things are done differently here than in the sections above.
+The two Cortex-M0+ boards count with a counter of 24 bits, which starts again after 16,777,216 cycles. Its interrupt counts how
+often it did, and is on only while a call is timed. Each time adds 31 to 34 cycles to the call, about 0.0002 %.
+A message above 64 bytes whose first call takes more than 16,777,216 cycles is timed over 2 calls instead of 8, on every board.
+A call that may be longer than 4,294,967,295 cycles, the most our program can count, is not timed. That is calculated from the
+time of a shorter message, before the call, and the cell says "not timed".
+
+We tried this counting on both boards with a loop of known length, at 1,120 lengths on each, around the first and the
+second time the counter starts again: none was counted wrong. In the sections above no call on these boards was longer than 2,713,920
+cycles, so none of their numbers is affected.
+
+**The two runs.** On N of the six boards both runs give the same numbers. On the Pico 2 with the cache on, N of the N means
+differ between the runs, by at most N %. The record holds both runs.
+
+**Text strings.** Left out of the bytes as above. The image's strings are N bytes with RustCrypto's aes-gcm, and at most N with
+any other.
+
+**What each library says.** Quoted as the libraries say it, with the place.
+
+<!-- table:crypto-words-aes-gcm -->
+<!-- /table:crypto-words-aes-gcm -->
+
+**Each library's own words on timing.** As for SHA-256: quoted, with the place; none of it was tested by this series.
+
+<!-- table:crypto-timing-aes-gcm -->
+<!-- /table:crypto-timing-aes-gcm -->
+
 ## Each library's own words on timing
 
 Quoted as the libraries say it, with the place; none of it was tested by this series.
@@ -196,6 +255,12 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-PUBDAY-aes-gcm"></span>**PUBDAY, AES-GCM beside the two others.** By the rules in the [section on AES-GCM](#aes-gcm):
+  known answers for keys of 128, 192 and 256 bits, the cycles with a 128-bit key and, at one length, with a 256-bit key, and
+  where each configuration keeps its AES tables, as a column and a filter. Each configuration is measured on all six boards
+  but for two: wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with its tables in
+  RAM on five, and its note says why. Each gives every known answer on the boards it is measured on and, but for the
+  assembly, on the host. No number of SHA-256 or ChaCha20-Poly1305 moved.
 - <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flags are described.** The C code is compiled with
   `-O2 -ffreestanding`. With that flag GCC calls `memcpy` even for a copy of four bytes, and Mbed TLS copies its words
   this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its cycle

@@ -28,6 +28,9 @@ OP_HEAD = {"one:0": "0 B", "one:64": "64 B", "one:1024": "1024 B", "one:4096": "
 # the words for what a row of a job with a table per direction says beside its numbers (site/compare-crypto.js and
 # mcp-server/cryptotools.py have the same)
 IN_CALL = "in each call"   # no key setup of its own: seal and open contain it
+NOT_BUILT = "not in this build"   # a key length the library has and the configuration as built has not
+NOT_TIMED = "not timed"
+NOT_TIMED_NOTE = "not timed: one call may take more than 4,294,967,295 cycles, the most our program counts"
 TIMED_IN = {"in-place": "in place", "separate": "separate buffers"}
 TAG_BY = {"library": "the library", "library-call": "the library, in a call of its own", "adapter": "our adapter"}
 
@@ -38,7 +41,19 @@ def refused_text(r, c):
     seen = (r["kat"] or {}).get("refused_output")
     if not seen:
         return "–"
-    return seen + (", as documented" if c.get("after_refusal") == seen else "; the library does not say")
+    return seen + (", as documented" if c.get("after_refusal") == seen else
+                   "; documented as undefined" if c.get("after_refusal") == "undefined" else "; the library does not say")
+
+
+def cycles_text(r, c, op, cache):
+    """the cell of a timed operation"""
+    if "256" in op and c.get("key_lens") and 32 not in c["key_lens"]:
+        return NOT_BUILT if c.get("keys_limited") else "–"
+    if op.startswith("setup") and c.get("key_setup") is False:
+        return IN_CALL
+    if op in (r.get("not_timed") or {}).get(cache, []):
+        return NOT_TIMED
+    return kindgen.rtext(((r["cycles"] or {}).get(cache) or {}).get(op))
 
 
 def c_note(c):
@@ -96,7 +111,7 @@ def table(D, rows, cache, names, page_dir, tab):
     th = kindgen.tools_head(crypto_data.KIND, rows[0]["config"])
     head = (["Configuration"] + ([th[0].strip(" |")] if th[0] else []) + ["Known answers"]
             + (["Cycles per byte"] if cpb else []) + [h[0].upper() + h[1:] for _, h in tab["ops"]]
-            + (["Timed in"] if tab["id"] else []) + (["Tag compared by", "Output after a refused tag"] if tab["id"] == "open" else [])
+            + (["Timed in"] if tab["id"] else []) + (["AES tables"] if tab.get("aes_tables") else []) + (["Tag compared by", "Output after a refused tag"] if tab["id"] == "open" else [])
             + ["Flash bytes", "RAM bytes", "Context bytes"] + (["Streamed context bytes"] if stream else []))
     if any("stack_bytes" in r for r in rows):
         head.append("Stack bytes")
@@ -108,14 +123,15 @@ def table(D, rows, cache, names, page_dir, tab):
         if r.get("not_tested") == list(crypto_data.TESTS):
             cells += [NOT_MEASURED if r.get("not_measured") else NOT_TESTED] + ["–"] * (len(head) - len(cells) - 1)
         else:
-            cy = (r["cycles"] or {}).get(cache) or {}
             cells.append(kat_text(r["kat"]))
             if cpb:
                 cells.append(kindgen.rtext((r.get(tab["cpb"]) or {}).get(cache), kindgen.F1))
             c = by[r["config"]]
-            cells += [IN_CALL if op == "setup" and c.get("key_setup") is False else kindgen.rtext(cy.get(op)) for op, _ in tab["ops"]]
+            cells += [cycles_text(r, c, op, cache) for op, _ in tab["ops"]]
             if tab["id"]:
                 cells.append(TIMED_IN.get(r.get("timed_buffers"), "–"))
+            if tab.get("aes_tables"):
+                cells.append(c["aead"]["tables"]["text"])
             if tab["id"] == "open":
                 cells += [TAG_BY.get(c.get("tag_check"), "–"), refused_text(r, c)]
             sized = "size" not in (r.get("not_tested") or [])
@@ -125,6 +141,8 @@ def table(D, rows, cache, names, page_dir, tab):
             if "Stack bytes" in head:
                 cells.append(str(r["stack_bytes"]) if "stack_bytes" in r else NOT_MEASURED if sized else "–")
         out.append("| " + " | ".join(cells) + " |\n")
+    if any(op in (r.get("not_timed") or {}).get(cache, []) for r in rows for op, _ in tab["ops"]):
+        out.append(f"\n{NOT_TIMED_NOTE[0].upper() + NOT_TIMED_NOTE[1:]}.\n")
     return "".join(out)
 
 
@@ -164,6 +182,13 @@ def block(D, page_dir):
         if left:
             out.append("\nNot taken by the library, and so in no count:\n\n")
             out += [f"- {s}, {n} vector{'' if n == 1 else 's'}: {why}. {'; '.join(cs)}.\n" for (s, n, why), cs in sorted(left.items())]
+        keys = {}
+        for c in hk:
+            if c.get("keys"):
+                keys.setdefault(c["keys"], []).append(c["name"])
+        if keys:
+            out.append("\nKeys in the build:\n\n")
+            out += [f"- {k}: {'; '.join(cs)}.\n" for k, cs in sorted(keys.items())]
         for c in hk:
             if c.get("host_other_code"):   # what the boards run is then checked by the boards' own known answers
                 out.append(f"\nOn the host {c['name']} runs other code than on the boards: {c['host_other_code']}.\n")
@@ -176,7 +201,8 @@ def block(D, page_dir):
 
 def timing_block(D, job="sha256"):
     """the method page's table of each library's own words on timing, of one job, from the use files (one row per
-    library), and under it the files and words searched for the libraries that say nothing"""
+    library; where its configurations have different words, a row per words, with their names), and under it the files and
+    words searched for the libraries that say nothing"""
     out = ["| Library | Its own words | Where |\n", "|---|---|---|\n"]
     seen, searched = set(), []
     for c in sorted(D["configs"], key=lambda c: c["library_name"].lower()):
@@ -184,6 +210,14 @@ def timing_block(D, job="sha256"):
             continue
         seen.add(c["library_name"])
         t, s = c.get("documented_timing"), c.get("timing_searched")
+        by = {}
+        for x in D["configs"]:
+            if (x["primitive"], x["library_name"]) == (job, c["library_name"]) and x.get("documented_timing"):
+                q = x["documented_timing"]
+                by.setdefault((q["quote"], q["where"], q.get("note")), []).append(x["name"])
+        if len(by) > 1:
+            out += [f"| {'; '.join(names)} | \"{q}\"" + (f" ({note})" if note else "") + f" | {where} |\n" for (q, where, note), names in by.items()]
+            continue
         if t:
             words = f'"{t["quote"]}"' + (f" ({t['note']})" if t.get("note") else "")
             where = t["where"]
@@ -205,7 +239,7 @@ def timing_block(D, job="sha256"):
 
 
 def words_block(D, job):
-    """the method page's table of what each library says of the tag, of the output after a refused one and of one buffer
+    """the method page's table of what each library says of its nonces and tags (where the use files have it), of the tag, of the output after a refused one and of one buffer
     for input and output, and what our adapter does beside its calls inside the time (one row per library, its use
     file's words with their places; "nothing found" where the use file says that it says nothing)"""
     def said(k, x):   # the library's own words in quotation marks; ours (what the adapter adds, that nothing is said) without
@@ -215,13 +249,18 @@ def words_block(D, job):
         return (x["text"] if ours else f'"{x["text"]}"') + f" ({x['where']})"
     F = [("tag_check", "Who compares the tag"), ("after_refusal", "The output after a refused tag"),
          ("buffers", "One buffer for input and output"), ("added", "Beside the library's calls, inside the time")]
+    mine = [c.get("aead") or {} for c in D["configs"] if c["primitive"] == job]
+    if any("limits" in a for a in mine):
+        F.insert(0, ("limits", "Nonce and tag"))
     out, seen = ["| Library | " + " | ".join(h for _, h in F) + " |\n", "|---|" + "---|" * len(F) + "\n"], set()
     for c in sorted(D["configs"], key=lambda c: c["library_name"].lower()):
         if c["primitive"] != job or c["library_name"] in seen:
             continue
         seen.add(c["library_name"])
         a = c.get("aead") or {}
-        out.append(f"| {c['library_name']} | " + " | ".join(said(k, a.get(k)) for k, _ in F) + " |\n")
+        limits = "; ".join([said(k, a[k]) for k in ("limits", "limits_tag") if a.get(k)]
+                           + [f"{a['limits_note']['text']} ({a['limits_note']['where']})" for _ in range(1) if a.get("limits_note")]) or "–"
+        out.append(f"| {c['library_name']} | " + " | ".join(limits if k == "limits" else said(k, a.get(k)) for k, _ in F) + " |\n")
     return "".join(out)
 
 
@@ -264,10 +303,15 @@ def library_part(D, cs, name):
         for c in mine:
             rs = [r for b in D["boards"] for r in rows_of(c, b) if not r.get("not_tested")]
             t = tabs[0]
+            if not rs:
+                lead.append((c, "", NOT_TESTED + "."))
+                continue
+            aes = t.get("aes_tables")
             v = P.over_boards([(D["facts"][r["board"]]["name"], (r.get(t["cpb"]) or {}).get("on")) for r in rs], "cycles per byte")
-            lead.append((c, "", f"{v}{verb[t['id']]} with the cache on; " + P.join(filter(None, [P.nums([r["flash_bytes"] for r in rs], "bytes of flash"),
+            lead.append((c, "", f"{v}{verb[t['id']]}{' with a 128-bit key and' if aes else ' with'} the cache on; " + P.join(filter(None, [P.nums([r["flash_bytes"] for r in rs], "bytes of flash"),
                                 P.nums([r["ram_bytes"] for r in rs if r["ram_bytes"]], "bytes of RAM"), P.nums([r.get("stack_bytes") for r in rs], "bytes of stack")]))
-                         + f" {P.on_boards(len(rs))}. {answers(c, rs, D['facts'])}"))
+                         + f" {P.on_boards(len(rs))}. {answers(c, rs, D['facts'])}"
+                         + (f" Keys in this build: {c['keys']}. AES tables: {c['aead']['tables']['text']}." if aes else "")))
         setup = any(c.get("key_setup") for c in mine)
         at64 = [(t, op) for t in tabs for op, _ in t["ops"] if op.endswith(":64")]
         named = lambda t, s: f"{t['name']}, {s}" if t["name"] else s[0].upper() + s[1:]
