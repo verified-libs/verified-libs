@@ -93,3 +93,56 @@ adapter_wolfssl_chachapoly_thumb2	aead-added	nothing beside the library's calls;
 adapter_wolfssl_chachapoly_thumb2	build	own -DWOLFSSL_ARMASM -DWOLFSSL_ARMASM_THUMB2 -DWOLFSSL_ARMASM_INLINE -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARMASM_NO_NEON	kinds/crypto/build.txt
 adapter_wolfssl_chachapoly_thumb2	build-why	the library's configure script has the ARM assembly disabled by default	configure.ac:4953-4956 at v5.9.6-stable
 adapter_wolfssl_chachapoly_thumb2	library	wolfCrypt	unit.tsv
+adapter_wolfssl_gcm	licence	The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...	LICENSING:1-3 at v5.9.6-stable
+adapter_wolfssl_gcm	repository	https://github.com/wolfSSL/wolfssl.git	unit.tsv
+adapter_wolfssl_gcm	note	wolfCrypt alone, bare metal (wolfssl-settings-aes/user_settings.h), with HAVE_AESGCM and without SHA-256	kinds/crypto/wolfssl-settings-aes/user_settings.h
+adapter_wolfssl_gcm	note	streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build	wolfcrypt/src/aes.c:68 at v5.9.6-stable
+adapter_wolfssl_gcm	note	Its documentation of the one-shot calls says of the message that its "size must be a multiple of AES_BLOCK_LENGTH, padded if necessary". Our runs use every length.	doc/dox_comments/header_files/aes.h:485 at v5.9.6-stable
+adapter_wolfssl_gcm	note	The host test ran the GHASH of the Cortex-M4, M7 and M33 boards in its i386 build, and that of the Cortex-M0+ boards in a build of its own (GCM_INT_MUL_32_ONLY)	wolfssl/wolfcrypt/settings.h:6776-6787 at v5.9.6-stable
+adapter_wolfssl_gcm	note	WC_AES_BITSLICED: supported, not tested. In a 32-bit build it keeps 30,720 bytes for each key, more than our program has room for; the option WC_AES_BS_WORD_SIZE makes it smaller	wolfssl/wolfcrypt/aes.h:402-406 at v5.9.6-stable
+adapter_wolfssl_gcm	timing	GCM_INT_MUL is only as constant time as the CPU multiply	wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable
+adapter_wolfssl_gcm	timing-note	said of the GHASH that the default build takes on these boards	wolfssl/wolfcrypt/settings.h:6790-6810 at v5.9.6-stable
+adapter_wolfssl_gcm	aead-limits	GCM_NONCE_MAX_SZ = 16, ... wolfCrypt's maximum nonce size allowed. ... GCM_NONCE_MIN_SZ = 8, ... wolfCrypt's minimum nonce size allowed.	wolfssl/wolfcrypt/aes.h:339-341 at v5.9.6-stable
+adapter_wolfssl_gcm	aead-limits-tag	Default AES minimum auth tag sz, allow user to override ... #define WOLFSSL_MIN_AUTH_TAG_SZ 12	wolfssl/wolfcrypt/settings.h:4246-4248 at v5.9.6-stable
+adapter_wolfssl_gcm	aead-tag-check	AES_GCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.	doc/dox_comments/header_files/aes.h:543-544 at v5.9.6-stable
+adapter_wolfssl_gcm	aead-after-refusal	If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.	doc/dox_comments/header_files/aes.h:522-532 at v5.9.6-stable
+adapter_wolfssl_gcm	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	doc/dox_comments/header_files/aes.h at v5.9.6-stable
+adapter_wolfssl_gcm	aead-tables	in flash	wolfcrypt/src/aes.c:2163-2164 at v5.9.6-stable
+adapter_wolfssl_gcm	aead-added	nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there	kinds/crypto/adapter_wolfssl_gcm.c
+adapter_wolfssl_gcm	build	default	kinds/crypto/build.txt
+adapter_wolfssl_gcm	build-why	none of the options of its AES and GCM is set	wolfcrypt/src/aes.c:120-128 at v5.9.6-stable
+adapter_wolfssl_gcm	library	wolfCrypt	unit.tsv
+adapter_wolfssl_gcm_small	licence	The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...	LICENSING:1-3 at v5.9.6-stable
+adapter_wolfssl_gcm_small	repository	https://github.com/wolfSSL/wolfssl.git	unit.tsv
+adapter_wolfssl_gcm_small	note	wolfCrypt alone, bare metal (wolfssl-settings-aes/user_settings.h), with HAVE_AESGCM and without SHA-256	kinds/crypto/wolfssl-settings-aes/user_settings.h
+adapter_wolfssl_gcm_small	note	streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build	wolfcrypt/src/aes.c:68 at v5.9.6-stable
+adapter_wolfssl_gcm_small	note	Its documentation of the one-shot calls says of the message that its "size must be a multiple of AES_BLOCK_LENGTH, padded if necessary". Our runs use every length.	doc/dox_comments/header_files/aes.h:485 at v5.9.6-stable
+adapter_wolfssl_gcm_small	timing	GCM_INT_MUL is only as constant time as the CPU multiply	wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable
+adapter_wolfssl_gcm_small	timing-note	said of the GHASH that the default build takes on these boards; this build has GCM_SMALL instead, "which uses no multiplies or tables"	wolfssl/wolfcrypt/settings.h:6790-6810 at v5.9.6-stable
+adapter_wolfssl_gcm_small	aead-limits	GCM_NONCE_MAX_SZ = 16, ... wolfCrypt's maximum nonce size allowed. ... GCM_NONCE_MIN_SZ = 8, ... wolfCrypt's minimum nonce size allowed.	wolfssl/wolfcrypt/aes.h:339-341 at v5.9.6-stable
+adapter_wolfssl_gcm_small	aead-limits-tag	Default AES minimum auth tag sz, allow user to override ... #define WOLFSSL_MIN_AUTH_TAG_SZ 12	wolfssl/wolfcrypt/settings.h:4246-4248 at v5.9.6-stable
+adapter_wolfssl_gcm_small	aead-tag-check	AES_GCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.	doc/dox_comments/header_files/aes.h:543-544 at v5.9.6-stable
+adapter_wolfssl_gcm_small	aead-after-refusal	If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.	doc/dox_comments/header_files/aes.h:522-532 at v5.9.6-stable
+adapter_wolfssl_gcm_small	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	doc/dox_comments/header_files/aes.h at v5.9.6-stable
+adapter_wolfssl_gcm_small	aead-tables	in flash	wolfcrypt/src/aes.c:2752-2753 at v5.9.6-stable
+adapter_wolfssl_gcm_small	aead-added	nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there	kinds/crypto/adapter_wolfssl_gcm.c
+adapter_wolfssl_gcm_small	build	own -DGCM_SMALL -DWOLFSSL_AES_SMALL_TABLES -DWOLFSSL_AES_NO_UNROLL	kinds/crypto/build.txt
+adapter_wolfssl_gcm_small	build-why	Small tables and rounds that are not unrolled, for size: "256-byte tables instead of 4 × 1 kB". The library's example for bare metal sets the same three options, but leaves out 256-bit keys too, which this build has	doc/ALGORITHM_DEFINES.md:167 at v5.9.6-stable
+adapter_wolfssl_gcm_small	library	wolfCrypt	unit.tsv
+adapter_wolfssl_gcm_thumb2	licence	The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...	LICENSING:1-3 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	repository	https://github.com/wolfSSL/wolfssl.git	unit.tsv
+adapter_wolfssl_gcm_thumb2	note	wolfCrypt alone, bare metal (wolfssl-settings-aes/user_settings.h), with HAVE_AESGCM and without SHA-256	kinds/crypto/wolfssl-settings-aes/user_settings.h
+adapter_wolfssl_gcm_thumb2	note	streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build	wolfcrypt/src/aes.c:68 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	note	Its documentation of the one-shot calls says of the message that its "size must be a multiple of AES_BLOCK_LENGTH, padded if necessary". Our runs use every length.	doc/dox_comments/header_files/aes.h:485 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	timing	GCM_INT_MUL is only as constant time as the CPU multiply	wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	timing-note	said of the GHASH that the default build takes on these boards; this build has GHASH in assembly	wolfssl/wolfcrypt/settings.h:6790-6810 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	aead-limits	GCM_NONCE_MAX_SZ = 16, ... wolfCrypt's maximum nonce size allowed. ... GCM_NONCE_MIN_SZ = 8, ... wolfCrypt's minimum nonce size allowed.	wolfssl/wolfcrypt/aes.h:339-341 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	aead-limits-tag	Default AES minimum auth tag sz, allow user to override ... #define WOLFSSL_MIN_AUTH_TAG_SZ 12	wolfssl/wolfcrypt/settings.h:4246-4248 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	aead-tag-check	AES_GCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.	doc/dox_comments/header_files/aes.h:543-544 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	aead-after-refusal	If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.	doc/dox_comments/header_files/aes.h:522-532 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	doc/dox_comments/header_files/aes.h at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	aead-tables	in flash	wolfcrypt/src/port/arm/thumb2-aes-asm_c.c:135 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	aead-added	nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there	kinds/crypto/adapter_wolfssl_gcm.c
+adapter_wolfssl_gcm_thumb2	build	own -DWOLFSSL_ARMASM -DWOLFSSL_ARMASM_THUMB2 -DWOLFSSL_ARMASM_INLINE -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARMASM_NO_NEON	kinds/crypto/build.txt
+adapter_wolfssl_gcm_thumb2	build-why	the library's configure script has the ARM assembly disabled by default	configure.ac:4953-4956 at v5.9.6-stable
+adapter_wolfssl_gcm_thumb2	library	wolfCrypt	unit.tsv
