@@ -26,7 +26,8 @@ Usage (on lib-lab1):
   --only     the first K images of each bundle only (a smoke test)
   --wait     seconds off the probe after the reset (default 5): an attach
              stops the cycle counter. A run not finished at the first look
-             is thrown away and repeated with twice the wait, as run-one.py.
+             is thrown away and repeated with twice the wait, as run-one.py;
+             each configuration begins at --wait and keeps its own.
   --from     where the bundles are (default ../build/v2/BOARD)
 
 A run, as in version 2: the host writes the selection words (magic, image
@@ -47,7 +48,8 @@ and the sets, and no later bundle is written. Its result block is kept: a run
 with differing sets as its run file (the records tool refuses it), one with
 differing timed digests as differs-<run file's name>.
 
-An image of an AEAD configuration (a bundle whose manifest says family "aead"; bench/main_aead.c, "VLA2") is run and
+An image of an AEAD configuration (a bundle whose manifest says family "aead", or "aead-long", with 64-bit sums and longer
+waits; bench/main_aead.c, "VLA2") is run and
 stopped the same way, with a result block and a run file of its own (schema "crypto-aead-bench-run/1") and its expected
 answers in ../build/gen/kat_aead_expected.json: the vector block's SHA-256, the known-answer sets, what a refused tag
 leaves in the output where the library documents it (and one thing only in every case), and the fold of each timed
@@ -75,6 +77,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
 RB = os.path.normpath(os.path.join(KIND, "../../firmware/nrf5340-rb-bench"))
 sys.path.insert(0, RB)
+sys.path.append(HERE)
+import aeadsets  # noqa: E402
 _spec = importlib.util.spec_from_file_location("run_one", os.path.join(RB, "run-one.py"))
 v2 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(v2)   # probe(), must(), lab_board(), BOARD, ProbeError, SELECT_MAGIC, RESULTS, MAX_WAIT
@@ -149,6 +153,20 @@ AFTER_REFUSAL = ["not stated", "untouched", "zeroed"]
 SEEN = {1: "untouched", 2: "zeroed", 4: "plaintext", 8: "other"}
 
 
+# the images built with main_aead.c's AEAD_LONG (family "aead-long", version 2): a sum's high word in each result, and at the
+# end the operations not timed, a bit each, per cache
+LONG_VERSION, LONG_NWORDS = 2, AEAD_NWORDS + 2 * len(AEAD_OPS) + 2 * len(AEAD_BASE) + 2
+LONG_MAX_WAIT = 700.0   # seconds: a slow library's image (the slowest needs more than 320 and at most 450 on the SAM D20, and the waits double: 640)
+
+
+def aead(man):
+    return man.get("family", "sha256").startswith("aead")
+
+
+def nwords(man):
+    return {"aead": AEAD_NWORDS, "aead-long": LONG_NWORDS}.get(man.get("family"), NWORDS)
+
+
 def hexwords(w):
     return "".join(f"{x:08x}" for x in w)
 
@@ -156,16 +174,21 @@ def hexwords(w):
 def decode_aead(words):
     """An AEAD image's result block (AEAD_NWORDS words) -> (header dict, [per cache, per operation: result or None], in
     order, [per cache, per baseline length: result])."""
-    if len(words) != AEAD_NWORDS:
-        raise ValueError(f"{len(words)} words, {AEAD_NWORDS} expected")
+    if len(words) not in (AEAD_NWORDS, LONG_NWORDS):
+        raise ValueError(f"{len(words)} words, {AEAD_NWORDS} or {LONG_NWORDS} expected")
+    long = len(words) == LONG_NWORDS
     pos = 0
 
     def take(n):
         nonlocal pos
         pos += n
         return words[pos - n:pos]
+
+    def take_stat():
+        s = take(STAT_WORDS)
+        return s[:2] + [s[2] + (take(1)[0] << 32)] + s[3:] if long else s
     magic, version, done, clock_hz, nops, primitive, ctx_bytes, stream_bytes = take(8)
-    if magic != AEAD_MAGIC or version != AEAD_VERSION or nops != len(AEAD_OPS):
+    if magic != AEAD_MAGIC or version != (LONG_VERSION if long else AEAD_VERSION) or nops != len(AEAD_OPS):
         raise ValueError("header " + " ".join(f"{x:#x}" for x in words[:8]))
     fields = dict(zip(AEAD_FIELDS, take(len(AEAD_FIELDS))))
     found, = take(1)
@@ -176,18 +199,18 @@ def decode_aead(words):
         w = take(9)
         kat.append({"cases": w[0], "fold": hexwords(w[1:])})
     first_setup, = take(1)
-    t = AEAD_NWORDS - 6
+    t = len(words) - (8 if long else 6)
     overhead = words[t + 2]
     ops, base = [], []
     for _ in range(2 * len(AEAD_OPS)):
-        w = take(AEAD_OP_WORDS)
-        s = stat(w, 0, overhead)
-        ops.append(dict(s, fold=hexwords(w[STAT_WORDS:])) if s else None)
+        s, fold = stat(take_stat(), 0, overhead), hexwords(take(8))
+        ops.append(dict(s, fold=fold) if s else None)
     for _ in range(2 * len(AEAD_BASE)):
-        base.append(stat(take(STAT_WORDS), 0, overhead))
+        base.append(stat(take_stat(), 0, overhead))
     stack = dict(zip(AEAD_OPS, take(len(AEAD_OPS))))
     dwt_stalls, board_id, overhead, empty_raw, image_base, nonce = take(6)
-    head = {"done": done, "clock_hz": clock_hz, "primitive": PRIMITIVES.get(primitive, str(primitive)), "ctx_bytes": ctx_bytes,
+    left = [f"{op}/cache_{c}" for c, m in zip(CACHE, take(2)) for i, op in enumerate(AEAD_OPS) if m >> i & 1] if long else []
+    head = {"done": done, "clock_hz": clock_hz, "version": version, "not_timed": left, "primitive": PRIMITIVES.get(primitive, str(primitive)), "ctx_bytes": ctx_bytes,
             "stream_bytes": stream_bytes, "fields": fields, "block_found": found, "vectors_sha256": vectors, "refused": refused,
             "kat_bad": kat_bad, "kat": kat, "first_setup": first_setup - overhead if first_setup else None, "stack": stack,
             "dwt_stalls": dwt_stalls, "board_id": board_id, "overhead": overhead, "empty_call_raw_min": empty_raw,
@@ -195,12 +218,19 @@ def decode_aead(words):
     return head, ops, base
 
 
-def aead_has(head, op):
-    """whether the configuration has the timed operation op, by what its image says of the library"""
-    return head["ctx_bytes"] > 0 if op.startswith("setup") else head["stream_bytes"] > 0 if op.startswith("stream") else True
+def key_lens(f):
+    """the key lengths, in bytes, of an image's fields"""
+    return [8 * i for i in (2, 3, 4) if f["key_lens"] >> i & 1]
 
 
-def differs_aead(head, ops, exp):
+def nonce_lens(f):
+    return [i for i in range(1, 32) if f["nonce_lens"] >> i & 1] + (["longer"] if f["nonce_lens"] & 1 else [])
+
+
+COUNTER_24 = ("samd20", "stm32g0b1")   # the Cortex-M0+ boards time with the 24-bit SysTick, the others with DWT's 32 bits
+
+
+def differs_aead(head, ops, exp, board="samd20"):
     """What of an AEAD run's answers is not as expected, in words ("": nothing); exp: kat_aead_expected.json"""
     e = next((p for p in exp["primitives"] if p["primitive"] == head["primitive"]), None)
     if e is None:
@@ -209,7 +239,9 @@ def differs_aead(head, ops, exp):
         return "THE VECTOR BLOCK is not on the board, or not the one built (nothing is said of the library)"
     f, why = head["fields"], []
     bad = []
-    for i, (x, k) in enumerate(zip(e["sets"], head["kat"])):
+    owed = aeadsets.sets(e, key_lens(f), nonce_lens(f))
+    timed = aeadsets.timed(e, key_lens(f), head["ctx_bytes"], head["stream_bytes"])
+    for i, (x, k) in enumerate(zip(owed, head["kat"])):
         none = (i == 2 and f["buffers"] != 0) or (i == 3 and not head["stream_bytes"])
         if k["cases"] != (0 if none else x["vectors"]) or (not none and k["fold"] != x["fold"]):
             bad.append(x["name"])
@@ -226,10 +258,12 @@ def differs_aead(head, ops, exp):
         off = []
         for i, got in enumerate(ops):
             op, cache = AEAD_OPS[i % len(AEAD_OPS)], CACHE[i // len(AEAD_OPS)]
-            x = e["timed"].get(op)
-            want = x is not None and aead_has(head, op)
-            if (got is not None) != want or (want and (got["count"], got["fold"]) != (x["calls"], x["fold"])):
+            x = timed.get(op)
+            want = x is not None and f"{op}/cache_{cache}" not in head["not_timed"]
+            if (got is not None) != want or (want and (got["count"], got["fold"]) not in aeadsets.folds(x, head["version"])):
                 off.append(f"{op}/cache_{cache}")
+            if board in COUNTER_24 and got and abs(got["max"] - got["min"] - 2 ** 24) < 2 ** 20:
+                why.append(f"A WRAP OF THE 24-BIT COUNTER lost or counted twice: {op}/cache_{cache}, {got['min']} to {got['max']} cycles")
         if off:
             why.append(f"TIMED ANSWERS DIFFER: {', '.join(off)}")
     return "; ".join(why)
@@ -294,12 +328,12 @@ def main():
     if not mans or any(m["board"] != board or m.get("kind") != "crypto" for m in mans) or built["board"] != board:
         sys.exit(f"{src}: no crypto bundles of {board}")
     for m in mans:
-        n = 4 * (AEAD_NWORDS if m.get("family") == "aead" else NWORDS)
+        n = 4 * nwords(m)
         if m["result_bytes"] != n:
             sys.exit(f"{src}: the images' result block is not the {n} bytes this script reads")
     exp = {"sha256": json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]}
-    if any(m.get("family") == "aead" for m in mans):
-        exp["aead"] = json.load(open(os.path.join(KIND, "build", "gen", "kat_aead_expected.json")))
+    if any(aead(m) for m in mans):
+        exp["aead"] = exp["aead-long"] = json.load(open(os.path.join(KIND, "build", "gen", "kat_aead_expected.json")))
     if board == "samd20":   # OpenOCD stand-in for probe-rs, as run-one.py
         os.environ["PATH"] = os.path.join(RB, "../common/samd20/bin") + os.pathsep + os.environ["PATH"]
     lab_name, lab_probe = v2.lab_board(board)
@@ -379,8 +413,8 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
     state["runs"] += 1
     rec, attempt, failures = None, 0, 0
     waits = state["waits"]
-    aead = man.get("family") == "aead"
-    while rec is None and failures < 3 and waits.get(im["adapter"], state["wait"]) <= v2.MAX_WAIT:
+    is_aead, limit = aead(man), LONG_MAX_WAIT if man.get("family") == "aead-long" else v2.MAX_WAIT
+    while rec is None and failures < 3 and waits.get(im["adapter"], state["wait"]) <= limit:
         attempt += 1
         w = waits.get(im["adapter"], state["wait"])
         nonce = random.getrandbits(32)
@@ -399,11 +433,11 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
         else:
             v2.must(["reset"] + pr, f"{what}: reset", limit=60, tries=3)
         time.sleep(w)
-        rc, out = v2.probe(["read"] + pr + ["b32", f"{res_addr:#x}", str(AEAD_NWORDS if aead else NWORDS)], limit=60)
+        rc, out = v2.probe(["read"] + pr + ["b32", f"{res_addr:#x}", str(nwords(man))], limit=60)
         words = read_words(out) if rc == 0 else []
         took = time.time() - t0
         try:
-            head, *libs = decode_aead(words) if aead else decode(words, im["name"])
+            head, *libs = decode_aead(words) if is_aead else decode(words, im["name"])
         except ValueError as e:
             why, failures = str(e), failures + 1
         else:
@@ -412,13 +446,12 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
             elif head["image_base"] != base or head["nonce"] != nonce:
                 why, failures = f"not this start: image {head['image_base']:#x}, run number {head['nonce']:#x}", failures + 1
             else:
-                rec = (record_aead if aead else record)(board, head, *libs, im, man, built, nonce, took, w, attempt, p, probe_rs)
-                state.setdefault("finished", set()).add(w)
-                waits[im["adapter"]], state["wait"] = w, min(state["finished"])
+                rec = (record_aead if is_aead else record)(board, head, *libs, im, man, built, nonce, took, w, attempt, p, probe_rs)
+                waits[im["adapter"]] = w   # its own: a slow configuration's wait is not the next one's
                 break
         say(f"{what}: {why} after {w:g} s (attempt {attempt})")
     name = f"{im['adapter']}-p{im['place']}-pass{p}.json"
-    why = "" if not rec else differs_aead(head, libs[0], exp) if aead else differs(rec, exp)
+    why = "" if not rec else differs_aead(head, libs[0], exp, board) if is_aead else differs(rec, exp)
     if why:
         if rec.get("invalid"):
             state["bad"], name = state["bad"] + 1, "differs-" + name
@@ -431,8 +464,8 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
         return
     with open(os.path.join(outdir, name), "w") as fh:
         json.dump(rec, fh, indent=1)
-    if aead:
-        s, o = (rec["results"][f"{k}:4096/cache_on"] for k in ("seal", "open"))
+    if is_aead:
+        s, o = (rec["results"].get(f"{k}:4096/cache_on", {"mean": "not timed"}) for k in ("seal", "open"))
         say(f"{what} pass {p}: seal and open 4096 cache on: {s['mean']} and {o['mean']} cycles, known-answer sets "
             f"{sum(1 for k in rec['kat'] if k['cases'])}, after a refused tag {rec['refused_output']}, {took:.1f} s")
         return
@@ -516,15 +549,17 @@ def record_aead(board, head, ops, base, im, man, built, nonce, took, wait, attem
         del rec[k]
     f = head["fields"]
     names = [f"{op}/cache_{c}" for c in CACHE for op in AEAD_OPS]
-    rec.update(schema=AEAD_SCHEMA, result_version=AEAD_VERSION, primitive=head["primitive"],
+    rec.update(schema=AEAD_SCHEMA, result_version=head["version"], primitive=head["primitive"],
                ops=[op for op in AEAD_OPS if any(ops[i] for i in range(len(ops)) if AEAD_OPS[i % len(AEAD_OPS)] == op)],
-               key_lens=[8 * i for i in (2, 3, 4) if f["key_lens"] >> i & 1], nonce_len=13 if head["primitive"] == "aes-ccm" else 12,
-               nonce_lens=[i for i in range(1, 32) if f["nonce_lens"] >> i & 1] + (["longer"] if f["nonce_lens"] & 1 else []),
+               key_lens=key_lens(f), nonce_len=13 if head["primitive"] == "aes-ccm" else 12,
+               nonce_lens=nonce_lens(f),
                tag_len=16, tag_lens=[i for i in range(1, 17) if f["tag_lens"] >> i & 1], aad_len=12, stream_bytes=head["stream_bytes"],
                key_setup=head["ctx_bytes"] > 0, buffers=BUFFERS[f["buffers"]], tag_check=TAG_CHECK[f["tag_check"]], after_refusal=AFTER_REFUSAL[f["after_refusal"]],
                refused_output=[n for b, n in SEEN.items() if head["refused"] & b], vectors_sha256=head["vectors_sha256"],
                first_setup=head["first_setup"], results={n: r for n, r in zip(names, ops) if r},
                baseline={f"{b}/cache_{c}": r for (c, b), r in zip(((c, b) for c in CACHE for b in AEAD_BASE), base) if r})
+    if head["version"] == LONG_VERSION:   # a call would be longer than the 32 bits a count of cycles has
+        rec["not_timed"] = head["not_timed"]
     rec["stack"] = {op: v for op, v in head["stack"].items() if op in rec["ops"]}
     return rec
 

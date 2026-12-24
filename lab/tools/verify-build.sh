@@ -343,11 +343,12 @@ PY
 )
     fi
     if [ "$got" = "$want" ]; then
-        echo "$base: MATCH  $got  ($src, $img)$tcnote$given"
+        printf '%s: MATCH\n  %s\n' "$base" "$got  ($src, $img)$tcnote$given"
     elif [ "${flash%% *}" = MATCH ]; then
-        echo "$base: MATCH  ${flash#MATCH }  ($src, $img)$tcnote$given"
+        printf '%s: MATCH\n  %s\n' "$base" "$(sed 's/^MATCH //; s/; ELF file .*//' <<<"$flash")  ($src, $img)$tcnote$given"
+        [[ "$flash" != *"; ELF file differs"* ]] || echo "  note: the ELF file differs ${flash##*; ELF file differs }; the flash bytes are the same, and they decide"
     else
-        echo "$base: DIFFERS  record $want, rebuilt $got  ($src, $img)$tcnote$given"; r=1; keep=1
+        printf '%s: DIFFERS\n  %s\n' "$base" "record $want, rebuilt $got  ($src, $img)$tcnote$given"; r=1; keep=1
         [ -z "$flash" ] || echo "  ${flash#DIFFERS }"
         if [ -z "$flash" ] && [ "$elf" = build/bundle.json ]; then
             # per library: which images differ (the others still match)
@@ -374,11 +375,12 @@ for rec in "$@"; do
             board: ($b | sub("-rb-.*$"; "")), test: ($b | capture("-(?<t>rb-(mp-|nordic-)?stress)-(?<m>(smp-|oc-)?)") // null)}' "$rec" 2>/dev/null | sha256sum | cut -c1-32) \
        || k=""; [ -n "$k" ] && [ -n "${SEEN[$k]:-}" ]; then
         b=$(basename "$rec" .json); line=${SEEN[$k]}
-        echo "$b: ${line#*: }  (the same build as ${SEENBY[$k]})"; note "${SEENRC[$k]}"; continue
+        printf '%s: %s\n  note: the same build as %s\n' "$b" "${line#*: }" "${SEENBY[$k]}"; note "${SEENRC[$k]}"; continue
     fi
     out=$(verify_one "$rec"); rc=$?; printf '%s\n' "$out"; note $rc
     if [ "${VL_TREE:-0}" = 1 ] && [ -n "${k:-}" ]; then
-        SEEN[$k]=$(printf '%s\n' "$out" | grep -m1 -E '^\S+: (MATCH|DIFFERS)' || true)
+        # the verdict with the lines under it, but not where its build was kept
+        SEEN[$k]=$(printf '%s\n' "$out" | sed -n '/^[^ ]*: \(MATCH\|DIFFERS\)$/,$p' | grep -v '^  build kept in ' || true)
         SEENBY[$k]=$(basename "$rec" .json); SEENRC[$k]=$rc
         [ -n "${SEEN[$k]}" ] || unset "SEEN[$k]"
     fi

@@ -35,7 +35,7 @@
 000350	
 000351	An AEAD configuration (build.txt prim=) is built the same way, with main_aead.c and kat_aead.c in the place of main.c and
 000352	kat.c, so its images have a fixed part of their own, the same in every AEAD image of the board; a bundle holds images of
-000354	one of the two only (cryptoslots.py). An AEAD bundle also carries the vector block (gen-aead.py, build/gen/aead_block.bin)
+000354	one family only (cryptoslots.py). An AEAD bundle also carries the vector block (gen-aead.py, build/gen/aead_block.bin)
 000355	BLOCK_OFFSET bytes from the start of the flash, outside the slots; the manifest says family "aead" and names the block
 000357	(data_parts). An AEAD image's RAM must leave the stack its painted depth and more.
 000358	
@@ -66,10 +66,11 @@
 000600	LAYOUT = "fixed, placement, adapter, far, library"   # the order in an image, in the manifest and the run files
 000603	# by family: SHA-256's images and the AEAD primitives'
 000606	RESULT_WORDS = {"sha256": 8 + 5 * 9 + 2 * (2 * 6 * 5 + 1) + 6 + 6,      # struct results in main.c
-000609	                "aead": 16 + 11 + 5 * 9 + 1 + 2 * 13 * 13 + 2 * 2 * 5 + 13 + 6}   # and in main_aead.c
-000612	SOURCES = {"sha256": ("main.c", "kat.c"), "aead": ("main_aead.c", "kat_aead.c")}
+000609	                "aead": 16 + 11 + 5 * 9 + 1 + 2 * 13 * 13 + 2 * 2 * 5 + 13 + 6}   # and in main_aead.c; with AEAD_LONG:
+000610	RESULT_WORDS["aead-long"] = RESULT_WORDS["aead"] + 2 * 13 + 2 * 2 + 2
+000612	SOURCES = {"sha256": ("main.c", "kat.c"), "aead": ("main_aead.c", "kat_aead.c"), "aead-long": ("main_aead.c", "kat_aead.c")}
 000615	FIXED_NAMES = {f: ("memcpy", "memmove", "memset", "memcmp", "time_call", "main", "ref_sha256", k)
-000618	               for f, k in (("sha256", "kat_run"), ("aead", "kat_aead_run"))}
+000618	               for f, k in (("sha256", "kat_run"), ("aead", "kat_aead_run"), ("aead-long", "kat_aead_run"))}
 000621	BLOCK_OFFSET = 224 * 1024     # the last 32 KB of a bundle's first segment (cryptoslots.py BLOCK_BYTES)
 000624	BLOCK = os.path.join(KIND, "build/gen/aead_block.bin")
 000627	STACK_ROOM = 8192 + 2048      # main_aead.c STACK_PAINT, and what is above it
@@ -121,8 +122,8 @@
 001071	
 001073	
 001075	def family(d):
-001076	    """which of the two kinds of images a configuration's build.txt line asks for"""
-001078	    return "aead" if d.get("prim") else "sha256"
+001076	    """which of the three kinds of images a configuration's build.txt line asks for"""
+001078	    return "sha256" if not d.get("prim") else "aead-long" if d["prim"].startswith("aes-") else "aead"
 001080	
 001090	
 001100	def applies(d, board):
@@ -172,6 +173,8 @@
 001540	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 001550	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections"] + inc
 001560	    cflags = common + ["-ffreestanding", "-std=c11"]
+001564	    # the libraries' sources and the adapters without it, as a user builds them (objects(); 2026-12-24): it also takes the
+001565	    # compiler's own memcpy and memset away, and a copy of 4 bytes is then a call. Our own files keep it
 001570	    cxxflags = common + ["-std=c++20", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics"]
 001580	    return cflags, cxxflags
 001590	
@@ -181,6 +184,7 @@
 001630	    (adapters: those of this build) an archive of its adapter (<adapter>.o, an adapter_*.o) and its library's sources
 001640	    (lib_<n>.o), or with its Rust crate's static library beside it."""
 001650	    cflags, _ = flags(board)
+001655	    libflags = [x for x in cflags if x != "-ffreestanding"]
 001660	    build = read_build()
 001670	    names = {a: n for a, _, n in read_configs()}
 001680	    jobs = [(["arm-none-eabi-gcc"] + cflags + ["-fno-tree-loop-distribute-patterns", "-c",
@@ -199,11 +203,11 @@
 001780	        os.makedirs(o, exist_ok=True)
 001790	        inc = [f"-I{KIND}/{i}" for i in d.get("kinc", "").split()] + [f"-I{LIBS}/{i}" for i in d.get("inc", "").split()]
 001800	        defs = d.get("defs", "").split()
-001810	        jobs.append(["arm-none-eabi-gcc"] + cflags + inc + defs + [f"-DVL_ADAPTER={a}", f'-DVL_NAME="{names[a]}"',
+001810	        jobs.append(["arm-none-eabi-gcc"] + libflags + inc + defs + [f"-DVL_ADAPTER={a}", f'-DVL_NAME="{names[a]}"',
 001820	                     "-c", f"{KIND}/{d['adapter']}", "-o", f"{o}/{a}.o"])
 001830	        arch[a] = [f"{o}/{a}.o"]
 001840	        for i, src in enumerate(d.get("src", "").split()):
-001850	            jobs.append(["arm-none-eabi-gcc"] + cflags + inc + defs + ["-w", "-c", f"{LIBS}/{src}", "-o", f"{o}/lib_{i}.o"])
+001850	            jobs.append(["arm-none-eabi-gcc"] + libflags + inc + defs + ["-w", "-c", f"{LIBS}/{src}", "-o", f"{o}/lib_{i}.o"])
 001860	            arch[a].append(f"{o}/lib_{i}.o")
 001870	        if d["lang"] == "rust":
 001880	            rust[a] = d
@@ -259,7 +263,7 @@
 002380	    with open(f"{od}/slot.ld", "w") as fh:
 002390	        fh.write(ld)
 002400	    ob.sh(["arm-none-eabi-gcc"] + cflags + [f"-DBENCH_ADAPTER={j['adapter']}", f"-DBENCH_PLACE={j['place']}",
-002407	           f"-DBENCH_SHIFT={FAR}"] + ([f"-DAEAD_BLOCK_ADDR={board.fbase + BLOCK_OFFSET:#x}u"] if j["family"] == "aead" else [])
+002407	           f"-DBENCH_SHIFT={FAR}"] + ([f"-DAEAD_BLOCK_ADDR={board.fbase + BLOCK_OFFSET:#x}u"] if j["family"] != "sha256" else []) + (["-DAEAD_LONG"] if j["family"] == "aead-long" else [])
 002415	          + ["-c", f"{HERE}/{SOURCES[j['family']][0]}", "-o", f"{od}/main.o"])
 002422	    us = [f"-Wl,-u,{s}" for s in MEMSYMS + (["adapter_ref"] if j["family"] == "sha256" else [])]
 002430	    ob.sh(["arm-none-eabi-g++"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs",
@@ -377,7 +381,7 @@
 003543	    words = RESULT_WORDS[j["family"]]
 003546	    if res != [(board.rbase, 4 * words)]:
 003549	        sys.exit(f"{elf}: the result block {res}, expected {4 * words} bytes at {board.rbase:#x}")
-003552	    if j["family"] == "aead":
+003552	    if j["family"] != "sha256":
 003555	        top = max(a + (s or 0) for a, s, t, n in syms if t in "bBdD" and board.rbase <= a < board.rbase + board.rlen and n not in ("vl_select", "_estack"))
 003558	        room = [a for a, _, _, n in syms if n == "_estack"]
 003561	        if len(room) != 1 or room[0] - top < STACK_ROOM:
@@ -585,7 +589,7 @@
 005390	    for name, jobs in groups.items():
 005393	        fams = {j.get("family", "sha256") for j in jobs}
 005396	        if len(fams) != 1:
-005400	            sys.exit(f"{name}: images of SHA-256 and of the AEAD primitives in one bundle (cryptoslots.py)")
+005400	            sys.exit(f"{name}: images of two families in one bundle (cryptoslots.py)")
 005403	        fam = fams.pop()
 005406	        extra = {"kind": "crypto", "far_bytes": FAR, "layout": LAYOUT, "result_bytes": 4 * RESULT_WORDS[fam],
 005410	                 "results_addr": f"{board.rbase:#010x}", "bundle": int(name[6:]), "segment_bytes": SEG,
