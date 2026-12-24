@@ -10,7 +10,10 @@ shape of 2026-12-20, tools-v1.21.21). What differs per kind is in its descriptor
                                              "<a> <series> <board>: <r> recorded (<record>), <n> built: carried,
                                              byte-identical|DIFFERS" (or "<a>: no stored record to carry"); exit 3 when
                                              any differs or has no record, 0 when every one is carried
-  kinds.py first TREE KIND ADAPTERS          (tools-v1.21.30; update.sh add: a library with no stored record) each
+  kinds.py norecord TREE KIND ADAPTERS       (tools-v1.21.37) those of the adapters with no stored record of the kind on
+                                             any board, a comma list
+  kinds.py first TREE KIND ADAPTERS          (tools-v1.21.30) configurations with no stored record (one that has is
+                                             refused by name; tools-v1.21.37): each
                                              adapter's images in each series and board they are built for: "<a>
                                              <series> <board>: no stored record, <n> built (a first measurement):
                                              DIFFERS", the form plan reads
@@ -154,6 +157,15 @@ def carry(tree, kind, ads, quiet_missing=False):
         if not seen:
             missing.append(ad)
     return rows, missing
+
+
+def recorded(tree, kind, ad):
+    """a stored record of the adapter in the kind's series, on any board; None when there is none"""
+    for _, _, recs in series(descriptor(tree, kind)):
+        for fb in BOARDS:
+            for f in records_of(tree, recs, fb, ad):
+                return f
+    return None
 
 
 def units(tree, lib, kind):
@@ -431,14 +443,45 @@ def main(a):
         for ad in missing:
             print(f"{ad}: no stored record to carry")
         return 3 if missing or not all(x[-1] for x in rows) else 0
+    if cmd == "norecord":   # those of the adapters with no stored record of the kind on any board, a comma list
+        tree, kind, ads = a[1], a[2], [x for x in a[3].split(",") if x]
+        print(",".join(x for x in ads if not recorded(tree, kind, x)))
+        return 0
     if cmd == "first":
         tree, kind, ads = a[1], a[2], [x for x in a[3].split(",") if x]
+        for ad in ads:   # a first measurement is of a configuration without a record (tools-v1.21.37)
+            f = recorded(tree, kind, ad)
+            if f:
+                sys.exit(f"kinds.py first: {ad} has a stored record ({os.path.relpath(f, tree)}): not a first measurement")
         for ad in ads:
             for name, build, _ in series(descriptor(tree, kind)):
                 for fb in BOARDS:
                     n = built(tree, kind, build, fb, ad)[0].get(ad, set())
                     if n:
                         print(f"{ad} {name} {fb}: no stored record, {len(n)} built (a first measurement): DIFFERS")
+        return 0
+    if cmd == "again":   # TREE KIND ADS BOARDS: for kind-first.sh --again, what is measured again on the named boards
+        tree, kind, ads, fbs = a[1], a[2], [x for x in a[3].split(",") if x], a[4].split(",")
+        bad = [x for x in fbs if x not in BOARDS]
+        if bad:
+            sys.exit(f"kinds.py again: no board {bad}")
+        lacks = []
+        for ad in ads:
+            for name, build, recs in series(descriptor(tree, kind)):
+                for fb in BOARDS:
+                    n = built(tree, kind, build, fb, ad)[0].get(ad, set())
+                    fs = records_of(tree, recs, fb, ad)[-1:]   # the newest: the dated directories sort by date
+                    if not n:
+                        continue
+                    if fb not in fbs:
+                        if not fs:
+                            lacks.append(f"{ad} {name} {fb}")
+                        continue
+                    r = shas(json.load(open(fs[0])), set()) if fs else set()
+                    of = f"{len(r)} recorded ({os.path.relpath(fs[0], tree)})" if fs else "no stored record"
+                    print(f"{ad} {name} {fb}: {of}, {len(n)} built: {'carried, byte-identical' if r and r == n else 'DIFFERS'}")
+        if lacks:
+            sys.exit("kinds.py again: no stored record on a board that is not named: " + "; ".join(lacks))
         return 0
     if cmd == "others":
         tree, kind, ads = a[1], a[2], set(x for x in a[3].split(",") if x)
@@ -450,12 +493,23 @@ def main(a):
                 mine = set().union(*[bundles.get(x, set()) for x in ads]) if ads else set()
                 others |= {x for x, bs in bundles.items() if x not in ads and bs & mine}
         rows, _ = carry(tree, kind, sorted(others))
-        moved = {}
+        # a record stays at the tools version it names, so an image can differ from it through the tools alone: with BASE,
+        # the same tree without this library's change and built, such an image is compared with BASE's
+        base = a[4] if len(a) > 4 else None
+        bld = {name: build for name, build, _ in series(d)}
+        moved, asbase = {}, 0
         for ad, name, fb, r, n, f, same in rows:
-            if not same:
+            if same:
+                continue
+            new = built(tree, kind, bld[name], fb, ad)[0].get(ad)
+            if base and new and new == built(base, kind, bld[name], fb, ad)[0].get(ad):
+                asbase += 1
+            else:
                 moved.setdefault(owner(tree, kind, ad), []).append(f"{ad} {name} {fb}")
+        nm = sum(len(v) for v in moved.values())
         print(f"independence: {len(others)} other adapters in the bundles of {','.join(sorted(ads))}, "
-              f"{len(rows)} records compared, {sum(len(v) for v in moved.values())} moved")
+              f"{len(rows)} records compared, {nm} moved"
+              + (f" ({len(rows) - asbase - nm} as their records, {asbase} not as their records but the same without this library's change)" if base else ""))
         for lib, what in sorted(moved.items()):
             print(f"MOVED: {lib}: {'; '.join(what)}")
         return 3 if moved else 0

@@ -55,7 +55,7 @@ print(sum(1 for i in json.load(open('../build/v2/$FB/bundle$b.json'))['images'] 
         ( cd "$B" && timeout -k 60 "$to" python3 -I "${VL_CRYPTO_RUNNER:-run-crypto.py}" "$FB" "$R" --wait "$wt" --bundle "$b" "${a[@]}" ) > "$O/log/crypto-$b-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/crypto-$b-$PHASE.out"); nr=$(runs_of "$O/log/crypto-$b-$PHASE.out"); nf=$(nofile_of "$O/log/crypto-$b-$PHASE.out")
         log "crypto $b $PHASE: rc $rc, ${nr:-?} runs (want $want), ${nw:-?} writes"
-        [ $rc = 0 ] && [ -n "$nw" ] || stop "crypto $b $PHASE: rc $rc or no done line ($O/log/crypto-$b-$PHASE.out)"
+        [ $rc = 0 ] && [ -n "$nw" ] || stop "crypto $b $PHASE: rc $rc or no done line ($O/log/crypto-$b-$PHASE.out)$(sed -n 's/^.*STOPPED: /: /p' "$O/log/crypto-$b-$PHASE.out" | head -n 1 | cut -c1-300)"
         grep -qE 'STOPPED|NO RUN FILE|FAIL' "$O/log/crypto-$b-$PHASE.out" && stop "crypto $b $PHASE: $(grep -m1 -E 'STOPPED|NO RUN FILE|FAIL' "$O/log/crypto-$b-$PHASE.out" | cut -c1-120)"
         [ "$nf" = 0 ] || stop "crypto $b $PHASE: $nf runs without a file"
         [ "$nr" = "$want" ] || stop "crypto $b $PHASE: $nr runs, not $want"

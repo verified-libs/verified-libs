@@ -1,5 +1,5 @@
 000010	#!/usr/bin/env python3
-000020	"""Build the cryptographic-primitives kind's benchmark images (SHA-256), one per configuration and placement, each
+000020	"""Build the cryptographic-primitives kind's benchmark images, one per configuration and placement, each
 000030	linked for its own slot in flash, and the bundles written to a board, by the method of version 2
 000040	(firmware/nrf5340-rb-bench/onebundle.py), from the kind skeleton's builder. Each configuration is built from its own
 000050	line of ../build.txt: its adapter (compiled with -DVL_ADAPTER=<adapter> -DVL_NAME="<name>" and its defines) and its
@@ -33,6 +33,12 @@
 000330	table stays on its boundary while the code moves, wolfCrypt's K on the Cortex-M0+); the result block lies at
 000340	the start of RAM and has the size the host reads (run-crypto.py).
 000350	
+000351	An AEAD configuration (build.txt prim=) is built the same way, with main_aead.c and kat_aead.c in the place of main.c and
+000352	kat.c, so its images have a fixed part of their own, the same in every AEAD image of the board; a bundle holds images of
+000354	one family only (cryptoslots.py). An AEAD bundle also carries the vector block (gen-aead.py, build/gen/aead_block.bin)
+000355	BLOCK_OFFSET bytes from the start of the flash, outside the slots; the manifest says family "aead" and names the block
+000357	(data_parts). An AEAD image's RAM must leave the stack its painted depth and more.
+000358	
 000360	Each image's sizes (map_sizes(): the bytes its adapter and library add, flash and RAM) go into the manifest.
 000370	A new kind: its scenario in main.c, RESULT_WORDS and FIXED_NAMES here, the reference's object in FIXED and objects(),
 000380	what its records claim of an image's sizes in map_sizes().
@@ -58,8 +64,16 @@
 000580	OPT = "-O2"           # as version 2
 000590	ALIGN_SLACK = 8       # check(): code behind the gap lies less than this off the placement; data too, but for data_off()
 000600	LAYOUT = "fixed, placement, adapter, far, library"   # the order in an image, in the manifest and the run files
-000610	RESULT_WORDS = 8 + 5 * 9 + 2 * (2 * 6 * 5 + 1) + 6 + 6   # struct results in main.c
-000620	FIXED_NAMES = ("memcpy", "memmove", "memset", "memcmp", "time_call", "main", "ref_sha256", "kat_run")
+000603	# by family: SHA-256's images and the AEAD primitives'
+000606	RESULT_WORDS = {"sha256": 8 + 5 * 9 + 2 * (2 * 6 * 5 + 1) + 6 + 6,      # struct results in main.c
+000609	                "aead": 16 + 11 + 5 * 9 + 1 + 2 * 13 * 13 + 2 * 2 * 5 + 13 + 6}   # and in main_aead.c; with AEAD_LONG:
+000610	RESULT_WORDS["aead-long"] = RESULT_WORDS["aead"] + 2 * 13 + 2 * 2 + 2
+000612	SOURCES = {"sha256": ("main.c", "kat.c"), "aead": ("main_aead.c", "kat_aead.c"), "aead-long": ("main_aead.c", "kat_aead.c")}
+000615	FIXED_NAMES = {f: ("memcpy", "memmove", "memset", "memcmp", "time_call", "main", "ref_sha256", k)
+000618	               for f, k in (("sha256", "kat_run"), ("aead", "kat_aead_run"), ("aead-long", "kat_aead_run"))}
+000621	BLOCK_OFFSET = 224 * 1024     # the last 32 KB of a bundle's first segment (cryptoslots.py BLOCK_BYTES)
+000624	BLOCK = os.path.join(KIND, "build/gen/aead_block.bin")
+000627	STACK_ROOM = 8192 + 2048      # main_aead.c STACK_PAINT, and what is above it
 000630	RUST_TARGET = {"cortex-m0plus": "thumbv6m-none-eabi", "cortex-m4": "thumbv7em-none-eabi",
 000640	               "cortex-m7": "thumbv7em-none-eabi", "cortex-m33": "thumbv8m.main-none-eabi"}
 000650	MEMSYMS = ("memcpy memmove memset memcmp __aeabi_memcpy __aeabi_memcpy4 __aeabi_memcpy8 __aeabi_memmove "
@@ -105,6 +119,11 @@
 001050	            sys.exit(f"build.txt:{n}: lang=c or lang=rust")
 001060	        out[f[0].strip()] = d
 001070	    return out
+001071	
+001073	
+001075	def family(d):
+001076	    """which of the three kinds of images a configuration's build.txt line asks for"""
+001078	    return "sha256" if not d.get("prim") else "aead-long" if d["prim"].startswith("aes-") else "aead"
 001080	
 001090	
 001100	def applies(d, board):
@@ -154,6 +173,8 @@
 001540	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 001550	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections"] + inc
 001560	    cflags = common + ["-ffreestanding", "-std=c11"]
+001564	    # the libraries' sources and the adapters without it, as a user builds them (objects(); 2026-12-24): it also takes the
+001565	    # compiler's own memcpy and memset away, and a copy of 4 bytes is then a call. Our own files keep it
 001570	    cxxflags = common + ["-std=c++20", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics"]
 001580	    return cflags, cxxflags
 001590	
@@ -163,12 +184,16 @@
 001630	    (adapters: those of this build) an archive of its adapter (<adapter>.o, an adapter_*.o) and its library's sources
 001640	    (lib_<n>.o), or with its Rust crate's static library beside it."""
 001650	    cflags, _ = flags(board)
+001655	    libflags = [x for x in cflags if x != "-ffreestanding"]
 001660	    build = read_build()
 001670	    names = {a: n for a, _, n in read_configs()}
 001680	    jobs = [(["arm-none-eabi-gcc"] + cflags + ["-fno-tree-loop-distribute-patterns", "-c",
 001690	              f"{board.common}/startup.c", "-o", f"{work}/startup.o"]),
 001700	            (["arm-none-eabi-gcc"] + cflags + ["-c", f"{KIND}/ref_sha256.c", "-o", f"{work}/ref_sha256.o"]),
-001710	            (["arm-none-eabi-gcc"] + cflags + ["-c", f"{KIND}/kat.c", "-o", f"{work}/kat.o"])]
+001704	            ]
+001708	    for fam in sorted({family(build.get(a, {})) for a in adapters}):   # both named kat.o: the linker script knows it by that
+001712	        os.makedirs(f"{work}/{fam}", exist_ok=True)
+001716	        jobs.append(["arm-none-eabi-gcc"] + cflags + ["-c", f"{KIND}/{SOURCES[fam][1]}", "-o", f"{work}/{fam}/kat.o"])
 001720	    arch, rust = {}, {}
 001730	    for a in sorted(adapters):
 001740	        d = build.get(a)
@@ -178,11 +203,11 @@
 001780	        os.makedirs(o, exist_ok=True)
 001790	        inc = [f"-I{KIND}/{i}" for i in d.get("kinc", "").split()] + [f"-I{LIBS}/{i}" for i in d.get("inc", "").split()]
 001800	        defs = d.get("defs", "").split()
-001810	        jobs.append(["arm-none-eabi-gcc"] + cflags + inc + defs + [f"-DVL_ADAPTER={a}", f'-DVL_NAME="{names[a]}"',
+001810	        jobs.append(["arm-none-eabi-gcc"] + libflags + inc + defs + [f"-DVL_ADAPTER={a}", f'-DVL_NAME="{names[a]}"',
 001820	                     "-c", f"{KIND}/{d['adapter']}", "-o", f"{o}/{a}.o"])
 001830	        arch[a] = [f"{o}/{a}.o"]
 001840	        for i, src in enumerate(d.get("src", "").split()):
-001850	            jobs.append(["arm-none-eabi-gcc"] + cflags + inc + defs + ["-w", "-c", f"{LIBS}/{src}", "-o", f"{o}/lib_{i}.o"])
+001850	            jobs.append(["arm-none-eabi-gcc"] + libflags + inc + defs + ["-w", "-c", f"{LIBS}/{src}", "-o", f"{o}/lib_{i}.o"])
 001860	            arch[a].append(f"{o}/lib_{i}.o")
 001870	        if d["lang"] == "rust":
 001880	            rust[a] = d
@@ -238,11 +263,12 @@
 002380	    with open(f"{od}/slot.ld", "w") as fh:
 002390	        fh.write(ld)
 002400	    ob.sh(["arm-none-eabi-gcc"] + cflags + [f"-DBENCH_ADAPTER={j['adapter']}", f"-DBENCH_PLACE={j['place']}",
-002410	           f"-DBENCH_SHIFT={FAR}", "-c", f"{HERE}/main.c", "-o", f"{od}/main.o"])
-002420	    us = [f"-Wl,-u,{s}" for s in MEMSYMS + ["adapter_ref"]]
+002407	           f"-DBENCH_SHIFT={FAR}"] + ([f"-DAEAD_BLOCK_ADDR={board.fbase + BLOCK_OFFSET:#x}u"] if j["family"] != "sha256" else []) + (["-DAEAD_LONG"] if j["family"] == "aead-long" else [])
+002415	          + ["-c", f"{HERE}/{SOURCES[j['family']][0]}", "-o", f"{od}/main.o"])
+002422	    us = [f"-Wl,-u,{s}" for s in MEMSYMS + (["adapter_ref"] if j["family"] == "sha256" else [])]
 002430	    ob.sh(["arm-none-eabi-g++"] + board.arch.split() + [OPT, "-nostartfiles", "--specs=nano.specs",
 002440	           "--specs=nosys.specs", "-Wl,--gc-sections", "-Wl,-n", "-T", f"{od}/slot.ld", f"-Wl,-Map={od}/fw.map"] + us +
-002450	          [f"{od}/main.o", f"{work}/startup.o", f"{work}/ref_sha256.o", f"{work}/kat.o", "-Wl,--start-group",
+002450	          [f"{od}/main.o", f"{work}/startup.o", f"{work}/ref_sha256.o", f"{work}/{j['family']}/kat.o", "-Wl,--start-group",
 002460	           objs["libs"][j["adapter"]][0], "-lc_nano"] + objs["libs"][j["adapter"]][1:] + ["-Wl,--end-group",
 002470	           "-o", f"{od}/fw.elf"])
 002480	    return f"{od}/fw.elf"
@@ -331,7 +357,7 @@
 003310	    part = [(a - j["base"], s, n) for a, s, t, n in syms if j["base"] <= a < end[0] and s is not None and t in "tTrRdD"]
 003320	    part.append((end[0] - j["base"], 0, "_bench_fixed_end"))
 003330	    where = {n: a for a, s, n in part}
-003340	    for n in FIXED_NAMES:
+003340	    for n in FIXED_NAMES[j["family"]]:
 003350	        if n not in where:
 003360	            sys.exit(f"{elf}: {n} is not in the fixed part")
 003370	    if where["memcpy"] % 32:
@@ -352,8 +378,15 @@
 003520	    else:
 003530	        state["sel"] = sel[0]
 003540	    res = [(a, s) for a, s, _, n in syms if n == "results"]
-003550	    if res != [(board.rbase, 4 * RESULT_WORDS)]:
-003560	        sys.exit(f"{elf}: the result block {res}, expected {4 * RESULT_WORDS} bytes at {board.rbase:#x}")
+003543	    words = RESULT_WORDS[j["family"]]
+003546	    if res != [(board.rbase, 4 * words)]:
+003549	        sys.exit(f"{elf}: the result block {res}, expected {4 * words} bytes at {board.rbase:#x}")
+003552	    if j["family"] != "sha256":
+003555	        top = max(a + (s or 0) for a, s, t, n in syms if t in "bBdD" and board.rbase <= a < board.rbase + board.rlen and n not in ("vl_select", "_estack"))
+003558	        room = [a for a, _, _, n in syms if n == "_estack"]
+003561	        if len(room) != 1 or room[0] - top < STACK_ROOM:
+003564	            sys.exit(f"{elf}: {room[0] - top if room else '?'} bytes of RAM left for the stack, {STACK_ROOM} wanted")
+003567	        j["stack_room"] = room[0] - top
 003570	    # the adapter's functions before the gap: the words of its descriptor (crypto_kind.h sha256_adapter) that point to
 003580	    # a function (ctx_size, oneshot, init, update, final)
 003590	    desc = [(a, s) for a, s, t, n in syms if n == j["adapter"] and s]
@@ -438,11 +471,16 @@
 004330	
 004340	
 004350	def build(board, jobs, out, work):
+004352	    """the jobs' images; {family: what a bundle's manifest says of its fixed part}"""
+004354	    kinds = read_build()
+004356	    for j in jobs:
+004358	        j["family"] = family(kinds.get(j["adapter"], {}))
 004360	    objs = objects(board, work, {j["adapter"] for j in jobs})
 004370	    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
 004380	        elfs = list(pool.map(lambda j: link_one(board, objs, j, work), jobs))
-004390	    state = {}
+004390	    states = {}
 004400	    for j, src in zip(jobs, elfs):
+004405	        state = states.setdefault(j["family"], {})
 004410	        d = f"{out}/img/{j['adapter']}-p{j['place']}"
 004420	        os.makedirs(d, exist_ok=True)
 004430	        elf = f"{d}/fw.elf"
@@ -455,10 +493,17 @@
 004500	        ob.sh(["sh", "-c", f"arm-none-eabi-nm -S --size-sort -C {elf} > {d}/nm.txt"])
 004510	        j.update(bytes=len(img), elf=elf, sha256=ob.sha256(open(elf, "rb").read()), image_sha256=ob.sha256(img),
 004520	                 sizes=map_sizes(os.path.join(os.path.dirname(src), "fw.map"), j["adapter"]))
-004530	    with open(f"{out}/fixed.txt", "w") as fh:
-004540	        fh.write("".join(f"{a:#07x} {s:5d} {n}\n" for a, s, n in state["fixed"]))
-004550	    return {"select_addr": state["sel"], "fixed_bytes": state["fixed"][-1][0],
-004560	            "fixed_sha256": ob.sha256(open(f"{out}/fixed.txt", "rb").read())}
+004524	    info = {}
+004528	    for fam, state in states.items():
+004532	        name = f"{out}/fixed.txt" if fam == "sha256" else f"{out}/fixed-{fam}.txt"
+004536	        with open(name, "w") as fh:
+004540	            fh.write("".join(f"{a:#07x} {s:5d} {n}\n" for a, s, n in state["fixed"]))
+004545	        info[fam] = {"select_addr": state["sel"], "fixed_bytes": state["fixed"][-1][0],
+004549	                     "fixed_sha256": ob.sha256(open(name, "rb").read())}
+004553	        for j in jobs:                 # a SHA-256 image's manifest entry stays as it was
+004557	            if j.get("family") == fam == "sha256":
+004561	                del j["family"]
+004565	    return info
 004570	
 004580	
 004590	def main():
@@ -493,11 +538,11 @@
 004880	        info = build(board, jobs, f"{out}/sizes", work)
 004890	        with open(f"{out}/sizes.json", "w") as fh:
 004900	            json.dump({"board": bname, "flash_bytes": board.flen, "place": SIZES_PLACE, "far_bytes": FAR,
-004910	                       "fixed_bytes": info["fixed_bytes"], "bytes": {j["adapter"]: j["bytes"] for j in jobs}}, fh, indent=1)
+004910	                       "fixed_bytes": next(iter(info.values()))["fixed_bytes"], "bytes": {j["adapter"]: j["bytes"] for j in jobs}}, fh, indent=1)
 004920	            fh.write("\n")
 004930	        shutil.rmtree(f"{out}/sizes")
 004940	        big = max(jobs, key=lambda j: j["bytes"])
-004950	        print(f"{bname}: {len(jobs)} configurations, fixed part {info['fixed_bytes']} bytes, images "
+004950	        print(f"{bname}: {len(jobs)} configurations, fixed part {', '.join(str(i['fixed_bytes']) for i in info.values())} bytes, images "
 004960	              f"{min(j['bytes'] for j in jobs)} to {big['bytes']} bytes ({big['adapter']}), {out}/sizes.json")
 004970	        return
 004980	
@@ -542,10 +587,18 @@
 005370	
 005380	    info = build(board, alljobs, out, work)
 005390	    for name, jobs in groups.items():
-005400	        extra = {"kind": "crypto", "far_bytes": FAR, "layout": LAYOUT, "result_bytes": 4 * RESULT_WORDS,
+005393	        fams = {j.get("family", "sha256") for j in jobs}
+005396	        if len(fams) != 1:
+005400	            sys.exit(f"{name}: images of two families in one bundle (cryptoslots.py)")
+005403	        fam = fams.pop()
+005406	        extra = {"kind": "crypto", "far_bytes": FAR, "layout": LAYOUT, "result_bytes": 4 * RESULT_WORDS[fam],
 005410	                 "results_addr": f"{board.rbase:#010x}", "bundle": int(name[6:]), "segment_bytes": SEG,
 005420	                 "segments_per_bundle": board.per_bundle}
-005430	        ob.bundle(board, jobs, info, out, name, extra)
+005423	        if fam == "sha256":
+005426	            ob.bundle(board, jobs, info[fam], out, name, extra)
+005430	        else:
+005433	            ob.bundle(board, jobs, info[fam], out, name, dict(extra, family=fam),
+005436	                      [("vectors", board.fbase + BLOCK_OFFSET, BLOCK)])
 005440	
 005450	
 005460	if __name__ == "__main__":

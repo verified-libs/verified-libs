@@ -61,7 +61,7 @@ done
 for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img <<<"$key"
     recs=${group["$commit $board $img"]}
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-crcverify.XXXXXX")
     src=$commit
@@ -139,13 +139,14 @@ if man and man["boot_image_sha256"] != rec["boot_image_sha256"]:
     bad.append("the boot stub differs")
 if man and man.get("layout") != rec.get("layout"):
     bad.append(f"the layout differs (record {rec.get('layout')!r}, rebuilt {man.get('layout')!r})")
-note = f"; ELF file differs at placements {elf} (flash bytes the same)" if elf else ""
+note = f"\n  note: the ELF file differs at placements {elf}; the flash bytes are the same, and they decide" if elf else ""
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
-print(f"{base}: MATCH  {len(rec['images'])} images  ({src}){note}")
+print(f"{base}: MATCH\n  {len(rec['images'])} images  ({src}){note}")
 EOF
         case $? in 0) ;; 3) note 1 ;; *) echo "$(basename "$(dirname "$rec")")/$(basename "$rec" .json): could not be compared (error above)"; note 2 ;; esac
+        ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done
