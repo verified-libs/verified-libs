@@ -572,7 +572,9 @@ if [ ! -f "$W/host.done" ]; then
                 TREE_ONLY=1 TIPS=1 bash "$HERE/release.sh" "$REPO" "$B" "$H/base.pushable" refs/scratch/unused > "$H/base.log" 2>&1 < /dev/null || [ -f "$B/tree/RELEASE" ] || die "the tree without $LIB's change ($H/base.log)"
                 git -C "$B/tree" init -q && git -C "$B/tree" add -A >/dev/null && git -C "$B/tree" "${PROJ[@]}" commit -q -m "the tree without $LIB's change (update.sh: independence)" || die "the commit of $B/tree"
             fi
-            if diff -r -q -x build "$B/tree/kinds/$KIND" "$T/kinds/$KIND" > "$H/$KIND-base.diff" && diff -r -q -x build "$B/tree/firmware" "$T/firmware" >> "$H/$KIND-base.diff"; then
+            # as committed: the measuring tree also holds what its build made there
+            ib=$(git -C "$B/tree" rev-parse "HEAD:kinds/$KIND" HEAD:firmware) && it=$(git -C "$T" rev-parse "HEAD:kinds/$KIND" HEAD:firmware) || die "the build inputs of $B/tree and $T"
+            if [ "$ib" = "$it" ]; then
                 log "independence: $LIB's change reaches no build input of $KIND: the same images without it"
                 python3 -I "$KM" others "$T" "$KIND" "$KADS" "$T" > "$H/$KIND-others.txt"; ko=$?
             else

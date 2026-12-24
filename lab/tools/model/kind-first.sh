@@ -224,7 +224,7 @@ PY
         KB_BOARDS=$set bash "$HERE/kind-boards.sh" "$W" 2>&1 | tee -a "$W/first.log"; rc=${PIPESTATUS[0]}
         [ "$rc" = 0 ] || exit "$rc"
     done < <(awk -F'\t' '$3 != "-" && !s[$3]++ {print $3}' "$W/boards.ads")
-    log "boards: done ($(awk -F'\t' '$4 == "run" {print $1}' "$W/boards.ads" | paste -sd' '))" ;;
+    log "boards: done ($(awk -F'\t' '$3 != "-" && $4 == "run" {print $1}' "$W/boards.ads" | paste -sd' '))" ;;
 
 take)
     LIB=${1:-}; [ -n "$LIB" ] && [ $# = 1 ] || die "take KIND LIB"
