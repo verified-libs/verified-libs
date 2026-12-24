@@ -1,0 +1,58 @@
+{
+ "schema": "stress-unit-summary/1",
+ "test": "two interrupts (MPSC/SPMC)",
+ "unit": "heapless",
+ "board": "Raspberry Pi Pico 2 H",
+ "measured": "2026-12-01/02",
+ "tools": "archive/v1",
+ "campaigns": [
+  "mp-campaign-20261201T223729Z"
+ ],
+ "build_flags": [
+  "-DCOVERAGE=1"
+ ],
+ "order_check": [
+  "MPSC: each producer's values in its 7-bit sequence, exact; SPMC: each consumer's next value 1 to 127 ahead of its last, mod 256 (without SEQ_CHECK)"
+ ],
+ "valid_run_rule": "a record, the control caught (errors or lost + duplicated values), no library starved",
+ "rebuilt": "each record's build was rebuilt and compared on 2026-12-09: the same flash bytes and addresses (92 records)",
+ "records": "the runs' records are not in this release",
+ "modes": {
+  "mpsc": {
+   "runs": 46,
+   "with_record": 46,
+   "valid": 46,
+   "control_caught": 46,
+   "libraries": {
+    "heapless mpmc::Queue (Rust)": {
+     "runs": 46,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "heapless spsc::Queue",
+     "form": "mpmc::Queue"
+    }
+   }
+  },
+  "spmc": {
+   "runs": 46,
+   "with_record": 46,
+   "valid": 46,
+   "control_caught": 46,
+   "libraries": {
+    "heapless mpmc::Queue (Rust)": {
+     "runs": 46,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "heapless spsc::Queue",
+     "form": "mpmc::Queue"
+    }
+   }
+  }
+ }
+}
