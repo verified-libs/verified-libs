@@ -40,3 +40,49 @@ adapter_bearssl_chachapoly_i15	aead-added	in open: the comparison of the 16 byte
 adapter_bearssl_chachapoly_i15	build	one-of	kinds/crypto/build.txt
 adapter_bearssl_chachapoly_i15	build-why	the library has several Poly1305 implementations, and the caller names the one to use	inc/bearssl_block.h:2513-2612 at 7bea48e5
 adapter_bearssl_chachapoly_i15	library	BearSSL	unit.tsv
+adapter_bearssl_gcm	licence	Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...	LICENSE.txt:1-3 at 7bea48e5
+adapter_bearssl_gcm	repository	https://www.bearssl.org/git/BearSSL	unit.tsv
+adapter_bearssl_gcm	timing	`aes_ct` is a constant-time implementation of AES; its code is about as big as that of `aes_big`, while its performance is comparable to that of `aes_small`.	inc/bearssl_block.h:319-321 at 7bea48e5
+adapter_bearssl_gcm	note	"This implementation uses multiplications of 32-bit values, with a 64-bit result. It is constant-time (if multiplications are constant-time)."	inc/bearssl_hash.h:1244-1246 at 7bea48e5
+adapter_bearssl_gcm	aead-limits	IV can have arbitrary length (up to 2^64-1 bits), but the "normal" length is 96 bits (12 bytes).	inc/bearssl_aead.h:399-401 at 7bea48e5
+adapter_bearssl_gcm	aead-limits-tag	The intended tag length is provided as `len` (in bytes); it MUST be no more than 16, but it may be smaller.	inc/bearssl_aead.h:494-496 at 7bea48e5
+adapter_bearssl_gcm	aead-tag-check	When decrypting, the tag value must be recomputed and compared with the received tag ... As an alternative to this function, the `br_gcm_check_tag()` function can be used to compute and check the tag value.	inc/bearssl_aead.h:462-467 at 7bea48e5
+adapter_bearssl_gcm	aead-after-refusal	nothing is said of the output after a refused tag; the text is decrypted before the caller can check the tag	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_gcm	aead-buffers	the provided data shall be plaintext, and it is encrypted in place. Otherwise, the data shall be ciphertext, and it is decrypted in place.	inc/bearssl_aead.h:440-442 at 7bea48e5
+adapter_bearssl_gcm	aead-buffers-note	the call works on one buffer only	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_gcm	aead-tables	none	src/symcipher/aes_ct.c at 7bea48e5
+adapter_bearssl_gcm	aead-added	nothing beside the library's calls; in open the adapter calls br_gcm_check_tag_trunc, after the text has been decrypted, and its time is inside opening	kinds/crypto/adapter_bearssl_gcm.c
+adapter_bearssl_gcm	build	one-of	kinds/crypto/build.txt
+adapter_bearssl_gcm	build-why	the library has several AES and several GHASH implementations, and the caller names the two to use	inc/bearssl_aead.h:399-442 at 7bea48e5
+adapter_bearssl_gcm	build-note	the library's own SSL layer, which is not part of this build, takes these two in a build like this one, where BR_LOMUL is not set	src/ssl/ssl_engine_default_aesgcm.c:65, 87 at 7bea48e5
+adapter_bearssl_gcm	library	BearSSL	unit.tsv
+adapter_bearssl_gcm_ctmul32	licence	Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...	LICENSE.txt:1-3 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	repository	https://www.bearssl.org/git/BearSSL	unit.tsv
+adapter_bearssl_gcm_ctmul32	timing	`aes_ct` is a constant-time implementation of AES; its code is about as big as that of `aes_big`, while its performance is comparable to that of `aes_small`.	inc/bearssl_block.h:319-321 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	note	"This implementation uses multiplications of 32-bit values, with a 32-bit result. It is usually somewhat slower than `br_ghash_ctmul()`, but it is expected to be faster on architectures for which the 32-bit multiplication opcode does not yield the upper 32 bits of the product. It is constant-time (if multiplications are constant-time)."	inc/bearssl_hash.h:1258-1262 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-limits	IV can have arbitrary length (up to 2^64-1 bits), but the "normal" length is 96 bits (12 bytes).	inc/bearssl_aead.h:399-401 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-limits-tag	The intended tag length is provided as `len` (in bytes); it MUST be no more than 16, but it may be smaller.	inc/bearssl_aead.h:494-496 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-tag-check	When decrypting, the tag value must be recomputed and compared with the received tag ... As an alternative to this function, the `br_gcm_check_tag()` function can be used to compute and check the tag value.	inc/bearssl_aead.h:462-467 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-after-refusal	nothing is said of the output after a refused tag; the text is decrypted before the caller can check the tag	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-buffers	the provided data shall be plaintext, and it is encrypted in place. Otherwise, the data shall be ciphertext, and it is decrypted in place.	inc/bearssl_aead.h:440-442 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-buffers-note	the call works on one buffer only	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-tables	none	src/symcipher/aes_ct.c at 7bea48e5
+adapter_bearssl_gcm_ctmul32	aead-added	nothing beside the library's calls; in open the adapter calls br_gcm_check_tag_trunc, after the text has been decrypted, and its time is inside opening	kinds/crypto/adapter_bearssl_gcm.c
+adapter_bearssl_gcm_ctmul32	build	one-of	kinds/crypto/build.txt
+adapter_bearssl_gcm_ctmul32	build-why	the library has several AES and several GHASH implementations, and the caller names the two to use	inc/bearssl_aead.h:399-442 at 7bea48e5
+adapter_bearssl_gcm_ctmul32	library	BearSSL	unit.tsv
+adapter_bearssl_gcm_small	licence	Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...	LICENSE.txt:1-3 at 7bea48e5
+adapter_bearssl_gcm_small	repository	https://www.bearssl.org/git/BearSSL	unit.tsv
+adapter_bearssl_gcm_small	timing	`aes_small` is an AES implementation optimized for code size. It is substantially slower than `aes_big`; it is not constant-time either.	inc/bearssl_block.h:315-317 at 7bea48e5
+adapter_bearssl_gcm_small	note	"This implementation uses multiplications of 32-bit values, with a 32-bit result. It is usually somewhat slower than `br_ghash_ctmul()`, but it is expected to be faster on architectures for which the 32-bit multiplication opcode does not yield the upper 32 bits of the product. It is constant-time (if multiplications are constant-time)."	inc/bearssl_hash.h:1258-1262 at 7bea48e5
+adapter_bearssl_gcm_small	aead-limits	IV can have arbitrary length (up to 2^64-1 bits), but the "normal" length is 96 bits (12 bytes).	inc/bearssl_aead.h:399-401 at 7bea48e5
+adapter_bearssl_gcm_small	aead-limits-tag	The intended tag length is provided as `len` (in bytes); it MUST be no more than 16, but it may be smaller.	inc/bearssl_aead.h:494-496 at 7bea48e5
+adapter_bearssl_gcm_small	aead-tag-check	When decrypting, the tag value must be recomputed and compared with the received tag ... As an alternative to this function, the `br_gcm_check_tag()` function can be used to compute and check the tag value.	inc/bearssl_aead.h:462-467 at 7bea48e5
+adapter_bearssl_gcm_small	aead-after-refusal	nothing is said of the output after a refused tag; the text is decrypted before the caller can check the tag	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_gcm_small	aead-buffers	the provided data shall be plaintext, and it is encrypted in place. Otherwise, the data shall be ciphertext, and it is decrypted in place.	inc/bearssl_aead.h:440-442 at 7bea48e5
+adapter_bearssl_gcm_small	aead-buffers-note	the call works on one buffer only	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_gcm_small	aead-tables	in flash	src/symcipher/aes_common.c:35 at 7bea48e5
+adapter_bearssl_gcm_small	aead-added	nothing beside the library's calls; in open the adapter calls br_gcm_check_tag_trunc, after the text has been decrypted, and its time is inside opening	kinds/crypto/adapter_bearssl_gcm.c
+adapter_bearssl_gcm_small	build	one-of	kinds/crypto/build.txt
+adapter_bearssl_gcm_small	build-why	the library has several AES and several GHASH implementations, and the caller names the two to use	inc/bearssl_aead.h:399-442 at 7bea48e5
+adapter_bearssl_gcm_small	library	BearSSL	unit.tsv
