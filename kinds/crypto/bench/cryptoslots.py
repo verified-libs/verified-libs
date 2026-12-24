@@ -15,9 +15,9 @@ A configuration whose ../build.txt boards name some boards only (wolfCrypt's Thu
 has no size on the others: its slot is sized for its own boards, and the others leave it empty, as the slots are one
 table for every board (as kinds/crc/bench/crcslots.py with its boards.txt).
 
-The kind has two families of images, SHA-256's and the AEAD primitives' (a build.txt line with prim=), each with a fixed
-part of its own, and every bundle holds one family: SHA-256 has the segments 800 to 815, the AEAD primitives those from
-816 on (both a multiple of 16, the most segments a bundle has). In every AEAD segment the last 32 KB are kept free: there
+The kind has three families of images, SHA-256's, ChaCha20-Poly1305's and those of AES (a build.txt line with prim=), each
+with a fixed part of its own, and every bundle holds one family: SHA-256 has the segments 800 to 815, ChaCha20-Poly1305
+816 to 847, the primitives of AES those from 848 on (each a multiple of 16, the most segments a bundle has). In every AEAD segment the last 32 KB are kept free: there
 lies the bundle's vector block (gen-aead.py), once per bundle, in its first segment (onecrypto.py), at the same address
 in every bundle of a board. It is kept free in every segment because the table is one for all boards.
 
@@ -38,6 +38,7 @@ import oneslots  # noqa: E402
 FIRST_SEGMENT = 800
 KIND_SEGMENTS = 96     # the kind's range: 800 to 895
 AEAD_SEGMENT = 816     # the AEAD primitives' first segment; SHA-256's lie before it
+LONG_SEGMENT = 848     # the first of the AEAD primitives of AES, whose images have a program of their own (onecrypto.py "aead-long")
 BLOCK_BYTES = 32768    # gen-aead.py ROOM
 BLOCK_UNITS = set(range((oneslots.SEG - BLOCK_BYTES) // oneslots.UNIT, oneslots.SEG // oneslots.UNIT))
 
@@ -60,11 +61,11 @@ def check_range(lines):
     high = [s for _, _, s, _, _ in lines if s >= FIRST_SEGMENT + KIND_SEGMENTS]
     if high:
         sys.exit(f"slots.txt: a slot in segment {max(high)}, behind the kind's last ({FIRST_SEGMENT + KIND_SEGMENTS - 1})")
-    aead = aead_adapters()
+    aead, aes = aead_adapters(), aead_adapters("aes-")
     for a, p, s, o, b in lines:
-        if (s >= AEAD_SEGMENT) != (a in aead):
+        if (s >= AEAD_SEGMENT) != (a in aead) or (s >= LONG_SEGMENT) != (a in aes):
             sys.exit(f"slots.txt: {a} p{p} in segment {s}: SHA-256's segments are {FIRST_SEGMENT} to {AEAD_SEGMENT - 1}, "
-                     f"the AEAD primitives' those from {AEAD_SEGMENT} on")
+                     f"ChaCha20-Poly1305's {AEAD_SEGMENT} to {LONG_SEGMENT - 1}, those of AES from {LONG_SEGMENT} on")
         if a in aead and o + b > oneslots.SEG - BLOCK_BYTES:
             sys.exit(f"slots.txt: {a} p{p}: its slot reaches into the {BLOCK_BYTES // 1024} KB of the vector block")
 
@@ -75,12 +76,12 @@ def write(lines):
     _write(lines)
 
 
-def aead_adapters():
-    """the adapters of the AEAD primitives: build.txt's lines with prim="""
+def aead_adapters(prim=""):
+    """the adapters of the AEAD primitives: build.txt's lines with prim=, whose value starts with prim"""
     out = set()
     for ln in open(os.path.join(KIND, "build.txt")):
         f = ln.split("#")[0].rstrip("\n").split("\t")
-        if any(x.strip().startswith("prim=") for x in f[1:]):
+        if any(x.strip().startswith("prim=" + prim) for x in f[1:]):
             out.add(f[0].strip())
     return out
 
@@ -91,10 +92,10 @@ class Segments(dict):
         return dict.setdefault(self, s, set(first) | BLOCK_UNITS)
 
 
-def used_aead(lines):
+def used_aead(lines, first=AEAD_SEGMENT):
     """for the AEAD primitives: the segments before theirs count as full, and the vector block's units as taken"""
     u = Segments(used(lines))
-    for s in range(AEAD_SEGMENT):
+    for s in range(first):
         u[s] = set(range(oneslots.SEG // oneslots.UNIT))
     for s in u:
         u[s] |= BLOCK_UNITS
@@ -166,11 +167,13 @@ def main():
         return
     if sys.argv[1:2] == ["assign"]:
         oneslots.json = SizesOfAllBoards(sys.argv[2:])
-        aead = aead_adapters()
-        if aead:   # the two families one after the other, each in its own segments
-            oneslots.configs = lambda: [c for c in _configs() if c[0] in aead]
-            oneslots.used = used_aead
-            oneslots.main()
+        aead, aes = aead_adapters(), aead_adapters("aes-")
+        if aead:   # the families one after the other, each in its own segments
+            for mine, first in ((aes, LONG_SEGMENT), (aead - aes, AEAD_SEGMENT)):
+                if mine:
+                    oneslots.configs = lambda mine=mine: [c for c in _configs() if c[0] in mine]
+                    oneslots.used = lambda lines, first=first: used_aead(lines, first)
+                    oneslots.main()
             oneslots.used = used
             oneslots.configs = lambda: [c for c in _configs() if c[0] not in aead]
     oneslots.main()

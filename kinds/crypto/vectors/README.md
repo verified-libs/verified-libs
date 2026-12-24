@@ -18,9 +18,19 @@ These test vectors are a work of the United States Government (NIST) and, as suc
 protection within the United States. They are provided by NIST as is, without warranty of any kind; we attribute them
 to the National Institute of Standards and Technology, Cryptographic Algorithm Validation Program.
 
-## Wycheproof, ChaCha20-Poly1305
+## NIST CAVP, AES-GCM
 
-wycheproof/chacha20_poly1305_test.json, wycheproof/chacha20_counter_test.json and wycheproof/LICENSE, unchanged, from
+nist/gcmtestvectors.zip is not in the repository, for its size (9.2 MB): "fetch.sh --vectors" fetches it for the host test
+and checks its sha256 (vectors.lock). It is used unchanged, from the same program, fetched 2026-12-21 from
+https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/gcmtestvectors.zip
+(sha256 f9fc479e134cde2980b3bb7cddbcb567b2cd96fd753835243ed067699f26a023). "CAVS 14.0", generated 2012. Six files, one
+to encrypt and one to decrypt per key of 128, 192 and 256 bits, 7,875 cases each: nonces of 1, 12 and 128 bytes, tags of
+4 to 16 bytes, messages of up to 51 bytes and additional data of up to 90; 11,908 of the cases to decrypt must be refused. The terms are
+the ones above. The host test runs them all.
+
+## Wycheproof, ChaCha20-Poly1305 and AES-GCM
+
+wycheproof/chacha20_poly1305_test.json, wycheproof/chacha20_counter_test.json, wycheproof/aes_gcm_test.json and wycheproof/LICENSE, unchanged, from
 Project Wycheproof (https://github.com/C2SP/wycheproof, testvectors_v1/, commit
 cb2308fa39a7451e03405ef4796d62dc9924d82d, fetched 2026-12-22). Apache License 2.0, wycheproof/LICENSE.
 
@@ -28,9 +38,11 @@ cb2308fa39a7451e03405ef4796d62dc9924d82d, fetched 2026-12-22). Apache License 2.
 |---|---|---|
 | chacha20_poly1305_test.json | fe61d25f90e1bde4461d00eafe61049e5f29bd999f36b766df9cda90906ad53d | 325: 256 valid, 60 with a changed tag, 9 with a nonce length the algorithm does not have |
 | chacha20_counter_test.json | 9d6f49de8bbcd75f97c41911f8132a44b8b968fcf50129ee7fada261b6f75f01 | 42 of the bare cipher near the end of its block counter; used: the 14 with the 96-bit nonce |
+| aes_gcm_test.json | 985e5ecc172e181eaf49e89508b9470dcf478002eb7e8559c707eb42dc97dfe7 | 316: 229 valid, 81 with a changed tag, 6 with a nonce without a byte, which AES-GCM does not have |
 | LICENSE | 58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd | |
 
-The boards run the 135 valid cases Wycheproof marks as edge cases (bench/gen-aead.py), the host test all of them.
+The boards run ChaCha20-Poly1305's 135 valid cases that Wycheproof marks as edge cases, and AES-GCM's 75 valid ones with
+a 128- or 256-bit key that are not in its Pseudorandom group (bench/gen-aead.py); the host test runs all of them.
 
 ## RFC 8439
 
@@ -51,3 +63,11 @@ They are generated at build time, not stored.
 The AEAD primitives' generated cases (bench/gen-aead.py) use the same pattern for key, nonce, additional data and
 message. We have no AEAD of our own: their answers come from the toolchain image's OpenSSL, which the generator first
 checks against every valid published case above.
+
+## Ours: AES-GCM's counter wrap
+
+bench/gcm_wrap_vectors.py: GCM counts blocks in 32 bits, and the count starts at a value the nonce decides unless the
+nonce has 12 bytes. Wycheproof's cases in which the count wraps are 40 bytes long. These 279 are messages of up to 8,208 bytes; in 189
+the count wraps inside the message. The program chooses the starting value and solves for the nonce that gives it. It has an
+AES and a GCM of its own, in plain Python, so the answers do not rest on OpenSSL; the generator
+compares them with OpenSSL's, and its own with every valid case of Wycheproof's.
