@@ -1,0 +1,126 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_rustcrypto_aes_gcm",
+ "time": "2026-12-24T16:15:43Z",
+ "bench_commit": "569541fe9361",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 79,
+   "passed": 79
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 54,
+   "passed": 54
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 750,
+   "passed": 750
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 750,
+   "passed": 750
+  },
+  {
+   "name": "long messages",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 4,
+   "passed": 4
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 1609,
+   "passed": 1609
+  },
+  {
+   "name": "in place",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 1609,
+   "passed": 1609
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 1264,
+   "passed": 1264
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 462,
+   "passed": 462
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 1572,
+  "passed": 1572,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+  ]
+ },
+ "rows": {
+  "adapter_rustcrypto_aes_gcm": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "aes-gcm",
+ "not_taken": [
+  {
+   "name": "Wycheproof, valid",
+   "vectors": 150,
+   "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "vectors": 27,
+   "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+  },
+  {
+   "name": "Wycheproof, empty nonces",
+   "vectors": 6,
+   "why": "a nonce without a byte, which AES-GCM does not have"
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "vectors": 22875,
+   "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "vectors": 22875,
+   "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+  },
+  {
+   "name": "counter wrap, ours",
+   "vectors": 279,
+   "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+  },
+  {
+   "name": "streamed",
+   "vectors": 2814,
+   "why": "the library has no streamed form"
+  }
+ ],
+ "refused_output": [
+  "untouched"
+ ],
+ "host_options": [
+  "--cfg cpubits=\"32\"",
+  "--cfg aes_backend=\"soft\"",
+  "--cfg polyval_backend=\"soft\""
+ ]
+}
