@@ -281,7 +281,7 @@ The texts the two compute with are the same: part F covers zlib's tables,
 reference's own C (`ref_crc.c`), compiled by both.
 
 ```
-$ make proof        (lib-lab1, 2026-11-24, with the reference's constants of step 1; JOBS=2 on two CPUs beside a board series)
+$ make proof        (on the lab's machine, 2026-11-24, with the reference's constants of step 1; JOBS=2 on two CPUs beside a board series)
 crcany crc32iso_hdlc_byte, 1 byte                    0s  proven
 crcany crc32iso_hdlc_byte, 8 bytes                  47s  proven
 zephyr crc32_ieee_update, 1 byte                     0s  proven
