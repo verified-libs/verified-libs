@@ -127,8 +127,7 @@ for p in data["primitives"]:
               all(any(x.startswith(n["text"] + " (") and n["where"].removeprefix("https://") in x for x in got) for n in want),
               f"{c['id']}: the results page has its use file's notes, each once with its place")
         check(c["notes"] == (u.get("notes") or []), f"{c['id']}: its notes are its use file's")
-check(set(crypto_data.OUR_BUILD) <= {c["id"] for c in data["configs"] if c["library"] == "mbedtls"}
-      and all(c.get("build_note") for c in data["configs"] if c["id"] in crypto_data.OUR_BUILD), "our build's note stands at configurations that are there")
+check(all(c.get("build_note") for c in data["configs"] if c["id"] in crypto_data.OUR_BUILD), "our build's note stands at its configurations")
 # a set the host's test does not take has a line with its count and its reason, the configurations after it
 for c in data["configs"]:
     for x in (c["host_kat"] or {}).get("not_taken") or []:

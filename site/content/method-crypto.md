@@ -31,8 +31,11 @@ A configuration its use file declares for a board but that has no result there y
 ## Compiler flags
 
 The C code is compiled with `-O2 -ffreestanding`. With `-ffreestanding` GCC calls `memcpy` even for a copy of four
-bytes, where a build without it uses a single load or store. Mbed TLS copies its words this way on the Cortex-M4, M7
-and M33, so its cycles and its code size there are higher than in a build without the flag.
+bytes, where a build without it uses a single load or store on a core that can read an unaligned word. Mbed TLS copies
+its words this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its
+cycle counts can be higher. In a trial without the flag on the NUCLEO-G474RE, Mbed TLS's ChaCha20-Poly1305 took about
+half the cycles for 4,096 bytes. Its SHA-256 took from about the same to a third fewer, depending on the configuration
+and the cache.
 
 ## Known answers
 
@@ -190,8 +193,9 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 
 - <span id="log-PUBDAY-freestanding"></span>**PUBDAY, The compiler flags are described.** The C code is compiled with
   `-O2 -ffreestanding`. With that flag GCC calls `memcpy` even for a copy of four bytes, and Mbed TLS copies its words
-  this way on the Cortex-M4, M7 and M33, so its cycles and its code size there are higher than in a build without the
-  flag. The [section on compiler flags](#compiler-flags) says so, and so does a note at Mbed TLS's rows. No number changed.
+  this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its cycle
+  counts can be higher. The [section on compiler flags](#compiler-flags) says so, and so does a note at Mbed TLS's rows.
+  No number changed.
 - <span id="log-2026-12-23-chacha20-poly1305"></span>**2026-12-23, ChaCha20-Poly1305 beside SHA-256.** 17 configurations of 11
   libraries, by the rules in the [section on ChaCha20-Poly1305](#chacha20-poly1305). 15 are measured on all six boards;
   wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with

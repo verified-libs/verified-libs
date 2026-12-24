@@ -146,7 +146,7 @@ ABOUT_AEAD = {
 
 # what our own build does to a library's numbers, said at its configurations as a build's note is (not in its use file,
 # whose words are of the library); by configuration, with its place
-FREESTANDING = {"text": "Built with -ffreestanding, which costs Mbed TLS extra cycles and code on the Cortex-M4, M7 and M33",
+FREESTANDING = {"text": "Built with -ffreestanding, which makes Mbed TLS's code larger on the Cortex-M4, M7 and M33 and can cost it cycles",
                 "where": "https://verified-libs.org/method-crypto.html#compiler-flags"}
 OUR_BUILD = {c: FREESTANDING for c in ("adapter_mbedtls_sha256", "adapter_mbedtls_sha256_smaller", "adapter_mbedtls_chachapoly")}
 

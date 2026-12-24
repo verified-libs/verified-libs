@@ -11,8 +11,8 @@ about its timing, its own words are quoted with their source.
 These results say whether each implementation gives the published answers, and what it costs in cycles and bytes on
 these boards. They are not a review of a library's security, and not a recommendation to use it.
 
-Mbed TLS is built with `-ffreestanding`, which costs it extra cycles and code on the Cortex-M4, M7 and M33
-([see the method](method-crypto.md#compiler-flags)).
+Mbed TLS is built with `-ffreestanding`, which makes Mbed TLS's code larger on the Cortex-M4, M7 and
+M33 and can cost it cycles ([see the method](method-crypto.md#compiler-flags)).
 
 **[Compare them →](compare-crypto.html)**
 
