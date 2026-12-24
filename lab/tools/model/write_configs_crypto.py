@@ -146,7 +146,8 @@ def use_files(tree, U):
             ho = build[c].get("hostdefs", "").split() + [f"--cfg {x}" for x in build[c].get("hostcfg", "").split()]
             use.update({k: v for k, v in (("host_options", ho), ("host_other_code", build[c].get("host_other"))) if v})
             if "build" in rd:   # which of the library's builds this is, where it has more than one here
-                kind, *o = rd["build"]["quote"].split()
+                kind, _, o = rd["build"]["quote"].partition(" ")
+                o = re.split(r" (?=-)", o) if o else []   # a Rust option has a space of its own: --cfg name="value"
                 if kind not in ("default", "own", "one-of") or (kind == "own") != bool(o) or not set(o) <= set(opts) or "build-why" not in rd:
                     sys.exit(f"write_configs: {c}: its build row does not fit its options, or says no why")
                 use["build"] = {"is": kind, "options": o}
