@@ -24,7 +24,8 @@
 #                 instead of from the records' commit: does this tree still
 #                 build the images the records were measured from?
 #   VL_KEEP=1     keep the build directories (they are printed)
-# Exit: 0 every record matched, 1 one did not, 2 one could not be checked.
+# Exit: 0 every record matched, 1 one did not, 2 one could not be checked (or there was nothing to compare: a record
+# without a result for its board, which the tree does not build there).
 set -uo pipefail
 export LC_ALL=C
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -53,7 +54,7 @@ done
 for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img <<<"$key"
     recs=${group["$commit $board $img"]}
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(basename "$(dirname "$r")")/$(basename "$r" .json): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-verify2.XXXXXX")
     src=$commit
@@ -88,7 +89,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     fi
     while read -r rec; do
         [ -n "$rec" ] || continue
-        python3 -I - "$rec" "$fw/build/v2/$board" "$src, $img" <<'EOF'
+        python3 -I - "$rec" "$fw/build/v2/$board" "$src, $img" "$(sed -n "s/^$board: left out of the bundles (their use files): //p" "$tree/build.log")" <<'EOF'
 import glob, json, os, sys
 rec, built, src = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + os.path.basename(sys.argv[1])[:-5]
@@ -98,6 +99,14 @@ for f in glob.glob(os.path.join(built, "bundle*.json")):
     for im in m["images"]:
         if im["adapter"] == rec["adapter"]:
             new[im["place"]], man = im, m
+def results(o):
+    """whether anything in a record's results is a value"""
+    return any(map(results, o.values())) if isinstance(o, dict) else any(map(results, o)) if isinstance(o, list) else o is not None
+if not new and rec["adapter"] in sys.argv[4].split(",") and not any(results(r.get("results")) for im in rec["images"] for r in im["runs"]):
+    # neither MATCH nor DIFFERS: the tree's own data (the use file) leaves the configuration out of this board's bundles, as onebuild.sh says in its log,
+    # and the record has no number. Missing for any other reason it is "not built", and a build that fails says so above
+    print(f"{base}: nothing to compare: the record holds no result for this board, and this tree leaves it out there (its use file)\n  ({src})")
+    sys.exit(2)
 bad, elf = [], []
 if rec["toolchain"] != json.load(open(os.path.join(built, "build.json")))["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
@@ -117,13 +126,13 @@ if man and man["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 if man and man["boot_image_sha256"] != rec["boot_image_sha256"]:
     bad.append("the boot stub differs")
-note = f"; ELF file differs at placements {elf} (flash bytes the same)" if elf else ""
+note = f"\n  note: the ELF file differs at placements {elf}; the flash bytes are the same, and they decide" if elf else ""
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(1)
-print(f"{base}: MATCH  {len(rec['images'])} images  ({src}){note}")
+print(f"{base}: MATCH\n  {len(rec['images'])} images  ({src}){note}")
 EOF
-        note $?
+        note $?; ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done

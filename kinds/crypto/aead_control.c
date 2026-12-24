@@ -1,5 +1,5 @@
 /* The control of the AEAD host test (bench/test_aead_control.py; host only, never in an image): OpenSSL's
- * ChaCha20-Poly1305 behind the kind's adapter interface, right as it is (FAULT 0) or with one fault put in (FAULT 1 and
+ * ChaCha20-Poly1305, or with -DCONTROL_GCM its AES-GCM, behind the kind's adapter interface, right as it is (FAULT 0) or with one fault put in (FAULT 1 and
  * up, listed in test_aead_control.py). It is no configuration of the kind and no library under test; the toolchain image
  * has libcrypto without its headers, so the calls used are declared here (OpenSSL 3, EVP). */
 #include <stdlib.h>
@@ -16,24 +16,113 @@ EVP_CIPHER_CTX *EVP_CIPHER_CTX_new(void);
 void EVP_CIPHER_CTX_free(EVP_CIPHER_CTX *);
 const EVP_CIPHER *EVP_chacha20_poly1305(void);
 const EVP_CIPHER *EVP_chacha20(void);
+const EVP_CIPHER *EVP_aes_128_gcm(void);
+const EVP_CIPHER *EVP_aes_192_gcm(void);
+const EVP_CIPHER *EVP_aes_256_gcm(void);
+const EVP_CIPHER *EVP_aes_128_ecb(void);
+const EVP_CIPHER *EVP_aes_192_ecb(void);
+const EVP_CIPHER *EVP_aes_256_ecb(void);
 int EVP_CipherInit_ex(EVP_CIPHER_CTX *, const EVP_CIPHER *, ENGINE *, const unsigned char *, const unsigned char *, int);
 int EVP_CipherUpdate(EVP_CIPHER_CTX *, unsigned char *, int *, const unsigned char *, int);
 int EVP_CipherFinal_ex(EVP_CIPHER_CTX *, unsigned char *, int *);
 int EVP_CIPHER_CTX_ctrl(EVP_CIPHER_CTX *, int, int, void *);
 
 struct st { EVP_CIPHER_CTX *c; uint32_t used, plain; };
-static uint32_t ctx_size(void) { return sizeof(struct { uint8_t key[32]; uint32_t used; }); }
+struct keyed { uint8_t key[32]; uint32_t used, len; };
+static uint32_t ctx_size(void) { return sizeof(struct keyed); }
+
+/* a context with the cipher, the nonce's length, the key and the nonce */
+static int begin(EVP_CIPHER_CTX *c, int open, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl)
+{
+#ifdef CONTROL_GCM
+    const EVP_CIPHER *e = kl == 16 ? EVP_aes_128_gcm() : kl == 24 ? EVP_aes_192_gcm() : EVP_aes_256_gcm();
+#else
+    const EVP_CIPHER *e = EVP_chacha20_poly1305();
+    (void)kl;
+#endif
+#if FAULT == 22
+    uint8_t other[1024];
+    memcpy(other, nonce, nl);
+    if (nl != 12) other[nl - 1] ^= 1;                    /* a nonce of another length than 12 */
+    nonce = other;
+#endif
+    return EVP_CipherInit_ex(c, e, NULL, NULL, NULL, !open) == 1 && EVP_CIPHER_CTX_ctrl(c, 9, (int)nl, NULL) == 1
+           && EVP_CipherInit_ex(c, NULL, NULL, key, nonce, !open) == 1;
+}
 static uint32_t stream_size(void) { return sizeof(struct st); }
 
 static uint32_t setup(void *ctx, const uint8_t *key, size_t n)
 {
-    memcpy(ctx, key, n);
-    memset((uint8_t *)ctx + 32, 0, 4);
+    struct keyed *k = ctx;
+    memcpy(k->key, key, n);
+    k->used = 0;
+    k->len = (uint32_t)n;
     return AEAD_OK;
 }
 
-static uint32_t run(int open, const uint8_t *key, const uint8_t *nonce, const uint8_t *aad, size_t al, const uint8_t *in,
-                    size_t len, uint8_t *out, uint8_t *tag)
+#ifdef CONTROL_GCM
+/* OpenSSL takes no nonce longer than 128 bytes, and three of Wycheproof's have 257: for those GCM written out (SP 800-38D),
+ * plain and slow, around OpenSSL's AES of one block */
+static void block(EVP_CIPHER_CTX *c, const uint8_t in[16], uint8_t out[16])
+{
+    int n;
+    uint8_t o[32];
+    EVP_CipherUpdate(c, o, &n, in, 16);
+    memcpy(out, o, 16);
+}
+static void ghash(uint8_t y[16], const uint8_t h[16], const uint8_t *p, size_t len)      /* p, padded with zeros */
+{
+    for (size_t at = 0; at < len; at += 16) {
+        uint8_t z[16] = { 0 }, v[16];
+        for (size_t i = 0; i < 16 && at + i < len; i++) y[i] ^= p[at + i];
+        memcpy(v, h, 16);
+        for (int b = 0; b < 128; b++) {
+            int low = v[15] & 1;
+            if (y[b / 8] >> (7 - b % 8) & 1)
+                for (int i = 0; i < 16; i++) z[i] ^= v[i];
+            for (int i = 15; i > 0; i--) v[i] = (uint8_t)(v[i] >> 1 | v[i - 1] << 7);
+            v[0] = (uint8_t)(v[0] >> 1 ^ (low ? 0xE1 : 0));
+        }
+        memcpy(y, z, 16);
+    }
+}
+static void lengths_block(uint8_t l[16], uint64_t a, uint64_t b)
+{
+    for (int i = 0; i < 8; i++) { l[7 - i] = (uint8_t)(8 * a >> 8 * i); l[15 - i] = (uint8_t)(8 * b >> 8 * i); }
+}
+static uint32_t written_out(int open, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl, const uint8_t *aad, size_t al,
+                            const uint8_t *in, size_t len, uint8_t *out, uint8_t *tag, size_t tl)
+{
+    uint8_t h[16] = { 0 }, j[16] = { 0 }, y[16] = { 0 }, l[16], k[16], first[16];
+    EVP_CIPHER_CTX *c = EVP_CIPHER_CTX_new();
+    EVP_CipherInit_ex(c, kl == 16 ? EVP_aes_128_ecb() : kl == 24 ? EVP_aes_192_ecb() : EVP_aes_256_ecb(), NULL, key, NULL, 1);
+    block(c, h, h);
+    ghash(j, h, nonce, nl);
+    lengths_block(l, 0, nl);
+    ghash(j, h, l, 16);
+    block(c, j, first);
+    ghash(y, h, aad, al);
+    if (open) ghash(y, h, in, len);
+    for (size_t i = 0; i < len; i++) {
+        if (i % 16 == 0) {
+            for (int b = 15; b > 11 && ++j[b] == 0; b--) { }
+            block(c, j, k);
+        }
+        out[i] = in[i] ^ k[i % 16];
+    }
+    if (!open) ghash(y, h, out, len);
+    lengths_block(l, al, len);
+    ghash(y, h, l, 16);
+    EVP_CIPHER_CTX_free(c);
+    for (int i = 0; i < 16; i++) y[i] ^= first[i];
+    if (open) return aead_tag_differs(y, tag, tl);
+    memcpy(tag, y, tl);
+    return AEAD_OK;
+}
+#endif
+
+static uint32_t run(int open, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl, const uint8_t *aad, size_t al,
+                    const uint8_t *in, size_t len, uint8_t *out, uint8_t *tag, size_t tl)
 {
 #if FAULT == 17
     volatile uint8_t past = len ? in[len] : 0; (void)past;          /* one byte read past the message */
@@ -45,12 +134,15 @@ static uint32_t run(int open, const uint8_t *key, const uint8_t *nonce, const ui
     volatile int by = FAULT == 20 ? 24 : 32, word = byte << by;     /* into the sign bit; and by the whole width */
     (void)word;
 #endif
+#ifdef CONTROL_GCM
+    if (nl > 128) return written_out(open, key, kl, nonce, nl, aad, al, in, len, out, tag, tl);
+#endif
     EVP_CIPHER_CTX *c = EVP_CIPHER_CTX_new();
     uint8_t none[16];
-    int n = 0, good = EVP_CipherInit_ex(c, EVP_chacha20_poly1305(), NULL, key, nonce, !open) == 1;
+    int n = 0, good = begin(c, open, key, kl, nonce, nl);
     if (al) good = good && EVP_CipherUpdate(c, NULL, &n, aad, (int)al) == 1;
     if (len) good = good && EVP_CipherUpdate(c, out, &n, in, (int)len) == 1;
-    if (open) good = good && EVP_CIPHER_CTX_ctrl(c, 0x11, 16, tag) == 1;
+    if (open) good = good && EVP_CIPHER_CTX_ctrl(c, 0x11, (int)tl, tag) == 1;
     uint32_t s = !good ? AEAD_ERROR : EVP_CipherFinal_ex(c, none, &n) == 1 ? AEAD_OK : AEAD_REFUSED;
     if (!open && s == AEAD_OK && EVP_CIPHER_CTX_ctrl(c, 0x10, 16, tag) != 1) s = AEAD_ERROR;
     EVP_CIPHER_CTX_free(c);
@@ -73,29 +165,32 @@ static int wrong_here(size_t al, size_t len)
 static uint32_t seal(void *ctx, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl, const uint8_t *aad, size_t al,
                      const uint8_t *in, size_t len, uint8_t *out, uint8_t *tag, size_t tl)
 {
-    (void)kl; (void)nl; (void)key;
-    const uint8_t *k = ctx;
+    (void)kl; (void)key;
+    struct keyed *kd = ctx;
+    const uint8_t *k = kd->key;
 #if FAULT == 7
     uint8_t other[32];
     memcpy(other, k, 32);
-    if (((uint8_t *)ctx)[32]++) other[31] ^= 1;          /* the second message on a context */
+    if (kd->used++) other[kd->len - 1] ^= 1;          /* the second message on a context */
     k = other;
 #endif
 #if FAULT == 9
     int same = in == out;
 #endif
     uint8_t whole[16];
-    uint32_t s = run(0, k, nonce, aad, al, in, len, out, whole);
+    uint32_t s = run(0, k, kd->len, nonce, nl, aad, al, in, len, out, whole, 16);
     memcpy(tag, whole, tl);
-    if (wrong_here(al, len)) tag[3] ^= 0x10;
+    if (wrong_here(al, len)) tag[tl > 3 ? 3 : 0] ^= 0x10;
 #if FAULT == 1
-    tag[5] ^= 1;
+    tag[tl > 5 ? 5 : 0] ^= 1;
 #elif FAULT == 8
     if (out) out[len] = 0;                               /* one byte past the output */
 #elif FAULT == 9
     if (same && len > 64) out[64] ^= 1;
 #elif FAULT == 11
     if ((uintptr_t)in % 4 == 3 && len) out[0] ^= 1;
+#elif FAULT == 12 && defined(CONTROL_GCM)
+    if (len > 4100) out[4100] ^= 1;
 #endif
     return s;
 }
@@ -103,28 +198,30 @@ static uint32_t seal(void *ctx, const uint8_t *key, size_t kl, const uint8_t *no
 static uint32_t open_(void *ctx, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl, const uint8_t *aad, size_t al,
                       const uint8_t *in, size_t len, const uint8_t *tag, size_t tl, uint8_t *out)
 {
-    (void)kl; (void)nl; (void)key;
+    (void)kl; (void)key;
+    const struct keyed *kd = ctx;
     uint8_t t[16];
     memcpy(t, tag, tl);
 #if FAULT == 19
     if (tl < 16) {                                       /* a shorter tag: its last byte not compared */
         uint8_t m[4096], c[4096], now[16];
         memset(t, 0, 16);
-        run(1, ctx, nonce, aad, al, in, len, m, t);
-        run(0, ctx, nonce, aad, al, m, len, c, now);
+        run(1, kd->key, kd->len, nonce, nl, aad, al, in, len, m, t, 16);
+        run(0, kd->key, kd->len, nonce, nl, aad, al, m, len, c, now, 16);
         if (memcmp(now, tag, tl - 1) == 0) memcpy(t, now, 16);
     }
 #endif
-    if (wrong_here(al, len)) t[3] ^= 0x10;
+    if (wrong_here(al, len)) t[tl > 3 ? 3 : 0] ^= 0x10;
 #if FAULT == 3 || FAULT == 13
     /* the tag computed over what was received, then compared by hand: 3 leaves byte 11 out, 13 takes a short message */
-    uint8_t c[4096 + 16], *m = c, now[16];
-    run(1, ctx, nonce, aad, al, in, len, m, t);
-    run(0, ctx, nonce, aad, al, m, len, c, now);
-    if (FAULT == 3 && memcmp(now, tag, 11) == 0 && memcmp(now + 12, tag + 12, 4) == 0) memcpy(t, now, 16);
+    static uint8_t c[2u << 20];
+    uint8_t *m = c, now[16];
+    run(1, kd->key, kd->len, nonce, nl, aad, al, in, len, m, t, tl);
+    run(0, kd->key, kd->len, nonce, nl, aad, al, m, len, c, now, 16);
+    if (FAULT == 3 && tl == 16 && memcmp(now, tag, 11) == 0 && memcmp(now + 12, tag + 12, 4) == 0) memcpy(t, now, 16);
     if (FAULT == 13 && len < 16) memcpy(t, now, 16);
 #endif
-    uint32_t s = run(1, ctx, nonce, aad, al, in, len, out, t);
+    uint32_t s = run(1, kd->key, kd->len, nonce, nl, aad, al, in, len, out, t, tl);
 #if FAULT == 2
     if (s == AEAD_REFUSED) return AEAD_OK;
 #elif FAULT == 14
@@ -138,11 +235,11 @@ static uint32_t open_(void *ctx, const uint8_t *key, size_t kl, const uint8_t *n
 
 static uint32_t start(void *ctx, int open, const uint8_t *key, size_t kl, const uint8_t *nonce, size_t nl, size_t al, size_t len, size_t tl)
 {
-    (void)kl; (void)nl; (void)al; (void)len; (void)tl;
+    (void)al; (void)len; (void)tl;
     struct st *s = ctx;
     s->c = EVP_CIPHER_CTX_new();
     s->used = 0;
-    return EVP_CipherInit_ex(s->c, EVP_chacha20_poly1305(), NULL, key, nonce, !open) == 1 ? AEAD_OK : AEAD_ERROR;
+    return begin(s->c, open, key, kl, nonce, nl) ? AEAD_OK : AEAD_ERROR;
 }
 static uint32_t aad_(void *ctx, int open, const uint8_t *aad, size_t al)
 {
@@ -176,6 +273,7 @@ static uint32_t finish(void *ctx, int open, uint8_t *out, size_t *n, uint8_t *ta
     return r;
 }
 
+#ifndef CONTROL_GCM
 static uint32_t keystream(const uint8_t *key, const uint8_t *nonce, uint32_t counter, const uint8_t *in, size_t len, uint8_t *out)
 {
 #if FAULT != 12
@@ -189,6 +287,7 @@ static uint32_t keystream(const uint8_t *key, const uint8_t *nonce, uint32_t cou
     EVP_CIPHER_CTX_free(c);
     return good ? AEAD_OK : AEAD_ERROR;
 }
+#endif
 
 static uint32_t open_joined(const uint8_t *key, const uint8_t *nonce, const uint8_t *aad, size_t al, const uint8_t *in, size_t n, uint8_t *out)
 {
@@ -201,13 +300,26 @@ static uint32_t open_joined(const uint8_t *key, const uint8_t *nonce, const uint
 #endif
     uint8_t t[16];
     memcpy(t, in + n - 16, 16);
-    return run(1, key, nonce, aad, al, in, n - 16, out, t);
+#ifdef CONTROL_GCM
+    return run(1, key, 16, nonce, 12, aad, al, in, n - 16, out, t, 16);      /* the first key length of the host test */
+#else
+    return run(1, key, 32, nonce, 12, aad, al, in, n - 16, out, t, 16);
+#endif
 }
 
 const aead_adapter adapter_control = {
+#ifdef CONTROL_GCM
+    /* 23, 24: no fault, a library that takes fewer lengths */
+    .name = "control (OpenSSL)", .primitive = AEAD_AES_GCM,
+    .key_lens = FAULT == 23 ? AEAD_KEY(16) : FAULT == 24 ? AEAD_KEY(32) : AEAD_KEY(16) | AEAD_KEY(24) | AEAD_KEY(32),
+    .nonce_lens = FAULT == 23 ? AEAD_LEN(12) : FAULT == 24 ? AEAD_LEN(12) | AEAD_LEN(16) : 0xFFFFFFFFu,
+    .tag_lens = FAULT == 23 ? AEAD_LEN(16) : 0x1FFFEu,
+#else
     .name = "control (OpenSSL)", .primitive = AEAD_CHACHA20_POLY1305, .key_lens = AEAD_KEY(32), .nonce_lens = AEAD_LEN(12),
-    .tag_lens = FAULT == 19 ? 0x1FFFEu : AEAD_LEN(16), .buffers = AEAD_BOTH, .tag_check = AEAD_TAG_LIBRARY,
+    .tag_lens = FAULT == 19 ? 0x1FFFEu : AEAD_LEN(16), .keystream = keystream,
+#endif
+    .buffers = AEAD_BOTH, .tag_check = AEAD_TAG_LIBRARY,
     .after_refusal = FAULT == 14 || FAULT == 16 ? AEAD_NOT_STATED : AEAD_ZEROED, .null_len0_ok = AEAD_NULL_AAD | AEAD_NULL_MSG,
     .flags = AEAD_AAD_PIECES | AEAD_COUNTER_REFUSES, .max_call = 0x7FFFFFFF, .ctx_size = ctx_size, .stream_size = stream_size,
     .setup = setup, .seal = seal, .open = open_, .start = start, .aad = aad_, .update = update, .finish = finish,
-    .keystream = keystream, .open_joined = open_joined };
+    .open_joined = open_joined };

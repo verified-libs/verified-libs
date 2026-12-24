@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 [ -n "${1:-}" ] && { echo "hostkat: $1: a board's build; the host known answers ran in the host stage"; exit 0; }
 IMG=localhost/verified-libs/toolchain:2026-12-02
 LIBS=${LIBS:?LIBS: the libraries, fetched}
+bash fetch.sh --vectors
 ONLY=$(echo "${KB_ADAPTERS:-}" | tr ',' ' ')
 podman run --rm --network none -v "$PWD/../..":/work:Z -v "$LIBS":/libs:ro,Z -w /work/kinds/crypto "$IMG" \
   bash -c "make --no-print-directory LIBS=/libs ONLY='$ONLY' test large"
