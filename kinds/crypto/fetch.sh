@@ -11,14 +11,16 @@
 # fetch.sh --vectors [all]: instead of the libraries, the host test's vector files that are not in the repository
 # (vectors/vectors.lock), those of the primitives in build.txt, or all: from the library mirror's vectors/ where they are
 # there, else downloaded; the sha256 checked before a file is put in its place. The board builds never ask for them.
+# ONLY=<adapter ...>: those of these configurations' primitives alone (cryptohostverify.sh, make test).
 # When this script changes: bash lab/tools/model/test_fetch_paths.sh (no network, no build).
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ "${1:-}" = --vectors ]; then
   VECTORS_FROM=${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}/vectors
+  LINES_OF=$(awk -F'\t' -v o=" ${ONLY:-} " 'o ~ /^ *$/ || index(o, " " $1 " ")' build.txt)
   grep -v '^\s*#' vectors/vectors.lock | while read -r path url sum prim; do
     [ -z "$path" ] && continue
-    [ "${2:-}" = all ] || grep -q "$(printf '\t')prim=$prim$(printf '\t')" build.txt || continue
+    [ "${2:-}" = all ] || grep -q "$(printf '\t')prim=$prim$(printf '\t')" <<<"$LINES_OF" || continue
     if [ "$(sha256sum "vectors/$path" 2>/dev/null | cut -d' ' -f1)" != "$sum" ]; then
       mkdir -p "$(dirname "vectors/$path")"
       t=$(mktemp "$(dirname "vectors/$path")/.new.XXXXXX")

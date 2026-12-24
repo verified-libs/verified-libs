@@ -173,6 +173,8 @@
 001540	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 001550	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections"] + inc
 001560	    cflags = common + ["-ffreestanding", "-std=c11"]
+001564	    # the libraries' sources and the adapters without it, as a user builds them (objects(); 2026-12-24): it also takes the
+001565	    # compiler's own memcpy and memset away, and a copy of 4 bytes is then a call. Our own files keep it
 001570	    cxxflags = common + ["-std=c++20", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics"]
 001580	    return cflags, cxxflags
 001590	
@@ -182,6 +184,7 @@
 001630	    (adapters: those of this build) an archive of its adapter (<adapter>.o, an adapter_*.o) and its library's sources
 001640	    (lib_<n>.o), or with its Rust crate's static library beside it."""
 001650	    cflags, _ = flags(board)
+001655	    libflags = [x for x in cflags if x != "-ffreestanding"]
 001660	    build = read_build()
 001670	    names = {a: n for a, _, n in read_configs()}
 001680	    jobs = [(["arm-none-eabi-gcc"] + cflags + ["-fno-tree-loop-distribute-patterns", "-c",
@@ -200,11 +203,11 @@
 001780	        os.makedirs(o, exist_ok=True)
 001790	        inc = [f"-I{KIND}/{i}" for i in d.get("kinc", "").split()] + [f"-I{LIBS}/{i}" for i in d.get("inc", "").split()]
 001800	        defs = d.get("defs", "").split()
-001810	        jobs.append(["arm-none-eabi-gcc"] + cflags + inc + defs + [f"-DVL_ADAPTER={a}", f'-DVL_NAME="{names[a]}"',
+001810	        jobs.append(["arm-none-eabi-gcc"] + libflags + inc + defs + [f"-DVL_ADAPTER={a}", f'-DVL_NAME="{names[a]}"',
 001820	                     "-c", f"{KIND}/{d['adapter']}", "-o", f"{o}/{a}.o"])
 001830	        arch[a] = [f"{o}/{a}.o"]
 001840	        for i, src in enumerate(d.get("src", "").split()):
-001850	            jobs.append(["arm-none-eabi-gcc"] + cflags + inc + defs + ["-w", "-c", f"{LIBS}/{src}", "-o", f"{o}/lib_{i}.o"])
+001850	            jobs.append(["arm-none-eabi-gcc"] + libflags + inc + defs + ["-w", "-c", f"{LIBS}/{src}", "-o", f"{o}/lib_{i}.o"])
 001860	            arch[a].append(f"{o}/lib_{i}.o")
 001870	        if d["lang"] == "rust":
 001880	            rust[a] = d

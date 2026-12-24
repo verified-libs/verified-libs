@@ -26,7 +26,8 @@ Usage (on lib-lab1):
   --only     the first K images of each bundle only (a smoke test)
   --wait     seconds off the probe after the reset (default 5): an attach
              stops the cycle counter. A run not finished at the first look
-             is thrown away and repeated with twice the wait, as run-one.py.
+             is thrown away and repeated with twice the wait, as run-one.py;
+             each configuration begins at --wait and keeps its own.
   --from     where the bundles are (default ../build/v2/BOARD)
 
 A run, as in version 2: the host writes the selection words (magic, image
@@ -226,7 +227,10 @@ def nonce_lens(f):
     return [i for i in range(1, 32) if f["nonce_lens"] >> i & 1] + (["longer"] if f["nonce_lens"] & 1 else [])
 
 
-def differs_aead(head, ops, exp):
+COUNTER_24 = ("samd20", "stm32g0b1")   # the Cortex-M0+ boards time with the 24-bit SysTick, the others with DWT's 32 bits
+
+
+def differs_aead(head, ops, exp, board="samd20"):
     """What of an AEAD run's answers is not as expected, in words ("": nothing); exp: kat_aead_expected.json"""
     e = next((p for p in exp["primitives"] if p["primitive"] == head["primitive"]), None)
     if e is None:
@@ -258,7 +262,7 @@ def differs_aead(head, ops, exp):
             want = x is not None and f"{op}/cache_{cache}" not in head["not_timed"]
             if (got is not None) != want or (want and (got["count"], got["fold"]) not in aeadsets.folds(x, head["version"])):
                 off.append(f"{op}/cache_{cache}")
-            if got and abs(got["max"] - got["min"] - 2 ** 24) < 2 ** 20:
+            if board in COUNTER_24 and got and abs(got["max"] - got["min"] - 2 ** 24) < 2 ** 20:
                 why.append(f"A WRAP OF THE 24-BIT COUNTER lost or counted twice: {op}/cache_{cache}, {got['min']} to {got['max']} cycles")
         if off:
             why.append(f"TIMED ANSWERS DIFFER: {', '.join(off)}")
@@ -443,12 +447,11 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
                 why, failures = f"not this start: image {head['image_base']:#x}, run number {head['nonce']:#x}", failures + 1
             else:
                 rec = (record_aead if is_aead else record)(board, head, *libs, im, man, built, nonce, took, w, attempt, p, probe_rs)
-                state.setdefault("finished", set()).add(w)
-                waits[im["adapter"]], state["wait"] = w, min(state["finished"])
+                waits[im["adapter"]] = w   # its own: a slow configuration's wait is not the next one's
                 break
         say(f"{what}: {why} after {w:g} s (attempt {attempt})")
     name = f"{im['adapter']}-p{im['place']}-pass{p}.json"
-    why = "" if not rec else differs_aead(head, libs[0], exp) if is_aead else differs(rec, exp)
+    why = "" if not rec else differs_aead(head, libs[0], exp, board) if is_aead else differs(rec, exp)
     if why:
         if rec.get("invalid"):
             state["bad"], name = state["bad"] + 1, "differs-" + name
