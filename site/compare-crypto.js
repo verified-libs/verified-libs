@@ -128,10 +128,12 @@
     }
     return d;
   }
-  // the use file's notes, folded
-  function builtNotes(c) {
+  // the use file's notes, folded; the build's note first, but where the row has no numbers: there it stands open under
+  // the name and says why
+  function builtNotes(c, open) {
     var d = el("details", null, "libmore");
     d.appendChild(el("summary", "what was built and timed"));
+    if (c.build_note && !open) d.appendChild(placed(c.build_note));
     if (c.keys) d.appendChild(el("div", "Keys in this build: " + c.keys + ".", "sub"));
     if (c.notes.length) d.appendChild(el("div", OWN, "sub"));
     c.notes.forEach(function (n) { d.appendChild(placed(n)); });
@@ -241,8 +243,9 @@
       if (c.version) name.appendChild(el("div", c.version, "sub"));
       if (c.tools) name.appendChild(el("div", VL.toolsText(c.tools), "sub"));
       if (optText(c.options)) name.appendChild(el("div", optText(c.options), "sub"));
-      if (c.build_note) name.appendChild(placed(c.build_note));
-      if (c.notes.length || c.keys) name.appendChild(builtNotes(c));
+      var bare = (r.not_tested || []).length === 3;
+      if (c.build_note && bare) name.appendChild(placed(c.build_note));
+      if (c.notes.length || c.keys || (c.build_note && !bare)) name.appendChild(builtNotes(c, bare));
       if (cNote(c)) name.appendChild(el("div", cNote(c), "sub"));
       if (tab.ops.some(function (o) { return untimed(r, o[0], s.cache); })) name.appendChild(el("div", NOT_TIMED_NOTE, "sub"));
       tr.appendChild(name);

@@ -150,13 +150,14 @@ def build_note(c):
     return f"{n['text']} ({n['where']})" if n else ""
 
 
-def notes_cell(c, folded):
-    """the build's note and, where folded, the fold of the use file's notes as the page's cell has them: a web address
-    without its https://"""
+def notes_cell(c, folded, bare):
+    """the fold of the use file's notes as the page's cell has them, where folded, the build's note first; in a row
+    without numbers (bare) the build's note stands before the fold; a web address without its https://"""
     ns = c.get("notes") or []
     keys = f"Keys in this build: {c['keys']}." if c.get("keys") else ""
-    fold = FOLD + keys + (OWN if ns else "") + "".join(f"{n['text']} ({n['where']})" for n in ns) if folded and (ns or keys) else ""
-    return (build_note(c) + fold).replace("(https://", "(")
+    first = "" if bare else build_note(c)
+    fold = FOLD + first + keys + (OWN if ns else "") + "".join(f"{n['text']} ({n['where']})" for n in ns) if folded and (ns or keys or first) else ""
+    return ((build_note(c) if bare else "") + fold).replace("(https://", "(")
 
 
 def weighted(st):
@@ -255,10 +256,10 @@ def page_view(D, st, folded=True):
     for j, x in enumerate(xs):
         r = x["r"]
         c = by[r["config"]]
-        name = c["name"] + (c.get("version") or "") + (tools_text(c["tools"]) if c.get("tools") else "") + opt_text(c.get("options")) + notes_cell(c, folded) + c_note(c)
+        every = len(r.get("not_tested") or []) == 3
+        name = c["name"] + (c.get("version") or "") + (tools_text(c["tools"]) if c.get("tools") else "") + opt_text(c.get("options")) + notes_cell(c, folded, every) + c_note(c)
         if any(untimed(r, o, st["cache"]) for o, _ in tab["ops"]):
             name += NOT_TIMED_NOTE
-        every = len(r.get("not_tested") or []) == 3
         untested += every and not r.get("not_measured")
         unmeasured += every and bool(r.get("not_measured"))
         cells = [name] + ([rng(x.get("score"), 1) + ("overlaps above" if above(xs, j) else "")] if wd else []) + [

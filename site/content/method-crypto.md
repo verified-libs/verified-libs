@@ -194,10 +194,13 @@ says what is different.
 of Project Wycheproof (Apache-2.0). Wycheproof's also have nonces for which the counter wraps, short and long
 nonces, and changed tags. On the host both are run with every key length the configuration has as it is built for
 the boards: 128, 192 and 256 bits, or fewer. Beside them, our own generated messages for keys of 128 and 256 bits,
-with answers from OpenSSL, which was first checked against every valid published case that it takes. On the boards,
-in the image that is timed: Wycheproof's 75 cases for keys of 128 and 256 bits that are not its random ones, our
-generated messages, and a change of each of the tag's 128 bits. A key, nonce or tag length that a library does not
-take by its own documentation is named under the host's table and is in no count.
+with answers from OpenSSL, which was first checked against every valid published case that it takes. Also ours, on the
+host only: 279 messages around the wrap of the 32-bit block counter, for keys of 128, 192 and 256 bits, with answers
+from a second implementation of our own that agrees with OpenSSL (the counter wraps in 189 of them); and a message of
+1,048,584 bytes for keys of 128 and 256 bits. On the boards, in the image that is timed: Wycheproof's 75 cases for keys
+of 128 and 256 bits that are not its random ones, our generated messages, and a change of each of the tag's 128 bits. A
+key, nonce or tag length that a library does not take by its own documentation is named under the host's table and is in
+no count.
 
 **Keys.** The cycles are those of a 128-bit key. Sealing and opening 4096 bytes is timed with a 256-bit key too, where the
 library takes one. The key setup is timed for both. A configuration's flash is that of a build that takes both lengths,
