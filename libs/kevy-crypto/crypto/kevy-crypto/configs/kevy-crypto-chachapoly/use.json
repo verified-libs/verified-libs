@@ -1,0 +1,69 @@
+{
+ "aead": {
+  "added": {
+   "text": "the tag is copied out",
+   "where": "kinds/crypto/rust/kevy_crypto/src/lib.rs"
+  },
+  "after_refusal": {
+   "text": "The tag did not verify; the buffer was left as it arrived.",
+   "where": "src/aead.rs:11 (kevy-crypto 7.0.0)"
+  },
+  "buffers": {
+   "text": "Encrypt buf in place and return the 16-byte tag over aad and the ciphertext.",
+   "where": "src/aead.rs:46-47 (kevy-crypto 7.0.0)"
+  },
+  "tag_check": {
+   "text": "Verify tag over aad and the ciphertext in buf, then decrypt buf in place. On a mismatch nothing is decrypted.",
+   "where": "src/aead.rs:67-68 (kevy-crypto 7.0.0)"
+  }
+ },
+ "after_refusal": "untouched",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "in-place",
+ "config": "adapter_kevy_crypto_chachapoly",
+ "documented_timing": {
+  "quote": "No branch and no memory index depends on a key, a scalar or a tag. That is how the code is written, and statistical timing checks on x86_64 and aarch64 found no dependence; a compiler does not promise it, and the crate has not been audited by a third party.",
+  "where": "src/lib.rs:6-9 (kevy-crypto 7.0.0)"
+ },
+ "full_name": "kevy-crypto aead (Rust)",
+ "id": "kevy-crypto-chachapoly",
+ "key_lens": [
+  32
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "Rust",
+ "library": "kevy-crypto",
+ "licence": "Apache-2.0 OR MIT",
+ "nonce_lens": [
+  12
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/goliajp/kevy",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

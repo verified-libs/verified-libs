@@ -1,0 +1,66 @@
+<!-- kind chooser -->
+<h1>Compare cryptographic primitives: SHA-256, ChaCha20-Poly1305</h1>
+<p>Software implementations of SHA-256 and of ChaCha20-Poly1305 side by side on one board, one job at a time: whether
+each gives the published answers, the cycles at several message lengths, and the bytes it takes.
+All rows and how they were made: <a href="results-crypto.html">results</a> and <a href="method-crypto.html">method</a>.</p>
+<p>This series does not measure whether the time taken depends on the data or the key; where a library says something
+about its timing, its own words are quoted with their source.
+These results say whether each implementation gives the published answers, and what it costs in cycles and bytes on
+these boards. They are not a review of a library's security, and not a recommendation to use it.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
+<a href="results-crypto.html">results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-prim">Job</span><div class="seg" data-for="cr-prim" role="group" aria-labelledby="pl-prim"></div><label class="vh">Job <select id="cr-prim"></select></label></div>
+<div class="pick-row" id="cr-dir-row" hidden><span class="pick-label" id="pl-dir">Direction</span><div class="seg" data-for="cr-dir" role="group" aria-labelledby="pl-dir"></div><label class="vh">Direction <select id="cr-dir"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="cr-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="cr-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="cr-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="cr-cache"></select></label></div>
+</div>
+<div class="filters" id="cr-filters"><span class="pick-label">Filters</span></div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="cr-weights"></div>
+<button type="button" class="wreset" id="cr-reset">Reset weights and choices</button>
+</details>
+</form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<p>Pick a board and the cache, and set weights for what you care about. Without weights the rows are the configurations by
+name, and any order is the result of your weights, which are stored in the address so the view can be linked. Every
+cycle number is the range over eight placements of the code (min–max), first pass, and so is the score.</p>
+<p><strong>Known answers.</strong> How many of the published and generated answers the configuration gave, on this board
+and on the host. They are a column, never part of a score.</p>
+<p><strong>Build.</strong> "The library's default" is the library's own choice of code for the job; "with options of its own" is
+the same library with one or more of its options set, named under the row. An option that only tells the library which of
+its parts to build is shown too, but does not count as one of these.
+"One of the library's implementations" is a row of a library that has several and leaves the choice to the caller.</p>
+<p><strong>ChaCha20-Poly1305: seal and open.</strong> To seal is to encrypt a message and make its tag; to open is to
+check the tag and decrypt. The table shows one of the two at a time. A library with a key setup of its own has it timed
+apart; where it says "in each call", every seal and open contains the key setup. "Timed in" says whether input and
+output were one buffer or two.</p>
+<p><strong>The tag.</strong> Who compares it (the library, or our adapter where the library leaves it to the caller), and
+what stood in the output after a tag was refused, as seen in our tests, with whether the library documents it.</p>
+<p><strong>Licence.</strong> Short names of the licence in the library's own files. A library that lets you choose stands
+under each of its licences.</p>
+<p class="mute">Two rows differ only where their ranges do not overlap. With weights, a score marked "overlaps above" overlaps
+the score of the row above it: this series does not tell the two apart. The marks are judged on the score before rounding,
+so two rows can show the same score without a mark when they differ by less than the rounding.</p>
+</details>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Known answers, this board|Cycles per byte|Flash bytes"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<ul>
+<li>With a weight above 0, each row gets a score from 0 to 100: for each weighted value, the smallest value among the
+rows shown divided by the row's own, then the mean weighted by your weights, times 100, to one decimal.</li>
+<li>The cycles are ranges, so the score is a range: the smallest value is the smallest lower end among the rows
+shown; a row's lowest score uses its own upper ends, its highest its lower ends. Bytes are exact.</li>
+<li>The rows are ordered by the highest end of the score, ties in name order. A row without results on the board has no
+score and stands last.</li>
+<li>Not in the score: the known answers, language, licence, the API. Those are for you to judge, with the filters and the
+records.</li>
+</ul>
+</details>
+</div>

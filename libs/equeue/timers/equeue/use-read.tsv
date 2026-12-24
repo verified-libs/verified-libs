@@ -1,0 +1,17 @@
+# the declared use and page facts of the timers configurations (2026-12-12): configuration (adapter), field, quoted words, where; written once from kinds/timers/claims.tsv (each point: the documented words and source, then its class) and the pages' tables of release-22 (site/timers_tables.py); read by write_configs.py --kind timers
+adapter_equeue	contract-C2-note	nothing stated: never early is judged	equeue.h at 3a8a8b1 (no statement)
+adapter_equeue	contract-C2-class	judged	-
+adapter_equeue	contract-C2a	Post an event after a specified time in milliseconds	equeue.h:115 at 3a8a8b1
+adapter_equeue	contract-C2a-note	equeue_call_in: "Post an event after a specified time in milliseconds"; no bound on how late	equeue.h:115 at 3a8a8b1
+adapter_equeue	contract-C2a-class	observed	-
+adapter_equeue	contract-C3-note	nothing stated	equeue.h, README.md at 3a8a8b1 (no statement)
+adapter_equeue	contract-C3-class	observed	-
+adapter_equeue	contract-stop	Attempts to cancel an event referenced by the unique id returned from	equeue.h:173 at 3a8a8b1
+adapter_equeue	contract-stop-note	equeue_cancel returns nothing: "Attempts to cancel an event referenced by the unique id returned from equeue_call or equeue_post"	equeue.h:173-174, 182 at 3a8a8b1
+adapter_equeue	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_equeue	scenario-S1	The specified callback will be executed in the context of the event queue's	equeue.h:111 at 3a8a8b1
+adapter_equeue	scenario-S1-note	"The specified callback will be executed in the context of the event queue's dispatch loop" (the main loop)	equeue.h:111-112 at 3a8a8b1
+adapter_equeue	scenario-S1-class	not applicable	-
+adapter_equeue	scenario-S2	The equeue_cancel function is irq safe.	equeue.h:177 at 3a8a8b1
+adapter_equeue	scenario-S2-note	"All equeue_call functions are irq safe"; "The equeue_cancel function is irq safe"; the port's mutex "simply disabling interrupts is acceptable"	equeue.h:118, 177; equeue_platform.h:68-70 at 3a8a8b1
+adapter_equeue	scenario-S2-class	within its documentation	-

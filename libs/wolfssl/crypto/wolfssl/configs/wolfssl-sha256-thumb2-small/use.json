@@ -1,0 +1,64 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "config": "adapter_wolfssl_sha256_thumb2_small",
+ "documented_timing": {
+  "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests; the SHA-256 sources and headers say nothing on timing",
+  "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
+  "where": "ChangeLog.md:3514 at v5.9.6-stable"
+ },
+ "full_name": "wolfCrypt wc_Sha256, Thumb-2 assembly, WOLFSSL_ARMASM_SHA256_SMALL (C, asm)",
+ "host_known_answers": "none: this code runs on the boards only; its known answers are the boards' sets, a smaller set than the host's",
+ "id": "wolfssl-sha256-thumb2-small",
+ "kind": "crypto",
+ "lang": "C",
+ "library": "wolfCrypt",
+ "licence": "The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...",
+ "notes": [
+  {
+   "text": "wolfCrypt alone, bare metal, SHA-256 alone (wolfssl-settings/user_settings.h, after examples/configs/user_settings_baremetal.h)",
+   "where": "wolfssl/wolfcrypt/settings.h:25, examples/configs/README.md at v5.9.6-stable"
+  },
+  {
+   "text": "--enable-armasm on Thumb-2 (WOLFSSL_ARMASM_THUMB2, WOLFSSL_ARMASM_NO_HW_CRYPTO; with WOLFSSL_ARMASM_INLINE and WOLFSSL_ARMASM_NO_NEON as examples/configs/user_settings_arm_thumb2_aes.h:45-49 sets them): wolfcrypt/src/port/arm/thumb2-sha256-asm_c.c; Cortex-M4, M7 and M33 only",
+   "where": "configure.ac:5168-5169, examples/configs/user_settings_arm_thumb2_aes.h:44-49 at v5.9.6-stable"
+  },
+  {
+   "text": "--enable-armasm=sha256-small (WOLFSSL_ARMASM_SHA256_SMALL)",
+   "where": "configure.ac:4972-4980, 5216-5218 at v5.9.6-stable"
+  },
+  {
+   "text": "no heap is used: WOLFSSL_NO_MALLOC is set. WOLFSSL_SMALL_STACK, which moves working memory from the stack to the heap, is a permitted option that is not measured here",
+   "where": "wolfcrypt/src/sha256.c:455-457, wolfcrypt/src/hash.c:1993-2001 at v5.9.6-stable"
+  },
+  {
+   "text": "the streamed operations here end with wc_Sha256Final and do not include wc_Sha256Free, which clears the context; the one-shot call wc_Sha256Hash calls it itself",
+   "where": "wolfcrypt/src/hash.c:2016, wolfcrypt/src/sha256.c:3452 at v5.9.6-stable"
+  }
+ ],
+ "options": [
+  "-DWOLFSSL_USER_SETTINGS",
+  "-DWOLFSSL_ARMASM",
+  "-DWOLFSSL_ARMASM_THUMB2",
+  "-DWOLFSSL_ARMASM_INLINE",
+  "-DWOLFSSL_ARMASM_NO_HW_CRYPTO",
+  "-DWOLFSSL_ARMASM_NO_NEON",
+  "-DWOLFSSL_ARMASM_SHA256_SMALL"
+ ],
+ "own": false,
+ "primitive": "sha256",
+ "repository": "https://github.com/wolfSSL/wolfssl.git",
+ "schema": "vl-use/1"
+}
