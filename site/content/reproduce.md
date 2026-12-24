@@ -67,7 +67,8 @@ bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
 ```
 
 The answer for a record stands first and alone on its line, `MATCH` or `DIFFERS`. What belongs to it is indented below
-it: how many images were compared, the reasons where it differs, and notes. For example, of a CRC record:
+it: how many images were compared, the reasons where it differs, and notes. For example, of a CRC record (its last note,
+the ground, is left out here; its forms are below):
 
 ```
 samd20/adapter_etl_crc8_t256_ram: MATCH
