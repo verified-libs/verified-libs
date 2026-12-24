@@ -96,7 +96,7 @@ bsel() { [ -z "$BOARDS" ] || case ",$BOARDS," in *",$1,"*) true ;; *) false ;; e
 bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC:-}" ]; }        # finished clean at this measuring commit
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
-[ $# -ge 2 ] || { sed -n '2,68p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,69p' "$0" >&2; exit 2; }
 ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from; --to kept, tools-v1.21.32)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
