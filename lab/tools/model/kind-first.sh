@@ -33,20 +33,32 @@
 #       --boards) and names exactly those image checksums. Only then is the boards stage marked done: without that
 #       marker, add would go on into the boards stage and write flash. Then add LIB PIN goes on with place.
 #
-# Work directory: ${VL_UPDATE_DIR:-~/vl-scratch/update}/first-KIND. The host lock, the library mirror and the paths:
+#   kind-first.sh host KIND --again FB[,FB...] LIB... ; boards KIND --again ... ; take KIND --again LIB
+#       the boards run once more for several libraries whose images a new tools version changed (the reviewer,
+#       2026-12-24), on the named boards only (nrf5340, stm32h723, ...). host: their branches hold their slot lines
+#       already (no slots step); every configuration of the kind whose images are not those of its newest record there, or
+#       that has none there, is measured (kinds.py again). Refused when one has no record on a board that is not named.
+#       take: a new record for each of them on each named board, never the old one instead; on each other board a stored
+#       record with a MATCH line in the ledger. LIB is then finished by update.sh update LIB PIN at its own pin. Its host
+#       known answers are not taken again: their records stay.
+#
+# Work directory: ${VL_UPDATE_DIR:-~/vl-scratch/update}/first-KIND (--again: again-KIND). The host lock, the library mirror and the paths:
 # the lab branch's lab/model/host-env.sh, as update.sh. No board is touched except by boards. Exit 0; 2 refused or a
 # failure of its own; 3 a board stopped (W/STOP).
 set -u
 export LC_ALL=C
-[ $# -ge 2 ] || { sed -n '2,35p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,44p' "$0" >&2; exit 2; }
 cmd=$1 KIND=$2; shift 2
+AGAIN=; AFB=
+if [ "${1:-}" = --again ]; then AGAIN=1; shift; [ "$cmd" != host ] || { AFB=${1:-}; shift; }; fi
 HERE=$(cd "$(dirname "$0")" && pwd); KM=$HERE/kinds.py
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
 PROJ=(-c user.name=verified-libs -c user.email=contact@verified-libs.org -c core.hooksPath=/dev/null)
 die() { echo "kind-first: $*" >&2; exit 2; }
 if env_text=$(git -C "$REPO" show refs/heads/lab:lab/model/host-env.sh 2>/dev/null); then eval "$env_text"; fi
 UD=${VL_UPDATE_DIR:-$HOME/vl-scratch/update}
-W=$UD/first-$KIND; mkdir -p "$W" || die "no $W"
+SN=first; [ -z "$AGAIN" ] || SN=again
+W=$UD/$SN-$KIND; mkdir -p "$W" || die "no $W"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/first.log"; }
 [ -f "$HERE/../../../kinds/$KIND/update.tsv" ] || die "no kinds/$KIND/update.tsv"
 J() { if declare -F hostjob >/dev/null; then hostjob "$@"; else local t=$1 l=$2; shift 2; timeout "$t" "$@" > "$l" 2>&1; fi; }
@@ -98,6 +110,7 @@ fetchlibs() {   # T -> KL, the libraries at the tree's pins, from the mirror
 
 case $cmd in
 slots)
+    [ -z "$AGAIN" ] || die "--again has no slots step: the lines are on the branches"
     checklibs "$@"; lock
     for l in "$@"; do git -C "$REPO" rev-parse -q --verify "refs/work/update/$l" >/dev/null && die "an update of $l is under way (refs/work/update/$l)"; done
     D=$(fresh slots); jointree "$D" "$@"; T=$D/tree
@@ -135,27 +148,31 @@ slots)
     log "slots: done ($D)" ;;
 
 host)
-    checklibs "$@"; [ -s "$W/slots.table" ] || die "the slots step first"
+    checklibs "$@"; [ -n "$AGAIN" ] || [ -s "$W/slots.table" ] || die "the slots step first"
     [ ! -e "$W/host" ] || die "$W/host is there (a joint run under way)"
     lock; mkdir "$W/host"; H=$W/host
     jointree "$H/m" "$@"; T=$H/m/tree
     # the same lines; their order may differ: a library with lines already has its new ones after those, not at the end
-    cmp -s <(sort "$T/kinds/$KIND/$(kd slot_table)") <(sort "$W/slots.table") || die "the joint tree's slot table is not the slots step's ($W/slots.table)"
-    git -C "$T" init -q && git -C "$T" add -A -f . >/dev/null && git -C "$T" "${PROJ[@]}" commit -q -m "measuring tree of $KIND's first series: $TAG and $*" || die "the measuring commit"
+    [ -n "$AGAIN" ] || cmp -s <(sort "$T/kinds/$KIND/$(kd slot_table)") <(sort "$W/slots.table") || die "the joint tree's slot table is not the slots step's ($W/slots.table)"
+    git -C "$T" init -q && git -C "$T" add -A -f . >/dev/null && git -C "$T" "${PROJ[@]}" commit -q -m "measuring tree of $KIND's $([ -n "$AGAIN" ] && echo "series again on $AFB" || echo "first series"): $TAG and $*" || die "the measuring commit"
     MC=$(git -C "$T" rev-parse HEAD)
-    a=1; while git -C "$REPO" rev-parse -q --verify "refs/measure/$(date -u +%F)-$KIND-first-a$a" >/dev/null; do a=$((a + 1)); done
-    REF=refs/measure/$(date -u +%F)-$KIND-first-a$a
+    a=1; while git -C "$REPO" rev-parse -q --verify "refs/measure/$(date -u +%F)-$KIND-$SN-a$a" >/dev/null; do a=$((a + 1)); done
+    REF=refs/measure/$(date -u +%F)-$KIND-$SN-a$a
     git -C "$REPO" fetch -q "$T" "HEAD:$REF" || die "$REF"
     { printf 'MC=%q\nT=%q\nREF=%q\n' "$MC" "$T" "$REF"; } > "$W/vars.sh"
     awk '$1=="tools"{print "tools",$3} $1=="lib"{print "lib/"$2,$3}' "$T/RELEASE" > "$H/commits.txt"
     fetchlibs "$H/$KIND-libs"
-    : > "$H/libs.ads"; for l in "$@"; do new=$(newads "$l") || exit 2; printf '%s\t%s\n' "$l" "$new" >> "$H/libs.ads"; done
+    : > "$H/libs.ads"; for l in "$@"; do new=$(if [ -n "$AGAIN" ]; then python3 -I "$KM" list "$T" "$l" | awk -v k="$KIND" '$1 == k {print $2}'; else newads "$l"; fi) && [ -n "$new" ] || exit 2; printf '%s\t%s\n' "$l" "$new" >> "$H/libs.ads"; done
     ALL=$(cut -f2 "$H/libs.ads" | paste -sd,); i=0
     while IFS= read -r c; do
         i=$((i + 1))
         (cd "$T/kinds/$KIND" && LIBS=$KL KB_ADAPTERS=$ALL J 28800 "$H/$KIND-build-$i.log" bash -c "${c//\{FB\}/}") < /dev/null || die "the builds or host tests ($H/$KIND-build-$i.log)"
     done < <(kd build)
-    python3 -I "$KM" first "$T" "$KIND" "$ALL" > "$H/$KIND-carry.txt" && [ -s "$H/$KIND-carry.txt" ] || die "kinds.py first ($H/$KIND-carry.txt)"
+    if [ -n "$AGAIN" ]; then
+        python3 -I "$KM" again "$T" "$KIND" "$ALL" "$AFB" > "$H/$KIND-carry.txt" || die "kinds.py again ($H/$KIND-carry.txt)"
+        grep -q ': DIFFERS$' "$H/$KIND-carry.txt" || die "every image on $AFB is its record's: nothing to measure again"
+        echo "$AFB" > "$W/again.boards"
+    else python3 -I "$KM" first "$T" "$KIND" "$ALL" > "$H/$KIND-carry.txt" && [ -s "$H/$KIND-carry.txt" ] || die "kinds.py first ($H/$KIND-carry.txt)"; fi
     python3 -I "$KM" plan "$T" "$KIND" "$ALL" "$H/$KIND-carry.txt" || die "kinds.py plan"
     touch "$W/host.done"; log "host: done, $REF ${MC:0:12}" ;;
 
@@ -166,7 +183,7 @@ boards)
     [ -f "$W/host.done" ] || die "the host step first"
     . "$W/vars.sh"; H=$W/host
     # per board its adapters (without the skipped libraries'), and the plan for those; every board counts, whichever run now
-    python3 -I - "$H/libs.ads" "$SKIP" "$BOARDS" > "$W/boards.ads" <<'PY' || die "the boards' adapters"
+    python3 -I - "$H/libs.ads" "$SKIP" "$BOARDS" ${AGAIN:+"$H/$KIND-carry.txt"} > "$W/boards.ads" <<'PY' || die "the boards' adapters"
 import sys
 BOARDS = "nrf5340dk:nrf5340 nucleo-h723zg:stm32h723 pico2:rp2350 nucleo-g474re:stm32g474 nucleo-g0b1re:stm32g0b1 sam-d20-xpro:samd20".split()
 libs = [l.rstrip("\n").split("\t") for l in open(sys.argv[1])]
@@ -178,9 +195,14 @@ for x in skip:
         sys.exit(f"--skip {':'.join(x)}: BOARD:LIB of this run")
 if set(run) - set(names):
     sys.exit(f"--boards: unknown {sorted(set(run) - set(names))}")
+again = None
+if len(sys.argv) > 4:   # --again: per board the configurations whose images differ there
+    again = {tuple(l.split(":")[0].split()[::2]) for l in open(sys.argv[4]) if l.rstrip().endswith("DIFFERS")}
 for b in BOARDS:
     lb, fb = b.split(":")
-    print(lb, fb, ",".join(a for l, a in libs if (lb, l) not in skip) or "-", "run" if not run or lb in run else "later", sep="\t")
+    if again is not None:
+        libs = [(l, ",".join(x for x in a.split(",") if (x, fb) in again)) for l, a in (q.rstrip("\n").split("\t") for q in open(sys.argv[1]))]
+    print(lb, fb, ",".join(a for l, a in libs if a and (lb, l) not in skip) or "-", "run" if not run or lb in run else "later", sep="\t")
 PY
     : > "$W/plan.txt"
     while IFS=$'\t' read -r lb fb ads when; do
@@ -214,11 +236,15 @@ take)
     [ -n "$lt" ] && [ "$lt" = "$jt" ] || die "$LIB's tree holds the tools at ${lt:-?}, the joint run's at ${jt:-?}: nothing taken"
     [ "$(cut -d' ' -f1 "$U/host/kinds-differ.txt")" = "$KIND" ] || die "$LIB's update does not measure $KIND alone ($U/host/kinds-differ.txt)"
     ADS=$(cut -d' ' -f2 "$U/host/kinds-differ.txt")
-    python3 -I - "$HERE" "$W" "$U" "$KIND" "$ADS" > "$U/first-take.txt" <<'PY' || { cat "$U/first-take.txt"; die "$LIB: nothing taken"; }
+    AF=; if [ -n "$AGAIN" ]; then   # the ledger of the library's own branch, as check-lib.sh gives it to stays.py
+        mkdir -p "$U/host/take-parts"; ln -sfn "$U/wt" "$U/host/take-parts/own"; AF=$W/host/$KIND-carry.txt; [ -s "$AF" ] || die "no $AF"; fi
+    python3 -I - "$HERE" "$W" "$U" "$KIND" "$ADS" "$LIB" "$AF" > "$U/first-take.txt" <<'PY' || { cat "$U/first-take.txt"; die "$LIB: nothing taken"; }
 import glob, json, os, re, shutil, sys
-here, w, u, kind, ads = sys.argv[1:]
+here, w, u, kind, ads, lib, af = sys.argv[1:]
 sys.path.insert(0, here)
-import kinds
+import kinds, stays
+again = {tuple(l.split(":")[0].split()[::2]) for l in open(af) if l.rstrip().endswith("DIFFERS")} if af else None
+named = open(os.path.join(w, "again.boards")).read().strip().split(",") if af else []
 v = lambda d: dict(re.findall(r"^(\w+)=(\S+)$", open(os.path.join(d, "vars.sh")).read(), re.M))
 jmc, own = v(w)["MC"], v(u)["T"]
 d = kinds.descriptor(own, kind)
@@ -235,6 +261,18 @@ for ad in ads.split(","):
             if not want:
                 continue
             images += 1
+            if again is not None and (ad, fb) not in again:   # not measured again: its stored record, and what it rests on
+                f = kinds.records_of(own, recs, fb, ad)[-1:]
+                rel_ = os.path.relpath(f[0], own) if f else ""
+                at = stays.last_match(os.path.join(u, "host", "take-parts"), rel_) if f else None
+                if not f or not at:
+                    bad.append(f"{ad} {name} {fb}: {'its stored record has no MATCH line in the ledger' if f else 'no stored record'}, and it was not measured again")
+                elif fb in named and kinds.shas(json.load(open(f[0])), set()) != want:
+                    bad.append(f"{ad} {name} {fb}: a named board, its stored record is not of these images, and the joint run did not measure it")
+                else:
+                    n += 1
+                    print(f"{ad} {name} {fb}: its stored record stays ({rel_}, {at})")
+                continue
             r = os.path.join(f"records-{kind}", rel.format(FB=fb, A=ad))
             src = [os.path.join(x, "boards", LAB[fb], r) for x in (w, u)]
             there = [os.path.isfile(s) for s in src]
@@ -257,7 +295,7 @@ for ad in ads.split(","):
         bad.append(f"{ad}: no image in the library's own tree")
 shared = os.path.join(w, f"kind-{kind}-shared")
 sz = [kinds.out_pattern([x.split("\t")[0]]) for x in d.get("sizes_record", [])]
-for f in sorted(glob.glob(os.path.join(shared, "records", "**", "*.json"), recursive=True)):
+for f in sorted(glob.glob(os.path.join(shared, "records", "**", "*.json"), recursive=True)) if again is None else []:
     m = next((m for p in sz for m in [p.match(os.path.relpath(f, shared))] if m), None)
     if m and m.group("a") in ads.split(","):
         take.append((f, os.path.join(u, f"kind-{kind}-shared", os.path.relpath(f, shared))))
