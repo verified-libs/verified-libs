@@ -108,9 +108,12 @@ if [ "$MODE" = --publish ]; then
         sleep 30
     done
     [ $ok = 1 ] || die "the live site does not show $REL after 25 minutes; nothing else done"
+    live_same() { curl -s -A 'Mozilla/5.0 (site check)' "https://$DOMAIN/$1?r=${C:0:12}$2" | cmp -s - "$A/out/site/$1"; }
     bad=0; n=0
     while IFS= read -r f; do
-        n=$((n + 1)); curl -s -A 'Mozilla/5.0 (site check)' "https://$DOMAIN/$f?r=${C:0:12}" | cmp -s - "$A/out/site/$f" || { echo "live differs: $f"; bad=$((bad + 1)); }
+        n=$((n + 1)); live_same "$f" "" && continue
+        sleep 10; live_same "$f" "-again" && { echo "live: $f at the second fetch"; continue; }   # one failed fetch says nothing of the site
+        echo "live differs: $f"; bad=$((bad + 1))
     done < <(cd "$A/out/site" && find . -type f | sed 's|^\./||' | sort)
     [ $bad = 0 ] || die "$bad of $n live files differ from the build"
     say "live: $n of $n files equal the build"
