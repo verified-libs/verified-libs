@@ -31,9 +31,9 @@ libs=$tree/vl-check-libs
 if [ -n "${VL_LIBS_FROM:-}" ] && [ -d "$VL_LIBS_FROM" ]; then cp -a "$VL_LIBS_FROM" "$libs"; fi
 (cd "$tree/kinds/crypto" && LIBS=$libs bash fetch.sh) > "$tree/pins.txt" 2> "$tree/fetch.log" \
     || { echo "the libraries could not be fetched: $(tail -n 2 "$tree/fetch.log" | tr '\n' ' ')"; exit 2; }
-bash "$tree/kinds/crypto/fetch.sh" --vectors > "$tree/vectors.txt" 2> "$tree/vectors.log" \
-    || { echo "not checked: the host test's published vectors could not be fetched (kinds/crypto/vectors/vectors.lock): $(tail -n 2 "$tree/vectors.log" | tr '\n' ' ')"; exit 2; }
 only=$(printf '%s ' "${ads[@]}")
+ONLY=$only bash "$tree/kinds/crypto/fetch.sh" --vectors > "$tree/vectors.txt" 2> "$tree/vectors.log" \
+    || { echo "not checked: the host test's published vectors could not be fetched (kinds/crypto/vectors/vectors.lock): $(tail -n 2 "$tree/vectors.log" | tr '\n' ' ')"; exit 2; }
 podman run --rm --network=none -v "$tree":/work:Z -v "$libs":/libs:ro,Z -w /work/kinds/crypto "$img" \
     sh -c "make --no-print-directory LIBS=/libs ONLY='$only' test large" > "$tree/build.log" 2>&1
 rc=$?
