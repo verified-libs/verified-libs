@@ -11,7 +11,7 @@
 000100	LIBS ?= /libs
 000110	ONLY ?=
 000120	GEN_OK := build/gen/kat_cases.h build/gen/kat_aead_expected.json
-000125	NIST := $(if $(shell grep 'prim=aes-gcm' build.txt),build/gen/kat_aead_nist.bin)
+000125	NIST := $(if $(shell awk -F'\t' -v o=" $(ONLY) " '(o ~ /^ *$$/ || index(o, " " $$1 " ")) && /prim=aes-gcm/ {print $$1; exit}' build.txt),build/gen/kat_aead_nist.bin)
 000130	
 000140	build/gen/kat_cases.h: bench/gen-vectors.py vectors/SHA256ShortMsg.rsp vectors/SHA256LongMsg.rsp vectors/SHA256Monte.rsp
 000150		python3 -I bench/gen-vectors.py build/gen
