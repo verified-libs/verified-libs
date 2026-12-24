@@ -103,8 +103,18 @@ podman build -t verified-libs/toolchain:2026-12-02 -f toolchain/i386/Containerfi
 <p><strong>Then the records.</strong> The speed benchmark, one record per board and configuration, eight images each:</p>
 <pre><code class="language-sh">bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
 </code></pre>
-<p><code>MATCH</code> or <code>DIFFERS</code> is the answer for a record. The lines around it are notes: which sources the script takes (the
-"ground"), and where the ELF file around the image differs though the bytes in flash are the same.</p>
+<p>The first line of a record is its name and the answer, <code>MATCH</code> or <code>DIFFERS</code>. What belongs to it is indented below it: how
+many images were compared, the reasons where it differs, and notes. For example, of a CRC record (its last note, the
+ground, is left out here; its forms are below):</p>
+<pre><code>samd20/adapter_etl_crc8_t256_ram: MATCH
+  8 images  (this tree, records made at 04a2197a9bf1, verified-libs/toolchain:2026-11-13)
+  note: the ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28]; the flash bytes are the same, and they decide
+</code></pre>
+<p>A note never decides. It says which sources the script took (the "ground"), that the ELF file around the image differs
+though the bytes in flash are the same, or that the bundle or the pins of other libraries in this tree are not the
+record's. The exit code is 0 when every record matched, 1 when one differs, and 2 when one could not be checked. A record
+that holds no result for its board, of a configuration that this tree leaves out there, says <code>nothing to compare</code>:
+neither answer, and exit code 2 as well.</p>
 <p><code>verify-build.sh</code> takes the source of the record's commit, builds the
 firmware with the record's settings in the image the record names, and
 compares the SHA-256 of the result with the record's <code>fw_sha256</code>. It prints
@@ -131,12 +141,12 @@ tells the scripts that the tree you have builds a record's images is the
 record's ledger, <code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>: one line
 each time a check built the record again, with the image's checksum, the
 commit of the library's branch it was built at, the tools version and
-<code>MATCH</code> or <code>DIFFERS</code> (<a href="method.html#log-2026-12-08-branches">change log</a>). Before
-it builds, the script prints the ground it takes for each record, one of:</p>
-<pre><code>&lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y)
-&lt;board&gt;/&lt;config&gt;: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib &lt;library&gt; at &lt;commit&gt; rebuilds it exactly
-&lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: &lt;command&gt;
-&lt;board&gt;/&lt;config&gt;: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y), an older version of the tools than the library now stands on: this tree may build other bytes; how to rebuild it with that version: site/content/reproduce.md, &quot;Records that do not rebuild from a release tree&quot;
+<code>MATCH</code> or <code>DIFFERS</code> (<a href="method.html#log-2026-12-08-branches">change log</a>). Below
+its answer the script notes the ground it took for the record, one of:</p>
+<pre><code>  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y)
+  note: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib &lt;library&gt; at &lt;commit&gt; rebuilds it exactly
+  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: &lt;command&gt;
+  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y), an older version of the tools than the library now stands on: this tree may build other bytes; how to rebuild it with that version: site/content/reproduce.md, &quot;Records that do not rebuild from a release tree&quot;
 </code></pre>
 <p>The first when the record's ledger line says <code>MATCH</code> at the tree's tools
 version (the <code>tools</code> line of the file <code>RELEASE</code> at the root of the tree).
@@ -311,7 +321,7 @@ cd ../old/tree
 VL_TREE=1 bash firmware/nrf5340-rb-bench/oneverify.sh \
     &quot;$PWD&quot;/../lib/libs/bbqueue/rb/bbqueue/configs/bbqueue/records/bench-v2-2026-12-13/stm32g474.json
 </code></pre>
-<p>It prints:</p>
+<p>It prints, all on one line as the scripts of that version did:</p>
 <pre><code>bench-v2-2026-12-13/stm32g474: MATCH  8 images  (this tree, records made at fbe87f85304d, verified-libs/toolchain:2026-11-13); ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28] (flash bytes the same)
 </code></pre>
 <p>For the other kinds the script is the one its section names. A record whose ledger path begins with <code>records/</code> lies in
@@ -640,10 +650,6 @@ bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/reco
 address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
 on the host again and compares the sets, their counts and the verdict. Both print <code>MATCH</code> or <code>DIFFERS</code> per record. NIST's
 test vectors are in <code>kinds/crypto/vectors/</code>, as published.</p>
-<p>Both fetch the libraries' sources into a new directory each time, so there is nothing to clear. If you build by hand
-(<code>kinds/crypto/run.sh</code>), or give the two commands sources of your own with <code>VL_LIBS_FROM</code>, and fetched those sources with
-an earlier release: delete that directory first (<code>~/vl-scratch/kind-crypto-libs</code>, unless you set <code>LIBS</code>). The script that
-fetches does not add files to a copy it already has.</p>
 <p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of yours.</p>
 <h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
 <p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:
