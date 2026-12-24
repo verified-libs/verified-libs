@@ -11,8 +11,10 @@
  *   generated lengths         message 0..200 with 0 and 12 bytes of additional data, additional data 0..200 with 0 and
  *                             64 bytes of message; 4096 bytes. In separate buffers where the library takes them
  *   in place                  the same, where the library takes both forms
+ *   in place, host only       the same, where the boards give separate buffers (AEAD_HOST_IN_PLACE)
  *   in place, opened          the same, sealed into a second buffer and opened in place, where it documents only that
  *   streamed                  message 0..200 in pieces of 1, 15, 16, 17, 63, 64, 65 bytes, sealed and opened
+ *                             (sealed only, "streamed, sealed", where the library streams in that direction alone)
  *   refusals                  opened after one change: each of the tag's bits; one bit of every byte of ciphertext,
  *                             additional data, nonce and key; ciphertext and additional data cut short to every length;
  *                             each tag bit in the streamed form too. Refused, and the output as documented
@@ -24,6 +26,12 @@
  *                             refused one; NULL with length 0 where the library documents it
  *   block counter             Wycheproof's cases at the end of the 32-bit counter, through the library's own ChaCha20
  *   board sets                kat_aead.c's sets (as every bench image runs them), their folds against the generator's
+ * For AES-GCM instead of RFC 8439's and the block counter's:
+ *   NIST CAVP, encrypt; NIST CAVP, decrypt   every case of gcmtestvectors.zip (keys of 128, 192 and 256 bits, nonces of 1,
+ *                             12 and 128 bytes, tags of 4 to 16), read from the file named as the program's argument
+ *   counter wrap, ours        our own cases: the 32-bit block counter wraps inside messages of up to 8,208 bytes
+ *                             (bench/gcm_wrap_vectors.py)
+ *   long messages             1,048,584 bytes per key length, the block count past 65,535
  * Prints per set "KAT<TAB>adapter<TAB>set<TAB>vectors<TAB>passed", "NOT<TAB>adapter<TAB>set<TAB>vectors<TAB>why" for cases
  * the library does not take, "REFUSED<TAB>adapter<TAB>classes" (the output seen after a refused tag), the first failures
  * of a set with their case, and "aead test: ..., M vectors, F failed"; exits 1 on a failure. */
@@ -189,8 +197,12 @@ static const uint32_t PIECES[NPIECES] = { 1, 15, 16, 17, 63, 64, 65 };
 #define L (HOST_AEAD_LENGTHS + 1)
 
 struct tables {
-    const uint8_t *gen, *longest, *folds, *part;
-    const uint32_t *counts;
+    const uint8_t *gen, *longest, *part;
+    const struct aead_vec *edge;                /* board set 0, and its blob */
+    unsigned long nedge;
+    const uint8_t *edge_blob;
+    const struct aead_sets *sets;               /* board sets 1 to 4 per set of key lengths */
+    unsigned long nsets;
     uint32_t nkeys, keys[2], nonce_len;
 };
 
@@ -255,7 +267,7 @@ static unsigned long count(const struct tables *t, unsigned long per_key, unsign
 
 static void streamed(const struct tables *t)
 {
-    begin("streamed");
+    begin(ad->start && ad->flags & AEAD_STREAM_SEALS ? "streamed, sealed" : "streamed");
     if (ad->start == NULL) {
         not_taken(S.name, count(t, L * NPIECES, 0), "the library has no streamed form");
         return;
@@ -274,11 +286,17 @@ static void streamed(const struct tables *t)
                 memset(ctx, 0xA5, AEAD_CTX_MAX);
                 m.in = ct;
                 memcpy(tag, ct + m.len, 16);
+                if (ad->flags & AEAD_STREAM_SEALS) {
+                    ok(why == NULL, "message/piece", n, PIECES[j], why ? why : "");
+                    continue;
+                }
                 if (!why && kat_aead_streamed(ad, ctx, &m, 1, PIECES[j], room(&Y, m.len), tag)) why = "open: refused, or an error";
                 if (!why && m.len && memcmp(Y, gmsg, m.len)) why = "open: the plaintext";
                 ok(why == NULL, "message/piece", n, PIECES[j], why ? why : "");
             }
     report();
+    if (ad->flags & AEAD_STREAM_SEALS)
+        not_taken("streamed, opened", S.n, "the library opens in one call only");
 }
 
 static void refusals(const struct tables *t)
@@ -300,7 +318,7 @@ static void refusals(const struct tables *t)
         for (uint32_t b = 0; b < 128; b++) {
             tag[b / 8] ^= (uint8_t)(1u << (b % 8));
             TRY("tag bit", b, 0, gmsg)
-            if (ad->start) {
+            if (ad->start && !(ad->flags & AEAD_STREAM_SEALS)) {
                 uint8_t c[KAT_AEAD_TAGBUF];
                 memcpy(c, tag, 16);
                 memset(ctx, 0xA5, AEAD_CTX_MAX);
@@ -323,7 +341,7 @@ static void refusals(const struct tables *t)
 static void shorter_tags(const struct tables *t)
 {
     begin("shorter tags");
-    for (uint32_t k = 0; k < t->nkeys && ad->primitive == AEAD_CHACHA20_POLY1305; k++)
+    for (uint32_t k = 0; k < t->nkeys && ad->primitive != AEAD_AES_CCM; k++)   /* a shorter CCM tag is another tag */
         for (uint32_t tl = 1; tl < 16; tl++) {
             if (!takes(t->keys[k], t->nonce_len, tl))
                 continue;
@@ -482,21 +500,133 @@ static void board_sets(const struct tables *t)
     kat_aead_run(ad, ctx, a, b, AEAD_BLOCK, &r);
     ok(r.found && memcmp(r.vectors_sha256, t->part, 32) == 0, "the vector block", 0, 0, "not found, or its SHA-256");
     seen |= r.refused_output;
+    /* what the board owes: of the stored cases those of the library's lengths, of the others its key lengths' sets */
+    uint32_t counts[KAT_AEAD_NSETS] = { 0 }, mask = 0;
+    uint8_t folds[KAT_AEAD_NSETS][32] = { { 0 } };
+    ref_sha256_ctx h;
+    ref_sha256_init(&h);
+    for (unsigned long i = 0; i < t->nedge; i++) {
+        const uint8_t *ct, *tag, zero = 0;
+        struct aead_msg m = of(&t->edge[i], t->edge_blob, &ct, &tag);
+        if (!takes(m.key_len, m.nonce_len, m.tag_len))
+            continue;
+        ref_sha256_update(&h, &zero, 1);
+        ref_sha256_update(&h, ct, m.len + m.tag_len);
+        ref_sha256_update(&h, &zero, 1);
+        ref_sha256_update(&h, m.in, m.len);
+        counts[0]++;
+    }
+    ref_sha256_final(&h, folds[0]);
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        mask |= ad->key_lens & AEAD_KEY(t->keys[k]);
+    for (unsigned long i = 0; i < t->nsets; i++)
+        if (t->sets[i].key_lens == mask) {
+            memcpy(counts + 1, t->sets[i].counts, sizeof t->sets[i].counts);
+            memcpy(folds[1], t->sets[i].folds, sizeof t->sets[i].folds);
+        }
+    if (counts[1] == 0)   /* a fault of the generator's or the adapter's, and no case: counted only when it is one */
+        ok(0, "the library's key lengths", mask, 0, "no expected answers for them");
     for (unsigned k = 0; k < KAT_AEAD_NSETS; k++) {
         int none = (k == 2 && ad->buffers != AEAD_BOTH) || (k == 3 && ad->start == NULL);
         if (none && r.set[k].cases == 0)
             continue;
-        int good = r.set[k].cases == t->counts[k] && memcmp(r.set[k].fold, t->folds + 32 * k, 32) == 0;
-        S.n += t->counts[k];
+        int good = r.set[k].cases == counts[k] && memcmp(r.set[k].fold, folds[k], 32) == 0;
+        S.n += counts[k];
         if (good)
-            S.passed += t->counts[k];
+            S.passed += counts[k];
         else if (S.shown++ < 5)
             printf("FAIL %s: board set %s: %u cases, or the fold differs\n", ad->name, NAMES[k], r.set[k].cases);
     }
     report();
 }
 
-int main(void)
+/* NIST's cases (bench/gen-aead.py, kat_aead_nist.bin) */
+static void nist(const char *path)
+{
+    static const char *const NAMES[2] = { "NIST CAVP, encrypt", "NIST CAVP, decrypt" };
+    FILE *f = path ? fopen(path, "rb") : NULL;
+    if (f == NULL || fseek(f, 0, SEEK_END)) {
+        printf("FAIL %s: NIST's cases cannot be read (%s)\n", ad->name, path ? path : "no file named");
+        exit(2);
+    }
+    long size = ftell(f);
+    uint8_t *all = malloc((size_t)size);
+    rewind(f);
+    if (all == NULL || fread(all, 1, (size_t)size, f) != (size_t)size)
+        exit(2);
+    fclose(f);
+    for (int opened = 0; opened < 2; opened++) {
+        unsigned long nots = 0;
+        begin(NAMES[opened]);
+        for (const uint8_t *p = all; p < all + size; ) {
+            struct aead_msg m = { .key = p + 8, .key_len = p[1], .nonce_len = p[2], .tag_len = p[3],
+                                  .aad_len = p[4] | (uint32_t)p[5] << 8, .len = p[6] | (uint32_t)p[7] << 8 };
+            const int what = p[0];
+            const char *why = NULL;
+            m.nonce = m.key + m.key_len;
+            m.aad = m.nonce + m.nonce_len;
+            m.in = m.aad + m.aad_len;
+            const uint8_t *ct = m.in + m.len, *tag = ct + m.len;
+            p = tag + m.tag_len;
+            if ((what != 0) != opened)
+                continue;
+            if (!takes(m.key_len, m.nonce_len, m.tag_len)) {
+                nots++;
+                continue;
+            }
+            if (key_setup(m.key, m.key_len)) why = "the key setup";
+            FORMS(ip) {
+                struct aead_msg c = m;
+                c.in = ct;
+                if (!why && what == 0) why = seal_is(&m, ct, tag, ip);
+                if (!why && what == 1) why = open_is(m, ct, tag, ip);
+                if (!why && what == 2) why = refused_is(&c, tag, NULL, ip);
+            }
+            ok(why == NULL, "nonce/message", m.nonce_len, m.len, why ? why : "");
+        }
+        report();
+        not_taken(NAMES[opened], nots, "a key, nonce or tag length the library does not take");
+    }
+    free(all);
+}
+
+/* the answers compared by their SHA-256, the opened message with the pattern */
+static void far_messages(const struct tables *t, const uint8_t *sha256)
+{
+    begin("long messages");
+    for (uint32_t k = 0; k < t->nkeys; k++) {
+        struct aead_msg m = gen_msg(t, k, L);                       /* the nonce of case 0, 12 bytes of additional data */
+        if (!takes(m.key_len, m.nonce_len, 16))
+            continue;
+        uint8_t *msg = malloc(GCM_FAR), *ct = malloc(GCM_FAR), tag[KAT_AEAD_TAGBUF], d[32];
+        if (msg == NULL || ct == NULL)
+            exit(2);
+        fill(gnonce, m.nonce_len, 2000);
+        fill(msg, GCM_FAR, 7000);
+        m.in = msg;
+        m.len = GCM_FAR;
+        m.aad_len = 12;
+        FORMS(ip) {
+            const char *why = key_setup(m.key, m.key_len) ? "the key setup" : NULL;
+            const int sip = ip && ad->buffers != AEAD_OPEN_IN_PLACE;
+            ref_sha256_ctx h;
+            if (!why && kat_aead_seal(ad, ctx, &m, room(&X, m.len), tag, sip)) why = "seal: an error, or past an output";
+            memcpy(ct, X, m.len);
+            ref_sha256_init(&h);
+            ref_sha256_update(&h, ct, m.len);
+            ref_sha256_update(&h, tag, 16);
+            ref_sha256_final(&h, d);
+            if (!why && memcmp(d, sha256 + 32 * k, 32)) why = "seal: the answer";
+            if (!why) why = open_is(m, ct, tag, ip);
+            ok(why == NULL, "key/message", m.key_len, m.len, why ? why : "");
+        }
+        free(msg);
+        free(ct);
+    }
+    report();
+}
+
+int main(int argc, char **argv)
 {
     if (ad->ctx_size() > AEAD_CTX_MAX || ad->stream_size() > AEAD_CTX_MAX) {
         printf("FAIL %s: a context of %u or %u bytes, more than the harness's %u\n", ad->name, ad->ctx_size(), ad->stream_size(), AEAD_CTX_MAX);
@@ -504,16 +634,29 @@ int main(void)
     }
     if (ad->init)
         ad->init();
-    if (ad->primitive != AEAD_CHACHA20_POLY1305) {
+#define N(v) (sizeof (v) / sizeof (v)[0])
+#define TABLES(T) { T##_GEN, T##_LONG, T##_PART_SHA256, T##_EDGE, N(T##_EDGE), T##_EDGE_BLOB, T##_SETS, N(T##_SETS)
+#define PUBLISHED(name, T) published(name, T, N(T), T##_BLOB, 0)
+    static const struct tables CHACHA = TABLES(CHACHA), 1, { 32, 0 }, 12 }, GCM = TABLES(GCM), 2, { 16, 32 }, 12 };
+    const int gcm = ad->primitive == AEAD_AES_GCM;
+    if (!gcm && ad->primitive != AEAD_CHACHA20_POLY1305) {
         printf("FAIL %s: no tables for its primitive\n", ad->name);
         return 1;
     }
-    const struct tables t = { CHACHA_GEN, CHACHA_LONG, CHACHA_FOLDS, CHACHA_PART_SHA256, CHACHA_FOLD_COUNTS, 1, { 32, 0 }, 12 };
-#define N(v) (sizeof (v) / sizeof (v)[0])
-    published("Wycheproof, valid", CHACHA_VALID, N(CHACHA_VALID), CHACHA_VALID_BLOB, 0);
-    published("Wycheproof, changed tags", CHACHA_CHANGED, N(CHACHA_CHANGED), CHACHA_CHANGED_BLOB, 0);
-    not_taken("Wycheproof, other nonce lengths", CHACHA_OTHER_NONCE, "a nonce length ChaCha20-Poly1305 does not have");
-    published("RFC 8439 examples", CHACHA_RFC, N(CHACHA_RFC), CHACHA_RFC_BLOB, 0);
+    const struct tables t = gcm ? GCM : CHACHA;
+    if (gcm) {
+        PUBLISHED("Wycheproof, valid", GCM_VALID);
+        PUBLISHED("Wycheproof, changed tags", GCM_CHANGED);
+        not_taken("Wycheproof, empty nonces", GCM_OTHER_NONCE, "a nonce without a byte, which AES-GCM does not have");
+        nist(argc > 1 ? argv[1] : NULL);
+        PUBLISHED("counter wrap, ours", GCM_MORE);
+        far_messages(&t, GCM_FAR_SHA256);
+    } else {
+        PUBLISHED("Wycheproof, valid", CHACHA_VALID);
+        PUBLISHED("Wycheproof, changed tags", CHACHA_CHANGED);
+        not_taken("Wycheproof, other nonce lengths", CHACHA_OTHER_NONCE, "a nonce length ChaCha20-Poly1305 does not have");
+        PUBLISHED("RFC 8439 examples", CHACHA_MORE);
+    }
     lengths(&t, "generated lengths", ad->buffers == AEAD_IN_PLACE);
     if (ad->buffers == AEAD_BOTH)
         lengths(&t, "in place", 1);
@@ -522,12 +665,15 @@ int main(void)
                                                    : "the library's own words do not say that it seals in place");
     if (ad->buffers == AEAD_OPEN_IN_PLACE)
         lengths(&t, "in place, opened", 1);
+    if (ad->flags & AEAD_HOST_IN_PLACE)
+        lengths(&t, "in place, host only", 1);
     streamed(&t);
     refusals(&t);
     shorter_tags(&t);
     joined(&t);
     edges(&t);
-    block_counter(CHACHA_COUNTER, N(CHACHA_COUNTER), CHACHA_COUNTER_BLOB);
+    if (!gcm)
+        block_counter(CHACHA_COUNTER, N(CHACHA_COUNTER), CHACHA_COUNTER_BLOB);
     board_sets(&t);
     begin("the output after a refused tag");
     if (seen)                                   /* one class in a configuration; two are a finding */

@@ -40,8 +40,10 @@ enum { AEAD_NOT_STATED = 0, AEAD_UNTOUCHED = 1, AEAD_ZEROED = 2 };              
  * additional data may be None, which the glue makes of NULL) */
 enum { AEAD_NULL_AAD = 1, AEAD_NULL_MSG = 2 };
 /* flags, a set: aad may be called more than once; the ChaCha20 call documents that it refuses a counter that would wrap;
- * it documents that it does not give the key stream's last block (counter 0xffffffff) */
-enum { AEAD_AAD_PIECES = 1, AEAD_COUNTER_REFUSES = 2, AEAD_COUNTER_NOT_LAST = 4 };
+ * it documents that it does not give the key stream's last block (counter 0xffffffff); its streamed form seals only;
+ * buffers says separate, and the host test gives it the generated lengths in place too, for the right answers alone */
+enum { AEAD_AAD_PIECES = 1, AEAD_COUNTER_REFUSES = 2, AEAD_COUNTER_NOT_LAST = 4, AEAD_STREAM_SEALS = 8,
+       AEAD_HOST_IN_PLACE = 16 };
 
 #define AEAD_KEY(bytes) (1u << ((bytes) / 8u))      /* key_lens: a set of 16, 24, 32 bytes */
 #define AEAD_LEN(bytes) (1u << (bytes))             /* nonce_lens, tag_lens: a set of 1 to 31 bytes */

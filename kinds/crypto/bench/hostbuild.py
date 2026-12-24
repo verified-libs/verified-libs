@@ -20,8 +20,12 @@ build.txt, one configuration per line, tab-separated: the adapter, then key=valu
   lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   kinc=<dirs under kinds/crypto, before inc: a
                    library's own headers on its branch, as wolfCrypt's user_settings.h>   defs=<-D...>
                    adapter=<file under kinds/crypto>   hostdefs=<-D... of the host builds only>
-  prim=<primitive>   chacha20-poly1305 (an aead_adapter, ../aead_kind.h: test_aead.c and kat_aead.c instead of
+  prim=<primitive>   chacha20-poly1305, aes-gcm (an aead_adapter, ../aead_kind.h: test_aead.c and kat_aead.c instead of
                    test_crypto.c and kat.c); without it SHA-256
+  host_more=<-D...>   one more host build, "x86_64-more" (-O2, with these defines too), where the library picks other code
+                   by the core and a define chooses the boards' form; host_more_is=<what it is, in words, for the record>
+  no_stream=, no_in_place=, no_lengths=<why this build has no streamed form, is not run in place, or does not take some
+                   key, nonce or tag lengths, where that is this build's and not the library's>
   crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
   (a cfg or hostcfg value "+name" is a Cargo feature of the glue crate, given with --features)
 --large: test_large.c instead (the large lengths, x86_64 only, build/gen/large.h; make large), into
@@ -39,6 +43,7 @@ import sys
 
 HARNESS = {None: ("ref_sha256.c", "kat.c", "test_crypto.c"),
            "chacha20-poly1305": ("ref_sha256.c", "kat_aead.c", "test_aead.c")}   # by build.txt's prim
+HARNESS["aes-gcm"] = HARNESS["chacha20-poly1305"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
 LIBS = os.environ.get("LIBS", "/libs")
@@ -109,15 +114,21 @@ def rust_lib(ad, d, variant, out, log):
     return libs[0] if len(libs) == 1 else None
 
 
+def why_not(d, name, words):
+    """why a set or a case is not taken: the test's words, or the build line's own (no_stream, no_in_place, no_lengths)"""
+    own = {"streamed": "no_stream", "in place": "no_in_place"}.get(name, "no_lengths" if words.startswith("a key, nonce or tag length") else "")
+    return d.get(own) or words
+
+
 def build_one(ad, d, name, variant, out, harness):
     o = os.path.join(out, variant, ad)
     os.makedirs(o, exist_ok=True)
     log = open(os.path.join(o, "log.txt"), "w")
-    flags = VARIANTS[variant]
+    flags = VARIANTS["x86_64" if variant == "x86_64-more" else variant]
     inc = ["-I", KIND, "-I", os.path.join(KIND, "build", "gen")] + sum((["-I", os.path.join(KIND, i)]
                                                                        for i in d.get("kinc", "").split()), []) \
         + sum((["-I", os.path.join(LIBS, i)] for i in d.get("inc", "").split()), [])
-    defs = d.get("defs", "").split() + d.get("hostdefs", "").split()
+    defs = d.get("defs", "").split() + d.get("hostdefs", "").split() + (d["host_more"].split() if variant == "x86_64-more" else [])
     objs = []
     for src in harness:
         obj = os.path.join(o, src[:-2] + ".o")
@@ -177,8 +188,9 @@ def main(a):
         if big and d.get("prim"):     # the large lengths are SHA-256's
             continue
         harness = ("test_large.c",) if big else HARNESS[d.get("prim")]
+        args = [os.path.join(KIND, "build", "gen", "kat_aead_nist.bin")] if d.get("prim") == "aes-gcm" else []
         r = {}
-        for variant in variants:
+        for variant in variants + (["x86_64-more"] if d.get("host_more") and not big else []):
             if variant == "i386" and d["lang"] == "rust":
                 continue
             exe, err = build_one(ad, d, names.get(ad, ad), variant, work, harness)
@@ -188,7 +200,7 @@ def main(a):
                 bad += 1
                 continue
             runs += 1
-            p = subprocess.run([exe], capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+            p = subprocess.run([exe] + args, capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
             open(os.path.join(work, variant, ad, "run.txt"), "w").write(p.stdout + p.stderr)
             sets = [dict(zip(("adapter", "name", "vectors", "passed"), ln.split("\t")[1:]))
                     for ln in p.stdout.splitlines() if ln.startswith("KAT\t")]
@@ -197,7 +209,7 @@ def main(a):
             r[variant] = {"sets": [s for s in sets if s["adapter"] != "reference"],
                           "reference": [s for s in sets if s["adapter"] == "reference"], "exit": p.returncode}
             if d.get("prim"):
-                r[variant]["not_taken"] = [dict(zip(("name", "vectors", "why"), (f[2], int(f[3]), f[4])))
+                r[variant]["not_taken"] = [dict(zip(("name", "vectors", "why"), (f[2], int(f[3]), why_not(d, f[2], f[4]))))
                                            for f in (ln.split("\t") for ln in p.stdout.splitlines()) if f[0] == "NOT"]
                 r[variant]["refused_output"] = [w for ln in p.stdout.splitlines() if ln.startswith("REFUSED\t")
                                                 for w in ln.split("\t")[2].split()]
@@ -214,7 +226,7 @@ def main(a):
             for check in NOT_DEFINED:
                 VARIANTS["reports"] = ["-O1", "-g", f"-fsanitize={check}"]
                 exe, err = build_one(ad, d, names.get(ad, ad), "reports", work, harness)
-                p = subprocess.run([exe], capture_output=True, text=True) if exe else None
+                p = subprocess.run([exe] + args, capture_output=True, text=True) if exe else None
                 if p is None or p.returncode != 0:
                     print(f"{ad} reports: {'the ' + err + ' failed' if p is None else 'exit %d' % p.returncode}")
                     r["pass"], bad = False, bad + 1

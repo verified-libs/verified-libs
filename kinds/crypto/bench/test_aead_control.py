@@ -45,11 +45,33 @@ FAULTS = {
 }
 
 
-def build(work, fault, san):
+# AES-GCM: what differs. A fault of a message, a nonce or a tag shows in NIST's cases and in our wrap cases too
+ENC, DEC, WRAP, FAR = "NIST CAVP, encrypt", "NIST CAVP, decrypt", "counter wrap, ours", "long messages"
+ALL_GCM = (ALL - {"RFC 8439 examples", "block counter"}) | {ENC, DEC, WRAP, FAR, "shorter tags"}
+GCM_FAULTS = FAULTS | {
+    1: (FAULTS[1][0], FAULTS[1][1] - {"RFC 8439 examples"} | {ENC, WRAP, FAR, "shorter tags"}),
+    2: (FAULTS[2][0], FAULTS[2][1] | {DEC, "shorter tags"}),
+    4: (FAULTS[4][0], FAULTS[4][1] | {DEC, "shorter tags"}),
+    5: (FAULTS[5][0], FAULTS[5][1] | {ENC, DEC, WRAP, "shorter tags"}),
+    6: (FAULTS[6][0], FAULTS[6][1] | {ENC, DEC, "shorter tags"}),
+    7: (FAULTS[7][0], FAULTS[7][1] - {"RFC 8439 examples"} | {ENC, WRAP}),
+    8: (FAULTS[8][0], FAULTS[8][1] - {"RFC 8439 examples"} | {ENC, WRAP, FAR, "shorter tags"}),
+    9: (FAULTS[9][0], FAULTS[9][1] - {"RFC 8439 examples"} | {WRAP, FAR}),
+    11: (FAULTS[11][0], FAULTS[11][1] | {ENC, WRAP}),
+    13: (FAULTS[13][0], {DEC, "refusals", "shorter tags", "pointer offsets and repeated calls"}),
+    12: ("byte 4100 of a message", {WRAP, FAR}),
+    22: ("a nonce of another length than 12", {"Wycheproof, valid", ENC, DEC, WRAP, "board sets"}),
+    23: ("no fault: 128-bit keys, 12-byte nonces and whole tags only", set()),
+    24: ("no fault: 256-bit keys and nonces of 12 and 16 bytes only", set()),
+}
+CLEAN = (0, 16, 20, 23, 24)       # nothing may fail
+
+
+def build(work, fault, san, gcm):
     exe = os.path.join(work, f"t{fault}{'s' if san else ''}")
     f = san if isinstance(san, list) else hostbuild.VARIANTS["x86_64-sanitizers" if san else "x86_64"]
     r = subprocess.run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror"] + f + ["-I", KIND, "-I", f"{KIND}/build/gen", f"-DFAULT={fault}",
-                        "-DVL_TEST_ADAPTER=adapter_control"] + [f"{KIND}/{s}" for s in ("aead_control.c", "test_aead.c", "kat_aead.c", "ref_sha256.c")]
+                        "-DVL_TEST_ADAPTER=adapter_control"] + (["-DCONTROL_GCM"] if gcm else []) + [f"{KIND}/{s}" for s in ("aead_control.c", "test_aead.c", "kat_aead.c", "ref_sha256.c")]
                        + ["-o", exe, "-l:libcrypto.so.3"], capture_output=True, text=True)
     if r.returncode:
         sys.exit(f"fault {fault}: the test does not build:\n{r.stderr[:3000]}")
@@ -57,20 +79,26 @@ def build(work, fault, san):
 
 
 def run(exe):
-    r = subprocess.run([exe], capture_output=True, text=True, timeout=600, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+    r = subprocess.run([exe, f"{KIND}/build/gen/kat_aead_nist.bin"], capture_output=True, text=True, timeout=600, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
     sets = {f[2]: (int(f[3]), int(f[4])) for f in (ln.split("\t") for ln in r.stdout.splitlines()) if f[0] == "KAT"}
     san = re.search(r"AddressSanitizer: (\S+)|runtime error: (.*)", r.stderr)
     return r, sets, {n for n, (v, p) in sets.items() if p != v}, (san.group(1) or san.group(2)) if san else None
 
 
 def main():
-    bad = 0
+    return sum(faults(gcm) for gcm in (False, True)) != 0
+
+
+def faults(gcm):
+    bad, every = 0, ALL_GCM if gcm else ALL
+    print("AES-GCM" if gcm else "ChaCha20-Poly1305")
     with tempfile.TemporaryDirectory() as work:
-        for k, (what, want) in FAULTS.items():
+        for k, (what, want) in (GCM_FAULTS if gcm else FAULTS).items():
             for san in (False, True):
-                r, sets, failed, rep = run(build(work, k, san))
-                if k in (0, 16, 20):
-                    good = r.returncode == 0 and set(sets) == ALL and not failed and rep is None \
+                r, sets, failed, rep = run(build(work, k, san, gcm))
+                if k in CLEAN:
+                    left = {23: {WRAP, "shorter tags"}}.get(k, set())       # what such a library does not take
+                    good = r.returncode == 0 and set(sets) == every - left and not failed and rep is None \
                         and f"REFUSED\tcontrol (OpenSSL)\t {'plaintext' if k == 16 else 'zeroed'}\n" in r.stdout
                 elif k in (15, 17, 18):  # only the sanitizer sees a read
                     good = (rep == "heap-buffer-overflow" and r.returncode != 0) if san else not failed
@@ -84,18 +112,18 @@ def main():
                     good = r.returncode == 1 and rep is None and failed == want
                 bad += not good
                 print(f"{'ok ' if good else 'BAD'} fault {k:2}{' sanitizers' if san else ''}: {what}: exit {r.returncode}, "
-                      + (f"{sum(v for v, _ in sets.values())} vectors pass" if k in (0, 16, 20) and good else "fails in " + (", ".join(sorted(failed)) or "no set"))
+                      + (f"{sum(v for v, _ in sets.values())} vectors pass" if k in CLEAN and good else "fails in " + (", ".join(sorted(failed)) or "no set"))
                       + (f"; {rep}" if rep else ""))
                 if not good:
                     print("    wanted: " + (", ".join(sorted(want)) or "-") + "\n    " + "\n    ".join((r.stdout + r.stderr).splitlines()[-14:]))
             if k in (0, 20):             # the build that only collects: hostbuild.py's "reports"
-                r = subprocess.run([build(work, k, ["-O1", "-g", "-fsanitize=shift-base"])], capture_output=True, text=True)
+                r = subprocess.run([build(work, k, ["-O1", "-g", "-fsanitize=shift-base"], gcm), f"{KIND}/build/gen/kat_aead_nist.bin"], capture_output=True, text=True)
                 got = hostbuild.reports(r.stderr, "shift-base")
                 good = r.returncode == 0 and [x["file"] for x in got] == (["aead_control.c"] if k else [])
                 bad += not good
                 print(f"{'ok ' if good else 'BAD'} fault {k:2} reports: exit {r.returncode}, {len(got)} places {[(x['file'], x['line']) for x in got]}")
     print(f"test_aead_control: {bad} cases not as expected")
-    return bad != 0
+    return bad
 
 
 if __name__ == "__main__":

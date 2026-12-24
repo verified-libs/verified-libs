@@ -36,3 +36,30 @@ adapter_mbedtls_chachapoly_no64	build-why	MBEDTLS_NO_64BIT_MULTIPLICATION is com
 adapter_mbedtls_chachapoly_no64	build-note	Measured on the two Cortex-M0+ boards only, the ones without a hardware 64-bit multiplier, which the option is for. For the four other boards our compiler, GCC 14.2.1, builds this option wrong: on the nRF5340 DK the known answers failed. The library's code is right. The fault is the compiler's, GCC PR 119417, fixed on the GCC 14 branch in March 2025	https://gcc.gnu.org/bugzilla/show_bug.cgi?id=119417
 adapter_mbedtls_chachapoly_no64	aead-not-measured	nrf5340dk pico2 nucleo-g474re nucleo-h723zg	kinds/crypto/build.txt
 adapter_mbedtls_chachapoly_no64	library	Mbed TLS	unit.tsv
+adapter_mbedtls_gcm	licence	Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.	LICENSE:1-2 at v3.6.8
+adapter_mbedtls_gcm	repository	https://github.com/Mbed-TLS/mbedtls.git	unit.tsv
+adapter_mbedtls_gcm	timing	The pure software implementation in Mbed TLS implementation uses lookup tables, which are vulnerable to timing attacks. ... The pure software implementation of GCM also uses lookup tables for GHASH multiplication. Its table accesses depend on data derived from the key and processed message, and are vulnerable to timing attacks even if the block cipher implementation itself does not use lookup tables.	SECURITY.md:127-133 at v3.6.8
+adapter_mbedtls_gcm	aead-limits	The tag can have a maximum length of 16 Bytes. ... This must be at least four.	include/mbedtls/gcm.h:328-334 at v3.6.8
+adapter_mbedtls_gcm	aead-tag-check	#MBEDTLS_ERR_GCM_AUTH_FAILED if the tag does not match.	include/mbedtls/gcm.h:207 at v3.6.8
+adapter_mbedtls_gcm	aead-after-refusal	nothing is said of the output after a refused tag	include/mbedtls/gcm.h at v3.6.8
+adapter_mbedtls_gcm	aead-buffers	The output buffer \p output can be the same as the input buffer \p input. If \p output is greater than \p input, they cannot overlap.	include/mbedtls/gcm.h:181-183 at v3.6.8
+adapter_mbedtls_gcm	aead-tables	in RAM, made at the start	library/aes.c:400-408, 650-655 at v3.6.8
+adapter_mbedtls_gcm	aead-added	in the streamed operation: mbedtls_gcm_init and mbedtls_gcm_setkey, which its start needs; no mbedtls_gcm_free. Opened in the streamed form, which is not timed, the adapter compares the tag	kinds/crypto/adapter_mbedtls_gcm.c
+adapter_mbedtls_gcm	build	own -DMBEDTLS_CONFIG_FILE="vl_mbedtls_gcm_config.h"	kinds/crypto/build.txt
+adapter_mbedtls_gcm	build-why	Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. "In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C."	ChangeLog:940-941 at v3.6.8
+adapter_mbedtls_gcm	build-note	Not measured on the SAM D20: beside our program's own buffers its tables leave less stack than we ask for on this board's 32 KB	kinds/crypto/build.txt
+adapter_mbedtls_gcm	aead-not-measured	sam-d20-xpro	kinds/crypto/build.txt
+adapter_mbedtls_gcm	library	Mbed TLS	unit.tsv
+adapter_mbedtls_gcm_rom_fewer	licence	Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.	LICENSE:1-2 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	repository	https://github.com/Mbed-TLS/mbedtls.git	unit.tsv
+adapter_mbedtls_gcm_rom_fewer	timing	The pure software implementation in Mbed TLS implementation uses lookup tables, which are vulnerable to timing attacks. ... The pure software implementation of GCM also uses lookup tables for GHASH multiplication. Its table accesses depend on data derived from the key and processed message, and are vulnerable to timing attacks even if the block cipher implementation itself does not use lookup tables.	SECURITY.md:127-133 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	aead-limits	The tag can have a maximum length of 16 Bytes. ... This must be at least four.	include/mbedtls/gcm.h:328-334 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	aead-tag-check	#MBEDTLS_ERR_GCM_AUTH_FAILED if the tag does not match.	include/mbedtls/gcm.h:207 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	aead-after-refusal	nothing is said of the output after a refused tag	include/mbedtls/gcm.h at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	aead-buffers	The output buffer \p output can be the same as the input buffer \p input. If \p output is greater than \p input, they cannot overlap.	include/mbedtls/gcm.h:181-183 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	aead-tables	in flash	library/aes.c:134 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	aead-added	in the streamed operation: mbedtls_gcm_init and mbedtls_gcm_setkey, which its start needs; no mbedtls_gcm_free. Opened in the streamed form, which is not timed, the adapter compares the tag	kinds/crypto/adapter_mbedtls_gcm.c
+adapter_mbedtls_gcm_rom_fewer	build	own -DMBEDTLS_CONFIG_FILE="vl_mbedtls_gcm_config.h" -DMBEDTLS_AES_ROM_TABLES -DMBEDTLS_AES_FEWER_TABLES	kinds/crypto/build.txt
+adapter_mbedtls_gcm_rom_fewer	build-why	Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. "In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C."	ChangeLog:940-941 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	build-note	The library on the two options: "Using precomputed ROM tables reduces RAM usage by ~8kb" and "Uncommenting this macro omits 75% of the AES tables from ROM / RAM"	include/mbedtls/mbedtls_config.h:553, 580-581 at v3.6.8
+adapter_mbedtls_gcm_rom_fewer	library	Mbed TLS	unit.tsv

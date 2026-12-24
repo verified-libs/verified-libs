@@ -38,7 +38,7 @@ The agreement has no clause against publishing benchmark results. Clause 3
 (no use of ST's name to endorse) is respected by naming the compiler only
 as a fact.
 
-## Build (on lib-lab1)
+## Build (on the lab's machine)
 The owner downloads `stm32cubeclt_1.22-Lin-Deb-x86_64.sh.zip` from st.com
 (login) to `~/downloads/st/`. The makeself installer is not run: its tar
 payload is cut out (offset = the first 524 lines), checked against the

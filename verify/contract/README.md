@@ -68,7 +68,7 @@ What it does not check: what a compiler for the target makes of the code
 on the real machine code of six cores), and more than one core.
 
 ## Run
-On lib-lab1 (x86-64 Linux; the build and the run in the toolchain image,
+On the lab's machine (x86-64 Linux; the build and the run in the toolchain image,
 `podman --network none`; no board):
 ```sh
 bash run.sh                       # every library; exit 0 if every verdict is as expected
