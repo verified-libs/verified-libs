@@ -66,9 +66,9 @@ podman build -t verified-libs/toolchain:2026-12-02 -f toolchain/i386/Containerfi
 bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
 ```
 
-The answer for a record stands first and alone on its line, `MATCH` or `DIFFERS`. What belongs to it is indented below
-it: how many images were compared, the reasons where it differs, and notes. For example, of a CRC record (its last note,
-the ground, is left out here; its forms are below):
+The first line of a record is its name and the answer, `MATCH` or `DIFFERS`. What belongs to it is indented below it: how
+many images were compared, the reasons where it differs, and notes. For example, of a CRC record (its last note, the
+ground, is left out here; its forms are below):
 
 ```
 samd20/adapter_etl_crc8_t256_ram: MATCH
@@ -79,8 +79,8 @@ samd20/adapter_etl_crc8_t256_ram: MATCH
 A note never decides. It says which sources the script took (the "ground"), that the ELF file around the image differs
 though the bytes in flash are the same, or that the bundle or the pins of other libraries in this tree are not the
 record's. The exit code is 0 when every record matched, 1 when one differs, and 2 when one could not be checked. A record
-that holds no result for its board, and that this tree does not build there because its use file leaves it out, says
-`nothing to compare`, which is neither answer, and gives exit code 2 as well.
+that holds no result for its board, of a configuration that this tree leaves out there, says `nothing to compare`:
+neither answer, and exit code 2 as well.
 
 `verify-build.sh` takes the source of the record's commit, builds the
 firmware with the record's settings in the image the record names, and
