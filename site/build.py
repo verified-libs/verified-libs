@@ -776,6 +776,13 @@ def main():
         if line:   # above the page's link to the comparison
             first = pages[results].index("<p><strong><a href=\"compare")
             pages[results] = pages[results][:first] + line + pages[results][first:]
+    # a comparison's rows lead to their library's page (site/compare-core.js, fold): row key -> page, before its script
+    for k in kinds_registry.KINDS:
+        rows = library_pages.row_pages(own, k["unit_kind"])
+        if rows and k["compare"] in pages:
+            p = pages[k["compare"]]
+            at = p.rindex('<script type="application/json"')
+            pages[k["compare"]] = p[:at] + f'<script type="application/json" id="libpages">{json.dumps(rows, ensure_ascii=False, sort_keys=True)}</script>' + p[at:]
     # The wrap check's page (site/wrap_pages.py), from verify/wrap/results: shown libraries only.
     title, body, desc = wrap_pages.page(ROOT, shown, conf()["REPO_URL"])
     pages["wrap.html"] = page("wrap.html", title, body, "kinds", desc)   # "Results" in the menu (NAV's "kinds")

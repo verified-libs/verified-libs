@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The library pages (site/library_pages.py): every library shown in a comparison has a page with every kind it is shown
-in, and no other library has one.
+in, and no other library has one; each comparison's rows lead to their own library's page.
 Usage: python3 -B site/test_library_pages.py"""
 import json
 import os
@@ -28,7 +28,7 @@ def check(what, ok, more=""):
 
 
 # the libraries shown, from the data's own rows, not from the units the pages are made from
-shown = {}
+shown, keys = {}, []
 for k in kinds_registry.KINDS:
     if not k.get("library_page"):   # a kind without a part has no pages of its libraries
         continue
@@ -38,6 +38,7 @@ for k in kinds_registry.KINDS:
         lib = next((rows[u][x] for x in (c.get("adapter"), c.get("id"), c.get("name"), c.get("record_name")) if x in rows[u]), None)
         if lib:
             shown.setdefault(lib, set()).add(u)
+            keys.append((u, c.get("library") or c["name"], lib))   # the row's data-lib, as the comparisons' scripts set it
 rb_page = {}   # library: its ring buffers' pages, whose addresses stay
 for c in libs["libs"]:
     lib = rows["rb"].get(c["name"]) or rows["rb"].get(c["record_name"])
@@ -49,5 +50,8 @@ for lib, kinds in sorted(shown.items()):
     got = {k for f in fs if f in own for k in own[f][3]}
     if got != kinds:
         check(f"{lib}'s page has every kind it is shown in", False, f"{sorted(got)}, shown in {sorted(kinds)}")
+to = {u: library_pages.row_pages(own, u) for u, _, _ in keys}
+wrong = sorted({(u, key) for u, key, lib in keys if to[u].get(key) not in (rb_page.get(lib) or {f"lib-{lib}.html"})})
+check("each comparison's rows lead to their library's page", not wrong, str(wrong))
 check("each title and description once", len({t for t, *_ in own.values()}) == len(own) == len({d for _, _, d, _ in own.values()}))
 sys.exit(1 if fail else 0)

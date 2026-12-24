@@ -175,8 +175,9 @@ def parts(root):
 
 
 def pages(root, repo, written, published=()):
-    """{file name: (title, body, description, its kinds)} of every library; written: {library's name in its kind: (file
-    name, body)} of the kind that writes pages itself (LIBRARY_HEADING); published: the findings with a page"""
+    """{file name: (title, body, description, {its kind: the keys of its rows there})} of every library; written:
+    {library's name in its kind: (file name, body)} of the kind that writes pages itself (LIBRARY_HEADING); published:
+    the findings with a page"""
     kinds, without = parts(root)
     for name in without:
         print(f"no library pages for the kind {name}: no \"library_page\" in site/kinds.json")
@@ -210,6 +211,8 @@ def pages(root, repo, written, published=()):
                 name += f" ({join(languages(next(iter(by.values()))))})"
             # the configurations measured: one of the kind with pages of its own may have no numbers here
             n = sum(len(cs) if k != base else sum(any(v["test"] in ("speed", "size") for v in l["results"].values()) for l in cs) for k, cs in by.items())
+            # the kinds, each with the keys its comparison's rows carry (data-lib) for this library
+            keys = {k: sorted({c.get("library") or c["name"] for c in cs}) for k, cs in by.items()}
             seen = {r[0][2] for js in jobs.values() for j in js for _, h, rs in j["tables"] if h[0] == "Board" for r in rs}
             title = f"{name} on Cortex-M: {join(what)}"
             head = f"<h1>{e(name)}: {e(join(what))} on Cortex-M</h1>"
@@ -241,11 +244,16 @@ def pages(root, repo, written, published=()):
                          + sections(mods[base], jobs[base], name, kinds[base][0], repo, 3) + docs)
                 else:
                     b = b[:cut] + sections(mods[base], jobs[base], name, kinds[base][0], repo) + docs
-                out[file] = (title, head + b + "".join(rest) + found, describe(name, [], what, n, len(seen)), tuple(by))
+                out[file] = (title, head + b + "".join(rest) + found, describe(name, [], what, n, len(seen)), keys)
             else:
                 v = sorted({x for k, cs in by.items() for x in tested(cs, mods[k])[0]})
-                out[f"lib-{lib}.html"] = (title, head + (here if len(by) > 1 else "") + "".join(rest) + found, describe(name, v, what, n, len(seen)), tuple(by))
+                out[f"lib-{lib}.html"] = (title, head + (here if len(by) > 1 else "") + "".join(rest) + found, describe(name, v, what, n, len(seen)), keys)
     return out
+
+
+def row_pages(all_pages, kind):
+    """{a row's key in the kind's comparison: its library's page}, for site/compare-core.js"""
+    return {key: f for f, (_, _, _, kinds) in sorted(all_pages.items()) for key in kinds.get(kind, ())}
 
 
 def links(all_pages, kind):
