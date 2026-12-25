@@ -648,8 +648,9 @@ bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/reco
 </code></pre>
 <p>The first builds, for each record, the board's images and compares, per image, the bytes in flash (<code>image_sha256</code>), the
 address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
-on the host again and compares the sets, their counts and the verdict. Both print <code>MATCH</code> or <code>DIFFERS</code> per record. NIST's
-test vectors are in <code>kinds/crypto/vectors/</code>, as published.</p>
+on the host again and compares the sets, their counts and the verdict. Both print <code>MATCH</code> or <code>DIFFERS</code> per record. The
+published test vectors are in <code>kinds/crypto/vectors/</code>, as published, but for NIST's file for AES-GCM (9.2 MB): the second
+command fetches it from NIST and checks its SHA-256 against <code>vectors.lock</code> there.</p>
 <p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of yours.</p>
 <h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
 <p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:

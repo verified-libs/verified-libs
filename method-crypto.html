@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Published test vectors on the host and on the boards, cycles by message length, flash, RAM and stack, for SHA-256 and ChaCha20-Poly1305 on Cortex-M.">
+<meta name="description" content="How SHA-256, ChaCha20-Poly1305 and AES-GCM libraries are tested: published test vectors on host and boards, cycles by length, flash, RAM and stack.">
 <link rel="canonical" href="https://verified-libs.org/method-crypto.html">
 <meta property="og:site_name" content="verified-libs">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How we test SHA-256, ChaCha20-Poly1305 - verified-libs">
-<meta property="og:description" content="Published test vectors on the host and on the boards, cycles by message length, flash, RAM and stack, for SHA-256 and ChaCha20-Poly1305 on Cortex-M.">
+<meta property="og:title" content="Testing SHA-256, ChaCha20-Poly1305, AES-GCM - verified-libs">
+<meta property="og:description" content="How SHA-256, ChaCha20-Poly1305 and AES-GCM libraries are tested: published test vectors on host and boards, cycles by length, flash, RAM and stack.">
 <meta property="og:url" content="https://verified-libs.org/method-crypto.html">
 <meta property="og:image" content="https://verified-libs.org/preview.png">
 <meta property="og:image:width" content="1200">
@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>How we test SHA-256, ChaCha20-Poly1305 - verified-libs</title></head>
+<title>Testing SHA-256, ChaCha20-Poly1305, AES-GCM - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crypto" data-nav="kinds">Results</a><a href="compare-crypto.html" data-nav="compare">Compare</a><a href="method-crypto.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crypto.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="method.html">Ring buffers</a><a href="method-crc.html">CRC calculation</a><a href="method-pools.html">Memory pools</a><a href="method-timers.html">Software timers</a><a href="method-protobuf.html">Protocol Buffers</a><strong aria-current="page">Cryptographic primitives</strong></nav><h1 id="method-how-the-cryptographic-primitives-are-tested">Method: how the cryptographic primitives are tested</h1>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
@@ -22,10 +22,10 @@ the other kinds': <a href="method.html">embedded ring buffers</a>, <a href="meth
 calculation</a>, <a href="method-pools.html">fixed-block memory pools</a>,
 <a href="method-timers.html">software timers</a> and <a href="method-protobuf.html">Protocol Buffers encoders and
 decoders</a>.</p>
-<p>The jobs of this kind are SHA-256 and ChaCha20-Poly1305: software implementations, each built with one set of its own
+<p>The jobs of this kind are SHA-256, ChaCha20-Poly1305 and AES-GCM: software implementations, each built with one set of its own
 options per configuration, run against published known answers on the host and on up to six boards, with the cycles and the
 bytes each takes. The numbers are on the <a href="results-crypto.html">results page</a>. What follows is about SHA-256; what is
-different for ChaCha20-Poly1305 has a <a href="#chacha20-poly1305">section of its own</a>.</p>
+different for <a href="#chacha20-poly1305">ChaCha20-Poly1305</a> and for <a href="#aes-gcm">AES-GCM</a> has a section of its own.</p>
 <h2 id="what-is-not-measured">What is not measured</h2>
 <p>This series does not measure whether the time taken depends on the data or the key; where a library says something
 about its timing, its own words are quoted with their source.</p>
@@ -41,16 +41,17 @@ the options we found that the libraries permit on these boards, two are not meas
 which moves working memory from the stack to the heap, and RustCrypto sha2's feature zeroize, which is off by default.
 A configuration its use file declares for a board but that has no result there yet is shown as "supported, not tested".</p>
 <h2 id="compiler-flags">Compiler flags</h2>
-<p>The C code is compiled with <code>-O2 -ffreestanding</code>. With <code>-ffreestanding</code> GCC calls <code>memcpy</code> even for a copy of four
-bytes, where a build without it uses a single load or store on a core that can read an unaligned word. Mbed TLS copies
-its words this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its
-cycle counts can be higher. In a trial without the flag on the NUCLEO-G474RE, Mbed TLS's ChaCha20-Poly1305 took about
-half the cycles for 4,096 bytes. Its SHA-256 took 23 to 34 % fewer with <code>MBEDTLS_SHA256_SMALLER</code>. Without that option
-it took 15 % fewer with the cache off, and with the cache on from 8 % fewer to 15 % more, depending on the placement of
-the code.</p>
-<p>The other C libraries' code changes without the flag too. Of those, wolfCrypt's two Thumb-2 forms of SHA-256 were in the
-trial: they took up to 3 % fewer cycles for 4,096 bytes and up to 6 % fewer for an empty message. Rust code is compiled
-without the flag.</p>
+<p>All C code is compiled with <code>-O2</code>. In our tools from v1.21.41 on, the libraries' C code and our adapters are compiled without
+<code>-ffreestanding</code>; in earlier versions with it. A row's record names the commit of our tools that it was measured with.
+The version at the row can be a newer one: it is the one its library last passed our checks with. On 2026-12-25 the C rows of
+the two Cortex-M0+ boards, the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, are from builds with the flag, and those of
+the four other boards from builds without it. With the flag GCC calls <code>memcpy</code> even for a copy of a few bytes, where a
+build without it uses single loads and stores on a core that can read an unaligned word. That cost Mbed TLS most. The
+rest of the test program, the timer included, is compiled with the flag on every board, and Rust code without it on every
+board.</p>
+<p>The comparison and the results tables show one board at a time, so the C rows beside each other are built the same way.
+A library's own page has all its boards in one table; there the C rows of the two Cortex-M0+ boards are the ones built
+with the flag.</p>
 <h2 id="known-answers">Known answers</h2>
 <p>The published answers are NIST's SHA-256 test vectors from the Cryptographic Algorithm Validation Program: the short
 messages (65 vectors, 0 to 64 bytes), the long messages (64 vectors, up to 6.4 KB) and the Monte Carlo test (100
@@ -83,8 +84,8 @@ the cache off and on at eight placements of the code, as the other kinds are. At
 reading the counter; each number is the range of these means over the placements. Cycles per byte is the difference
 between a 4096-byte and a 64-byte hash, divided by the 4032 bytes between them, so that the fixed cost of starting and
 finishing a hash is left out; taken at each placement, shown as the range over them.</p>
-<p>Every image is run twice. On five of the six boards both runs give the same numbers. On the Pico 2, 568 of the
-libraries' 1,728 means differ between the runs, all of them with the cache on, by at most 2.0 %; the tables show the
+<p>Every image is run twice. On five of the six boards both runs give the same numbers. On the Pico 2, 554 of the
+libraries' 1,728 means differ between the runs, all of them with the cache on, by at most 2.4 %; the tables show the
 first run's, and the record holds both.</p>
 <p>A library's constant table whose own section asks for an alignment stays on that boundary while the code moves with the
 placement; here that is wolfCrypt's table of round constants on the STM32G0B1 and the SAM D20, in its six C
@@ -153,11 +154,11 @@ key setup is timed apart, and is then not in the other times; where a library ta
 is in them. In separate buffers where the library documents that, else in place; the copy a message in place needs is
 outside the time. Messages above 64 bytes are timed over 8 calls instead of 32.</p>
 <p><strong>The two runs.</strong> With the cache off, and on five of the six boards with it on too, both runs give the same numbers. On
-the Pico 2 with the cache on, 829 of the 1,088 means differ between the runs: by at most 11.9 % for a library's own key
-setup, the shortest call that is timed, by at most 2.6 % for messages of 0 and 64 bytes, and by at most 0.5 % for 1024
+the Pico 2 with the cache on, 843 of the 1,088 means differ between the runs: by at most 11.4 % for a library's own key
+setup, the shortest call that is timed, by at most 2.9 % for messages of 0 and 64 bytes, and by at most 0.7 % for 1024
 and 4096 bytes. The record holds both runs.</p>
 <p><strong>Text strings.</strong> Left out of the bytes as above. The image's strings are 5,281 bytes with orion, 3,635 with
-kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most 69 with
+kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most 73 with
 any other, the same on every board.</p>
 <p><strong>Stack.</strong> 8192 bytes are painted instead of 4096.</p>
 <p><strong>What each library says.</strong> Quoted as the libraries say it, with the place.</p>
@@ -324,6 +325,200 @@ any other, the same on every board.</p>
 </table></div>
 <!-- /table:crypto-timing-chacha20-poly1305 -->
 
+<h2 id="aes-gcm">AES-GCM</h2>
+<p>AES-GCM seals and opens a message as ChaCha20-Poly1305 does, and it is checked, timed and shown in the same way: a refused
+tag, who compares the tag, the cycles, the stack and what each library says are as in the section above. This section
+says what is different.</p>
+<p><strong>Known answers.</strong> The published ones are the test vectors of NIST's validation program (CAVP) for AES-GCM and those
+of Project Wycheproof (Apache-2.0). Wycheproof's also have nonces for which the counter wraps, short and long
+nonces, and changed tags. On the host both are run with every key length the configuration has as it is built for
+the boards: 128, 192 and 256 bits, or fewer. Beside them, our own generated messages for keys of 128 and 256 bits,
+with answers from OpenSSL, which was first checked against every valid published case that it takes. Also ours, on the
+host only: 279 messages around the wrap of the 32-bit block counter, for keys of 128, 192 and 256 bits, with answers
+from a second implementation of our own that agrees with OpenSSL (the counter wraps in 189 of them); and a message of
+1,048,584 bytes for keys of 128 and 256 bits. On the boards, in the image that is timed: Wycheproof's 75 cases for keys
+of 128 and 256 bits that are not its random ones, our generated messages, and a change of each of the tag's 128 bits. A
+key, nonce or tag length that a library does not take by its own documentation is named under the host's table and is in
+no count.</p>
+<p><strong>Keys.</strong> The cycles are those of a 128-bit key. Sealing and opening 4096 bytes is timed with a 256-bit key too, where the
+library takes one. The key setup is timed for both. A configuration's flash is that of a build that takes both lengths,
+unless the configuration has 128 bits only.</p>
+<p><strong>Tables.</strong> Many AES implementations read tables while they work. Where the tables lie is a choice of the library or of
+its options, and it changes the bytes and the cycles. Tables in flash are counted as flash, and are read from flash while
+the code runs, so the cache can change their time. Tables in RAM are counted as RAM, or as context where every key has its
+own. A library that makes its tables at the start does so once, before anything is timed. Each row says where its tables
+are.</p>
+<p><strong>GHASH.</strong> The tag's calculation, GHASH, is a second part with options of its own in several libraries. A configuration
+names both choices.</p>
+<p><strong>Software only.</strong> One of the six boards, the nRF5340 DK, has a unit that computes AES-GCM. It is not used here: every row
+is a library's own code on the processor core.</p>
+<p><strong>Long calls.</strong> On a small core some of these configurations take long: Cifra seals 4096 bytes on the SAM D20 in about 187
+million cycles with the cache on, 3.9 seconds. So three things are done differently here than in the sections above.
+The two Cortex-M0+ boards count with a counter of 24 bits, which starts again after 16,777,216 cycles. Its interrupt counts how
+often it did, and is on only while a call is timed. Each time adds 31 to 34 cycles to the call, about 0.0002 %.
+A message above 64 bytes whose first call takes more than 16,777,216 cycles is timed over 2 calls instead of 8, on every board.
+A call that may be longer than 4,294,967,295 cycles, the most our program can count, is not timed. That is calculated from the
+time of a shorter message, before the call, and the cell says "not timed".</p>
+<p>We tried this counting on both boards with a loop of known length, at 1,120 lengths on each, around the first and the
+second time the counter starts again: none was counted wrong. In the sections above no call on these boards was longer than 2,713,920
+cycles, so none of their numbers is affected.</p>
+<p><strong>The two runs.</strong> On five of the six boards both runs give the same numbers. On the Pico 2 with the cache on, 1,289 of the
+1,376 means differ between the runs: by at most 7.5 % for a key setup, by at most 3.0 % for messages of 0 and 64 bytes, and
+by at most 0.4 % for longer ones. The record holds both runs.</p>
+<p><strong>Text strings.</strong> Left out of the bytes as above. The image's strings are 3,657 and 3,683 bytes with RustCrypto
+aes-gcm's two configurations, and at most 86 with any other.</p>
+<p><strong>What each library says.</strong> Quoted as the libraries say it, with the place.</p>
+<!-- table:crypto-words-aes-gcm -->
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Nonce and tag</th>
+<th>Who compares the tag</th>
+<th>The output after a refused tag</th>
+<th>One buffer for input and output</th>
+<th>Beside the library's calls, inside the time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>aes_dust</td>
+<td>"One-shot AEAD with a 16-byte tag. ... The IV must contain at least one byte." (include/aes128_gcm.h:36-39 at 5f792230)</td>
+<td>"Decryption authenticates first and leaves output unchanged on tag failure." (include/aes128_gcm.h:42 at 5f792230)</td>
+<td>"Decryption authenticates first and leaves output unchanged on tag failure." (include/aes128_gcm.h:42 at 5f792230)</td>
+<td>"Message input/output may be identical or disjoint; partial overlap is unsupported." (include/aes128_gcm.h:36-37 at 5f792230)</td>
+<td>nothing beside the library's call (kinds/crypto/adapter_aes_dust_gcm.c)</td>
+</tr>
+<tr>
+<td>BearSSL</td>
+<td>"IV can have arbitrary length (up to 2^64-1 bits), but the "normal" length is 96 bits (12 bytes)." (inc/bearssl_aead.h:399-401 at 7bea48e5); "The intended tag length is provided as <code>len</code> (in bytes); it MUST be no more than 16, but it may be smaller." (inc/bearssl_aead.h:494-496 at 7bea48e5)</td>
+<td>"When decrypting, the tag value must be recomputed and compared with the received tag ... As an alternative to this function, the <code>br_gcm_check_tag()</code> function can be used to compute and check the tag value." (inc/bearssl_aead.h:462-467 at 7bea48e5)</td>
+<td>nothing is said of the output after a refused tag; the text is decrypted before the caller can check the tag (inc/bearssl_aead.h at 7bea48e5)</td>
+<td>"the provided data shall be plaintext, and it is encrypted in place. Otherwise, the data shall be ciphertext, and it is decrypted in place." (inc/bearssl_aead.h:440-442 at 7bea48e5)</td>
+<td>nothing beside the library's calls; in open the adapter calls br_gcm_check_tag_trunc, after the text has been decrypted, and its time is inside opening (kinds/crypto/adapter_bearssl_gcm.c)</td>
+</tr>
+<tr>
+<td>Cifra</td>
+<td>"The nonce can be any length, but 12 bytes is strongly recommended." (src/modes.h:399 at 90f76314); "authentication tag length. This must be non-zero and no greater than <code>prp-&gt;blocksz</code>." (src/modes.h:402 at 90f76314)</td>
+<td>"0 on success, non-zero on error. Nothing is written to plain on error." (src/modes.h:416 at 90f76314)</td>
+<td>"Nothing is written to plain on error." (src/modes.h:416 at 90f76314)</td>
+<td>nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested (src/modes.h at 90f76314)</td>
+<td>nothing beside the library's call; on the boards also abort, which the library requires and a board without an operating system does not have (kinds/crypto/adapter_cifra_gcm.c)</td>
+</tr>
+<tr>
+<td>Mbed TLS</td>
+<td>"The tag can have a maximum length of 16 Bytes. ... This must be at least four." (include/mbedtls/gcm.h:328-334 at v3.6.8)</td>
+<td>"#MBEDTLS_ERR_GCM_AUTH_FAILED if the tag does not match." (include/mbedtls/gcm.h:207 at v3.6.8)</td>
+<td>nothing is said of the output after a refused tag (include/mbedtls/gcm.h at v3.6.8)</td>
+<td>"The output buffer \p output can be the same as the input buffer \p input. If \p output is greater than \p input, they cannot overlap." (include/mbedtls/gcm.h:181-183 at v3.6.8)</td>
+<td>in the streamed operation: mbedtls_gcm_init and mbedtls_gcm_setkey, which its start needs; no mbedtls_gcm_free. Opened in the streamed form, which is not timed, the adapter compares the tag (kinds/crypto/adapter_mbedtls_gcm.c)</td>
+</tr>
+<tr>
+<td>microcrypt</td>
+<td>"Only 96-bit (12-byte) nonces and 128-bit (16-byte) tags are supported." (SECURITY.md:29 at a492e7ea)</td>
+<td>"Decryption does not release plaintext before tag verification succeeds." (SECURITY.md:29 at a492e7ea)</td>
+<td>"Output buffers are cleared on failure when the output size is known and the pointer is non-null." (docs/API.md:49 at a492e7ea)</td>
+<td>"Exact payload in-place operation is supported. The nonce, AAD, tag, and payload buffers must otherwise be disjoint." (docs/COOKBOOK.md:102 at a492e7ea)</td>
+<td>nothing beside the library's calls (kinds/crypto/adapter_microcrypt_gcm.c)</td>
+</tr>
+<tr>
+<td>RustCrypto aes-gcm</td>
+<td>"AES-GCM with a 128-bit key and 96-bit nonce." (src/lib.rs:145 (aes-gcm 0.11.1)); other nonce and tag sizes are type parameters of the crate, not in this build (src/lib.rs (aes-gcm 0.11.1))</td>
+<td>"returning an error in the event the provided authentication tag is invalid for the given ciphertext" (src/lib.rs:232-233 (aead 0.6.1))</td>
+<td>nothing is said of the output after a refused tag (src/lib.rs (aead 0.6.1))</td>
+<td>"Custom reference types for code generic over in-place and buffer-to-buffer modes of operation." (README.md:10 (inout 0.2.6))</td>
+<td>the crate's own types for nonce and tag are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/rustcrypto_aes_gcm/src/lib.rs)</td>
+</tr>
+<tr>
+<td>tiny-crypto-c</td>
+<td>"12..16 ... 4 or 8 (SP 800-38D appendix C)" (docs/api.md:468 at 16dfdd60)</td>
+<td>"A tag that fails to verify returns <code>TC_MISMATCH</code>" (docs/api.md:421-422 at 16dfdd60)</td>
+<td>"After the argument checks, every failure wipes the text output, separate or in place." (docs/api.md:421 at 16dfdd60)</td>
+<td>"Text input and output are the same buffer or fully disjoint." (docs/api.md:407 at 16dfdd60)</td>
+<td>nothing beside the library's calls when sealing or opening; in the streamed form, which works in place, each piece is copied to the output first (kinds/crypto/adapter_tiny_crypto_c_gcm.c)</td>
+</tr>
+<tr>
+<td>wolfCrypt</td>
+<td>"GCM_NONCE_MAX_SZ = 16, ... wolfCrypt's maximum nonce size allowed. ... GCM_NONCE_MIN_SZ = 8, ... wolfCrypt's minimum nonce size allowed." (wolfssl/wolfcrypt/aes.h:339-341 at v5.9.6-stable); "Default AES minimum auth tag sz, allow user to override ... #define WOLFSSL_MIN_AUTH_TAG_SZ 12" (wolfssl/wolfcrypt/settings.h:4246-4248 at v5.9.6-stable)</td>
+<td>"AES_GCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag." (doc/dox_comments/header_files/aes.h:543-544 at v5.9.6-stable)</td>
+<td>"If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data." (doc/dox_comments/header_files/aes.h:522-532 at v5.9.6-stable)</td>
+<td>nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested (doc/dox_comments/header_files/aes.h at v5.9.6-stable)</td>
+<td>nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there (kinds/crypto/adapter_wolfssl_gcm.c)</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:crypto-words-aes-gcm -->
+
+<p><strong>Each library's own words on timing.</strong> As for SHA-256: quoted, with the place; none of it was tested by this series.</p>
+<!-- table:crypto-timing-aes-gcm -->
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Its own words</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>aes_dust</td>
+<td>"The implementation is tuned for minimal size rather than constant-time behaviour. Evaluate side-channel resistance for your threat model before deploying the code in high-assurance environments."</td>
+<td>README.md:302 at 5f792230</td>
+</tr>
+<tr>
+<td>BearSSL br_gcm, aes_ct, ghash_ctmul (C); BearSSL br_gcm, aes_ct, ghash_ctmul32 (C)</td>
+<td>"<code>aes_ct</code> is a constant-time implementation of AES; its code is about as big as that of <code>aes_big</code>, while its performance is comparable to that of <code>aes_small</code>."</td>
+<td>inc/bearssl_block.h:319-321 at 7bea48e5</td>
+</tr>
+<tr>
+<td>BearSSL br_gcm, aes_small, ghash_ctmul32 (C)</td>
+<td>"<code>aes_small</code> is an AES implementation optimized for code size. It is substantially slower than <code>aes_big</code>; it is not constant-time either."</td>
+<td>inc/bearssl_block.h:315-317 at 7bea48e5</td>
+</tr>
+<tr>
+<td>Cifra</td>
+<td>"These implementations are constant time, but relatively slow." (said of the arithmetic for GHASH; of the AES tables its configuration file says: "Define this as 1 if you need cache side channel protection. ... The default is on. This will have some performance impact, especially on AES.")</td>
+<td>src/gf128.h:24 at 90f76314</td>
+</tr>
+<tr>
+<td>Mbed TLS</td>
+<td>"The pure software implementation in Mbed TLS implementation uses lookup tables, which are vulnerable to timing attacks. ... The pure software implementation of GCM also uses lookup tables for GHASH multiplication. Its table accesses depend on data derived from the key and processed message, and are vulnerable to timing attacks even if the block cipher implementation itself does not use lookup tables."</td>
+<td>SECURITY.md:127-133 at v3.6.8</td>
+</tr>
+<tr>
+<td>microcrypt</td>
+<td>"AES uses lookup tables for S-box and inverse S-box operations. ... That design is not constant-time on cache-visible or memory-observable platforms."</td>
+<td>docs/SIDE_CHANNELS.md:7-8 at a492e7ea</td>
+</tr>
+<tr>
+<td>RustCrypto aes-gcm</td>
+<td>"All implementations contained in the crate are designed to execute in constant time, either by relying on hardware intrinsics (i.e. AES-NI and CLMUL on x86/x86_64), or using a portable implementation which is only constant time on processors which implement constant-time multiplication."</td>
+<td>README.md:20-23 (aes-gcm 0.11.1)</td>
+</tr>
+<tr>
+<td>tiny-crypto-c</td>
+<td>"AES and DES default to constant-time S-boxes. The optional <code>fast</code> mode uses secret-indexed table lookups."</td>
+<td>docs/README-C.md:28-29 at 16dfdd60</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_AesGcm (C)</td>
+<td>"GCM_INT_MUL is only as constant time as the CPU multiply" (said of the GHASH that the default build takes on these boards)</td>
+<td>wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_AesGcm, GCM_SMALL, WOLFSSL_AES_SMALL_TABLES, WOLFSSL_AES_NO_UNROLL (C)</td>
+<td>"GCM_INT_MUL is only as constant time as the CPU multiply" (said of the GHASH that the default build takes on these boards; this build has GCM_SMALL instead, "which uses no multiplies or tables")</td>
+<td>wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable</td>
+</tr>
+<tr>
+<td>wolfCrypt wc_AesGcm, Thumb-2 assembly (C, asm)</td>
+<td>"GCM_INT_MUL is only as constant time as the CPU multiply" (said of the GHASH that the default build takes on these boards; this build has GHASH in assembly)</td>
+<td>wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:crypto-timing-aes-gcm -->
+
 <h2 id="each-librarys-own-words-on-timing">Each library's own words on timing</h2>
 <p>Quoted as the libraries say it, with the place; none of it was tested by this series.</p>
 <!-- table:crypto-timing -->
@@ -390,11 +585,37 @@ any other, the same on every board.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
-<li><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flags are described.</strong> The C code is compiled with
+<li><span id="log-2026-12-25-aes-gcm"></span><strong>2026-12-25, AES-GCM beside the two others.</strong> By the rules in the <a href="#aes-gcm">section on AES-GCM</a>:
+    known answers for keys of 128, 192 and 256 bits, the cycles with a 128-bit key and, at one length, with a 256-bit key, and
+    where each configuration keeps its AES tables, as a column and a filter. Each configuration is measured on all six boards
+    but for two: wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with its tables in
+    RAM on five, and its note says why. Each gives every known answer on the boards it is measured on and, but for the
+    assembly, on the host. No number of SHA-256 or ChaCha20-Poly1305 moved because of it.</li>
+<li>
+<p><span id="log-2026-12-25-measured-again"></span><strong>2026-12-25, SHA-256 and ChaCha20-Poly1305 measured again on four boards.</strong> The C
+    configurations' cycles and bytes on the NUCLEO-G474RE, the NUCLEO-H723ZG, the nRF5340 DK and the Pico 2 are from new
+    builds, in which the libraries' C code and our adapters are compiled without <code>-ffreestanding</code>. With that flag a copy of a
+    few bytes is a call of <code>memcpy</code> (<a href="#compiler-flags">compiler flags</a>). What moved, from the old build to the new, is
+    given here for 4,096 bytes on the four boards, with the cache on and off: the mean over the eight placements, new against old.</p>
+<ul>
+<li>Mbed TLS: ChaCha20-Poly1305 takes 41 to 68 % fewer cycles to seal; SHA-256 2 to 34 % fewer with
+    <code>MBEDTLS_SHA256_SMALLER</code>, and 3 to 25 % fewer without it. Its flash is 96 to 496 bytes smaller.</li>
+<li>The other C configurations: from 9 % fewer to 10 % more cycles to hash or to seal, and from 240 bytes smaller to 72 bytes
+    larger in flash. Two take over 2 % more, both on the NUCLEO-H723ZG with the cache on: wolfCrypt with
+    <code>USE_SLOW_SHA256</code> alone 10 %, and BearSSL's ChaCha20-Poly1305 with <code>br_poly1305_ctmul</code> 6 %.</li>
+<li>Not measured again, and unchanged: the Rust configurations, and every configuration on the two Cortex-M0+ boards.</li>
+<li>The largest text strings of a ChaCha20-Poly1305 image, outside the four Rust libraries named in its section, are now given
+    as 73 bytes (Monocypher); the page said 69.</li>
+</ul>
+<p>Every known answer is given, as before. The note on the flag at Mbed TLS's rows is gone.</p>
+</li>
+<li>
+<p><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flags are described.</strong> The C code is compiled with
     <code>-O2 -ffreestanding</code>. With that flag GCC calls <code>memcpy</code> even for a copy of four bytes, and Mbed TLS copies its words
     this way on the Cortex-M4, M7 and M33, so its code there is larger than in a build without the flag, and its cycle
     counts can be higher. The <a href="#compiler-flags">section on compiler flags</a> says so, and so does a note at Mbed TLS's rows.
-    No number changed.</li>
+    No number changed.</p>
+</li>
 <li><span id="log-2026-12-23-chacha20-poly1305"></span><strong>2026-12-23, ChaCha20-Poly1305 beside SHA-256.</strong> 17 configurations of 11
     libraries, by the rules in the <a href="#chacha20-poly1305">section on ChaCha20-Poly1305</a>. 15 are measured on all six boards;
     wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with
