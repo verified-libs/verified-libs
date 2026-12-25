@@ -106,14 +106,29 @@ newlib-nano, clang 21 for the libraries in clang runs, and GenMC for model
 checking. Library versions are pinned by commit in `libs.lock`. Each result
 record stores the toolchain, flags, firmware hash and library commits.
 
-The C code is compiled with `-ffreestanding`, and so is pxq, which is C++;
-the other C++ code and the Rust code are not. With the flag GCC calls
-`memcpy` even for a copy of a few bytes. In a build without it, that call is
-gone when Zephyr's ring buffer (both forms) puts or gets one byte, and
-micoring's single-context form calls `memcpy` in place of `memmove` when it
-puts one element, so those operations can take fewer cycles than shown. No
-other C library loses a call in a push or a pop. In pxq no such call
-changes; on the Cortex-M4, M7 and M33 the code of its block read does.
+In our tools from v1.21.42 on, the benchmark's C libraries and our adapters
+are compiled without `-ffreestanding`; in earlier versions with it. The same
+goes for pxq, which is C++; the other C++ code and the Rust code are without
+it in every version. With the flag GCC calls `memcpy` even for a copy of a
+few bytes. A record names the commit of our tools that it was measured with.
+The version at a row can be a newer one: it is the one its library last
+passed our checks with.
+
+On PUBDAY the speed and size of Zephyr's ring buffer (both forms) and of
+micoring's single-context form are from builds without the flag. Those of
+the other C libraries, of micoring's other forms and of pxq are from builds
+with it. We built every configuration both ways and compared the images. Most
+are the same byte for byte. In the others what differs is the set-up, which
+is not timed, or a read: that of the FreeRTOS stream buffer, and the block
+read of pxq and, on the Cortex-M0+ only, of diffstorm cb, RT-Thread and
+micoring. For these reads we estimate a difference of at most about 2 %. The
+estimate comes from an emulator, for one Cortex-M4 and one Cortex-M0+ build,
+not from a board; we have none for the Cortex-M7 and M33, nor for pxq's two
+forms with the Pico 2's SIO lock. Without the flag the code of these
+configurations is from 24 bytes smaller to 12 bytes larger. They were not
+measured again.
+
+The firmware of the stress tests is compiled with the flag in every version.
 
 ## Benchmark
 
@@ -430,6 +445,20 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-PUBDAY-measured-again"></span>**PUBDAY, Zephyr's ring buffer and micoring's single-context form measured
+  again.** Their speed and size on the six boards are from new builds, in which the libraries' C code and our adapters
+  are compiled without `-ffreestanding`. With that flag a copy of a few bytes is a call of `memcpy`
+  ([toolchain](#toolchain)). What moved, from the old build to the new, is given here for code in flash with the cache on,
+  over the six boards: the mean over the eight placements, new against old.
+    - Zephyr ring_buf: one byte takes N to N % fewer cycles to push and N to N % fewer to pop; a block of 64 bytes from N %
+      fewer to N % more. With CONFIG_SMP: N to N %, N to N %, and from N % fewer to N % more. The code is N to N bytes
+      smaller.
+    - micoring, single-context: one byte takes N to N % fewer cycles to push, and from N % fewer to N % more to pop; a
+      block of 64 bytes from N % fewer to N % more. Its code size is the same.
+    - Not measured again, and unchanged: every other configuration, and every result of the stress tests and the checks
+      on the host.
+
+  The sentence on the flag above the results tables is gone.
 - <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flag `-ffreestanding` is described.** The C code, and
   pxq's C++, is compiled with it. In a build without it Zephyr's ring buffer puts and gets one byte without a call of
   `memcpy`, and micoring's single-context form calls another function when it puts one element, so those operations can
