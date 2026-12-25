@@ -277,6 +277,8 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
       larger in flash. Two take over 2 % more, both on the NUCLEO-H723ZG with the cache on: wolfCrypt with
       `USE_SLOW_SHA256` alone 10 %, and BearSSL's ChaCha20-Poly1305 with `br_poly1305_ctmul` 6 %.
     - Not measured again, and unchanged: the Rust configurations, and every configuration on the two Cortex-M0+ boards.
+    - The largest text strings of a ChaCha20-Poly1305 image, outside the four Rust libraries named in its section, are now given
+      as 73 bytes (Monocypher); the page said 69.
 
   Every known answer is given, as before. The note on the flag at Mbed TLS's rows is gone.
 - <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flags are described.** The C code is compiled with
