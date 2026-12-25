@@ -1,0 +1,120 @@
+{
+ "board": "host",
+ "config": "rustcrypto-aes-gcm-compact",
+ "cores": 1,
+ "date": "2026-12-24",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "host": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+  ]
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/rustcrypto-aes-gcm/crypto/rustcrypto-aes-gcm/configs/rustcrypto-aes-gcm-compact/records/crypto-host-2026-12-24/host.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.40",
+ "values": {
+  "not_taken": [
+   {
+    "name": "Wycheproof, valid",
+    "vectors": 150,
+    "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "vectors": 27,
+    "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+   },
+   {
+    "name": "Wycheproof, empty nonces",
+    "vectors": 6,
+    "why": "a nonce without a byte, which AES-GCM does not have"
+   },
+   {
+    "name": "NIST CAVP, encrypt",
+    "vectors": 22875,
+    "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+   },
+   {
+    "name": "NIST CAVP, decrypt",
+    "vectors": 22875,
+    "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+   },
+   {
+    "name": "counter wrap, ours",
+    "vectors": 279,
+    "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+   },
+   {
+    "name": "streamed",
+    "vectors": 2814,
+    "why": "the library has no streamed form"
+   }
+  ],
+  "pass": true,
+  "refused_output": "untouched",
+  "sets": [
+   {
+    "name": "Wycheproof, valid",
+    "passed": 79,
+    "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 79
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "passed": 54,
+    "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 54
+   },
+   {
+    "name": "NIST CAVP, encrypt",
+    "passed": 750,
+    "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 750
+   },
+   {
+    "name": "NIST CAVP, decrypt",
+    "passed": 750,
+    "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 750
+   },
+   {
+    "name": "long messages",
+    "passed": 4,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 4
+   },
+   {
+    "name": "generated lengths",
+    "passed": 1609,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 1609
+   },
+   {
+    "name": "in place",
+    "passed": 1609,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 1609
+   },
+   {
+    "name": "refusals",
+    "passed": 1264,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 1264
+   },
+   {
+    "name": "pointer offsets and repeated calls",
+    "passed": 462,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 462
+   }
+  ]
+ }
+}
