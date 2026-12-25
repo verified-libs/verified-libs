@@ -37,11 +37,24 @@ static inline void board_init(void) { }
 static inline uint32_t board_clock_hz(void) { return 1; }
 static inline int board_counter_running(void) { return 1; }
 static inline void board_cache(int on) { (void)on; }
+#ifdef CYCLES_A_BYTE      /* a slow library: a call's cycles by its bytes */
+static inline uint32_t time_call(rb_op op, uintptr_t a, uintptr_t b, uint32_t *ret) { *ret = op(a, b); return (uint32_t)b * CYCLES_A_BYTE; }
+#else
 static inline uint32_t time_call(rb_op op, uintptr_t a, uintptr_t b, uint32_t *ret) { *ret = op(a, b); return ++ticks; }
+#endif
 #include <stdio.h>
 #define board_idle() fwrite((const void *)&results, 1, sizeof results, stdout)
 """, "board_uart.h": "", "select.h": "#define VL_SELECT_DEFINE static const uint32_t SEL[4] = { 0, 0, 0, 7 }; static uint32_t VTOR = 0x1000;\n",
         "block.h": "#include \"kat_aead_host.h\"\n"}
+
+
+def hostbuild_prim(a):
+    """the configuration's primitive, from build.txt"""
+    for ln in open(f"{KIND}/build.txt"):
+        f = ln.rstrip("\n").split("\t")
+        if f[0] == a:
+            return next((x[5:] for x in f if x.startswith("prim=")), "")
+    return ""
 
 
 def program(work, objs, defs, adapter):
@@ -70,7 +83,7 @@ def main():
 
     def check(what, r, want):
         nonlocal bad
-        if r.returncode or len(r.stdout) != 4 * rc.AEAD_NWORDS:
+        if r.returncode or len(r.stdout) not in (4 * rc.AEAD_NWORDS, 4 * rc.LONG_NWORDS):
             why, head = f"exit {r.returncode}, {len(r.stdout)} bytes: {r.stderr.decode()[-300:]}", None
         else:
             words = [int.from_bytes(r.stdout[i:i + 4], "little") for i in range(0, len(r.stdout), 4)]
@@ -80,7 +93,20 @@ def main():
         bad += not good
         n = sum(k["cases"] for k in head["kat"]) if head else 0
         print(f"{'ok ' if good else 'BAD'} {what}: " + (why or f"{n} known answers and {sum(1 for o in ops if o)} timed operations as expected"))
-        return head
+        return head, ops if head else []
+
+    def slow(cycles, two, left):
+        """AEAD_LONG with calls of `cycles` a byte: the operations of these lengths with two calls, these not timed"""
+        nonlocal bad
+        head, ops = check(f"AES-GCM: the control, {cycles} cycles a byte", program(work, [f"{KIND}/aead_control.c"] + common, [
+            "-DFAULT=0", "-DCONTROL_GCM", "-DAEAD_LONG", f"-DCYCLES_A_BYTE={cycles}u"], "adapter_control"), lambda w: w == "")
+        for i, o in enumerate(ops):
+            op = rc.AEAD_OPS[i % len(rc.AEAD_OPS)]
+            n = int(op.split(":")[1].split("/")[0]) if ":" in op else 64
+            want = None if op in left else (2 if n in two else 8 if n > 64 else 32, float(n * cycles))
+            if (o and (o["count"], o["mean"])) != want or (o is None) != (f"{op}/cache_{rc.CACHE[i // len(rc.AEAD_OPS)]}" in head["not_timed"]):
+                bad += 1
+                print(f"BAD {op}: {o and (o['count'], o['mean'])}, {want} wanted; not timed: {head['not_timed']}")
 
     with tempfile.TemporaryDirectory() as work:
         common = [f"{KIND}/{s}" for s in ("kat_aead.c", "ref_sha256.c")]
@@ -88,13 +114,23 @@ def main():
                                   (2, "the control, every tag accepted", lambda w: "nothing timed" in w),
                                   (11, "the control, an input at an address 3 past a word", lambda w: "KNOWN ANSWERS DIFFER" in w)):
             check(what, program(work, [f"{KIND}/aead_control.c"] + common, [f"-DFAULT={fault}"], "adapter_control"), want)
+        # AES-GCM; 23 and 24 take fewer lengths, and owe fewer answers (aeadsets.py)
+        for fault, what, want in ((0, "the control", lambda w: w == ""), (23, "the control, 128-bit keys and 12-byte nonces only", lambda w: w == ""),
+                                  (24, "the control, 256-bit keys only", lambda w: w == ""), (1, "the control, one bit of every tag", lambda w: "KNOWN ANSWERS DIFFER" in w),
+                                  (22, "the control, a nonce of another length than 12", lambda w: w == "KNOWN ANSWERS DIFFER: Wycheproof special cases")):
+            check("AES-GCM: " + what, program(work, [f"{KIND}/aead_control.c"] + common, [f"-DFAULT={fault}", "-DCONTROL_GCM", "-DAEAD_LONG"], "adapter_control"), want)
+        # calls longer than a counter holds: 2^24 cycles between 1,024 and 4,096 bytes; sums above 2^32, and the operations
+        # that 1,024 bytes say may take a call above 2^32; every message of 1,024 bytes and more left out
+        slow(5000, (4096,), ())
+        slow(1000000, (1024, 4096), ("stream:4096/64", "seal256:4096", "open256:4096"))
+        slow(5000000, (), ("seal:1024", "seal:4096", "open:1024", "open:4096", "stream:4096/64", "seal256:4096", "open256:4096"))
         for a in sys.argv[1:]:
             o = f"{KIND}/build/host/x86_64-sanitizers/{a}"
             objs = [f"{o}/{f}" for f in sorted(os.listdir(o)) if f.endswith(".o") and f not in ("test_aead.o", "kat_aead.o", "ref_sha256.o")]
             rust = f"{KIND}/build/host/rust/{a}/release"
             if os.path.isdir(rust):
                 objs += [os.path.join(rust, f) for f in os.listdir(rust) if f.endswith(".a")]
-            check(a, program(work, objs + common, [], a), lambda w: w == "")
+            check(a, program(work, objs + common, ["-DAEAD_LONG"] if hostbuild_prim(a).startswith("aes-") else [], a), lambda w: w == "")
     print(f"test_main_aead: {bad} not as expected")
     return bad != 0
 

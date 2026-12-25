@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""gen-aead.py OUT: the known answers of the cryptographic-primitives kind's authenticated-encryption primitives, from
+"""gen-aead.py [--nist] OUT: the known answers of the cryptographic-primitives kind's authenticated-encryption primitives, from
 the published files (../vectors: Wycheproof's, RFC 8439) and from generated cases whose answers OpenSSL gives (the
 toolchain image's libcrypto, called through ctypes). We have no AEAD reference of our own: before anything is written,
-OpenSSL must agree with every valid published case. Writes, under OUT:
+OpenSSL must agree with every valid published case (three nonces of Wycheproof's AES-GCM file are longer than it takes: there
+gcm_wrap_vectors.py must). Writes, under OUT:
 
   aead_block.bin           the vector block, one per bundle on a board, outside the slots (kat_aead.c reads it): a
                            directory of AB_PARTS entries, then one part per primitive; at most AB_ROOM bytes. A later
@@ -12,6 +13,14 @@ OpenSSL must agree with every valid published case. Writes, under OUT:
                            the block, and the board sets' folds
   kat_aead_expected.json   per primitive: its part's length, cases and SHA-256, and per board set its name, source,
                            cases and fold; the runner compares a board's answers with these
+
+With --nist it writes one file alone, for the host test (its archive is fetched, "fetch.sh --vectors", and no board
+build asks for it):
+
+  kat_aead_nist.bin        the host test's cases of NIST's CAVP files for AES-GCM, too many for a table (test_aead.c reads
+                           it at its start): per case 0 encrypt, 1 decrypt, 2 decrypt and refuse, the lengths of key,
+                           nonce and tag (a byte each), of additional data and message (16 bits each), key, nonce,
+                           additional data, message (zeros where NIST gives none), ciphertext, tag
 
 The block, little-endian: "VLAB", version, number of parts, total length (32 bits each); AB_PARTS times primitive,
 offset, length, cases (32 bits each, 0 where unused); the parts. A case: the lengths of key and tag (a byte each), of
@@ -39,6 +48,7 @@ import os
 import re
 import struct
 import sys
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VEC = os.path.join(HERE, "..", "vectors")
@@ -59,9 +69,11 @@ def calls(n):
 KEY_AT, NONCE_AT, AAD_AT, MSG_AT = 1000, 2000, 5000, 7000
 MAX, HALF = 96, 512
 HOST_LENGTHS = 200
+FAR = 16 * 65536 + 8            # AES-GCM's block count, 2 at a message's start with a 12-byte nonce, goes past 65,535
 # id, name, OpenSSL's cipher, the key lengths of the generated cases, the nonce length of the generated cases
 PRIMS = [
     {"id": 1, "name": "chacha20-poly1305", "tag": "CHACHA", "cipher": "ChaCha20-Poly1305", "keys": [32], "nonce": 12},
+    {"id": 2, "name": "aes-gcm", "tag": "GCM", "cipher": "AES-{bits}-GCM", "keys": [16, 32], "nonce": 12},
 ]
 # the numbers in the images (kat_aead_cases.h), for all three primitives from the start: id: key lengths, nonce length. An
 # image must not change when a later primitive's vectors come into the block (kat_aead.h).
@@ -72,6 +84,11 @@ bh = bytes.fromhex
 
 def pat(n, start=0):
     return bytes(((i * 167 + 13) ^ (i >> 8)) & 0xFF for i in range(start, start + n))
+
+
+def seal(ossl, p, key, nonce, aad, msg):
+    """OpenSSL's answer for a primitive; its AES ciphers are named by the key's length"""
+    return ossl.seal(p["cipher"].format(bits=8 * len(key)), key, nonce, aad, msg)
 
 
 class OpenSSL:
@@ -165,26 +182,123 @@ def counter():
     return out
 
 
-def generated(ossl, p, upto):
+def wrap_cases():
+    """our own cases around the wrap of GCM's 32-bit counter (gcm_wrap_vectors.py, which has an AES and a GCM of its own): Wycheproof's cases with a wrap are 40 bytes
+    long, these cross it with up to 8,208"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gcm_wrap_vectors", os.path.join(HERE, "gcm_wrap_vectors.py"))
+    w = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(w)
+    w.self_test()
+    return w, [{k: bh(t[v]) for k, v in (("key", "key"), ("nonce", "iv"), ("aad", "aad"), ("msg", "msg"), ("ct", "ct"), ("tag", "tag"))}
+               | {"id": t["tcId"], "valid": True, "flags": set(t["flags"])} for g in w.groups() for t in g["tests"]]
+
+
+def published_chacha(ossl, p):
+    """the published cases of ChaCha20-Poly1305 and the ones stored for the boards, each checked"""
+    wp = wycheproof("chacha20_poly1305_test.json")
+    rfc, ctr = rfc8439(), counter()
+    taken = [c for c in wp if len(c["nonce"]) == 12]
+    valid, changed = [c for c in taken if c["valid"]], [c for c in taken if not c["valid"]]
+    other = [c for c in wp if len(c["nonce"]) != 12]
+    assert (len(valid), len(changed), len(other), len(ctr)) == (256, 60, 9, 14), "the Wycheproof files' counts"
+    assert all(not c["valid"] for c in other)
+    edge = [c for c in valid if any(f.startswith("EdgeCase") for f in c["flags"])]      # the edge cases, whole
+    assert len(edge) == 135
+    return {"valid": valid, "changed": changed, "other": other, "more": rfc, "counter": ctr, "edge": edge, "check": valid + rfc,
+            "edge_set": ("Wycheproof edge cases", "chacha20_poly1305_test.json (Wycheproof), its EdgeCase cases"),
+            "said": f"{len(rfc)} of RFC 8439, {len(ctr)} counter cases"}
+
+
+def published_gcm(ossl, p):
+    """the same of AES-GCM. OpenSSL does not take the three nonces of 257 bytes; the second implementation (gcm_wrap_vectors.py) checks those, and every other
+    valid case and every one of our wrap cases beside OpenSSL"""
+    wp = wycheproof("aes_gcm_test.json")
+    valid, other = [c for c in wp if c["valid"]], [c for c in wp if not c["nonce"]]
+    changed = [c for c in wp if not c["valid"] and c["nonce"]]
+    assert (len(valid), len(changed), len(other)) == (229, 81, 6), "the Wycheproof file's counts"
+    assert sum(len(c["nonce"]) > 128 for c in valid) == 3 and all(c["flags"] == {"ZeroLengthIv"} for c in other)
+    w, wrap = wrap_cases()
+    crossing = sum(c["flags"] == {"CounterWrap"} for c in wrap)
+    assert (len(wrap), crossing) == (279, 189)
+    for c in valid + wrap:
+        assert w.seal(c["key"], c["nonce"], c["aad"], c["msg"]) == (c["ct"], c["tag"]), ("the second implementation disagrees", c["id"])
+    edge = [c for c in valid if len(c["key"]) != 24 and "Pseudorandom" not in c["flags"]]
+    assert len(edge) == 75, len(edge)
+    return {"valid": valid, "changed": changed, "other": other, "more": wrap, "counter": [], "edge": edge, "check": valid + wrap,
+            "edge_set": ("Wycheproof special cases", "aes_gcm_test.json (Wycheproof), 128- and 256-bit keys, all but its Pseudorandom cases"),
+            "said": f"{len(wrap)} of ours around the counter's wrap ({crossing} cross it)"}
+
+
+def nist_gcm(ossl, p):
+    """NIST's CAVP cases of AES-GCM (vectors/nist/gcmtestvectors.zip), as kat_aead_nist.bin has them; OpenSSL gives every
+    answer again first, and for a case NIST marks FAIL another tag than the file's"""
+    z, out, counts = zipfile.ZipFile(os.path.join(VEC, "nist", "gcmtestvectors.zip")), [], {}
+    for n in sorted(z.namelist()):
+        kind = "encrypt" if n.startswith("gcmEncryptExtIV") else "decrypt"
+        for part in z.read(n).decode("ascii").replace("\r", "").split("\nCount = ")[1:]:
+            f = dict(re.findall(r"^(Key|IV|PT|AAD|CT|Tag) = ?([0-9a-f]*)$", part, re.M))
+            fail = re.search(r"^FAIL$", part, re.M) is not None
+            assert set(f) == {"Key", "IV", "AAD", "CT", "Tag"} | (set() if fail else {"PT"}), (n, part[:80])
+            key, nonce, aad, ct, tag = (bh(f[k]) for k in ("Key", "IV", "AAD", "CT", "Tag"))
+            msg = bytes(len(ct)) if fail else bh(f["PT"])
+            assert len(msg) == len(ct)
+            if fail:    # the plaintext NIST does not give: the key stream, taken from a message of zeros
+                stream = seal(ossl, p, key, nonce, b"", bytes(len(ct)))[0]
+                r = seal(ossl, p, key, nonce, aad, bytes(a ^ b for a, b in zip(ct, stream)))
+                assert r[0] == ct and r[1][:len(tag)] != tag, ("OpenSSL accepts a case NIST refuses", n, part[:80])
+            else:
+                r = seal(ossl, p, key, nonce, aad, msg)
+                assert (r[0], r[1][:len(tag)]) == (ct, tag), ("OpenSSL disagrees with NIST", n, part[:80])
+            out.append(struct.pack("<4B2H", 2 if fail else int(kind == "decrypt"), len(key), len(nonce), len(tag), len(aad), len(msg))
+                       + key + nonce + aad + msg + ct + tag)
+            counts[n] = counts.get(n, 0) + 1
+    assert len(counts) == 6 and set(counts.values()) == {7875}, counts
+    return b"".join(out), len(out), sum(c[0] == 2 for c in out)
+
+
+PUBLISHED = {1: published_chacha, 2: published_gcm}
+
+
+def subsets(p):
+    """the key lengths a library may take of a primitive's: every set of them but the empty one, the whole set first"""
+    k = p["keys"]
+    return [k] + [[x] for x in k if len(k) > 1]
+
+
+def board_sets(ossl, p, keys):
+    """the board's sets 1 to 4 for a library that takes these key lengths: (name, source, answers)"""
+    ours, s3 = "generated (ours), answers from OpenSSL", []
+    s1 = [b"\0" + ct + tag + b"\0" + msg for _, _, _, msg, ct, tag in generated(ossl, p, LENGTHS, keys)]
+    for kl in keys:
+        for n in range(LENGTHS + 1):
+            ct, tag = seal(ossl, p, pat(kl, KEY_AT), pat(p["nonce"], NONCE_AT + n), pat(12, AAD_AT), pat(n, MSG_AT))
+            s3 += [b"\0" + ct + tag] * len(PIECES)
+    s4 = ([b"\1"] * 128 + [b"\0" + pat(64, MSG_AT)]) * len(keys)
+    return [("generated lengths", ours, s1), ("in place", ours, s1), ("streamed", ours, s3), ("refused tags", "generated (ours)", s4)]
+
+
+def generated(ossl, p, upto, keys):
     """the cases of board set 1 (upto LENGTHS) or of the host's lengths, in kat_aead.c's order: per key length
     (key, nonce, aad, msg, ct, tag)"""
     out = []
-    for kl in p["keys"]:
+    for kl in keys:
         key = pat(kl, KEY_AT)
         for i in range(4 * (upto + 1)):
             n, q = i % (upto + 1), i // (upto + 1)
             m, a = (n, 0) if q == 0 else (n, 12) if q == 1 else (0, n) if q == 2 else (64, n)
             nonce, aad, msg = pat(p["nonce"], NONCE_AT + i), pat(a, AAD_AT), pat(m, MSG_AT)
-            out.append((key, nonce, aad, msg) + ossl.seal(p["cipher"], key, nonce, aad, msg))
+            out.append((key, nonce, aad, msg) + seal(ossl, p, key, nonce, aad, msg))
         if upto == LENGTHS:
             for i, n in enumerate(LONGER):
                 nonce, aad, msg = pat(p["nonce"], NONCE_AT + 4 * (LENGTHS + 1) + i), pat(12, AAD_AT), pat(n, MSG_AT)
-                out.append((key, nonce, aad, msg) + ossl.seal(p["cipher"], key, nonce, aad, msg))
+                out.append((key, nonce, aad, msg) + seal(ossl, p, key, nonce, aad, msg))
     return out
 
 
 def timed(ossl, p):
-    """{operation: {calls, bytes, key_bytes, fold}} of the primitive's timed operations"""
+    """{operation: {calls, bytes, key_bytes, fold}} of the primitive's timed operations; for the primitives of AES also
+    fold_of_2, where main_aead.c may make two calls in the place of eight (its AEAD_LONG)"""
     out = {}
     for name, what, n, keys in OPS:
         if p["id"] not in keys:
@@ -192,9 +306,11 @@ def timed(ossl, p):
         key, msg, rows = pat(keys[p["id"]], KEY_AT), bytearray(pat(4096, MSG_AT)), []
         for i in range(calls(n)):
             msg[i] ^= (i * 29 + 1) & 0xFF
-            ct, tag = ossl.seal(p["cipher"], key, pat(p["nonce"], NONCE_AT + i), pat(12, AAD_AT), bytes(msg[:n]))
+            ct, tag = seal(ossl, p, key, pat(p["nonce"], NONCE_AT + i), pat(12, AAD_AT), bytes(msg[:n]))
             rows.append(b"\0" + (tag if what == "setup" else bytes(msg[:min(n, 16)]) if what == "open" else tag + ct[:16]))
         out[name] = {"calls": calls(n), "bytes": n, "key_bytes": keys[p["id"]], "fold": fold(rows)}
+        if n > 64 and p["name"].startswith("aes-"):
+            out[name]["fold_of_2"] = fold(rows[:2])
     return out
 
 
@@ -222,57 +338,50 @@ def main(out):
     ossl = OpenSSL()
     parts, expected, host, said = [], [], [], []
     for p in PRIMS:
-        wp = wycheproof("chacha20_poly1305_test.json")
-        rfc, ctr = rfc8439(), counter()
-        taken = [c for c in wp if len(c["nonce"]) == 12]
-        valid, changed = [c for c in taken if c["valid"]], [c for c in taken if not c["valid"]]
-        other = [c for c in wp if len(c["nonce"]) != 12]
-        assert (len(valid), len(changed), len(other), len(ctr)) == (256, 60, 9, 14), "the Wycheproof files' counts"
-        assert all(not c["valid"] for c in other) and all(c["flags"] == {"ModifiedTag"} for c in changed)
-        for c in valid + rfc:
-            r = ossl.seal(p["cipher"], c["key"], c["nonce"], c["aad"], c["msg"])
-            assert r == (c["ct"], c["tag"]), ("OpenSSL disagrees with a published case", p["name"], c["id"])
+        pub = PUBLISHED[p["id"]](ossl, p)
+        valid, changed, other, edge = pub["valid"], pub["changed"], pub["other"], pub["edge"]
+        assert all(c["flags"] == {"ModifiedTag"} for c in changed)
+        for c in pub["check"]:
+            r = seal(ossl, p, c["key"], c["nonce"], c["aad"], c["msg"])
+            assert r == (c["ct"], c["tag"]) or (r is None and p["id"] == 2 and len(c["nonce"]) > 128), ("OpenSSL disagrees with a published case", p["name"], c["id"])
         for c in changed:      # the case is what its file says: the right ciphertext, another tag
-            r = ossl.seal(p["cipher"], c["key"], c["nonce"], c["aad"], c["msg"])
+            r = seal(ossl, p, c["key"], c["nonce"], c["aad"], c["msg"])
             assert r[0] == c["ct"] and r[1] != c["tag"], ("a changed tag that is the right one", c["id"])
-        # the boards' stored cases: the edge cases, whole
-        edge = [c for c in valid if any(f.startswith("EdgeCase") for f in c["flags"])]
-        assert len(edge) == 135
+        # the boards' stored cases
         data = b"".join(struct.pack("<BBHHH", len(c["key"]), len(c["tag"]), len(c["nonce"]), len(c["aad"]), len(c["msg"]))
                         + c["key"] + c["nonce"] + c["aad"] + c["msg"] for c in edge)
         parts.append((p["id"], data, len(edge)))
         sets = []
         s0 = [b"\0" + c["ct"] + c["tag"] + b"\0" + c["msg"] for c in edge]
-        sets.append(("Wycheproof edge cases", "chacha20_poly1305_test.json (Wycheproof), its EdgeCase cases", s0))
-        gen = generated(ossl, p, LENGTHS)
-        s1 = [b"\0" + ct + tag + b"\0" + msg for _, _, _, msg, ct, tag in gen]
-        sets.append(("generated lengths", "generated (ours), answers from OpenSSL", s1))
-        sets.append(("in place", "generated (ours), answers from OpenSSL", s1))
-        s3 = []
-        for kl in p["keys"]:
-            for n in range(LENGTHS + 1):
-                ct, tag = ossl.seal(p["cipher"], pat(kl, KEY_AT), pat(p["nonce"], NONCE_AT + n), pat(12, AAD_AT), pat(n, MSG_AT))
-                s3 += [b"\0" + ct + tag] * len(PIECES)
-        sets.append(("streamed", "generated (ours), answers from OpenSSL", s3))
-        s4 = ([b"\1"] * 128 + [b"\0" + pat(64, MSG_AT)]) * len(p["keys"])
-        sets.append(("refused tags", "generated (ours)", s4))
+        sets.append(pub["edge_set"] + (s0,))
+        sets += board_sets(ossl, p, p["keys"])
         expected.append({"primitive": p["name"], "id": p["id"], "vectors_bytes": len(data), "vectors_cases": len(edge),
                          "vectors_sha256": hashlib.sha256(data).hexdigest(),
                          "timed": timed(ossl, p),
                          "sets": [{"name": n, "source": s, "vectors": len(r), "fold": fold(r)} for n, s, r in sets]})
+        subs = subsets(p)
+        by_keys = [[{"vectors": len(r), "fold": fold(r)} for _, _, r in board_sets(ossl, p, k)] for k in subs]
+        if len(subs) > 1:       # a library may take fewer lengths (aeadsets.py): the other sets by its key lengths, the stored cases one by one
+            expected[-1]["by_keys"] = [{"key_lens": k, "sets": x} for k, x in zip(subs, by_keys)]
+            expected[-1]["stored"] = [{"key_len": len(c["key"]), "nonce_len": len(c["nonce"]), "answer": a.hex()} for c, a in zip(edge, s0)]
         # the host's tables
-        g = generated(ossl, p, HOST_LENGTHS)
+        g = generated(ossl, p, HOST_LENGTHS, p["keys"])
         key, nonce, aad, msg = pat(p["keys"][0], KEY_AT), pat(p["nonce"], NONCE_AT), pat(12, AAD_AT), pat(4096, MSG_AT)
-        big = ossl.seal(p["cipher"], key, nonce, aad, msg)
+        big = seal(ossl, p, key, nonce, aad, msg)
         T = p["tag"]
-        host += [f"/* {p['name']} */", table(T + "_VALID", valid), table(T + "_CHANGED", changed), table(T + "_RFC", rfc),
-                 table(T + "_COUNTER", [dict(c, aad=b"", tag=b"") for c in ctr]),
+        host += [f"/* {p['name']} */", table(T + "_VALID", valid), table(T + "_CHANGED", changed), table(T + "_MORE", pub["more"]),
+                 table(T + "_EDGE", edge), *([table(T + "_COUNTER", [dict(c, aad=b"", tag=b"") for c in pub["counter"]])] if pub["counter"] else []),
                  carr(T + "_GEN", b"".join(ct + tag for *_, ct, tag in g)), carr(T + "_LONG", big[0] + big[1]),
-                 carr(T + "_FOLDS", b"".join(bh(s["fold"]) for s in expected[-1]["sets"])),
-                 f"static const uint32_t {T}_FOLD_COUNTS[] = {{ " + ", ".join(str(s["vectors"]) for s in expected[-1]["sets"]) + " };",
+                 f"/* board sets 1 to 4 per set of key lengths a library may take: {', '.join('+'.join(map(str, k)) for k in subs)} bytes */",
+                 f"static const struct aead_sets {T}_SETS[] = {{\n" + ",\n".join(
+                     f"{{ {sum(1 << (k // 8) for k in ks)}u, {{ " + ", ".join(str(x["vectors"]) for x in xs) + " }, { " + ", ".join(
+                         "{ " + ",".join(str(b) for b in bh(x["fold"])) + " }" for x in xs) + " } }" for ks, xs in zip(subs, by_keys)) + "\n};",
                  f"#define {T}_OTHER_NONCE {len(other)}u", carr(T + "_PART_SHA256", bh(expected[-1]["vectors_sha256"]))]
-        said.append(f"{p['name']}: {len(valid)} valid, {len(changed)} changed tags, {len(rfc)} of RFC 8439, {len(ctr)} counter "
-                    f"cases; {len(edge)} stored cases, {len(data)} bytes; board sets {', '.join(str(len(r)) for _, _, r in sets)}")
+        if p["id"] == 2:
+            host.append(f"#define {T}_FAR {FAR}u\n/* per key length: the SHA-256 of the ciphertext and the tag of a message of that length */\n"
+                        + carr(T + "_FAR_SHA256", b"".join(hashlib.sha256(b"".join(seal(ossl, p, pat(k, KEY_AT), nonce, aad, pat(FAR, MSG_AT)))).digest()
+                                                           for k in p["keys"])))
+        said.append(f"{p['name']}: {len(valid)} valid, {len(changed)} changed tags, {pub['said']}; {len(edge)} stored cases, {len(data)} bytes; board sets {', '.join(str(len(r)) for _, _, r in sets)}")
     at, dire, body = 16 + 16 * PARTS, b"", b""
     for i, d, n in parts:
         dire += struct.pack("<4I", i, at + len(body), len(d), n)
@@ -296,13 +405,23 @@ def main(out):
         "/* bench/gen-aead.py wrote this file: the AEAD host test's tables (test_aead.c). */", "#pragma once", "#include <stdint.h>",
         "/* where a case's key, nonce, additional data, message, ciphertext and tag begin in its blob, and their lengths */",
         "struct aead_vec { uint32_t at; uint16_t key_len, nonce_len, aad_len, len, tag_len; uint32_t counter; uint8_t valid; const char *id; };",
-        f"#define HOST_AEAD_LENGTHS {HOST_LENGTHS}u", carr("AEAD_BLOCK", block)] + host) + "\n")
+        "/* the board sets 1 to 4 for one set of key lengths (AEAD_KEY()): the number of cases and the fold of each */",
+        "struct aead_sets { uint32_t key_lens, counts[4]; uint8_t folds[4][32]; };", f"#define HOST_AEAD_LENGTHS {HOST_LENGTHS}u", carr("AEAD_BLOCK", block)] + host) + "\n")
     json.dump({"openssl": ossl.version, "block_bytes": len(block), "block_sha256": hashlib.sha256(block).hexdigest(),
                "primitives": expected}, open(os.path.join(out, "kat_aead_expected.json"), "w"), indent=1)
-    print(f"gen-aead: {ossl.version} agrees with every valid published case; the block has {len(block)} bytes; " + "; ".join(said))
+    print(f"gen-aead: {ossl.version} agrees with every valid published case it takes; the block has {len(block)} bytes; " + "; ".join(said))
+
+
+def main_nist(out):
+    os.makedirs(out, exist_ok=True)
+    ossl = OpenSSL()
+    nist, n, refused = nist_gcm(ossl, next(p for p in PRIMS if p["name"] == "aes-gcm"))
+    open(os.path.join(out, "kat_aead_nist.bin"), "wb").write(nist)
+    print(f"gen-aead: {ossl.version} agrees with NIST's CAVP files for AES-GCM: {n} cases, {refused} to be refused")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    a = sys.argv[1:]
+    if len(a) != (2 if a[:1] == ["--nist"] else 1):
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main_nist(a[1]) if a[0] == "--nist" else main(a[0])

@@ -11,16 +11,20 @@
 000100	LIBS ?= /libs
 000110	ONLY ?=
 000120	GEN_OK := build/gen/kat_cases.h build/gen/kat_aead_expected.json
+000125	NIST := $(if $(shell awk -F'\t' -v o=" $(ONLY) " '(o ~ /^ *$$/ || index(o, " " $$1 " ")) && /prim=aes-gcm/ {print $$1; exit}' build.txt),build/gen/kat_aead_nist.bin)
 000130	
 000140	build/gen/kat_cases.h: bench/gen-vectors.py vectors/SHA256ShortMsg.rsp vectors/SHA256LongMsg.rsp vectors/SHA256Monte.rsp
 000150		python3 -I bench/gen-vectors.py build/gen
 000152	
-000154	build/gen/kat_aead_expected.json: bench/gen-aead.py vectors/rfc8439.txt vectors/wycheproof/chacha20_poly1305_test.json vectors/wycheproof/chacha20_counter_test.json
+000154	build/gen/kat_aead_expected.json: bench/gen-aead.py vectors/rfc8439.txt vectors/wycheproof/chacha20_poly1305_test.json vectors/wycheproof/chacha20_counter_test.json bench/gcm_wrap_vectors.py vectors/wycheproof/aes_gcm_test.json
 000156		python3 -I bench/gen-aead.py build/gen
+000157	# NIST's cases for AES-GCM, the host test's alone: the archive comes from "fetch.sh --vectors", never with a board build
+000158	build/gen/kat_aead_nist.bin: bench/gen-aead.py vectors/nist/gcmtestvectors.zip
+000159		python3 -I bench/gen-aead.py --nist build/gen
 000160	
 000170	gen: $(GEN_OK)
 000180	
-000190	test: $(GEN_OK)
+000190	test: $(GEN_OK) $(NIST)
 000200		LIBS=$(LIBS) python3 -I bench/hostbuild.py build/host $(ONLY)
 000210	
 000220	large: $(GEN_OK) build/gen/large.h
@@ -31,7 +35,7 @@
 000270	
 000272	# the AEAD host test shown able to fail, and the boards' program run on the host (bench/test_aead_control.py,
 000273	# test_main_aead.py): no library needed
-000274	control: $(GEN_OK)
+000274	control: $(GEN_OK) build/gen/kat_aead_nist.bin
 000276		python3 -I bench/test_aead_control.py
 000277		python3 -I bench/test_main_aead.py
 000278	

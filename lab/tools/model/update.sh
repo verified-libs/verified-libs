@@ -1,7 +1,7 @@
 #!/bin/bash
 # update.sh: a library's update, hold and show, as one driver (tools-v1.21; the reviewer's design of 2026-12-15).
 #
-#   update.sh update LIB PIN --version V [--old-version V] [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--skip-isr B:GROUP,...] [--bench-all] [--max-writes N]
+#   update.sh update LIB PIN --version V [--old-version V] [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--only B,B...] [--skip-isr B:GROUP,...] [--bench-all] [--max-writes N] [--speed KIND:ADAPTER,...]
 #       from "pin P" to "branch rolled and pushed". LIB is the branch name after lib/; PIN a commit of the library's
 #       repository; LOCKNAME the libs.lock name to move (default: the branch's lock line whose name is LIB, else its
 #       only line). Stages, in order, each with a done-marker in the work directory (a rerun continues after the last
@@ -22,7 +22,8 @@
 #                   descriptor (kinds/<kind>/update.tsv): its images on every board, carried when byte-identical to the
 #                   stored records; where they differ, the kind's slot program (only the library's slot lines may
 #                   change; changed ones are committed and the stage runs again) and every other library's image in
-#                   the bundles must carry (kinds.py: carry, slots, others); a kind with its own planning (from
+#                   the bundles must carry (kinds.py: carry, slots, others; one that is not its record's is compared with
+#                   a build of the same tree without this library's change); a kind with its own planning (from
 #                   tools-v1.21.25 the ring buffers, kinds/rb/update.tsv) by its descriptor's host fields (its bench
 #                   images, size records); its boards and place stages by its planner, driver and placer (rb-plan.py,
 #                   rb-boards.sh, rb-place.sh: the ring buffers' steps below, moved there verbatim);
@@ -53,6 +54,10 @@
 #             configuration with no stored record; a re-slot or a rebuild that would move another library's slot lines
 #             or image (named); a dated record that is there with other bytes (tools-v1.21.23). Their boards stage: lab/tools/model/kind-boards.sh (tools-v1.21.22), after the plan
 #             (kinds-plan.txt) against the cap; a fault there is (c).
+#       --speed KIND:ADAPTER,... (tools-v1.21.42; the reviewer's order of 2026-12-25): at the library's own pin, the speed and
+#       size records of these configurations of one kind alone, measured again because our build of them changed. No wrap,
+#       GenMC or contract run, no stress campaign or interrupt test, no other kind of the library and no other
+#       configuration: their records stay at the tools version they name. Given at the first start (the pin stage keeps it).
 #       A choice made, update.sh update LIB PIN --from <the stage> goes on. Any other failure is a tool's: exit 2.
 #
 #   update.sh add LIB PIN [--name LOCKNAME] [--from STAGE] [--to STAGE] [--boards B,B...] [--max-writes N]
@@ -95,7 +100,7 @@ bsel() { [ -z "$BOARDS" ] || case ",$BOARDS," in *",$1,"*) true ;; *) false ;; e
 bdone() { [ "$(cat "$W/boards/$1/done" 2>/dev/null)" = "${MC:-}" ] && [ -n "${MC:-}" ]; }        # finished clean at this measuring commit
 stop() { local k=$1; shift; echo "STOP ($k): $*" | tee -a "$W/stops.log"; exit 3; }
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/update.log"; }
-[ $# -ge 2 ] || { sed -n '2,68p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { awk 'NR > 1 { if (!/^#/) exit; print }' "$0" >&2; exit 2; }
 ARGS=("$@")   # as given: the host stage runs itself again after a slots commit (without --from; --to kept, tools-v1.21.32)
 cmd=$1 LIB=$2; shift 2
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}
@@ -207,11 +212,12 @@ esac
 
 # ---------------------------------------------------------------- update
 [ $# -ge 1 ] || die "update LIB PIN"
-PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; SKIPISR=; BENCHALL=; MAXW=20; VERSION=; OLDVERSION=
+PIN=$1; shift; NAME=$LIB; FROM=; TO=; BOARDS=; ONLY=; SKIPISR=; BENCHALL=; MAXW=20; SPEED=; VERSION=; OLDVERSION=
 while [ $# -gt 0 ]; do case $1 in
-    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --skip-isr) SKIPISR=$2; shift 2 ;; --bench-all) BENCHALL=1; shift ;; --max-writes) MAXW=$2; shift 2 ;;
+    --name) NAME=$2; shift 2 ;; --from) FROM=$2; shift 2 ;; --to) TO=$2; shift 2 ;; --boards) BOARDS=$2; shift 2 ;; --only) ONLY=$2; shift 2 ;; --skip-isr) SKIPISR=$2; shift 2 ;; --bench-all) BENCHALL=1; shift ;; --speed) SPEED=$2; shift 2 ;; --max-writes) MAXW=$2; shift 2 ;;
     --version) VERSION=$2; shift 2 ;; --old-version) OLDVERSION=$2; shift 2 ;;
     *) die "unknown argument $1" ;; esac; done
+[ -z "$SPEED" ] || { [ "$cmd" = update ] && [[ $SPEED =~ ^[a-z0-9-]+:adapter[A-Za-z0-9_]*(,adapter[A-Za-z0-9_]*)*$ ]]; } || die "--speed KIND:ADAPTER,... (update only)"
 STAGES=(pin read host compare boards place writers roll)
 [ "$cmd" = add ] && STAGES+=(lab)
 # --from STAGE starts there again: every stage before it must be done, or nothing runs (tools-v1.21.33, the reviewer,
@@ -230,7 +236,13 @@ lockholder() {   # FILE: the process that holds its flock (/proc/locks), with it
     echo "process $p ($(cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ' | cut -c1-160 | grep . || echo "ended; a process it started has the lock"))"; }
 done_() { ubsync; touch "$W/$1.done"; log "stage $1 done"; [ "$1" != "${TO:-}" ] || { log "stopped after $1 (--to)"; exit 0; }; }
 need() { [ -f "$W/$1.done" ] || die "stage $1 not done"; }
-. "$W/vars.sh" 2>/dev/null || true
+# what the pin stage wrote, once it is done: an attempt that stopped in it left its own pin there, which would stand in the
+# place of the one given now (tools-v1.21.37)
+SPEEDARG=$SPEED; SPEED=
+[ ! -f "$W/pin.done" ] || . "$W/vars.sh" 2>/dev/null || true
+if [ ! -f "$W/pin.done" ]; then SPEED=$SPEEDARG
+else [ -z "$SPEEDARG" ] || [ "$SPEEDARG" = "$SPEED" ] || die "--speed $SPEEDARG: this update of $LIB was begun with ${SPEED:-no --speed}"; fi
+SPK=${SPEED%%:*} SPA=${SPEED#*:}   # --speed's kind and adapters (empty: the whole update)
 ubsync
 savevar() { echo "$1=$(printf %q "$2")" >> "$W/vars.sh"; eval "$1=$(printf %q "$2")"; }
 TOOLS_TAG=$(git -C "$REPO" tag -l 'tools-v*' --sort=-v:refname | head -n 1)
@@ -261,6 +273,8 @@ if [ ! -f "$W/pin.done" ]; then
     # pools and timers), all at one pin, all moved together (the reviewer, 2026-12-17)
     locks=$(cd "$WT" && for f in $(git ls-files 'libs/*/frag/firmware/nrf5340-rb-bench/libs.lock' 'libs/*/frag/kinds/*/libs.lock'); do
         awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) {print FILENAME; exit}}' "$f"; done)
+    # --speed moves no pin and builds one kind: that kind's lock line alone (RIOT's timers are at another commit than its pools)
+    [ -z "$SPEED" ] || locks=$(echo "$locks" | grep -E "^libs/[^/]+/$SPK/")
     [ -n "$locks" ] || die "$BR has no libs.lock line named $NAME (--name)"
     lock=$(echo "$locks" | head -n 1)
     old=$(cd "$WT" && for f in $locks; do awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[3]}' "$f"; done | sort -u)
@@ -274,7 +288,8 @@ if [ ! -f "$W/pin.done" ]; then
     case $url in
     *.crate)   # a Rust crate (tools-v1.21.35): the pin is its archive's sha256, the archive in the mirror's crates/; the
                # read stage gets its files as a repository of its own in the work directory, the pin a tag there
-        [ "$cmd" = add ] || die "$NAME is a crate: its lock line's name holds the version, so an update sets its lock lines by hand"
+        # at its own pin a crate is updated as any library (new configurations, tools-v1.21.37); only a new version moves its name
+        [ "$cmd" = add ] || [ "$old" = "$PIN" ] || die "$NAME is a crate: its lock line's name holds the version, so an update to another sets its lock lines by hand"
         cr=$md/crates/$NAME.crate
         [ -f "$cr" ] || die "no $cr (lab/tools/lib-mirror.py fill)"
         full=$(sha256sum "$cr" | cut -d' ' -f1); [ "$full" = "$PIN" ] || die "$cr has the sha256 $full, not $PIN"
@@ -290,7 +305,8 @@ if [ ! -f "$W/pin.done" ]; then
         full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
         git -C "$mr" update-ref "refs/pins/$full" "$full" ;;
     esac
-    savevar PINFULL "$full"
+    savevar PINFULL "$full"; savevar SPEED "$SPEED"
+    [ -z "$SPEED" ] || [ "$old" = "$full" ] || die "--speed is for the library's own pin (${old:0:12}), not $PIN"
     if [ "$cmd" = add ]; then
         [ "$old" = "$full" ] || die "add: the lock lines named $NAME are at ${old:0:12}, not at $PIN (RUNBOOK 4.7 step 2 sets them by hand)"
         log "add: $LIB at ${full:0:8}, its first measurement (nothing to move)"
@@ -412,11 +428,14 @@ if [ ! -f "$W/host.done" ]; then
         elif [ "$lim" != - ]; then (cd "$RB" && J "$lim" "$L" bash -c "$c")
         else (cd "$RB" && bash -c "$c") > "$L" 2>&1; fi || { [ "$how" = die ] && die "$wd"; stop "${how#stop:}" "$wd"; }
     }
+    # --speed: every adapter named is one of the kind's of this library (LIST: a comma list), or nothing runs
+    spin() { local x; for x in ${SPA//,/ }; do case ",$1," in *",$x,"*) ;; *) die "--speed: $x is no $SPK configuration of $LIB ($1)" ;; esac; done; }
     ADS=
     for RK in $(python3 -I "$HERE/kinds.py" named); do
         RB=$T/$(python3 -I "$HERE/kinds.py" get "$T" "$RK" base)
         nhost "$RK" fetch "" ""
         a=$(python3 -I "$HERE/kinds.py" adapters "$WT" "$LIB" "$RK") || die "kinds.py adapters $RK"
+        [ -z "$SPEED" ] || { [ "$RK" = "$SPK" ] && spin "$a" && a=$SPA || a=; }
         echo "$a" > "$H/$RK-adapters.txt"
         ADS=$ADS${ADS:+${a:+,}}$a
     done
@@ -432,6 +451,8 @@ if [ ! -f "$W/host.done" ]; then
             nhost "$RK" build "$b" "$n"
         done < "$H/$bo"
     done
+    [ -z "$SPEED" ] || log "host: --speed $SPEED: no wrap, GenMC or contract run (their results stay)"
+    if [ -z "$SPEED" ]; then
     if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then
         for af in x86_64:plain i386:plain x86_64:asan; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
             (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$LIB")
@@ -481,6 +502,7 @@ if [ ! -f "$W/host.done" ]; then
         (cd "$T/verify/contract" && J 3600 "$H/contract-$od.log" bash "$od/run.sh" "${oa[@]}") || stop a "the contract check's $od table does not build at $P8 ($H/contract-$od.log)"
         cat "$H/contract-$od.log" >> "$H/contract.log"
     done
+    fi
     # the kinds with a descriptor (kinds/<kind>/update.tsv, lab/tools/model/kinds.py; tools-v1.21.21; the reviewer's
     # shape of 2026-12-20): per kind of the library, its libraries at the tree's pins, its images on every board, and
     # each adapter's images against its stored records (carried when byte-identical). A kind whose images differ: its
@@ -491,6 +513,11 @@ if [ ! -f "$W/host.done" ]; then
     KM=$HERE/kinds.py
     python3 -I "$KM" list "$T" "$LIB" > "$H/kinds.txt" || die "kinds.py list"
     : > "$H/kinds-differ.txt"
+    if [ -n "$SPEED" ]; then
+        spk=$(awk -v k="$SPK" '$1 == k {print $2}' "$H/kinds.txt")
+        if [ -n "$spk" ]; then spin "$spk"; echo "$SPK $SPA" > "$H/kinds.txt"
+        else : > "$H/kinds.txt"; [ -n "$ADS" ] || die "--speed: $LIB has no $SPK configuration"; fi
+    fi
     while read -r KIND KADS; do
         kd() { python3 -I "$KM" get "$T" "$KIND" "$1"; }
         lf=$(kd libs_from); var=${lf%%$'\t'*}; def=${lf#*$'\t'}; def=${def/#\~/$HOME}
@@ -527,15 +554,26 @@ if [ ! -f "$W/host.done" ]; then
             (cd "$T/kinds/$KIND" && LIBS=$KL KB_ADAPTERS=$KADS J 7200 "$H/$KIND-build-$i.log" bash -c "${c//\{FB\}/}") < /dev/null || stop a "the $KIND images do not build at $P8 ($H/$KIND-build-$i.log)"
         done < <(kd build)
         python3 -I "$KM" carry "$T" "$KIND" "$KADS" > "$H/$KIND-carry.txt"; kc=$?
+        if [ -n "$SPEED" ] && [ $kc = 3 ]; then   # the kind's speed series alone, the one of its name: the others' records stay
+            mv "$H/$KIND-carry.txt" "$H/$KIND-carry-all.txt"
+            awk -v k="$KIND" '$2 == k || /: no stored record to carry$/' "$H/$KIND-carry-all.txt" > "$H/$KIND-carry.txt"
+            [ -s "$H/$KIND-carry.txt" ] || die "--speed: $KIND has no record series of its own name"
+            grep -q ': no stored record to carry$' "$H/$KIND-carry.txt" && die "--speed: a configuration without a stored record ($H/$KIND-carry.txt)"
+            grep -q ': DIFFERS$' "$H/$KIND-carry.txt" || kc=0
+        fi
         tee -a "$W/update.log" < "$H/$KIND-carry.txt"
         [ $kc = 0 ] && { touch "$H/kind-carried"; continue; }
         [ $kc = 3 ] || die "kinds.py carry $KIND ($H/$KIND-carry.txt)"
         if grep -q ': no stored record to carry$' "$H/$KIND-carry.txt"; then
-            [ "$cmd" = add ] || stop f "$KIND: a configuration of $LIB has no stored record to replace ($H/$KIND-carry.txt): a new configuration is added by hand (RUNBOOK 4.7)"
             # add: no record anywhere (the pin stage's check); each image built counts as DIFFERS (kinds.py first)
-            grep -q ' recorded (' "$H/$KIND-carry.txt" && die "add: $KIND: an adapter of $LIB has a stored record ($H/$KIND-carry.txt)"
-            python3 -I "$KM" first "$T" "$KIND" "$KADS" > "$H/$KIND-first.txt" || die "kinds.py first $KIND"
-            [ -s "$H/$KIND-first.txt" ] || die "add: $KIND: no image of $KADS built ($H/$KIND-first.txt)"
+            [ "$cmd" != add ] || ! grep -q ' recorded (' "$H/$KIND-carry.txt" || die "add: $KIND: an adapter of $LIB has a stored record ($H/$KIND-carry.txt)"
+            # update (tools-v1.21.37, the reviewer, 2026-12-23): the library's configurations without a record are measured for
+            # the first time, as an add's. When every recorded one is carried, byte-identical, they alone are measured;
+            # when one differs (a new pin), all of the kind's are, as before
+            KNEW=$(sed -n 's/^\(\S*\): no stored record to carry$/\1/p' "$H/$KIND-carry.txt" | paste -sd,)
+            python3 -I "$KM" first "$T" "$KIND" "$KNEW" > "$H/$KIND-first.txt" || die "kinds.py first $KIND"
+            [ -s "$H/$KIND-first.txt" ] || die "$cmd: $KIND: no image of $KNEW built ($H/$KIND-first.txt)"
+            grep -q ': DIFFERS$' "$H/$KIND-carry.txt" || KADS=$KNEW
             tee -a "$W/update.log" < "$H/$KIND-first.txt" >> "$H/$KIND-carry.txt"
         fi
         # the slots: the kind's sizes, its slot program, and the library's lines alone may change
@@ -554,6 +592,32 @@ if [ ! -f "$W/host.done" ]; then
             exec bash "$0" "${RA[@]}"
         fi
         python3 -I "$KM" others "$T" "$KIND" "$KADS" > "$H/$KIND-others.txt"; ko=$?
+        if [ $ko = 3 ]; then
+            # another library's image is not as its record: a newer tools version may have moved it (the record stays at the
+            # version it names). Compared with the same tree without this library's change: at its branch's tip (add:
+            # without the library). Nothing is built when the change reaches no build input
+            B=$H/base
+            if [ ! -d "$B/tree" ]; then
+                if [ "$cmd" = add ]; then grep -vx "$BR" "$H/pushable.txt" > "$H/base.pushable"; else cp "$H/pushable.txt" "$H/base.pushable"; fi
+                TREE_ONLY=1 TIPS=1 bash "$HERE/release.sh" "$REPO" "$B" "$H/base.pushable" refs/scratch/unused > "$H/base.log" 2>&1 < /dev/null || [ -f "$B/tree/RELEASE" ] || die "the tree without $LIB's change ($H/base.log)"
+                git -C "$B/tree" init -q && git -C "$B/tree" add -A >/dev/null && git -C "$B/tree" "${PROJ[@]}" commit -q -m "the tree without $LIB's change (update.sh: independence)" || die "the commit of $B/tree"
+            fi
+            # as committed: the measuring tree also holds what its build made there
+            ib=$(git -C "$B/tree" rev-parse "HEAD:kinds/$KIND" HEAD:firmware) && it=$(git -C "$T" rev-parse "HEAD:kinds/$KIND" HEAD:firmware) || die "the build inputs of $B/tree and $T"
+            if [ "$ib" = "$it" ]; then
+                log "independence: $LIB's change reaches no build input of $KIND: the same images without it"
+                python3 -I "$KM" others "$T" "$KIND" "$KADS" "$T" > "$H/$KIND-others.txt"; ko=$?
+            else
+                BL=$H/$KIND-base-libs; rm -rf "${BL:?}"; cp -a "$KL" "$BL" || die "the $KIND libraries of $B"
+                while IFS= read -r c; do (cd "$B/tree/kinds/$KIND" && LIBS=$BL bash -c "$c") >> "$H/$KIND-fetch.log" 2>&1 < /dev/null || die "$KIND fetch, the tree without the change ($H/$KIND-fetch.log)"; done < <(kd fetch)
+                for b in nrf5340 rp2350 samd20 stm32g0b1 stm32g474 stm32h723; do
+                    while IFS= read -r c; do
+                        (cd "$B/tree/kinds/$KIND" && LIBS=$BL J 7200 "$H/$KIND-base-$b.log" bash -c "${c//\{FB\}/$b}") < /dev/null || die "the $KIND images of $b without $LIB's change ($H/$KIND-base-$b.log)"
+                    done < <(kd build)
+                done
+                python3 -I "$KM" others "$T" "$KIND" "$KADS" "$B/tree" > "$H/$KIND-others.txt"; ko=$?
+            fi
+        fi
         tee -a "$W/update.log" < "$H/$KIND-others.txt"
         [ $ko = 3 ] && stop f "$LIB's new $KIND images would move another library's image ($(grep '^MOVED' "$H/$KIND-others.txt" | paste -sd';')): the reviewer's ruling"
         [ $ko = 0 ] || die "kinds.py others $KIND ($H/$KIND-others.txt)"
@@ -566,6 +630,7 @@ fi
 # ---- compare (b): driven from the results the update replaces (the reviewer, 2026-12-16): every stored host result of
 # the library (wrap rows, GenMC checks, contract rows) must have a new verdict, the same, or it is stop (b) ("no new
 # result for <row>": a step that matched nothing cannot pass); a same-pin wrap file of today counts as the new result
+if [ -n "$SPEED" ] && [ ! -f "$W/compare.done" ]; then log "compare: --speed: no host result is replaced"; done_ compare; fi
 if [ ! -f "$W/compare.done" ]; then
     python3 -I - "$W" "$WT" "$LIB" "$REPO" "$NAME" "$PINFULL" "$cmd" > "$W/compare.txt" <<'PY'; rc=$?
 import csv, glob, json, os, re, subprocess, sys
@@ -664,7 +729,11 @@ if [ ! -f "$W/boards.done" ]; then
     : > "$W/boards.plan"
     for RK in $(python3 -I "$HERE/kinds.py" named); do
         pl=$(python3 -I "$HERE/kinds.py" get "$T" "$RK" planner)
+        [ -z "$SPEED" ] || [ "$RK" = "$SPK" ] || continue
         python3 -I "$HERE/../../../$pl" "$WT" "$LIB" "$ONLY" "${VL_LAB_RUNS:-$HOME/lab-runs}" "$(cat "$W/host/$RK-adapters.txt" 2>/dev/null)" "$cmd" >> "$W/boards.plan" || die "the board plan"
+        # --speed: of each board's line the named configurations' bench alone, no campaign
+        [ -z "$SPEED" ] || { awk -F'\t' -v OFS='\t' -v l=",$SPA," '{n = split($3, a, ","); b = ""; for (i = 1; i <= n; i++) if (index(l, "," a[i] ",")) b = b (b == "" ? "" : ",") a[i]
+            if (b != "") print $1, $2, b, "-", "-", "-", "-"}' "$W/boards.plan" > "$W/boards.plan.speed" && mv "$W/boards.plan.speed" "$W/boards.plan"; } || die "the board plan (--speed)"
     done
     # the kinds with a descriptor whose images differ (the host stage's kinds-differ.txt): their writes per board, each
     # bundle that holds a differing image once, the boot stub where the kind's runners share one (kinds.py plan)
@@ -680,7 +749,7 @@ if [ ! -f "$W/boards.done" ]; then
         # the kinds' boards and records (kind-boards.sh, tools-v1.21.22): the nRF5340 first, then the other boards; any fault
         # stops every board (c); each board's records into W/boards/<labboard>/records-<kind>/ for the place stage
         [ -s "$W/boards.plan" ] && die "$LIB has ring-buffer records and a kind's whose images differ: not driven together yet (the reviewer's word)"
-        KB_BOARDS=$BOARDS bash "$HERE/kind-boards.sh" "$W" 2>&1 | tee -a "$W/update.log"; kb=${PIPESTATUS[0]}
+        KB_BOARDS=$BOARDS KB_SPEED=$SPEED bash "$HERE/kind-boards.sh" "$W" 2>&1 | tee -a "$W/update.log"; kb=${PIPESTATUS[0]}
         [ "$kb" = 3 ] && stop c "a board stopped ($W/STOP; the board logs W/boards/<labboard>/log/kinds.log): every board has stopped"
         [ "$kb" = 0 ] || die "kind-boards.sh failed ($W/update.log)"
         [ -n "$BOARDS" ] && { log "boards: the kinds' boards of --boards $BOARDS done; the others at the next start"; exit 0; }

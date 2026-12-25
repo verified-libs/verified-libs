@@ -4,7 +4,7 @@ The JSON records behind the [comparison page](../site/content/compare.html),
 copied from the lab host by [`site/collect_records.py`](../site/collect_records.py).
 How to check them: [Reproduce our results](../site/content/reproduce.md).
 
-Each record's ledger line says whether this tree still builds its images byte for byte:
+Each record's ledger line says with which version of the tools its images were last rebuilt byte for byte:
 `ledger/libs/<library>/<kind>/<unit>.tsv`, one line per check (the record, the commit it was measured with, the
 library's commit that rebuilds it identically, the tools version, MATCH, whether the ELF file is the same, the wall time,
 the date), written each time a library takes a new tools version. The verify scripts print it as the record's ground
@@ -132,8 +132,8 @@ series, six boards, two passes each, and of method version 3 on two boards:
 Every record was rebuilt byte for byte from its commit. The records of
 `4032f80` have this tree's CRC test sources; those of `6301058`, `04a2197`
 and `40f1958` also rebuild from this tree's sources, and
-the export's ledger said so ([`ledger/crc/`](ledger/crc/), kept from `archive/v1`), and each record's ledger line
-says so now (`ledger/libs/<library>/crc/`). Fields:
+the export's ledger said so ([`ledger/crc/`](ledger/crc/), kept from `archive/v1`), and the libraries' ledger lines
+say so now (`ledger/libs/<library>/crc/`; the boards' own CRC units belong to no library and have none). Fields:
 
 | Field | What it holds |
 |---|---|

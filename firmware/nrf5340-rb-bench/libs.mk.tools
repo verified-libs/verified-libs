@@ -36,7 +36,7 @@
 001520	# The library's own include dir only: its default (single-context) config.
 001590	
 001600	build/bench_heap.o: $(COMMON_DIR)/bench_heap.c | build
-001610		arm-none-eabi-gcc $(CFLAGS) -fno-builtin -c $< -o $@
+001610		arm-none-eabi-gcc $(CFLAGS) $(OWNF) -fno-builtin -c $< -o $@
 001620	build/bench_heap_cpp.o: $(COMMON_DIR)/bench_heap_cpp.cpp | build
 001630		arm-none-eabi-g++ $(CXXW2) -c $< -o $@
 001640	

@@ -15,6 +15,12 @@
  *    and open do not contain the key setup, except where the library has none. Beside them our SHA-256 of 64 and 1024
  *    bytes, which only shows whether two runs of a board were alike.
  * 4. The configuration's stack per operation, as main.c: STACK_PAINT bytes painted, the deepest changed word.
+ * Built with AEAD_LONG (the primitives of AES; onecrypto.py), for libraries that take seconds for a message:
+ *   a call longer than the Cortex-M0+ boards' 24-bit counter holds, 16.7 million cycles, is counted whole (long_call.h);
+ *   where the first call of an operation takes more than 2^24 cycles, on any board, two calls are made in the place of
+ *     eight; the sums have 64 bits;
+ *   an operation of which one call would be longer than the 2^32 cycles a count holds, as its shorter message says before
+ *     it runs (too_long()), is not timed, and its bit is set in results.too_long.
  * The results are left in RAM at the start of .results; RESULT_WORDS in onecrypto.py and the reader in run-crypto.py
  * follow struct results. BENCH_PLACE and BENCH_SHIFT as in main.c. */
 #include <stdint.h>
@@ -41,9 +47,14 @@ VL_SELECT_DEFINE
 #define PAINT 0xA5A5A5A5u
 
 #define RESULT_MAGIC 0x564C4132u   /* "VLA2" */
+#ifdef AEAD_LONG
+#define RESULT_VERSION 2u
+struct stat { uint32_t min, max, sum, first, count, sum_high; };
+#else
 #define RESULT_VERSION 1u
 
 struct stat { uint32_t min, max, sum, first, count; };
+#endif
 struct opres { struct stat s; uint32_t fold[8]; };
 struct katres { uint32_t cases; uint32_t fold[8]; };
 struct results {
@@ -58,6 +69,9 @@ struct results {
     uint32_t dwt_stalls, board_id, read_overhead, empty_call_min;
     uint32_t image_base;              /* the vector table this image runs from (VTOR, set by the boot stub) */
     uint32_t nonce;                   /* the fourth selection word: the host's number for this start */
+#ifdef AEAD_LONG
+    uint32_t too_long[2];             /* [cache]: a bit per operation that was not timed */
+#endif
 };
 __attribute__((section(".results")))
 volatile struct results results;
@@ -135,6 +149,12 @@ static void fill(uint8_t *p, uint32_t n, uint32_t start)
         p[i] = aead_pat(start + i);
 }
 
+#ifdef AEAD_LONG
+#include "long_call.h"
+#else
+#define counted time_call
+#endif
+
 static uint32_t empty_op(uintptr_t a, uintptr_t b) { (void)a; (void)b; return 0; }
 
 BENCH_HARNESS static uint32_t empty_call_min(void)
@@ -154,8 +174,23 @@ BENCH_HARNESS static void stat_add(volatile struct stat *s, uint32_t c)
     if (c < s->min) s->min = c;
     if (c > s->max) s->max = c;
     s->sum += c;
+#ifdef AEAD_LONG
+    if (s->sum < c) s->sum_high++;
+#endif
     s->count++;
 }
+
+#ifdef AEAD_LONG
+/* whether one call of operation k may be longer than 2^32 cycles: from a shorter message's longest call, times what k
+ * takes at most of it (its bytes; a 256-bit key's 14 rounds for 10; the pieces of the streamed form) */
+static int too_long(int cache, uint32_t k)
+{
+    static const uint8_t FROM[NOPS] = { 0, 0, 0, 2, 3, 0, 0, 6, 7, 3, 0, 3, 7 }, TIMES[NOPS] = { 0, 0, 0, 16, 4, 0, 0, 16, 4, 6, 0, 6, 6 };
+    if (TIMES[k] == 0) return 0;
+    if (results.too_long[cache] >> FROM[k] & 1u) return 1;
+    return results.op[cache][FROM[k]].s.max > 0xFFFFFFFFu / TIMES[k];
+}
+#endif
 
 /* the key of operation k set, and whether the library and its primitive have the operation at all */
 static int op_ready(uint32_t k)
@@ -192,17 +227,28 @@ BENCH_HARNESS static void timed(int cache)
 {
     for (uint32_t k = 0; k < NOPS; k++) {
         volatile struct opres *r = &results.op[cache][k];
-        const uint32_t n = OPS[k].len, calls = n <= 64 ? 32 : 8, text = n < 16 ? n : 16;
+        const uint32_t n = OPS[k].len, text = n < 16 ? n : 16;
+        uint32_t calls = n <= 64 ? 32 : 8;
         ref_sha256_ctx f;
         uint8_t d[32];
         if (!op_ready(k))
             continue;
+#ifdef AEAD_LONG
+        if (too_long(cache, k)) {
+            results.too_long[cache] |= 1u << k;
+            continue;
+        }
+#endif
         ref_sha256_init(&f);
         for (uint32_t i = 0; i < calls; i++) {
             uint32_t got;
             msg[i] ^= (uint8_t)(i * 29u + 1u);
             const uint8_t *in = op_before(k, i);
-            stat_add(&r->s, time_call(OPS[k].op, (uintptr_t)in, n, &got));
+            stat_add(&r->s, counted(OPS[k].op, (uintptr_t)in, n, &got));
+#ifdef AEAD_LONG
+            if (i == 0 && n > 64 && r->s.first >> 24)
+                calls = 2;
+#endif
             uint8_t s = (uint8_t)got;
             if (OPS[k].what == SETUP) {
                 if (AD->buffers == AEAD_IN_PLACE)
@@ -235,7 +281,7 @@ BENCH_HARNESS static void baseline(int cache)
     for (uint32_t k = 0; k < NBASE; k++)
         for (uint32_t i = 0; i < (LEN[k] <= 64 ? 32u : 8u); i++) {
             uint32_t got;
-            stat_add(&results.base[cache][k], time_call(op_ref, (uintptr_t)msg, LEN[k], &got));
+            stat_add(&results.base[cache][k], counted(op_ref, (uintptr_t)msg, LEN[k], &got));
         }
 }
 
@@ -307,7 +353,7 @@ int main(void)
         fill(key, sizeof key, AB_KEY_AT);
         fill(aad, sizeof aad, AB_AAD_AT);
         if (AD->init || AD->setup)
-            results.first_setup = time_call(op_first, 0, 0, &ret);
+            results.first_setup = counted(op_first, 0, 0, &ret);
         results.empty_call_min = empty_call_min();
         struct kat_aead_result ks;
         kat_aead_run(AD, ctx, msg, out, (const uint8_t *)AEAD_BLOCK_ADDR, &ks);
@@ -326,6 +372,9 @@ int main(void)
                 timed(c);
             }
             for (uint32_t k = 0; k < NOPS; k++)
+#ifdef AEAD_LONG
+                if (!(results.too_long[1] >> k & 1u))
+#endif
                 results.stack[k] = stack_of(k);
         }
     }

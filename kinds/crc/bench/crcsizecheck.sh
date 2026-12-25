@@ -88,9 +88,9 @@ for f in outs:
         name = f"{cfg}/{os.path.basename(os.path.dirname(cp))}/{rec['core']}"
     what = ", ".join(f"{k} {'/'.join(r)}" for k, r in rec["rows"].items()) or ", ".join(a for u in rec.get("boards", {}).values() for a in u)
     if bad:
-        print(f"{name}: DIFFERS  ({what})\n" + "\n".join("  " + b for b in bad)); worst = max(worst, 1)
+        print(f"{name}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({what})"); worst = max(worst, 1)
     else:
-        print(f"{name}: MATCH  {what}" + "".join("; " + n for n in notes))
+        print(f"{name}: MATCH\n  {what}" + "".join("\n  note: " + n for n in notes))
 sys.exit(worst)
 EOF
 rc=$?
