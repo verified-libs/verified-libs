@@ -6,9 +6,9 @@ one is contacted. Only URLs already in the lock files, and crate names already i
 crates, not a held directory's), go into a request.
 
 Usage: python3 -I lab/tools/upstream-check.py [--crates] [--paths] [--findings] [--json FILE] [--only NAME...]
-  --crates   for each package of firmware/*/Cargo.lock and kinds/*/rust/Cargo.lock (our workspace members left out):
-             the newest version on crates.io that semver allows, and whether our version is yanked (one request a
-             second, a generic user agent);
+  --crates   for each package of a Cargo.lock under firmware/, kinds/*/rust/ and verify/ (a held directory's and our
+             workspace members left out): the newest version on crates.io that semver allows, and whether our version is
+             yanked (one request a second, a generic user agent);
   --paths    for a pin whose upstream head has moved and that has paths in its lock line: a blob-less, shallow
              fetch since the pin's commit into ~/vl-scratch/upstream-check/<repo>.git and `git diff --stat` of the
              pin against the head on those paths ("no change on our paths", or the files). The only step that
@@ -208,12 +208,13 @@ def compatible(a, b):
 
 def crates():
     pkgs = {}
-    for lf in sorted(glob.glob(os.path.join(ROOT, "firmware/*/Cargo.lock")) +
-                     glob.glob(os.path.join(ROOT, "kinds/*/rust/Cargo.lock"))):
+    for lf in sorted(f for pat in ("firmware/**/Cargo.lock", "kinds/*/rust/**/Cargo.lock", "verify/**/Cargo.lock")
+                     for f in glob.glob(os.path.join(ROOT, pat), recursive=True)
+                     if "held" not in os.path.relpath(f, ROOT).split(os.sep)):
         own = members(lf)
         txt = open(lf).read()
         for name, ver in re.findall(r'^\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"', txt, re.M):
-            if name not in own:
+            if name not in own and not name.startswith("vl-"):   # vl-: ours, a path part of another workspace
                 pkgs.setdefault((name, ver), []).append(os.path.relpath(lf, ROOT))
     out = []
     for (name, ver), where in sorted(pkgs.items()):
@@ -316,6 +317,9 @@ def findings(only):
 
 def main():
     args = sys.argv[1:]
+    if "-h" in args or "--help" in args:
+        print(__doc__)
+        return 0
     want_crates, want_paths = "--crates" in args, "--paths" in args
     jpath = args[args.index("--json") + 1] if "--json" in args else \
         os.path.join(SCRATCH, time.strftime("%Y-%m-%d", time.gmtime()) + ".json")
