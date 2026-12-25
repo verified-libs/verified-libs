@@ -30,9 +30,9 @@ A configuration its use file declares for a board but that has no result there y
 
 ## Compiler flags
 
-All C code is compiled with `-O2`. In our tools from vX on, the libraries' C code and our adapters are compiled without
+All C code is compiled with `-O2`. In our tools from v1.21.41 on, the libraries' C code and our adapters are compiled without
 `-ffreestanding`; in earlier versions with it. A row's record names the commit of our tools that it was measured with.
-The version at the row can be a newer one: it is the one its library last passed our checks with. At PUBDAY the C rows of
+The version at the row can be a newer one: it is the one its library last passed our checks with. On 2026-12-25 the C rows of
 the two Cortex-M0+ boards, the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, are from builds with the flag, and those of
 the four other boards from builds without it. With the flag GCC calls `memcpy` even for a copy of a few bytes, where a
 build without it uses single loads and stores on a core that can read an unaligned word. That cost Mbed TLS most. The
@@ -82,8 +82,8 @@ reading the counter; each number is the range of these means over the placements
 between a 4096-byte and a 64-byte hash, divided by the 4032 bytes between them, so that the fixed cost of starting and
 finishing a hash is left out; taken at each placement, shown as the range over them.
 
-Every image is run twice. On N of the six boards both runs give the same numbers. On the Pico 2, N of the
-libraries' N means differ between the runs, all of them with the cache on, by at most N %; the tables show the
+Every image is run twice. On five of the six boards both runs give the same numbers. On the Pico 2, 554 of the
+libraries' 1,728 means differ between the runs, all of them with the cache on, by at most 2.4 %; the tables show the
 first run's, and the record holds both.
 
 A library's constant table whose own section asks for an alignment stays on that boundary while the code moves with the
@@ -109,7 +109,7 @@ them. Three things are left out:
   it.
 - The adapter's table of its functions (40 bytes), which only the test program needs.
 - Text strings. The linker merges those of the whole image, so they cannot be counted per library. On every board the
-  image's strings are 5,289 bytes with orion, 3,554 and 3,564 with hmac-sha256's two configurations, and at most N
+  image's strings are 5,289 bytes with orion, 3,554 and 3,564 with hmac-sha256's two configurations, and at most 88
   with any other.
 
 The context is the size of the library's own context type. amosnier/sha-2 also needs a 32-byte array for the result,
@@ -119,7 +119,7 @@ The stack is the deepest a hash goes: 4096 bytes of the stack are painted before
 more, and what is still painted after it was not used. The largest figure of the operations is shown, and "not
 measured" where one goes at least that deep. A hash in one call has the library's context on the stack, so the context
 is in the figure too. So are our own functions between the timer and the library: for amosnier/sha-2 on the nRF5340
-they are N bytes of N. BearSSL has no one-call function for SHA-256; ours calls its init, update and out functions
+they are 8 bytes of 336. BearSSL has no one-call function for SHA-256; ours calls its init, update and out functions
 and holds its context.
 
 ## ChaCha20-Poly1305
@@ -164,13 +164,13 @@ key setup is timed apart, and is then not in the other times; where a library ta
 is in them. In separate buffers where the library documents that, else in place; the copy a message in place needs is
 outside the time. Messages above 64 bytes are timed over 8 calls instead of 32.
 
-**The two runs.** With the cache off, and on N of the six boards with it on too, both runs give the same numbers. On
-the Pico 2 with the cache on, N of the N means differ between the runs: by at most N % for a library's own key
-setup, the shortest call that is timed, by at most N % for messages of 0 and 64 bytes, and by at most N % for 1024
+**The two runs.** With the cache off, and on five of the six boards with it on too, both runs give the same numbers. On
+the Pico 2 with the cache on, 843 of the 1,088 means differ between the runs: by at most 11.4 % for a library's own key
+setup, the shortest call that is timed, by at most 2.9 % for messages of 0 and 64 bytes, and by at most 0.7 % for 1024
 and 4096 bytes. The record holds both runs.
 
 **Text strings.** Left out of the bytes as above. The image's strings are 5,281 bytes with orion, 3,635 with
-kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most N with
+kevy-crypto, 3,619 with rust-bitcoin's chacha20-poly1305, 3,550 with RustCrypto's chacha20poly1305, and at most 73 with
 any other, the same on every board.
 
 **Stack.** 8192 bytes are painted instead of 4096.
@@ -231,11 +231,12 @@ We tried this counting on both boards with a loop of known length, at 1,120 leng
 second time the counter starts again: none was counted wrong. In the sections above no call on these boards was longer than 2,713,920
 cycles, so none of their numbers is affected.
 
-**The two runs.** On N of the six boards both runs give the same numbers. On the Pico 2 with the cache on, N of the N means
-differ between the runs, by at most N %. The record holds both runs.
+**The two runs.** On five of the six boards both runs give the same numbers. On the Pico 2 with the cache on, 1,289 of the
+1,376 means differ between the runs: by at most 7.5 % for a key setup, by at most 3.0 % for messages of 0 and 64 bytes, and
+by at most 0.4 % for longer ones. The record holds both runs.
 
-**Text strings.** Left out of the bytes as above. The image's strings are N bytes with RustCrypto's aes-gcm, and at most N with
-any other.
+**Text strings.** Left out of the bytes as above. The image's strings are 3,657 and 3,683 bytes with RustCrypto
+aes-gcm's two configurations, and at most 86 with any other.
 
 **What each library says.** Quoted as the libraries say it, with the place.
 
@@ -259,21 +260,22 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-aes-gcm"></span>**PUBDAY, AES-GCM beside the two others.** By the rules in the [section on AES-GCM](#aes-gcm):
+- <span id="log-2026-12-25-aes-gcm"></span>**2026-12-25, AES-GCM beside the two others.** By the rules in the [section on AES-GCM](#aes-gcm):
   known answers for keys of 128, 192 and 256 bits, the cycles with a 128-bit key and, at one length, with a 256-bit key, and
   where each configuration keeps its AES tables, as a column and a filter. Each configuration is measured on all six boards
   but for two: wolfCrypt's Thumb-2 assembly on the four boards whose core has those instructions; Mbed TLS with its tables in
   RAM on five, and its note says why. Each gives every known answer on the boards it is measured on and, but for the
   assembly, on the host. No number of SHA-256 or ChaCha20-Poly1305 moved because of it.
-- <span id="log-PUBDAY-measured-again"></span>**PUBDAY, SHA-256 and ChaCha20-Poly1305 measured again on four boards.** The C
+- <span id="log-2026-12-25-measured-again"></span>**2026-12-25, SHA-256 and ChaCha20-Poly1305 measured again on four boards.** The C
   configurations' cycles and bytes on the NUCLEO-G474RE, the NUCLEO-H723ZG, the nRF5340 DK and the Pico 2 are from new
   builds, in which the libraries' C code and our adapters are compiled without `-ffreestanding`. With that flag a copy of a
-  few bytes is a call of `memcpy` ([compiler flags](#compiler-flags)). What moved, from the old build to the new, over the
-  four boards with the cache on:
-    - Mbed TLS: ChaCha20-Poly1305 takes N to N % fewer cycles to seal 4,096 bytes; SHA-256 of 4,096 bytes N to N % fewer
-      with `MBEDTLS_SHA256_SMALLER`, and from N % fewer to N % more without it. Its flash is N to N bytes smaller.
-    - The other C configurations: from N % fewer to N % more cycles for 4,096 bytes, and from N bytes smaller to N bytes
-      larger in flash.
+  few bytes is a call of `memcpy` ([compiler flags](#compiler-flags)). What moved, from the old build to the new, is
+  given here for 4,096 bytes on the four boards, with the cache on and off: the mean over the eight placements, new against old.
+    - Mbed TLS: ChaCha20-Poly1305 takes 41 to 68 % fewer cycles to seal; SHA-256 2 to 34 % fewer with
+      `MBEDTLS_SHA256_SMALLER`, and 3 to 25 % fewer without it. Its flash is 96 to 496 bytes smaller.
+    - The other C configurations: from 9 % fewer to 10 % more cycles to hash or to seal, and from 240 bytes smaller to 72 bytes
+      larger in flash. Two take over 2 % more, both on the NUCLEO-H723ZG with the cache on: wolfCrypt with
+      `USE_SLOW_SHA256` alone 10 %, and BearSSL's ChaCha20-Poly1305 with `br_poly1305_ctmul` 6 %.
     - Not measured again, and unchanged: the Rust configurations, and every configuration on the two Cortex-M0+ boards.
 
   Every known answer is given, as before. The note on the flag at Mbed TLS's rows is gone.

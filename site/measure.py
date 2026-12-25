@@ -22,7 +22,7 @@ list is for the reviewer to rule on). A hash over the fields of a record that de
 Covered by a field above, so not a field of its own (the reviewer's questions, 2026-12-07):
   compiler flags (optimisation level, LTO): the fixed part has them too, so a change changes fixed_sha256; the
                        compilers themselves are toolchain_image's. Not covered: a flag of the library's code and
-                       our adapter alone (the cryptographic primitives' -ffreestanding, off from tools-vX on: a record's
+                       our adapter alone (the cryptographic primitives' -ffreestanding, off from tools-v1.21.41 on: a record's
                        bench_commit says which tools it was measured with)
   the cache setting:   set by the fixed part's start-up code (fixed_sha256); flash or SRAM is code_location
   wait states, flash settings: set by the fixed part's clock set-up for clock_hz (fixed_sha256, clock_hz); the
