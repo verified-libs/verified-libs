@@ -50,6 +50,7 @@
 000500	#define STEPS 20000
 000510	/* C1: an alarm still pending this many ticks after its due time, at the end of a sequence, never fired */
 000520	#define LATE_NEVER 4096u
+000521	#define LATE_UNBOUNDED (1u << 20)   /* the end's limit for a library with no documented bound on lateness */
 000530	#define SERVICE_MAX 10000
 000540	
 000550	/* ---- the configurations ---- */
@@ -339,6 +340,15 @@
 003420	        advance_to(vt_count + 1);
 003430	        service();
 003440	    }
+003441	    /* the owner's word (2026-12-16): a library with no documented bound on lateness (late_doc 0) and timers still
+003442	     * pending after the drain: time runs on, in steps of LATE_NEVER, up to LATE_UNBOUNDED past the last due time;
+003443	     * a timer that fires there is observed lateness (C2a), one still pending at the limit stays C1 */
+003444	    if (!ad->late_doc && n_pending) {
+003445	        uint64_t last = 0, lim;
+003446	        for (unsigned i = 0; i < TIMER_N; i++) if (m[i].state == PENDING && m[i].hi > last) last = m[i].hi;
+003447	        for (lim = last + LATE_UNBOUNDED; n_pending && vt_count < lim; service())
+003448	            advance_to(vt_count + LATE_NEVER < lim ? vt_count + LATE_NEVER : lim);
+003449	    }
 003450	    for (unsigned i = 0; i < TIMER_N; i++)
 003460	        if (m[i].state == PENDING) fault(F_TWICE, i, "never fired");
 003470	}

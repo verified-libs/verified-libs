@@ -126,6 +126,12 @@ DQ=${DQ:-0}
 case "$DQ" in 0) ;; 1) [ "$BIP" = 0 ] && [ "$OWN" = 0 ] && [ "$NORDIC" = 0 ] || { echo "DQ=1 goes with no other of NORDIC, OWN, BIP" >&2; exit 3; }
                       NL=48 ;;
     *) echo "DQ must be 0 or 1" >&2; exit 3 ;; esac
+# MI=1 (set by overnight.sh from the configurations, ../common/use_modes.py, never typed): micoring's three further SPSC
+# modes as libraries 48-50 (main.c WITH_MI); with PER_LIB=1, LIBS and LIBS_BUNDLE=1 only; records say "mi": true
+MI=${MI:-0}
+case "$MI" in 0) ;; 1) [ "$DQ" = 0 ] && [ "$BIP" = 0 ] && [ "$OWN" = 0 ] && [ "$NORDIC" = 0 ] || { echo "MI=1 goes with no other of NORDIC, OWN, BIP, DQ" >&2; exit 3; }
+                      NL=51 ;;
+    *) echo "MI must be 0 or 1" >&2; exit 3 ;; esac
 NWORDS=$((6 + NL * 2 * 8 + 5 + 2))
 HDR_DONE="564c5331 00000001"
 MODE=${1:-single}
@@ -175,6 +181,7 @@ if [ -n "$LIBS" ]; then
         [ "$BIP" = 0 ] || [ "$l" -lt 40 ] || [ "$l" -gt 44 ] || { [ "$l" = 40 ] && [ "$NORDIC" = 1 ]; } \
             || { [ "$l" -ge 42 ] && [ "$OWN" = 1 ]; } || { echo "LIBS: $l is an empty slot with BIP=1" >&2; exit 3; }
         [ "$DQ" = 0 ] || [ "$l" -lt 40 ] || [ "$l" -gt 46 ] || { echo "LIBS: $l is an empty slot with DQ=1" >&2; exit 3; }
+        [ "$MI" = 0 ] || [ "$l" -lt 40 ] || [ "$l" -gt 47 ] || { echo "LIBS: $l is an empty slot with MI=1" >&2; exit 3; }
     done
 fi
 BUNDLE_LIBS=${BUNDLE_LIBS:-}
@@ -189,6 +196,8 @@ fi
     || { echo "BIP=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
 [ "$DQ" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "$LIBS" ] && [ "$LIBS_BUNDLE" = 1 ]; } \
     || { echo "DQ=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
+[ "$MI" = 0 ] || { [ "$PER_LIB" = 1 ] && [ -n "$LIBS" ] && [ "$LIBS_BUNDLE" = 1 ]; } \
+    || { echo "MI=1 needs PER_LIB=1, LIBS and LIBS_BUNDLE=1" >&2; exit 3; }
 PAR_DEFAULT=0; [ "$CONTROL" = uart ] && PAR_DEFAULT=1
 PARAMS_AT_RUNTIME=${PARAMS_AT_RUNTIME:-$PAR_DEFAULT}
 case "$PARAMS_AT_RUNTIME" in 0|1) ;; *) echo "PARAMS_AT_RUNTIME must be 0 or 1" >&2; exit 3 ;; esac
@@ -257,6 +266,7 @@ MAKEARGS="BOARD=$BOARD CODE=$CODE OPT='$OPT' LTO=$LTO COMPILER=$COMPILER EXTRA='
 [ "$OWN" = 1 ] && MAKEARGS="$MAKEARGS OWN=1"
 [ "$BIP" = 1 ] && MAKEARGS="$MAKEARGS BIP=1"
 [ "$DQ" = 1 ] && MAKEARGS="$MAKEARGS DQ=1"
+[ "$MI" = 1 ] && MAKEARGS="$MAKEARGS MI=1"
 key=$( { echo "$IMG|$MAKEARGS|$libs"
          ( cd .. && find . \( -name build -o -name target -o -name __pycache__ \) -prune -o -type f \
              \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.ld' -o -name '*.mk' \
@@ -322,7 +332,7 @@ else
 # wears out); not on the RP2350, where the download's own reset is the one
 # the run relies on when probe-rs reset hangs (below)
 PV=--preverify; [ "$BOARD" = rp2350 ] && PV=
-timeout 180 probe-rs download $PR --allow-erase-all $PV build/fw.elf 2>&1 | strip | tail -n 1 \
+timeout 180 python3 -I ../common/flashlog.py download "stress fw.elf" $PR --allow-erase-all $PV build/fw.elf 2>&1 | strip | tail -n 1 \
     || { echo "probe failure: flashing failed" >&2; exit 2; }
 if [ "$BOARD" = rp2350 ] && [ "$PER_LIB" = 1 ]; then
     :   # each library gets its own reset below (AIRCR); a probe-rs reset that
@@ -372,12 +382,13 @@ if [ "$PER_LIB" = 1 ] && [ "$CONTROL" = uart ]; then
     rread=debug_port; [ "$UART_DUMP" = 1 ] && rread=uart_dump
     notrun=$(for l in $(seq 0 $((NL - 1))); do [ -z "$LIBS" ] || [[ ",$LIBS," == *",$l,"* ]] || echo $l; done | jq -cs .)
     PER_LIB_JSON=$(jq -cn --argjson u "$unf" --argjson limit "${LIB_LIMIT:-1800}" --arg rr "$rread" --argjson nr "$notrun" \
-        --arg part "${CAMPAIGN_PART:-}" --arg lb "$LIBS_BUNDLE" --arg own "$OWN" --arg bip "$BIP" --arg dq "$DQ" --arg bl "$BUNDLE_LIBS" --arg nordic "$NORDIC" \
+        --arg part "${CAMPAIGN_PART:-}" --arg lb "$LIBS_BUNDLE" --arg own "$OWN" --arg bip "$BIP" --arg dq "$DQ" --arg mi "$MI" --arg bl "$BUNDLE_LIBS" --arg nordic "$NORDIC" \
         '{one_library_per_reset: true, control: "uart", results_read: $rr, limit_s: $limit, unfinished: $u, not_run: $nr}
          + (if $part != "" then {part: $part} else {} end) + (if $lb == "1" then {bundle_of_libs: true} else {} end)
          + (if $own == "1" then {own: true} else {} end)
          + (if $bip == "1" then {bip: true} else {} end)
          + (if $dq == "1" then {dq: true} else {} end)
+         + (if $mi == "1" then {mi: true} else {} end)
          + (if $bl != "" then {bundle_libs: ($bl | split(",") | map(tonumber))} else {} end)
          + (if $nordic == "1" then {nordic: true} else {} end)')
 elif [ "$PER_LIB" = 1 ]; then

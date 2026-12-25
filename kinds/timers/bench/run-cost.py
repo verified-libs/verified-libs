@@ -168,7 +168,7 @@ def main():
                     if rc != 0 or "Verification successful" not in out:
                         raise v2.ProbeError(f"{name}: written in parts, but the flash is not the bundle: {out.strip()[-200:]}")
                 else:
-                    out = v2.must(["download"] + pr + ["--preverify", elf], f"{name}: flash write", limit=900)
+                    out = v2.download(board, pr, elf, name, ["--preverify"], f"{name}: flash write", limit=900)
                 state["writes"] += 1
                 say(f"{name}: FLASH WRITE {state['writes']} of this run, {man['flash_pages_written']} units of {man['unit']} bytes, "
                     f"{time.time() - t0:.0f} s: {(out.strip().splitlines() or [''])[-1]}")

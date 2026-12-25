@@ -62,7 +62,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img <<<"$key"
     recs=${group["$commit $board $img"]}
     name() { echo "$(basename "$(dirname "$1")")/$(basename "$1" .json)"; }
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(name "$r"): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(name "$r"): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-protoverify.XXXXXX")
     src=$commit
@@ -176,20 +176,21 @@ for im in rec["images"]:
         bad.append(f"placement {im['place']}: flash bytes differ (record {im['image_sha256'][:16]}, "
                    f"rebuilt {r['image_sha256'][:16]})")
     elif r["sha256"] != im.get("fw_sha256"):
-        note = "; ELF file differs (flash bytes the same)"
+        note = "\n  note: the ELF file differs; the flash bytes are the same, and they decide"
 # the sizes: every number and the images' flash bytes; an image's ELF file (sha256) is noted only, as above
 elf = lambda z: dict(z, images=[{k: v for k, v in i.items() if k != "sha256"} for i in z.get("images", [])]) if z else z
 c = s["configurations"].get(rec["adapter"])
 if elf(c) != elf(rec["sizes"]):
     bad.append("the sizes copied into the record are not the rebuilt ones")
 elif c != rec["sizes"]:
-    note = "; ELF file differs (flash bytes the same)"
+    note = "\n  note: the ELF file differs; the flash bytes are the same, and they decide"
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
-print(f"{base}: MATCH  {len(rec['images'])} images  ({src}){note}")
+print(f"{base}: MATCH\n  {len(rec['images'])} images  ({src}){note}")
 EOF
         case $? in 0) ;; 3) note 1 ;; *) echo "$(name "$rec"): could not be compared (error above)"; note 2 ;; esac
+        ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done

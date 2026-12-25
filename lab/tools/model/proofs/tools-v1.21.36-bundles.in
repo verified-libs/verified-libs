@@ -1,0 +1,28 @@
+# ---- the proof of tools-v1.21.36 (added to the new onebundle.py in a scratch tree): each bundle built by the old
+# function and then by the new one, at the same paths, and compared: the ELF's bytes, the manifest, the pages written
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location("onebundle_old", os.path.join(os.path.dirname(os.path.abspath(__file__)), "onebundle_old.py"))
+_old = _iu.module_from_spec(_sp)
+_sp.loader.exec_module(_old)
+_new_bundle = bundle
+
+
+def bundle(board, jobs, info, out, name, extra, *more, **kw):
+    import copy
+    if more or kw:
+        sys.exit("proof: a kind gives bundle() data parts")
+    got = []
+    for f in (_old.bundle, _new_bundle):
+        f(board, copy.deepcopy(jobs), copy.deepcopy(info), out, name, copy.deepcopy(extra))
+        got.append((open(f"{out}/{name}.elf", "rb").read(), open(f"{out}/{name}.json", "rb").read()))
+        os.remove(f"{out}/{name}.elf"), os.remove(f"{out}/{name}.json")
+    r = _new_bundle(board, jobs, info, out, name, extra)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "proof36.txt"), "a") as fh:
+        fh.write(f"{'same' if got[0] == got[1] else 'DIFFERS'} {board.name} {out} {name} {sha256(got[1][0])} {len(jobs)}\n")
+        for j in jobs:
+            fh.write(f"image {board.name} {j.get('adapter')} {j.get('place')} {j.get('image_sha256')}\n")
+    return r
+
+
+if __name__ == "__main__":
+    main()

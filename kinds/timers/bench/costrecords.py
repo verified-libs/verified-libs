@@ -2,7 +2,7 @@
 """Make the timers kind's one-context records (lab/plans/2026-11-28-timers-cost.md, section 6), as the pools kind's
 record writer (kinds/pools/bench/poolrecords.py), for this kind's run files and builds.
 
-Usage: python3 -I costrecords.py sizes [--check] [--out DIR] BUILDDIR...
+Usage: python3 -I costrecords.py sizes [--check] [--out DIR] [--per-config ADAPTERS] BUILDDIR...
        python3 -I costrecords.py [--check] [--smoke] [--sizes DIR] [--out DIR] RUNDIR...
 
 sizes    one record per board from a build (bench/costbuild.sh table: build/c1/<board>/ with sizes-c1.json and
@@ -12,6 +12,10 @@ sizes    one record per board from a build (bench/costbuild.sh table: build/c1/<
          (on_boards false, why_not_on_boards). The reason is the text of ../sizes-only.txt in the tree this program
          runs in (a reason is not a measurement; the build's list of such configurations must be the same).
          Refused for a commit with uncommitted changes.
+         --per-config ADAPTERS (a comma list; tools-v1.21.24, a library's update): instead, one record per
+         configuration and board, written from the start: DIR/<board>/<adapter>.json, the board's record with its
+         one row, the configuration's own pins (lab/tools/ownpins.py: the lock lines of its unit's repository) and
+         no reference (ours, the tools' own); an adapter not in the build stops it
 RUNDIR   output directories of run-cost.py (build.json, options.json, bundle<N>.json, the run files), of one board
          or of several: one record per board and configuration, records/timers/<board>/<adapter>.json, schema
          "timers-bench/1", holding its eight images (one per placement) and every run of each. A record is made
@@ -109,12 +113,33 @@ def sizes_record(d):
     return rec, None
 
 
+def per_config(rec, ads):
+    """{adapter: its own record}: the board's record with the adapter's one row, its own pins, no reference"""
+    sys.path.insert(0, os.path.join(ROOT, "lab", "tools"))
+    import ownpins
+    out = {}
+    for a in ads:
+        if a not in rec["rows"]:
+            return None, f"{rec['board']}: {a} is not in the build"
+        own = ownpins.own([ROOT], "timers", a, [os.path.join(KIND, "libs.lock")]) or set()
+        r = {k: v for k, v in rec.items() if k != "reference"}
+        r["rows"] = {a: rec["rows"][a]}
+        r["libs_pinned"] = [p for p in rec["libs_pinned"] if p.split()[:1] and p.split()[0] in own]
+        out[a] = r
+    return out, None
+
+
 def main_sizes(args):
     check = "--check" in args
     args = [a for a in args if a != "--check"]
     out = os.path.join(ROOT, "records/timers/sizes")
-    if args[:1] == ["--out"] and len(args) >= 2:
-        out, args = args[1], args[2:]
+    ads = None
+    while args[:1] in (["--out"], ["--per-config"]) and len(args) >= 2:
+        if args[0] == "--out":
+            out = args[1]
+        else:
+            ads = [a for a in args[1].split(",") if a]
+        args = args[2:]
     if not args or any(a.startswith("-") for a in args):
         sys.exit(__doc__)
     bad = 0
@@ -123,6 +148,20 @@ def main_sizes(args):
         if why:
             print(why)
             bad += 1
+            continue
+        if ads is not None:
+            pc, why = per_config(rec, ads)
+            if why:
+                print(why)
+                bad += 1
+                continue
+            if not check:
+                os.makedirs(os.path.join(out, rec["board"]), exist_ok=True)
+                for a, r in sorted(pc.items()):
+                    with open(os.path.join(out, rec["board"], a + ".json"), "w") as fh:
+                        json.dump(r, fh, indent=1)
+                        fh.write("\n")
+            print(f"{rec['board']}: {len(pc)} configurations, one record each{'' if not check else ' (not written: --check)'}")
             continue
         if not check:
             os.makedirs(out, exist_ok=True)
