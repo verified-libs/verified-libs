@@ -1,0 +1,65 @@
+{
+ "board": "nucleo-h723zg",
+ "config": "wolfssl-gcm-small",
+ "cores": 1,
+ "date": "2026-12-25",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "ae21f7dd74f9",
+  "board": "NUCLEO-H723ZG",
+  "board_decoded": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
+  "clock_hz": 520000000,
+  "core": "Cortex-M7"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/wolfssl/crypto/wolfssl/configs/wolfssl-gcm-small/records/crypto-2026-12-25/stm32h723.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.41",
+ "values": {
+  "not_taken": [
+   {
+    "name": "in place",
+    "vectors": 652,
+    "why": "the library's own words do not say that it seals in place"
+   },
+   {
+    "name": "streamed",
+    "vectors": 1134,
+    "why": "streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build"
+   },
+   {
+    "name": "Wycheproof special cases",
+    "vectors": 26,
+    "why": "a key or nonce length the library does not take"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof special cases",
+    "passed": 49,
+    "source": "aes_gcm_test.json (Wycheproof), 128- and 256-bit keys, all but its Pseudorandom cases",
+    "vectors": 49
+   },
+   {
+    "name": "generated lengths",
+    "passed": 652,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 652
+   },
+   {
+    "name": "refused tags",
+    "passed": 258,
+    "source": "generated (ours)",
+    "vectors": 258
+   }
+  ]
+ }
+}
