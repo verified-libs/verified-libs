@@ -178,10 +178,10 @@ On PUBDAY the cycles and bytes of RIOT memarray on the nRF5340 DK, the Pico
 On the two Cortex-M0+ boards its image is the same byte for byte either way,
 so its records there stand. Those of the other C libraries are from builds
 with the flag. We built every configuration both ways and compared the
-images. Of these, all but pool-allocator's and ThreadX's are the same byte for
-byte. In those two only the code of the set-up differs. So their init can take
-other cycles than shown, and their flash be a few bytes less; alloc and free
-are the same code. They were not measured again.
+images. The other libraries' are the same byte for byte, but for
+pool-allocator's and ThreadX's. In those two only the code of the set-up
+differs. So their init can take other cycles than shown, and their flash be a
+few bytes less; alloc and free are the same code. They were not measured again.
 
 The records of the interrupt series are from builds with the flag.
 
