@@ -12,6 +12,7 @@
 #   the cost series: per bundle that holds one of ADAPTERS (kinds/pools/build/v2/FWBOARD/bundle<N>.json): a smoke
 #     (--flash, the first of its images, one pass) through poolrecords.py --check, then the real run (its images,
 #     passes 1 and 2), which must write nothing.
+# KB_SPEED set (update.sh --speed, tools-v1.21.42): the cost series alone.
 # Waits and time limits as the queue's jobs (kinds/pools-isr/enqueue.sh). Writes are the runners' own count. Step
 # markers (W/boards/LABBOARD/<step>.done, the measuring commit) let a restart skip a finished step. Any fault: this
 # board stops and writes W/STOP; a board that finds W/STOP stops before its next step. Exit 0 done, 2 stopped.
@@ -44,6 +45,7 @@ log "start: worktree ${MCW:0:9}; $ADS"
 for IB in 300 301; do
 [ $IB = 300 ] && { ID=v1; IS=isr; } || { ID=b$IB; IS=isr$IB; }
 IADS=$(cd "$I" && for a in ${ADS//,/ }; do awk -v a="$a" -v b="$FB" '$1 == a && $2 == b && $3 == '"$IB"' {print a}' slots.txt; done | paste -sd,)
+[ -z "${KB_SPEED:-}" ] || { log "$IS: not run (--speed: the cost series alone)"; continue; }
 if [ -z "$IADS" ]; then log "$IS: none of $ADS in bundle $IB on $FB"
 elif sdone $IS; then log "$IS: done earlier"; else
     halted
