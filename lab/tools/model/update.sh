@@ -273,6 +273,8 @@ if [ ! -f "$W/pin.done" ]; then
     # pools and timers), all at one pin, all moved together (the reviewer, 2026-12-17)
     locks=$(cd "$WT" && for f in $(git ls-files 'libs/*/frag/firmware/nrf5340-rb-bench/libs.lock' 'libs/*/frag/kinds/*/libs.lock'); do
         awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) {print FILENAME; exit}}' "$f"; done)
+    # --speed moves no pin and builds one kind: that kind's lock line alone (RIOT's timers are at another commit than its pools)
+    [ -z "$SPEED" ] || locks=$(echo "$locks" | grep -E "^libs/[^/]+/$SPK/")
     [ -n "$locks" ] || die "$BR has no libs.lock line named $NAME (--name)"
     lock=$(echo "$locks" | head -n 1)
     old=$(cd "$WT" && for f in $locks; do awk -F'\t' -v n="$NAME" '{split($2,f," "); if (f[1]==n) print f[3]}' "$f"; done | sort -u)
