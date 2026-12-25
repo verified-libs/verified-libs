@@ -1,0 +1,143 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's call; on the boards also abort, which the library requires and a board without an operating system does not have",
+   "where": "kinds/crypto/adapter_cifra_gcm.c"
+  },
+  "after_refusal": {
+   "text": "Nothing is written to plain on error.",
+   "where": "src/modes.h:416 at 90f76314"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "src/modes.h at 90f76314"
+  },
+  "limits": {
+   "text": "The nonce can be any length, but 12 bytes is strongly recommended.",
+   "where": "src/modes.h:399 at 90f76314"
+  },
+  "limits_tag": {
+   "text": "authentication tag length. This must be non-zero and no greater than `prp->blocksz`.",
+   "where": "src/modes.h:402 at 90f76314"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "src/aes.c:24 at 90f76314"
+  },
+  "tag_check": {
+   "text": "0 on success, non-zero on error. Nothing is written to plain on error.",
+   "where": "src/modes.h:416 at 90f76314"
+  }
+ },
+ "after_refusal": "untouched",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "build": {
+  "is": "default",
+  "note": {
+   "text": "Cifra requires memcpy, memset and abort. The boards have no operating system, so the board build supplies abort: an endless loop, counted in the flash size",
+   "where": "README.md:220 at 90f76314"
+  },
+  "options": [],
+  "why": {
+   "text": "the library's configuration file is used as it ships",
+   "where": "src/cf_config.h at 90f76314"
+  }
+ },
+ "config": "adapter_cifra_gcm",
+ "documented_timing": {
+  "note": "said of the arithmetic for GHASH; of the AES tables its configuration file says: \"Define this as 1 if you need cache side channel protection. ... The default is on. This will have some performance impact, especially on AES.\"",
+  "quote": "These implementations are constant time, but relatively slow.",
+  "where": "src/gf128.h:24 at 90f76314"
+ },
+ "full_name": "Cifra cf_gcm (C)",
+ "id": "cifra-gcm",
+ "key_lens": [
+  16,
+  24,
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "Cifra",
+ "licence": "CC0 1.0 Universal",
+ "nonce_lens": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  "longer"
+ ],
+ "options": [
+  "-std=gnu11"
+ ],
+ "own": false,
+ "primitive": "aes-gcm",
+ "repository": "https://github.com/ctz/cifra.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ]
+}
