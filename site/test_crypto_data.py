@@ -138,10 +138,12 @@ for p in data["primitives"]:
               all(any(x.startswith(n["text"] + " (") and n["where"].removeprefix("https://") in x for x in got) for n in want),
               f"{c['id']}: the results page has its use file's notes, each once with its place")
         check(c["notes"] == (u.get("notes") or []), f"{c['id']}: its notes are its use file's")
-# a set the host's test does not take has a line with its count and its reason, the configurations after it
+# a set the host's test does not take has a line in its job's part with its count and its reason, the configurations
+# after it (two jobs may have the same set, count and reason)
 for c in data["configs"]:
+    part = now.split(f"## {next(p['name'] for p in data['primitives'] if p['id'] == c['primitive'])}\n")[1].split("\n## ")[0]
     for x in (c["host_kat"] or {}).get("not_taken") or []:
-        got = [ln for ln in now.splitlines() if ln.startswith(f"- {x['name']}, {x['vectors']} vector") and f": {x['why']}. " in ln]
+        got = [ln for ln in part.splitlines() if ln.startswith(f"- {x['name']}, {x['vectors']} vector") and f": {x['why']}. " in ln]
         check(len(got) == 1 and c["name"] in got[0].split(f": {x['why']}. ")[1].rstrip(".").split("; "), f"{c['id']}: {x['name']} not taken, and why")
 # a known-answer result that failed, does not say it passed, or names no vectors stops the build
 one = {"name": "s", "source": "x", "vectors": 2, "passed": 2}
