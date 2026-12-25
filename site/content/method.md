@@ -448,8 +448,9 @@ useful. This is how we handle it, and where it is not even:
 - <span id="log-PUBDAY-measured-again"></span>**PUBDAY, Zephyr's ring buffer and micoring's single-context form measured
   again.** Their speed and size on the six boards are from new builds, in which the libraries' C code and our adapters
   are compiled without `-ffreestanding`. With that flag a copy of a few bytes is a call of `memcpy`
-  ([toolchain](#toolchain)). What moved, from the old build to the new, is given here for code in flash with the cache on,
-  over the six boards: the mean over the eight placements, new against old.
+  ([toolchain](#toolchain)). What moved, from the old build to the new, is given here for code in flash with the cache or
+  flash accelerator on, over the six boards: the mean over the eight placements, new against old. The tables show the
+  value at placement 0 and the range instead.
     - Zephyr ring_buf: one byte takes N to N % fewer cycles to push and N to N % fewer to pop; a block of 64 bytes from N %
       fewer to N % more. With CONFIG_SMP: N to N %, N to N %, and from N % fewer to N % more. The code is N to N bytes
       smaller.
