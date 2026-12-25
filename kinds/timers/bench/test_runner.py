@@ -152,7 +152,7 @@ with tempfile.TemporaryDirectory() as t:
     for mode in ("done", "vcatch", "vcatch-nodfsr", "n1"):
         out = os.path.join(t, mode)
         state = os.path.join(t, f"state-{mode}.json")
-        env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
+        env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
                    VL_TEST_SEL=man["select_addr"], VL_TEST_RES=man["results_addr"], VL_TEST_MAN=man_path,
                    VL_TEST_MODE=mode, VL_BOARD_LOCKED="1")
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run-timers.py"), BOARD, out, "--from", built,
@@ -186,7 +186,7 @@ with tempfile.TemporaryDirectory() as t:
     for mode, extra in (("boot", ["--flash", "--boot"]), ("boot-refused", ["--flash"])):
         out = os.path.join(t, mode)
         state = os.path.join(t, f"state-{mode}.json")
-        env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
+        env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
                    VL_TEST_SEL=man["select_addr"], VL_TEST_RES=man["results_addr"], VL_TEST_MAN=man_path,
                    VL_TEST_MODE=mode, VL_BOARD_LOCKED="1")
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run-timers.py"), BOARD, out, "--from", built,

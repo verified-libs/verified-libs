@@ -46,12 +46,12 @@ n=$(wc -w <<<"$recs")
 echo "check $br: at $c ($d), $n records, put together in $((SECONDS - t0)) s" > "$W/summary.txt"
 grep 'duplicate, identical' "$W/join.log" | sed "s|^join:|check $br:|" >> "$W/summary.txt"
 cd "$W/tree" || exit 2
-declare -A script=( [bench-v2]=firmware/nrf5340-rb-bench/oneverify.sh [crc]=kinds/crc/bench/crcverify.sh
-  [pools]=kinds/pools/bench/poolverify.sh [pools-isr]=kinds/pools-isr/bench/isrverify.sh
-  [timers-isr]=kinds/timers/bench/timersverify.sh [timers]=kinds/timers/bench/costverify.sh
-  [protobuf]=kinds/protobuf/bench/protoverify.sh
-  [stress]=lab/tools/verify-build.sh [stress-campaigns]=lab/tools/verify-build.sh
-  [crc-sizes]=kinds/crc/bench/crcsizecheck.sh )
+# each series' verify script and the libraries its kind may take, from the kinds' descriptors (tools-v1.21.28:
+# kinds.py registry verify; before, the list was written here)
+declare -A script=() libsvar=() libsdef=()
+while IFS=$'\t' read -r rs rp rv rd; do script[$rs]=$rp; libsvar[$rs]=$rv; libsdef[$rs]=$rd; done \
+    < <(python3 -I -B "$W/parts/tools/lab/tools/model/kinds.py" registry verify)
+[ ${#script[@]} -gt 0 ] || { echo "check $br: no verify script in the kinds' descriptors"; exit 2; }
 : > "$W/results.tsv"; worst=0
 # the file a record is read from: a tree path in this tree, a configuration's record in the branch part
 src_of() { case $1 in libs/*) echo "$W/parts/branch/$1" ;; *) echo "$1" ;; esac; }
@@ -68,13 +68,7 @@ for sg in $(cut -f1,2 <<<"$listing" | sort -u | tr '\t' '|'); do
     [ -n "$s" ] || { for r in $mine; do printf '%s\tnot checked\tno verify script for the series %s\n' "$r" "$series" >> "$W/results.tsv"; done; worst=1; continue; }
     log="$W/verify-${series}-${g//\//_}.log"
     # the libraries' copies a series' script may take (as lab/tools/image-ledger.py gave them), when there
-    case $series in
-        crc|crc-sizes) from=${VL_CRC_LIBS_FROM:-$HOME/vl-next/kind-crc} ;;
-        pools|pools-isr) from=${VL_POOLS_LIBS_FROM:-$HOME/vl-next/kind-pools} ;;
-        timers|timers-isr) from=${VL_TIMERS_LIBS_FROM:-$HOME/vl-scratch/kind-timers-libs} ;;
-        protobuf) from=${VL_PROTOBUF_LIBS_FROM:-$HOME/vl-scratch/kind-protobuf-libs} ;;
-        *) from=${VL_LIBS_FROM:-} ;;
-    esac
+    rlv=${libsvar[$series]:-VL_LIBS_FROM}; from=${!rlv:-${libsdef[$series]:-}}
     [ -d "$from" ] || from=""
     keep=1; case $series in stress|stress-campaigns) keep=0 ;; esac   # no read inventory for the stress tests
     # VL_UNITS: the parts' libs/<lib>/<kind>/<unit>/unit.tsv, for the configurations' own pins (lab/tools/ownpins.py)

@@ -1,0 +1,4 @@
+# tools-v1.21.3: the host-side files changed since tools-v1.21.2, each with what changed, why it moves no number, and who
+# saw it (lab/tools/model/hostside.py). path	what changed	why it moves no number	seen by
+firmware/common/uart_host.py	download() runs probe-rs with its flashing debug log and returns whether it wrote (an erase line: "Erase sector addr", "Doing chip erase", or the SAM D20 stand-in's "Programming Started"), printing "FLASH WRITE <file>" to stderr; the flash state file keeps the earlier time when a call wrote nothing	the same downloads with the same arguments; only probe-rs's log level and the output read afterwards change; no build, image or record value reads either	review
+firmware/common/samd20/bin/probe-rs	download also echoes OpenOCD's "** Programming Started **" line (a write; none when preverify matched)	one more output line; the same OpenOCD commands; no record value reads the stand-in's output	review
