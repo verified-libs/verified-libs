@@ -111,10 +111,17 @@
     if (/^setup/.test(op) && c.key_setup === false) return IN_CALL;
     return untimed(r, op, cache) ? NOT_TIMED : rng(((r.cycles || {})[cache] || {})[op]);
   }
-  // the note at a library whose code uses C in a way the C standard does not define, every answer right
+  // the note at a library whose code uses C in a way the C standard does not define, every answer right; one sentence for
+  // the places that have the same words
   function cNote(c) {
-    return ((c.host_kat || {}).not_defined_by_c || []).map(function (x) {
-      return "Its code " + x.what + " (" + x.file + ":" + x.lines.join(", ") + "), which the C standard does not define. " +
+    var at = [];
+    ((c.host_kat || {}).not_defined_by_c || []).forEach(function (x) {
+      var one = at.filter(function (y) { return y.what === x.what && (y.compiler || "") === (x.compiler || ""); })[0];
+      if (!one) at.push(one = {what: x.what, compiler: x.compiler, places: []});
+      one.places.push(x.file + ":" + x.lines.join(", "));
+    });
+    return at.map(function (x) {
+      return "Its code " + x.what + " (" + x.places.join("; ") + "), which the C standard does not define. " +
         "Every answer was right in all our builds" + (x.compiler ? ", and " + x.compiler + "." : ".");
     }).join(" ");
   }

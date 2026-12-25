@@ -49,7 +49,9 @@ def with_directions(D):
         if i == 5:
             n["build_note"] = {"text": "not measured on some boards for a made-up reason", "where": "https://example.org/x?id=1"}
         if i == 1 and n["host_kat"]:
-            n["host_kat"] = dict(n["host_kat"], not_defined_by_c=[{"what": "does a made-up thing", "file": "src/x.h", "lines": [5, 6], "compiler": "GCC documents it"}])
+            n["host_kat"] = dict(n["host_kat"], not_defined_by_c=[{"what": "does a made-up thing", "file": "src/x.h", "lines": [5, 6], "compiler": "GCC documents it"},
+                                                                {"what": "does another", "file": "src/x.h", "lines": [7]},
+                                                                {"what": "does a made-up thing", "file": "src/y.c", "lines": [8], "compiler": "GCC documents it"}])
         n["filters"] = dict(c["filters"], tag=[["the library", "our adapter"][i % 2]] if i != 5 else [], stream=["yes" if i % 3 else "no"])
         new[c["id"]], of[c["id"]] = n, i
     D["configs"] += new.values()
@@ -228,7 +230,7 @@ class Parity(unittest.TestCase):
                       "zeroed, as documented", "plaintext; the library does not say", ct.NOT_TESTED):
                 self.assertIn(w, words)
             self.assertTrue(any("taken by a made-up layer (src/y.c:7)" in x for x in words))
-            self.assertTrue(any("Its code does a made-up thing (src/x.h:5, 6), which the C standard does not define." in x for x in words))
+            self.assertTrue(any("Its code does a made-up thing (src/x.h:5, 6; src/y.c:8), which the C standard does not define." in x for x in words))
         finally:
             os.unlink(t.name)
             ct._D.clear()

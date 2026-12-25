@@ -58,10 +58,13 @@ def cycles_text(r, c, op, cache):
 
 def c_note(c):
     """the note at a library whose code uses C in a way the C standard does not define, every answer right (never
-    counted against its known answers: the method page)"""
-    return " ".join(f"Its code {x['what']} ({x['file']}:{', '.join(str(n) for n in x['lines'])}), which the C standard does not "
-                    "define. Every answer was right in all our builds" + (f", and {x['compiler']}." if x.get("compiler") else ".")
-                    for x in (c.get("host_kat") or {}).get("not_defined_by_c") or [])
+    counted against its known answers: the method page); one sentence for the places that have the same words"""
+    at = {}
+    for x in (c.get("host_kat") or {}).get("not_defined_by_c") or []:
+        at.setdefault((x["what"], x.get("compiler")), []).append(f"{x['file']}:{', '.join(str(n) for n in x['lines'])}")
+    return " ".join(f"Its code {what} ({'; '.join(places)}), which the C standard does not "
+                    "define. Every answer was right in all our builds" + (f", and {compiler}." if compiler else ".")
+                    for (what, compiler), places in at.items())
 
 
 def placed(n):
