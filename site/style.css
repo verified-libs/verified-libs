@@ -80,6 +80,9 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:.84rem;margi
 footer div{max-width:1120px;margin:0 auto;padding:22px 20px 40px}
 
 /* --- the front page ---------------------------------------------------------------------------------------- */
+/* the band is as wide as 100vw, which counts a scroll bar beside the page: cut at the page's edge (on html too, or the
+   body's overflow would be the window's) */
+html:has(.heroband),html:has(.heroband) body{overflow-x:clip}
 .heroband{background:radial-gradient(1100px 460px at 10% -5%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
   radial-gradient(800px 420px at 100% 10%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 70%);
   margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%)}
