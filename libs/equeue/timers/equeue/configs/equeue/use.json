@@ -1,0 +1,98 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "The equeue_cancel function is irq safe.",
+  "where": "equeue.h:177 at 3a8a8b1"
+ },
+ "config": "adapter_equeue",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "nothing stated: never early is judged",
+    "where": "equeue.h at 3a8a8b1 (no statement)"
+   }
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "equeue_call_in: \"Post an event after a specified time in milliseconds\"; no bound on how late",
+    "where": "equeue.h:115 at 3a8a8b1"
+   },
+   "quote": "Post an event after a specified time in milliseconds",
+   "where": "equeue.h:115 at 3a8a8b1"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "equeue.h, README.md at 3a8a8b1 (no statement)"
+   }
+  },
+  "stop": {
+   "class": "not applicable (the adapter gives no answer)",
+   "note": {
+    "text": "equeue_cancel returns nothing: \"Attempts to cancel an event referenced by the unique id returned from equeue_call or equeue_post\"",
+    "where": "equeue.h:173-174, 182 at 3a8a8b1"
+   },
+   "quote": "Attempts to cancel an event referenced by the unique id returned from",
+   "where": "equeue.h:173 at 3a8a8b1"
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "The equeue_cancel function is irq safe.",
+   "where": "equeue.h:177 at 3a8a8b1"
+  }
+ },
+ "full_name": "equeue (C)",
+ "id": "equeue",
+ "interrupts": {
+  "quote": "The equeue_cancel function is irq safe.",
+  "where": "equeue.h:177 at 3a8a8b1"
+ },
+ "kind": "timers",
+ "lang": "C",
+ "name": "equeue",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "not applicable",
+   "note": {
+    "text": "\"The specified callback will be executed in the context of the event queue's dispatch loop\" (the main loop)",
+    "where": "equeue.h:111-112 at 3a8a8b1"
+   },
+   "quote": "The specified callback will be executed in the context of the event queue's",
+   "where": "equeue.h:111 at 3a8a8b1"
+  },
+  "S2": {
+   "class": "within its documentation",
+   "note": {
+    "text": "\"All equeue_call functions are irq safe\"; \"The equeue_cancel function is irq safe\"; the port's mutex \"simply disabling interrupts is acceptable\"",
+    "where": "equeue.h:118, 177; equeue_platform.h:68-70 at 3a8a8b1"
+   },
+   "quote": "The equeue_cancel function is irq safe.",
+   "where": "equeue.h:177 at 3a8a8b1"
+  }
+ },
+ "schema": "vl-use/1"
+}

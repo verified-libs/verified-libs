@@ -1,0 +1,17 @@
+# the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
+diffstorm cb (C)	concurrent_contexts	One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions	README.md:207-208
+# 2026-12-10: configurations declared before they are measured (read at the pin by the builder for the reviewer; fields cores-1/cores-2, zero-copy, boards: write_configs.py tools-v1.8; boards: the board ids where it can run, then why not on the others)
+diffstorm cb, CB_USE_MEMORY_BARRIERS 0 (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+diffstorm cb, C99 build (C)	base	diffstorm cb (C)	-
+diffstorm cb, C99 build (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+# 2026-12-12: cores-1 and cores-2 read at the pin (the reviewer's ruling of 2026-12-12: a documented statement that the queue may be used from two threads, not limited to one core, is the ground for cores-2, with that sentence as its quote; cores-1 is the concurrent-use statement, so cores 1 is unchanged)
+diffstorm cb (C)	cores-1	One thread/ISR can safely call insert functions ... Another thread/ISR can safely call remove functions	README.md:207-208
+diffstorm cb (C)	cores-2	Memory barriers are CRITICAL for correct lock-free behavior in concurrent environments. They enforce memory ordering and visibility between cores/threads.	src/cb_memorybarrier_detect.h:13-14
+# 2026-12-15: 1.5's performance modes 1 and 2, measured for size only, one context only (the reviewer's ruling of 2026-12-15:
+# the stricter of the two readings of mode 1; mode 2 single thread only); the library's own words, as they stand
+diffstorm cb, CB_PERFORMANCE_MODE 1 (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+diffstorm cb, CB_PERFORMANCE_MODE 1 (C)	note	| 1 | Reduced | Single-core | High |	README.md:253
+diffstorm cb, CB_PERFORMANCE_MODE 1 (C)	note	| 1 | Reduced barriers for single-core systems | Single-core, no preemption | High |	API_REFERENCE.md:789
+diffstorm cb, CB_PERFORMANCE_MODE 2 (C)	boards	nrf5340dk,nucleo-g0b1re,nucleo-g474re,nucleo-h723zg,pico2,sam-d20-xpro	-
+diffstorm cb, CB_PERFORMANCE_MODE 2 (C)	note	| 2 | None | Single-thread, power-of-2 | Limited |	README.md:254
+diffstorm cb, CB_PERFORMANCE_MODE 2 (C)	note	Only single-thread access allowed (no interrupts, no multiple threads)	API_REFERENCE.md:804

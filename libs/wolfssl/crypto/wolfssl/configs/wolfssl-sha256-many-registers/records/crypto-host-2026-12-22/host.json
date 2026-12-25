@@ -1,0 +1,69 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_wolfssl_sha256_many_registers",
+ "time": "2026-12-22T13:20:19Z",
+ "bench_commit": "2b15ffd4e93e",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers",
+  "i386"
+ ],
+ "sets": [
+  {
+   "name": "CAVP SHA256ShortMsg",
+   "source": "SHA256ShortMsg.rsp (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 65,
+   "passed": 65
+  },
+  {
+   "name": "CAVP SHA256LongMsg",
+   "source": "SHA256LongMsg.rsp (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 64,
+   "passed": 64
+  },
+  {
+   "name": "CAVP SHA256Monte",
+   "source": "SHA256Monte.rsp (NIST CAVP), 100 checkpoints; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 100,
+   "passed": 100
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 1028,
+   "passed": 1028
+  },
+  {
+   "name": "streaming splits",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 35723,
+   "passed": 35723
+  },
+  {
+   "name": "edge cases",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 1612,
+   "passed": 1612
+  },
+  {
+   "name": "large lengths",
+   "source": "generated (ours), 2^29 bytes to 5 GiB; x86_64",
+   "vectors": 10,
+   "passed": 10
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 1683,
+  "passed": 1683,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "rows": {
+  "adapter_wolfssl_sha256_many_registers": {}
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "bench_commit": "287f9a96b3f7",
+ "board": "nrf5340",
+ "cpu": "cortex-m33",
+ "fixed_bytes": 5376,
+ "fixed_sha256": "7de4c8be3381a87c251ca22c2de1f4d4ace845372243d19d48fb370d1a1d29a4",
+ "kind": "timers",
+ "libs_pinned": [
+  "riot 78acd33c53c0148496dfc0112c00404f838c4ef7"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py",
+  "of": "records/timers/sizes/nrf5340.json",
+  "of_sha256": "e1e807b2df092fa5b17b75ca1f1628e756056404755aef40981620f4f589e016"
+ },
+ "null": {
+  "base": "0x00001000",
+  "place": 0,
+  "sha256": "f05de94b65b621b353fa72d1a738080702f232d9a4f55b810f696fc7e3d30d32"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 456,
+  "const_bytes": 0,
+  "flash_bytes": 456,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    108,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    52,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    176,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_riot_ztimer": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 832,
+   "const_bytes": 12,
+   "flash_bytes": 844,
+   "images": [
+    {
+     "base": "0x00045000",
+     "image_sha256": "a30b7ab6cc98c668862efabf686fb8ed9320f192363907d045fb0b1cddef9603",
+     "place": 0,
+     "sha256": "f570bde4a47f7596b390d20af81d19ee2b9f92f0da3efcb5e671c1276b9d5379"
+    },
+    {
+     "base": "0x00049000",
+     "image_sha256": "b7a30042fc2e09b6685aa835b9a8b49e396d01b30f571f18bb56b3c92508b337",
+     "place": 4,
+     "sha256": "9bddd311be7c6e432022fb02e15d7ea9d265bbff55fe463bcf6e02d1c93f3f66"
+    },
+    {
+     "base": "0x0004d000",
+     "image_sha256": "1a21faf118a475fdae336da1f377614c92eb65f87a76a90f759e80c5c0d1f552",
+     "place": 8,
+     "sha256": "7b9243c1493ef97f93287377b05046dda08496a27624d127865ba3551ea6d45f"
+    },
+    {
+     "base": "0x00051000",
+     "image_sha256": "9ccf52852b6e634eee109c3a79161e5e989d0adc16b651c0c16095667d73a88a",
+     "place": 12,
+     "sha256": "cb3475604b81d8150af2ffd0e237d5cff0fd24f72681dacf95b1ab439ccf2679"
+    },
+    {
+     "base": "0x00055000",
+     "image_sha256": "218ff4d651fa73bb149519d3ae5853d9d2d03f797fae0b8affab4cbec3922514",
+     "place": 16,
+     "sha256": "771fd899991dfd02376a3d6d0d5fadcb255b7e1318e99de907d828751a062b55"
+    },
+    {
+     "base": "0x00059000",
+     "image_sha256": "6b4a53ddac4ac4e8289bcf35fa74d5a4867b4c84ddb29b745d7330c4f1644b2b",
+     "place": 20,
+     "sha256": "216f15cfa6c866c526868590575bdb948cdd458be7cc46ef3fb25b299ac2d5ec"
+    },
+    {
+     "base": "0x0005d000",
+     "image_sha256": "db680a890207d6c026a1164354b4c354786447c7c11eefa48de101581f19f693",
+     "place": 24,
+     "sha256": "02c89a66a59aadb9cbb94a8af878c1fde020162a0158bcf980944241bdbd05ce"
+    },
+    {
+     "base": "0x00061000",
+     "image_sha256": "cc26aadb7ba621e89181665b06a2842179a44ad2a7afa10d56a3d2b78215f6da",
+     "place": 28,
+     "sha256": "30b0054124d53f307a91c7985c318929d926c77c79dd1644409766d6822e4f6a"
+    }
+   ],
+   "kind": "c",
+   "name": "RIOT ztimer (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 16,
+   "ram_static_bytes": 24,
+   "sections": [
+    [
+     "adapter_riot_ztimer.o",
+     ".bss.clk",
+     20,
+     "ram"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".bss.in_handler",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".bss.t",
+     2048,
+     "alarm"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".rodata.ops",
+     12,
+     "const"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.be_cancel",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.be_now",
+     8,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.be_set",
+     44,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.irq_disable",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.irq_is_in",
+     16,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.irq_restore",
+     4,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_expire",
+     28,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_init",
+     68,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_start",
+     32,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.rz_stop",
+     28,
+     "code"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.unlikely._assert_panic",
+     6,
+     "stub"
+    ],
+    [
+     "adapter_riot_ztimer.o",
+     ".text.unlikely.thread_yield_higher",
+     6,
+     "stub"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text._del_entry_from_list",
+     84,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text._ztimer_update_head_offset",
+     56,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text.ztimer_handler",
+     168,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text.ztimer_remove",
+     92,
+     "code"
+    ],
+    [
+     "lib_ztimer_core.o",
+     ".text.ztimer_set",
+     192,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 12,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

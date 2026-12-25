@@ -1,0 +1,108 @@
+{
+ "board": "host",
+ "config": "bearssl-gcm",
+ "cores": 1,
+ "date": "2026-12-24",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "host": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/bearssl/crypto/bearssl/configs/bearssl-gcm/records/crypto-host-2026-12-24/host.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.40",
+ "values": {
+  "not_taken": [
+   {
+    "name": "Wycheproof, empty nonces",
+    "vectors": 6,
+    "why": "a nonce without a byte, which AES-GCM does not have"
+   },
+   {
+    "name": "in place",
+    "vectors": 1609,
+    "why": "the library takes one form of buffers only"
+   }
+  ],
+  "pass": true,
+  "refused_output": "plaintext",
+  "sets": [
+   {
+    "name": "Wycheproof, valid",
+    "passed": 229,
+    "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 229
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "passed": 81,
+    "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 81
+   },
+   {
+    "name": "NIST CAVP, encrypt",
+    "passed": 23625,
+    "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 23625
+   },
+   {
+    "name": "NIST CAVP, decrypt",
+    "passed": 23625,
+    "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 23625
+   },
+   {
+    "name": "counter wrap, ours",
+    "passed": 279,
+    "source": "generated (ours, bench/gcm_wrap_vectors.py), answers of our own second implementation and OpenSSL's; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 279
+   },
+   {
+    "name": "long messages",
+    "passed": 2,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 2
+   },
+   {
+    "name": "generated lengths",
+    "passed": 1609,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 1609
+   },
+   {
+    "name": "streamed",
+    "passed": 2814,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 2814
+   },
+   {
+    "name": "refusals",
+    "passed": 888,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 888
+   },
+   {
+    "name": "shorter tags",
+    "passed": 3900,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 3900
+   },
+   {
+    "name": "pointer offsets and repeated calls",
+    "passed": 462,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 462
+   }
+  ]
+ }
+}

@@ -1,0 +1,110 @@
+{
+ "aead": {
+  "added": {
+   "text": "the crate's own types for nonce and tag are made from the bytes in each call, and the tag is copied out",
+   "where": "kinds/crypto/rust/rustcrypto_aes_gcm/src/lib.rs"
+  },
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag",
+   "where": "src/lib.rs (aead 0.6.1)"
+  },
+  "buffers": {
+   "text": "Custom reference types for code generic over in-place and buffer-to-buffer modes of operation.",
+   "where": "README.md:10 (inout 0.2.6)"
+  },
+  "limits": {
+   "text": "AES-GCM with a 128-bit key and 96-bit nonce.",
+   "where": "src/lib.rs:145 (aes-gcm 0.11.1)"
+  },
+  "limits_note": {
+   "text": "other nonce and tag sizes are type parameters of the crate, not in this build",
+   "where": "src/lib.rs (aes-gcm 0.11.1)"
+  },
+  "tables": {
+   "text": "none",
+   "where": "src/lib.rs:20-23 (aes 0.9.4)"
+  },
+  "tag_check": {
+   "text": "returning an error in the event the provided authentication tag is invalid for the given ciphertext",
+   "where": "src/lib.rs:232-233 (aead 0.6.1)"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "both",
+ "build": {
+  "is": "own",
+  "options": [
+   "--cfg aes_backend_soft=\"compact\""
+  ],
+  "why": {
+   "text": "\"Enabling the `aes_compact` configuration flag will reduce the code size of this backend at the cost of decreased performance\"",
+   "where": "src/lib.rs:25-26 (aes 0.9.4)"
+  }
+ },
+ "config": "adapter_rustcrypto_aes_gcm_compact",
+ "documented_timing": {
+  "quote": "All implementations contained in the crate are designed to execute in constant time, either by relying on hardware intrinsics (i.e. AES-NI and CLMUL on x86/x86_64), or using a portable implementation which is only constant time on processors which implement constant-time multiplication.",
+  "where": "README.md:20-23 (aes-gcm 0.11.1)"
+ },
+ "full_name": "RustCrypto aes-gcm, aes_backend_soft=compact (Rust)",
+ "host_options": [
+  "--cfg cpubits=\"32\"",
+  "--cfg aes_backend=\"soft\"",
+  "--cfg polyval_backend=\"soft\"",
+  "--cfg aes_backend_soft=\"compact\""
+ ],
+ "id": "rustcrypto-aes-gcm-compact",
+ "key_lens": [
+  16,
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "Rust",
+ "library": "RustCrypto aes-gcm",
+ "licence": "Apache-2.0 OR MIT",
+ "nonce_lens": [
+  12
+ ],
+ "notes": [
+  {
+   "text": "built without the crate's default features alloc and getrandom, which need a heap and a system's random numbers",
+   "where": "Cargo.toml (aes-gcm 0.11.1)"
+  },
+  {
+   "text": "On these boards it runs its 32-bit code: the crate cpubits would choose the 64-bit code on ARMv7, but the stable compiler does not tell it that the core is one",
+   "where": "src/lib.rs:145-152 (cpubits 0.1.1)"
+  }
+ ],
+ "options": [
+  "--cfg aes_backend_soft=\"compact\""
+ ],
+ "own": false,
+ "primitive": "aes-gcm",
+ "repository": "https://github.com/RustCrypto/AEADs",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

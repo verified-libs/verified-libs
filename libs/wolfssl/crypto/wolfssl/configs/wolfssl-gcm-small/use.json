@@ -1,0 +1,127 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there",
+   "where": "kinds/crypto/adapter_wolfssl_gcm.c"
+  },
+  "after_refusal": {
+   "text": "If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.",
+   "where": "doc/dox_comments/header_files/aes.h:522-532 at v5.9.6-stable"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "doc/dox_comments/header_files/aes.h at v5.9.6-stable"
+  },
+  "limits": {
+   "text": "GCM_NONCE_MAX_SZ = 16, ... wolfCrypt's maximum nonce size allowed. ... GCM_NONCE_MIN_SZ = 8, ... wolfCrypt's minimum nonce size allowed.",
+   "where": "wolfssl/wolfcrypt/aes.h:339-341 at v5.9.6-stable"
+  },
+  "limits_tag": {
+   "text": "Default AES minimum auth tag sz, allow user to override ... #define WOLFSSL_MIN_AUTH_TAG_SZ 12",
+   "where": "wolfssl/wolfcrypt/settings.h:4246-4248 at v5.9.6-stable"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "wolfcrypt/src/aes.c:2752-2753 at v5.9.6-stable"
+  },
+  "tag_check": {
+   "text": "AES_GCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.",
+   "where": "doc/dox_comments/header_files/aes.h:543-544 at v5.9.6-stable"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "build": {
+  "is": "own",
+  "options": [
+   "-DGCM_SMALL",
+   "-DWOLFSSL_AES_SMALL_TABLES",
+   "-DWOLFSSL_AES_NO_UNROLL"
+  ],
+  "why": {
+   "text": "Small tables and rounds that are not unrolled, for size: \"256-byte tables instead of 4 × 1 kB\". The library's example for bare metal sets the same three options, but leaves out 256-bit keys too, which this build has",
+   "where": "doc/ALGORITHM_DEFINES.md:167 at v5.9.6-stable"
+  }
+ },
+ "config": "adapter_wolfssl_gcm_small",
+ "documented_timing": {
+  "note": "said of the GHASH that the default build takes on these boards; this build has GCM_SMALL instead, \"which uses no multiplies or tables\"",
+  "quote": "GCM_INT_MUL is only as constant time as the CPU multiply",
+  "where": "wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable"
+ },
+ "full_name": "wolfCrypt wc_AesGcm, GCM_SMALL, WOLFSSL_AES_SMALL_TABLES, WOLFSSL_AES_NO_UNROLL (C)",
+ "id": "wolfssl-gcm-small",
+ "key_lens": [
+  16,
+  24,
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "wolfCrypt",
+ "licence": "The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...",
+ "nonce_lens": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "notes": [
+  {
+   "text": "wolfCrypt alone, bare metal (wolfssl-settings-aes/user_settings.h), with HAVE_AESGCM and without SHA-256",
+   "where": "kinds/crypto/wolfssl-settings-aes/user_settings.h"
+  },
+  {
+   "text": "streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build",
+   "where": "wolfcrypt/src/aes.c:68 at v5.9.6-stable"
+  },
+  {
+   "text": "Its documentation of the one-shot calls says of the message that its \"size must be a multiple of AES_BLOCK_LENGTH, padded if necessary\". Our runs use every length.",
+   "where": "doc/dox_comments/header_files/aes.h:485 at v5.9.6-stable"
+  }
+ ],
+ "options": [
+  "-DWOLFSSL_USER_SETTINGS",
+  "-DGCM_SMALL",
+  "-DWOLFSSL_AES_SMALL_TABLES",
+  "-DWOLFSSL_AES_NO_UNROLL"
+ ],
+ "own": false,
+ "primitive": "aes-gcm",
+ "repository": "https://github.com/wolfSSL/wolfssl.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  12,
+  13,
+  14,
+  15,
+  16
+ ]
+}

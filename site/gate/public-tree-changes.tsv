@@ -1,0 +1,63 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-51. Made by site/gate/ptc_list.py from the trees'
+# RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
+# path	dropped|changed	reason
+README.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+RELEASE	changed	what went in: tools tools-v1.21.41, the site 6a1859dd68eb, libraries at a new commit: aes-dust at tools-v1.21.41, amosnier-sha-2 at tools-v1.21.41, bearssl at tools-v1.21.41, chachapoly at tools-v1.21.41, chachaslide at tools-v1.21.41, cifra at tools-v1.21.41, mbedtls at tools-v1.21.41, microcrypt at tools-v1.21.41, monocypher at tools-v1.21.41, rustcrypto-aes-gcm at tools-v1.21.41, tiny-crypto-c at tools-v1.21.41, wjcryptlib at tools-v1.21.41, wolfssl at tools-v1.21.41; the others as in release-51
+kinds/crypto/Makefile	changed	tools tools-v1.21.41 (the tools' lines in the joined file): crypto kind: NIST's AES-GCM archive is asked for only when a configuration being checked is AES-GCM
+kinds/crypto/bench/cryptohostverify.sh	changed	tools tools-v1.21.41: crypto kind: NIST's AES-GCM archive is asked for only when a configuration being checked is AES-GCM
+kinds/crypto/bench/onecrypto.py	changed	tools tools-v1.21.41 (the tools' lines in the joined file): crypto kind: the libraries' sources and the adapters are compiled without -ffreestanding, as a user builds them; our own files keep it
+kinds/crypto/bench/run-crypto.py	changed	tools tools-v1.21.41: run-crypto.py: a slow configuration's wait is its own, not the next one's; the look for a lost wrap only on the boards with the 24-bit counter
+kinds/crypto/build.txt	changed	lib bearssl (its lines in the joined file): bearssl: its AES-GCM part, on tools-v1.21.40
+kinds/crypto/configs.txt	changed	lib bearssl (its lines in the joined file): bearssl: its AES-GCM part, on tools-v1.21.40
+kinds/crypto/fetch.sh	changed	tools tools-v1.21.41: crypto kind: NIST's AES-GCM archive is asked for only when a configuration being checked is AES-GCM
+kinds/crypto/libs.lock	changed	lib bearssl (its lines in the joined file): bearssl: its AES-GCM part, on tools-v1.21.40
+kinds/crypto/slots.txt	changed	lib amosnier-sha-2 (its lines in the joined file): libs/amosnier-sha-2: its crypto slot lines, assigned anew together for the images built without -ffreestanding (cryptoslots.py; only its own lines)
+lab/tools/model/kind-first.sh	changed	tools tools-v1.21.41: update.sh: the tree without a library's change is compared by what is committed, not by what a build left there; kind-first.sh: its last line names only the boards that ran (and 1 more commit)
+lab/tools/model/kinds.py	changed	tools tools-v1.21.41: kind-first.sh --again: the boards run once more on named boards for libraries whose images a tools version changed; update.sh: an image that is not its record's is compared with a build without the library's change
+lab/tools/model/tag-tests.tsv	changed	tools tools-v1.21.41: kind-first.sh --again: the boards run once more on named boards for libraries whose images a tools version changed; update.sh: an image that is not its record's is compared with a build without the library's change
+lab/tools/model/update.sh	changed	tools tools-v1.21.41: update.sh: the tree without a library's change is compared by what is committed, not by what a build left there; kind-first.sh: its last line names only the boards that ran (and 2 more commits)
+libs/amosnier-sha-2/crypto/amosnier-sha-2/ledger.tsv	changed	lib amosnier-sha-2: the roll's lines added (every earlier line kept)
+libs/bearssl/crypto/bearssl/ledger.tsv	changed	lib bearssl: the roll's lines added (every earlier line kept)
+libs/bearssl/crypto/bearssl/unit.tsv	changed	lib bearssl: bearssl: its AES-GCM part, on tools-v1.21.40
+libs/bearssl/crypto/bearssl/use-read.tsv	changed	lib bearssl: bearssl: its AES-GCM part, on tools-v1.21.40
+libs/chachapoly/crypto/chachapoly/ledger.tsv	changed	lib chachapoly: the roll's lines added (every earlier line kept)
+libs/chachaslide/crypto/chachaslide/ledger.tsv	changed	lib chachaslide: the roll's lines added (every earlier line kept)
+libs/cifra/crypto/cifra/ledger.tsv	changed	lib cifra: the roll's lines added (every earlier line kept)
+libs/cifra/crypto/cifra/unit.tsv	changed	lib cifra: cifra: its AES-GCM part, on tools-v1.21.40
+libs/cifra/crypto/cifra/use-read.tsv	changed	lib cifra: cifra: its AES-GCM part, on tools-v1.21.40
+libs/mbedtls/crypto/mbedtls/ledger.tsv	changed	lib mbedtls: the roll's lines added (every earlier line kept)
+libs/mbedtls/crypto/mbedtls/unit.tsv	changed	lib mbedtls: mbedtls: its AES-GCM part, on tools-v1.21.40
+libs/mbedtls/crypto/mbedtls/use-read.tsv	changed	lib mbedtls: libs/mbedtls: the AES-GCM rows' words: not tested on the SAM D20; how it is built stands as a note too (and 1 more commit)
+libs/monocypher/crypto/monocypher/ledger.tsv	changed	lib monocypher: the roll's lines added (every earlier line kept)
+libs/wjcryptlib/crypto/wjcryptlib/ledger.tsv	changed	lib wjcryptlib: the roll's lines added (every earlier line kept)
+libs/wolfssl/crypto/wolfssl/ledger.tsv	changed	lib wolfssl: the roll's lines added (every earlier line kept)
+libs/wolfssl/crypto/wolfssl/unit.tsv	changed	lib wolfssl: wolfssl: its AES-GCM part, on tools-v1.21.40
+libs/wolfssl/crypto/wolfssl/use-read.tsv	changed	lib wolfssl: wolfssl: its AES-GCM part, on tools-v1.21.40
+mcp-server/README.md	changed	site: AES-GCM on the cryptographic primitives' pages: the third job, with a 128- and a 256-bit key, the column and filter "AES tables", the output documented as undefined, operations not timed
+mcp-server/cryptotools.py	changed	site: The cryptographic primitives' comparison: a build's note stands in the row's fold, open under the name only in a row without numbers; the method page names our own AES-GCM cases around the counter's wrap and the long message (and 1 more commit)
+mcp-server/server.py	changed	site: AES-GCM on the cryptographic primitives' pages: the third job, with a 128- and a 256-bit key, the column and filter "AES tables", the output documented as undefined, operations not timed
+mcp-server/tests/test_parity_crypto.py	changed	site: AES-GCM on the cryptographic primitives' pages: the third job, with a 128- and a 256-bit key, the column and filter "AES tables", the output documented as undefined, operations not timed
+records/ledger/libs/amosnier-sha-2/crypto/amosnier-sha-2.tsv	changed	lib amosnier-sha-2: the roll's lines added (every earlier line kept)
+records/ledger/libs/bearssl/crypto/bearssl.tsv	changed	lib bearssl: the roll's lines added (every earlier line kept)
+records/ledger/libs/chachapoly/crypto/chachapoly.tsv	changed	lib chachapoly: the roll's lines added (every earlier line kept)
+records/ledger/libs/chachaslide/crypto/chachaslide.tsv	changed	lib chachaslide: the roll's lines added (every earlier line kept)
+records/ledger/libs/cifra/crypto/cifra.tsv	changed	lib cifra: the roll's lines added (every earlier line kept)
+records/ledger/libs/mbedtls/crypto/mbedtls.tsv	changed	lib mbedtls: the roll's lines added (every earlier line kept)
+records/ledger/libs/monocypher/crypto/monocypher.tsv	changed	lib monocypher: the roll's lines added (every earlier line kept)
+records/ledger/libs/wjcryptlib/crypto/wjcryptlib.tsv	changed	lib wjcryptlib: the roll's lines added (every earlier line kept)
+records/ledger/libs/wolfssl/crypto/wolfssl.tsv	changed	lib wolfssl: the roll's lines added (every earlier line kept)
+site/compare-crypto.js	changed	site: The cryptographic primitives' comparison: a build's note stands in the row's fold, open under the name only in a row without numbers; the method page names our own AES-GCM cases around the counter's wrap and the long message (and 1 more commit)
+site/content/compare-crypto.html	changed	site: AES-GCM on the cryptographic primitives' pages: the third job, with a 128- and a 256-bit key, the column and filter "AES tables", the output documented as undefined, operations not timed
+site/content/index.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-crypto.md	changed	site: The change log names the ChaCha20-Poly1305 images' largest text strings, now given as 73 bytes (and 5 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/content/reproduce.md	changed	site: AES-GCM on the cryptographic primitives' pages: the third job, with a 128- and a 256-bit key, the column and filter "AES tables", the output documented as undefined, operations not timed
+site/content/results-crypto.md	changed	site: The compiler flags' text by board, and the change-log entry of the C configurations measured again on four boards; the note at Mbed TLS's rows and its code taken out (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
+site/crypto_data.py	changed	site: The compiler flags' text by board, and the change-log entry of the C configurations measured again on four boards; the note at Mbed TLS's rows and its code taken out (and 1 more commit)
+site/crypto_tables.py	changed	site: AES-GCM on the cryptographic primitives' pages: the third job, with a 128- and a 256-bit key, the column and filter "AES tables", the output documented as undefined, operations not timed
+site/gate/public-tree-changes.tsv	changed	this list, for release-52 against release-51
+site/kinds.json	changed	site: AES-GCM on the cryptographic primitives' pages: the third job, with a 128- and a 256-bit key, the column and filter "AES tables", the output documented as undefined, operations not timed
+site/lastmod.tsv	changed	site: site/lastmod.tsv: six library pages keep the day their text last changed (and 1 more commit)
+site/measure.py	changed	site: The cryptographic primitives' method page: the numbers of the new builds on four boards, the two runs and the text strings of the three jobs, tools v1.21.41, the change log's day; the pages' last changes (and 2 more commits)
+site/test_crypto_data.py	changed	site: test_crypto_data.py: a set the host's test does not take is looked for in its own job's part of the results page (and 2 more commits)
