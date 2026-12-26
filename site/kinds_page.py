@@ -98,22 +98,8 @@ def blocks(path):
         return {
             "kinds": f"{n.capitalize()} kinds of library so far:\n\n"
                      + "".join(wrap(TEXT[k]["front"], "- ", "  ") for _, k, _, _, _ in KINDS),
-            "find": wrap("**[Results](kinds.html)**: the results of each kind, "
-                         + listed([TEXT[k]["phrase"] for _, k, _, _, _ in KINDS])
-                         + ", each with the exact versions, compiler flags and boards.", "- ", "  ")
-                    + wrap("**Library pages**: one page per library with what was measured of it, its version and the "
-                           "records: " + listed([f"[{TEXT[k['key']]['link']}]({k['results']}#library-pages)"
-                                                  for k in kinds_registry.KINDS if k.get("library_page")]) + ".", "- ", "  ")
-                    + wrap("**Method**: how each number is produced, and the rules that decide whether a run "
-                           "counts: " + listed([f"[{TEXT[k]['link']}]({m})" for _, k, _, _, m in KINDS]) + ".",
-                           "- ", "  "),
-            "agents": wrap("**[MCP server](../../mcp-server/README.md)**: the comparisons as tools for an AI agent "
-                           "(Model Context Protocol). It gives the same rows in the same order as the comparison "
-                           "pages for " + listed([f"[{TEXT[k]['link']}]({c}) {TEXT[k]['mcp']}"
-                                                  for _, k, c, _, _ in KINDS])
-                           + ". It runs on your own machine from a copy of the repository; there is no hosted "
-                           "server.", "- ", "  ")
-                      + "".join(wrap(TEXT[k]["data"], "- ", "  ") for _, k, _, _, _ in KINDS),
+            "find": wrap("**Results and library pages**: " + listed([f"[{TEXT[k]['link']}]({r})" for _, k, _, r, _ in KINDS]) + ".", "- ", "  ")
+                    + wrap("**Method**: " + listed([f"[{TEXT[k]['link']}]({m})" for _, k, _, _, m in KINDS]) + ".", "- ", "  "),
         }
     if path == "README.md":
         site = "https://verified-libs.org/"

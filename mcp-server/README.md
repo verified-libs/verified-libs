@@ -21,7 +21,7 @@ the website's comparisons are built from:
 [`protobuf.json`](https://verified-libs.org/data/protobuf.json) and
 [`crypto.json`](https://verified-libs.org/data/crypto.json). They are made when
 the website is built and are not in the repository: you fetch them once, as
-below. The server itself uses no network and writes nothing; beside its own
+below. A file's layout follows its page and can change with it. The server itself uses no network and writes nothing; beside its own
 code it reads those six files and the repository's list of kinds. Python 3.9
 or newer (tested with 3.14), standard library only; nothing to install.
 

@@ -71,7 +71,9 @@ NUCLEO-H723ZG, SAM D20 Xplained Pro, Raspberry Pi Pico 2). More cores and
 vendors make the results more useful, for example RISC-V or Cortex-M cores
 that are not in the lab yet. If you can give a board (with a debug probe, if
 it needs one), please write to contact@verified-libs.org first, before you
-send anything, so we can check that it fits the lab and is not a duplicate.
+send anything, so we can check that it fits the lab. A second board of a kind
+we already have is welcome where it lets campaigns run in parallel (today: SAM
+D20 Xplained Pro first, then NUCLEO-G0B1RE and NUCLEO-G474RE).
 A donated board is used for every library in the same way: a donation does
 not buy placement or change a result. Instead of a thank-you, the
 hardware table of the [method page](site/content/method.md#hardware) says where each board
