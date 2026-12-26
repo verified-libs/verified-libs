@@ -1,0 +1,167 @@
+{
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 300000,
+ "params": {
+  "main_seed": "0xcc674106",
+  "isr_seed": "0x293935fe",
+  "timer_prescaler": 1,
+  "isr_period_cycles": [
+   320,
+   1336
+  ],
+  "cache_on": true,
+  "code_in_sram": false,
+  "board_id": 4,
+  "board_decoded": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
+  "clock_hz": 520000000
+ },
+ "libs": [
+  {
+   "name": "QuantumLeaps LFRB (C)",
+   "isr_to_main": {
+    "transferred": 300002,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 52401,
+    "empty_events": 335436,
+    "irqs": 177283
+   },
+   "main_to_isr": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 248250,
+    "empty_events": 52675,
+    "irqs": 177425
+   },
+   "n/a": false
+  },
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 300001,
+    "errors": 192,
+    "first_error_at": 7684,
+    "first_error_got": 132,
+    "first_error_want": 4,
+    "full_events": 46312,
+    "empty_events": 648563,
+    "irqs": 170842
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 294,
+    "first_error_at": 5205,
+    "first_error_got": 213,
+    "first_error_want": 85,
+    "full_events": 385539,
+    "empty_events": 45884,
+    "irqs": 170201
+   },
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-26T05:38:12Z",
+ "host": "lib-lab1",
+ "board": "NUCLEO-H723ZG",
+ "core": "Cortex-M7, 520 MHz (VOS0, 3 wait states; board.h BOARD_CLOCK_FAST, method version 3)",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
+  "not_run": [],
+  "bundle_of_libs": true,
+  "bundle_libs": [
+   6,
+   35
+  ]
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=2 sweep=0 smp=0 main_seed=0xcc674106 isr_seed=0x293935fe prescaler=1 cache=1 transfers=300000",
+ "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000000 smp=0x00000000 main_seed=0xcc674106 isr_seed=0x293935fe prescaler=0x00000001 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
+ "images": {
+  "kind": "per_library",
+  "select_addr": "0x2001fff0",
+  "align": 4096,
+  "boot_len": 4096,
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "d13c66e6a25d1c6ef57c3701f04c60d24df7c62d5c4df247d61ebeeb8090c959",
+    "boot_sha256": "8f2eafc0f9b9007576dc95b8b9fa96dc97d5c0f5a9f3fb1207294f72940f523a",
+    "flash_bytes": 25828,
+    "libs": [
+     6,
+     35
+    ]
+   }
+  ],
+  "libs": {
+   "6": {
+    "sha256": "a178313a3df801b2bb56706de9d272017104aa2af062547c12c514444b6d5d6a",
+    "image_sha256": "1434d77b1312539b0b2ae3e400e1cd9f30ebdf88963c1936aeaf2a0a759f36a5",
+    "base": "0x08001000",
+    "bytes": 9176,
+    "bundle": 0,
+    "dir": null
+   },
+   "35": {
+    "sha256": "ed91f60935c196a487e4335e01122ac5fc098ae8601801b6da341cac91c45b1e",
+    "image_sha256": "d28456e1432990600679b0f822ef8551d6bd6b1b88ab4048f5f6acf6457400fc",
+    "base": "0x08004000",
+    "bytes": 9444,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "build_flags": "",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "fcae13bf9e56a7052fd37c9a6a0fc10a66c43720d63a761eb9d5348f3ec3b479",
+ "source_commit": "69c80850e4bf",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "qp-lfrb a31da4c7bca4"
+ ],
+ "record_form": 2,
+ "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR)",
+ "smp": false,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {},
+ "member_copy": {
+  "of": "stm32h723-rb-stress-block-20261226T053812Z.json",
+  "of_sha256": "b695222a3720c2fd9df02b09d174cd58a9237eb409ecc7fd2b0deee13e59a196",
+  "kept": [
+   6,
+   35
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
+}
