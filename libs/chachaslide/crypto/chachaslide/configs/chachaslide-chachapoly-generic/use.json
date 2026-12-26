@@ -1,0 +1,87 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's call",
+   "where": "kinds/crypto/adapter_chachaslide_chachapoly.c"
+  },
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag",
+   "where": "include/ccs_chacha_poly1305.h at 4c50f35a"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "include/ccs_chacha_poly1305.h at 4c50f35a"
+  },
+  "tag_check": {
+   "text": "CCS_VERIFICATION_FAILED if tag verification fails",
+   "where": "include/ccs_chacha_poly1305.h:112 at 4c50f35a"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "build": {
+  "is": "default",
+  "options": [],
+  "why": {
+   "text": "CCS_POLY is 1 in the configuration file the library ships",
+   "where": "include/ccs_config.h:21 at 4c50f35a"
+  }
+ },
+ "config": "adapter_chachaslide_chachapoly_generic",
+ "documented_timing": {
+  "quote": "All functions are constant time (on tested platforms with GCC), with the exception of Poly1305, which depends on the selected multiply implementation and CPU architecture (read below).",
+  "where": "readme.md:250 at 4c50f35a"
+ },
+ "full_name": "ChaChaSlide ccs_chacha20_poly1305_ietf, CCS_POLY 1 (C)",
+ "id": "chachaslide-chachapoly-generic",
+ "key_lens": [
+  32
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "ChaChaSlide",
+ "licence": "MIT License",
+ "nonce_lens": [
+  12
+ ],
+ "notes": [
+  {
+   "text": "\"Normal multiplication. Fastest choice on all platforms. Use on platforms that have constant time 32->64 multipliers.\"",
+   "where": "readme.md:261 at 4c50f35a"
+  }
+ ],
+ "options": [
+  "-DVL_CCS_POLY=1",
+  "-include",
+  "vl_ccs_config.h"
+ ],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/FiercestT/ChaChaSlide.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

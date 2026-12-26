@@ -1,0 +1,87 @@
+{
+ "board": "nrf5340dk",
+ "config": "tiny-crypto-c-gcm-fast",
+ "cores": 1,
+ "date": "2026-12-25",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "ae21f7dd74f9",
+  "board": "nRF5340 DK",
+  "board_decoded": "nRF5340 DK, application core (Cortex-M33)",
+  "clock_hz": 64000000,
+  "core": "application (Cortex-M33)"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-gcm-fast/records/crypto-2026-12-25/nrf5340.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.41",
+ "values": {
+  "not_taken": [
+   {
+    "name": "Wycheproof special cases",
+    "vectors": 36,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "generated lengths",
+    "vectors": 326,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "in place",
+    "vectors": 326,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "streamed",
+    "vectors": 567,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "refused tags",
+    "vectors": 129,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof special cases",
+    "passed": 39,
+    "source": "aes_gcm_test.json (Wycheproof), 128- and 256-bit keys, all but its Pseudorandom cases",
+    "vectors": 39
+   },
+   {
+    "name": "generated lengths",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "in place",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "streamed",
+    "passed": 567,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 567
+   },
+   {
+    "name": "refused tags",
+    "passed": 129,
+    "source": "generated (ours)",
+    "vectors": 129
+   }
+  ]
+ }
+}

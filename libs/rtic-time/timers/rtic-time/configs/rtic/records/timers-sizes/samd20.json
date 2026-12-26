@@ -1,0 +1,333 @@
+{
+ "bench_commit": "287f9a96b3f7",
+ "board": "samd20",
+ "cpu": "cortex-m0plus",
+ "fixed_bytes": 5692,
+ "fixed_sha256": "f659f71c4a0aac607abed82107db4c181553022544071908e2029f7d2482dcf0",
+ "kind": "timers",
+ "libs_pinned": [
+  "rtic fdb6fdbcd7de23180a7b97e09e16ca5bb12fbf40",
+  "rs-critical-section d81c423eeca4aed9234fbdf7c9d2f908068a079f",
+  "rs-portable-atomic e4595528211f1d53b7f4d93e528ef84b491fc871",
+  "rs-embedded-hal f8c79fee1df1900ee59e90160729edfa16a99b63",
+  "rs-fugit 20c547ce4eca16a353d027e2a3dbbee24ec238f4",
+  "rs-gcd df6ba81825b2cb4f1e328f2283fb0fda8f8bda27"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py",
+  "of": "records/timers/sizes/samd20.json",
+  "of_sha256": "e146ef357b6a1709aa27893ce42aed752afe2e40f53732fe06d7fe56356e0838"
+ },
+ "null": {
+  "base": "0x00001000",
+  "place": 0,
+  "sha256": "dedcd9efca9e2b2835c2204478a79c73dab6e46ae3494a1ab42ea2a4521b583d"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 472,
+  "const_bytes": 0,
+  "flash_bytes": 472,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    112,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    44,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    196,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_rtic": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 4200,
+   "const_bytes": 345,
+   "flash_bytes": 4545,
+   "images": [
+    {
+     "base": "0x00001000",
+     "image_sha256": "230c6801dddc271f791d84fa77730b8fe956de75b5003627cd4606319f3b5f6d",
+     "place": 0,
+     "sha256": "5461653bf977b1e80c9d2c5e9b437353dc5f70d20201a567a1be11b3119756cd"
+    },
+    {
+     "base": "0x00007000",
+     "image_sha256": "f1e479cdb0c03b918faddc0bf391c93b10075a9bc0bc8853f1a445cb3b56e58c",
+     "place": 4,
+     "sha256": "c0e7cd02ce0a11d21fe014e67895f0c96745be404ec2173f540c1cba63d1842a"
+    },
+    {
+     "base": "0x0000d000",
+     "image_sha256": "0202062e666094e10c7e256ba16f5bd7c66c68ddf70bbd8cff586f271a0e7be0",
+     "place": 8,
+     "sha256": "0f4f506ac069db80f5833c843e81c74248c3c6459b1836351503989f4dbf3022"
+    },
+    {
+     "base": "0x00013000",
+     "image_sha256": "2c5789d630cda9111d3f26c10a2424b70a79a7a3bd434b71e650c4510cfd881d",
+     "place": 12,
+     "sha256": "c00eb6e844b942340c645a632908b8be1d2e09093d6c4e3df88405bfdcfbb759"
+    },
+    {
+     "base": "0x00019000",
+     "image_sha256": "1f9d7cc2e9937fc45df9b53d86c9f97387ab3630d05155dd0fca4866a09a2354",
+     "place": 16,
+     "sha256": "b6376b1a06cbac41d3a08d85064beae47e71ad00a87bd9acfff0709c558c07ce"
+    },
+    {
+     "base": "0x0001f000",
+     "image_sha256": "cd2da1f79031736c7ce61e0a016cdf20fa9ea2ee948a6aebc64a04ba83b4f222",
+     "place": 20,
+     "sha256": "3ef5d56cc04c6f261c47a198313863de02a7bc26dfeb578b1658058736d5392e"
+    },
+    {
+     "base": "0x00025000",
+     "image_sha256": "0661f45e8c8c0f97f5d75a4f2fc33857a7b11e3ec9e24f9fe2ade00811e2cc6c",
+     "place": 24,
+     "sha256": "6320b88baa7a5cc7b25f84752f758044690a5f1a3a42866c5583e306614c3177"
+    },
+    {
+     "base": "0x0002b000",
+     "image_sha256": "22ae582a14fc6f630a282ff7d282ca1446248c63817e1fbb0a5c1a70900e7e2f",
+     "place": 28,
+     "sha256": "5226f90153075f1a030cb342cff2161dd8dd1f6add189494d54a02b7f06820a2"
+    }
+   ],
+   "kind": "rust",
+   "name": "rtic-time timer queue (Rust)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 32,
+   "ram_static_bytes": 8,
+   "sections": [
+    [
+     "adapter_rtic.o",
+     ".text.rt_start",
+     8,
+     "code"
+    ],
+    [
+     "adapter_rtic.o",
+     ".text.rt_stop",
+     8,
+     "code"
+    ],
+    [
+     "compiler_builtins-9c254bb9df103c4f.compiler_builtins.54fead591087b533-cgu.053.rcgu.o",
+     ".text._RNvNtNtCs7iqnCqjG9e9_17compiler_builtins3int19specialized_div_rem11u32_div_rem.llvm.5346737241870397082",
+     390,
+     "code"
+    ],
+    [
+     "compiler_builtins-9c254bb9df103c4f.compiler_builtins.54fead591087b533-cgu.259.rcgu.o",
+     ".text.__udivmodsi4",
+     18,
+     "code"
+    ],
+    [
+     "compiler_builtins-9c254bb9df103c4f.compiler_builtins.54fead591087b533-cgu.292.rcgu.o",
+     ".text.__aeabi_uidiv",
+     10,
+     "code"
+    ],
+    [
+     "compiler_builtins-9c254bb9df103c4f.compiler_builtins.54fead591087b533-cgu.442.rcgu.o",
+     ".text.__aeabi_uidivmod",
+     16,
+     "code"
+    ],
+    [
+     "core-81758233e6acb804.core.ef87e2fa7b65ee09-cgu.0.rcgu.o",
+     ".rodata..Lanon.bc4e5ecccbe2dca22a165df342593a02.193",
+     200,
+     "const"
+    ],
+    [
+     "core-81758233e6acb804.core.ef87e2fa7b65ee09-cgu.0.rcgu.o",
+     ".text._RNvMsa_NtCskz12PCZUqLJ_4core3fmtNtB5_9Formatter12pad_integral",
+     676,
+     "code"
+    ],
+    [
+     "core-81758233e6acb804.core.ef87e2fa7b65ee09-cgu.0.rcgu.o",
+     ".text._RNvNtNtCskz12PCZUqLJ_4core3str5count14do_count_chars",
+     1104,
+     "code"
+    ],
+    [
+     "core-81758233e6acb804.core.ef87e2fa7b65ee09-cgu.0.rcgu.o",
+     ".text._RNvNvMsa_NtCskz12PCZUqLJ_4core3fmtNtB7_9Formatter12pad_integral12write_prefix",
+     58,
+     "code"
+    ],
+    [
+     "core-81758233e6acb804.core.ef87e2fa7b65ee09-cgu.0.rcgu.o",
+     ".text._RNvXs8_NtNtNtCskz12PCZUqLJ_4core3fmt3num3impmNtB9_7Display3fmt",
+     252,
+     "code"
+    ],
+    [
+     "core-81758233e6acb804.core.ef87e2fa7b65ee09-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCskz12PCZUqLJ_4core9panicking18panic_bounds_check",
+     40,
+     "code"
+    ],
+    [
+     "core-81758233e6acb804.core.ef87e2fa7b65ee09-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCskz12PCZUqLJ_4core9panicking9panic_fmt",
+     26,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".bss._RNvNtCsfyTsWzMLo1P_14vl_timers_rust4rtic2TQ",
+     8,
+     "ram"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".bss._RNvNtCsfyTsWzMLo1P_14vl_timers_rust4rtic5SLOTS",
+     4096,
+     "alarm"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.0",
+     81,
+     "const"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.2",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.4",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".rodata..Lanon.e132eff7c20c59cfc20d8dac35362274.5",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".rodata._RNvNtCsfyTsWzMLo1P_14vl_timers_rust4rtic6VTABLE",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text._RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind",
+     6,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text._RNvCsfyTsWzMLo1P_14vl_timers_rust6w_drop",
+     6,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text._RNvCsfyTsWzMLo1P_14vl_timers_rust6w_wake",
+     10,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text._RNvNtCsfyTsWzMLo1P_14vl_timers_rust4rtic7w_clone",
+     16,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text.vl_rtic_expire",
+     128,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text.vl_rtic_init",
+     784,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text.vl_rtic_start",
+     496,
+     "code"
+    ],
+    [
+     "vl_timers_rust-75d492a830229764.vl_timers_rust.b5450e58ccc09e7b-cgu.0.rcgu.o",
+     ".text.vl_rtic_stop",
+     148,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

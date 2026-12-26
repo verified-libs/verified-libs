@@ -1,0 +1,98 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "protected by an appropriate mutex (e.g. critical_section::Mutex)",
+  "where": "embassy-time-driver/src/lib.rs:42-85 at 58979ca"
+ },
+ "config": "adapter_embassy",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "next_expiration wakes the timers whose time is at or before now (timer.at <= now)",
+    "where": "embassy-time-queue-utils/src/queue_generic.rs:90 at 58979ca"
+   }
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "next_expiration \"Dequeues expired timers and returns the next alarm time\"; no bound on how late",
+    "where": "embassy-time-queue-utils/src/queue_generic.rs:83 at 58979ca"
+   },
+   "quote": "Dequeues expired timers and returns the next alarm time",
+   "where": "embassy-time-queue-utils/src/queue_generic.rs:83 at 58979ca"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated (expired timers are woken in the order of the queue's vector, with swap_remove)",
+    "where": "embassy-time-queue-utils/src/queue_generic.rs at 58979ca (no statement)"
+   }
+  },
+  "stop": {
+   "class": "not applicable (no stop)",
+   "note": {
+    "text": "no stop: the queue has no way to remove a waker; C4 does not apply",
+    "where": "embassy-time-queue-utils/src/queue_generic.rs at 58979ca"
+   }
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "protected by an appropriate mutex (e.g. critical_section::Mutex)",
+   "where": "embassy-time-driver/src/lib.rs:42-85 at 58979ca"
+  }
+ },
+ "full_name": "embassy-time-queue-utils, generic queue (Rust)",
+ "id": "embassy",
+ "interrupts": {
+  "quote": "protected by an appropriate mutex (e.g. critical_section::Mutex)",
+  "where": "embassy-time-driver/src/lib.rs:42-85 at 58979ca"
+ },
+ "kind": "timers",
+ "lang": "Rust",
+ "masks": {
+  "quote": "takes interrupts off as built (its port, driver or library)",
+  "where": "kinds/timers/rust/src/lib.rs:8 (our critical-section implementation: interrupts off)"
+ },
+ "name": "embassy-time-queue-utils, generic queue",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "within its documentation",
+   "note": {
+    "text": "the driver's queue \"protected by an appropriate mutex (e.g. critical_section::Mutex)\"; schedule_wake and the alarm in it",
+    "where": "embassy-time-driver/src/lib.rs:42-85 at 58979ca"
+   },
+   "quote": "protected by an appropriate mutex (e.g. critical_section::Mutex)",
+   "where": "embassy-time-driver/src/lib.rs:42-85 at 58979ca"
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "note": {
+    "text": "nothing about calling schedule_wake from an interrupt",
+    "where": "embassy-time-driver/src/lib.rs at 58979ca (no statement)"
+   }
+  }
+ },
+ "schema": "vl-use/1"
+}

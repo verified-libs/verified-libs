@@ -1,0 +1,108 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's call",
+   "where": "kinds/crypto/adapter_aes_dust_gcm.c"
+  },
+  "after_refusal": {
+   "text": "Decryption authenticates first and leaves output unchanged on tag failure.",
+   "where": "include/aes128_gcm.h:42 at 5f792230"
+  },
+  "buffers": {
+   "text": "Message input/output may be identical or disjoint; partial overlap is unsupported.",
+   "where": "include/aes128_gcm.h:36-37 at 5f792230"
+  },
+  "limits": {
+   "text": "One-shot AEAD with a 16-byte tag. ... The IV must contain at least one byte.",
+   "where": "include/aes128_gcm.h:36-39 at 5f792230"
+  },
+  "tables": {
+   "text": "in RAM, one set per context",
+   "where": "include/aes128_ecb.h:68-70 at 5f792230"
+  },
+  "tag_check": {
+   "text": "Decryption authenticates first and leaves output unchanged on tag failure.",
+   "where": "include/aes128_gcm.h:42 at 5f792230"
+  }
+ },
+ "after_refusal": "untouched",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "both",
+ "config": "adapter_aes_dust_gcm",
+ "documented_timing": {
+  "quote": "The implementation is tuned for minimal size rather than constant-time behaviour. Evaluate side-channel resistance for your threat model before deploying the code in high-assurance environments.",
+  "where": "README.md:302 at 5f792230"
+ },
+ "full_name": "aes_dust aes128_gcm (C)",
+ "id": "aes-dust-gcm",
+ "key_lens": [
+  16
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "aes_dust",
+ "licence": "This is free and unencumbered software released into the public domain.",
+ "nonce_lens": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  "longer"
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "aes-gcm",
+ "repository": "https://github.com/odzhan/aes_dust.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

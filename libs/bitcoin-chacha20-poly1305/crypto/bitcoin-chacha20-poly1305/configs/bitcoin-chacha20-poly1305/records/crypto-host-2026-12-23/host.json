@@ -1,0 +1,95 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_bitcoin_chacha20_poly1305",
+ "time": "2026-12-23T11:10:47Z",
+ "bench_commit": "762a6cfa02c4",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 256,
+   "passed": 256
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 60,
+   "passed": 60
+  },
+  {
+   "name": "RFC 8439 examples",
+   "source": "RFC 8439, sections 2.8.2 and A.5; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 2,
+   "passed": 2
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 805,
+   "passed": 805
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 324,
+   "passed": 324
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 232,
+   "passed": 232
+  },
+  {
+   "name": "block counter",
+   "source": "chacha20_counter_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 11,
+   "passed": 11
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 591,
+  "passed": 591,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+  ]
+ },
+ "rows": {
+  "adapter_bitcoin_chacha20_poly1305": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "chacha20-poly1305",
+ "not_taken": [
+  {
+   "name": "Wycheproof, other nonce lengths",
+   "vectors": 9,
+   "why": "a nonce length ChaCha20-Poly1305 does not have"
+  },
+  {
+   "name": "in place",
+   "vectors": 805,
+   "why": "the library takes one form of buffers only"
+  },
+  {
+   "name": "streamed",
+   "vectors": 1407,
+   "why": "the library has no streamed form"
+  },
+  {
+   "name": "block counter",
+   "vectors": 3,
+   "why": "a counter that would wrap, where the library documents no refusal"
+  }
+ ],
+ "refused_output": [
+  "untouched"
+ ],
+ "host_other_code": "SSE2 code for each full 256 bytes of a message (src/chacha20.rs, x86_64); the boards run its portable code at every length"
+}

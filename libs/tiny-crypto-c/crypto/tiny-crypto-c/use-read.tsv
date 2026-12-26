@@ -1,0 +1,30 @@
+# configuration	field	words	where
+adapter_tiny_crypto_c_gcm	licence	Project code is licensed under GPL-2.0-or-later, with an additional permission to link	README.md:126 at 16dfdd60
+adapter_tiny_crypto_c_gcm	repository	https://github.com/mistial-dev/tiny-crypto-c.git	unit.tsv
+adapter_tiny_crypto_c_gcm	note	Built for 128-bit keys, as the library is unless it is told otherwise (TC_AES_KEY_BITS). 192- and 256-bit keys: supported, not tested	src/tiny_crypto/config_aes.h:13-14 at 16dfdd60
+adapter_tiny_crypto_c_gcm	note	It streams only when sealing: "GCM decryption is one-shot, and the streaming `TC_AES_GCM_ctx` API encrypts only."	docs/api.md:425 at 16dfdd60
+adapter_tiny_crypto_c_gcm	timing	AES and DES default to constant-time S-boxes. The optional `fast` mode uses secret-indexed table lookups.	docs/README-C.md:28-29 at 16dfdd60
+adapter_tiny_crypto_c_gcm	aead-limits	12..16 ... 4 or 8 (SP 800-38D appendix C)	docs/api.md:468 at 16dfdd60
+adapter_tiny_crypto_c_gcm	aead-tag-check	A tag that fails to verify returns `TC_MISMATCH`	docs/api.md:421-422 at 16dfdd60
+adapter_tiny_crypto_c_gcm	aead-after-refusal	After the argument checks, every failure wipes the text output, separate or in place.	docs/api.md:421 at 16dfdd60
+adapter_tiny_crypto_c_gcm	aead-buffers	Text input and output are the same buffer or fully disjoint.	docs/api.md:407 at 16dfdd60
+adapter_tiny_crypto_c_gcm	aead-tables	none	src/tiny_crypto/config_aes.h:518-519 at 16dfdd60
+adapter_tiny_crypto_c_gcm	aead-added	nothing beside the library's calls when sealing or opening; in the streamed form, which works in place, each piece is copied to the output first	kinds/crypto/adapter_tiny_crypto_c_gcm.c
+adapter_tiny_crypto_c_gcm	build	default	kinds/crypto/build.txt
+adapter_tiny_crypto_c_gcm	build-why	the S-box and the GHASH as the library ships them; TC_AES_ENABLE_GCM turns AES-GCM on, which the default build leaves off	src/tiny_crypto/config_aes.h:10-11, 501-519 at 16dfdd60
+adapter_tiny_crypto_c_gcm	library	tiny-crypto-c	unit.tsv
+adapter_tiny_crypto_c_gcm_fast	licence	Project code is licensed under GPL-2.0-or-later, with an additional permission to link	README.md:126 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	repository	https://github.com/mistial-dev/tiny-crypto-c.git	unit.tsv
+adapter_tiny_crypto_c_gcm_fast	note	Built for 128-bit keys, as the library is unless it is told otherwise (TC_AES_KEY_BITS). 192- and 256-bit keys: supported, not tested	src/tiny_crypto/config_aes.h:13-14 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	note	It streams only when sealing: "GCM decryption is one-shot, and the streaming `TC_AES_GCM_ctx` API encrypts only."	docs/api.md:425 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	note	"`fast-table` uses key-dependent table lookups and adds 256 bytes to each GCM context."	docs/configuration.md:855-856 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	timing	AES and DES default to constant-time S-boxes. The optional `fast` mode uses secret-indexed table lookups.	docs/README-C.md:28-29 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	aead-limits	12..16 ... 4 or 8 (SP 800-38D appendix C)	docs/api.md:468 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	aead-tag-check	A tag that fails to verify returns `TC_MISMATCH`	docs/api.md:421-422 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	aead-after-refusal	After the argument checks, every failure wipes the text output, separate or in place.	docs/api.md:421 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	aead-buffers	Text input and output are the same buffer or fully disjoint.	docs/api.md:407 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	aead-tables	in flash	src/aes.c:64-65 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	aead-added	nothing beside the library's calls when sealing or opening; in the streamed form, which works in place, each piece is copied to the output first	kinds/crypto/adapter_tiny_crypto_c_gcm.c
+adapter_tiny_crypto_c_gcm_fast	build	own -DTC_AES_SBOX_MODE=TC_AES_SBOX_MODE_FAST -DTC_AES_GCM_GHASH_MODE=TC_AES_GCM_GHASH_MODE_FAST_TABLE	kinds/crypto/build.txt
+adapter_tiny_crypto_c_gcm_fast	build-why	The library's two fast choices: "`fast` uses direct table lookups and has no cache-timing protection."	docs/configuration.md:784-786 at 16dfdd60
+adapter_tiny_crypto_c_gcm_fast	library	tiny-crypto-c	unit.tsv

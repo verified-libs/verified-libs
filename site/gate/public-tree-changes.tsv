@@ -1,0 +1,28 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-53. Made by site/gate/ptc_list.py from the trees'
+# RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
+# path	dropped|changed	reason
+RELEASE	changed	what went in: tools tools-v1.21.44, the site 6171d850d4b1, libraries at a new commit: qp-lfrb at tools-v1.21.44; the others as in release-53
+RESULTS.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+firmware/nrf5340-rb-bench/adapters_wave2/adapter_qp_lfrb.c	changed	lib qp-lfrb (its own file): libs/qp-lfrb: the adapter's block transfers are the library's own block calls (4.1.0, ring_buf_block.c); the wrap check's variants and GenMC with them; the quoted places at 4.1.0
+firmware/nrf5340-rb-bench/libs.lock	changed	lib qp-lfrb (its lines in the joined file): libs/qp-lfrb: pinned at a31da4c7 (was eff2f103), version 4.1.0
+firmware/nrf5340-rb-bench/libs.mk	changed	lib qp-lfrb (its lines in the joined file): libs/qp-lfrb: the adapter's block transfers are the library's own block calls (4.1.0, ring_buf_block.c); the wrap check's variants and GenMC with them; the quoted places at 4.1.0
+firmware/nrf5340-rb-stress/Makefile	changed	tools tools-v1.21.44: stress Makefiles: the objects of LFRB and micoring come from the libraries' own libs.mk lines
+firmware/nrf5340-rb-stress/Makefile_xcore	changed	tools tools-v1.21.44: stress Makefiles: the objects of LFRB and micoring come from the libraries' own libs.mk lines
+firmware/nrf5340-rb-stress/xcore-diffs/Makefile_xcore.diff	changed	tools tools-v1.21.44: stress Makefiles: the objects of LFRB and micoring come from the libraries' own libs.mk lines
+firmware/rb-xcore-stress/Makefile	changed	tools tools-v1.21.44: stress Makefiles: the objects of LFRB and micoring come from the libraries' own libs.mk lines
+lab/tools/model/update.sh	changed	tools tools-v1.21.44: write_configs.py knows LFRB's block checks; the writers stage names the measuring tree's tools tag
+lab/tools/model/write_configs.py	changed	tools tools-v1.21.44: write_configs.py knows LFRB's block checks; the writers stage names the measuring tree's tools tag
+libs/qp-lfrb/rb/qp-lfrb/ledger.tsv	changed	lib qp-lfrb: the roll's lines added (every earlier line kept)
+libs/qp-lfrb/rb/qp-lfrb/page/capabilities.json	changed	lib qp-lfrb: libs/qp-lfrb: two quoted places of README.md at 4.1.0, and the lengths the wrap check's block calls were given (and 1 more commit)
+libs/qp-lfrb/rb/qp-lfrb/page/meta.json	changed	lib qp-lfrb: libs/qp-lfrb: page: a note on the block calls' own file, GenMC with the block checks (and 3 more commits)
+records/ledger/libs/qp-lfrb/rb/qp-lfrb.tsv	changed	lib qp-lfrb: the roll's lines added (every earlier line kept)
+site/content/method.md	changed	site: method.md: change log: QuantumLeaps LFRB 4.1.0, block transfers by the library's own block calls; written again by the generators from the records (site/gate/regenerate.sh)
+site/gate/public-tree-changes.tsv	changed	this list, for release-54 against release-53
+site/lastmod.tsv	changed	site: site/lastmod.tsv: the pages whose text changes with release-54, 2026-12-26
+verify/genmc/block_c.c	changed	lib qp-lfrb (its lines in the joined file): libs/qp-lfrb: the adapter's block transfers are the library's own block calls (4.1.0, ring_buf_block.c); the wrap check's variants and GenMC with them; the quoted places at 4.1.0
+verify/genmc/run.sh	changed	lib qp-lfrb (its lines in the joined file): libs/qp-lfrb: the adapter's block transfers are the library's own block calls (4.1.0, ring_buf_block.c); the wrap check's variants and GenMC with them; the quoted places at 4.1.0
+verify/wrap/adapters/qp_grid.c	changed	lib qp-lfrb (its own file): libs/qp-lfrb: the wrap check: no count near SIZE_MAX for the benchmark adapter (its count becomes the library's 16-bit one) and for elements wider than a byte (and 1 more commit)
+verify/wrap/configs.tsv	changed	lib qp-lfrb (its lines in the joined file): libs/qp-lfrb: two quoted places of README.md at 4.1.0, and the lengths the wrap check's block calls were given (and 1 more commit)
+verify/wrap/units/qp-lfrb.inc	changed	lib qp-lfrb (its own file): libs/qp-lfrb: the wrap check: no count near SIZE_MAX for the benchmark adapter (its count becomes the library's 16-bit one) and for elements wider than a byte
+verify/wrap/units/qp-lfrb.sh	changed	lib qp-lfrb (its own file): libs/qp-lfrb: the adapter's block transfers are the library's own block calls (4.1.0, ring_buf_block.c); the wrap check's variants and GenMC with them; the quoted places at 4.1.0

@@ -1,0 +1,128 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there",
+   "where": "kinds/crypto/adapter_wolfssl_gcm.c"
+  },
+  "after_refusal": {
+   "text": "If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.",
+   "where": "doc/dox_comments/header_files/aes.h:522-532 at v5.9.6-stable"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "doc/dox_comments/header_files/aes.h at v5.9.6-stable"
+  },
+  "limits": {
+   "text": "GCM_NONCE_MAX_SZ = 16, ... wolfCrypt's maximum nonce size allowed. ... GCM_NONCE_MIN_SZ = 8, ... wolfCrypt's minimum nonce size allowed.",
+   "where": "wolfssl/wolfcrypt/aes.h:339-341 at v5.9.6-stable"
+  },
+  "limits_tag": {
+   "text": "Default AES minimum auth tag sz, allow user to override ... #define WOLFSSL_MIN_AUTH_TAG_SZ 12",
+   "where": "wolfssl/wolfcrypt/settings.h:4246-4248 at v5.9.6-stable"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "wolfcrypt/src/aes.c:2163-2164 at v5.9.6-stable"
+  },
+  "tag_check": {
+   "text": "AES_GCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.",
+   "where": "doc/dox_comments/header_files/aes.h:543-544 at v5.9.6-stable"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "build": {
+  "is": "default",
+  "options": [],
+  "why": {
+   "text": "none of the options of its AES and GCM is set",
+   "where": "wolfcrypt/src/aes.c:120-128 at v5.9.6-stable"
+  }
+ },
+ "config": "adapter_wolfssl_gcm",
+ "documented_timing": {
+  "note": "said of the GHASH that the default build takes on these boards",
+  "quote": "GCM_INT_MUL is only as constant time as the CPU multiply",
+  "where": "wolfssl/wolfcrypt/settings.h:6793 at v5.9.6-stable"
+ },
+ "full_name": "wolfCrypt wc_AesGcm (C)",
+ "id": "wolfssl-gcm",
+ "key_lens": [
+  16,
+  24,
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "wolfCrypt",
+ "licence": "The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...",
+ "nonce_lens": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "notes": [
+  {
+   "text": "wolfCrypt alone, bare metal (wolfssl-settings-aes/user_settings.h), with HAVE_AESGCM and without SHA-256",
+   "where": "kinds/crypto/wolfssl-settings-aes/user_settings.h"
+  },
+  {
+   "text": "streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build",
+   "where": "wolfcrypt/src/aes.c:68 at v5.9.6-stable"
+  },
+  {
+   "text": "Its documentation of the one-shot calls says of the message that its \"size must be a multiple of AES_BLOCK_LENGTH, padded if necessary\". Our runs use every length.",
+   "where": "doc/dox_comments/header_files/aes.h:485 at v5.9.6-stable"
+  },
+  {
+   "text": "The host test ran the GHASH of the Cortex-M4, M7 and M33 boards in its i386 build, and that of the Cortex-M0+ boards in a build of its own (GCM_INT_MUL_32_ONLY)",
+   "where": "wolfssl/wolfcrypt/settings.h:6776-6787 at v5.9.6-stable"
+  },
+  {
+   "text": "WC_AES_BITSLICED: supported, not tested. In a 32-bit build it keeps 30,720 bytes for each key, more than our program has room for; the option WC_AES_BS_WORD_SIZE makes it smaller",
+   "where": "wolfssl/wolfcrypt/aes.h:402-406 at v5.9.6-stable"
+  }
+ ],
+ "options": [
+  "-DWOLFSSL_USER_SETTINGS"
+ ],
+ "own": false,
+ "primitive": "aes-gcm",
+ "repository": "https://github.com/wolfSSL/wolfssl.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  12,
+  13,
+  14,
+  15,
+  16
+ ]
+}

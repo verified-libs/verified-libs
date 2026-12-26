@@ -1,0 +1,56 @@
+{
+ "schema": "stress-unit-summary/1",
+ "test": "two interrupts (MPSC/SPMC)",
+ "unit": "riot",
+ "board": "nRF5340 DK",
+ "measured": "2026-12-01/02",
+ "tools": "archive/v1",
+ "campaigns": [
+  "mp-campaign-20261202T042338Z"
+ ],
+ "build_flags": [
+  "-DCOVERAGE=1"
+ ],
+ "order_check": [
+  "MPSC: each producer's values in its 7-bit sequence, exact; SPMC: each consumer's next value 1 to 127 ahead of its last, mod 256 (without SEQ_CHECK)"
+ ],
+ "valid_run_rule": "a record, the control caught (errors or lost + duplicated values), no library starved",
+ "rebuilt": "each record's build was rebuilt and compared on 2026-12-09: the same flash bytes and addresses (25 records)",
+ "records": "the runs' records are not in this release",
+ "modes": {
+  "mpsc": {
+   "runs": 13,
+   "with_record": 13,
+   "valid": 11,
+   "control_caught": 11,
+   "libraries": {
+    "RIOT tsrb": {
+     "runs": 11,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "RIOT tsrb"
+    }
+   }
+  },
+  "spmc": {
+   "runs": 12,
+   "with_record": 12,
+   "valid": 12,
+   "control_caught": 12,
+   "libraries": {
+    "RIOT tsrb": {
+     "runs": 12,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "RIOT tsrb"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "board": "nucleo-h723zg",
+ "config": "chachaslide-chachapoly-mul32",
+ "cores": 1,
+ "date": "2026-12-23",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "d9caff4571b2",
+  "board": "NUCLEO-H723ZG",
+  "board_decoded": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
+  "clock_hz": 520000000,
+  "core": "Cortex-M7"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/chachaslide/crypto/chachaslide/configs/chachaslide-chachapoly-mul32/records/crypto-2026-12-23/stm32h723.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.37",
+ "values": {
+  "not_taken": [
+   {
+    "name": "in place",
+    "vectors": 326,
+    "why": "the library's own words do not say that it seals in place"
+   },
+   {
+    "name": "streamed",
+    "vectors": 567,
+    "why": "the library has no streamed form"
+   }
+  ],
+  "pass": true,
+  "refused_output": "untouched",
+  "sets": [
+   {
+    "name": "Wycheproof edge cases",
+    "passed": 135,
+    "source": "chacha20_poly1305_test.json (Wycheproof), its EdgeCase cases",
+    "vectors": 135
+   },
+   {
+    "name": "generated lengths",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "refused tags",
+    "passed": 129,
+    "source": "generated (ours)",
+    "vectors": 129
+   }
+  ]
+ }
+}
