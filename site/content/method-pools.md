@@ -168,21 +168,21 @@ any overhead per block.
 In our tools from v1.21.42 on, the C libraries and our adapters are compiled
 without `-ffreestanding`; in earlier versions with it. C++ and Rust code is
 without it in every version. With the flag GCC calls `memcpy` even to copy
-one pointer, as RIOT memarray's free does on the Cortex-M4, M7 and M33. A
-record names the commit of our tools that it was measured with. The version
-at a row can be a newer one: it is the one its library last passed our
-checks with.
+one pointer, as RIOT memarray does on the Cortex-M4, M7 and M33: once in each
+free, and in its init once for each block. A record names the commit of our
+tools that it was measured with. The version at a row can be a newer one: it
+is the one its library last passed our checks with.
 
-On PUBDAY the cycles and bytes of RIOT memarray on the nRF5340 DK, the Pico
-2, the NUCLEO-G474RE and the NUCLEO-H723ZG are from builds without the flag.
-On the two Cortex-M0+ boards its image is the same byte for byte either way,
-so its records there stand. The cycles and bytes of the other C libraries are
-from builds with the flag, as are the records of the interrupt series. We
-built every configuration both ways and compared the images. The other
-libraries' are the same byte for byte, but for pool-allocator's and ThreadX's.
-In those two only the code of the set-up differs. So their init can take other
-cycles than shown, and their flash be a few bytes less; alloc and free are the
-same code. They were not measured again.
+On 2026-12-26 the cycles and bytes of RIOT memarray on the nRF5340 DK, the
+Pico 2, the NUCLEO-G474RE and the NUCLEO-H723ZG are from builds without the
+flag. On the two Cortex-M0+ boards its image is the same byte for byte either
+way, so its records there stand. The cycles and bytes of the other C
+libraries are from builds with the flag, as are the records of the interrupt
+series. We built every configuration both ways and compared the images. The
+other libraries' are the same byte for byte, but for pool-allocator's and
+ThreadX's. In those two only the code of the set-up differs. So their init
+can take other cycles than shown, and their flash be a few bytes less; alloc
+and free are the same code. They were not measured again.
 
 ## What is checked on every call
 
@@ -268,14 +268,15 @@ README lists every such difference per row.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-measured-again"></span>**PUBDAY, RIOT memarray measured again on four boards.** Its cycles and bytes
+- <span id="log-2026-12-26-measured-again"></span>**2026-12-26, RIOT memarray measured again on four boards.** Its cycles and bytes
   on the nRF5340 DK, the Pico 2, the NUCLEO-G474RE and the NUCLEO-H723ZG are from new builds, in which the libraries' C
-  code and our adapters are compiled without `-ffreestanding`. With that flag its free calls `memcpy` to copy one pointer
-  ([compiler flags](#compiler-flags)). What moved, from the old build to the new, is given here for the pattern `pair` on
-  the four boards: the mean over the eight placements, new against old.
-    - free: N to N % fewer cycles with the cache on, N to N % fewer with it off.
-    - alloc: from N % fewer to N % more with the cache on, from N % fewer to N % more with it off.
-    - Flash: N to N bytes smaller.
+  code and our adapters are compiled without `-ffreestanding`. With that flag its free calls `memcpy` to copy one pointer, and
+  its init does so for each block ([compiler flags](#compiler-flags)). What moved, from the old build to the new, is
+  given here for init and for the pattern `pair` on the four boards: the mean over the eight placements, new against old.
+    - free: 60 to 84 % fewer cycles with the cache on, 63 to 72 % fewer with it off.
+    - alloc: from 10 % fewer to 1 % more with the cache on, from 11 % fewer to the same with it off.
+    - init: 62 to 69 % fewer with the cache on, 74 to 81 % fewer with it off.
+    - Flash: 16 bytes smaller.
     - Not measured again, and unchanged: memarray on the two Cortex-M0+ boards, every other pool, and the interrupt
       series.
 

@@ -114,7 +114,7 @@ few bytes. A record names the commit of our tools that it was measured with.
 The version at a row can be a newer one: it is the one its library last
 passed our checks with.
 
-On PUBDAY the speed and size of Zephyr's ring buffer (both forms) and of
+On 2026-12-26 the speed and size of Zephyr's ring buffer (both forms) and of
 micoring's single-context form are from builds without the flag. Those of
 the other C libraries, of micoring's other forms and of pxq are from builds
 with it. We built every configuration both ways and compared the images. Most
@@ -445,17 +445,21 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
-- <span id="log-PUBDAY-measured-again"></span>**PUBDAY, Zephyr's ring buffer and micoring's single-context form measured
+- <span id="log-2026-12-26-measured-again"></span>**2026-12-26, Zephyr's ring buffer and micoring's single-context form measured
   again.** Their speed and size on the six boards are from new builds, in which the libraries' C code and our adapters
   are compiled without `-ffreestanding`. With that flag a copy of a few bytes is a call of `memcpy`
   ([toolchain](#toolchain)). What moved, from the old build to the new, is given here for code in flash with the cache or
   flash accelerator on, over the six boards: the mean over the eight placements, new against old. The tables show the
   value at placement 0 and the range instead.
-    - Zephyr ring_buf: one byte takes N to N % fewer cycles to push and N to N % fewer to pop; a block of 64 bytes from N %
-      fewer to N % more. With CONFIG_SMP: N to N %, N to N %, and from N % fewer to N % more. The code is N to N bytes
-      smaller.
-    - micoring, single-context: one byte takes N to N % fewer cycles to push, and from N % fewer to N % more to pop; a
-      block of 64 bytes from N % fewer to N % more. Its code size is the same.
+    - Zephyr ring_buf: one byte takes 31 to 43 % fewer cycles to push and 21 to 39 % fewer to pop; a block of 64 bytes takes
+      from 1 % fewer to the same. With CONFIG_SMP: 26 to 38 % fewer, 23 to 34 % fewer, and the same to within 0.2 %. The
+      code is 12 to 28 bytes smaller.
+    - micoring, single-context: one byte takes 6 to 32 % fewer cycles to push, and from 13 % fewer to 1 % more to pop; a
+      block of 64 bytes from 1 % fewer to 2 % more. Its code size is the same.
+    - With the cache or accelerator off, Zephyr's two forms take fewer cycles for one byte on every board: 36 to 49 % to
+      push and 31 to 48 % to pop. micoring's push takes more than before on three boards: 10 % on the NUCLEO-G474RE, 13 % on
+      the NUCLEO-H723ZG and 22 % on the Pico 2. On the nRF5340 DK it takes 1 % more, and on the two Cortex-M0+ boards 6 and
+      7 % fewer.
     - Not measured again, and unchanged: every other configuration, and every result of the stress tests and the checks
       on the host.
 
