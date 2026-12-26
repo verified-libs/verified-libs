@@ -9,7 +9,7 @@
  # Build inside the pinned toolchain image (after ../nrf5340-rb-bench/fetch-libs.sh):
  #   podman run --rm -v "$PWD/..":/work:Z -w /work/nrf5340-rb-stress \
  #       verified-libs/toolchain:2026-11-05 make
-@@ -60,33 +65,6 @@
+@@ -60,57 +65,7 @@
  LIB_40 = $(NORDIC_OBJS)
  OBJS += $(NORDIC_OBJS)
  endif
@@ -40,10 +40,45 @@
 -build/own_etl_bip.o: $(BENCH)/adapters_own/adapter_etl_bip.cpp $(BENCH)/bench.h | build
 -	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 -endif
+-# DQ=1 (main.c WITH_DQ; derived by ../common/use_modes.py from the configuration's slot, never typed): deaod
+-# spsc_queue as library 47, with the bench's adapter (adapters_own, compiled as the bench compiles it). Per-library
+-# images only (ONLY=n). Without it the firmware of every board is unchanged.
+-ifeq ($(DQ),1)
+-COMMONF += -DWITH_DQ
+-LIB_47 = build/own_deaod.o
+-build/own_deaod.o: $(BENCH)/adapters_own/adapter_deaod.cpp $(BENCH)/bench.h | build
+-	$(CXX_LIB) $(CXXW2) -I$(L)/deaod-spsc-queue/include -c $< -o $@
+-endif
+-# MI=1 (main.c WITH_MI; derived by ../common/use_modes.py from the configurations' slots, never typed): micoring's three
+-# further SPSC modes as libraries 48-50, with the bench's adapters and objects (their rules are the library's own lines
+-# of ../nrf5340-rb-bench/libs.mk). Per-library images only (ONLY=n). Without it the firmware of every board is unchanged.
+-ifeq ($(MI),1)
+-COMMONF += -DWITH_MI
+-LIB_48 = build/own_micoring_padded.o build/micoring_padded_mring.o build/micoring_padded_zc.o
+-LIB_49 = build/own_micoring_shadow.o build/micoring_shadow_mring.o build/micoring_shadow_zc.o
+-LIB_50 = build/own_micoring_both.o build/micoring_both_mring.o build/micoring_both_zc.o
+-endif
  # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
+-# one Rust crate per library (../rust-adapters/<crate>, the reviewer's ruling of 2026-12-14): an image's crate by its index
+-RUST_CRATE_32 = heapless
+-RUST_CRATE_33 = bbqueue
+-RUST_CRATE_34 = embassy
+-RUST_CRATE ?= $(RUST_CRATE_$(ONLY))
  include ../common/rust.mk
  
-@@ -134,13 +112,18 @@
+ # One firmware per library: ONLY=n (an index into decode.py's LIBS) links
+@@ -149,21 +104,26 @@
+ LIB_29 = build/w2_rtthread_locked.o build/rtthread_ringbuffer.o
+ LIB_30 = build/w2_mbed_cb.o
+ LIB_31 = build/w2_moodycamel.o
+-LIB_32 = build/rust_heapless.o
+-LIB_33 = build/rust_bbqueue.o
+-LIB_34 = build/rust_embassy.o
++LIB_32 = $(RUST_OBJS)
++LIB_33 = $(RUST_OBJS)
++LIB_34 = $(RUST_OBJS)
+ LIB_35 = build/broken.o
+ LIB_36 = build/mutants.o
  LIB_37 = build/mutants.o
  LIB_38 = build/mutants.o
  LIB_39 = build/mutants.o
@@ -55,7 +90,7 @@
  ELF = build/fw.elf
  else
  ifeq ($(LIB_$(ONLY)),)
--$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1))
+-$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1; 47 with DQ=1; 48-50 with MI=1))
 +$(error ONLY=$(ONLY) is not a library index (0..39))
 +endif
 +ifeq ($(ONLY)$(filter rp2350,$(BOARD)),41)
@@ -63,7 +98,7 @@
  endif
  # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
  # SLOT_LEN: the flash region the image is linked for (bundle.sh: several
-@@ -171,6 +154,10 @@
+@@ -194,6 +154,10 @@
  
  build/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
@@ -74,7 +109,7 @@
  build/lib%/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	mkdir -p $(dir $@)
  	arm-none-eabi-gcc $(CFLAGS) -DONLY_LIB=$*u -c $< -o $@
-@@ -182,6 +169,8 @@
+@@ -205,6 +169,8 @@
  	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
  build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp $(BENCH)/bench.h | build
  	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@

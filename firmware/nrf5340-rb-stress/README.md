@@ -10,7 +10,7 @@ case of an interrupt-driven UART, ADC or similar.
 > principle 6.
 
 ## Run
-On lib-lab1, with the nRF5340 DK on J2 (~10 minutes per mode):
+On the lab's machine, with the nRF5340 DK on J2 (~10 minutes per mode):
 ```sh
 bash run.sh single   # push/pop, one byte per call
 bash run.sh block    # push_n/pop_n, several bytes per call

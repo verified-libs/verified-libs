@@ -7,7 +7,7 @@ acquire/release or a data race on the buffer is found, not just made
 likely.
 
 ## Run
-On lib-lab1:
+On the lab's machine:
 ```sh
 bash run.sh
 ```

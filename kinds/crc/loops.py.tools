@@ -1,0 +1,212 @@
+000010	"""Step 4 of the plan: do two libraries with the same class of algorithm
+000020	compile to the same inner loop? Reads the cross builds (cross.sh) and their
+000030	sizes (build/x/sizes.tsv); runs only arm-none-eabi-objdump on our own builds.
+000040	
+000050	For every configuration and build (core, -Os/-O2): the functions the
+000060	configuration adds (sizes.tsv) are disassembled, and every loop is found (a
+000070	branch back to an address inside the same function). The innermost loops
+000080	(those that contain no other loop) are the per-byte or per-word work. A loop
+000090	is reduced to the path one iteration executes: a forward branch inside the
+000100	loop that jumps over the loop's exit (a return, or a branch out of the loop)
+000110	is taken, every other instruction is on the path. The path is written in a
+000120	normal form: addresses, encodings and branch targets dropped, PC-relative
+000130	loads as "[pc]", registers renamed in the order they first appear, and the
+000140	cycle started at the rotation that gives the smallest text (a loop is a
+000150	cycle; where the compiler put its entry does not change the work). Two loops
+000160	are
+000170	  "same"            if their normal forms are equal (the same instructions
+000180	                    per iteration, up to which registers the compiler picked);
+000190	  "same opcodes"    if the instructions are the same in the same order but an
+000200	                    operand differs (for example the order of a compare's
+000210	                    operands, or which pointer is the counter);
+000220	  "differ"          otherwise; the number of instructions per iteration is
+000230	                    given for both.
+000240	For each pair of configurations with the same CRC and the same class, the
+000250	work loop of each is compared: the largest innermost loop that reads the
+000260	message (a load with a post-increment, or a byte load); a loop that only
+000270	builds a table at run time is not it.
+000280	
+000290	  python3 -I loops.py build/x            the comparison, as a table
+000300	  python3 -I loops.py build/x show CORE OPT CONFIG...   the loops in full
+000310	"""
+000320	import itertools
+000330	import re
+000340	import subprocess
+000350	import sys
+000360	
+000370	CLASS = {
+000380	    "etl_crc32_t256": ("CRC-32", "table of 256"), "crcany_crc32_byte": ("CRC-32", "table of 256"),
+000390	    "libcrc_crc32": ("CRC-32", "table of 256"), "rust_crc32_table1": ("CRC-32", "table of 256"),
+000400	    "etl_crc32_t16": ("CRC-32", "table of 16"), "zephyr_crc32_ieee": ("CRC-32", "table of 16"),
+000410	    "crcany_crc32_word": ("CRC-32", "slicing by 4"), "zlib_crc32": ("CRC-32", "braided"),
+000420	    "crcany_crc32_bit": ("CRC-32", "bitwise"), "ref32": ("CRC-32", "bitwise"),
+000430	    "etl_crc16_t256": ("CRC-16", "table of 256"), "crcany_crc16_byte": ("CRC-16", "table of 256"),
+000440	    "libcrc_ccitt_ffff": ("CRC-16", "table of 256"), "crcpp_ccittfalse_table": ("CRC-16", "table of 256"),
+000450	    "etl_crc16_t16": ("CRC-16", "table of 16"), "zephyr_crc16_itu_t": ("CRC-16", "shifts and XORs"),
+000460	    "ref16": ("CRC-16", "bitwise"),
+000470	    "etl_crc8_t256": ("CRC-8", "table of 256"), "crcany_crc8_byte": ("CRC-8", "table of 256"),
+000480	    "acecrc_crc8_byte": ("CRC-8", "table of 256"),
+000490	    "etl_crc8_t16": ("CRC-8", "table of 16"), "zephyr_crc8_ccitt": ("CRC-8", "table of 16"),
+000500	    "ref8": ("CRC-8", "bitwise"),
+000510	}
+000520	REG = re.compile(r"\b(r1[0-2]|r[0-9]|ip|lr|fp|sl|sb)\b")
+000530	INSN = re.compile(r"^\s*([0-9a-f]+):\s+(\S+)\s*(.*)$")
+000540	
+000550	
+000560	def functions(root, core, opt, cfg):
+000570	    for line in open(f"{root}/sizes.tsv"):
+000580	        p = line.rstrip("\n").split("\t")
+000590	        if p[:3] == [core, opt, cfg]:
+000600	            return [s.split(":")[0] for s in p[7].split(",") if s.split(":")[1] == "t"] if p[7] else []
+000610	    return []
+000620	
+000630	
+000640	def disasm(elf, fn):
+000650	    out = subprocess.run(["arm-none-eabi-objdump", "-d", "--no-show-raw-insn", f"--disassemble={fn}", elf],
+000660	                         check=True, capture_output=True, text=True).stdout
+000670	    insns = []
+000680	    for line in out.splitlines():
+000690	        m = INSN.match(line)
+000700	        if m:
+000710	            ops = m.group(3).split(";")[0].split("@")[0].strip()
+000720	            insns.append((int(m.group(1), 16), m.group(2), ops))
+000730	    return insns
+000740	
+000750	
+000760	def loops(insns):
+000770	    addrs = [a for a, _, _ in insns]
+000780	    found = []
+000790	    for i, (a, mn, ops) in enumerate(insns):
+000800	        if mn.startswith("b") and not mn.startswith(("bl", "bx", "bic")) or mn in ("bls", "blt", "ble", "blo"):
+000810	            t = re.match(r"([0-9a-f]+)", ops)
+000820	            if t:
+000830	                ta = int(t.group(1), 16)
+000840	                if ta <= a and ta in addrs:
+000850	                    found.append((addrs.index(ta), i))
+000860	    found = [(s, e) for (s, e) in found if is_loop(insns, s, e)]
+000870	    inner = [(s, e) for (s, e) in found if not any(s <= s2 and e2 <= e and (s2, e2) != (s, e) for s2, e2 in found)]
+000880	    return inner
+000890	
+000900	
+000910	def is_branch(mn):
+000920	    return mn.split(".")[0] in BRANCHES
+000930	
+000940	
+000950	BRANCHES = {"b", "beq", "bne", "bcs", "bhs", "bcc", "blo", "bmi", "bpl", "bvs", "bvc", "bhi", "bls",
+000960	            "bge", "blt", "bgt", "ble", "cbz", "cbnz"}
+000970	
+000980	
+000990	def target(ops):
+001000	    t = re.search(r"\b([0-9a-f]+) <", ops)
+001010	    return int(t.group(1), 16) if t else None
+001020	
+001030	
+001040	def exits(insns, lo, hi, s, e):
+001050	    """Does insns[lo..hi] leave the loop [s, e]?"""
+001060	    addr_s, addr_e = insns[s][0], insns[e][0]
+001070	    for k in range(lo, hi + 1):
+001080	        _, mn, ops = insns[k]
+001090	        if (mn.startswith("pop") and "pc" in ops) or mn.startswith("bx"):
+001100	            return True
+001110	        if is_branch(mn):
+001120	            t = target(ops)
+001130	            if t is not None and not addr_s <= t <= addr_e:
+001140	                return True
+001150	    return False
+001160	
+001170	
+001180	def path(insns, s, e):
+001190	    """The instructions one iteration of the loop [s, e] executes."""
+001200	    out, k = [], s
+001210	    index = {a: i for i, (a, _, _) in enumerate(insns)}
+001220	    while k <= e:
+001230	        a, mn, ops = insns[k]
+001240	        out.append((mn, ops))
+001250	        t = target(ops) if is_branch(mn) and k < e else None
+001260	        if t is not None and t > a and t in index and index[t] <= e and exits(insns, k + 1, index[t] - 1, s, e):
+001270	            k = index[t]
+001280	            continue
+001290	        k += 1
+001300	    return out
+001310	
+001320	
+001330	def is_loop(insns, s, e):
+001340	    """A back branch whose path returns or leaves the range is not a loop (for
+001350	    example a shared exit block that a later branch jumps back to)."""
+001360	    for mn, ops in path(insns, s, e)[:-1]:
+001370	        if (mn.startswith("pop") and "pc" in ops) or mn.startswith("bx"):
+001380	            return False
+001390	    return True
+001400	
+001410	
+001420	def normal(insns, s, e):
+001430	    body = path(insns, s, e)
+001440	    best = None
+001450	    for r in range(len(body)):
+001460	        names, out = {}, []
+001470	        for mn, ops in body[r:] + body[:r]:
+001480	            ops = re.sub(r"\[pc, #\d+\]", "[pc]", ops)
+001490	            if is_branch(mn):
+001500	                ops = re.sub(r"\b[0-9a-f]+ <[^>]*>", "", ops)
+001510	            ops = re.sub(r"<[^>]*>", "", ops).strip().rstrip(",").strip()
+001520	            ops = REG.sub(lambda m: names.setdefault(m.group(1), f"R{len(names)}"), ops)
+001530	            out.append(f"{mn} {ops}".strip())
+001540	        if best is None or out < best:
+001550	            best = out
+001560	    return best
+001570	
+001580	
+001590	def reads_message(body):
+001600	    return any(l.startswith("ldrb") or re.search(r"\], #\d+$", l) or l.endswith("]!") for l in body)
+001610	
+001620	
+001630	def main_loop(root, core, opt, cfg):
+001640	    elf = f"{root}/{core}/{opt}/{cfg}.elf"
+001650	    best = None
+001660	    for fn in functions(root, core, opt, cfg):
+001670	        ins = disasm(elf, fn)
+001680	        for s, e in loops(ins):
+001690	            body = normal(ins, s, e)
+001700	            key = (reads_message(body), len(body))
+001710	            if best is None or key > best[2]:
+001720	                best = (fn, body, key)
+001730	    return best and best[:2]
+001740	
+001750	
+001760	def verdict(la, lb):
+001770	    if la is None or lb is None:
+001780	        return "differ"
+001790	    if la[1] == lb[1]:
+001800	        return "same"
+001810	    if [l.split()[0] for l in la[1]] == [l.split()[0] for l in lb[1]]:
+001820	        return "same opcodes"
+001830	    return "differ"
+001840	
+001850	
+001860	def main():
+001870	    root = sys.argv[1]
+001880	    if len(sys.argv) > 2 and sys.argv[2] == "show":
+001890	        core, opt = sys.argv[3], sys.argv[4]
+001900	        for cfg in sys.argv[5:]:
+001910	            b = main_loop(root, core, opt, cfg)
+001920	            print(f"== {cfg} ({core} -{opt}): {b[0] if b else '-'}")
+001930	            for line in (b[1] if b else []):
+001940	                print("   " + line)
+001950	        return
+001960	    groups = {}
+001970	    for cfg, key in CLASS.items():
+001980	        groups.setdefault(key, []).append(cfg)
+001990	    print("CRC\tclass\tcore\topt\tconfig A\tconfig B\tloop A\tloop B\tverdict")
+002000	    for (crc, cls), cfgs in groups.items():
+002010	        for core in ("m0plus", "m4", "m7", "m33"):
+002020	            for opt in ("Os", "O2"):
+002030	                loopsby = {c: main_loop(root, core, opt, c) for c in cfgs}
+002040	                for a, b in itertools.combinations(cfgs, 2):
+002050	                    la, lb = loopsby[a], loopsby[b]
+002060	                    na = len(la[1]) if la else 0
+002070	                    nb = len(lb[1]) if lb else 0
+002080	                    print(f"{crc}\t{cls}\t{core}\t{opt}\t{a}\t{b}\t{na}\t{nb}\t{verdict(la, lb)}")
+002090	
+002100	
+002110	if __name__ == "__main__":
+002120	    main()

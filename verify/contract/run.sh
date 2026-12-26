@@ -44,9 +44,20 @@ g++ \$F -std=c++20 -c pxq_host.cpp -o build/pxq_host.o
 g++ \$F -std=c++20 -fno-exceptions -fno-rtti -I$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState -c $H/adapters_own/adapter_pxq_crosscore.cpp -o build/adapter_pxq_xcore.o
 g++ \$F -std=c++20 -fno-exceptions -fno-rtti -I$H/build/libs/etl/include -c $H/adapters_own/adapter_etl_mp.cpp -o build/adapter_etl_mp.o
 g++ \$F -std=c++20 -c contract.cpp -o build/contract.o
-(cd ../../firmware/rust-adapters && VL_RB_SLOTS=$SL RUSTFLAGS='--cfg vl_host' cargo build -q --offline --locked --release \
-    --target x86_64-unknown-linux-gnu --target-dir /work/verify/contract/build/rust)
-gcc \$F -std=c11 -c ../../firmware/rust-adapters/adapters_rust.c -o build/adapters_rust.o
-g++ -o build/contract build/*.o build/rust/x86_64-unknown-linux-gnu/release/libvl_rust_adapters.a
+# one crate per library (firmware/rust-adapters/<crate>, as common/rust.mk builds them for the boards), each with its
+# own C table (adapters.c)
+RLIBS=
+for c in \$(cd ../../firmware/rust-adapters && ls -d */Cargo.toml 2>/dev/null | sed 's|/Cargo.toml||'); do
+    (cd ../../firmware/rust-adapters/\$c && VL_RB_SLOTS=$SL RUSTFLAGS='--cfg vl_host' cargo build -q --offline --locked --release \
+        --target x86_64-unknown-linux-gnu --target-dir /work/verify/contract/build/rust/\$c)
+    gcc \$F -std=c11 -c ../../firmware/rust-adapters/\$c/adapters.c -o build/rust_\$c.o
+    RLIBS=\"\$RLIBS build/rust/\$c/x86_64-unknown-linux-gnu/release/libvl_rust_\$c.a\"
+done
+# the crates share the toolchain's and their dependencies' code and common/'s named symbols (head.rs, cs.rs): those
+# defined by more than one crate are taken once (made weak in every archive); a double definition in the crates' own
+# code stops the link (rust_shared.py)
+python3 -I rust_shared.py build/rust-shared-syms.txt \$RLIBS
+for a in \$RLIBS; do objcopy --weaken-symbols=build/rust-shared-syms.txt \$a; done
+g++ -o build/contract build/*.o \$RLIBS
 build/contract \"\$@\"
 " _ "$@"
