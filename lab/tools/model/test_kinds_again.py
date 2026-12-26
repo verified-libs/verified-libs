@@ -84,19 +84,20 @@ rep = os.path.join(W, "repo")
 subprocess.run(["git", "init", "-q", rep], check=True)
 
 
-def take(name, done=four, ledger=rest, made="b2", own="b2"):
+def take(name, done=four, ledger=rest, made="b2", own="b2", again=True):
     u = os.path.join(W, name); shutil.rmtree(u, ignore_errors=True)
-    t = tree("own-" + name, {"adapter_b": own}, recs); j, b = f"{u}/again-k", f"{u}/b"
+    t = tree("own-" + name, {"adapter_b": own}, recs); j, b = f"{u}/{'again' if again else 'first'}-k", f"{u}/b"
     put(f"{b}/vars.sh", f"T={t}\nUMODE=update\n"); put(f"{b}/host/commits.txt", "tools abc\n"); put(f"{b}/host/kinds-differ.txt", "k adapter_b\n")
     for x in ("host.done", "compare.done"): put(f"{b}/{x}", "")
     put(f"{b}/wt/libs/b/k/b/ledger.tsv", "".join(f"{rec_path('b', '2026-01-01', fb)}\tx\tx\tx\ttools-v0.1\tMATCH\n" for fb in ledger))
-    put(f"{j}/vars.sh", "MC=feed\nT=x\n"); put(f"{j}/host/commits.txt", "tools abc\n"); put(f"{j}/host.done", ""); put(f"{j}/again.boards", ",".join(four) + "\n")
+    put(f"{j}/vars.sh", "MC=feed\nT=x\n"); put(f"{j}/host/commits.txt", "tools abc\n"); put(f"{j}/host.done", "")
+    if again: put(f"{j}/again.boards", ",".join(four) + "\n")
     put(f"{j}/host/k-carry.txt", "".join(f"adapter_b k {fb}: no stored record, 2 built: DIFFERS\n" for fb in four))
     for fb in four:
         put(f"{j}/boards/{LAB[fb]}/records-k/records/k/{fb}/adapter_b.json", record("2026-02-02", fb, "adapter_b", made))
         if fb in done: put(f"{j}/boards/{LAB[fb]}/kinds.done", "feed\n")
     put(f"{j}/kind-k-shared/records/k-host/host/adapter_b.json", {"adapter": "adapter_b"})
-    r = subprocess.run(["bash", f"{H}/kind-first.sh", "take", "k", "--again", "b"], capture_output=True, text=True, env=dict(os.environ, VL_REPO=rep, VL_UPDATE_DIR=u))
+    r = subprocess.run(["bash", f"{H}/kind-first.sh", "take", "k", *(["--again"] if again else []), "b"], capture_output=True, text=True, env=dict(os.environ, VL_REPO=rep, VL_UPDATE_DIR=u))
     got = sorted(f for f in LAB.values() if os.path.isdir(f"{b}/boards/{f}/records-k")) if r.returncode == 0 else []
     return r.returncode, r.stdout + r.stderr, got, os.path.exists(f"{b}/boards.done"), os.path.exists(f"{b}/kind-k-shared")
 
@@ -109,6 +110,13 @@ rc, o, got, done, _ = take("noline", ledger=rest[:1])
 check("a stored record without a MATCH line: nothing taken", rc == 2 and not done and "stm32g0b1: its stored record has no MATCH line" in o, o)
 rc, o, got, done, _ = take("other", made="b9")
 check("the new records are of other images: nothing taken", rc == 2 and not done and "are not the 2 built" in o, o)
+# take after a first series: what the joint run did not measure stays when the ledger has it
+rc, o, got, done, shared = take("first", again=False)
+check("take: four new records and the host's answers, two stored ones of other images stay", rc == 0 and got == sorted(LAB[f] for f in four) and done and shared and o.count("its stored record stays") == 2, o)
+rc, o, got, done, _ = take("firstnoline", ledger=rest[:1], again=False)
+check("take: a stored record without a MATCH line: nothing taken", rc == 2 and not done and "stm32g0b1: its stored record has no MATCH line" in o, o)
+rc, o, got, done, _ = take("firstother", made="b9", again=False)
+check("take: the new records are of other images: nothing taken", rc == 2 and not done and "are not the 2 built" in o, o)
 shutil.rmtree(W)
 print(f"test_kinds_again: {fails} cases not as expected")
 sys.exit(1 if fails else 0)
