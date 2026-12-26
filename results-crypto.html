@@ -20410,7 +20410,7 @@ these boards. They are not a review of a library's security, and not a recommend
 <li>128 bits: aes_dust aes128_gcm (C); microcrypt mcrypt_aes128_gcm (C); tiny-crypto-c TC_AES_GCM (C); tiny-crypto-c TC_AES_GCM, TC_AES_SBOX_MODE_FAST, TC_AES_GCM_GHASH_MODE_FAST_TABLE (C).</li>
 <li>128, 192 and 256 bits: BearSSL br_gcm, aes_ct, ghash_ctmul (C); BearSSL br_gcm, aes_ct, ghash_ctmul32 (C); BearSSL br_gcm, aes_small, ghash_ctmul32 (C); Cifra cf_gcm (C); Mbed TLS mbedtls_gcm (C); Mbed TLS mbedtls_gcm, MBEDTLS_AES_ROM_TABLES, MBEDTLS_AES_FEWER_TABLES (C); wolfCrypt wc_AesGcm (C); wolfCrypt wc_AesGcm, GCM_SMALL, WOLFSSL_AES_SMALL_TABLES, WOLFSSL_AES_NO_UNROLL (C); wolfCrypt wc_AesGcm, Thumb-2 assembly (C, asm).</li>
 </ul>
-<p>Cifra cf_gcm (C): Its code shifts a value to the left into the sign bit of an int (src/bitops.h:54), which the C standard does not define. Every answer was right in all our builds, and GCC documents the result it gives. Its code shifts a value to the left into the sign bit of an int (src/gf128.c:69), which the C standard does not define. Every answer was right in all our builds, and GCC documents the result it gives.</p>
+<p>Cifra cf_gcm (C): Its code shifts a value to the left into the sign bit of an int (src/bitops.h:54; src/gf128.c:69), which the C standard does not define. Every answer was right in all our builds, and GCC documents the result it gives.</p>
 <h3 id="what-was-built-and-timed_2">What was built and timed</h3>
 <p>From each configuration's own file, each note with the place it comes from. Where a note gives a size or a speed, that is the library's own statement; what we measured is in the tables above.</p>
 <ul>
