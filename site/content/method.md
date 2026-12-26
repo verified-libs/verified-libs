@@ -465,29 +465,23 @@ useful. This is how we handle it, and where it is not even:
       (pop on the nRF5340 DK).
     - The stress tests on the six boards, the wrap check, the contract check and the GenMC model check were run again on
       4.1.0, now with the block calls. No error was found.
-- <span id="log-2026-12-26-measured-again"></span>**2026-12-26, Zephyr's ring buffer and micoring's single-context form measured
-  again.** Their speed and size on the six boards are from new builds, in which the libraries' C code and our adapters
+- <span id="log-2026-12-26-measured-again"></span>**2026-12-26, micoring's single-context form measured
+  again.** Its speed and size on the six boards are from new builds, in which the library's C code and our adapter
   are compiled without `-ffreestanding`. With that flag a copy of a few bytes is a call of `memcpy`
   ([toolchain](#toolchain)). What moved, from the old build to the new, is given here for code in flash with the cache or
   flash accelerator on, over the six boards: the mean over the eight placements, new against old. The tables show the
   value at placement 0 and the range instead.
-    - Zephyr ring_buf: one byte takes 31 to 43 % fewer cycles to push and 21 to 39 % fewer to pop; a block of 64 bytes takes
-      from 1 % fewer to the same. With CONFIG_SMP: 26 to 38 % fewer, 23 to 34 % fewer, and the same to within 0.2 %. The
-      code is 12 to 28 bytes smaller.
-    - micoring, single-context: one byte takes 6 to 32 % fewer cycles to push, and from 13 % fewer to 1 % more to pop; a
+    - One byte takes 6 to 32 % fewer cycles to push, and from 13 % fewer to 1 % more to pop; a
       block of 64 bytes from 1 % fewer to 2 % more. Its code size is the same.
-    - With the cache or accelerator off, Zephyr's two forms take fewer cycles for one byte on every board: 36 to 49 % to
-      push and 31 to 48 % to pop. micoring's push takes more than before on three boards: 10 % on the NUCLEO-G474RE, 13 % on
+    - With the cache or accelerator off, push takes more than before on three boards: 10 % on the NUCLEO-G474RE, 13 % on
       the NUCLEO-H723ZG and 22 % on the Pico 2. On the nRF5340 DK it takes 1 % more, and on the two Cortex-M0+ boards 6 and
       7 % fewer.
-    - Not measured again, and unchanged: every other configuration, and every result of the stress tests and the checks
-      on the host.
+    - Not run again, and unchanged: the stress tests and the checks on the host.
 
   The sentence on the flag above the results tables is gone.
 - <span id="log-2026-12-24-freestanding"></span>**2026-12-24, The compiler flag `-ffreestanding` is described.** The C code, and
-  pxq's C++, is compiled with it. In a build without it Zephyr's ring buffer puts and gets one byte without a call of
-  `memcpy`, and micoring's single-context form calls another function when it puts one element, so those operations can
-  take fewer cycles than shown. The [toolchain section](#toolchain) says so, and so does a sentence on the results page.
+  pxq's C++, is compiled with it. In a build without it micoring's single-context form calls another function when it
+  puts one element, so that operation can take fewer cycles than shown. The [toolchain section](#toolchain) says so, and so does a sentence on the results page.
   No number changed.
 - <span id="log-2026-12-23-micoring"></span>**2026-12-23, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
   its zero-copy interface measured.**
@@ -656,8 +650,8 @@ useful. This is how we handle it, and where it is not even:
         - ISR stress (spscring's and `Pipe`'s groups): every counted run has 0 errors, and the control is caught.
         - Each such cell shows its newest result, with its date and tools version under "more". The older results
           stay in the tree.
-        - Where the newest result has fewer runs, the cell shows that number: pxq `RingBuffer_PackedState` and
-          Zephyr `ring_buf` on the Pico 2 show 17 runs, where 21 were shown before.
+        - Where the newest result has fewer runs, the cell shows that number: pxq `RingBuffer_PackedState`
+          on the Pico 2 shows 17 runs, where 21 were shown before.
 
 - <span id="log-2026-12-13-genmc-labels"></span>**2026-12-13, GenMC results named an older commit in their label.**
     - The GenMC results of 2026-12-09 for rigtorp SPSCQueue, polycratia spscring and QuantumLeaps LFRB named in their
@@ -976,7 +970,7 @@ useful. This is how we handle it, and where it is not even:
   said "single-core design" for every configuration without a two-core
   statement; it now says "not stated in its documentation", "no" where the
   documentation says no, or names the other configuration: ETL's
-  `queue_spsc_atomic` and Zephyr's `CONFIG_SMP` (rows of their own),
+  `queue_spsc_atomic` (a row of its own),
   FreeRTOS's SMP kernel (with its documentation's words), and pxq's
   `Topology::CrossCore<Topology::SPSC<>>` (its two-core result, "speed not
   measured"). A line under each name lists what else the library offers,
@@ -1047,8 +1041,8 @@ useful. This is how we handle it, and where it is not even:
       are shown as observed. Moved out: QuantumLeaps LFRB (restricted),
       micoring SPSC mode and rt-spsc (not stated). Shown
       as observed instead of "single-core design": Embedded
-      Artistry cbuf threadsafe, RIOT tsrb, FreeRTOS stream buffer and Zephyr
-      ring_buf without CONFIG_SMP (not stated).
+      Artistry cbuf threadsafe, RIOT tsrb and FreeRTOS stream buffer
+      (not stated).
     - *No statement on concurrency.* A library whose documentation says
       nothing on concurrency is a class of its own: its stress and contract
       results are shown as observed, not verdicts, in a group of their own
@@ -1062,11 +1056,9 @@ useful. This is how we handle it, and where it is not even:
       repository's LICENSE file, the file's is shown, with a note:
       Arduino SafeRingBufferN, LGPL-2.1-or-later (the repository's LICENSE
       is MIT).
-    - *Model checking shown in full.* DNedic lockfree `spsc::RingBuf` and
-      Zephyr ring_buf with CONFIG_SMP have passed GenMC since 2026-11-12
-      (their block and zero-copy calls too), but the GenMC column and the
-      results page did not show it; they do now (12 libraries instead of
-      10; the comparison's "model-checked" filter keeps two more rows), and
+    - *Model checking shown in full.* DNedic lockfree `spsc::RingBuf` has
+      passed GenMC since 2026-11-12 (its block and zero-copy calls too), but
+      the GenMC column and the results page did not show it; they do now, and
       DNedic's `mpmc::Queue`, model-checked the same day, is no longer
       listed as not covered.
 - <span id="log-2026-12-01-genmc-pxq"></span>**2026-12-01, pxq in the model
