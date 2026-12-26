@@ -162,6 +162,43 @@ the same in every run of a board, and is recorded with each run. What changed:
 it, all libraries were linked into one firmware; its records are kept as an
 archived series ([records](../../records/README.md)).
 
+What the distance costs a single byte: nothing on the NUCLEO-G0B1RE and
+NUCLEO-G474RE, -2 to +6 cycles on the nRF5340 DK and SAM D20, less than a cycle
+on the Pico 2 with its cache on, and 3 to 15 cycles (median 6) on the
+NUCLEO-H723ZG with the cache on. Inlined whole, with no call: ETL's three
+queues, heapless `spsc::Queue` and `mpmc::Queue`, DNedic lockfree
+`mpmc::Queue`, Mbed CE CircularBuffer, polycratia spscring, rt-spsc and Zephyr
+ring_buf; of pxq ⚠ the single-byte push and pop. The Rust libraries are
+compiled with rustc (the same optimisation level, the core's soft-float
+target) into a static library linked into the same C firmware, and are called
+and timed through the same code, with the C library's `memcpy`.
+
+## Code and RAM
+
+What a configuration adds to a firmware on a board, in bytes: flash (code,
+constants and initial values) and RAM (static data). The benchmark firmware
+is linked with that configuration alone and with no library, and the
+difference is taken. It is for our use of the library: the benchmark's calls,
+our small adapter, a buffer of 127 or 128 bytes, and what the library pulls in
+(division or atomic helpers, a critical section, for the FreeRTOS stream
+buffer our minimal kernel stand-in). `memcpy`, `memmove` and `memset` are in
+every firmware and not counted. The compiler and flags are the speeds',
+without the 32-byte alignment of the timed functions. Where a row has
+zero-copy numbers, the code of those calls is in the figures too; micoring is
+the exception, since its zero-copy interface is a ring type of its own.
+bbqueue and embassy-sync Pipe bring Rust's panic and formatting code, several
+kilobytes. Another use of the API, element type or size will differ.
+
+## The comparison page's score
+
+For each speed with a weight, a configuration gets the board's fastest value
+divided by its own: 1 for the fastest, 0.5 for twice the cycles, 0 without
+such an API. The score is the weighted mean of these, times 100; higher is
+better. The speeds are mean cycles per call at placement 0, with the code in
+flash and the cache or flash accelerator on. "64-byte block": cycles per byte,
+the mean of write and read. "Zero-copy": the cycles of the library's own calls
+around a 64-byte transfer, the mean of write and read.
+
 ## ISR stress test
 
 A timer interrupt and the main loop pass a byte sequence through the buffer
@@ -197,6 +234,11 @@ second core (SMP). There the libraries built on C11 or C++ atomics run;
 a result there is a verdict only where the library's own documentation
 names threads or cores, and is shown as observed otherwise
 ([change log](#log-2026-12-01-two-cores)).
+
+Each count names the order check that ran: an exact successor per producer
+(MPSC), increasing or exact per consumer (SPMC on one core), or none beyond
+every value being taken exactly as often as it was put (SPMC on two cores,
+MPMC).
 
 In the multi-producer test the control is a single-producer buffer used by
 two producers or two consumers. Random interrupts catch it less often at
