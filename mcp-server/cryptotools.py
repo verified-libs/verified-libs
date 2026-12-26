@@ -319,7 +319,7 @@ def tool_defs():
                  + " and ".join(p["name"] for p in D["primitives"] if p.get("tables")) + " only: " + " or ".join(t["id"] for t in ts)}} if ts else {}
     return [
         {"name": "list_crypto_configurations", "title": "List the cryptographic primitives' configurations",
-         "description": "The cryptographic primitives' configurations (jobs: SHA-256, ChaCha20-Poly1305 and AES-GCM; one library built with "
+         "description": "The cryptographic primitives' configurations (jobs: SHA-256, ChaCha20-Poly1305, AES-GCM and AES-CCM; one library built with "
                         "one set of its own options each): library, language, licence, the job, the options as "
                         "built, the boards its use file declares, its known answers on the host, and the library's own words on its "
                         "timing (documented_timing: quoted with their source, never graded and never tested by this "

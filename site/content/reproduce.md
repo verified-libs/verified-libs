@@ -630,8 +630,8 @@ bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/reco
 The first builds, for each record, the board's images and compares, per image, the bytes in flash (`image_sha256`), the
 address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
 on the host again and compares the sets, their counts and the verdict. Both print `MATCH` or `DIFFERS` per record. The
-published test vectors are in `kinds/crypto/vectors/`, as published, but for NIST's file for AES-GCM (9.2 MB): the second
-command fetches it from NIST and checks its SHA-256 against `vectors.lock` there.
+published test vectors are in `kinds/crypto/vectors/`, as published, but for NIST's files for AES-GCM (9.2 MB) and
+AES-CCM (N MB): the second command fetches them from NIST and checks their SHA-256 against `vectors.lock` there.
 
 **Run it on your own board.** There is no script for this kind yet that writes and runs the images on a board of yours.
 

@@ -256,7 +256,7 @@ def words_block(D, job):
     if any("limits" in a for a in mine):
         F.insert(0, ("limits", "Nonce and tag"))
     out, seen = ["| Library | " + " | ".join(h for _, h in F) + " |\n", "|---|" + "---|" * len(F) + "\n"], set()
-    for c in sorted(D["configs"], key=lambda c: c["library_name"].lower()):
+    for c in sorted(D["configs"], key=lambda c: (c["library_name"].lower(), not c.get("tag_check"))):   # a measured one's words first
         if c["primitive"] != job or c["library_name"] in seen:
             continue
         seen.add(c["library_name"])

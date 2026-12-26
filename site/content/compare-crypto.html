@@ -1,6 +1,6 @@
 <!-- kind chooser -->
-<h1>Compare cryptographic primitives: SHA-256, ChaCha20-Poly1305, AES-GCM</h1>
-<p>Software implementations of SHA-256, ChaCha20-Poly1305 and AES-GCM side by side on one board, one job at a time:
+<h1>Compare cryptographic primitives: SHA-256, ChaCha20-Poly1305, AES-GCM, AES-CCM</h1>
+<p>Software implementations of SHA-256, ChaCha20-Poly1305, AES-GCM and AES-CCM side by side on one board, one job at a time:
 whether each gives the published answers, the cycles at several message lengths, and the bytes it takes.
 All rows and how they were made: <a href="results-crypto.html">results</a> and <a href="method-crypto.html">method</a>.</p>
 <p>This series does not measure whether the time taken depends on the data or the key; where a library says something
@@ -39,7 +39,9 @@ output were one buffer or two.</p>
 <p><strong>The tag.</strong> Who compares it (the library, or our adapter where the library leaves it to the caller), and
 what stood in the output after a tag was refused, as seen in our tests, with whether the library documents it.</p>
 <p><strong>AES.</strong> The rows are timed with a 128-bit key; one length is timed with a 256-bit key too. "AES tables" says
-where the library keeps the tables its AES reads while it works: in flash, in RAM, or none.</p>
+where the library keeps the tables its AES reads while it works: in flash, in RAM, or none. For AES-CCM one
+configuration of each library shown is timed. A library's other options for AES say "supported, not tested"; its AES-GCM rows
+show what they cost with the same AES.</p>
 <p><strong>Licence.</strong> Short names of the licence in the library's own files. A library that lets you choose stands
 under each of its licences.</p>
 <p class="mute">Two rows differ only where their ranges do not overlap. With weights, a score marked "overlaps above" overlaps
