@@ -31,7 +31,6 @@ drivers on the test's time, NuttX's configuration header, embassy-time's time dr
 |---|---|---|---|---|
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | 2.2.1 (`77dcd25`) | in the main loop | 32 bits |
-| RIOT `ztimer` | LGPL-2.1 | 2026.10 (`78acd33`) | in the timer interrupt | 32 bits |
 | NuttX watchdog | Apache-2.0 | 13.1.1 (`4268617`) | in the timer interrupt | 64 bits |
 | ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603b (`b2868c3`) | in the periodic tick interrupt | 32 bits |
 | Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
@@ -58,7 +57,7 @@ start state. A number on the pages is the mean, less the cost of reading the cyc
 over the placements, first pass. Our reference without a lock is timed in the same images.
 
 A timed call includes the library's calls into the test's time source, which stands where a board's timer
-driver would be. A library that sets a compare pays for that call (RIOT, NuttX, embassy-time, rtic-time, our
+driver would be. A library that sets a compare pays for that call (NuttX, embassy-time, rtic-time, our
 reference); one that only polls does not (MultiTimer, lwIP).
 
 ## Bytes
@@ -71,7 +70,7 @@ nothing.
 - Static RAM: `.data` and `.bss`, less the alarm objects.
 - RAM per alarm: the library's alarm objects divided by their number, with any storage per alarm it keeps
   elsewhere. Our adapter's own is given apart.
-- Counted apart, not in flash: kernel functions and variables that the test stands in for (RIOT, ThreadX).
+- Counted apart, not in flash: kernel functions and variables that the test stands in for (ThreadX).
 - Not counted: the test program, our reference, the start-up code, C library functions the null image
   already has, and the padding of the placement.
 
@@ -93,8 +92,8 @@ After every step each alarm is compared with a model of ours:
 
 **What a pass means.** A point the library documents is judged: a pass, or a finding. A point it says nothing
 about is observed and reported, never failed; C1 and C4 are judged for every library
-([what each documents](results-timers.md#what-each-library-documents)). RIOT and ThreadX document one tick early,
-so C2 allows them one tick. Only RIOT states a bound on lateness, the same tick. A pass is not a proof: a trial
+([what each documents](results-timers.md#what-each-library-documents)). ThreadX documents one tick early,
+so C2 allows it one tick. No library states a bound on lateness. A pass is not a proof: a trial
 covers the states it tried.
 
 **On the host** the scenario test runs 64 random sequences of 20,000 steps for each start of the count (0 and,
@@ -168,7 +167,7 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
   by one in the last digit. No measurement changed.
 - <span id="log-2026-12-17-late-at-the-end"></span>**2026-12-17**: where no bound on lateness is documented, a host sequence now runs on up to 2^20 ticks past the
   last due time: an alarm that fires there is late (C2a), one that does not is a C1 fault. No shown result changes.
-- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: S2's results of six libraries whose documentation does not cover it (MultiTimer, lwIP, RIOT ztimer,
+- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: S2's results of the libraries whose documentation does not cover it (MultiTimer, lwIP,
   Contiki-NG, embassy-time-queue-utils, rtic-time) are no longer shown. No number changes.
 - <span id="log-2026-12-04-not-shown"></span>**2026-12-04**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-11-29-cost"></span>**2026-11-29**: a second series: flash, RAM and cycles where nothing interrupts ([above](#one-context)). No number of

@@ -332,7 +332,6 @@ The last three; all are in the [change log](changes.md).
 <span id="log-2026-12-14-updates"></span>
 <span id="log-2026-12-13-genmc-labels"></span>
 <span id="log-2026-12-13-size-step"></span>
-<span id="log-2026-12-12-embassy-channel"></span>
 <span id="log-2026-12-12-one-core-mpmc"></span>
 <span id="log-2026-12-11-bip-buffers-all-boards"></span>
 <span id="log-2026-12-10-pico2-cross-core-locks"></span>

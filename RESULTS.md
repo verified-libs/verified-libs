@@ -124,8 +124,8 @@ The method version and the clock of each board's records ([method version 3](sit
 - The Cortex-M33 and M7 issue some instruction pairs together, so they can
   need fewer cycles than instructions (`firmware/counter-check`).
 - The Rust libraries are linked into the same C firmware and use the C
-  library's `memcpy`; with Rust's own memory functions bbqueue and
-  embassy-sync Pipe are slower
+  library's `memcpy`; with Rust's own memory functions bbqueue
+  is slower
   ([report](reports/2026-11-13-memcpy-rust.md)).
 - The FreeRTOS stream buffer is measured without the scheduler; its cycles
   include the FromISR / task API choice the adapter makes (IPSR).
@@ -395,8 +395,8 @@ the second pass with the two sides on its two cores. The SAM D20 ran in
 three parts of 17 runs each, every library in one part. All runs valid,
 **no errors in any real library**; the control was caught in every run.
 Two runs at the fastest interrupt rate on the SAM D20 starved one library
-(embassy-sync Pipe in one, the FreeRTOS stream buffer in the other); they
-are not counted for that library.
+(the FreeRTOS stream buffer in one of them); they are not counted for that
+library.
 
 After it, pxq's two-core form (`Topology::CrossCore<Topology::SPSC<>>`,
 1.7.0) ran the same rotation, both passes, on the Pico 2 from its own image, 34
@@ -426,7 +426,7 @@ them with the two sides on its two cores; this line said 15 until
 2026-11-22, a counting error). The sweep caught every mutant
 in every sweep run. Three runs at the fastest interrupt rate starved a
 slow library on the SAM D20 or the G0B1 (among them the FreeRTOS stream
-buffer and embassy-sync Pipe); such a run is reported and not counted
+buffer); such a run is reported and not counted
 for that library. The five hours did not reach the zero-copy entries of
 the rotation on the nRF5340, the G0B1 and the SAM D20, so the zero-copy
 API has stress runs at this commit on the G474, the H723 and the Pico 2
@@ -436,8 +436,8 @@ writes: [reports/2026-11-20-publication-rerun.md](reports/2026-11-20-publication
 ### Five flag sets, Rust libraries, new layout (night 2026-11-13/14)
 209 valid runs of 211 on the six boards: **no errors in any real library**,
 with five compiler flag sets (`-Os`, `-O3`, `-O2` + LTO, `-O2` + clang and,
-new, `-Os` + LTO) and the three Rust libraries (heapless spsc::Queue,
-bbqueue, embassy-sync Pipe; 165 to 209 valid runs each, 0 errors). The one
+new, `-Os` + LTO) and Rust libraries (heapless spsc::Queue and
+bbqueue among them; 165 to 209 valid runs each, 0 errors). The one
 run too slow for the time limit and the one probe failure (retried, passed)
 are explained in
 [reports/2026-11-14-night-flags-placement.md](reports/2026-11-14-night-flags-placement.md),
@@ -518,7 +518,7 @@ library configurations' block numbers move by more than 5 %:
 
 - **Single bytes:** on the nRF5340 one push or pop takes 17 to 307 cycles,
   depending on the library. The general stream APIs (FreeRTOS stream
-  buffer, embassy-sync Pipe, bbqueue) need about 155–310 there, because one
+  buffer, bbqueue) need about 155–310 there, because one
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
 - **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->Zephyr

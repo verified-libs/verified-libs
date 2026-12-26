@@ -42,22 +42,17 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 - <span id="log-2026-12-15-contract-crates"></span>**2026-12-15, The contract check builds each Rust library from its own
   crate.** Since the change below it had stopped before checking any library. No shown result changes.
 - <span id="log-2026-12-15-rust-crates"></span>**2026-12-15, Each Rust library is built as its own crate**; before, all in
-  one. Flash: bbqueue 72 bytes smaller on every board (shown on the SAM D20: 7724 → 7584), embassy-sync `Pipe` 12 bytes
-  smaller. heapless, all RAM, the pools and the timers are the same.
+  one. Flash: bbqueue 72 bytes smaller on every board (shown on the SAM D20: 7724 → 7584). heapless, all RAM, the pools and the timers are the same.
 - <span id="log-2026-12-15-record-copies"></span>**2026-12-15, Each configuration has its own copy of its records** under
   its library, with the SHA-256 of the whole record ([records](../../records/README.md)). No number changes.
-- <span id="log-2026-12-14-updates"></span>**2026-12-14, embassy-sync 0.8.0 to 0.9.0, polycratia spscring `2cf940c` to
-  `f6e9d97`.** `Pipe` is slower, by +10.5 to +74.7 % (medians +22.8 to +42.1 %); flash 6268 to 6860 → 1300 to 1644
-  bytes; one starved run on three boards. spscring's images are the same. bbqueue's flash: 68 bytes less on five boards.
-  pxq on the Pico 2: 17 stress runs shown, before 21.
+- <span id="log-2026-12-14-updates"></span>**2026-12-14, polycratia spscring `2cf940c` to `f6e9d97`.** Its images are the
+  same. bbqueue's flash: 68 bytes less on five boards. pxq on the Pico 2: 17 stress runs shown, before 21.
 - <span id="log-2026-12-13-genmc-labels"></span>**2026-12-13, Three GenMC results named an older commit in their label**:
   rigtorp SPSCQueue, polycratia spscring and QuantumLeaps LFRB. Run again with the right one: pass, with 1136, 6132 and 7118
   executions as before.
 - <span id="log-2026-12-13-size-step"></span>**2026-12-13, Code and RAM of every configuration come from one size step**
   (tools v1.17.1). 15 configurations get a size for the first time; of 39 with an earlier one 33 are the same. rigtorp
   `SPSCQueue`: RAM 64 bytes less, flash 12 to 48 more. Five others move by 4 bytes of flash on some boards.
-- <span id="log-2026-12-12-embassy-channel"></span>**2026-12-12, embassy-sync `Channel` in the two-interrupt stress
-  test**, on one core: MPSC, SPMC and MPMC, six boards, 8 runs per board and mode, 0 errors. No other number changes.
 - <span id="log-2026-12-12-one-core-mpmc"></span>**2026-12-12, MPMC on one core measured, MPSC and SPMC again**, for
   DNedic's and heapless's `mpmc::Queue`, the FreeRTOS stream buffer in critical sections, lwrb with a PRIMASK lock and pxq
   `Topology::MPMC`: 8 runs per board and mode, 0 errors in every valid run. DNedic's is no longer listed on the two

@@ -495,7 +495,7 @@ reasons:
   and these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six
   boards; pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer,
   RT-Thread's ring buffer and the cryptographic C libraries except tiny-crypto-c.
-- Some Rust configurations: bbqueue, embassy-sync's Pipe, heapless and atomic-pool among the pools, rtic-time, and
+- Some Rust configurations: bbqueue, heapless and atomic-pool among the pools, rtic-time, and
   embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were built
   together as one crate; each library now has its own.
 - An older record of a library that has been measured again. The release tree builds what was measured last.
@@ -551,8 +551,6 @@ Where the last `MATCH` line of a stress test's record names an older version of 
 
 | Library | Version of the tools | Commit of the tools | Commit of the library |
 |---|---|---|---|
-| embassy | tools-v1.10.7 | `e7567287c577` | `3eb3ca9614c2` |
-| embassy | tools-v1.18.1 | `7ae97bab1d30` | `5c302d0c7477` |
 | etl | tools-v1.10.2 | `c5fbe0d754b1` | `e24f4ec38ff5` |
 | freertos-kernel | tools-v1.10.4 | `9564d15baa17` | `97fc2beafd95` |
 | heapless | tools-v1.10.4 | `9564d15baa17` | `8eff893a551d` |
