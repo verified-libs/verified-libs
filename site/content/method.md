@@ -319,6 +319,7 @@ The last three; all are in the [change log](changes.md).
 - <span id="log-2026-12-26-measured-again"></span>**2026-12-26, micoring's single-context form measured again**, built
   without `-ffreestanding`: push 6 to 32 % fewer cycles with the cache on.
 
+<span id="log-PUBDAY-not-shown"></span>
 <span id="log-2026-12-24-freestanding"></span>
 <span id="log-2026-12-23-micoring"></span>
 <span id="log-2026-12-22-halves"></span>

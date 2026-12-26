@@ -161,6 +161,7 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-23-versions"></span>**2026-12-23**: the table's versions corrected: NuttX 13.1.1 (not 13.1.0), ThreadX 6.5.2.202603b (not
   6.5.2.202603). No number moved.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22**: a value exactly halfway between two shown numbers is rounded up on every page: two cells change

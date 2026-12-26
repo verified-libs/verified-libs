@@ -7,6 +7,8 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 
 ## December 2026
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Fewer rows in the tables, the comparison and the counts.** No other number
+  changes.
 - <span id="log-PUBDAY-records-that-do-not-rebuild"></span>**PUBDAY, Records that do not rebuild with the plain command.**
   Since release-53 (2026-12-26), built without `-ffreestanding`, 88 of the ring buffers' speed records no longer rebuild
   from a release tree. The reproduce page now says

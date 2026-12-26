@@ -107,14 +107,18 @@ compare the bytes in flash (`image_sha256`), and:
 
 Which sources a script takes for a record is [noted under it](#the-notes-under-a-record).
 
-### Ring buffers: speed
+<details markdown="1">
+<summary><h3 id="ring-buffers-speed">Ring buffers: speed</h3></summary>
 
 The command is [above](#reproduce-our-results). It builds every image of the board and compares the eight of each record.
 
 The nRF5340 DK's images include one of Nordic's nRF5 SDK, which we may not redistribute. Download the zip that
 `firmware/nrf5340-rb-bench/nrf5-sdk.lock` names and give it as `NRF5_SDK=path/to/the/zip` in front of the command.
 
-### Ring buffers: stress tests
+</details>
+
+<details markdown="1">
+<summary><h3 id="ring-buffers-stress-tests">Ring buffers: stress tests</h3></summary>
 
 `verify-build.sh` builds the firmware with the record's settings in the image the record names, and compares its SHA-256
 with the record's `fw_sha256`. Where only the ELF file around the image differs, the bytes in flash decide.
@@ -135,7 +139,10 @@ VL_TREE=1 bash lab/tools/verify-build.sh \
 
 Some need [an older version of our tools](#an-older-record-of-a-stress-test).
 
-## The CRC records
+</details>
+
+<details markdown="1">
+<summary><h2 id="the-crc-records">The CRC records</h2></summary>
 
 `records/crc/<board>/<adapter>.json`, one per board and configuration, eight images each
 ([`records/`](../../records/README.md)). Rebuild them, without a board:
@@ -178,7 +185,10 @@ board, result "same as ours".
 In a tree without git history the script builds and runs in a copy under its result directory (`src/<commit>`), so that
 its records name a commit that can be rebuilt. Your tree is not written to.
 
-## The pools records
+</details>
+
+<details markdown="1">
+<summary><h2 id="the-pools-records">The pools records</h2></summary>
 
 The fixed-block memory pools: `records/pools/<board>/<adapter>.json`, one per board and configuration, eight images each
 ([`records/`](../../records/README.md)). Rebuild them, without a board:
@@ -210,7 +220,10 @@ On the Raspberry Pi Pico 2 the XIP cache replaces at random (RP2350 datasheet 4.
 calls that miss changes from run to run, and our own two passes differ too. There a mean outside 1 % is judged by its
 fastest call, and the comparison says how many means it judged so.
 
-## The timers records
+</details>
+
+<details markdown="1">
+<summary><h2 id="the-timers-records">The timers records</h2></summary>
 
 The software timers: `records/timers-isr/<bundle>/<board>/<adapter>.json`, one per board and configuration, the interrupt
 sweep of bundle 400 ([`records/`](../../records/README.md)). Rebuild them, without a board:
@@ -246,7 +259,10 @@ What was observed outside a library's documentation is shown for both, not compa
 and an alarm lost in one run may not be lost in another. Trial counts and the longest wait of an interrupt depend on the
 board and the run, and are not compared either.
 
-## The Protocol Buffers records
+</details>
+
+<details markdown="1">
+<summary><h2 id="the-protocol-buffers-records">The Protocol Buffers records</h2></summary>
 
 `records/protobuf/<board>/<adapter>.json`, one per board and configuration, eight images each
 ([`records/`](../../records/README.md)). Beside `libs.lock` the script fetches the generators' Python packages of
@@ -261,7 +277,10 @@ There is no script for this kind that writes and runs the images on a board of y
 `kinds/protobuf/bench/pbbuild.sh`, and `kinds/protobuf/bench/run-pb.py` runs them as in our series
 ([the bench's README](../../kinds/protobuf/bench/README.md)).
 
-## The cryptographic primitives' records
+</details>
+
+<details markdown="1">
+<summary><h2 id="the-cryptographic-primitives-records">The cryptographic primitives' records</h2></summary>
 
 They lie under their library, a directory per configuration (`libs/<library>/crypto/<unit>/configs/<id>/records/`):
 `crypto-<date>/<board>.json`, one per board with its eight images, and `crypto-host-<date>/host.json`, the known answers
@@ -279,13 +298,16 @@ fetches it from NIST and checks its SHA-256 against `vectors.lock` there.
 
 There is no script for this kind that writes and runs the images on a board of yours.
 
+</details>
+
 ## <span id="2-run-it-on-your-own-board"></span>Run it on your own board
 
 Only the six board models of the [method page](../../site/content/method.md#hardware) give numbers that can be compared
 with ours: the counts are cycles of a particular core, flash and bus. Results from other boards are
 [welcome too](#send-us-your-result), but as a board of their own.
 
-### With one command
+<details markdown="1">
+<summary><h3 id="with-one-command">With one command</h3></summary>
 
 Connect the board by its debug USB port, the Pico 2 through the Raspberry Pi Debug Probe. No extra probe is needed. Then,
 in a clone of the repository:
@@ -316,7 +338,10 @@ exception](#records-that-do-not-rebuild-from-a-release-tree).
 The nRF5340 DK's debug port can be locked after a power-on: [how to recover the
 board](#the-nrf5340-dk-after-a-power-on).
 
-### What the full level takes
+</details>
+
+<details markdown="1">
+<summary><h3 id="what-the-full-level-takes">What the full level takes</h3></summary>
 
 Each stress test writes the board's flash once, and so does each benchmark bundle. The quick level runs up to six
 configurations of one bundle (one write), the full level every bundle of the board:
@@ -334,7 +359,10 @@ The CRC times are of 2026-11-24, with the flash writes and without the build
 ([series report](../../reports/2026-11-25-crc-first-series.md)). The CRC and pools scripts do not write a bundle that is
 already on the board.
 
-### Step by step
+</details>
+
+<details markdown="1">
+<summary><h3 id="step-by-step">Step by step</h3></summary>
 
 You need the board, `probe-rs` 0.32 (OpenOCD 0.12 for the SAM D20 Xplained Pro), `jq` and the toolchain image.
 
@@ -393,6 +421,8 @@ python3 firmware/nrf5340-rb-stress/reference.py compare \
 
 It marks a library NEW if it showed errors, or did not finish, where none of our runs of that mode did. Errors that our
 runs showed too are only listed.
+
+</details>
 
 ## Send us your result
 
