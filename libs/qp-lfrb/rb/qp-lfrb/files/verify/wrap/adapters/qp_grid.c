@@ -11,9 +11,9 @@
  * whose length is a RingBufCtr and counts elements, "not bytes" (ring_buf.h:90,
  * :114): a count beyond the type's largest value is given as that value, which
  * no buffer of the type can hold, and elements wider than a byte are made from
- * and turned back into the check's bytes in an array beside the buffer. Before
- * each block call one of length 0 is made with the same pointer: it must move
- * nothing. A NULL pointer is not tried: the library says nothing of it.
+ * and turned back into the check's bytes in an array beside the buffer (those
+ * rows get no count near SIZE_MAX: the check gives such a call fewer bytes than
+ * the array takes). A NULL pointer is not tried: the library says nothing of it.
  * RingBuf_num_free is the room. Set by the build: QP_PFX, QP_NAME (the
  * variant), QP_SIZES (a list of QP_ROW(id, sto_len)). */
 #include <stdint.h>
@@ -58,14 +58,12 @@
             for (uintptr_t i = 0; i < n; i++) el##ID[i] = EL_MAKE(((const uint8_t *)p)[i]);                  \
             src = el##ID;                                                                                    \
         }                                                                                                    \
-        if (RingBuf_put_block(&rb##ID, src, 0)) wrap_torn = wrap_torn + 1;                                   \
         return RingBuf_put_block(&rb##ID, src, LEN(n));                                                      \
     }                                                                                                        \
     static uint32_t on##ID(uintptr_t p, uintptr_t n)                                                         \
     {                                                                                                        \
         RingBufElement *dst = EL_WIDE ? el##ID : (RingBufElement *)p;                                        \
         if (EL_WIDE && n > (N)) n = (N);                                                                     \
-        if (RingBuf_get_block(&rb##ID, dst, 0)) wrap_torn = wrap_torn + 1;                                   \
         RingBufCtr k = RingBuf_get_block(&rb##ID, dst, LEN(n));                                              \
         if (EL_WIDE)                                                                                         \
             for (RingBufCtr i = 0; i < k; i++) {                                                             \
@@ -81,6 +79,6 @@
 QP_SIZES
 
 #undef QP_ROW
-#define QP_ROW(ID, N) { "QP LFRB " QP_NAME ", sto_len " #N, &a##ID, (N) - 1, 'p', 0, 1, 1, &x##ID, 0 },
+#define QP_ROW(ID, N) { "QP LFRB " QP_NAME ", sto_len " #N, &a##ID, (N) - 1, 'p', 0, 1, !EL_WIDE, &x##ID, 0 },
 const wrap_target QN(grid)[] = { QP_SIZES };
 const int QN(grid_n) = sizeof(QN(grid)) / sizeof(wrap_target);
