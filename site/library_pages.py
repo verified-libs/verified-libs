@@ -48,6 +48,13 @@ def units(root):
     return out
 
 
+def addresses():
+    """{library directory: (its page, its name or "")}: the addresses that do not follow from the directory's name, kept
+    whatever kinds the library is shown in (site/library-addresses.tsv)"""
+    rows = (x.rstrip("\n").split("\t") for x in open(os.path.join(HERE, "library-addresses.tsv"), encoding="utf-8") if not x.startswith("#"))
+    return {lib: (page, "" if name == "-" else name) for lib, page, name in rows}
+
+
 # ---- names ----
 def bare(name):
     """a configuration's name without its language at the end"""
@@ -193,6 +200,7 @@ def pages(root, repo, written, published=()):
         for lib_name, cs in sorted(by_name.items(), key=lambda kv: kv[0].lower()):
             own.setdefault(rowlib[base].get(cs[0]["name"]) or rowlib[base].get(cs[0]["record_name"]), []).append((lib_name, cs))
     out = {}
+    fixed = addresses()
     for lib, there in units(root).items():
         others = {}
         for k, (entry, _, D) in kinds.items():
@@ -204,7 +212,8 @@ def pages(root, repo, written, published=()):
             by = dict(({base: confs} if confs else {}), **(others if i == 0 else {}))
             if not by:
                 continue
-            name = library_name(by, mods)
+            page, given = fixed.get(lib, (f"lib-{lib}.html", ""))
+            name = given if given and not confs else library_name(by, mods)
             jobs = {k: mods[k].library_part(kinds[k][2], cs, name) for k, cs in by.items()}
             what = [j["what"] for js in jobs.values() for j in js]
             if name.casefold() in (w.casefold() for w in what):   # a library named as its kind: "crc (Rust)"
@@ -247,7 +256,7 @@ def pages(root, repo, written, published=()):
                 out[file] = (title, head + b + "".join(rest) + found, describe(name, [], what, n, len(seen)), keys)
             else:
                 v = sorted({x for k, cs in by.items() for x in tested(cs, mods[k])[0]})
-                out[f"lib-{lib}.html"] = (title, head + (here if len(by) > 1 else "") + "".join(rest) + found, describe(name, v, what, n, len(seen)), keys)
+                out[page] = (title, head + (here if len(by) > 1 else "") + "".join(rest) + found, describe(name, v, what, n, len(seen)), keys)
     return out
 
 
