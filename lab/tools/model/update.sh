@@ -226,6 +226,7 @@ STAGES=(pin read host compare boards place writers roll)
                     for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break
                         [ -f "$W/$s.done" ] || die "--from $FROM: the stage before it, $s, is not done (no $W/$s.done): nothing run; without --from, update.sh goes on after the last stage done"; done
                     rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
+[ -z "$TO" ] || [ ! -f "$W/$TO.done" ] || { log "stage $TO is done already: nothing run (--to; --from $TO does it again)"; exit 0; }
 WT=$W/wt; UB=refs/work/update/$LIB
 # the work ref follows its worktree's commit (a stage's commit, or one made by hand in the worktree between runs)
 ubsync() { [ -d "$WT" ] || return 0; local h o; o=$(git -C "$REPO" rev-parse -q --verify "$UB") || return 0
@@ -813,6 +814,7 @@ if [ ! -f "$W/place.done" ]; then
     WHAT=
     for KIND in $(git -C "$WT" diff --cached --name-only -- libs | cut -d/ -f3 | sort -u); do
         km=$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" measured) || die "kinds.py get $KIND measured"
+        [ -z "$SPK" ] || km="$KIND: speed and size alone"   # --speed: no other test was run
         WHAT="$WHAT; ${km:-$KIND}"
     done
     git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (${WHAT#; }; measuring commit ${MC:0:8})" || die "records commit"
@@ -929,7 +931,9 @@ if [ ! -f "$W/roll.done" ]; then
     git -C "$REPO" update-ref "refs/heads/$BR" "$(git -C "$WT" rev-parse HEAD)" "$(git -C "$REPO" rev-parse "refs/heads/$BR")" || die "$BR moved"
     git -C "$rw" checkout -q -f "$BR" 2>/dev/null; git -C "$rw" reset -q --hard "refs/heads/$BR"
     tag=$TOOLS_TAG; git -C "$rw" merge-base --is-ancestor "$tag" HEAD && tag=-
-    WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
+    # the libraries from the mirror, as in the host stage, also where the roll is started by itself (--from roll, a stopped run going on)
+    ME=$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || die "lib-mirror env (the mirror lacks a pin: lib-mirror.py fill)"
+    ( eval "$ME"; WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" ) > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
     # the push without the host stage's library mirror environment (lib-mirror.py env: GIT_ALLOW_PROTOCOL=file, which
     # refused the remote's ssh in a run from host to roll in one go, 2026-12-20)
     env -u GIT_ALLOW_PROTOCOL git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"
