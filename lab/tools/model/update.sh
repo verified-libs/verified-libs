@@ -675,7 +675,8 @@ if os.path.exists(gl):
     for l in open(gl, errors="replace"):
         m = re.match(r"^(.+?)\s+expect (\S+)\s+got (\S+)", l)
         if m:
-            got[strip(m.group(1).strip())] = (m.group(2), m.group(3))
+            # a label that names its scenario, "NAME {...}" (write_configs.py), is stored as NAME
+            got[strip(re.sub(r" \{[^{}]*\}$", "", m.group(1).strip()))] = (m.group(2), m.group(3))
             if m.group(2) != m.group(3): bad.append(f"GenMC: {m.group(1).strip()}: expected {m.group(2)}, got {m.group(3)}")
 for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "results", "genmc-*.json")):
     v = json.load(open(f))["values"]; k = strip(v.get("check", ""))
