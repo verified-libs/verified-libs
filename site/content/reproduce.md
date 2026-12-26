@@ -198,27 +198,41 @@ may not redistribute; those records are not on the comparison page.
 
 ### Records that do not rebuild from a release tree
 
-Some records do not rebuild from a release tree, and the script says `DIFFERS`. There are two reasons. The
-measurements stand in both cases: each of these records rebuilds byte for byte with the version of the tools and the
-commit of the library's branch that its ledger line names.
+Some records do not rebuild from a release tree, and the script says `DIFFERS`. The measurements stand: each of these
+records rebuilds byte for byte with the version of our tools and the commit of the library's branch that its ledger line
+names. There are three reasons:
 
+- **The compiler flag `-ffreestanding`.** Our tools now build the C libraries without it ([toolchain](method.md#toolchain)):
+  the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little, and
+  these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six boards;
+  pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer, RT-Thread's ring
+  buffer and the cryptographic C libraries except tiny-crypto-c.
 - **Some Rust configurations:** bbqueue, embassy-sync's Pipe, heapless and atomic-pool among the pools, rtic-time, and
-  embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were built together as one crate; each
-  library now has its own.
-- **A record of a library's earlier version.** The release tree holds the version measured last; the older record
-  rebuilds with the source of its own version. diffstorm's circular buffer and micoring have such records.
+  embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were
+  built together as one crate; each library now has its own.
+- **An older record of a library that has been measured again.** The release tree builds what was measured last.
 
-To rebuild one, take two entries from the record's last `MATCH` line in
-`records/ledger/libs/<library>/<kind>/<unit>.tsv`: the fourth column, the commit of the library's branch, and the
-fifth, the version of the tools. The versions these lines name, for the records that these scripts build, are these
-commits:
+The note under the record says what to do, in one of two ways:
 
-| Tools version | Commit |
-|---|---|
-| tools-v1.2 | `56303ef785ba` |
-| tools-v1.18.1 | `7ae97bab1d30` |
-| tools-v1.19.0 | `c0ab5766c421` |
-| tools-v1.20.0 | `11cdbf8c6d8b` |
+1. **It prints a command** (`git worktree add ... check-lib.sh ...`). Run it as it stands: it rebuilds all the library's
+   records with the version of our tools that the library last passed its checks on, and its last line counts them. A
+   record that "stays at its earlier tag" needs the second way; `results.tsv` in the directory the line names has each
+   record by name.
+2. **It names this section.** Then the record needs an older version than its library now stands on. Look it up in
+   `records/ledger/libs/<library>/<kind>/<unit>.tsv`: in the record's last `MATCH` line the fourth column is the commit of
+   the library's branch and the fifth the version of our tools. This table has the commit of each version:
+
+| Tools version | Commit | Needed for older records of |
+|---|---|---|
+| tools-v1.2 | `56303ef785ba` | bbqueue, rtic-time, atomic-pool |
+| tools-v1.18.1 | `7ae97bab1d30` | bbqueue, rtic-time, atomic-pool, heapless, embassy |
+| tools-v1.19.0 | `c0ab5766c421` | diffstorm's circular buffer, NuttX, ThreadX |
+| tools-v1.20.0 | `11cdbf8c6d8b` | Zephyr, micoring, QuantumLeaps LFRB, RIOT |
+| tools-v1.21.34 | `2b15ffd4e93e` | amosnier's sha-2, WjCryptLib |
+| tools-v1.21.36 | `6e1a23e849f6` | micoring |
+| tools-v1.21.37 | `762a6cfa02c4` | chachapoly, Monocypher |
+| tools-v1.21.38 | `cb29c2f749b2` | ChaChaSlide |
+| tools-v1.21.40 | `569541fe9361` | tiny-crypto-c, BearSSL, microcrypt, wolfCrypt, Cifra, Mbed TLS, aes_dust |
 
 In a clone of the public repository, for bbqueue's record of 2026-12-13 on the NUCLEO-G474RE:
 
