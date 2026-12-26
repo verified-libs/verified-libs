@@ -445,6 +445,18 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-2026-12-26-lfrb-4-1-0"></span>**2026-12-26, QuantumLeaps LFRB updated from 4.0.2 to 4.1.0; its block
+  transfers now use the library's own block calls.**
+    - Until now LFRB's block numbers were loops over its single calls, because the library had no block call. 4.1.0 adds
+      `RingBuf_put_block` and `RingBuf_get_block` in a file of their own, `ring_buf_block.c`, which a user adds to the
+      build. The block numbers are now those calls.
+    - Blocks of 64 bytes, in cycles per byte: nRF5340 DK 53.59 → 3.55; Pico 2 43.83 → 2.80; SAM D20 75.48 → 12.19; G0B1
+      79.91 → 12.24; G474 53.41 → 3.16; H723 42.32 → 3.26.
+    - Flash now includes the block calls: 484 to 524 bytes, before 256 to 276. RAM is unchanged at 140 bytes.
+    - The code of push and pop is the same as in 4.0.2. Their numbers are measured again; the largest change is 2 cycles
+      (pop on the nRF5340 DK).
+    - The stress tests on the six boards, the wrap check, the contract check and the GenMC model check were run again on
+      4.1.0, now with the block calls. No error was found.
 - <span id="log-2026-12-26-measured-again"></span>**2026-12-26, Zephyr's ring buffer and micoring's single-context form measured
   again.** Their speed and size on the six boards are from new builds, in which the libraries' C code and our adapters
   are compiled without `-ffreestanding`. With that flag a copy of a few bytes is a call of `memcpy`
