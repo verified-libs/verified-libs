@@ -146,3 +146,32 @@ adapter_wolfssl_gcm_thumb2	aead-added	nothing beside the library's calls. After 
 adapter_wolfssl_gcm_thumb2	build	own -DWOLFSSL_ARMASM -DWOLFSSL_ARMASM_THUMB2 -DWOLFSSL_ARMASM_INLINE -DWOLFSSL_ARMASM_NO_HW_CRYPTO -DWOLFSSL_ARMASM_NO_NEON	kinds/crypto/build.txt
 adapter_wolfssl_gcm_thumb2	build-why	the library's configure script has the ARM assembly disabled by default	configure.ac:4953-4956 at v5.9.6-stable
 adapter_wolfssl_gcm_thumb2	library	wolfCrypt	unit.tsv
+adapter_wolfssl_ccm	licence	The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...	LICENSING:1-3 at v5.9.6-stable
+adapter_wolfssl_ccm	repository	https://github.com/wolfSSL/wolfssl.git	unit.tsv
+adapter_wolfssl_ccm	note	wolfCrypt alone, bare metal (wolfssl-settings-ccm/user_settings.h), with HAVE_AESCCM and without AES-GCM and SHA-256	kinds/crypto/wolfssl-settings-ccm/user_settings.h
+adapter_wolfssl_ccm	note	A key keeps the length of the first tag made with it: "set the key again through one of those two to start over"	doc/dox_comments/header_files/aes.h:413-415 at v5.9.6-stable
+adapter_wolfssl_ccm	timing	Touch every AES table cache line per lookup for cache-timing resistance (default: enabled on RISC-V, disabled elsewhere)	configure.ac:3763 at v5.9.6-stable
+adapter_wolfssl_ccm	aead-limits	CCM_NONCE_MIN_SZ = 7, CCM_NONCE_MAX_SZ = 13,	wolfssl/wolfcrypt/aes.h:342-343 at v5.9.6-stable
+adapter_wolfssl_ccm	aead-limits-tag	length of the authentication tag: 4, 6, 8, 10, 12, 14 or 16 bytes (RFC 3610, SP 800-38C). This function does not check WOLFSSL_MIN_AUTH_TAG_SZ.	doc/dox_comments/header_files/aes.h:701-703 at v5.9.6-stable
+adapter_wolfssl_ccm	aead-tag-check	AES_CCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.	doc/dox_comments/header_files/aes.h:745-746 at v5.9.6-stable
+adapter_wolfssl_ccm	aead-after-refusal	If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.	doc/dox_comments/header_files/aes.h:740-742 at v5.9.6-stable
+adapter_wolfssl_ccm	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	doc/dox_comments/header_files/aes.h at v5.9.6-stable
+adapter_wolfssl_ccm	aead-tables	in flash	wolfcrypt/src/aes.c:2163-2164 at v5.9.6-stable
+adapter_wolfssl_ccm	aead-added	nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there	kinds/crypto/adapter_wolfssl_ccm.c
+adapter_wolfssl_ccm	build	default	kinds/crypto/build.txt
+adapter_wolfssl_ccm	build-why	none of the options of its AES is set	wolfcrypt/src/aes.c:120-128 at v5.9.6-stable
+adapter_wolfssl_ccm	library	wolfCrypt	unit.tsv
+adapter_wolfssl_ccm_small	name	wolfCrypt wc_AesCcm, WOLFSSL_AES_SMALL_TABLES, WOLFSSL_AES_NO_UNROLL (C)	kinds/crypto/build.txt
+adapter_wolfssl_ccm_small	licence	The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...	LICENSING:1-3 at v5.9.6-stable
+adapter_wolfssl_ccm_small	repository	https://github.com/wolfSSL/wolfssl.git	unit.tsv
+adapter_wolfssl_ccm_small	timing	Touch every AES table cache line per lookup for cache-timing resistance (default: enabled on RISC-V, disabled elsewhere)	configure.ac:3763 at v5.9.6-stable
+adapter_wolfssl_ccm_small	aead-limits	CCM_NONCE_MIN_SZ = 7, CCM_NONCE_MAX_SZ = 13,	wolfssl/wolfcrypt/aes.h:342-343 at v5.9.6-stable
+adapter_wolfssl_ccm_small	aead-limits-tag	length of the authentication tag: 4, 6, 8, 10, 12, 14 or 16 bytes (RFC 3610, SP 800-38C). This function does not check WOLFSSL_MIN_AUTH_TAG_SZ.	doc/dox_comments/header_files/aes.h:701-703 at v5.9.6-stable
+adapter_wolfssl_ccm_small	aead-tag-check	AES_CCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.	doc/dox_comments/header_files/aes.h:745-746 at v5.9.6-stable
+adapter_wolfssl_ccm_small	aead-after-refusal	If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.	doc/dox_comments/header_files/aes.h:740-742 at v5.9.6-stable
+adapter_wolfssl_ccm_small	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	doc/dox_comments/header_files/aes.h at v5.9.6-stable
+adapter_wolfssl_ccm_small	aead-tables	in flash	wolfcrypt/src/aes.c:2752-2753 at v5.9.6-stable
+adapter_wolfssl_ccm_small	library	wolfCrypt	unit.tsv
+adapter_wolfssl_ccm_small	build	own -DWOLFSSL_AES_SMALL_TABLES -DWOLFSSL_AES_NO_UNROLL	kinds/crypto/build.txt
+adapter_wolfssl_ccm_small	build-why	Small tables and rounds that are not unrolled, for size: "256-byte tables instead of 4 × 1 kB"	doc/ALGORITHM_DEFINES.md:167 at v5.9.6-stable
+adapter_wolfssl_ccm_small	build-note	Not measured with AES-CCM. Both modes use the same AES: see this library's AES-GCM rows for what the option costs there	site/content/method-crypto.md, AES-CCM
