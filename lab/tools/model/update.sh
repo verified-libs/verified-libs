@@ -358,13 +358,13 @@ for root, _, fs in os.walk(os.path.join(wt, "libs", lib)):
             for n, line in enumerate(open(p, errors="replace"), 1):
                 for m in re.finditer(r"([\w./-]+\.(?:md|h|hpp|c|cpp|rs|txt)):(\d+)(?:-(\d+))?", line):
                     quotes.append((os.path.relpath(p, wt), n, m.group(1), int(m.group(2)), int(m.group(3) or m.group(2))))
-moved = []
+moved, skipped = [], []
 for src, n, path, a, b in sorted(set(quotes)):
     o, w = show(old, path), show(new, path)
     if mode == "add":                            # add: the quoted range is there at the pin (old is the pin)
         if w is not None and b > len(w): moved.append(f"{src}:{n}: {path}:{a}-{b} beyond its {len(w)} lines at the pin")
         continue
-    if o is None: continue                       # not a file of this repository (a quote of another source)
+    if o is None: skipped.append(f"{src}:{n}: {path}:{a}-{b}"); continue     # no such file at the old pin: another source's, or a path that is not exact
     if w is None: moved.append(f"{src}:{n}: {path} is gone at the new pin"); continue
     if o[a - 1:b] != w[a - 1:b]: moved.append(f"{src}:{n}: {path}:{a}-{b} changed at the new pin")
 def syms(rev):
@@ -373,11 +373,12 @@ def syms(rev):
     for f in files:
         if not re.search(r"\.(h|hpp)$", f) or re.search(r"(^|/)(test|tests|example|examples|benchmark)s?/", f): continue
         for l in show(rev, f) or []:
-            m = re.match(r"^\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_][\w:<>,* ]*\s+\**)([a-z_][\w]*)\s*\(", l)
+            m = re.match(r"^\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_][\w:<>,* ]*\s+\**)([A-Za-z_][\w]*)\s*\(", l)
             if m and not l.strip().startswith(("#", "//", "*", "return")): out.add(m.group(1))
     return out
 newsyms = [] if mode == "add" else sorted(syms(new) - syms(old))
 for m in moved: print("quote:", m)
+for m in skipped: print("not looked up, no such file at the old pin:", m)
 for s in newsyms: print("symbol:", s)
 sys.exit(3 if moved or newsyms else 0)
 PY
