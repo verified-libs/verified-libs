@@ -261,6 +261,9 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, One library is not shown at
+  present.** Its rows are out of the tables, the comparison and the counts.
+  No other number changes.
 - <span id="log-2026-12-23-versions"></span>**2026-12-23, The versions of NuttX and ThreadX corrected.** The table named 13.1.0
   and 6.5.2.202603; the versions measured are 13.1.1 and 6.5.2.202603b. No number moved.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up.**
