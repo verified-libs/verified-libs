@@ -71,11 +71,9 @@ The project owner, Erik N (pxq.dk), wrote one of the libraries, pxq ⚠: it goes
 through every test the others do
 ([how we handle that](method.html#conflict-of-interest)).
 
-## Donated hardware is welcome
-
-A board with a new core would help; please write first
-([the terms](../../README.md#donated-hardware-is-welcome)).
-
-## Contact
+## <span id="donated-hardware-is-welcome"></span>Contact
 
 contact@verified-libs.org
+
+A board with a new core would help the lab; please write first
+([the terms](../../README.md#donated-hardware-is-welcome)).
