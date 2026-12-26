@@ -1170,13 +1170,10 @@ On the host every library also ran the scenario test (random sequences of start,
 AddressSanitizer and UndefinedBehaviorSanitizer) and the concurrency check with an interrupt at every instruction.
 Every library passes every judged point there. What was observed of the points they do not document, for most of them
 also in [`kinds/timers/README.md`](../../kinds/timers/README.md) ("The points not documented"):
-- how late an alarm fires where no bound is documented: app_timer up to 12,283 ticks after its due time, up to 15,045
-  with a free-running counter (in sequences of 20,000 steps, over which the time it loses adds up; its documentation
-  names the loss: [the finding](../../verify/findings/app-timer-lost-time/README.md)), and with its option for a
-  continuous counter by the end of the first service at or after it; NuttX and rtic-time up to 1 tick after it; the
-  others by the end of the first service at or after it;
-- the order of alarms that expire together, where none is documented: Contiki-NG newest-set first; timeout.c, and
-  app_timer but for its continuous counter, not always in the order of their due times; the others in that order;
+- how late an alarm fires where no bound is documented: NuttX and rtic-time up to 1 tick after it; the others by the end
+  of the first service at or after it;
+- the order of alarms that expire together, where none is documented: Contiki-NG newest-set first; timeout.c not
+  always in the order of their due times; the others in that order;
 - in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP, Contiki-NG and timeout.c
   lose alarms in some trials; RIOT, embassy-time and rtic-time showed nothing.
 

@@ -96,12 +96,9 @@ Every library passes every judged point on the host. What was observed of the
 points they do not document, for most of them also in the README's table "The
 points not documented":
 - NuttX's alarms fire up to 1 tick after their due time, rtic-time's up to
-  1 tick (its `delay` adds one on purpose); app_timer's up to 12,283 ticks, up
-  to 15,045 with a free-running counter (added up over sequences of 20,000
-  steps), and none so late with its option for a continuous counter;
-- Contiki-NG fires timers that expire together newest-set first; timeout.c, and
-  app_timer but for its continuous counter, do not always fire them in the
-  order of their due times;
+  1 tick (its `delay` adds one on purpose);
+- Contiki-NG fires timers that expire together newest-set first; timeout.c does
+  not always fire them in the order of their due times;
 - in S2, where the library documents nothing about calls from an interrupt,
   MultiTimer, lwIP, Contiki-NG and timeout.c lose alarms in some trials.
 
@@ -238,7 +235,6 @@ so the runner's default there is 1200 s (`MAX_WAIT_BOARD` in
 | Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
 | embassy-time-queue-utils, generic queue (Rust) | MIT OR Apache-2.0 | 0.3.2 (`58979ca`) | in our driver's alarm interrupt | 64 bits |
 | rtic-time (Rust) | MIT OR Apache-2.0 | 3.1.0 (`fdb6fdb`) | in the timer interrupt | 32 bits |
-| app_timer | MIT | v1.0.0 (`56f1c98`) | in the timer interrupt | 64 bits |
 | equeue | MIT | 1.1.0 (`3a8a8b1`) | in the main loop | 32 bits |
 | timeout.c, timing wheel | MIT | `671d204` (TIMEOUT_VERSION 0x20160226; no tag named) | in the main loop | 64 bits |
 
@@ -288,7 +284,7 @@ It is not a proof: a trial covers the states it tried.
       5420 / 3879 → 5428 / 3893, 89 of 884 → 84 of 867; G474 S1 67,910 → 68,512, S2 473,808 → 496,140, wait
       4934 / 2599 → 4452 / 2607, 63 of 681 → 64 of 698; H723 S1 67,248 → 75,330, S2 463,152 → 547,968, wait
       3878 / 1240 → 5480 / 1238, 54 of 686 → 56 of 697. The three new configurations are new rows.
-    - Why: the new version and its documented options; see [the finding](../../verify/findings/app-timer-lost-time/README.md).
+    - Why: the new version and its documented options.
 - <span id="log-2026-12-17-late-at-the-end"></span>**2026-12-17, An alarm still late at the end of a sequence.**
     - At the end of each host sequence, for a library that documents no bound
       on how late an alarm may fire, time now runs on while alarms are still
