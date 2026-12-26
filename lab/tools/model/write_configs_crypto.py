@@ -117,7 +117,7 @@ def use_files(tree, U):
             sys.exit(f"write_configs: {c}: no name (a name row or kinds/crypto/configs.txt)")
         use = {"schema": "vl-use/1", "config": c, "id": slug(c), "full_name": full, "kind": "crypto", "own": False,
                "primitive": "sha256",
-               "lang": (ct.get(c) or (None,))[0],
+               "lang": (ct.get(c) or (LANG.get(build.get(c, {}).get("lang")),))[0],
                # the first word of its name in configs.txt, or a "library" row where the name is longer (Mbed TLS)
                "library": (rd.get("library") or {}).get("quote") or (ct.get(c) or (None, None))[1]}
         for k in PLAIN:
