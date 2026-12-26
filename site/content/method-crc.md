@@ -170,6 +170,8 @@ configuration you chose, are judged on the numbers as shown.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-crcpp"></span>**PUBDAY**: CRC++ 1.2.3.0 to commit `62d4791`. Its images are the same byte for byte. No number
+  changed.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22**: a value exactly halfway between two shown numbers is rounded up on every page.
   26 places on the results page change by one in the last digit; no measurement changed.
 - <span id="log-2026-12-12-own-files"></span>**2026-12-12**: each configuration's class, table place, notes and results are read from its own
