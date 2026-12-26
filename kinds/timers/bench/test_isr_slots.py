@@ -7,15 +7,15 @@ t = {}
 for line in open(os.path.join("kinds", "timers", "isr-slots.txt")):
     f = line.split()
     if f and not line.startswith("#") and f[0] != "slot":
-        t[(f[0], f[1])] = (int(f[2]), int(f[3], 16))
+        t[(f[0], f[1], int(f[2]))] = int(f[3], 16)   # a control has a row per bundle of its board
 n = bad = 0
 for r in sorted(glob.glob("records/timers-isr/**/*.json", recursive=True)):
     d = json.load(open(r))
     if "image_base" not in d:
         continue
     n += 1
-    if t.get((d["adapter"], d["board"])) != (d["bundle"], int(d["image_base"], 16)):
+    if t.get((d["adapter"], d["board"], d["bundle"])) != int(d["image_base"], 16):
         bad += 1
-        print(f"{r}: slot {t.get((d['adapter'], d['board']))}, the record's {d['bundle']} {d['image_base']}")
+        print(f"{r}: slot {t.get((d['adapter'], d['board'], d['bundle']))} in bundle {d['bundle']}, the record's {d['image_base']}")
 print(f"test_isr_slots: {n} records, {bad} not at their slot")
 sys.exit(1 if bad else 0)

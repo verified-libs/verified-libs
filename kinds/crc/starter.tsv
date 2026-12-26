@@ -1,0 +1,41 @@
+# kinds/crc/starter.tsv: the CRC kind's library starter (lab/tools/model/starter.py; tools-v1.21.32, the owner's yes
+# of 2026-12-21). What a new CRC library's unit needs and can be written without reading the library; each line's key
+# sorts at its anchor, a line of the .tools file (never a library's line). C and C++; Rust is refused (one crate in
+# the tools). The input names the configurations with their name (configs.txt), CRC and class words (loops.py).
+forms	c cpp
+refuse	rust	the Rust side is one crate in the tools (kinds/crc/rust, adapter_rust.c): by hand, a tools change (RUNBOOK 4.7)
+columns	name crc class
+hand	the adapter's body (files/kinds/crc/{{adapter}}: the library's own words, each with its lines at the pin; remove its #error)
+hand	the class words of each configuration (the input's crc and class: loops.py), read from the library
+hand	use-read.tsv's rows (configuration, field, words, where), as kinds/crc/README.md step 2 says
+# the host build and the boards' (Makefile; bench/onecrc.py; bench/crcsizecheck.py; cross.sh)
+line	kinds/crc/Makefile	before:^INC \+= -Ibuild/gen/src$	inc	*	INC += -I$(LIBS)/{{incpath}}
+line	kinds/crc/Makefile	before:^LIBOBJ :=$	src	*	LIBSRC_{{obj}} := $(LIBS)/{{lib}}/{{src}}
+line	kinds/crc/Makefile	before:^OWN_C   := 	srcs	*	LIBOBJ += {{objs}}
+line	kinds/crc/Makefile	before:^OWN_CXX :=$	lib	c	OWN_C   += {{adapter}}
+line	kinds/crc/Makefile	before:^HDRS 	lib	cpp	OWN_CXX += {{adapter}}
+line	kinds/crc/adapters.h	before:^/\* the boards' CRC hardware	lib	*	extern const crc_adapter {{ids}};
+line	kinds/crc/bench/onecrc.py	after:^    "adapter_hw\.c",$	lib	c	    "{{adapter}}",
+line	kinds/crc/bench/onecrc.py	before:^OWN_CXX = \[$ >> ^\]$	lib	cpp	    "{{adapter}}",
+line	kinds/crc/bench/onecrc.py	before:^LIB_C = \[$ >> ^\]$	src	c	    f"{LIBS}/{{lib}}/{{src}}",
+line	kinds/crc/bench/onecrc.py	before:^LIB_CXX = \[$ >> ^\]$	src	cpp	    f"{LIBS}/{{lib}}/{{src}}",
+line	kinds/crc/bench/onecrc.py	before:^    inc = \[$ >> ^    \]$	inc	*	        f"-I{LIBS}/{{incpath}}",
+line	kinds/crc/bench/crcsizecheck.py	before:^FW = 	inc	*	INC += [f"-I{LIBS}/{{incpath}}"]   # {{title}} (lib/{{lib}})
+line	kinds/crc/cross.sh	before:^LIB_CXX=	lib	*	CONFIGS="$CONFIGS {{shorts}}"   # {{title}} (lib/{{lib}})
+line	kinds/crc/cross.sh	before:^LIB_CXX=	inc	*	INC="$INC -I$LIBS/{{incpath}}"
+line	kinds/crc/cross.sh	before:^LIB_CXX=	lib	c	OWN_C="$OWN_C {{adapter}}"
+line	kinds/crc/cross.sh	before:^LIB_CXX=	lib	cpp	OWN_CXX="$OWN_CXX {{adapter}}"
+line	kinds/crc/cross.sh	before:^LIB_CXX=	src	c	LIB_C="$LIB_C $LIBS/{{lib}}/{{src}}"
+line	kinds/crc/cross.sh	after:^LIB_CXX=	src	cpp	LIB_CXX="$LIB_CXX $LIBS/{{lib}}/{{src}}"
+# the configurations: their table, the host test's cases, the loop classes (the class words are the library's)
+line	kinds/crc/configs.txt	END	cfg	*	{{id:<31}} {{form:<5}} {{name}}
+line	kinds/crc/test_crc.c	before:^};$	cfg	*	    { &{{id}}, -1 },
+line	kinds/crc/loops.py	before:^    "ref8": 	cfg	*	    "{{short}}": ("{{crc}}", "{{class}}"),
+# the pin (the descriptor's lock file)
+line	@lock	END	lib	*	{{lib:<11}} {{url:<49}} {{pin}} {{paths}}
+# the unit's own files
+line	unit.tsv	-	lib	*	# unit\tkind\trepository\tconfigurations\tcomparison
+line	unit.tsv	-	lib	*	{{kind}}/{{unit}}\t{{kind}}\t{{url}}\t{{idlist}}\tshown
+line	use-read.tsv	-	lib	*	# the configurations of the CRC kind (2026-12-12): configuration (adapter), field, words, where; written once from kinds/crc/configs.txt, kinds/crc/README.md step 2, kinds/crc/boards.txt and the pages
+file	kinds/crc/{{adapter}}	c	starter/adapter.c
+file	kinds/crc/{{adapter}}	cpp	starter/adapter.cpp

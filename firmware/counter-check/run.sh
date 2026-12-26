@@ -17,7 +17,7 @@ esac
 PR="--chip $CHIP${PROBE:+ --probe $PROBE}"
 podman run --rm -v "$PWD/..":/work:Z -w /work/counter-check "$IMG" \
     sh -c "make clean >/dev/null; make BOARD=$BOARD" > /dev/null
-probe-rs download $PR --allow-erase-all --preverify build/fw.elf 2>&1 | tail -n 1
+python3 -I ../common/flashlog.py download "counter-check fw.elf" $PR --allow-erase-all --preverify build/fw.elf 2>&1 | tail -n 1
 probe-rs reset $PR 2>&1 | tail -n 1
 # board_init waits ~1 s before it starts the counter; the run takes < 1 s.
 sleep "${WAIT:-15}"

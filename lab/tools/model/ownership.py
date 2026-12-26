@@ -15,6 +15,22 @@ def walk(d):
             yield os.path.relpath(os.path.join(root, f), d)
 
 
+def table_lines(table):
+    """the table's lines, then the kinds' own rows of it (kinds/<kind>/<its name>, in the registry's order;
+    tools-v1.21.28: the rows of a kind live beside its descriptor)"""
+    import sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    out = list(open(table))
+    if not os.path.isfile(os.path.join(here, "kinds.py")):   # a copy of these files alone (a test's tree): the table only
+        return out
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import kinds
+    for f in kinds.own_files(os.path.basename(table)):
+        out += list(open(f))
+    return out
+
+
 class Owners:
     def __init__(self, parts, table):
         self.whole, self.lines = {}, collections.defaultdict(list)   # path -> owner; path -> [(key, text, owner)]
@@ -35,7 +51,7 @@ class Owners:
         for p in self.lines:
             self.lines[p].sort()
         self.scripts, self.gen = {}, []
-        for l in open(table):
+        for l in table_lines(table):
             f = l.rstrip('\n').split('\t')
             if not f[0] or f[0].startswith('#'):
                 continue

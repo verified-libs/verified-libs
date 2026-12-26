@@ -36,7 +36,7 @@ PY
     lf=${FROM[$series]}; [ -d "$lf" ] || lf=""
     out=$(cd "$W/tree" && VL_LIBS_FROM=$lf VL_TIMERS_LIBS_FROM=$lf VL_TREE=1 VL_REPO="$W/tree" bash "${S[$series]}" "$rec" "$mod" 2>&1)
     name="$(basename "$d")/$(basename "$rec" .json)"
-    line=$(grep -m1 -E "(^|/)$name: " <<<"$out")
+    printf '%s\n' "$out" > "$W/out.txt"; line=$(python3 -I -B "$T/lab/tools/model/verifyline.py" "$W/out.txt" "$rec")   # the verdict with the notes under it, as one line
     case $series in
         timers) want="not in this tree" ;;
         *) want="the bundle differs" ;;

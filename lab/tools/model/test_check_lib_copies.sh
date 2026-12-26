@@ -23,7 +23,10 @@ want crc-sizes libs/zlib/crc/zlib/configs/zlib-crc32/records libs/zlib/crc/zlib/
 want copies libs/lwrb/rb/lwrb/configs/lwrb/records libs/lwrb/rb/lwrb/configs/lwrb/records/size-extract-20261130/stm32g474.json "a size-extract copy: series copies"
 want copies libs/lwrb/rb/lwrb/configs/lwrb/records libs/lwrb/rb/lwrb/configs/lwrb/records/campaign-20261122/nucleo-g474re.json "a campaign copy: series copies"
 want unknown:mystery libs/lwrb/rb/lwrb/configs/lwrb/records libs/lwrb/rb/lwrb/configs/lwrb/records/mystery/x.json "a directory of no known form: unknown"
-grep -q '\[timers\]=kinds/timers/bench/costverify.sh' "$H/check-lib.sh" && grep -q '\[crc-sizes\]=kinds/crc/bench/crcsizecheck.sh' "$H/check-lib.sh" \
+# check-lib.sh's table: from tools-v1.21.28 the kinds' descriptors (kinds.py registry verify), as check-lib.sh reads it
+reg=$(python3 -I -B "$H/kinds.py" registry verify)
+grep -qP '^timers\tkinds/timers/bench/costverify.sh\t' <<<"$reg" && grep -qP '^crc-sizes\tkinds/crc/bench/crcsizecheck.sh\t' <<<"$reg" \
+    && grep -q 'kinds.py" registry verify' "$H/check-lib.sh" \
     && ok "check-lib.sh's table: timers -> costverify.sh, crc-sizes -> crcsizecheck.sh" || bad "check-lib.sh's table"
 # the lines the two scripts print for such copies (costverify.sh: "<config>/sizes/<board>: ..."; crcsizecheck.sh:
 # "<config>/crc-sizes/<core>: ..."), and one of another configuration's, which must not be taken

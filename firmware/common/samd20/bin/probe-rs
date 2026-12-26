@@ -33,6 +33,7 @@ cmd=${1:-}; shift || true
             # ready'" of the campaigns (2026-11-15: ready after 0.2 s with it,
             # not within 20 s without).
             out=$(ocd "program $elf$pv verify reset; shutdown")
+            echo "$out" | grep -F '** Programming Started **' || true   # a write (uart_host.py counts it; with preverify none if it matched)
             echo "$out" | grep -E 'Verified OK|Error' | tail -n 1
             echo "$out" | grep -q 'Verified OK'
             ;;

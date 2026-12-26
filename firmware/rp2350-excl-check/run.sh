@@ -7,7 +7,7 @@ IMG=verified-libs/toolchain:2026-11-05
 PR="--chip RP235x${PROBE:+ --probe $PROBE}"
 podman run --rm -v "$PWD/..":/work:Z -w /work/rp2350-excl-check "$IMG" \
     sh -c "make clean >/dev/null; make BOARD=rp2350" > /dev/null
-probe-rs download $PR --allow-erase-all build/fw.elf 2>&1 | tail -n 1
+python3 -I ../common/flashlog.py download "excl-check fw.elf" $PR --allow-erase-all build/fw.elf 2>&1 | tail -n 1
 timeout 20 probe-rs reset $PR 2>&1 | tail -n 1 || echo "reset timed out (RP2350); running from the download's reset"
 sleep "${WAIT:-30}"
 words=$(probe-rs read $PR b32 0x20000000 13 | sed 's/^[0-9a-fA-F]*://' | tr -s ' \n' ' ')

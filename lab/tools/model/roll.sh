@@ -7,6 +7,9 @@
 # With TAG "-" nothing is merged: the branch as it is gets its check and ledger lines (the first check of a branch).
 set -u
 [ $# -ge 3 ] || { sed -n '2,8p' "$0" >&2; exit 2; }
+# the merge and ledger commits are the project's, whatever git's own identity is (tools-v1.21.26; before, git's own:
+# the repository's user, a personal address, on 40 commits of the public history, 2026-12-16 to 12-20), as release.sh
+export GIT_AUTHOR_NAME=verified-libs GIT_AUTHOR_EMAIL=contact@verified-libs.org GIT_COMMITTER_NAME=verified-libs GIT_COMMITTER_EMAIL=contact@verified-libs.org
 repo=$1; wt=$2; tag=$3; shift 3
 HERE=$(cd "$(dirname "$0")" && pwd)
 br=$(git -C "$wt" symbolic-ref --short HEAD) || exit 2
@@ -16,7 +19,7 @@ before=$(git -C "$wt" rev-parse HEAD); t0=$SECONDS
 # from the old tools with the old owners to the new tools with the new ones
 # From tools-v1.20.0 the carry is made from the tools (carry.py, moves/TAG.carry.tsv) when none is given
 if [ "$tag" != - ] && [ -z "${CARRY:-}" ] && git -C "$repo" cat-file -e "$tag:lab/tools/model/moves/$tag.carry.tsv" 2>/dev/null \
-   && git -C "$repo" show "$tag:lab/tools/model/moves/$tag.carry.tsv" | cut -f1 | grep -qx "$br"; then
+   && { git -C "$repo" show "$tag:lab/tools/model/moves/$tag.carry.tsv"; git -C "$repo" show "refs/heads/lab:lab/model/moves/$tag.carry.tsv" 2>/dev/null; } | cut -f1 | grep -qx "$br"; then
     CARRY=$(mktemp -d "${TMPDIR:-/tmp}/carry.XXXXXX") || exit 2
     git -C "$repo" show "$tag:lab/tools/model/carry.py" > "$CARRY.py" || exit 2
     python3 -I "$CARRY.py" "$repo" "$tag" "$br" "$CARRY" --onto "$wt" || { echo "roll $br: carry.py failed"; exit 2; }

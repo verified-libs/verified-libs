@@ -64,7 +64,7 @@ def main(argv):
     if only is not None and len(cfgs) != len(set(only)):
         sys.exit(f"rbsize: not in configs.txt: {sorted(set(only) - {c[0] for c in cfgs})}")
     make = ["make", "-s"] + makeargs + ["SIZE=1", "ONE=x"]
-    v = {k: sh(make + [f"print-{k}"]).strip() for k in ("BOARD", "LD_FLASH", "CFLAGS", "LDBASE", "ONE_U")}
+    v = {k: sh(make + [f"print-{k}"]).strip() for k in ("BOARD", "LD_FLASH", "OWN_CFLAGS", "LDBASE", "ONE_U")}
     kinds = {k for _, k, _ in cfgs}
     tails = {k: sh(make + extra + ["print-ONE_TAIL"]).strip()
              for k, extra in (("c", []), ("nordic", ["ONE_NORDIC=1"])) if k in kinds}
@@ -86,13 +86,13 @@ def main(argv):
     w = "build/rbsize"
     os.makedirs(w, exist_ok=True)
     os.makedirs(out, exist_ok=True)
-    sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + ["-c", "rbsize_none.c", "-o", f"{w}/none.o"])
+    sh(["arm-none-eabi-gcc"] + v["OWN_CFLAGS"].split() + ["-c", "rbsize_none.c", "-o", f"{w}/none.o"])
 
     def tail_of(sym, kind):
         return tails_of[sym] if kind == "rust" else tails[kind]
 
     def link(sym, kind, tail, tag):
-        sh(["arm-none-eabi-gcc"] + v["CFLAGS"].split() + [f"-DBENCH_ONE={sym}", "-c", "main.c", "-o", f"{w}/main_{sym}.o"])
+        sh(["arm-none-eabi-gcc"] + v["OWN_CFLAGS"].split() + [f"-DBENCH_ONE={sym}", "-c", "main.c", "-o", f"{w}/main_{sym}.o"])
         nord = ["build/one/nordic.a"] if kind == "nordic" else []
         elf = f"{w}/{sym}-{tag}.elf"
         sh(["arm-none-eabi-g++"] + v["LDBASE"].split() + ["-T", v["LD_FLASH"]] + v["ONE_U"].split()

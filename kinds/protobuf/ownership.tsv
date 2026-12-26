@@ -1,0 +1,10 @@
+# kinds/protobuf/ownership.tsv: the protobuf kind's rows of the ownership checks' table (lab/tools/model/ownership.tsv's
+# columns; read after it, tools-v1.21.28)
+script	kinds/protobuf/bench/onepb.py	kinds/protobuf	kinds/protobuf/libs.lock
+script	kinds/protobuf/gen/gen-all.sh	kinds/protobuf	kinds/protobuf/libs.lock
+gen	kinds/protobuf/build/gen/nanopb	kinds/protobuf/gen/gen-all.sh	^mkdir -p "\$out/nanopb"
+gen	kinds/protobuf/build/gen/micropb_cpp	kinds/protobuf/gen/gen-all.sh	^mkdir -p "\$out/micropb_cpp"
+gen	kinds/protobuf/build/gen/roo	kinds/protobuf/gen/gen-all.sh	^mkdir -p "\$out/roo/src"
+gen	kinds/protobuf/build/gen/eams	kinds/protobuf/held/gen.sh	^mkdir -p "\$out/eams/out"
+var	kinds/protobuf/bench/onepb.py	{G}	kinds/protobuf/build/gen
+allow	kinds/protobuf/gen/gen-all.sh	held/gen\.sh	runs only when that file is there (its library is joined)

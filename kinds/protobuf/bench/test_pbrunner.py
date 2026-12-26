@@ -158,7 +158,7 @@ def main():
         for mode in ("smoke", "series", "late", "errors", "mode", "absent", "flash", "badwrite"):
             out = os.path.join(t, mode)
             state = os.path.join(t, f"state-{mode}.json")
-            env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
+            env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
                        VL_TEST_SEL=mans[0]["select_addr"], VL_TEST_RES=mans[0]["results_addr"], VL_TEST_MODE=mode,
                        VL_TEST_HOSTRUN=HOSTRUN, VL_TEST_IMAGES=os.path.join(t, "images.json"), VL_BOARD_LOCKED="1")
             extra = (["--smoke"] if mode in ("smoke", "errors", "mode", "absent") else []) + \
