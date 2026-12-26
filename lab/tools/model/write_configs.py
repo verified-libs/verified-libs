@@ -76,6 +76,10 @@ GENMC = [
     (r"polycratia try_push_n/try_pop_n$", "polycratia spscring (C++)", "SPSC", 1, "block"),
     (r"rt-spsc \S+$", "rt-spsc (C++)", "SPSC", 1, "single"),
     (r"kostyk348 lf_spsc \S+$", "kostyk348 lf_spsc (C)", "SPSC", 1, "single"),
+    # tools-v1.21.44: LFRB's block calls, before its row that takes any one word
+    (r"QuantumLeaps LFRB put_block/get_block$", "QuantumLeaps LFRB (C)", "SPSC", 1, "block"),
+    (r"QuantumLeaps LFRB put_block, single get$", "QuantumLeaps LFRB (C)", "SPSC", 1, "put_block, single get"),
+    (r"QuantumLeaps LFRB single put, get_block$", "QuantumLeaps LFRB (C)", "SPSC", 1, "single put, get_block"),
     (r"QuantumLeaps LFRB \S+$", "QuantumLeaps LFRB (C)", "SPSC", 1, "single"),
     (r"micoring \S+ \(SPSC mode\)$", "micoring SPSC mode (C)", "SPSC", 1, "single"),
     (r"micoring push_many/pop_many$", "micoring SPSC mode (C)", "SPSC", 1, "block"),
