@@ -23,7 +23,9 @@
  *   input shorter than the tag   0 to 15 bytes, for a call that takes ciphertext and tag as one input
  *   pointer offsets and repeated calls
  *                             every pointer at offsets 1..3; more messages on one key setup; a right message after a
- *                             refused one; NULL with length 0 where the library documents it
+ *                             refused one; NULL with length 0 where the library documents it; where there is a streamed
+ *                             form, a streamed operation left after its start, in and after the additional data and in the
+ *                             message, then a whole new message on the same context, streamed and by the one-call form
  *   block counter             Wycheproof's cases at the end of the 32-bit counter, through the library's own ChaCha20
  *   board sets                kat_aead.c's sets (as every bench image runs them), their folds against the generator's
  * For AES-GCM instead of RFC 8439's and the block counter's:
@@ -41,11 +43,10 @@
  *   long additional data      65,279 to 65,537 bytes: around 0xFF00, where its length is written in 6 bytes instead of 2
  *   too long for the nonce    65,536 and 65,537 bytes with a nonce of 13: an error, where the library documents one, and a
  *                             right message after it
- * And for every primitive, where the library has a streamed form:
- *   an operation given up     a streamed operation left after its start, in and after the additional data, and in the
- *                             message; then a whole new message on the same context, streamed and by the one-call form
  * Prints per set "KAT<TAB>adapter<TAB>set<TAB>vectors<TAB>passed", "NOT<TAB>adapter<TAB>set<TAB>vectors<TAB>why" for cases
- * the library does not take, "REFUSED<TAB>adapter<TAB>classes" (the output seen after a refused tag), the first failures
+ * the library does not take, "REFUSED<TAB>adapter<TAB>classes" (the output seen after a refused tag),
+ * "LATER<TAB>adapter<TAB>set<TAB>vectors" (how many of a set's cases the test has had since tools-v1.21.43 only: a record made
+ * before counts without them, bench/cryptohostverify.sh), the first failures
  * of a set with their case, and "aead test: ..., M vectors, F failed"; exits 1 on a failure. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -311,63 +312,6 @@ static void streamed(const struct tables *t)
         not_taken("streamed, opened", S.n, "the library opens in one call only");
 }
 
-/* A streamed operation of 40 bytes of additional data and 48 of message left at one of five points, then a new message on the
- * context as it was left: its start (or the library's key setup and the one call) is all that comes between */
-static void given_up(const struct tables *t)
-{
-    static const uint32_t NEXT[5][2] = { { 0, 0 }, { 0, 64 }, { 12, 0 }, { 12, 64 }, { 12, 17 } };   /* additional data, message */
-    if (ad->start == NULL)                      /* "streamed" says so */
-        return;
-    begin("an operation given up");
-    for (uint32_t k = 0; k < t->nkeys; k++)
-        for (uint32_t j = 0; j < 5 * 5 * 4 && takes(t->keys[k], t->nonce_len, 16); j++) {
-            const uint32_t left = j % 5, a = NEXT[j / 5 % 5][0], n = NEXT[j / 5 % 5][1], how = j / 25;
-            const uint32_t opens = how & 1, one = how >> 1;                 /* the operation left; the new message's form */
-            const uint32_t i = n == 0 ? 2 * L + a : a ? L + n : n;          /* the generated case with these lengths */
-            const char *why = NULL;
-            if ((left == 1 && !(ad->flags & AEAD_AAD_PIECES)) || (opens && ad->flags & AEAD_STREAM_SEALS))
-                continue;                       /* no such point */
-            if (ad->flags & AEAD_END_FIRST) {
-                S.n++;
-                continue;
-            }
-            struct aead_msg m = gen_msg(t, k, 7);                           /* another nonce than the new message's */
-            uint8_t sink[128], tag[KAT_AEAD_TAGBUF];
-            memset(ctx, 0xA5, AEAD_CTX_MAX);
-            if (ad->start(ctx, (int)opens, m.key, m.key_len, m.nonce, m.nonce_len, 40, 48, 16)) why = "the first start";
-            if (!why && left >= 1 && ad->aad(ctx, (int)opens, m.aad, left == 1 ? 17 : 40)) why = "the first additional data";
-            memcpy(sink, m.in, 48);
-            if (!why && left >= 3 && ad->update(ctx, (int)opens, ad->buffers == AEAD_IN_PLACE ? sink : m.in, left == 3 ? 16 : 17, sink) == AEAD_FAILED)
-                why = "the first message";
-            m = gen_msg(t, k, i);
-            const uint8_t *ct = answer(t, k, i);
-            if (one) {
-                const int ip = ad->buffers == AEAD_IN_PLACE;
-                if (!why && kat_aead_setup(ad, ctx, m.key, m.key_len)) why = "the key setup";
-                if (!why) why = seal_is(&m, ct, ct + m.len, ip);
-                if (!why) why = open_is(m, ct, ct + m.len, ip);
-            } else {
-                if (!why && kat_aead_streamed(ad, ctx, &m, 0, 16, room(&X, m.len), tag)) why = "seal: an error, or past an output";
-                if (!why && ((m.len && memcmp(X, ct, m.len)) || memcmp(tag, ct + m.len, 16))) why = "seal: the answer";
-                if (!why && !(ad->flags & AEAD_STREAM_SEALS)) {             /* and left again before the new message is opened */
-                    m = gen_msg(t, k, 7);
-                    if (ad->start(ctx, (int)opens, m.key, m.key_len, m.nonce, m.nonce_len, 40, 48, 16)
-                        || (left >= 2 && ad->aad(ctx, (int)opens, m.aad, 40))) why = "the first start";
-                    m = gen_msg(t, k, i);
-                    m.in = ct;
-                    memcpy(tag, ct + m.len, 16);
-                    if (!why && kat_aead_streamed(ad, ctx, &m, 1, 16, room(&Y, m.len), tag)) why = "open: refused, or an error";
-                    if (!why && m.len && memcmp(Y, gmsg, m.len)) why = "open: the plaintext";
-                }
-            }
-            ok(why == NULL, "left at/new message", left, j / 5 % 5, why ? why : "");
-        }
-    if (ad->flags & AEAD_END_FIRST)
-        not_taken(S.name, S.n, "the library documents that an operation must be ended first");
-    else
-        report();
-}
-
 static void refusals(const struct tables *t)
 {
     begin("refusals");
@@ -453,6 +397,63 @@ static void joined(const struct tables *t)
     report();
 }
 
+/* A streamed operation of 40 bytes of additional data and 48 of message left at one of five points, then a new message on the
+ * context as it was left: its start (or the library's key setup and the one call) is all that comes between */
+static unsigned long left_operations(const struct tables *t)      /* part of the set under way; how many cases it added */
+{
+    const unsigned long before = S.n;
+    unsigned long nots = 0;
+    static const uint32_t NEXT[5][2] = { { 0, 0 }, { 0, 64 }, { 12, 0 }, { 12, 64 }, { 12, 17 } };   /* additional data, message */
+    if (ad->start == NULL)                      /* "streamed" says so */
+        return 0;
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        for (uint32_t j = 0; j < 5 * 5 * 4 && takes(t->keys[k], t->nonce_len, 16); j++) {
+            const uint32_t left = j % 5, a = NEXT[j / 5 % 5][0], n = NEXT[j / 5 % 5][1], how = j / 25;
+            const uint32_t opens = how & 1, one = how >> 1;                 /* the operation left; the new message's form */
+            const uint32_t i = n == 0 ? 2 * L + a : a ? L + n : n;          /* the generated case with these lengths */
+            const char *why = NULL;
+            if ((left == 1 && !(ad->flags & AEAD_AAD_PIECES)) || (opens && ad->flags & AEAD_STREAM_SEALS))
+                continue;                       /* no such point */
+            if (ad->flags & AEAD_END_FIRST) {
+                nots++;
+                continue;
+            }
+            struct aead_msg m = gen_msg(t, k, 7);                           /* another nonce than the new message's */
+            uint8_t sink[128], tag[KAT_AEAD_TAGBUF];
+            memset(ctx, 0xA5, AEAD_CTX_MAX);
+            if (ad->start(ctx, (int)opens, m.key, m.key_len, m.nonce, m.nonce_len, 40, 48, 16)) why = "the first start";
+            if (!why && left >= 1 && ad->aad(ctx, (int)opens, m.aad, left == 1 ? 17 : 40)) why = "the first additional data";
+            memcpy(sink, m.in, 48);
+            if (!why && left >= 3 && ad->update(ctx, (int)opens, ad->buffers == AEAD_IN_PLACE ? sink : m.in, left == 3 ? 16 : 17, sink) == AEAD_FAILED)
+                why = "the first message";
+            m = gen_msg(t, k, i);
+            const uint8_t *ct = answer(t, k, i);
+            if (one) {
+                const int ip = ad->buffers == AEAD_IN_PLACE;
+                if (!why && kat_aead_setup(ad, ctx, m.key, m.key_len)) why = "the key setup";
+                if (!why) why = seal_is(&m, ct, ct + m.len, ip);
+                if (!why) why = open_is(m, ct, ct + m.len, ip);
+            } else {
+                if (!why && kat_aead_streamed(ad, ctx, &m, 0, 16, room(&X, m.len), tag)) why = "seal: an error, or past an output";
+                if (!why && ((m.len && memcmp(X, ct, m.len)) || memcmp(tag, ct + m.len, 16))) why = "seal: the answer";
+                if (!why && !(ad->flags & AEAD_STREAM_SEALS)) {             /* and left again before the new message is opened */
+                    m = gen_msg(t, k, 7);
+                    if (ad->start(ctx, (int)opens, m.key, m.key_len, m.nonce, m.nonce_len, 40, 48, 16)
+                        || (left >= 2 && ad->aad(ctx, (int)opens, m.aad, 40))) why = "the first start";
+                    m = gen_msg(t, k, i);
+                    m.in = ct;
+                    memcpy(tag, ct + m.len, 16);
+                    if (!why && kat_aead_streamed(ad, ctx, &m, 1, 16, room(&Y, m.len), tag)) why = "open: refused, or an error";
+                    if (!why && m.len && memcmp(Y, gmsg, m.len)) why = "open: the plaintext";
+                }
+            }
+            ok(why == NULL, "left at/new message", left, j / 5 % 5, why ? why : "");
+        }
+    memset(ctx, 0xA5, AEAD_CTX_MAX);            /* nothing of the last one for the sets that follow */
+    not_taken(S.name, nots, "the library documents that an operation must be ended first");
+    return S.n - before;
+}
+
 static void edges(const struct tables *t)
 {
     static const uint32_t LEN[] = { 0, 1, 15, 16, 17, 32, 63, 64, 65, 128, 200 };
@@ -527,7 +528,10 @@ static void edges(const struct tables *t)
             ok(why == NULL, "NULL with length 0", which, 0, why ? why : "");
         }
     }
+    const unsigned long later = left_operations(t);
     report();
+    if (later)
+        printf("LATER\t%s\t%s\t%lu\n", ad->name, S.name, later);
 }
 
 static void block_counter(const struct aead_vec *v, unsigned long n, const uint8_t *blob)
@@ -737,7 +741,7 @@ static void ccm_lengths(const struct tables *t)
 }
 
 /* sealed, the ciphertext and tag compared by their SHA-256, and opened again */
-static const char *ccm_far(struct aead_msg *m, const uint8_t *sha256)
+static const char *ccm_far(struct aead_msg *m, const uint8_t *sha256, int opened)
 {
     const char *why = key_setup(m->key, m->key_len) ? "the key setup" : NULL;
     uint8_t *ct = malloc(m->len + 1), tag[KAT_AEAD_TAGBUF], d[32];
@@ -753,7 +757,7 @@ static const char *ccm_far(struct aead_msg *m, const uint8_t *sha256)
         ref_sha256_update(&h, ct, m->len);
         ref_sha256_update(&h, tag, 16);
         ref_sha256_final(&h, d);
-        why = memcmp(d, sha256, 32) ? "seal: the answer" : open_is(*m, ct, tag, ip);
+        why = memcmp(d, sha256, 32) ? "seal: the answer" : opened ? open_is(*m, ct, tag, ip) : NULL;
     }
     free(ct);
     return why;
@@ -765,7 +769,7 @@ static void ccm_long(const struct tables *t)
     static uint8_t big[CCM_MOST];
     const uint32_t nm = sizeof CCM_LONG_OF / sizeof CCM_LONG_OF[0], na = sizeof CCM_AAD_OF / sizeof CCM_AAD_OF[0];
     static const char *const LEN = "a key, nonce or tag length the library does not take", *const FAR = "longer than the library takes in one call";
-    unsigned long lens = 0, far = 0;
+    unsigned long lens = 0, far = 0, sealed = 0;
     begin("long messages");
     for (uint32_t k = 0; k < t->nkeys; k++)
         for (uint32_t j = 0; j < nm; j++) {
@@ -778,12 +782,15 @@ static void ccm_long(const struct tables *t)
             fill(gnonce, m.nonce_len, 2000);
             fill(big, m.len, 7000);
             m.in = big;
-            const char *why = ccm_far(&m, CCM_LONG_SHA256 + 32 * (k * nm + j));
+            const int opened = !ad->open_max || m.len <= ad->open_max;
+            sealed += !opened;
+            const char *why = ccm_far(&m, CCM_LONG_SHA256 + 32 * (k * nm + j), opened);
             ok(why == NULL, "nonce/message", m.nonce_len, m.len, why ? why : "");
         }
     report();
     not_taken("long messages", lens, LEN);
     not_taken("long messages", far, FAR);
+    not_taken("long messages, opened", sealed, "longer than the library opens in one call");
     lens = far = 0;
     begin("long additional data");
     for (uint32_t k = 0; k < t->nkeys; k++)
@@ -796,7 +803,7 @@ static void ccm_long(const struct tables *t)
             if (most && m.aad_len > most) { far++; continue; }
             fill(big, m.aad_len, 5000);
             m.aad = big;
-            const char *why = ccm_far(&m, CCM_AAD_SHA256 + 32 * (k * na + j));
+            const char *why = ccm_far(&m, CCM_AAD_SHA256 + 32 * (k * na + j), 1);
             ok(why == NULL, "additional data", m.aad_len, 0, why ? why : "");
         }
     report();
@@ -882,7 +889,6 @@ int main(int argc, char **argv)
     if (ad->flags & AEAD_HOST_IN_PLACE)
         lengths(&t, "in place, host only", 1);
     streamed(&t);
-    given_up(&t);
     refusals(&t);
     shorter_tags(&t);
     joined(&t);

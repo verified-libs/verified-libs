@@ -65,7 +65,7 @@ static uint32_t setup(void *ctx, const uint8_t *key, size_t n)
     k->used = 0;
     k->len = (uint32_t)n;
 #if FAULT == 26
-    if (((struct st *)ctx)->mark == MARK) k->key[5] ^= 1;             /* the one call after an operation given up */
+    if (((struct st *)ctx)->mark == MARK) k->key[5] ^= 1;             /* the one call after an operation left before its end */
     ((struct st *)ctx)->mark = 0;
 #endif
     return AEAD_OK;
@@ -330,7 +330,7 @@ static uint32_t start(void *ctx, int open, const uint8_t *key, size_t kl, const 
     struct st *s = ctx;
     s->used = 0;
 #if FAULT == 25 || FAULT == 26
-    s->left = FAULT == 25 && s->mark == MARK;            /* an operation given up on this context before */
+    s->left = FAULT == 25 && s->mark == MARK;            /* an operation left on this context before its end */
     s->mark = MARK;
 #endif
 #ifdef CONTROL_CCM
@@ -433,7 +433,7 @@ static uint32_t open_joined(const uint8_t *key, const uint8_t *nonce, const uint
 
 const aead_adapter adapter_control = {
 /* 23, 24: no fault, a library that takes fewer lengths; 23 also says that an operation must be ended first and nothing of a
- * message too long, 24 that a call takes at most 65,519 bytes of message and 65,279 of additional data */
+ * message too long, and opens at most 65,519 bytes; 24 that a call takes at most 65,519 bytes of message and 65,279 of additional data */
 #ifdef CONTROL_CCM
     .name = "control (OpenSSL's AES)", .primitive = AEAD_AES_CCM,
     .key_lens = FAULT == 23 ? AEAD_KEY(16) : FAULT == 24 ? AEAD_KEY(32) : AEAD_KEY(16) | AEAD_KEY(24) | AEAD_KEY(32),
@@ -451,6 +451,6 @@ const aead_adapter adapter_control = {
     .buffers = AEAD_BOTH, .tag_check = AEAD_TAG_LIBRARY,
     .after_refusal = FAULT == 14 || FAULT == 16 ? AEAD_NOT_STATED : AEAD_ZEROED, .null_len0_ok = AEAD_NULL_AAD | AEAD_NULL_MSG,
     .flags = AEAD_AAD_PIECES | AEAD_COUNTER_REFUSES | (FAULT == 23 ? AEAD_END_FIRST : AEAD_LENGTH_REFUSES),
-    .max_call = FAULT == 24 ? 65519 : 0x7FFFFFFF, AEAD_AAD_MAX(FAULT == 24 ? 65279 : 0) .ctx_size = ctx_size, .stream_size = stream_size,
+    .max_call = FAULT == 24 ? 65519 : 0x7FFFFFFF, AEAD_AAD_MAX(FAULT == 24 ? 65279 : 0) AEAD_OPEN_MAX(FAULT == 23 ? 65519 : 0) .ctx_size = ctx_size, .stream_size = stream_size,
     .setup = setup, .seal = seal, .open = open_, .start = start, .aad = aad_, .update = update, .finish = finish,
     .open_joined = open_joined };

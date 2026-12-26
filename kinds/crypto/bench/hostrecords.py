@@ -30,7 +30,7 @@ BUILDS = {"x86_64": "x86_64", "x86_64-sanitizers": "x86_64 with the address and 
 W = "chacha20_poly1305_test.json (Wycheproof)"
 AEAD_SOURCE = {"Wycheproof, valid": W, "Wycheproof, changed tags": W, "RFC 8439 examples": "RFC 8439, sections 2.8.2 and A.5",
                "block counter": "chacha20_counter_test.json (Wycheproof)", "board sets": "the boards' five sets, run on the host (kat_aead.c)",
-               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "in place, opened", "in place, host only", "streamed", "streamed, sealed", "shorter tags", "an operation given up")},
+               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "in place, opened", "in place, host only", "streamed", "streamed, sealed", "shorter tags")},
                **{k: "generated (ours)" for k in ("refusals", "input shorter than the tag", "pointer offsets and repeated calls")}}
 G, N = "aes_gcm_test.json (Wycheproof)", "gcmtestvectors.zip (NIST CAVP)"
 GCM_SOURCE = dict(AEAD_SOURCE, **{"Wycheproof, valid": G, "Wycheproof, changed tags": G, "NIST CAVP, encrypt": N, "NIST CAVP, decrypt": N,
@@ -43,8 +43,6 @@ CCM_SOURCE = dict(AEAD_SOURCE, **{"Wycheproof, valid": C, "Wycheproof, changed t
 for k in ("RFC 8439 examples", "block counter"):
     del GCM_SOURCE[k], CCM_SOURCE[k]
 SOURCES = {None: SOURCE, "aes-gcm": GCM_SOURCE, "aes-ccm": CCM_SOURCE}
-# a set the test has had since tools-v1.21.43: a record made before it stays as it is (cryptohostverify.sh)
-LATER = {"an operation given up"}
 AEAD_ALWAYS = {"Wycheproof, valid", "Wycheproof, changed tags", "generated lengths", "refusals", "pointer offsets and repeated calls", "board sets"}
 # a Rust configuration's sanitizer build: the harness and the adapter are instrumented, the crate is not (hostbuild.py
 # rust_lib(): the toolchain's stable rustc builds it), so the record does not claim it

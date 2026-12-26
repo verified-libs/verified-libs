@@ -26,6 +26,8 @@ build.txt, one configuration per line, tab-separated: the adapter, then key=valu
                    by the core and a define chooses the boards' form; host_more_is=<what it is, in words, for the record>
   no_stream=, no_in_place=, no_lengths=<why this build has no streamed form, is not run in place, or does not take some
                    key, nonce or tag lengths, where that is this build's and not the library's>
+  no_long=, no_long_aad=, no_long_open=<why the long messages, the long additional data or the opening of a long message
+                   are not all taken: the library's own words and their place>
   crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
   measured=no      a configuration the pages name and nobody measures here: not built, no slots, no unit.tsv entry
   (a cfg or hostcfg value "+name" is a Cargo feature of the glue crate, given with --features)
@@ -117,8 +119,9 @@ def rust_lib(ad, d, variant, out, log):
 
 
 def why_not(d, name, words):
-    """why a set or a case is not taken: the test's words, or the build line's own (no_stream, no_in_place, no_lengths)"""
-    own = {"streamed": "no_stream", "in place": "no_in_place"}.get(name, "no_lengths" if words.startswith("a key, nonce or tag length") else "")
+    """why a set or a case is not taken: the test's words, or the build line's own (no_stream, no_in_place, no_lengths, no_long...)"""
+    own = {"streamed": "no_stream", "in place": "no_in_place"}.get(name) or ("no_lengths" if words.startswith("a key, nonce or tag length") else
+          {"long additional data": "no_long_aad", "long messages, opened": "no_long_open"}.get(name, "no_long") if words.startswith("longer than the library") else "")
     return d.get(own) or words
 
 
@@ -213,6 +216,7 @@ def main(a):
             if d.get("prim"):
                 r[variant]["not_taken"] = [dict(zip(("name", "vectors", "why"), (f[2], int(f[3]), why_not(d, f[2], f[4]))))
                                            for f in (ln.split("\t") for ln in p.stdout.splitlines()) if f[0] == "NOT"]
+                r[variant]["later"] = {f[2]: int(f[3]) for f in (ln.split("\t") for ln in p.stdout.splitlines()) if f[0] == "LATER"}
                 r[variant]["refused_output"] = [w for ln in p.stdout.splitlines() if ln.startswith("REFUSED\t")
                                                 for w in ln.split("\t")[2].split()]
             last = (p.stdout.strip().splitlines() or ["(no output)"])[-1]

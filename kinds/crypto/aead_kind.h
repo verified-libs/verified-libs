@@ -80,8 +80,9 @@ typedef struct {
     uint32_t (*open_joined)(const uint8_t *key, const uint8_t *nonce, const uint8_t *aad, size_t aad_len,
                             const uint8_t *in, size_t in_len, uint8_t *out);
 #if !defined(__arm__)
-    uint64_t aad_max;                       /* the longest additional data where that is another limit than max_call's, 0 for
-                                             * none (AEAD_AAD_MAX); the host test's alone: no board call comes near it */
+    /* the host test's alone, no board call comes near them, 0 for none: the longest additional data where that is another
+     * limit than max_call's (AEAD_AAD_MAX), and the longest message opened where more can be sealed (AEAD_OPEN_MAX) */
+    uint64_t aad_max, open_max;
 #endif
 } aead_adapter;
 
@@ -89,9 +90,11 @@ typedef struct {
 #if defined(__arm__)
 #define AEAD_HOST(f) NULL
 #define AEAD_AAD_MAX(n)
+#define AEAD_OPEN_MAX(n)
 #else
 #define AEAD_HOST(f) (f)
 #define AEAD_AAD_MAX(n) .aad_max = (n),
+#define AEAD_OPEN_MAX(n) .open_max = (n),
 #endif
 
 /* The tag comparison where the library leaves it to the caller (tag_check AEAD_TAG_ADAPTER, a streamed form): all bytes,

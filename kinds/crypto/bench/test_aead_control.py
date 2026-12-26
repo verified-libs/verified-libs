@@ -13,7 +13,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
-ALL = {"Wycheproof, valid", "Wycheproof, changed tags", "RFC 8439 examples", "generated lengths", "in place", "streamed", "an operation given up", "refusals",
+ALL = {"Wycheproof, valid", "Wycheproof, changed tags", "RFC 8439 examples", "generated lengths", "in place", "streamed", "refusals",
        "input shorter than the tag", "pointer offsets and repeated calls", "block counter", "board sets"}
 # fault: (what it does, the sets that must fail; no other set may)
 sys.path.insert(0, HERE)
@@ -21,14 +21,14 @@ import hostbuild  # noqa: E402  (its flags and its reading of the reports)
 
 FAULTS = {
     0: ("none", set()),
-    1: ("one bit of every sealed tag", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "an operation given up", "pointer offsets and repeated calls", "board sets"}),
+    1: ("one bit of every sealed tag", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "pointer offsets and repeated calls", "board sets"}),
     2: ("every tag accepted", {"Wycheproof, changed tags", "refusals", "pointer offsets and repeated calls", "board sets"}),
     3: ("byte 11 of the tag not compared", {"refusals", "board sets"}),
     4: ("the plaintext left behind a refused tag, zeroed as documented", {"Wycheproof, changed tags", "refusals", "pointer offsets and repeated calls"}),
-    5: ("a full block of padding at multiples of 16", {"Wycheproof, valid", "generated lengths", "in place", "an operation given up", "refusals", "pointer offsets and repeated calls", "board sets"}),
-    6: ("additional data without a message", {"Wycheproof, valid", "generated lengths", "in place", "an operation given up", "pointer offsets and repeated calls", "board sets"}),
+    5: ("a full block of padding at multiples of 16", {"Wycheproof, valid", "generated lengths", "in place", "refusals", "pointer offsets and repeated calls", "board sets"}),
+    6: ("additional data without a message", {"Wycheproof, valid", "generated lengths", "in place", "pointer offsets and repeated calls", "board sets"}),
     7: ("the second message on one key setup", {"Wycheproof, valid", "RFC 8439 examples", "pointer offsets and repeated calls", "board sets"}),
-    8: ("one byte written past the output", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "an operation given up", "pointer offsets and repeated calls", "board sets"}),
+    8: ("one byte written past the output", {"Wycheproof, valid", "RFC 8439 examples", "generated lengths", "in place", "pointer offsets and repeated calls", "board sets"}),
     9: ("in place, a message longer than 64 bytes", {"Wycheproof, valid", "RFC 8439 examples", "in place", "board sets"}),
     10: ("streamed, a piece across a 64-byte block", {"streamed", "board sets"}),
     11: ("an input at an address 3 past a word", {"Wycheproof, valid", "pointer offsets and repeated calls", "board sets"}),
@@ -42,8 +42,8 @@ FAULTS = {
     20: ("no fault of the answers: a shift into the sign bit, recorded and not deciding", set()),
     21: ("a shift by the whole width of an int, which decides", set()),
     19: ("shorter tags taken, their last byte not compared", {"shorter tags"}),
-    25: ("a streamed operation given up before, and the new start keeps something of it", {"an operation given up"}),
-    26: ("the same, seen by the one-call form alone", {"an operation given up"}),
+    25: ("a streamed operation left before its end, and the next start keeps something of it", {"pointer offsets and repeated calls"}),
+    26: ("the same, seen by the one-call form alone", {"pointer offsets and repeated calls"}),
 }
 
 
@@ -86,7 +86,7 @@ CCM_FAULTS = {k: v for k, v in FAULTS.items() if k not in (12, 19)} | {
     12: ("byte 4100 of a message", {LONG}),
     19: ("shorter tags, their last byte not compared", {LENS}),
     22: ("a nonce of another length than 13", {"Wycheproof, valid", ENC, DEC, LENS, LONG, "board sets"}),
-    23: ("no fault: 128-bit keys, 13-byte nonces and whole tags only, an operation to be ended first, nothing said of a message too long", set()),
+    23: ("no fault: 128-bit keys, 13-byte nonces and whole tags only, an operation to be ended first, at most 65,519 bytes opened, nothing said of a message too long", set()),
     24: ("no fault: 256-bit keys, nonces of 12 and 13 bytes, at most 65,519 bytes of message and 65,279 of additional data", set()),
     27: ("the message's length counted in 16 bits", {LONG}),
     28: ("0xFF00 to 0xFFFF bytes of additional data counted in 2 bytes", {LONG_AAD}),
@@ -131,7 +131,7 @@ def faults(prim):
                 r, sets, failed, rep = run(build(work, k, san, which), nist)
                 if k in CLEAN:
                     # what such a library does not take; Wycheproof's changed tags have nonces of 12 bytes
-                    left = ({WRAP, "shorter tags", "an operation given up", TOO_LONG} | ({"Wycheproof, changed tags"} if prim == "AES-CCM" else set())) & every if k == 23 else set()
+                    left = ({WRAP, "shorter tags", TOO_LONG} | ({"Wycheproof, changed tags"} if prim == "AES-CCM" else set())) & every if k == 23 else set()
                     good = r.returncode == 0 and set(sets) == every - left and not failed and rep is None \
                         and f"REFUSED\t{control}\t {'plaintext' if k == 16 else 'zeroed'}\n" in r.stdout
                 elif k in (15, 17, 18):  # only the sanitizer sees a read
