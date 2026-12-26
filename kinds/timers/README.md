@@ -34,24 +34,11 @@ interrupt at every cycle of a start or a stop). Decided by the owner on
 |---|---|---|---|---|
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop (`multiTimerYield`) | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | STABLE-2_2_1_RELEASE, `77dcd25` (the pools kind's pin) | in the main loop (`sys_check_timeouts`) | 32 bits (`sys_now`) |
-| RIOT `ztimer` core | LGPL-2.1 | 2026.10, `78acd33` | in the timer interrupt (`ztimer_handler`) | 32 bits (no `MODULE_ZTIMER_EXTEND`) |
 | NuttX watchdog timers (`wd_start`, `wd_cancel`), tickless with an alarm | Apache-2.0 | nuttx-13.1.0, `2b5c0de` | in the timer interrupt (`wd_timer`) | 64 bits (`clock_t` is `int64_t`): no wrap tested |
 | ThreadX application timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | v6.5.2.202603_rel, `93387b0` (the pools kind's pin) | in the periodic timer interrupt (`_tx_timer_interrupt`) | 32 bits (ticks) |
 | Contiki-NG `ctimer` | BSD-3-Clause | release/v5.2, `4ccd1a3` (the pools kind's pin) | in the main loop (`ctimer_process`, run by `process_run`) | 32 bits (`clock_time_t`, our configuration) |
 | embassy-time-queue-utils, generic queue (128), in a driver of ours (Rust) | MIT OR Apache-2.0 | 0.3.2, `58979ca` | in the alarm interrupt of the driver (`next_expiration`) | 64 bits: no wrap tested |
 | rtic-time timer queue (Rust) | MIT OR Apache-2.0 | 3.1.0, `fdb6fdb` | in the timer interrupt (`on_monotonic_interrupt`) | 32 bits (`u32` ticks) |
-
-RIOT's clock backend (`ztimer_ops_t`) is ours, on the test's time source, in
-place of RIOT's hardware backends. It does what a backend must:
-- a new target replaces the earlier one, and clears an interrupt it left
-  pending;
-- a target already reached makes the interrupt pending;
-- cancel clears both.
-
-`shims/riot` supplies what a RIOT CPU would supply: three stack sizes, the
-word size, an empty `thread_arch.h`. The adapter supplies `irq_*`, and two
-kernel names that stop the program if reached (`_assert_panic`,
-`thread_yield_higher`).
 
 - **The scenario test** (`test_timers.c`), in one context: random sequences of
   start, stop and advance at the start of each width and just before its wrap,
@@ -70,10 +57,9 @@ kernel names that stop the program if reached (`_assert_panic`,
     alarm still pending 4096 ticks after its due time at the end of a
     sequence never fired (C1).
 
-  Found at the pins: RIOT ("expect +-1 clock tick systemic inaccuracy") and
-  ThreadX ("could be up to one tick early") document one tick early, so C2
-  allows them that; only RIOT states a bound on lateness (the same tick);
-  ThreadX documents that timers expiring at the same time run in the order
+  Found at the pins: ThreadX ("could be up to one tick early") documents one
+  tick early, so C2 allows it that; no library here states a bound on
+  lateness; ThreadX documents that timers expiring at the same time run in the order
   they were activated, which is judged; no library states an order across
   due times. Decided by the owner on 2026-11-28.
 - **The concurrency check** (`contract.c`): main's start or stop under the x86
@@ -84,9 +70,7 @@ kernel names that stop the program if reached (`_assert_panic`,
 
   For MultiTimer and lwIP only S2 applies, as *outside their documentation*:
   their expiry runs in the main loop, and they document nothing about
-  interrupts. RIOT's S1 is *within its documentation* (callbacks "in
-  interrupt context", `ztimer.h` 48). Its S2 is *outside*: `ztimer.h` says
-  nothing about calling `ztimer_set` or `ztimer_remove` from an interrupt.
+  interrupts.
 
 ## Running it
 
@@ -120,21 +104,15 @@ Every verdict was as its class expects. The log is kept outside the tree
     alarm lost when an interrupt starts one inside main's start). This is
     for the record of the method only, not a result about either library.
 
-## RIOT added (2026-11-28), and three corrections of the check itself
+## Three corrections of the check itself (2026-11-28)
 
-Every verdict is as its class expects, with RIOT ztimer passing:
-- the scenario test (768 sequences);
-- S1 of the concurrency check (13,094 trials);
-- S2, where nothing was observed (77,784 trials).
-
-On the way, S1 first reported "fired early" for RIOT. Each time the cause was
-ours, found by a dump of the first failed trial (`VL_DUMP=1`). Each was
-corrected in the check, not in the library:
+S1 first reported "fired early" where nothing had. Each time the cause was
+ours, found by a dump of the first failed trial (`VL_DUMP=1`):
 
 1. **Our backend left a pending interrupt standing after a new target.**
-   Without `MODULE_ZTIMER_EXTEND`, `ztimer_handler` fires the first timer
-   without reading the time. So the backend must call it only when the target
-   set last is reached, and ours now does (`vt_cancel` on every set).
+   A library may fire its first timer without reading the time. So a backend
+   must call it only when the target set last is reached, and ours now does
+   (`vt_cancel` on every set).
 2. **The injected interrupt came regardless of the compare.** S1 now moves the
    count by one tick at instruction k, and the interrupt comes only if the
    compare as it then stands is reached. A pending bit cleared meanwhile means
@@ -302,11 +280,10 @@ and the sanitized runs give the same lines). C2a is counted at the start of a
 service (or a periodic tick): an alarm counts as not fired in time when a
 service that began at or after its due time ended without it.
 
-| Configuration | C2a (no bound stated, except RIOT) | C3 (no order stated) | Other |
+| Configuration | C2a (no bound stated) | C3 (no order stated) | Other |
 |---|---|---|---|
 | MultiTimer | every alarm fired by the end of the first service at or after its due time | in order | |
 | lwIP | the same | in order | |
-| RIOT `ztimer` | judged: one tick (documented); pass | in order | C2: one tick early allowed; none fired early |
 | NuttX | 244,399, at most 1 tick | in order | stop's answer: 0 of 767,551 answers not as pending |
 | ThreadX | every alarm fired by the end of the first service (tick) at or after its due time | across due times: in order; at the same time: judged, pass | C2: one tick early allowed; none fired early |
 | Contiki-NG | every alarm by the end of the first service at or after its due time | out of order: 609,022 fires | |
