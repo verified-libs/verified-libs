@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen-aead.py [--nist] OUT: the known answers of the cryptographic-primitives kind's authenticated-encryption primitives, from
+"""gen-aead.py [--nist PRIMITIVE] OUT: the known answers of the cryptographic-primitives kind's authenticated-encryption primitives, from
 the published files (../vectors: Wycheproof's, RFC 8439) and from generated cases whose answers OpenSSL gives (the
 toolchain image's libcrypto, called through ctypes). We have no AEAD reference of our own: before anything is written,
 OpenSSL must agree with every valid published case (three nonces of Wycheproof's AES-GCM file are longer than it takes: there
@@ -18,7 +18,7 @@ With --nist it writes one file alone, for the host test (its archive is fetched,
 build asks for it):
 
   kat_aead_nist.bin        the host test's cases of NIST's CAVP files for AES-GCM, too many for a table (test_aead.c reads
-                           it at its start): per case 0 encrypt, 1 decrypt, 2 decrypt and refuse, the lengths of key,
+  kat_aead_nist_ccm.bin    it at its start), and those for AES-CCM: per case 0 encrypt, 1 decrypt, 2 decrypt and refuse, the lengths of key,
                            nonce and tag (a byte each), of additional data and message (16 bits each), key, nonce,
                            additional data, message (zeros where NIST gives none), ciphertext, tag
 
@@ -74,7 +74,13 @@ FAR = 16 * 65536 + 8            # AES-GCM's block count, 2 at a message's start 
 PRIMS = [
     {"id": 1, "name": "chacha20-poly1305", "tag": "CHACHA", "cipher": "ChaCha20-Poly1305", "keys": [32], "nonce": 12},
     {"id": 2, "name": "aes-gcm", "tag": "GCM", "cipher": "AES-{bits}-GCM", "keys": [16, 32], "nonce": 12},
+    {"id": 3, "name": "aes-ccm", "tag": "CCM", "cipher": "AES-{bits}-CCM", "keys": [16, 32], "nonce": 13},
 ]
+# AES-CCM (SP 800-38C). The nonces and tags it has; the length of the message lies in 15 - nonce bytes, that of the additional
+# data in 2 bytes below 0xFF00 and in 6 from there on: the host's cases around both
+CCM_NONCES, CCM_TAGS = range(7, 14), range(4, 17, 2)
+CCM_LONG = [(13, 65519), (13, 65535), (12, 65535), (12, 65536), (12, 65537), (7, 65536)]   # nonce, message; 12 bytes of additional data
+CCM_LONG_AAD = [0xFEFF, 0xFF00, 0xFF01, 65535, 65536, 65537]                                # additional data; 64 bytes of message
 # the numbers in the images (kat_aead_cases.h), for all three primitives from the start: id: key lengths, nonce length. An
 # image must not change when a later primitive's vectors come into the block (kat_aead.h).
 NUMBERS = {1: ([32], 12), 2: ([16, 32], 12), 3: ([16, 32], 13)}
@@ -86,9 +92,10 @@ def pat(n, start=0):
     return bytes(((i * 167 + 13) ^ (i >> 8)) & 0xFF for i in range(start, start + n))
 
 
-def seal(ossl, p, key, nonce, aad, msg):
-    """OpenSSL's answer for a primitive; its AES ciphers are named by the key's length"""
-    return ossl.seal(p["cipher"].format(bits=8 * len(key)), key, nonce, aad, msg)
+def seal(ossl, p, key, nonce, aad, msg, tag_len=16):
+    """OpenSSL's answer for a primitive; its AES ciphers are named by the key's length. In AES-CCM alone a tag of another length is
+    another tag, not a part of the whole one"""
+    return ossl.seal(p["cipher"].format(bits=8 * len(key)), key, nonce, aad, msg, tag_len)
 
 
 class OpenSSL:
@@ -257,7 +264,79 @@ def nist_gcm(ossl, p):
     return b"".join(out), len(out), sum(c[0] == 2 for c in out)
 
 
-PUBLISHED = {1: published_chacha, 2: published_gcm}
+def published_ccm(ossl, p):
+    """the same of AES-CCM. The boards' stored cases: of each combination of key (128, 256 bits), nonce and tag length the first
+    with the longest message"""
+    wp = wycheproof("aes_ccm_test.json")
+    has = lambda c: len(c["nonce"]) in CCM_NONCES and len(c["tag"]) in CCM_TAGS
+    valid, other = [c for c in wp if c["valid"]], [c for c in wp if not has(c)]
+    changed = [c for c in wp if not c["valid"] and has(c)]
+    assert (len(valid), len(changed), len(other)) == (405, 81, 66) and all(has(c) for c in valid), "the Wycheproof file's counts"
+    assert all(not c["valid"] and c["flags"] & {"InvalidNonceSize", "InvalidTagSize", "InsecureTagSize"} for c in other)
+    edge = {}
+    for c in valid:
+        k = (len(c["key"]), len(c["nonce"]), len(c["tag"]))
+        if k[0] != 24 and len(c["msg"]) < 64 and len(c["msg"]) > len(edge.get(k, {"msg": b""})["msg"]):
+            edge[k] = c
+    edge = [edge[k] for k in sorted(edge)]
+    assert len(edge) == 26, len(edge)
+    return {"valid": valid, "changed": changed, "other": other, "more": [], "counter": [], "edge": edge, "check": valid,
+            "edge_set": ("Wycheproof lengths", "aes_ccm_test.json (Wycheproof), a case of each combination of key (128, 256 bits), nonce and tag length"),
+            "said": f"{len(other)} with a nonce or tag length AES-CCM does not have"}
+
+
+def nist_ccm(ossl, p):
+    """NIST's CAVP cases of AES-CCM (vectors/nist/ccmtestvectors.zip), as nist_gcm(). Its files leave out what a group of cases
+    shares, and write a length of 0 as one byte 00"""
+    z, out, counts = zipfile.ZipFile(os.path.join(VEC, "nist", "ccmtestvectors.zip")), [], {}
+    for n in sorted(x for x in z.namelist() if x.endswith(".rsp")):
+        opened, f = n.startswith("DVPT"), {}
+        for ln in z.read(n).decode("ascii").replace("\r", "").split("\n") + [""]:
+            if not ln.strip() and "CT" in f:       # a case ends with its blank line
+                key, nonce, aad, ct = bh(f["Key"]), bh(f["Nonce"]), bh(f["Adata"]) if int(f["Alen"]) else b"", bh(f["CT"])
+                pl, tl, fail = int(f["Plen"]), int(f["Tlen"]), f.get("Result") == "Fail"
+                assert (len(nonce), len(aad), len(ct)) == (int(f["Nlen"]), int(f["Alen"]), pl + tl) and opened == ("Result" in f), (n, f)
+                ct, tag = ct[:pl], ct[pl:]
+                if fail:
+                    msg = bytes(pl)
+                    stream = seal(ossl, p, key, nonce, b"", bytes(pl), tl)[0]
+                    r = seal(ossl, p, key, nonce, aad, bytes(a ^ b for a, b in zip(ct, stream)), tl)
+                    assert r[0] == ct and r[1] != tag, ("OpenSSL accepts a case NIST refuses", n, f)
+                else:
+                    msg = bh(f["Payload"]) if pl else b""
+                    assert seal(ossl, p, key, nonce, aad, msg, tl) == (ct, tag), ("OpenSSL disagrees with NIST", n, f)
+                out.append(struct.pack("<4B2H", 2 if fail else int(opened), len(key), len(nonce), tl, len(aad), pl) + key + nonce + aad + msg + ct + tag)
+                counts[n] = counts.get(n, 0) + 1
+                for k in ("CT", "Result", "Payload"):
+                    f.pop(k, None)
+            for k, v in re.findall(r"\b(\w+) = ?(\w*)", ln):
+                f[k] = v
+    assert len(counts) == 15, counts
+    return b"".join(out), len(out), sum(c[0] == 2 for c in out)
+
+
+PUBLISHED = {1: published_chacha, 2: published_gcm, 3: published_ccm}
+NIST = {"aes-gcm": (nist_gcm, "kat_aead_nist.bin"), "aes-ccm": (nist_ccm, "kat_aead_nist_ccm.bin")}
+
+
+def ccm_tables(ossl, p):
+    """AES-CCM's own host cases: every nonce length with every tag length (0 and 64 bytes of message, 12 of additional data),
+    messages and additional data around their length fields' steps (the SHA-256 of ciphertext and tag)"""
+    aad, out = pat(12, AAD_AT), b""
+    for k in p["keys"]:
+        for n in CCM_NONCES:
+            for t in CCM_TAGS:
+                for m in (0, 64):
+                    ct, tag = seal(ossl, p, pat(k, KEY_AT), pat(n, NONCE_AT), aad, pat(m, MSG_AT), t)
+                    out += ct + tag
+    sha = lambda r: hashlib.sha256(r[0] + r[1]).digest()
+    msgs = [sha(seal(ossl, p, pat(k, KEY_AT), pat(n, NONCE_AT), aad, pat(m, MSG_AT))) for k in p["keys"] for n, m in CCM_LONG]
+    aads = [sha(seal(ossl, p, pat(k, KEY_AT), pat(p["nonce"], NONCE_AT), pat(a, AAD_AT), pat(64, MSG_AT))) for k in p["keys"] for a in CCM_LONG_AAD]
+    assert seal(ossl, p, pat(16, KEY_AT), pat(13, NONCE_AT), b"", bytes(65536)) is None, "a message longer than its nonce allows"
+    return ["/* every nonce length with every tag length: per key, nonce, tag and message length ciphertext and tag */", carr("CCM_LENS", out),
+            "/* per key length: the SHA-256 of ciphertext and tag. {nonce, message} with 12 bytes of additional data; additional data with 64 of message */",
+            "static const uint32_t CCM_LONG_OF[][2] = { " + ", ".join(f"{{ {n}, {m} }}" for n, m in CCM_LONG) + " };", carr("CCM_LONG_SHA256", b"".join(msgs)),
+            "static const uint32_t CCM_AAD_OF[] = { " + ", ".join(map(str, CCM_LONG_AAD)) + " };", carr("CCM_AAD_SHA256", b"".join(aads))]
 
 
 def subsets(p):
@@ -342,10 +421,10 @@ def main(out):
         valid, changed, other, edge = pub["valid"], pub["changed"], pub["other"], pub["edge"]
         assert all(c["flags"] == {"ModifiedTag"} for c in changed)
         for c in pub["check"]:
-            r = seal(ossl, p, c["key"], c["nonce"], c["aad"], c["msg"])
+            r = seal(ossl, p, c["key"], c["nonce"], c["aad"], c["msg"], len(c["tag"]))
             assert r == (c["ct"], c["tag"]) or (r is None and p["id"] == 2 and len(c["nonce"]) > 128), ("OpenSSL disagrees with a published case", p["name"], c["id"])
         for c in changed:      # the case is what its file says: the right ciphertext, another tag
-            r = seal(ossl, p, c["key"], c["nonce"], c["aad"], c["msg"])
+            r = seal(ossl, p, c["key"], c["nonce"], c["aad"], c["msg"], len(c["tag"]))
             assert r[0] == c["ct"] and r[1] != c["tag"], ("a changed tag that is the right one", c["id"])
         # the boards' stored cases
         data = b"".join(struct.pack("<BBHHH", len(c["key"]), len(c["tag"]), len(c["nonce"]), len(c["aad"]), len(c["msg"]))
@@ -363,13 +442,14 @@ def main(out):
         by_keys = [[{"vectors": len(r), "fold": fold(r)} for _, _, r in board_sets(ossl, p, k)] for k in subs]
         if len(subs) > 1:       # a library may take fewer lengths (aeadsets.py): the other sets by its key lengths, the stored cases one by one
             expected[-1]["by_keys"] = [{"key_lens": k, "sets": x} for k, x in zip(subs, by_keys)]
-            expected[-1]["stored"] = [{"key_len": len(c["key"]), "nonce_len": len(c["nonce"]), "answer": a.hex()} for c, a in zip(edge, s0)]
+            expected[-1]["stored"] = [{"key_len": len(c["key"]), "nonce_len": len(c["nonce"]), "answer": a.hex()}
+                                      | ({"tag_len": len(c["tag"])} if p["id"] == 3 else {}) for c, a in zip(edge, s0)]
         # the host's tables
         g = generated(ossl, p, HOST_LENGTHS, p["keys"])
         key, nonce, aad, msg = pat(p["keys"][0], KEY_AT), pat(p["nonce"], NONCE_AT), pat(12, AAD_AT), pat(4096, MSG_AT)
         big = seal(ossl, p, key, nonce, aad, msg)
         T = p["tag"]
-        host += [f"/* {p['name']} */", table(T + "_VALID", valid), table(T + "_CHANGED", changed), table(T + "_MORE", pub["more"]),
+        host += [f"/* {p['name']} */", table(T + "_VALID", valid), table(T + "_CHANGED", changed), *([table(T + "_MORE", pub["more"])] if pub["more"] else []),
                  table(T + "_EDGE", edge), *([table(T + "_COUNTER", [dict(c, aad=b"", tag=b"") for c in pub["counter"]])] if pub["counter"] else []),
                  carr(T + "_GEN", b"".join(ct + tag for *_, ct, tag in g)), carr(T + "_LONG", big[0] + big[1]),
                  f"/* board sets 1 to 4 per set of key lengths a library may take: {', '.join('+'.join(map(str, k)) for k in subs)} bytes */",
@@ -381,6 +461,8 @@ def main(out):
             host.append(f"#define {T}_FAR {FAR}u\n/* per key length: the SHA-256 of the ciphertext and the tag of a message of that length */\n"
                         + carr(T + "_FAR_SHA256", b"".join(hashlib.sha256(b"".join(seal(ossl, p, pat(k, KEY_AT), nonce, aad, pat(FAR, MSG_AT)))).digest()
                                                            for k in p["keys"])))
+        if p["id"] == 3:
+            host += ccm_tables(ossl, p)
         said.append(f"{p['name']}: {len(valid)} valid, {len(changed)} changed tags, {pub['said']}; {len(edge)} stored cases, {len(data)} bytes; board sets {', '.join(str(len(r)) for _, _, r in sets)}")
     at, dire, body = 16 + 16 * PARTS, b"", b""
     for i, d, n in parts:
@@ -412,16 +494,16 @@ def main(out):
     print(f"gen-aead: {ossl.version} agrees with every valid published case it takes; the block has {len(block)} bytes; " + "; ".join(said))
 
 
-def main_nist(out):
+def main_nist(name, out):
     os.makedirs(out, exist_ok=True)
     ossl = OpenSSL()
-    nist, n, refused = nist_gcm(ossl, next(p for p in PRIMS if p["name"] == "aes-gcm"))
-    open(os.path.join(out, "kat_aead_nist.bin"), "wb").write(nist)
-    print(f"gen-aead: {ossl.version} agrees with NIST's CAVP files for AES-GCM: {n} cases, {refused} to be refused")
+    nist, n, refused = NIST[name][0](ossl, next(p for p in PRIMS if p["name"] == name))
+    open(os.path.join(out, NIST[name][1]), "wb").write(nist)
+    print(f"gen-aead: {ossl.version} agrees with NIST's CAVP files for {name.upper()}: {n} cases, {refused} to be refused")
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) != (2 if a[:1] == ["--nist"] else 1):
+    if len(a) != (3 if a[:1] == ["--nist"] else 1) or (len(a) == 3 and a[1] not in NIST):
         sys.exit(__doc__)
-    main_nist(a[1]) if a[0] == "--nist" else main(a[0])
+    main_nist(a[1], a[2]) if a[0] == "--nist" else main(a[0])
