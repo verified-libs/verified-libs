@@ -3,7 +3,7 @@
 # host.json, crypto-host/1; the roll's check, update.tsv "verify crypto-host"): each record's configuration's host test
 # run again from this joined tree (make test and make large, bench/hostbuild.py, in the record's toolchain image), the
 # record made again from its output (bench/hostrecords.py), and its sets, builds and verdict compared with the
-# record's: the same sets with the same counts MATCH. No board is needed and none is touched.
+# record's: the same sets with the same counts MATCH (but for a set newer than the record, hostrecords.py LATER). No board is needed and none is touched.
 #
 # Usage: bash cryptohostverify.sh RECORD.json [RECORD.json ...]
 # Environment: VL_REPO (default: the tree this script is in), VL_LIBS_FROM (fetched libraries to copy instead of
@@ -42,6 +42,8 @@ KB_ADAPTERS=$(IFS=,; echo "${ads[*]}") python3 -I "$tree/kinds/crypto/bench/host
 python3 -I - "$tree" "$rc" "${abs[@]}" <<'EOF'
 import json, os, sys
 tree, rc, recs = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
+sys.path.insert(0, os.path.join(tree, "kinds/crypto/bench"))
+from hostrecords import LATER as later
 worst = 0
 for p in recs:
     rec = json.load(open(p))
@@ -52,6 +54,9 @@ for p in recs:
         worst = max(worst, 2)
         continue
     new = json.load(open(r))
+    # a set the test got after this record was made has run and passed (else there is no record), and is not compared
+    have = {s["name"] for s in rec["sets"]}
+    new["sets"] = [s for s in new["sets"] if s["name"] in have or s["name"] not in later]
     key = lambda x: (x["sets"], x["host_builds"], x["pass"], x.get("board_sets_on_host"), x.get("not_taken"), x.get("refused_output"), x.get("not_defined_by_c"))
     if key(new) == key(rec):
         n = sum(s["vectors"] for s in rec["sets"])

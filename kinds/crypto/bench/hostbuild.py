@@ -20,13 +20,14 @@ build.txt, one configuration per line, tab-separated: the adapter, then key=valu
   lang=c|rust      src=<files under LIBS>   inc=<dirs under LIBS>   kinc=<dirs under kinds/crypto, before inc: a
                    library's own headers on its branch, as wolfCrypt's user_settings.h>   defs=<-D...>
                    adapter=<file under kinds/crypto>   hostdefs=<-D... of the host builds only>
-  prim=<primitive>   chacha20-poly1305, aes-gcm (an aead_adapter, ../aead_kind.h: test_aead.c and kat_aead.c instead of
+  prim=<primitive>   chacha20-poly1305, aes-gcm, aes-ccm (an aead_adapter, ../aead_kind.h: test_aead.c and kat_aead.c instead of
                    test_crypto.c and kat.c); without it SHA-256
   host_more=<-D...>   one more host build, "x86_64-more" (-O2, with these defines too), where the library picks other code
                    by the core and a define chooses the boards' form; host_more_is=<what it is, in words, for the record>
   no_stream=, no_in_place=, no_lengths=<why this build has no streamed form, is not run in place, or does not take some
                    key, nonce or tag lengths, where that is this build's and not the library's>
   crate=<dir under kinds/crypto> cfg=<rustc --cfg values, boards> hostcfg=<--cfg values, host>   host=no
+  measured=no      a configuration the pages name and nobody measures here: not built, no slots, no unit.tsv entry
   (a cfg or hostcfg value "+name" is a Cargo feature of the glue crate, given with --features)
 --large: test_large.c instead (the large lengths, x86_64 only, build/gen/large.h; make large), into
 OUT/host-large.json, its builds and logs in OUT/large/ (the known-answer runs' logs stay). Writes
@@ -43,7 +44,8 @@ import sys
 
 HARNESS = {None: ("ref_sha256.c", "kat.c", "test_crypto.c"),
            "chacha20-poly1305": ("ref_sha256.c", "kat_aead.c", "test_aead.c")}   # by build.txt's prim
-HARNESS["aes-gcm"] = HARNESS["chacha20-poly1305"]
+HARNESS["aes-gcm"] = HARNESS["aes-ccm"] = HARNESS["chacha20-poly1305"]
+NIST = {"aes-gcm": "kat_aead_nist.bin", "aes-ccm": "kat_aead_nist_ccm.bin"}       # gen-aead.py --nist
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = os.path.dirname(HERE)
 LIBS = os.environ.get("LIBS", "/libs")
@@ -179,7 +181,7 @@ def main(a):
     cfgs, names = read_build(), read_names()
     res, bad, runs = {}, 0, 0
     for ad, d in cfgs.items():
-        if only and ad not in only:
+        if (only and ad not in only) or d.get("measured") == "no":
             continue
         if d.get("host") == "no":
             res[ad] = {"host": "no"}
@@ -188,7 +190,7 @@ def main(a):
         if big and d.get("prim"):     # the large lengths are SHA-256's
             continue
         harness = ("test_large.c",) if big else HARNESS[d.get("prim")]
-        args = [os.path.join(KIND, "build", "gen", "kat_aead_nist.bin")] if d.get("prim") == "aes-gcm" else []
+        args = [os.path.join(KIND, "build", "gen", NIST[d["prim"]])] if d.get("prim") in NIST else []
         r = {}
         for variant in variants + (["x86_64-more"] if d.get("host_more") and not big else []):
             if variant == "i386" and d["lang"] == "rust":

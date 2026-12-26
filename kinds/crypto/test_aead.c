@@ -32,6 +32,18 @@
  *   counter wrap, ours        our own cases: the 32-bit block counter wraps inside messages of up to 8,208 bytes
  *                             (bench/gcm_wrap_vectors.py)
  *   long messages             1,048,584 bytes per key length, the block count past 65,535
+ * For AES-CCM instead of them:
+ *   NIST CAVP, encrypt; NIST CAVP, decrypt   every case of ccmtestvectors.zip (keys of 128, 192 and 256 bits, nonces of 7
+ *                             to 13 bytes, tags of 4 to 16)
+ *   nonce and tag lengths     every nonce length with every tag length, 0 and 64 bytes of message; refused with each bit of
+ *                             the tag changed (in AES-CCM a shorter tag is another tag, so "shorter tags" is not run)
+ *   long messages             65,519 to 65,537 bytes with nonces of 7, 12 and 13 bytes: around 2^16, the most a nonce of 13 allows
+ *   long additional data      65,279 to 65,537 bytes: around 0xFF00, where its length is written in 6 bytes instead of 2
+ *   too long for the nonce    65,536 and 65,537 bytes with a nonce of 13: an error, where the library documents one, and a
+ *                             right message after it
+ * And for every primitive, where the library has a streamed form:
+ *   an operation given up     a streamed operation left after its start, in and after the additional data, and in the
+ *                             message; then a whole new message on the same context, streamed and by the one-call form
  * Prints per set "KAT<TAB>adapter<TAB>set<TAB>vectors<TAB>passed", "NOT<TAB>adapter<TAB>set<TAB>vectors<TAB>why" for cases
  * the library does not take, "REFUSED<TAB>adapter<TAB>classes" (the output seen after a refused tag), the first failures
  * of a set with their case, and "aead test: ..., M vectors, F failed"; exits 1 on a failure. */
@@ -297,6 +309,63 @@ static void streamed(const struct tables *t)
     report();
     if (ad->flags & AEAD_STREAM_SEALS)
         not_taken("streamed, opened", S.n, "the library opens in one call only");
+}
+
+/* A streamed operation of 40 bytes of additional data and 48 of message left at one of five points, then a new message on the
+ * context as it was left: its start (or the library's key setup and the one call) is all that comes between */
+static void given_up(const struct tables *t)
+{
+    static const uint32_t NEXT[5][2] = { { 0, 0 }, { 0, 64 }, { 12, 0 }, { 12, 64 }, { 12, 17 } };   /* additional data, message */
+    if (ad->start == NULL)                      /* "streamed" says so */
+        return;
+    begin("an operation given up");
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        for (uint32_t j = 0; j < 5 * 5 * 4 && takes(t->keys[k], t->nonce_len, 16); j++) {
+            const uint32_t left = j % 5, a = NEXT[j / 5 % 5][0], n = NEXT[j / 5 % 5][1], how = j / 25;
+            const uint32_t opens = how & 1, one = how >> 1;                 /* the operation left; the new message's form */
+            const uint32_t i = n == 0 ? 2 * L + a : a ? L + n : n;          /* the generated case with these lengths */
+            const char *why = NULL;
+            if ((left == 1 && !(ad->flags & AEAD_AAD_PIECES)) || (opens && ad->flags & AEAD_STREAM_SEALS))
+                continue;                       /* no such point */
+            if (ad->flags & AEAD_END_FIRST) {
+                S.n++;
+                continue;
+            }
+            struct aead_msg m = gen_msg(t, k, 7);                           /* another nonce than the new message's */
+            uint8_t sink[128], tag[KAT_AEAD_TAGBUF];
+            memset(ctx, 0xA5, AEAD_CTX_MAX);
+            if (ad->start(ctx, (int)opens, m.key, m.key_len, m.nonce, m.nonce_len, 40, 48, 16)) why = "the first start";
+            if (!why && left >= 1 && ad->aad(ctx, (int)opens, m.aad, left == 1 ? 17 : 40)) why = "the first additional data";
+            memcpy(sink, m.in, 48);
+            if (!why && left >= 3 && ad->update(ctx, (int)opens, ad->buffers == AEAD_IN_PLACE ? sink : m.in, left == 3 ? 16 : 17, sink) == AEAD_FAILED)
+                why = "the first message";
+            m = gen_msg(t, k, i);
+            const uint8_t *ct = answer(t, k, i);
+            if (one) {
+                const int ip = ad->buffers == AEAD_IN_PLACE;
+                if (!why && kat_aead_setup(ad, ctx, m.key, m.key_len)) why = "the key setup";
+                if (!why) why = seal_is(&m, ct, ct + m.len, ip);
+                if (!why) why = open_is(m, ct, ct + m.len, ip);
+            } else {
+                if (!why && kat_aead_streamed(ad, ctx, &m, 0, 16, room(&X, m.len), tag)) why = "seal: an error, or past an output";
+                if (!why && ((m.len && memcmp(X, ct, m.len)) || memcmp(tag, ct + m.len, 16))) why = "seal: the answer";
+                if (!why && !(ad->flags & AEAD_STREAM_SEALS)) {             /* and left again before the new message is opened */
+                    m = gen_msg(t, k, 7);
+                    if (ad->start(ctx, (int)opens, m.key, m.key_len, m.nonce, m.nonce_len, 40, 48, 16)
+                        || (left >= 2 && ad->aad(ctx, (int)opens, m.aad, 40))) why = "the first start";
+                    m = gen_msg(t, k, i);
+                    m.in = ct;
+                    memcpy(tag, ct + m.len, 16);
+                    if (!why && kat_aead_streamed(ad, ctx, &m, 1, 16, room(&Y, m.len), tag)) why = "open: refused, or an error";
+                    if (!why && m.len && memcmp(Y, gmsg, m.len)) why = "open: the plaintext";
+                }
+            }
+            ok(why == NULL, "left at/new message", left, j / 5 % 5, why ? why : "");
+        }
+    if (ad->flags & AEAD_END_FIRST)
+        not_taken(S.name, S.n, "the library documents that an operation must be ended first");
+    else
+        report();
 }
 
 static void refusals(const struct tables *t)
@@ -626,6 +695,143 @@ static void far_messages(const struct tables *t, const uint8_t *sha256)
     report();
 }
 
+/* AES-CCM's lengths: every nonce length with every tag length, the answers in CCM_LENS (bench/gen-aead.py ccm_tables) */
+static void ccm_lengths(const struct tables *t)
+{
+    const uint8_t *ct = CCM_LENS;
+    unsigned long nots = 0;
+    begin("nonce and tag lengths");
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        for (uint32_t nl = 7; nl <= 13; nl++)
+            for (uint32_t tl = 4; tl <= 16; tl += 2)
+                for (uint32_t len = 0; len <= 64; ct += len + tl, len += 64) {
+                    struct aead_msg m = gen_msg(t, k, 0);
+                    uint8_t tag[16];
+                    const char *why = NULL;
+                    if (!takes(m.key_len, nl, tl)) {
+                        nots += 1 + 8 * tl;
+                        continue;
+                    }
+                    fill(gnonce, nl, 2000);
+                    m.nonce_len = nl;
+                    m.tag_len = tl;
+                    m.aad_len = 12;
+                    m.len = len;
+                    if (key_setup(m.key, m.key_len)) why = "the key setup";
+                    FORMS(ip) {
+                        if (!why) why = seal_is(&m, ct, ct + len, ip);
+                        if (!why) why = open_is(m, ct, ct + len, ip);
+                    }
+                    ok(why == NULL, "nonce/tag length", nl, tl, why ? why : "");
+                    m.in = ct;
+                    memcpy(tag, ct + len, tl);
+                    for (uint32_t b = 0; b < 8 * tl; b++) {
+                        tag[b / 8] ^= (uint8_t)(1u << (b % 8));
+                        why = refused_is(&m, tag, gmsg, ad->buffers == AEAD_IN_PLACE);
+                        ok(why == NULL, "nonce/tag length, a tag bit", nl, tl, why ? why : "");
+                        tag[b / 8] ^= (uint8_t)(1u << (b % 8));
+                    }
+                }
+    report();
+    not_taken("nonce and tag lengths", nots, "a key, nonce or tag length the library does not take");
+}
+
+/* sealed, the ciphertext and tag compared by their SHA-256, and opened again */
+static const char *ccm_far(struct aead_msg *m, const uint8_t *sha256)
+{
+    const char *why = key_setup(m->key, m->key_len) ? "the key setup" : NULL;
+    uint8_t *ct = malloc(m->len + 1), tag[KAT_AEAD_TAGBUF], d[32];
+    if (ct == NULL)
+        exit(2);
+    FORMS(ip) {
+        ref_sha256_ctx h;
+        if (!why && kat_aead_seal(ad, ctx, m, room(&X, m->len), tag, ip && ad->buffers != AEAD_OPEN_IN_PLACE)) why = "seal: an error, or past an output";
+        if (why)
+            break;
+        memcpy(ct, X, m->len);
+        ref_sha256_init(&h);
+        ref_sha256_update(&h, ct, m->len);
+        ref_sha256_update(&h, tag, 16);
+        ref_sha256_final(&h, d);
+        why = memcmp(d, sha256, 32) ? "seal: the answer" : open_is(*m, ct, tag, ip);
+    }
+    free(ct);
+    return why;
+}
+
+#define CCM_MOST 65537u
+static void ccm_long(const struct tables *t)
+{
+    static uint8_t big[CCM_MOST];
+    const uint32_t nm = sizeof CCM_LONG_OF / sizeof CCM_LONG_OF[0], na = sizeof CCM_AAD_OF / sizeof CCM_AAD_OF[0];
+    static const char *const LEN = "a key, nonce or tag length the library does not take", *const FAR = "longer than the library takes in one call";
+    unsigned long lens = 0, far = 0;
+    begin("long messages");
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        for (uint32_t j = 0; j < nm; j++) {
+            struct aead_msg m = gen_msg(t, k, 0);
+            m.nonce_len = CCM_LONG_OF[j][0];
+            m.len = CCM_LONG_OF[j][1];
+            m.aad_len = 12;
+            if (!takes(m.key_len, m.nonce_len, 16)) { lens++; continue; }
+            if (ad->max_call && m.len > ad->max_call) { far++; continue; }
+            fill(gnonce, m.nonce_len, 2000);
+            fill(big, m.len, 7000);
+            m.in = big;
+            const char *why = ccm_far(&m, CCM_LONG_SHA256 + 32 * (k * nm + j));
+            ok(why == NULL, "nonce/message", m.nonce_len, m.len, why ? why : "");
+        }
+    report();
+    not_taken("long messages", lens, LEN);
+    not_taken("long messages", far, FAR);
+    lens = far = 0;
+    begin("long additional data");
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        for (uint32_t j = 0; j < na; j++) {
+            struct aead_msg m = gen_msg(t, k, 0);
+            const uint64_t most = ad->aad_max ? ad->aad_max : ad->max_call;
+            m.aad_len = CCM_AAD_OF[j];
+            m.len = 64;
+            if (!takes(m.key_len, m.nonce_len, 16)) { lens++; continue; }
+            if (most && m.aad_len > most) { far++; continue; }
+            fill(big, m.aad_len, 5000);
+            m.aad = big;
+            const char *why = ccm_far(&m, CCM_AAD_SHA256 + 32 * (k * na + j));
+            ok(why == NULL, "additional data", m.aad_len, 0, why ? why : "");
+        }
+    report();
+    not_taken("long additional data", lens, LEN);
+    not_taken("long additional data", far, FAR);
+    /* a message the 2 bytes that a 13-byte nonce leaves cannot count: an error, and the next right message is right */
+    begin("too long for the nonce");
+    lens = far = 0;
+    for (uint32_t k = 0; k < t->nkeys; k++)
+        for (uint32_t j = 0; j < 4; j++) {
+            const uint32_t opens = j & 1, n = 65536 + (j >> 1);
+            const int ip = ad->buffers == AEAD_IN_PLACE;
+            struct aead_msg m = gen_msg(t, k, 0);
+            uint8_t tag[KAT_AEAD_TAGBUF] = { 0 };
+            if (!takes(m.key_len, 13, 16)) { lens++; continue; }
+            if (!(ad->flags & AEAD_LENGTH_REFUSES)) { far++; continue; }
+            fill(big, n, 7000);
+            m.in = big;
+            m.len = n;
+            m.aad_len = 12;
+            const char *why = key_setup(m.key, m.key_len) ? "the key setup" : NULL;
+            uint32_t s = why ? AEAD_ERROR : opens ? kat_aead_open(ad, ctx, &m, tag, room(&X, n), ip) : kat_aead_seal(ad, ctx, &m, room(&X, n), tag, ip);
+            if (s != AEAD_ERROR && !(opens && s == AEAD_REFUSED)) why = opens ? "open: no error, or past the output" : "seal: no error, or past an output";
+            m = gen_msg(t, k, 3 * L + 12);
+            const uint8_t *ct = answer(t, k, 3 * L + 12);
+            if (!why && key_setup(m.key, m.key_len)) why = "the key setup after it";
+            if (!why) why = seal_is(&m, ct, ct + m.len, ip);
+            if (!why) why = open_is(m, ct, ct + m.len, ip);
+            ok(why == NULL, opens ? "opened, message" : "sealed, message", n, 0, why ? why : "");
+        }
+    report();
+    not_taken("too long for the nonce", lens, LEN);
+    not_taken("too long for the nonce", far, "a message longer than its nonce allows, where the library documents no refusal");
+}
+
 int main(int argc, char **argv)
 {
     if (ad->ctx_size() > AEAD_CTX_MAX || ad->stream_size() > AEAD_CTX_MAX) {
@@ -637,14 +843,22 @@ int main(int argc, char **argv)
 #define N(v) (sizeof (v) / sizeof (v)[0])
 #define TABLES(T) { T##_GEN, T##_LONG, T##_PART_SHA256, T##_EDGE, N(T##_EDGE), T##_EDGE_BLOB, T##_SETS, N(T##_SETS)
 #define PUBLISHED(name, T) published(name, T, N(T), T##_BLOB, 0)
-    static const struct tables CHACHA = TABLES(CHACHA), 1, { 32, 0 }, 12 }, GCM = TABLES(GCM), 2, { 16, 32 }, 12 };
-    const int gcm = ad->primitive == AEAD_AES_GCM;
-    if (!gcm && ad->primitive != AEAD_CHACHA20_POLY1305) {
+    static const struct tables CHACHA = TABLES(CHACHA), 1, { 32, 0 }, 12 }, GCM = TABLES(GCM), 2, { 16, 32 }, 12 },
+                               CCM = TABLES(CCM), 2, { 16, 32 }, 13 };
+    const int gcm = ad->primitive == AEAD_AES_GCM, ccm = ad->primitive == AEAD_AES_CCM;
+    if (!gcm && !ccm && ad->primitive != AEAD_CHACHA20_POLY1305) {
         printf("FAIL %s: no tables for its primitive\n", ad->name);
         return 1;
     }
-    const struct tables t = gcm ? GCM : CHACHA;
-    if (gcm) {
+    const struct tables t = gcm ? GCM : ccm ? CCM : CHACHA;
+    if (ccm) {
+        PUBLISHED("Wycheproof, valid", CCM_VALID);
+        PUBLISHED("Wycheproof, changed tags", CCM_CHANGED);
+        not_taken("Wycheproof, other lengths", CCM_OTHER_NONCE, "a nonce or tag length AES-CCM does not have");
+        nist(argc > 1 ? argv[1] : NULL);
+        ccm_lengths(&t);
+        ccm_long(&t);
+    } else if (gcm) {
         PUBLISHED("Wycheproof, valid", GCM_VALID);
         PUBLISHED("Wycheproof, changed tags", GCM_CHANGED);
         not_taken("Wycheproof, empty nonces", GCM_OTHER_NONCE, "a nonce without a byte, which AES-GCM does not have");
@@ -668,11 +882,12 @@ int main(int argc, char **argv)
     if (ad->flags & AEAD_HOST_IN_PLACE)
         lengths(&t, "in place, host only", 1);
     streamed(&t);
+    given_up(&t);
     refusals(&t);
     shorter_tags(&t);
     joined(&t);
     edges(&t);
-    if (!gcm)
+    if (!gcm && !ccm)
         block_counter(CHACHA_COUNTER, N(CHACHA_COUNTER), CHACHA_COUNTER_BLOB);
     board_sets(&t);
     begin("the output after a refused tag");

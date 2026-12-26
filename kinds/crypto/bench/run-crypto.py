@@ -223,6 +223,10 @@ def key_lens(f):
     return [8 * i for i in (2, 3, 4) if f["key_lens"] >> i & 1]
 
 
+def tag_lens(f):
+    return [i for i in range(1, 17) if f["tag_lens"] >> i & 1]
+
+
 def nonce_lens(f):
     return [i for i in range(1, 32) if f["nonce_lens"] >> i & 1] + (["longer"] if f["nonce_lens"] & 1 else [])
 
@@ -239,7 +243,7 @@ def differs_aead(head, ops, exp, board="samd20"):
         return "THE VECTOR BLOCK is not on the board, or not the one built (nothing is said of the library)"
     f, why = head["fields"], []
     bad = []
-    owed = aeadsets.sets(e, key_lens(f), nonce_lens(f))
+    owed = aeadsets.sets(e, key_lens(f), nonce_lens(f), tag_lens(f))
     timed = aeadsets.timed(e, key_lens(f), head["ctx_bytes"], head["stream_bytes"])
     for i, (x, k) in enumerate(zip(owed, head["kat"])):
         none = (i == 2 and f["buffers"] != 0) or (i == 3 and not head["stream_bytes"])
@@ -553,7 +557,7 @@ def record_aead(board, head, ops, base, im, man, built, nonce, took, wait, attem
                ops=[op for op in AEAD_OPS if any(ops[i] for i in range(len(ops)) if AEAD_OPS[i % len(AEAD_OPS)] == op)],
                key_lens=key_lens(f), nonce_len=13 if head["primitive"] == "aes-ccm" else 12,
                nonce_lens=nonce_lens(f),
-               tag_len=16, tag_lens=[i for i in range(1, 17) if f["tag_lens"] >> i & 1], aad_len=12, stream_bytes=head["stream_bytes"],
+               tag_len=16, tag_lens=tag_lens(f), aad_len=12, stream_bytes=head["stream_bytes"],
                key_setup=head["ctx_bytes"] > 0, buffers=BUFFERS[f["buffers"]], tag_check=TAG_CHECK[f["tag_check"]], after_refusal=AFTER_REFUSAL[f["after_refusal"]],
                refused_output=[n for b, n in SEEN.items() if head["refused"] & b], vectors_sha256=head["vectors_sha256"],
                first_setup=head["first_setup"], results={n: r for n, r in zip(names, ops) if r},

@@ -30,14 +30,21 @@ BUILDS = {"x86_64": "x86_64", "x86_64-sanitizers": "x86_64 with the address and 
 W = "chacha20_poly1305_test.json (Wycheproof)"
 AEAD_SOURCE = {"Wycheproof, valid": W, "Wycheproof, changed tags": W, "RFC 8439 examples": "RFC 8439, sections 2.8.2 and A.5",
                "block counter": "chacha20_counter_test.json (Wycheproof)", "board sets": "the boards' five sets, run on the host (kat_aead.c)",
-               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "in place, opened", "in place, host only", "streamed", "streamed, sealed", "shorter tags")},
+               **{k: "generated (ours), answers from OpenSSL" for k in ("generated lengths", "in place", "in place, opened", "in place, host only", "streamed", "streamed, sealed", "shorter tags", "an operation given up")},
                **{k: "generated (ours)" for k in ("refusals", "input shorter than the tag", "pointer offsets and repeated calls")}}
 G, N = "aes_gcm_test.json (Wycheproof)", "gcmtestvectors.zip (NIST CAVP)"
 GCM_SOURCE = dict(AEAD_SOURCE, **{"Wycheproof, valid": G, "Wycheproof, changed tags": G, "NIST CAVP, encrypt": N, "NIST CAVP, decrypt": N,
                                   "counter wrap, ours": "generated (ours, bench/gcm_wrap_vectors.py), answers of our own second implementation and OpenSSL's",
                                   "long messages": "generated (ours), answers from OpenSSL"})
+C = "aes_ccm_test.json (Wycheproof)"
+CCM_SOURCE = dict(AEAD_SOURCE, **{"Wycheproof, valid": C, "Wycheproof, changed tags": C, **{f"NIST CAVP, {w}": "ccmtestvectors.zip (NIST CAVP)" for w in ("encrypt", "decrypt")},
+                                  **{k: "generated (ours), answers from OpenSSL" for k in ("nonce and tag lengths", "long messages", "long additional data")},
+                                  "too long for the nonce": "generated (ours)"})
 for k in ("RFC 8439 examples", "block counter"):
-    del GCM_SOURCE[k]
+    del GCM_SOURCE[k], CCM_SOURCE[k]
+SOURCES = {None: SOURCE, "aes-gcm": GCM_SOURCE, "aes-ccm": CCM_SOURCE}
+# a set the test has had since tools-v1.21.43: a record made before it stays as it is (cryptohostverify.sh)
+LATER = {"an operation given up"}
 AEAD_ALWAYS = {"Wycheproof, valid", "Wycheproof, changed tags", "generated lengths", "refusals", "pointer offsets and repeated calls", "board sets"}
 # a Rust configuration's sanitizer build: the harness and the adapter are instrumented, the crate is not (hostbuild.py
 # rust_lib(): the toolchain's stable rustc builds it), so the record does not claim it
@@ -94,8 +101,10 @@ def main(out, hostdir):
         for x in big[ad]["x86_64"]["sets"] if not prim else ():
             sets[x["name"]] = {"builds": [BUILDS["x86_64"]], "vectors": x["vectors"], "passed": x["passed"]}
         board = sets.pop("board sets", None)
-        source = {None: SOURCE, "aes-gcm": GCM_SOURCE}.get(prim, AEAD_SOURCE)
-        always = AEAD_ALWAYS | ({"NIST CAVP, encrypt", "NIST CAVP, decrypt"} if prim == "aes-gcm" else {"RFC 8439 examples"})
+        source = SOURCES.get(prim, AEAD_SOURCE)
+        always = AEAD_ALWAYS | ({"NIST CAVP, encrypt", "NIST CAVP, decrypt"} if prim in ("aes-gcm", "aes-ccm") else {"RFC 8439 examples"})
+        if all(any(n["name"] == "Wycheproof, changed tags" for n in v.get("not_taken", [])) for v in runs.values()):
+            always = always - {"Wycheproof, changed tags"}      # AES-CCM's have 12-byte nonces: a library may not take them
         if board is None or (not always <= set(sets) | {"board sets"} or not set(sets) <= set(source) if prim
                              else set(sets) != set(SOURCE) - {"board sets"}):
             sys.exit(f"{ad}: the host's sets are {sorted(sets)}, not the kind's: no record")
