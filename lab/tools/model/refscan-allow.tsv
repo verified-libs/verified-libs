@@ -18,7 +18,6 @@ kinds/protobuf/host/hostrecords.py	kinds/protobuf/held/hostrun.json	a held unit'
 kinds/protobuf/host/hostrecords.py	kinds/protobuf/held/licences.json	a held unit's file, read when present
 kinds/timers/check_claims.py	kinds/protobuf/held/claims.tsv	a held unit's file, read when present
 kinds/timers/check_claims.py	kinds/timers/held/claims.tsv	a held unit's file, read when present
-lab/tools/model/readinv.py	kinds/protobuf/held/configs.txt	a held unit's table, read when present
 lab/tools/test-crc-records.py	lab/tools/test-public-export.sh	a note string naming the test that made the record up, not a read
 verify/contract/summary.py	verify/contract/held/runs/e075234-20261206/full-double.txt	the stored contract run stays lab; contract.json is made at release from the lab checkout
 verify/contract/summary.py	verify/contract/held/runs/934fca3-20261209/own2-double.txt	the stored own2 contract run (2026-12-09), the twin of the first: it stays lab; contract.json is made at release from the lab checkout
@@ -49,3 +48,24 @@ firmware/common/test_member_record.py	lab/model/checks/2026-12-12-samd20-stop-ra
 firmware/common/test_member_record.py	lab/model/checks/2026-12-12-samd20-stop-race/records/report.md	generic campaign output names; the lab file is a copy of a dropped campaign kept as evidence (the reviewer, 2026-12-14)
 lab/tools/model/tag.sh	lab/model/host-env.sh	lab-run: the lab host's paths, lock and cap, read from the lab branch when present (tag.sh runs without it)
 lab/tools/model/tag.sh	lab/model/pushable.txt	the list of pushable branches is the lab's (LAYOUT.md); tag.sh reads it from the lab branch, as release.sh's callers do
+lab/tools/model/update.sh	lab/model/pushable.txt	lab-run: hold and show change the lab's list of pushable branches (RUNBOOK 4.2, 4.3); the host stage reads it
+lab/tools/model/update.sh	lab/held/held-tokens.tsv	lab-run: hold and show change the lab's held words (RUNBOOK 4.2, 4.3)
+lab/tools/model/update.sh	units/status.tsv	lab-run: hold and show change the units' status on the lab branch (RUNBOOK 4.2, 4.3)
+lab/tools/model/update.sh	lab/model/host-env.sh	lab-run: the lab host's paths, lock and cap, read from the lab branch when present
+lab/tools/model/update.sh	lab/model/checks/2026-12-15-diffstorm-cb-1.5-host/contract.log	a file name only: the host stage's own contract log in its work directory, not this lab file
+lab/tools/model/rb-boards.sh	lab/drafts/2026-12-15-stbrumme-crc32-unaligned-loads/run.out	a file name only: a board's run.out in the update's work directory, not this lab file (the code moved from update.sh to rb-boards.sh verbatim, tools-v1.21.25)
+lab/tools/model/update-board.sh	lab/model/checks/2026-12-12-samd20-stop-race/campaign.log	a file name only: the runner's own campaign.log in its run directory, not this lab file
+lab/tools/model/update-board.sh	lab/tools/pico2-write.py	lab-run: the Pico 2's write in parts is the lab's tool (its hub's power), read from the lab branch
+lab/tools/model/rb-place.sh	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not a reference: the place stage writes a placed bench record's tools.txt (records/bench-v2-<date>/tools.txt in a library's configuration); the name only ends the same (the code moved from update.sh to rb-place.sh verbatim, tools-v1.21.25)
+lab/tools/model/write_configs_timers.py	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not read: placed_tools() reads a configuration's own tools.txt (configs/<id>/records/, written when its records are placed); the name is unique only until the first such file is released (the reviewer, 2026-12-17)
+lab/tools/model/kinds.py	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not a reference: kinds.py place writes each configuration's records/tools.txt (configs/<id>/records/tools.txt of the library being updated); the name only ends alike (tools-v1.21.21)
+lab/tools/model/write_configs_crc.py	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not read: placed_tools() reads the tools.txt beside a dated record (configs/<id>/records/crc-<date>/tools.txt, kinds.py place); the name only ends alike (tools-v1.21.23)
+lab/tools/model/test_dated_records.py	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not a reference: the test writes and reads the tools.txt beside a dated record in its own temporary trees; the name only ends alike (tools-v1.21.23)
+lab/tools/model/test_skeleton.sh	lab/model/pushable.txt	the template kind's chain reads the lab's list of pushable branches and adds lib/skel-lib to it in its own clone (never in the repository's), as update.sh's host stage reads it (tools-v1.21.29)
+lab/tools/model/test_skeleton.sh	lab/model/checks/2026-12-15-real-roll/writers/lay.log	not a reference: the chain's own log of site-part/lay.sh in its work directory; the name only ends alike (tools-v1.21.29)
+lab/tools/model/test_skeleton.sh	lab/model/host-env.sh	the template kind's chain gives its clone's lab its own host lock (tag.sh holds the real one while it runs), in the clone only (tools-v1.21.30)
+lab/tools/model/test_skeleton.sh	units/status.tsv	the template kind's chain reads the clone's units list after update.sh add's lab stage (the stand-in's unit shown), in the clone only (tools-v1.21.30)
+lab/tools/model/kind-first.sh	lab/model/host-env.sh	lab-run: the lab host's paths, lock and cap, read from the lab branch when present, as update.sh (tools-v1.21.33)
+lab/tools/model/kind-first.sh	units/status.tsv	lab-run: read only, to refuse a library with a unit that is not shown (tools-v1.21.33)
+lab/tools/model/kind-first.sh	lab/held/held-tokens.tsv	lab-run: read only, to refuse a held library (tools-v1.21.33)
+lab/tools/model/write_configs_crypto.py	lab/model/checks/2026-12-12-samd20-stop-race/records/tools.txt	not read: placed_tools() reads the tools.txt beside a dated record (configs/<id>/records/crypto-<date>/tools.txt, kinds.py place); the name only ends alike (tools-v1.21.33)

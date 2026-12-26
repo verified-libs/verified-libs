@@ -295,14 +295,25 @@ def stub(board, sel, out):
     return boot, data
 
 
-def bundle(board, jobs, info, out, name, extra):
+def bundle(board, jobs, info, out, name, extra, blocks=()):
     """One ELF with a loadable segment per part, each filled with 0xff to
     the end of its last 4 KB: only pages that hold an image are written, and
-    no byte between the images is left to the linker. And its manifest."""
+    no byte between the images is left to the linker. And its manifest.
+    blocks: further parts outside the slots, (name, address, file) each (the
+    cryptographic-primitives kind's vector block); none in the other kinds,
+    whose bundles are the same bytes as without it."""
     boot, boot_img = stub(board, info["select_addr"], out)
     parts = [("boot", board.fbase, boot[:-4] + ".bin")] + \
-            [(f"i{k}", j["base"], j["elf"][:-4] + ".bin") for k, j in enumerate(jobs)]
+            [(f"i{k}", j["base"], j["elf"][:-4] + ".bin") for k, j in enumerate(jobs)] + list(blocks)
     parts.sort(key=lambda p: p[1])
+    if blocks:   # they lie in flash, on a page of their own, and meet no slot (the images are held to theirs elsewhere)
+        taken = sorted([(board.fbase, BOOT_LEN)] + [(j["base"], j["slot_bytes"]) for j in jobs]
+                       + [(a, -(-os.path.getsize(f) // UNIT) * UNIT) for _, a, f in blocks])
+        if any(a % UNIT for a, _ in taken) or any(a + n > b for (a, n), (b, _) in zip(taken, taken[1:])) \
+                or taken[-1][0] + taken[-1][1] > board.fbase + board.flen:
+            sys.exit(f"{name}: a data part is not on a page of its own in flash")
+        extra = dict(extra, data_parts=[{"name": n, "base": f"{a:#010x}", "bytes": os.path.getsize(f),
+                                         "sha256": sha256(open(f, "rb").read())} for n, a, f in blocks])
     work = f"{out}/{name}.parts"
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)

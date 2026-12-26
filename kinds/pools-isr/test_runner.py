@@ -168,7 +168,7 @@ with tempfile.TemporaryDirectory() as t:
     built["bench_commit"] = "0123456789ab"
     json.dump(built, open(os.path.join(b, "build.json"), "w"))
     man = json.load(open(os.path.join(b, "bundle300.json")))
-    env = dict(os.environ, PATH=fake + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_BOARD_LOCKED="1",
+    env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=fake + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_BOARD_LOCKED="1",
                VL_TEST_STATE=os.path.join(t, "state.json"), VL_TEST_SEL=man["select_addr"],
                VL_TEST_MAN=os.path.join(b, "bundle300.json"), VL_TEST_BUILD=b)
     opts = {"schema": "board-options/1", "board": BOARD, "time": "2026-11-27T00:00:00Z", "probe_rs": "test",
