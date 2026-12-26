@@ -114,8 +114,8 @@ few bytes. A record names the commit of our tools that it was measured with.
 The version at a row can be a newer one: it is the one its library last
 passed our checks with.
 
-On 2026-12-26 the speed and size of Zephyr's ring buffer (both forms) and of
-micoring's single-context form are from builds without the flag. Those of
+On 2026-12-26 the speed and size of QuantumLeaps LFRB and of micoring's
+single-context form are from builds without the flag. Those of
 the other C libraries, of micoring's other forms and of pxq are from builds
 with it. We built every configuration both ways and compared the images. Most
 are the same byte for byte. In the others what differs is the set-up, which

@@ -227,7 +227,7 @@ The note under the record says what to do, in one of two ways:
 | tools-v1.2 | `56303ef785ba` | bbqueue, rtic-time, atomic-pool |
 | tools-v1.18.1 | `7ae97bab1d30` | bbqueue, rtic-time, atomic-pool, heapless, embassy |
 | tools-v1.19.0 | `c0ab5766c421` | diffstorm's circular buffer, NuttX, ThreadX |
-| tools-v1.20.0 | `11cdbf8c6d8b` | Zephyr, micoring, QuantumLeaps LFRB, RIOT |
+| tools-v1.20.0 | `11cdbf8c6d8b` | micoring, QuantumLeaps LFRB, RIOT |
 | tools-v1.21.34 | `2b15ffd4e93e` | amosnier's sha-2, WjCryptLib |
 | tools-v1.21.36 | `6e1a23e849f6` | micoring |
 | tools-v1.21.37 | `762a6cfa02c4` | chachapoly, Monocypher |
