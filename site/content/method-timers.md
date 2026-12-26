@@ -61,15 +61,14 @@ each row at the pinned version):
 - C1 and C4 are judged for every library: none documents otherwise.
 
 What that gives, at the pinned versions:
-- **C2:** RIOT ("expect +-1 clock tick systemic inaccuracy") and ThreadX ("could
-  be up to one tick early") document one tick early, so for them C2 allows one
-  tick. The others document no early margin.
-- **C2a:** only RIOT states a bound on lateness (the same tick). For every other
-  library how late an alarm fires is observed.
+- **C2:** ThreadX ("could be up to one tick early") documents one tick early, so
+  for it C2 allows one tick. The others document no early margin.
+- **C2a:** no library states a bound on lateness, so how late an alarm fires is
+  observed for all.
 - **C3:** no library states an order across due times, so it is observed for all.
   ThreadX documents that timers expiring at the same time run in the order they
   were activated, and that is judged.
-- **stop's answer:** judged for RIOT (`ztimer_remove`); observed for NuttX, whose documentation says only "Zero (OK) is
+- **stop's answer:** observed for NuttX, whose documentation says only "Zero (OK) is
   returned on success". The others give no answer. embassy-time's queue has no
   way to remove an alarm, so it has no stop, and C4 does not apply to it.
 
@@ -123,7 +122,7 @@ the same calls, the same services afterwards, the same verdict.
   pointer does not fault on a Cortex-M (address 0 is the vector table), so a
   broken list faults a step or two later than on the host.
 - **Each library's class per scenario** is the host check's (from its
-  documentation): S1 is within the documentation of RIOT, NuttX,
+  documentation): S1 is within the documentation of NuttX,
   ThreadX, embassy-time (its driver's queue "protected by an appropriate mutex")
   and rtic-time; S2 is within the documentation of NuttX and ThreadX only. The
   expiry of MultiTimer, lwIP and Contiki-NG runs in the main loop, so they have
@@ -173,7 +172,7 @@ run on the boards (the results and comparison pages call it the cost per call).
   configuration, the start-up code, the C library functions the null image
   already has, and the placement padding.
 - **Counted apart, not in flash:** the kernel functions and variables a library
-  names and the test stands in for (in RIOT and ThreadX): a real system
+  names and the test stands in for (in ThreadX): a real system
   has the kernel. A stub the linker leaves out is listed in the record as not
   linked.
 
@@ -208,7 +207,7 @@ include the library's calls into the test's time source: `vt_now`, `vt_set_alarm
 `vt_pend` and `vt_cancel` in [`kinds/timers/trial.h`](../../kinds/timers/trial.h).
 That code is the same in the fixed part of every image and stands where a board's
 timer driver would be. So a library that sets a compare pays for that call (our
-reference, RIOT, NuttX, embassy-time and rtic-time), and a library that
+reference, NuttX, embassy-time and rtic-time), and a library that
 only polls does not (MultiTimer and lwIP). The time is still virtual: nothing here
 says how accurate a timer is.
 
@@ -229,7 +228,6 @@ so the runner's default there is 1200 s (`MAX_WAIT_BOARD` in
 |---|---|---|---|---|
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | 2.2.1 (`77dcd25`) | in the main loop | 32 bits |
-| RIOT `ztimer` | LGPL-2.1 | 2026.10 (`78acd33`) | in the timer interrupt | 32 bits |
 | NuttX watchdog | Apache-2.0 | 13.1.1 (`4268617`) | in the timer interrupt | 64 bits |
 | ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603b (`b2868c3`) | in the periodic tick interrupt | 32 bits |
 | Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
@@ -261,8 +259,8 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, One library is not shown at
-  present.** Its rows are out of the tables, the comparison and the counts.
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Two libraries are not shown at
+  present.** Their rows are out of the tables, the comparison and the counts.
   No other number changes.
 - <span id="log-2026-12-23-versions"></span>**2026-12-23, The versions of NuttX and ThreadX corrected.** The table named 13.1.0
   and 6.5.2.202603; the versions measured are 13.1.1 and 6.5.2.202603b. No number moved.
@@ -280,8 +278,8 @@ It is not a proof: a trial covers the states it tried.
     - No shown result changes: every configuration shown gives the same
       verdicts and counts as before.
 - <span id="log-2026-12-12-not-applicable"></span>**2026-12-12, Each library only in the use its documentation covers.**
-    - S2's results of the six libraries whose documentation does not cover
-      starting or stopping from an interrupt (MultiTimer, lwIP, RIOT ztimer,
+    - S2's results of the libraries whose documentation does not cover
+      starting or stopping from an interrupt (MultiTimer, lwIP,
       Contiki-NG, embassy-time-queue-utils, rtic-time) are no longer shown:
       their cells say "not applicable", with the reason from what each
       library documents. Where neither scenario is shown (MultiTimer, lwIP,

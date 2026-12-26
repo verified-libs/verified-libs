@@ -445,8 +445,8 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, One library is not shown at
-  present.** Its rows are out of the tables, the comparison and the counts.
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Two libraries are not shown at
+  present.** Their rows are out of the tables, the comparison and the counts.
   No other number changes.
 - <span id="log-PUBDAY-records-that-do-not-rebuild"></span>**PUBDAY, Records that do not rebuild with the plain command.**
   Since release-53 (2026-12-26) our tools build the ring buffers and the pools without `-ffreestanding`, and 88 of the ring
@@ -540,32 +540,30 @@ useful. This is how we handle it, and where it is not even:
   script stopped before checking any library, because it still looked for the Rust adapters in one shared
   directory. It now builds each library's crate from its own directory. No shown result changes: every contract
   result shown was made before that change or with the corrected script.
-- <span id="log-2026-12-15-rust-crates"></span>**2026-12-15, Each Rust library built as its own crate; bbqueue's and
-  `Pipe`'s flash.**
-    - Until now our Rust adapters for bbqueue, heapless and embassy-sync were built as one crate, which every Rust
+- <span id="log-2026-12-15-rust-crates"></span>**2026-12-15, Each Rust library built as its own crate; bbqueue's
+  flash.**
+    - Until now our Rust adapters were built as one crate, which every Rust
       configuration's image linked. Now each Rust library is built as its own crate, with its own pins, under its
       library (`libs/<library>/`), and an image links its own library's crate.
-    - The ring buffers' Rust configurations (bbqueue, heapless `spsc::Queue` and `mpmc::Queue`, embassy-sync `Pipe`)
+    - The ring buffers' Rust configurations (bbqueue, heapless `spsc::Queue` and `mpmc::Queue`)
       were measured again with the size step on this build. Flash, shown until now → now:
 
-      | Board | bbqueue | embassy-sync `Pipe` |
-      |---|---|---|
-      | G474 | 7548 → 7476 | 1448 → 1436 |
-      | G0B1 | 7656 → 7584 | 1300 → 1288 |
-      | H723 | 7596 → 7524 | 1484 → 1472 |
-      | SAM D20 | 7724 → 7584 | 1300 → 1288 |
-      | nRF5340 | 7492 → 7420 | 1448 → 1436 |
-      | Pico 2 | 7492 → 7420 | 1644 → 1632 |
+      | Board | bbqueue |
+      |---|---|
+      | G474 | 7548 → 7476 |
+      | G0B1 | 7656 → 7584 |
+      | H723 | 7596 → 7524 |
+      | SAM D20 | 7724 → 7584 |
+      | nRF5340 | 7492 → 7420 |
+      | Pico 2 | 7492 → 7420 |
 
-    - bbqueue is 72 bytes smaller on every board. Its image held a panic-location string of embassy-sync, the source
-      path of its `ring_buffer.rs` (74 bytes with its terminating NUL); with alignment, flash falls by 72. In the one
+    - bbqueue is 72 bytes smaller on every board. Its image held a panic-location string of another library, the path
+      of a source file (74 bytes with its terminating NUL); with alignment, flash falls by 72. In the one
       crate, the libraries' string constants were merged into one section that the linker keeps whole, so one
       library's string was in another's image.
     - On the SAM D20 the number shown until now was from 2026-12-12, as bbqueue was not measured again there on
       2026-12-14 ([that entry](#log-2026-12-14-updates)); its build fell by the 68 bytes of that entry too, so the
       shown number moves by 140.
-    - `Pipe` is 12 bytes smaller on every board: an 11-byte panic-location string, `src/lib.rs`, and 1 byte of
-      alignment.
     - heapless `spsc::Queue` and `mpmc::Queue` are the same on every board. RAM is the same everywhere. No other row
       moves.
     - The pools' and the timers' Rust adapters are split the same way (heapless pool, atomic-pool;
@@ -586,68 +584,21 @@ useful. This is how we handle it, and where it is not even:
     - No number changes. The whole records stay in the tree. [The records' README](../../records/README.md) says
       where each copy is and what checks it.
     - Why: each library's records can then be rebuilt and checked from the tools and that library's own files.
-- <span id="log-2026-12-14-updates"></span>**2026-12-14, Two libraries updated; the configurations built with them
+- <span id="log-2026-12-14-updates"></span>**2026-12-14, polycratia spscring updated; the configurations built with it
   measured again.**
     - **polycratia spscring:** moves from commit 2cf940c to f6e9d97.
         - Its images are built byte for byte the same as at the old pin on every board, so its numbers are the same.
         - Its quotes were read again; only their line numbers moved.
         - The new call `try_emplace` is listed under "also offers", not tested.
-    - **embassy-sync:** moves from 0.8.0 to 0.9.0 (`Pipe`, `Channel`).
-        - `Pipe` is slower at 0.9.0. Median change per board, with the range:
-
-          | Board | Median | Range |
-          |---|---|---|
-          | G474 | +40.2 % | +28.7 to +74.7 |
-          | G0B1 | +25.6 % | +10.7 to +36.7 |
-          | H723 | +36.9 % | +18.3 to +52.2 |
-          | SAM D20 | +22.8 % | +10.5 to +31.1 |
-          | nRF5340 | +42.1 % | +33.6 to +56.2 |
-          | Pico 2 | +26.2 % | +20.1 to +33.9 |
-
-          Why: at 0.9.0 its raw mutexes are built on mutex-traits, a blocking mutex that cannot be entered twice.
-          Each enter and leave costs four calls and a lock flag. Our builds do not use link-time optimisation. A
-          build that uses it may inline those calls; that is not measured here.
-        - `Pipe`'s code is much smaller at 0.9.0; RAM is the same (160 bytes).
-
-          | Board | Flash at 0.8.0 | Flash at 0.9.0 |
-          |---|---|---|
-          | G474 | 6424 | 1448 |
-          | G0B1 | 6268 | 1300 |
-          | H723 | 6460 | 1484 |
-          | SAM D20 | 6268 | 1300 |
-          | nRF5340 | 6452 | 1448 |
-          | Pico 2 | 6860 | 1644 |
-
-          Why: at 0.8.0, `Pipe` locked through a `RefCell`. The `RefCell`'s panic path for a second borrow brought
-          core's formatting code into the image (about 1.8 KB on the Pico 2), and with it core's own strings: its
-          source paths and its panic and formatting messages (about 3.5 KB). At 0.9.0 the raw mutex is a plain flag
-          with no such panic, so that code and those strings are gone. The old number was what using `Pipe` 0.8.0
-          cost in this build. `Pipe`'s own lock code changed little: about 0.66 KB now, 0.82 KB before.
-
-          Corrected 2026-12-15: this entry first said those strings were mostly other adapters' and so our doing.
-          They were core's own.
-        - In the ISR stress test, `Pipe` now has one starved run on the G0B1, the SAM D20 and the nRF5340, each time
-          at the densest interrupt setting.
-            - A starved run is one where the interrupt load leaves the other side no time to finish. It is not an
-              error, and it is not counted.
-            - At 0.8.0 `Pipe` starved on the SAM D20 only. The likely reason for the new ones is the slower lock.
-            - Every counted run has 0 errors, and the control is caught.
-        - `Channel` passes the two-interrupt stress test on six boards in MPSC, SPMC and MPMC with no errors, the
-          control caught. In SPMC on the SAM D20, 2 of its 8 runs starved; at 0.8.0 none did. Its note quotes
-          0.9.0's own sentence.
-        - The configuration `Pipe` with `ThreadModeRawMutex` is gone. It had no results, so only its "supported,
-          not tested" line under the filter goes. The ring buffers now count 104 configurations.
-        - `Pipe` now lists `try_write_all` and `wait_full` under "also offers", not tested. Its two-cores reading
-          stays "not stated".
-    - **Measured again with them (tools v1.18.1):** configurations that shared a written image with these updates
+    - **Measured again with it (tools v1.18.1):** configurations that shared a written image with the updates of that day
       ran in the same runs. Their library code did not change.
         - Speed: the same, to 0.0 %, on the G474 (5 configurations), G0B1 (5), H723 (10), SAM D20 (1) and nRF5340
           (11). On the Pico 2 (50) they move by −1.0 to +1.4 %, its usual spread with the cache on.
         - Size: 77 of 83 are the same. bbqueue's flash is 68 bytes smaller on its five boards; RAM is the same.
           Why: bbqueue's own code is the same size, but its size image carries our Rust adapter library's merged
-          string constants whole. With embassy-sync 0.9.0 one string left that section: the source path of
-          embassy-sync's `pipe.rs`, a panic location of 67 bytes (68 with alignment).
-        - ISR stress (spscring's and `Pipe`'s groups): every counted run has 0 errors, and the control is caught.
+          string constants whole. One string left that section: a panic location of 67 bytes
+          (68 with alignment).
+        - ISR stress (spscring's group): every counted run has 0 errors, and the control is caught.
         - Each such cell shows its newest result, with its date and tools version under "more". The older results
           stay in the tree.
         - Where the newest result has fewer runs, the cell shows that number: pxq `RingBuffer_PackedState`
@@ -668,24 +619,19 @@ useful. This is how we handle it, and where it is not even:
   it is tested with builds it; its record names that version and the step's. Until now the bytes came from the size
   records of 2026-11-30, made with version 1's main per set and an empty image per set; those results stay in the tree,
   and the newest result per board is the one shown.
-    - 15 configurations get a size for the first time (63 cells). Four measured configurations still have none, as
-      they have no benchmark adapter (embassy-sync `Channel`, pxq `Topology::MPSC` reserve/commit and its two
+    - 15 configurations get a size for the first time (63 cells). Three measured configurations still have none, as
+      they have no benchmark adapter (pxq `Topology::MPSC` reserve/commit and its two
       cross-core forms): their Code / RAM reads "not tested".
     - Of the 39 configurations with an earlier size, 33 are the same on every board. Six move, in 18 cells:
       rigtorp `SPSCQueue` on all six boards (RAM 444 → 380, on the SAM D20 440 → 376; flash nRF5340 400 → 412,
       G0B1 412 → 460, G474 392 → 420, H723 392 → 428, SAM D20 412 → 460, Pico 2 400 → 412); polycratia spscring
       flash +4 on the nRF5340, G0B1, H723, SAM D20 and Pico 2; heapless `spsc::Queue` flash −4 on the G474 and +4 on
-      the G0B1, H723 and SAM D20; heapless `mpmc::Queue`, bbqueue and embassy-sync `Pipe` flash +4 on the H723.
+      the G0B1, H723 and SAM D20; heapless `mpmc::Queue` and bbqueue flash +4 on the H723.
     - Why: the libraries' objects are built as before (the same pins, compiler image and flags); what changed is
       what they are linked into. rigtorp's RAM moves by the padding in front of our allocator's 64-byte-aligned arena,
       which depends on the empty image's bss (rigtorp uses our allocator; its own RAM symbols are unchanged). The flash
       moves come from the link of the new main and empty image; which part of the link accounts for each cell is not
       established.
-- <span id="log-2026-12-12-embassy-channel"></span>**2026-12-12, embassy-sync `Channel` on one core.** The
-  two-interrupt stress test ran on one core for embassy-sync `Channel` in MPSC, SPMC and MPMC, on all six boards, 8
-  runs per board and mode (tools v1.10.7, 2026-12-12). It is measured as a queue of 127 one-byte messages, written
-  with `try_send` and read with `try_receive`. 0 errors in every run, and the control was caught. Until now these
-  modes were listed for it as supported, not tested. No other number changes.
 - <span id="log-2026-12-12-one-core-mpmc"></span>**2026-12-12, One core: MPMC measured, MPSC and SPMC measured
   again.** The two-interrupt stress test ran on one core for five configurations: DNedic lockfree `mpmc::Queue`,
   FreeRTOS stream buffer in critical sections, heapless `mpmc::Queue`, lwrb + PRIMASK lock and pxq `Topology::MPMC`.
