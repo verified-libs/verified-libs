@@ -206,7 +206,7 @@ names. There are three reasons:
   the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little, and
   these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six boards;
   pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer, RT-Thread's ring
-  buffer and the cryptographic C libraries but tiny-crypto-c.
+  buffer and the cryptographic C libraries except tiny-crypto-c.
 - **Some Rust configurations:** bbqueue, embassy-sync's Pipe, heapless and atomic-pool among the pools, rtic-time, and
   embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were
   built together as one crate; each library now has its own.
