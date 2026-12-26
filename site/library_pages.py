@@ -55,6 +55,12 @@ def addresses():
     return {lib: (page, "" if name == "-" else name) for lib, page, name in rows}
 
 
+def facts():
+    """{library directory: a plain fact about its repository, as HTML} (site/library-facts.tsv)"""
+    rows = (x.rstrip("\n").split("\t") for x in open(os.path.join(HERE, "library-facts.tsv"), encoding="utf-8") if not x.startswith("#"))
+    return {lib: fact for lib, fact in rows}
+
+
 # ---- names ----
 def bare(name):
     """a configuration's name without its language at the end"""
@@ -200,7 +206,7 @@ def pages(root, repo, written, published=()):
         for lib_name, cs in sorted(by_name.items(), key=lambda kv: kv[0].lower()):
             own.setdefault(rowlib[base].get(cs[0]["name"]) or rowlib[base].get(cs[0]["record_name"]), []).append((lib_name, cs))
     out = {}
-    fixed = addresses()
+    fixed, said = addresses(), facts()
     for lib, there in units(root).items():
         others = {}
         for k, (entry, _, D) in kinds.items():
@@ -237,7 +243,7 @@ def pages(root, repo, written, published=()):
                 url, lic, say = there[k][0], licence(cs), getattr(mods[k], "LIBRARY_NOTE", "")
                 line = " · ".join(filter(None, [f'<a href="{e(url)}">{e(url)}</a>', e(join(languages(cs))),
                                                e(join(lic)) if lic else "", e(tested(cs, mods[k])[1])]))
-                say = f"<p>{say}</p>" if say else ""
+                say = (f"<p>{said[lib]}</p>" if lib in said else "") + (f"<p>{say}</p>" if say else "")
                 body = sections(mods[k], jobs[k], name, kinds[k][0], repo)
                 if len(by) == 1:   # the line on the library stands under the page's heading, else in its kind's section
                     rest.append(f"<p>{line}</p>{here}{say}{body}")
