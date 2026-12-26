@@ -55,5 +55,5 @@ for lib, kinds in sorted(shown.items()):
 to = {u: library_pages.row_pages(own, u) for u, _, _ in keys}
 wrong = sorted({(u, key) for u, key, lib in keys if to[u].get(key) not in page_of(lib)})
 check("each comparison's rows lead to their library's page", not wrong, str(wrong))
-check("each title and description once", len({t for t, *_ in own.values()}) == len(own) == len({d for _, _, d, _ in own.values()}))
+check("each title and description once", len({t for t, *_ in own.values()}) == len(own) == len({d for _, _, d, *_ in own.values()}))
 sys.exit(1 if fail else 0)

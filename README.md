@@ -63,7 +63,7 @@ board: [reproduce](site/content/reproduce.md).
 Write to contact@verified-libs.org with a link to it. New and little-known
 libraries are as welcome as well-known ones. It should fit one of the kinds
 above. We look at every suggestion, but cannot promise to test each one. If we
-find a defect, you hear about it before we publish anything.
+find a defect, its author hears about it before we publish anything.
 
 ## Donated hardware is welcome
 The lab runs six boards today (nRF5340 DK, NUCLEO-G0B1RE, NUCLEO-G474RE,

@@ -774,7 +774,7 @@ def main():
     for name, (title, body, desc) in cap.items():
         if name not in own:
             pages[name] = page(name, title, body, "compare", desc)
-    for name, (title, body, desc, _) in own.items():
+    for name, (title, body, desc, *_) in own.items():
         pages[name] = page(name, title, body, "compare", desc)
     for unit_kind, results in UNIT_RESULTS.items():
         line = library_pages.links(own, unit_kind)
@@ -785,7 +785,9 @@ def main():
     for k in kinds_registry.KINDS:
         rows = library_pages.row_pages(own, k["unit_kind"])
         if rows and k["compare"] in pages:
-            p = pages[k["compare"]]
+            # its libraries by name in the page's own text, below the table; a reader without scripts is sent there
+            p = pages[k["compare"]].replace(SUGGEST, SUGGEST + library_pages.compared(own, k["unit_kind"]), 1)
+            p = p.replace("</p></noscript>", ' The libraries are named <a href="#libraries">below</a>.</p></noscript>', 1)
             at = p.rindex('<script type="application/json"')
             pages[k["compare"]] = p[:at] + f'<script type="application/json" id="libpages">{json.dumps(rows, ensure_ascii=False, sort_keys=True)}</script>' + p[at:]
     # The wrap check's page (site/wrap_pages.py), from verify/wrap/results: shown libraries only.
