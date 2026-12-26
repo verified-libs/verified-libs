@@ -119,6 +119,12 @@ def main():
                                   (24, "the control, 256-bit keys only", lambda w: w == ""), (1, "the control, one bit of every tag", lambda w: "KNOWN ANSWERS DIFFER" in w),
                                   (22, "the control, a nonce of another length than 12", lambda w: w == "KNOWN ANSWERS DIFFER: Wycheproof special cases")):
             check("AES-GCM: " + what, program(work, [f"{KIND}/aead_control.c"] + common, [f"-DFAULT={fault}", "-DCONTROL_GCM", "-DAEAD_LONG"], "adapter_control"), want)
+        # AES-CCM, whose stored cases have shorter tags too
+        for fault, what, want in ((0, "the control", lambda w: w == ""), (23, "the control, 128-bit keys, 13-byte nonces and whole tags only", lambda w: w == ""),
+                                  (24, "the control, 256-bit keys, nonces of 12 and 13 bytes only", lambda w: w == ""), (1, "the control, one bit of every tag", lambda w: "KNOWN ANSWERS DIFFER" in w),
+                                  (22, "the control, a nonce of another length than 13", lambda w: w == "KNOWN ANSWERS DIFFER: Wycheproof lengths"),
+                                  (30, "the control, the tag's length not in the first block", lambda w: w == "KNOWN ANSWERS DIFFER: Wycheproof lengths")):
+            check("AES-CCM: " + what, program(work, [f"{KIND}/aead_control.c"] + common, [f"-DFAULT={fault}", "-DCONTROL_CCM", "-DAEAD_LONG"], "adapter_control"), want)
         # calls longer than a counter holds: 2^24 cycles between 1,024 and 4,096 bytes; sums above 2^32, and the operations
         # that 1,024 bytes say may take a call above 2^32; every message of 1,024 bytes and more left out
         slow(5000, (4096,), ())

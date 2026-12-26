@@ -41,9 +41,11 @@ enum { AEAD_NOT_STATED = 0, AEAD_UNTOUCHED = 1, AEAD_ZEROED = 2 };              
 enum { AEAD_NULL_AAD = 1, AEAD_NULL_MSG = 2 };
 /* flags, a set: aad may be called more than once; the ChaCha20 call documents that it refuses a counter that would wrap;
  * it documents that it does not give the key stream's last block (counter 0xffffffff); its streamed form seals only;
- * buffers says separate, and the host test gives it the generated lengths in place too, for the right answers alone */
+ * buffers says separate, and the host test gives it the generated lengths in place too, for the right answers alone; it
+ * documents that it refuses a message longer than its nonce allows (AES-CCM); it documents that a streamed operation must
+ * be ended before its context is used again */
 enum { AEAD_AAD_PIECES = 1, AEAD_COUNTER_REFUSES = 2, AEAD_COUNTER_NOT_LAST = 4, AEAD_STREAM_SEALS = 8,
-       AEAD_HOST_IN_PLACE = 16 };
+       AEAD_HOST_IN_PLACE = 16, AEAD_LENGTH_REFUSES = 32, AEAD_END_FIRST = 64 };
 
 #define AEAD_KEY(bytes) (1u << ((bytes) / 8u))      /* key_lens: a set of 16, 24, 32 bytes */
 #define AEAD_LEN(bytes) (1u << (bytes))             /* nonce_lens, tag_lens: a set of 1 to 31 bytes */
@@ -77,13 +79,22 @@ typedef struct {
                           uint8_t *out);
     uint32_t (*open_joined)(const uint8_t *key, const uint8_t *nonce, const uint8_t *aad, size_t aad_len,
                             const uint8_t *in, size_t in_len, uint8_t *out);
+#if !defined(__arm__)
+    /* the host test's alone, no board call comes near them, 0 for none: the longest additional data where that is another
+     * limit than max_call's (AEAD_AAD_MAX), and the longest message opened where more can be sealed (AEAD_OPEN_MAX) */
+    uint64_t aad_max, open_max;
+#endif
 } aead_adapter;
 
-/* a host-only call in a descriptor: on a board it would be linked, and counted in the library's flash */
+/* a host-only call or limit in a descriptor: on a board a call would be linked, and counted in the library's flash */
 #if defined(__arm__)
 #define AEAD_HOST(f) NULL
+#define AEAD_AAD_MAX(n)
+#define AEAD_OPEN_MAX(n)
 #else
 #define AEAD_HOST(f) (f)
+#define AEAD_AAD_MAX(n) .aad_max = (n),
+#define AEAD_OPEN_MAX(n) .open_max = (n),
 #endif
 
 /* The tag comparison where the library leaves it to the caller (tag_check AEAD_TAG_ADAPTER, a streamed form): all bytes,
