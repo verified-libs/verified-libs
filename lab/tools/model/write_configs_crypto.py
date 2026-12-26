@@ -10,7 +10,8 @@ use.json (vl-use/1): config, id, full_name, kind, primitive ("sha256"), lang, li
 (licence, repository), notes, documented_timing (a "timing" row: the library's own words, quoted, never graded; a
 "timing-note" row: what they concern where it is not SHA-256) or else timing_searched (rows "timing-files", "timing-words"
 and "timing-searched-note": the files and words searched at the pin where nothing on SHA-256 was found), options (the configuration's defines or Rust cfg, kinds/crypto/build.txt), boards (the
-boards it applies to, always written out: build.txt's boards, all six unless it names fewer).
+boards it applies to, always written out: build.txt's boards, all six unless it names fewer). A build.txt line with measured=no
+is a configuration without records, named in use-read.tsv alone: its use.json, no results.
 An AEAD configuration (build.txt prim=): primitive is that name, and besides "host_options" (the host builds' own defines
 or cfg), "host_other_code" (host_other=) and "aead": {<field>: {"text", "where"}} from its rows "aead-<field>": tag-check
 (who compares the tag), after-refusal and buffers (the library's words on the output after a refused tag and on one
@@ -79,7 +80,11 @@ def units(tree):
 
 
 def use_files(tree, U):
-    reads = {}
+    reads, build = {}, {}
+    for line in open(os.path.join(tree, "kinds/crypto/build.txt")):
+        f = line.split("#")[0].rstrip("\n").split("\t")
+        if len(f) > 1 and f[0].strip():
+            build[f[0].strip()] = dict(kv.strip().partition("=")[::2] for kv in f[1:] if kv.strip())
     for ud in sorted({ud for _, ud in U.values()}):
         p = os.path.join(tree, ud, "use-read.tsv")
         if not os.path.isfile(p):
@@ -88,6 +93,8 @@ def use_files(tree, U):
             if l.startswith("#") or not l.strip():
                 continue
             c, field, quote, where = l.rstrip("\n").split("\t")[:4]
+            if c not in U and build.get(c, {}).get("measured") == "no":     # named on the pages, no records: it is this unit's
+                U[c] = (ud.split(os.sep)[1], ud)
             if c not in U or U[c][1] != ud:
                 sys.exit(f"write_configs: {p}: {c} is not a configuration of this unit")
             r = reads.setdefault(c, {})
@@ -102,11 +109,6 @@ def use_files(tree, U):
         f = line.split(None, 2)
         if f and not f[0].startswith("#") and len(f) == 3:
             ct[f[0]] = (LANG.get(f[1]), f[2].split()[0], f[2].strip())
-    build = {}
-    for line in open(os.path.join(tree, "kinds/crypto/build.txt")):
-        f = line.split("#")[0].rstrip("\n").split("\t")
-        if len(f) > 1 and f[0].strip():
-            build[f[0].strip()] = dict(kv.strip().partition("=")[::2] for kv in f[1:] if kv.strip())
     out = {}
     for c, (lib, ud) in sorted(U.items()):
         rd = reads.get(c, {})
@@ -115,7 +117,7 @@ def use_files(tree, U):
             sys.exit(f"write_configs: {c}: no name (a name row or kinds/crypto/configs.txt)")
         use = {"schema": "vl-use/1", "config": c, "id": slug(c), "full_name": full, "kind": "crypto", "own": False,
                "primitive": "sha256",
-               "lang": (ct.get(c) or (None,))[0],
+               "lang": (ct.get(c) or (LANG.get(build.get(c, {}).get("lang")),))[0],
                # the first word of its name in configs.txt, or a "library" row where the name is longer (Mbed TLS)
                "library": (rd.get("library") or {}).get("quote") or (ct.get(c) or (None, None))[1]}
         for k in PLAIN:
@@ -140,6 +142,8 @@ def use_files(tree, U):
         if build.get(c, {}).get("host") == "no":   # as the board records say it (cryptorecords.py HOST_NONE)
             use["host_known_answers"] = ("none: this code runs on the boards only; its known answers are the boards' "
                                          "sets, a smaller set than the host's")
+        if build.get(c, {}).get("measured") == "no":
+            use["host_known_answers"] = "not tested"
         prim = build.get(c, {}).get("prim")
         if prim:
             use["primitive"] = prim

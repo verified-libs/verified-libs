@@ -41,7 +41,9 @@ for core in m0plus m4 m7 m33; do
         objs=""
         for f in adapter_ref.c $OWN_C $LIB_C; do
             o=$d/o/$(echo "$f" | tr '/' '_' | sed 's/^_*//').o
-            arm-none-eabi-gcc $COMMONF -std=c11 -w -c "$f" -o "$o"
+            # the libraries and the adapters without -ffreestanding, as the bench builds them; our reference keeps it
+            F=${COMMONF/-ffreestanding/}; [ "$f" != adapter_ref.c ] || F=$COMMONF
+            arm-none-eabi-gcc $F -std=c11 -w -c "$f" -o "$o"
             objs="$objs $o"
         done
         arm-none-eabi-gcc $COMMONF -std=c11 -w -DPOOL_PRIMASK=1 -c adapter_ref.c -o "$d/o/adapter_ref_primask.o"

@@ -4,7 +4,7 @@ boards moved verbatim behind kinds/rb/update.tsv) without a board: a tools tree 
 stand-in update-board.sh that logs its start and arguments, waits a little and marks the board done, or writes W/STOP on
 the board FAIL_BOARD names), a git repository with the measuring commit, a made-up measuring tree's bench bundles and a
 library worktree with stored bench records. Checks: (1) every board done: exit 0, the boards side by side, 30 s between
-their starts, each done marker the measuring commit; (2) the carry: an adapter whose images are its stored record's is
+their starts, the Pico 2 last and alone, each done marker the measuring commit; (2) the carry: an adapter whose images are its stored record's is
 carried (bench-carried.txt), the plan and bundles-run.txt keep the other's bundle only; writes.txt counts them;
 (3) BOARDS chooses: exit 4 and "still to run" for the others; a start after it runs those only; (4) a board's fault:
 exit 3, W/STOP; (5) above MAXW: exit 2, "above the cap", no board starts; (6) BENCHALL: the carried adapter measured too.
@@ -28,12 +28,12 @@ def check(cond, what):
 
 STANDIN = r'''#!/bin/bash
 W=$1 LB=$2; . "$W/vars.sh"
-echo "start $LB $(date +%s) [$*] skip=[${VL_SKIP_ISR:-}]" >> "$W/../events.log"
+echo "start $LB $(date +%s.%N) [$*] skip=[${VL_SKIP_ISR:-}]" >> "$W/../events.log"
 sleep 1
 if [ "$LB" = "${FAIL_BOARD:-}" ]; then echo "$LB: a stand-in fault" >> "$W/STOP"; exit 2; fi
-mkdir -p "$W/boards/$LB"; echo "$MC" > "$W/boards/$LB/done"
+mkdir -p "$W/boards/$LB"; echo "$MC" > "$W/boards/$LB/done"; echo "end $LB $(date +%s.%N)" >> "$W/../events.log"
 '''
-PAIRS = [("nrf5340dk", "nrf5340"), ("pico2", "rp2350")]
+PAIRS = [("nrf5340dk", "nrf5340"), ("pico2", "rp2350"), ("sam-d20-xpro", "samd20")]
 
 
 def setup(t):
@@ -88,34 +88,36 @@ with tempfile.TemporaryDirectory(dir=os.path.expanduser("~/vl-scratch") if os.pa
     # (1), (2)
     w = work(t, mc, T, "a")
     r, ev = run(script, w, wt, repo, mc, T)
-    starts = [(e[1], int(e[2])) for e in ev if e[0] == "start"]
+    starts = {e[1]: float(e[2]) for e in ev if e[0] == "start"}; ends = {e[1]: float(e[2]) for e in ev if e[0] == "end"}
     check(r.returncode == 0, f"every board done: exit 0 ({(r.stdout + r.stderr).strip()[-160:]})")
-    check(len(starts) == 2 and starts[1][1] - starts[0][1] >= 30, f"side by side, 30 s between the starts ({starts})")
+    check(len(starts) == 3 and starts["sam-d20-xpro"] - starts["nrf5340dk"] >= 30, f"30 s between the starts ({starts})")
+    check(starts["pico2"] > max(ends["nrf5340dk"], ends["sam-d20-xpro"]), "the Pico 2 last, alone: it starts after the others ended, though the plan names it before the SAM D20")
     check(all(open(os.path.join(w, "boards", lb, "done")).read().strip() == mc for lb, _ in PAIRS), "each board's done marker the measuring commit")
     bc = open(os.path.join(w, "host", "bench-carried.txt")).read()
-    check(bc.count("adapter_a: carried, byte-identical") == 2 and bc.count("adapter_b: to measure") == 2, "the carry: adapter_a carried, adapter_b to measure")
+    check(bc.count("adapter_a: carried, byte-identical") == 3 and bc.count("adapter_b: to measure") == 3, "the carry: adapter_a carried, adapter_b to measure")
     check(all(l.split("\t")[2] == "adapter_b" for l in open(os.path.join(w, "boards.plan"))) and
-          open(os.path.join(w, "host", "bundles-run.txt")).read() == "nrf5340 1\nrp2350 1\n", "the plan and bundles-run.txt keep adapter_b's bundle only")
+          open(os.path.join(w, "host", "bundles-run.txt")).read() == "nrf5340 1\nrp2350 1\nsamd20 1\n", "the plan and bundles-run.txt keep adapter_b's bundle only")
     wr = open(os.path.join(w, "writes.txt")).read()
-    check("in total: up to 4 writes (the cap: 20)" in wr, f"writes.txt: one bench bundle and one ISR code per board ({wr.strip().splitlines()[-1]})")
+    check("in total: up to 6 writes (the cap: 20)" in wr, f"writes.txt: one bench bundle and one ISR code per board ({wr.strip().splitlines()[-1]})")
     # (3)
     w = work(t, mc, T, "b")
     r, ev = run(script, w, wt, repo, mc, T, boards="pico2")
-    check(r.returncode == 4 and "still to run: nrf5340dk" in r.stdout and [e[1] for e in ev if e[0] == "start"] == ["pico2"],
-          "BOARDS pico2: exit 4, still to run: nrf5340dk")
+    check(r.returncode == 4 and "still to run: nrf5340dk,sam-d20-xpro" in r.stdout and [e[1] for e in ev if e[0] == "start"] == ["pico2"],
+          "BOARDS pico2: exit 4, still to run: the two others")
     r, ev = run(script, w, wt, repo, mc, T)
-    check(r.returncode == 0 and [e[1] for e in ev if e[0] == "start"] == ["pico2", "nrf5340dk"], "a start after it: nrf5340dk only, exit 0")
+    check(r.returncode == 0 and [e[1] for e in ev if e[0] == "start"] == ["pico2", "nrf5340dk", "sam-d20-xpro"], "a start after it: the two others only, exit 0")
     # (4)
     w = work(t, mc, T, "c")
-    r, ev = run(script, w, wt, repo, mc, T, FAIL_BOARD="pico2")
+    r, ev = run(script, w, wt, repo, mc, T, FAIL_BOARD="sam-d20-xpro")
     check(r.returncode == 3 and os.path.exists(os.path.join(w, "STOP")), "a board's fault: exit 3, W/STOP")
+    check(not any(e[1] == "pico2" for e in ev if e[0] == "start"), "  the Pico 2 is not started after it")
     # (5)
     w = work(t, mc, T, "d")
     r, ev = run(script, w, wt, repo, mc, T, maxw="3")
     check(r.returncode == 2 and "above the cap of 3" in r.stderr and not ev, "above MAXW: exit 2, no board starts")
     w = work(t, mc, T, "d2", "flash+sram")   # the real campaign writes the smoke's first location again (tools-v1.21.36)
     r, ev = run(script, w, wt, repo, mc, T, maxw="7")
-    check(r.returncode == 2 and "can make 8 writes" in r.stderr and not ev, "two code locations in one ISR campaign: three writes a board, not two")
+    check(r.returncode == 2 and "can make 12 writes" in r.stderr and not ev, "two code locations in one ISR campaign: three writes a board, not two")
     # (6)
     w = work(t, mc, T, "e")
     r, ev = run(script, w, wt, repo, mc, T, boards="pico2", benchall="1")
