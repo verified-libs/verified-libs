@@ -1,0 +1,62 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "`spsc-atomic` uses the compact `mring_t` layout and supports exactly one producer and one consumer",
+  "where": "docs/CONCURRENCY.md:7-8"
+ },
+ "config": "micoring SPSC mode (C)",
+ "cores": {
+  "1": {
+   "quote": "`spsc-atomic` uses the compact `mring_t` layout and supports exactly one producer and one consumer",
+   "where": "docs/CONCURRENCY.md:7-8"
+  }
+ },
+ "interrupts": {
+  "quote": "It makes no ISR-safety claim.",
+  "where": "docs/CONCURRENCY.md:37-38"
+ },
+ "lang": "C",
+ "library": "micoring",
+ "modes": {
+  "SPSC": {
+   "quote": "`spsc-atomic` uses the compact `mring_t` layout and supports exactly one producer and one consumer",
+   "where": "docs/CONCURRENCY.md:7-8"
+  }
+ },
+ "name": "micoring SPSC mode",
+ "notes": [
+  {
+   "text": "The library says of itself: “It makes no ISR-safety claim.” The interrupt results here are what we measured on these boards.",
+   "where": "docs/CONCURRENCY.md:37-38"
+  },
+  {
+   "text": "The zero-copy numbers are of the library's separate zero-copy ring, mring_zc_t, with storage of its own. The code and RAM figures are of the copy calls alone.",
+   "where": "README.md:53"
+  }
+ ],
+ "own": false,
+ "schema": "vl-use/1",
+ "zero_copy": {
+  "quote": "The separate `mring_zc_t` API reserves one or two caller-owned spans.",
+  "where": "README.md:53"
+ }
+}

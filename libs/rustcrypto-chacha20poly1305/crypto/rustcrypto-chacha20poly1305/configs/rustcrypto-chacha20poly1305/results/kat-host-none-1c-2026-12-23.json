@@ -1,0 +1,94 @@
+{
+ "board": "host",
+ "config": "rustcrypto-chacha20poly1305",
+ "cores": 1,
+ "date": "2026-12-23",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "host": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+  ]
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/rustcrypto-chacha20poly1305/crypto/rustcrypto-chacha20poly1305/configs/rustcrypto-chacha20poly1305/records/crypto-host-2026-12-23/host.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.37",
+ "values": {
+  "not_taken": [
+   {
+    "name": "Wycheproof, other nonce lengths",
+    "vectors": 9,
+    "why": "a nonce length ChaCha20-Poly1305 does not have"
+   },
+   {
+    "name": "streamed",
+    "vectors": 1407,
+    "why": "the library has no streamed form"
+   },
+   {
+    "name": "block counter",
+    "vectors": 6,
+    "why": "the key stream's last block, which the library documents it does not give"
+   }
+  ],
+  "pass": true,
+  "refused_output": "untouched",
+  "sets": [
+   {
+    "name": "Wycheproof, valid",
+    "passed": 256,
+    "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 256
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "passed": 60,
+    "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 60
+   },
+   {
+    "name": "RFC 8439 examples",
+    "passed": 2,
+    "source": "RFC 8439, sections 2.8.2 and A.5; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 2
+   },
+   {
+    "name": "generated lengths",
+    "passed": 805,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 805
+   },
+   {
+    "name": "in place",
+    "passed": 805,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 805
+   },
+   {
+    "name": "refusals",
+    "passed": 648,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 648
+   },
+   {
+    "name": "pointer offsets and repeated calls",
+    "passed": 231,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 231
+   },
+   {
+    "name": "block counter",
+    "passed": 8,
+    "source": "chacha20_counter_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+    "vectors": 8
+   }
+  ]
+ }
+}

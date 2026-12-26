@@ -1,0 +1,148 @@
+{
+ "board": null,
+ "config": "micropb-cpp",
+ "cores": 1,
+ "date": null,
+ "mode": null,
+ "records_in_release": true,
+ "schema": "vl-result/1",
+ "source": [
+  "records/protobuf/host/pb_micropb_cpp.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "host",
+ "tools": null,
+ "values": {
+  "commit": "fbe87f85304deb99cc70fb50cda49accca69ab5c",
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "fuzz": {
+   "commit": "c058cb4fb34c7fc46438dfd5bd2541e77fc5cb7b",
+   "executions": 1450868532,
+   "targets": [
+    {
+     "corpus_files": 188,
+     "corpus_sha256": "bab4249b8ed433cbcd7210a3c8ff3be8afd6d9afa894c3495a71d060fae565fd",
+     "coverage": 81,
+     "execs": 277249663,
+     "exit": 0,
+     "findings": "none",
+     "msg": "reading",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 161,
+     "corpus_sha256": "6f549032963a3e6a4b62e8cda9a02fe2e65ace16b98839715a39065f256e4662",
+     "coverage": 125,
+     "execs": 263154025,
+     "exit": 0,
+     "findings": "none",
+     "msg": "config",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 126,
+     "corpus_sha256": "8ddba6943a22c86cdd98e19457af769d62b07166446cc9309b75e0e1d42270f4",
+     "coverage": 94,
+     "execs": 314955515,
+     "exit": 0,
+     "findings": "none",
+     "msg": "nested",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 127,
+     "corpus_sha256": "f721a724542cf87cc79e041ca78d60b5a9a4f6378eeaffd920d1cc7cfe943357",
+     "coverage": 99,
+     "execs": 294782547,
+     "exit": 0,
+     "findings": "none",
+     "msg": "choice",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 103,
+     "corpus_sha256": "c0a9883342b0e585ad156344187b13c8a7656d7c57b0fb258d5053c0a1569fba",
+     "coverage": 116,
+     "execs": 300726782,
+     "exit": 0,
+     "findings": "none",
+     "msg": "table",
+     "seconds": 1201
+    }
+   ],
+   "total_s": 6005
+  },
+  "name": "MicroPB 0.9.2 (C++23)",
+  "readcheck": 0,
+  "sanitizers": {
+   "asan_ubsan": "clean"
+  },
+  "sets": {
+   "accept": {
+    "as_reference": 19,
+    "cases": 20,
+    "differs": [
+     {
+      "case": "a negative int32 as 5 bytes (truncated sign extension)",
+      "claim": "A1",
+      "claim_text": "Unknown field numbers are skipped, preserving forward compatibility. Known field numbers arriving with an unexpected wire type fail with `pb::error::WIRE_TYPE_MISMATCH`. ... Duplicate scalar fields keep the last value; duplicate nested messages merge; duplicate `oneof` fields keep the last alternative; repeated scalar fields accept packed, unpacked, or mixed encodings.",
+      "msg": "reading",
+      "result": "differs",
+      "verdict": "pass",
+      "what": "refused with OUT_OF_RANGE (its documented rule, DETAILS.md:80)"
+     }
+    ],
+    "not_claimed": 0
+   },
+   "capacity": {
+    "accepted": 0,
+    "as_reference": 6,
+    "cases": 6,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 6
+   },
+   "malformed": {
+    "accepted": 2,
+    "as_reference": 68,
+    "cases": 70,
+    "differs": [
+     {
+      "case": "invalid UTF-8 in a proto3 string",
+      "claim": "U1",
+      "claim_text": "nothing stated",
+      "msg": "config",
+      "result": "accepted",
+      "verdict": "observed",
+      "what": "accepted"
+     },
+     {
+      "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
+      "claim": "U1",
+      "claim_text": "nothing stated",
+      "msg": "config",
+      "result": "accepted",
+      "verdict": "observed",
+      "what": "accepted"
+     }
+    ],
+    "not_claimed": 0,
+    "refused": 68
+   },
+   "valid": {
+    "as_reference": 29,
+    "cases": 34,
+    "differs": [],
+    "not_claimed": 5
+   }
+  },
+  "stopped": [],
+  "wire_identical": {
+   "judged": false,
+   "of": 29,
+   "same_bytes": 29
+  }
+ }
+}

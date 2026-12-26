@@ -1,0 +1,32 @@
+# the declared use and page facts of the pools configurations (the pools trial, 2026-12-12): configuration (adapter), field, quoted words, where; written once from kinds/pools/README.md "The set", kinds/pools/claims.tsv and the pages' tables of release-22 (site/pools_isr.py, site/pools_tables.py); read by write_configs.py --kind pools
+adapter_aajll	library	aajll/pool-allocator	kinds/pools/README.md, The set
+adapter_aajll	pin	v2.2.0, 54d9610	kinds/pools/README.md, The set
+adapter_aajll	licence	MIT	kinds/pools/README.md, The set
+adapter_aajll	lock	none: one writer	kinds/pools/README.md, The set
+adapter_aajll	documented	One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.	docs/design.md:48 at 54d9610
+adapter_aajll	note	built with POOL_LOOKUP_LINEAR, "Scan from index 0 upwards" (its default); C11 atomics	include/pool_conf.h:45-63, 80-86 at 54d9610
+adapter_aajll_hash	library	aajll/pool-allocator	kinds/pools/README.md, The set
+adapter_aajll_hash	pin	v2.2.0, 54d9610	kinds/pools/README.md, The set
+adapter_aajll_hash	licence	MIT	kinds/pools/README.md, The set
+adapter_aajll_hash	lock	none: one writer	kinds/pools/README.md, The set
+adapter_aajll_hash	documented	One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.	docs/design.md:48 at 54d9610
+adapter_aajll_hash	note	built with POOL_LOOKUP_HASH, "Start the scan at the saved next-index cursor"; C11 atomics	include/pool_conf.h:45-63, 80-86 at 54d9610
+adapter_aajll_vol	library	aajll/pool-allocator	kinds/pools/README.md, The set
+adapter_aajll_vol	pin	v2.2.0, 54d9610	kinds/pools/README.md, The set
+adapter_aajll_vol	licence	MIT	kinds/pools/README.md, The set
+adapter_aajll_vol	lock	none: one writer	kinds/pools/README.md, The set
+adapter_aajll_vol	documented	One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.	docs/design.md:48 at 54d9610
+adapter_aajll_vol	note	built with POOL_LOOKUP_LINEAR; volatile flags, "Correct only on single-core targets where a naturally-aligned byte/word store is a single, indivisible instruction" (one core here)	include/pool_conf.h:45-63, 74-77 at 54d9610
+adapter_aajll_hash_vol	library	aajll/pool-allocator	kinds/pools/README.md, The set
+adapter_aajll_hash_vol	pin	v2.2.0, 54d9610	kinds/pools/README.md, The set
+adapter_aajll_hash_vol	licence	MIT	kinds/pools/README.md, The set
+adapter_aajll_hash_vol	lock	none: one writer	kinds/pools/README.md, The set
+adapter_aajll_hash_vol	documented	One context, which may be a task, a control loop or an interrupt handler, calls `pool_init`, `pool_acquire` and `pool_release`.	docs/design.md:48 at 54d9610
+adapter_aajll_hash_vol	note	built with POOL_LOOKUP_HASH; volatile flags, single-core (as above)	include/pool_conf.h:45-63, 74-77 at 54d9610
+adapter_aajll_lock	name	pool-allocator, linear, interrupts off (C)	-
+adapter_aajll_lock	base	adapter_aajll	-
+adapter_aajll_lock	lock	interrupts off around pool_acquire and pool_release (ours)	kinds/pools/README.md, The set
+adapter_aajll_lock	documented	"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt."	docs/design.md:51 at 54d9610
+adapter_aajll_lock	interrupts	"Two writers could both read the same flag as free and both claim the slot, so writers that share a pool need the caller's own exclusion, such as a mutex or a masked interrupt."	docs/design.md:51 at 54d9610
+adapter_aajll_lock	masks	interrupts off (PRIMASK) around acquire and release, the adapter's	kinds/pools/adapter_aajll.h
+adapter_aajll_lock	note	pool-allocator has two rows: as it is (no lock; two writers are outside its documentation) and with the exclusion its documentation asks of the caller for two writers (an interrupt mask, in our adapter).	-
