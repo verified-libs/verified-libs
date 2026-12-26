@@ -86,3 +86,31 @@ adapter_bearssl_gcm_small	aead-added	nothing beside the library's calls; in open
 adapter_bearssl_gcm_small	build	one-of	kinds/crypto/build.txt
 adapter_bearssl_gcm_small	build-why	the library has several AES and several GHASH implementations, and the caller names the two to use	inc/bearssl_aead.h:399-442 at 7bea48e5
 adapter_bearssl_gcm_small	library	BearSSL	unit.tsv
+adapter_bearssl_ccm	licence	Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...	LICENSE.txt:1-3 at 7bea48e5
+adapter_bearssl_ccm	repository	https://www.bearssl.org/git/BearSSL	unit.tsv
+adapter_bearssl_ccm	timing	`aes_ct` is a constant-time implementation of AES; its code is about as big as that of `aes_big`, while its performance is comparable to that of `aes_small`.	inc/bearssl_block.h:319-321 at 7bea48e5
+adapter_bearssl_ccm	aead-limits	The nonce length (`nonce_len`), in bytes, must be in the 7..13 range (inclusive). ... The tag length (`tag_len`), in bytes, must be in the 4..16 range, and be an even integer.	inc/bearssl_aead.h:940-944 at 7bea48e5
+adapter_bearssl_ccm	note	The `data_len` parameter contains the total length, in bytes, of the data that will be injected (plaintext or ciphertext). That length MUST be exact.	inc/bearssl_aead.h:936-938 at 7bea48e5
+adapter_bearssl_ccm	aead-tag-check	When decrypting, the tag value must be recomputed and compared with the received tag ... As an alternative to this function, the `br_ccm_check_tag()` function can be used to compute and check the tag value.	inc/bearssl_aead.h:1027-1031 at 7bea48e5
+adapter_bearssl_ccm	aead-after-refusal	nothing is said of the output after a refused tag; the text is decrypted before the caller can check the tag	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_ccm	aead-buffers	the provided data shall be plaintext, and it is encrypted in place. Otherwise, the data shall be ciphertext, and it is decrypted in place.	inc/bearssl_aead.h:999-1001 at 7bea48e5
+adapter_bearssl_ccm	aead-buffers-note	the call works on one buffer only	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_ccm	aead-tables	none	src/symcipher/aes_ct.c at 7bea48e5
+adapter_bearssl_ccm	aead-added	nothing beside the library's calls; in open the adapter calls br_ccm_check_tag, after the text has been decrypted, and its time is inside opening	kinds/crypto/adapter_bearssl_ccm.c
+adapter_bearssl_ccm	build	one-of	kinds/crypto/build.txt
+adapter_bearssl_ccm	build-why	the library has several AES implementations, and the caller names the one to use	inc/bearssl_aead.h:907-917 at 7bea48e5
+adapter_bearssl_ccm	library	BearSSL	unit.tsv
+adapter_bearssl_ccm_small	name	BearSSL br_ccm, aes_small (C)	kinds/crypto/build.txt
+adapter_bearssl_ccm_small	licence	Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...	LICENSE.txt:1-3 at 7bea48e5
+adapter_bearssl_ccm_small	repository	https://www.bearssl.org/git/BearSSL	unit.tsv
+adapter_bearssl_ccm_small	timing	`aes_small` is an AES implementation optimized for code size. It is substantially slower than `aes_big`; it is not constant-time either.	inc/bearssl_block.h:315-317 at 7bea48e5
+adapter_bearssl_ccm_small	aead-limits	The nonce length (`nonce_len`), in bytes, must be in the 7..13 range (inclusive). ... The tag length (`tag_len`), in bytes, must be in the 4..16 range, and be an even integer.	inc/bearssl_aead.h:940-944 at 7bea48e5
+adapter_bearssl_ccm_small	aead-tag-check	When decrypting, the tag value must be recomputed and compared with the received tag ... As an alternative to this function, the `br_ccm_check_tag()` function can be used to compute and check the tag value.	inc/bearssl_aead.h:1027-1031 at 7bea48e5
+adapter_bearssl_ccm_small	aead-after-refusal	nothing is said of the output after a refused tag; the text is decrypted before the caller can check the tag	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_ccm_small	aead-buffers	the provided data shall be plaintext, and it is encrypted in place. Otherwise, the data shall be ciphertext, and it is decrypted in place.	inc/bearssl_aead.h:999-1001 at 7bea48e5
+adapter_bearssl_ccm_small	aead-buffers-note	the call works on one buffer only	inc/bearssl_aead.h at 7bea48e5
+adapter_bearssl_ccm_small	aead-tables	in flash	src/symcipher/aes_common.c:35 at 7bea48e5
+adapter_bearssl_ccm_small	library	BearSSL	unit.tsv
+adapter_bearssl_ccm_small	build	one-of	kinds/crypto/build.txt
+adapter_bearssl_ccm_small	build-why	the library has several AES implementations, and the caller names the one to use	inc/bearssl_aead.h:907-917 at 7bea48e5
+adapter_bearssl_ccm_small	build-note	Not measured with AES-CCM. Both modes use the same AES: see this library's AES-GCM rows for what the option costs there	site/content/method-crypto.md, AES-CCM
