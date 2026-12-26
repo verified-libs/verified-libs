@@ -25,3 +25,17 @@ adapter_cifra_gcm	library	Cifra	unit.tsv
 adapter_cifra_gcm	build	default	kinds/crypto/build.txt
 adapter_cifra_gcm	build-why	the library's configuration file is used as it ships	src/cf_config.h at 90f76314
 adapter_cifra_gcm	build-note	Cifra requires memcpy, memset and abort. The boards have no operating system, so the board build supplies abort: an endless loop, counted in the flash size	README.md:220 at 90f76314
+adapter_cifra_ccm	licence	CC0 1.0 Universal	COPYING:3 at 90f76314
+adapter_cifra_ccm	repository	https://github.com/ctz/cifra.git	unit.tsv
+adapter_cifra_ccm	timing	Define this as 1 if you need cache side channel protection. ... The default is on. This will have some performance impact, especially on AES.	src/cf_config.h:47-53 at 90f76314
+adapter_cifra_ccm	timing-note	said in its configuration file of the AES tables	src/cf_config.h:47-53 at 90f76314
+adapter_cifra_ccm	aead-limits	Must be exactly `15 - L` bytes for a 128-bit block cipher. ... This must be 4, 6, 8, 10, 12, 14 or 16.	src/modes.h:465-468 at 90f76314
+adapter_cifra_ccm	aead-tag-check	0 on success, non-zero on error. Plain is cleared on error.	src/modes.h:480 at 90f76314
+adapter_cifra_ccm	aead-after-refusal	Plain is cleared on error.	src/modes.h:480 at 90f76314
+adapter_cifra_ccm	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	src/modes.h at 90f76314
+adapter_cifra_ccm	aead-tables	in flash	src/aes.c:24 at 90f76314
+adapter_cifra_ccm	aead-added	nothing beside the library's call; on the boards also abort, which the library requires and a board without an operating system does not have	kinds/crypto/adapter_cifra_ccm.c
+adapter_cifra_ccm	library	Cifra	unit.tsv
+adapter_cifra_ccm	build	default	kinds/crypto/build.txt
+adapter_cifra_ccm	build-why	the library's configuration file is used as it ships	src/cf_config.h at 90f76314
+adapter_cifra_ccm	build-note	Cifra requires memcpy, memset and abort. The boards have no operating system, so the board build supplies abort: an endless loop, counted in the flash size	README.md:220 at 90f76314
