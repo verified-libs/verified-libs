@@ -267,8 +267,8 @@ Wycheproof, with tags of 4 to 16 bytes and nonces of 7 to 13. Beside them, on th
 messages up to the longest that a nonce of 13 bytes allows, and additional data around 65,280 bytes, where the way its
 length is written changes. On the boards, in the image that is timed: one case for each of the 26 combinations of key
 length (128 and 256 bits), nonce length and tag length that Wycheproof has, our generated messages, and a change of each of the
-tag's 128 bits. A key, nonce or tag length that a library does not take by its own documentation is named under the host's
-table and is in no count.
+tag's 128 bits. A length that a library does not take by its own documentation, of the key, the nonce, the tag, the
+message or the additional data, is named under the host's table and is in no count.
 
 **One configuration of each library** shown here is timed: the library's default or, where a library leaves the choice to the
 caller, the one that its own protocol layer takes. The library's other options for AES, such as smaller tables or
@@ -305,7 +305,7 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 
 - <span id="log-PUBDAY-aes-ccm"></span>**PUBDAY, AES-CCM beside the three others.** By the rules in the [section on AES-CCM](#aes-ccm):
   one configuration of each of N libraries, with a nonce of 13 bytes, the cycles with a 128-bit key and, at one length,
-  with a 256-bit key where the library takes one. TinyCrypt, in the version Zephyr maintains, is new in this kind. N options
+  with a 256-bit key where the library takes one. TinyCrypt, from Zephyr's fork, is new in this kind. N options
   of the libraries' AES are shown as "supported, not tested"; the AES-GCM rows show what they cost. Each measured
   configuration gives every known answer on the boards it is measured on and on the host. No number of the three other jobs
   moved because of it.
