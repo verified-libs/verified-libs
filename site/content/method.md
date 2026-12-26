@@ -445,6 +445,11 @@ useful. This is how we handle it, and where it is not even:
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 
+- <span id="log-PUBDAY-records-that-do-not-rebuild"></span>**PUBDAY, Records that do not rebuild with the plain command.**
+  Since release-53 (2026-12-26) our tools build the ring buffers and the pools without `-ffreestanding`, and 88 of the ring
+  buffers' speed records no longer rebuild from a release tree. The page on repeating our results did not say so. It does
+  now, and says [how to rebuild them](reproduce.md#records-that-do-not-rebuild-from-a-release-tree); each of the 88 has
+  been rebuilt that way. No number changed.
 - <span id="log-2026-12-26-lfrb-4-1-0"></span>**2026-12-26, QuantumLeaps LFRB updated from 4.0.2 to 4.1.0; its block
   transfers now use the library's own block calls.**
     - Until now LFRB's block numbers were loops over its single calls, because the library had no block call. 4.1.0 adds
