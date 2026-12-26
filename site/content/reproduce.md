@@ -202,10 +202,11 @@ Some records do not rebuild from a release tree, and the script says `DIFFERS`. 
 records rebuilds byte for byte with the version of our tools and the commit of the library's branch that its ledger line
 names. There are three reasons:
 
-- **The compiler flag `-ffreestanding`.** From v1.21.42 on, our tools build the ring buffers and the pools without it
-  ([toolchain](method.md#toolchain)), and some images changed a little. These records are from before: lwrb, FreeRTOS'
-  stream buffer, ThreadX's block pool and pool-allocator on all six boards; pxq on the four boards that are not a
-  Cortex-M0+; diffstorm's circular buffer and RT-Thread's ring buffer on the two that are.
+- **The compiler flag `-ffreestanding`.** Our tools now build the C libraries without it ([toolchain](method.md#toolchain)):
+  the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little, and
+  these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six boards;
+  pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer, RT-Thread's ring
+  buffer and the cryptographic C libraries but tiny-crypto-c.
 - **Some Rust configurations:** bbqueue, embassy-sync's Pipe, heapless and atomic-pool among the pools, rtic-time, and
   embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were
   built together as one crate; each library now has its own.
@@ -217,7 +218,7 @@ The note under the record says what to do, in one of two ways:
    records with the version of our tools that the library last passed its checks on, and its last line counts them. A
    record that "stays at its earlier tag" needs the second way; `results.tsv` in the directory the line names has each
    record by name.
-2. **It names this section.** Then the record needs a still older version. Look it up in
+2. **It names this section.** Then the record needs an older version than its library now stands on. Look it up in
    `records/ledger/libs/<library>/<kind>/<unit>.tsv`: in the record's last `MATCH` line the fourth column is the commit of
    the library's branch and the fifth the version of our tools. This table has the commit of each version:
 
