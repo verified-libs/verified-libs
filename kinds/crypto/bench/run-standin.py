@@ -93,11 +93,12 @@ def main():
                 nonce = random.getrandbits(32)
                 bid = {"nrf5340": 1, "stm32g0b1": 2, "stm32g474": 3, "stm32h723": 4, "samd20": 5, "rp2350": 6}[board]
                 if rs.aead(man):
-                    long = man["family"] == "aead-long"     # the primitives of AES: the first of them stands for each
-                    e = next(x for x in json.load(open(os.path.join(KIND, "build", "gen", "kat_aead_expected.json")))["primitives"]
-                             if x["primitive"].startswith("aes-") == long)
+                    long = man["family"] == "aead-long"     # the primitives of AES
+                    prim = next(x[5:] for ln in open(os.path.join(KIND, "build.txt")) if ln.split("\t")[0] == im["adapter"]
+                                for x in ln.rstrip("\n").split("\t") if x.startswith("prim="))
+                    e = next(x for x in json.load(open(os.path.join(KIND, "build", "gen", "kat_aead_expected.json")))["primitives"] if x["primitive"] == prim)
                     head = {"done": 1, "clock_hz": 64000000, "primitive": e["primitive"], "ctx_bytes": 112, "stream_bytes": 200, "refused": 2,
-                            "version": 2 if long else 1, "not_timed": [], "fields": {"key_lens": 28 if long else 16, "nonce_lens": 0xFFFFFFFF if long else 4096, "tag_lens": 65536, "buffers": 0, "tag_check": 0, "after_refusal": 2,
+                            "version": 2 if long else 1, "not_timed": [], "fields": {"key_lens": 28 if long else 16, "nonce_lens": 0x3F80 if prim == "aes-ccm" else 0xFFFFFFFF if long else 4096, "tag_lens": 0x15550 if prim == "aes-ccm" else 65536, "buffers": 0, "tag_check": 0, "after_refusal": 2,
                                        "null_len0_ok": 0, "flags": 0}, "block_found": 1, "vectors_sha256": e["vectors_sha256"], "kat_bad": 0,
                             "kat": [{"cases": x["vectors"], "fold": x["fold"]} for x in e["sets"]], "first_setup": 900,
                             "stack": {op: 300 for op in rs.AEAD_OPS}, "dwt_stalls": 0, "board_id": bid, "overhead": 0,

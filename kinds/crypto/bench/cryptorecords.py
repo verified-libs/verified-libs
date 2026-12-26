@@ -179,7 +179,7 @@ def aead_answers(r, e):
     if r.get("vectors_sha256") != e["vectors_sha256"]:
         return "the vector block is not the one of build/gen"
     bad = []
-    for i, (x, k) in enumerate(zip(aeadsets.sets(e, r["key_lens"], r["nonce_lens"]), r.get("kat") or [])):
+    for i, (x, k) in enumerate(zip(aeadsets.sets(e, r["key_lens"], r["nonce_lens"], r["tag_lens"]), r.get("kat") or [])):
         none = (i == 2 and r["buffers"] != "both") or (i == 3 and not r["stream_bytes"])
         if k["cases"] != (0 if none else x["vectors"]) or (not none and k["fold"] != x["fold"]):
             bad.append(x["name"])
@@ -243,7 +243,7 @@ def make(runs, built):
             why = aead_answers(r, e)
             if why:
                 return None, f"ANSWERS DIFFER: placement {r['place']} pass {r['pass']}: {why} (a possible defect: to the reviewer, RUNBOOK 5.3)"
-        owed = aeadsets.sets(e, runs[0]["key_lens"], runs[0]["nonce_lens"])
+        owed = aeadsets.sets(e, runs[0]["key_lens"], runs[0]["nonce_lens"], runs[0]["tag_lens"])
         exp = [x for i, x in enumerate(owed) if runs[0]["kat"][i]["cases"]]
     else:
         exp = json.load(open(os.path.join(KIND, "build", "gen", "kat_expected.json")))["sets"]
