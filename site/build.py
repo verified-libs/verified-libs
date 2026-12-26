@@ -446,7 +446,7 @@ def page(slug, title, body, nav_on, desc="", listed=True, index=True, dataset=No
 
 
 DESCRIPTIONS = {
-    "index.html": "Ring buffer, CRC, memory pool, timer, Protocol Buffers and SHA-256 libraries measured on six Cortex-M boards: cycles, flash, RAM, each with its record.",
+    "index.html": "Ring buffer, CRC, memory pool, timer, Protocol Buffers, SHA-256, ChaCha20-Poly1305 and AES libraries measured on six Cortex-M boards: cycles, flash and RAM.",
     "kinds.html": "Every kind of library measured so far on six Cortex-M boards: ring buffers, CRC, memory pools, software timers, Protocol Buffers and SHA-256.",
     "method.html": "Cycle counts on six Cortex-M boards, interrupt stress tests in which a broken buffer must be caught, model checks and contract checks.",
     "results.html": "Ring buffer libraries on six Cortex-M boards: cycles per push, pop and 64-byte block, flash, RAM, interrupt stress tests and model checks.",
