@@ -834,8 +834,11 @@ if [ ! -f "$W/place.done" ]; then
     done_ place
 fi
 if [ ! -f "$W/writers.done" ]; then
-    GA=(); [ -f "$W/host/genmc.log" ] && GA=(--genmc "$W/host/genmc.log" "verify/genmc/run.sh, its log of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
-    CA=(); [ -f "$W/host/contract.log" ] && CA=(--contract "$W/host/contract.log" "verify/contract/run.sh, its run of $(date -u +%F)" "$(date -u +%F)" "$TOOLS_TAG")
+    # the logs are the host stage's: the measuring tree's tools tag, not the newest (tools-v1.21.44)
+    MT=$(git -C "$REPO" tag --points-at "$(git -C "$REPO" rev-parse "$(awk '$1=="tools"{print $2}' "$W/host/commits.txt")^{commit}")" -l 'tools-v*' | sort -V | tail -n 1)
+    [ -n "$MT" ] || die "the measuring tree's tools commit has no tools tag ($W/host/commits.txt)"
+    GA=(); [ -f "$W/host/genmc.log" ] && GA=(--genmc "$W/host/genmc.log" "verify/genmc/run.sh, its log of $(date -u +%F)" "$(date -u +%F)" "$MT")
+    CA=(); [ -f "$W/host/contract.log" ] && CA=(--contract "$W/host/contract.log" "verify/contract/run.sh, its run of $(date -u +%F)" "$(date -u +%F)" "$MT")
     rm -rf "$W/wout"
     # the writers on a tree joined after the place stage, with the records just laid (TIPS_MAP: the work ref as lib/<lib>)
     WTREE=$W/wtree; rm -rf "${WTREE:?}"
