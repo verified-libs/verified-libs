@@ -26,7 +26,7 @@ Usage (on lib-lab1):
   --only     the first K images of each bundle only (a smoke test)
   --wait     seconds off the probe after the reset (default 5): an attach
              stops the cycle counter. A run not finished at the first look
-             is thrown away and repeated with twice the wait, as run-one.py;
+             is thrown away and repeated with a longer wait (longer());
              each configuration begins at --wait and keeps its own.
   --from     where the bundles are (default ../build/v2/BOARD)
 
@@ -156,7 +156,13 @@ SEEN = {1: "untouched", 2: "zeroed", 4: "plaintext", 8: "other"}
 # the images built with main_aead.c's AEAD_LONG (family "aead-long", version 2): a sum's high word in each result, and at the
 # end the operations not timed, a bit each, per cache
 LONG_VERSION, LONG_NWORDS = 2, AEAD_NWORDS + 2 * len(AEAD_OPS) + 2 * len(AEAD_BASE) + 2
-LONG_MAX_WAIT = 700.0   # seconds: a slow library's image (the slowest needs more than 320 and at most 450 on the SAM D20, and the waits double: 640)
+LONG_MAX_WAIT = 1700.0   # seconds: a slow library's image. With AES-GCM the slowest needs 320 to 450 on the SAM D20, and AES-CCM takes two block encryptions
+# where AES-GCM takes one; on the Pico 2, whose waits are 30, 60 and so on, the last step below this is 1,620
+
+
+def longer(w, long_image):
+    """the wait after one of w seconds that was too short: twice as long; for a slow library's image from 320 on half as long again"""
+    return w * (1.5 if long_image and w >= 320 else 2)
 
 
 def aead(man):
@@ -446,7 +452,7 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
             why, failures = str(e), failures + 1
         else:
             if head["done"] != 1:
-                why, waits[im["adapter"]] = "not finished", w * 2
+                why, waits[im["adapter"]] = "not finished", longer(w, limit == LONG_MAX_WAIT)
             elif head["image_base"] != base or head["nonce"] != nonce:
                 why, failures = f"not this start: image {head['image_base']:#x}, run number {head['nonce']:#x}", failures + 1
             else:
