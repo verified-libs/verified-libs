@@ -43,15 +43,17 @@ rb_page = {}   # library: its ring buffers' pages, whose addresses stay
 for c in libs["libs"]:
     lib = rows["rb"].get(c["name"]) or rows["rb"].get(c["record_name"])
     rb_page.setdefault(lib, set()).add(capability_pages.slug(c["library"]))
-want = {f for fs in rb_page.values() for f in fs} | {f"lib-{lib}.html" for lib in shown if lib not in rb_page}
+fixed = library_pages.addresses()
+page_of = lambda lib: rb_page.get(lib) or {fixed.get(lib, (f"lib-{lib}.html",))[0]}
+want = {f for fs in rb_page.values() for f in fs} | {f for lib in shown if lib not in rb_page for f in page_of(lib)}
 check("a page for every library shown, and no other", set(own) == want, f"missing {sorted(want - set(own))}, too many {sorted(set(own) - want)}")
 for lib, kinds in sorted(shown.items()):
-    fs = rb_page.get(lib) or {f"lib-{lib}.html"}
+    fs = page_of(lib)
     got = {k for f in fs if f in own for k in own[f][3]}
     if got != kinds:
         check(f"{lib}'s page has every kind it is shown in", False, f"{sorted(got)}, shown in {sorted(kinds)}")
 to = {u: library_pages.row_pages(own, u) for u, _, _ in keys}
-wrong = sorted({(u, key) for u, key, lib in keys if to[u].get(key) not in (rb_page.get(lib) or {f"lib-{lib}.html"})})
+wrong = sorted({(u, key) for u, key, lib in keys if to[u].get(key) not in page_of(lib)})
 check("each comparison's rows lead to their library's page", not wrong, str(wrong))
 check("each title and description once", len({t for t, *_ in own.values()}) == len(own) == len({d for _, _, d, _ in own.values()}))
 sys.exit(1 if fail else 0)
