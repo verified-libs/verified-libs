@@ -362,11 +362,16 @@ VIEW_SWITCH = ('<div class="viewsw" role="group" aria-label="Table form"><button
 TABLE_BOX = '<div class="tw wide">'
 
 
+SUGGEST = '\n<p class="mute">Is a library missing? <a href="index.html#suggest-a-library">Suggest one</a>.</p>'
+
+
 def compare_page(own, content):
-    """a comparison page's content: the kind tabs, the switch before the table"""
+    """a comparison page's content: the kind tabs, the switch before the table, the line on suggestions after it"""
     content = with_chooser(own, content)
     assert content.count(TABLE_BOX) == 1, f"{own}: the content must hold {TABLE_BOX} once"
-    return content.replace(TABLE_BOX, VIEW_SWITCH + TABLE_BOX)
+    before, table, after = content.partition(TABLE_BOX)
+    end = "</table></div>"
+    return before + VIEW_SWITCH + table + after.replace(end, end + SUGGEST, 1)
 
 
 def last_changed():

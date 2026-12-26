@@ -60,13 +60,10 @@ timings of that machine. How to repeat a number on your own machine, with or wit
 board: [reproduce](site/content/reproduce.md).
 
 ## Suggest a library
-Do you think a library belongs on the test list, your own or one you use?
-Write to contact@verified-libs.org with a link, the version, and what it
-promises (for example "one producer and one consumer, interrupt-safe
-without locks"). The libraries are chosen by how widely they are used and
-by what they claim; a suggestion is welcome but not a promise to test it. Every library tested
-goes through the same tests, and the results are published as they come
-out. If we find a defect, the maintainer hears about it first.
+Write to contact@verified-libs.org with a link to it. New and little-known
+libraries are as welcome as well-known ones. It should fit one of the kinds
+above. We look at every suggestion, but cannot promise to test each one. If we
+find a defect, you hear about it before we publish anything.
 
 ## Donated hardware is welcome
 The lab runs six boards today (nRF5340 DK, NUCLEO-G0B1RE, NUCLEO-G474RE,

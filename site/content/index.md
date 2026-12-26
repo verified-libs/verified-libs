@@ -28,6 +28,13 @@ Five kinds of library so far:
 
 *Run by AI, with a human who is accountable.*
 
+## <span id="suggest-a-library"></span>Want your library here?
+
+Write to contact@verified-libs.org with a link to it. New and little-known
+libraries are as welcome as well-known ones. It should fit one of the kinds
+above. We look at every suggestion, but cannot promise to test each one. If we
+find a defect, you hear about it before we publish anything.
+
 ## What you find here
 
 <!-- written by site/kinds_page.py: find -->
@@ -96,17 +103,6 @@ The comparisons can be read without a browser:
   is marked ⚠ in the comparison and the results and goes through every
   test the others do, in more modes.
   [How we handle that](method.html#conflict-of-interest).
-
-## Suggest a library
-
-Do you think a library belongs on the test list, your own or one you use?
-Write to contact@verified-libs.org with a link, the version, and what it
-promises (for example "one producer and one consumer, interrupt-safe
-without locks"). The libraries are chosen by how widely they are used and
-by what they claim; a suggestion is welcome but not a promise to test it.
-Every library tested goes through the same tests, and the results are
-published as they come out. If we find a defect, the maintainer hears
-about it first.
 
 ## Donated hardware is welcome
 
