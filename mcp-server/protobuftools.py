@@ -19,7 +19,8 @@ NOTES = [
     "is named in 'not_claimed_by', never scored down.",
     "Cycles: encode, from the library's own form already filled; decode, then read every field once, in one call. "
     "Each the range of the means over eight code placements, first pass; two rows differ only where their ranges do "
-    "not overlap. A cell marked ⚑ had its two passes differ by more than 1 % at one placement (the Raspberry Pi Pico 2 "
+    "not overlap. A cell marked ⚑ had its two passes differ by more than 1 % at one placement, in the "
+    "mean and in the fastest call (the Raspberry Pi Pico 2 "
     "with the cache on): both passes' means are given in its text.",
     "Bytes: what a configuration adds to the board's own image against a null image whose codec does nothing, at -O2 "
     "(C, C++) or opt-level 2 (Rust), soft float in every language. Stack: the deepest stack of the call by stack "

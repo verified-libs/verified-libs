@@ -185,21 +185,18 @@ def pools_block(p):
         counts = ("- **Status:** the first board series is not published yet; the pages below fill from its\n"
                   "  records when it is.\n")
     else:
-        counts = (f"- **Libraries:** {p['libraries']}, in {p['configurations']} configurations, and a row of ours "
-                  f"(not a library).\n- **Boards:** {p['boards']}.\n")
+        counts = (f"- **Libraries:** {p['libraries']}, in {p['configurations']} configurations, on {p['boards']} "
+                  "boards, and a row of ours (not a library).\n")
     return f"""## Fixed-block memory pools
 
-- **What is measured:** cycles of alloc and free of one block size (32
-  blocks of 32 bytes) in six scenarios and of creating the pool, with the
-  cache off and on, and the bytes of flash and RAM it takes; every call is
-  checked on the board. Measured in one context. Use from interrupts is
-  tested in a series of its own, the concurrency series: an interrupt at
-  every cycle of a call, with controls that must be caught.
-{counts}- **Results:** [results page](results-pools.md)
-- **Method:** [method page](method-pools.md)
-- **Comparison page:** [Compare](compare-pools.html)
-- **Records:** [`records/pools`](../../records/README.md)
-- **How to repeat:** [Reproduce, "The pools records"](reproduce.md#the-pools-records)
+- **Measured:** the cycles of alloc and free in six scenarios and of creating
+  the pool (32 blocks of 32 bytes), in one context, with the cache off and
+  on; flash and RAM.
+- **Tested:** every call's result, and use from interrupts, with an interrupt
+  at every cycle of a call.
+{counts}- **Pages:** [comparison](compare-pools.html), [results](results-pools.md),
+  [method](method-pools.md), [`records/pools`](../../records/README.md),
+  [how to repeat](reproduce.md#the-pools-records).
 """
 
 
@@ -218,22 +215,18 @@ def timers_block(t):
         counts = ("- **Status:** the first board series is not published yet; the pages below fill from its\n"
                   "  records when it is.\n")
     else:
-        counts = (f"- **Libraries:** {t['libraries']}, in {t['configurations']} configurations, and rows of ours "
-                  f"(not libraries).\n- **Boards:** {t['boards']}.\n")
+        counts = (f"- **Libraries:** {t['libraries']}, in {t['configurations']} configurations, on {t['boards']} "
+                  "boards, and rows of ours (not libraries).\n")
     return f"""## Software timers
 
-- **What is checked:** whether a library that keeps many one-shot alarms
-  on one hardware timer keeps its documented promises when an interrupt
-  comes at every cycle of a start or a stop (the timer interrupt running
-  the expiry, or starting and stopping alarms itself), and what it does
-  where it promises nothing; every point is classed from the library's
-  own documentation. Virtual time: nothing here says how accurate a timer
-  is.
-{counts}- **Results:** [results page](results-timers.md)
-- **Method:** [method page](method-timers.md)
-- **Comparison page:** [Compare](compare-timers.html)
-- **Records:** [`records/timers-isr`](../../records/README.md)
-- **How to repeat:** [Reproduce, "The timers records"](reproduce.md#the-timers-records)
+- **Tested:** whether a library that keeps many one-shot alarms on one
+  hardware timer keeps its documented promises when an interrupt comes at
+  every cycle of a start or a stop. The time is virtual: nothing here says how
+  accurate a timer is.
+- **Measured:** the cycles of a call, flash and RAM.
+{counts}- **Pages:** [comparison](compare-timers.html), [results](results-timers.md),
+  [method](method-timers.md), [`records/timers-isr`](../../records/README.md),
+  [how to repeat](reproduce.md#the-timers-records).
 """
 
 
@@ -247,21 +240,19 @@ def protobuf_block(p):
         counts = ("- **Status:** the first board series is not published yet; the pages below fill from its\n"
                   "  records when it is.\n")
     else:
-        counts = (f"- **Libraries:** {p['libraries']}, and a reference of ours (not a library).\n"
-                  f"- **Boards:** {p['boards']}.\n")
+        counts = (f"- **Libraries:** {p['libraries']}, on {p['boards']} boards, and a reference of ours "
+                  "(not a library).\n")
     return f"""## Protocol Buffers encoders and decoders
 
-- **What is measured:** for five messages a device would use, the flash,
-  RAM and stack of libraries that encode and decode Protocol Buffers
-  without a heap, and the cycles of an encode and of a decode followed by
-  a read of every field, with the cache off and on; on the boards, the
-  host tests' cases, guard words around every buffer and a read check,
-  with two broken controls that must be caught.
-{counts}- **Results:** [results page](results-protobuf.md)
-- **Method:** [method page](method-protobuf.md)
-- **Comparison page:** [Compare](compare-protobuf.html)
-- **Records:** [`records/protobuf`](../../records/README.md)
-- **How to repeat:** [Reproduce, "The Protocol Buffers records"](reproduce.md#the-protocol-buffers-records)
+- **Measured:** without a heap, for five messages: flash, RAM and stack, and
+  the cycles of an encode and of a decode followed by a read of every field,
+  with the cache off and on.
+- **Tested:** valid and malformed input, on the host and on the boards, with
+  guard words around every buffer and a read check.
+{counts}- **Pages:** [comparison](compare-protobuf.html),
+  [results](results-protobuf.md), [method](method-protobuf.md),
+  [`records/protobuf`](../../records/README.md),
+  [how to repeat](reproduce.md#the-protocol-buffers-records).
 """
 
 
@@ -274,35 +265,27 @@ def _hook(spec):
 def ring_block(rb):
     return f"""## Embedded ring buffers
 
-- **What is measured:** cycles per push and pop and per block, code size, an
-  interrupt stress test in which a deliberately broken buffer must be
-  caught, and model checks where a library promises lock-free concurrency.
-- **Libraries:** {rb['libraries']} (counted by repository), in {rb['configurations']} configurations.
-- **Boards:** {rb['boards']}.
-- **Results:** [results page](../../RESULTS.md)
-- **Method:** [method page](method.md)
-- **Comparison page:** [Compare](compare.html)
-- **Records:** [`records/`](../../records/README.md)
-- **How to repeat:** [Reproduce](reproduce.md)
+- **Measured:** cycles per push, pop and block, and code size.
+- **Tested:** by an interrupt stress test, and by model checks where a library
+  promises lock-free concurrency.
+- **Libraries:** {rb['libraries']} (counted by repository), in {rb['configurations']} configurations, on {rb['boards']} boards.
+- **Pages:** [comparison](compare.html), [results](../../RESULTS.md),
+  [method](method.md), [`records/`](../../records/README.md),
+  [how to repeat](reproduce.md).
 """
 
 
 def crc_block(crc):
     return f"""## CRC calculation
 
-- **What is measured:** cycles of one call that computes a CRC, for messages
-  of 1 to 1024 bytes, with the cache off and on, and the bytes of flash and
-  RAM it takes; by libraries that compute the CRC in software and, on the
-  boards that have one, by the board's CRC unit as a row beside them. Every
-  call's result is checked against a reference.
-- **Libraries:** {crc['libraries']}, in {crc['configurations']} configurations, for {crc['crcs']} CRCs.
-- **The board's CRC unit:** on {crc['hw_boards']} boards, driven by our code (not a library), a row beside the libraries.
-- **Boards:** {crc['boards']}.
-- **Results:** [results page](results-crc.md)
-- **Method:** [method page](method-crc.md)
-- **Comparison page:** [Compare](compare-crc.html)
-- **Records:** [`records/crc`](../../records/README.md)
-- **How to repeat:** [Reproduce, "The CRC records"](reproduce.md#the-crc-records)
+- **Measured:** the cycles of one call, for messages of 1 to 1024 bytes, with
+  the cache off and on; flash and RAM.
+- **Tested:** every call's result against a reference.
+- **Libraries:** {crc['libraries']}, in {crc['configurations']} configurations, for {crc['crcs']} CRCs, on {crc['boards']} boards.
+- **The board's CRC unit:** on {crc['hw_boards']} boards, driven by our code (not a library).
+- **Pages:** [comparison](compare-crc.html), [results](results-crc.md),
+  [method](method-crc.md), [`records/crc`](../../records/README.md),
+  [how to repeat](reproduce.md#the-crc-records).
 """
 
 
@@ -310,14 +293,11 @@ def markdown():
     blocks = [_hook(k["block"])(_hook(k["counts"])()) for k in kinds_registry.KINDS]
     return f"""# Results
 
-{count_word().capitalize()} kinds of library are tested so far. Each has its own results, method
-and records; the numbers of one kind are not compared with another's.
-The kinds are in the order they were added.
+Benchmark and test results of embedded C, C++ and Rust libraries on Cortex-M
+microcontroller boards. {count_word().capitalize()} kinds of library so far; the numbers of one kind
+are not compared with another's.
 
-""" + "\n".join(blocks) + """\nThe counts are written from the data by
-[`site/kinds_page.py`](../kinds_page.py); the site is not built if this
-page and the data disagree.
-"""
+""" + "\n".join(blocks)
 
 
 if __name__ == "__main__":

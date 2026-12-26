@@ -12,8 +12,8 @@ OVERVIEW_SCRIPT, page):
   - the overview (kinds.html): the same tabs before its heading, each kind by its key in the order of KINDS and
     "All kinds" last, the current one as served (every block shows without script); each kind's tab a link to its
     block's heading; each kind's block (its heading and its list) in a section of its own, in the order of KINDS,
-    with the links to that kind's results, method and comparison pages; the page's opening and closing paragraphs
-    outside every block, so they always show; every address the script writes names an anchor at the tabs;
+    with the links to that kind's results, method and comparison pages; the page's opening paragraph
+    outside every block, so it always shows; every address the script writes names an anchor at the tabs;
   - the menu follows the kind: on a kind's comparison, results and method pages "Results" goes to the overview
     with that kind chosen (kinds.html#key), "Compare" and "Method" to that kind's pages; on every other page the
     menu is the site's (NAV); the entry marked as the current one is the same as before; the phone's "More" holds
@@ -181,7 +181,6 @@ def overview_check(t):
         check(h[1:] in ids, f"{f}: the tab of {n} goes to the heading in its block ({h})")
     check(bool(x.outside) and "kinds of library" in x.outside[0] and "not compared" in x.outside[0],
           f"{f}: the opening lines are outside every block")
-    check(any("site is not built" in p for p in x.outside), f"{f}: the closing paragraph is outside every block")
     check(text.count(build.OVERVIEW_SCRIPT) == 1, f"{f}: its script, once")
     check(x.anchors == keys + ["all"] and not any(k in i for _, _, i in x.blocks for k in keys),
           f"{f}: every address the script writes names an anchor at the tabs, none inside a block")
@@ -200,7 +199,7 @@ def results_check(t):
 # and its library pages (site/capability_pages.py) are part of the comparison, the wrap check's page of the results
 ON = {"Results": lambda f: f == "kinds.html" or f.startswith("results") or f == "wrap.html",
       "Compare": lambda f: f.startswith("compare") or f == "capabilities.html" or f.startswith("lib-"),
-      "Method": lambda f: f.startswith("method"), "Reproduce": lambda f: f == "reproduce.html",
+      "Method": lambda f: f.startswith("method") or f == "changes.html", "Reproduce": lambda f: f == "reproduce.html",
       "Repeated by others": lambda f: f == "repeats.html", "Findings": lambda f: f.startswith("finding"),
       "Reports": lambda f: f.startswith("report")}
 

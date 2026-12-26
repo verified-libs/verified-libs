@@ -449,7 +449,8 @@ def cycles_block(D, page_dir):
         lines = [f"{b['name']}, {b['core']}, at {b['mhz']} MHz, code in flash. Each cell: encode / decode, then read "
                  "every field once, in cycles per call: the range of the means over the eight placements, first pass. "
                  "Two rows differ only where their ranges do not overlap. A message a library does not claim is "
-                 "\"–\". ⚑: the two passes' means of one placement differ by more than 1 % (both are given)."]
+                 "\"–\". ⚑: the two passes differ by more than 1 % at one placement, in the mean and in the fastest call (both means are "
+                 "given)."]
         for cache in ("on", "off"):
             lines += ["", f"Cache {cache}:", "", md_row(["Configuration"] + th() + [n for _, n in MSGS]),
                       "|---|" + ts() + "---|" * len(MSGS)]

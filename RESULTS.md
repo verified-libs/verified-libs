@@ -572,7 +572,7 @@ consumers (SPMC), and the main loop is the other side. Each consumer
 checks the order of the values it takes: in MPSC each producer's values in
 their own sequence, exactly; in SPMC each next value 1 to 127 ahead of the
 last, which does not see a reorder of more than 128 places
-([change log](site/content/method.md#log-2026-12-09-spmc-order-check)).
+([change log](site/content/changes.md#log-2026-12-09-spmc-order-check)).
 After the run every value must have been taken exactly as often as it was
 put. On 2026-12-01/02
 on all six boards (the campaign at the updated pins, five hours per

@@ -116,7 +116,7 @@ def isr_fold(board, bid, data, D, page_dir):
              "was observed), and our controls, which must be caught. The longest wait of an interrupt is shown "
              "where the configuration takes interrupts off as built. Not part of any score. A library is tested "
              "only in the use its documentation covers: where it documents no use from interrupts, the cell is "
-             "“not applicable”.\n"
+             "“not documented”.\n"
              + ("" if has else "\n*The series has not run on this board yet.*\n")
              + (f"\n{pools_isr.BOARD_NOTE[bdir]}\n" if bdir in pools_isr.BOARD_NOTE and has else "")
              + "".join(f"\n{n}\n" for n in vnotes),
@@ -126,7 +126,7 @@ def isr_fold(board, bid, data, D, page_dir):
 
     def row(name, adapter, doc, sm, na=False):
         if not sm:
-            return f"| {name} |{tc(adapter)} {claim_cell(doc)} | {'not applicable' if na else '–'} | – | – |"
+            return f"| {name} |{tc(adapter)} {claim_cell(doc)} | {'not documented' if na else '–'} | – | – |"
         cov = sm["coverage"]
         link = pools_isr.verdicts.md(f"[{pools_isr.cell(sm)}]({os.path.relpath(sm['record'], page_dir)})", sm["tone"])
         return (f"| {name} |{tc(adapter)} {claim_cell(doc) if doc is not False else '–'} | {link} | "
@@ -319,7 +319,7 @@ def library_part(D, cs, name):
                 rows.append([P.board_cell(b["name"], b["core"], b["clock_hz"] / 1e6), P.short(c["name"], name), c.get("lock") or P.DASH]
                             + ([P.rtext(cy["on"]["init"])] + [P.rtext(cy[x][f"{key}/{o}"]) for x in ("on", "off") for o in OPS] if cy else [P.DASH] * 5)
                             + ([P.btext(r["flash_bytes"]), P.btext(r["ram_bytes"])] if cy else [P.DASH] * 2)
-                            + [isr["text"] if isr else "not applicable" if not c["use"]["interrupts"] else P.DASH, P.record(r["record"])])
+                            + [isr["text"] if isr else "not documented" if not c["use"]["interrupts"] else P.DASH, P.record(r["record"])])
     head = ["Board", "Configuration", "Lock as built", "Init, cycles, cache on", "Alloc, cycles, cache on", "Free, cycles, cache on",
             "Alloc, cycles, cache off", "Free, cycles, cache off", "Flash bytes", "RAM bytes beyond the blocks",
             "Observed with an interrupt at every cycle of a call", "Record"]

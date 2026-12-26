@@ -403,15 +403,15 @@ def block(n):
     """the kind's block of the overview, site/content/kinds.md (site/kinds.json "block"); ends with a newline"""
     return f"""## Cryptographic primitives
 
-- **What is measured:** whether each implementation gives the published answers (known-answer test vectors), the
-  cycles of a hash, or of sealing and opening a message, at several lengths, and the bytes of flash and RAM.
-- **What is not measured:** whether the time taken depends on the data or the key.
-- **Libraries:** {n['libraries']}, in {n['configurations']} configurations ({n['jobs']}).
-- **Boards:** {n['boards']}.
-- **Results:** [results page](results-crypto.md)
-- **Method:** [method page](method-crypto.md)
-- **Comparison page:** [Compare](compare-crypto.html)
-- **How to repeat:** [Reproduce, "The cryptographic primitives' records"](reproduce.md#the-cryptographic-primitives-records)
+- **Tested:** whether each implementation gives the published answers
+  (known-answer test vectors).
+- **Measured:** the cycles of a hash, or of sealing and opening a message, at
+  several lengths; flash and RAM.
+- **Not measured:** whether the time taken depends on the data or the key.
+- **Libraries:** {n['libraries']}, in {n['configurations']} configurations ({n['jobs']}), on {n['boards']} boards.
+- **Pages:** [comparison](compare-crypto.html), [results](results-crypto.md),
+  [method](method-crypto.md),
+  [how to repeat](reproduce.md#the-cryptographic-primitives-records).
 """
 
 
