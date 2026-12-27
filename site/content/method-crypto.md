@@ -33,16 +33,18 @@ A configuration its use file declares for a board but that has no result there y
 
 All C code is compiled with `-O2`. In our tools from v1.21.41 on, the libraries' C code and our adapters are compiled without
 `-ffreestanding`; in earlier versions with it. A row's record names the commit of our tools that it was measured with.
-The version at the row can be a newer one: it is the one its library last passed our checks with. On 2026-12-25 the C rows of
-the two Cortex-M0+ boards, the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, are from builds with the flag, and those of
-the four other boards from builds without it. With the flag GCC calls `memcpy` even for a copy of a few bytes, where a
+The version at the row can be a newer one: it is the one its library last passed our checks with. On the two
+Cortex-M0+ boards, the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, the C rows of SHA-256, ChaCha20-Poly1305 and AES-GCM are
+from builds with the flag, except tiny-crypto-c's. Those two rows, the C rows of AES-CCM, and every C row on the four other
+boards are from builds without it. With the flag GCC calls `memcpy` even for a copy of a few bytes, where a
 build without it uses single loads and stores on a core that can read an unaligned word. That cost Mbed TLS most. The
 rest of the test program, the timer included, is compiled with the flag on every board, and Rust code without it on every
 board.
 
-The comparison and the results tables show one board at a time, so the C rows beside each other are built the same way.
-A library's own page has all its boards in one table; there the C rows of the two Cortex-M0+ boards are the ones built
-with the flag.
+The comparison and the results tables show one board at a time, so the C rows beside each other are built the same way, except
+tiny-crypto-c's AES-GCM rows on the two Cortex-M0+ boards. They were measured there both ways, and no timed operation moved by
+more than 0.2 %. A library's own page has all its boards in one table, where the two kinds of build can stand beside each
+other.
 
 ## Known answers
 
@@ -251,7 +253,7 @@ aes-gcm's two configurations, and at most 86 with any other.
 
 ## AES-CCM
 
-AES-CCM uses the same AES as AES-GCM and is checked, timed and shown in the same way. This section says what is different.
+AES-CCM is built on AES, as AES-GCM is, and is checked, timed and shown in the same way. This section says what is different.
 
 **The message's length comes first.** AES-CCM puts the lengths of the message, of the additional data and of the tag into
 its calculation before the first byte. So a streamed form is given them at the start, where one of AES-GCM can take a
@@ -267,19 +269,25 @@ Wycheproof, with tags of 4 to 16 bytes and nonces of 7 to 13. Beside them, on th
 messages up to the longest that a nonce of 13 bytes allows, and additional data around 65,280 bytes, where the way its
 length is written changes. On the boards, in the image that is timed: one case for each of the 26 combinations of key
 length (128 and 256 bits), nonce length and tag length that Wycheproof has, our generated messages, and a change of each of the
-tag's 128 bits. A length that a library does not take by its own documentation, of the key, the nonce, the tag, the
-message or the additional data, is named under the host's table and is in no count.
+tag's 128 bits. A length of the key, the nonce, the tag, the message or the additional data that a library does not take by its own
+documentation, or that the build of it does not have, is named under the host's table and is in no count. RustCrypto's ccm
+fixes the nonce's and the tag's length in the type; the one built here has 13 and 16 bytes.
 
 **One configuration of each library** shown here is timed: the library's default or, where a library leaves the choice to the
 caller, the one that its own protocol layer takes. The library's other options for AES, such as smaller tables or
-assembly, are shown as "supported, not tested". Both modes use the same AES, so the library's AES-GCM rows show what such an
-option costs; where a row there changes GHASH too, the difference holds both.
+assembly, are shown as "supported, not tested". Where a library has AES-GCM rows too, both modes use the same AES in it, and
+those rows show what such an option costs; where a row there changes GHASH too, the difference holds both.
 
-**Long calls** are counted and timed as for AES-GCM. N
+**Long calls** are counted and timed as for AES-GCM. Cifra takes the longest: on the SAM D20 with the cache on it seals 4,096 bytes
+in 359 to 369 million cycles, 7.5 to 7.7 seconds. On the Pico 2 with the cache off its messages of 4,096 bytes could take more
+than 4,294,967,295 cycles, so those cells say "not timed".
 
-**The two runs.** N
+**The two runs.** On five of the six boards both runs give the same numbers. On the Pico 2 with the cache on, 557 of the
+592 means differ between the runs: by at most 4.7 % for a key setup, by at most 2.3 % for messages of 0 and 64 bytes, and
+by at most 0.6 % for longer ones. The record holds both runs.
 
-**Text strings.** N
+**Text strings.** Left out of the bytes as above. The image's strings are 3,678 bytes with RustCrypto ccm, and at most 37
+with any other.
 
 **What each library says.** Quoted as the libraries say it, with the place.
 
@@ -304,11 +312,20 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
 - <span id="log-PUBDAY-aes-ccm"></span>**PUBDAY, AES-CCM beside the three others.** By the rules in the [section on AES-CCM](#aes-ccm):
-  one configuration of each of N libraries, with a nonce of 13 bytes, the cycles with a 128-bit key and, at one length,
-  with a 256-bit key where the library takes one. TinyCrypt, from Zephyr's fork, is new in this kind. N options
+  one configuration of each of seven libraries, with a nonce of 13 bytes, the cycles with a 128-bit key and, at one length,
+  with a 256-bit key where the library takes one. TinyCrypt, from Zephyr's fork, is new in this kind. Five options
   of the libraries' AES are shown as "supported, not tested"; the AES-GCM rows show what they cost. Each measured
   configuration gives every known answer on the boards it is measured on and on the host. No number of the three other jobs
   moved because of it.
+- <span id="log-PUBDAY-tiny-crypto-c"></span>**PUBDAY, tiny-crypto-c 3.0.0 to 3.0.1.** Its code is the same in what we build. Its two
+  AES-GCM configurations were measured again on the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, now built without
+  `-ffreestanding` as on the four other boards ([compiler flags](#compiler-flags)). No timed operation moved by more than 0.2 %; the
+  flash is 76 to 84 bytes larger and the stack 8 bytes. Sealing 4,096 bytes with the cache on, lowest to highest over the
+  eight placements, old and new:
+    - NUCLEO-G0B1RE, default: 91,572,990 to 94,690,014 cycles, now 91,574,995 to 94,687,960; the fast options: 5,781,655 to
+      5,783,919, now 5,780,589 to 5,784,926.
+    - SAM D20 Xplained Pro, default: 86,800,510 to 86,927,474 cycles, now 86,802,269 to 86,926,178; the fast options: 6,012,662 to
+      6,030,143, now 6,012,870 to 6,029,886.
 - <span id="log-2026-12-25-aes-gcm"></span>**2026-12-25, AES-GCM beside the two others.** By the rules in the [section on AES-GCM](#aes-gcm):
   known answers for keys of 128, 192 and 256 bits, the cycles with a 128-bit key and, at one length, with a 256-bit key, and
   where each configuration keeps its AES tables, as a column and a filter. Each configuration is measured on all six boards
