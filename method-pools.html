@@ -17,157 +17,21 @@
 <title>How we benchmark memory pools on Cortex-M - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#pools" data-nav="kinds">Results</a><a href="compare-pools.html" data-nav="compare">Compare</a><a href="method-pools.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-pools.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="method.html">Ring buffers</a><a href="method-crc.html">CRC calculation</a><strong aria-current="page">Memory pools</strong><a href="method-timers.html">Software timers</a><a href="method-protobuf.html">Protocol Buffers</a><a href="method-crypto.html">Cryptographic primitives</a></nav><h1 id="method-how-fixed-block-memory-pools-are-measured-and-checked">Method: how fixed-block memory pools are measured and checked</h1>
+<p>Fixed-block memory pool libraries in C, C++ and Rust, benchmarked on six Cortex-M microcontroller
+boards: cycles per alloc and free, flash and RAM. Every call is checked, and a pool that its library
+documents for interrupts is tested with an interrupt at every cycle of a call.</p>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
 the other kinds': <a href="method.html">embedded ring buffers</a>, <a href="method-crc.html">CRC
 calculation</a>, <a href="method-timers.html">software timers</a>, <a href="method-protobuf.html">Protocol
 Buffers encoders and decoders</a> and <a href="method-crypto.html">the cryptographic
 primitives</a>.</p>
-<p>The numbers are on the <a href="results-pools.html">results page</a> and the
-<a href="compare-pools.html">comparison page</a>. The details, the host checks' output
-and the sizes from the cross builds are in
-<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/README.md"><code>kinds/pools/README.md</code></a>; what changed in the
-method, in the <a href="#change-log">change log</a>. This page says what
-they add up to.</p>
-<h2 id="what-a-pool-is-here">What a pool is here</h2>
-<p>A library that hands out blocks of one size from storage fixed at start,
-with <code>alloc</code> (a block, or none left) and <code>free</code>. Each configuration is one
-pool of one block size behind one small interface
-(<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/pool.h"><code>kinds/pools/pool.h</code></a>): <code>init</code>, <code>alloc</code>, <code>free</code>,
-the region the blocks lie in and the alignment the library promises (taken
-from its code). One shape is measured: <strong>32 blocks of 32 bytes</strong>. A
-library whose pool is not of one block size, or that cannot be built
-without its kernel, is left out, with the reason in the kind's README
-("Left out").</p>
-<h2 id="use-from-interrupts">Use from interrupts</h2>
-<p><strong>The numbers of these pages are of one context:</strong> no interrupt calls a pool
-while it is timed. Whether a pool stays correct when an interrupt calls it
-is tested by a series of its own, the concurrency series
-(<a href="#log-2026-11-27-isr">change log</a>; records under
-<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/pools-isr</code></a>). What it observed is in
-each board's fold-out "Use from interrupts" on the
-<a href="results-pools.html">results page</a> and in a column of the
-<a href="compare-pools.html">comparison page</a>; it is part of no score.</p>
-<ul>
-<li><strong>What it asks.</strong> An interrupt calls <code>alloc</code> or <code>free</code> on the same pool
-    while the main context is inside its own <code>alloc</code> or <code>free</code>. Is a block
-    then handed out twice, or lost? Is the pool's state corrupted, or an
-    answer given that no order of the calls gives? And, where a
-    configuration takes interrupts off, how long does an interrupt wait?</li>
-<li>
-<p><strong>How, on the boards.</strong> SysTick is a one-shot interrupt, armed d cycles
-    before main's call, for d = 1, 2, 3 … until the interrupt has come after
-    the call 16 times in a row: so the interrupt comes at every cycle of the
-    call. This is done for:</p>
-<ul>
-<li>seven start states (0 to 32 blocks held);</li>
-<li>main's alloc or free;</li>
-<li>five patterns of the interrupt's calls;</li>
-<li>four arrangements of the free list;</li>
-<li>the cache off and on.</li>
-</ul>
-<p>Every trial is judged by the same code as the host check
-(<code>kinds/pools-isr/verdict.h</code>). The record also says which instructions
-of the configuration's code an interrupt came at.</p>
-</li>
-<li>
-<p><strong>On the host,</strong> the same trials with an interrupt at every instruction
-    (x86 single-step). CMSIS-RTX's LDREX/STREX variant, which the
-    Cortex-M4, M7 and M33 boards run, is checked there on a model of the
-    exclusive monitor.</p>
-</li>
-<li><strong>Each library as it documents itself</strong> (<code>kinds/pools/claims.tsv</code>), in
-    three classes:<ul>
-<li><em>within its documentation:</em> passed, or a finding;</li>
-<li><em>outside its documentation:</em> the library documents no use from
-    interrupts, or only with a lock it is not built with. It was run all
-    the same and is never called failing. Its results are not shown: a
-    library is tested only in the use its documentation covers, and its
-    cell says "not applicable" (<a href="#log-2026-12-12-not-applicable">change log</a>);</li>
-<li><em>ours:</em> our reference with interrupts off.</li>
-</ul>
-</li>
-<li>
-<p><strong>C_Allocator twice.</strong> Its one-context numbers are of the build with no
-    lock (<code>ALLOC_LOCK_NONE</code>, the library's default on a bare-metal
-    toolchain), which is <em>outside its documentation</em> here. The series also
-    ran a build of its own with the library's lock option
-    <code>ALLOC_LOCK_CMSIS_RTOS2</code>, <em>within its documentation</em>. That build:</p>
-<ul>
-<li>is built against CMSIS 6 headers, with no kernel linked, and with
-    <code>-D__PROGRAM_START=_start</code>, as CMSIS sets it for picolibc;</li>
-<li>only saves PRIMASK and masks interrupts in the lock;</li>
-<li>ran in a bundle of its own (bundle 301), with the three controls again.</li>
-</ul>
-<p>It is not timed in one context.</p>
-</li>
-<li>
-<p><strong>Controls.</strong> On every board, three builds of ours must be caught:</p>
-<ul>
-<li>our reference without a lock;</li>
-<li>two builds with interrupts on again too early, in <code>alloc</code> and in <code>free</code>.</li>
-</ul>
-<p>A board whose controls were not all caught has no records.</p>
-</li>
-<li>
-<p><strong>The interrupts-off time.</strong> It is read in the same sweep: when the
-    interrupt runs, it reads how many cycles ago SysTick ran out. The
-    largest such latency of a configuration, less the smallest of the
-    reference without a lock in the same image, is the longest an interrupt
-    waited because the configuration had interrupts off. It is for this
-    pool shape and these calls, cache off and on; it is not a bound for
-    every use.</p>
-</li>
-<li>
-<p><strong>What it cannot show:</strong></p>
-<ul>
-<li>more than one core;</li>
-<li>a thread waiting for a block (the pools run without their kernels);</li>
-<li>two interrupts in one call, or nested interrupts;</li>
-<li>another compiler or optimisation level.</li>
-<li>
-<p>on some cores, the one instruction right after a library turns
-    interrupts on again. Whether the sweep reaches it depends on the core
-    family, as the coverage of our controls showed:</p>
-<ul>
-<li>Cortex-M0+ (NUCLEO-G0B1RE, SAM D20 Xplained Pro) and Cortex-M7
-    (NUCLEO-H723ZG): yes, an interrupt landed on it;</li>
-<li>Cortex-M4 (NUCLEO-G474RE) and Cortex-M33 (nRF5340 DK): no, an
-    interrupt pending there was taken only after it.</li>
-</ul>
-<p>The architecture allows both (Armv7-M B5.2.3, Armv8-M B3.18). The host
-check, which takes the interrupt at the unmask itself, covers that
-instruction. Every record lists, per function of the configuration, the
-instructions that no interrupt landed on (<code>coverage</code>, <code>per_function</code>,
-<code>unreached</code>), so for each row a reader can see what the sweep did not
-reach.</p>
-</li>
-<li>
-<p>on the Raspberry Pi Pico 2 with the cache off, the later part of a long
-    call. The sweep moves the interrupt up to 4,096 cycles after it is armed,
-    and there about 1,200 of those come before the call. So a call longer
-    than about 2,900 cycles is interrupted only in its first part. Of the
-    first series' calls, Contiki-NG's longest (a mean of up to 7,436 cycles)
-    and perhaps C_Allocator's (up to 2,539) are that long. On every other
-    board the longest call with the cache off is 1,132 cycles. The record's
-    coverage per function (<code>unreached</code>) names the instructions no interrupt
-    landed on.</p>
-</li>
-</ul>
-<p>It is not a proof: a trial covers the states it tried.</p>
-</li>
-</ul>
-<p>What the timed series shows about locking: the <strong>lock as built</strong>, the
-library's own code around a call in the build measured (interrupts off,
-LDREX/STREX, an atomic bitmap, or none), and its cost in cycles, which is
-part of every number. Our own row "reference free list, interrupts off"
-gives the price of the simplest lock on each core.</p>
-<h2 id="what-is-measured">What is measured</h2>
-<p>One image per configuration and placement, under method version 3
-(<a href="method.html#log-2026-11-26-v3">change log</a>: each board at the clock of the vendor's start-up
-code or template, with the fewest flash wait states its manual allows at
-that clock, and the board's option registers recorded with every record). In each image the board's <code>time_call()</code>
-counts the cycles of every call, less the board's counter-read overhead.
-After one timed <code>init</code>, six scenarios, with the cache off, then on:</p>
+<p>Numbers: <a href="results-pools.html">results</a>, <a href="compare-pools.html">comparison</a>. Details and output:
+<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/README.md"><code>kinds/pools/README.md</code></a>.</p>
+<h2 id="what-is-measured"><span id="what-a-pool-is-here"></span>What is measured</h2>
+<p>A pool hands out blocks of one size from storage fixed at start: <code>alloc</code> gives a block or none, <code>free</code>
+takes it back. One shape is measured: 32 blocks of 32 bytes. Each configuration stands behind the
+same small interface (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/pool.h"><code>pool.h</code></a>).</p>
+<p>After one timed <code>init</code>, six scenarios run with the cache off, then on:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -202,97 +66,123 @@ After one timed <code>init</code>, six scenarios, with the cache off, then on:</
 </tr>
 </tbody>
 </table></div>
-<p>A number on the pages is the mean of a scenario's calls (the first call
-included) as the range over <strong>eight placements</strong> of the code (the same
-configuration built eight times with its code moved by 0, 4 ... 28
-bytes), first pass. Each image runs in two passes. Two rows differ only
-where their ranges do not overlap: where the code lies can move a number
-more than repetition does (<a href="method-crc.html">CRC method</a>, "What the
-placements show").</p>
-<p><strong>Bytes</strong>, measured in the board images themselves: each image's link map
-is compared with that of a null image (the same harness and reference with a
-pool that does nothing), so the harness, the reference and the start-up code
-count for no configuration (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/README.md">README</a>, "Sizes").
-Flash: the library's and the adapter's code and constant data at <code>-O2</code>.
-RAM: what the pool needs beyond the 32 blocks of 32 bytes and the canaries
-around them (1056 bytes, the same for every library): its control data and
-any overhead per block.</p>
+<p>These cycles are of one context: no interrupt calls the pool while it is timed.</p>
+<p><span id="the-libraries-and-their-versions"></span>The versions are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/libs.lock"><code>libs.lock</code></a>.
+MemoryPool is measured at its main branch, commit <code>5073178</code>, because of its only release, v0.1.0: blocks of 32
+bytes overlap there, and it does not build for arm-none-eabi. The author fixed both (pull request #4, merged
+2024-05-14, and a commit of 2024-05-15), with no release since.</p>
+<h2 id="cycles"><span id="the-reference-and-our-row"></span>Cycles</h2>
+<p>Each configuration has firmware images of its own, at eight placements: its code moved by 0, 4 ... 28
+bytes (<a href="method.html#benchmark">as for the ring buffers</a>), under
+<a href="method.html#method-version-3">method version 3</a>. Each image runs in two passes. A number on the pages is
+the mean of a scenario's calls, the first included, less the cost of reading the cycle counter, as the
+range over the placements, first pass. Two rows differ only where their ranges do not overlap. The records
+also hold the second pass and each scenario's minimum, maximum and first call.</p>
+<p>A library's own lock, as built, is part of its cycles: interrupts off, LDREX/STREX, an atomic bitmap or
+none. Two rows are ours, not a library:</p>
+<ul>
+<li><strong>Reference free list</strong> (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/adapter_ref.c"><code>adapter_ref.c</code></a>), the baseline in every
+    image and the last row: a linked list through the free blocks, no lock, one load and one store per
+    operation.</li>
+<li><strong>Reference free list, interrupts off</strong>: the same list with PRIMASK set around each call, the price of
+    the simplest lock on each core.</li>
+</ul>
+<h2 id="bytes">Bytes</h2>
+<p>Read from the board images: each image's link map against that of a null image, the same program with a
+pool that does nothing.</p>
+<ul>
+<li>Flash: the library's and the adapter's code and constants at <code>-O2</code>.</li>
+<li>RAM: what the pool needs beyond the 32 blocks and the canaries around them (1056 bytes, the same for
+    every library), that is its control data and any overhead per block.</li>
+</ul>
 <h2 id="compiler-flags">Compiler flags</h2>
-<p>In our tools from v1.21.42 on, the C libraries and our adapters are compiled
-without <code>-ffreestanding</code>; in earlier versions with it. C++ and Rust code is
-without it in every version. With the flag GCC calls <code>memcpy</code> even to copy
-one pointer, as RIOT memarray does on the Cortex-M4, M7 and M33: once in each
-free, and in its init once for each block. A record names the commit of our
-tools that it was measured with. The version at a row can be a newer one: it
-is the one its library last passed our checks with.</p>
-<p>On 2026-12-26 the cycles and bytes of RIOT memarray on the nRF5340 DK, the
-Pico 2, the NUCLEO-G474RE and the NUCLEO-H723ZG are from builds without the
-flag. On the two Cortex-M0+ boards its image is the same byte for byte either
-way, so its records there stand. The cycles and bytes of the other C
-libraries are from builds with the flag, as are the records of the interrupt
-series. We built every configuration both ways and compared the images. The
-other libraries' are the same byte for byte, but for pool-allocator's and
-ThreadX's. In those two only the code of the set-up differs. So their init
-can take other cycles than shown, and their flash be a few bytes less; alloc
-and free are the same code. They were not measured again.</p>
-<h2 id="what-is-checked-on-every-call">What is checked on every call</h2>
-<p>Every call is checked on the board, outside the timed window, as in the
-host test:</p>
+<p>The C libraries and our adapters are compiled without <code>-ffreestanding</code> in our tools from v1.21.42 on, and
+with it before; C++ and Rust code never with it (<a href="method.html#toolchain">what the flag does</a>).</p>
+<p>On 2026-12-26 RIOT memarray's cycles and bytes on the nRF5340 DK, Pico 2, NUCLEO-G474RE and NUCLEO-H723ZG
+are from builds without the flag. With it each free called <code>memcpy</code> there, and init once per block. On the two
+Cortex-M0+ boards its image is the same byte for byte either way.</p>
+<p>The other C libraries' numbers, and all records of the interrupt series, are from builds with the flag. We
+built every configuration both ways, and these images are the same but for pool-allocator's and ThreadX's.
+There the set-up code differs: init can take other cycles than shown, and flash be a few bytes less. They were
+not measured again.</p>
+<h2 id="what-is-checked-and-what-a-pass-means"><span id="what-is-checked-on-every-call"></span><span id="checked-on-the-host"></span>What is checked, and what a pass means</h2>
+<p>After every call, on the boards outside the timed window and on the host:</p>
 <ul>
-<li><code>alloc</code> gives a block exactly when fewer than 32 are held, and none when
-    all 32 are;</li>
-<li>the block lies in the pool's region, at the promised alignment, and is
-    not one already held;</li>
-<li>each holder writes a pattern of its own into its block and finds it
-    intact at the free, which catches overlapping blocks;</li>
-<li>canary words before and after the pool's memory are intact after every
-    call;</li>
-<li>all blocks come back at the end.</li>
+<li><code>alloc</code> gives a block exactly when fewer than 32 are held;</li>
+<li>the block lies in the pool, at the promised alignment, and is not held already;</li>
+<li>the pattern its holder wrote into it is intact at the free;</li>
+<li>the canary words around the pool are intact, and all blocks come back at the end.</li>
 </ul>
-<p>A fault stops the run's result from counting: a run with a fault gives no
-run file, and a configuration without every run gives no record.</p>
-<h2 id="the-reference-and-our-row">The reference, and our row</h2>
-<p><strong>The reference free list</strong> (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/adapter_ref.c"><code>adapter_ref.c</code></a>):
-a singly linked list threaded through the free blocks, no lock, one load
-and one store per operation. It is ours, not a library, and has three
-parts:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>On the host</th>
+<th>What must be caught</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64 random sequences of 20,000 calls and the boards' scenarios, for every configuration; C and C++ also under ASan and UBSan</td>
+<td>four broken builds of the reference: a block handed out twice, a block lost, a write outside the pool, a misaligned block</td>
+</tr>
+<tr>
+<td>CBMC on the reference: with 4 blocks, after every sequence of 8 calls, the free list is exactly the blocks not held</td>
+<td>two broken builds of the list</td>
+</tr>
+<tr>
+<td>Miri on the Rust adapters: atomic-pool passes; heapless's board path is Arm assembly, which Miri cannot run</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>A pass says that no fault was seen in these calls. A run with a fault gives no record. Some code runs
+only on the boards, where the checks after each call are its only test in one context: CMSIS-RTX's
+LDREX/STREX variant, heapless's LL/SC stack, and atomic-pool's single-core path on the Cortex-M0+.</p>
+<h2 id="use-from-interrupts">Use from interrupts</h2>
+<p>A series of its own; its results are in no score. An interrupt calls <code>alloc</code> or <code>free</code> while the main
+context is inside its own <code>alloc</code> or <code>free</code>. Is a block handed out twice or lost, is the pool's state
+corrupted, or is an answer given that no order of the calls gives?</p>
+<p><strong>On the boards</strong> a one-shot SysTick interrupt comes d cycles after it is armed, for d = 1, 2, 3 … until it
+has come after the call 16 times in a row: so at every cycle of the call. This is done for seven start states
+(0 to 32 blocks held), main's alloc or free, five patterns of the interrupt's calls, four arrangements of the
+free list, and the cache off and on.</p>
+<p><strong>On the host</strong> the same trials run with an interrupt at every instruction (x86 single-step), judged by the
+same code. CMSIS-RTX's LDREX/STREX variant is checked there on a model of the exclusive monitor.</p>
+<p><strong>What a result means.</strong> Where a library documents use from interrupts
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/claims.tsv"><code>claims.tsv</code></a>), it passed or there is a finding. Where it documents none, or
+only with a lock it is not built with, its cell says so: the result is not shown, and it is never called
+failing. A pass is not a proof: a trial covers the states it tried.</p>
+<p><strong>The controls.</strong> Three builds of ours must be caught on every board: the reference without a lock, and two
+with interrupts on again too early, in <code>alloc</code> and in <code>free</code>. A board that missed one has no records.</p>
+<p><strong>The longest wait</strong> of an interrupt is the largest delay seen for a configuration, less the smallest for the
+reference without a lock in the same image: for this pool and these calls, not a bound for every use.</p>
+<p><strong>C_Allocator</strong> is timed without its lock (<code>ALLOC_LOCK_NONE</code>, its default on a bare-metal toolchain). With
+interrupts it is tested in a second build, with <code>ALLOC_LOCK_CMSIS_RTOS2</code>, which masks interrupts (CMSIS 6
+headers, no kernel, <code>-D__PROGRAM_START=_start</code>; bundle 301). That build is not timed.</p>
+<p><strong>What it cannot show:</strong></p>
 <ul>
-<li><em>the baseline</em> of every image, timed in the same image as the
-    configuration, and shown as the last row of every table;</li>
-<li><em>the reference</em> of the host test: the same random sequence must give the
-    same answers (a block or none, and the count held);</li>
-<li><em>the control</em>: four broken builds of it (a block handed out twice, a
-    block lost, a write outside the pool, a misaligned block) must fail the
-    host test, and do.</li>
+<li>more than one core, a thread waiting for a block, two interrupts in one call or nested ones, another
+    compiler or optimisation level;</li>
+<li>on the Cortex-M4 (NUCLEO-G474RE) and M33 (nRF5340 DK), an interrupt at the one instruction right after a
+    library turns interrupts on again: it was taken only after it. On the Cortex-M0+ boards and the M7 one
+    landed there. The architecture allows both (Armv7-M B5.2.3, Armv8-M B3.18); the host check covers it;</li>
+<li>on the Pico 2 with the cache off, the later part of a call longer than about 2,900 cycles: the sweep reaches
+    4,096 cycles, about 1,200 of them before the call. That concerns Contiki-NG's longest call (a mean of up to
+    7,436 cycles) and perhaps C_Allocator's (up to 2,539). On the other boards the longest call with the cache
+    off is 1,132 cycles.</li>
 </ul>
-<p><strong>Our row with interrupts off</strong>: the same list with interrupts off
-(PRIMASK) around each call, a configuration of its own, labelled "not a
-library" in every row. It is scored like any row on the comparison page,
-and the filter "Kind of row" takes it out.</p>
-<h2 id="the-libraries-and-their-versions">The libraries and their versions</h2>
-<p>The set, the pins and the licences are in the kind's README ("The set");
-the libraries are fetched at the commits in
-<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/libs.lock"><code>kinds/pools/libs.lock</code></a>, never copied into
-this repository.</p>
-<h2 id="checked-on-the-host">Checked on the host</h2>
-<p>Before any board, on the host (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/pools/README.md">README</a>,
-"The host test, and that it can fail"):</p>
+<p>Each record lists the instructions that no interrupt landed on (<code>unreached</code>).</p>
+<h2 id="what-differs-per-board">What differs per board</h2>
 <ul>
-<li><strong>The host test</strong>: for every configuration, 64 random sequences of
-    20 000 calls and the board's scenario patterns, with the checks above
-    after every call. The four broken builds of the reference must fail it.</li>
-<li><strong>ASan and UBSan</strong> over the same test, for the C and C++ code.</li>
-<li><strong>CBMC on the reference</strong>: for 4 blocks and every sequence of 8 calls,
-    the free list is exactly the blocks not held, without repeats; the two
-    broken builds of the list are refuted.</li>
-<li><strong>Miri</strong> on the Rust adapters: atomic-pool's test passes; heapless's
-    board path is Arm assembly, which Miri cannot run.</li>
+<li>What the cache switch covers and the flash wait states: <a href="method-crc.html#what-differs-per-board">the CRC method</a>.</li>
+<li>heapless is not on the two Cortex-M0+ boards: its pool needs LDREX/STREX, as it documents, which that core
+    does not have.</li>
 </ul>
-<p><strong>Where the host differs from the boards.</strong> Some code runs only on the
-boards, and there the per-call checks of the bench image are its only
-test: CMSIS-RTX's LDREX/STREX variant (Cortex-M4, M7 and M33), heapless's
-LL/SC stack, and atomic-pool's single-core path on the Cortex-M0+. The
-README lists every such difference per row.</p>
+<h2 id="what-is-not-measured">What is not measured</h2>
+<ul>
+<li>Other pool shapes, several threads or cores, and code run from RAM.</li>
+<li>Pools that live inside an RTOS and cannot be built alone, and allocators of several block sizes.</li>
+</ul>
 <h2 id="what-the-placements-show">What the placements show</h2>
 <!-- text:pools-placements -->
 
@@ -347,135 +237,42 @@ little on the NUCLEO-H723ZG with the cache off. What the tables show, row by
 row, is on the <a href="results-pools.html#what-the-tables-show">results page</a>.</p>
 <!-- /text:pools-placements -->
 
-<h2 id="what-is-not-measured">What is not measured</h2>
-<ul>
-<li>Use from interrupts or from several threads (above), and the time a
-    pool keeps interrupts off.</li>
-<li>Other pool shapes than 32 blocks of 32 bytes.</li>
-<li>Pools that live inside an RTOS and cannot be built alone, and memory
-    allocators of several block sizes.</li>
-<li>heapless on the Cortex-M0+: its documentation says its pool needs
-    LDREX/STREX, which the Cortex-M0+ does not have.</li>
-<li>Code run from RAM: every configuration runs from flash.</li>
-</ul>
+<h2 id="the-comparison-pages-score">The comparison page's score</h2>
+<p>For each value with a weight, a row gets the smallest value shown divided by its own; the score is the weighted
+mean of these, times 100, to one decimal. The cycles are ranges, so the score is one too: its low end uses the
+row's upper ends, its high end the row's lower ends, both against the smallest lower end shown. Bytes are exact.
+The rows are ordered by the high end, ties by name. "Overlaps above" marks a score not told apart from the one
+above it, judged before rounding.</p>
+<p>The values are the cycles of one alloc and one free in the chosen scenario, and flash and RAM together. A
+value a row does not have (no free in <code>empty</code>) counts 0. Our row with interrupts off is scored like any
+row; the reference has no score. Correctness, what a library documents about interrupts, language,
+licence, the lock and the API are not in it. The marks "overlaps" beside the cycles, against a
+configuration you chose, are judged on the numbers as shown, in whole cycles.</p>
 <h2 id="change-log_1">Change log</h2>
 <details id="change-log">
-<summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
+<summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
-<li>
-<p><span id="log-2026-12-26-measured-again"></span><strong>2026-12-26, RIOT memarray measured again on four boards.</strong> Its cycles and bytes
-    on the nRF5340 DK, the Pico 2, the NUCLEO-G474RE and the NUCLEO-H723ZG are from new builds, in which the libraries' C
-    code and our adapters are compiled without <code>-ffreestanding</code>. With that flag its free calls <code>memcpy</code> to copy one pointer, and
-    its init does so for each block (<a href="#compiler-flags">compiler flags</a>). What moved, from the old build to the new, is
-    given here for init and for the pattern <code>pair</code> on the four boards: the mean over the eight placements, new against old.</p>
-<ul>
-<li>free: 60 to 84 % fewer cycles with the cache on, 63 to 72 % fewer with it off.</li>
-<li>alloc: from 10 % fewer to 1 % more with the cache on, from 11 % fewer to the same with it off.</li>
-<li>init: 62 to 69 % fewer with the cache on, 74 to 81 % fewer with it off.</li>
-<li>Flash: 16 bytes smaller.</li>
-<li>Not measured again, and unchanged: memarray on the two Cortex-M0+ boards, every other pool, and the interrupt
-    series.</li>
-</ul>
-<p>The sentence on the flag above the results tables is gone.</p>
-</li>
-<li>
-<p><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flag <code>-ffreestanding</code> is described.</strong> The C code is
-    compiled with it. In a build without it RIOT memarray's free has no call of <code>memcpy</code> on the Cortex-M4, M7 and M33, so
-    it can take fewer cycles there than shown. The <a href="#compiler-flags">section on compiler flags</a> says so, and so does a
-    sentence on the results page. No number changed.</p>
-</li>
-<li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
-    The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
-    digit. Both now round up: 25 cells of this kind's results page change by one in the last digit. No measurement
-    changed.</li>
-<li><span id="log-2026-12-16-pools-records"></span><strong>2026-12-16, The pools method page reads the same records as the pools tables.</strong>
-    Its section 'What the placements show' read the archive's records only, so since 2026-12-13 it named fewer
-    configurations than the tables show and gave the pass figures of the older records (111 of 4224 means differ, by at
-    most 7.4 %). It now reads each configuration's newest records: 105 of 4224, by at most 9.1 %. No measurement changed.</li>
-<li><span id="log-2026-12-14-heapless-094"></span><strong>2026-12-14, heapless pool 0.9.4; our adapter changed with it.</strong><ul>
-<li>heapless moves from 0.9.1 to 0.9.4.</li>
-<li><strong>The change in these numbers comes from our adapter, not from the library.</strong><ul>
-<li>At 0.9.4 a heapless <code>Box</code> can be turned into a raw pointer and back. Our adapter therefore no longer keeps
-    a table of the live boxes, which it had to at 0.9.1. The earlier numbers included that table's work on
-    every alloc and free.</li>
-<li>The pool's own code costs the same at both versions: the same instructions in pop and push.</li>
-</ul>
-</li>
-<li><strong>Cycles.</strong><ul>
-<li>Alloc and free are 13 to 41 % faster per call on our boards.</li>
-<li><code>init</code> is slower with the cache on: up to +68 % on single runs on the NUCLEO-H723ZG. On the Raspberry Pi
-    Pico 2 it is 8 % faster.</li>
-<li>Why <code>init</code> moved: the adapter now hands all 32 blocks to a fresh pool on every <code>init</code>. The old one, after
-    its first call, only cleared its table. So the old <code>init</code> number was the table's, not the pool's.</li>
-</ul>
-</li>
-<li><strong>Size.</strong> Flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132.<ul>
-<li>The table's code is gone from the flash.</li>
-<li>The table's 128 bytes are gone from the RAM, but the library's block is 4 bytes longer at 0.9.4, which
-    takes the same 128 bytes for 32 blocks. The RAM moves by the old adapter's 4-byte flag.</li>
-</ul>
-</li>
-<li><strong>The concurrency series.</strong> It still passes.<ul>
-<li>The new adapter is shorter, so the test has fewer instructions to interrupt (91, not 143) and fewer trials
-    inside a call: e.g. 57528 trials on the G474, where 67052 were shown.</li>
-</ul>
-</li>
-<li><strong>"What the placements show"</strong> now takes heapless pool's figures from its 0.9.4 records. Four of its numbers
-    move:<ul>
-<li>on the Pico 2, 111 of 4224 means differ between the passes, by at most 7.4 % (heapless, <code>mixed</code> free);</li>
-<li>the shortest call is the same in 110 of the 111;</li>
-<li>the nRF5340's largest spread with the cache on is 11 %.</li>
-</ul>
-</li>
-<li><strong>The other configurations measured in the same runs (tools v1.18.1).</strong><ul>
-<li>They are the same on the G474 (3), H723 (9) and nRF5340 (9). On the Pico 2 (9) they move by −4.6 to +5.5 %.</li>
-<li>Each concurrency verdict is the same as before on all four boards.</li>
-<li>Beside such a board's record link, the page now shows that record's own date and tools. The row's tools
-    stays its library's last passed check.</li>
-</ul>
-</li>
-</ul>
-</li>
-<li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12, Each library only in the use its documentation covers.</strong><ul>
-<li>The concurrency series' results of the five libraries that document
-    no use from interrupts (ETL, RIOT memarray, Contiki-NG memb,
-    C_Allocator without its lock, MemoryPool) are no longer shown. Their
-    cells say "not applicable", and what each library documents is under
-    its name. Their records stay in the tree.</li>
-<li>Each configuration's documented use and its results are now read
-    from its own files on its library's branch, by the same rule as the
-    ring buffers'.</li>
-<li>No number changes.</li>
-</ul>
-</li>
-<li><span id="log-2026-11-28-cal-lock"></span><strong>2026-11-28, C_Allocator with its interrupt-masking lock.</strong><ul>
-<li>A second C_Allocator row in the concurrency series, built with its
-    documented <code>ALLOC_LOCK_CMSIS_RTOS2</code> option (PRIMASK masking, no kernel
-    linked), in a bundle of its own (bundle 301), with the three controls
-    again (<a href="#use-from-interrupts">above</a>).</li>
-<li>The earlier row (no lock) and its records are unchanged.</li>
-</ul>
-</li>
-<li><span id="log-2026-11-27-isr"></span><strong>2026-11-27, The concurrency series</strong> (<a href="#use-from-interrupts">above</a>).<ul>
-<li>What the series tests: use from interrupts, on the boards and on the
-    host.</li>
-<li>A run that stops is read without a write, and recorded as where its
-    sweep stopped.</li>
-<li>On the Pico 2 with the cache off a run takes about 26 minutes.</li>
-<li>Its records are held by the same-image rule, with a check of a record
-    added after the series (<a href="method.html#log-2026-11-27-host-file">every kind</a>).</li>
-</ul>
-</li>
-<li><span id="log-2026-11-26-first"></span><strong>2026-11-26, First series.</strong><ul>
-<li>11 configurations on six boards (10 on the Cortex-M0+), 32 blocks of
-    32 bytes.</li>
-<li>Sizes from the link map against a null image.</li>
-<li>Measured under method version 3 (<a href="method.html#log-2026-11-26-v3">every kind</a>).</li>
-</ul>
-</li>
-<li><span id="log-2026-11-26-memorypool"></span><strong>2026-11-26, MemoryPool at its head, not its release.</strong>
-    Measured at <code>main</code> <code>5073178</code> (after v0.1.0), for the reason
-    <a href="#the-libraries-and-their-versions">above</a>.</li>
+<li><span id="log-2026-12-26-measured-again"></span><strong>2026-12-26</strong>: RIOT memarray measured again without <code>-ffreestanding</code> on the four boards that are not
+    Cortex-M0+: free 60 to 84 % fewer cycles, alloc from 11 % fewer to 1 % more, init 62 to 81 % fewer, flash
+    16 bytes smaller.</li>
+<li><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24</strong>: the flag <code>-ffreestanding</code> is described (<a href="#compiler-flags">compiler flags</a>). No number changed.</li>
+<li><span id="log-2026-12-22-halves"></span><strong>2026-12-22</strong>: a value exactly halfway between two shown numbers is rounded up on every page: 25 cells of
+    the results page change by one in the last digit. No measurement changed.</li>
+<li><span id="log-2026-12-16-pools-records"></span><strong>2026-12-16</strong>: "What the placements show" reads the newest records: 105 of 4224 means differ between the
+    passes, by at most 9.1 % (before 111, 7.4 %). No measurement changed.</li>
+<li><span id="log-2026-12-14-heapless-094"></span><strong>2026-12-14</strong>: heapless pool 0.9.1 to 0.9.4. Our adapter needs no table any more: alloc and free 13 to 41 %
+    faster, init from 8 % faster to 68 % slower, flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132. The
+    pool's own code costs the same.</li>
+<li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12</strong>: the interrupt results of ETL, RIOT memarray, Contiki-NG memb, C_Allocator without its lock and
+    MemoryPool, which document no use from interrupts, are no longer shown. No number changes.</li>
+<li><span id="log-2026-11-28-cal-lock"></span><strong>2026-11-28</strong>: C_Allocator with its interrupt-masking lock in the interrupt series
+    (<a href="#use-from-interrupts">above</a>).</li>
+<li><span id="log-2026-11-27-isr"></span><strong>2026-11-27</strong>: the interrupt series (<a href="#use-from-interrupts">above</a>). On the Pico 2 with the cache off a run takes
+    about 26 minutes. A check of a record was added after it (<a href="changes.html#log-2026-11-27-host-file">every kind</a>).</li>
+<li><span id="log-2026-11-26-first"></span><strong>2026-11-26</strong>: first series, 11 configurations on six boards (10 on the Cortex-M0+), method version 3
+    (<a href="changes.html#log-2026-11-26-v3">every kind</a>).</li>
+<li><span id="log-2026-11-26-memorypool"></span><strong>2026-11-26</strong>: MemoryPool measured at <code>main</code> <code>5073178</code>, not its release
+    (<a href="#the-libraries-and-their-versions">why</a>).</li>
 </ul>
 </details></main><script>(function () {
   function show() {

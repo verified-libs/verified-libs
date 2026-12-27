@@ -352,7 +352,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>The same numbers with your own weights: the <a href="compare-pools.html#board=nrf5340dk&amp;scen=pair">comparison page for this board</a>.</p>
 <details id="nrf5340-dk-use-from-interrupts">
 <summary>Use from interrupts on this board (the concurrency series)</summary>
-<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
+<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not documented”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
 <p>memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).</p>
@@ -381,7 +381,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/c-allocator/pools/c-allocator/configs/c-allocator/records/pools-2026-12-13/nrf5340.json">C_Allocator fb_allocator (C)</a>[2]</td>
 <td>tools v1.19.0</td>
 <td>Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt. (source: README.md:390 at 497b465)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -405,7 +405,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/nrf5340.json">Contiki-NG memb (C)</a>[3]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -413,7 +413,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/etl/pools/etl-pool/configs/etl/records/pools-2026-12-13/nrf5340.json">ETL etl::pool (C++)</a>[4]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -437,7 +437,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/nrf5340.json">MemoryPool Fixed (C++)</a>[7]</td>
 <td>tools v1.19.0</td>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -445,7 +445,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_memx.json">memx (C)</a>[8]</td>
 <td>tools v1.21.13</td>
 <td>"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English] (source: README.md:71-72 at 8ae5a2c)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -461,7 +461,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[9]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -469,7 +469,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[10]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -477,7 +477,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll.json">pool-allocator, linear (C)</a>[11]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -493,7 +493,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/nrf5340/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[12]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -501,7 +501,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-25/nrf5340.json">RIOT memarray (C)</a>[13]</td>
 <td>tools v1.21.42</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -1948,7 +1948,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>The same numbers with your own weights: the <a href="compare-pools.html#board=pico2&amp;scen=pair">comparison page for this board</a>.</p>
 <details id="raspberry-pi-pico-2-h-use-from-interrupts">
 <summary>Use from interrupts on this board (the concurrency series)</summary>
-<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
+<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not documented”.</p>
 <p>On this board with the cache off, a call longer than about 2,900 cycles is interrupted only in its first part: the sweep moves the interrupt up to 4,096 cycles after it is armed, and about 1,200 of those come before the call. The record's coverage per function names the instructions no interrupt landed on.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
@@ -1978,7 +1978,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/c-allocator/pools/c-allocator/configs/c-allocator/records/pools-2026-12-13/rp2350.json">C_Allocator fb_allocator (C)</a>[2]</td>
 <td>tools v1.19.0</td>
 <td>Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt. (source: README.md:390 at 497b465)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2002,7 +2002,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/rp2350.json">Contiki-NG memb (C)</a>[3]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2010,7 +2010,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/etl/pools/etl-pool/configs/etl/records/pools-2026-12-13/rp2350.json">ETL etl::pool (C++)</a>[4]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2034,7 +2034,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/rp2350.json">MemoryPool Fixed (C++)</a>[7]</td>
 <td>tools v1.19.0</td>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2042,7 +2042,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_memx.json">memx (C)</a>[8]</td>
 <td>tools v1.21.13</td>
 <td>"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English] (source: README.md:71-72 at 8ae5a2c)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2058,7 +2058,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[9]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2066,7 +2066,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[10]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2074,7 +2074,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll.json">pool-allocator, linear (C)</a>[11]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2090,7 +2090,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/rp2350/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[12]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -2098,7 +2098,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-25/rp2350.json">RIOT memarray (C)</a>[13]</td>
 <td>tools v1.21.42</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3545,7 +3545,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>The same numbers with your own weights: the <a href="compare-pools.html#board=nucleo-g474re&amp;scen=pair">comparison page for this board</a>.</p>
 <details id="nucleo-g474re-use-from-interrupts">
 <summary>Use from interrupts on this board (the concurrency series)</summary>
-<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
+<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not documented”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
 <p>memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).</p>
@@ -3574,7 +3574,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_c_allocator.json">C_Allocator fb_allocator (C)</a>[2]</td>
 <td>tools v1.19.0</td>
 <td>Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt. (source: README.md:390 at 497b465)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3598,7 +3598,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_contiki.json">Contiki-NG memb (C)</a>[3]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3606,7 +3606,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_etl.json">ETL etl::pool (C++)</a>[4]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3630,7 +3630,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/stm32g474.json">MemoryPool Fixed (C++)</a>[7]</td>
 <td>tools v1.19.0</td>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3638,7 +3638,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_memx.json">memx (C)</a>[8]</td>
 <td>tools v1.21.13</td>
 <td>"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English] (source: README.md:71-72 at 8ae5a2c)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3654,7 +3654,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[9]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3662,7 +3662,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[10]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3670,7 +3670,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll.json">pool-allocator, linear (C)</a>[11]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3686,7 +3686,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g474/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[12]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -3694,7 +3694,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-25/stm32g474.json">RIOT memarray (C)</a>[13]</td>
 <td>tools v1.21.42</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5141,7 +5141,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>The same numbers with your own weights: the <a href="compare-pools.html#board=nucleo-h723zg&amp;scen=pair">comparison page for this board</a>.</p>
 <details id="nucleo-h723zg-use-from-interrupts">
 <summary>Use from interrupts on this board (the concurrency series)</summary>
-<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
+<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not documented”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
 <p>memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).</p>
@@ -5170,7 +5170,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/c-allocator/pools/c-allocator/configs/c-allocator/records/pools-2026-12-13/stm32h723.json">C_Allocator fb_allocator (C)</a>[2]</td>
 <td>tools v1.19.0</td>
 <td>Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt. (source: README.md:390 at 497b465)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5194,7 +5194,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/stm32h723.json">Contiki-NG memb (C)</a>[3]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5202,7 +5202,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/etl/pools/etl-pool/configs/etl/records/pools-2026-12-13/stm32h723.json">ETL etl::pool (C++)</a>[4]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5226,7 +5226,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/memorypool/pools/memorypool/configs/memorypool/records/pools-2026-12-13/stm32h723.json">MemoryPool Fixed (C++)</a>[7]</td>
 <td>tools v1.19.0</td>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5234,7 +5234,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_memx.json">memx (C)</a>[8]</td>
 <td>tools v1.21.13</td>
 <td>"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English] (source: README.md:71-72 at 8ae5a2c)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5250,7 +5250,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[9]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5258,7 +5258,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[10]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5266,7 +5266,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll.json">pool-allocator, linear (C)</a>[11]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5282,7 +5282,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32h723/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[12]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -5290,7 +5290,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/riot/pools/riot-memarray/configs/riot/records/pools-2026-12-25/stm32h723.json">RIOT memarray (C)</a>[13]</td>
 <td>tools v1.21.42</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6724,7 +6724,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>The same numbers with your own weights: the <a href="compare-pools.html#board=nucleo-g0b1re&amp;scen=pair">comparison page for this board</a>.</p>
 <details id="nucleo-g0b1re-use-from-interrupts">
 <summary>Use from interrupts on this board (the concurrency series)</summary>
-<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
+<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not documented”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
 <p>memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).</p>
@@ -6753,7 +6753,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_c_allocator.json">C_Allocator fb_allocator (C)</a>[2]</td>
 <td>tools v1.19.0</td>
 <td>Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt. (source: README.md:390 at 497b465)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6777,7 +6777,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_contiki.json">Contiki-NG memb (C)</a>[3]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6785,7 +6785,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_etl.json">ETL etl::pool (C++)</a>[4]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6801,7 +6801,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_memorypool.json">MemoryPool Fixed (C++)</a>[7]</td>
 <td>tools v1.19.0</td>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6809,7 +6809,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_memx.json">memx (C)</a>[8]</td>
 <td>tools v1.21.13</td>
 <td>"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English] (source: README.md:71-72 at 8ae5a2c)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6825,7 +6825,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[9]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6833,7 +6833,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[10]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6841,7 +6841,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll.json">pool-allocator, linear (C)</a>[11]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6857,7 +6857,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[12]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -6865,7 +6865,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/stm32g0b1/adapter_riot.json">RIOT memarray (C)</a>[13]</td>
 <td>tools v1.21.42</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8238,7 +8238,7 @@ a ranking. Each configuration's name links to its record.</p>
 <p>The same numbers with your own weights: the <a href="compare-pools.html#board=sam-d20-xpro&amp;scen=pair">comparison page for this board</a>.</p>
 <details id="sam-d20-xplained-pro-use-from-interrupts">
 <summary>Use from interrupts on this board (the concurrency series)</summary>
-<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not applicable”.</p>
+<p><strong>Use from interrupts.</strong> What the concurrency series observed with an interrupt at every cycle of the main context's alloc or free, cache off and on, in the classes of its method: within the library's documentation (passed, or a finding), ours, outside the library's documentation (only what was observed), and our controls, which must be caught. The longest wait of an interrupt is shown where the configuration takes interrupts off as built. Not part of any score. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the cell is “not documented”.</p>
 <p>built here with ALLOC_LOCK_CMSIS_RTOS2 against CMSIS 6 headers (af1b110), no kernel linked, -D__PROGRAM_START=_start as CMSIS sets for picolibc (the project's own build of this option uses CMSIS 5 headers and -D__PROGRAM_START=1); the option's code only saves PRIMASK and masks interrupts (the concurrency series, bundle 301)</p>
 <p>C_Allocator has two rows: the build the one-context numbers come from (no lock, the library's default on a bare-metal toolchain) and a build of its own with its lock option ALLOC_LOCK_CMSIS_RTOS2, which is not timed in one context.</p>
 <p>memx has two rows: as it is (no lock; an interrupt handler and the main loop sharing it are outside its documentation) and with the protection its documentation asks for (interrupts off, in our adapter).</p>
@@ -8267,7 +8267,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_c_allocator.json">C_Allocator fb_allocator (C)</a>[2]</td>
 <td>tools v1.19.0</td>
 <td>Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt. (source: README.md:390 at 497b465)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8291,7 +8291,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_contiki.json">Contiki-NG memb (C)</a>[3]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8299,7 +8299,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_etl.json">ETL etl::pool (C++)</a>[4]</td>
 <td>tools v1.20.0</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8315,7 +8315,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_memorypool.json">MemoryPool Fixed (C++)</a>[7]</td>
 <td>tools v1.19.0</td>
 <td>The memory pool is not thread safe (source: src/Fixed.h:16 at 5073178 (#warning))</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8323,7 +8323,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_memx.json">memx (C)</a>[8]</td>
 <td>tools v1.21.13</td>
 <td>"非线程安全：单核裸机在 ISR 与主循环共享时需要关中断保护" [not thread-safe: on single-core bare metal, an ISR and the main loop that share it need interrupts off as protection; ours in English] (source: README.md:71-72 at 8ae5a2c)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8339,7 +8339,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash.json">pool-allocator, hash (C)</a>[9]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8347,7 +8347,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_hash_vol.json">pool-allocator, hash, volatile (C)</a>[10]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8355,7 +8355,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll.json">pool-allocator, linear (C)</a>[11]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8371,7 +8371,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_aajll_vol.json">pool-allocator, linear, volatile (C)</a>[12]</td>
 <td>tools v1.21.13</td>
 <td>One context, which may be a task, a control loop or an interrupt handler, calls <code>pool_init</code>, <code>pool_acquire</code> and <code>pool_release</code>. (source: docs/design.md:48 at 54d9610)</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>
@@ -8379,7 +8379,7 @@ a ranking. Each configuration's name links to its record.</p>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/pools/samd20/adapter_riot.json">RIOT memarray (C)</a>[13]</td>
 <td>tools v1.21.42</td>
 <td>–</td>
-<td>not applicable</td>
+<td>not documented</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">–</td>
 </tr>

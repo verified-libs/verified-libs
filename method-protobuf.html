@@ -17,93 +17,90 @@
 <title>How we benchmark Protocol Buffers, Cortex-M - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#protobuf" data-nav="kinds">Results</a><a href="compare-protobuf.html" data-nav="compare">Compare</a><a href="method-protobuf.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-protobuf.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="method.html">Ring buffers</a><a href="method-crc.html">CRC calculation</a><a href="method-pools.html">Memory pools</a><a href="method-timers.html">Software timers</a><strong aria-current="page">Protocol Buffers</strong><a href="method-crypto.html">Cryptographic primitives</a></nav><h1 id="method-how-protocol-buffers-encoders-and-decoders-are-measured">Method: how Protocol Buffers encoders and decoders are measured</h1>
+<p>Protocol Buffers (protobuf) libraries for microcontrollers in C, C++ and Rust, without a heap, benchmarked on six
+Cortex-M boards: cycles to encode and decode a message, flash, RAM and stack. Each is also tested against
+Google's protobuf, with malformed input and by fuzzing.</p>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
 the other kinds': <a href="method.html">embedded ring buffers</a>, <a href="method-crc.html">CRC
 calculation</a>, <a href="method-pools.html">fixed-block memory pools</a>,
 <a href="method-timers.html">software timers</a> and <a href="method-crypto.html">the cryptographic
 primitives</a>.</p>
-<p>The results are on the <a href="results-protobuf.html">results page</a> and the
-<a href="compare-protobuf.html">comparison page</a>. The code, the options of each library
-and how its generator is run are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/README.md"><code>kinds/protobuf</code></a>;
-how the boards run it is in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/bench/README.md"><code>kinds/protobuf/bench</code></a>.</p>
-<h2 id="what-is-compared">What is compared</h2>
-<p>Libraries that encode and decode Protocol Buffers messages in C, C++ or Rust
-without a heap: each library's own generator makes code for one set of
-messages, and one adapter per library (<code>kinds/protobuf/codec.h</code>, the same
-interface for all) calls it. A library is compared only on the messages its
-documentation claims, and never scored down for one it does not claim.</p>
-<ul>
-<li><strong>The messages:</strong> five a device would use, the same <code>.proto</code> files for every
-    library (<code>kinds/protobuf/schema</code>): M1 Reading (scalars of every wire type),
-    M2 Config (a string, bytes, a repeated packed scalar, a repeated message), M3
-    Nested (three levels deep), M4 Choice (a <code>oneof</code>), M5 Table (a map); and M1
-    and M2 in proto2 for the libraries that claim proto2.</li>
-<li><strong>The sizes:</strong> the same for every library, each in its own options format:
-    strings and bytes 32, repeated scalars 16, repeated messages 4, map entries 8.
-    A library's RAM follows these sizes; larger ones cost more.</li>
-<li><strong>Our reference:</strong> a plain C encoder and decoder of the five messages with
-    every length checked and no heap (<code>kinds/protobuf/ref_codec.c</code>). It is timed in
-    every image beside the configuration, as in the other kinds. It is not a
-    library and has no score of its own.</li>
-</ul>
-<h2 id="the-timed-value-sets">The timed value sets</h2>
-<p>One set of values per message, every field set, at typical sizes
-(<code>kinds/protobuf/bench/vectors.py</code>):</p>
+<p>Numbers: <a href="results-protobuf.html">results</a>, <a href="compare-protobuf.html">comparison</a>. Code, options and generators:
+<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/README.md"><code>kinds/protobuf</code></a>; the board runs:
+<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/bench/README.md"><code>kinds/protobuf/bench</code></a>.</p>
+<h2 id="what-is-measured"><span id="what-is-compared"></span><span id="the-timed-value-sets"></span>What is measured</h2>
+<p>Each library's own generator makes code from the same <code>.proto</code> files, and one small adapter per library
+(<code>kinds/protobuf/codec.h</code>) calls it. A library runs only the messages its documentation claims, and is never
+scored down for one it does not claim.</p>
 <div class="tw"><table>
 <thead>
 <tr>
 <th>Message</th>
+<th>What it holds</th>
 <th>The timed values</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>M1 Reading</td>
+<td>scalars of every wire type</td>
 <td>all eight fields</td>
 </tr>
 <tr>
 <td>M2 Config</td>
+<td>a string, bytes, a repeated packed scalar, a repeated message</td>
 <td>a 9-byte name, a 16-byte key, 8 levels of 1 to 3 bytes, 2 points</td>
 </tr>
 <tr>
 <td>M3 Nested</td>
+<td>three levels deep</td>
 <td>both nested levels set</td>
 </tr>
 <tr>
 <td>M4 Choice</td>
+<td>a <code>oneof</code></td>
 <td>the string member</td>
 </tr>
 <tr>
 <td>M5 Table</td>
+<td>a map</td>
 <td>4 entries</td>
 </tr>
 <tr>
-<td>M1b, M2b (proto2)</td>
+<td>M1b, M2b</td>
+<td>M1 and M2 in proto2, for the libraries that claim it</td>
 <td>every field</td>
 </tr>
 </tbody>
 </table></div>
-<p>The encoded size of each set per library is on the results page: two
-libraries may write different valid bytes for the same values.</p>
-<h2 id="what-is-timed">What is timed</h2>
-<p>Two operations per message, each 256 calls with the cache off and on:</p>
-<ul>
-<li><strong>encode</strong>, from the library's own form already filled (the copy from our
-    values into that form is outside the timed call);</li>
-<li><strong>decode, then read every field once</strong>, in one timed call. A library with
-    views or lazy fields does its work when a field is read; a library with
-    structures does it in the decode. Reading every field once makes the two
-    the same work.</li>
-</ul>
-<p>Every call's result is checked: the error code, a checksum of the values read
-(the same for every library), and our reference's reading of the bytes the
-library wrote. A wrong result is a problem of the run, and a record needs none.</p>
-<p>A number on the pages is the mean of a message's 256 calls as the range over
-<strong>eight placements</strong> of the code (the same configuration built eight times with
-its code moved by 0, 4 ... 28 bytes), first pass, with the counter's own
-overhead subtracted. Each image runs in two passes. Two rows differ only where
-their ranges do not overlap. As in every kind since benchmark version 2, the
-library lies at least 6 KB from the code that calls it (a far call).</p>
+<p>The capacities are the same for every library, set in its own options: strings and bytes 32, repeated scalars 16,
+repeated messages 4, map entries 8. A library's RAM follows them.</p>
+<h2 id="cycles"><span id="what-is-timed"></span>Cycles</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>What is inside the timed call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>encode</td>
+<td>from the library's own form, already filled</td>
+</tr>
+<tr>
+<td>decode</td>
+<td>the decode, then one read of every field. A library with views or lazy fields does its work when a field is read, one with structures in the decode</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each runs 256 times per message, with the cache off and on. Each configuration has firmware images of its own, at
+eight placements: its code moved by 0, 4 ... 28 bytes, at least 6 KB from its caller
+(<a href="method.html#benchmark">as for the ring buffers</a>). Each image runs in two passes. A number on the pages is the mean
+of the calls, less the counter's own overhead, as the range over the placements, first pass. Two rows differ only
+where their ranges do not overlap.</p>
+<p>Our reference, a plain C encoder and decoder with every length checked and no heap
+(<code>kinds/protobuf/ref_codec.c</code>), is timed in every image. It is not a library.</p>
 <p><strong>The two passes</strong> must agree: each mean within 1 % or 0.05 cycles. On the
 Raspberry Pi Pico 2 with the cache on, code runs through the XIP cache of the
 QSPI flash, whose spread on single cells is about 1 to 2 %: there a mean
@@ -112,115 +109,133 @@ is flagged in the record (<code>pass_agreement.outside</code>, both passes' mean
 fastest calls). The pages show such a cell with a mark, ⚑, and both passes'
 means of the placement. No run is chosen between, and none is made again to
 replace one.</p>
-<h2 id="the-build">The build</h2>
-<p>The same for every library on a board, in the toolchain image
-<code>verified-libs/toolchain:2026-11-29</code> (the image of 2026-11-13 with one layer:
-protoc, the Python protobuf packages, the fuzzer and sanitizer runtime):</p>
+<h2 id="bytes"><span id="bytes-and-stack"></span>Bytes</h2>
+<p>Read from each board's images, against a null image: the same program with a codec that does nothing.</p>
 <ul>
-<li>C at <code>-O2</code>; C++ at <code>-O2</code> with <code>-fno-exceptions -fno-rtti
-    -fno-threadsafe-statics</code>; Rust at <code>opt-level = 2</code> with <code>panic = "abort"</code>.</li>
-<li><strong>Soft float everywhere.</strong> No board's start-up enables the FPU, and the C and
-    C++ code is built with <code>-mfloat-abi=soft</code>. Rust's <code>eabi</code> targets use the
-    soft-float ABI, but rustc's <code>-C target-cpu=&lt;core&gt;</code> turns on the FPU for code
-    generation on the cores that have one (Cortex-M4F, M7, M33), so a function
-    may still hold floating-point instructions (rustc's platform documentation,
-    "arm-none-eabi"). On those cores the crates are built with <code>-C
-    target-cpu=&lt;core&gt; -C target-feature=-fpregs</code>, as that documentation says to
-    turn the feature off. The build disassembles every object and library of an
-    image and refuses one that holds a floating-point instruction
-    (<code>kinds/protobuf/bench/onepb.py</code>, <code>vfp_check</code>). So a float field costs the
-    same software routines in every language, and no number here uses the FPU.</li>
-<li>Each generator runs offline in the image; the generated code is never
-    committed: it is made again at every build, and its sha256 is in every record.</li>
+<li>Flash: the library's code and constants, its generated code, our adapter, and what is pulled in from the Rust
+    core and the toolchain's libraries. The templates of a header-only C++ library are counted with ours.</li>
+<li>Static RAM: the message structures and the library's own statics, not our guard words nor the input and output
+    buffers.</li>
+<li>Stack: the stack is filled with a pattern before the call, and the deepest overwritten word gives the depth, less
+    that of the null codec. For a view or callback library this is most of the RAM a decode costs. It follows
+    inlining, which differs between C, C++ and Rust at the same optimisation level.</li>
 </ul>
-<h2 id="bytes-and-stack">Bytes and stack</h2>
-<p><strong>Bytes</strong>, from each board's own images, never from a separate build: each
-image's link map against a null image (the same harness and reference with a
-codec that does nothing). What is counted is the input sections, by object,
-that the configuration's image has and the null image has not:</p>
+<h2 id="compiler-flags"><span id="the-build"></span>Compiler flags</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td><code>-O2</code></td>
+</tr>
+<tr>
+<td>C++</td>
+<td><code>-O2 -fno-exceptions -fno-rtti -fno-threadsafe-statics</code></td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>opt-level = 2</code>, <code>panic = "abort"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>C code is compiled with <code>-ffreestanding</code></strong> (<a href="method.html#toolchain">what the flag does</a>). On 2026-12-24 we compiled every C
+file both ways. nanopb's encoder and decoder came out the same; two small functions of its files differ, without a call more or
+less. Our two control codecs have fewer calls without the flag.</p>
+<p><strong>Soft float everywhere:</strong> <code>-mfloat-abi=soft</code> for C and C++, <code>-C target-feature=-fpregs</code> for Rust on the cores with an
+FPU (Cortex-M4F, M7, M33). The build refuses an image that holds a floating-point instruction (<code>vfp_check</code> in
+<code>kinds/protobuf/bench/onepb.py</code>). So a float field costs the same software routines in every language, and no number
+here uses the FPU.</p>
+<p>The toolchain image is <code>verified-libs/toolchain:2026-11-29</code>: that of 2026-11-13 with protoc, the Python protobuf
+packages and the fuzzer added. The generated code is made again at every build; its sha256 is in every record.</p>
+<h2 id="what-is-checked-and-what-a-pass-means">What is checked, and what a pass means</h2>
+<h3 id="the-host-tests">The host tests</h3>
+<p>On a PC (x86-64), with AddressSanitizer and UndefinedBehaviorSanitizer, judged against Google's protobuf for Python
+(7.36.1, upb):</p>
 <ul>
-<li><em>flash:</em> the library's code and constants; its generated code; ours (the
-    adapter); the Rust core and the toolchain's libraries a configuration pulls
-    in. For a header-only C++ library, its templates are instantiated in the
-    adapter and the generated code, so library and generated code are one
-    number, given as ours.</li>
-<li><em>static RAM:</em> the message structures and the library's own statics; not our
-    guard words and not the input and output buffers.</li>
+<li>130 cases (<code>kinds/protobuf/host/cases.py</code>): valid messages, both ways and as a round trip; what every parser must
+    accept (fields out of order or twice, packed and unpacked forms, unknown fields, an overlong varint); malformed
+    input; input past a capacity.</li>
+<li>Fuzzing with libFuzzer of the decode of each message a library claims, 1200 seconds per library and message.</li>
+<li>The encoded bytes are compared and counted. They are judged only where a library promises the same bytes.</li>
 </ul>
-<p><strong>Stack</strong>, by stack painting: before the call, the stack below the harness's
-frame is filled with a pattern down to a limit; after it, the deepest
-overwritten word gives the depth. The null codec's depth for the same call is
-subtracted, so the number is the library's and its generated code's own. On a
-view or callback library the stack is most of the RAM a decode costs. Stack
-depth follows inlining, which differs between C, C++ and Rust at the same
-optimisation level.</p>
-<h2 id="the-host-tests">The host tests</h2>
-<p>Before the boards, on a PC (x86-64), offline, in the toolchain image
-<code>verified-libs/toolchain:2026-11-29</code> with its clang, every library and our
-reference codec built with AddressSanitizer and UndefinedBehaviorSanitizer,
-judged against Google's protobuf for Python (7.36.1, upb, with modules made by
-the image's protoc), the reference here:</p>
+<p>A result that differs from Google's is put in a class by the library's own documentation at its pin
+(<code>host/differences.tsv</code>):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>passed</td>
+<td>the library does what it documents, also where its documented rule differs from Google's</td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td>it does not</td>
+</tr>
+<tr>
+<td>observed</td>
+<td>its documentation promises nothing on the point in the build tested; never a failure</td>
+</tr>
+<tr>
+<td>not applicable</td>
+<td>the point does not exist in the library, for example a capacity</td>
+</tr>
+<tr>
+<td>not claimed</td>
+<td>the case is of a message the library does not claim</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the comparison page's cell the first verdict is the worst, the rest are counts.</p>
+<h3 id="the-checks-on-the-boards">The checks on the boards</h3>
+<p>In the images that are timed:</p>
 <ul>
-<li><strong>The cases</strong> (<code>kinds/protobuf/host/cases.py</code> through <code>host/harness.c</code>, 130
-    cases, the same as on the boards): valid messages (the reference's bytes
-    decoded, the library's bytes decoded by the reference, and a round trip),
-    what every parser must accept, malformed input, and input past a capacity.
-    Each library's result is set beside the reference's. A case of a
-    message the library does not claim is counted as not claimed.</li>
-<li><strong>Where a result differs</strong> from the reference's, the case is in a class, from
-    the library's own documentation at the pin (<code>host/differences.tsv</code>, with the
-    documentation's words in each record): passed where the library does what it
-    documents, also where its documented rule differs from ours; FAIL where it
-    does not; observed where its documentation promises nothing on the point in
-    the build tested; not applicable where the point does not exist in the
-    library (a library without capacities and input past one). A difference
-    without a class stops the records tool.</li>
-<li><strong>The encoding's bytes</strong> are compared with the reference's and counted; they
-    are judged only where a library promises the same bytes.</li>
-<li><strong>The read check</strong> (below) also runs on the host: the board's harness
-    (<code>bench/hostrun.py</code>) built with each library under both sanitizers. Its
-    result is the one each board run must then give.</li>
-<li><strong>Fuzzing:</strong> libFuzzer on the decode of each message a library claims, under
-    both sanitizers, a fixed budget of 1200 seconds per library and message (the
-    records hold the time measured), seeded with the
-    inputs of the four sets, the corpus kept (its sha256 in the record). A Rust
-    library gets libFuzzer's coverage from rustc's sanitizer-coverage passes
-    (<code>host/fuzz.sh</code>). Coverage is libFuzzer's count of points reached at the end.</li>
-<li><strong>Four controls,</strong> builds of our reference with one fault, must be caught:
-    controls 1 and 2 (also run on the boards, below), control 3 accepts a varint
-    of 11 bytes, control 4 has a sign error in a decoded field.</li>
+<li><strong>Every timed call:</strong> the error code, a checksum of the values read, and our reference's reading of the bytes
+    written. A record needs all of them right.</li>
+<li><strong>The 130 cases</strong> again: each must give the host's verdict.</li>
+<li><strong>Guard words</strong>, 16 bytes before and after every buffer and message structure, checked after every call. They see
+    writes only. On the valid cases they are judged for every library.</li>
+<li><strong>The read check:</strong> the input's last string runs eight bytes past the declared end, into a marker of eight <code>X</code>. A
+    decoder that keeps to the length refuses it. It is judged where the library promises not to read past its input,
+    and also runs on the host.</li>
 </ul>
-<p>The records: <code>records/protobuf/host/&lt;configuration&gt;.json</code>, written by
-<code>kinds/protobuf/host/hostrecords.py</code>, with each configuration's own pins and a
-sha256 of its generated code.</p>
-<h2 id="the-checks-on-the-boards">The checks on the boards</h2>
-<p>In the same images as the cycles, for each configuration and our reference:</p>
-<ul>
-<li><strong>The host tests' cases</strong> (<code>kinds/protobuf/host/cases.py</code>, 130 cases): valid
-    messages, what every parser must accept (fields out of order, a field twice,
-    packed and unpacked forms, unknown fields, an overlong varint), malformed
-    input, and input past a capacity. One bit per case; the records tool requires
-    each library's verdicts on the board to be those of its host run, case for
-    case.</li>
-<li><strong>Guard words:</strong> 16 bytes before and after every buffer and message
-    structure, made by the linker, checked after every call. They see writes
-    only.</li>
-<li><strong>The read check:</strong> an input whose last string runs eight bytes past the
-    input's declared end, into a marker of eight <code>X</code>. A decoder that keeps to the
-    length refuses it; one that reads past it either gives a string ending in the
-    marker, which the checksum shows, or fails differently.</li>
-<li><strong>Two controls,</strong> each a build of our reference with one fault, must be
-    caught on every board: control 1 has the length check removed and must be
-    caught by the read check (not by the guard words, which cannot see a read);
-    control 2 writes a fifth repeated message past Config's storage and must
-    break a guard word. A run in which a control is not caught gives no record.</li>
-</ul>
-<p><strong>Classes.</strong> A point a library documents is judged against its own words: it
-passes or FAILs. A point it says nothing about is observed: reported, never
-called failing. What each library promises about malformed input is taken
-from its own documentation at the pin. The guard words on the valid cases are
-judged for every library; the read check is judged where the library promises
-not to read past its input.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control, our reference with one fault</th>
+<th>Caught by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: the length check removed</td>
+<td>the read check</td>
+</tr>
+<tr>
+<td>2: a fifth repeated message written past Config's storage</td>
+<td>a guard word</td>
+</tr>
+<tr>
+<td>3: a varint of 11 bytes accepted</td>
+<td>the malformed input</td>
+</tr>
+<tr>
+<td>4: a sign error in a decoded field</td>
+<td>the valid messages</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four must be caught on the host, 1 and 2 also on every board. A run in which a control is not caught gives no
+record.</p>
 <!-- table:protobuf-method-notes -->
 
 <p><strong>Per library</strong>, from its own documentation at the pin:</p>
@@ -231,141 +246,48 @@ not to read past its input.</p>
 </ul>
 <!-- /table:protobuf-method-notes -->
 
-<h2 id="what-does-not-compare-fairly">What does not compare fairly</h2>
+<h2 id="what-differs-per-board">What differs per board</h2>
 <ul>
-<li><strong>Different work at different moments:</strong> static structures, views and lazy
-    decoders do their work at different calls; that is why the timed operation is
-    "decode, then read every field once".</li>
-<li><strong>A library's sizes are its options:</strong> the set fixes one size per field for
-    all.</li>
-<li><strong>Features are not universal:</strong> <code>oneof</code>, maps, proto2 and UTF-8 validation
-    differ between libraries, and validation costs cycles a library skipping it
-    does not pay. Everything is per message, never folded into one number.</li>
-<li><strong>Encoders may write different valid bytes</strong> (packing, field order): the
-    encoded size is reported per library.</li>
-<li><strong>Language settings</strong> are fixed and stated above. A Rust row includes what
-    <code>core</code> pulls in, a C++ row its template instantiations.</li>
+<li>On the Pico 2 with the cache on, two passes can differ, and a cell can carry the mark ⚑ (<a href="#what-is-timed">above</a>).</li>
+<li>What the cache switch covers and the flash wait states: <a href="method-crc.html#what-differs-per-board">the CRC method</a>.</li>
 </ul>
-<h2 id="not-covered-yet">Not covered yet</h2>
+<h2 id="what-is-not-measured"><span id="what-does-not-compare-fairly"></span><span id="not-covered-yet"></span>What is not measured</h2>
 <ul>
-<li>No first-series library claims protobuf's conformance suite, so it is not run.</li>
+<li><strong>Features differ.</strong> <code>oneof</code>, maps, proto2 and UTF-8 validation are not in every library, and validation costs cycles
+    that a library without it does not pay. So everything is per message, never one number.</li>
+<li><strong>Encoders may write different valid bytes</strong> (packing, field order). The encoded size of each library is on the
+    results page.</li>
+<li><strong>Capacities</strong> other than those above: larger ones cost more RAM.</li>
+<li><strong>Languages:</strong> a Rust row includes what <code>core</code> pulls in, a C++ row its template instantiations.</li>
+<li>protobuf's conformance suite is not run: no library of the first series claims it.</li>
 </ul>
+<h2 id="the-comparison-pages-score">The comparison page's score</h2>
+<p>For each value with a weight, a row gets the smallest value shown divided by its own; the score is the weighted
+mean of these, times 100, to one decimal. The cycles are ranges, so the score is one too: its low end uses the
+row's upper ends, its high end the row's lower ends, both against the smallest lower end shown. Bytes are exact.
+The rows are ordered by the high end, ties by name. "Overlaps above" marks a score not told apart from the one
+above it.</p>
+<p>The five values are flash, static RAM, the stack (the plain mean of the encode's and the decode's), and the cycles of
+the encode and of the decode for the message and cache chosen. Our reference has no score, and no score is taken
+against it. The checks, the licence, the language, the API, and which messages and features a library claims are not
+in it.</p>
 <h2 id="change-log_1">Change log</h2>
 <details id="change-log">
-<summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
+<summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
-<li>
-<p><span id="log-2026-12-15-reference"></span><strong>2026-12-15, Our reference made from the records shown.</strong></p>
-<ul>
-<li>Our reference is timed inside every configuration's images. Its range was written once, by the tools on 2026-12-12,
-    and was not written again when MicroPB moved to 0.9.2 and nanopb and pbview were measured again on
-    the Raspberry Pi Pico 2 H. So its range there was still that of the older records.</li>
-<li>It is now made when the pages are built, from the records of the configurations shown, so it follows the
-    libraries shown.</li>
-<li>
-<p>On the Raspberry Pi Pico 2 H, with the cache on, four of its cells move (encode / decode, cycles per call):</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Message</th>
-<th>Before</th>
-<th>Now</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>M2 Config</td>
-<td>1431–1432 / 1883–1891</td>
-<td>1431–1432 / 1882–1887</td>
-</tr>
-<tr>
-<td>M3 Nested</td>
-<td>402–407 / 1199–1203</td>
-<td>402–407 / 1200–1204</td>
-</tr>
-<tr>
-<td>M5 Table (map)</td>
-<td>981 / 2290–2293</td>
-<td>981–982 / 2290–2294</td>
-</tr>
-<tr>
-<td>M2b Config, proto2</td>
-<td>353–356 / 1107–1110</td>
-<td>354–356 / 1107–1111</td>
-</tr>
-</tbody>
-</table></div>
-</li>
-<li>
-<p>Nothing else on the pages moves. On the nRF5340 DK, for the same reason, values in the data file move by at
-    most 0.1 cycle, and no cell the pages show changes.</p>
-</li>
-<li><span id="log-2026-12-14-micropb-092"></span><strong>2026-12-14, MicroPB 0.9.2.</strong></li>
-<li>MicroPB (C++) moves from 0.5.2 to 0.9.2 (commit 335441064aa7) and is now named "MicroPB 0.9.2 (C++23)".</li>
-<li><strong>What it refuses.</strong><ul>
-<li>It refuses a negative int32 written as 5 bytes (a truncated sign extension) with <code>OUT_OF_RANGE</code>, as its
-    documentation says (DETAILS.md:80). 0.5.2 accepted it. The host tests count this as passed by a rule of
-    its own documentation.</li>
-<li>It refuses a known field with an unexpected wire type with <code>WIRE_TYPE_MISMATCH</code>, a new error.</li>
-</ul>
-</li>
-<li><strong>Read again at the new pin.</strong> Its claims. Its feature sets are listed under "also offers", not tested.</li>
-<li><strong>Numbers that move with the new code.</strong><ul>
-<li>Flash 8108–9268 bytes, from 9056–10128; static RAM 640, the same.</li>
-<li>Encode stack smaller, decode stack a little larger.</li>
-<li>Cycles, median per board: G474 −2.8 %, G0B1 −4.4 %, H723 −4.7 %, SAM D20 −4.3 %, nRF5340 −6.4 %,
-    Pico 2 −3.6 %.</li>
-<li>Its host tests and fuzzing were run again.</li>
-</ul>
-</li>
-<li><strong>Measured again in the same runs (tools v1.18.1).</strong> nanopb and pbview on the Pico 2: −0.7 to +0.7 %. Beside
-    such a board's record link, the page now shows that record's own date and tools. The row's tools stays its
-    library's last passed check.</li>
-<li><span id="log-2026-12-12-documented"></span><strong>2026-12-12, What each library documents.</strong></li>
-<li>What each library documents of each point of the host tests, and the
-    class that gives the point, is now read from its configuration's own
-    files: the library's own words in quotation marks with where, or our
-    note where it states nothing. It is shown on the results page under
-    the libraries, and on the comparison page under each library's name.</li>
-<li>No number changes.</li>
-<li><span id="log-2026-12-12-own-files"></span><strong>2026-12-12, Each configuration from its own files.</strong></li>
-<li>Each configuration's licence, repository, read-check class, notes and
-    results are now read from its own files on its library's branch, and
-    our reference and controls from ours, by the same rule as the ring
-    buffers'. The rows are the libraries by name. A held library's files
-    are in no release.</li>
-<li>No number changes.</li>
-<li><span id="log-2026-12-03-roo-pb"></span><strong>2026-12-03, roo_pb 1.0.1.</strong></li>
-<li>roo_pb is shown at its 1.0.1 pin, which fixes the finding
-    of 1.0.0 (the <a href="findings.html">findings overview</a>): a <code>float</code> or <code>double</code>
-    of -0.0 was not written. Its verdicts are those
-    of 1.0.1, from step A's host tests at that pin, and its records are of
-    a series on the six boards at 1.0.1.
-    Every other configuration's verdicts and numbers are unchanged.</li>
-<li>Our reference is timed in every image, so its ranges now take in
-    roo_pb's images too: on the Pico 2 and the NUCLEO-H723ZG with the cache
-    on, six of its cells widen by 1 to 5 cycles.</li>
-<li>roo_pb 1.0.0's records are kept beside the finding page
-    (<code>verify/findings/roo-pb-float-zero/records-1.0.0/</code>) and are no longer
-    under <code>records/</code>.</li>
-<li>The adapter's name string in the images of this series still reads
-    1.0.0; the library built is the 1.0.1 pin (<code>libs.lock</code>, the image
-    ledger), and the string is corrected with the configuration's next
-    series.</li>
-<li><span id="log-2026-12-01-samd20"></span><strong>2026-12-01, The SAM D20 Xplained Pro.</strong></li>
-<li>The first series on a sixth board, the SAM D20 Xplained Pro (Cortex-M0+,
-    48 MHz), with the same method and the same configurations; its cache is
-    the NVM controller's, as in the other kinds.</li>
-<li><span id="log-2026-11-30-first-series"></span><strong>2026-11-30, The first series.</strong></li>
-<li>The kind's first series on five boards (the NUCLEO-G474RE, NUCLEO-G0B1RE,
-    NUCLEO-H723ZG, nRF5340 DK and Raspberry Pi Pico 2), under method version 3.</li>
-<li>Soft float in every language, Rust included (<a href="#the-build">above</a>).</li>
-<li>On the Pico 2 with the cache on, a cell whose two passes differ is
-    flagged and shown with both, not measured again (<a href="#what-is-timed">above</a>).</li>
-<li>The host tests and the fuzzing, each library's case by case with every
-    difference in its class (<a href="#the-host-tests">above</a>).</li>
-</ul>
-</li>
+<li><span id="log-2026-12-15-reference"></span><strong>2026-12-15</strong>: our reference's range is made from the records of the configurations shown. On the Pico 2
+    with the cache on, four of its cells move by 1 to 4 cycles; elsewhere no cell changes.</li>
+<li><span id="log-2026-12-14-micropb-092"></span><strong>2026-12-14</strong>: MicroPB 0.5.2 to 0.9.2 (C++23). Flash 9056–10128 → 8108–9268 bytes, static RAM 640 as before,
+    cycles 2.8 to 6.4 % fewer (median per board). It now refuses a negative int32 written as 5 bytes and a known field
+    with an unexpected wire type, as it documents. nanopb and pbview, measured again on the Pico 2: −0.7 to +0.7 %.</li>
+<li><span id="log-2026-12-12-documented"></span><strong>2026-12-12</strong>: what each library documents of each point of the host tests is shown on the results and
+    comparison pages. No number changes.</li>
+<li><span id="log-2026-12-12-own-files"></span><strong>2026-12-12</strong>: each configuration's licence, repository, read-check class, notes and results are read from its
+    own files. No number changes.</li>
+<li><span id="log-2026-12-03-roo-pb"></span><strong>2026-12-03</strong>: roo_pb 1.0.1, which fixes the finding of 1.0.0, a <code>float</code> or <code>double</code> of -0.0 not written
+    (<a href="findings.html">findings</a>). Measured on the six boards; six cells of our reference widen by 1 to 5 cycles.</li>
+<li><span id="log-2026-12-01-samd20"></span><strong>2026-12-01</strong>: the SAM D20 Xplained Pro as the sixth board, same method and configurations.</li>
+<li><span id="log-2026-11-30-first-series"></span><strong>2026-11-30</strong>: first series, on five boards, under method version 3.</li>
 </ul>
 </details></main><script>(function () {
   function show() {

@@ -17,103 +17,90 @@
 <title>How we benchmark CRC on Cortex-M - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#crc" data-nav="kinds">Results</a><a href="compare-crc.html" data-nav="compare">Compare</a><a href="method-crc.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method-crc.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><a href="method.html">Ring buffers</a><strong aria-current="page">CRC calculation</strong><a href="method-pools.html">Memory pools</a><a href="method-timers.html">Software timers</a><a href="method-protobuf.html">Protocol Buffers</a><a href="method-crypto.html">Cryptographic primitives</a></nav><h1 id="method-how-crc-libraries-are-measured-and-checked">Method: how CRC libraries are measured and checked</h1>
+<p>CRC libraries in C, C++ and Rust, benchmarked on six Cortex-M microcontroller boards: cycles per call
+and per byte, flash and RAM. Every result is compared with a reference, on the host and on the boards.</p>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
 the other kinds': <a href="method.html">embedded ring buffers</a>, <a href="method-pools.html">fixed-block memory
 pools</a>, <a href="method-timers.html">software timers</a>, <a href="method-protobuf.html">Protocol
 Buffers encoders and decoders</a> and <a href="method-crypto.html">the cryptographic
 primitives</a>.</p>
-<p>The numbers are on the <a href="results-crc.html">results page</a>. The details and
-every run's output are in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/README.md"><code>kinds/crc/README.md</code></a>,
-the first series and the checks of its numbers in its
-<a href="report-2026-11-25-crc-first-series.html">report</a>, the second series
-(tables in RAM, the boards' CRC units) in
-<a href="report-2026-11-25-crc-second-series.html">its report</a>; this page says
-what they add up to.</p>
+<p>Numbers: <a href="results-crc.html">results</a>, <a href="compare-crc.html">comparison</a>. Details and output:
+<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/README.md"><code>kinds/crc/README.md</code></a>, reports of the
+<a href="report-2026-11-25-crc-first-series.html">first</a> and
+<a href="report-2026-11-25-crc-second-series.html">second series</a>.</p>
 <h2 id="what-is-measured">What is measured</h2>
-<p>A configuration is one library, one CRC and one implementation of it,
-for three CRCs of the
-<a href="https://reveng.sourceforge.io/crc-catalogue/all.htm">CRC RevEng catalogue</a>:
-CRC-32/ISO-HDLC, CRC-16/IBM-3740 and CRC-8/SMBUS. The configurations, the
-class of each (bitwise, a table of 16, a table of 256, slicing by 4, zlib's
-braided words, a table-free byte step) and where its table lies are listed
-in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/README.md">steps 2 and 11 of the kind's README</a>. They
-are the libraries as they ship and, for some of those whose table lies in
-flash, the same with the table moved to RAM (below). The same six boards as for
-the ring buffers (<a href="method.html">method</a>, "Hardware").</p>
-<p><strong>A table in RAM.</strong></p>
+<p>A configuration is one library, one CRC and one implementation of it. The CRCs are CRC-32/ISO-HDLC,
+CRC-16/IBM-3740 and CRC-8/SMBUS of the
+<a href="https://reveng.sourceforge.io/crc-catalogue/all.htm">CRC RevEng catalogue</a>. The implementations are
+bitwise, a table of 16, a table of 256, slicing by 4, zlib's braided words and a table-free byte step
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/README.md">list</a>, steps 2 and 11). The boards are the
+<a href="method.html#hardware">six of the ring buffers</a>.</p>
+<p>A timed call computes the CRC of a whole message of 1, 4, 16, 64, 256 or 1024 bytes, at an 8-byte
+boundary or one byte after it, with the cache off or on: 24 scenarios.</p>
+<p>Two kinds of row are not a library as it ships:</p>
 <ul>
-<li><em>How it is moved:</em> the library is built as for its configuration in
-    flash. Then our build renames the section of each table symbol from
-    <code>.rodata.*</code> to <code>.data.*</code> in a copy of the library's archive
-    (<code>kinds/crc/bench/onecrc.py</code>, <code>ram_archive</code>; the symbols are named in
-    <code>kinds/crc/ramtables.txt</code>). The image's start-up code copies <code>.data</code>
-    from flash to RAM before <code>main</code>, as for any initialised variable.</li>
-<li><em>The check:</em> the build checks that every table symbol lies once in RAM.</li>
-<li><em>What is unchanged:</em> the code is the library's own.</li>
-<li><em>Bytes:</em> the table counts twice. Its bytes stay in flash as the values
-    the start-up code copies, and the same number lie in RAM, so flash bytes
-    are the table and the code, as in flash, and RAM bytes are the table.
-    The table says "RAM (copied at start by the image)", told apart from
-    libcrc's and CRC++'s tables, which those libraries build in RAM
-    themselves at run time.</li>
+<li><strong>"RAM (copied at start by the image)"</strong>: the library's own code, its table moved from flash to RAM by
+    our build and the start-up code. libcrc and CRC++ build their tables in RAM themselves.</li>
+<li><strong>The board's CRC unit</strong>: hardware driven by <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/adapter_hw.c">our code</a>. The STM32 unit
+    (NUCLEO-G474RE, G0B1RE, H723ZG) computes all three CRCs; the final XOR of CRC-32 is in our code. The
+    Pico 2's DMA sniffer computes CRC-32 and CRC-16 (it has no CRC-8 mode) while our code waits.</li>
 </ul>
-<p><strong>The board's CRC unit.</strong> On four boards the same CRCs are also computed
-by the board's own hardware, driven by our code
-(<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/adapter_hw.c"><code>kinds/crc/adapter_hw.c</code></a>); it is not a
-library. It is a row of the same tables, after the libraries, labelled
-"the board's CRC unit, driven by our code; not a library" in its name
-cell; on the comparison it is scored like any row, and a filter takes it
-out.</p>
-<ul>
-<li><em>The STM32 CRC unit</em> (NUCLEO-G474RE, NUCLEO-G0B1RE, NUCLEO-H723ZG), for
-    all three CRCs:<ul>
-<li>our code enables its clock once and sets its polynomial, size, input
-    and output reflection and initial value;</li>
-<li>it writes the message as bytes up to a word boundary, then words with
-    their bytes swapped, then the last bytes, and reads the result;</li>
-<li>for CRC-32 the unit has no final XOR, so our code XORs the result with
-    0xFFFFFFFF.</li>
-</ul>
-</li>
-<li><em>The RP2350's DMA sniffer</em> (Pico 2), for CRC-32 and CRC-16 (it has no
-    CRC-8 mode): one DMA transfer of the message to a dummy byte, with the
-    sniffer computing the CRC on the way and our code waiting for the end.</li>
-<li><em>Not measured:</em> the SAM D20's DSU (left out, see the plan), and the
-    nRF5340, which has no such unit.</li>
-<li><em>Bytes:</em> those of our code (its functions and its state) read from the
-    board images; there is no table.</li>
-</ul>
-<p><strong>One call, timed.</strong> Each call computes the CRC of a whole message (the
-one-shot call); the board's cycle counter is read around it by the same
-timing routine as the ring-buffer benchmark (<code>time_call</code>,
-<code>firmware/common/&lt;board&gt;/board.h</code>), and the cost of reading the counter is
-subtracted.</p>
-<p><strong>Bytes.</strong> Flash and RAM are counted by symbol in the linked program: the
-functions and constant tables in flash, and the objects in RAM. Padding,
-text strings and constants without a symbol of their own are left out.</p>
-<p><strong>Scenarios.</strong> Messages of 1, 4, 16, 64, 256 and 1024 bytes; the message
-at an 8-byte boundary and one byte after it; the cache off and on. That is
-24 scenarios. Each is 256 timed calls; one byte of the message changes
-between calls, and every call's result is compared with the reference's
-(below), outside the timed call. A record holds the minimum, maximum,
-mean, first value and count of the 256 calls per scenario.</p>
-<p><strong>One image per configuration and placement.</strong> As version 2 of the
-ring-buffer benchmark: an image holds a fixed part (the timing code,
-<code>main</code>, the reference; the same bytes in every image of a board) and one
-configuration. Each configuration is built at eight placements (its code
-moved by 0, 4 ... 28 bytes behind the fixed part), with 6144 bytes between
-the adapter and the library (a far call). Every image is run in two
-passes. A record holds the eight images and both runs of each.</p>
-<p><strong>The baseline</strong> is the reference of the configuration's CRC, timed in
-the same image with the same scenarios. It is part of the fixed part, so
-it lies at the same offset from the start of every image of a board,
-whatever the configuration and its placement.</p>
-<p><strong>What "cache on" is on each board.</strong> The image switches the board's
-cache off, runs every scenario, switches it on and runs them again
-(<code>board_cache()</code>, <code>firmware/common/&lt;board&gt;/board.h</code>). The code and the
-tables are in flash on every board, so what the switch covers differs
-(quoted from the manuals in
-<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/flash-read-sources.md"><code>kinds/crc/flash-read-sources.md</code></a>):</p>
+<p>All code runs from flash. With its cache off the Pico 2 reads it from the external QSPI flash.</p>
+<h2 id="cycles">Cycles</h2>
+<p>Each configuration has firmware images of its own, at eight placements: its code moved by 0, 4 ... 28
+bytes, 6144 bytes from its caller (<a href="method.html#benchmark">as for the ring buffers</a>). Each image runs in
+two passes. A number on the pages is the range over the placements, first pass.</p>
+<p>A scenario is 256 calls, less the cost of reading the cycle counter; one byte of the message changes
+between calls. The records also hold the second pass and each scenario's minimum, maximum, mean, first
+call and count. The baseline, our bitwise reference for the same CRC, is timed in every image.</p>
+<p>A mean includes the first call. In the tables that adds at most 2.45 % on the Pico 2 (16 bytes) and at
+most 0.25 % on the other boards. The 1-byte figure is left out of them: at an 8-byte boundary with the
+cache on, it is the first scenario after the cache is switched on.</p>
+<h2 id="bytes">Bytes</h2>
+<p>Counted by symbol in the linked program: functions and constant tables in flash, objects in RAM.
+Padding, text strings and constants without a symbol are left out. A table copied to RAM counts in
+both. The CRC unit's bytes are those of our code.</p>
+<h2 id="compiler-flags">Compiler flags</h2>
+<p>The C libraries and our adapters are compiled with <code>-ffreestanding</code>, C++ and Rust code without it (<a href="method.html#toolchain">what the flag
+does</a>). On 2026-12-24 we compiled every C file both ways, and every object came out the same.</p>
+<h2 id="what-is-checked-and-what-a-pass-means"><span id="what-the-same-as-the-reference-was-checked-for-and-how"></span>What is checked, and what a pass means</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Compared with the reference</th>
+<th>Must be caught</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the reference (<code>kinds/crc/ref_crc.c</code>)</td>
+<td>itself against the catalogue's check value and residue, and Python's <code>zlib.crc32</code> and <code>binascii.crc_hqx</code> (CRC-32, CRC-16)</td>
+<td>four builds with one parameter wrong</td>
+</tr>
+<tr>
+<td>every configuration on the host, plain and with address and undefined-behaviour sanitizers; the Rust adapter also under Miri</td>
+<td>the check value; lengths 0 to 300 at start alignments 0 to 7, in one call and cut in two at every point; one step for every input (CRC-32: every last byte after 65536 random states)</td>
+<td>five broken adapters</td>
+</tr>
+<tr>
+<td>CRC-32, one configuration per class, by CBMC</td>
+<td>every previous CRC value and every message of the length given</td>
+<td>one wrong value per proof</td>
+</tr>
+<tr>
+<td>every configuration on the boards</td>
+<td>every timed call</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>A pass says that all of these agreed, in every call of every run. It says nothing about what is not in the
+table. The proofs do not cover other lengths of zlib's braided loop than 24, 40 and 60 bytes, the C++ and
+Rust configurations, or libcrc's table, built at run time. For 40 and 60 bytes one part is argued, not
+machine-checked (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/README.md">step 3b</a>).</p>
+<h2 id="what-differs-per-board">What differs per board</h2>
+<p>What the cache switch covers (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/flash-read-sources.md">sources</a>):</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -155,215 +142,166 @@ tables are in flash on every board, so what the switch covers differs
 </tr>
 </tbody>
 </table></div>
-<h2 id="what-the-same-as-the-reference-was-checked-for-and-how">What "the same as the reference" was checked for, and how</h2>
-<p><strong>The reference</strong> (<code>kinds/crc/ref_crc.c</code>) is the bitwise algorithm written
-from the catalogue's parameters. It is checked against the catalogue's
-check value and residue, against an implementation that is not ours
-(Python's <code>zlib.crc32</code> and <code>binascii.crc_hqx</code>, for CRC-32 and CRC-16), and
-four builds with one parameter wrong must each be caught (README step 1).</p>
-<p><strong>Every configuration on the host</strong> (README step 3), built plain and with
-the address and undefined-behaviour sanitizers: the check value; every
-length from 0 to 300 bytes at every start alignment from 0 to 7; every
-length cut into two calls at every point; and every input of one step of
-the CRC: all of them for CRC-8 and CRC-16, every last byte after 65536
-random states for CRC-32. Five deliberately broken adapters must each be
-caught. The Rust adapter also runs under Miri.</p>
-<p><strong>CRC-32 for every input</strong> (README step 3b), by CBMC, with the sources
-preprocessed by the boards' compiler: for one configuration of each class,
-the library's result equals the reference's for every previous CRC value
-and every message of the length given. crcany's slicing by 4 is proven in
-two parts (a lemma by CBMC, and all 2^32 values computed). zlib's braided
-code: every message of 24 bytes at offsets 0 and 1 directly, and of 40
-and 60 bytes at offset 0 in parts, where one part (that two functions
-which are affine and agree at the zero input and at every input with one
-bit set are the same function) is argued, not machine-checked. Every proof
-has a control with one wrong value that must fail. What is not covered by
-a proof is listed there: other lengths of zlib's braided loop, the C++ and
-Rust configurations, and libcrc's table built at run time.</p>
-<p><strong>On the boards</strong>, every timed call's result is compared with the
-reference's; a record is made only if every call of every run agreed
-(<code>errors</code> and <code>baseline_errors</code> 0).</p>
 <h2 id="what-is-not-measured">What is not measured</h2>
 <ul>
-<li>The SAM D20's DSU, which can compute a CRC-32 (left out of the second
-    series, see its plan), and CRC hardware other than the units above.</li>
-<li>Slicing by 8 or 16, and other configurations of the libraries than the
-    thirty-five.</li>
-<li>A table that a library builds in RAM is measured as it ships, with the
-    building done before the timed calls (libcrc, CRC++). A table moved to
-    RAM is measured only as our build moves it, by the start-up code; not
-    by an application's own copy at another time.</li>
-<li>Code run from RAM: every configuration runs from flash.</li>
+<li>The SAM D20's DSU, which can compute a CRC-32, and other CRC hardware than the units above. The
+    nRF5340 has no such unit.</li>
+<li>Slicing by 8 or 16, and other configurations of the libraries than those shown.</li>
+<li>The building of a table in RAM (libcrc, CRC++), done before the timed calls; and a table that an
+    application copies to RAM at another time than the start.</li>
 </ul>
 <h2 id="what-the-placements-show">What the placements show</h2>
-<p>The figures in this section are those of the first series
-(<a href="report-2026-11-25-crc-first-series.html">report</a>); for the
-NUCLEO-H723ZG and the nRF5340 DK that is before method version 3, in the
-archived series linked from the <a href="results-crc.html">results page</a>.</p>
-<p><strong>The measurement repeats exactly.</strong> On five of the six boards every
-number of the series is the same in both passes, to the cycle, and the
-baseline measures the same in every image of a board of one CRC. On the Pico 2, 90
-of 7680 means differ between the passes, all with the cache on, by at
-most 1.26 %; the shortest call is the same in both passes, so the
-difference lies in a few slower calls (the <a href="report-2026-11-25-crc-first-series.html">series report</a>,
-"The numbers, checked", check 1). That fits the Pico 2's XIP cache, which
-replaces a line at random ("Cache eviction policy is random", RP2350
-datasheet 4.4.1.2) and is cleared by the boot ROM at every start, so two
-runs of one image can miss in different calls
-(<a href="report-2026-11-27-crc-unexplained.html">what was explained later</a>, item 2).</p>
-<p><strong>A mean includes the first call.</strong> Each scenario's mean is over its 256
-calls, the first included. The scenarios run in a fixed order: the cache
-off, then on; within each, lengths 1 to 1024 bytes, and for each length
-offset 0, then 1 (<code>kinds/crc/bench/main.c</code>, <code>run_all</code>). So the 1-byte
-figure at offset 0 with the cache on is the first scenario after the
-cache is switched on, and its first calls are the first with the cache
-on; the tables here do not use it. In the figures they do use, the first call
-adds at most 2.45 % to a mean (Pico 2, 16 bytes) and at most 0.25 % on
-the other boards (the report, check 1).</p>
-<p><strong>Where the code lies moves the numbers more than repetition does.</strong> The
-same configuration, built eight times with its code moved by 0, 4 ... 28
-bytes, gives different means. With the cache off the spread over the
-eight placements reaches 23 % on the NUCLEO-G474RE, 19 % on the
-NUCLEO-G0B1RE, 41 % on the nRF5340 DK and 447 % on the NUCLEO-H723ZG; it
-stays at 0 on the SAM D20 and below 14 % on the Pico 2. With the cache
-on it is at most 0.12 % on the nRF5340 DK, 0.23 % on the Pico 2, 2.4 % on
-the NUCLEO-H723ZG and 4.5 % on the SAM D20, but up to 23 % and 25 % on
-the NUCLEO-G474RE and NUCLEO-G0B1RE (check 7).</p>
-<p><strong>The spread repeats with a step that fits each board's flash or cache.</strong>
-On the NUCLEO-G474RE and NUCLEO-G0B1RE the numbers with the cache off
-repeat every 8 bytes, the width of their flash reads (64 bits, RM0440 3.2
-and RM0444 3.2); on the nRF5340 DK every 16 bytes, its cache line (128
-bits, nRF5340 Product Specification v1.6, 5.4.1); on the NUCLEO-H723ZG a
-configuration is slow exactly where its loop crosses a 32-byte boundary,
-the width of the flash word that its read buffer holds (256 bits, RM0468
-4.3.8), in the three configurations looked at (measured at 64 MHz, before
-method version 3). The NUCLEO-H723ZG runs at 520 MHz with 3 wait states,
-as ST's template for the board sets it (method version 3); its numbers
-with the cache off carry them (<a href="#the-nucleo-h723zg-at-520-mhz">below</a>).
-"Fits" is all that is claimed: the period matches the figure in the
-manual; the mechanism was not measured. What is not explained is listed
-in the series reports. Two items have been studied since in the data at
-hand (<a href="report-2026-11-27-crc-unexplained.html">report of 2026-11-27</a>):</p>
-<ul>
-<li>on the Pico 2 with the cache off, a configuration's numbers are decided
-    by where its loop starts modulo 8 (15 of 20 configurations exactly),
-    which is the period of 8 bytes; which of the two positions is the slow
-    one is still not explained (item 3);</li>
-<li>the NUCLEO-H723ZG's retries in the first two series came from the
-    images' own running time, the untimed reference included, against the
-    runner's first wait (item 1).</li>
-</ul>
-<p><strong>What this means for the tables.</strong> A difference between two
-configurations is a difference only where their ranges over the eight
-placements do not overlap. Every table therefore shows the range over the
-placements, and with the cache off a single placement says little on the
-NUCLEO-H723ZG, the nRF5340 DK and the two STM32 boards with 8-byte reads.</p>
+<p>Figures of the first series (<a href="report-2026-11-25-crc-first-series.html">report</a>). Those of the
+NUCLEO-H723ZG and the nRF5340 DK are from before method version 3 (archived series).</p>
+<p>On five of the six boards both passes give the same numbers, to the cycle. On the Pico 2, 90 of 7680
+means differ, all with the cache on, by at most 1.26 %; the shortest call is the same. That fits its XIP
+cache, which replaces a line at random (RP2350 datasheet 4.4.1.2;
+<a href="report-2026-11-27-crc-unexplained.html">report</a>, item 2).</p>
+<p>Where the code lies moves a number more. The spread of a configuration over its placements:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th style="text-align: right;">Cache off</th>
+<th style="text-align: right;">Cache on</th>
+<th>The step, with the cache off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NUCLEO-G474RE</td>
+<td style="text-align: right;">up to 23 %</td>
+<td style="text-align: right;">up to 23 %</td>
+<td>8 bytes, a flash read (RM0440 3.2)</td>
+</tr>
+<tr>
+<td>NUCLEO-G0B1RE</td>
+<td style="text-align: right;">up to 19 %</td>
+<td style="text-align: right;">up to 25 %</td>
+<td>8 bytes, a flash read (RM0444 3.2)</td>
+</tr>
+<tr>
+<td>nRF5340 DK</td>
+<td style="text-align: right;">up to 41 %</td>
+<td style="text-align: right;">at most 0.12 %</td>
+<td>16 bytes, a cache line (Product Specification v1.6, 5.4.1)</td>
+</tr>
+<tr>
+<td>NUCLEO-H723ZG</td>
+<td style="text-align: right;">up to 447 %</td>
+<td style="text-align: right;">at most 2.4 %</td>
+<td>slow where the loop crosses a 32-byte flash word (RM0468 4.3.8); three configurations looked at, at 64 MHz</td>
+</tr>
+<tr>
+<td>Raspberry Pi Pico 2</td>
+<td style="text-align: right;">below 14 %</td>
+<td style="text-align: right;">at most 0.23 %</td>
+<td>8 bytes, exactly for 15 of 20 configurations (<a href="report-2026-11-27-crc-unexplained.html">report</a>, item 3)</td>
+</tr>
+<tr>
+<td>SAM D20 Xplained Pro</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">at most 4.5 %</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The step fits the manual's figure; the mechanism was not measured. On the Pico 2 it is not explained which
+of the two positions is the slow one. Two configurations differ only where their ranges do not overlap. With
+the cache off a single placement says little on the first four boards.</p>
 <h2 id="method-version-3">Method version 3</h2>
-<p>Since 2026-11-26 the boards run at the clock of their vendor's start-up
-code or template with the fewest flash wait states the manual allows, the
-option registers are recorded with every series, and the nRF5340's boot
-stub opens its debug port at every boot (<a href="method.html#method-version-3">ring buffers' method page,
-"Method version 3"</a>, with the sources). For
-the CRC kind that means:</p>
-<ul>
-<li>the NUCLEO-H723ZG runs at 520 MHz with 3 wait states instead of 64 MHz
-    with 7, and its configurations were measured again (below);</li>
-<li>the nRF5340 DK's configurations were measured again, as its boot stub
-    changed; the measured code is the same;</li>
-<li>the records of the other four boards stand: method version 3 builds
-    their images byte for byte the same;</li>
-<li>the two boards' records before method version 3 are archived series,
-    linked from the <a href="results-crc.html">results page</a> under each board;</li>
-<li>the median of a scenario's 256 calls beside the mean was left out of
-    method version 3 explicitly (2026-11-26): it would need every benchmark measured again.</li>
-</ul>
+<p>Since 2026-11-26 (<a href="method.html#method-version-3">what it is</a>). The NUCLEO-H723ZG (520 MHz with 3 wait
+states, before 64 MHz with 7) and the nRF5340 DK (new boot stub, same measured code) were measured
+again; their earlier records are archived, linked from the <a href="results-crc.html">results page</a>. The other
+boards' images are the same byte for byte, so their records stand.</p>
 <h3 id="the-nucleo-h723zg-at-520-mhz">The NUCLEO-H723ZG at 520 MHz</h3>
-<p><strong>Cycles with the cache off rise, the time falls.</strong> The flash's wait
-states count cycles of the AXI bus clock (RM0468 4.3.8, "Adjusting read
-timing constraints"; Table 16), and since method version 3 the AXI bus
-runs at half the core clock, 260 MHz (<code>firmware/common/stm32h723/board.h</code>:
-the core divider /1, the bus divider /2).</p>
-<ul>
-<li><em>A read from the flash array costs the same in core cycles:</em> before,
-    (7 + 1) flash clocks at 64 MHz = 8 core cycles; now (3 + 1) flash clocks
-    at 260 MHz = 4 × 2 = 8 core cycles.</li>
-<li><em>Everything else an access pays on the bus side</em> (the bus matrix, the
-    flash interface's read queue, the response) is counted in bus cycles,
-    which cost one core cycle before and two now. So the cycles with the
-    cache off rise by that overhead per flash access, times the number of
-    accesses.</li>
-<li><em>What the numbers show</em> (a CRC-32 with a
-    256-entry table on the NUCLEO-H723ZG, method version 3 against the
-    archived series, first pass, cache off; the records are on the
-    <a href="results-crc.html">CRC results page</a>): per byte 32 → 38
-    cycles at placement 0 and 34 → 42 at placement 4. The step between the
-    two placements doubles, from 2 to 4 cycles per byte: one extra bus
-    access per byte, caused by where the code lies, costs twice as many core
-    cycles. The reference: 59 → 64 cycles per byte. With the cache on
-    nothing changes (8 = 8 and 41 = 41 cycles per byte): the loop then makes
-    no bus access.</li>
-<li><em>Time:</em> 1024 bytes with the cache off, placement 0, took 32 796 cycles at 64 MHz
-    (512 µs) and take 38 968 cycles at 520 MHz (74.9 µs): 19 % more cycles,
-    6.8 times less time. Cycles at another clock are not times.</li>
-</ul>
-<p><strong>The board's CRC unit on the H723 is slower in cycles with the cache on
-too.</strong> Its rows are the only ones whose numbers with the cache on changed:
-per byte from 1.5 to 3.0 cycles, a call on 16 bytes from 55 to 85 cycles,
-for all three CRCs (<a href="https://github.com/verified-libs/verified-libs/blob/main/records/crc/stm32h723/adapter_hw_crc32.json">the H723's records</a>
-against the archived ones). The unit is a peripheral that our code writes
-and reads over an AHB bus, and since method version 3 the AHB clock is half
-the core clock (<code>firmware/common/stm32h723/board.h</code>: HPRE /2), so each of
-those accesses costs twice as many core cycles; that fits the doubling
-exactly, and was not measured further. In time it is faster: 1024 bytes
-took 1567 cycles at 64 MHz (24.5 µs) and take 3109 cycles at 520 MHz
-(6.0 µs).</p>
-<p><strong>What is not explained.</strong> The number of bus accesses behind each rise
-was not counted: how the Cortex-M7 fetches with its instruction cache off,
-and how the flash interface queues and overlaps reads. So the overhead of
-about 2 bus cycles per access is inferred from one pair of placements, not
-measured; the rise per call of 1 byte (+23 cycles for the reference, +28
-for the configuration) cannot be split between
-instruction fetches and table loads; and why the configuration's rise
-exceeds the reference's is not known. A test that counts accesses
-(the same loop from ITCM, or the table in DTCM, at both clocks) was not
-run.</p>
+<p>With the cache off a call takes more cycles than at 64 MHz, and less time (first pass):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">64 MHz</th>
+<th style="text-align: right;">520 MHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CRC-32, table of 256, cache off, placement 0</td>
+<td style="text-align: right;">32 cycles per byte</td>
+<td style="text-align: right;">38</td>
+</tr>
+<tr>
+<td>the same, placement 4</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">42</td>
+</tr>
+<tr>
+<td>the same, placement 0, 1024 bytes</td>
+<td style="text-align: right;">32 796 cycles, 512 µs</td>
+<td style="text-align: right;">38 968 cycles, 74.9 µs</td>
+</tr>
+<tr>
+<td>the reference, cache off</td>
+<td style="text-align: right;">59 cycles per byte</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>the two with the cache on</td>
+<td style="text-align: right;">8 and 41</td>
+<td style="text-align: right;">8 and 41</td>
+</tr>
+<tr>
+<td>the board's CRC unit, cache on</td>
+<td style="text-align: right;">1.5 cycles per byte</td>
+<td style="text-align: right;">3.0</td>
+</tr>
+<tr>
+<td>the unit, 16 bytes</td>
+<td style="text-align: right;">55 cycles</td>
+<td style="text-align: right;">85</td>
+</tr>
+<tr>
+<td>the unit, 1024 bytes</td>
+<td style="text-align: right;">1567 cycles, 24.5 µs</td>
+<td style="text-align: right;">3109 cycles, 6.0 µs</td>
+</tr>
+</tbody>
+</table></div>
+<p>A read from the flash array costs 8 core cycles at both clocks. The rest of an access is counted in cycles of
+the bus, which now runs at half the core clock (RM0468 4.3.8, Table 16). So does the bus to the CRC unit,
+which fits its doubling; that was not measured further.</p>
+<p>Not explained: about 2 more bus cycles per access is inferred from one pair of placements, not counted. The
+rise for a call of 1 byte (+23 cycles for the reference, +28 for the configuration) cannot be split between
+instruction fetches and table loads, and why the two differ is not known.</p>
+<h2 id="the-comparison-pages-score">The comparison page's score</h2>
+<p>For each value with a weight, a row gets the smallest value shown divided by its own; the score is the weighted
+mean of these, times 100, to one decimal. The cycles are ranges, so the score is one too: its low end uses the
+row's upper ends, its high end the row's lower ends, both against the smallest lower end shown. Bytes are exact.
+The rows are ordered by the high end, ties by name. "Overlaps above" marks a score not told apart from the one
+above it, judged before rounding.</p>
+<p>The values are the cycles of one call, the cycles per byte, and flash and RAM together, so a table built in
+RAM is not free. The board's CRC unit is scored like any row; the reference has no score. Correctness,
+language, licence and the API are not in it. The marks "overlaps" beside the cycles, against a
+configuration you chose, are judged on the numbers as shown.</p>
 <h2 id="change-log_1">Change log</h2>
 <details id="change-log">
-<summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
+<summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
-<li><span id="log-2026-12-27-crcpp"></span><strong>2026-12-27, CRC++ 1.2.3.0 to commit <code>62d4791</code>.</strong> Its images
-    are the same byte for byte. No number changed.</li>
-<li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
-    The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
-    digit. Both now round up: 26 places on this kind's results page change by one in the last digit. No measurement
+<li><span id="log-2026-12-27-crcpp"></span><strong>2026-12-27</strong>: CRC++ 1.2.3.0 to commit <code>62d4791</code>. Its images are the same byte for byte. No number
     changed.</li>
-<li><span id="log-2026-12-12-own-files"></span><strong>2026-12-12, Each configuration from its own files.</strong><ul>
-<li>Each configuration's CRC, class, table place, notes and results are
-    now read from its own files on its library's branch, and the board's
-    CRC units and the references from ours, by the same rule as the ring
-    buffers'. The rows are the libraries by name, then the board's CRC
-    unit.</li>
-<li>No number changes.</li>
-</ul>
-</li>
-<li><span id="log-2026-11-26-v3"></span><strong>2026-11-26, Method version 3</strong>
-    (<a href="method.html#log-2026-11-26-v3">every kind</a>). For CRC the nRF5340 and
-    H723 were measured again (records of <code>4032f80</code>); their earlier records
-    are archived.</li>
-<li><span id="log-2026-11-25-series-2"></span><strong>2026-11-25, Second series.</strong><ul>
-<li>Hardware rows: the boards' CRC units (NUCLEO-G474RE, G0B1RE, H723ZG)
-    and the Pico 2's DMA sniffer, in the same table as the software rows.</li>
-<li>Tables copied to RAM where a table-driven configuration allows it.</li>
-<li>A hardware row measures the unit, not a library.</li>
-</ul>
-</li>
-<li><span id="log-2026-11-25-ranges"></span><strong>2026-11-25, Ranges over the placements.</strong>
-    Every number is the range over the eight placements (first pass), cache
-    on and off. Two rows differ only where their ranges do not overlap.</li>
-<li><span id="log-2026-11-25-published"></span><strong>2026-11-25, Published; method frozen.</strong>
-    The method is frozen at <code>crc-method-freeze</code>.</li>
-<li><span id="log-2026-11-24-same-image"></span><strong>2026-11-24, The same-image rule for CRC records</strong>
-    (<a href="method.html#log-2026-11-22-same-image">every kind</a>).</li>
+<li><span id="log-2026-12-22-halves"></span><strong>2026-12-22</strong>: a value exactly halfway between two shown numbers is rounded up on every page.
+    26 places on the results page change by one in the last digit; no measurement changed.</li>
+<li><span id="log-2026-12-12-own-files"></span><strong>2026-12-12</strong>: each configuration's class, table place, notes and results are read from its own
+    files. No number changes.</li>
+<li><span id="log-2026-11-26-v3"></span><strong>2026-11-26</strong>: method version 3 (<a href="changes.html#log-2026-11-26-v3">every kind</a>). The nRF5340 DK and the
+    NUCLEO-H723ZG measured again (records of <code>4032f80</code>), their earlier records archived.</li>
+<li><span id="log-2026-11-25-series-2"></span><strong>2026-11-25</strong>: second series, with rows for tables copied to RAM, for the CRC units of the
+    NUCLEO-G474RE, G0B1RE and H723ZG, and for the Pico 2's DMA sniffer.</li>
+<li><span id="log-2026-11-25-ranges"></span><strong>2026-11-25</strong>: every number is the range over the eight placements (first pass), cache on and off.
+    Two rows differ only where their ranges do not overlap.</li>
+<li><span id="log-2026-11-25-published"></span><strong>2026-11-25</strong>: published; the method is frozen at <code>crc-method-freeze</code>.</li>
+<li><span id="log-2026-11-24-same-image"></span><strong>2026-11-24</strong>: the same-image rule for CRC records
+    (<a href="changes.html#log-2026-11-22-same-image">every kind</a>).</li>
 </ul>
 </details></main><script>(function () {
   function show() {

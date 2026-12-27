@@ -17,6 +17,9 @@
 <title>How we benchmark ring buffers on Cortex-M - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#ring-buffers" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><strong aria-current="page">Ring buffers</strong><a href="method-crc.html">CRC calculation</a><a href="method-pools.html">Memory pools</a><a href="method-timers.html">Software timers</a><a href="method-protobuf.html">Protocol Buffers</a><a href="method-crypto.html">Cryptographic primitives</a></nav><h1 id="method-how-the-embedded-ring-buffers-are-measured-and-tested">Method: how the embedded ring buffers are measured and tested</h1>
+<p>How we benchmark and test ring buffer (FIFO) libraries in C, C++ and Rust on
+six Cortex-M microcontroller boards: cycles per push and pop, flash and RAM,
+interrupt stress tests, and model checks with GenMC.</p>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
 the other kinds': <a href="method-crc.html">CRC calculation</a>, <a href="method-pools.html">fixed-block memory
 pools</a>, <a href="method-timers.html">software timers</a>, <a href="method-protobuf.html">Protocol
@@ -29,6 +32,7 @@ primitives</a>.</p>
 <th>Board</th>
 <th>Core</th>
 <th>Clock</th>
+<th>Flash wait states</th>
 <th>Cycle counter</th>
 </tr>
 </thead>
@@ -37,1250 +41,534 @@ primitives</a>.</p>
 <td>nRF5340 DK (application core)</td>
 <td>Cortex-M33</td>
 <td>64 MHz</td>
+<td>–</td>
 <td>DWT CYCCNT</td>
 </tr>
 <tr>
 <td>NUCLEO-G0B1RE</td>
 <td>Cortex-M0+</td>
 <td>64 MHz</td>
+<td>2</td>
 <td>SysTick</td>
 </tr>
 <tr>
 <td>NUCLEO-G474RE</td>
 <td>Cortex-M4F</td>
-<td>170 MHz (boost mode, 4 flash wait states)</td>
+<td>170 MHz (boost mode)</td>
+<td>4</td>
 <td>DWT CYCCNT</td>
 </tr>
 <tr>
 <td>NUCLEO-H723ZG</td>
 <td>Cortex-M7</td>
-<td>520 MHz (VOS0, 3 flash wait states; method version 3)</td>
+<td>520 MHz (VOS0; method version 3)</td>
+<td>3</td>
 <td>DWT CYCCNT</td>
 </tr>
 <tr>
 <td>SAM D20 Xplained Pro</td>
 <td>Cortex-M0+</td>
 <td>48 MHz</td>
+<td>1</td>
 <td>SysTick</td>
 </tr>
 <tr>
 <td>Raspberry Pi Pico 2 H (RP2350)</td>
 <td>2 x Cortex-M33</td>
 <td>150 MHz</td>
+<td>flash clock divider 3</td>
 <td>DWT CYCCNT</td>
 </tr>
 </tbody>
 </table></div>
-<p>All boards are driven headless from one Linux machine over their debug
-probes, and every board can be power-cycled by switching its USB port, so
-long campaigns run unattended. A <code>counter-check</code> firmware confirms on each
-board that the cycle counter counts core cycles through the same timing
-routine the benchmark uses.</p>
+<p>One Linux machine drives all boards over their debug probes. A <code>counter-check</code>
+firmware confirms on each board that the counter counts core cycles, with the
+timing routine the benchmark uses.</p>
 <h2 id="method-version-3">Method version 3</h2>
-<p>Since 2026-11-26 (<a href="#log-2026-11-26-v3">change log</a>).
-It applies to both kinds' benchmarks and to every series after it. Each
-board's records say which version they are of, on the results and
-comparison pages.</p>
-<p><strong>The clock rule.</strong> Each board runs at the clock its vendor's start-up
-code or board template uses, never at one that needs an option byte, with
-the fewest flash wait states the reference manual allows at that clock.
-Where the vendor's code and the manual differ, the manual's minimum is
-taken and the difference is said.</p>
-<ul>
-<li><em>NUCLEO-H723ZG</em>, the only board whose clock changes: from 64 MHz with
-    the 7 wait states it has after power-on to <strong>520 MHz</strong> (voltage scale 0,
-    AXI bus at 260 MHz, 3 wait states), as ST's template for the board sets
-    it (<code>STM32CubeH7</code> <code>Projects/NUCLEO-H723ZG/Templates</code>; RM0468 Table 16:
-    3 wait states for an AXI clock of 210–275 MHz at VOS0). 550 MHz needs an
-    option byte (CPU_FREQ_BOOST) and is not used.</li>
-<li><em>NUCLEO-G474RE</em>: ST's template for the board runs 170 MHz in boost mode
-    with 8 wait states (<code>FLASH_LATENCY_8</code>, <code>STM32CubeG4</code>
-    <code>Projects/NUCLEO-G474RE/Templates/Src/main.c</code>); RM0440 (Table 9) requires
-    4 at 170 MHz in boost mode. We measure at 4, as before. It is the only
-    board where the template and the manual differ.</li>
-<li><em>The others are unchanged:</em> NUCLEO-G0B1RE 64 MHz with 2 wait states (ST's
-    template and RM0444 Table 13 agree); nRF5340 DK 64 MHz, the reset value
-    of its clock divider, which Nordic's start-up code keeps;
-    Raspberry Pi Pico 2 150 MHz, with the flash clock divider of 3 that the
-    boot ROM leaves and an SDK image also runs at; SAM D20 Xplained Pro
-    48 MHz with 1 wait state, allowed for its part (ATSAMD20J18A-AUT, 85 °C
-    grade, by Microchip's bill of materials for the board).</li>
-</ul>
-<p><strong>The option registers are recorded.</strong> Before each series, and each job of
-it, the board's option registers are read through the debug probe without
-writing anything: FLASH_OPTR on the two STM32G boards, FLASH_OPTSR_CUR and
-FLASH_OPTSR2_CUR on the H723, UICR.APPROTECT and SECUREAPPROTECT on the
-nRF5340, the OTP rows of its critical flags, boot configuration and boot
-keys on the Pico 2, and the NVM
-user row on the SAM D20 (<code>lab/tools/read-options.py</code>). The records of
-method version 3 carry them (<code>option_registers</code>; record versions
-<code>rb-bench/3</code> and <code>crc-bench/2</code>, <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">records</a>).</p>
-<p><strong>The nRF5340's boot stub opens the debug port at every boot.</strong> Our boot
-stub copies UICR.APPROTECT and SECUREAPPROTECT into the debug access port
-at start, so that the board stays reachable after a power-on
-(<code>firmware/common/benchboot.c</code>). It changes only the stub's bytes: the
-measured part of every image is unchanged.</p>
-<p><strong>What was measured again.</strong> At method version 3 a record was kept only if
-the tree built its images byte for byte (the same-image rule,
-<a href="#log-2026-11-22-same-image">change log</a>). Since the libraries have
-<a href="#log-2026-12-08-branches">branches of their own</a>, a record stands at the tools
-version its ledger line names: its images were built again byte for byte
-with that version (<a href="reproduce.html">Reproduce</a>). At version 3, so:</p>
-<ul>
-<li>the NUCLEO-H723ZG (new clock) and the nRF5340 DK (new boot stub) were
-    measured again, ring buffers and CRC; their records before method
-    version 3 are kept as archived series, checked against their own
-    commit and linked from the results pages;</li>
-<li>on the other four boards method version 3 builds the same images byte
-    for byte, so their records stand.</li>
-</ul>
-<p><strong>What is not in method version 3:</strong></p>
-<ul>
-<li><em>The median of a scenario's calls beside the mean</em> was left out
-    explicitly (2026-11-26): it would need every benchmark measured
-    again.</li>
-<li><em>The ISR stress test</em> is unchanged. Its records are of version 1 of the
-    benchmark firmware and were made at the clocks of their time: on the
-    NUCLEO-H723ZG at 64 MHz, the reset clock. A new stress series would run
-    under method version 3.</li>
-</ul>
-<p><strong>Cycles at another clock are not times.</strong> At 520 MHz the H723's numbers
-with the cache off are higher in cycles than at 64 MHz, while the time is
-far shorter: the flash's wait states count bus cycles, and the bus runs at
-half the core clock. The arithmetic is on the
-<a href="method-crc.html#the-nucleo-h723zg-at-520-mhz">CRC method page</a>.</p>
-<h2 id="toolchain">Toolchain</h2>
-<p>One pinned container image builds everything: arm-none-eabi-gcc 14.2.1 with
-newlib-nano, clang 21 for the libraries in clang runs, and GenMC for model
-checking. Library versions are pinned by commit in <code>libs.lock</code>. Each result
-record stores the toolchain, flags, firmware hash and library commits.</p>
-<p>In our tools from v1.21.42 on, the benchmark's C libraries and our adapters
-are compiled without <code>-ffreestanding</code>; in earlier versions with it. The same
-goes for pxq, which is C++; the other C++ code and the Rust code are without
-it in every version. With the flag GCC calls <code>memcpy</code> even for a copy of a
-few bytes. A record names the commit of our tools that it was measured with.
-The version at a row can be a newer one: it is the one its library last
-passed our checks with.</p>
-<p>On 2026-12-26 the speed and size of QuantumLeaps LFRB and of micoring's
-single-context form are from builds without the flag. Those of
-the other C libraries, of micoring's other forms and of pxq are from builds
-with it. We built every configuration both ways and compared the images. Most
-are the same byte for byte. In the others what differs is the set-up, which
-is not timed, or a read: that of the FreeRTOS stream buffer, and the block
-read of pxq and, on the Cortex-M0+ only, of diffstorm cb, RT-Thread and
-micoring. For these reads we estimate a difference of at most about 2 %. The
-estimate comes from an emulator, for one Cortex-M4 and one Cortex-M0+ build,
-not from a board; we have none for the Cortex-M7 and M33, nor for pxq's two
-forms with the Pico 2's SIO lock. Without the flag the code of these
-configurations is from 24 bytes smaller to 12 bytes larger. They were not
-measured again.</p>
-<p>The firmware of the stress tests is compiled with the flag in every version.</p>
-<h2 id="benchmark">Benchmark</h2>
-<p>Each library operation is timed around a single call with the board's cycle
-counter: one byte push and pop, bursts, blocks of 4, 16 and 64 bytes, and
-the zero-copy (DMA) API where a library has one, with the cache on and off,
-with code in flash and in SRAM. The fixed overhead of the timing call is
-measured and subtracted. Numbers are cycles, so boards with different
-clocks can be compared.</p>
-<p>Each configuration is measured in a firmware image of its own (benchmark
-version 2): the timing code is a fixed part, the same bytes in every image
-of a board, and the image holds one configuration next to it, so no number
-depends on which other libraries were built with it. Every configuration is
-built at eight placements (the image moved by 0, 4 ... 28 bytes) and each
-image is run in two passes; the pages show the value at placement 0 and the
-range over all sixteen runs. A library the compiler inlines pays no call; a
-library compiled on its own lies at least 6144 bytes from its caller, the
-same for every library
-(<a href="report-2026-11-23-bench-v2-far-call.html">what the distance costs</a>).
-<code>memcpy</code> is in the fixed part: next to the code of an inlined library, and
-at that distance from a library compiled on its own, which so pays the
-distance once more when it copies a block with <code>memcpy</code>. Where <code>memcpy</code>
-itself lies is the same in every image and is not varied. On the three ST
-boards many numbers depend on where the code lies modulo 8 bytes; the
-range shows it
-(<a href="report-2026-11-23-bench-v2-placement-period.html">report</a>).
-The same code and data that is in every image, the baseline, must measure
-the same in every run of a board, and is recorded with each run. What changed:
-<a href="#log-2026-11-22-v2-bench">change log</a>. In version 1, used until this replaced
-it, all libraries were linked into one firmware; its records are kept as an
-archived series (<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">records</a>).</p>
-<h2 id="isr-stress-test">ISR stress test</h2>
-<p>A timer interrupt and the main loop pass a byte sequence through the buffer
-in both directions, single bytes, blocks and zero-copy, with random
-interrupt periods and random pauses so the buffer runs full and empty under
-preemption. Any lost, duplicated, reordered or torn byte is an error.</p>
-<p>A run counts only if the <strong>negative control</strong> (a ring buffer with a
-deliberate ordering bug) is caught in it, which shows the run was able to
-find such a bug.</p>
-<p>A library is <strong>starved</strong> when the interrupt load leaves its other side no
-time to finish. That is reported and never counted as a pass: the run is
-not counted for that library, and in the multi-producer test below the
-whole run is left out.</p>
-<p>Random interrupts can miss a narrow window. The <strong>interrupt sweep</strong> does not
-rely on chance: for every call it fires one interrupt at every delay from
-the start of the call, one cycle apart, from five fill levels and 256 start
-positions, and afterwards drains the buffer and checks the number of bytes.
-The interrupted program counters are recorded, so the record shows which
-instructions of each library function were interrupted.</p>
-<p>Four <strong>mutants</strong>, ring buffers with one deliberate defect each, run next to
-the libraries and show which mode can find which kind of defect: the sweep
-catches every mutant in every run in the directions where its defect can
-show, the random modes sometimes miss
-(<a href="report-2026-11-13-night-sweep-mutants-wave4.html">report</a>).</p>
-<p>Multi-producer and multi-consumer libraries are tested with two interrupts
-at different priorities. On the RP2350 the other side can also run on the
-second core (SMP). There the libraries built on C11 or C++ atomics run;
-a result there is a verdict only where the library's own documentation
-names threads or cores, and is shown as observed otherwise
-(<a href="#log-2026-12-01-two-cores">change log</a>).</p>
-<p>In the multi-producer test the control is a single-producer buffer used by
-two producers or two consumers. Random interrupts catch it less often at
-the slow interrupt rates, so at the two slowest rates every run uses
-<strong>aimed interrupts</strong> (in the campaign of 2026-11-17/18, half of them): a timer is armed just before each push or pop with a
-short random delay, so that the interrupt lands inside the operation
-rather than by chance. The runs at those rates also record the address
-each interrupt landed on, and the report shows for each library how many
-of the places where an interrupt can land were hit
-(<a href="report-2026-11-22-lwrb-v3.4.0-rerun.html">report of 2026-11-22</a>,
-<a href="report-2026-11-20-publication-rerun.html">of 2026-11-20</a>,
-<a href="report-2026-11-18-mp-campaign-coverage.html">of 2026-11-18</a>).</p>
-<p><strong>One library per reset</strong> (night campaigns from 2026-11-14 on; earlier
-campaigns ran all libraries in one start, and the two kinds are not added
-together). The board is flashed once; for each
-library the host selects it, resets the board and reads that library's
-results as soon as it reports that it is done. A library that hangs or
-overwrites memory then cannot block or change the results of the others; it
-is reported as not finished, and the run does not count as error-free. On
-boards with a serial port to the host (all six) the selection and the "done"
-go over that port, and the debug port is not touched while a library runs.
-Since the campaign of 2026-11-15/16 each library also has its own firmware
-image, which holds no other library's code; all images lie side by side in
-flash with a small boot stub that starts the selected one. Adding or
-changing one library therefore cannot change another library's image or
-result. The comparison page shows only campaigns run this way.</p>
-<h2 id="model-checking">Model checking</h2>
-<p>Libraries that promise lock-free concurrency with C11 or C++ atomics are
-checked with GenMC under the RC11 memory model, for all interleavings of a
-producer and a consumer thread. Every pass comes with mutants (a release or
-acquire weakened to relaxed) that must fail, and with reachability probes
-that show the full and empty states were explored. pxq is checked as two
-cores, in its atomics build (Thumb-2, hosts) and in its thread-analysis read
-mode; its volatile build on M0/M0+/M23 is not model-checked, and the
-one-core contract check runs both builds
-(<a href="#log-2026-12-01-genmc-pxq">change log</a>).</p>
-<h2 id="one-core-contract-check">One-core contract check</h2>
-<p>GenMC cannot judge the libraries that rely on one core instead of C11
-atomics (volatile indices, compiler barriers, interrupt masking): under the
-C/C++ memory model such code always has data races. The
-<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/contract/README.md">contract check</a> executes their contract
-instead. The library is compiled for the lab host; main's call runs one
-instruction at a time under the trap flag, and the interrupt's call is made
-at every instruction, and in a second pass at every pair of instructions,
-from every start position and fill level of an eight-slot buffer. Interrupt
-masking becomes a flag, so an interrupt inside a masked section is taken
-right after it, as on a Cortex-M. A configuration passes if every result
-is one the calls give one after the other and also what an ideal FIFO
-gives, for single bytes, blocks and zero-copy calls alike
-(<a href="#log-2026-12-06-contract-blocks">change log</a>). The negative control and
-five mutants must fail in every run. The check does not see what a compiler for the target makes of
-the code (the interrupt sweep on the boards does) or two cores.</p>
-<h2 id="wrap-check">Wrap check</h2>
-<p>A ring buffer keeps its place with indices or counters that wrap: at the end
-of the storage, or at the end of their type (2<sup>8</sup>, 2<sup>16</sup>,
-2<sup>32</sup>). The speed benchmark and the stress tests run for minutes and
-cross few of these wraps. The <a href="wrap.html">wrap check</a>
-(<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/wrap.cpp"><code>verify/wrap</code></a>) drives every configuration a
-library documents, in one context on the lab host, across all of them, and
-compares every call and every byte with a model FIFO of the capacity the
-documentation gives. A byte lost, repeated or out of place shows, and so does a
-push that succeeds on a full buffer or fails with room left.</p>
-<ul>
-<li><strong>The configurations</strong> are the ones the documentation permits: its element
-    types, sizes from the smallest to the largest it allows, and the build
-    options that change the index or the lock. Each is listed with the
-    documentation's words, file and line, in
-    <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/configs.tsv"><code>verify/wrap/configs.tsv</code></a>. The benchmark's
-    own adapters are checked as well, at the benchmark's size.</li>
-<li><strong>What is crossed:</strong><ul>
-<li>indices of 8 or 16 bits: every start value;</li>
-<li>indices reduced modulo the storage: every slot position, for several laps;</li>
-<li>wider counters: bands of start positions just below and above each wrap.
-    Between the bands, blocks of varying size are pumped through, every byte
-    checked, past 2<sup>16</sup> and 2<sup>32</sup> bytes.</li>
-<li>A 64-bit counter on a 64-bit host cannot be wrapped in a run. Its wrap
-    is not reached, and a row never says otherwise.</li>
-</ul>
-</li>
-<li><strong>The fill levels:</strong> each crossing of a counter's wrap is made at four fill
-    levels: empty, one element, one short of full, and full.</li>
-<li><strong>At each start position:</strong><ul>
-<li>pop from empty;</li>
-<li>fill one by one, and push into full, single and as a block;</li>
-<li>drain one by one;</li>
-<li>blocks of the capacity, and of capacity less one then two, so that a
-    block call crosses the end of the storage;</li>
-<li>zero-length calls and block counts near <code>SIZE_MAX</code>, which must be clamped
-    or refused as documented.</li>
-</ul>
-</li>
-<li><strong>Where the library has them,</strong> the same checks cover its documented
-    further calls (peek, skip, fill level, free space, clear), the overwrite
-    mode and zero-copy areas.<ul>
-<li><strong>The overwrite mode</strong> is driven from full through twice its capacity
-    and more without a read. After each overwrite the fill level and the
-    contents must be those of a FIFO that drops its oldest element.</li>
-<li><strong>Element types other than bytes</strong> must come back whole. A type that
-    counts its objects must balance after every lap. An over-aligned type
-    must keep its alignment.</li>
-</ul>
-</li>
-<li><strong>x86_64 and i386.</strong> Every set runs twice:<ul>
-<li>on x86_64;</li>
-<li>on i386 with <code>-m32</code>, so that <code>size_t</code>, <code>unsigned long</code> and Rust's <code>usize</code>
-    are 32 bits, as on the boards.</li>
-<li>A counter of that type wraps at 2<sup>32</sup> on a board, and only the
-    i386 run reaches that wrap.</li>
-</ul>
-</li>
-<li><strong>The controls gate.</strong> Every run includes small FIFOs of the harness's own:<ul>
-<li>a reference that must pass, and one that holds 15 to 20 elements depending
-    on where the reader is;</li>
-<li>planted defects that must be caught where they must be:<ul>
-<li>a counter reduced with <code>%</code> by a size that is not a power of two (wrong
-    at the 2<sup>32</sup> wrap, at each fill level);</li>
-<li>a block write that does not split at the end of the storage;</li>
-<li>full reported one element early;</li>
-<li>an overwrite that loses track after twice the capacity;</li>
-<li>a varying-capacity FIFO that loses an element.</li>
-</ul>
-</li>
-<li>The Rust set has its own reference and two of these defects behind the
-    same Rust interface as the libraries.</li>
-<li>A run whose controls are not all caught is not a result.</li>
-</ul>
-</li>
-<li><strong>The sanitizer run</strong> is a kind of its own: the same configurations, built
-    with AddressSanitizer and UndefinedBehaviorSanitizer on x86_64.<ul>
-<li>Its verdict is "no sanitizer report", not "pass".</li>
-<li>Its own control, a write one past its storage, must be stopped by a
-    sanitizer report.</li>
-<li>It runs in the fast form, which stops after the 16-bit crossings. It
-    therefore leaves the 2<sup>32</sup> crossings, and the controls planted
-    there, to the plain x86_64 and i386 runs, and it names them as left out.</li>
-<li>The Rust libraries are not in it: the sanitizers do not instrument Rust
-    code built with a stable compiler.</li>
-</ul>
-</li>
-<li><strong>Results:</strong> one file per set and build, machine-written from the run's
-    log, in <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/results"><code>verify/wrap/results</code></a>. The
-    <a href="wrap.html">wrap check page</a> shows them per library.</li>
-<li><strong>Not run:</strong> Nordic's <code>nrf_ringbuf</code>. Its licence (clause 4 of
-    <code>nrf_ringbuf.h</code>) says it "must only be used with a Nordic Semiconductor ASA
-    integrated circuit", so it is not run on the lab host.</li>
-<li>In this release the Rust part of <code>verify/wrap</code> does not
-    build from a fresh clone; the C and C++ parts do.</li>
-<li><strong>What the check does not see:</strong><ul>
-<li>interrupts and a second core (the stress tests and the contract check
-    do);</li>
-<li>a compiler for the target (it runs on the host, at <code>-O2</code>).</li>
-</ul>
-</li>
-</ul>
-<h2 id="capabilities">Capabilities</h2>
-<p>What a configuration can be used for is read from its library's own
-documentation at its pin, with the same six questions for every library:
-can a producer and a consumer run on two cores; can there be more than one
-producer or consumer; does a write on a full buffer replace the oldest data
-(overwrite); are there calls that wait for space or data, or async calls
-(blocking); can the elements be other than bytes; and does it hand out an
-area of the buffer to write or read in place, as for DMA (zero-copy)? Each
-answer is <em>this configuration</em> (documented
-for the row that is measured), <em>another configuration</em> (a configuration the
-library ships, another topology, class, kernel or build option, which is
-named, with its own row, its test result, or "not measured"), <em>only with
-the application's own lock</em> (a no: the documentation leaves it to the
-application to lock around the calls), <em>no</em> (the documentation says no),
-<em>not stated</em> (it says nothing) or <em>not read</em>. A form a library offers in
-another configuration is never shown as a plain "no". The answers, with
-file and line, are in <code>page/capabilities.json</code> of each library under <code>libs/</code>, and the
-<a href="capabilities.html">capability matrix</a> shows them library by library. A
-"no" is the documentation's own where it says so; where it is our reading
-of the calls, it says that instead: "its calls return at once" (a
-documented call that returns on a full or empty buffer, for blocking) or
-"its calls take bytes only" (for element types). A switch the library
-marks as development, test or experimental is not a form it ships: its
-answer is "not stated", with the switch named.
-Each answer also says what tested it here (the stress test, GenMC, the wrap
-check) and whether a benchmark times it; for zero-copy, the stress test's
-DMA mode runs and is timed for the configurations that offer it.</p>
-<ul>
-<li><strong>A row of its own,</strong> measured and tested like the others, is for a
-    configuration that changes what the library promises (which contexts or
-    cores, how many producers or consumers) or what the user pays by a
-    documented build or template choice (the lock, the topology, atomics on
-    or off). Until it has one, its cells say "another configuration", named,
-    and "not measured".</li>
-<li><strong>Also offers, not measured:</strong> another class or type of the library with
-    another shape, blocking or async calls, overwrite, element types beyond
-    bytes, and build options for the counter type or the cache line, each
-    with its place and what of it is tested (often the wrap check).</li>
-</ul>
-<h2 id="campaigns">Campaigns</h2>
-<p>Overnight campaigns repeat the stress test with new random seeds, interrupt
-rates, cache settings and code locations, and a report lists every run
-with its status. The campaign the comparison shows ran at one commit with
-gcc -O2 (<a href="report-2026-11-22-lwrb-v3.4.0-rerun.html">report</a>); earlier
-campaigns also rotated the compiler flags (-Os, -O3, -O2 with LTO, -Os
-with LTO, and clang).</p>
-<h2 id="conflict-of-interest">Conflict of interest</h2>
-<p>pxq RingBuffer_PackedState is written by the project owner, and it is
-also offered under a commercial licence (GPL-3.0 or commercial). It is
-in the comparison because the comparison is meant to help choose a
-library, and leaving out one that users can pick would make it less
-useful. This is how we handle it, and where it is not even:</p>
-<ul>
-<li><strong>Marked.</strong> ⚠ next to every pxq row in the comparison and in the
-    tables of the results, and <code>"own": true</code> in the data files. Not every
-    older report carries the mark.</li>
-<li><strong>The same tests, in its one-core modes.</strong> pxq runs every test the
-    others run, in each of its one-core modes (SPSC, MPSC, SPMC, MPMC,
-    producer reservations). That is why it has four rows in the
-    multi-producer test: more rows, not better treatment. Its two-core form,
-    <code>Topology::CrossCore&lt;...&gt;</code> (since 1.7.0), is model-checked, and its
-    <code>CrossCore&lt;SPSC&lt;&gt;&gt;</code> form ran the ISR stress test on the Pico 2's two
-    cores on 2026-12-04 with 0 errors (results, N7). Its
-    weaknesses are measured the same way: its one-core modes with several
-    producers or consumers mask interrupts, which does nothing against a
-    second core, so on the two cores of the Pico 2 they give errors (they
-    do not promise to work there, and the results say so); and on the
-    Cortex-M7 its default layout puts the indices in a cache line with its
-    data, so a DMA can only use it in non-cacheable memory (its
-    <code>Topology::CacheAligned</code>, since 1.7.0, is for that case and passed the
-    H723's cached DMA test).</li>
-<li><strong>No test is changed to suit it.</strong> Every change to the method is
-    recorded in the <a href="#change-log">change log</a>, with how it affects the
-    numbers, and in the reports, which are published with the results; anyone can check whether one favours
-    pxq.</li>
-<li><strong>pxq has changed during the project, and the others have not had
-    that chance yet.</strong> It went from 1.3.2 to 1.4.0, 1.5.0, 1.6.0 and 1.7.0
-    while these tests ran, partly because of what they showed. Every result names the
-    version it was measured with. Every other maintainer gets the same
-    offer: a new version is tested the same way (diffstorm/cb was, after
-    its fix), and each library's adapter, the small piece of code written
-    here to drive it, can be reviewed and improved by its maintainer.</li>
-<li><strong>The owner hears first about pxq; the others hear when we find
-    something.</strong> What the lab finds about another library goes to its
-    maintainer when found, not at publication; defects first in private,
-    with 90 days before publication.</li>
-<li><strong>Outside repetition.</strong> No result has been repeated outside the
-    project yet, pxq's included; <a href="repeats.html">Repeats</a> shows how to do
-    it with one of the boards. In the long run the trust in every result
-    here rests on people outside repeating it and getting the same.
-    Because the owner has both a library and this comparison, pxq needs
-    more outside repetitions than the others before its results count as
-    equally certain.</li>
-<li><strong>No ranking by us.</strong> The comparison is sorted by name until the
-    reader sets weights; a ranking comes only from the reader's weights.</li>
-</ul>
-<h2 id="change-log_1">Change log</h2>
-<details id="change-log">
-<summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
-<ul>
-<li><span id="log-2026-12-27-not-shown"></span><strong>2026-12-27, Two libraries are not shown at
-    present.</strong> Their rows are out of the tables, the comparison and the counts.
-    No other number changes.</li>
-<li><span id="log-2026-12-27-records-that-do-not-rebuild"></span><strong>2026-12-27, Records that do not rebuild with the plain command.</strong>
-    Since release-53 (2026-12-26) our tools build the ring buffers and the pools without <code>-ffreestanding</code>, and 88 of the ring
-    buffers' speed records no longer rebuild from a release tree. The page on repeating our results did not say so. It does
-    now, and says <a href="reproduce.html#records-that-do-not-rebuild-from-a-release-tree">how to rebuild them</a>; each of the 88 has
-    been rebuilt that way. No number changed.</li>
-<li><span id="log-2026-12-26-lfrb-4-1-0"></span><strong>2026-12-26, QuantumLeaps LFRB updated from 4.0.2 to 4.1.0; its block
-    transfers now use the library's own block calls.</strong><ul>
-<li>Until now LFRB's block numbers were loops over its single calls, because the library had no block call. 4.1.0 adds
-    <code>RingBuf_put_block</code> and <code>RingBuf_get_block</code> in a file of their own, <code>ring_buf_block.c</code>, which a user adds to the
-    build. The block numbers are now those calls.</li>
-<li>Blocks of 64 bytes, in cycles per byte: nRF5340 DK 53.59 → 3.55; Pico 2 43.83 → 2.80; SAM D20 75.48 → 12.19; G0B1
-    79.91 → 12.24; G474 53.41 → 3.16; H723 42.32 → 3.26.</li>
-<li>Flash now includes the block calls: 484 to 524 bytes, before 256 to 276. RAM is unchanged at 140 bytes.</li>
-<li>The code of push and pop is the same as in 4.0.2. Their numbers are measured again; the largest change is 2 cycles
-    (pop on the nRF5340 DK).</li>
-<li>The stress tests on the six boards, the wrap check, the contract check and the GenMC model check were run again on
-    4.1.0, now with the block calls. No error was found.</li>
-</ul>
-</li>
-<li>
-<p><span id="log-2026-12-26-measured-again"></span><strong>2026-12-26, micoring's single-context form measured
-    again.</strong> Its speed and size on the six boards are from new builds, in which the library's C code and our adapter
-    are compiled without <code>-ffreestanding</code>. With that flag a copy of a few bytes is a call of <code>memcpy</code>
-    (<a href="#toolchain">toolchain</a>). What moved, from the old build to the new, is given here for code in flash with the cache or
-    flash accelerator on, over the six boards: the mean over the eight placements, new against old. The tables show the
-    value at placement 0 and the range instead.</p>
-<ul>
-<li>One byte takes 6 to 32 % fewer cycles to push, and from 13 % fewer to 1 % more to pop; a
-    block of 64 bytes from 1 % fewer to 2 % more. Its code size is the same.</li>
-<li>With the cache or accelerator off, push takes more than before on three boards: 10 % on the NUCLEO-G474RE, 13 % on
-    the NUCLEO-H723ZG and 22 % on the Pico 2. On the nRF5340 DK it takes 1 % more, and on the two Cortex-M0+ boards 6 and
-    7 % fewer.</li>
-<li>Not run again, and unchanged: the stress tests and the checks on the host.</li>
-</ul>
-<p>The sentence on the flag above the results tables is gone.</p>
-</li>
-<li>
-<p><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flag <code>-ffreestanding</code> is described.</strong> The C code, and
-    pxq's C++, is compiled with it. In a build without it micoring's single-context form calls another function when it
-    puts one element, so that operation can take fewer cycles than shown. The <a href="#toolchain">toolchain section</a> says so, and so does a sentence on the results page.
-    No number changed.</p>
-</li>
-<li>
-<p><span id="log-2026-12-23-micoring"></span><strong>2026-12-23, micoring updated from 1.0.0 to 1.0.1; three more of its modes and
-    its zero-copy interface measured.</strong></p>
-<ul>
-<li>Its rows go from two to five. The single-context mode and the atomic SPSC mode were here before; the padded, the
-    shadow, and the padded + shadow SPSC modes are new. All five were measured on the six boards.</li>
-<li>
-<p>Block transfers changed most. In 1.0.0 the library's block calls (<code>mring_push_many</code>/<code>mring_pop_many</code>) called its
-    single push or pop once per element. In 1.0.1 they copy the block with one <code>memcpy</code>, or two where it crosses the
-    end of the storage. Our adapter calls the same two functions as before. The "block" speed cell, in cycles per
-    byte, 1.0.0 → 1.0.1:</p>
+<p>In force since 2026-11-26 (<a href="changes.html#log-2026-11-26-v3">change log</a>). The
+results and comparison pages say which version each board's records are of.</p>
+<p>Each board runs at the clock of its vendor's start-up code or board template,
+never at one that needs an option byte, with the fewest flash wait states the
+reference manual allows there.</p>
 <div class="tw"><table>
 <thead>
 <tr>
 <th>Board</th>
-<th>Single-context</th>
-<th>Atomic SPSC</th>
+<th>Source of clock and wait states</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>NUCLEO-H723ZG</td>
+<td>ST's template (<code>STM32CubeH7</code>), AXI bus at 260 MHz; RM0468 Table 16: 3 wait states for 210–275 MHz at VOS0. Before: 64 MHz, 7 wait states. 550 MHz needs an option byte (CPU_FREQ_BOOST).</td>
+</tr>
+<tr>
+<td>NUCLEO-G474RE</td>
+<td>RM0440 Table 9: 4 wait states. ST's template (<code>STM32CubeG4</code>) has 8; only on this board do the two differ.</td>
+</tr>
+<tr>
+<td>NUCLEO-G0B1RE</td>
+<td>ST's template; RM0444 Table 13.</td>
+</tr>
 <tr>
 <td>nRF5340 DK</td>
-<td>77.0 → 4.3</td>
-<td>118.4 → 4.4</td>
+<td>The clock divider's reset value, kept by Nordic's start-up code.</td>
 </tr>
 <tr>
-<td>Pico 2</td>
-<td>50.7 → 3.4</td>
-<td>75.7 → 3.5</td>
+<td>Raspberry Pi Pico 2</td>
+<td>The boot ROM, as for an SDK image.</td>
 </tr>
 <tr>
-<td>SAM D20</td>
-<td>91.1 → 13.6</td>
-<td>131.4 → 13.6</td>
-</tr>
-<tr>
-<td>G0B1</td>
-<td>91.8 → 13.3</td>
-<td>128.7 → 13.4</td>
-</tr>
-<tr>
-<td>G474</td>
-<td>66.5 → 4.9</td>
-<td>96.9 → 4.9</td>
-</tr>
-<tr>
-<td>H723</td>
-<td>36.8 → 3.5</td>
-<td>60.0 → 3.9</td>
+<td>SAM D20 Xplained Pro</td>
+<td>Allowed for its part (ATSAMD20J18A-AUT, 85 °C grade).</td>
 </tr>
 </tbody>
 </table></div>
-</li>
-<li>
-<p>In these two modes single push and pop moved by between 3 cycles less and 5 more. Flash, over the six boards:
-    564–672 bytes at 1.0.0, 704–1072 at 1.0.1 in the single-context mode; 724–832 and 872–1296 in the atomic one. It
-    holds the single and the block calls and not the zero-copy interface. RAM is unchanged.</p>
-</li>
-<li>In the shadow and the padded + shadow mode a block call may move fewer elements than are free or held, and
-    returns how many it moved. The measured block transfers there call again for the rest.</li>
-<li>The zero-copy interface, <code>mring_zc_t</code>, is a ring of its own with its own storage. It is timed in all five modes
-    and runs in the interrupt stress test in the four SPSC modes.</li>
-<li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
-The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
-digit. Both now round up: two cells of the results page's speed table change by one in the last digit. No
-measurement changed.</li>
-<li><span id="log-2026-12-21-isr-one-day"></span><strong>2026-12-21, Interrupt stress campaigns of one day shown together.</strong> Where a
-configuration ran more than one interrupt stress campaign on the same day with the same library version, its cell
-now counts the runs of all of them. This concerns diffstorm cb's campaigns of 2026-12-15: its cells on five boards
-count 13 runs instead of 9, still without an error.</li>
-<li><span id="log-2026-12-15-diffstorm-cb"></span><strong>2026-12-15, diffstorm cb updated from 1.3 to 1.5; its block transfers
-now use the library's block calls.</strong></li>
-<li>Until now our adapter for diffstorm cb made a block transfer as a loop over the library's element calls
-    (<code>cb_insert</code>/<code>cb_remove</code>), although the library has block calls (<code>cb_insert_bulk</code>/<code>cb_remove_bulk</code>). From 1.5 on
-    the adapter calls them. For this library that changes: the "block" speed cell on every board, in cycles per
-    byte (nRF5340 DK 82.1 → 4.0; Pico 2 62.3 → 3.1; SAM D20 131.5 → 13.0; G0B1 141.4 → 13.2; G474 77.9 → 4.2;
-    H723 57.8 → 3.5); the block modes of the interrupt stress test, on the Pico 2 also the two-core block modes;
-    and flash, which now includes the block calls (nRF5340 DK and Pico 2: 472 → 932 bytes; SAM D20 and G0B1:
-    756 → 1248; G474: 464 → 928; H723: 476 → 948). RAM is unchanged (164 bytes). The "push" and "pop" cells and
-    the single-element modes mean the same as before.</li>
-<li>Why: the numbers should show the library's own block path, which is what a user of block transfers calls.</li>
-<li><span id="log-2026-12-15-results-records"></span><strong>2026-12-15, The results page reads the same records as the
-comparison page.</strong> Since the records of 2026-12-13 were added, the comparison page has shown each configuration's
-newest speed record, while the results page's speed table and the board lines under it still read an older set of
-records. Where a configuration had been measured again on 2026-12-13, the two pages could differ. Three cells on
-the Pico 2 did, by one cycle after rounding: DNedic lockfree spsc::RingBuf (C++) push (83, now 84), FreeRTOS
-stream buffer (C) push and pop (209 / 172, now 210 / 171) and RT-Thread rt_ringbuffer + interrupt lock (C) push
-(58, now 59). The board lines now also name the configurations measured again on 2026-12-13. Both pages now read
-each configuration's newest record. No measurement changed.</li>
-<li><span id="log-2026-12-15-contract-crates"></span><strong>2026-12-15, The host contract check builds each Rust library
-from its own crate.</strong> Since the change of 2026-12-15 (<a href="#log-2026-12-15-rust-crates">that entry</a>) the contract
-script stopped before checking any library, because it still looked for the Rust adapters in one shared
-directory. It now builds each library's crate from its own directory. No shown result changes: every contract
-result shown was made before that change or with the corrected script.</li>
-<li><span id="log-2026-12-15-rust-crates"></span><strong>2026-12-15, Each Rust library built as its own crate; bbqueue's
-flash.</strong></li>
-<li>Until now our Rust adapters were built as one crate, which every Rust
-    configuration's image linked. Now each Rust library is built as its own crate, with its own pins, under its
-    library (<code>libs/&lt;library&gt;/</code>), and an image links its own library's crate.</li>
-<li>
-<p>The ring buffers' Rust configurations (bbqueue, heapless <code>spsc::Queue</code> and <code>mpmc::Queue</code>)
-    were measured again with the size step on this build. Flash, shown until now → now:</p>
+<ul>
+<li>The boards' option registers are read before each series, without writing, and
+    kept in the <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">records</a> (<code>option_registers</code>); a record
+    says so where they were read after it.</li>
+<li>The nRF5340's boot stub opens the debug port; the measured code is unchanged.</li>
+<li>The NUCLEO-H723ZG and the nRF5340 DK were measured again. The other boards'
+    images are the same byte for byte, so their records stand.</li>
+<li>Stress tests on the NUCLEO-H723ZG ran at 64 MHz up to 2026-11-22, at 520 MHz
+    since 2026-12-01.</li>
+</ul>
+<p>Cycles at another clock are not times: with the cache off the H723 takes more
+cycles at 520 MHz than at 64 MHz, and far less time
+(<a href="method-crc.html#the-nucleo-h723zg-at-520-mhz">the arithmetic</a>).</p>
+<h2 id="toolchain">Toolchain</h2>
+<p>One pinned container image builds everything: arm-none-eabi-gcc 14.2.1 with
+newlib-nano, clang 21 for clang runs, GenMC for model checking. Each record
+stores the toolchain, flags, firmware hash and library commits (<code>libs.lock</code>), and
+the commit of our tools it was measured with. The version at a row can be newer:
+its library last passed our checks with that one (<a href="reproduce.html">reproduce</a>).</p>
+<p>From tools v1.21.42 on, the benchmark's C libraries, our adapters and pxq (C++)
+are compiled without <code>-ffreestanding</code>, before that with it; the other C++ and
+the Rust code never had it. With the flag GCC calls <code>memcpy</code> even for a copy of
+a few bytes. The stress tests' firmware has it in every version.</p>
+<p>On 2026-12-26 the speed and size of QuantumLeaps LFRB and of micoring's
+single-context form are from builds without the flag; those of the other C
+libraries, micoring's other forms and pxq are from builds with it, and were not
+measured again. We built every configuration both ways:</p>
+<ul>
+<li>Most images are the same byte for byte. In the others the code is from 24 bytes
+    smaller to 12 bytes larger without the flag. What differs is the set-up, which
+    is not timed, or a read: the FreeRTOS stream buffer's, pxq's block read and, on
+    the Cortex-M0+ only, the block read of diffstorm cb, RT-Thread and micoring.</li>
+<li>For these reads we estimate at most about 2 %, from an emulator, for one
+    Cortex-M4 and one Cortex-M0+ build. We have no estimate for the Cortex-M7 and
+    M33, nor for pxq's two forms with the Pico 2's SIO lock.</li>
+</ul>
+<h2 id="benchmark">Benchmark</h2>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Board</th>
-<th>bbqueue</th>
+<th>What</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>G474</td>
-<td>7548 → 7476</td>
+<td>Operations</td>
+<td>push and pop of one byte, bursts, blocks of 4, 16 and 64 bytes, and the zero-copy (DMA) calls where a library has them</td>
 </tr>
 <tr>
-<td>G0B1</td>
-<td>7656 → 7584</td>
+<td>Timing</td>
+<td>around a single call, with the cycle counter; the timing call's own overhead is measured and subtracted</td>
 </tr>
 <tr>
-<td>H723</td>
-<td>7596 → 7524</td>
+<td>Settings</td>
+<td>cache on and off, code in flash and in SRAM</td>
 </tr>
 <tr>
-<td>SAM D20</td>
-<td>7724 → 7584</td>
+<td>Image</td>
+<td>one per configuration (benchmark version 2), beside a fixed part that is the same bytes in every image of a board: no number depends on another library</td>
 </tr>
 <tr>
-<td>nRF5340</td>
-<td>7492 → 7420</td>
+<td>Placement</td>
+<td>eight images per configuration, moved by 0, 4 ... 28 bytes, each run in two passes</td>
 </tr>
 <tr>
-<td>Pico 2</td>
-<td>7492 → 7420</td>
+<td>Shown</td>
+<td>the mean at placement 0, in cycles, and the range over all sixteen runs; no median</td>
+</tr>
+<tr>
+<td>Check</td>
+<td>a baseline, the same code and data in every image, must measure the same in every run of a board</td>
 </tr>
 </tbody>
 </table></div>
-</li>
-<li>
-<p>bbqueue is 72 bytes smaller on every board. Its image held a panic-location string of another library, the path
-    of a source file (74 bytes with its terminating NUL); with alignment, flash falls by 72. In the one
-    crate, the libraries' string constants were merged into one section that the linker keeps whole, so one
-    library's string was in another's image.</p>
-</li>
-<li>On the SAM D20 the number shown until now was from 2026-12-12, as bbqueue was not measured again there on
-    2026-12-14 (<a href="#log-2026-12-14-updates">that entry</a>); its build fell by the 68 bytes of that entry too, so the
-    shown number moves by 140.</li>
-<li>heapless <code>spsc::Queue</code> and <code>mpmc::Queue</code> are the same on every board. RAM is the same everywhere. No other row
-    moves.</li>
-<li>The pools' and the timers' Rust adapters are split the same way (heapless pool, atomic-pool;
-    embassy-time-queue-utils, rtic-time). Their numbers are the same: the new build gives the same flash and RAM
-    on every board, and their records keep the tools version they were made with.</li>
-<li>Each cell shows its newest result, with its date and tools version under "more". The older results stay in the
-    tree.</li>
-<li><span id="log-2026-12-15-record-copies"></span><strong>2026-12-15, Each configuration's records under its own
-library.</strong></li>
-<li>Some records hold several libraries' results in one file: the stress campaigns' records, the size records of
-    2026-11-30, the timers' and the CRC kind's size records, and the campaign summaries of 2026-11-22 and
-    2026-12-01.</li>
-<li>Each configuration now has its own copy of each one its results come from, under its library
-    (<code>libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;/configs/&lt;id&gt;/records/</code>). A copy holds that configuration's part only. Its
-    <code>member_copy</code> field names the whole record and its SHA-256, so the copy can be checked against it. The
-    configuration's results name its copy.</li>
-<li>The stress campaigns' copies were there before, but each held the whole campaign. Now each holds its own part.</li>
-<li>No number changes. The whole records stay in the tree. <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">The records' README</a> says
-    where each copy is and what checks it.</li>
-<li>Why: each library's records can then be rebuilt and checked from the tools and that library's own files.</li>
-<li><span id="log-2026-12-14-updates"></span><strong>2026-12-14, polycratia spscring updated; the configurations built with it
-measured again.</strong></li>
-<li><strong>polycratia spscring:</strong> moves from commit 2cf940c to f6e9d97.<ul>
-<li>Its images are built byte for byte the same as at the old pin on every board, so its numbers are the same.</li>
-<li>Its quotes were read again; only their line numbers moved.</li>
-<li>The new call <code>try_emplace</code> is listed under "also offers", not tested.</li>
-</ul>
-</li>
-<li><strong>Measured again with it (tools v1.18.1):</strong> configurations that shared a written image with the updates of that day
-    ran in the same runs. Their library code did not change.<ul>
-<li>Speed: the same, to 0.0 %, on the G474 (5 configurations), G0B1 (5), H723 (10), SAM D20 (1) and nRF5340
-    (11). On the Pico 2 (50) they move by −1.0 to +1.4 %, its usual spread with the cache on.</li>
-<li>Size: 77 of 83 are the same. bbqueue's flash is 68 bytes smaller on its five boards; RAM is the same.
-    Why: bbqueue's own code is the same size, but its size image carries our Rust adapter library's merged
-    string constants whole. One string left that section: a panic location of 67 bytes
-    (68 with alignment).</li>
-<li>ISR stress (spscring's group): every counted run has 0 errors, and the control is caught.</li>
-<li>Each such cell shows its newest result, with its date and tools version under "more". The older results
-    stay in the tree.</li>
-<li>Where the newest result has fewer runs, the cell shows that number: pxq <code>RingBuffer_PackedState</code>
-    on the Pico 2 shows 17 runs, where 21 were shown before.</li>
-</ul>
-</li>
-</ul>
-</li>
-<li>
-<p><span id="log-2026-12-13-genmc-labels"></span><strong>2026-12-13, GenMC results named an older commit in their label.</strong></p>
+<p>A library the compiler inlines pays no call: ETL's three queues, heapless
+<code>spsc::Queue</code> and <code>mpmc::Queue</code>, DNedic lockfree <code>mpmc::Queue</code>, Mbed CE
+CircularBuffer, polycratia spscring and rt-spsc; of pxq ⚠ the single-byte push and
+pop. A library compiled on its own lies at least 6144 bytes from its caller, the
+same for every library. What that distance costs a single byte
+(<a href="report-2026-11-23-bench-v2-far-call.html">report</a>):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Cycles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NUCLEO-G0B1RE, NUCLEO-G474RE</td>
+<td>0</td>
+</tr>
+<tr>
+<td>nRF5340 DK, SAM D20</td>
+<td>-2 to +6</td>
+</tr>
+<tr>
+<td>Pico 2, cache on</td>
+<td>less than 1</td>
+</tr>
+<tr>
+<td>NUCLEO-H723ZG, cache on</td>
+<td>3 to 15 (median 6)</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
-<li>The GenMC results of 2026-12-09 for rigtorp SPSCQueue, polycratia spscring and QuantumLeaps LFRB named in their
-    "check" label a commit older than the one checked (59a6a938, 9d2445a5 and 0d6354a1). They were made at the pins
-    of that day: cd49c7cb, 2cf940c and eff2f103.</li>
-<li>They were run again on 2026-12-13 with each label taken from the pin. Every verdict is the same: pass, with
-    1136, 6132 and 7118 executions as before. polycratia spscring ran at its new pin f6e9d97.</li>
-<li>The results of 2026-12-09 stay in the tree.</li>
+<li><code>memcpy</code> lies in the fixed part, beside an inlined library. A library compiled
+    on its own pays the distance once more when it copies a block with it.</li>
+<li>On the three ST boards many numbers depend on where the code lies modulo 8
+    bytes; the range shows it
+    (<a href="report-2026-11-23-bench-v2-placement-period.html">report</a>).</li>
+<li>Rust libraries are compiled with rustc (same optimisation level, the core's
+    soft-float target) into the same C firmware and timed through the same code.</li>
+<li>Version 1, with all libraries in one firmware, is
+    <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">archived</a>.</li>
 </ul>
-</li>
-<li><span id="log-2026-12-13-size-step"></span><strong>2026-12-13, Code / RAM from one size step.</strong> Every configuration's
-    code and RAM bytes are now measured by one size step (tools v1.17.1, <code>firmware/nrf5340-rb-bench/rbsize.sh</code> and
-    <code>rbsize.py</code>): the benchmark's main of version 2 with that one configuration beside the baseline, against the same
-    main with an empty entry, built with <code>SIZE=1</code> (no function alignment padding) and the board's flash linker script.
-    Flash is text + data; RAM is data + bss less our allocator's arena. Each configuration is built as the tools version
-    it is tested with builds it; its record names that version and the step's. Until now the bytes came from the size
-    records of 2026-11-30, made with version 1's main per set and an empty image per set; those results stay in the tree,
-    and the newest result per board is the one shown.<ul>
-<li>15 configurations get a size for the first time (63 cells). Three measured configurations still have none, as
-    they have no benchmark adapter (pxq <code>Topology::MPSC</code> reserve/commit and its two
-    cross-core forms): their Code / RAM reads "not tested".</li>
-<li>Of the 39 configurations with an earlier size, 33 are the same on every board. Six move, in 18 cells:
-    rigtorp <code>SPSCQueue</code> on all six boards (RAM 444 → 380, on the SAM D20 440 → 376; flash nRF5340 400 → 412,
-    G0B1 412 → 460, G474 392 → 420, H723 392 → 428, SAM D20 412 → 460, Pico 2 400 → 412); polycratia spscring
-    flash +4 on the nRF5340, G0B1, H723, SAM D20 and Pico 2; heapless <code>spsc::Queue</code> flash −4 on the G474 and +4 on
-    the G0B1, H723 and SAM D20; heapless <code>mpmc::Queue</code> and bbqueue flash +4 on the H723.</li>
-<li>Why: the libraries' objects are built as before (the same pins, compiler image and flags); what changed is
-    what they are linked into. rigtorp's RAM moves by the padding in front of our allocator's 64-byte-aligned arena,
-    which depends on the empty image's bss (rigtorp uses our allocator; its own RAM symbols are unchanged). The flash
-    moves come from the link of the new main and empty image; which part of the link accounts for each cell is not
-    established.</li>
+<h2 id="code-and-ram">Code and RAM</h2>
+<p>What a configuration adds to a firmware, in bytes: flash (code, constants and
+initial values) and RAM (static data). The benchmark firmware is linked with
+that configuration alone and with no library, and the difference is taken.</p>
+<ul>
+<li>It is for our use of the library: the benchmark's calls, our small adapter, a
+    buffer of 127 or 128 bytes, and what the library pulls in (division or atomic
+    helpers, a critical section, for the FreeRTOS stream buffer our minimal kernel
+    stand-in). Another use, element type or size will differ.</li>
+<li><code>memcpy</code>, <code>memmove</code> and <code>memset</code> are not counted: every firmware has them.</li>
+<li>The flags are the speeds', without the 32-byte alignment of the timed functions.</li>
+<li>Zero-copy calls are included where a row has zero-copy numbers, except for
+    micoring, whose zero-copy interface is a ring type of its own.</li>
+<li>bbqueue brings Rust's panic and formatting code, several kilobytes.</li>
 </ul>
-</li>
-<li><span id="log-2026-12-12-one-core-mpmc"></span><strong>2026-12-12, One core: MPMC measured, MPSC and SPMC measured
-    again.</strong> The two-interrupt stress test ran on one core for five configurations: DNedic lockfree <code>mpmc::Queue</code>,
-    FreeRTOS stream buffer in critical sections, heapless <code>mpmc::Queue</code>, lwrb + PRIMASK lock and pxq <code>Topology::MPMC</code>.
-    It ran on every board where each one runs, in all three modes, 8 runs per board and mode (tools v1.10.4,
-    2026-12-11/12). MPMC on one core is new. These runs replace the five configurations' earlier one-core MPSC and SPMC
-    counts: the SPMC runs use the exact order check, and the runs' records are in the release. The earlier result files
-    stay in the tree. 0 errors in every valid run; on the SAM D20 the FreeRTOS form starved in 2 of its 8 MPSC runs,
-    which are not valid by the test's rule. DNedic's <code>mpmc::Queue</code> does not link on the two Cortex-M0+ boards (G0B1,
-    SAM D20): its push and pop need a 4-byte atomic compare-and-swap, which ARMv6-M has no instruction for. It is no
-    longer listed on those boards.</li>
-<li><span id="log-2026-12-11-bip-buffers-all-boards"></span><strong>2026-12-11, The two bip buffers on all six boards.</strong>
-    ETL <code>bip_buffer_spsc_atomic</code> and DNedic lockfree <code>spsc::BipartiteBuf</code> now have speed on the nRF5340, G0B1, G474,
-    H723 and SAM D20 too (the Pico 2's came with <a href="#log-2026-12-10-pico2-cross-core-locks">the entry before</a>), and the
-    ISR stress test on all six boards: 17 runs per board, 0 errors, the control caught in every run (tools v1.10.2).
-    The new bench records carry the boards' option registers: on the G0B1, G474, H723 and SAM D20 read after the
-    series, not before it, as each record notes; on the nRF5340 before. Their sizes are not measured yet. No other
-    number changes.</li>
-<li><span id="log-2026-12-10-pico2-cross-core-locks"></span><strong>2026-12-10, pxq's cross-core lock forms on the Pico 2;
-    results for two bip buffers.</strong> The two-core stress test ran on the Raspberry Pi Pico 2: 24 board runs, 8 per mode
-    (MPSC, SPMC, MPMC), from one image that holds all six of pxq's <code>Topology::CrossCore</code> lock forms and the control queue;
-    each run exercises every form that declares the mode (MPSC: all six; SPMC and MPMC: the two MPMC forms). 0 errors,
-    and the control was caught in every run. MPSC is checked as the exact successor per producer; SPMC on two cores and
-    MPMC have no order check (counts per value only, and the multiset only)
-    (<a href="#log-2026-12-10-order-check-words">the order check's words</a>). Four of the forms have speed rows on the Pico 2. Two
-    bip buffers, listed as supported before, now have results: ETL <code>bip_buffer_spsc_atomic</code> and DNedic lockfree
-    <code>spsc::BipartiteBuf</code>, with speed on the Pico 2 only so far (the other boards follow), and the one-core contract
-    check and GenMC on the host. A bip buffer's block call moves one contiguous region: at the end of the buffer it
-    moves fewer elements than asked and returns that count, and the rest comes with the next call.</li>
-<li><span id="log-2026-12-10-order-check-words"></span><strong>2026-12-10, Each two-interrupt count names the order check
-    that ran.</strong> The result files called the MPSC check and the one-core SPMC check "earlier", and the Pico 2's two-core
-    SPMC count too, though no order check runs there; each count now names its check (MPSC: exact successor per
-    producer, 7-bit sequence; SPMC on one core: increasing per consumer, 8-bit window, or exact; SPMC on two cores: none,
-    counts per value only; MPMC: none, multiset only), and no number changes.</li>
-<li><span id="log-2026-12-10-supported-configurations"></span><strong>2026-12-10, Configurations listed before they are
-    measured; the page as a filter.</strong> The ring buffers' comparison page now also lists the configurations a library's
-    documentation declares before any is measured (56, in the group "Supported, not tested"), each with the line that
-    declares it; their cells read "–", "not tested" or "not applicable" until a result file comes. The board,
-    producer/consumer and cores selectors show a configuration where its documentation declares that use and on the
-    boards it applies to; a configuration is no longer listed on a board it does not apply to (before, a library
-    licensed for one vendor's chips only was listed on the other boards too). Two cores only on a board with two (the nRF5340, the Pico
-    2); with a mode chosen, the stress cells show that mode only. The box "has a zero-copy API" reads the declared
-    use, so it also keeps configurations whose zero-copy calls are not timed yet; the box for block calls is now
-    "block API measured". No number changes.</li>
-<li><span id="log-2026-12-10-g474-exact"></span><strong>2026-12-10, Two interrupts on the NUCLEO-G474RE under the exact
-    order check; the tools' own control queue.</strong> The two-interrupt stress test ran again on the NUCLEO-G474RE with
-    tools v1.7.1, the SPMC runs under the exact order check
-    (<a href="#log-2026-12-09-spmc-order-check">the entry on the SPMC order check</a>): pxq's <code>Topology::MPMC</code> (MPSC and SPMC),
-    <code>Topology::MPSC</code> (MPSC) and <code>Topology::SPMC</code> (SPMC), RIOT <code>tsrb</code>, and DNedic's and heapless's <code>mpmc::Queue</code> (each
-    MPSC and SPMC); 8 runs for each, all valid, 0 errors, the control caught in every run. The comparison page
-    shows these counts on the G474 in place of the earlier ones, and their records are in this release; no other
-    board's count changes. From tools v1.7 the test's control is the tools' own SPSC queue; the results before
-    2026-12-10 used another SPSC queue as the control. The rule for a valid run is unchanged.</li>
-<li><span id="log-2026-12-10-one-row-one-configuration"></span><strong>2026-12-10, One row per measured configuration,
-    every cell from its own result file.</strong> The ring buffers' comparison page is now made by looping over each
-    configuration's own files on its library's branch: what its documentation declares (producer/consumer modes,
-    cores, use with interrupts, zero-copy, each with file and line) and one file per result (test, board, mode, cores,
-    the numbers, date and source). A library used another way, with a lock, another class or another layout, is a row
-    of its own: pxq's <code>Topology::MPSC</code>, <code>SPMC</code>, <code>MPMC</code> and <code>MPSC</code> with reserve/commit, <code>Topology::CrossCore</code> MPSC and
-    SPMC with <code>OneCoreLock</code>, lwrb with a PRIMASK lock, the FreeRTOS stream buffer in critical sections, and DNedic's
-    and heapless's <code>mpmc::Queue</code> (48 rows, were 38). Each cell is the configuration's result; "not tested" where its
-    documentation declares that use and there is no result; "not applicable" where it does not declare it. The
-    producer/consumer and cores selectors keep the configurations that declare that use and change no number; the mode
-    views, the pointers to another configuration's result and the supported-not-tested rows from the readings are gone.
-    Results outside a configuration's declared use are no longer shown: the configurations without documented
-    interrupt use show speed and size only, two-core counts stand only where the documentation names two cores, and the
-    two-interrupt test only where it names that mode. GenMC's cells are "not tested" until its runs are stored per
-    configuration. Benchmark version 1 is no longer on the comparison page; its records stay archived. Where a
-    configuration has several campaigns on a board, the newest counts; no count of a result still shown changes.</li>
-<li><span id="log-2026-12-09-two-cores-pointer"></span><strong>2026-12-09, A two-core configuration's stress
-    count in the stress column.</strong> pxq's <code>Topology::CrossCore</code>, whose form is two cores, has no count
-    of its own in the ISR stress test on one core: its stress column said "not tested" while its
-    two-core count stood in the two-cores column. The stress column now shows that count too, "two
-    cores: 0 in 13 runs" (the Pico 2), and in the MPSC and SPMC views its count with <code>OneCoreLock</code>
-    (0 in 46 runs, code in flash and in SRAM); the table's groups and the "0 errors" filter go by
-    it. Its runs on one core in the same campaign (0 errors in 21 runs) are in the cell's "more":
-    one core is not the form its documentation names. In the MPSC and SPMC views of the boards
-    other than the Pico 2 the two-cores column now shows the Pico 2's count of that mode, as the
-    other views do. No number changes.</li>
-<li><span id="log-2026-12-09-spmc-order-check"></span><strong>2026-12-09, The one-core SPMC order check: its
-    limit, and an exact check.</strong> In the two-interrupt stress test's SPMC mode each consumer checks
-    that its next value is 1 to 127 ahead of its last, modulo 256; after the run every value must
-    have been taken exactly as often as it was put (lost and duplicated values), a count that is
-    exact. The order check has two limits. A value 129 to 255 places behind the consumer's last
-    passes, so a reorder that large is not seen when every value is still taken once; a queue of at
-    most 128 values cannot reorder so far while it works, only a defect could. And a legal gap of
-    128 values or more (the other consumer takes that many while this one waits, the main loop
-    refilling the queue) is reported as an error. One configuration met that limit on the night of
-    2026-12-09: the FreeRTOS stream buffer in critical sections, SPMC, on the nRF5340 with its code
-    in SRAM, had 3 order errors in one run, each a step of more than 127 values by the slower
-    consumer (132 and 209), with no value lost or duplicated. Tools v1.4.1 add an exact check
-    (<code>SEQ_CHECK</code>): each consumer rebuilds every value's full sequence number from the producer's
-    count and requires it to increase and to lie within the queue's capacity of that count; any
-    forward gap is legal. It holds on one core, with the main loop as the producer and a queue of
-    fewer than 255 values. Run again with it the same evening on the nRF5340, that configuration
-    had legal steps of up to 237 values and 0 errors, 0 values outside the window and 0 lost or
-    duplicated; the comparison page shows that run, and the earlier one in the cell's "more". Every
-    other SPMC count shown, of 2026-12-01/02 and 2026-12-09, is 0 errors under the earlier check,
-    which would not have seen a reorder of 129 places or more. One-core campaigns from now on run
-    with the exact check.</li>
-<li><span id="log-2026-12-09-stress-night"></span><strong>2026-12-09, Stress tests of lock forms and new
-    configurations; summaries instead of records.</strong> On the night of 2026-12-09, with tools v1.4, the
-    ISR stress test ran ETL <code>queue_lockable</code> with a PRIMASK lock and the lock forms of lwrb (a
-    PRIMASK lock around every write and read) and of the FreeRTOS stream buffer (every send and
-    receive inside a critical section) on all six boards: 13 runs per board each in the single, block
-    and sweep modes (these forms lock each call and have no zero-copy path), all valid, 0 errors;
-    and Nordic <code>nrf_ringbuf</code> on the nRF5340: 13 runs in the same modes, all valid, 0 errors,
-    observed. The two-interrupt stress test ran the lock forms of
-    lwrb and the FreeRTOS stream buffer on all six boards and pxq's <code>Topology::CrossCore</code> with
-    <code>OneCoreLock</code> on the Pico 2's two cores: 0 errors, except the FreeRTOS stream buffer's 3 order
-    errors on the nRF5340, false errors of the earlier SPMC order check
-    (<a href="#log-2026-12-09-spmc-order-check">the entry on the SPMC order check</a>); the control caught
-    in 1020 of 1024 runs. The comparison page shows each
-    count on the configuration and in the mode it was measured on: ETL's and Nordic's on their rows,
-    the lock forms' ISR counts in the row's "more" and their two-interrupt counts in the MPSC and
-    SPMC views of lwrb and the FreeRTOS stream buffer (the configurations those views show),
-    CrossCore's in the two-cores column of those views. In the
-    MPSC and SPMC views the rows in the two-interrupt test now show their own count on the board
-    shown, where before they pointed to the results page; the results page's table of 2026-12-01/02
-    is now made from the same counts and reads as before. The runs' records of these campaigns are
-    not in this release: each library's counts per board and mode are in the test's summaries
-    (<code>records/campaign/2026-12-09/</code>, <code>records/campaign/mp-2026-12-09/</code>,
-    <code>records/campaign/mp-2026-12-02/</code>), and each says so. A count in a mode outside a library's
-    documented use (two cores, for a library not made for them) is in its summary, marked so, and
-    on no row.</li>
-<li><span id="log-2026-12-09-phone"></span><strong>2026-12-09, The comparison page on a phone.</strong> Under
-    a library's name the ring buffers' comparison page now shows its version and tools version
-    ("v3.4.0 · tools v1.2", the owner's library marked in words on that line) and at most one short
-    line that tells the row from another of its library; the commit, the documentation's readings,
-    file and line, and the other notes are in the row's "more". The group headings are short, the line
-    under the table gives the counts, and the texts below the table are short items in closed folds,
-    with links to this page's sections. The list of where the numbers come from names both stored
-    runs of the one-core contract check (2026-12-06 and 2026-12-09); before, it named the first only.
-    The CRC, pools, timers and Protocol Buffers comparison pages followed the same day: their list of
-    where the numbers come from and their colour legends are in closed folds, and the texts below the
-    table are short items. No number changes.</li>
-<li><span id="log-2026-12-09-results-per-configuration"></span><strong>2026-12-09, A result
-    only on the configuration it was measured on; rows supported, not tested.</strong> On the ring
-    buffers' comparison page a result now stands only on the configuration that produced it. In a
-    view of MPSC, SPMC or MPMC the ISR stress, GenMC and one-core contract cells of a row no
-    longer show the row's SPSC result: they say "tested on" and name the configurations of the row
-    that were tested, with no number, or "not tested" where none was (the GenMC and contract cells
-    that showed "–" before say so too). A mode in the stress test with two interrupts (MPSC and
-    SPMC of pxq <code>RingBuffer_PackedState</code>, RIOT tsrb, wizard97 with the PRIMASK macros, and
-    DNedic's and heapless's <code>mpmc::Queue</code>) points to its results on the results page; the table's
-    groups and the "0 errors" filter follow the result of the mode shown. In a mode view the
-    two-cores column says "tested on SPSC" instead of the SPSC count. A GenMC result is shown with
-    the configurations it checked: ETL <code>queue_mpmc_mutex</code>'s is of MPSC and SPMC (so the default
-    view says "tested on MPSC, SPMC"), and DNedic's <code>mpmc::Queue</code> result, of MPSC and SPMC, is now
-    in those views. A view of a mode or of two cores also lists, after the measured rows, the
-    configurations whose documentation offers that choice but that have no numbers for it
-    ("Supported, not tested"), from the readings of their documentation alone, with no number and
-    no verdict; they replace the list of configurations "not in this view" under the table. The
-    MCP server (0.18.0) answers the same. No number changes.</li>
-<li><span id="log-2026-12-09-mp-modes"></span><strong>2026-12-09, Four producer and
-    consumer modes measured.</strong> pxq's <code>Topology::CrossCore</code> with MPSC and with
-    SPMC inside it (<code>OneCoreLock</code>: the several producers, or consumers, on one
-    core), lwrb with a PRIMASK lock around every write and read, and FreeRTOS's
-    stream buffer with each send and receive in a critical section were
-    measured on 2026-12-08/09 as every other configuration: one image per
-    configuration at eight placements, two passes, on the six boards. They are
-    modes of their rows (the <code>Topology::CrossCore</code> row's MPSC and SPMC, lwrb's and
-    the stream buffer's MPSC, SPMC and MPMC), shown when a mode is chosen. Each
-    passed the host contract check in the modes it was checked in
-    (<code>Topology::CrossCore</code>'s MPSC and SPMC, lwrb's and the stream buffer's
-    MPMC); a mode not checked shows no verdict. For this series the boards'
-    option registers were read right after it instead of before
-    (2026-12-09T00:08:49Z to 00:08:51Z), and each of the four configurations'
-    records says so (<code>option_registers_note</code>): on all six boards they were word
-    for word what was read before the series of 2026-12-06, with no write or
-    power cycle in between. In a mode view the two-cores column
-    now says that no mode was measured on two cores and names what its count is
-    of (SPSC). Every other configuration's images are unchanged, byte for byte.
-    No other number changes.</li>
-<li><span id="log-2026-12-08-row-texts"></span><strong>2026-12-08, Each fact once per row.</strong> On the
-    ring buffers' comparison page a row names each fact once: no single-context tag where the name
-    says it, no list of modes before a mode line that names them, and a contract cell that says
-    "not applicable" without the stress cell's reason. The two-cores cell reads like a count: the
-    value first, each line at most 45 characters and never a plain "no", with records, quotes and
-    long readings in the cell's own "more". Published 2026-12-09. No number changes.</li>
-<li><span id="log-2026-12-08-own-rows"></span><strong>2026-12-08, The tools version
-    of our own rows.</strong> A row of no library (our references, controls, mutants
-    and the boards' hardware units) now shows the newest tools version that
-    rebuilt its records, the newest with a proof that rebuilt every record, not
-    the newest tools version: a tools version tagged on its checks alone rebuilt
-    no record. No number changes.</li>
-<li><span id="log-2026-12-08-branches"></span><strong>2026-12-08, One branch per
-    library.</strong> The repository is now kept as one branch per library, a branch
-    for the tools, one for the site and archives of the published series; each
-    release joins them (<code>LAYOUT.md</code>; the file <code>RELEASE</code> names each part). Every
-    row of the results pages names the tools version its library last passed
-    its check on. Whether the published tree builds a record's images is now
-    read from the record's ledger, which each check writes when it builds the
-    record again, or from the proof of the tools version, which builds every
-    record with those tools; no longer from the lists <code>EXPORTED_FROM</code> and
-    <code>SAME_SOURCES</code> that the export wrote. The rule for additions
-    (<a href="#log-2026-12-06-additions">2026-12-06</a>) is no longer needed, as each record
-    is built again when its library takes a new tools version; a library stays
-    on the version it last passed until then. The stress tests' records and the
-    records of version 1 are checked in the archive of version 1
-    (<a href="reproduce.html">Reproduce</a>). The export's own tools left the published
-    tree; they are kept as they were in that archive. Every path that left the
-    published tree or changed, and why, is listed in
-    <code>site/gate/public-tree-changes.tsv</code>. No number changes.</li>
-<li><span id="log-2026-12-06-contract-blocks"></span><strong>2026-12-06, The
-    contract check judges blocks too.</strong> Until this change the
-    <a href="#one-core-contract-check">contract check</a> compared a result with an
-    ideal FIFO only for single-byte calls. A block call (<code>push_n</code>, <code>pop_n</code>)
-    or a zero-copy call (reserve and commit) was compared only with the
-    results of the calls made one after the other, so an error in the bytes
-    a block call moves could pass. Now every
-    call's bytes are compared with an ideal FIFO, in every order and split
-    of the calls that one after the other allows. A block call moves as
-    many bytes as fit, unless the library's own documentation says
-    otherwise; then its row in <code>verify/contract/contract.cpp</code> cites the
-    statement and the run prints it under the result. One configuration has
-    such a row: pxq's MPSC reserve/commit, whose <code>reserve(max)</code> reserves up
-    to <code>max</code> contiguous slots and stops at the array end (pxq <code>README.md</code>,
-    lines 255 and 328). It takes the count the call returns, at most what
-    fits; a first part may return 0 only when nothing fits. A zero-copy
-    grant is one contiguous area, so it is taken the same way for every
-    library. A sixth configuration that must fail, the mutant
-    <code>pop_n_nocopy</code>, a block read that copies nothing, fails now; it passed
-    the old comparison. The check is now also compiled and run in the project's
-    toolchain image instead of on the lab host. The stored run (2026-12-06,
-    commit <code>e075234</code>, two interrupts in one call) gives every configuration
-    the verdict of the run of 2026-11-30. Two trial counts change with the
-    build in the image (the comparison itself changes none): rigtorp <code>SPSCQueue</code>
-    (106,246 to 107,068) and heapless <code>spsc::Queue</code> (88,906 to 93,754). The
-    two new rows below are in the run.</li>
-<li><span id="log-2026-12-06-new-rows"></span><strong>2026-12-06, Three more
-    configurations.</strong> ETL's <code>queue_mpmc_mutex</code>, ETL's <code>queue_lockable</code> (one
-    producer and one consumer, as ETL documents it, so a row beside
-    <code>queue_spsc_locked</code>; its lock here: interrupts off around each call) and
-    pxq's <code>Topology::CrossCore</code> have rows in the benchmark now, measured as every other configuration:
-    one image per configuration at eight placements, two passes, on the six
-    boards. <code>queue_mpmc_mutex</code> takes ETL's own lock, a spin lock on GCC's
-    <code>__sync</code> functions; the Cortex-M0+ (NUCLEO-G0B1RE, SAM D20) has no
-    instruction for it, so it shows as not available there. That lock is for
-    threads and cores, not for an interrupt, so the interrupt checks (the
-    stress test, the host contract check) do not apply to it.
-    <code>queue_lockable</code> and <code>Topology::CrossCore</code> passed the host contract check.
-    Every other configuration's images are unchanged, byte for byte. No
-    other number changes.</li>
-<li><span id="log-2026-12-06-additions"></span><strong>2026-12-06, Additions that
-    cannot change an image.</strong> A record stands without a rebuild if the test
-    sources of its commit differ from the published tree's only by new files
-    and by lines added at the end of the tables of configurations, slots and
-    library pins, each line a new configuration, image or library
-    (<code>lab/tools/append-safe.txt</code>); a line changed or removed, or a change to
-    any source, script or Makefile, needs the rebuild as before. The records
-    that are new or changed are built again from the published tree and
-    compared, byte for byte, as soon as possible, and every image of every
-    record in turn. Such records' commits are in <code>SAME_SOURCES</code> and
-    the kinds' lists (<a href="reproduce.html">Reproduce</a>). A campaign summary, which
-    counts a night's runs and holds no image, stands when every record of its
-    commit that holds an image does. No number changes.</li>
-<li><span id="log-2026-12-06-xcore-rebuild"></span><strong>2026-12-06, The rebuild
-    of the two-core records.</strong> From 2026-12-04 until this change, the ten
-    stress records of pxq's two-core form on the Pico 2
-    (<code>records/stress/2026-12-03-two-core/</code>) could not be rebuilt by the
-    public instructions: <code>lab/tools/verify-build.sh</code> handed them to
-    <code>run.sh</code>, which stops at their library 41, instead of to the two-core
-    copy <code>run_xcore.sh</code> they were made with. It now uses <code>run_xcore.sh</code> for
-    them, and all ten rebuild, byte for byte, to the images they were
-    measured from. No number changes.</li>
-<li><span id="log-2026-12-05-not-shown"></span><strong>2026-12-05, Another library is not
-    shown at present.</strong> Its rows are out of the tables and the counts. No
-    other number changes.</li>
-<li>
-<p><span id="log-2026-12-05-wrap"></span><strong>2026-12-05, the wrap check.</strong> Every
-    configuration each shown ring-buffer library documents, driven on the lab
-    host across its index and counter wraps at four fill levels, every byte
-    checked against a model FIFO, on x86_64 and on i386 (a 32-bit <code>size_t</code> as
-    on the boards), with a controls gate in every run and a sanitizer run of
-    its own (<a href="#wrap-check">above</a>, <a href="wrap.html">results</a>). It adds a check; no
-    number of the other tests changes.</p>
-</li>
-<li>
-<p><span id="log-2026-12-04-capabilities"></span><strong>2026-12-04, what each
-    library offers, read the same way for all.</strong> Two readings per
-    configuration, two cores and more than one producer or consumer, from each
-    library's documentation at its pin, with "another configuration" as an
-    answer of its own (<a href="#capabilities">above</a>). The comparison's two-core cell
-    said "single-core design" for every configuration without a two-core
-    statement; it now says "not stated in its documentation", "no" where the
-    documentation says no, or names the other configuration: ETL's
-    <code>queue_spsc_atomic</code> (a row of its own),
-    FreeRTOS's SMP kernel (with its documentation's words), and pxq's
-    <code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code> (its two-core result, "speed not
-    measured"). A line under each name lists what else the library offers,
-    not measured, and the results page's concurrency table follows the same
-    readings. No number changes.</p>
-</li>
-<li><span id="log-2026-12-04-xcore"></span><strong>2026-12-04, pxq's two-core form
-    on the boards.</strong> pxq's <code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code> (1.7.0),
-    one side on each of the Pico 2's cores, ran the ISR stress test's
-    rotation, both passes, from its own image (2026-12-04, 34 runs, 0
-    errors, the control caught in every run). Its rows are new: note N7 and
-    pxq's cell in the concurrency table give its numbers, and its records are
-    in <code>records/stress/2026-12-03-two-core/</code> and
-    <code>records/campaign/2026-12-03-two-core/</code>. The images of the other
-    libraries are unchanged. No other number changes.</li>
-<li><span id="log-2026-12-02-rebuild-parts"></span><strong>2026-12-02, The rebuild
-    of a record run in parts.</strong> <code>lab/tools/verify-build.sh</code> now builds a
-    record with the settings of its run when the record carries them: the
-    part of a campaign in parts (only that part's libraries in the bundle,
-    each at its place in it) and the two-core configuration. Before, it built
-    every record as one whole bundle, so a record whose libraries were placed
-    otherwise did not rebuild to its image. The 18 SAM D20 part records of
-    2026-12-02 rebuild with it, byte for byte. No number changes.</li>
-<li><span id="log-2026-12-02-rb-campaign"></span><strong>2026-12-02, ring buffers at
-    updated pins.</strong> Five libraries are pinned at newer versions:
-    QuantumLeaps LFRB 4.0.2 (its <code>src/</code> unchanged since 4.0.0), rigtorp
-    SPSCQueue v2.0.1, polycratia spscring at its head <code>2cf940c7</code> (no
-    release), heapless 0.9.4 and bbqueue 0.7.0.<ul>
-<li>The benchmark configurations of rigtorp, polycratia and heapless were
-    measured again on the six boards (18 records, two passes). The images
-    of QuantumLeaps LFRB and bbqueue are built byte for byte the same at
-    the new pins, so their records stand, as do all others.</li>
-<li>GenMC at the new pins: rigtorp passes with 1136 executions (5096 at
-    its earlier pin; its header now keeps a cached copy of the other
-    side's index), polycratia with 6132 as before; QuantumLeaps LFRB's
-    result stands, since its <code>src/</code> is unchanged.</li>
-<li>The ISR and two-interrupt stress results shown are those of the
-    campaign of 2026-12-01/02 at these pins and pxq 1.7.0: one pass of the
-    ISR rotation per board (two on the Pico 2, the second on its two
-    cores; the SAM D20 in three parts) and five hours of the two-interrupt
-    test. Before, they were those of the re-run with lwrb v3.4.0
-    (2026-11-21/22), whose records stay where they are; the new records
-    are in <code>records/stress/2026-12-02/</code> and
-    <code>records/campaign/2026-12-02/</code>. Run counts per board change with it;
-    no library has errors in a mode it claims.</li>
+<h2 id="the-comparison-pages-score">The comparison page's score</h2>
+<p>For each speed with a weight, a configuration gets the board's fastest value
+divided by its own: 1 for the fastest, 0.5 for twice the cycles, 0 without such
+an API. The score is the weighted mean of these, times 100; higher is better.</p>
+<p>The speeds are mean cycles per call at placement 0, code in flash, cache or
+flash accelerator on. "64-byte block" is cycles per byte, the mean of write and
+read. "Zero-copy" is the cycles of the library's own calls around a 64-byte
+transfer, the mean of write and read.</p>
+<h2 id="isr-stress-test">ISR stress test</h2>
+<p>A timer interrupt and the main loop pass a byte sequence through the buffer in
+both directions, with single bytes, blocks and zero-copy. A lost, duplicated,
+reordered or torn byte is an error.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random interrupts</td>
+<td>random periods and pauses, so that the buffer runs full and empty; they can miss a narrow window</td>
+</tr>
+<tr>
+<td>Interrupt sweep</td>
+<td>one interrupt per call, at every delay from its start, one cycle apart, from five fill levels and 256 start positions; then the buffer is drained and the number of bytes checked; the interrupted program counters are recorded</td>
+</tr>
+<tr>
+<td>Two interrupts</td>
+<td>at different priorities, for several producers or consumers</td>
+</tr>
+<tr>
+<td>Two cores</td>
+<td>the other side on the RP2350's second core, for libraries built on C11 or C++ atomics; a verdict only where the documentation names threads or cores (<a href="changes.html#log-2026-12-01-two-cores">change log</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>A run counts only if the negative control, a ring buffer with a deliberate
+    ordering bug, is caught in it.</li>
+<li>A library is starved when the interrupts leave its other side no time to
+    finish. That is never a pass: the run is not counted for that library, and with
+    two interrupts not at all.</li>
+<li>Four mutants with one deliberate defect each run beside the libraries. The sweep
+    catches each wherever its defect can show; the random modes sometimes miss
+    (<a href="report-2026-11-13-night-sweep-mutants-wave4.html">report</a>).</li>
+<li>Since 2026-11-14 each library runs after a reset of its own, and since the
+    campaign of 2026-11-15/16 from an image without other libraries' code. One that
+    hangs or overwrites memory cannot change another's result; it is reported as not
+    finished, and the run is not error-free. Earlier campaigns are not added to
+    these and not on the comparison page.</li>
 </ul>
-</li>
-<li><span id="log-2026-12-03-not-shown-2"></span><strong>2026-12-03, A further library is not
-    shown at present.</strong> Its rows are out of the tables, the comparison and the
-    counts. No other number changes.</li>
-<li><span id="log-2026-12-03-not-shown"></span><strong>2026-12-03, One more library is not
-    shown at present.</strong> Its rows are out of the tables, the comparison and the
-    counts. No other number changes.</li>
-<li><span id="log-2026-12-02-not-shown"></span><strong>2026-12-02, One library is not shown at
-    present.</strong> Its rows are out of the tables, the comparison and the counts.
-    No other number changes.</li>
-<li><span id="log-2026-12-01-two-cores"></span><strong>2026-12-01, what a library's
-    documentation claims.</strong> Two marks now follow what each library's own
-    documentation says, with the place it says it
-    (<code>site/data/libs-meta.json</code>), and nothing is inferred from how a library
-    is built. No measured number changes.<ul>
-<li><em>Two cores.</em> The mark "documented for two cores" used to follow the
-    build: every configuration built on C11 or C++ atomics counted. Now
-    it is <em>stated</em> only where the documentation names cores, CPUs, SMP or
-    threads that run in parallel (OS threads, "at the same time", memory
-    ordering between threads); <em>restricted</em> where it names one core or an
-    interrupt boundary; <em>not stated</em> otherwise, also where "threads" or
-    "tasks" means preemption on one core. Only <em>stated</em> gives a verdict in
-    the Pico 2's two-core column and keeps a configuration under "two
-    cores" in the comparison (13 rows before, 10 now); the others' runs
-    are shown as observed. Moved out: QuantumLeaps LFRB (restricted),
-    micoring SPSC mode and rt-spsc (not stated). Shown
-    as observed instead of "single-core design": Embedded
-    Artistry cbuf threadsafe, RIOT tsrb and FreeRTOS stream buffer
-    (not stated).</li>
-<li><em>No statement on concurrency.</em> A library whose documentation says
-    nothing on concurrency is a class of its own: its stress and contract
-    results are shown as observed, not verdicts, in a group of their own
-    in the comparison. AndersKaloer moves there (its 0 errors and its
-    contract pass no longer count among the verdicts), and so does
-    RT-Thread <code>rt_ringbuffer</code> without a lock, which was counted among the
-    variants not called interrupt-safe by their own projects (it has no
-    such statement either). The contract summary reads 33 pass, 2 fail
-    of 35 with a verdict, and 2 observed, instead of 34 pass, 3 fail.</li>
-<li><em>Licence.</em> Where the file we build names a licence other than the
-    repository's LICENSE file, the file's is shown, with a note:
-    Arduino SafeRingBufferN, LGPL-2.1-or-later (the repository's LICENSE
-    is MIT).</li>
-<li><em>Model checking shown in full.</em> DNedic lockfree <code>spsc::RingBuf</code> has
-    passed GenMC since 2026-11-12 (its block and zero-copy calls too), but
-    the GenMC column and the results page did not show it; they do now, and
-    DNedic's <code>mpmc::Queue</code>, model-checked the same day, is no longer
-    listed as not covered.</li>
+<p>With two interrupts, each count names the order check that ran:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Order check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPSC</td>
+<td>exact successor per producer</td>
+</tr>
+<tr>
+<td>SPMC, one core</td>
+<td>increasing, which does not see a reorder of 129 places or more, or exact, for a queue of fewer than 255 values (<a href="changes.html#log-2026-12-09-spmc-order-check">change log</a>)</td>
+</tr>
+<tr>
+<td>SPMC on two cores, MPMC</td>
+<td>none beyond every value being taken exactly as often as it was put</td>
+</tr>
+</tbody>
+</table></div>
+<p>The control there is a single-producer buffer used by two producers or two
+consumers. Random interrupts catch it less often at slow rates, so at the two
+slowest every run aims its interrupts into a push or pop (in the campaign of
+2026-11-17/18 half of them). The places hit, per library, are in the reports of
+<a href="report-2026-11-22-lwrb-v3.4.0-rerun.html">2026-11-22</a>,
+<a href="report-2026-11-20-publication-rerun.html">2026-11-20</a> and
+<a href="report-2026-11-18-mp-campaign-coverage.html">2026-11-18</a>.</p>
+<h2 id="model-checking">Model checking</h2>
+<p>Libraries that promise lock-free concurrency with C11 or C++ atomics are checked
+with GenMC under the RC11 memory model, for all interleavings of a producer and
+a consumer thread. Every pass comes with mutants (a release or acquire weakened
+to relaxed) that must fail, and with probes that show the full and empty states
+were reached.</p>
+<p>pxq is checked as two cores, in its atomics build (Thumb-2, hosts) and its
+thread-analysis read mode. Its volatile build on M0/M0+/M23 is not model-checked
+(<a href="changes.html#log-2026-12-01-genmc-pxq">change log</a>).</p>
+<h2 id="one-core-contract-check">One-core contract check</h2>
+<p>GenMC cannot judge libraries that rely on one core (volatile indices, compiler
+barriers, interrupt masking): to it such code always has data races. The
+<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/contract/README.md">contract check</a> executes their contract instead,
+on the lab host.</p>
+<ul>
+<li>The interrupt's call is made at every instruction of main's call, from every
+    start position and fill level of an eight-slot buffer; then at every pair of
+    instructions, from the first and last position, with the buffer empty, holding
+    one byte, one short of full, and full.</li>
+<li>An interrupt inside a masked section is taken right after it, as on a Cortex-M.</li>
+<li>A configuration passes if every result is one the calls give one after the
+    other, and what an ideal FIFO gives, for single bytes, blocks and zero-copy
+    (<a href="changes.html#log-2026-12-06-contract-blocks">change log</a>). pxq is checked in
+    both builds.</li>
+<li>The negative control and five mutants must fail in every run.</li>
 </ul>
-</li>
-<li><span id="log-2026-12-01-genmc-pxq"></span><strong>2026-12-01, pxq in the model
-    check.</strong> pxq 1.7.0 is model-checked with GenMC in its atomics build
-    (Thumb-2, hosts), as two cores (<code>Topology::CrossCore</code>, the form its
-    documentation gives for two threads): SPSC, the block and zero-copy calls,
-    MPSC, SPMC, MPMC and reservations pass, with controls that fail. It runs in
-    the library's thread-analysis read mode (two 16-bit loads), because GenMC
-    cannot explore the default one-load read. GenMC takes a signal fence as a
-    thread fence, so each pass is repeated on a copy without them, with the
-    same result. The volatile build on M0/M0+/M23 is not model-checked. The
-    contract check builds pxq for the lab host, where the default is the
-    atomics build; on 2026-12-01 every pxq configuration was checked at 1.7.0
-    in both builds (the volatile one with <code>RB_ATOMIC_INDEX=0</code>): pass, the same
-    trial counts. No number changes; the GenMC column has a pxq entry.</li>
-<li><span id="log-2026-11-29-pxq"></span><strong>2026-11-29, pxq 1.7.0.</strong><ul>
-<li>pxq is pinned at v1.7.0. Its benchmark configurations whose images
-    changed were measured again on the boards where they changed (the
-    NUCLEO-G474RE, nRF5340 DK, NUCLEO-H723ZG and Pico 2).</li>
-<li>Its other rows, and every row on the Cortex-M0+ boards, rest on the
-    images they were measured from, which this tree still builds.</li>
-<li>On the NUCLEO-G474RE and the Pico 2 the records measured again are of
-    method version 3, with the board's option registers; the board's other
-    records stand under method version 2.</li>
-<li>pxq's stress rows (ISR and two interrupts) were measured on v1.5.0 and
-    say so.</li>
-<li>The contract results were made again on 2026-11-30 at the pinned
-    versions, and pxq's code size measured at 1.7.0 (SPSC 4 bytes more
-    flash on the four boards above); lwrb's trial count changed with its
-    v3.4.0 (405,151 to 147,161, pass both times).</li>
-<li>The ISR campaign script takes a list of libraries. Without the list it
-    runs as before, call for call, and it builds no image; it is listed as
-    a host fix in <code>records/host-fixes.json</code>, with its control.</li>
-<li>The DMA test's run script and decoder take pxq's <code>CacheAligned</code> as a
-    ninth library; they build and judge no benchmark image, the earlier DMA
-    runs decode to the same counts, and both are listed as host fixes in
-    <code>records/host-fixes.json</code>, with that control.</li>
+<p>It does not see what a compiler for the target makes of the code (the interrupt
+sweep does), or two cores.</p>
+<h2 id="wrap-check">Wrap check</h2>
+<p>A ring buffer keeps its place with indices or counters that wrap at the end of the
+storage or of their type (2<sup>8</sup>, 2<sup>16</sup>, 2<sup>32</sup>). The other
+tests cross few of these wraps. The <a href="wrap.html">wrap check</a> drives every configuration a library
+documents (<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/configs.tsv"><code>configs.tsv</code></a>), and the benchmark's own
+adapters, across them on the lab host. Every call and byte is compared with a
+model FIFO of the documented capacity
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/wrap.cpp">the steps</a>).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start positions</td>
+<td>indices of 8 or 16 bits: every value; indices modulo the storage: every slot; wider counters: bands around each wrap, with blocks past 2<sup>16</sup> and 2<sup>32</sup> bytes between them</td>
+</tr>
+<tr>
+<td>Fill levels at a counter's wrap</td>
+<td>empty, one element, one short of full, full</td>
+</tr>
+<tr>
+<td>Calls</td>
+<td>single, block, zero length, counts near <code>SIZE_MAX</code>; where documented also peek, skip, fill level, free space, clear, zero-copy and overwriting the oldest</td>
+</tr>
+<tr>
+<td>Element types</td>
+<td>those documented; they must come back whole</td>
+</tr>
+<tr>
+<td>Builds</td>
+<td>x86_64, and i386, where <code>size_t</code> and <code>usize</code> are 32 bits as on the boards: only there does such a counter reach its 2<sup>32</sup> wrap</td>
+</tr>
+<tr>
+<td>Controls</td>
+<td>references that must pass and <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/wrap/mutants.c">planted defects</a> that must be caught, or the run is not a result</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>A sanitizer run (AddressSanitizer, UndefinedBehaviorSanitizer, x86_64) has the
+    verdict "no sanitizer report", not "pass". It stops after the 16-bit crossings
+    and leaves out the Rust libraries.</li>
+<li>Not reached: the wrap of a 64-bit counter on a 64-bit host.</li>
+<li>Not run: Nordic's <code>nrf_ringbuf</code>, whose licence (clause 4 of <code>nrf_ringbuf.h</code>)
+    allows it only on Nordic's circuits.</li>
+<li>In this release the Rust part of <code>verify/wrap</code> does not build from a fresh clone; the
+    C and C++ parts do.</li>
+<li>Not seen: interrupts, a second core, a compiler for the target (the host's, at <code>-O2</code>).</li>
 </ul>
-</li>
-<li><span id="log-2026-11-29-dma-cache"></span><strong>2026-11-29, Cached DMA with pxq's <code>CacheAligned</code>.</strong>
-    The H723's DMA test with cache maintenance now also runs pxq's
-    <code>Topology::CacheAligned&lt;SPSC&lt;&gt;&gt;</code>, the layout pxq documents for DMA in
-    cacheable memory from v1.7.0, beside its default layout
-    (<a href="report-2026-11-17-dma-producer.html#pxq-170-cachealigned">DMA report</a>).</li>
-<li><span id="log-2026-11-28-scope"></span><strong>2026-11-28, What this repository publishes.</strong>
-    From 2026-11-28 the repository publishes what is needed to trace and
-    repeat a number. The project's decision log and plans are kept in the
-    working repository; earlier commits of this repository still hold them.
-    Five report pages that no number on the site rests on were removed: "New
-    boards: first runs (2026-11-11)", "NUCLEO-H723ZG at 520 MHz: die
-    temperature under full load (2026-11-16/17)", "The next kind of library:
-    comparison and recommendation", "Pools: the two checks before kind A" and
-    "What carries over from ring buffers to a second kind of library". Links
-    to documents that are no longer published point to this log.</li>
-<li><span id="log-2026-11-27-host-file"></span><strong>2026-11-27, A recorded fix may add a host file.</strong><ul>
-<li>A recorded fix of a host-side script (one that runs, records or checks,
-    and builds no image) may add such a script that a series' commit did
-    not have. It is named with its exact contents, its reason and its
-    control in <code>records/host-fixes.json</code>.</li>
-<li>An image file is never added that way: any change to what is built
-    still needs a rebuild that matches byte for byte.</li>
-<li>First use: the concurrency series' check of a record
-    (<a href="method-pools.html#log-2026-11-27-isr">pools method</a>).</li>
+<h2 id="capabilities">Capabilities</h2>
+<p>Each library's documentation, at the pinned version, is read with the same six
+questions: a producer and a consumer on two cores; more than one of either;
+overwriting the oldest data; blocking or async calls; elements other than bytes;
+zero-copy areas.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>this configuration</td>
+<td>documented for the row that is measured</td>
+</tr>
+<tr>
+<td>another configuration</td>
+<td>documented for another topology, class, kernel or build option, which is named</td>
+</tr>
+<tr>
+<td>only with the application's own lock</td>
+<td>a no: the application must lock around the calls</td>
+</tr>
+<tr>
+<td>no</td>
+<td>the documentation says no, or our reading of the calls: "its calls return at once", "its calls take bytes only"</td>
+</tr>
+<tr>
+<td>not stated</td>
+<td>the documentation says nothing, or calls the switch development, test or experimental</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each answer names what tested it here and whether a benchmark times it
+(<a href="capabilities.html">capability matrix</a>; file and line in <code>page/capabilities.json</code>
+of each library under <code>libs/</code>). A configuration that changes what the library
+promises, or what the user pays by a documented build or template choice, gets a
+row of its own once measured. Other forms are "also offers, not measured".</p>
+<h2 id="campaigns">Campaigns</h2>
+<p>Campaigns repeat the stress test with new random seeds, interrupt rates, cache
+settings and code locations (<a href="reports.html">reports</a>). The comparison shows each
+configuration's newest campaign on a board, built with gcc -O2; those of one day
+with the same library version are counted together. Earlier ones also rotated the
+flags (-Os, -O3, -O2 with LTO, -Os with LTO) and clang.</p>
+<h2 id="conflict-of-interest">Conflict of interest</h2>
+<p>pxq RingBuffer_PackedState is written by the project owner and also offered under
+a commercial licence (GPL-3.0 or commercial). It is in the comparison because
+users can pick it.</p>
+<ul>
+<li>Every pxq row has a ⚠, and <code>"own": true</code> in the data files. Not every older
+    report carries the mark.</li>
+<li>pxq runs every test the others run, in each of its one-core modes, so it has four
+    rows in the multi-producer test. Its two-core form, <code>Topology::CrossCore</code> (since
+    1.7.0), is model-checked; its <code>CrossCore&lt;SPSC&lt;&gt;&gt;</code> ran the stress test on the Pico
+    2's two cores on 2026-12-04 with 0 errors (<a href="results.html">results</a>, N7).</li>
+<li>Its one-core modes with several producers or consumers give errors on the Pico
+    2's two cores, where they do not promise to work. On the Cortex-M7 its default
+    layout allows DMA only in non-cacheable memory; <code>Topology::CacheAligned</code> (since
+    1.7.0) passed the H723's cached DMA test.</li>
+<li>No test is changed to suit it. Every change to the method is in the
+    <a href="changes.html">change log</a>.</li>
+<li>It went from 1.3.2 to 1.4.0, 1.5.0, 1.6.0 and 1.7.0 during these tests, partly
+    because of what they showed. Other maintainers get the same offer: a new version
+    is tested the same way, and they can review and improve our adapter.</li>
+<li>The owner hears first about pxq. Other maintainers hear when we find something,
+    defects first in private, 90 days before publication.</li>
+<li>No result has been repeated outside the project yet, pxq's included
+    (<a href="repeats.html">how to</a>). pxq needs more outside repetitions than the others
+    before its results count as equally certain.</li>
+<li>The comparison is sorted by name. A ranking comes only from the reader's
+    weights.</li>
 </ul>
-</li>
-<li><span id="log-2026-11-26-v3"></span><strong>2026-11-26, Method version 3</strong> (<a href="#method-version-3">above</a>).<ul>
-<li>The boards run at their vendor's start-up clock, with the fewest flash
-    wait states the manual allows; the NUCLEO-H723ZG now runs at 520 MHz,
-    VOS0, 3 wait states.</li>
-<li>The option registers are read without a write and kept in every record.</li>
-<li>The nRF5340's boot stub opens its debug port at every boot.</li>
-<li>The nRF5340 and H723 were measured again. Their earlier records are the
-    archived series "before method version 3", not comparable with the new
-    ones on the H723 (clock, wait states).</li>
-<li>On the other boards version 3 builds the same images byte for byte, so
-    their numbers stand.</li>
+<h2 id="change-log">Change log</h2>
+<p>The last three; all are in the <a href="changes.html">change log</a>.</p>
+<ul>
+<li><span id="log-2026-12-27-shorter-texts"></span><strong>2026-12-27, Shorter texts on the site</strong>, and the change log on a
+    <a href="changes.html">page of its own</a>. No result changed.</li>
+<li><span id="log-2026-12-27-records-that-do-not-rebuild"></span><strong>2026-12-27, Records that do not rebuild with the plain
+    command.</strong> For 88 speed records the reproduce page now says
+    <a href="reproduce.html#records-that-do-not-rebuild-from-a-release-tree">how to rebuild them</a>. No number changed.</li>
+<li><span id="log-2026-12-26-lfrb-4-1-0"></span><strong>2026-12-26, QuantumLeaps LFRB 4.0.2 to 4.1.0.</strong> Its block numbers are now
+    the library's own block calls: 2.80 to 12.24 cycles per byte for 64 bytes, before 42.32 to 79.91.</li>
 </ul>
-</li>
-<li><span id="log-2026-11-25-parallel"></span><strong>2026-11-25, Boards run at the same time.</strong><ul>
-<li>Each board has its own queue, and several boards run at once.</li>
-<li>This started after a proof
-    (<a href="report-2026-11-26-parallel-runs-proof.html">report</a>): boards
-    running at the same time gave the same numbers as each alone, and a run
-    beside a neighbour's flash write did too (the STM32 boards and the SAM
-    D20).</li>
-<li>The Pico 2 still writes alone, as that proof did not test it.</li>
-</ul>
-</li>
-<li><span id="log-2026-11-23-host-fixes"></span><strong>2026-11-23, Fixes of the runner.</strong>
-    A fix of how runs are read or recorded (not of what is built or decoded)
-    does not start a new series. Each fix is listed in
-    <code>records/host-fixes.json</code> with its control.</li>
-<li><span id="log-2026-11-23-far-call"></span><strong>2026-11-23, A far call for every library.</strong>
-    Every library lies at least 4 KB from the code that calls it. On the
-    Cortex-M7 a far call costs 6 to 10 cycles more than a near one, so
-    version 2 is not comparable with version 1 there
-    (<a href="report-2026-11-23-bench-v2-first-run.html">report</a>).</li>
-<li><span id="log-2026-11-23-v2"></span><strong>2026-11-23, Version 2 published; version 1 archived.</strong>
-    Version 2's method is frozen at <code>v2-method-freeze</code>. The pages and the
-    comparison show version 2; version 1's records, tag and the report of the
-    differences stay linked per board.</li>
-<li><span id="log-2026-11-22-same-image"></span><strong>2026-11-22, A record stands as long as its image does.</strong>
-    A record may be shown if the published tree builds the image it was
-    measured from, byte for byte, and runs and judges it the same way.
-    <code>records/rebuilt.json</code> lists the rebuilds (<code>VL_TREE=1</code> checks them). This
-    applies to the CRC kind since 2026-11-24, to the pools since 2026-11-26,
-    and to the concurrency series since 2026-11-27.</li>
-<li><span id="log-2026-11-22-v2-bench"></span><strong>2026-11-22, Benchmark version 2.</strong>
-    One image per configuration, at eight placements. The bytes in flash
-    decide whether an image is the same. Numbers are per placement and shown
-    as ranges.</li>
-<li><span id="log-2026-11-22-lwrb"></span><strong>2026-11-22, lwrb v3.4.0.</strong>
-    lwrb is pinned at v3.4.0; single bytes go through
-    <code>lwrb_write_byte</code>/<code>lwrb_read_byte</code>; every test ran again at one commit
-    (<a href="report-2026-11-22-lwrb-v3.4.0-rerun.html">report</a>).</li>
-<li><span id="log-2026-11-19-v1"></span><strong>2026-11-19, Version 1 published.</strong>
-    The method of version 1 was frozen (2026-11-18) and published.</li>
-<li><span id="log-2026-11-17-control"></span><strong>2026-11-17, The control is not made easier to catch.</strong>
-    The stress test's reach is measured and shown (coverage), not tuned.</li>
-<li><span id="log-2026-11-15-new-series"></span><strong>2026-11-15, A changed method starts a new series.</strong>
-    Numbers of different method versions are not mixed in one table.</li>
-<li><span id="log-2026-11-14-memcpy"></span><strong>2026-11-14, The C library's memcpy for every library.</strong>
-    Copies inside a library's calls use the same <code>memcpy</code>, so a difference is
-    the library's own.</li>
-<li><span id="log-2026-11-13-no-rank"></span><strong>2026-11-13, No ranking.</strong>
-    The comparison sorts and filters; it does not rank.</li>
-</ul>
-</details></main><script>(function () {
-  function show() {
-    var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
-    for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
-    if (t) t.scrollIntoView();
-  }
-  window.addEventListener("hashchange", show); show();
-  var all = document.querySelectorAll("main details:not(.libmore):not(.weights)"), h = document.querySelector("main h1");
-  if (all.length < 2 || !h) return;
-  var p = document.createElement("p"); p.className = "foldall";
-  [["open all", true], ["close all", false]].forEach(function (x, i) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
-    b.addEventListener("click", function () { all.forEach(function (d) { d.open = x[1]; }); });
-    if (i) p.appendChild(document.createTextNode(" · ")); p.appendChild(b);
-  });
-  h.parentNode.insertBefore(p, h.nextSibling);
-})();</script>
-
+<p><span id="log-2026-12-27-not-shown"></span>
+<span id="log-2026-12-26-measured-again"></span>
+<span id="log-2026-12-24-freestanding"></span>
+<span id="log-2026-12-23-micoring"></span>
+<span id="log-2026-12-22-halves"></span>
+<span id="log-2026-12-21-isr-one-day"></span>
+<span id="log-2026-12-15-diffstorm-cb"></span>
+<span id="log-2026-12-15-results-records"></span>
+<span id="log-2026-12-15-contract-crates"></span>
+<span id="log-2026-12-15-rust-crates"></span>
+<span id="log-2026-12-15-record-copies"></span>
+<span id="log-2026-12-14-updates"></span>
+<span id="log-2026-12-13-genmc-labels"></span>
+<span id="log-2026-12-13-size-step"></span>
+<span id="log-2026-12-12-one-core-mpmc"></span>
+<span id="log-2026-12-11-bip-buffers-all-boards"></span>
+<span id="log-2026-12-10-pico2-cross-core-locks"></span>
+<span id="log-2026-12-10-order-check-words"></span>
+<span id="log-2026-12-10-supported-configurations"></span>
+<span id="log-2026-12-10-g474-exact"></span>
+<span id="log-2026-12-10-one-row-one-configuration"></span>
+<span id="log-2026-12-09-two-cores-pointer"></span>
+<span id="log-2026-12-09-spmc-order-check"></span>
+<span id="log-2026-12-09-stress-night"></span>
+<span id="log-2026-12-09-phone"></span>
+<span id="log-2026-12-09-results-per-configuration"></span>
+<span id="log-2026-12-09-mp-modes"></span>
+<span id="log-2026-12-08-row-texts"></span>
+<span id="log-2026-12-08-own-rows"></span>
+<span id="log-2026-12-08-branches"></span>
+<span id="log-2026-12-06-contract-blocks"></span>
+<span id="log-2026-12-06-new-rows"></span>
+<span id="log-2026-12-06-additions"></span>
+<span id="log-2026-12-06-xcore-rebuild"></span>
+<span id="log-2026-12-05-not-shown"></span>
+<span id="log-2026-12-05-wrap"></span>
+<span id="log-2026-12-04-capabilities"></span>
+<span id="log-2026-12-04-xcore"></span>
+<span id="log-2026-12-02-rebuild-parts"></span>
+<span id="log-2026-12-02-rb-campaign"></span>
+<span id="log-2026-12-03-not-shown-2"></span>
+<span id="log-2026-12-03-not-shown"></span>
+<span id="log-2026-12-02-not-shown"></span>
+<span id="log-2026-12-01-two-cores"></span>
+<span id="log-2026-12-01-genmc-pxq"></span>
+<span id="log-2026-11-29-pxq"></span>
+<span id="log-2026-11-29-dma-cache"></span>
+<span id="log-2026-11-28-scope"></span>
+<span id="log-2026-11-27-host-file"></span>
+<span id="log-2026-11-26-v3"></span>
+<span id="log-2026-11-25-parallel"></span>
+<span id="log-2026-11-23-host-fixes"></span>
+<span id="log-2026-11-23-far-call"></span>
+<span id="log-2026-11-23-v2"></span>
+<span id="log-2026-11-22-same-image"></span>
+<span id="log-2026-11-22-v2-bench"></span>
+<span id="log-2026-11-22-lwrb"></span>
+<span id="log-2026-11-19-v1"></span>
+<span id="log-2026-11-17-control"></span>
+<span id="log-2026-11-15-new-series"></span>
+<span id="log-2026-11-14-memcpy"></span>
+<span id="log-2026-11-13-no-rank"></span>
+Links to older entries lead here; the entries are in the <a href="changes.html">change log</a>.</p></main>
 <footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</div></footer>
 <script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

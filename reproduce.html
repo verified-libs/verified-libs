@@ -17,41 +17,60 @@
 <title>Reproduce our results - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x on" aria-current="page">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce" class="on" aria-current="page">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><h1 id="reproduce-our-results">Reproduce our results</h1>
-<p>Every number on this site comes from a result record: a JSON file that names
-the source commit, the toolchain image, the compiler flags, the pinned
-library commits and the SHA-256 of the firmware that ran (<code>fw_sha256</code>). The
-records behind the <a href="compare.html">comparison</a> are in
-<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>. You can check them at three levels,
-and each level needs less trust in us than the one before.</p>
+<p>Rebuild the firmware behind our benchmark numbers and compare it byte for byte, without a board, or run the same
+benchmarks and stress tests on your own Cortex-M board. This command checks speed records of the ring buffers on one
+board, the NUCLEO-G474RE:</p>
+<pre><code class="language-sh">bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
+</code></pre>
+<p>You need Linux, Podman, <code>jq</code>, Python 3, a clone of the public repository (run the command at its top) and
+<a href="#3-rebuild-the-toolchain-image">the toolchain image</a>, but no board. It takes about two minutes per board, the first one
+longer, since the pinned libraries are fetched.</p>
+<p>It prints each record's name and <code>MATCH</code> or <code>DIFFERS</code>, with details and notes indented below. For a CRC record (its last
+note is left out):</p>
+<pre><code>samd20/adapter_etl_crc8_t256_ram: MATCH
+  8 images  (this tree, records made at 04a2197a9bf1, verified-libs/toolchain:2026-11-13)
+  note: the ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28]; the flash bytes are the same, and they decide
+</code></pre>
+<p>The exit code is 0 when every record matched, 1 when one differs, and 2 when one could not be checked. Some records say
+<code>DIFFERS</code> because they need an older version of our tools: <a href="#records-that-do-not-rebuild-from-a-release-tree">which ones, and how to rebuild
+them</a>.</p>
+<h2 id="all-the-checks">All the checks</h2>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Level</th>
+<th>Check</th>
 <th>What you need</th>
+<th>Time</th>
 <th>What it shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. Rebuild the firmware</td>
+<td>Rebuild the firmware: <a href="#1-rebuild-the-firmware-without-a-board">ring buffers</a>, <a href="#the-crc-records">CRC</a>, <a href="#the-pools-records">memory pools</a>, <a href="#the-timers-records">software timers</a>, <a href="#the-protocol-buffers-records">Protocol Buffers</a>, <a href="#the-cryptographic-primitives-records">cryptographic primitives</a></td>
 <td>Linux, Podman, no board</td>
+<td>ring buffers: about 2 minutes per board</td>
 <td>The firmware we ran is what the named commit builds</td>
 </tr>
 <tr>
-<td>2. Run it on your own board</td>
-<td>One of the six boards</td>
-<td>Your board gives the same cycle counts and the same test verdicts</td>
+<td><a href="#3-rebuild-the-toolchain-image">Rebuild the toolchain image</a></td>
+<td>Podman</td>
+<td>36 minutes for all four images (2026-12-23)</td>
+<td>The compilers are what the recipe says, not something we changed</td>
 </tr>
 <tr>
-<td>3. Rebuild the toolchain image</td>
-<td>Podman, an hour</td>
-<td>The compilers are what the recipe says, not something we changed</td>
+<td><a href="#2-run-it-on-your-own-board">Run it on your own board</a></td>
+<td>One of the six boards</td>
+<td>15 to 25 minutes, in full 2 to 4 hours</td>
+<td>Your board gives the same cycle counts and the same test verdicts</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="1-rebuild-the-firmware-without-a-board">1. Rebuild the firmware, without a board</h2>
-<p><strong>First the toolchain image.</strong> Every record names the image its firmware was built in. There are four, each built on
-top of the one before, so build as far as the kind you want:</p>
+<p>Every number on this site comes from a result record: a JSON file that names the source commit, the toolchain image, the
+compiler flags, the pinned library commits and the SHA-256 of the firmware that ran (<code>fw_sha256</code>). The records behind the
+<a href="compare.html">comparison</a> are in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a> and under their library in
+<code>libs/</code>.</p>
+<h2 id="rebuild-the-toolchain-image"><span id="3-rebuild-the-toolchain-image"></span>Rebuild the toolchain image</h2>
+<p>Every record names the image its firmware was built in. There are four, each built on top of the one before:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -75,7 +94,7 @@ top of the one before, so build as far as the kind you want:</p>
 </tbody>
 </table></div>
 <p>The first two take about 8 GB of disk, all four about 10 GB. All four download about 1.5 GB, most of it for the first.
-Built from nothing on 2026-12-23, on a connection of about 1 MB/s, they took 36 minutes, 32 of them for the first.</p>
+Built from nothing on 2026-12-23, at about 1 MB/s, they took 36 minutes, 32 of them for the first.</p>
 <p>In a clone of the public repository, at its top:</p>
 <pre><code class="language-sh"># 2026-11-05: compilers, GenMC, CBMC, Rust
 podman build -t verified-libs/toolchain:2026-11-05 -f toolchain/Containerfile toolchain
@@ -100,85 +119,547 @@ podman build -t verified-libs/toolchain:2026-11-29 -f toolchain/protobuf/Contain
 <pre><code class="language-sh"># 2026-12-02: cryptographic primitives
 podman build -t verified-libs/toolchain:2026-12-02 -f toolchain/i386/Containerfile toolchain/i386
 </code></pre>
-<p><strong>Then the records.</strong> The speed benchmark, one record per board and configuration, eight images each:</p>
-<pre><code class="language-sh">bash firmware/nrf5340-rb-bench/oneverify.sh records/bench-v2/stm32g474/*.json
-</code></pre>
-<p>The first line of a record is its name and the answer, <code>MATCH</code> or <code>DIFFERS</code>. What belongs to it is indented below it: how
-many images were compared, the reasons where it differs, and notes. For example, of a CRC record (its last note, the
-ground, is left out here; its forms are below):</p>
-<pre><code>samd20/adapter_etl_crc8_t256_ram: MATCH
-  8 images  (this tree, records made at 04a2197a9bf1, verified-libs/toolchain:2026-11-13)
-  note: the ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28]; the flash bytes are the same, and they decide
-</code></pre>
-<p>A note never decides. It says which sources the script took (the "ground"), that the ELF file around the image differs
-though the bytes in flash are the same, or that the bundle or the pins of other libraries in this tree are not the
-record's. The exit code is 0 when every record matched, 1 when one differs, and 2 when one could not be checked. A record
-that holds no result for its board, of a configuration that this tree leaves out there, says <code>nothing to compare</code>:
-neither answer, and exit code 2 as well.</p>
-<p><code>verify-build.sh</code> takes the source of the record's commit, builds the
-firmware with the record's settings in the image the record names, and
-compares the SHA-256 of the result with the record's <code>fw_sha256</code>. It prints
-<code>MATCH</code> or <code>DIFFERS</code> per record. It never touches a board: the build steps
-are those of the lab's own run script, which is stopped before its first
-probe access. <code>oneverify.sh</code> does the same for the records of the speed
-benchmark: it builds every image of the board and compares, per record, the
-bytes in flash of its eight images (<code>image_sha256</code>), the fixed part and the
-boot stub. It takes about two minutes per board, the first one longer
-(the pinned libraries are fetched). The images of the nRF5340 DK include
-one of Nordic's nRF5 SDK, which we may not redistribute: download the zip
-that <code>firmware/nrf5340-rb-bench/nrf5-sdk.lock</code> names and give it as
-<code>NRF5_SDK=path/to/the/zip</code> in front of the command. The other five boards
-need nothing but the tree and the image.</p>
-<p><strong>An archived series</strong> (<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/archived.json</code></a>)
-is checked at its own public commit, not against the tree at hand: clone
-the public repository with its history, check out the entry's
-<code>public_commit</code>, and run the same command there on the series' records.
-The nRF5340 DK's and the NUCLEO-H723ZG's records from before method
-version 3 are such series; the results pages link them under each board.</p>
-<p><strong>Which sources build a record.</strong> A record names the commit it was
-measured at, which is in our working repository, not in the public one. What
-tells the scripts that the tree you have builds a record's images is the
-record's ledger, <code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>: one line
-each time a check built the record again, with the image's checksum, the
-commit of the library's branch it was built at, the tools version and
-<code>MATCH</code> or <code>DIFFERS</code> (<a href="method.html#log-2026-12-08-branches">change log</a>). Below
-its answer the script notes the ground it took for the record, one of:</p>
-<pre><code>  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y)
-  note: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib &lt;library&gt; at &lt;commit&gt; rebuilds it exactly
-  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: &lt;command&gt;
-  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y), an older version of the tools than the library now stands on: this tree may build other bytes; how to rebuild it with that version: site/content/reproduce.md, &quot;Records that do not rebuild from a release tree&quot;
-</code></pre>
-<p>The first when the record's ledger line says <code>MATCH</code> at the tree's tools
-version (the <code>tools</code> line of the file <code>RELEASE</code> at the root of the tree).
-The second when the library last passed its check on an older tools version
-and the proof of the tree's tools version
-(<code>lab/tools/model/proofs/&lt;version&gt;.tsv</code>, which built every record with those
-tools) says <code>MATCH</code> for it. The third when the library last passed its check
-on an older tools version and the tree's tools version has no such proof:
-the script still builds the record from the tree you have and compares it,
-and it prints the command that runs the library's own check at the library's
-commit (a worktree of that commit and <code>lab/tools/model/check-lib.sh</code>), which
-builds the record with the library's own version of the tools. The fourth
-when the library has moved on to a newer version since: the script builds
-and compares here too, and <a href="#records-that-do-not-rebuild-from-a-release-tree">the section
-below</a> says how to rebuild
-the record with its own version. With no ledger line saying <code>MATCH</code>, the
-script stops for that record (<code>this tree is not known to rebuild it</code>) and
-names the library's commit to check it at. The bytes in flash, the address
-and the record's own pins decide, as before; the ledger only says which
-sources to take. Run the scripts from the top of a release tree, or of a
-library's branch with the record at its path under <code>libs/</code> (the script first
-joins the branch with its tools into a temporary tree).</p>
-<p><strong>The stress tests' records</strong> are of two sorts. Those under <code>records/stress/</code> are of an archived series; the script takes
-their sources from the public repository's own history, so the clone must have it (no <code>--depth</code>):</p>
+<p><a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a> pins the base image by digest, the Ubuntu packages by a dated
+snapshot, GenMC by commit and the Rust archives by SHA-256. We rebuilt the images twice, and records in them:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Images</th>
+<th>Records</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11-13</td>
+<td>both of that time, with no cache, under another name</td>
+<td>nine: benchmark, Rust set, multi-producer set and stress tests, on six boards</td>
+<td>all nine byte-identical to the firmware that had run; the images reported the same tool versions</td>
+</tr>
+<tr>
+<td>2026-12-23</td>
+<td>all four, from nothing, from a clone of the public repository, with the commands above</td>
+<td>of the NUCLEO-G474RE: a benchmark and a stress test of the ring buffers, one record of each other kind</td>
+<td>every firmware image had the bytes that had run; the cryptographic primitives' known answers on the host gave the same counts</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rebuild-the-firmware-without-a-board"><span id="1-rebuild-the-firmware-without-a-board"></span>Rebuild the firmware, without a board</h2>
+<p>None of these checks needs a board. The scripts fetch the libraries at their pins (<code>libs.lock</code> of each kind). They
+compare the bytes in flash (<code>image_sha256</code>), and:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Records of</th>
+<th>Also compared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ring buffers, speed</td>
+<td>the fixed part and the boot stub</td>
+</tr>
+<tr>
+<td>CRC, cryptographic primitives</td>
+<td>the address, the fixed part, the boot stub, the toolchain and the layout</td>
+</tr>
+<tr>
+<td>memory pools</td>
+<td>the same, and the configuration's sizes</td>
+</tr>
+<tr>
+<td>software timers</td>
+<td>the address, the boot stub, the bundle's number and checksum, the toolchain and the libraries' pins</td>
+</tr>
+<tr>
+<td>Protocol Buffers</td>
+<td>the toolchain, the libraries' pins, the generated code (its sha256; it is made again at every build), the board's inputs, the fixed part, the boot stub and the sizes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Which sources a script takes for a record is <a href="#the-notes-under-a-record">noted under it</a>.</p>
+<details>
+<summary>
+<h3 id="ring-buffers-speed">Ring buffers: speed</h3>
+</summary>
+<p>The command is <a href="#reproduce-our-results">above</a>. It builds every image of the board and compares the eight of each record.</p>
+<p>The nRF5340 DK's images include one of Nordic's nRF5 SDK, which we may not redistribute. Download the zip that
+<code>firmware/nrf5340-rb-bench/nrf5-sdk.lock</code> names and give it as <code>NRF5_SDK=path/to/the/zip</code> in front of the command.</p>
+</details>
+<details>
+<summary>
+<h3 id="ring-buffers-stress-tests">Ring buffers: stress tests</h3>
+</summary>
+<p><code>verify-build.sh</code> builds the firmware with the record's settings in the image the record names, and compares its SHA-256
+with the record's <code>fw_sha256</code>. Where only the ELF file around the image differs, the bytes in flash decide.</p>
+<p>The records under <code>records/stress/</code> are of an archived series. Their sources come from the public repository's history,
+so clone it without <code>--depth</code>:</p>
 <pre><code class="language-sh">bash lab/tools/verify-build.sh records/stress/stm32g474-rb-stress-*.json
 </code></pre>
 <p>Those under a library, <code>libs/&lt;library&gt;/rb/&lt;unit&gt;/configs/&lt;id&gt;/records/</code>, are rebuilt from the tree you have:</p>
 <pre><code class="language-sh">VL_TREE=1 bash lab/tools/verify-build.sh \
     libs/deaod-spsc-queue/rb/deaod-spsc-queue/configs/deaod-spsc-queue/records/overnight-20261212T181843Z/stm32g474-rb-stress-single-20261212T181932Z.json
 </code></pre>
-<p>Where the record's last <code>MATCH</code> line in the ledger names an older version of the tools than its library's line in
-<code>RELEASE</code>, build it from the sources of that time instead. Take the row of its library and version:</p>
+<p>Some need <a href="#an-older-record-of-a-stress-test">an older version of our tools</a>.</p>
+</details>
+<details>
+<summary>
+<h2 id="the-crc-records">The CRC records</h2>
+</summary>
+<p><code>records/crc/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and configuration, eight images each
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>). Rebuild them, without a board:</p>
+<pre><code class="language-sh">bash kinds/crc/bench/crcverify.sh records/crc/stm32g474/*.json
+</code></pre>
+<p>On 2026-11-25 all 120 records of the first series were <code>MATCH</code>. A board's 20 records took 28 s with nothing at hand, and
+16 s (on 6 CPUs) with the libraries at hand; all 168 records then in the ledger took 222 s that way.</p>
+<p>The records are of four commits; the command takes the sources of each from the tree you have:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Commit</th>
+<th>Records</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>6301058</code></td>
+<td>the first series</td>
+</tr>
+<tr>
+<td><code>04a2197</code></td>
+<td>the second series: NUCLEO-G474RE, SAM D20, the NUCLEO-G0B1RE's tables in RAM</td>
+</tr>
+<tr>
+<td><code>40f1958</code></td>
+<td>the second series: Pico 2, the NUCLEO-G0B1RE's CRC unit</td>
+</tr>
+<tr>
+<td><code>4032f80</code></td>
+<td>method version 3: nRF5340 DK and NUCLEO-H723ZG</td>
+</tr>
+</tbody>
+</table></div>
+<p>The records of the boards' CRC units have no ledger line: <a href="#records-that-cannot-be-checked">what the script says of
+them</a>.</p>
+<p>Run them on your own board:</p>
+<pre><code class="language-sh">kinds/crc/repeat.sh --check          # the tools, the image and the board
+kinds/crc/repeat.sh                  # quick: up to three configurations of one bundle, two passes
+kinds/crc/repeat.sh --level full     # every configuration of the board, two passes
+kinds/crc/repeat.sh --board pico2    # choose the board when more than one is connected
+</code></pre>
+<p>It builds the images of this tree, writes a bundle to the board, runs its images in two passes as our series did,
+compares your records with ours image by image and packs everything into one archive to <a href="#send-us-your-result">send us</a>.</p>
+<p>The quick level writes one bundle, the full level <a href="#what-the-full-level-takes">every bundle of the board</a>. On the Raspberry
+Pi Pico 2 the quick level took 34 minutes on 2026-11-25: 48 runs, fetching and building included, the bundle already on the
+board, result "same as ours".</p>
+<p>In a tree without git history the script builds and runs in a copy under its result directory (<code>src/&lt;commit&gt;</code>), so that
+its records name a commit that can be rebuilt. Your tree is not written to.</p>
+</details>
+<details>
+<summary>
+<h2 id="the-pools-records">The pools records</h2>
+</summary>
+<p>The fixed-block memory pools: <code>records/pools/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and configuration, eight images each
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>). Rebuild them, without a board:</p>
+<pre><code class="language-sh">bash kinds/pools/bench/poolverify.sh records/pools/stm32g474/*.json
+</code></pre>
+<p>Some records of this kind <a href="#records-that-do-not-rebuild-from-a-release-tree">do not rebuild from a release tree</a>.</p>
+<p>Run them on your own board:</p>
+<pre><code class="language-sh">kinds/pools/repeat.sh --check          # the tools, the image and the board
+kinds/pools/repeat.sh                  # quick: up to three configurations of one bundle, two passes
+kinds/pools/repeat.sh --level full     # every configuration of the board, two passes
+kinds/pools/repeat.sh --board pico2    # choose the board when more than one is connected
+kinds/pools/repeat.sh --bundle 101     # quick, with the configurations of that bundle, not of the first
+</code></pre>
+<p>It works as the CRC kind's script, and first reads the board's option registers, without writing anything.</p>
+<p>The quick level writes one bundle and makes 48 runs, the full level writes
+<a href="#what-the-full-level-takes">every bundle of the board</a>. A run took about 5.6 s on every board, our series 20 to 25
+minutes per board on 2026-11-26 (<a href="report-2026-11-26-pools-first-series.html">series report</a>). From a tree without git
+history the script was run on 2026-11-26: the quick level on a Raspberry Pi Pico 2, the bundle already on the board.</p>
+<p>On the Raspberry Pi Pico 2 the XIP cache replaces at random (RP2350 datasheet 4.4.1.2). With the cache on, the number of
+calls that miss changes from run to run, and our own two passes differ too. There a mean outside 1 % is judged by its
+fastest call, and the comparison says how many means it judged so.</p>
+</details>
+<details>
+<summary>
+<h2 id="the-timers-records">The timers records</h2>
+</summary>
+<p>The software timers: <code>records/timers-isr/&lt;bundle&gt;/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and configuration, the interrupt
+sweep of bundle 400 (<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>). Rebuild them, without a board:</p>
+<pre><code class="language-sh">bash kinds/timers/bench/timersverify.sh records/timers-isr/400/stm32g474/*.json
+</code></pre>
+<p>Some records of this kind <a href="#records-that-do-not-rebuild-from-a-release-tree">do not rebuild from a release tree</a>.</p>
+<p>Run them on your own board:</p>
+<pre><code class="language-sh">kinds/timers/repeat.sh --check          # the tools, the image and the board
+kinds/timers/repeat.sh                  # quick: five images at 1 pending alarm, the cache off and on
+kinds/timers/repeat.sh --level full     # every image of the board, as our series
+kinds/timers/repeat.sh --board pico2    # choose the board when more than one is connected
+</code></pre>
+<p>It works as the pools kind's script. The quick level takes about a minute on five boards and about 40 minutes on the
+Raspberry Pi Pico 2. The full level takes what our series took on that board, which the script prints before it starts; on
+the Pico 2 it sweeps 1 pending alarm only, as our series there. Flash: at most two writes, the bundle (28 to 31 units of
+4 KB) and our boot stub, each only if it is not on the board already.</p>
+<p>Per configuration and scenario (S1, S2) <code>kinds/timers/bench/timerscompare.py</code> compares:</p>
+<ul>
+<li>the class of each cell (within or outside the library's documentation, ours, our control);</li>
+<li>the sweep (how many alarms were pending);</li>
+<li>every judged verdict: passed or a finding within a library's documentation and for our reference, caught or not for our
+    controls.</li>
+</ul>
+<p>What was observed outside a library's documentation is shown for both, not compared: the library promises nothing there,
+and an alarm lost in one run may not be lost in another. Trial counts and the longest wait of an interrupt depend on the
+board and the run, and are not compared either.</p>
+</details>
+<details>
+<summary>
+<h2 id="the-protocol-buffers-records">The Protocol Buffers records</h2>
+</summary>
+<p><code>records/protobuf/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and configuration, eight images each
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>). Beside <code>libs.lock</code> the script fetches the generators' Python packages of
+<code>kinds/protobuf/pywheels.lock</code> (each checked by its sha256) and the Rust crates of <code>kinds/protobuf/rust/Cargo.lock</code>.
+Rebuild them, without a board:</p>
+<pre><code class="language-sh">bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/pb_{micropb_cpp,nanopb,pbview,roo_pb}.json
+</code></pre>
+<p>There is no script for this kind that writes and runs the images on a board of yours. The images are those of
+<code>kinds/protobuf/bench/pbbuild.sh</code>, and <code>kinds/protobuf/bench/run-pb.py</code> runs them as in our series
+(<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/bench/README.md">the bench's README</a>).</p>
+</details>
+<details>
+<summary>
+<h2 id="the-cryptographic-primitives-records">The cryptographic primitives' records</h2>
+</summary>
+<p>They lie under their library, a directory per configuration (<code>libs/&lt;library&gt;/crypto/&lt;unit&gt;/configs/&lt;id&gt;/records/</code>):
+<code>crypto-&lt;date&gt;/&lt;board&gt;.json</code>, one per board with its eight images, and <code>crypto-host-&lt;date&gt;/host.json</code>, the known answers
+on the host. Rebuild them, without a board:</p>
+<pre><code class="language-sh">bash kinds/crypto/bench/cryptoverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-2*/*.json
+bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-host-*/host.json
+</code></pre>
+<p>The second runs the known answers on the host again and compares the sets, their counts and the verdict.</p>
+<p>The published test vectors are in <code>kinds/crypto/vectors/</code>, except NIST's files for AES-GCM (9.2 MB) and
+AES-CCM (0.3 MB): the second command fetches them from NIST and checks their SHA-256 against <code>vectors.lock</code> there.</p>
+<p>There is no script for this kind that writes and runs the images on a board of yours.</p>
+</details>
+<h2 id="run-it-on-your-own-board"><span id="2-run-it-on-your-own-board"></span>Run it on your own board</h2>
+<p>Only the six board models of the <a href="method.html#hardware">method page</a> give numbers that can be compared
+with ours: the counts are cycles of a particular core, flash and bus. Results from other boards are
+<a href="#send-us-your-result">welcome too</a>, but as a board of their own.</p>
+<details>
+<summary>
+<h3 id="with-one-command">With one command</h3>
+</summary>
+<p>Connect the board by its debug USB port, the Pico 2 through the Raspberry Pi Debug Probe. No extra probe is needed. Then,
+in a clone of the repository:</p>
+<pre><code class="language-sh">./repeat.sh --check            # the tools, the image and the board
+./repeat.sh                    # quick: a few benchmark configurations and two stress modes, 15-25 minutes
+./repeat.sh --level full       # every benchmark configuration, twice, and every stress mode, 2-4 hours
+</code></pre>
+<p>It builds the firmware, runs it, compares your record with ours and packs everything, with the probe's firmware version,
+into one archive to <a href="#send-us-your-result">send us</a>. The benchmark is compared image by image and mean by mean, the stress
+test library by library against our night campaign.</p>
+<p>It needs Linux, git, Podman, <code>jq</code>, Python 3, <code>probe-rs</code> 0.32 with its udev rules (OpenOCD 0.12 for the SAM D20 Xplained
+Pro) and the toolchain image (<code>./repeat.sh --build-image</code> builds it).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--board</code></td>
+<td>chooses the board when several are connected</td>
+</tr>
+<tr>
+<td><code>--only bench</code>, <code>--only stress</code></td>
+<td>runs one of the two</td>
+</tr>
+<tr>
+<td><code>--nrf5-sdk PATH</code></td>
+<td>Nordic's nRF5 SDK zip, which the nRF5340 DK's benchmark needs and we may not redistribute (<code>firmware/nrf5340-rb-bench/nrf5-sdk.lock</code> names the file and its checksum)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each stress test is built from the source at the commit of our record, the benchmark from the tree as it is. For most of
+our records that gives the same images byte for byte, and your board then runs the firmware we ran. <a href="#records-that-do-not-rebuild-from-a-release-tree">Which records are the
+exception</a>.</p>
+<p>The nRF5340 DK's debug port can be locked after a power-on: <a href="#the-nrf5340-dk-after-a-power-on">how to recover the
+board</a>.</p>
+</details>
+<details>
+<summary>
+<h3 id="what-the-full-level-takes">What the full level takes</h3>
+</summary>
+<p>Each stress test writes the board's flash once, and so does each benchmark bundle. The quick level runs up to six
+configurations of one bundle (one write), the full level every bundle of the board:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Benchmark: bundles</th>
+<th>CRC: time of our series</th>
+<th>Pools: bundles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nRF5340 DK</td>
+<td>5</td>
+<td>88 minutes</td>
+<td>2</td>
+</tr>
+<tr>
+<td>NUCLEO-G0B1RE</td>
+<td>9</td>
+<td>62 minutes</td>
+<td>3</td>
+</tr>
+<tr>
+<td>NUCLEO-G474RE</td>
+<td>9</td>
+<td>33 minutes</td>
+<td>3</td>
+</tr>
+<tr>
+<td>NUCLEO-H723ZG</td>
+<td>5</td>
+<td>65 minutes</td>
+<td>2</td>
+</tr>
+<tr>
+<td>SAM D20 Xplained Pro</td>
+<td>18</td>
+<td>118 minutes</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Raspberry Pi Pico 2</td>
+<td>2</td>
+<td>3 h 40 min</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The CRC times are of 2026-11-24, with the flash writes and without the build
+(<a href="report-2026-11-25-crc-first-series.html">series report</a>). The CRC and pools scripts do not write a bundle that is
+already on the board.</p>
+</details>
+<details>
+<summary>
+<h3 id="step-by-step">Step by step</h3>
+</summary>
+<p>You need the board, <code>probe-rs</code> 0.32 (OpenOCD 0.12 for the SAM D20 Xplained Pro), <code>jq</code> and the toolchain image.</p>
+<pre><code class="language-sh">cd firmware/nrf5340-rb-bench
+BUNDLE=0 bash onebuild.sh table stm32g474            # the images of bundle 0 (fetches the pinned libraries, once)
+python3 run-one.py stm32g474 $HOME/my-runs/g474 --bundle 0 --flash --passes 1 \
+    --adapter adapter_lwrb,adapter_etl_isr           # one flash write, 16 runs, about 2 minutes
+python3 onerecords.py --out $HOME/my-records $HOME/my-runs/g474
+cd ../..
+lab/tools/compare-records.py records/bench-v2/stm32g474 $HOME/my-records/stm32g474
+</code></pre>
+<p>With more than one probe connected, set <code>PROBE=VID:PID:SERIAL</code>. The board is one of <code>nrf5340</code>, <code>stm32g0b1</code>, <code>stm32g474</code>,
+<code>stm32h723</code>, <code>samd20</code>, <code>rp2350</code>.</p>
+<p>Without <code>BUNDLE</code> and <code>--bundle</code> every bundle of the board is built and run, without <code>--adapter</code> every configuration in
+them. A configuration's eight placements can lie in two bundles: <code>onerecords.py</code> makes a record only of a whole
+configuration and names those it leaves out. Our records hold two passes (<code>--passes 2</code>).</p>
+<p><code>compare-records.py</code> first says, image by image, whether your firmware is the same as ours (the bytes in flash and the
+address), then compares every mean of every placement. The counts are cycles of the core, so your board's clock does not
+enter. The tolerance is 1 % (<code>--tol</code> changes it), since in our lab the same firmware on the same board gives the same
+means run after run. We have one specimen of each board; whether a second one agrees to 1 % is what we would like to learn
+from you.</p>
+<p>If your firmware differs (another commit, compiler or flag), a difference in speed says nothing about the lab: moving code
+by a few bytes can change a mean by several percent (<a href="compare.html">placement</a>).</p>
+<p>The stress tests:</p>
+<pre><code class="language-sh">cd firmware/nrf5340-rb-stress
+BOARD=stm32g474 OUTDIR=$HOME/my-runs bash run.sh single     # also: block, dma, sweep, sweep-block, sweep-dma
+cd ../rb-mp-stress                                         # two interrupts: several producers or consumers
+BOARD=stm32g474 OUTDIR=$HOME/my-runs bash run.sh mpsc       # also: spmc; smp-mpsc, smp-spmc on the Pico 2
+</code></pre>
+<p>A stress run is random in its timing, so counts are not compared. What must agree is the verdict per configuration: the
+negative control and the mutants must show errors, and a library that showed none in our record should show none in yours.
+<code>run.sh</code> exits 0 only if that holds, and <code>compare-records.py</code> lists every configuration where the two records disagree.</p>
+<p>A short run can miss a rare defect, so compare runs of similar length. Short reference runs, one per board and mode, are in
+<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/stress/</code></a>.</p>
+<p>The comparison page's stress counts come from night campaigns of many runs. Each configuration has a summary per board and
+mode under its own records (<code>campaign-&lt;date&gt;/&lt;board&gt;.json</code>: valid runs, runs with errors). Join a board's summaries and
+compare a run of yours with them:</p>
+<pre><code class="language-sh">python3 firmware/nrf5340-rb-stress/reference.py merge $HOME/my-runs/reference-nucleo-g474re.json \
+    libs/*/rb/*/configs/*/records/campaign-20261122/nucleo-g474re.json
+python3 firmware/nrf5340-rb-stress/reference.py compare \
+    $HOME/my-runs/reference-nucleo-g474re.json $HOME/my-runs/stm32g474-rb-stress-single-&lt;time&gt;.json
+</code></pre>
+<p>It marks a library NEW if it showed errors, or did not finish, where none of our runs of that mode did. Errors that our
+runs showed too are only listed.</p>
+</details>
+<h2 id="send-us-your-result">Send us your result</h2>
+<p>We would like the record of any run on your own board, whether it agrees with ours or not. <code>repeat.sh</code> packs all of this
+except what only you know, which it asks for in <code>info.txt</code>. Mail it to contact@verified-libs.org with:</p>
+<ul>
+<li>the JSON record, unchanged (it carries the commit, flags and firmware hash);</li>
+<li>the output of <code>compare-records.py</code> (and, for a stress run, of <code>reference.py compare</code>) against our record;</li>
+<li>the board's name and the revision printed on it, and the debug probe and its firmware version;</li>
+<li>how the board was powered, and anything you changed (solder bridges, external clock, another probe).</li>
+</ul>
+<p>A record from a board model we do not have is welcome too, if you add the board layer (<code>firmware/common/&lt;board&gt;</code>) it was
+built with. We publish what we receive only with your consent, and look into a result that disagrees with ours before
+anything else. Results received are listed on <a href="repeats.html">Repeated by others</a>.</p>
+<h2 id="when-something-does-not-match">When something does not match</h2>
+<h3 id="the-notes-under-a-record">The notes under a record</h3>
+<p>A note never decides. It says which sources the script took (the "ground"), that the ELF file around the image differs
+though the bytes in flash are the same, or that the bundle or the pins of other libraries in this tree are not the
+record's.</p>
+<p>The commit a record names is in our working repository, not in the public one. Its ledger says which sources build its
+images: <code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>, one line for each time a check built the record again, with the
+image's checksum, the commit of the library's branch, the tools version and <code>MATCH</code> or <code>DIFFERS</code>
+(<a href="changes.html#log-2026-12-08-branches">change log</a>). The ground is one of:</p>
+<pre><code>  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y)
+  note: ground: proof of tools-vX.Z: MATCH for this record; the library stands on tools-vX.Y: lib &lt;library&gt; at &lt;commit&gt; rebuilds it exactly
+  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y); this tree's tools are tools-vX.Z, which the library has not taken: the record's own check, at the library's commit: &lt;command&gt;
+  note: ground: ledger: MATCH at &lt;library commit&gt; (tools-vX.Y), an older version of the tools than the library now stands on: this tree may build other bytes; how to rebuild it with that version: site/content/reproduce.md, &quot;Records that do not rebuild from a release tree&quot;
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Note</th>
+<th>The record last matched</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>first</td>
+<td>at the tree's tools version (the <code>tools</code> line of <code>RELEASE</code> at the root of the tree)</td>
+</tr>
+<tr>
+<td>second</td>
+<td>at an older version, but the proof of the tree's version (<code>lab/tools/model/proofs/&lt;version&gt;.tsv</code>, which built every record with those tools) says <code>MATCH</code> too</td>
+</tr>
+<tr>
+<td>third</td>
+<td>at an older version, and the tree's version has no proof; the command runs <code>lab/tools/model/check-lib.sh</code> in a worktree of the library's commit, with the library's own version of the tools</td>
+</tr>
+<tr>
+<td>fourth</td>
+<td>at an older version than the library now stands on (<a href="#records-that-do-not-rebuild-from-a-release-tree">how to rebuild it</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In all four cases the script builds from the tree you have and compares. The bytes in flash, the address and the record's
+own pins decide.</p>
+<p>Run the scripts from the top of a release tree, or of a library's branch with the record at its path under <code>libs/</code> (the
+script first joins the branch with its tools into a temporary tree).</p>
+<h3 id="records-that-cannot-be-checked">Records that cannot be checked</h3>
+<p>The exit code is 2 for each of these:</p>
+<ul>
+<li><code>this tree is not known to rebuild it</code>: no ledger line says <code>MATCH</code>. The script stops for that record and names the
+    library's commit to check it at. Our own reference and test configurations (the reference pools and timers, the boards'
+    CRC units, and the deliberately wrong ones that show that a test can fail) belong to no library and have no ledger line. For
+    these it goes on with the other records.</li>
+<li><code>nothing to compare</code>: the record holds no result for its board, of a configuration that this tree leaves out there.</li>
+<li>A record whose commit is <code>unknown</code> or ends in <code>+dirty</code> was made from uncommitted changes. The comparison page uses none.</li>
+</ul>
+<p>Records made with ST's compilers (<code>COMPILER=st-gcc</code>, <code>st-clang</code>) need ST's own installer, which we may not redistribute.
+They are not on the comparison page.</p>
+<h3 id="records-that-do-not-rebuild-from-a-release-tree">Records that do not rebuild from a release tree</h3>
+<p>For some records the script says <code>DIFFERS</code> in a release tree. The measurements stand: each of these records rebuilds byte
+for byte with the version of our tools and the commit of the library's branch that its ledger line names. There are three
+reasons:</p>
+<ul>
+<li>The compiler flag <code>-ffreestanding</code>. Our tools now build the C libraries without it (<a href="method.html#toolchain">toolchain</a>):
+    the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little,
+    and these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six
+    boards; pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer,
+    RT-Thread's ring buffer and the SHA-256, ChaCha20-Poly1305 and AES-GCM records of the cryptographic C libraries except
+    tiny-crypto-c.</li>
+<li>Some Rust configurations: bbqueue, heapless and atomic-pool among the pools, rtic-time, and
+    embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were built
+    together as one crate; each library now has its own.</li>
+<li>An older record of a library that has been measured again. The release tree builds what was measured last.</li>
+</ul>
+<p>The note under the record says what to do:</p>
+<ol>
+<li>It prints a command (<code>git worktree add ... check-lib.sh ...</code>). Run it as it stands: it rebuilds all the library's
+    records with the version of our tools that the library last passed its checks on, and its last line counts them. A
+    record that "stays at its earlier tag" needs the second way; <code>results.tsv</code> in the directory the line names has each
+    record by name.</li>
+<li>It names this section. Then the record needs an older version. In the record's last <code>MATCH</code> line in
+    <code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code> the fourth column is the commit of the library's branch and the fifth
+    the version of our tools, whose commit is in this table:</li>
+</ol>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tools version</th>
+<th>Commit</th>
+<th>Needed for older records of</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tools-v1.2</td>
+<td><code>56303ef785ba</code></td>
+<td>bbqueue, rtic-time, atomic-pool</td>
+</tr>
+<tr>
+<td>tools-v1.18.1</td>
+<td><code>7ae97bab1d30</code></td>
+<td>bbqueue, rtic-time, atomic-pool, heapless, embassy</td>
+</tr>
+<tr>
+<td>tools-v1.19.0</td>
+<td><code>c0ab5766c421</code></td>
+<td>diffstorm's circular buffer, NuttX, ThreadX, CRC++</td>
+</tr>
+<tr>
+<td>tools-v1.20.0</td>
+<td><code>11cdbf8c6d8b</code></td>
+<td>micoring, QuantumLeaps LFRB, RIOT</td>
+</tr>
+<tr>
+<td>tools-v1.21.34</td>
+<td><code>2b15ffd4e93e</code></td>
+<td>amosnier's sha-2, WjCryptLib</td>
+</tr>
+<tr>
+<td>tools-v1.21.36</td>
+<td><code>6e1a23e849f6</code></td>
+<td>micoring</td>
+</tr>
+<tr>
+<td>tools-v1.21.37</td>
+<td><code>762a6cfa02c4</code></td>
+<td>chachapoly, Monocypher</td>
+</tr>
+<tr>
+<td>tools-v1.21.38</td>
+<td><code>cb29c2f749b2</code></td>
+<td>ChaChaSlide</td>
+</tr>
+<tr>
+<td>tools-v1.21.40</td>
+<td><code>569541fe9361</code></td>
+<td>tiny-crypto-c, BearSSL, microcrypt, wolfCrypt, Cifra, Mbed TLS, aes_dust</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a clone of the public repository, for bbqueue's record of 2026-12-13 on the NUCLEO-G474RE:</p>
+<pre><code class="language-sh">tools=7ae97bab1d30 lib=bbqueue commit=82e30dc3b57e
+mkdir -p ../old/tools ../old/lib
+git archive $tools | tar -x -C ../old/tools
+git archive $commit libs/$lib | tar -x -C ../old/lib
+python3 -I ../old/tools/lab/tools/model/join.py ../old/tree ../old/tools ../old/lib
+cd ../old/tree
+VL_TREE=1 bash firmware/nrf5340-rb-bench/oneverify.sh \
+    &quot;$PWD&quot;/../lib/libs/bbqueue/rb/bbqueue/configs/bbqueue/records/bench-v2-2026-12-13/stm32g474.json
+</code></pre>
+<p>It prints, all on one line as the scripts of that version did:</p>
+<pre><code>bench-v2-2026-12-13/stm32g474: MATCH  8 images  (this tree, records made at fbe87f85304d, verified-libs/toolchain:2026-11-13); ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28] (flash bytes the same)
+</code></pre>
+<p>For the other kinds the script is the one its section names. A record whose ledger path begins with <code>records/</code> lies in the
+library's branch under <code>libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;/files/</code>.</p>
+<h3 id="an-older-record-of-a-stress-test">An older record of a stress test</h3>
+<p>Where the last <code>MATCH</code> line of a stress test's record names an older version of the tools than its library's line in
+<code>RELEASE</code>, take the row of its library and version:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -251,468 +732,61 @@ git archive c0ab5766c421 firmware/common/bundle.py firmware/nrf5340-rb-stress/ru
 VL_REPO=$(realpath ../older/tree) VL_TREE=1 bash lab/tools/verify-build.sh $record
 </code></pre>
 <p>Three build files, from commit <code>c0ab5766c421</code>, are newer than the record: they can place an image at the address the
-record names. The check is the same: what the rebuilt image puts in flash must be the record's, byte for byte and at
-the same address. <code>VL_REPO</code> tells the script which tree to build from; without it, it takes the one it lies in.</p>
-<p>What cannot be checked this way: a record whose commit is <code>unknown</code> or ends
-in <code>+dirty</code> (made from uncommitted changes). The comparison page uses no
-such record; the generator warns if one slips in. Records made with ST's
-compilers (<code>COMPILER=st-gcc</code>, <code>st-clang</code>) need ST's own installer, which we
-may not redistribute; those records are not on the comparison page.</p>
-<h3 id="records-that-do-not-rebuild-from-a-release-tree">Records that do not rebuild from a release tree</h3>
-<p>Some records do not rebuild from a release tree, and the script says <code>DIFFERS</code>. The measurements stand: each of these
-records rebuilds byte for byte with the version of our tools and the commit of the library's branch that its ledger line
-names. There are three reasons:</p>
-<ul>
-<li><strong>The compiler flag <code>-ffreestanding</code>.</strong> Our tools now build the C libraries without it (<a href="method.html#toolchain">toolchain</a>):
-    the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little, and
-    these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six boards;
-    pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer, RT-Thread's ring
-    buffer and the SHA-256, ChaCha20-Poly1305 and AES-GCM records of the cryptographic C libraries except tiny-crypto-c.</li>
-<li><strong>Some Rust configurations:</strong> bbqueue, heapless and atomic-pool among the pools, rtic-time, and
-    embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were
-    built together as one crate; each library now has its own.</li>
-<li><strong>An older record of a library that has been measured again.</strong> The release tree builds what was measured last.</li>
-</ul>
-<p>The note under the record says what to do, in one of two ways:</p>
-<ol>
-<li><strong>It prints a command</strong> (<code>git worktree add ... check-lib.sh ...</code>). Run it as it stands: it rebuilds all the library's
-    records with the version of our tools that the library last passed its checks on, and its last line counts them. A
-    record that "stays at its earlier tag" needs the second way; <code>results.tsv</code> in the directory the line names has each
-    record by name.</li>
-<li><strong>It names this section.</strong> Then the record needs an older version than its library now stands on. Look it up in
-    <code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>: in the record's last <code>MATCH</code> line the fourth column is the commit of
-    the library's branch and the fifth the version of our tools. This table has the commit of each version:</li>
-</ol>
+record names. What the rebuilt image puts in flash must still be the record's, byte for byte and at the same address.
+<code>VL_REPO</code> is the tree to build from; without it, the script takes the one it lies in.</p>
+<h3 id="an-archived-series">An archived series</h3>
+<p>A series in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/archived.json</code></a> is checked at its own public commit, not against the tree at
+hand: clone the public repository with its history, check out the entry's <code>public_commit</code> and run the same command there on
+the series' records. The nRF5340 DK's and the NUCLEO-H723ZG's records from before method version 3 are such series; the
+results pages link them under each board.</p>
+<h3 id="the-nrf5340-dk-after-a-power-on">The nRF5340 DK after a power-on</h3>
+<p>The application core's debug port opens only when UICR.APPROTECT is Unprotected and firmware writes
+CTRL-AP.APPROTECT.DISABLE after each reset (nRF5340 Product Specification v1.6, §8.2 "Access port protection").</p>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Tools version</th>
-<th>Commit</th>
-<th>Needed for older records of</th>
+<th>Bundle on the board</th>
+<th>After a power-on</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>tools-v1.2</td>
-<td><code>56303ef785ba</code></td>
-<td>bbqueue, rtic-time, atomic-pool</td>
+<td>of method version 3, such as this tree's</td>
+<td>Our boot stub (<code>firmware/common/benchboot.c</code>) copies UICR.APPROTECT and UICR.SECUREAPPROTECT into CTRL-AP at every boot, so the board stays reachable</td>
 </tr>
 <tr>
-<td>tools-v1.18.1</td>
-<td><code>7ae97bab1d30</code></td>
-<td>bbqueue, rtic-time, atomic-pool, heapless, embassy</td>
-</tr>
-<tr>
-<td>tools-v1.19.0</td>
-<td><code>c0ab5766c421</code></td>
-<td>diffstorm's circular buffer, NuttX, ThreadX, CRC++</td>
-</tr>
-<tr>
-<td>tools-v1.20.0</td>
-<td><code>11cdbf8c6d8b</code></td>
-<td>micoring, QuantumLeaps LFRB, RIOT</td>
-</tr>
-<tr>
-<td>tools-v1.21.34</td>
-<td><code>2b15ffd4e93e</code></td>
-<td>amosnier's sha-2, WjCryptLib</td>
-</tr>
-<tr>
-<td>tools-v1.21.36</td>
-<td><code>6e1a23e849f6</code></td>
-<td>micoring</td>
-</tr>
-<tr>
-<td>tools-v1.21.37</td>
-<td><code>762a6cfa02c4</code></td>
-<td>chachapoly, Monocypher</td>
-</tr>
-<tr>
-<td>tools-v1.21.38</td>
-<td><code>cb29c2f749b2</code></td>
-<td>ChaChaSlide</td>
-</tr>
-<tr>
-<td>tools-v1.21.40</td>
-<td><code>569541fe9361</code></td>
-<td>tiny-crypto-c, BearSSL, microcrypt, wolfCrypt, Cifra, Mbed TLS, aes_dust</td>
+<td>from before it (the archived series)</td>
+<td>The stub does not write CTRL-AP and starts no image: the debug port is locked, and a write or a run fails</td>
 </tr>
 </tbody>
 </table></div>
-<p>In a clone of the public repository, for bbqueue's record of 2026-12-13 on the NUCLEO-G474RE:</p>
-<pre><code class="language-sh">tools=7ae97bab1d30 lib=bbqueue commit=82e30dc3b57e
-mkdir -p ../old/tools ../old/lib
-git archive $tools | tar -x -C ../old/tools
-git archive $commit libs/$lib | tar -x -C ../old/lib
-python3 -I ../old/tools/lab/tools/model/join.py ../old/tree ../old/tools ../old/lib
-cd ../old/tree
-VL_TREE=1 bash firmware/nrf5340-rb-bench/oneverify.sh \
-    &quot;$PWD&quot;/../lib/libs/bbqueue/rb/bbqueue/configs/bbqueue/records/bench-v2-2026-12-13/stm32g474.json
-</code></pre>
-<p>It prints, all on one line as the scripts of that version did:</p>
-<pre><code>bench-v2-2026-12-13/stm32g474: MATCH  8 images  (this tree, records made at fbe87f85304d, verified-libs/toolchain:2026-11-13); ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28] (flash bytes the same)
-</code></pre>
-<p>For the other kinds the script is the one its section names. A record whose ledger path begins with <code>records/</code> lies in
-the library's branch under <code>libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;/files/</code>.</p>
-<p><strong>Our own reference and test configurations</strong> (the reference pools and timers, the boards' CRC units, and the
-deliberately wrong ones that show that a test can fail) have no ledger line, since they belong to no library. For
-them the script says <code>this tree is not known to rebuild it</code>, goes on with the others and ends with exit code 2.</p>
-<h2 id="2-run-it-on-your-own-board">2. Run it on your own board</h2>
-<h3 id="with-one-command">With one command</h3>
-<p>Connect one of the six boards by its debug USB port: the board's own debug
-probe and its serial port are all the tests need (the Pico 2 through the
-Raspberry Pi Debug Probe), no extra probe. Then, in a clone of the
-repository:</p>
-<pre><code class="language-sh">./repeat.sh --check            # the tools, the image and the board
-./repeat.sh                    # quick: a few benchmark configurations and two stress modes, 15-25 minutes
-./repeat.sh --level full       # every benchmark configuration, twice, and every stress mode, 2-4 hours
-</code></pre>
-<p><code>repeat.sh</code> recognises the board by its probe's USB identity (with several
-connected, choose one with <code>--board</code>). For each stress test it takes the
-source at the commit of our record of that test; the benchmark it builds
-from the tree as it is. For most of our records that gives the same images
-byte for byte; level 1 says it per record, and <a href="#records-that-do-not-rebuild-from-a-release-tree">the section on records that
-do not rebuild from a release
-tree</a> names the others.
-Where the images are the same, the firmware that runs on your board is the
-one we ran. It builds in the toolchain image, runs, compares your record
-with ours (the benchmark image by image and mean by mean, the stress test
-library by library against our night campaign) and packs everything, with
-the probe's firmware version, into one archive to send us (below). It needs
-Linux, git, Podman, <code>jq</code>, Python 3, <code>probe-rs</code> 0.32 with its udev rules
-(OpenOCD 0.12 for the SAM D20 Xplained Pro) and the toolchain image
-(<code>./repeat.sh --build-image</code> builds it, about an hour).</p>
-<p>Flash writes: each stress test writes the board's flash once. The benchmark
-has one image per configuration and placement, packed into bundles that
-fill the flash; one bundle is one flash write. The quick level runs up to
-six configurations of one bundle (one write), the full level every bundle
-of the board (nRF5340 DK 5, NUCLEO-G0B1RE 9, NUCLEO-G474RE 9, NUCLEO-H723ZG
-5, SAM D20 Xplained Pro 18, Pico 2 2). <code>--only bench</code> or <code>--only stress</code>
-runs one of the two. For the nRF5340 DK the benchmark also needs Nordic's
-nRF5 SDK zip, which we may not redistribute:
-<code>--nrf5-sdk PATH</code> (<code>firmware/nrf5340-rb-bench/nrf5-sdk.lock</code> names the file
-and its checksum).</p>
-<p><strong>The nRF5340 DK and a power-on.</strong> The application core's debug port
-opens only when UICR.APPROTECT is Unprotected and firmware writes
-CTRL-AP.APPROTECT.DISABLE after each reset (nRF5340 Product Specification
-v1.6, §8.2 "Access port protection").</p>
-<ul>
-<li><em>Since method version 3</em> our boot stub (<code>firmware/common/benchboot.c</code>)
-    copies UICR.APPROTECT and UICR.SECUREAPPROTECT into CTRL-AP at every
-    boot, so that a board with a bundle of this tree on it stays reachable
-    after a power-on. That was shown on our board on 2026-11-26: after a
-    power cycle with only our boot stub run, the debug port was open and a
-    run without a flash write measured as before
-    (<a href="report-2026-11-26-method-version-3-reruns.html#the-watched-power-on-of-the-nrf5340-dk-passed">report</a>).</li>
-<li><em>Bundles from before method version 3</em> (the archived series): their
-    stub does not write CTRL-AP and starts no image after a power-on, so
-    with one of them on the board the debug port is locked after any
-    power-on, and a write or a run fails.</li>
-</ul>
-<p>We recovered a locked board on 2026-11-25 with one command of probe-rs
-0.32.0, which erases the application core (CTRL-AP ERASEALL; the network
-core is not touched):</p>
+<p>The first was shown on our board on 2026-11-26: after a power cycle with only our boot stub run, the debug port was open
+and a run without a flash write measured as before
+(<a href="report-2026-11-26-method-version-3-reruns.html#the-watched-power-on-of-the-nrf5340-dk-passed">report</a>).</p>
+<p>We recovered a locked board on 2026-11-25 with one command of probe-rs 0.32.0. It erases the application core's flash and
+UICR (CTRL-AP ERASEALL), our bundles included; the network core is not touched:</p>
 <pre><code class="language-sh">probe-rs read --chip nRF5340_xxAA_APPONLY --allow-erase-all b32 0x00FF8000 1
 </code></pre>
-<p>It erases the application core's flash and UICR, and probe-rs then writes
-UICR.APPROTECT and UICR.SECUREAPPROTECT to 0x50FA50FA (Unprotected)
-itself: the command reads back 0x50FA50FA. Then, with no reset and no
-power-on in between, write the bundle and run as usual: each image opens
-the port when it starts, and it stays open until the next power-on. The
-erase removes everything on the application core, our bundles included.</p>
-<p>Only these six board models give numbers that can be compared with ours:
-the counts are cycles of a particular core, flash and bus. Results from other
-boards are welcome too (below), but as a board of their own.</p>
-<h3 id="step-by-step">Step by step</h3>
-<p>The boards are listed under <a href="method.html">Method</a>. You need
-the board, <code>probe-rs</code> 0.32 (OpenOCD 0.12 for the SAM D20 Xplained Pro), <code>jq</code>
-and the toolchain image.</p>
-<pre><code class="language-sh">cd firmware/nrf5340-rb-bench
-BUNDLE=0 bash onebuild.sh table stm32g474            # the images of bundle 0 (fetches the pinned libraries, once)
-python3 run-one.py stm32g474 $HOME/my-runs/g474 --bundle 0 --flash --passes 1 \
-    --adapter adapter_lwrb,adapter_etl_isr           # one flash write, 16 runs, about 2 minutes
-python3 onerecords.py --out $HOME/my-records $HOME/my-runs/g474
-cd ../..
-lab/tools/compare-records.py records/bench-v2/stm32g474 $HOME/my-records/stm32g474
-</code></pre>
-<p>With more than one probe connected, set <code>PROBE=VID:PID:SERIAL</code>. The board is
-one of <code>nrf5340</code>, <code>stm32g0b1</code>, <code>stm32g474</code>, <code>stm32h723</code>, <code>samd20</code>, <code>rp2350</code>.
-Without <code>BUNDLE</code> and <code>--bundle</code> every bundle of the board is built and run;
-without <code>--adapter</code> every configuration of the bundles. The eight placements
-of a configuration can lie in two bundles; <code>onerecords.py</code> makes a record
-only of a whole configuration and names those it leaves out. Our records
-hold two passes (<code>--passes 2</code>).</p>
-<p><strong>Benchmark.</strong> <code>compare-records.py</code> first says, image by image, whether your
-firmware is the same as ours (the bytes in flash and the address), then
-compares every mean of every placement. The counts are cycles of
-the core, so your board's clock does not enter. In our lab the same firmware
-on the same board gives the same means run after run, so the tolerance is
-1 % (<code>--tol</code> changes it). We have one specimen of each board; whether a
-second specimen agrees to 1 % is exactly what we would like to learn from
-you. If your firmware differs (another commit, compiler or flag), the tool
-says so first, and then a difference in speed says nothing about the lab:
-moving code by a few bytes can change a mean by several percent
-(<a href="compare.html">placement</a>).</p>
-<p><strong>Stress test.</strong></p>
-<pre><code class="language-sh">cd firmware/nrf5340-rb-stress
-BOARD=stm32g474 OUTDIR=$HOME/my-runs bash run.sh single     # also: block, dma, sweep, sweep-block, sweep-dma
-cd ../rb-mp-stress                                         # two interrupts: several producers or consumers
-BOARD=stm32g474 OUTDIR=$HOME/my-runs bash run.sh mpsc       # also: spmc; smp-mpsc, smp-spmc on the Pico 2
-</code></pre>
-<p>A stress run is random in its timing, so counts are not compared. What must
-agree is the verdict per configuration: the negative control and the
-mutants must show errors, and a library that showed none in our record
-should show none in yours. <code>run.sh</code> exits 0 only if that holds, and
-<code>compare-records.py</code> lists every configuration where the two records
-disagree. A short run can miss a rare defect, so compare runs of similar
-length. Short reference runs of both stress tests, one per board and mode,
-are in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/stress/</code></a>, and <code>verify-build.sh</code>
-rebuilds their firmware like the benchmark's, in the archive of version 1
-(level 1).</p>
-<p>The comparison page's stress counts come from night campaigns of many runs.
-Each configuration has its summary of a campaign per board and mode (valid
-runs, runs with errors) under its own records (<code>campaign-&lt;date&gt;/&lt;board&gt;.json</code>).
-<code>reference.py merge</code> joins a board's summaries into one, and
-<code>reference.py compare</code> compares one run of yours with it:</p>
-<pre><code class="language-sh">python3 firmware/nrf5340-rb-stress/reference.py merge $HOME/my-runs/reference-nucleo-g474re.json \
-    libs/*/rb/*/configs/*/records/campaign-20261122/nucleo-g474re.json
-python3 firmware/nrf5340-rb-stress/reference.py compare \
-    $HOME/my-runs/reference-nucleo-g474re.json $HOME/my-runs/stm32g474-rb-stress-single-&lt;time&gt;.json
-</code></pre>
-<p>It marks a library NEW if it showed errors, or did not finish, where none of
-our runs of that mode did; errors that our runs showed too are listed, not
-counted against the run.</p>
-<h2 id="the-crc-records">The CRC records</h2>
-<p>The records of the CRC kind (<code>records/crc/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per
-board and configuration, eight images each; <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>)
-are checked the same two ways, with the kind's own tools. Both need the
-toolchain image <code>verified-libs/toolchain:2026-11-13</code> and fetch the
-libraries at their pins (<code>kinds/crc/libs.lock</code>).</p>
-<p><strong>Rebuild, without a board.</strong></p>
-<pre><code class="language-sh">bash kinds/crc/bench/crcverify.sh records/crc/stm32g474/*.json
-</code></pre>
-<p>For each record it builds every image of the board from the sources of
-the record's commit and compares, per image, the bytes in flash
-(<code>image_sha256</code>), the address, the fixed part, the boot stub, the
-toolchain and the layout of the image: <code>MATCH</code> or <code>DIFFERS</code>. It takes the sources from the tree you have by the record's ledger (level 1,
-"Which sources build a record"). The ledger of the time before the branch
-model (its files under <code>records/ledger/crc/</code>, the entries named <code>crc/...</code>)
-stays as it was. Time: in our check of the 120 records (2026-11-25, on 6 CPUs)
-16 s per board of 20 records, with the libraries already at hand. Without
-<code>VL_LIBS_FROM</code> the script first fetches the libraries at their pins
-(<code>kinds/crc/libs.lock</code>), once per board: from a tree exported from this
-repository, with nothing at hand, it took 28 s per board of 20 records
-(2026-11-25, all 120 records <code>MATCH</code>).</p>
-<p><strong>Which commit each record needs.</strong> The records are of two series and of
-method version 3 (the <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">records' README</a>):</p>
-<ul>
-<li>The records of commit <code>4032f80</code> (method version 3: the nRF5340 DK and
-    the NUCLEO-H723ZG) have the test sources of the published tree: the
-    command above builds them from the tree.</li>
-<li>The records of <code>6301058</code> (the first series), <code>04a2197</code> (the second
-    series on the NUCLEO-G474RE, SAM D20 and the NUCLEO-G0B1RE's tables in
-    RAM) and <code>40f1958</code> (the second series on the Pico 2 and the
-    NUCLEO-G0B1RE's CRC unit) are of earlier commits; their ledger lines say
-    that the tree builds them, and the same command takes them from it:</li>
-</ul>
-<pre><code class="language-sh">bash kinds/crc/bench/crcverify.sh records/crc/samd20/*.json
-</code></pre>
-<ul>
-<li>The second series' configurations build like the first's; a table in
-    RAM is moved by the build itself (<code>kinds/crc/bench/onecrc.py</code>), and the
-    board's CRC unit is built only for the boards that have one
-    (<code>kinds/crc/boards.txt</code>).</li>
-<li>Time, in our check with the libraries at hand: all 168 records of
-    the ledger (then <code>records/rebuilt.json</code>) in 222 s (2026-11-25).</li>
-</ul>
-<p><strong>Run it on your own board.</strong></p>
-<pre><code class="language-sh">kinds/crc/repeat.sh --check          # the tools, the image and the board
-kinds/crc/repeat.sh                  # quick: up to three configurations of one bundle, two passes
-kinds/crc/repeat.sh --level full     # every configuration of the board, two passes
-kinds/crc/repeat.sh --board pico2    # choose the board when more than one is connected
-</code></pre>
-<p>It builds the images of this tree, writes a bundle to the board, runs its
-images in two passes as our series did, makes records of your runs and
-compares them with ours image by image, and packs everything into one
-archive (below, "Send us your result"). Flash: the quick level writes one
-bundle, the full level every bundle of the board (a bundle that is
-already on the board is not written again). Time: the full level runs
-what our series ran on one board; those runs, with the flash writes and
-without the build, took from 33 minutes (NUCLEO-G474RE) to 3 h 40 min
-(Raspberry Pi Pico 2) on 2026-11-24 (NUCLEO-G0B1RE 62 minutes, nRF5340 DK
-88, NUCLEO-H723ZG 65, SAM D20 Xplained Pro 118; the
-<a href="report-2026-11-25-crc-first-series.html">series report</a>); the quick
-level on the Raspberry Pi Pico 2 took 34 minutes from a tree exported from
-this repository (2026-11-25: fetching and building included, the bundle
-already on the board, 48 runs; result "same as ours"). In such a tree (no
-git history) it builds and runs in a copy of the sources under its result
-directory (<code>src/&lt;commit&gt;</code>), so that its records name a commit that can be
-rebuilt; your tree is not written to.</p>
-<h2 id="the-pools-records">The pools records</h2>
-<p>The records of the fixed-block memory pools (<code>records/pools/&lt;board&gt;/&lt;adapter&gt;.json</code>,
-one per board and configuration, eight images each;
-<a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>) are rebuilt with the kind's own
-tool. It needs the toolchain image <code>verified-libs/toolchain:2026-11-13</code> and
-fetches the libraries at their pins (<code>kinds/pools/libs.lock</code>).</p>
-<p><strong>Rebuild, without a board.</strong></p>
-<pre><code class="language-sh">bash kinds/pools/bench/poolverify.sh records/pools/stm32g474/*.json
-</code></pre>
-<p>For each record it builds every image of the board from the sources of the
-record's commit and compares, per image, the bytes in flash
-(<code>image_sha256</code>), the address, the fixed part, the boot stub, the
-toolchain, the layout of the image and the configuration's sizes: <code>MATCH</code>
-or <code>DIFFERS</code>. It takes the sources from the tree you have by the record's
-ledger (level 1). Some records of this kind
-<a href="#records-that-do-not-rebuild-from-a-release-tree">do not rebuild from a release tree</a>.</p>
-<p><strong>Run it on your own board.</strong></p>
-<pre><code class="language-sh">kinds/pools/repeat.sh --check          # the tools, the image and the board
-kinds/pools/repeat.sh                  # quick: up to three configurations of one bundle, two passes
-kinds/pools/repeat.sh --level full     # every configuration of the board, two passes
-kinds/pools/repeat.sh --board pico2    # choose the board when more than one is connected
-kinds/pools/repeat.sh --bundle 101     # quick, with the configurations of that bundle, not of the first
-</code></pre>
-<p>It works as the CRC kind's script:</p>
-<ul>
-<li>it builds the images of this tree;</li>
-<li>it reads the board's option registers without writing anything, because
-    every pools record carries them (method version 3);</li>
-<li>it writes a bundle to the board and runs its images in two passes, as our
-    series did;</li>
-<li>it makes records of your runs and compares them with ours image by image
-    (<code>kinds/pools/bench/poolscompare.py</code>);</li>
-<li>it packs everything into one archive (below, "Send us your result").</li>
-</ul>
-<p>On the Raspberry Pi Pico 2 the XIP cache replaces at random (RP2350
-datasheet 4.4.1.2), so with the cache on the number of calls that miss
-changes from run to run and our own two passes differ too; there the
-comparison judges a cache-on mean outside 1 % by its fastest call, and says
-how many means it judged so.</p>
-<p>Flash: the quick level writes one bundle, the full level every bundle of the
-board: nRF5340 DK 2, NUCLEO-G0B1RE 3, NUCLEO-G474RE 3, NUCLEO-H723ZG 2,
-SAM D20 Xplained Pro 5, Raspberry Pi Pico 2 1. A bundle that is already on the
-board is not written again. Time: a run took about 5.6 s on every board, and
-our series took 20 to 25 minutes per board on 2026-11-26
-(<a href="report-2026-11-26-pools-first-series.html">series report</a>). The quick
-level runs 48 of those runs, after the build. In a tree exported from this
-repository (no git history), the script builds and runs in a copy of the sources
-under its result directory (<code>src/&lt;commit&gt;</code>), so that its records name a
-commit that can be rebuilt; your tree is not written to. It was run from such a
-tree on a Raspberry Pi Pico 2 on 2026-11-26 (quick level, one bundle that was
-already on the board, no flash write); its build step is tested
-(<code>lab/tools/test-pools-repeat-export.sh</code>).</p>
-<h2 id="the-timers-records">The timers records</h2>
-<p>The records of the software timers (<code>records/timers-isr/&lt;bundle&gt;/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and
-configuration; <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>) are the interrupt sweep of bundle 400. They are rebuilt and
-repeated with the kind's own tools. They need the toolchain image <code>verified-libs/toolchain:2026-11-13</code> and fetch
-the libraries at their pins (<code>kinds/timers/libs.lock</code>).</p>
-<p><strong>Rebuild, without a board.</strong></p>
-<pre><code class="language-sh">bash kinds/timers/bench/timersverify.sh records/timers-isr/400/stm32g474/*.json
-</code></pre>
-<p>For each record it builds the record's bundle for its board from the sources of the record's commit and
-compares the record's image: the bytes in flash (<code>image_sha256</code>) decide, and the image's address, the boot stub,
-the bundle's number and checksum, the toolchain and the libraries' pins must be the record's: <code>MATCH</code> or
-<code>DIFFERS</code>. It takes the sources from the tree you have by the record's ledger (level 1). Some records of this kind
-<a href="#records-that-do-not-rebuild-from-a-release-tree">do not rebuild from a release tree</a>.</p>
-<p><strong>Run it on your own board.</strong></p>
-<pre><code class="language-sh">kinds/timers/repeat.sh --check          # the tools, the image and the board
-kinds/timers/repeat.sh                  # quick: five images at 1 pending alarm, the cache off and on
-kinds/timers/repeat.sh --level full     # every image of the board, as our series
-kinds/timers/repeat.sh --board pico2    # choose the board when more than one is connected
-</code></pre>
-<p>It works as the pools kind's script:</p>
-<ul>
-<li>it builds bundle 400 of this tree;</li>
-<li>it reads the board's option registers without writing anything;</li>
-<li>it writes the bundle, and our boot stub if the board does not have it, and runs the images;</li>
-<li>it makes records of your runs and compares them with ours (<code>kinds/timers/bench/timerscompare.py</code>);</li>
-<li>it packs everything into one archive (below, "Send us your result").</li>
-</ul>
-<p><strong>What the comparison compares.</strong> Per configuration and scenario (S1, S2):</p>
-<ul>
-<li>the class each cell has (within or outside the library's documentation, ours, our control);</li>
-<li>the sweep (how many alarms were pending);</li>
-<li>every judged verdict: passed or a finding within a library's documentation and for our reference, caught or
-    not for our controls.</li>
-</ul>
-<p>It does not compare what was observed outside a library's documentation: the library promises nothing there,
-so an alarm lost in one run may not be lost in another. It shows both. Nor does it compare the trial counts
-or the longest wait of an interrupt, which depend on the board and the run.</p>
-<p><strong>Time and flash.</strong></p>
-<ul>
-<li>The quick level takes about a minute on five boards and about 40 minutes on the Raspberry Pi Pico 2.</li>
-<li>The full level takes what our series took on that board; the script prints it before it starts.</li>
-<li>On the Pico 2 the full level sweeps 1 pending alarm only, as our series there.</li>
-<li>Flash: at most two writes, the bundle (28 to 31 units of 4 KB) and our boot stub, each only if it is not on
-    the board already.</li>
-</ul>
-<h2 id="the-protocol-buffers-records">The Protocol Buffers records</h2>
-<p>The records of the Protocol Buffers kind (<code>records/protobuf/&lt;board&gt;/&lt;adapter&gt;.json</code>, one per board and
-configuration; <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/</code></a>) are rebuilt with the kind's own tool. It needs the toolchain
-image <code>verified-libs/toolchain:2026-11-29</code> (the image of 2026-11-13 with one layer: protoc, the Python protobuf
-packages, the fuzzer and sanitizer runtime; its recipe is <code>toolchain/protobuf/Containerfile</code>), and it fetches the
-libraries at their pins: the C, C++ and pbview sources of <code>kinds/protobuf/libs.lock</code>, the generators' Python packages
-of <code>kinds/protobuf/pywheels.lock</code> (each checked by its sha256) and the Rust crates of <code>kinds/protobuf/rust/Cargo.lock</code>.</p>
-<p><strong>Rebuild, without a board.</strong></p>
-<pre><code class="language-sh">bash kinds/protobuf/bench/protoverify.sh records/protobuf/stm32g474/pb_{micropb_cpp,nanopb,pbview,roo_pb}.json
-</code></pre>
-<p>For each record it builds the board's images from the sources of the record's commit, in the toolchain image the
-record names, and compares: the toolchain, the libraries' pins, the generated code (its sha256: the generated code is
-never committed, it is made again at every build), the board's inputs, the fixed part and the boot stub must be the
-record's, and each of its eight images must be a rebuilt one (the bytes in flash, <code>image_sha256</code>, decide). The sizes
-in the record must be the rebuilt ones. It prints <code>MATCH</code> or <code>DIFFERS</code> per record. It
-takes the sources from the tree you have by the record's ledger (level 1).</p>
-<p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of
-yours; the images are those of <code>kinds/protobuf/bench/pbbuild.sh</code>, run by <code>kinds/protobuf/bench/run-pb.py</code> as our
-series ran them (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/protobuf/bench/README.md">the bench's README</a>).</p>
-<h2 id="the-cryptographic-primitives-records">The cryptographic primitives' records</h2>
-<p>The records of the cryptographic primitives lie under their library, a directory per configuration
-(<code>libs/&lt;library&gt;/crypto/&lt;unit&gt;/configs/&lt;id&gt;/records/</code>): <code>crypto-&lt;date&gt;/&lt;board&gt;.json</code>, one per board with its eight
-images, and <code>crypto-host-&lt;date&gt;/host.json</code>, the known answers on the host. The kind's own tools check them. They need the
-toolchain image <code>verified-libs/toolchain:2026-12-02</code> (its recipe is <code>toolchain/i386/Containerfile</code>), and they fetch the
-libraries at the pins of <code>kinds/crypto/libs.lock</code>.</p>
-<p><strong>Rebuild, without a board.</strong></p>
-<pre><code class="language-sh">bash kinds/crypto/bench/cryptoverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-2*/*.json
-bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/records/crypto-host-*/host.json
-</code></pre>
-<p>The first builds, for each record, the board's images and compares, per image, the bytes in flash (<code>image_sha256</code>), the
-address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
-on the host again and compares the sets, their counts and the verdict. Both print <code>MATCH</code> or <code>DIFFERS</code> per record. The
-published test vectors are in <code>kinds/crypto/vectors/</code>, as published, but for NIST's files for AES-GCM (9.2 MB) and
-AES-CCM (0.3 MB): the second command fetches them from NIST and checks their SHA-256 against <code>vectors.lock</code> there.</p>
-<p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of yours.</p>
-<h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
-<p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:
-a base image pinned by digest, Ubuntu packages from a dated snapshot, GenMC
-at a pinned commit, and Rust archives checked against SHA-256 sums. On
-2026-11-13 we rebuilt both images from the recipes with no cache, under
-another name, and rebuilt the firmware of nine records in the rebuilt images
-(benchmark, Rust set, multi-producer set and stress tests, on six boards):
-all nine were byte-identical to the firmware that had run. The tool versions
-the rebuilt image reports were the same as the original's.</p>
-<p>On 2026-12-23 we built all four images from nothing, from a clone of the public repository and with the commands of
-<a href="#1-rebuild-the-firmware-without-a-board">level 1</a>, and rebuilt a record of each kind in them: a benchmark and a stress
-test of the ring buffers, and one record each of CRC, memory pools, software timers, Protocol Buffers and the
-cryptographic primitives, all of the NUCLEO-G474RE. Every image had the bytes that had run on the board. The
-cryptographic primitives' known answers on the host, run again in the new image, gave the same counts.</p>
-<h2 id="send-us-your-result">Send us your result</h2>
-<p>If you have run a benchmark or a stress test on your own board, we would
-like the record, whether it agrees with ours or not. <code>repeat.sh</code> packs all
-of the following except what only you know (it asks for that in <code>info.txt</code>).
-Mail it to contact@verified-libs.org with:</p>
-<ul>
-<li>the JSON record, unchanged (it carries the commit, flags and firmware hash);</li>
-<li>the output of <code>compare-records.py</code> (and, for a stress run, of
-    <code>reference.py compare</code>) against our record;</li>
-<li>the board's name and the revision printed on it, and the debug probe and
-    its firmware version;</li>
-<li>how the board was powered, and anything you changed (solder bridges,
-    external clock, another probe).</li>
-</ul>
-<p>A record from a board model we do not have is welcome too, if you add the
-board layer (<code>firmware/common/&lt;board&gt;</code>) it was built with. We publish what
-we receive only with your consent, and a result that disagrees with ours is
-looked into before anything else. Results received are listed on
-<a href="repeats.html">Repeated by others</a>.</p></main>
+<p>probe-rs then writes UICR.APPROTECT and UICR.SECUREAPPROTECT to 0x50FA50FA (Unprotected) itself, and the command reads back
+0x50FA50FA. With no reset and no power-on in between, write the bundle and run as usual: each image opens the port when it
+starts, and it stays open until the next power-on.</p></main><script>(function () {
+  function show() {
+    var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id), t = e;
+    for (; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
+    if (t) t.scrollIntoView();
+  }
+  window.addEventListener("hashchange", show); show();
+  var all = document.querySelectorAll("main details:not(.libmore):not(.weights)"), h = document.querySelector("main h1");
+  if (all.length < 2 || !h) return;
+  var p = document.createElement("p"); p.className = "foldall";
+  [["open all", true], ["close all", false]].forEach(function (x, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0];
+    b.addEventListener("click", function () { all.forEach(function (d) { d.open = x[1]; }); });
+    if (i) p.appendChild(document.createTextNode(" · ")); p.appendChild(b);
+  });
+  h.parentNode.insertBefore(p, h.nextSibling);
+})();</script>
+
 <footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</div></footer>
 <script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
