@@ -10,6 +10,8 @@
     touch it between the two releases' commits (with how many more there are); a path that no part holds with these
     bytes but the site does at the path is "written again by the generators from the records (site/gate/regenerate.sh)";
   - a dropped path: the part that held it and the newest subject of its commits that touch it.
+  - a path whose lines, or whose ledger, a library gave in the previous release and gives no more, the library still in
+    the release (a unit taken out of its branch): the library and the newest subject of its commits that touch them.
 A path no rule explains stops the script (exit 1), naming it. The rows about the paths of a unit that the held findings
 register names (LAB/lab/held/findings-register.tsv, its unit column) go to OUT_LAB (lab/held/public-tree-changes.tsv),
 the rest to OUT_SITE. Both files are written whole, with their heads."""
@@ -164,6 +166,10 @@ def main(repo, prev, rel, lab, n, out_site, out_lab):
                 lbl = next(l2 for l2, c in parts(ra) if p in sources(repo, l2, c))
                 if key(lbl) not in new_of:
                     why = f"{lbl}: the part is no longer in the release"
+        if not why:   # a unit that left a library which stays: its lines in a shared file, and its ledger, went by that commit
+            m = re.match(r"records/ledger/libs/([^/]+/[^/]+/[^/]+)\.tsv$", p)
+            why = why_from(repo, [x for x in parts(ra) if x[0].startswith("lib ")], {key(l2): c for l2, c in parts(rb)},
+                           f"libs/{m.group(1)}/ledger.tsv" if m else p, old_side=True)
         if not why:   # a library not in this release: its files, and its lines in a shared file, left with it
             gone = [(l2, c) for l2, c in parts(ra) if l2.startswith("lib ") and key(l2) not in {key(x) for x, _ in parts(rb)}]
             for l2, c in gone:
