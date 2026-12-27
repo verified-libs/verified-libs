@@ -1,5 +1,5 @@
 # The owner moves of tools-v1.21.47 (LAYOUT.md): a library's lines of the shared files (kinds/timers, kinds/pools,
-# kinds/pools-isr, kinds/crc, verify/contract) and a Rust library's crate of verify/wrap leave the tools for the library.
+# kinds/pools-isr, kinds/crc, verify/contract, verify/genmc) and a Rust library's crate of verify/wrap leave the tools for the library.
 # Until a library has rolled to tools-v1.21.47 its lines are in no released tree, so release.sh waits for its roll. A list
 # that named several libraries was split into one line each, under new keys, so the lines are not carried by carry.py:
 # they are committed on the library's branch before its roll.
@@ -7,16 +7,18 @@ lib/arduino	verify/contract
 lib/bbqueue	verify/contract, verify/wrap
 lib/cmsis-rtx-mempool	kinds/pools, kinds/pools-isr
 lib/contiki-ng	kinds/timers, verify/contract
-lib/diffstorm-cb	firmware/nrf5340-rb-bench (a comment), verify/contract
+lib/diffstorm-cb	firmware/nrf5340-rb-bench (a comment), verify/contract, verify/genmc
 lib/embeddedartistry	verify/contract
-lib/etl	kinds/pools, kinds/pools-isr, verify/contract
+lib/equeue	kinds/timers
+lib/etl	kinds/pools, kinds/pools-isr, verify/contract, verify/genmc
 lib/freertos-kernel	verify/contract
 lib/heapless	kinds/pools, kinds/pools-isr, verify/contract, verify/wrap
-lib/kostyk-lockfree	verify/contract
-lib/lockfree-dnedic	verify/contract
+lib/kostyk-lockfree	verify/contract, verify/genmc
+lib/lockfree-dnedic	verify/contract, verify/genmc
 lib/lwrb	verify/contract
 lib/nuttx	kinds/timers
 lib/riot	kinds/pools, kinds/pools-isr
 lib/rtic-time	kinds/timers
 lib/threadx	kinds/pools, kinds/pools-isr, kinds/timers
+lib/timeout	kinds/timers
 lib/zephyr	kinds/crc
