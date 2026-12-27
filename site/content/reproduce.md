@@ -293,8 +293,8 @@ bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/reco
 
 The second runs the known answers on the host again and compares the sets, their counts and the verdict.
 
-The published test vectors are in `kinds/crypto/vectors/`, except NIST's file for AES-GCM (9.2 MB): the second command
-fetches it from NIST and checks its SHA-256 against `vectors.lock` there.
+The published test vectors are in `kinds/crypto/vectors/`, except NIST's files for AES-GCM (9.2 MB) and
+AES-CCM (0.3 MB): the second command fetches them from NIST and checks their SHA-256 against `vectors.lock` there.
 
 There is no script for this kind that writes and runs the images on a board of yours.
 
@@ -477,7 +477,8 @@ The exit code is 2 for each of these:
 
 - `this tree is not known to rebuild it`: no ledger line says `MATCH`. The script stops for that record and names the
   library's commit to check it at. Our own reference and test configurations (the reference pools and timers, the boards'
-  CRC units, and the deliberately wrong ones that show that a test can fail) belong to no library and have no ledger line.
+  CRC units, and the deliberately wrong ones that show that a test can fail) belong to no library and have no ledger line. For
+  these it goes on with the other records.
 - `nothing to compare`: the record holds no result for its board, of a configuration that this tree leaves out there.
 - A record whose commit is `unknown` or ends in `+dirty` was made from uncommitted changes. The comparison page uses none.
 
@@ -494,7 +495,8 @@ reasons:
   the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little,
   and these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six
   boards; pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer,
-  RT-Thread's ring buffer and the cryptographic C libraries except tiny-crypto-c.
+  RT-Thread's ring buffer and the SHA-256, ChaCha20-Poly1305 and AES-GCM records of the cryptographic C libraries except
+  tiny-crypto-c.
 - Some Rust configurations: bbqueue, heapless and atomic-pool among the pools, rtic-time, and
   embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were built
   together as one crate; each library now has its own.
@@ -514,7 +516,7 @@ The note under the record says what to do:
 |---|---|---|
 | tools-v1.2 | `56303ef785ba` | bbqueue, rtic-time, atomic-pool |
 | tools-v1.18.1 | `7ae97bab1d30` | bbqueue, rtic-time, atomic-pool, heapless, embassy |
-| tools-v1.19.0 | `c0ab5766c421` | diffstorm's circular buffer, NuttX, ThreadX |
+| tools-v1.19.0 | `c0ab5766c421` | diffstorm's circular buffer, NuttX, ThreadX, CRC++ |
 | tools-v1.20.0 | `11cdbf8c6d8b` | micoring, QuantumLeaps LFRB, RIOT |
 | tools-v1.21.34 | `2b15ffd4e93e` | amosnier's sha-2, WjCryptLib |
 | tools-v1.21.36 | `6e1a23e849f6` | micoring |

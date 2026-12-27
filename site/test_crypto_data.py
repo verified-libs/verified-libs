@@ -65,7 +65,8 @@ for r in data["rows"]:
                               {op: (cy["values"].get(c) or {}).get(op) for op in crypto_data.OPS}
                               for c in ("on", "off")}, f"{r['config']} {r['board']}: the cycles are the result's")
         for t in tabs or []:
-            check(r.get(t["cpb"]) == {c: cy["values"][c][t["cpb"]] for c in ("on", "off")}, f"{r['config']} {r['board']}: {t['cpb']} is the result's")
+            tcpb = {c: cy["values"][c][t["cpb"]] for c in ("on", "off") if t["cpb"] in cy["values"][c] or c not in (cy["values"].get("not_timed") or [])}
+            check(r.get(t["cpb"]) == tcpb, f"{r['config']} {r['board']}: {t['cpb']} is the result's")
         check(not tabs or r["timed_buffers"] == cy["values"]["timed_buffers"], f"{r['config']} {r['board']}: the form timed is the result's")
         check(r.get("not_timed") == cy["values"].get("not_timed"), f"{r['config']} {r['board']}: what was not timed is the result's")
         check(r["record"] == cy["source"][0], f"{r['config']} {r['board']}: the record is the cycles result's")

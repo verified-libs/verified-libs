@@ -247,6 +247,8 @@ model FIFO of the documented capacity
 - Not reached: the wrap of a 64-bit counter on a 64-bit host.
 - Not run: Nordic's `nrf_ringbuf`, whose licence (clause 4 of `nrf_ringbuf.h`)
   allows it only on Nordic's circuits.
+- In this release the Rust part of `verify/wrap` does not build from a fresh clone; the
+  C and C++ parts do.
 - Not seen: interrupts, a second core, a compiler for the target (the host's, at `-O2`).
 
 ## Capabilities
@@ -311,7 +313,7 @@ users can pick it.
 
 The last three; all are in the [change log](changes.md).
 
-- <span id="log-PUBDAY-records-that-do-not-rebuild"></span>**PUBDAY, Records that do not rebuild with the plain
+- <span id="log-2026-12-27-records-that-do-not-rebuild"></span>**2026-12-27, Records that do not rebuild with the plain
   command.** For 88 speed records the reproduce page now says
   [how to rebuild them](reproduce.md#records-that-do-not-rebuild-from-a-release-tree). No number changed.
 - <span id="log-2026-12-26-lfrb-4-1-0"></span>**2026-12-26, QuantumLeaps LFRB 4.0.2 to 4.1.0.** Its block numbers are now
@@ -319,7 +321,7 @@ The last three; all are in the [change log](changes.md).
 - <span id="log-2026-12-26-measured-again"></span>**2026-12-26, micoring's single-context form measured again**, built
   without `-ffreestanding`: push 6 to 32 % fewer cycles with the cache on.
 
-<span id="log-PUBDAY-not-shown"></span>
+<span id="log-2026-12-27-not-shown"></span>
 <span id="log-2026-12-24-freestanding"></span>
 <span id="log-2026-12-23-micoring"></span>
 <span id="log-2026-12-22-halves"></span>

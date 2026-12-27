@@ -1,7 +1,7 @@
 # Method: how the cryptographic primitives are tested
 
-SHA-256, ChaCha20-Poly1305 and AES-GCM libraries in C and Rust, run against published test vectors on the host and on
-up to six Cortex-M microcontroller boards, with the cycles, flash, RAM and stack each takes.
+SHA-256, ChaCha20-Poly1305, AES-GCM and AES-CCM libraries in C and Rust, run against published test vectors on the host
+and on up to six Cortex-M microcontroller boards, with the cycles, flash, RAM and stack each takes.
 
 This series does not measure whether the time taken depends on the data or the key; where a library says something
 about its timing, its own words are quoted with their source.
@@ -26,13 +26,13 @@ has one or more of its options set, not counting one that only says which of its
 implementations" is a row of a library that has several and leaves the choice to the caller. A library that lets you
 choose its licence stands under each of them in the filter "Licence".
 
-| | SHA-256 | ChaCha20-Poly1305 | AES-GCM |
-|---|---|---|---|
-| Timed in one call | a hash of 0, 64, 1024 and 4096 bytes | sealing and opening 0, 64, 1024 and 4096 bytes | the same with a 128-bit key; 4096 bytes also with a 256-bit key, where the library takes one |
-| Timed in pieces | 4096 bytes in pieces of 64 bytes and of 1 | sealing 4096 bytes in pieces of 64, where the library has a streamed form | the same |
-| Fixed | | nonce 12 bytes, additional data 12, tag 16 | the same |
-| Key setup | | timed apart where the library has one of its own, else in each call | the same, for both key lengths |
-| Calls per figure | 32 | 32; above 64 bytes 8 | the same; 2 where the first call takes more than 16,777,216 cycles |
+| | SHA-256 | ChaCha20-Poly1305 | AES-GCM | AES-CCM |
+|---|---|---|---|---|
+| Timed in one call | a hash of 0, 64, 1024 and 4096 bytes | sealing and opening 0, 64, 1024 and 4096 bytes | the same with a 128-bit key; 4096 bytes also with a 256-bit key, where the library takes one | as AES-GCM |
+| Timed in pieces | 4096 bytes in pieces of 64 bytes and of 1 | sealing 4096 bytes in pieces of 64, where the library has a streamed form | the same | the same |
+| Fixed | | nonce 12 bytes, additional data 12, tag 16 | the same | nonce 13 bytes, additional data 12, tag 16 |
+| Key setup | | timed apart where the library has one of its own, else in each call | the same, for both key lengths | as AES-GCM |
+| Calls per figure | 32 | 32; above 64 bytes 8 | the same; 2 where the first call takes more than 16,777,216 cycles | as AES-GCM |
 
 ## Cycles
 
@@ -53,6 +53,7 @@ On five of the six boards both passes give the same numbers. On the Pico 2 they 
 | SHA-256 | 554 of 1,728 (cache on and off) | 2.4 % |
 | ChaCha20-Poly1305 | 843 of 1,088 | 11.4 % for a key setup, 2.9 % for 0 and 64 bytes, 0.7 % for 1024 and 4096 |
 | AES-GCM | 1,289 of 1,376 | 7.5 % for a key setup, 3.0 % for 0 and 64 bytes, 0.4 % for longer messages |
+| AES-CCM | 557 of 592 | 4.7 % for a key setup, 2.3 % for 0 and 64 bytes, 0.6 % for longer messages |
 
 ## Bytes
 
@@ -66,10 +67,11 @@ strings, which the linker merges for the whole image. The image's strings, in by
 | SHA-256 | orion 5,289; hmac-sha256 3,554 and 3,564 | 88 |
 | ChaCha20-Poly1305 | orion 5,281; kevy-crypto 3,635; rust-bitcoin 3,619; RustCrypto 3,550 | 73 |
 | AES-GCM | RustCrypto aes-gcm 3,657 and 3,683 | 86 |
+| AES-CCM | RustCrypto ccm 3,678 | 37 |
 
 The context is the size of the library's own context type. amosnier/sha-2 also needs a 32-byte array of the caller's.
 
-The stack is the deepest an operation goes: 4096 bytes (SHA-256) or 8192 (the two others) are painted before the call, and
+The stack is the deepest an operation goes: 4096 bytes (SHA-256) or 8192 (the others) are painted before the call, and
 what is still painted after it was not used. The largest figure is shown, or "not measured" where one goes at least that
 deep. A context the call holds is in it, and so are our own functions before the library (8 bytes of 336 for
 amosnier/sha-2 on the nRF5340 DK).
@@ -80,8 +82,10 @@ All C code is compiled with `-O2`; the libraries' and our adapters' without `-ff
 and with it before ([what the flag does](method.md#toolchain)). Rust code never has it, the rest of the test program
 always. The flag cost Mbed TLS most.
 
-On 2026-12-25 the C rows of the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, the two Cortex-M0+ boards, are from builds with
-the flag, those of the four other boards from builds without it. A library's own page shows both in one table.
+On the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, the two Cortex-M0+ boards, the C rows of SHA-256, ChaCha20-Poly1305 and
+AES-GCM are from builds with the flag, except tiny-crypto-c's. Those two rows, the C rows of AES-CCM and every C row on the
+four other boards are from builds without it. tiny-crypto-c was measured both ways on the two boards: no timed operation moved
+by more than 0.2 %. A library's own page can show both kinds of build in one table.
 
 ## <span id="known-answers"></span>What is checked, and what a pass means
 
@@ -90,6 +94,7 @@ the flag, those of the four other boards from builds without it. A library's own
 | SHA-256 | NIST's Cryptographic Algorithm Validation Program (CAVP), used as published: 65 short messages (0 to 64 bytes), 64 long ones (up to 6.4 KB), the Monte Carlo test (100 checkpoints of 1000 iterations) | Python's hashlib |
 | ChaCha20-Poly1305 | the examples of RFC 8439, Project Wycheproof (Apache-2.0) | OpenSSL, first checked against every valid published case it takes |
 | AES-GCM | NIST CAVP, Project Wycheproof | OpenSSL, checked in the same way |
+| AES-CCM | NIST CAVP (five files), Project Wycheproof | OpenSSL, first checked against every valid published case |
 
 A configuration passes when every vector gives its answer. What a library does not take by its own documentation is named
 under the host's table and is in no count. C that the standard does not define is noted at the library; with every answer
@@ -181,7 +186,7 @@ is that of a build that takes 128- and 256-bit keys, unless it has 128 bits only
 **Long calls.** Cifra seals 4096 bytes on the SAM D20 in about 187 million cycles with the cache on, 3.9 seconds. The two
 Cortex-M0+ boards count with 24 bits, up to 16,777,216 cycles. An interrupt counts how often the counter starts again; each
 time adds 31 to 34 cycles, about 0.0002 %. We tried it with a loop of known length, at 1,120 lengths on each board: none was
-counted wrong. No call of the two other jobs there was longer than 2,713,920 cycles. A call that may pass 4,294,967,295
+counted wrong. No call of SHA-256 or ChaCha20-Poly1305 there was longer than 2,713,920 cycles. A call that may pass 4,294,967,295
 cycles, the most our program can count, says "not timed".
 
 What each library says, with the place:
@@ -193,6 +198,49 @@ Each library's own words on timing; none of it was tested by this series:
 
 <!-- table:crypto-timing-aes-gcm -->
 <!-- /table:crypto-timing-aes-gcm -->
+
+## AES-CCM
+
+AES-CCM is built on AES, as AES-GCM is, and is checked, timed and shown in the same way, but for this:
+
+- **The message's length comes first.** It is part of the calculation, with the lengths of the additional data and the tag, so
+  a streamed form is given them at the start. AES-GCM can take a message whose length is not known yet.
+- **AES runs twice** for each block of the message, once for the tag and once to encrypt. There is no GHASH.
+- **The nonce** is 7 to 13 bytes. The longer it is, the shorter the longest message: with 13 bytes, at most 65,535 bytes.
+
+<details id="the-sets-aes-ccm" markdown="1">
+<summary><strong>AES-CCM, set by set</strong>: the messages, key, nonce and tag lengths on the host and on the boards</summary>
+
+| Set | Host | Boards |
+|---|---|---|
+| published | CAVP and Wycheproof: tags of 4 to 16 bytes, nonces of 7 to 13 | one case for each of Wycheproof's 26 combinations of key length (128 and 256 bits), nonce length and tag length |
+| our messages | keys of 128 and 256 bits; messages up to the longest a nonce of 13 bytes allows; additional data around 65,280 bytes, where the way its length is written changes | our generated messages |
+| changes | as for ChaCha20-Poly1305 | each of the tag's 128 bits |
+
+</details>
+
+A length that a library does not take by its own documentation, or that the build of it does not have, is named under the
+host's table and is in no count. That goes for the key, the nonce, the tag, the message and the additional data. RustCrypto's
+ccm fixes the nonce's and the tag's length in the type; the one built here has 13 and 16 bytes.
+
+**One configuration of each library** shown is timed: the library's default or, where a library leaves the choice to the
+caller, the one its own protocol layer takes. Its other options for AES, such as smaller tables or assembly, say "supported,
+not tested". Where it has AES-GCM rows, both modes use the same AES, and those rows show what an option costs; where a row
+there changes GHASH too, the difference holds both.
+
+**Long calls** are counted as for AES-GCM. Cifra takes the longest. On the SAM D20 with the cache on it seals 4,096 bytes in 359
+to 369 million cycles with a 128-bit key (7.5 to 7.7 seconds), and in 502 to 516 million with a 256-bit key (10.5 to 10.8
+seconds). On the Pico 2 with the cache off its messages of 4,096 bytes could pass 4,294,967,295 cycles: "not timed".
+
+What each library says, with the place:
+
+<!-- table:crypto-words-aes-ccm -->
+<!-- /table:crypto-words-aes-ccm -->
+
+Each library's own words on timing; none of it was tested by this series:
+
+<!-- table:crypto-timing-aes-ccm -->
+<!-- /table:crypto-timing-aes-ccm -->
 
 ## What differs per board
 
@@ -228,6 +276,21 @@ For SHA-256, quoted as the libraries say it, with the place; none of it was test
 
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
+
+- <span id="log-2026-12-27-aes-ccm"></span>**2026-12-27**: [AES-CCM](#aes-ccm) beside the three others: one configuration of each of seven libraries. TinyCrypt,
+  from Zephyr's fork, is new in this kind. Five options of the libraries' AES are "supported, not tested". Every known answer
+  is given, on the boards measured and on the host. No number of the three other jobs moved.
+- <span id="log-2026-12-27-tiny-crypto-c"></span>**2026-12-27**: tiny-crypto-c 3.0.0 to 3.0.1, the same code in what we build. Its two AES-GCM configurations measured again
+  on the two Cortex-M0+ boards, now without `-ffreestanding` ([compiler flags](#compiler-flags)). No timed operation moved by
+  more than 0.2 %; flash 76 to 84 bytes larger, stack 8 bytes. Sealing 4,096 bytes, cache on, lowest to highest over the
+  eight placements, in cycles:
+
+    | | Old | New |
+    |---|---|---|
+    | NUCLEO-G0B1RE, default | 91,572,990 to 94,690,014 | 91,574,995 to 94,687,960 |
+    | NUCLEO-G0B1RE, the fast options | 5,781,655 to 5,783,919 | 5,780,589 to 5,784,926 |
+    | SAM D20 Xplained Pro, default | 86,800,510 to 86,927,474 | 86,802,269 to 86,926,178 |
+    | SAM D20 Xplained Pro, the fast options | 6,012,662 to 6,030,143 | 6,012,870 to 6,029,886 |
 
 - <span id="log-2026-12-25-aes-gcm"></span>**2026-12-25**: [AES-GCM](#aes-gcm) beside the two others, on all six boards but for wolfCrypt's Thumb-2 assembly
   (four) and Mbed TLS with its tables in RAM (five). Every known answer is given. No other number moved.

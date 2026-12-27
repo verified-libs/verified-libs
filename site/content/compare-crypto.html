@@ -1,7 +1,7 @@
 <!-- kind chooser -->
-<h1>Compare cryptographic primitives: SHA-256, ChaCha20-Poly1305, AES-GCM</h1>
-<p>Software libraries for SHA-256, ChaCha20-Poly1305 and AES-GCM in C and Rust, compared side by side on Cortex-M0+, M4, M7
-and M33 microcontrollers. For each: whether it gives the published answers, the cycles at several message lengths, and the
+<h1>Compare cryptographic primitives: SHA-256, ChaCha20-Poly1305, AES-GCM, AES-CCM</h1>
+<p>Software libraries for SHA-256, ChaCha20-Poly1305, AES-GCM and AES-CCM in C and Rust, compared side by side on Cortex-M0+,
+M4, M7 and M33 microcontrollers. For each: whether it gives the published answers, the cycles at several message lengths, and the
 flash, RAM and stack it takes. More:
 <a href="results-crypto.html">all results</a>, <a href="method-crypto.html">the method</a>.</p>
 <p>This series does not measure whether the time taken depends on the data or the key; where a library says something
@@ -36,6 +36,8 @@ output were one buffer or two.</li>
 stood there in our tests, and whether the library documents it.</li>
 <li>AES is timed with a 128-bit key, one length with a 256-bit key too. "AES tables": where the tables lie that the
 library's AES reads while it works.</li>
+<li>AES-CCM: one configuration of each library is timed. Its other options for AES say "supported, not tested". Where it has
+AES-GCM rows, they show what the options cost with the same AES.</li>
 <li>Build, "with options of its own": the library with one or more of its options set, named under the row
 (<a href="method-crypto.html#the-libraries-and-configurations">method</a>).</li>
 </ul>
