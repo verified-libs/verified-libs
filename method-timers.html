@@ -74,15 +74,14 @@ each row at the pinned version):</p>
 </ul>
 <p>What that gives, at the pinned versions:</p>
 <ul>
-<li><strong>C2:</strong> RIOT ("expect +-1 clock tick systemic inaccuracy") and ThreadX ("could
-    be up to one tick early") document one tick early, so for them C2 allows one
-    tick. The others document no early margin.</li>
-<li><strong>C2a:</strong> only RIOT states a bound on lateness (the same tick). For every other
-    library how late an alarm fires is observed.</li>
+<li><strong>C2:</strong> ThreadX ("could be up to one tick early") documents one tick early, so
+    for it C2 allows one tick. The others document no early margin.</li>
+<li><strong>C2a:</strong> no library states a bound on lateness, so how late an alarm fires is
+    observed for all.</li>
 <li><strong>C3:</strong> no library states an order across due times, so it is observed for all.
     ThreadX documents that timers expiring at the same time run in the order they
     were activated, and that is judged.</li>
-<li><strong>stop's answer:</strong> judged for RIOT (<code>ztimer_remove</code>); observed for NuttX, whose documentation says only "Zero (OK) is
+<li><strong>stop's answer:</strong> observed for NuttX, whose documentation says only "Zero (OK) is
     returned on success". The others give no answer. embassy-time's queue has no
     way to remove an alarm, so it has no stop, and C4 does not apply to it.</li>
 </ul>
@@ -113,12 +112,9 @@ points they do not document, for most of them also in the README's table "The
 points not documented":</p>
 <ul>
 <li>NuttX's alarms fire up to 1 tick after their due time, rtic-time's up to
-    1 tick (its <code>delay</code> adds one on purpose); app_timer's up to 12,283 ticks, up
-    to 15,045 with a free-running counter (added up over sequences of 20,000
-    steps), and none so late with its option for a continuous counter;</li>
-<li>Contiki-NG fires timers that expire together newest-set first; timeout.c, and
-    app_timer but for its continuous counter, do not always fire them in the
-    order of their due times;</li>
+    1 tick (its <code>delay</code> adds one on purpose);</li>
+<li>Contiki-NG fires timers that expire together newest-set first; timeout.c does
+    not always fire them in the order of their due times;</li>
 <li>in S2, where the library documents nothing about calls from an interrupt,
     MultiTimer, lwIP, Contiki-NG and timeout.c lose alarms in some trials.</li>
 </ul>
@@ -143,7 +139,7 @@ the same calls, the same services afterwards, the same verdict.</p>
     pointer does not fault on a Cortex-M (address 0 is the vector table), so a
     broken list faults a step or two later than on the host.</li>
 <li><strong>Each library's class per scenario</strong> is the host check's (from its
-    documentation): S1 is within the documentation of RIOT, NuttX,
+    documentation): S1 is within the documentation of NuttX,
     ThreadX, embassy-time (its driver's queue "protected by an appropriate mutex")
     and rtic-time; S2 is within the documentation of NuttX and ThreadX only. The
     expiry of MultiTimer, lwIP and Contiki-NG runs in the main loop, so they have
@@ -194,7 +190,7 @@ run on the boards (the results and comparison pages call it the cost per call).<
     configuration, the start-up code, the C library functions the null image
     already has, and the placement padding.</li>
 <li><strong>Counted apart, not in flash:</strong> the kernel functions and variables a library
-    names and the test stands in for (in RIOT and ThreadX): a real system
+    names and the test stands in for (in ThreadX): a real system
     has the kernel. A stub the linker leaves out is listed in the record as not
     linked.</li>
 </ul>
@@ -227,7 +223,7 @@ include the library's calls into the test's time source: <code>vt_now</code>, <c
 <code>vt_pend</code> and <code>vt_cancel</code> in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/timers/trial.h"><code>kinds/timers/trial.h</code></a>.
 That code is the same in the fixed part of every image and stands where a board's
 timer driver would be. So a library that sets a compare pays for that call (our
-reference, RIOT, NuttX, embassy-time and rtic-time), and a library that
+reference, NuttX, embassy-time and rtic-time), and a library that
 only polls does not (MultiTimer and lwIP). The time is still virtual: nothing here
 says how accurate a timer is.</p>
 <p><strong>The host's wait is not in the numbers.</strong> The runner starts an image, sleeps, and
@@ -267,13 +263,6 @@ so the runner's default there is 1200 s (<code>MAX_WAIT_BOARD</code> in
 <td>32 bits</td>
 </tr>
 <tr>
-<td>RIOT <code>ztimer</code></td>
-<td>LGPL-2.1</td>
-<td>2026.10 (<code>78acd33</code>)</td>
-<td>in the timer interrupt</td>
-<td>32 bits</td>
-</tr>
-<tr>
 <td>NuttX watchdog</td>
 <td>Apache-2.0</td>
 <td>13.1.1 (<code>4268617</code>)</td>
@@ -307,13 +296,6 @@ so the runner's default there is 1200 s (<code>MAX_WAIT_BOARD</code> in
 <td>3.1.0 (<code>fdb6fdb</code>)</td>
 <td>in the timer interrupt</td>
 <td>32 bits</td>
-</tr>
-<tr>
-<td>app_timer</td>
-<td>MIT</td>
-<td>v1.0.0 (<code>56f1c98</code>)</td>
-<td>in the timer interrupt</td>
-<td>64 bits</td>
 </tr>
 <tr>
 <td>equeue</td>
@@ -351,32 +333,14 @@ and the backend of rtic-time.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 <ul>
+<li><span id="log-2026-12-27-not-shown"></span><strong>2026-12-27, Two libraries are not shown at
+    present.</strong> Their rows are out of the tables, the comparison and the counts.
+    No other number changes.</li>
 <li><span id="log-2026-12-23-versions"></span><strong>2026-12-23, The versions of NuttX and ThreadX corrected.</strong> The table named 13.1.0
     and 6.5.2.202603; the versions measured are 13.1.1 and 6.5.2.202603b. No number moved.</li>
 <li><span id="log-2026-12-22-halves"></span><strong>2026-12-22, A value exactly halfway between two shown numbers is rounded up.</strong>
     Both pages rounded it to the even digit, where the other kinds' comparison pages round up. Now every page rounds up:
     two cells, on the results page and on the comparison page, change by one in the last digit. No measurement changed.</li>
-<li><span id="log-2026-12-20-app-timer"></span><strong>2026-12-20, app_timer updated from v0.9.0 to
-    v1.0.0, in four configurations.</strong><ul>
-<li>v1.0.0 documents that, by default, the time from its reading of the counter to the counter's restart is
-    lost, and adds build options for counters that keep counting. We now measure four configurations, one
-    per documented counter option: the default, <code>APP_TIMER_CONTINUOUS_COUNTER</code>,
-    <code>APP_TIMER_FREERUNNING_COUNTER</code> and <code>APP_TIMER_RECONFIG_WITHOUT_STOPPING</code>, each with a hardware model
-    written to the README's words for it. Its licence is now MIT (Apache-2.0 up to v0.9.0).</li>
-<li>For the default configuration this moves, on every board: the flash (nRF5340 DK and Pico 2: 1972 → 2020
-    bytes; SAM D20 and G0B1: 2012 → 2024; G474: 1952 → 2008; H723: 1964 → 1996) and the static RAM (75 → 76
-    bytes; 40 bytes per alarm, as before); the cycles of every operation; and in the interrupt test, where S1 and
-    S2 passed on every board as before, the trials, the longest wait of an interrupt (cache off / on, cycles) and
-    the instructions reached: nRF5340 DK S1 69,466 → 70,578 trials, S2 488,268 → 517,380, wait 4851 / 2207 →
-    4779 / 2198, 65 of 682 → 65 of 696 instructions; Pico 2 S1 118,734 → 122,898, S2 1,042,740 → 1,145,820,
-    wait 18712 / 475 → 22165 / 580, 65 of 682 → 65 of 696; SAM D20 S1 67,632 → 68,532, S2 466,872 → 485,328,
-    wait 4982 / 3566 → 4992 / 3576, 89 of 884 → 84 of 867; G0B1 S1 73,976 → 74,968, S2 514,488 → 535,176, wait
-    5420 / 3879 → 5428 / 3893, 89 of 884 → 84 of 867; G474 S1 67,910 → 68,512, S2 473,808 → 496,140, wait
-    4934 / 2599 → 4452 / 2607, 63 of 681 → 64 of 698; H723 S1 67,248 → 75,330, S2 463,152 → 547,968, wait
-    3878 / 1240 → 5480 / 1238, 54 of 686 → 56 of 697. The three new configurations are new rows.</li>
-<li>Why: the new version and its documented options; see <a href="finding-app-timer-lost-time.html">the finding</a>.</li>
-</ul>
-</li>
 <li><span id="log-2026-12-17-late-at-the-end"></span><strong>2026-12-17, An alarm still late at the end of a sequence.</strong><ul>
 <li>At the end of each host sequence, for a library that documents no bound
     on how late an alarm may fire, time now runs on while alarms are still
@@ -390,8 +354,8 @@ and the backend of rtic-time.</p>
 </ul>
 </li>
 <li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12, Each library only in the use its documentation covers.</strong><ul>
-<li>S2's results of the six libraries whose documentation does not cover
-    starting or stopping from an interrupt (MultiTimer, lwIP, RIOT ztimer,
+<li>S2's results of the libraries whose documentation does not cover
+    starting or stopping from an interrupt (MultiTimer, lwIP,
     Contiki-NG, embassy-time-queue-utils, rtic-time) are no longer shown:
     their cells say "not applicable", with the reason from what each
     library documents. Where neither scenario is shown (MultiTimer, lwIP,

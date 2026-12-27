@@ -22,10 +22,10 @@
 buffer libraries on six boards; every number comes from a record. Every
 speed is one placement of the code: two numbers within each other's
 placement range are not told apart (the ranges are on the comparison page).</p>
-<p id="library-pages">Library pages: <a href="lib-anderskaloer-ring-buffer.html">AndersKaloer Ring-Buffer</a>, <a href="lib-arduino-ringbuffern.html">Arduino RingBufferN</a>, <a href="lib-arduino-saferingbuffern.html">Arduino SafeRingBufferN</a>, <a href="lib-bbqueue.html">bbqueue</a>, <a href="lib-contiki-ng-ringbuf.html">Contiki-NG</a>, <a href="lib-deaod-spsc-queue.html">deaod spsc_queue</a>, <a href="lib-diffstorm-cb.html">diffstorm cb</a>, <a href="lib-dnedic-lockfree.html">DNedic lockfree</a>, <a href="lib-embassy-sync-pipe.html">embassy</a>, <a href="lib-embeddedartistry-circular-buffer.html">EmbeddedArtistry circular_buffer</a>, <a href="lib-etl.html">ETL</a>, <a href="lib-freertos-stream-buffer.html">FreeRTOS stream buffer</a>, <a href="lib-heapless.html">heapless</a>, <a href="lib-lwrb.html">lwrb</a>, <a href="lib-mbed-ce-circularbuffer.html">Mbed CE CircularBuffer</a>, <a href="lib-micoring.html">micoring</a>, <a href="lib-moodycamel-readerwriterqueue.html">moodycamel ReaderWriterQueue</a>, <a href="lib-nordic-nrf-ringbuf.html">Nordic nrf_ringbuf</a>, <a href="lib-polycratia-spscring.html">polycratia spscring</a>, <a href="lib-pxq.html">pxq</a>, <a href="lib-quantumleaps-lfrb.html">QuantumLeaps LFRB</a>, <a href="lib-rigtorp-spscqueue.html">rigtorp SPSCQueue</a>, <a href="lib-riot-tsrb.html">RIOT</a>, <a href="lib-rt-spsc.html">rt-spsc</a>, <a href="lib-rt-thread-rt-ringbuffer.html">RT-Thread rt_ringbuffer</a>, <a href="lib-wizard97-ringbufcpp.html">wizard97 RingBufCPP</a>, <a href="lib-zephyr-ring-buf.html">Zephyr</a>.</p><p><strong><a href="compare.html">Compare them on your board, with your own weights →</a></strong></p>
+<p id="library-pages">Library pages: <a href="lib-anderskaloer-ring-buffer.html">AndersKaloer Ring-Buffer</a>, <a href="lib-arduino-ringbuffern.html">Arduino RingBufferN</a>, <a href="lib-arduino-saferingbuffern.html">Arduino SafeRingBufferN</a>, <a href="lib-bbqueue.html">bbqueue</a>, <a href="lib-contiki-ng-ringbuf.html">Contiki-NG</a>, <a href="lib-deaod-spsc-queue.html">deaod spsc_queue</a>, <a href="lib-diffstorm-cb.html">diffstorm cb</a>, <a href="lib-dnedic-lockfree.html">DNedic lockfree</a>, <a href="lib-embeddedartistry-circular-buffer.html">EmbeddedArtistry circular_buffer</a>, <a href="lib-etl.html">ETL</a>, <a href="lib-freertos-stream-buffer.html">FreeRTOS stream buffer</a>, <a href="lib-heapless.html">heapless</a>, <a href="lib-lwrb.html">lwrb</a>, <a href="lib-mbed-ce-circularbuffer.html">Mbed CE CircularBuffer</a>, <a href="lib-micoring.html">micoring</a>, <a href="lib-moodycamel-readerwriterqueue.html">moodycamel ReaderWriterQueue</a>, <a href="lib-nordic-nrf-ringbuf.html">Nordic nrf_ringbuf</a>, <a href="lib-polycratia-spscring.html">polycratia spscring</a>, <a href="lib-pxq.html">pxq</a>, <a href="lib-quantumleaps-lfrb.html">QuantumLeaps LFRB</a>, <a href="lib-rigtorp-spscqueue.html">rigtorp SPSCQueue</a>, <a href="lib-riot-tsrb.html">RIOT</a>, <a href="lib-rt-spsc.html">rt-spsc</a>, <a href="lib-rt-thread-rt-ringbuffer.html">RT-Thread rt_ringbuffer</a>, <a href="lib-wizard97-ringbufcpp.html">wizard97 RingBufCPP</a>.</p><p><strong><a href="compare.html">Compare them on your board, with your own weights →</a></strong></p>
 <p>Each part below opens with a click.</p>
 <details id="speed-on-six-boards">
-<summary><strong>Speed on six boards</strong>: 48 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 1.4 to 227.6 cycles per byte (code in flash, cache on)</summary>
+<summary><strong>Speed on six boards</strong>: 45 configurations, one byte 16 to 373 cycles per push or pop, 64-byte blocks 1.4 to 227.6 cycles per byte (code in flash, cache on)</summary>
 <p>Cells: mean cycles per call, 1-byte push / pop · 64-byte block, cycles per
 byte (mean of write and read); code in flash, cache or flash accelerator on,
 gcc -O2 (benchmark version 2, 2026-11-23; the commits, and each board's
@@ -153,17 +153,6 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 <td>69 / 67 · 3.1</td>
 <td>165 / 157 · 12.4</td>
 <td>167 / 159 · 12.4</td>
-</tr>
-<tr>
-<td>embassy-sync Pipe (Rust)</td>
-<td>embassy-sync 0.9.0 · <code>5b9fb268</code></td>
-<td>tools v1.20.0</td>
-<td>332 / 322 · 8.7</td>
-<td>257 / 238 · 6.7</td>
-<td>332 / 296 · 9.1</td>
-<td>173 / 166 · 5.4</td>
-<td>363 / 334 · 15.6</td>
-<td>372 / 342 · 15.7</td>
 </tr>
 <tr>
 <td>EmbeddedArtistry cbuf basic, single-context (C)</td>
@@ -561,42 +550,20 @@ there is no ranking of ours. ⚠ marks the project owner's own library.</p>
 <td>41 / 41 · 55.9</td>
 <td>43 / 40 · 50.5</td>
 </tr>
-<tr>
-<td>Zephyr ring_buf (C)</td>
-<td>v4.5.0 · <code>41d10b59</code></td>
-<td>tools v1.21.42</td>
-<td>53 / 56 · 3.1</td>
-<td>41 / 42 · 2.7</td>
-<td>49 / 52 · 3.1</td>
-<td>27 / 30 · 2.8</td>
-<td>67 / 64 · 10.5</td>
-<td>65 / 66 · 10.5</td>
-</tr>
-<tr>
-<td>Zephyr ring_buf, CONFIG_SMP (C)</td>
-<td>v4.5.0 · <code>41d10b59</code></td>
-<td>tools v1.21.42</td>
-<td>65 / 69 · 3.4</td>
-<td>49 / 51 · 2.9</td>
-<td>57 / 59 · 3.4</td>
-<td>44 / 44 · 3.0</td>
-<td>80 / 80 · 11.1</td>
-<td>81 / 81 · 11.2</td>
-</tr>
 </tbody>
 </table></div>
 <p>¹ Not interrupt-safe by its own documentation or maintainers; measured for comparison only.
 ² Its documentation makes no statement on concurrency; the stress and contract results are
 observed, not verdicts.</p>
-<p>Records: one per board and configuration in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/bench-v2/</code></a>, made at commit <code>055f55d4e232</code>, <code>23f53fa0a824</code>, <code>37da5e081418</code>, <code>4032f809fd8d</code>, <code>4f6e1f106f53</code>, <code>62ea8ce7a80e</code>, <code>69c80850e4bf</code>, <code>752f99ceb494</code>, <code>8e13759bd54f</code>, <code>90fa299ae7f6</code>, <code>a34514524e43</code>, <code>b578a70b435e</code>, <code>cd51695c5951</code>, <code>d06180e914ab</code>, <code>fbe87f85304d</code>.</p>
+<p>Records: one per board and configuration in <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md"><code>records/bench-v2/</code></a>, made at commit <code>055f55d4e232</code>, <code>23f53fa0a824</code>, <code>37da5e081418</code>, <code>4032f809fd8d</code>, <code>4f6e1f106f53</code>, <code>62ea8ce7a80e</code>, <code>69c80850e4bf</code>, <code>752f99ceb494</code>, <code>90fa299ae7f6</code>, <code>a34514524e43</code>, <code>b578a70b435e</code>, <code>cd51695c5951</code>, <code>d06180e914ab</code>, <code>fbe87f85304d</code>.</p>
 <p>The method version and the clock of each board's records (<a href="method.html#method-version-3">method version 3</a>, 2026-11-26):</p>
 <ul>
 <li>nRF5340 DK: Method version 3, at 64 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/nrf5340">"version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</li>
 <li>Raspberry Pi Pico 2 H: Method version 3, at 150 MHz, with the board's option registers in every record.</li>
-<li>NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), QuantumLeaps LFRB (C), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C), Zephyr ring_buf, CONFIG_SMP (C).</li>
+<li>NUCLEO-G474RE: Method version 2, at 170 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq RingBuffer_PackedState (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), pxq Topology::MPMC (C++), pxq Topology::MPSC (C++), pxq Topology::SPMC (C++), QuantumLeaps LFRB (C), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++).</li>
 <li>NUCLEO-H723ZG: Method version 3, at 520 MHz, with the board's option registers in every record. Before method version 3 this board's records were the archived series <a href="https://github.com/verified-libs/verified-libs/tree/be1da88cda418e07e5b503c2cc8c93b2cd019f5e/records/bench-v2/stm32h723">"version 2, nRF5340 DK and NUCLEO-H723ZG (before method version 3)"</a> (public commit <code>be1da88</code>).</li>
-<li>NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), QuantumLeaps LFRB (C), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C), Zephyr ring_buf, CONFIG_SMP (C).</li>
-<li>SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), embassy-sync Pipe (Rust), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb (C), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), QuantumLeaps LFRB (C), rigtorp SPSCQueue (C++), wizard97 + PRIMASK macros (C++), Zephyr ring_buf (C), Zephyr ring_buf, CONFIG_SMP (C).</li>
+<li>NUCLEO-G0B1RE: Method version 2, at 64 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: bbqueue (Rust), deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), QuantumLeaps LFRB (C), rigtorp SPSCQueue (C++), rt-spsc (C++), wizard97 + PRIMASK macros (C++).</li>
+<li>SAM D20 Xplained Pro: Method version 2, at 48 MHz. Method version 3 changed nothing on this board: its images are built byte for byte the same, so these records stand. The records of the configurations measured since, again after a library update or for the first time, are of method version 3, with the board's option registers: deaod spsc_queue (C++), diffstorm cb (C), DNedic lockfree spsc::BipartiteBuf (C++), ETL bip_buffer_spsc_atomic (C++), ETL queue_lockable + PRIMASK lock (C++), ETL queue_mpmc_mutex (C++), FreeRTOS stream buffer in critical sections (C), heapless mpmc::Queue (Rust), heapless spsc::Queue (Rust), lwrb (C), lwrb + PRIMASK lock (C), micoring default, single-context (C), micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C), polycratia spscring (C++), pxq Topology::CrossCore (C++), pxq Topology::CrossCore MPSC, OneCoreLock (C++), pxq Topology::CrossCore SPMC, OneCoreLock (C++), QuantumLeaps LFRB (C), rigtorp SPSCQueue (C++), wizard97 + PRIMASK macros (C++).</li>
 </ul>
 <!-- /table:speed -->
 </details>
@@ -636,8 +603,8 @@ observed, not verdicts.</p>
 <li>The Cortex-M33 and M7 issue some instruction pairs together, so they can
     need fewer cycles than instructions (<code>firmware/counter-check</code>).</li>
 <li>The Rust libraries are linked into the same C firmware and use the C
-    library's <code>memcpy</code>; with Rust's own memory functions bbqueue and
-    embassy-sync Pipe are slower
+    library's <code>memcpy</code>; with Rust's own memory functions bbqueue
+    is slower
     (<a href="report-2026-11-13-memcpy-rust.html">report</a>).</li>
 <li>The FreeRTOS stream buffer is measured without the scheduler; its cycles
     include the FromISR / task API choice the adapter makes (IPSR).</li>
@@ -702,9 +669,9 @@ code size and placement ranges.</p>
 </table></div>
 </details>
 <details id="model-checking-genmc-c11-memory-model">
-<summary><strong>Model checking</strong> (GenMC, C11 memory model): 19 configurations, all pass</summary>
+<summary><strong>Model checking</strong> (GenMC, C11 memory model): 18 configurations, all pass</summary>
 <!-- table:genmc -->
-<p>Results of 2026-12-09 (DNedic lockfree mpmc::Queue (C++), MPSC, DNedic lockfree mpmc::Queue (C++), SPMC, DNedic lockfree spsc::RingBuf (C++), ETL queue_spsc_atomic (C++), pxq Topology::CrossCore (C++), two cores, rt-spsc (C++), Zephyr ring_buf, CONFIG_SMP (C)); 2026-12-10 (DNedic lockfree spsc::BipartiteBuf (C++), ETL bip_buffer_spsc_atomic (C++)); 2026-12-13 (kostyk348 lf_spsc (C), polycratia spscring (C++), rigtorp SPSCQueue (C++)); 2026-12-15 (diffstorm cb (C)); 2026-12-16 (lwrb (C)); 2026-12-23 (micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C)); 2026-12-26 (QuantumLeaps LFRB (C)), each at the commit its row names. The count is the executions of the single-byte scenario; "also": the result's further scenarios, with their executions.</p>
+<p>Results of 2026-12-09 (DNedic lockfree mpmc::Queue (C++), MPSC, DNedic lockfree mpmc::Queue (C++), SPMC, DNedic lockfree spsc::RingBuf (C++), ETL queue_spsc_atomic (C++), pxq Topology::CrossCore (C++), two cores, rt-spsc (C++)); 2026-12-10 (DNedic lockfree spsc::BipartiteBuf (C++), ETL bip_buffer_spsc_atomic (C++)); 2026-12-13 (kostyk348 lf_spsc (C), polycratia spscring (C++), rigtorp SPSCQueue (C++)); 2026-12-15 (diffstorm cb (C)); 2026-12-16 (lwrb (C)); 2026-12-23 (micoring SPSC mode (C), micoring SPSC padded + shadow mode (C), micoring SPSC padded mode (C), micoring SPSC shadow mode (C)); 2026-12-26 (QuantumLeaps LFRB (C)), each at the commit its row names. The count is the executions of the single-byte scenario; "also": the result's further scenarios, with their executions.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -823,12 +790,6 @@ code size and placement ranges.</p>
 <td>tools v1.4.2</td>
 <td><strong>pass (6132)</strong></td>
 </tr>
-<tr>
-<td>Zephyr ring_buf, CONFIG_SMP (C)</td>
-<td>v4.5.0 · <code>41d10b59</code></td>
-<td>tools v1.4.2</td>
-<td><strong>pass (34927)</strong>; also block (36790), zero-copy (10648)</td>
-</tr>
 </tbody>
 </table></div>
 <!-- /table:genmc -->
@@ -837,7 +798,7 @@ masking interrupts) cannot be judged by the plain C11 check; they are
 covered by the one-core contract check.</p>
 </details>
 <details id="one-core-contract-check">
-<summary><strong>One-core contract check</strong>: 41 configurations; of the 41 with a verdict 38 pass, 3 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: 38 configurations; of the 38 with a verdict 35 pass, 3 fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
 <p>2026-12-06 (commit <code>e075234</code>; the first run 2026-11-16, <code>7ed89e4</code>), and 2026-12-09 for the four producer/consumer
 modes measured on 2026-12-08/09 (commit <code>934fca3</code>): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
@@ -847,14 +808,14 @@ wrap; interrupt masking is modelled. The result of each trial is compared
 with an ideal FIFO, for single bytes, blocks and zero-copy calls alike
 (since 2026-12-06).
 Method: <a href="https://github.com/verified-libs/verified-libs/blob/main/verify/contract/README.md">contract check</a>.</p>
-<p>41 configurations, 8,791,711 trials. Of the 41 given a verdict, <strong>38
+<p>38 configurations, 8,096,384 trials. Of the 38 given a verdict, <strong>35
 pass, 3 fail</strong>: the two that fail are the variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino <code>RingBufferN</code> as
 shipped). Two more have a documentation without any statement on
 concurrency, so their results are observed, not verdicts: AndersKaloer
 passes, RT-Thread <code>rt_ringbuffer</code> without a lock fails (until 2026-12-01
 this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The 38 include pxq ⚠ in all four
+variants not called interrupt-safe). The 35 include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form <code>Topology::CrossCore</code>
 (checked again at 1.7.0 on 2026-12-06), ETL <code>queue_lockable</code> with an
 interrupt lock, the Rust libraries, and since 2026-12-09 <code>Topology::CrossCore</code>'s MPSC and
@@ -1024,8 +985,8 @@ the second pass with the two sides on its two cores. The SAM D20 ran in
 three parts of 17 runs each, every library in one part. All runs valid,
 <strong>no errors in any real library</strong>; the control was caught in every run.
 Two runs at the fastest interrupt rate on the SAM D20 starved one library
-(embassy-sync Pipe in one, the FreeRTOS stream buffer in the other); they
-are not counted for that library.</p>
+(the FreeRTOS stream buffer in one of them); they are not counted for that
+library.</p>
 <p>After it, pxq's two-core form (<code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code>,
 1.7.0) ran the same rotation, both passes, on the Pico 2 from its own image, 34
 runs: 0 errors in the two-core and the one-core modes, the control caught
@@ -1052,7 +1013,7 @@ them with the two sides on its two cores; this line said 15 until
 2026-11-22, a counting error). The sweep caught every mutant
 in every sweep run. Three runs at the fastest interrupt rate starved a
 slow library on the SAM D20 or the G0B1 (among them the FreeRTOS stream
-buffer and embassy-sync Pipe); such a run is reported and not counted
+buffer); such a run is reported and not counted
 for that library. The five hours did not reach the zero-copy entries of
 the rotation on the nRF5340, the G0B1 and the SAM D20, so the zero-copy
 API has stress runs at this commit on the G474, the H723 and the Pico 2
@@ -1061,8 +1022,8 @@ writes: <a href="report-2026-11-20-publication-rerun.html">reports/2026-11-20-pu
 <h3 id="five-flag-sets-rust-libraries-new-layout-night-2026-11-1314">Five flag sets, Rust libraries, new layout (night 2026-11-13/14)</h3>
 <p>209 valid runs of 211 on the six boards: <strong>no errors in any real library</strong>,
 with five compiler flag sets (<code>-Os</code>, <code>-O3</code>, <code>-O2</code> + LTO, <code>-O2</code> + clang and,
-new, <code>-Os</code> + LTO) and the three Rust libraries (heapless spsc::Queue,
-bbqueue, embassy-sync Pipe; 165 to 209 valid runs each, 0 errors). The one
+new, <code>-Os</code> + LTO) and Rust libraries (heapless spsc::Queue and
+bbqueue among them; 165 to 209 valid runs each, 0 errors). The one
 run too slow for the time limit and the one probe failure (retried, passed)
 are explained in
 <a href="report-2026-11-14-night-flags-placement.html">reports/2026-11-14-night-flags-placement.md</a>,
@@ -1085,7 +1046,7 @@ with the placement experiment for the Rust and multi-producer sets.</p>
     caught in both.</li>
 <li><strong>Wave 4</strong>: Arduino RingBufferN as shipped (its maintainers
     call it not interrupt-safe; reported, not counted) and Arduino
-    SafeRingBufferN: 24 libraries and variants in all.</li>
+    SafeRingBufferN: 22 libraries and variants in all.</li>
 </ul>
 <p>422 valid runs of 427: <strong>no errors in any real library on any board</strong>. The
 errors are where they are expected: the two variants their own projects call
@@ -1137,15 +1098,14 @@ library configurations' block numbers move by more than 5 %:
 <ul>
 <li><strong>Single bytes:</strong> on the nRF5340 one push or pop takes 17 to 307 cycles,
     depending on the library. The general stream APIs (FreeRTOS stream
-    buffer, embassy-sync Pipe, bbqueue) need about 155–310 there, because one
+    buffer, bbqueue) need about 155–310 there, because one
     byte goes through several calls and <code>memcpy</code>. lwrb needed 218 / 215 there
     up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).</li>
-<li><strong>Blocks:</strong> the libraries that copy with <code>memcpy</code> (Zephyr
-    ring_buf, RT-Thread, DNedic lockfree, lwrb, the
-    FreeRTOS stream buffer, Mbed CE, the Rust stream buffers) need 2.5–6
+<li><strong>Blocks:</strong> the libraries that copy with <code>memcpy</code> (RT-Thread, DNedic lockfree, lwrb, the
+    FreeRTOS stream buffer, Mbed CE, bbqueue) need 2.5–6
     cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
     M0+; the ones that copy element by element 6–130.</li>
-<li><strong>Zero-copy (DMA):</strong> pxq, lwrb, Zephyr ring_buf and bbqueue have such an API. Its cost is fixed per transfer,
+<li><strong>Zero-copy (DMA):</strong> pxq, lwrb and bbqueue have such an API. Its cost is fixed per transfer,
     independent of the number of bytes.</li>
 <li><strong>Correctness:</strong> every library that is interrupt-safe in the configuration
     its documentation asks for showed 0 errors in the ISR stress test. The
@@ -1196,17 +1156,12 @@ with overwrite, blocking calls, element types and zero-copy too: the
 <tr>
 <td>FreeRTOS stream buffer</td>
 <td>yes</td>
-<td>no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0, "in single core or SMP kernel"; timed so, on one core, as its MPSC, SPMC and MPMC modes, in the comparison page's views of them</td>
+<td>no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0; timed and stress-tested so on one core, as its MPSC, SPMC and MPMC modes, in the comparison page's views of them; not measured on two cores</td>
 </tr>
 <tr>
 <td>lwrb</td>
 <td>yes</td>
 <td>no; its documentation: only with the application's own lock (<code>docs/user-manual/thread-safety.rst:37-48</code>); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them</td>
-</tr>
-<tr>
-<td>Zephyr ring_buf</td>
-<td>yes</td>
-<td>no; its documentation: only with the application's own lock (a mutex around the calls)</td>
 </tr>
 <tr>
 <td>DNedic lockfree, heapless</td>
@@ -1237,11 +1192,6 @@ with overwrite, blocking calls, element types and zero-copy too: the
 <td>Arduino</td>
 <td>RingBufferN as shipped: not for an interrupt and a task (ArduinoCore-API #195); SafeRingBufferN: its calls inside <code>synchronized</code></td>
 <td>not stated</td>
-</tr>
-<tr>
-<td>embassy-sync Pipe</td>
-<td>executors and interrupts (<code>CriticalSectionRawMutex</code>)</td>
-<td>another class: <code>channel::Channel</code>, "an MPMC channel", not measured</td>
 </tr>
 <tr>
 <td>AndersKaloer, RT-Thread, Nordic nrf_ringbuf</td>
@@ -1317,12 +1267,6 @@ up over the boards (per board on the comparison page):</p>
 <tbody>
 <tr>
 <td>DNedic lockfree mpmc::Queue</td>
-<td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors</td>
-<td><strong>0</strong> errors</td>
-</tr>
-<tr>
-<td>embassy-sync Channel</td>
 <td><strong>0</strong> errors</td>
 <td><strong>0</strong> errors</td>
 <td><strong>0</strong> errors</td>

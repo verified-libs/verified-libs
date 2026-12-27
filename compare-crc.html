@@ -12,7 +12,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "CRC-32, CRC-16, CRC-8 benchmark, Cortex-M", "description": "Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one.", "url": "https://verified-libs.org/compare-crc.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per call", "cycles per byte", "flash bytes", "RAM bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crc.json"}], "dateModified": "2026-12-26"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "CRC-32, CRC-16, CRC-8 benchmark, Cortex-M", "description": "Compare CRC libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per byte, flash and RAM, beside the CRC unit of the boards that have one.", "url": "https://verified-libs.org/compare-crc.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles per call", "cycles per byte", "flash bytes", "RAM bytes"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/crc.json"}], "dateModified": "2026-12-27"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>CRC-32, CRC-16, CRC-8 benchmark, Cortex-M - verified-libs</title></head>
@@ -23,7 +23,7 @@
 each takes on each board. There is no ranking unless you set weights. All numbers and how they were measured:
 <a href="results-crc.html">CRC results</a> and <a href="method-crc.html">Method</a>.</p>
 <noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
-<a href="results-crc.html">CRC results</a> page.</p></noscript>
+<a href="results-crc.html">CRC results</a> page. The libraries are named <a href="#libraries">below</a>.</p></noscript>
 <form class="cmp" onsubmit="return false">
 <div class="pick">
 <div class="pick-row"><span class="pick-label" id="pl-crc">CRC</span><div class="seg" data-for="crc-crc" role="group" aria-labelledby="pl-crc"></div><label class="vh">CRC <select id="crc-crc"></select></label></div>
@@ -69,6 +69,9 @@ the rounding.</p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
 <div class="viewsw" role="group" aria-label="Table form"><button type="button" value="cmpt" aria-pressed="true">Compact</button><button type="button" value="all" aria-pressed="false">All columns</button></div>
 <div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Flash bytes|Cycles, |Cycles per byte"></table></div>
+<p class="mute">Is a library missing? <a href="index.html#suggest-a-library">Suggest one</a>.</p>
+<h2 id="libraries">The libraries compared here</h2>
+<p><a href="lib-acecrc.html">acecrc</a> (C++), <a href="lib-crac.html">CRaC</a> (C++), <a href="lib-crc-rs.html">crc (Rust)</a>, <a href="lib-crcany.html">crcany</a> (C), <a href="lib-crcpp.html">crcpp</a> (C++), <a href="lib-etl.html">ETL</a> (C++), <a href="lib-libcrc.html">libcrc</a> (C), <a href="lib-zephyr-ring-buf.html">Zephyr</a> (C), <a href="lib-zlib.html">zlib</a> (C).</p>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>
@@ -1211,9 +1214,15 @@ are for you to judge, with the filters and the records.</li>
    "class": "table of 256",
    "table": "RAM, built by the table's constructor",
    "role": "library",
-   "version": "1.2.3.0",
-   "tools": "tools-v1.19.0",
-   "notes": [],
+   "version": "62d47918",
+   "tools": "tools-v1.21.45",
+   "notes": [
+    {
+     "text": "Commit 62d4791 (2026-11-04) of the main branch. It builds the same images as release 1.2.3.0, which was measured; no release since.",
+     "md": "Commit `62d4791` (2026-11-04) of the main branch. It builds the same images as release 1.2.3.0, which was measured; no release since.",
+     "where": "https://github.com/d-bahr/CRCpp"
+    }
+   ],
    "boards": [
     {
      "id": "nrf5340dk",

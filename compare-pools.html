@@ -12,7 +12,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Memory pool benchmark on Cortex-M", "description": "Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts.", "url": "https://verified-libs.org/compare-pools.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles of one alloc", "cycles of one free", "cycles of creating the pool", "flash bytes", "RAM bytes", "what an interrupt at every cycle of a call showed"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/pools.json"}], "dateModified": "2026-12-26"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Memory pool benchmark on Cortex-M", "description": "Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts.", "url": "https://verified-libs.org/compare-pools.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles of one alloc", "cycles of one free", "cycles of creating the pool", "flash bytes", "RAM bytes", "what an interrupt at every cycle of a call showed"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/pools.json"}], "dateModified": "2026-12-27"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>Memory pool benchmark on Cortex-M - verified-libs</title></head>
@@ -24,7 +24,7 @@ what the concurrency series observed when an interrupt calls the pool. There is 
 All numbers and how they were measured: <a href="results-pools.html">Memory pool results</a> and
 <a href="method-pools.html">Method</a>.</p>
 <noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
-<a href="results-pools.html">memory pool results</a> page.</p></noscript>
+<a href="results-pools.html">memory pool results</a> page. The libraries are named <a href="#libraries">below</a>.</p></noscript>
 <form class="cmp" onsubmit="return false">
 <div class="pick">
 <div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="pools-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="pools-board"></select></label></div>
@@ -72,6 +72,9 @@ differ by less than the rounding.</p>
 <div class="onectx" id="pools-onectx"><strong>Measured in one context.</strong> Use from interrupts is not tested in this series; the last column is what each library documents.</div>
 <div class="viewsw" role="group" aria-label="Table form"><button type="button" value="cmpt" aria-pressed="true">Compact</button><button type="button" value="all" aria-pressed="false">All columns</button></div>
 <div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Cycles, alloc|Cycles, free|?observed"></table></div>
+<p class="mute">Is a library missing? <a href="index.html#suggest-a-library">Suggest one</a>.</p>
+<h2 id="libraries">The libraries compared here</h2>
+<p><a href="lib-atomic-pool.html">atomic-pool</a> (Rust), <a href="lib-c-allocator.html">C_Allocator</a> (C), <a href="lib-cmsis-rtx-mempool.html">CMSIS-RTX</a> (C), <a href="lib-contiki-ng-ringbuf.html">Contiki-NG</a> (C), <a href="lib-etl.html">ETL</a> (C++), <a href="lib-heapless.html">heapless</a> (Rust), <a href="lib-lwip.html">lwIP</a> (C), <a href="lib-memorypool.html">MemoryPool</a> (C++), <a href="lib-memx.html">memx</a> (C), <a href="lib-pool-allocator.html">pool-allocator</a> (C), <a href="lib-riot-tsrb.html">RIOT</a> (C), <a href="lib-threadx.html">ThreadX</a> (C).</p>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>

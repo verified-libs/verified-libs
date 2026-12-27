@@ -161,8 +161,8 @@ it in every version. With the flag GCC calls <code>memcpy</code> even for a copy
 few bytes. A record names the commit of our tools that it was measured with.
 The version at a row can be a newer one: it is the one its library last
 passed our checks with.</p>
-<p>On 2026-12-26 the speed and size of Zephyr's ring buffer (both forms) and of
-micoring's single-context form are from builds without the flag. Those of
+<p>On 2026-12-26 the speed and size of QuantumLeaps LFRB and of micoring's
+single-context form are from builds without the flag. Those of
 the other C libraries, of micoring's other forms and of pxq are from builds
 with it. We built every configuration both ways and compared the images. Most
 are the same byte for byte. In the others what differs is the set-up, which
@@ -377,6 +377,8 @@ push that succeeds on a full buffer or fails with room left.</p>
 <li><strong>Not run:</strong> Nordic's <code>nrf_ringbuf</code>. Its licence (clause 4 of
     <code>nrf_ringbuf.h</code>) says it "must only be used with a Nordic Semiconductor ASA
     integrated circuit", so it is not run on the lab host.</li>
+<li>In this release the Rust part of <code>verify/wrap</code> does not
+    build from a fresh clone; the C and C++ parts do.</li>
 <li><strong>What the check does not see:</strong><ul>
 <li>interrupts and a second core (the stress tests and the contract check
     do);</li>
@@ -484,6 +486,14 @@ useful. This is how we handle it, and where it is not even:</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the method, newest first, and how it affects the numbers or how to read them; the changes that concern every kind are here, the CRC kind's and the pools' on their method pages</summary>
 <ul>
+<li><span id="log-2026-12-27-not-shown"></span><strong>2026-12-27, Two libraries are not shown at
+    present.</strong> Their rows are out of the tables, the comparison and the counts.
+    No other number changes.</li>
+<li><span id="log-2026-12-27-records-that-do-not-rebuild"></span><strong>2026-12-27, Records that do not rebuild with the plain command.</strong>
+    Since release-53 (2026-12-26) our tools build the ring buffers and the pools without <code>-ffreestanding</code>, and 88 of the ring
+    buffers' speed records no longer rebuild from a release tree. The page on repeating our results did not say so. It does
+    now, and says <a href="reproduce.html#records-that-do-not-rebuild-from-a-release-tree">how to rebuild them</a>; each of the 88 has
+    been rebuilt that way. No number changed.</li>
 <li><span id="log-2026-12-26-lfrb-4-1-0"></span><strong>2026-12-26, QuantumLeaps LFRB updated from 4.0.2 to 4.1.0; its block
     transfers now use the library's own block calls.</strong><ul>
 <li>Until now LFRB's block numbers were loops over its single calls, because the library had no block call. 4.1.0 adds
@@ -499,32 +509,26 @@ useful. This is how we handle it, and where it is not even:</p>
 </ul>
 </li>
 <li>
-<p><span id="log-2026-12-26-measured-again"></span><strong>2026-12-26, Zephyr's ring buffer and micoring's single-context form measured
-    again.</strong> Their speed and size on the six boards are from new builds, in which the libraries' C code and our adapters
+<p><span id="log-2026-12-26-measured-again"></span><strong>2026-12-26, micoring's single-context form measured
+    again.</strong> Its speed and size on the six boards are from new builds, in which the library's C code and our adapter
     are compiled without <code>-ffreestanding</code>. With that flag a copy of a few bytes is a call of <code>memcpy</code>
     (<a href="#toolchain">toolchain</a>). What moved, from the old build to the new, is given here for code in flash with the cache or
     flash accelerator on, over the six boards: the mean over the eight placements, new against old. The tables show the
     value at placement 0 and the range instead.</p>
 <ul>
-<li>Zephyr ring_buf: one byte takes 31 to 43 % fewer cycles to push and 21 to 39 % fewer to pop; a block of 64 bytes takes
-    from 1 % fewer to the same. With CONFIG_SMP: 26 to 38 % fewer, 23 to 34 % fewer, and the same to within 0.2 %. The
-    code is 12 to 28 bytes smaller.</li>
-<li>micoring, single-context: one byte takes 6 to 32 % fewer cycles to push, and from 13 % fewer to 1 % more to pop; a
+<li>One byte takes 6 to 32 % fewer cycles to push, and from 13 % fewer to 1 % more to pop; a
     block of 64 bytes from 1 % fewer to 2 % more. Its code size is the same.</li>
-<li>With the cache or accelerator off, Zephyr's two forms take fewer cycles for one byte on every board: 36 to 49 % to
-    push and 31 to 48 % to pop. micoring's push takes more than before on three boards: 10 % on the NUCLEO-G474RE, 13 % on
+<li>With the cache or accelerator off, push takes more than before on three boards: 10 % on the NUCLEO-G474RE, 13 % on
     the NUCLEO-H723ZG and 22 % on the Pico 2. On the nRF5340 DK it takes 1 % more, and on the two Cortex-M0+ boards 6 and
     7 % fewer.</li>
-<li>Not measured again, and unchanged: every other configuration, and every result of the stress tests and the checks
-    on the host.</li>
+<li>Not run again, and unchanged: the stress tests and the checks on the host.</li>
 </ul>
 <p>The sentence on the flag above the results tables is gone.</p>
 </li>
 <li>
 <p><span id="log-2026-12-24-freestanding"></span><strong>2026-12-24, The compiler flag <code>-ffreestanding</code> is described.</strong> The C code, and
-    pxq's C++, is compiled with it. In a build without it Zephyr's ring buffer puts and gets one byte without a call of
-    <code>memcpy</code>, and micoring's single-context form calls another function when it puts one element, so those operations can
-    take fewer cycles than shown. The <a href="#toolchain">toolchain section</a> says so, and so does a sentence on the results page.
+    pxq's C++, is compiled with it. In a build without it micoring's single-context form calls another function when it
+    puts one element, so that operation can take fewer cycles than shown. The <a href="#toolchain">toolchain section</a> says so, and so does a sentence on the results page.
     No number changed.</p>
 </li>
 <li>
@@ -621,67 +625,58 @@ from its own crate.</strong> Since the change of 2026-12-15 (<a href="#log-2026-
 script stopped before checking any library, because it still looked for the Rust adapters in one shared
 directory. It now builds each library's crate from its own directory. No shown result changes: every contract
 result shown was made before that change or with the corrected script.</li>
-<li><span id="log-2026-12-15-rust-crates"></span><strong>2026-12-15, Each Rust library built as its own crate; bbqueue's and
-<code>Pipe</code>'s flash.</strong></li>
-<li>Until now our Rust adapters for bbqueue, heapless and embassy-sync were built as one crate, which every Rust
+<li><span id="log-2026-12-15-rust-crates"></span><strong>2026-12-15, Each Rust library built as its own crate; bbqueue's
+flash.</strong></li>
+<li>Until now our Rust adapters were built as one crate, which every Rust
     configuration's image linked. Now each Rust library is built as its own crate, with its own pins, under its
     library (<code>libs/&lt;library&gt;/</code>), and an image links its own library's crate.</li>
 <li>
-<p>The ring buffers' Rust configurations (bbqueue, heapless <code>spsc::Queue</code> and <code>mpmc::Queue</code>, embassy-sync <code>Pipe</code>)
+<p>The ring buffers' Rust configurations (bbqueue, heapless <code>spsc::Queue</code> and <code>mpmc::Queue</code>)
     were measured again with the size step on this build. Flash, shown until now → now:</p>
 <div class="tw"><table>
 <thead>
 <tr>
 <th>Board</th>
 <th>bbqueue</th>
-<th>embassy-sync <code>Pipe</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>G474</td>
 <td>7548 → 7476</td>
-<td>1448 → 1436</td>
 </tr>
 <tr>
 <td>G0B1</td>
 <td>7656 → 7584</td>
-<td>1300 → 1288</td>
 </tr>
 <tr>
 <td>H723</td>
 <td>7596 → 7524</td>
-<td>1484 → 1472</td>
 </tr>
 <tr>
 <td>SAM D20</td>
 <td>7724 → 7584</td>
-<td>1300 → 1288</td>
 </tr>
 <tr>
 <td>nRF5340</td>
 <td>7492 → 7420</td>
-<td>1448 → 1436</td>
 </tr>
 <tr>
 <td>Pico 2</td>
 <td>7492 → 7420</td>
-<td>1644 → 1632</td>
 </tr>
 </tbody>
 </table></div>
 </li>
 <li>
-<p>bbqueue is 72 bytes smaller on every board. Its image held a panic-location string of embassy-sync, the source
-    path of its <code>ring_buffer.rs</code> (74 bytes with its terminating NUL); with alignment, flash falls by 72. In the one
+<p>bbqueue is 72 bytes smaller on every board. Its image held a panic-location string of another library, the path
+    of a source file (74 bytes with its terminating NUL); with alignment, flash falls by 72. In the one
     crate, the libraries' string constants were merged into one section that the linker keeps whole, so one
     library's string was in another's image.</p>
 </li>
 <li>On the SAM D20 the number shown until now was from 2026-12-12, as bbqueue was not measured again there on
     2026-12-14 (<a href="#log-2026-12-14-updates">that entry</a>); its build fell by the 68 bytes of that entry too, so the
     shown number moves by 140.</li>
-<li><code>Pipe</code> is 12 bytes smaller on every board: an 11-byte panic-location string, <code>src/lib.rs</code>, and 1 byte of
-    alignment.</li>
 <li>heapless <code>spsc::Queue</code> and <code>mpmc::Queue</code> are the same on every board. RAM is the same everywhere. No other row
     moves.</li>
 <li>The pools' and the timers' Rust adapters are split the same way (heapless pool, atomic-pool;
@@ -702,7 +697,7 @@ library.</strong></li>
 <li>No number changes. The whole records stay in the tree. <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">The records' README</a> says
     where each copy is and what checks it.</li>
 <li>Why: each library's records can then be rebuilt and checked from the tools and that library's own files.</li>
-<li><span id="log-2026-12-14-updates"></span><strong>2026-12-14, Two libraries updated; the configurations built with them
+<li><span id="log-2026-12-14-updates"></span><strong>2026-12-14, polycratia spscring updated; the configurations built with it
 measured again.</strong></li>
 <li><strong>polycratia spscring:</strong> moves from commit 2cf940c to f6e9d97.<ul>
 <li>Its images are built byte for byte the same as at the old pin on every board, so its numbers are the same.</li>
@@ -710,139 +705,19 @@ measured again.</strong></li>
 <li>The new call <code>try_emplace</code> is listed under "also offers", not tested.</li>
 </ul>
 </li>
-<li>
-<p><strong>embassy-sync:</strong> moves from 0.8.0 to 0.9.0 (<code>Pipe</code>, <code>Channel</code>).</p>
-<ul>
-<li>
-<p><code>Pipe</code> is slower at 0.9.0. Median change per board, with the range:</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Board</th>
-<th>Median</th>
-<th>Range</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>G474</td>
-<td>+40.2 %</td>
-<td>+28.7 to +74.7</td>
-</tr>
-<tr>
-<td>G0B1</td>
-<td>+25.6 %</td>
-<td>+10.7 to +36.7</td>
-</tr>
-<tr>
-<td>H723</td>
-<td>+36.9 %</td>
-<td>+18.3 to +52.2</td>
-</tr>
-<tr>
-<td>SAM D20</td>
-<td>+22.8 %</td>
-<td>+10.5 to +31.1</td>
-</tr>
-<tr>
-<td>nRF5340</td>
-<td>+42.1 %</td>
-<td>+33.6 to +56.2</td>
-</tr>
-<tr>
-<td>Pico 2</td>
-<td>+26.2 %</td>
-<td>+20.1 to +33.9</td>
-</tr>
-</tbody>
-</table></div>
-<p>Why: at 0.9.0 its raw mutexes are built on mutex-traits, a blocking mutex that cannot be entered twice.
-Each enter and leave costs four calls and a lock flag. Our builds do not use link-time optimisation. A
-build that uses it may inline those calls; that is not measured here.</p>
-</li>
-<li>
-<p><code>Pipe</code>'s code is much smaller at 0.9.0; RAM is the same (160 bytes).</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Board</th>
-<th>Flash at 0.8.0</th>
-<th>Flash at 0.9.0</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>G474</td>
-<td>6424</td>
-<td>1448</td>
-</tr>
-<tr>
-<td>G0B1</td>
-<td>6268</td>
-<td>1300</td>
-</tr>
-<tr>
-<td>H723</td>
-<td>6460</td>
-<td>1484</td>
-</tr>
-<tr>
-<td>SAM D20</td>
-<td>6268</td>
-<td>1300</td>
-</tr>
-<tr>
-<td>nRF5340</td>
-<td>6452</td>
-<td>1448</td>
-</tr>
-<tr>
-<td>Pico 2</td>
-<td>6860</td>
-<td>1644</td>
-</tr>
-</tbody>
-</table></div>
-<p>Why: at 0.8.0, <code>Pipe</code> locked through a <code>RefCell</code>. The <code>RefCell</code>'s panic path for a second borrow brought
-core's formatting code into the image (about 1.8 KB on the Pico 2), and with it core's own strings: its
-source paths and its panic and formatting messages (about 3.5 KB). At 0.9.0 the raw mutex is a plain flag
-with no such panic, so that code and those strings are gone. The old number was what using <code>Pipe</code> 0.8.0
-cost in this build. <code>Pipe</code>'s own lock code changed little: about 0.66 KB now, 0.82 KB before.</p>
-<p>Corrected 2026-12-15: this entry first said those strings were mostly other adapters' and so our doing.
-They were core's own.</p>
-</li>
-<li>
-<p>In the ISR stress test, <code>Pipe</code> now has one starved run on the G0B1, the SAM D20 and the nRF5340, each time
-    at the densest interrupt setting.</p>
-<ul>
-<li>A starved run is one where the interrupt load leaves the other side no time to finish. It is not an
-    error, and it is not counted.</li>
-<li>At 0.8.0 <code>Pipe</code> starved on the SAM D20 only. The likely reason for the new ones is the slower lock.</li>
-<li>Every counted run has 0 errors, and the control is caught.</li>
-</ul>
-</li>
-<li><code>Channel</code> passes the two-interrupt stress test on six boards in MPSC, SPMC and MPMC with no errors, the
-    control caught. In SPMC on the SAM D20, 2 of its 8 runs starved; at 0.8.0 none did. Its note quotes
-    0.9.0's own sentence.</li>
-<li>The configuration <code>Pipe</code> with <code>ThreadModeRawMutex</code> is gone. It had no results, so only its "supported,
-    not tested" line under the filter goes. The ring buffers now count 104 configurations.</li>
-<li><code>Pipe</code> now lists <code>try_write_all</code> and <code>wait_full</code> under "also offers", not tested. Its two-cores reading
-    stays "not stated".<ul>
-<li><strong>Measured again with them (tools v1.18.1):</strong> configurations that shared a written image with these updates
-ran in the same runs. Their library code did not change.</li>
-</ul>
-</li>
+<li><strong>Measured again with it (tools v1.18.1):</strong> configurations that shared a written image with the updates of that day
+    ran in the same runs. Their library code did not change.<ul>
 <li>Speed: the same, to 0.0 %, on the G474 (5 configurations), G0B1 (5), H723 (10), SAM D20 (1) and nRF5340
     (11). On the Pico 2 (50) they move by −1.0 to +1.4 %, its usual spread with the cache on.</li>
 <li>Size: 77 of 83 are the same. bbqueue's flash is 68 bytes smaller on its five boards; RAM is the same.
     Why: bbqueue's own code is the same size, but its size image carries our Rust adapter library's merged
-    string constants whole. With embassy-sync 0.9.0 one string left that section: the source path of
-    embassy-sync's <code>pipe.rs</code>, a panic location of 67 bytes (68 with alignment).</li>
-<li>ISR stress (spscring's and <code>Pipe</code>'s groups): every counted run has 0 errors, and the control is caught.</li>
+    string constants whole. One string left that section: a panic location of 67 bytes
+    (68 with alignment).</li>
+<li>ISR stress (spscring's group): every counted run has 0 errors, and the control is caught.</li>
 <li>Each such cell shows its newest result, with its date and tools version under "more". The older results
     stay in the tree.</li>
-<li>Where the newest result has fewer runs, the cell shows that number: pxq <code>RingBuffer_PackedState</code> and
-    Zephyr <code>ring_buf</code> on the Pico 2 show 17 runs, where 21 were shown before.</li>
+<li>Where the newest result has fewer runs, the cell shows that number: pxq <code>RingBuffer_PackedState</code>
+    on the Pico 2 shows 17 runs, where 21 were shown before.</li>
 </ul>
 </li>
 </ul>
@@ -866,14 +741,14 @@ ran in the same runs. Their library code did not change.</li>
     it is tested with builds it; its record names that version and the step's. Until now the bytes came from the size
     records of 2026-11-30, made with version 1's main per set and an empty image per set; those results stay in the tree,
     and the newest result per board is the one shown.<ul>
-<li>15 configurations get a size for the first time (63 cells). Four measured configurations still have none, as
-    they have no benchmark adapter (embassy-sync <code>Channel</code>, pxq <code>Topology::MPSC</code> reserve/commit and its two
+<li>15 configurations get a size for the first time (63 cells). Three measured configurations still have none, as
+    they have no benchmark adapter (pxq <code>Topology::MPSC</code> reserve/commit and its two
     cross-core forms): their Code / RAM reads "not tested".</li>
 <li>Of the 39 configurations with an earlier size, 33 are the same on every board. Six move, in 18 cells:
     rigtorp <code>SPSCQueue</code> on all six boards (RAM 444 → 380, on the SAM D20 440 → 376; flash nRF5340 400 → 412,
     G0B1 412 → 460, G474 392 → 420, H723 392 → 428, SAM D20 412 → 460, Pico 2 400 → 412); polycratia spscring
     flash +4 on the nRF5340, G0B1, H723, SAM D20 and Pico 2; heapless <code>spsc::Queue</code> flash −4 on the G474 and +4 on
-    the G0B1, H723 and SAM D20; heapless <code>mpmc::Queue</code>, bbqueue and embassy-sync <code>Pipe</code> flash +4 on the H723.</li>
+    the G0B1, H723 and SAM D20; heapless <code>mpmc::Queue</code> and bbqueue flash +4 on the H723.</li>
 <li>Why: the libraries' objects are built as before (the same pins, compiler image and flags); what changed is
     what they are linked into. rigtorp's RAM moves by the padding in front of our allocator's 64-byte-aligned arena,
     which depends on the empty image's bss (rigtorp uses our allocator; its own RAM symbols are unchanged). The flash
@@ -881,11 +756,6 @@ ran in the same runs. Their library code did not change.</li>
     established.</li>
 </ul>
 </li>
-<li><span id="log-2026-12-12-embassy-channel"></span><strong>2026-12-12, embassy-sync <code>Channel</code> on one core.</strong> The
-    two-interrupt stress test ran on one core for embassy-sync <code>Channel</code> in MPSC, SPMC and MPMC, on all six boards, 8
-    runs per board and mode (tools v1.10.7, 2026-12-12). It is measured as a queue of 127 one-byte messages, written
-    with <code>try_send</code> and read with <code>try_receive</code>. 0 errors in every run, and the control was caught. Until now these
-    modes were listed for it as supported, not tested. No other number changes.</li>
 <li><span id="log-2026-12-12-one-core-mpmc"></span><strong>2026-12-12, One core: MPMC measured, MPSC and SPMC measured
     again.</strong> The two-interrupt stress test ran on one core for five configurations: DNedic lockfree <code>mpmc::Queue</code>,
     FreeRTOS stream buffer in critical sections, heapless <code>mpmc::Queue</code>, lwrb + PRIMASK lock and pxq <code>Topology::MPMC</code>.
@@ -1172,7 +1042,7 @@ ran in the same runs. Their library code did not change.</li>
     said "single-core design" for every configuration without a two-core
     statement; it now says "not stated in its documentation", "no" where the
     documentation says no, or names the other configuration: ETL's
-    <code>queue_spsc_atomic</code> and Zephyr's <code>CONFIG_SMP</code> (rows of their own),
+    <code>queue_spsc_atomic</code> (a row of its own),
     FreeRTOS's SMP kernel (with its documentation's words), and pxq's
     <code>Topology::CrossCore&lt;Topology::SPSC&lt;&gt;&gt;</code> (its two-core result, "speed not
     measured"). A line under each name lists what else the library offers,
@@ -1246,8 +1116,8 @@ ran in the same runs. Their library code did not change.</li>
     are shown as observed. Moved out: QuantumLeaps LFRB (restricted),
     micoring SPSC mode and rt-spsc (not stated). Shown
     as observed instead of "single-core design": Embedded
-    Artistry cbuf threadsafe, RIOT tsrb, FreeRTOS stream buffer and Zephyr
-    ring_buf without CONFIG_SMP (not stated).</li>
+    Artistry cbuf threadsafe, RIOT tsrb and FreeRTOS stream buffer
+    (not stated).</li>
 <li><em>No statement on concurrency.</em> A library whose documentation says
     nothing on concurrency is a class of its own: its stress and contract
     results are shown as observed, not verdicts, in a group of their own
@@ -1261,11 +1131,9 @@ ran in the same runs. Their library code did not change.</li>
     repository's LICENSE file, the file's is shown, with a note:
     Arduino SafeRingBufferN, LGPL-2.1-or-later (the repository's LICENSE
     is MIT).</li>
-<li><em>Model checking shown in full.</em> DNedic lockfree <code>spsc::RingBuf</code> and
-    Zephyr ring_buf with CONFIG_SMP have passed GenMC since 2026-11-12
-    (their block and zero-copy calls too), but the GenMC column and the
-    results page did not show it; they do now (12 libraries instead of
-    10; the comparison's "model-checked" filter keeps two more rows), and
+<li><em>Model checking shown in full.</em> DNedic lockfree <code>spsc::RingBuf</code> has
+    passed GenMC since 2026-11-12 (its block and zero-copy calls too), but
+    the GenMC column and the results page did not show it; they do now, and
     DNedic's <code>mpmc::Queue</code>, model-checked the same day, is no longer
     listed as not covered.</li>
 </ul>

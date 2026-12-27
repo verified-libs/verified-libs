@@ -190,18 +190,6 @@ their sources from the public repository's own history, so the clone must have i
 </thead>
 <tbody>
 <tr>
-<td>embassy</td>
-<td>tools-v1.10.7</td>
-<td><code>e7567287c577</code></td>
-<td><code>3eb3ca9614c2</code></td>
-</tr>
-<tr>
-<td>embassy</td>
-<td>tools-v1.18.1</td>
-<td><code>7ae97bab1d30</code></td>
-<td><code>5c302d0c7477</code></td>
-</tr>
-<tr>
 <td>etl</td>
 <td>tools-v1.10.2</td>
 <td><code>c5fbe0d754b1</code></td>
@@ -271,43 +259,83 @@ such record; the generator warns if one slips in. Records made with ST's
 compilers (<code>COMPILER=st-gcc</code>, <code>st-clang</code>) need ST's own installer, which we
 may not redistribute; those records are not on the comparison page.</p>
 <h3 id="records-that-do-not-rebuild-from-a-release-tree">Records that do not rebuild from a release tree</h3>
-<p>Some records do not rebuild from a release tree, and the script says <code>DIFFERS</code>. There are two reasons. The
-measurements stand in both cases: each of these records rebuilds byte for byte with the version of the tools and the
-commit of the library's branch that its ledger line names.</p>
+<p>Some records do not rebuild from a release tree, and the script says <code>DIFFERS</code>. The measurements stand: each of these
+records rebuilds byte for byte with the version of our tools and the commit of the library's branch that its ledger line
+names. There are three reasons:</p>
 <ul>
-<li><strong>Some Rust configurations:</strong> bbqueue, embassy-sync's Pipe, heapless and atomic-pool among the pools, rtic-time, and
-    embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were built together as one crate; each
-    library now has its own.</li>
-<li><strong>A record of a library's earlier version.</strong> The release tree holds the version measured last; the older record
-    rebuilds with the source of its own version. diffstorm's circular buffer and micoring have such records.</li>
+<li><strong>The compiler flag <code>-ffreestanding</code>.</strong> Our tools now build the C libraries without it (<a href="method.html#toolchain">toolchain</a>):
+    the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little, and
+    these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six boards;
+    pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer, RT-Thread's ring
+    buffer and the SHA-256, ChaCha20-Poly1305 and AES-GCM records of the cryptographic C libraries except tiny-crypto-c.</li>
+<li><strong>Some Rust configurations:</strong> bbqueue, heapless and atomic-pool among the pools, rtic-time, and
+    embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were
+    built together as one crate; each library now has its own.</li>
+<li><strong>An older record of a library that has been measured again.</strong> The release tree builds what was measured last.</li>
 </ul>
-<p>To rebuild one, take two entries from the record's last <code>MATCH</code> line in
-<code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>: the fourth column, the commit of the library's branch, and the
-fifth, the version of the tools. The versions these lines name, for the records that these scripts build, are these
-commits:</p>
+<p>The note under the record says what to do, in one of two ways:</p>
+<ol>
+<li><strong>It prints a command</strong> (<code>git worktree add ... check-lib.sh ...</code>). Run it as it stands: it rebuilds all the library's
+    records with the version of our tools that the library last passed its checks on, and its last line counts them. A
+    record that "stays at its earlier tag" needs the second way; <code>results.tsv</code> in the directory the line names has each
+    record by name.</li>
+<li><strong>It names this section.</strong> Then the record needs an older version than its library now stands on. Look it up in
+    <code>records/ledger/libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;.tsv</code>: in the record's last <code>MATCH</code> line the fourth column is the commit of
+    the library's branch and the fifth the version of our tools. This table has the commit of each version:</li>
+</ol>
 <div class="tw"><table>
 <thead>
 <tr>
 <th>Tools version</th>
 <th>Commit</th>
+<th>Needed for older records of</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>tools-v1.2</td>
 <td><code>56303ef785ba</code></td>
+<td>bbqueue, rtic-time, atomic-pool</td>
 </tr>
 <tr>
 <td>tools-v1.18.1</td>
 <td><code>7ae97bab1d30</code></td>
+<td>bbqueue, rtic-time, atomic-pool, heapless, embassy</td>
 </tr>
 <tr>
 <td>tools-v1.19.0</td>
 <td><code>c0ab5766c421</code></td>
+<td>diffstorm's circular buffer, NuttX, ThreadX, CRC++</td>
 </tr>
 <tr>
 <td>tools-v1.20.0</td>
 <td><code>11cdbf8c6d8b</code></td>
+<td>micoring, QuantumLeaps LFRB, RIOT</td>
+</tr>
+<tr>
+<td>tools-v1.21.34</td>
+<td><code>2b15ffd4e93e</code></td>
+<td>amosnier's sha-2, WjCryptLib</td>
+</tr>
+<tr>
+<td>tools-v1.21.36</td>
+<td><code>6e1a23e849f6</code></td>
+<td>micoring</td>
+</tr>
+<tr>
+<td>tools-v1.21.37</td>
+<td><code>762a6cfa02c4</code></td>
+<td>chachapoly, Monocypher</td>
+</tr>
+<tr>
+<td>tools-v1.21.38</td>
+<td><code>cb29c2f749b2</code></td>
+<td>ChaChaSlide</td>
+</tr>
+<tr>
+<td>tools-v1.21.40</td>
+<td><code>569541fe9361</code></td>
+<td>tiny-crypto-c, BearSSL, microcrypt, wolfCrypt, Cifra, Mbed TLS, aes_dust</td>
 </tr>
 </tbody>
 </table></div>
@@ -328,7 +356,7 @@ VL_TREE=1 bash firmware/nrf5340-rb-bench/oneverify.sh \
 the library's branch under <code>libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;/files/</code>.</p>
 <p><strong>Our own reference and test configurations</strong> (the reference pools and timers, the boards' CRC units, and the
 deliberately wrong ones that show that a test can fail) have no ledger line, since they belong to no library. For
-them the script says <code>this tree is not known to rebuild it</code> and ends with exit code 2.</p>
+them the script says <code>this tree is not known to rebuild it</code>, goes on with the others and ends with exit code 2.</p>
 <h2 id="2-run-it-on-your-own-board">2. Run it on your own board</h2>
 <h3 id="with-one-command">With one command</h3>
 <p>Connect one of the six boards by its debug USB port: the board's own debug
@@ -649,8 +677,8 @@ bash kinds/crypto/bench/cryptohostverify.sh libs/bearssl/crypto/*/configs/*/reco
 <p>The first builds, for each record, the board's images and compares, per image, the bytes in flash (<code>image_sha256</code>), the
 address, the fixed part, the boot stub, the toolchain and the layout. The second runs the configuration's known answers
 on the host again and compares the sets, their counts and the verdict. Both print <code>MATCH</code> or <code>DIFFERS</code> per record. The
-published test vectors are in <code>kinds/crypto/vectors/</code>, as published, but for NIST's file for AES-GCM (9.2 MB): the second
-command fetches it from NIST and checks its SHA-256 against <code>vectors.lock</code> there.</p>
+published test vectors are in <code>kinds/crypto/vectors/</code>, as published, but for NIST's files for AES-GCM (9.2 MB) and
+AES-CCM (0.3 MB): the second command fetches them from NIST and checks their SHA-256 against <code>vectors.lock</code> there.</p>
 <p><strong>Run it on your own board.</strong> There is no script for this kind yet that writes and runs the images on a board of yours.</p>
 <h2 id="3-rebuild-the-toolchain-image">3. Rebuild the toolchain image</h2>
 <p>The image is built from <a href="https://github.com/verified-libs/verified-libs/blob/main/toolchain/README.md"><code>toolchain/Containerfile</code></a>:
