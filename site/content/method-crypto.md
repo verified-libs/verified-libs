@@ -279,7 +279,8 @@ assembly, are shown as "supported, not tested". Where a library has AES-GCM rows
 those rows show what such an option costs; where a row there changes GHASH too, the difference holds both.
 
 **Long calls** are counted and timed as for AES-GCM. Cifra takes the longest: on the SAM D20 with the cache on it seals 4,096 bytes
-in 359 to 369 million cycles, 7.5 to 7.7 seconds. On the Pico 2 with the cache off its messages of 4,096 bytes could take more
+in 359 to 369 million cycles with a 128-bit key, 7.5 to 7.7 seconds, and in 502 to 516 million with a 256-bit key, 10.5 to 10.8
+seconds. On the Pico 2 with the cache off its messages of 4,096 bytes could take more
 than 4,294,967,295 cycles, so those cells say "not timed".
 
 **The two runs.** On five of the six boards both runs give the same numbers. On the Pico 2 with the cache on, 557 of the
