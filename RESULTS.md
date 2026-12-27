@@ -220,9 +220,9 @@ Method: [contract check](verify/contract/README.md).
 <!-- v:contract-configurations -->38<!-- /v --> configurations, <!-- v:contract-trials -->8,096,384<!-- /v --> trials. Of the <!-- v:contract-verdict -->38<!-- /v --> with a result, **<!-- v:contract-pass -->35<!-- /v -->
 pass, <!-- v:contract-fail -->3<!-- /v --> fail**. Two of those that fail are variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
-shipped); the third is RT-Thread `rt_ringbuffer` without a lock. Two of the
-configurations have a documentation without any statement on
-concurrency, so their results are what we observed, not a judgement:
+shipped); the third is RT-Thread `rt_ringbuffer` without a lock. For two of
+the configurations the documentation says nothing on concurrency, so
+their results are what we observed, not a judgement:
 AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->35<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
 (checked again at 1.7.0 on 2026-12-06), ETL `queue_lockable` with an

@@ -279,7 +279,7 @@ For SHA-256, quoted as the libraries say it, with the place; none of it was test
 
 - <span id="log-2026-12-27-aes-ccm"></span>**2026-12-27**: [AES-CCM](#aes-ccm) beside the three others: one configuration of each of seven libraries. TinyCrypt,
   from Zephyr's fork, is new in this kind. Five options of the libraries' AES are "supported, not tested". Every known answer
-  is given, on the boards measured and on the host. No number of the three other jobs moved.
+  is given, on the boards measured and on the host. No number of the three other jobs moved because of it.
 - <span id="log-2026-12-27-tiny-crypto-c"></span>**2026-12-27**: tiny-crypto-c 3.0.0 to 3.0.1, the same code in what we build. Its two AES-GCM configurations measured again
   on the two Cortex-M0+ boards, now without `-ffreestanding` ([compiler flags](#compiler-flags)). No timed operation moved by
   more than 0.2 %; flash 76 to 84 bytes larger, stack 8 bytes. Sealing 4,096 bytes, cache on, lowest to highest over the
@@ -293,13 +293,14 @@ For SHA-256, quoted as the libraries say it, with the place; none of it was test
     | SAM D20 Xplained Pro, the fast options | 6,012,662 to 6,030,143 | 6,012,870 to 6,029,886 |
 
 - <span id="log-2026-12-25-aes-gcm"></span>**2026-12-25**: [AES-GCM](#aes-gcm) beside the two others, on all six boards but for wolfCrypt's Thumb-2 assembly
-  (four) and Mbed TLS with its tables in RAM (five). Every known answer is given. No other number moved.
+  (four) and Mbed TLS with its tables in RAM (five). Every known answer is given, the assembly's on the boards only. No number of SHA-256 or ChaCha20-Poly1305
+  moved because of it.
 - <span id="log-2026-12-25-measured-again"></span>**2026-12-25**: SHA-256 and ChaCha20-Poly1305 in C measured again without `-ffreestanding` on the four boards that
   are not Cortex-M0+. Mbed TLS (4,096 bytes): 41 to 68 % fewer cycles to seal, 2 to 34 % fewer to hash, flash 96 to 496
   bytes smaller. The others: from 9 % fewer to 10 % more cycles, flash from 240 bytes smaller to 72 larger.
 - <span id="log-2026-12-24-freestanding"></span>**2026-12-24**: the compiler flag `-ffreestanding` is described ([compiler flags](#compiler-flags)). No number changed.
 - <span id="log-2026-12-23-chacha20-poly1305"></span>**2026-12-23**: [ChaCha20-Poly1305](#chacha20-poly1305), 17 configurations of 11 libraries, 15 of them on all six
-  boards. Every known answer is given. No number of SHA-256 moved.
+  boards. Every known answer is given, the assembly's on the boards only. No number of SHA-256 moved.
 - <span id="log-2026-12-23-built-and-timed"></span>**2026-12-23**: what was built and timed is shown for every configuration, on the results page and at each row of the
   comparison. No number moved.
 - <span id="log-2026-12-22-first-series"></span>**2026-12-22**: the first series: SHA-256, 18 configurations of 8 libraries on six boards (16 on the two Cortex-M0+).

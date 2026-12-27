@@ -48,6 +48,8 @@ Changes that concern every kind of library are here too. A kind's own changes ar
   its library, with the SHA-256 of the whole record ([records](../../records/README.md)). No number changes.
 - <span id="log-2026-12-14-updates"></span>**2026-12-14, polycratia spscring `2cf940c` to `f6e9d97`.** Its images are the
   same. bbqueue's flash: 68 bytes less on five boards. pxq on the Pico 2: 17 stress runs shown, before 21.
+  Speed measured again in the same runs: the Pico 2's 50 configurations move by −1.0 to +1.4 %, its usual spread with the
+  cache on; on the five other boards the same.
 - <span id="log-2026-12-13-genmc-labels"></span>**2026-12-13, Three GenMC results named an older commit in their label**:
   rigtorp SPSCQueue, polycratia spscring and QuantumLeaps LFRB. Run again with the right one: pass, with 1136, 6132 and 7118
   executions as before.
