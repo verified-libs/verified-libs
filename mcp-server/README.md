@@ -31,17 +31,17 @@ python3 mcp-server/server.py --call compare_ring_buffers \
     '{"board": "nucleo-g0b1re", "language": "C", "require": ["zero_stress_errors", "permissive_license"]}'
 ```
 
-The answer names 12 configurations, by name. Its start on 27 December 2026, some fields left out:
+The answer names every configuration that fits, by name, with its numbers and its test results. One of its rows, as of
+27 December 2026:
 
+```json
+{"name": "QuantumLeaps LFRB", "version": "4.1.0", "language": "C", "license": "MIT", "stress_group": "clean",
+ "cycles": {"push": 69.0, "pop": 61.0, "block_per_byte": 12.24}, "code_bytes": {"flash": 524, "ram": 140},
+ "isr_stress_this_board": {"runs": 13, "errors": 0}, "genmc": {"SPSC": {"verdict": "pass"}},
+ "one_core_contract": {"verdict": "pass"}, "from_the_tests": "1 note: call get_ring_buffer for the text"}
 ```
-"board": {"id": "nucleo-g0b1re", "name": "NUCLEO-G0B1RE", "core": "Cortex-M0+", "clock_mhz": 64},
-"shown": "12 of 101 configurations shown. Left out: 13 not declared for this board; 76 by the filters given.",
-"ranking": "none: no weights were given. The order inside each group is the sort column, not a recommendation.",
-"rows": [
-  {"name": "Contiki-NG ringbuf", "commit": "a3c71199", "language": "C", "license": "BSD-3-Clause",
-   "stress_group": "clean", "cycles": {"push": 61.0, "pop": 53.0, "block_per_byte": 71.91},
-   "code_bytes": {"flash": 228, "ram": 136}, "isr_stress_this_board": {"runs": 13, "errors": 0}, ...
-```
+
+"clean" is the group with 0 errors in the stress tests on every board tested.
 
 ## Tools
 
