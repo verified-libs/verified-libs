@@ -9,7 +9,7 @@
  # Build inside the pinned toolchain image (after ../nrf5340-rb-bench/fetch-libs.sh):
  #   podman run --rm -v "$PWD/..":/work:Z -w /work/nrf5340-rb-stress \
  #       verified-libs/toolchain:2026-11-05 make
-@@ -60,57 +65,7 @@
+@@ -61,57 +66,7 @@
  LIB_40 = $(NORDIC_OBJS)
  OBJS += $(NORDIC_OBJS)
  endif
@@ -19,7 +19,7 @@
 -ifeq ($(OWN),1)
 -COMMONF += -DWITH_OWN
 -LIB_42 = build/own_lwrb_lock.o build/lwrb.o
--LIB_43 = build/own_freertos_sb_crit.o build/freertos_stream_buffer.o build/freertos_shim.o
+-LIB_43 = build/own_freertos_sb_crit.o $(filter-out build/w2_%,$(LIB_24))
 -LIB_44 = build/own_etl_mp.o
 -build/own_lwrb_lock.o: $(BENCH)/adapters_own/adapter_lwrb_lock.c $(BENCH)/bench.h | build
 -	$(CC_LIB) $(CFLAGS) -c $< -o $@
@@ -67,10 +67,10 @@
  include ../common/rust.mk
  
  # One firmware per library: ONLY=n (an index into decode.py's LIBS) links
-@@ -149,21 +104,26 @@
- LIB_29 = build/w2_rtthread_locked.o build/rtthread_ringbuffer.o
- LIB_30 = build/w2_mbed_cb.o
- LIB_31 = build/w2_moodycamel.o
+@@ -150,21 +105,26 @@
+ LIB_29 = $(call lib_objs,w2_rtthread_locked)
+ LIB_30 = $(call lib_objs,w2_mbed_cb)
+ LIB_31 = $(call lib_objs,w2_moodycamel)
 -LIB_32 = build/rust_heapless.o
 -LIB_33 = build/rust_bbqueue.o
 -LIB_34 = build/rust_embassy.o
@@ -98,7 +98,7 @@
  endif
  # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
  # SLOT_LEN: the flash region the image is linked for (bundle.sh: several
-@@ -194,6 +154,10 @@
+@@ -195,6 +155,10 @@
  
  build/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
@@ -109,7 +109,7 @@
  build/lib%/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	mkdir -p $(dir $@)
  	arm-none-eabi-gcc $(CFLAGS) -DONLY_LIB=$*u -c $< -o $@
-@@ -205,6 +169,8 @@
+@@ -206,6 +170,8 @@
  	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
  build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp $(BENCH)/bench.h | build
  	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
