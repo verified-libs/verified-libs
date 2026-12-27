@@ -77,36 +77,26 @@ def tool_defs():
     P = pools_data()[0]
     isr_arg = {"use_from_interrupts": {
         "type": "string", "enum": ["any", "documented"] + (["passed"] if pq.has_isr(P) else []), "default": "any",
-        "description": "'documented': only the libraries whose documentation states use from interrupts. "
-                       + ("'passed': only the rows that passed the concurrency series within their documentation (and our "
-                          "row). " if pq.has_isr(P) else "") + "A filter, never a score."}}
+        "description": "'documented': the libraries that document use from interrupts"
+                       + ("; 'passed': the rows that passed the concurrency series within their documentation (and our row)"
+                          if pq.has_isr(P) else "") + ". Never a score."}}
     boards = [b["id"] for b in P["boards"]]
-    board = {"type": "string", "description": "The board whose numbers are shown; pick the one closest to the user's core. "
-             + ("; ".join(f"{b['id']} = {b['name']}, {b['core']}" for b in P["boards"]) + f". Default: {boards[0]}."
-                if boards else "No board yet: the first series is not published.")}
-    if boards:
-        board["enum"] = boards
+    board = {"type": "string"} if boards else {"type": "string", "description": "No board yet: the first series is not published."}
     return [
         {
             "name": "list_pool_configurations",
             "title": "List the fixed-block memory pool configurations",
-            "description": "The tested configurations of fixed-block memory pool libraries (one pool of one block size: "
-                           "alloc and free), with library, version, language, licence, the lock as built and what each "
-                           "library documents about use from interrupts (documented; what the concurrency series "
-                           "observed is in compare_pools), and our reference free list with interrupts off (not a library). No numbers and no "
-                           "ranking; use compare_pools for those.",
+            "description": "The tested fixed-block memory pool configurations (one pool of one block size: alloc and free): version, "
+                           "language, licence, the lock as built; and our reference with interrupts off (not a library). No numbers.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "compare_pools",
             "title": "Compare fixed-block memory pool configurations",
-            "description": "The comparison table of verified-libs.org/compare-pools.html for one board, scenario and "
-                           "cache: every configuration with cycles of init, alloc and free as ranges over eight code "
-                           "placements, flash and RAM bytes, the lock as built, what the library documents about "
-                           "interrupts and, where the concurrency series has records, what it observed (never a score), "
-                           "and the link to its record; our row with interrupts off labelled; the reference free list "
-                           "(baseline) last. Cycles measured in one context. Overlaps name the rows not "
-                           "told apart. Optional weights give a score range; without them there is no ranking.",
+            "description": "Fixed-block memory pools on one board (verified-libs.org/compare-pools.html): cycles of init, alloc and "
+                           "free in one context, flash and RAM bytes, the lock as built, and what the concurrency series observed "
+                           "of use from interrupts (never a score). By library name, then our row with interrupts off, our reference "
+                           "last. 'overlaps' names the rows not told apart.",
             "inputSchema": {
                 "type": "object", "additionalProperties": False,
                 "properties": {
@@ -119,18 +109,14 @@ def tool_defs():
                     "cache": {"type": "string", "enum": ["on", "off"], "default": "on"},
                     "language": {"type": "string", "enum": ["any"] + pq.LANGS, "default": "any"},
                     "kind": {"type": "string", "enum": ["any"] + list(KINDS), "default": "any",
-                             "description": "Kind of row: 'library', or 'ours' (our reference free list with interrupts "
-                                            "off; not a library). 'library' gives the scores without our row."},
+                             "description": "'ours': our reference with interrupts off, not a library; 'library' leaves it out, also of the scores."},
                     "weights": {"type": "object", "additionalProperties": False,
                                 "properties": {k: {"type": "integer", "minimum": 0, "maximum": 10} for k in WEIGHTS},
-                                "description": "How much each value matters to the user, 0 (ignore) to 10: cycles of one "
-                                               "alloc and of one free in the scenario, bytes of flash and RAM together. "
-                                               "With a weight above 0 each row gets a score range (as the page) and the "
-                                               "rows are ordered by its highest end; leave out for no ranking."},
+                                "description": "0 (ignore) to 10: cycles of one alloc and one free in the scenario; bytes: flash and RAM "
+                                               "together. Rows then get a score range and are ordered by its highest end. Leave out for no ranking."},
                     "sort": {"type": "string", "enum": list(SORTS), "default": "list",
-                             "description": "'list' (default): the order of the configuration list, or with weights the "
-                                            "score order. 'name', 'flash_bytes', 'ram_bytes': exact columns, which override "
-                                            "the score order. Cycles are ranges and not sorted."},
+                             "description": "'list': by name, or with weights by score; the others override the score order. Cycles are "
+                                            "ranges and not sorted."},
                     "reverse": {"type": "boolean", "default": False},
                     **isr_arg,
                 },

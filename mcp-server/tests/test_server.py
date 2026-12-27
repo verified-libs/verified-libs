@@ -325,7 +325,7 @@ class Answers(unittest.TestCase):
         p = subprocess.run([sys.executable, SERVER, "--call", "compare_ring_buffers", '{"board": "pico2"}'],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(p.returncode, 0)
-        self.assertEqual(json.loads(p.stdout), self.tool("compare_ring_buffers", {"board": "pico2"}))
+        self.assertEqual(json.loads(p.stdout), server.answer(self.D, self.prov, "compare_ring_buffers", {"board": "pico2"}))
         p = subprocess.run([sys.executable, SERVER, "--call", "compare_ring_buffers", '{"board": "x"}'],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual((p.returncode, p.stdout), (2, ""))
