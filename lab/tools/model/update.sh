@@ -453,33 +453,25 @@ if [ ! -f "$W/host.done" ]; then
     done
     [ -z "$SPEED" ] || log "host: --speed $SPEED: no wrap, GenMC or contract run (their results stay)"
     if [ -z "$SPEED" ]; then
-    if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then
-        for af in x86_64:plain i386:plain x86_64:asan; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
-            (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$LIB")
-            grep -q 'gate met' "$H/wrap-$a-$f/$LIB.log" 2>/dev/null || { grep -qiE 'error:|failed' "$H/wrap-$a-$f/$LIB.log" && stop a "the wrap unit does not build at $P8 ($H/wrap-$a-$f/$LIB.log)"; die "wrap $a $f: no gate line ($H/wrap-$a-$f/$LIB.log)"; }
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/$LIB.log" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" "$H/wrap-$a-$f.held.tsv" > /dev/null || die "results.py $a $f"
-        done
-    elif grep -qs '^# wrap check results, machine-written by verify/wrap/results.py from rust.log' "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-*-plain.tsv; then
-        # a Rust library: its rows come from the tools' one "rust" unit (plain only, x86_64 and i386); the run split
-        # (results.py split=), this library's file kept. A stored file measured at this pin (its commit's lock) is the
-        # result already (compare says so), so the unit is not run again for it.
-        own=$(grep -hv '^#' "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-*-plain.tsv | cut -f1 | grep -vx 'control\|library' | sort -u | paste -sd,)
-        [ -n "$own" ] || die "no library rows in $LIB's stored Rust wrap files"
-        for a in x86_64 i386; do f=plain
+    # the library's wrap unit, from the tree: its compile lines (verify/wrap/units/<lib>.sh), or a Rust library's crate
+    # (verify/wrap/rust/<lib>/, plain only). A Rust library's stored file measured at this pin (its commit's lock) is the
+    # result already (compare says so), so its unit is not run again for it.
+    WU=; WAF="x86_64:plain i386:plain x86_64:asan"
+    if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then WU=$LIB
+    elif [ -f "$T/verify/wrap/rust/$LIB/Cargo.toml" ]; then WU=rust-$LIB WAF="x86_64:plain i386:plain"; fi
+    for af in ${WU:+$WAF}; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
+        if [ "$WU" != "$LIB" ]; then
             s=$(ls "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-$a-$f.tsv 2>/dev/null | sort | tail -n 1)
-            c=$(grep -v '^#' "$s" 2>/dev/null | awk -F'\t' 'NR==1{for(i=1;i<=NF;i++) if($i=="commit") k=i; next} k{print $k; exit}'); c=${c%+dirty}
+            c=; [ -z "$s" ] || c=$(grep -v '^#' "$s" | awk -F'\t' 'NR==1{for(i=1;i<=NF;i++) if($i=="commit") k=i; next} k{print $k; exit}'); c=${c%+dirty}
             if [ -n "$c" ] && git -C "$REPO" show "$c:firmware/nrf5340-rb-bench/libs.lock" 2>/dev/null | awk -v n="$NAME" -v p="$PINFULL" '$1==n && index(p, substr($3,1,12))==1 {f=1} END{exit !f}'; then
-                echo "wrap rust $a $f: $(basename "$s") was measured at this pin: not run again" >> "$H/wrap-rust.txt"; continue
+                echo "wrap $WU $a $f: $(basename "$s") was measured at this pin: not run again" >> "$H/wrap-rust.txt"; continue
             fi
-            (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh rust)
-            grep -q 'gate met' "$H/wrap-$a-$f/rust.log" 2>/dev/null || { grep -qiE 'error:|failed' "$H/wrap-$a-$f/rust.log" && stop a "the Rust wrap unit does not build at $P8 ($H/wrap-$a-$f/rust.log)"; die "wrap rust $a $f: no gate line ($H/wrap-$a-$f/rust.log)"; }
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/rust.log" "$H/wrap-$a-$f/all.tsv" "$H/wrap-$a-$f/all.held.tsv" > /dev/null || die "results.py rust $a $f"
-            sp=$(grep -v '^#' "$H/wrap-$a-$f/all.tsv" | tail -n +2 | cut -f1 | grep -vx control | sort -u | while read -r n; do
-                case ",$own," in *",$n,"*) echo "$n:$LIB" ;; *) echo "$n:other" ;; esac; done | paste -sd,)
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/rust.log" "$H/wrap-$a-$f/{lib}.tsv" "$H/wrap-$a-$f.held.tsv" "split=$sp" > /dev/null || die "results.py rust split $a $f"
-            cp "$H/wrap-$a-$f/$LIB.tsv" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" || die "no $LIB rows in the Rust unit's run ($a $f)"
-        done
-    fi
+        fi
+        l=$H/wrap-$a-$f/$WU.log
+        (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$WU")
+        grep -q 'gate met' "$l" 2>/dev/null || { grep -qiE 'error:|failed' "$l" && stop a "the wrap unit does not build at $P8 ($l)"; die "wrap $a $f: no gate line ($l)"; }
+        python3 -I "$T/verify/wrap/results.py" "$l" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" "$H/wrap-$a-$f.held.tsv" > /dev/null || die "results.py $a $f"
+    done
     if grep -rqs . "$WT/libs/$LIB"/*/*/frag/verify/genmc/run.sh; then
         # in a tree of the tools and this library alone (its own checks and the tools' controls only)
         TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$BR" > "$H/one.log" 2>&1

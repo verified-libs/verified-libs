@@ -125,11 +125,10 @@ tools tag  flash bytes MATCH  ELF same|differs  wall s  date`. A DIFFERS check i
 - No existing record file changes a byte (libs_pinned stays). Commit messages on pushable branches carry no held or
   embargoed words; a hold is one commit "unit leaves this branch", nothing more.
 - Cross-library host checks (the kinds' host tests, contract.c, cross.sh, verify/wrap, verify/contract, verify/genmc)
-  stay tools files in tools-v1.0, as the public export shows them. Since the version after tools-v1.21.46 a library's
-  own lines in them belong to its own part (frag/), as in every shared file; a whole file of the tools still is the
-  Rust crate kinds/protobuf/rust. Contract and wrap run on a joined tree, not from one library's branch
-  alone; their stored
-  results per unit are fragments. Gate 4: on the release tree they give what they give on today's public export.
+  stay tools files in tools-v1.0, as the public export shows them. Since tools-v1.21.47 a library's own lines
+  in them belong to its own part (frag/), as in every shared file; the Rust crate kinds/protobuf/rust is still a whole
+  file of the tools. Contract and wrap run on a joined tree, not from one library's branch alone; their stored results
+  per unit are fragments. Gate 4: on the release tree they give what they give on today's public export.
 - Known exception to "tools names no held library": prose that is public today stays byte for byte in tools-v1.0
   (firmware/nrf5340-rb-bench/README.md, verify/genmc/README.md, firmware/rp2350-excl-check/README.md); the output
   lock's allow rows cover it as today; cleaned in a later tools version the owner sees. tools-v1.4 adds the stress
