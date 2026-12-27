@@ -205,7 +205,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->38<!-- /v --> configurations; of the <!-- v:contract-verdict -->38<!-- /v --> with a result <!-- v:contract-pass -->35<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail; for 2 of the 38 the documentation says nothing on concurrency</summary>
+<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->38<!-- /v --> configurations; of the <!-- v:contract-verdict -->38<!-- /v --> with a result <!-- v:contract-pass -->35<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail; for two of them all the documentation says nothing on concurrency</summary>
 
 2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`), and 2026-12-09 for the four producer/consumer
 modes measured on 2026-12-08/09 (commit `934fca3`): each library's own code, compiled for the
@@ -225,8 +225,7 @@ the configurations the documentation says nothing on concurrency, so
 their results are what we observed, not a judgement:
 AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->35<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
-(checked again at 1.7.0 on 2026-12-06), ETL `queue_lockable` with an
-interrupt lock, the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
+(checked again at 1.7.0 on 2026-12-06), the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
 SPMC forms with `OneCoreLock`, lwrb with a PRIMASK lock and the FreeRTOS stream buffer in
 critical sections (these two checked in MPMC). Per
 configuration: the contract-check column of the
@@ -365,7 +364,7 @@ tested 1.7.0, in the ISR and the two-interrupt stress test; in the
 campaigns before it pxq was v1.5.0 (`eec68a93`).
 
 ### Lock forms and configurations new to the test (2026-12-09)
-ETL `queue_lockable` + PRIMASK lock, and the lock forms of lwrb (a PRIMASK
+The lock forms of lwrb (a PRIMASK
 lock around every write and read) and of the FreeRTOS stream buffer (every
 send and receive inside a critical section), on all six boards, each from
 its own image, one pass of the rotation: 13 runs per board in the single,
@@ -376,8 +375,8 @@ a zero-copy transfer spans two calls (acquire, then commit), so these
 forms have no zero-copy path and those runs went without them. Nordic
 `nrf_ringbuf` on the nRF5340: 13 runs in the single, block and sweep
 modes, all valid, 0 errors, observed (its documentation makes no
-statement on concurrency). The comparison page shows ETL's and Nordic's counts on their
-rows, and the two lock forms' in the MPSC and SPMC views of lwrb and the
+statement on concurrency). The comparison page shows Nordic's counts on its
+row, and the two lock forms' in the MPSC and SPMC views of lwrb and the
 FreeRTOS stream buffer, the configurations those views show. The runs'
 records are not in this release: the counts per library, board and mode
 are in the test's summaries
@@ -528,11 +527,9 @@ library configurations' block numbers move by more than 5 %:
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The
-  twelve atomics-based libraries checked with GenMC pass under the C11 memory
-  model (diffstorm after its fix; pxq in its atomics build only), so they are
+  atomics-based libraries checked with GenMC pass under the C11 memory
+  model (pxq in its atomics build only), so they are
   also correct between two cores within the test's bounds.
-  The diffstorm defects were found by GenMC and a targeted reproducer, not
-  by SPSC stress testing, and reported to the maintainer on 2026-11-08.
 
 </details>
 
@@ -551,10 +548,9 @@ with overwrite, blocking calls, element types and zero-copy too: the
 | pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7], timed in benchmark version 2 as a configuration of its own (the speed table above); its MPSC and SPMC forms with `OneCoreLock` (the several producers, or consumers, on one core) timed as modes of that row, in the comparison page's MPSC and SPMC views |
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
-| ETL | `queue_spsc_atomic`, `queue_spsc_isr`, `queue_spsc_locked`, `queue_lockable` (the user's lock; here interrupts off) | another configuration: `queue_mpmc_mutex`, for threads (a spin lock, so not for interrupts), a row of its own, timed in benchmark version 2 (one caller at a time) except on the Cortex-M0+, where its spin lock does not build. GenMC with 2 producers + 1 consumer and 1 producer + 2 consumers: **pass**, and a no-lock control fails ([GenMC](verify/genmc/README.md)) |
 | FreeRTOS stream buffer | yes | no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0; timed and stress-tested so on one core, as its MPSC, SPMC and MPMC modes, in the comparison page's views of them; not measured on two cores |
 | lwrb | yes | no; its documentation: only with the application's own lock (`docs/user-manual/thread-safety.rst:37-48`); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them |
-| DNedic lockfree, heapless | yes | another class or type, `mpmc::Queue`: in the table below |
+| heapless | yes | another type, `mpmc::Queue`: in the table below |
 | <!-- v:spsc-only -->QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
 | Embedded Artistry | threadsafe: yes; basic: not stated | threadsafe: no (one producer and one consumer); basic: not stated |
 | Contiki-NG ringbuf | put and get "safe to call ... from an interrupt" | not stated |
@@ -636,11 +632,7 @@ up over the boards (per board on the comparison page):
 | RIOT tsrb | **0** errors | **0** errors |
 <!-- /table:mp -->
 
-Each library is tested only in the modes it documents. ETL
-`queue_mpmc_mutex` is not in this test: it locks with a spin lock
-(`etl::mutex`, GCC `__sync` builtins), so an interrupt that tries to take
-the lock while the code it preempted holds it waits forever on one core.
-It is made for threads under an OS, not for interrupts.
+Each library is tested only in the modes it documents.
 
 </details>
 
@@ -684,8 +676,7 @@ Run once or on some of the boards; each report says what it covers.
 - DMA as the producer on the other four boards; vendor toolchains other
   than ST's.
 - Model checking of heapless `mpmc` (Rust; heapless no longer calls it
-  lock-free [N9]) between threads or cores. DNedic's `mpmc::Queue` is
-  model-checked (2026-11-12, above); until 2026-12-01 this list named it.
+  lock-free [N9]) between threads or cores.
 - More ring-buffer libraries; a suggestion is welcome (see the
   [README](README.md#suggest-a-library)).
 - Repetitions outside the project, of every library (the owner's pxq, ⚠,

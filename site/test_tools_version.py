@@ -31,7 +31,7 @@ def tree(w, tools, proofs, libs=(("etl", "tools-v1.2"),), records=EVERY):
         open(os.path.join(t, tools_version.PROOFS, n), "w").write(
             "# proof\n# record\tresult\tthe verify line\n" + "".join(f"{r}\t{v}\tline\n" for r, v in rows.items()))
     os.makedirs(os.path.join(t, "site/data"))
-    json.dump({"rb": {"ETL queue": "etl"}}, open(os.path.join(t, "site/data/row-library.json"), "w"))
+    json.dump({"rb": {"a queue": "etl"}}, open(os.path.join(t, "site/data/row-library.json"), "w"))
     return t
 
 
@@ -45,7 +45,7 @@ def check(label, got, want):
 with tempfile.TemporaryDirectory() as w:
     PROOFS = ["tools-v1.0.tsv", "tools-v1.1.tsv", "tools-v1.2.tsv", "tools-v1.3-host-side.tsv"]
     t = tree(w, "tools-v1.3.1", PROOFS)
-    check("a library's row: its RELEASE line", tools_version.cell(t, "rb", "ETL queue"), "tools v1.2")
+    check("a library's row: its RELEASE line", tools_version.cell(t, "rb", "a queue"), "tools v1.2")
     check("a control's row, tools-v1.3.1 without a proof: the newest proof, v1.2", tools_version.cell(t, "rb", "control"),
           "tools v1.2")
     check("the host-side file is no proof", tools_version.proven(t, "tools-v1.3.1"), "tools-v1.2")
@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as w:
     check("a partial proof: the pools reference keeps v1.2", tools_version.cell(t, "pools", "adapter_ref_primask"), "tools v1.2")
     check("a partial proof: a baseline with no record of its own keeps v1.2", tools_version.cell(t, "pools", "adapter_ref"), "tools v1.2")
     check("a partial proof: a ring-buffer row (named by its text) keeps v1.2", tools_version.cell(t, "rb", "control"), "tools v1.2")
-    check("a library's row is not touched by the proofs", tools_version.cell(t, "rb", "ETL queue"), "tools v1.2")
+    check("a library's row is not touched by the proofs", tools_version.cell(t, "rb", "a queue"), "tools v1.2")
     v14b = ("tools-v1.4.tsv", {"records/crc/rp2350/adapter_hw_crc32.json": "MATCH", "records/crc/stm32g474/adapter_hw_crc32.json": "MATCH"})
     t = tree(w, "tools-v1.4", PROOFS + [v14b])
     check("every record of the row in the newer proof with MATCH: the newer version", tools_version.cell(t, "crc", "adapter_hw_crc32"), "tools v1.4")

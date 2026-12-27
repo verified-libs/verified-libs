@@ -7,6 +7,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 
 ## December 2026
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-27-shorter-texts"></span>**2026-12-27, Shorter texts on the site**, and this change log on a page of its own. No result changed.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27, Fewer rows in the tables, the comparison and the counts.** No other number
   changes.
@@ -33,12 +34,9 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 - <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up**
   on the results page too. Two cells of its speed table change by one in the last digit. No measurement changed.
 - <span id="log-2026-12-21-isr-one-day"></span>**2026-12-21, Stress campaigns of one day with the same library version are
-  counted together.** diffstorm cb's cells on five boards count 13 runs instead of 9, still without an error.
-- <span id="log-2026-12-15-diffstorm-cb"></span>**2026-12-15, diffstorm cb 1.3 to 1.5.** Its blocks are now the library's
-  block calls, in the speeds and in the stress test; before, loops over single calls. Blocks: 57.8 to 141.4 → 3.1 to 13.2
-  cycles per byte. Flash 464 to 756 → 928 to 1248 bytes, RAM 164 as before.
+  counted together.** Cells on five boards counted 13 runs instead of 9, still without an error.
 - <span id="log-2026-12-15-results-records"></span>**2026-12-15, The results page reads the newest records, as the
-  comparison does.** Three cells on the Pico 2 move by one cycle: DNedic `spsc::RingBuf` push 83 → 84, FreeRTOS stream
+  comparison does.** Cells on the Pico 2 move by one cycle: FreeRTOS stream
   buffer 209 / 172 → 210 / 171, RT-Thread with interrupt lock push 58 → 59. No measurement changed.
 - <span id="log-2026-12-15-contract-crates"></span>**2026-12-15, The contract check builds each Rust library from its own
   crate.** Since the change below it had stopped before checking any library. No shown result changes.
@@ -57,22 +55,17 @@ Changes that concern every kind of library are here too. A kind's own changes ar
   (tools v1.17.1). 15 configurations get a size for the first time; of 39 with an earlier one 33 are the same. rigtorp
   `SPSCQueue`: RAM 64 bytes less, flash 12 to 48 more. Five others move by 4 bytes of flash on some boards.
 - <span id="log-2026-12-12-one-core-mpmc"></span>**2026-12-12, MPMC on one core measured, MPSC and SPMC again**, for
-  DNedic's and heapless's `mpmc::Queue`, the FreeRTOS stream buffer in critical sections, lwrb with a PRIMASK lock and pxq
-  `Topology::MPMC`: 8 runs per board and mode, 0 errors in every valid run. DNedic's is no longer listed on the two
-  Cortex-M0+ boards: it does not link there.
-- <span id="log-2026-12-11-bip-buffers-all-boards"></span>**2026-12-11, ETL `bip_buffer_spsc_atomic` and DNedic
-  `spsc::BipartiteBuf` on all six boards**: speed, and the ISR stress test with 17 runs per board and 0 errors. On four
-  boards the option registers were read after the series, as each record notes. No other number changes.
+  heapless's `mpmc::Queue`, the FreeRTOS stream buffer in critical sections, lwrb with a PRIMASK lock and pxq
+  `Topology::MPMC`: 8 runs per board and mode, 0 errors in every valid run.
 - <span id="log-2026-12-10-pico2-cross-core-locks"></span>**2026-12-10, pxq's six `Topology::CrossCore` lock forms on the
-  Pico 2's two cores**: 24 runs, 8 per mode, 0 errors; four have speed rows. First results of the two bip buffers above,
-  whose block call moves one contiguous region and can move fewer elements than asked.
+  Pico 2's two cores**: 24 runs, 8 per mode, 0 errors; four have speed rows.
 - <span id="log-2026-12-10-order-check-words"></span>**2026-12-10, Each two-interrupt count names the order check that
   ran** ([stress test](method.md#isr-stress-test)). No number changes.
 - <span id="log-2026-12-10-supported-configurations"></span>**2026-12-10, The comparison also lists configurations a
   library documents before we measure them** (56, "Supported, not tested"), and each configuration only on the boards it
   applies to. No number changes.
 - <span id="log-2026-12-10-g474-exact"></span>**2026-12-10, The two-interrupt test on the NUCLEO-G474RE under the exact
-  order check**: pxq's `MPMC`, `MPSC` and `SPMC`, RIOT `tsrb`, DNedic's and heapless's `mpmc::Queue`, 8 runs each, 0 errors.
+  order check**: pxq's `MPMC`, `MPSC` and `SPMC`, RIOT `tsrb` and heapless's `mpmc::Queue`, 8 runs each, 0 errors.
   These counts replace the earlier ones. From tools v1.7 the control is our own single-producer queue.
 - <span id="log-2026-12-10-one-row-one-configuration"></span>**2026-12-10, The comparison has one row per measured
   configuration, every cell from its own result file** (48 rows, before 38). Results outside a configuration's documented
@@ -83,7 +76,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
   check** (tools v1.4.1). The earlier check does not see a reorder of 129 places or more and calls a legal gap of 128
   an error: 3 false ones for the FreeRTOS stream buffer on the nRF5340, 0 under the exact check. The other SPMC counts
   of 2026-12-01/02 and 2026-12-09 are under the earlier one.
-- <span id="log-2026-12-09-stress-night"></span>**2026-12-09, Lock forms of ETL, lwrb and the FreeRTOS stream buffer, and
+- <span id="log-2026-12-09-stress-night"></span>**2026-12-09, Lock forms of lwrb and the FreeRTOS stream buffer, and
   Nordic `nrf_ringbuf`, in the ISR stress test**: 13 runs per board, 0 errors. Two interrupts: 0 errors but the 3 false
   ones above; control caught in 1020 of 1024 runs. The counts are in `records/campaign/`, the runs' records not in the
   release.
@@ -105,8 +98,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
   check](method.md#one-core-contract-check) judges blocks and zero-copy calls too.** Until then an error in the bytes of a
   block could pass. Every configuration keeps its verdict. Two trial counts change: rigtorp `SPSCQueue` 106,246 → 107,068,
   heapless `spsc::Queue` 88,906 → 93,754.
-- <span id="log-2026-12-06-new-rows"></span>**2026-12-06, Three more configurations**: ETL `queue_mpmc_mutex` (not on the
-  Cortex-M0+, which has no instruction for its lock), ETL `queue_lockable`, pxq `Topology::CrossCore`. No other number
+- <span id="log-2026-12-06-new-rows"></span>**2026-12-06, More configurations**, among them pxq `Topology::CrossCore`. No other number
   changes.
 - <span id="log-2026-12-06-additions"></span>**2026-12-06, A record stands without a rebuild if the sources only gained
   files or lines at the end of their tables.** No longer needed since 2026-12-08. No number changes.

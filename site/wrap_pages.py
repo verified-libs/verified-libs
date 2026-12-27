@@ -16,11 +16,10 @@ import re
 # A results row's full name (its library and configuration columns) -> the library as libs.json names it.
 LIBRARY = [
     ("pxq ", "pxq"), ("RIOT tsrb", "RIOT tsrb"), ("Contiki-NG ringbuf", "Contiki-NG ringbuf"),
-    ("lwrb", "lwrb"), ("AndersKaloer Ring-Buffer", "AndersKaloer Ring-Buffer"), ("ETL ", "ETL"),
+    ("lwrb", "lwrb"), ("AndersKaloer Ring-Buffer", "AndersKaloer Ring-Buffer"),
     ("QP LFRB", "QuantumLeaps LFRB"), ("rigtorp SPSCQueue", "rigtorp SPSCQueue"),
     ("wizard97 RingBufCPP", "wizard97 RingBufCPP"), ("EmbeddedArtistry circular_buffer", "EmbeddedArtistry circular_buffer"),
     ("micoring", "micoring"), ("polycratia spscring", "polycratia spscring"), ("rt-spsc", "rt-spsc"),
-    ("diffstorm cb", "diffstorm cb"), ("DNedic lockfree", "DNedic lockfree"),
     ("FreeRTOS stream buffer", "FreeRTOS stream buffer"), ("Arduino RingBufferN", "Arduino RingBufferN"),
     ("Arduino SafeRingBufferN", "Arduino SafeRingBufferN"), ("RT-Thread rt_ringbuffer", "RT-Thread rt_ringbuffer"),
     ("Mbed CE CircularBuffer", "Mbed CE CircularBuffer"), ("moodycamel ReaderWriterQueue", "moodycamel ReaderWriterQueue"),

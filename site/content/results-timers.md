@@ -1170,7 +1170,7 @@ On the host every library also ran the scenario test (random sequences of start,
 AddressSanitizer and UndefinedBehaviorSanitizer) and the concurrency check with an interrupt at every instruction.
 Every library passes every judged point there. What was observed of the points they do not document, for most of them
 also in [`kinds/timers/README.md`](../../kinds/timers/README.md) ("The points not documented"):
-- how late an alarm fires where no bound is documented: NuttX and rtic-time up to 1 tick after it; the others by the end
+- how late an alarm fires where no bound is documented: rtic-time up to 1 tick after it; the others by the end
   of the first service at or after it;
 - the order of alarms that expire together, where none is documented: Contiki-NG newest-set first; timeout.c not
   always in the order of their due times; the others in that order;

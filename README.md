@@ -46,7 +46,7 @@ boards, not timings of the Linux machine that drives them.
 | [`reports/`](reports/) | the campaigns, by date |
 | [`firmware/nrf5340-rb-bench/`](firmware/nrf5340-rb-bench/README.md) | ring buffer benchmark: push and pop cycles per library |
 | [`firmware/nrf5340-rb-stress/`](firmware/nrf5340-rb-stress/README.md) | stress test between an interrupt and the main loop, with a negative control |
-| [`verify/genmc/`](verify/genmc/README.md) | GenMC model checks with negative controls (lwrb, diffstorm) |
+| [`verify/genmc/`](verify/genmc/README.md) | GenMC model checks with negative controls |
 | [`verify/findings/`](verify/findings/) | defects found, each with reproducer and status (maintainer first) |
 | [`toolchain/`](toolchain/README.md) | pinned container with GenMC, CBMC, clang, arm-none-eabi GCC, Rust and Miri |
 | [`mcp-server/`](mcp-server/README.md) | MCP server: the comparison as tools for AI agents, the same answers as the website |

@@ -176,6 +176,7 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-26-measured-again"></span>**2026-12-26**: RIOT memarray measured again without `-ffreestanding` on the four boards that are not
   Cortex-M0+: free 60 to 84 % fewer cycles, alloc from 11 % fewer to 1 % more, init 62 to 81 % fewer, flash
   16 bytes smaller.
@@ -187,7 +188,7 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.
 - <span id="log-2026-12-14-heapless-094"></span>**2026-12-14**: heapless pool 0.9.1 to 0.9.4. Our adapter needs no table any more: alloc and free 13 to 41 %
   faster, init from 8 % faster to 68 % slower, flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132. The
   pool's own code costs the same.
-- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: the interrupt results of ETL, RIOT memarray, Contiki-NG memb, C_Allocator without its lock and
+- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: the interrupt results of RIOT memarray, Contiki-NG memb, C_Allocator without its lock and
   MemoryPool, which document no use from interrupts, are no longer shown. No number changes.
 - <span id="log-2026-11-28-cal-lock"></span>**2026-11-28**: C_Allocator with its interrupt-masking lock in the interrupt series
   ([above](#use-from-interrupts)).

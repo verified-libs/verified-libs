@@ -241,7 +241,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                            f"The name is matched without case; a part of it is enough (up to {MAX_DETAIL} matches are returned).",
             "inputSchema": {
                 "type": "object", "additionalProperties": False, "required": ["name"],
-                "properties": {"name": {"type": "string", "description": "A name from list_ring_buffers, or a part of one, e.g. 'lwrb' or 'ETL'."}},
+                "properties": {"name": {"type": "string", "description": "A name from list_ring_buffers, or a part of one, e.g. 'lwrb' or 'heapless'."}},
             },
         },
         {

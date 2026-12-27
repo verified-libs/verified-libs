@@ -494,7 +494,7 @@ reasons:
 - The compiler flag `-ffreestanding`. Our tools now build the C libraries without it ([toolchain](method.md#toolchain)):
   the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little,
   and these records are from before: lwrb, FreeRTOS' stream buffer, ThreadX's block pool and pool-allocator on all six
-  boards; pxq on the four boards that are not a Cortex-M0+; and on the two that are, diffstorm's circular buffer,
+  boards; pxq on the four boards that are not a Cortex-M0+; and on the two that are,
   RT-Thread's ring buffer and the SHA-256, ChaCha20-Poly1305 and AES-GCM records of the cryptographic C libraries except
   tiny-crypto-c.
 - Some Rust configurations: bbqueue, heapless and atomic-pool among the pools, rtic-time, and
@@ -516,7 +516,7 @@ The note under the record says what to do:
 |---|---|---|
 | tools-v1.2 | `56303ef785ba` | bbqueue, rtic-time, atomic-pool |
 | tools-v1.18.1 | `7ae97bab1d30` | bbqueue, rtic-time, atomic-pool, heapless, embassy |
-| tools-v1.19.0 | `c0ab5766c421` | diffstorm's circular buffer, NuttX, ThreadX, CRC++ |
+| tools-v1.19.0 | `c0ab5766c421` | ThreadX, CRC++ |
 | tools-v1.20.0 | `11cdbf8c6d8b` | micoring, QuantumLeaps LFRB, RIOT |
 | tools-v1.21.34 | `2b15ffd4e93e` | amosnier's sha-2, WjCryptLib |
 | tools-v1.21.36 | `6e1a23e849f6` | micoring |
@@ -553,12 +553,9 @@ Where the last `MATCH` line of a stress test's record names an older version of 
 
 | Library | Version of the tools | Commit of the tools | Commit of the library |
 |---|---|---|---|
-| etl | tools-v1.10.2 | `c5fbe0d754b1` | `e24f4ec38ff5` |
 | freertos-kernel | tools-v1.10.4 | `9564d15baa17` | `97fc2beafd95` |
 | heapless | tools-v1.10.4 | `9564d15baa17` | `8eff893a551d` |
 | heapless | tools-v1.18.1 | `7ae97bab1d30` | `fd834ddbfaad` |
-| lockfree-dnedic | tools-v1.10.2 | `c5fbe0d754b1` | `b778c0f3e668` |
-| lockfree-dnedic | tools-v1.10.4 | `9564d15baa17` | `30fa9196d2a7` |
 | lwrb | tools-v1.10.4 | `9564d15baa17` | `c35e8c83370a` |
 | pxq-ringbuffer-cortex | tools-v1.10.4 | `9564d15baa17` | `5dc6fafcdd8b` |
 

@@ -78,7 +78,7 @@ measured again. We built every configuration both ways:
 - Most images are the same byte for byte. In the others the code is from 24 bytes
   smaller to 12 bytes larger without the flag. What differs is the set-up, which
   is not timed, or a read: the FreeRTOS stream buffer's, pxq's block read and, on
-  the Cortex-M0+ only, the block read of diffstorm cb, RT-Thread and micoring.
+  the Cortex-M0+ only, the block read of RT-Thread and micoring.
 - For these reads we estimate at most about 2 %, from an emulator, for one
   Cortex-M4 and one Cortex-M0+ build. We have no estimate for the Cortex-M7 and
   M33, nor for pxq's two forms with the Pico 2's SIO lock.
@@ -95,8 +95,8 @@ measured again. We built every configuration both ways:
 | Shown | the mean at placement 0, in cycles, and the range over all sixteen runs; no median |
 | Check | a baseline, the same code and data in every image, must measure the same in every run of a board |
 
-A library the compiler inlines pays no call: ETL's three queues, heapless
-`spsc::Queue` and `mpmc::Queue`, DNedic lockfree `mpmc::Queue`, Mbed CE
+A library the compiler inlines pays no call: heapless
+`spsc::Queue` and `mpmc::Queue`, Mbed CE
 CircularBuffer, polycratia spscring and rt-spsc; of pxq ⚠ the single-byte push and
 pop. A library compiled on its own lies at least 6144 bytes from its caller, the
 same for every library. What that distance costs a single byte
@@ -247,8 +247,6 @@ model FIFO of the documented capacity
 - Not reached: the wrap of a 64-bit counter on a 64-bit host.
 - Not run: Nordic's `nrf_ringbuf`, whose licence (clause 4 of `nrf_ringbuf.h`)
   allows it only on Nordic's circuits.
-- In this release the Rust part of `verify/wrap` does not build from a fresh clone; the
-  C and C++ parts do.
 - Not seen: interrupts, a second core, a compiler for the target (the host's, at `-O2`).
 
 ## Capabilities
@@ -313,21 +311,20 @@ users can pick it.
 
 The last three; all are in the [change log](changes.md).
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-27-shorter-texts"></span>**2026-12-27, Shorter texts on the site**, and the change log on a
   [page of its own](changes.md). No result changed.
 - <span id="log-2026-12-27-records-that-do-not-rebuild"></span>**2026-12-27, Records that do not rebuild with the plain
   command.** For 88 speed records the reproduce page now says
   [how to rebuild them](reproduce.md#records-that-do-not-rebuild-from-a-release-tree). No number changed.
-- <span id="log-2026-12-26-lfrb-4-1-0"></span>**2026-12-26, QuantumLeaps LFRB 4.0.2 to 4.1.0.** Its block numbers are now
-  the library's own block calls: 2.80 to 12.24 cycles per byte for 64 bytes, before 42.32 to 79.91.
 
 <span id="log-2026-12-27-not-shown"></span>
+<span id="log-2026-12-26-lfrb-4-1-0"></span>
 <span id="log-2026-12-26-measured-again"></span>
 <span id="log-2026-12-24-freestanding"></span>
 <span id="log-2026-12-23-micoring"></span>
 <span id="log-2026-12-22-halves"></span>
 <span id="log-2026-12-21-isr-one-day"></span>
-<span id="log-2026-12-15-diffstorm-cb"></span>
 <span id="log-2026-12-15-results-records"></span>
 <span id="log-2026-12-15-contract-crates"></span>
 <span id="log-2026-12-15-rust-crates"></span>

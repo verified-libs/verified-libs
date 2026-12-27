@@ -25,13 +25,12 @@ The time is virtual: it is the test's own count, the same on the host and on the
 accurate a timer is on a chip. A compare written at or behind the count is missed until the count comes round.
 
 <span id="the-libraries-and-their-versions"></span>Every library is compiled unchanged. Ours are the ports and
-drivers on the test's time, NuttX's configuration header, embassy-time's time driver and rtic-time's backend.
+drivers on the test's time, embassy-time's time driver and rtic-time's backend.
 
 | Configuration | Licence | Version (commit) | The expiry runs | Time width |
 |---|---|---|---|---|
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | 2.2.1 (`77dcd25`) | in the main loop | 32 bits |
-| NuttX watchdog | Apache-2.0 | 13.1.1 (`4268617`) | in the timer interrupt | 64 bits |
 | ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603b (`b2868c3`) | in the periodic tick interrupt | 32 bits |
 | Contiki-NG `ctimer` | BSD-3-Clause | 5.2 (`4ccd1a3`) | in the main loop, on a periodic tick | 32 bits |
 | embassy-time-queue-utils, generic queue (Rust) | MIT OR Apache-2.0 | 0.3.2 (`58979ca`) | in our driver's alarm interrupt | 64 bits |
@@ -57,7 +56,7 @@ start state. A number on the pages is the mean, less the cost of reading the cyc
 over the placements, first pass. Our reference without a lock is timed in the same images.
 
 A timed call includes the library's calls into the test's time source, which stands where a board's timer
-driver would be. A library that sets a compare pays for that call (NuttX, embassy-time, rtic-time, our
+driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, our
 reference); one that only polls does not (MultiTimer, lwIP).
 
 ## Bytes
@@ -160,8 +159,9 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27**: fewer rows in the tables, the comparison and the counts. No other number changes.
-- <span id="log-2026-12-23-versions"></span>**2026-12-23**: the table's versions corrected: NuttX 13.1.1 (not 13.1.0), ThreadX 6.5.2.202603b (not
+- <span id="log-2026-12-23-versions"></span>**2026-12-23**: the table's version of ThreadX corrected: 6.5.2.202603b (not
   6.5.2.202603). No number moved.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22**: a value exactly halfway between two shown numbers is rounded up on every page: two cells change
   by one in the last digit. No measurement changed.
