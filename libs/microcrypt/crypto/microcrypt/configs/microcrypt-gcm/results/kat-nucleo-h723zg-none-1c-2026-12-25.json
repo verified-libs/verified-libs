@@ -1,0 +1,75 @@
+{
+ "board": "nucleo-h723zg",
+ "config": "microcrypt-gcm",
+ "cores": 1,
+ "date": "2026-12-25",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "ae21f7dd74f9",
+  "board": "NUCLEO-H723ZG",
+  "board_decoded": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
+  "clock_hz": 520000000,
+  "core": "Cortex-M7"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/microcrypt/crypto/microcrypt/configs/microcrypt-gcm/records/crypto-2026-12-25/stm32h723.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.41",
+ "values": {
+  "not_taken": [
+   {
+    "name": "in place",
+    "vectors": 652,
+    "why": "not in this build: the boards' images give separate buffers"
+   },
+   {
+    "name": "streamed",
+    "vectors": 1134,
+    "why": "the library has no streamed form"
+   },
+   {
+    "name": "Wycheproof special cases",
+    "vectors": 70,
+    "why": "a key or nonce length the library does not take"
+   },
+   {
+    "name": "generated lengths",
+    "vectors": 326,
+    "why": "a key or nonce length the library does not take"
+   },
+   {
+    "name": "refused tags",
+    "vectors": 129,
+    "why": "a key or nonce length the library does not take"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof special cases",
+    "passed": 5,
+    "source": "aes_gcm_test.json (Wycheproof), 128- and 256-bit keys, all but its Pseudorandom cases",
+    "vectors": 5
+   },
+   {
+    "name": "generated lengths",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "refused tags",
+    "passed": 129,
+    "source": "generated (ours)",
+    "vectors": 129
+   }
+  ]
+ }
+}

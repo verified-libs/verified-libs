@@ -1,0 +1,238 @@
+{
+ "bench_commit": "e503f9513e8a",
+ "board": "rp2350",
+ "cpu": "cortex-m33",
+ "fixed_bytes": 5480,
+ "fixed_sha256": "8604ddadeec5b2fcf6b38e613d8a4c5cfcb17021e367e3ae344e1fe4fade3b90",
+ "kind": "timers",
+ "libs_pinned": [
+  "timeout 671d204671ca66bc0b34c4a6338a02d837061595"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py's cut, by hand (as app_timer's, the reviewer's ruling of 2026-12-17)",
+  "of": "records/timers/sizes/rp2350.json of the measuring commit e503f951 (bench/costrecords.py sizes; that record is kept nowhere: a library's branch holds only its own records)",
+  "of_sha256": "a4ce6d20119544643335734805d3eead7990843225dbc3ab9616e47ebf773c0f"
+ },
+ "null": {
+  "base": "0x10001000",
+  "place": 0,
+  "sha256": "d2739d5cac746221062fb7ae5f2a20b60c7887069509b5c6c22bdcff1d3c052c"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 456,
+  "const_bytes": 0,
+  "flash_bytes": 456,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    108,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    52,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    176,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_timeout": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 2604,
+   "const_bytes": 0,
+   "flash_bytes": 2604,
+   "images": [
+    {
+     "base": "0x10089000",
+     "image_sha256": "4daa7273ad6a1f21d7eab5cac5f7ac81e301708f935aea8940b8c9d9e2f2728c",
+     "place": 0,
+     "sha256": "bbb12c9a51cc1bf26ebc6d04bdf92739543da1cf5391b532e06afc1af694b561"
+    },
+    {
+     "base": "0x1008e000",
+     "image_sha256": "ebe9fa9e8791a360912045e9fec6ea6ea26675b45671947846bff8ddc83edba6",
+     "place": 4,
+     "sha256": "f8f5316d5444ecc353c806f3f72d12bf7fa00f22c200e053d8fbfa3cb520b66a"
+    },
+    {
+     "base": "0x10093000",
+     "image_sha256": "245c6edc9e23af2eed406efed6d99ba078c62610cec9c6186b839992fa9e0e00",
+     "place": 8,
+     "sha256": "6ea1e9a02d3661287ff354297ee48a832a8a53e8de3121d7df9e54c2ab13d1ca"
+    },
+    {
+     "base": "0x10098000",
+     "image_sha256": "4b2a263986bec511b533c532edbd5e2589182bc876bd48a7ebd512e26157638c",
+     "place": 12,
+     "sha256": "b306517fff018aa1a10f08c625fd89cc2ef55eaa40e153c73eaea590a7e383b7"
+    },
+    {
+     "base": "0x1009d000",
+     "image_sha256": "e279cb0f5ebbd5c885280e4e01a4ea5c22a4509b2bfb7cab385c47d85a0ad86e",
+     "place": 16,
+     "sha256": "ff6839af7429d6b08d4e9482088e5410648e458aa73e9356b81e8632e9b2b259"
+    },
+    {
+     "base": "0x100a2000",
+     "image_sha256": "37173ef7d5ff390929905cf9b04f47377e56cf3f124925481d185d574d021018",
+     "place": 20,
+     "sha256": "a8a861ff37e66a1cdbfc712c7305c5b96370b6c0e31c0448b5beca09f81b857c"
+    },
+    {
+     "base": "0x100a7000",
+     "image_sha256": "da16d15f9f26afa35a1c8d01cc488081334741533802c1b42d85646355d3e30c",
+     "place": 24,
+     "sha256": "d9cb00ababcfad0ccb9dc4e9e629f0b6d5bd57b57192e70d366e463a0d695866"
+    },
+    {
+     "base": "0x100ac000",
+     "image_sha256": "83c400982af1c3f841057b1803b424526bc24a88603ff7e59435e57387fa1ae6",
+     "place": 28,
+     "sha256": "61c9c5fe6b915e0ccd5831671cfc6af9bfa56ab4ff3322635dce6da68eda2478"
+    }
+   ],
+   "kind": "c",
+   "name": "timeout.c, timing wheel (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 56,
+   "ram_static_bytes": 2104,
+   "sections": [
+    [
+     "_aeabi_uldivmod.o",
+     ".text",
+     48,
+     "code"
+    ],
+    [
+     "_dvmd_tls.o",
+     ".text",
+     4,
+     "code"
+    ],
+    [
+     "_udivmoddi4.o",
+     ".text",
+     844,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".bss.t",
+     7168,
+     "alarm"
+    ],
+    [
+     "adapter_timeout.o",
+     ".bss.wheel",
+     2104,
+     "ram"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_get",
+     128,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_init",
+     116,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_sched",
+     328,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.timeouts_update",
+     748,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_init",
+     68,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_poll",
+     60,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_start",
+     108,
+     "code"
+    ],
+    [
+     "adapter_timeout.o",
+     ".text.to_stop",
+     152,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

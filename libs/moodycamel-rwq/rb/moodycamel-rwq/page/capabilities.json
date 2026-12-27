@@ -1,0 +1,69 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000330",
+   "moodycamel ReaderWriterQueue (C++)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "README.md:6"
+    },
+    "several": {
+     "value": "no",
+     "where": "README.md:2, :9"
+    },
+    "overwrite": {
+     "value": "no",
+     "where": "README.md:44-45",
+     "text": "a full queue grows (enqueue) or refuses (try_enqueue)"
+    },
+    "blocking": {
+     "value": "another configuration",
+     "where": "README.md:24, :62-77",
+     "config": "BlockingReaderWriterQueue (another class)"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "README.md:18",
+     "text": "any type",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "README.md:53-54",
+     "text": "peek() gives the front item in place, one item"
+    },
+    "library": "moodycamel ReaderWriterQueue",
+    "also_offers": [
+     {
+      "what": "BlockingReaderWriterQueue and BlockingReaderWriterCircularBuffer",
+      "kind": "blocking or async",
+      "where": "README.md:24, :62-77, :100-104",
+      "tested": "none"
+     },
+     {
+      "what": "several blocks (capacity at least the size asked for)",
+      "kind": "another configuration",
+      "where": "readerwriterqueue.h:118-124",
+      "tested": "wrap check"
+     },
+     {
+      "what": "enqueue that allocates a block when full",
+      "kind": "other calls",
+      "where": "readerwriterqueue.h",
+      "tested": "none"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "readerwriterqueue.h:75",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "board": "nucleo-g474re",
+ "config": "wolfssl-chachapoly",
+ "cores": 1,
+ "date": "2026-12-25",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "ae21f7dd74f9",
+  "board": "NUCLEO-G474RE",
+  "board_decoded": "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
+  "clock_hz": 170000000,
+  "core": "Cortex-M4F"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/wolfssl/crypto/wolfssl/configs/wolfssl-chachapoly/records/crypto-2026-12-25/stm32g474.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.41",
+ "values": {
+  "not_taken": [
+   {
+    "name": "in place",
+    "vectors": 326,
+    "why": "the library's own words do not say that it seals in place"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof edge cases",
+    "passed": 135,
+    "source": "chacha20_poly1305_test.json (Wycheproof), its EdgeCase cases",
+    "vectors": 135
+   },
+   {
+    "name": "generated lengths",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "streamed",
+    "passed": 567,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 567
+   },
+   {
+    "name": "refused tags",
+    "passed": 129,
+    "source": "generated (ours)",
+    "vectors": 129
+   }
+  ]
+ }
+}

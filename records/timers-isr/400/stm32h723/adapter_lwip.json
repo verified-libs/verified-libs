@@ -1,0 +1,464 @@
+{
+ "schema": "timers-isr/1",
+ "kind": "timers-isr",
+ "board": "stm32h723",
+ "board_id": 4,
+ "board_decoded": "NUCLEO-H723ZG (STM32H723ZGT6, Cortex-M7)",
+ "adapter": "adapter_lwip",
+ "class": {
+  "S1": "na",
+  "S2": "outside"
+ },
+ "mode": "series",
+ "n_max": 100,
+ "bench_commit": "ff918a83419d",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "multitimer 78a829ff49d0192cceb5a10bbc69f9db00f61a1f",
+  "lwip 77dcd25a72509eb83f72b033d219b1d40cd8eb95",
+  "riot 78acd33c53c0148496dfc0112c00404f838c4ef7",
+  "zephyr 41d10b59730406bbab4ca9f1fbbe9e96aafb4966",
+  "nuttx 2b5c0de5e933281c209f954a63b99cf10c132346",
+  "threadx 93387b0a60382a29579bbad5045c68328e3751df",
+  "contiki-ng 4ccd1a3b9e767f168d12ec3df187fe6b7dc736b5",
+  "embassy 58979cacefa1c1c7088cb8d2412c0d52f44f75f4",
+  "heapless 19188229ac2b76fc91ad79f57dee01fa362a1e15",
+  "rs-stable-deref-trait 66f9d8a15b7209c45f58edee6c1b6bb497b7bd31",
+  "rs-hash32 d44eb33a01be4582669d9a1fa3f7c58455a21de9",
+  "rs-byteorder ec068eefa042d494475db125c4b034bd8e9e34dd",
+  "rtic fdb6fdbcd7de23180a7b97e09e16ca5bb12fbf40",
+  "rs-critical-section d81c423eeca4aed9234fbdf7c9d2f908068a079f",
+  "rs-portable-atomic e4595528211f1d53b7f4d93e528ef84b491fc871",
+  "rs-embedded-hal f8c79fee1df1900ee59e90160729edfa16a99b63",
+  "rs-fugit 20c547ce4eca16a353d027e2a3dbbee24ec238f4",
+  "rs-gcd df6ba81825b2cb4f1e328f2283fb0fda8f8bda27"
+ ],
+ "clock_hz": 520000000,
+ "image_base": "0x08030000",
+ "image_bytes": 7052,
+ "image_sha256": "976753e8a99035e7c049ef66881e09713ac66cec77ba0cd27d42090423a9645f",
+ "fw_sha256": "dbf4245f2048883aed3f4166bd397133bf56c255db2de440e8f0a6a6ca5e101e",
+ "bundle": 400,
+ "bundle_sha256": "92cc6c6d33eec1adb41842280cadcafa466027a0e8a077885ec94ec6b0eaaefa",
+ "boot_image_sha256": "9a63c25b936a3c59d88c5dba46e83731961aa1c9417eba998b879413d286aaaf",
+ "time": "2026-11-28T10:53:56Z",
+ "host": "lib-lab1",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "attempt": 1,
+ "wait_s": 10.0,
+ "seconds": 42.5,
+ "run_number": "0x5656c700",
+ "verdict": {
+  "S2": "outside its documentation; observed in 4860 of 264632 trials: an alarm never fired"
+ },
+ "result": {
+  "magic": 1447842865,
+  "version": 1,
+  "done": 1,
+  "clock_hz": 520000000,
+  "board_id": 4,
+  "image_base": 134414336,
+  "nonce": 1448527616,
+  "faults_total": 4860,
+  "s1_class": 4,
+  "s2_class": 3,
+  "width": 32,
+  "n_max": 100,
+  "r": [
+   {
+    "trials": 0,
+    "inside": 0,
+    "before": 0,
+    "after": 0,
+    "faults": {},
+    "first_fault": 0,
+    "first_case": 0,
+    "first_d": 0,
+    "lat_min": 0,
+    "lat_max": 0,
+    "lat_max_case": 0,
+    "lat_max_d": 0,
+    "lat_n": 0,
+    "cache": "off",
+    "scenario": "S1",
+    "irq_wait_cycles": null
+   },
+   {
+    "trials": 206922,
+    "inside": 190074,
+    "before": 13176,
+    "after": 3672,
+    "faults": {
+     "an alarm never fired": 3626
+    },
+    "first_fault": 2,
+    "first_case": 8224,
+    "first_d": 492,
+    "lat_min": 91,
+    "lat_max": 201,
+    "lat_max_case": 78112,
+    "lat_max_d": 552,
+    "lat_n": 190074,
+    "first": {
+     "fault": "an alarm never fired",
+     "n_index": 0,
+     "main": "start",
+     "where": 0,
+     "interrupt": "start",
+     "iwhere": 0,
+     "d": 492
+    },
+    "cache": "off",
+    "scenario": "S2",
+    "irq_wait_cycles": 110
+   },
+   {
+    "trials": 0,
+    "inside": 0,
+    "before": 0,
+    "after": 0,
+    "faults": {},
+    "first_fault": 0,
+    "first_case": 0,
+    "first_d": 0,
+    "lat_min": 0,
+    "lat_max": 0,
+    "lat_max_case": 0,
+    "lat_max_d": 0,
+    "lat_n": 0,
+    "cache": "on",
+    "scenario": "S1",
+    "irq_wait_cycles": null
+   },
+   {
+    "trials": 57710,
+    "inside": 52412,
+    "before": 1728,
+    "after": 3570,
+    "faults": {
+     "an alarm never fired": 1234
+    },
+    "first_fault": 2,
+    "first_case": 8224,
+    "first_d": 101,
+    "lat_min": 18,
+    "lat_max": 59,
+    "lat_max_case": 78112,
+    "lat_max_d": 144,
+    "lat_n": 52412,
+    "first": {
+     "fault": "an alarm never fired",
+     "n_index": 0,
+     "main": "start",
+     "where": 0,
+     "interrupt": "start",
+     "iwhere": 0,
+     "d": 101
+    },
+    "cache": "on",
+    "scenario": "S2",
+    "irq_wait_cycles": 41
+   }
+  ],
+  "cal_lat_min": [
+   91,
+   18
+  ],
+  "cal_lat_n": [
+   471,
+   124
+  ],
+  "cov_outside": 0,
+  "adapter": "adapter_lwip",
+  "class": {
+   "S1": "na",
+   "S2": "outside"
+  },
+  "coverage_bits": 100
+ },
+ "vector_catches_resumed": 0,
+ "progress": {
+  "columns": [
+   "seconds",
+   "S1 cache off",
+   "S2 cache off",
+   "S1 cache on",
+   "S2 cache on",
+   "N index (0 1 2: N = 1, 10, 100)"
+  ],
+  "looks": [
+   [
+    10.3,
+    0,
+    79342,
+    0,
+    0,
+    1
+   ],
+   [
+    20.8,
+    0,
+    158947,
+    0,
+    0,
+    2
+   ],
+   [
+    31.2,
+    0,
+    198213,
+    0,
+    0,
+    2
+   ],
+   [
+    41.7,
+    0,
+    206922,
+    0,
+    57710,
+    2
+   ]
+  ]
+ },
+ "option_registers": [
+  {
+   "schema": "board-options/1",
+   "board": "stm32h723",
+   "chip": "STM32H723ZG",
+   "time": "2026-11-28T10:48:58Z",
+   "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+   "regions": [
+    {
+     "name": "FLASH_OPTSR_CUR",
+     "address": "0x5200201c",
+     "source": "RM0468 \u00a74.9, offset 0x01C",
+     "words": [
+      "0x0306aad0"
+     ]
+    },
+    {
+     "name": "FLASH_OPTSR2_CUR",
+     "address": "0x52002070",
+     "source": "RM0468 \u00a74.9.24, offset 0x070 (CPUFREQ_BOOST)",
+     "words": [
+      "0x00000000"
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "instructions": 179,
+  "reached": 68,
+  "per_function": {
+   "handler": {
+    "reached": 0,
+    "instructions": 1,
+    "unreached": [
+     "0x803186c"
+    ]
+   },
+   "lw_init": {
+    "reached": 0,
+    "instructions": 5,
+    "unreached": [
+     "0x8031870",
+     "0x8031872",
+     "0x8031874",
+     "0x8031876",
+     "0x803187a"
+    ]
+   },
+   "lw_poll": {
+    "reached": 0,
+    "instructions": 1,
+    "unreached": [
+     "0x803192c"
+    ]
+   },
+   "lw_start": {
+    "reached": 9,
+    "instructions": 13,
+    "unreached": [
+     "0x8031884",
+     "0x8031886",
+     "0x803188a",
+     "0x803188c"
+    ]
+   },
+   "lw_stop": {
+    "reached": 5,
+    "instructions": 6,
+    "unreached": [
+     "0x80318e2"
+    ]
+   },
+   "memp_free": {
+    "reached": 7,
+    "instructions": 18,
+    "unreached": [
+     "0x80319d2",
+     "0x80319d8",
+     "0x80319da",
+     "0x80319de",
+     "0x80319e0",
+     "0x80319ec",
+     "0x80319ee",
+     "0x80319f0",
+     "0x80319f2",
+     "0x80319f4",
+     "0x80319f8"
+    ]
+   },
+   "memp_init": {
+    "reached": 0,
+    "instructions": 32,
+    "unreached": [
+     "0x8031940",
+     "0x8031942",
+     "0x8031944",
+     "0x8031946",
+     "0x8031948",
+     "0x803194a",
+     "0x803194c",
+     "0x8031950",
+     "0x8031952",
+     "0x8031956",
+     "0x8031958",
+     "0x803195c",
+     "0x803195e",
+     "0x8031960",
+     "0x8031964",
+     "0x8031966",
+     "0x8031968",
+     "0x803196a",
+     "0x803196c",
+     "0x803196e",
+     "0x8031972",
+     "0x8031974",
+     "0x8031976",
+     "0x8031978",
+     "0x803197a",
+     "0x803197c",
+     "0x803197e",
+     "0x8031980",
+     "0x8031984",
+     "0x8031986",
+     "0x8031988",
+     "0x803198a"
+    ]
+   },
+   "memp_malloc": {
+    "reached": 7,
+    "instructions": 22,
+    "unreached": [
+     "0x803199e",
+     "0x80319a8",
+     "0x80319aa",
+     "0x80319ac",
+     "0x80319ae",
+     "0x80319b0",
+     "0x80319b2",
+     "0x80319b4",
+     "0x80319b6",
+     "0x80319b8",
+     "0x80319c0",
+     "0x80319c4",
+     "0x80319c6",
+     "0x80319c8",
+     "0x80319ca"
+    ]
+   },
+   "sys_arch_protect": {
+    "reached": 1,
+    "instructions": 1,
+    "unreached": []
+   },
+   "sys_arch_unprotect": {
+    "reached": 0,
+    "instructions": 1,
+    "unreached": [
+     "0x8031934"
+    ]
+   },
+   "sys_check_timeouts": {
+    "reached": 0,
+    "instructions": 23,
+    "unreached": [
+     "0x80318f4",
+     "0x80318f6",
+     "0x80318fa",
+     "0x80318fc",
+     "0x80318fe",
+     "0x8031900",
+     "0x8031902",
+     "0x8031904",
+     "0x8031906",
+     "0x8031908",
+     "0x803190a",
+     "0x803190e",
+     "0x8031910",
+     "0x8031914",
+     "0x8031916",
+     "0x8031918",
+     "0x803191a",
+     "0x803191c",
+     "0x803191e",
+     "0x8031920",
+     "0x8031922",
+     "0x8031924",
+     "0x8031926"
+    ]
+   },
+   "sys_now": {
+    "reached": 3,
+    "instructions": 3,
+    "unreached": []
+   },
+   "sys_timeout_abs": {
+    "reached": 18,
+    "instructions": 26,
+    "unreached": [
+     "0x8031832",
+     "0x8031834",
+     "0x8031838",
+     "0x8031844",
+     "0x8031850",
+     "0x8031854",
+     "0x803185e",
+     "0x8031866"
+    ]
+   },
+   "sys_untimeout": {
+    "reached": 18,
+    "instructions": 27,
+    "unreached": [
+     "0x80318ac",
+     "0x80318b2",
+     "0x80318b6",
+     "0x80318bc",
+     "0x80318c2",
+     "0x80318c6",
+     "0x80318d4",
+     "0x80318d6",
+     "0x80318da"
+    ]
+   }
+  }
+ }
+}

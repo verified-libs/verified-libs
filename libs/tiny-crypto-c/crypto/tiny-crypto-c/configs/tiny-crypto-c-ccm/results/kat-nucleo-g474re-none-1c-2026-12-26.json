@@ -1,0 +1,81 @@
+{
+ "board": "nucleo-g474re",
+ "config": "tiny-crypto-c-ccm",
+ "cores": 1,
+ "date": "2026-12-26",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "cc986a8bc85d",
+  "board": "NUCLEO-G474RE",
+  "board_decoded": "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
+  "clock_hz": 170000000,
+  "core": "Cortex-M4F"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-ccm/records/crypto-2026-12-26/stm32g474.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.45",
+ "values": {
+  "not_taken": [
+   {
+    "name": "streamed",
+    "vectors": 1134,
+    "why": "the library has no streamed form"
+   },
+   {
+    "name": "Wycheproof lengths",
+    "vectors": 13,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "generated lengths",
+    "vectors": 326,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "in place",
+    "vectors": 326,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "refused tags",
+    "vectors": 129,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof lengths",
+    "passed": 13,
+    "source": "aes_ccm_test.json (Wycheproof), a case of each combination of key (128, 256 bits), nonce and tag length",
+    "vectors": 13
+   },
+   {
+    "name": "generated lengths",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "in place",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "refused tags",
+    "passed": 129,
+    "source": "generated (ours)",
+    "vectors": 129
+   }
+  ]
+ }
+}

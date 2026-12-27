@@ -1,0 +1,61 @@
+{
+ "board": "pico2",
+ "config": "rustcrypto-chacha20poly1305",
+ "cores": 1,
+ "date": "2026-12-23",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "d9caff4571b2",
+  "board": "Raspberry Pi Pico 2 H",
+  "board_decoded": "Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33)",
+  "clock_hz": 150000000,
+  "core": "RP2350 core 0 (Cortex-M33)"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/rustcrypto-chacha20poly1305/crypto/rustcrypto-chacha20poly1305/configs/rustcrypto-chacha20poly1305/records/crypto-2026-12-23/rp2350.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.37",
+ "values": {
+  "not_taken": [
+   {
+    "name": "streamed",
+    "vectors": 567,
+    "why": "the library has no streamed form"
+   }
+  ],
+  "pass": true,
+  "refused_output": "untouched",
+  "sets": [
+   {
+    "name": "Wycheproof edge cases",
+    "passed": 135,
+    "source": "chacha20_poly1305_test.json (Wycheproof), its EdgeCase cases",
+    "vectors": 135
+   },
+   {
+    "name": "generated lengths",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "in place",
+    "passed": 326,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 326
+   },
+   {
+    "name": "refused tags",
+    "passed": 129,
+    "source": "generated (ours)",
+    "vectors": 129
+   }
+  ]
+ }
+}

@@ -1,0 +1,67 @@
+<!-- kind chooser -->
+<h1>Compare Protocol Buffers encoders and decoders</h1>
+<p>Protocol Buffers (protobuf) libraries in C, C++ and Rust that encode and decode without a heap, compared side by side on
+Cortex-M0+, M4, M7 and M33 microcontrollers. For each: the flash, RAM and stack it takes, the cycles of an encode and of
+a decode, and what the checks on the board and the host tests found. More:
+<a href="results-protobuf.html">all results</a>, <a href="method-protobuf.html">the method</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
+<a href="results-protobuf.html">Protocol Buffers results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="pb-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="pb-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-msg">Message</span><div class="seg" data-for="pb-msg" role="group" aria-labelledby="pl-msg"></div><label class="vh">Message <select id="pb-msg"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="pb-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="pb-cache"></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="pb-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important; one board, one message)</summary>
+<div class="wbox" id="pb-weights"></div>
+<button type="button" class="wreset" id="pb-reset">Reset weights and choices</button>
+</details>
+</form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<ul>
+<li>A library is shown only on the messages its documentation claims. One left out for that is named at the end of this
+note, never scored down.</li>
+<li>Encode starts from the library's own form, already filled. Decode is followed by a read of every field, in the same
+timed call.</li>
+<li>A cycle number is the lowest and highest mean over eight placements of the code, in the first of two passes. Two rows
+differ only where their ranges do not overlap.</li>
+<li>⚑ marks a cell whose two passes differ by more than 1 % at one placement, in the mean and in the fastest call (the Raspberry Pi
+Pico 2 with the cache on).
+Both means stand beside it.</li>
+<li>Checks on the board: the guard words around every buffer, and a read check, an input whose last length runs past its
+end. On the host: 130 cases against Google's protobuf for Python, the worst verdict first
+(<a href="results-protobuf.html#the-host-tests">every difference</a>).</li>
+</ul>
+<p class="mute" id="cmp-note-more-p"><strong>In this view:</strong> <span id="cmp-note-more"></span></p>
+</details>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Flash|Encode|Decode"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="colours"><summary><strong>Colours of the checks</strong></summary>
+<p><span class="v-ok">passed</span>: passed within its documentation. <span class="v-bad">FAIL</span>: a failure within its
+documentation. <span class="v-note">observed</span>: outside its documentation, something to know, not a failure. A check
+without a class has no colour (<a href="method-protobuf.html#the-checks-on-the-boards">method</a>).</p>
+</details>
+<details id="columns"><summary><strong>What the columns mean</strong></summary>
+<ul>
+<li>Flash: what a configuration adds to the board's image at <code>-O2</code> (C, C++) or opt-level 2 (Rust), soft float.
+Its generated code, our adapter and what it pulls in are included (<a href="method-protobuf.html#bytes-and-stack">method</a>).</li>
+<li>Static RAM: the message structures and the library's own statics.</li>
+<li>Stack: the deepest stack of the call, less that of a codec that does nothing.</li>
+<li>Our reference: a plain C codec timed in the same images, for scale. It has no score.</li>
+</ul>
+</details>
+<details id="score"><summary><strong>How the score is computed</strong></summary>
+<p>For each value with a weight, a row gets the smallest value shown divided by its own. The score is the weighted mean of
+these, times 100, as a range. Stack is the mean of the encode's and the decode's. The score says nothing about the checks,
+licence, language, the API, or which messages and features a library claims
+(<a href="method-protobuf.html#the-comparison-pages-score">method</a>).</p>
+</details>
+</div>

@@ -1,0 +1,83 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's call; on the boards also abort, which the library requires and a board without an operating system does not have",
+   "where": "kinds/crypto/adapter_cifra_chachapoly.c"
+  },
+  "after_refusal": {
+   "text": "Plaintext is zeroed on error.",
+   "where": "src/chacha20poly1305.h:55 at 90f76314"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "src/chacha20poly1305.h at 90f76314"
+  },
+  "tag_check": {
+   "text": "0 on success, non-zero on error. Plaintext is zeroed on error.",
+   "where": "src/chacha20poly1305.h:55 at 90f76314"
+  }
+ },
+ "after_refusal": "zeroed",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "build": {
+  "is": "default",
+  "note": {
+   "text": "Cifra requires memcpy, memset and abort. The boards have no operating system, so the board build supplies abort: an endless loop of 4 bytes, counted in the flash size",
+   "where": "README.md:220 at 90f76314"
+  },
+  "options": [],
+  "why": {
+   "text": "the library's configuration file is used as it ships",
+   "where": "src/cf_config.h at 90f76314"
+  }
+ },
+ "config": "adapter_cifra_chachapoly",
+ "documented_timing": {
+  "quote": "Where a side-channel free option is cheap or free (like checking a MAC) this is always done in a side-channel free way. ... The default is on for all available protections.",
+  "where": "src/cf_config.h:27-31 at 90f76314"
+ },
+ "full_name": "Cifra cf_chacha20poly1305 (C)",
+ "id": "cifra-chachapoly",
+ "key_lens": [
+  32
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "Cifra",
+ "licence": "CC0 1.0 Universal",
+ "nonce_lens": [
+  12
+ ],
+ "options": [
+  "-std=gnu11"
+ ],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/ctz/cifra.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

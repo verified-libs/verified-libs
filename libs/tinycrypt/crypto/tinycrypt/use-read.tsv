@@ -1,0 +1,12 @@
+adapter_tinycrypt_ccm	licence	Neither the name of Intel Corporation nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.	lib/source/ccm_mode.c:16-18 at 1012a3eb
+adapter_tinycrypt_ccm	repository	https://github.com/zephyrproject-rtos/tinycrypt	unit.tsv
+adapter_tinycrypt_ccm	timing	Constant-time algorithm to compare if two sequences of bytes are equal	lib/include/tinycrypt/utils.h:108 at 1012a3eb
+adapter_tinycrypt_ccm	aead-limits	nonce is 13 bytes long	lib/include/tinycrypt/ccm_mode.h:139 at 1012a3eb
+adapter_tinycrypt_ccm	aead-limits-tag	TinyCrypt CCM implementation accepts any even integer between 4 and 16, as suggested in SP 800-38C.	lib/include/tinycrypt/ccm_mode.h:55-57 at 1012a3eb
+adapter_tinycrypt_ccm	aead-tag-check	CCM decryption and tag verification procedure	lib/include/tinycrypt/ccm_mode.h:162 at 1012a3eb
+adapter_tinycrypt_ccm	timing-note	said of the comparison of the tags	lib/include/tinycrypt/utils.h:108 at 1012a3eb
+adapter_tinycrypt_ccm	aead-after-refusal	nothing is said of the output after a refused tag	lib/include/tinycrypt/ccm_mode.h:161-190 at 1012a3eb
+adapter_tinycrypt_ccm	aead-buffers	nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested	lib/include/tinycrypt/ccm_mode.h at 1012a3eb
+adapter_tinycrypt_ccm	aead-tables	in flash	lib/source/aes_encrypt.c at 1012a3eb
+adapter_tinycrypt_ccm	aead-added	the library keeps the tag right behind the text in one buffer; our program keeps them apart, so the adapter copies the text and the tag once per call, and that time is inside sealing and opening	kinds/crypto/adapter_tinycrypt_ccm.c
+adapter_tinycrypt_ccm	library	TinyCrypt (Zephyr's fork)	unit.tsv

@@ -1,0 +1,16 @@
+# configuration	field	words	where
+adapter_rustcrypto_sha2	licence	MIT OR Apache-2.0	Cargo.toml:39 (sha2 0.11.3)
+adapter_rustcrypto_sha2	repository	https://github.com/RustCrypto/hashes	Cargo.toml:40 (sha2 0.11.3)
+adapter_rustcrypto_sha2	note	All other targets: use `soft`.	README.md:84 (sha2 0.11.3)
+adapter_rustcrypto_sha2_compact	licence	MIT OR Apache-2.0	Cargo.toml:39 (sha2 0.11.3)
+adapter_rustcrypto_sha2_compact	repository	https://github.com/RustCrypto/hashes	Cargo.toml:40 (sha2 0.11.3)
+adapter_rustcrypto_sha2_compact	note	All other targets: use `soft`.	README.md:84 (sha2 0.11.3)
+adapter_rustcrypto_sha2_compact	note	By default `soft` and `riscv-zknh` backends unroll round loops, which results in a better performance at the cost of a bigger resulting binary. You can disable unrolling in the backends by using `sha2_backend_soft = "compact"` and `sha2_backend_riscv_zknh = "compact"` configuration flags respectively.	README.md:100-103 (sha2 0.11.3)
+adapter_rustcrypto_sha2	timing-files	README.md CHANGELOG.md src/lib.rs src/block_api.rs src/consts.rs src/sha256.rs src/sha256/soft.rs src/sha256/soft/unroll.rs src/sha256/soft/compact.rs	sha2 0.11.3
+adapter_rustcrypto_sha2	timing-words	timing; constant-time; constant time; side-channel; side channel	sha2 0.11.3
+adapter_rustcrypto_sha2_compact	timing-files	README.md CHANGELOG.md src/lib.rs src/block_api.rs src/consts.rs src/sha256.rs src/sha256/soft.rs src/sha256/soft/unroll.rs src/sha256/soft/compact.rs	sha2 0.11.3
+adapter_rustcrypto_sha2_compact	timing-words	timing; constant-time; constant time; side-channel; side channel	sha2 0.11.3
+adapter_rustcrypto_sha2	note	built without the crate's default features alloc, which needs an allocator, and oid, which adds no byte to the image; the feature zeroize, off by default, is a permitted option that is not measured here	Cargo.toml:45-52 (sha2 0.11.3)
+adapter_rustcrypto_sha2_compact	note	built without the crate's default features alloc, which needs an allocator, and oid, which adds no byte to the image; the feature zeroize, off by default, is a permitted option that is not measured here	Cargo.toml:45-52 (sha2 0.11.3)
+adapter_rustcrypto_sha2	library	RustCrypto sha2	unit.tsv
+adapter_rustcrypto_sha2_compact	library	RustCrypto sha2	unit.tsv

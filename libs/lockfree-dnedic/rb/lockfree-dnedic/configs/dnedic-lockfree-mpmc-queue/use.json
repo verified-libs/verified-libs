@@ -1,0 +1,63 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re",
+   "why": "on the Cortex-M0+ boards (G0B1, SAM D20) it does not link: Push and Pop need a 4-byte atomic compare-and-swap, which ARMv6-M has no instruction for, and the toolchain has no __atomic_compare_exchange_4 to call instead (lockfree/mpmc/queue_impl.hpp:66,100; arm-none-eabi-g++ 14.2.1, toolchain 2026-11-13, -mcpu=cortex-m0plus)"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro",
+   "why": "on the Cortex-M0+ boards (G0B1, SAM D20) it does not link: Push and Pop need a 4-byte atomic compare-and-swap, which ARMv6-M has no instruction for, and the toolchain has no __atomic_compare_exchange_4 to call instead (lockfree/mpmc/queue_impl.hpp:66,100; arm-none-eabi-g++ 14.2.1, toolchain 2026-11-13, -mcpu=cortex-m0plus)"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "All data structures are thread and interrupt safe in their respective usecases",
+  "where": "README.md:12"
+ },
+ "config": "DNedic lockfree mpmc::Queue (C++)",
+ "cores": {
+  "1": {
+   "quote": "All data structures are thread and interrupt safe in their respective usecases",
+   "where": "README.md:12"
+  }
+ },
+ "interrupts": {
+  "quote": "All data structures are thread and interrupt safe in their respective usecases",
+  "where": "README.md:12"
+ },
+ "lang": "C++",
+ "library": "DNedic lockfree",
+ "modes": {
+  "MPMC": {
+   "quote": "Multi-producer multi-consumer data structures ... Queue",
+   "where": "README.md:27-28"
+  },
+  "MPSC": {
+   "quote": "Multi-producer multi-consumer data structures ... Queue",
+   "where": "README.md:27-28"
+  },
+  "SPMC": {
+   "quote": "Multi-producer multi-consumer data structures ... Queue",
+   "where": "README.md:27-28"
+  },
+  "SPSC": {
+   "quote": "All data structures are thread and interrupt safe in their respective usecases",
+   "where": "README.md:12"
+  }
+ },
+ "name": "DNedic lockfree mpmc::Queue",
+ "own": false,
+ "schema": "vl-use/1",
+ "zero_copy": null
+}

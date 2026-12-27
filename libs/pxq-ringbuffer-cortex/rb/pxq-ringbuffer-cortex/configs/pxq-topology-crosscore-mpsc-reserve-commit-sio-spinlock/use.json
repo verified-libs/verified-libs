@@ -1,0 +1,58 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk",
+   "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+  },
+  {
+   "id": "nucleo-g0b1re",
+   "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+  },
+  {
+   "id": "nucleo-g474re",
+   "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+  },
+  {
+   "id": "nucleo-h723zg",
+   "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro",
+   "why": "the SIO spinlocks are the RP2350's (Pico 2); the other boards have none"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+  "where": "README.md:581"
+ },
+ "config": "pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock (C++)",
+ "cores": {
+  "2": {
+   "quote": "Locking topologies (`CrossCore<MPSC<Lock>>` etc.) need a lock that excludes the other core: ... a hardware spinlock (e.g. RP2040 SIO; on RP2350 mind erratum RP2350-E2)",
+   "where": "README.md:525"
+  }
+ },
+ "interrupts": {
+  "quote": "It must also mask local interrupts if an ISR on the same core uses the buffer",
+  "where": "README.md:525"
+ },
+ "lang": "C++",
+ "library": "pxq",
+ "modes": {
+  "MPSC": {
+   "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+   "where": "README.md:581"
+  },
+  "SPSC": {
+   "quote": "`CrossCore<MPSC<Lock>>`, `CrossCore<MPSC<Lock, 4>>` with `reserve()`/`commit()`, `CrossCore<MPMC<Lock>>` — producers (and for MPMC consumers) on both cores",
+   "where": "README.md:581"
+  }
+ },
+ "name": "pxq Topology::CrossCore MPSC reserve/commit, SIO spinlock",
+ "own": true,
+ "schema": "vl-use/1",
+ "zero_copy": null
+}

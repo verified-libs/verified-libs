@@ -1,0 +1,92 @@
+{
+ "aead": {
+  "added": {
+   "text": "in open: the comparison of the 16 bytes of the tag, all of them, with no early exit (aead_tag_differs)",
+   "where": "kinds/crypto/aead_kind.h, kinds/crypto/adapter_bearssl_chachapoly.c"
+  },
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag; the text is decrypted before the caller can compare the tag",
+   "where": "inc/bearssl_block.h at 7bea48e5"
+  },
+  "buffers": {
+   "text": "data to encrypt or decrypt.",
+   "where": "inc/bearssl_block.h:558 at 7bea48e5"
+  },
+  "buffers_note": {
+   "text": "the call works on one buffer only",
+   "where": "inc/bearssl_block.h at 7bea48e5"
+  },
+  "tag_check": {
+   "text": "After decryption, the caller is responsible for checking that the computed tag matches the expected value.",
+   "where": "inc/bearssl_block.h:2500-2501 at 7bea48e5"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "in-place",
+ "build": {
+  "is": "one-of",
+  "options": [],
+  "why": {
+   "text": "the library has several Poly1305 implementations, and the caller names the one to use",
+   "where": "inc/bearssl_block.h:2513-2612 at 7bea48e5"
+  }
+ },
+ "config": "adapter_bearssl_chachapoly_i15",
+ "documented_timing": {
+  "quote": "chacha20_ct is a straightforward implementation of ChaCha20 in plain C; it is constant-time, small, and reasonably fast.",
+  "where": "inc/bearssl_block.h:362-363 at 7bea48e5"
+ },
+ "full_name": "BearSSL br_poly1305_i15 (C)",
+ "host_options": [
+  "-DBR_LE_UNALIGNED=0"
+ ],
+ "id": "bearssl-chachapoly-i15",
+ "key_lens": [
+  32
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "BearSSL",
+ "licence": "Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...",
+ "nonce_lens": [
+  12
+ ],
+ "notes": [
+  {
+   "text": "\"poly1305_i15 implements ChaCha20+Poly1305 with the generic \"i15\" big integer implementation. It is meant mostly for testing purposes, although it can help with saving a few hundred bytes of code footprint on systems where code size is scarce.\"",
+   "where": "inc/bearssl_block.h:381-384 at 7bea48e5"
+  }
+ ],
+ "options": [
+  "-DVL_POLY=br_poly1305_i15_run"
+ ],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://www.bearssl.org/git/BearSSL",
+ "schema": "vl-use/1",
+ "tag_check": "adapter",
+ "tag_lens": [
+  16
+ ]
+}
