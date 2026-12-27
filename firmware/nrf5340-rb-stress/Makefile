@@ -48,6 +48,7 @@ OBJS = build/main.o build/startup.o build/broken.o build/mutants.o build/adapter
 .DEFAULT_GOAL := build/fw.elf
 include $(COMMON)/../compiler.mk
 include $(BENCH)/libs.mk
+include ../common/libobjs.mk
 # NORDIC=1 (BOARD=nrf5340 only, Nordic's licence): Nordic's nrf_ringbuf as
 # library 40 (main.c WITH_NORDIC; run.sh NORDIC=1). Without it the firmware
 # is the one every board runs, unchanged.
@@ -66,7 +67,7 @@ endif
 ifeq ($(OWN),1)
 COMMONF += -DWITH_OWN
 LIB_42 = build/own_lwrb_lock.o build/lwrb.o
-LIB_43 = build/own_freertos_sb_crit.o build/freertos_stream_buffer.o build/freertos_shim.o
+LIB_43 = build/own_freertos_sb_crit.o $(filter-out build/w2_%,$(LIB_24))
 LIB_44 = build/own_etl_mp.o
 build/own_lwrb_lock.o: $(BENCH)/adapters_own/adapter_lwrb_lock.c $(BENCH)/bench.h | build
 	$(CC_LIB) $(CFLAGS) -c $< -o $@
@@ -123,32 +124,32 @@ LIB_2  = build/adapter_anders.o build/anders_ringbuffer.o
 LIB_3  = build/adapter_jnk0le.o
 LIB_4  = build/adapter_etl.o
 LIB_5  = build/adapter_etl.o
-LIB_6  = $(filter build/w2_qp_lfrb.o build/qp_%.o,$(WAVE2_OBJS))   # the library's libs.mk lines name its objects
-LIB_7  = build/w2_ea_cbuf.o build/ea_circular_buffer.o
-LIB_8  = build/w2_ece.o build/ece_ring_buffer.o
-LIB_9  = build/w2_micoring.o build/micoring_mring.o $(MICORING_ZC)   # MICORING_ZC: the library's libs.mk lines (empty before v1.0.1)
-LIB_10 = build/w2_kostyk.o
-LIB_11 = build/w2_diffstorm.o build/diffstorm_cb.o
-LIB_12 = build/w2_riot_tsrb.o build/riot_tsrb.o
-LIB_13 = build/w2_contiki.o build/contiki_ringbuf.o
-LIB_14 = build/w2_rigtorp.o
-LIB_15 = build/w2_wizard97_plain.o
-LIB_16 = build/w2_wizard97_primask.o
-LIB_17 = build/w2_polycratia.o
-LIB_18 = build/w2_rtspsc.o
-LIB_19 = build/w2_tinyusb.o build/tinyusb_fifo.o
-LIB_20 = build/w2_zephyr.o
-LIB_21 = build/w2_zephyr_smp.o
-LIB_22 = build/w2_lockfree.o
-LIB_23 = build/w2_etl_locked.o
-LIB_24 = build/w2_freertos_sb.o build/freertos_stream_buffer.o build/freertos_shim.o
-LIB_25 = build/w2_nuttx_circbuf.o build/nuttx_circbuf.o
-LIB_26 = build/w2_arduino_plain.o
-LIB_27 = build/w2_arduino_safe.o
-LIB_28 = build/w2_rtthread_plain.o build/rtthread_ringbuffer.o
-LIB_29 = build/w2_rtthread_locked.o build/rtthread_ringbuffer.o
-LIB_30 = build/w2_mbed_cb.o
-LIB_31 = build/w2_moodycamel.o
+LIB_6  = $(call lib_objs,w2_qp_lfrb)
+LIB_7  = $(call lib_objs,w2_ea_cbuf)
+LIB_8  = $(call lib_objs,w2_ece)
+LIB_9  = $(call lib_objs,w2_micoring)
+LIB_10 = $(call lib_objs,w2_kostyk)
+LIB_11 = $(call lib_objs,w2_diffstorm)
+LIB_12 = $(call lib_objs,w2_riot_tsrb)
+LIB_13 = $(call lib_objs,w2_contiki)
+LIB_14 = $(call lib_objs,w2_rigtorp)
+LIB_15 = $(call lib_objs,w2_wizard97_plain)
+LIB_16 = $(call lib_objs,w2_wizard97_primask)
+LIB_17 = $(call lib_objs,w2_polycratia)
+LIB_18 = $(call lib_objs,w2_rtspsc)
+LIB_19 = $(call lib_objs,w2_tinyusb)
+LIB_20 = $(call lib_objs,w2_zephyr)
+LIB_21 = $(call lib_objs,w2_zephyr_smp)
+LIB_22 = $(call lib_objs,w2_lockfree)
+LIB_23 = $(call lib_objs,w2_etl_locked)
+LIB_24 = $(call lib_objs,w2_freertos_sb)
+LIB_25 = $(call lib_objs,w2_nuttx_circbuf)
+LIB_26 = $(call lib_objs,w2_arduino_plain)
+LIB_27 = $(call lib_objs,w2_arduino_safe)
+LIB_28 = $(call lib_objs,w2_rtthread_plain)
+LIB_29 = $(call lib_objs,w2_rtthread_locked)
+LIB_30 = $(call lib_objs,w2_mbed_cb)
+LIB_31 = $(call lib_objs,w2_moodycamel)
 LIB_32 = build/rust_heapless.o
 LIB_33 = build/rust_bbqueue.o
 LIB_34 = build/rust_embassy.o

@@ -30,13 +30,14 @@ LDF      = $(ARCH) $(OPT) -nostartfiles --specs=nano.specs --specs=nosys.specs -
 
 include $(COMMON)/../compiler.mk
 include $(BENCH)/libs.mk
+include ../common/libobjs.mk
 include ../common/rust.mk
 # Rust: no DSP either (the generic Armv8-M Mainline CPU)
 RUST_CPU = generic
 
 LIBOBJS = build/adapter_lwrb.o build/lwrb.o build/adapter_jnk0le.o build/adapter_etl.o \
-          $(filter build/w2_qp_lfrb.o build/qp_%.o,$(WAVE2_OBJS)) build/w2_micoring.o build/micoring_mring.o $(MICORING_ZC) build/w2_kostyk.o \
-          build/w2_diffstorm.o build/diffstorm_cb.o build/w2_rigtorp.o build/w2_polycratia.o build/w2_rtspsc.o \
+          $(call lib_objs,w2_qp_lfrb) $(call lib_objs,w2_micoring) $(call lib_objs,w2_kostyk) \
+          $(call lib_objs,w2_diffstorm) build/w2_rigtorp.o build/w2_polycratia.o build/w2_rtspsc.o \
           build/w2_zephyr_smp.o build/w2_lockfree.o build/w2_moodycamel.o build/adapter_pxq.o build/broken.o \
           build/bench_heap.o build/bench_heap_cpp.o $(LIB_RT_OBJS) $(RUST_OBJS)
 
