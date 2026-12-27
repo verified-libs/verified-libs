@@ -1,0 +1,119 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_bearssl_ccm",
+ "time": "2026-12-27T03:26:41Z",
+ "bench_commit": "f792e0eeab87",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers",
+  "i386"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 405,
+   "passed": 405
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 81,
+   "passed": 81
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 2160,
+   "passed": 2160
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 720,
+   "passed": 720
+  },
+  {
+   "name": "nonce and tag lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 15876,
+   "passed": 15876
+  },
+  {
+   "name": "long messages",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 12,
+   "passed": 12
+  },
+  {
+   "name": "long additional data",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 12,
+   "passed": 12
+  },
+  {
+   "name": "too long for the nonce",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 8,
+   "passed": 8
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 1609,
+   "passed": 1609
+  },
+  {
+   "name": "streamed",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 2814,
+   "passed": 2814
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 890,
+   "passed": 890
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 662,
+   "passed": 662
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 2071,
+  "passed": 2071,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "rows": {
+  "adapter_bearssl_ccm": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "aes-ccm",
+ "not_taken": [
+  {
+   "name": "Wycheproof, other lengths",
+   "vectors": 66,
+   "why": "a nonce or tag length AES-CCM does not have"
+  },
+  {
+   "name": "in place",
+   "vectors": 1609,
+   "why": "the library takes one form of buffers only"
+  }
+ ],
+ "refused_output": [
+  "plaintext"
+ ],
+ "host_options": [
+  "-DBR_LE_UNALIGNED=0"
+ ]
+}
