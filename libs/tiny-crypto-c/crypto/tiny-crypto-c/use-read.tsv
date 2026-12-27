@@ -31,6 +31,7 @@ adapter_tiny_crypto_c_gcm_fast	library	tiny-crypto-c	unit.tsv
 adapter_tiny_crypto_c_ccm	licence	Project code is licensed under GPL-2.0-or-later, with an additional permission to link	README.md:126 at dd91d63e
 adapter_tiny_crypto_c_ccm	repository	https://github.com/mistial-dev/tiny-crypto-c.git	unit.tsv
 adapter_tiny_crypto_c_ccm	note	Built for 128-bit keys, as the library is unless it is told otherwise (TC_AES_KEY_BITS). 192- and 256-bit keys: supported, not tested	src/tiny_crypto/config_aes.h:13-14 at dd91d63e
+adapter_tiny_crypto_c_ccm	note	Opening runs AES three times for each block of the message, sealing twice: it decrypts once to check the tag, and once more to write the text when the tag was right.	src/aes_ccm.c:197-238 at dd91d63e
 adapter_tiny_crypto_c_ccm	timing	AES and DES default to constant-time S-boxes. The optional `fast` mode uses secret-indexed table lookups.	docs/README-C.md:28-29 at dd91d63e
 adapter_tiny_crypto_c_ccm	aead-limits	The nonce is 7..13 bytes (Appendix A.1). CCM tags have an even length of 4..16 bytes. The default entry points take those of at least TC_MIN_TAG_LEN (8, 10, 12, 14 or 16 by default). The _short_tag forms take those below it (4 or 6 by default).	src/tiny_crypto/aes.h:351-355 at dd91d63e
 adapter_tiny_crypto_c_ccm	aead-tag-check	A tag that fails to verify returns `TC_MISMATCH`	docs/api.md:421-422 at dd91d63e
