@@ -6,7 +6,7 @@ documents), and on the page of every pattern the bytes-and-init table and
 each pattern's table, every configuration's cells in the same order (the
 label of our row in its name cell), and the reference free list, the
 baseline, as the last row; each board's fold-out "Use from interrupts" as the
-data says, "not applicable" for a library that documents no use from
+data says, "not documented" for a library that documents no use from
 interrupts. Also that the committed file is up to date (pools_data.py).
 
 Usage: python3 -I site/test_pools_data.py      exit 0: every cell equal
@@ -158,7 +158,7 @@ def main():
                     c = cfg[r["adapter"]]
                     want += [(c["name"], r["isr"]["text"], r["isr"]["tone"])
                              if r.get("isr") else
-                             (c["name"], "not applicable" if c["role"] == "library" and not c["use"]["interrupts"] else "–", "")]
+                             (c["name"], "not documented" if c["role"] == "library" and not c["use"]["interrupts"] else "–", "")]
             base = next(x for x in data["baseline_isr"] if x["board"] == b["id"])
             want.append((t.BASE_LABEL, base["text"], base["tone"]))
             want += [(x["name"], x["text"], x["tone"]) for x in data["isr_controls"] if x["board"] == b["id"]]

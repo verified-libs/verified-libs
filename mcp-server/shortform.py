@@ -125,7 +125,7 @@ NOTES = {
     "compare_protobuf": [
         NO_RANKING + " Licences differ: give the row's licence with any recommendation.",
         "Cycles are ranges over eight code placements; rows differ only where they do not overlap (⚑: the two passes "
-        "differed by more than 1 %, both given). Decode includes reading every field once. Bytes at -O2.",
+        "differed by more than 1 % in the mean and in the fastest call, both given). Decode includes reading every field once. Bytes at -O2.",
         "'passed' or 'FAIL' is against what the library documents; 'observed': it promises nothing on the point, not a "
         "failure. A library that does not claim the message is in not_claimed_by, never scored down.",
         "The reference and the controls are our code.",

@@ -205,7 +205,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->41<!-- /v --> configurations; of the <!-- v:contract-verdict -->41<!-- /v --> with a verdict <!-- v:contract-pass -->38<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail (the variants their own projects do not call interrupt-safe); 2 observed</summary>
+<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->38<!-- /v --> configurations; of the <!-- v:contract-verdict -->38<!-- /v --> with a result <!-- v:contract-pass -->35<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail; for 2 of the 38 the documentation says nothing on concurrency</summary>
 
 2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`), and 2026-12-09 for the four producer/consumer
 modes measured on 2026-12-08/09 (commit `934fca3`): each library's own code, compiled for the
@@ -217,14 +217,13 @@ with an ideal FIFO, for single bytes, blocks and zero-copy calls alike
 (since 2026-12-06).
 Method: [contract check](verify/contract/README.md).
 
-<!-- v:contract-configurations -->41<!-- /v --> configurations, <!-- v:contract-trials -->8,791,711<!-- /v --> trials. Of the <!-- v:contract-verdict -->41<!-- /v --> given a verdict, **<!-- v:contract-pass -->38<!-- /v -->
-pass, <!-- v:contract-fail -->3<!-- /v --> fail**: the two that fail are the variants their own projects do
+<!-- v:contract-configurations -->38<!-- /v --> configurations, <!-- v:contract-trials -->8,096,384<!-- /v --> trials. Of the <!-- v:contract-verdict -->38<!-- /v --> with a result, **<!-- v:contract-pass -->35<!-- /v -->
+pass, <!-- v:contract-fail -->3<!-- /v --> fail**. Two of those that fail are variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
-shipped). Two more have a documentation without any statement on
-concurrency, so their results are observed, not verdicts: AndersKaloer
-passes, RT-Thread `rt_ringbuffer` without a lock fails (until 2026-12-01
-this text counted the first among the passes and the second among the
-variants not called interrupt-safe). The <!-- v:contract-pass -->38<!-- /v --> include pxq ⚠ in all four
+shipped); the third is RT-Thread `rt_ringbuffer` without a lock. For two of
+the configurations the documentation says nothing on concurrency, so
+their results are what we observed, not a judgement:
+AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->35<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
 (checked again at 1.7.0 on 2026-12-06), ETL `queue_lockable` with an
 interrupt lock, the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
@@ -461,7 +460,7 @@ The second night on all six boards added three things to the stress test.
   caught in both.
 - **Wave 4**: Arduino RingBufferN as shipped (its maintainers
   call it not interrupt-safe; reported, not counted) and Arduino
-  SafeRingBufferN: <!-- v:wave4-total -->24<!-- /v --> libraries and variants in all.
+  SafeRingBufferN: <!-- v:wave4-total -->22<!-- /v --> libraries and variants in all.
 
 422 valid runs of 427: **no errors in any real library on any board**. The
 errors are where they are expected: the two variants their own projects call
@@ -521,12 +520,11 @@ library configurations' block numbers move by more than 5 %:
   buffer, bbqueue) need about 155–310 there, because one
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
-- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->Zephyr
-  ring_buf, RT-Thread, DNedic lockfree, lwrb, the
-  FreeRTOS stream buffer, Mbed CE, the Rust stream buffers<!-- /v -->) need 2.5–6
+- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->RT-Thread, DNedic lockfree, lwrb, the
+  FreeRTOS stream buffer, Mbed CE, bbqueue<!-- /v -->) need 2.5–6
   cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
   M0+; the ones that copy element by element 6–130.
-- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, Zephyr ring_buf and bbqueue<!-- /v --> have such an API. Its cost is fixed per transfer,
+- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb and bbqueue<!-- /v --> have such an API. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The
@@ -571,7 +569,7 @@ consumers (SPMC), and the main loop is the other side. Each consumer
 checks the order of the values it takes: in MPSC each producer's values in
 their own sequence, exactly; in SPMC each next value 1 to 127 ahead of the
 last, which does not see a reorder of more than 128 places
-([change log](site/content/method.md#log-2026-12-09-spmc-order-check)).
+([change log](site/content/changes.md#log-2026-12-09-spmc-order-check)).
 After the run every value must have been taken exactly as often as it was
 put. On 2026-12-01/02
 on all six boards (the campaign at the updated pins, five hours per

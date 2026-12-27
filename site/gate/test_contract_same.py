@@ -25,8 +25,9 @@ def two_runs(old):
     return d
 
 
-def case(label, new, want, grep, release=None):
-    """release: the RELEASE's lib lines; a previous tree is made with library l's configuration named "lwrb" """
+def case(label, new, want, grep, release=None, unit=False, old=OLD, prev=None):
+    """release: the RELEASE's lib lines; a previous tree is made with library l's configuration named "lwrb"; unit: its
+    unit is in this release too; prev: the previous tree's contract.json"""
     global bad
     with tempfile.TemporaryDirectory(dir=BASE) as w:
         extra = []
@@ -35,10 +36,15 @@ def case(label, new, want, grep, release=None):
             os.makedirs(u)
             json.dump({"name": "lwrb"}, open(os.path.join(u, "use.json"), "w"))
             open(os.path.join(w, "RELEASE"), "w").write("tools tools-v1 abc\nsite def\n" + release)
+            if prev is not None:
+                os.makedirs(os.path.join(w, "prev/site/data"))
+                json.dump(prev, open(os.path.join(w, "prev/site/data/contract.json"), "w"))
+            if unit:
+                os.makedirs(os.path.join(w, "libs/l/rb/l"))
             extra = ["--left", os.path.join(w, "prev"), os.path.join(w, "RELEASE")]
         n, o = os.path.join(w, "new.json"), os.path.join(w, "old.json")
         json.dump(new, open(n, "w"), indent=1, ensure_ascii=False)
-        json.dump(OLD, open(o, "w"), indent=1, ensure_ascii=False)
+        json.dump(old, open(o, "w"), indent=1, ensure_ascii=False)
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "contract_same.py"), n, o, "bbfebf3", *extra],
                            capture_output=True, text=True)
         out = r.stdout + r.stderr
@@ -64,8 +70,17 @@ d = copy.deepcopy(OLD); d["runs"] = [RUN1]
 case("a runs list without a later run", d, 1, "without a later run")
 d = copy.deepcopy(OLD); del d["configs"]["lwrb"]; d["trials"] = 106838
 case("a configuration of a library not in this release left, its trials with it", d, 0,
-     "1 configuration(s) of a library not in this release left", release="lib p 123 tools-v1\n")
-case("the same, its library in this release", d, 1, "differs from bbfebf3's", release="lib l 123 tools-v1\nlib p 1 tools-v1\n")
+     "1 configuration(s) of a library or unit not in this release left", release="lib p 123 tools-v1\n")
+case("the same, its library and unit in this release", d, 1, "differs from bbfebf3's", release="lib l 123 tools-v1\nlib p 1 tools-v1\n", unit=True)
+case("the same, its library in this release, its unit not", d, 0, "1 configuration(s) of a library or unit not in this release left",
+     release="lib l 123 tools-v1\nlib p 1 tools-v1\n")
+case("the same, unit in this release, the configuration not in the previous contract.json", d, 0, "1 configuration(s) of a library or unit",
+     release="lib l 123 tools-v1\n", unit=True, prev=d)
+case("the same, unit in this release, the configuration in the previous contract.json", d, 1, "differs", release="lib l 123 tools-v1\n", unit=True, prev=OLD)
+rust = copy.deepcopy(OLD); rust["configs"]["lwrb (Rust)"] = rust["configs"].pop("lwrb")
+case("the same, its name with a language suffix", d, 0, "1 configuration(s) of a library or unit", release="lib l 123 tools-v1\n", old=rust)
+case("the same, with a suffix that is no language", d, 1, "differs", release="lib l 123 tools-v1\n",
+     old={**OLD, "configs": {("lwrb (two)" if k == "lwrb" else k): v for k, v in OLD["configs"].items()}})
 d = copy.deepcopy(OLD); del d["configs"]["lwrb"]
 case("a configuration of a library not in this release left, the total unchanged", d, 1, "differs", release="lib p 123 tools-v1\n")
 case("the same file with --left: nothing left", OLD, 0, "byte-identical to bbfebf3's\n", release="lib p 123 tools-v1\n")

@@ -81,7 +81,7 @@ ISR_ABOUT = {
            "irq_wait_cycles {off, on}, where the configuration takes interrupts off as built: the longest time an "
            "interrupt waited; coverage [instructions reached, instructions]; record. Used in no score; the comparison "
            "page offers a filter on it. null where the row has no isr result: a library is tested only in the use its "
-           "documentation covers, so one that declares no use from interrupts has none (\"not applicable\", "
+           "documentation covers, so one that declares no use from interrupts has none (\"not documented\", "
            "method-pools.html#log-2026-12-12-not-applicable)",
     "baseline_isr": "per board: the reference free list without a lock, which the concurrency series runs as a "
                     "control (it must be caught), in the form of 'isr'",

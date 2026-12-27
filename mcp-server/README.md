@@ -19,7 +19,7 @@ in their JSON configuration:
 {"mcpServers": {"verified-libs": {"command": "python3", "args": ["/path/to/verified-libs/mcp-server/server.py"]}}}
 ```
 
-For new results, run `git pull` and the `curl` command again.
+For new results, run `git pull` and the `curl` command again. A data file's layout follows its page and can change with it.
 
 ## An example
 

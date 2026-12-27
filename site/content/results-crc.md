@@ -27,8 +27,8 @@ Libraries in one or more configurations each, for three CRCs of the
 (CRC-32/ISO-HDLC, CRC-16/IBM-3740, CRC-8/SMBUS), on six boards: the
 libraries as they ship and, for some of those whose table lies in flash, the
 same with the table copied to RAM by the image at start ("table in RAM").
-The last row of a table, on the four boards that have one, is the board's
-CRC unit, driven by our code; it is not a library, and its name cell says
+The last row of a table, on the four boards where it was measured, is the
+board's CRC unit, driven by our code; it is not a library, and its name cell says
 so.
 
 Every configuration was checked against a reference before it was timed,

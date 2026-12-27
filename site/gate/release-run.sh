@@ -1,10 +1,11 @@
 #!/bin/bash
-# release-run.sh N [--again | --publish | --proof]: make release-N, one command (lab/RUNBOOK.md, "Release and publish").
+# release-run.sh N [--tools TAG] [--again | --publish | --proof]: make release-N, one command (lab/RUNBOOK.md, "Release and publish").
 #   (no option)  a new candidate: the previous release's tree (tag release-(N-1)) and built site; lab, the pushable list
 #                and the held branches (LC_ALL=C); a pre-build in a bare clone; the public-tree list and lab's held-path
 #                list from the trees and the commits (site/gate/ptc_list.py), scanned by the output lock and committed
 #                on site and lab when they differ (pushed to the private remote by name); then the candidate: release.sh
-#                (the newest tools tag's) onto refs/work/rc/release-N/<attempt>, a copy of refs/heads/release, so
+#                (the newest tools tag's; the tools it takes are that tag's, or TAG's with --tools)
+#                onto refs/work/rc/release-N/<attempt>, a copy of refs/heads/release, so
 #                refs/heads/release and the tag stay as they are until the publication; the release gate (--previous:
 #                the previous release's tree); publish.sh --dry-run; the visible-changes draft and the MCP field check
 #                (site/gate/visible.py). Each attempt in WORK/a<k>/.
@@ -22,8 +23,9 @@
 # Environment: VL_REPO (~/vl-dev/newmodel), VL_RELEASES (~/vl-scratch/releases), VL_PUBLIC (the public address),
 # VL_LOCK, VL_PREV_SITE (the previous built site, if not WORK of the previous release nor the public gh-pages).
 set -u
-N=${1:?usage: release-run.sh N [--again|--publish|--proof]}; MODE=${2:-new}
-case $MODE in new|--again|--publish|--proof) ;; *) sed -n '2,24p' "$0"; exit 2 ;; esac
+N=${1:?usage: release-run.sh N [--tools TAG] [--again|--publish|--proof]}
+if [ "${2:-}" = --tools ]; then export RELEASE_TOOLS=${3:?--tools TAG}; MODE=${4:-new}; else unset RELEASE_TOOLS; MODE=${2:-new}; fi
+case $MODE in new|--again|--publish|--proof) ;; *) sed -n '2,25p' "$0"; exit 2 ;; esac
 [[ $N =~ ^[0-9]+$ ]] || { echo "N is a number"; exit 2; }
 REPO=${VL_REPO:-$HOME/vl-dev/newmodel}; BASE=${VL_RELEASES:-$HOME/vl-scratch/releases}
 PUBLIC=${VL_PUBLIC:-git@github-verified-libs-public:verified-libs/verified-libs.git}; DOMAIN=${DOMAIN:-verified-libs.org}
@@ -149,6 +151,7 @@ if [ -f "$BASE/$PREV/held" ]; then cmp -s "$W/held" "$BASE/$PREV/held" && say "h
     || say "held branches: $(wc -l < "$W/held"), $(diff "$BASE/$PREV/held" "$W/held" | grep -c '^>') new and $(diff "$BASE/$PREV/held" "$W/held" | grep -c '^<') gone since $PREV (names in $W/held, never printed)"
 else say "held branches: $(wc -l < "$W/held")"; fi
 tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); g show "$tag:lab/tools/model/release.sh" > "$W/release.sh" || die "release.sh of $tag"
+[ -z "${RELEASE_TOOLS:-}" ] || grep -q RELEASE_TOOLS "$W/release.sh" || die "$tag's release.sh does not know --tools"
 # 3. the pre-build, in a bare clone (the real repository untouched)
 rm -rf "$W/pre.git" "$W/pre"; git clone -q --bare "$REPO" "$W/pre.git" || die "the bare clone"
 bash "$W/release.sh" "$W/pre.git" "$W/pre" "$W/pushable.txt" refs/heads/release > "$W/pre.txt" 2>&1 || { tail -n 5 "$W/pre.txt"; die "the pre-build: $W/pre.txt"; }

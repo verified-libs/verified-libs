@@ -246,7 +246,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
             "name": "compare_crc",
             "title": "Compare CRC configurations",
             "description": "One CRC on one board (verified-libs.org/compare-crc.html): cycles of one call and per byte, flash and RAM "
-                           "bytes, by library name; then the board's CRC unit where it has one (our code, not a library) and our "
+                           "bytes, by library name; then the board's CRC unit where it was measured (our code, not a library) and our "
                            "bitwise reference. 'overlaps' names the rows not told apart.",
             "inputSchema": {
                 "type": "object",
@@ -817,7 +817,7 @@ def tool_list_crc(D, prov, args):
                             "notes": [{"text": n["text"], "where": n["where"]} for n in c.get("notes") or []]} for c in libs],
         "hardware": {"what": "The board's CRC unit, driven by our code; not a library. Measured as the configurations are "
                              "and shown in the same table, after the libraries of its CRC, labelled, and scored like any "
-                             "row; only on the boards that have one.",
+                             "row; only on the boards where it was measured.",
                      "rows": [{"name": c["name"], "crc": c["crc"],
                                "boards": [r["board"] for r in C["rows"] if r["adapter"] == c["adapter"]]} for c in hw]},
         "boards": [{"id": b["id"], "name": b["name"], "core": b["core"], "clock_mhz": round(b["clock_hz"] / 1e6)}

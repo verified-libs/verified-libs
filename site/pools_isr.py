@@ -9,7 +9,7 @@ score and never in the order of the rows:
   - outside its documentation: only what was observed, "observed in N of M
     trials: ..." or "nothing observed in M trials", never a verdict word
     (a library's result outside what its documentation covers has no result
-    file: its cell is "not applicable", the reviewer's ruling, 2026-12-12);
+    file: its cell is "not documented", the reviewer's ruling, 2026-12-12);
   - a control of ours: caught, or not.
 and, where the configuration takes interrupts off as built (its use file's
 "masks", on the boards it names, else on every board), the longest time an

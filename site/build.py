@@ -447,7 +447,7 @@ def page(slug, title, body, nav_on, desc="", listed=True, index=True, dataset=No
 
 DESCRIPTIONS = {
     "index.html": "Ring buffer, CRC, memory pool, timer, Protocol Buffers, SHA-256, ChaCha20-Poly1305 and AES libraries measured on six Cortex-M boards: cycles, flash and RAM.",
-    "kinds.html": "Every kind of library measured so far on six Cortex-M boards: ring buffers, CRC, memory pools, software timers, Protocol Buffers and SHA-256.",
+    "kinds.html": "Every kind of library measured so far on six Cortex-M boards: ring buffers, CRC, memory pools, software timers, Protocol Buffers, SHA-256, ChaCha20-Poly1305 and AES.",
     "method.html": "Cycle counts on six Cortex-M boards, interrupt stress tests in which a broken buffer must be caught, model checks and contract checks.",
     "results.html": "Ring buffer libraries on six Cortex-M boards: cycles per push, pop and 64-byte block, flash, RAM, interrupt stress tests and model checks.",
     "reproduce.html": "How to rebuild the firmware of a record and repeat the measurements: every number comes from a "
@@ -462,6 +462,7 @@ TITLES = {   # for search engines and the browser's tab; a page not here has its
     "method.html": "How we benchmark ring buffers on Cortex-M",
     "results.html": "Ring buffer results on Cortex-M",
     "mcp-server.html": "MCP server: embedded C library benchmarks on Cortex-M",
+    "changes.html": "Change log of the ring buffer benchmarks",
 }
 for _k in kinds_registry.KINDS:   # each kind's results and method page (site/kinds.json "descriptions", "titles")
     DESCRIPTIONS.update(_k.get("descriptions") or {})
@@ -679,6 +680,7 @@ def main():
 
     # source (repo-relative) -> output file
     pagemap = {"site/content/index.md": "index.html", "site/content/method.md": "method.html",
+               "site/content/changes.md": "changes.html",
                "site/content/reproduce.md": "reproduce.html", "site/content/repeats.md": "repeats.html",
                "site/content/compare.html": "compare.html", "site/content/kinds.md": "kinds.html",
                "RESULTS.md": "results.html", "mcp-server/README.md": "mcp-server.html"}
@@ -711,7 +713,7 @@ def main():
         if src.endswith(".html"):   # the comparison page is built below; in pagemap only as a link target
             continue
         text = strip_embargo(open(os.path.join(ROOT, src)).read())
-        nav_on = {"index.html": "index", "method.html": "method", "results.html": "kinds", "kinds.html": "kinds",
+        nav_on = {"index.html": "index", "method.html": "method", "changes.html": "method", "results.html": "kinds", "kinds.html": "kinds",
                   **{pg: nav for k in kinds_registry.KINDS if k.get("compare_page")
                      for pg, nav in ((k["results"], "kinds"), (k["method"], "method"))},
                   "reproduce.html": "reproduce", "repeats.html": "repeats", "mcp-server.html": ""}.get(

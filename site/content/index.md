@@ -1,9 +1,9 @@
 # verified-libs
 
-An open, verified registry of specialist libraries: measured on real
-hardware, stress-tested with a negative control that must be caught, and
-model-checked where the library promises lock-free concurrency. Most
-records can be [rebuilt and checked](reproduce.md) from the repository.
+Embedded C, C++ and Rust libraries, benchmarked and compared side by side on
+six Cortex-M microcontroller boards. Each is also tested for errors, by tests
+that must catch a deliberately broken library, and most records can be
+[rebuilt and checked](reproduce.md).
 
 <!-- written by site/kinds_page.py: kinds -->
 Five kinds of library so far:
@@ -47,80 +47,33 @@ find a defect, its author hears about it before we publish anything.
   pools](method-pools.html), [software timers](method-timers.html) and
   [Protocol Buffers](method-protobuf.html).
 <!-- end of find -->
-- **[Findings](findings.html)**: defects found in libraries, published
-  after the maintainer has been told.
-- **[Reports](reports.html)**: the campaign and measurement reports, in
-  date order.
+- **[Findings](findings.html)**: the defects found.
+  **[Reports](reports.html)**: the campaigns, by date.
 
 ## For AI agents and scripts
 
-The comparisons can be read without a browser:
-
-<!-- written by site/kinds_page.py: agents -->
-- **[MCP server](../../mcp-server/README.md)**: the comparisons as tools for
-  an AI agent (Model Context Protocol). It gives the same rows in the same
-  order as the comparison pages for [ring buffers](compare.html) (with the
-  notes and published findings, and which library the project owner wrote),
-  [CRC](compare-crc.html) (`list_crc_configurations`, `compare_crc`), [memory
-  pools](compare-pools.html) (`list_pool_configurations`, `compare_pools`),
-  [software timers](compare-timers.html) (`list_timer_configurations`,
-  `compare_timers`) and [Protocol Buffers](compare-protobuf.html)
-  (`list_protobuf_configurations`, `compare_protobuf`). It runs on your own
-  machine from a copy of the repository; there is no hosted server.
-- **[data/libs.json](data/libs.json)**: the data behind the ring buffers'
-  comparison page as one JSON file: every number of the page, and the records
-  and campaigns it comes from. [`site/gen_libdata.py`](../gen_libdata.py) says
-  where each field comes from. The layout follows the page and can change with
-  it.
-- **[data/crc.json](data/crc.json)**: the data behind the CRC comparison page,
-  written from the CRC records by [`site/crc_data.py`](../crc_data.py), which
-  says where each field comes from (the file's `about`).
-- **[data/pools.json](data/pools.json)**: the data behind the memory pools'
-  comparison page, written from the pools records by
-  [`site/pools_data.py`](../pools_data.py), which says where each field comes
-  from (the file's `about`).
-- **[data/timers.json](data/timers.json)**: the data behind the software
-  timers' comparison page, written from the timers records by
-  [`site/timers_data.py`](../timers_data.py).
-- **[data/protobuf.json](data/protobuf.json)**: the data behind the Protocol
-  Buffers comparison page, written from the Protocol Buffers records by
-  [`site/protobuf_data.py`](../protobuf_data.py).
-<!-- end of agents -->
+The comparisons run as tools for an AI agent through our
+[MCP server](../../mcp-server/README.md), on your own machine. Their data is
+one JSON file per kind, listed there.
 
 ## Principles, in short
 
-- Every result says what it was measured on: board, core, clock, compiler,
-  flags, library commit. Results expire when any of these change.
-- A test run counts only if a deliberately broken buffer (the negative
-  control) is caught in it, and no library was starved of CPU time.
-- Uncertainty is shown, not hidden: one run on one board is not the same as
-  fifty runs on six.
-- No paid placement. The test suite ships with the results.
-- Defects are reported to the maintainer first; details are published after
-  90 days or when the maintainer agrees.
-- **The project owner wrote one of the libraries.** pxq
-  RingBuffer_PackedState is by Erik N (pxq.dk), who runs this project. It
-  is marked ⚠ in the comparison and the results and goes through every
-  test the others do, in more modes.
-  [How we handle that](method.html#conflict-of-interest).
+- Every result names its board, core, clock, compiler, flags and library
+  commit; it expires when one of them changes.
+- A run counts only if a deliberately broken library is caught in it and no
+  library was starved of CPU time.
+- One run on one board is not fifty runs on six: the uncertainty is shown.
+- No paid placement.
+- Defects go to the maintainer first; details follow after 90 days or when
+  the maintainer agrees.
 
-## Donated hardware is welcome
+The project owner, Erik N (pxq.dk), wrote one of the libraries, pxq ⚠: it goes
+through every test the others do
+([how we handle that](method.html#conflict-of-interest)).
 
-The lab runs six boards today: nRF5340 DK, NUCLEO-G0B1RE, NUCLEO-G474RE,
-NUCLEO-H723ZG, SAM D20 Xplained Pro and Raspberry Pi Pico 2. Every new core
-or vendor makes the results more useful, for example RISC-V or Cortex-M
-cores that are not in the lab yet. If you can give a board (with a debug
-probe, if it needs one), please write to contact@verified-libs.org first,
-before you send anything, so we can check that it fits the lab. A second
-board of a kind we already have is welcome too where it lets campaigns run
-in parallel (today: SAM D20 Xplained Pro first, then NUCLEO-G0B1RE and
-NUCLEO-G474RE). A donated board is used for every library in the same way: a
-donation does not buy placement or change a result. Instead of a thank-you,
-the lab's hardware list says where each board came from ("donated by" and
-your name, or just "donated" if you prefer), and if a vendor donates its own
-board, the results for that board say so. Today every board in the lab was
-bought by the project.
-
-## Contact
+## <span id="donated-hardware-is-welcome"></span>Contact
 
 contact@verified-libs.org
+
+A board with a new core would help the lab; please write first
+([the terms](../../README.md#donated-hardware-is-welcome)).
