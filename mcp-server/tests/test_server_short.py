@@ -75,9 +75,12 @@ class Short(unittest.TestCase):
             self.assertNotIn("form", full)
             for s, f in zip(short[key], full[key]):
                 f = dict(f)
-                if name == "compare_crypto":   # the cells without the first, the row's name
-                    f["as_the_page_shows"] = f["as_the_page_shows"][1:]
-                    self.assertEqual(len(s["as_the_page_shows"]), len(short["header"]))
+                if name == "compare_crypto":   # the cells by the header's words, those of a field of their own apart
+                    f["as_the_page_shows"] = cells = dict(zip(full["header"], f["as_the_page_shows"]))
+                    self.assertEqual({h for h, c in cells.items() if c != "\u2013"} - set(s["as_the_page_shows"]),
+                                     {h for h in sf.CELL_OF_ITS_OWN if cells.get(h, "\u2013") != "\u2013"})
+                    self.assertTrue(s["name"] and s["licence"] == cells["Licence"])
+                    self.assertEqual(s.get("score"), f.get("score"))
                 self.assertTrue(part_of(s, f), (name, args, s))
             for k, v in short.items():
                 if k not in (key, "form", "how_to_read", "notes", "board", "boards", "header"):
@@ -122,6 +125,22 @@ class Short(unittest.TestCase):
                 self.assertTrue("ranking" in json.dumps({k: v for k, v in short.items() if k != sf.KEEP[name][0]}), name)
             if name == "compare_crypto":
                 self.assertEqual(short["not_measured"], ct.NOT_MEASURED)
+
+    def test_a_licence_of_the_data_is_in_the_row(self):
+        """CRC and timers: the licence of the data's configurations, where their use file has one"""
+        for load, key, name, col in ((server.crc_data, "configurations", "compare_crc", "name"), (tt.timers_data, "configs", "compare_timers", "configuration")):
+            cs = load()[0][key]
+            kept = [c.get("licence") for c in cs]
+            try:
+                for c in cs:
+                    c["licence"] = "MIT of " + c["name"]
+                for tool in (name, name.replace("compare_", "list_").rstrip("s") + "_configurations"):
+                    for out in self.both(tool, {}):
+                        rows = [r for r in out[sf.KEEP[tool][0]] if not r.get("reference_baseline_not_a_library")]
+                        self.assertEqual([r["licence"] for r in rows], ["MIT of " + sf.row_name(r) for r in rows], tool)
+            finally:
+                for c, l in zip(cs, kept):
+                    c["licence"] = l
 
     def test_a_natural_question_stays_short(self):
         for name in sf.KEEP:

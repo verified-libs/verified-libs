@@ -555,6 +555,19 @@ def state_from_args(D, args):
     return st
 
 
+def shown_text(D, st, n):
+    """how many configurations a view shows and what became of the others, with the argument that brings some of them back
+    (the page's own line names its box: vlquery.py count_text)"""
+    if st["cores"] and q.board_cores(D, st) < int(st["cores"]):
+        return "This board has one core: cores 'two' keeps nothing."
+    off = sum(1 for lib in D["libs"] if not q.on_board(lib, st))
+    single = sum(1 for lib in D["libs"] if q.keep(D, lib, dict(st, f=dict(st["f"], nosingle=False)))) - n if st["f"].get("nosingle") else 0
+    rest = len(D["libs"]) - n - off - single
+    out = ([f"{single} for a single context, no interrupt use documented (include_single_context: true shows them)"] if single else []) + (
+        [f"{off} not declared for this board"] if off else []) + ([f"{rest} by the filters given"] if rest else [])
+    return f"{n} of {len(D['libs'])} configurations shown" + (". Left out: " + "; ".join(out) if out else "") + "."
+
+
 def tool_compare(D, prov, args):
     st = state_from_args(D, args)
     rs = q.compare(D, st)
@@ -564,7 +577,7 @@ def tool_compare(D, prov, args):
         out["board_note"] = ("No board was given, so these are the numbers of the first board. Speeds and even the "
                              "order differ between cores: pass the board closest to the user's. Boards: " +
                              ", ".join(f"{b['id']} ({b['core']})" for b in D["boards"]) + ".")
-    out["shown"] = q.count_text(D, st, len(rs))
+    out["shown"] = shown_text(D, st, len(rs))
     if w:
         best = q.fastest(D, st)
         used = {k: st["w"][m] for k, m in WEIGHTS.items() if st["w"][m]}
@@ -793,7 +806,8 @@ def tool_list_crc(D, prov, args):
         "what": "Configurations of libraries that compute a CRC in software: one library, one CRC and one way of computing it. The "
                 "libraries by name; this is not a ranking.",
         "crcs": C["crcs"],
-        "configurations": [{"name": c["name"], "library": c["library"], "version": c.get("version"), "language": c["lang"], "crc": c["crc"],
+        "configurations": [{"name": c["name"], "library": c["library"], "version": c.get("version"), "language": c["lang"],
+                            "licence": c.get("licence"), "crc": c["crc"],
                             "class": c["class"], "table": c["table"],
                             **({"table_in_ram_build_of": next(y["name"] for y in libs if y["id"] == c["variant_of"])}
                                if c.get("variant_of") else {}),
@@ -876,7 +890,8 @@ def tool_compare_crc(D, prov, args):
         o = {"name": c["name"]}
         if cq.is_hardware(c):
             o.update({"hardware_not_a_library": True, "note": c.get("note")})
-        o.update({"library": c["library"], "version": c.get("version"), "language": c["lang"], "class": c["class"],
+        o.update({"library": c["library"], "version": c.get("version"), "language": c["lang"],
+                  "licence": c.get("licence"), "class": c["class"],
                   "table": c["table"], "flash_bytes": r["flash_bytes"], "ram_bytes": r["ram_bytes"]})
         if wd:
             o["score"] = {"min": round(x["score"][0], 2), "max": round(x["score"][1], 2)}

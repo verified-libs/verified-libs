@@ -119,7 +119,7 @@ def tool_list_timers(args, check_args):
         "what": "Configurations of software-timer libraries: many one-shot alarms on one hardware timer, checked with "
                 "an interrupt at every cycle of a start or a stop. The libraries by name, then ours; this is not "
                 "a ranking.",
-        "configurations": [{"adapter": c["adapter"], "name": c["name"], "version": c.get("version"), "language": tq.lang(c),
+        "configurations": [{"adapter": c["adapter"], "name": c["name"], "version": c.get("version"), "language": tq.lang(c), "licence": c.get("licence"),
                             "ours_not_a_library": c["ours"], "takes_interrupts_off_as_built": c["masks"],
                             "declared_use": _declared(c), "notes": [{"text": n["text"], "where": n["where"]} for n in c.get("notes") or []]}
                            for c in T["configs"]],
@@ -187,7 +187,7 @@ def tool_compare_timers(args, check_args, choice):
     out_rows = []
     rs = tq.rows(T, st)
     for j, (first, c, bd, cell, sc) in enumerate(rs):
-        o = {"board": bd["name"] if bd else None, "configuration": c["name"], "version": c.get("version"), "language": tq.lang(c),
+        o = {"board": bd["name"] if bd else None, "configuration": c["name"], "version": c.get("version"), "language": tq.lang(c), "licence": c.get("licence"),
              "ours_not_a_library": c["ours"]}
         o["declared_use"] = _declared(c)
         if cell:

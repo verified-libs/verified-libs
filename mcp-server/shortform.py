@@ -24,10 +24,10 @@ KEEP = {
         "code_bytes": {"flash": True, "ram": True, "heap": True}, "isr_stress_this_board": CELL,
         "two_interrupts_this_board": {ANY: CELL}, "two_cores_this_board": {ANY: CELL}, "genmc": {ANY: CELL},
         "one_core_contract": CELL, "from_the_tests": True}),
-    "list_crc_configurations": ("configurations", {"name": True, "version": True, "language": True, "crc": True,
+    "list_crc_configurations": ("configurations", {"name": True, "version": True, "language": True, "licence": True, "crc": True,
                                                    "class": True, "table": True}),
     "compare_crc": ("rows", {
-        "name": True, "version": True, "language": True, "class": True, "table": True, "hardware_not_a_library": True,
+        "name": True, "version": True, "language": True, "licence": True, "class": True, "table": True, "hardware_not_a_library": True,
         "reference_baseline_not_a_library": True, "note": True, "flash_bytes": True, "ram_bytes": True,
         "as_on_the_page": True, "overlaps": True, "score_not_told_apart_from_the_row_above": True}),
     "list_pool_configurations": ("configurations", {
@@ -40,10 +40,10 @@ KEEP = {
         "score_not_told_apart_from_the_row_above": True,
         "use_from_interrupts_observed": {"class": True, "as_on_the_page": True, "observed": True,
                                          "not_applicable": True, "reason": True}}),
-    "list_timer_configurations": ("configurations", {"name": True, "version": True, "language": True,
+    "list_timer_configurations": ("configurations", {"name": True, "version": True, "language": True, "licence": True,
                                                      "ours_not_a_library": True, "takes_interrupts_off_as_built": True}),
     "compare_timers": ("rows", {
-        "board": True, "configuration": True, "version": True, "language": True, "ours_not_a_library": True,
+        "board": True, "configuration": True, "version": True, "language": True, "licence": True, "ours_not_a_library": True,
         "S1": S, "S2": S, "longest_wait_of_an_interrupt_cycles_off_on": True, "no_record": True,
         "bytes": {"flash": True, "ram_static": True, "ram_per_alarm": True, "kernel_stubs_counted_apart": True,
                   "preview": True},
@@ -61,7 +61,7 @@ KEEP = {
     "list_crypto_configurations": ("configurations", {
         "id": True, "name": True, "version": True, "lang": True, "licence_short": True, "primitive": True}),
     "compare_crypto": ("rows", {
-        "name": True, "version": True, "options": True, "as_the_page_shows": True,
+        "name": True, "version": True, "options": True, "licence": True, "as_the_page_shows": True, "score": True,
         "score_not_told_apart_from_the_row_above": True, "keys_in_this_build": True, "not_timed": True, "note": True, "build_note": True, "not_tested": True, "not_measured": True}),
 }
 
@@ -78,7 +78,7 @@ DROP = {
     "list_protobuf_configurations": [],
     "compare_protobuf": ["source"],
     "list_crypto_configurations": ["primitives", "boards"],
-    "compare_crypto": [],
+    "compare_crypto": ["header"],
 }
 
 RANGE = ("Every number is a range over eight placements of the code; two rows differ only where their ranges do not "
@@ -130,8 +130,9 @@ NOTES = {
         "The reference and the controls are our code.",
     ],
     "compare_crypto": [
-        "as_the_page_shows: the cells of the row under 'header'. Cycles are ranges over eight code placements; rows differ "
-        "only where they do not overlap. " + NO_RANKING,
+        "as_the_page_shows: the page's cells by its header. A cell that is missing: this build or the library does not have "
+        "it; a row 'supported, not tested' has no numbers. Cycles are ranges over eight code placements; rows differ only "
+        "where they do not overlap. " + NO_RANKING,
         "A library's own words on its timing: list_crypto_configurations with 'configuration'.",
     ],
     "list_crypto_configurations": [
@@ -162,7 +163,7 @@ def project(v, keep):
     return out
 
 
-def _ring_row(row):
+def _ring_row(row, _out):
     """a test cell that is "not applicable" is left out (NOTES says how to read its absence); the commit stays where the
     library has no version; runs_with_errors where there are errors"""
     def cell(v):
@@ -172,9 +173,13 @@ def _ring_row(row):
     return {k: cell(v) for k, v in row.items() if v != "not applicable" and not (k == "commit" and "version" in row)}
 
 
-def _crypto_row(row):
-    """the page's cells without the first, whose parts (name, version, options, notes) are fields of their own"""
-    return {k: v[1:] if k == "as_the_page_shows" else v for k, v in row.items()}
+CELL_OF_ITS_OWN = ("Configuration", "Score (your weights)", "Licence")   # these cells are fields of the row
+
+
+def _crypto_row(row, out):
+    """the page's cells under the words of its header; an empty one ("\u2013") is left out"""
+    return {k: {h: c for h, c in zip(out["header"], v) if c != "\u2013" and h not in CELL_OF_ITS_OWN} if k == "as_the_page_shows" else v
+            for k, v in row.items()}
 
 
 ROW = {"compare_ring_buffers": _ring_row, "compare_crypto": _crypto_row}
@@ -195,13 +200,11 @@ def short(tool, out, hint, fixed=()):
         if k in DROP[tool] or v is None:
             continue
         if k == key:
-            v = [ROW.get(tool, dict)(project(r, keep)) for r in v]
+            v = [ROW[tool](project(r, keep), out) if tool in ROW else project(r, keep) for r in v]
         elif k == "notes":
             v = [n for n in v if n not in fixed]
             if not v:
                 continue
-        elif k == "header":   # compare_crypto's: the first cell is the row's name
-            v = v[1:]
         elif k == "board":
             v = short_board(v)
         elif k == "boards" and isinstance(v, list):
