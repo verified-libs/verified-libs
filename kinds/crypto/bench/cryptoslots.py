@@ -129,12 +129,12 @@ def show(lines, flash=None):
 
 
 def read_boards():
-    """{adapter: its boards} for the configurations build.txt gives to some boards only"""
+    """{adapter: its boards} for the configurations build.txt gives to some boards only; one that is not measured (measured=no) has no image, so no size and no slot"""
     out = {}
     for ln in open(os.path.join(KIND, "build.txt")):
         f = ln.split("#")[0].rstrip("\n").split("\t")
         b = next((x.partition("=")[2].split() for x in f[1:] if x.strip().startswith("boards=")), ["all"])
-        if f[0].strip() and b != ["all"]:
+        if f[0].strip() and b != ["all"] and "measured=no" not in (x.strip() for x in f[1:]):
             out[f[0].strip()] = set(b)
     return out
 
