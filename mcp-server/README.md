@@ -97,7 +97,7 @@ of the same kind.
 | `compare_crypto` | The cryptographic primitives' comparison table for one job, `board` and `cache`, with the page's filters (`language`, `licence`, `build`; for ChaCha20-Poly1305, AES-GCM and AES-CCM also `direction`, seal or open, and `tag_compared_by`, `after_refused_tag`, `in_place`, `streamed_form`; for AES-GCM and AES-CCM also `aes_tables`): per configuration its licence, its known answers on the board and on the host, cycles per byte and the cycles of each timed operation as `{min, max}` over eight placements of the code, flash, RAM, context and stack bytes, the link to its record, and `not_tested` (a configuration without a result on the board: supported, not tested). The configurations by name; no ranking of ours. Optional `weights` (0 to 10: a 64-byte message, cycles per byte, 4096 bytes in 1-byte pieces, flash, stack) give a score range, as the page does, and order the rows by it. Both tools' answers say that whether the time depends on the data or the key is not measured, and that the results are not a review of a library's security. |
 
 All are read-only and take a fraction of a second. A full comparison
-(all configurations) is about 30 000 characters; filters make it shorter.
+can be over 100 000 characters; filters make it shorter.
 
 ## The same answer as the website
 
