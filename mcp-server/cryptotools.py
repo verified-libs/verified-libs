@@ -404,6 +404,12 @@ def tool_compare_crypto(args, check_args, choice):
             left = [o for o, _ in tab["ops"] if untimed(r, o, st["cache"])]
             if left:
                 row.update(not_timed=left, not_timed_why=NOT_TIMED_NOTE)
+        if c.get("keys_limited"):   # other key lengths are the library's, not in this build
+            row["other_key_lengths"] = "the library supports them, this build does not have them: not tested"
+        if c.get("documented_timing"):   # beside the numbers: asked for one library at a time, the others' words were taken for none
+            row["its_own_words_on_its_timing"] = c["documented_timing"]
+        elif c.get("timing_searched"):
+            row["its_own_words_on_its_timing"] = "none found in the files searched"
         if build_note(c):
             row["build_note"] = build_note(c)
         if c_note(c):

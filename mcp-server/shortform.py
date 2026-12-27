@@ -62,7 +62,8 @@ KEEP = {
         "id": True, "name": True, "version": True, "lang": True, "licence_short": True, "primitive": True}),
     "compare_crypto": ("rows", {
         "name": True, "version": True, "options": True, "licence": True, "as_the_page_shows": True, "score": True,
-        "score_not_told_apart_from_the_row_above": True, "keys_in_this_build": True, "not_timed": True, "note": True, "build_note": True, "not_tested": True, "not_measured": True}),
+        "score_not_told_apart_from_the_row_above": True, "keys_in_this_build": True, "other_key_lengths": True,
+        "its_own_words_on_its_timing": True, "not_timed": True, "note": True, "build_note": True, "not_tested": True, "not_measured": True}),
 }
 
 # fields beside the rows that only the full form has: provenance of the numbers and texts the short form's own say
@@ -88,8 +89,8 @@ NOTES = {
     "compare_ring_buffers": [
         "cycles: CPU cycles per call on this board, lower is faster; block_per_byte: per byte of a 64-byte block; "
         "zero_copy_*: per transfer. A row of the group 'supported' has no numbers; in the others an absent speed means that "
-        "the library has no such call. placement_range: lowest and highest mean over eight code positions, given where "
-        "they differ; a difference inside it means nothing.",
+        "the library has no such call. placement_range: lowest and highest mean over eight code positions; a difference "
+        "inside it means nothing. A row without it has the same number at all eight, as shown.",
         "code_bytes: flash and RAM the configuration adds, the code of its zero-copy calls included; micoring's figures "
         "are of its copy calls alone.",
         "Test cells: 'not tested' where its documentation declares the use and there is no result; no cell where its "
@@ -133,7 +134,8 @@ NOTES = {
         "as_the_page_shows: the page's cells by its header. A cell that is missing: this build or the library does not have "
         "it; a row 'supported, not tested' has no numbers. Cycles are ranges over eight code placements; rows differ only "
         "where they do not overlap. " + NO_RANKING,
-        "A library's own words on its timing: list_crypto_configurations with 'configuration'.",
+        "keys_in_this_build: what was built here, not the library's limit where other_key_lengths is given. "
+        "its_own_words_on_its_timing: quoted, never tested by this series.",
     ],
     "list_crypto_configurations": [
         "With 'configuration': its options, boards, known answers on the host, notes, and the library's own words on its "

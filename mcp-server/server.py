@@ -85,7 +85,8 @@ INSTRUCTIONS = (
     "the versions, boards, compiler and flags they name.\n"
     "4. A result is in the class the library's own documentation gives it: never call a library used outside its "
     "documentation failing. 'not tested' is not a result.\n"
-    "5. Answers are short: 'detail': 'full' gives every field, 'configuration' every field of one.\n"
+    "5. The short answers have every number, range and verdict; 'configuration' gives every field of one library. If you show only some of "
+    "the rows, say how many fit. Say that a library states nothing only where an answer says so.\n"
     "Ring buffers: correctness is not part of the score. Answers are in groups: 'clean' (0 errors in the stress tests on "
     "every board tested), 'untested', 'na' (no interrupt use documented: no stress test applies), 'errors', 'supported' (no "
     "result yet): say which group a library is in. A row with 'from_the_tests' has notes or a published finding: read them "
@@ -288,7 +289,9 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
         if t["name"] in sf.KEEP:
             p["configuration"] = {"type": "string", "description": "Only this one, in full: a name or a part of one."
                                   + p.get("configuration", {}).get("more", "")}
-            p["detail"] = {"type": "string", "enum": ["short", "full"], "default": "short"}
+            p["detail"] = {"type": "string", "enum": ["short", "full"], "default": "short",
+                           "description": "'short' has every number, range and verdict. 'full' adds the records, dates, quotes and test sets "
+                                          "of every row, up to 240,000 characters: name a 'configuration' instead."}
     for t in tools:
         if version < "2025-06-18":
             del t["title"]
