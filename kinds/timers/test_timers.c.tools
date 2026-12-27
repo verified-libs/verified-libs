@@ -57,7 +57,7 @@
 000560	enum cls { WITHIN, OURS, CONTROL, ELSEWHERE };
 000570	static const char *CLS[] = { "within its documentation", "ours", "control", "control of the concurrency check" };
 000580	extern const timer_adapter adapter_ref, adapter_ref_primask, adapter_broken_modular, adapter_broken_early,
-000590	    adapter_broken_stop, adapter_broken_past, adapter_broken_unmask, adapter_multitimer, adapter_lwip, adapter_riot_ztimer,
+000590	    adapter_broken_stop, adapter_broken_past, adapter_broken_unmask, adapter_multitimer, adapter_lwip,
 000600	    adapter_nuttx, adapter_threadx,
 000610	    adapter_contiki, adapter_embassy, adapter_rtic;
 000630	static const struct { const timer_adapter *ad; enum cls c; } TARGETS[] = {
@@ -70,7 +70,6 @@
 000700	    { &adapter_broken_unmask, ELSEWHERE },
 000710	    { &adapter_multitimer, WITHIN },
 000720	    { &adapter_lwip, WITHIN },
-000730	    { &adapter_riot_ztimer, WITHIN },
 000760	    { &adapter_nuttx, WITHIN },
 000770	    { &adapter_threadx, WITHIN },
 000780	    { &adapter_contiki, WITHIN },

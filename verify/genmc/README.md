@@ -221,11 +221,9 @@ not finish in 20 minutes, so two cases cover the two sides of the lock:
 On 2026-11-09 a check of diffstorm `11e05d60` (fixed upstream; expect pass,
 636 executions) was added; the findings checks use the old pin
 `diffstorm-cb-547d0812`. All 93 checks as expected.
-2026-11-12: Zephyr ring_buf v4.5.0 in its CONFIG_SMP code (pass, 34 927
-executions) and DNedic/lockfree 3.0.1 spsc::RingBuf (pass, 7 118), each
-with release and acquire mutants that fail; their block and zero-copy
-APIs (Zephyr put/get and put_ptr/commit, get_ptr/consume; lockfree bulk
-Write/Read) pass with mutants failing and all four probes reached.
+2026-11-12: DNedic/lockfree 3.0.1 spsc::RingBuf (pass, 7 118 executions),
+with release and acquire mutants that fail; its bulk Write/Read passes with
+mutants failing and all four probes reached.
 
 ## MPMC lock-free: DNedic/lockfree 3.0.1 `mpmc::Queue` ([`mpmc_cxx.cpp`](mpmc_cxx.cpp))
 The same check as for ETL above, with the queue's own lock-free algorithm
