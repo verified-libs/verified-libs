@@ -73,16 +73,16 @@
 #       A ring buffer (tools-v1.21.31): rb-plan.py's standard plan (MODE add; its ISR and MP stress slots by a tools tag
 #       first, RUNBOOK 4.7); an MP configuration outside the one standard form is refused. update keeps every stop.
 #
-#   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
+#   update.sh hold LIB --until YYYY-MM-DD --pointer PATH
 #       the library held (LAYOUT.md; RUNBOOK 4.2): its units held in units/status.tsv (until, pointer), its branch out
-#       of lab/model/pushable.txt, its words into lab/held/held-tokens.tsv; one lab commit, pushed by name. Nothing
+#       of lab/model/pushable.txt; one lab commit, pushed by name (the finding's words by hand: RUNBOOK 4.2). Nothing
 #       else changes: no other branch, no record. The next release leaves it out (release.sh refuses an unpushable
 #       branch); the site's held lists follow from units/status.tsv at that release (lab/tools/units.py write).
 #
 #   update.sh show LIB
 #       the hold undone (RUNBOOK 4.3): the branch must have a passed check at its tip (release.sh's releasable), and
 #       every findings entry its configurations name must be on the branch; its units shown, its branch back in
-#       pushable.txt, its words out of held-tokens.tsv; one lab commit, pushed by name.
+#       pushable.txt; one lab commit, pushed by name (its words out of the held lists by hand: RUNBOOK 4.3).
 #
 #   update.sh status LIB      the stages done, and the last stop.
 #   update.sh abandon LIB     the update given up: its worktrees, its work ref and its work directory removed (lib/LIB,
@@ -142,10 +142,10 @@ status)
     [ -f "$W/stops.log" ] && tail -n 1 "$W/stops.log"; exit 0 ;;
 
 hold|show)
-    until= pointer= words=()
+    until= pointer=
     while [ $# -gt 0 ]; do case $1 in
         --until) until=$2; shift 2 ;; --pointer) pointer=$2; shift 2 ;;
-        --word) words+=("$2"); shift 2 ;; *) die "unknown argument $1" ;; esac; done
+        *) die "unknown argument $1" ;; esac; done
     labtree
     # the branch's units, as units/status.tsv names them: <kind>/<unit> of libs/<lib>/<kind>/<unit>/
     UNITS=$(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- "libs/$LIB" | awk -F/ 'NF > 4 && $3 != "common" {print $3"/"$4}' | sort -u | tr '\n' ' ')
@@ -153,7 +153,7 @@ hold|show)
     if [ "$cmd" = hold ]; then
         [ -n "$until" ] && [ -n "$pointer" ] || die "hold needs --until and --pointer"
         # a branch that was pushable (in a release, or about to be): "held, was shown", so that only the finding's words
-        # (--word) are held, never the names already public (history.py, the output lock); a unit held before it was
+        # are held, never the names already public (history.py, the output lock); a unit held before it was
         # ever shown stays "held" (the reviewer, 2026-12-16)
         hs=held; grep -qx "$BR" "$LW/lab/model/pushable.txt" && hs="held, was shown"
         python3 -I - "$LW/units/status.tsv" "$UNITS" "$hs" "$until" "$pointer" <<'PY' || die "units/status.tsv"
@@ -170,8 +170,7 @@ if n != len(units): sys.exit(f"units/status.tsv: {n} of the units {units} found"
 open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units held")
 PY
         grep -vx "$BR" "$LW/lab/model/pushable.txt" > "$W/pushable.new" && mv "$W/pushable.new" "$LW/lab/model/pushable.txt"
-        for w in "${words[@]}"; do printf '%s\t%s\n' "$w" "$LIB" >> "$LW/lab/held/held-tokens.tsv"; done
-        labcommit "lab: $LIB held until $until ($pointer): its units $hs, its branch out of the pushable list, its words held (update.sh hold)"
+        labcommit "lab: $LIB held until $until ($pointer): its units $hs, its branch out of the pushable list (update.sh hold)"
         echo "held: $LIB; the next release leaves it out" ;
     else
         # a passed check at the tip, and every findings entry its configurations name on the branch
@@ -200,8 +199,7 @@ if n != len(units): sys.exit(f"units/status.tsv: {n} of the units {units} found"
 open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units shown")
 PY
         grep -qx "$BR" "$LW/lab/model/pushable.txt" || echo "$BR" >> "$LW/lab/model/pushable.txt"
-        awk -F'\t' -v l="$LIB" '$2 != l' "$LW/lab/held/held-tokens.tsv" > "$W/tokens.new" && mv "$W/tokens.new" "$LW/lab/held/held-tokens.tsv"
-        labcommit "lab: $LIB shown again: its units shown, its branch back in the pushable list, its words no longer held (update.sh show)"
+        labcommit "lab: $LIB shown again: its units shown, its branch back in the pushable list (update.sh show)"
         echo "shown: $LIB; the next release takes it at its tip ($(git -C "$REPO" rev-parse --short "refs/heads/$BR"))"
     fi
     exit 0 ;;
@@ -675,7 +673,8 @@ if os.path.exists(gl):
     for l in open(gl, errors="replace"):
         m = re.match(r"^(.+?)\s+expect (\S+)\s+got (\S+)", l)
         if m:
-            got[strip(m.group(1).strip())] = (m.group(2), m.group(3))
+            # a label that names its scenario, "NAME {...}" (write_configs.py), is stored as NAME
+            got[strip(re.sub(r" \{[^{}]*\}$", "", m.group(1).strip()))] = (m.group(2), m.group(3))
             if m.group(2) != m.group(3): bad.append(f"GenMC: {m.group(1).strip()}: expected {m.group(2)}, got {m.group(3)}")
 for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "results", "genmc-*.json")):
     v = json.load(open(f))["values"]; k = strip(v.get("check", ""))
