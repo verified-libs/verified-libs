@@ -1,0 +1,59 @@
+{
+ "board": "pico2",
+ "config": "mbedtls-sha256",
+ "cores": 1,
+ "date": "2026-12-25",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "ae21f7dd74f9",
+  "board": "Raspberry Pi Pico 2 H",
+  "board_decoded": "Raspberry Pi Pico 2 H (RP2350A, core 0, Cortex-M33)",
+  "clock_hz": 150000000,
+  "core": "RP2350 core 0 (Cortex-M33)"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/mbedtls/crypto/mbedtls/configs/mbedtls-sha256/records/crypto-2026-12-25/rp2350.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.41",
+ "values": {
+  "pass": true,
+  "sets": [
+   {
+    "name": "CAVP SHA256ShortMsg",
+    "passed": 65,
+    "source": "SHA256ShortMsg.rsp (NIST CAVP)",
+    "vectors": 65
+   },
+   {
+    "name": "CAVP SHA256Monte",
+    "passed": 10,
+    "source": "SHA256Monte.rsp (NIST CAVP), the first 10 checkpoints",
+    "vectors": 10
+   },
+   {
+    "name": "generated lengths",
+    "passed": 204,
+    "source": "generated (ours)",
+    "vectors": 204
+   },
+   {
+    "name": "streaming splits",
+    "passed": 1334,
+    "source": "generated (ours)",
+    "vectors": 1334
+   },
+   {
+    "name": "edge cases",
+    "passed": 70,
+    "source": "generated (ours)",
+    "vectors": 70
+   }
+  ]
+ }
+}

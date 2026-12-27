@@ -1,0 +1,83 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": null,
+ "config": "adapter_multitimer",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "nothing stated: never early is judged",
+    "where": "MultiTimer.h at 78a829f (no statement)"
+   }
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "multiTimerYield: \"Check the timer expried and call callback\"; no bound on how late",
+    "where": "MultiTimer.h:73 at 78a829f"
+   },
+   "quote": "Check the timer expried and call callback",
+   "where": "MultiTimer.h:73 at 78a829f"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "MultiTimer.h, README.md at 78a829f (no statement)"
+   }
+  },
+  "stop": {
+   "class": "not applicable (the adapter gives no answer)",
+   "note": {
+    "text": "multiTimerStop: \"0: success, -1: fail\"; not whether it was pending",
+    "where": "MultiTimer.h:65-69 at 78a829f"
+   },
+   "quote": "0: success, -1: fail",
+   "where": "MultiTimer.h:65-69 at 78a829f"
+  }
+ },
+ "cores": {},
+ "full_name": "MultiTimer (C)",
+ "id": "multitimer",
+ "interrupts": null,
+ "kind": "timers",
+ "lang": "C",
+ "name": "MultiTimer",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "not applicable",
+   "note": {
+    "text": "the callback runs in multiTimerYield, in the main loop",
+    "where": "README.md:48 at 78a829f"
+   }
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "note": {
+    "text": "nothing about interrupts",
+    "where": "MultiTimer.h, README.md at 78a829f (no statement)"
+   }
+  }
+ },
+ "schema": "vl-use/1"
+}

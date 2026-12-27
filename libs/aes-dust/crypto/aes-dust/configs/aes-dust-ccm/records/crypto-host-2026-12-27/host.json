@@ -1,0 +1,156 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_aes_dust_ccm",
+ "time": "2026-12-27T03:26:41Z",
+ "bench_commit": "f792e0eeab87",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers",
+  "i386"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 135,
+   "passed": 135
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 27,
+   "passed": 27
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 720,
+   "passed": 720
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 240,
+   "passed": 240
+  },
+  {
+   "name": "nonce and tag lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 7938,
+   "passed": 7938
+  },
+  {
+   "name": "long messages",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 6,
+   "passed": 6
+  },
+  {
+   "name": "long additional data",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 6,
+   "passed": 6
+  },
+  {
+   "name": "too long for the nonce",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 4,
+   "passed": 4
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 805,
+   "passed": 805
+  },
+  {
+   "name": "in place",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 805,
+   "passed": 805
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 618,
+   "passed": 618
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 231,
+   "passed": 231
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 795,
+  "passed": 795,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "rows": {
+  "adapter_aes_dust_ccm": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "aes-ccm",
+ "not_taken": [
+  {
+   "name": "Wycheproof, valid",
+   "vectors": 270,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "vectors": 54,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "Wycheproof, other lengths",
+   "vectors": 66,
+   "why": "a nonce or tag length AES-CCM does not have"
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "vectors": 1440,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "vectors": 480,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "nonce and tag lengths",
+   "vectors": 7938,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "long messages",
+   "vectors": 6,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "long additional data",
+   "vectors": 6,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "too long for the nonce",
+   "vectors": 4,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "streamed",
+   "vectors": 1407,
+   "why": "the library has no streamed form"
+  }
+ ],
+ "refused_output": [
+  "zeroed"
+ ]
+}

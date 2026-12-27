@@ -1,0 +1,71 @@
+{
+ "board": "host",
+ "config": "amosnier-sha256",
+ "cores": 1,
+ "date": "2026-12-22",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "host": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/amosnier-sha-2/crypto/amosnier-sha-2/configs/amosnier-sha256/records/crypto-host-2026-12-22/host.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.34",
+ "values": {
+  "pass": true,
+  "sets": [
+   {
+    "name": "CAVP SHA256ShortMsg",
+    "passed": 65,
+    "source": "SHA256ShortMsg.rsp (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 65
+   },
+   {
+    "name": "CAVP SHA256LongMsg",
+    "passed": 64,
+    "source": "SHA256LongMsg.rsp (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 64
+   },
+   {
+    "name": "CAVP SHA256Monte",
+    "passed": 100,
+    "source": "SHA256Monte.rsp (NIST CAVP), 100 checkpoints; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 100
+   },
+   {
+    "name": "generated lengths",
+    "passed": 1028,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 1028
+   },
+   {
+    "name": "streaming splits",
+    "passed": 35723,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 35723
+   },
+   {
+    "name": "edge cases",
+    "passed": 1612,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 1612
+   },
+   {
+    "name": "large lengths",
+    "passed": 16,
+    "source": "generated (ours), 2^29 bytes to 5 GiB; x86_64",
+    "vectors": 16
+   }
+  ]
+ }
+}

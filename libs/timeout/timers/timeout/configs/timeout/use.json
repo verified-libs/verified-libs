@@ -1,0 +1,85 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": null,
+ "config": "adapter_timeout",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "nothing stated: never early is judged",
+    "where": "timeout.h at 671d204 (no statement)"
+   }
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "timeouts_get: \"return any expired timeout (caller should loop until NULL-return)\"; no bound on how late",
+    "where": "timeout.h:189-190 at 671d204"
+   },
+   "quote": "return any expired timeout (caller should loop until NULL-return)",
+   "where": "timeout.h:190 at 671d204"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "timeout.h, timeout.c at 671d204 (no statement)"
+   }
+  },
+  "stop": {
+   "class": "not applicable (the adapter gives no answer)",
+   "note": {
+    "text": "timeouts_del returns nothing: \"remove timeout from any timing wheel or expired queue (okay if on neither)\"",
+    "where": "timeout.h:186-187 at 671d204"
+   },
+   "quote": "remove timeout from any timing wheel or expired queue (okay if on neither)",
+   "where": "timeout.h:187 at 671d204"
+  }
+ },
+ "cores": {},
+ "full_name": "timeout.c, timing wheel (C)",
+ "id": "timeout",
+ "interrupts": null,
+ "kind": "timers",
+ "lang": "C",
+ "name": "timeout.c, timing wheel",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "not applicable",
+   "note": {
+    "text": "the expired timeouts are taken by timeouts_get, which the caller runs (the main loop)",
+    "where": "timeout.h:174-175, 189-190 at 671d204"
+   },
+   "quote": "return any expired timeout (caller should loop until NULL-return)",
+   "where": "timeout.h:190 at 671d204"
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "note": {
+    "text": "nothing about interrupts",
+    "where": "timeout.h, timeout.c at 671d204 (no statement)"
+   }
+  }
+ },
+ "schema": "vl-use/1"
+}

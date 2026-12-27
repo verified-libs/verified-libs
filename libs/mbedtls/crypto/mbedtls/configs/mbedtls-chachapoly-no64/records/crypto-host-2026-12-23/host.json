@@ -1,0 +1,92 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_mbedtls_chachapoly_no64",
+ "time": "2026-12-23T11:10:47Z",
+ "bench_commit": "762a6cfa02c4",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers",
+  "i386"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 256,
+   "passed": 256
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 60,
+   "passed": 60
+  },
+  {
+   "name": "RFC 8439 examples",
+   "source": "RFC 8439, sections 2.8.2 and A.5; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 2,
+   "passed": 2
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 805,
+   "passed": 805
+  },
+  {
+   "name": "streamed",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 1407,
+   "passed": 1407
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 452,
+   "passed": 452
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 233,
+   "passed": 233
+  },
+  {
+   "name": "block counter",
+   "source": "chacha20_counter_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 14,
+   "passed": 14
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 1158,
+  "passed": 1158,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "rows": {
+  "adapter_mbedtls_chachapoly_no64": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "chacha20-poly1305",
+ "not_taken": [
+  {
+   "name": "Wycheproof, other nonce lengths",
+   "vectors": 9,
+   "why": "a nonce length ChaCha20-Poly1305 does not have"
+  },
+  {
+   "name": "in place",
+   "vectors": 805,
+   "why": "the library's own words do not say that it seals in place"
+  }
+ ],
+ "refused_output": [
+  "zeroed"
+ ]
+}

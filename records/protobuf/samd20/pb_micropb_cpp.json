@@ -1,0 +1,6788 @@
+{
+ "schema": "protobuf-bench/1",
+ "kind": "protobuf",
+ "mode": "series",
+ "board": "SAM D20 Xplained Pro",
+ "core": "Cortex-M0+",
+ "adapter": "pb_micropb_cpp",
+ "name": "MicroPB 0.9.2 (C++23)",
+ "lang": "cxx",
+ "bench_commit": "fbe87f85304d",
+ "toolchain_image": "verified-libs/toolchain:2026-11-29",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "protoc": "libprotoc 35.1",
+  "python_protobuf": "7.36.1",
+  "python_protobuf_impl": "upb",
+  "grpcio_tools": "1.84.0",
+  "libclang_rt_21_dev": "1:21.1.8-6ubuntu1",
+  "added_2026_11_29": "libclang-rt-21-dev; wheels protobuf 7.36.1, grpcio-tools 1.84.0, grpcio 1.84.0, setuptools 80.9.0, typing-extensions 4.16.0 in /opt/py; /usr/local/bin/protoc"
+ },
+ "libs_pinned": [
+  "micropb_cpp 335441064aa71771482e63d8ed2127798928c449"
+ ],
+ "gen_dirs": [
+  "micropb_cpp"
+ ],
+ "gen_sha256": "70bef060022e88249dfc66a64eaae4d6bd1f0b928f2ab902e3b57c60df8de2e1",
+ "gen_py_sha256": "c8617a42835027c2ec2d3637f6172b76243beab3c77c62206db24463792f6c58",
+ "vectors_sha256": "9dd542622c887b7cbd62f6b3cdcc5c0e3547c3995a40172f9b00932057d9f2a8",
+ "far_bytes": 6144,
+ "layout": "fixed, placement, adapter, far, library",
+ "fixed_sha256": "05ec08b71accafadba6600e2f69f0d67a2d8ba1491886f9ee571547f0112e69f",
+ "boot_image_sha256": "aa22730439b5fee03fabc4e918c36044c4dc0da33d144b6909aa1847d710ce9b",
+ "sizes": {
+  "name": "MicroPB 0.9.2 (C++23)",
+  "kind": "cxx",
+  "code_bytes": 8812,
+  "const_bytes": 456,
+  "flash_bytes": 9268,
+  "ram_static_bytes": 640,
+  "by_owner": {
+   "ours": {
+    "code": 8812,
+    "const": 456,
+    "ram": 640,
+    "flash": 9268
+   }
+  },
+  "sections": [
+   [
+    "adapter_micropb_cpp.o",
+    ".bss._ZN12_GLOBAL__N_17s_tableE",
+    324,
+    "ours",
+    "ram"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".bss._ZN12_GLOBAL__N_18s_choiceE",
+    40,
+    "ours",
+    "ram"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".bss._ZN12_GLOBAL__N_18s_configE",
+    172,
+    "ours",
+    "ram"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".bss._ZN12_GLOBAL__N_18s_nestedE",
+    64,
+    "ours",
+    "ram"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".bss._ZN12_GLOBAL__N_19s_readingE",
+    40,
+    "ours",
+    "ram"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN12_GLOBAL__N_14loadEjPK9vl_values",
+    20,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN12_GLOBAL__N_16decodeEjPKhj",
+    20,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN12_GLOBAL__N_16encodeEjPhjPj",
+    20,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN12_GLOBAL__N_18read_allEjP9vl_values",
+    20,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl5InnerEJNS_8field_atImLm1ELj0ELj0ELNS_12int_encodingE0EEENS5_INS_6stringILj32EEELm2ELj4ELj0ELS6_0EEEEEEE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl5PointEJNS_8field_atIlLm1ELj0ELj0ELNS_12int_encodingE0EEENS5_IlLm2ELj4ELj0ELS6_0EEEEEEE5valueE",
+    4,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl5TableEJNS_8field_atINS_3mapImNS_6stringILj32EEELj8ELNS_12int_encodingE0ELS9_0EEELm1ELj0ELj0ELS9_0EEEEEEE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl6ChoiceEJNS_8field_atINS_5oneofIJmNS_6stringILj32EEENS3_5PointEEEELm1ELj0ELj1ELNS_12int_encodingE0EEENS5_ISA_Lm2ELj0ELj2ELSB_0EEENS5_ISA_Lm3ELj0ELj3ELSB_0EEEEEEE5valueE",
+    16,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl6ConfigEJNS_8field_atINS_6stringILj32EEELm1ELj0ELj0ELNS_12int_encodingE0EEENS5_INS_5bytesILj32EEELm2ELj34ELj0ELS8_0EEENS5_INS_8repeatedImLj16EEELm3ELj68ELj0ELS8_0EEENS5_INSD_INS3_5PointELj4EEELm4ELj136ELj0ELS8_0EEEEEEE5valueE",
+    28,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl6MiddleEJNS_8field_atINS_8optionalINS3_5InnerEEELm1ELj0ELj0ELNS_12int_encodingE0EEENS5_ImLm2ELj44ELj0ELS9_0EEEEEEE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl6NestedEJNS_8field_atINS_8optionalINS3_6MiddleEEELm1ELj0ELj0ELNS_12int_encodingE0EEENS5_IxLm2ELj56ELj0ELS9_0EEEEEEE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listIN2vl7ReadingEJNS_8field_atIlLm1ELj0ELj0ELNS_12int_encodingE0EEENS5_IlLm2ELj4ELj0ELS6_1EEENS5_IyLm3ELj8ELj0ELS6_0EEENS5_ImLm4ELj16ELj0ELS6_2EEENS5_IfLm5ELj20ELj0ELS6_0EEENS5_IdLm6ELj24ELj0ELS6_0EEENS5_IbLm7ELj32ELj0ELS6_0EEENS5_INS3_4ModeELm8ELj36ELj0ELS6_0EEEEEEE5valueE",
+    16,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail11field_tableINS_10field_listINS_7kv_pairImNS_6stringILj32EEELNS_12int_encodingE0ELS6_0EEEJNS_8field_atImLm1ELj0ELj0ELS6_0EEENS8_IS5_Lm2ELj4ELj0ELS6_0EEEEEEE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl5InnerELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl5PointELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl5TableELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl6ChoiceELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl6ConfigELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl6MiddleELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl6NestedELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorIN2vl7ReadingELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_3mapImNS_6stringILj32EEELj8ELNS_12int_encodingE0ELS5_0EEELS5_0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_5bytesILj32EEELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_5oneofIJmNS_6stringILj32EEEN2vl5PointEEEELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_6stringILj32EEELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_7kv_pairImNS_6stringILj32EEELNS_12int_encodingE0ELS5_0EEELS5_0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_8optionalIN2vl5InnerEEELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_8optionalIN2vl6MiddleEEELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_8repeatedIN2vl5PointELj4EEELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorINS_8repeatedImLj16EEELNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail16value_descriptorImLNS_12int_encodingE0EE5valueE",
+    8,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail18oneof_alternativesINS_5oneofIJmNS_6stringILj32EEEN2vl5PointEEEEJLNS_12int_encodingE0ELS8_0ELS8_0EEE5valueE",
+    12,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail19sequence_descriptorINS_3mapImNS_6stringILj32EEELj8ELNS_12int_encodingE0ELS5_0EEELS5_0EEE",
+    16,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail19sequence_descriptorINS_5bytesILj32EEELNS_12int_encodingE0EEE",
+    16,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail19sequence_descriptorINS_6stringILj32EEELNS_12int_encodingE0EEE",
+    16,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail19sequence_descriptorINS_8repeatedIN2vl5PointELj4EEELNS_12int_encodingE0EEE",
+    16,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail19sequence_descriptorINS_8repeatedImLj16EEELNS_12int_encodingE0EEE",
+    16,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".rodata._ZN2pb6detail6engineILy138076454911EE10emit_valueERNS_12basic_writerILy137506258944EEEmRKNS0_10value_descEPKv",
+    36,
+    "ours",
+    "const"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN12_GLOBAL__N_13decIN2vl5TableEEEiRT_PKhj.constprop.0",
+    144,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN12_GLOBAL__N_14loadEjPK9vl_values",
+    988,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN12_GLOBAL__N_16decodeEjPKhj",
+    308,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN12_GLOBAL__N_16encodeEjPhjPj",
+    184,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN12_GLOBAL__N_18read_allEjP9vl_values",
+    492,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail16decode_map_entryINS_3mapImNS_6stringILj32EEELj8ELNS_12int_encodingE0ELS5_0EEEEEbPvNS_9wire_typeERKNS0_13sequence_descES7_PFbS7_S8_RKNS0_10value_descES7_E",
+    180,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE10emit_valueERNS_12basic_writerILy137506258944EEEmRKNS0_10value_descEPKv",
+    2024,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE12decode_valueERNS2_14decode_contextENS_9wire_typeERKNS0_10value_descEPv",
+    1412,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE12emit_messageERNS_12basic_writerILy137506258944EEERKNS0_10value_descEPKv.isra.0",
+    308,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE14decode_elementERNS2_14decode_contextENS_9wire_typeERKNS0_13sequence_descEPv",
+    392,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE14decode_messageERNS2_14decode_contextERKNS0_10value_descEPv.isra.0",
+    1032,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE15decode_repeatedERNS2_14decode_contextENS_9field_keyERKNS0_13sequence_descEPv",
+    564,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE18decode_value_thunkEPvNS_9wire_typeERKNS0_10value_descES3_",
+    16,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE20emit_packed_elementsERNS_12basic_writerILy137506258944EEERKNS0_13sequence_descERKNS0_13sequence_viewE",
+    592,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE6decodeERKNS0_10value_descESt4spanIKhLj4294967295EEPvjPNS_5arenaE",
+    104,
+    "ours",
+    "code"
+   ],
+   [
+    "adapter_micropb_cpp.o",
+    ".text._ZN2pb6detail6engineILy138076454911EE6encodeERKNS0_10value_descEPKvRNS_12basic_writerILy137506258944EEE",
+    72,
+    "ours",
+    "code"
+   ]
+  ],
+  "images": [
+   {
+    "place": 0,
+    "base": "0x00031000",
+    "sha256": "5bcae17a029c96b68481a7c0fceae5780f84110d5901440040be3f2fece2ca02",
+    "image_sha256": "18edb62d381baf59a6c89272c443970dfeb908e34ff61f46e69c046cac56a03d",
+    "guards": 21
+   },
+   {
+    "place": 4,
+    "base": "0x00021000",
+    "sha256": "0b615b76118127caa51e09cb059dce8c22dd022f7b791a5c363e3f7e350c5119",
+    "image_sha256": "2d7440c5028dadc2f6779840b0f167b05987fa7cfcf596cc976b1c6cd4d29de3",
+    "guards": 21
+   },
+   {
+    "place": 8,
+    "base": "0x0002d000",
+    "sha256": "15f7e903c4563d8e6f3082904c33a65d4a5ad0d2add0472f08385bd651312493",
+    "image_sha256": "f87a943309921eaeed0fee440d6170cbe8727e260b88d5459c62fecaf8040473",
+    "guards": 21
+   },
+   {
+    "place": 12,
+    "base": "0x00001000",
+    "sha256": "462b661516669ed7ca1339a896449b75eeec1829342fd70baa6c874b16dc6c87",
+    "image_sha256": "2c3b5de1728591a3852864abee44777fa6603adcea4e85e0e98be11330d7828f",
+    "guards": 21
+   },
+   {
+    "place": 16,
+    "base": "0x0000d000",
+    "sha256": "059c609dc1f5af4f9ddce5825e74f243fb4dddd0e7265ac3028c781305f30fba",
+    "image_sha256": "269abc3e6d1fa56103edf04f4986bbd4a6419005e216b05a2d8ecef799f6382a",
+    "guards": 21
+   },
+   {
+    "place": 20,
+    "base": "0x00019000",
+    "sha256": "b7a0357806a4cec5ca7fc8661de2a64cc2118618eb2c62b2a6267602159f112a",
+    "image_sha256": "bf818e6369cf46c3786e6e04049caf71429f6a9b9260774db3594f4d9074e2ca",
+    "guards": 21
+   },
+   {
+    "place": 24,
+    "base": "0x00025000",
+    "sha256": "6c0c3b247409c8317680e027fa0c230fcc3b4b9b62468f06a1fb09515db9e49e",
+    "image_sha256": "abb2c1d1eecb9d31e6b3170b2e9ae09f2cf95e029be2e35759417ced6b3f0235",
+    "guards": 21
+   },
+   {
+    "place": 28,
+    "base": "0x00031000",
+    "sha256": "31e41f961d3aa834c78af36ea71b37702a43b788949e7487ac964a0a761cf945",
+    "image_sha256": "4c12c6adb61773a4b1ea073a276b79e666ce7761f04d47d465ec8354574e1809",
+    "guards": 21
+   }
+  ]
+ },
+ "option_registers": {
+  "schema": "board-options/1",
+  "board": "samd20",
+  "chip": "ATSAMD20J18A",
+  "time": "2026-12-13T07:20:07Z",
+  "probe_rs": "openocd 0.12.0 (probe-rs stand-in, common/samd20/bin/probe-rs)",
+  "regions": [
+   {
+    "name": "NVM User Row",
+    "address": "0x00804000",
+    "source": "DS60001504K \u00a79.4: the NVM User Row, read at 0x804000",
+    "words": [
+     "0x48e0c7cf",
+     "0xffffff5d"
+    ]
+   }
+  ]
+ },
+ "verdicts": {
+  "valid_dec": [],
+  "valid_enc": [],
+  "accept": [
+   19
+  ],
+  "malformed": [
+   66,
+   67
+  ],
+  "capacity": [],
+  "readcheck": 0,
+  "guard_broken": 0,
+  "guard_first": 0
+ },
+ "msgs": 127,
+ "supported": 31,
+ "runs": 256,
+ "images": [
+  {
+   "place": 0,
+   "pass": 1,
+   "image_base": "0x00031000",
+   "fw_sha256": "5bcae17a029c96b68481a7c0fceae5780f84110d5901440040be3f2fece2ca02",
+   "image_sha256": "18edb62d381baf59a6c89272c443970dfeb908e34ff61f46e69c046cac56a03d",
+   "bundle": 616,
+   "bundle_sha256": "497ca8f94615fb58241a9aec01a7115a4a67f256ad16066b3aa015315a6ede2a",
+   "run_number": "0x02bbd505",
+   "time": "2026-12-13T07:21:24Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6743,
+     "max": 6743,
+     "first": 6743,
+     "mean": 6743.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13245,
+     "max": 13245,
+     "first": 13245,
+     "mean": 13245.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5499,
+     "max": 5499,
+     "first": 5499,
+     "mean": 5499.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1960,
+     "max": 1960,
+     "first": 1960,
+     "mean": 1960.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14144,
+     "max": 14144,
+     "first": 14144,
+     "mean": 14144.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 0,
+   "pass": 2,
+   "image_base": "0x00031000",
+   "fw_sha256": "5bcae17a029c96b68481a7c0fceae5780f84110d5901440040be3f2fece2ca02",
+   "image_sha256": "18edb62d381baf59a6c89272c443970dfeb908e34ff61f46e69c046cac56a03d",
+   "bundle": 616,
+   "bundle_sha256": "497ca8f94615fb58241a9aec01a7115a4a67f256ad16066b3aa015315a6ede2a",
+   "run_number": "0x185754b2",
+   "time": "2026-12-13T07:22:25Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6743,
+     "max": 6743,
+     "first": 6743,
+     "mean": 6743.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13245,
+     "max": 13245,
+     "first": 13245,
+     "mean": 13245.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5499,
+     "max": 5499,
+     "first": 5499,
+     "mean": 5499.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1960,
+     "max": 1960,
+     "first": 1960,
+     "mean": 1960.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14144,
+     "max": 14144,
+     "first": 14144,
+     "mean": 14144.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 4,
+   "pass": 1,
+   "image_base": "0x00021000",
+   "fw_sha256": "0b615b76118127caa51e09cb059dce8c22dd022f7b791a5c363e3f7e350c5119",
+   "image_sha256": "2d7440c5028dadc2f6779840b0f167b05987fa7cfcf596cc976b1c6cd4d29de3",
+   "bundle": 617,
+   "bundle_sha256": "d65bb9136b87f91bc8c499981a8a3758c6a4ddac94ecce5d50497fb20b994833",
+   "run_number": "0x33859f07",
+   "time": "2026-12-13T07:25:33Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6751,
+     "max": 6751,
+     "first": 6751,
+     "mean": 6751.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13211,
+     "max": 13211,
+     "first": 13211,
+     "mean": 13211.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5531,
+     "max": 5531,
+     "first": 5531,
+     "mean": 5531.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1953,
+     "max": 1953,
+     "first": 1953,
+     "mean": 1953.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7506,
+     "max": 7506,
+     "first": 7506,
+     "mean": 7506.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14146,
+     "max": 14146,
+     "first": 14146,
+     "mean": 14146.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 4,
+   "pass": 2,
+   "image_base": "0x00021000",
+   "fw_sha256": "0b615b76118127caa51e09cb059dce8c22dd022f7b791a5c363e3f7e350c5119",
+   "image_sha256": "2d7440c5028dadc2f6779840b0f167b05987fa7cfcf596cc976b1c6cd4d29de3",
+   "bundle": 617,
+   "bundle_sha256": "d65bb9136b87f91bc8c499981a8a3758c6a4ddac94ecce5d50497fb20b994833",
+   "run_number": "0xbfa8b9ff",
+   "time": "2026-12-13T07:28:35Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6751,
+     "max": 6751,
+     "first": 6751,
+     "mean": 6751.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13211,
+     "max": 13211,
+     "first": 13211,
+     "mean": 13211.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5531,
+     "max": 5531,
+     "first": 5531,
+     "mean": 5531.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1953,
+     "max": 1953,
+     "first": 1953,
+     "mean": 1953.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7506,
+     "max": 7506,
+     "first": 7506,
+     "mean": 7506.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14146,
+     "max": 14146,
+     "first": 14146,
+     "mean": 14146.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 8,
+   "pass": 1,
+   "image_base": "0x0002d000",
+   "fw_sha256": "15f7e903c4563d8e6f3082904c33a65d4a5ad0d2add0472f08385bd651312493",
+   "image_sha256": "f87a943309921eaeed0fee440d6170cbe8727e260b88d5459c62fecaf8040473",
+   "bundle": 617,
+   "bundle_sha256": "d65bb9136b87f91bc8c499981a8a3758c6a4ddac94ecce5d50497fb20b994833",
+   "run_number": "0xcb738924",
+   "time": "2026-12-13T07:26:34Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6742,
+     "max": 6742,
+     "first": 6742,
+     "mean": 6742.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13249,
+     "max": 13249,
+     "first": 13249,
+     "mean": 13249.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5500,
+     "max": 5500,
+     "first": 5500,
+     "mean": 5500.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1959,
+     "max": 1959,
+     "first": 1959,
+     "mean": 1959.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14147,
+     "max": 14147,
+     "first": 14147,
+     "mean": 14147.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 8,
+   "pass": 2,
+   "image_base": "0x0002d000",
+   "fw_sha256": "15f7e903c4563d8e6f3082904c33a65d4a5ad0d2add0472f08385bd651312493",
+   "image_sha256": "f87a943309921eaeed0fee440d6170cbe8727e260b88d5459c62fecaf8040473",
+   "bundle": 617,
+   "bundle_sha256": "d65bb9136b87f91bc8c499981a8a3758c6a4ddac94ecce5d50497fb20b994833",
+   "run_number": "0x3e11bfd0",
+   "time": "2026-12-13T07:27:35Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6742,
+     "max": 6742,
+     "first": 6742,
+     "mean": 6742.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13249,
+     "max": 13249,
+     "first": 13249,
+     "mean": 13249.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5500,
+     "max": 5500,
+     "first": 5500,
+     "mean": 5500.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1959,
+     "max": 1959,
+     "first": 1959,
+     "mean": 1959.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14147,
+     "max": 14147,
+     "first": 14147,
+     "mean": 14147.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 12,
+   "pass": 1,
+   "image_base": "0x00001000",
+   "fw_sha256": "462b661516669ed7ca1339a896449b75eeec1829342fd70baa6c874b16dc6c87",
+   "image_sha256": "2c3b5de1728591a3852864abee44777fa6603adcea4e85e0e98be11330d7828f",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x6cc6f445",
+   "time": "2026-12-13T07:32:48Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6751,
+     "max": 6751,
+     "first": 6751,
+     "mean": 6751.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13215,
+     "max": 13215,
+     "first": 13215,
+     "mean": 13215.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5533,
+     "max": 5533,
+     "first": 5533,
+     "mean": 5533.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1955,
+     "max": 1955,
+     "first": 1955,
+     "mean": 1955.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7506,
+     "max": 7506,
+     "first": 7506,
+     "mean": 7506.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14152,
+     "max": 14152,
+     "first": 14152,
+     "mean": 14152.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 12,
+   "pass": 2,
+   "image_base": "0x00001000",
+   "fw_sha256": "462b661516669ed7ca1339a896449b75eeec1829342fd70baa6c874b16dc6c87",
+   "image_sha256": "2c3b5de1728591a3852864abee44777fa6603adcea4e85e0e98be11330d7828f",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x162a0ca3",
+   "time": "2026-12-13T07:41:54Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6751,
+     "max": 6751,
+     "first": 6751,
+     "mean": 6751.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13215,
+     "max": 13215,
+     "first": 13215,
+     "mean": 13215.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5533,
+     "max": 5533,
+     "first": 5533,
+     "mean": 5533.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1955,
+     "max": 1955,
+     "first": 1955,
+     "mean": 1955.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7506,
+     "max": 7506,
+     "first": 7506,
+     "mean": 7506.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14152,
+     "max": 14152,
+     "first": 14152,
+     "mean": 14152.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 16,
+   "pass": 1,
+   "image_base": "0x0000d000",
+   "fw_sha256": "059c609dc1f5af4f9ddce5825e74f243fb4dddd0e7265ac3028c781305f30fba",
+   "image_sha256": "269abc3e6d1fa56103edf04f4986bbd4a6419005e216b05a2d8ecef799f6382a",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x6e5a1b16",
+   "time": "2026-12-13T07:33:49Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6744,
+     "max": 6744,
+     "first": 6744,
+     "mean": 6744.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13251,
+     "max": 13251,
+     "first": 13251,
+     "mean": 13251.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5500,
+     "max": 5500,
+     "first": 5500,
+     "mean": 5500.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1962,
+     "max": 1962,
+     "first": 1962,
+     "mean": 1962.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14147,
+     "max": 14147,
+     "first": 14147,
+     "mean": 14147.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 16,
+   "pass": 2,
+   "image_base": "0x0000d000",
+   "fw_sha256": "059c609dc1f5af4f9ddce5825e74f243fb4dddd0e7265ac3028c781305f30fba",
+   "image_sha256": "269abc3e6d1fa56103edf04f4986bbd4a6419005e216b05a2d8ecef799f6382a",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x291bc8ef",
+   "time": "2026-12-13T07:40:53Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6744,
+     "max": 6744,
+     "first": 6744,
+     "mean": 6744.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13251,
+     "max": 13251,
+     "first": 13251,
+     "mean": 13251.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5500,
+     "max": 5500,
+     "first": 5500,
+     "mean": 5500.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1962,
+     "max": 1962,
+     "first": 1962,
+     "mean": 1962.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14147,
+     "max": 14147,
+     "first": 14147,
+     "mean": 14147.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 20,
+   "pass": 1,
+   "image_base": "0x00019000",
+   "fw_sha256": "b7a0357806a4cec5ca7fc8661de2a64cc2118618eb2c62b2a6267602159f112a",
+   "image_sha256": "bf818e6369cf46c3786e6e04049caf71429f6a9b9260774db3594f4d9074e2ca",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x84f15802",
+   "time": "2026-12-13T07:34:50Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6753,
+     "max": 6753,
+     "first": 6753,
+     "mean": 6753.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13217,
+     "max": 13217,
+     "first": 13217,
+     "mean": 13217.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5534,
+     "max": 5534,
+     "first": 5534,
+     "mean": 5534.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1956,
+     "max": 1956,
+     "first": 1956,
+     "mean": 1956.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7506,
+     "max": 7506,
+     "first": 7506,
+     "mean": 7506.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14139,
+     "max": 14139,
+     "first": 14139,
+     "mean": 14139.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 20,
+   "pass": 2,
+   "image_base": "0x00019000",
+   "fw_sha256": "b7a0357806a4cec5ca7fc8661de2a64cc2118618eb2c62b2a6267602159f112a",
+   "image_sha256": "bf818e6369cf46c3786e6e04049caf71429f6a9b9260774db3594f4d9074e2ca",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0xcdf12e6b",
+   "time": "2026-12-13T07:39:53Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6753,
+     "max": 6753,
+     "first": 6753,
+     "mean": 6753.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13217,
+     "max": 13217,
+     "first": 13217,
+     "mean": 13217.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5534,
+     "max": 5534,
+     "first": 5534,
+     "mean": 5534.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1956,
+     "max": 1956,
+     "first": 1956,
+     "mean": 1956.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7506,
+     "max": 7506,
+     "first": 7506,
+     "mean": 7506.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14139,
+     "max": 14139,
+     "first": 14139,
+     "mean": 14139.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 24,
+   "pass": 1,
+   "image_base": "0x00025000",
+   "fw_sha256": "6c0c3b247409c8317680e027fa0c230fcc3b4b9b62468f06a1fb09515db9e49e",
+   "image_sha256": "abb2c1d1eecb9d31e6b3170b2e9ae09f2cf95e029be2e35759417ced6b3f0235",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x3e45b511",
+   "time": "2026-12-13T07:35:50Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6744,
+     "max": 6744,
+     "first": 6744,
+     "mean": 6744.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13247,
+     "max": 13247,
+     "first": 13247,
+     "mean": 13247.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5500,
+     "max": 5500,
+     "first": 5500,
+     "mean": 5500.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1960,
+     "max": 1960,
+     "first": 1960,
+     "mean": 1960.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14128,
+     "max": 14128,
+     "first": 14128,
+     "mean": 14128.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 24,
+   "pass": 2,
+   "image_base": "0x00025000",
+   "fw_sha256": "6c0c3b247409c8317680e027fa0c230fcc3b4b9b62468f06a1fb09515db9e49e",
+   "image_sha256": "abb2c1d1eecb9d31e6b3170b2e9ae09f2cf95e029be2e35759417ced6b3f0235",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x25910c9e",
+   "time": "2026-12-13T07:38:52Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3452,
+     "max": 3452,
+     "first": 3452,
+     "mean": 3452.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6744,
+     "max": 6744,
+     "first": 6744,
+     "mean": 6744.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9077,
+     "max": 9077,
+     "first": 9077,
+     "mean": 9077.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13247,
+     "max": 13247,
+     "first": 13247,
+     "mean": 13247.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4877,
+     "max": 4877,
+     "first": 4877,
+     "mean": 4877.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5500,
+     "max": 5500,
+     "first": 5500,
+     "mean": 5500.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 803,
+     "max": 803,
+     "first": 803,
+     "mean": 803.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1960,
+     "max": 1960,
+     "first": 1960,
+     "mean": 1960.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7485,
+     "max": 7485,
+     "first": 7485,
+     "mean": 7485.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14128,
+     "max": 14128,
+     "first": 14128,
+     "mean": 14128.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 28,
+   "pass": 1,
+   "image_base": "0x00031000",
+   "fw_sha256": "31e41f961d3aa834c78af36ea71b37702a43b788949e7487ac964a0a761cf945",
+   "image_sha256": "4c12c6adb61773a4b1ea073a276b79e666ce7761f04d47d465ec8354574e1809",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x133227af",
+   "time": "2026-12-13T07:36:51Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6753,
+     "max": 6753,
+     "first": 6753,
+     "mean": 6753.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13203,
+     "max": 13203,
+     "first": 13203,
+     "mean": 13203.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5533,
+     "max": 5533,
+     "first": 5533,
+     "mean": 5533.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1955,
+     "max": 1955,
+     "first": 1955,
+     "mean": 1955.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7504,
+     "max": 7504,
+     "first": 7504,
+     "mean": 7504.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14121,
+     "max": 14121,
+     "first": 14121,
+     "mean": 14121.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  },
+  {
+   "place": 28,
+   "pass": 2,
+   "image_base": "0x00031000",
+   "fw_sha256": "31e41f961d3aa834c78af36ea71b37702a43b788949e7487ac964a0a761cf945",
+   "image_sha256": "4c12c6adb61773a4b1ea073a276b79e666ce7761f04d47d465ec8354574e1809",
+   "bundle": 618,
+   "bundle_sha256": "cf9b7fa03a6abe4a5b46853b0967e34686a64239484249bfff60b9f6692babad",
+   "run_number": "0x5995656a",
+   "time": "2026-12-13T07:37:52Z",
+   "clock_hz": 48005120,
+   "overhead_subtracted": 2,
+   "cycles": {
+    "off/reading/encode": {
+     "min": 3887,
+     "max": 3887,
+     "first": 3887,
+     "mean": 3887.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 7889,
+     "max": 7889,
+     "first": 7889,
+     "mean": 7889.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 10279,
+     "max": 10279,
+     "first": 10279,
+     "mean": 10279.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 15315,
+     "max": 15315,
+     "first": 15315,
+     "mean": 15315.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 5494,
+     "max": 5494,
+     "first": 5494,
+     "mean": 5494.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 6347,
+     "max": 6347,
+     "first": 6347,
+     "mean": 6347.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 930,
+     "max": 930,
+     "first": 930,
+     "mean": 930.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2305,
+     "max": 2305,
+     "first": 2305,
+     "mean": 2305.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 8433,
+     "max": 8433,
+     "first": 8433,
+     "mean": 8433.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 16405,
+     "max": 16405,
+     "first": 16405,
+     "mean": 16405.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 3443,
+     "max": 3443,
+     "first": 3443,
+     "mean": 3443.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 6753,
+     "max": 6753,
+     "first": 6753,
+     "mean": 6753.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 9016,
+     "max": 9016,
+     "first": 9016,
+     "mean": 9016.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 13203,
+     "max": 13203,
+     "first": 13203,
+     "mean": 13203.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 4878,
+     "max": 4878,
+     "first": 4878,
+     "mean": 4878.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 5533,
+     "max": 5533,
+     "first": 5533,
+     "mean": 5533.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 823,
+     "max": 823,
+     "first": 823,
+     "mean": 823.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1955,
+     "max": 1955,
+     "first": 1955,
+     "mean": 1955.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 7504,
+     "max": 7504,
+     "first": 7504,
+     "mean": 7504.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 14121,
+     "max": 14121,
+     "first": 14121,
+     "mean": 14121.0,
+     "count": 256
+    }
+   },
+   "reference_cycles": {
+    "off/reading/encode": {
+     "min": 1189,
+     "max": 1189,
+     "first": 1189,
+     "mean": 1189.0,
+     "count": 256
+    },
+    "off/reading/decode": {
+     "min": 3803,
+     "max": 3803,
+     "first": 3803,
+     "mean": 3803.0,
+     "count": 256
+    },
+    "off/config/encode": {
+     "min": 2657,
+     "max": 2657,
+     "first": 2657,
+     "mean": 2657.0,
+     "count": 256
+    },
+    "off/config/decode": {
+     "min": 4812,
+     "max": 4812,
+     "first": 4812,
+     "mean": 4812.0,
+     "count": 256
+    },
+    "off/nested/encode": {
+     "min": 760,
+     "max": 760,
+     "first": 760,
+     "mean": 760.0,
+     "count": 256
+    },
+    "off/nested/decode": {
+     "min": 3270,
+     "max": 3270,
+     "first": 3270,
+     "mean": 3270.0,
+     "count": 256
+    },
+    "off/choice/encode": {
+     "min": 460,
+     "max": 460,
+     "first": 460,
+     "mean": 460.0,
+     "count": 256
+    },
+    "off/choice/decode": {
+     "min": 2239,
+     "max": 2239,
+     "first": 2239,
+     "mean": 2239.0,
+     "count": 256
+    },
+    "off/table/encode": {
+     "min": 1755,
+     "max": 1755,
+     "first": 1755,
+     "mean": 1755.0,
+     "count": 256
+    },
+    "off/table/decode": {
+     "min": 6495,
+     "max": 6495,
+     "first": 6495,
+     "mean": 6495.0,
+     "count": 256
+    },
+    "off/reading2/encode": {
+     "min": 412,
+     "max": 412,
+     "first": 412,
+     "mean": 412.0,
+     "count": 256
+    },
+    "off/reading2/decode": {
+     "min": 2611,
+     "max": 2611,
+     "first": 2611,
+     "mean": 2611.0,
+     "count": 256
+    },
+    "off/config2/encode": {
+     "min": 735,
+     "max": 735,
+     "first": 735,
+     "mean": 735.0,
+     "count": 256
+    },
+    "off/config2/decode": {
+     "min": 2862,
+     "max": 2862,
+     "first": 2862,
+     "mean": 2862.0,
+     "count": 256
+    },
+    "on/reading/encode": {
+     "min": 956,
+     "max": 956,
+     "first": 956,
+     "mean": 956.0,
+     "count": 256
+    },
+    "on/reading/decode": {
+     "min": 3084,
+     "max": 3084,
+     "first": 3084,
+     "mean": 3084.0,
+     "count": 256
+    },
+    "on/config/encode": {
+     "min": 2142,
+     "max": 2142,
+     "first": 2142,
+     "mean": 2142.0,
+     "count": 256
+    },
+    "on/config/decode": {
+     "min": 3960,
+     "max": 3960,
+     "first": 3960,
+     "mean": 3960.0,
+     "count": 256
+    },
+    "on/nested/encode": {
+     "min": 641,
+     "max": 641,
+     "first": 641,
+     "mean": 641.0,
+     "count": 256
+    },
+    "on/nested/decode": {
+     "min": 2688,
+     "max": 2688,
+     "first": 2688,
+     "mean": 2688.0,
+     "count": 256
+    },
+    "on/choice/encode": {
+     "min": 382,
+     "max": 382,
+     "first": 382,
+     "mean": 382.0,
+     "count": 256
+    },
+    "on/choice/decode": {
+     "min": 1804,
+     "max": 1804,
+     "first": 1804,
+     "mean": 1804.0,
+     "count": 256
+    },
+    "on/table/encode": {
+     "min": 1481,
+     "max": 1481,
+     "first": 1481,
+     "mean": 1481.0,
+     "count": 256
+    },
+    "on/table/decode": {
+     "min": 5409,
+     "max": 5409,
+     "first": 5409,
+     "mean": 5409.0,
+     "count": 256
+    },
+    "on/reading2/encode": {
+     "min": 352,
+     "max": 352,
+     "first": 352,
+     "mean": 352.0,
+     "count": 256
+    },
+    "on/reading2/decode": {
+     "min": 2138,
+     "max": 2138,
+     "first": 2138,
+     "mean": 2138.0,
+     "count": 256
+    },
+    "on/config2/encode": {
+     "min": 639,
+     "max": 639,
+     "first": 639,
+     "mean": 639.0,
+     "count": 256
+    },
+    "on/config2/decode": {
+     "min": 2394,
+     "max": 2394,
+     "first": 2394,
+     "mean": 2394.0,
+     "count": 256
+    }
+   },
+   "stack": {
+    "reading/encode": 240,
+    "reading/decode": 376,
+    "config/encode": 464,
+    "config/decode": 744,
+    "nested/encode": 528,
+    "nested/decode": 776,
+    "choice/encode": 240,
+    "choice/decode": 376,
+    "table/encode": 464,
+    "table/decode": 1240
+   },
+   "reference_stack": {
+    "reading/encode": 104,
+    "reading/decode": 208,
+    "config/encode": 112,
+    "config/decode": 256,
+    "nested/encode": 100,
+    "nested/decode": 256,
+    "choice/encode": 100,
+    "choice/decode": 256,
+    "table/encode": 100,
+    "table/decode": 256,
+    "reading2/encode": 76,
+    "reading2/decode": 204,
+    "config2/encode": 112,
+    "config2/decode": 256
+   },
+   "enc_len": {
+    "reading": 32,
+    "config": 63,
+    "nested": 21,
+    "choice": 11,
+    "table": 49
+   }
+  }
+ ],
+ "pass_agreement": {
+  "limit": {
+   "pct": 1.0,
+   "cycles": 0.05,
+   "rp2350_cache_on": "a mean outside is judged by its fastest call; if that is outside too, the key is flagged here"
+  },
+  "outside": []
+ }
+}

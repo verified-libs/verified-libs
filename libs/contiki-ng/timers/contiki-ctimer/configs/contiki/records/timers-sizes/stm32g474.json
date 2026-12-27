@@ -1,0 +1,340 @@
+{
+ "bench_commit": "287f9a96b3f7",
+ "board": "stm32g474",
+ "cpu": "cortex-m4",
+ "fixed_bytes": 5464,
+ "fixed_sha256": "6b47713bbe7eea0531d0c5b03cf1de05051d1ffb7817bc7af6388a59a46c9562",
+ "kind": "timers",
+ "libs_pinned": [
+  "contiki-ng 4ccd1a3b9e767f168d12ec3df187fe6b7dc736b5"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py",
+  "of": "records/timers/sizes/stm32g474.json",
+  "of_sha256": "dbd1fdb423d159a5577a1c2d7f34aa3e8a368f1d9020351188f694a03ee63183"
+ },
+ "null": {
+  "base": "0x08001000",
+  "place": 0,
+  "sha256": "c8ded2f0b452b2dac626ce70d429c6b2c7542bfbeede08156e2b8aafea1b4bab"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 456,
+  "const_bytes": 0,
+  "flash_bytes": 456,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    108,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    52,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    176,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_contiki": {
+   "adapter_per_alarm_bytes": 0,
+   "apart_not_linked": [],
+   "code_bytes": 1800,
+   "const_bytes": 0,
+   "flash_bytes": 1800,
+   "images": [
+    {
+     "base": "0x08079000",
+     "image_sha256": "b62b62efef49a9b0a1b6b8a325b69e0843be2a8c44c0cf788ed12243bd654aa7",
+     "place": 0,
+     "sha256": "26020e7a0c108623d5a3aff88406bcd67fa8156e801c140c5d428c5a64091fec"
+    },
+    {
+     "base": "0x08001000",
+     "image_sha256": "3ad5eabe780afb527d7f56bcb65ee331940f9969d2e0026c77d2a36481e96d2f",
+     "place": 4,
+     "sha256": "99bcabe1d0aa8c99527a9808cdec1ef11ccb04ec0d330f40a7b201487e93d3f5"
+    },
+    {
+     "base": "0x08005000",
+     "image_sha256": "5d2c8e32e2f81be5e8de5f39d08b5a08a219e397bd0ee7d69ecd7979e3c9f3ad",
+     "place": 8,
+     "sha256": "682ee5e9c498849126c6096f73be6ef6d7f16053f4efa7ead3f047b9408e19bd"
+    },
+    {
+     "base": "0x08009000",
+     "image_sha256": "62a8b8f7b5468ced5d0cb52cf7503945f51a44107bbc8af9d7d8ee581df99782",
+     "place": 12,
+     "sha256": "ab63a0c8d30bf230477a328f1283f1bf3f0f53c5258911a1028a634720c6b617"
+    },
+    {
+     "base": "0x0800d000",
+     "image_sha256": "7f2817cb72133c7c97c860c5cf83904d81f00669ff947f41501803a86618a202",
+     "place": 16,
+     "sha256": "7728ab8271c5fad69660f16975468a9c8572feaa2f2025834a41dc875016d69d"
+    },
+    {
+     "base": "0x08011000",
+     "image_sha256": "7b33891988018dad2be20ef771e1898609d32ef600be42593d40f21e9d85983a",
+     "place": 20,
+     "sha256": "6d8e6cf20f1f9bc143525335c32b91ae026553bf34467826dbbda4bf643950ba"
+    },
+    {
+     "base": "0x08015000",
+     "image_sha256": "babbad170c64d27bc3239e28d382f90588677b03142b58c15072102c8635efc5",
+     "place": 24,
+     "sha256": "7deba2c6cc3854c3217c60fce3e71c4368a221a5a23ae021bd9fcd4bf7903286"
+    },
+    {
+     "base": "0x08019000",
+     "image_sha256": "766a2b1107c778cfca7ec46cd9e6a643c0420314b537869d96ad0cdcb7a57d3f",
+     "place": 28,
+     "sha256": "58fe13e39c139943f3b56a0e9c9c37ed3a271f55833a7a6f3a771eb6204ca3ec"
+    }
+   ],
+   "kind": "c",
+   "name": "Contiki-NG ctimer (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 32,
+   "ram_static_bytes": 441,
+   "sections": [
+    [
+     "adapter_contiki.o",
+     ".bss.ctimer_list_list",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.events",
+     384,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.fevent",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.initialized",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.lastevent",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.nevents",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.next_expiration",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.poll_requested",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.process_current",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.process_list",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.t",
+     4096,
+     "alarm"
+    ],
+    [
+     "adapter_contiki.o",
+     ".bss.timerlist",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".data.ctimer_process",
+     16,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".data.etimer_process",
+     16,
+     "ram"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.add_timer",
+     84,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.call_process.part.0",
+     56,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_init",
+     112,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_poll",
+     12,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_start",
+     180,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_stop",
+     100,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.ck_tick",
+     28,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.do_poll",
+     92,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.etimer_stop",
+     84,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.exit_process",
+     220,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_run",
+     216,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_start",
+     92,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_thread_ctimer_process",
+     156,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.process_thread_etimer_process",
+     304,
+     "code"
+    ],
+    [
+     "adapter_contiki.o",
+     ".text.update_time.part.0",
+     60,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

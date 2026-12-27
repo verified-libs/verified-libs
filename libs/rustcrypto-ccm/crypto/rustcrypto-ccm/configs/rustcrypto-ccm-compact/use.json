@@ -1,0 +1,77 @@
+{
+ "aead": {
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag",
+   "where": "src/lib.rs (aead 0.6.1)"
+  },
+  "buffers": {
+   "text": "Custom reference types for code generic over in-place and buffer-to-buffer modes of operation.",
+   "where": "README.md:10 (inout 0.2.6)"
+  },
+  "limits": {
+   "text": "`M`: size of MAC tag in bytes, valid values: ... `N`: size of nonce, valid values:",
+   "where": "src/lib.rs:136-143 (ccm 0.6.1)"
+  },
+  "tables": {
+   "text": "none",
+   "where": "src/lib.rs:20-23 (aes 0.9.4)"
+  },
+  "tag_check": {
+   "text": "returning an error in the event the provided authentication tag is invalid for the given ciphertext",
+   "where": "src/lib.rs:232-233 (aead 0.6.1)"
+  }
+ },
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "build": {
+  "is": "own",
+  "note": {
+   "text": "Not measured with AES-CCM. Both modes use the same AES: see this library's AES-GCM rows for what the option costs there",
+   "where": "site/content/method-crypto.md, AES-CCM"
+  },
+  "options": [
+   "--cfg aes_backend_soft=\"compact\""
+  ],
+  "why": {
+   "text": "\"Enabling the `aes_compact` configuration flag will reduce the code size of this backend at the cost of decreased performance\"",
+   "where": "src/lib.rs:25-26 (aes 0.9.4)"
+  }
+ },
+ "config": "adapter_rustcrypto_ccm_compact",
+ "documented_timing": {
+  "quote": "No security audits of this crate have ever been performed, and it has not been thoroughly assessed to ensure its operation is constant-time on common CPU architectures.",
+  "where": "README.md:21-23 (ccm 0.6.1)"
+ },
+ "full_name": "RustCrypto ccm, aes_backend_soft=compact (Rust)",
+ "host_known_answers": "not tested",
+ "id": "rustcrypto-ccm-compact",
+ "kind": "crypto",
+ "lang": "Rust",
+ "library": "RustCrypto ccm",
+ "licence": "Apache-2.0 OR MIT",
+ "options": [
+  "--cfg aes_backend_soft=\"compact\""
+ ],
+ "own": false,
+ "primitive": "aes-ccm",
+ "repository": "https://github.com/RustCrypto/AEADs",
+ "schema": "vl-use/1"
+}

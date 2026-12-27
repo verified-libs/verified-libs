@@ -1,0 +1,68 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000030",
+   "lwrb (C)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "docs/user-manual/events.rst:35"
+    },
+    "several": {
+     "value": "with the application's lock",
+     "config": "a lock around the writes or the reads",
+     "where": "docs/user-manual/thread-safety.rst:37-48",
+     "modes": true
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "lwrb/src/include/lwrb/lwrb.h:170-172; lwrb/src/lwrb/lwrb_ex.c:36-38",
+     "text": "lwrb_overwrite exists in its development mode LWRB_DEV only"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "lwrb/src/lwrb/lwrb.c:184-186",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "no",
+     "where": "lwrb/src/lwrb/lwrb.c:183",
+     "by": "calls",
+     "text": "its calls take bytes only"
+    },
+    "zero_copy": {
+     "value": "this configuration",
+     "where": "docs/user-manual/hw-dma-usage.rst:6-14, :22-56; lwrb/src/include/lwrb/lwrb.h:156-157, :166-167",
+     "text": "the linear-block calls",
+     "tested": "the ISR stress test's zero-copy (DMA) mode, timed; wrap check",
+     "timed": true
+    },
+    "library": "lwrb",
+    "also_offers": [
+     {
+      "what": "LWRB_DISABLE_ATOMIC (plain variables)",
+      "kind": "cost option",
+      "where": "lwrb/src/include/lwrb/lwrb.h:41-72",
+      "tested": "wrap check"
+     },
+     {
+      "what": "event callbacks",
+      "kind": "other calls",
+      "where": "docs/user-manual/events.rst",
+      "tested": "none"
+     },
+     {
+      "what": "all-or-nothing reads and writes (lwrb_read_ex, lwrb_write_ex)",
+      "kind": "other calls",
+      "where": "lwrb/src/lwrb/lwrb.c:209, :302",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}

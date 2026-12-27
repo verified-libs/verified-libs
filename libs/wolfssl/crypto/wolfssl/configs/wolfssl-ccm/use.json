@@ -1,0 +1,115 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's calls. After a refused tag the library asks the caller to clear the output; our adapter does not, so that the page can say what stood there",
+   "where": "kinds/crypto/adapter_wolfssl_ccm.c"
+  },
+  "after_refusal": {
+   "text": "If a nonzero error code is returned, the output data is undefined. However, callers must unconditionally zeroize the output buffer to guard against leakage of cleartext data.",
+   "where": "doc/dox_comments/header_files/aes.h:740-742 at v5.9.6-stable"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "doc/dox_comments/header_files/aes.h at v5.9.6-stable"
+  },
+  "limits": {
+   "text": "CCM_NONCE_MIN_SZ = 7, CCM_NONCE_MAX_SZ = 13,",
+   "where": "wolfssl/wolfcrypt/aes.h:342-343 at v5.9.6-stable"
+  },
+  "limits_tag": {
+   "text": "length of the authentication tag: 4, 6, 8, 10, 12, 14 or 16 bytes (RFC 3610, SP 800-38C). This function does not check WOLFSSL_MIN_AUTH_TAG_SZ.",
+   "where": "doc/dox_comments/header_files/aes.h:701-703 at v5.9.6-stable"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "wolfcrypt/src/aes.c:2163-2164 at v5.9.6-stable"
+  },
+  "tag_check": {
+   "text": "AES_CCM_AUTH_E If the authentication tag does not match the supplied authentication code vector, authTag.",
+   "where": "doc/dox_comments/header_files/aes.h:745-746 at v5.9.6-stable"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "build": {
+  "is": "default",
+  "options": [],
+  "why": {
+   "text": "none of the options of its AES is set",
+   "where": "wolfcrypt/src/aes.c:120-128 at v5.9.6-stable"
+  }
+ },
+ "config": "adapter_wolfssl_ccm",
+ "documented_timing": {
+  "quote": "Touch every AES table cache line per lookup for cache-timing resistance (default: enabled on RISC-V, disabled elsewhere)",
+  "where": "configure.ac:3763 at v5.9.6-stable"
+ },
+ "full_name": "wolfCrypt wc_AesCcm (C)",
+ "id": "wolfssl-ccm",
+ "key_lens": [
+  16,
+  24,
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "wolfCrypt",
+ "licence": "The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...",
+ "nonce_lens": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13
+ ],
+ "notes": [
+  {
+   "text": "wolfCrypt alone, bare metal (wolfssl-settings-ccm/user_settings.h), with HAVE_AESCCM and without AES-GCM and SHA-256",
+   "where": "kinds/crypto/wolfssl-settings-ccm/user_settings.h"
+  },
+  {
+   "text": "A key keeps the length of the first tag made with it: \"set the key again through one of those two to start over\"",
+   "where": "doc/dox_comments/header_files/aes.h:413-415 at v5.9.6-stable"
+  }
+ ],
+ "options": [
+  "-DWOLFSSL_USER_SETTINGS"
+ ],
+ "own": false,
+ "primitive": "aes-ccm",
+ "repository": "https://github.com/wolfSSL/wolfssl.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  16
+ ]
+}

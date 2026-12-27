@@ -1,0 +1,54 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "This queue supports concurrent access by one producer and one consumer.",
+  "where": "include/etl/queue_mpmc_mutex.h:157"
+ },
+ "config": "ETL queue_mpmc_mutex, FreeRTOS mutex (C++)",
+ "cores": {
+  "1": {
+   "quote": "This queue supports concurrent access by one producer and one consumer.",
+   "where": "include/etl/queue_mpmc_mutex.h:157"
+  }
+ },
+ "interrupts": null,
+ "interrupts_not": {
+  "quote": "xSemaphoreTake(access, portMAX_DELAY); // portMAX_DELAY=block forever",
+  "where": "include/etl/mutex/mutex_freertos.h:72 (its lock blocks)"
+ },
+ "lang": "C++",
+ "library": "ETL",
+ "modes": {
+  "SPSC": {
+   "quote": "This queue supports concurrent access by one producer and one consumer.",
+   "where": "include/etl/queue_mpmc_mutex.h:157"
+  }
+ },
+ "mutex": {
+  "quote": "FreeRTOS (ETL_TARGET_OS_FREERTOS)",
+  "where": "include/etl/mutex.h:34-42"
+ },
+ "name": "ETL queue_mpmc_mutex, FreeRTOS mutex",
+ "own": false,
+ "schema": "vl-use/1",
+ "zero_copy": null
+}

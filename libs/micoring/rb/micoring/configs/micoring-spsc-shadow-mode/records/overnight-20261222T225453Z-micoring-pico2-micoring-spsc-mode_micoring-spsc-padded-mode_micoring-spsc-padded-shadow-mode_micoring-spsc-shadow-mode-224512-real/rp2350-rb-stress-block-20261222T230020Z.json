@@ -1,0 +1,168 @@
+{
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 300000,
+ "params": {
+  "main_seed": "0xe628a179",
+  "isr_seed": "0xb6dbcdc5",
+  "timer_prescaler": 1,
+  "isr_period_cycles": [
+   320,
+   1336
+  ],
+  "cache_on": true,
+  "code_in_sram": false,
+  "board_id": 6,
+  "board_decoded": "Raspberry Pi Pico 2 H (RP2350A, Cortex-M33)",
+  "clock_hz": 150000000
+ },
+ "libs": [
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 300011,
+    "errors": 274,
+    "first_error_at": 4695,
+    "first_error_got": 215,
+    "first_error_want": 87,
+    "full_events": 59292,
+    "empty_events": 527249,
+    "irqs": 184209
+   },
+   "main_to_isr": {
+    "transferred": 300007,
+    "errors": 580,
+    "first_error_at": 4570,
+    "first_error_got": 90,
+    "first_error_want": 218,
+    "full_events": 284620,
+    "empty_events": 56733,
+    "irqs": 181503
+   },
+   "n/a": false
+  },
+  {
+   "name": "micoring SPSC shadow mode (C)",
+   "isr_to_main": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 82111,
+    "empty_events": 144236,
+    "irqs": 209875
+   },
+   "main_to_isr": {
+    "transferred": 300006,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 105526,
+    "empty_events": 80613,
+    "irqs": 207906
+   },
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-22T23:00:20Z",
+ "host": "lib-lab1",
+ "board": "Raspberry Pi Pico 2 H",
+ "core": "RP2350 Cortex-M33, 150 MHz",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
+  "not_run": [],
+  "bundle_of_libs": true,
+  "mi": true,
+  "bundle_libs": [
+   35,
+   49
+  ]
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=2 sweep=0 smp=0 main_seed=0xe628a179 isr_seed=0xb6dbcdc5 prescaler=1 cache=1 transfers=300000",
+ "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000000 smp=0x00000000 main_seed=0xe628a179 isr_seed=0xb6dbcdc5 prescaler=0x00000001 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
+ "images": {
+  "kind": "per_library",
+  "select_addr": "0x400d800c",
+  "align": 4096,
+  "boot_len": 4096,
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "4c84722d14def65175c87d910448cb9a9c70062d872c54d3c82f3e8a59c0898a",
+    "boot_sha256": "6b44bd4e5b835d196693eb150bd7344d062d7a44d3879d86cdca2e8b419e6d24",
+    "flash_bytes": 65492,
+    "libs": [
+     35,
+     49
+    ]
+   }
+  ],
+  "libs": {
+   "35": {
+    "sha256": "f4e7c56d7c13997c843bf2bdd1a36fae3229c5af39415d1f7a45ad4085a906d5",
+    "image_sha256": "7b287c1cf1acec2d712b38f1161ae67e0cdbed5ed37fd290a3c7b4225ace6ba1",
+    "base": "0x10004000",
+    "bytes": 10100,
+    "bundle": 0,
+    "dir": null
+   },
+   "49": {
+    "sha256": "3f38ff0a10dd310eeabd84f0375e50cca715c6a9ca4b2b8c9ebaa7f84dc26143",
+    "image_sha256": "b4bc3f10f643809bc39f4432e96118a949b6c4cd30f805d6b494b037170ba94f",
+    "base": "0x1000a000",
+    "bytes": 12160,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "build_flags": "",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "c1f9b08a8718013d051819d61f0d4e7c97edfb5895c4f6f4c590ea55b0ce134c",
+ "source_commit": "37da5e081418",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "micoring 253fd7a7eea8"
+ ],
+ "record_form": 2,
+ "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR)",
+ "smp": false,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {},
+ "member_copy": {
+  "of": "rp2350-rb-stress-block-20261222T230020Z.json",
+  "of_sha256": "47d07e642d53b4283f1a1b11a8ab32b3cbdf1508b9bd68e6b8258ed3bd5db976",
+  "kept": [
+   35,
+   49
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
+}

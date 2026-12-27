@@ -1,0 +1,12 @@
+# configuration	field	words	where
+adapter_microcrypt_gcm	licence	MIT License	LICENSE:1 at a492e7ea
+adapter_microcrypt_gcm	repository	https://github.com/Vanderhell/microcrypt.git	unit.tsv
+adapter_microcrypt_gcm	note	Measured with separate buffers for input and output. In place it gave the right answers in our host test	kinds/crypto/adapter_microcrypt_gcm.c
+adapter_microcrypt_gcm	timing	AES uses lookup tables for S-box and inverse S-box operations. ... That design is not constant-time on cache-visible or memory-observable platforms.	docs/SIDE_CHANNELS.md:7-8 at a492e7ea
+adapter_microcrypt_gcm	aead-limits	Only 96-bit (12-byte) nonces and 128-bit (16-byte) tags are supported.	SECURITY.md:29 at a492e7ea
+adapter_microcrypt_gcm	aead-tag-check	Decryption does not release plaintext before tag verification succeeds.	SECURITY.md:29 at a492e7ea
+adapter_microcrypt_gcm	aead-after-refusal	Output buffers are cleared on failure when the output size is known and the pointer is non-null.	docs/API.md:49 at a492e7ea
+adapter_microcrypt_gcm	aead-buffers	Exact payload in-place operation is supported. The nonce, AAD, tag, and payload buffers must otherwise be disjoint.	docs/COOKBOOK.md:102 at a492e7ea
+adapter_microcrypt_gcm	aead-tables	in flash	src/mcrypt.c:46 at a492e7ea
+adapter_microcrypt_gcm	aead-added	nothing beside the library's calls	kinds/crypto/adapter_microcrypt_gcm.c
+adapter_microcrypt_gcm	library	microcrypt	unit.tsv

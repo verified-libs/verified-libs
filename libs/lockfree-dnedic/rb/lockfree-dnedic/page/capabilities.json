@@ -1,0 +1,64 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000260",
+   "DNedic lockfree spsc::RingBuf (C++)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "lockfree/spsc/ring_buf.hpp:72-141"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "mpmc::Queue (another class)",
+     "where": "lockfree/mpmc/queue.hpp",
+     "modes": true
+    },
+    "overwrite": {
+     "value": "not stated",
+     "where": "lockfree/spsc/ring_buf.hpp:70-121"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "README.md:69",
+     "text": "“spsc data structures are also waitfree”"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "lockfree/spsc/ring_buf.hpp:62-63; README.md:47",
+     "text": "any trivial type T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "another configuration",
+     "where": "docs/spsc/bipartite_buf.md:5",
+     "config": "spsc::BipartiteBuf (another class)"
+    },
+    "library": "DNedic lockfree",
+    "also_offers": [
+     {
+      "what": "spsc::Queue, spsc::BipartiteBuf, spsc::PriorityQueue, mpmc::PriorityQueue",
+      "kind": "other class",
+      "where": "lockfree/spsc/, lockfree/mpmc/",
+      "tested": "none"
+     },
+     {
+      "what": "LOCKFREE_CACHE_COHERENT true (cache-line aligned indices)",
+      "kind": "cost option",
+      "where": "lockfree/spsc/ring_buf.hpp:44-47, :193-196",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes (trivial)",
+      "kind": "element types",
+      "where": "lockfree/spsc/ring_buf.hpp:63",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}
