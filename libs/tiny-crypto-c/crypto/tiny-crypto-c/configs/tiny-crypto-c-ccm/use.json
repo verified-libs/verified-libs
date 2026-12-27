@@ -83,6 +83,10 @@
   {
    "text": "Built for 128-bit keys, as the library is unless it is told otherwise (TC_AES_KEY_BITS). 192- and 256-bit keys: supported, not tested",
    "where": "src/tiny_crypto/config_aes.h:13-14 at dd91d63e"
+  },
+  {
+   "text": "Opening runs AES three times for each block of the message, sealing twice: it decrypts once to check the tag, and once more to write the text when the tag was right.",
+   "where": "src/aes_ccm.c:197-238 at dd91d63e"
   }
  ],
  "options": [
