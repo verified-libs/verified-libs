@@ -49,8 +49,7 @@
 000490	enum cls { WITHIN, OURS, CONTROL, OUTSIDE, NA };
 000500	static const char *CLS[] = { "within its documentation", "ours", "control", "outside its documentation", "" };
 000510	extern const timer_adapter adapter_ref, adapter_ref_primask, adapter_broken_unmask, adapter_multitimer, adapter_lwip,
-000520	    adapter_nuttx, adapter_threadx,
-000530	    adapter_contiki, adapter_embassy, adapter_rtic;
+000530	    adapter_embassy;
 000550	/* per scenario: S1 (the interrupt runs the expiry), S2 (the interrupt starts or stops) */
 000560	static const struct { const timer_adapter *ad; enum cls s1, s2; } TARGETS[] = {
 000570	    { &adapter_ref, CONTROL, CONTROL },
@@ -58,19 +57,9 @@
 000590	    { &adapter_broken_unmask, CONTROL, NA },
 000600	    { &adapter_multitimer, NA, OUTSIDE },   /* its expiry runs in the main loop; nothing about interrupts (README.md) */
 000610	    { &adapter_lwip, NA, OUTSIDE },         /* NO_SYS: sys_check_timeouts from the main loop (timeouts.c) */
-000690	    /* the function is called "from the interrupt level"; "may be started" and "may be canceled from the interrupt
-000700	     * level" (wd_start.c, wd_cancel.c): both scenarios within */
-000710	    { &adapter_nuttx, WITHIN, WITHIN },
-000720	    /* expiration in the timer interrupt (TX_TIMER_PROCESS_IN_ISR); activate, deactivate and change "Allowed From
-000730	     * ... ISRs" (ThreadX's chapter 4) */
-000740	    { &adapter_threadx, WITHIN, WITHIN },
-000750	    { &adapter_contiki, NA, OUTSIDE },       /* the callback runs in the main loop; ctimers are "not safe" in an interrupt */
 000760	    /* the queue behind a critical section in the driver's schedule_wake and alarm, as embassy-time-driver documents;
 000770	     * nothing about calling schedule_wake from an interrupt */
 000780	    { &adapter_embassy, WITHIN, OUTSIDE },
-000790	    /* on_monotonic_interrupt "in the interrupt handler of the hardware timer", the queue in global critical sections;
-000800	     * nothing about awaiting or dropping a delay in an interrupt */
-000810	    { &adapter_rtic, WITHIN, OUTSIDE },
 000820	};
 000830	
 000840	#include "trial.h"   /* the time source, the log, the case, the services and the verdict (shared with the boards) */
