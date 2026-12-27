@@ -1,248 +1,43 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-54. Made by site/gate/ptc_list.py from the trees'
+# drops or changes, and why. Previous tree: release-55. Made by site/gate/ptc_list.py from the trees'
 # RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
 # path	dropped|changed	reason
-README.md	changed	site: Comparison pages: the libraries named in the page's own text, each a link to its page; the wording of a suggestion (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
-RELEASE	changed	what went in: tools tools-v1.21.46, the site ed4154cffc02, libraries at a new commit: aes-dust at tools-v1.21.45, bearssl at tools-v1.21.46, cifra at tools-v1.21.45, crcpp at tools-v1.21.45, embassy at tools-v1.21.45, riot at tools-v1.21.42, rustcrypto-ccm at tools-v1.21.46, tiny-crypto-c at tools-v1.21.46, tinycrypt at tools-v1.21.45, wolfssl at tools-v1.21.46, zephyr at tools-v1.21.42; libraries gone: app-timer; the others as in release-54
-RESULTS.md	changed	site: RESULTS.md: the counted values of release-55; wrap_pages.py: the names of the libraries shown (and 4 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-firmware/nrf5340-rb-bench/adapters_wave2/adapter_zephyr.c	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-firmware/nrf5340-rb-bench/bench.h	changed	lib embassy (its lines in the joined file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/nrf5340-rb-bench/configs.txt	changed	lib embassy (its lines in the joined file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/nrf5340-rb-bench/libs.lock	changed	lib embassy (its lines in the joined file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/nrf5340-rb-bench/libs.mk	changed	lib zephyr (its lines in the joined file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-firmware/nrf5340-rb-bench/shims/zephyr/zephyr/sys/__assert.h	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-firmware/nrf5340-rb-bench/shims/zephyr/zephyr/sys/util.h	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-firmware/nrf5340-rb-bench/shims/zephyr/zephyr/toolchain.h	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-firmware/nrf5340-rb-bench/slots.txt	changed	lib embassy (its lines in the joined file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/nrf5340-rb-stress/Makefile	changed	tools tools-v1.21.46: Stress Makefiles: a library's objects come from its own line in libs.mk (common/libobjs.mk) (and 1 more commit)
-firmware/nrf5340-rb-stress/Makefile_xcore	changed	tools tools-v1.21.46: Stress Makefiles: a library's objects come from its own line in libs.mk (common/libobjs.mk) (and 1 more commit)
-firmware/nrf5340-rb-stress/xcore-diffs/Makefile_xcore.diff	changed	tools tools-v1.21.46: Stress Makefiles: a library's objects come from its own line in libs.mk (common/libobjs.mk) (and 1 more commit)
-firmware/rb-mp-stress/Makefile	changed	tools tools-v1.21.46: Stress Makefiles: a library's objects come from its own line in libs.mk (common/libobjs.mk)
-firmware/rb-xcore-stress/Makefile	changed	tools tools-v1.21.46: Stress Makefiles: a library's objects come from its own line in libs.mk (common/libobjs.mk) (and 1 more commit)
-firmware/rust-adapters/README.md	changed	tools tools-v1.21.46: READMEs of the Rust adapters, the timers and the contract check: the entries of the libraries the page shows
-firmware/rust-adapters/crates.txt	changed	lib embassy (its lines in the joined file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/rust-adapters/embassy/Cargo.lock	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/rust-adapters/embassy/Cargo.toml	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/rust-adapters/embassy/adapters.c	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-firmware/rust-adapters/embassy/src/lib.rs	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-kinds/crc/libs.lock	changed	lib crcpp (its lines in the joined file): libs/crcpp: pinned at 62d47918 (was e7d8c93d), version 62d4791
-kinds/crypto/Makefile	changed	tools tools-v1.21.46 (the tools' lines in the joined file): kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/crypto/adapter_tiny_crypto_c_gcm.c	changed	lib tiny-crypto-c (its own file): libs/tiny-crypto-c: pinned at dd91d63e (was 16dfdd60), version 3.0.1
-kinds/crypto/aead_control.c	changed	tools tools-v1.21.46: kinds/crypto: the cases of a streamed operation left before its end count in the host test's set of repeated calls, their number printed beside it (LATER), so that a record made before them is compared without them; a limit of its own for the longest message opened; the library's words on long ... (and 1 more commit)
-kinds/crypto/aead_kind.h	changed	tools tools-v1.21.46: kinds/crypto: the cases of a streamed operation left before its end count in the host test's set of repeated calls, their number printed beside it (LATER), so that a record made before them is compared without them; a limit of its own for the longest message opened; the library's words on long ... (and 1 more commit)
-kinds/crypto/bench/aeadsets.py	changed	tools tools-v1.21.46: kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/crypto/bench/cryptohostverify.sh	changed	tools tools-v1.21.46: kinds/crypto: the cases of a streamed operation left before its end count in the host test's set of repeated calls, their number printed beside it (LATER), so that a record made before them is compared without them; a limit of its own for the longest message opened; the library's words on long ... (and 1 more commit)
-kinds/crypto/bench/cryptorecords.py	changed	tools tools-v1.21.46: kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/crypto/bench/cryptoslots.py	changed	tools tools-v1.21.46: cryptoslots.py: a configuration that is not measured (measured=no) and exists on some boards only needs no sizes; test_cryptoslots.sh
-kinds/crypto/bench/gen-aead.py	changed	tools tools-v1.21.46: kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/crypto/bench/hostbuild.py	changed	tools tools-v1.21.46: kinds/crypto: the cases of a streamed operation left before its end count in the host test's set of repeated calls, their number printed beside it (LATER), so that a record made before them is compared without them; a limit of its own for the longest message opened; the library's words on long ... (and 1 more commit)
-kinds/crypto/bench/hostrecords.py	changed	tools tools-v1.21.46: kinds/crypto: the cases of a streamed operation left before its end count in the host test's set of repeated calls, their number printed beside it (LATER), so that a record made before them is compared without them; a limit of its own for the longest message opened; the library's words on long ... (and 1 more commit)
-kinds/crypto/bench/run-crypto.py	changed	tools tools-v1.21.46: run-crypto.py: a slow library's image may take up to 1,620 s, the waits from 320 s on half as long again (and 1 more commit)
-kinds/crypto/bench/run-standin.py	changed	tools tools-v1.21.46: kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/crypto/bench/test_aead_control.py	changed	tools tools-v1.21.46: kinds/crypto: the cases of a streamed operation left before its end count in the host test's set of repeated calls, their number printed beside it (LATER), so that a record made before them is compared without them; a limit of its own for the longest message opened; the library's words on long ... (and 1 more commit)
-kinds/crypto/bench/test_main_aead.py	changed	tools tools-v1.21.46: kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/crypto/build.txt	changed	lib aes-dust (its lines in the joined file): libs/aes-dust: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-kinds/crypto/configs.txt	changed	lib aes-dust (its lines in the joined file): libs/aes-dust: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-kinds/crypto/libs.lock	changed	lib bearssl (its lines in the joined file): libs/bearssl: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-kinds/crypto/slots.txt	changed	lib aes-dust (its lines in the joined file): libs/aes-dust: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-kinds/crypto/test_aead.c	changed	tools tools-v1.21.46: kinds/crypto: the cases of a streamed operation left before its end count in the host test's set of repeated calls, their number printed beside it (LATER), so that a record made before them is compared without them; a limit of its own for the longest message opened; the library's words on long ... (and 1 more commit)
-kinds/crypto/vectors/README.md	changed	tools tools-v1.21.46: kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/crypto/vectors/vectors.lock	changed	tools tools-v1.21.46: kinds/crypto: AES-CCM as the third authenticated-encryption primitive: its published and generated answers, the vector block's third part, the host test's own sets (every nonce and tag length, 2^16 bytes of message, 0xFF00 of additional data, a message too long for its nonce) and, for every ...
-kinds/timers/Makefile	changed	tools tools-v1.21.46 (the tools' lines in the joined file): The timers' host tests and the ring buffers' contract check: a line that names one library's adapter comes from that library's own part
-kinds/timers/README.md	changed	tools tools-v1.21.46: READMEs of the Rust adapters, the timers and the contract check: the entries of the libraries the page shows (and 1 more commit)
-kinds/timers/adapter_app_timer.c	dropped	lib app-timer: the part is no longer in the release
-kinds/timers/adapter_app_timer.h	dropped	lib app-timer: the part is no longer in the release
-kinds/timers/adapter_app_timer_cc.c	dropped	lib app-timer: the part is no longer in the release
-kinds/timers/adapter_app_timer_fr.c	dropped	lib app-timer: the part is no longer in the release
-kinds/timers/adapter_app_timer_rw.c	dropped	lib app-timer: the part is no longer in the release
-kinds/timers/adapter_riot_ztimer.c	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/bench/apart.txt	changed	lib riot (its lines in the joined file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/bench/build.py	changed	lib riot (its lines in the joined file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/bench/xprobe.sh	changed	tools tools-v1.21.46 (the tools' lines in the joined file): The timers' host tests and the ring buffers' contract check: a line that names one library's adapter comes from that library's own part
-kinds/timers/check_claims.py	changed	tools tools-v1.21.46 (the tools' lines in the joined file): The timers' host tests and the ring buffers' contract check: a line that names one library's adapter comes from that library's own part
-kinds/timers/claims.tsv	changed	lib riot (its lines in the joined file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/configs.txt	changed	lib riot (its lines in the joined file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/contract.c	changed	tools tools-v1.21.46 (the tools' lines in the joined file): The timers' host tests and the ring buffers' contract check: a line that names one library's adapter comes from that library's own part
-kinds/timers/isr-slots.txt	changed	lib riot (its lines in the joined file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/libs.lock	changed	lib riot (its lines in the joined file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/shims/riot/architecture_arch.h	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/shims/riot/cpu_conf.h	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/shims/riot/thread_arch.h	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/slots.txt	changed	lib riot (its lines in the joined file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-kinds/timers/test_timers.c	changed	tools tools-v1.21.46 (the tools' lines in the joined file): The timers' host tests and the ring buffers' contract check: a line that names one library's adapter comes from that library's own part
-lab/tools/model/check-lib.sh	changed	tools tools-v1.21.46: check-lib.sh: the crypto kind's host test keeps no tree; read-options.py: a reading that failed gets a name of its own
-lab/tools/model/kind-boards.sh	changed	tools tools-v1.21.46: kind-boards.sh, rb-boards.sh: the Pico 2 last and alone, when the other boards are through
-lab/tools/model/kind-first.sh	changed	tools tools-v1.21.46: kind-first.sh take: after a first series too, a configuration the joint run did not measure keeps its stored record when the ledger has a MATCH line of it, also where a newer tools version builds another image; test_kinds_again.py
-lab/tools/model/rb-boards.sh	changed	tools tools-v1.21.46: kind-boards.sh, rb-boards.sh: the Pico 2 last and alone, when the other boards are through
-lab/tools/model/refscan-allow.tsv	changed	tools tools-v1.21.46: update.sh hold: without --word, and show without taking words out: the held words are written by hand beside the finding's row, whose library name they need
-lab/tools/model/release.sh	changed	tools tools-v1.21.46: release.sh: RELEASE_TOOLS names the tools tag of a release
-lab/tools/model/tag-tests.tsv	changed	tools tools-v1.21.46: cryptoslots.py: a configuration that is not measured (measured=no) and exists on some boards only needs no sizes; test_cryptoslots.sh
-lab/tools/model/test_aead.sh	changed	tools tools-v1.21.46: write_configs_crypto.py: use.json without results for a configuration of measured=no; test_aead.sh: AES-CCM's published cases
-lab/tools/model/test_kind_boards.py	changed	tools tools-v1.21.46: kind-boards.sh, rb-boards.sh: the Pico 2 last and alone, when the other boards are through
-lab/tools/model/test_kinds_again.py	changed	tools tools-v1.21.46: kind-first.sh take: after a first series too, a configuration the joint run did not measure keeps its stored record when the ledger has a MATCH line of it, also where a newer tools version builds another image; test_kinds_again.py
-lab/tools/model/test_rb_boards.py	changed	tools tools-v1.21.46: kind-boards.sh, rb-boards.sh: the Pico 2 last and alone, when the other boards are through
-lab/tools/model/update.sh	changed	tools tools-v1.21.46: update.sh hold: without --word, and show without taking words out: the held words are written by hand beside the finding's row, whose library name they need (and 4 more commits)
-lab/tools/model/write_configs.py	changed	tools tools-v1.21.46: GenMC: a new check can name its configuration, mode, cores and scenario in its own label
-lab/tools/model/write_configs_crypto.py	changed	tools tools-v1.21.46: write_configs_crypto.py: the language of a configuration of measured=no from build.txt (and 1 more commit)
-lab/tools/read-options.py	changed	tools tools-v1.21.46: check-lib.sh: the crypto kind's host test keeps no tree; read-options.py: a reading that failed gets a name of its own
-libs/aes-dust/crypto/aes-dust/ledger.tsv	changed	lib aes-dust: the roll's lines added (every earlier line kept)
-libs/aes-dust/crypto/aes-dust/unit.tsv	changed	lib aes-dust: libs/aes-dust: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/aes-dust/crypto/aes-dust/use-read.tsv	changed	lib aes-dust: libs/aes-dust: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/bearssl/crypto/bearssl/ledger.tsv	changed	lib bearssl: the roll's lines added (every earlier line kept)
-libs/bearssl/crypto/bearssl/unit.tsv	changed	lib bearssl: libs/bearssl: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/bearssl/crypto/bearssl/use-read.tsv	changed	lib bearssl: libs/bearssl: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/cifra/crypto/cifra/ledger.tsv	changed	lib cifra: the roll's lines added (every earlier line kept)
-libs/cifra/crypto/cifra/unit.tsv	changed	lib cifra: libs/cifra: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/cifra/crypto/cifra/use-read.tsv	changed	lib cifra: libs/cifra: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/crcpp/crc/crcpp/configs/crcpp-ccittfalse-table/use.json	changed	lib crcpp: libs/crcpp: the configuration's use.json with the note on its commit (write_configs.py --kind crc)
-libs/crcpp/crc/crcpp/ledger.tsv	changed	lib crcpp: the roll's lines added (every earlier line kept)
-libs/crcpp/crc/crcpp/use-read.tsv	changed	lib crcpp: libs/crcpp: the row's note: the commit builds the same images as release 1.2.3.0, which was measured (and 1 more commit)
-libs/embassy/timers/embassy-time-queue/ledger.tsv	changed	lib embassy: the roll's lines added (every earlier line kept)
-libs/riot/pools/riot-memarray/ledger.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-libs/riot/rb/riot/ledger.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-gcm-fast/use.json	changed	lib tiny-crypto-c: libs/tiny-crypto-c: two quotations at their new lines in 3.0.1 (and 1 more commit)
-libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-gcm/use.json	changed	lib tiny-crypto-c: libs/tiny-crypto-c: pinned at dd91d63e (was 16dfdd60), version 3.0.1
-libs/tiny-crypto-c/crypto/tiny-crypto-c/ledger.tsv	changed	lib tiny-crypto-c: the roll's lines added (every earlier line kept)
-libs/tiny-crypto-c/crypto/tiny-crypto-c/unit.tsv	changed	lib tiny-crypto-c: libs/tiny-crypto-c: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/tiny-crypto-c/crypto/tiny-crypto-c/use-read.tsv	changed	lib tiny-crypto-c: libs/tiny-crypto-c: AES-CCM: opening runs AES three times for each block, a note (and 3 more commits)
-libs/wolfssl/crypto/wolfssl/ledger.tsv	changed	lib wolfssl: the roll's lines added (every earlier line kept)
-libs/wolfssl/crypto/wolfssl/unit.tsv	changed	lib wolfssl: libs/wolfssl: its AES-CCM part, on tools-v1.21.45: the adapter, the library's words, its slot lines
-libs/wolfssl/crypto/wolfssl/use-read.tsv	changed	lib wolfssl: libs/wolfssl: AES-CCM with the Thumb-2 assembly, named and not measured (and 1 more commit)
-libs/zephyr/crc/zephyr-crc/ledger.tsv	changed	lib zephyr: the roll's lines added (every earlier line kept)
-mcp-server/README.md	changed	site: mcp-server README: the size of a full comparison (and 1 more commit)
-mcp-server/cryptotools.py	changed	site: AES-CCM on the cryptographic primitives' pages: the fourth job, one configuration of each library shown, the libraries' other AES options as supported, not tested; the overview counts the configurations that have results. N and PUBDAY wait for the records. MCP server 0.32.0
-mcp-server/server.py	changed	site: AES-CCM on the cryptographic primitives' pages: the fourth job, one configuration of each library shown, the libraries' other AES options as supported, not tested; the overview counts the configurations that have results. N and PUBDAY wait for the records. MCP server 0.32.0
-records/bench-v2/nrf5340/adapter_embassy_pipe.json	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-records/bench-v2/nrf5340/adapter_zephyr.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/nrf5340/adapter_zephyr_smp.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/rp2350/adapter_embassy_pipe.json	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-records/bench-v2/rp2350/adapter_zephyr.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/rp2350/adapter_zephyr_smp.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/samd20/adapter_embassy_pipe.json	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-records/bench-v2/samd20/adapter_zephyr.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/samd20/adapter_zephyr_smp.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/stm32g0b1/adapter_embassy_pipe.json	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-records/bench-v2/stm32g0b1/adapter_zephyr.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/stm32g0b1/adapter_zephyr_smp.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/stm32g474/adapter_embassy_pipe.json	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-records/bench-v2/stm32g474/adapter_zephyr.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/stm32g474/adapter_zephyr_smp.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/stm32h723/adapter_embassy_pipe.json	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-records/bench-v2/stm32h723/adapter_zephyr.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/bench-v2/stm32h723/adapter_zephyr_smp.json	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-records/ledger/libs/aes-dust/crypto/aes-dust.tsv	changed	lib aes-dust: the roll's lines added (every earlier line kept)
-records/ledger/libs/bearssl/crypto/bearssl.tsv	changed	lib bearssl: the roll's lines added (every earlier line kept)
-records/ledger/libs/cifra/crypto/cifra.tsv	changed	lib cifra: the roll's lines added (every earlier line kept)
-records/ledger/libs/crcpp/crc/crcpp.tsv	changed	lib crcpp: the roll's lines added (every earlier line kept)
-records/ledger/libs/embassy/timers/embassy-time-queue.tsv	changed	lib embassy: the roll's lines added (every earlier line kept)
-records/ledger/libs/riot/pools/riot-memarray.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-records/ledger/libs/riot/rb/riot.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-records/ledger/libs/tiny-crypto-c/crypto/tiny-crypto-c.tsv	changed	lib tiny-crypto-c: the roll's lines added (every earlier line kept)
-records/ledger/libs/wolfssl/crypto/wolfssl.tsv	changed	lib wolfssl: the roll's lines added (every earlier line kept)
-records/ledger/libs/zephyr/crc/zephyr-crc.tsv	changed	lib zephyr: the roll's lines added (every earlier line kept)
-records/timers-isr/400/nrf5340/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/nrf5340/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/nrf5340/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/nrf5340/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/nrf5340/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers-isr/400/rp2350/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/rp2350/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/rp2350/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/rp2350/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/rp2350/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers-isr/400/samd20/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/samd20/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers-isr/400/stm32g0b1/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g0b1/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g0b1/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g0b1/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g0b1/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers-isr/400/stm32g474/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g474/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g474/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g474/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32g474/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers-isr/400/stm32h723/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32h723/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32h723/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32h723/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/400/stm32h723/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers-isr/401/samd20/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/401/samd20/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers-isr/401/samd20/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/nrf5340/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/nrf5340/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/nrf5340/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/nrf5340/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/nrf5340/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers/rp2350/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/rp2350/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/rp2350/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/rp2350/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/rp2350/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers/samd20/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/samd20/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/samd20/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/samd20/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/samd20/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers/stm32g0b1/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g0b1/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g0b1/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g0b1/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g0b1/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers/stm32g474/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g474/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g474/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g474/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32g474/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-records/timers/stm32h723/adapter_app_timer.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32h723/adapter_app_timer_cc.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32h723/adapter_app_timer_fr.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32h723/adapter_app_timer_rw.json	dropped	lib app-timer: the part is no longer in the release
-records/timers/stm32h723/adapter_riot_ztimer.json	dropped	lib riot (its own file): libs/riot: the units rb/riot and pools/riot-memarray on this branch
-site/build.py	changed	site: Ring buffer comparison: five deliberately broken buffers in the contract check, as the method says; the front page's description names the cryptographic libraries (and 2 more commits)
-site/content/compare-crypto.html	changed	site: AES-CCM: the numbers of the first series; the compiler flag's section and the change log after tiny-crypto-c 3.0.1 (and 1 more commit)
-site/content/compare.html	changed	site: Texts of the ring buffers and the timers as release-55 shows the libraries (and 2 more commits)
-site/content/index.md	changed	site: Comparison pages: the libraries named in the page's own text, each a link to its page; the wording of a suggestion (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
+DECISIONS.md	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+README.md	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
+RELEASE	changed	what went in: tools tools-v1.21.46, the site 6ce7a938e597, no library at a new commit; the others as in release-55
+RESULTS.md	changed	site: The short change logs: what moved on the days of 2026-12-14 and 2026-12-25; RESULTS.md: the sentence on the two without a word on concurrency (and 5 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+mcp-server/README.md	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 1 more commit)
+mcp-server/protobuftools.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+mcp-server/server.py	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 1 more commit)
+site/build.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own (and 1 more commit)
+site/content/compare-crc.html	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/content/compare-crypto.html	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 1 more commit)
+site/content/compare-pools.html	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/content/compare-protobuf.html	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/content/compare-timers.html	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/content/compare.html	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own (and 1 more commit)
+site/content/index.md	changed	site: Merge release-55's corrections; the sample's front page: donation and contact in one section (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
 site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-crc.md	changed	site: The change logs' day of publication, 2026-12-27; reproduce: a reference configuration does not stop the others (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-crypto.md	changed	site: The change logs' day of publication, 2026-12-27; reproduce: a reference configuration does not stop the others (and 4 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-timers.md	changed	site: The change logs' day of publication, 2026-12-27; reproduce: a reference configuration does not stop the others (and 4 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method.md	changed	site: method.md: what of the wrap check builds from a fresh clone (and 6 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/reproduce.md	changed	site: The change logs' day of publication, 2026-12-27; reproduce: a reference configuration does not stop the others (and 9 more commits)
-site/content/results-crc.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-crypto.md	changed	site: AES-CCM on the cryptographic primitives' pages: the fourth job, one configuration of each library shown, the libraries' other AES options as supported, not tested; the overview counts the configurations that have results. N and PUBDAY wait for the records. MCP server 0.32.0; written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-timers.md	changed	site: Texts of the ring buffers and the timers as release-55 shows the libraries (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
-site/crypto_data.py	changed	site: AES-CCM on the cryptographic primitives' pages: the fourth job, one configuration of each library shown, the libraries' other AES options as supported, not tested; the overview counts the configurations that have results. N and PUBDAY wait for the records. MCP server 0.32.0
-site/crypto_tables.py	changed	site: AES-CCM on the cryptographic primitives' pages: the fourth job, one configuration of each library shown, the libraries' other AES options as supported, not tested; the overview counts the configurations that have results. N and PUBDAY wait for the records. MCP server 0.32.0
-site/data/contract.json	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/gate/contract_same.py	changed	site: contract_same.py: a configuration may leave with its unit when its library stays, its name with or without a language suffix; three test cases
-site/gate/ptc_list.py	changed	site: ptc_list.py: a unit taken out of a library's branch explains its lines in shared files and its ledger
-site/gate/public-tree-changes.tsv	changed	this list, for release-55 against release-54
-site/gate/release-run.sh	changed	site: release-run.sh: --tools TAG makes the release on a named tools tag; without it the newest
-site/gate/test_contract_same.py	changed	site: contract_same.py: a configuration may leave with its unit when its library stays, its name with or without a language suffix; three test cases
-site/kinds.json	changed	site: AES-CCM on the cryptographic primitives' pages: the fourth job, one configuration of each library shown, the libraries' other AES options as supported, not tested; the overview counts the configurations that have results. N and PUBDAY wait for the records. MCP server 0.32.0
-site/lastmod.tsv	changed	site: lastmod: the pages that change on 2026-12-27
-site/library_pages.py	changed	site: Library pages: a plain fact about a repository under its address; libcrc's is archived and read-only since 2026-12-26 (and 2 more commits)
-site/test_crypto_data.py	changed	site: test_crypto_data.py: a cache setting whose longest calls were not timed has no cycles per byte
-site/test_library_pages.py	changed	site: Comparison pages: the libraries named in the page's own text, each a link to its page; the wording of a suggestion (and 1 more commit)
-site/wrap_pages.py	changed	site: RESULTS.md: the counted values of release-55; wrap_pages.py: the names of the libraries shown
-verify/contract/README.md	changed	tools tools-v1.21.46: READMEs of the Rust adapters, the timers and the contract check: the entries of the libraries the page shows
-verify/contract/contract.cpp	changed	tools tools-v1.21.46 (the tools' lines in the joined file): The timers' host tests and the ring buffers' contract check: a line that names one library's adapter comes from that library's own part
-verify/findings/app-timer-lost-time/README.md	dropped	lib app-timer: the part is no longer in the release
-verify/findings/register.tsv	changed	lib app-timer: not in this release: the library's files and its lines in shared files
-verify/genmc/README.md	changed	tools tools-v1.21.46: verify/genmc/README.md: the entry of 2026-11-12 on the library the page shows
-verify/genmc/block_c.c	changed	lib zephyr (its lines in the joined file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/genmc/run.sh	changed	lib zephyr (its lines in the joined file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/genmc/spsc_c.c	changed	lib zephyr (its lines in the joined file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/wrap/adapters/zephyr_grid.c	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/wrap/configs.tsv	changed	lib embassy (its lines in the joined file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-verify/wrap/results/2026-12-05-embassy-i386-plain.tsv	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-verify/wrap/results/2026-12-05-embassy-x86_64-plain.tsv	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-verify/wrap/results/2026-12-15-embassy-i386-plain.tsv	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-verify/wrap/results/2026-12-15-embassy-x86_64-plain.tsv	dropped	lib embassy (its own file): libs/embassy: the unit timers/embassy-time-queue alone on this branch
-verify/wrap/results/2026-12-15-zephyr-i386-plain.tsv	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/wrap/results/2026-12-15-zephyr-x86_64-asan.tsv	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/wrap/results/2026-12-15-zephyr-x86_64-plain.tsv	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/wrap/units/zephyr.inc	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
-verify/wrap/units/zephyr.sh	dropped	lib zephyr (its own file): libs/zephyr: the unit crc/zephyr-crc alone on this branch
+site/content/method-crc.md	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 2 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-crypto.md	changed	site: The short change logs: what moved on the days of 2026-12-14 and 2026-12-25; RESULTS.md: the sentence on the two without a word on concurrency (and 2 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-pools.md	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own; written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-protobuf.md	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own; written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-timers.md	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 3 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method.md	changed	site: The change log's day, 2026-12-27; lastmod: the pages that change with the shorter texts (and 6 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/content/repeats.md	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/content/reproduce.md	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 4 more commits)
+site/content/results-crc.md	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own; written again by the generators from the records (site/gate/regenerate.sh)
+site/content/results-pools.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/results-protobuf.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/crypto_data.py	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 1 more commit)
+site/gate/public-tree-changes.tsv	changed	this list, for release-56 against release-55
+site/kinds.json	changed	site: Merge release-55's site; AES-CCM, tiny-crypto-c 3.0.1 and CRC++ in the short pages; RESULTS.md: the three configurations that fail the contract check (and 2 more commits)
+site/kinds_page.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own (and 1 more commit)
+site/lastmod.tsv	changed	site: The change log's day, 2026-12-27; lastmod: the pages that change with the shorter texts (and 2 more commits)
+site/pools_data.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/pools_isr.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/pools_tables.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/protobuf_data.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/style.css	changed	site: Merge release-55's texts; reproduce: each kind's part and the board steps in folds, their headings in the summaries
+site/test_kind_chooser.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
+site/test_pools_data.py	changed	site: Trial: shorter texts on every long page; the ring buffers' change log on a page of its own
