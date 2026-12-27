@@ -25,9 +25,9 @@ def two_runs(old):
     return d
 
 
-def case(label, new, want, grep, release=None, unit=False, old=OLD):
+def case(label, new, want, grep, release=None, unit=False, old=OLD, prev=None):
     """release: the RELEASE's lib lines; a previous tree is made with library l's configuration named "lwrb"; unit: its
-    unit is in this release too"""
+    unit is in this release too; prev: the previous tree's contract.json"""
     global bad
     with tempfile.TemporaryDirectory(dir=BASE) as w:
         extra = []
@@ -36,6 +36,9 @@ def case(label, new, want, grep, release=None, unit=False, old=OLD):
             os.makedirs(u)
             json.dump({"name": "lwrb"}, open(os.path.join(u, "use.json"), "w"))
             open(os.path.join(w, "RELEASE"), "w").write("tools tools-v1 abc\nsite def\n" + release)
+            if prev is not None:
+                os.makedirs(os.path.join(w, "prev/site/data"))
+                json.dump(prev, open(os.path.join(w, "prev/site/data/contract.json"), "w"))
             if unit:
                 os.makedirs(os.path.join(w, "libs/l/rb/l"))
             extra = ["--left", os.path.join(w, "prev"), os.path.join(w, "RELEASE")]
@@ -71,6 +74,9 @@ case("a configuration of a library not in this release left, its trials with it"
 case("the same, its library and unit in this release", d, 1, "differs from bbfebf3's", release="lib l 123 tools-v1\nlib p 1 tools-v1\n", unit=True)
 case("the same, its library in this release, its unit not", d, 0, "1 configuration(s) of a library or unit not in this release left",
      release="lib l 123 tools-v1\nlib p 1 tools-v1\n")
+case("the same, unit in this release, the configuration not in the previous contract.json", d, 0, "1 configuration(s) of a library or unit",
+     release="lib l 123 tools-v1\n", unit=True, prev=d)
+case("the same, unit in this release, the configuration in the previous contract.json", d, 1, "differs", release="lib l 123 tools-v1\n", unit=True, prev=OLD)
 rust = copy.deepcopy(OLD); rust["configs"]["lwrb (Rust)"] = rust["configs"].pop("lwrb")
 case("the same, its name with a language suffix", d, 0, "1 configuration(s) of a library or unit", release="lib l 123 tools-v1\n", old=rust)
 case("the same, with a suffix that is no language", d, 1, "differs", release="lib l 123 tools-v1\n",

@@ -7,7 +7,8 @@ configurations are added. Written as verify/contract/summary.py writes it (inden
 --left PREV_TREE RELEASE: a configuration of a library not in this release (RELEASE's "lib" lines; its use.json "name"
 under PREV_TREE/libs/<lib>/) may leave: OLD less its entry and its trials (the reviewer, 2026-12-16). So may one of a
 unit not in this release whose library stays (no libs/<lib>/<kind>/<unit>/ beside RELEASE). A name with or without
-its language suffix, as verify/contract/summary.py's allowed_names().
+its language suffix, as verify/contract/summary.py's allowed_names(). One that is not in PREV_TREE's contract.json left
+with an earlier release, whose own gate checked it.
 Usage: contract_same.py NEW OLD LABEL [--left PREV_TREE RELEASE]   exit 1 if not"""
 import glob, json, os, re, sys
 
@@ -33,8 +34,11 @@ if len(a) == 6:   # the configurations of a library not in this release may leav
     gone = {json.load(open(u, encoding="utf-8")).get("name")
             for u in glob.glob(os.path.join(prev, "libs", "*", "*", "*", "configs", "*", "use.json"))
             if unit(u)[0] not in libs or not os.path.isdir(os.path.join(here, *unit(u)))}
+    p = os.path.join(prev, "site", "data", "contract.json")
+    before = json.load(open(p, encoding="utf-8"))["configs"] if os.path.exists(p) else None
     o = json.loads(want.decode("utf-8"))
-    left = [n for n in o["configs"] if (n in gone or re.sub(r" \((C\+\+|C|Rust)\)$", "", n) in gone) and n not in d["configs"]]
+    left = [n for n in o["configs"] if n not in d["configs"] and
+            (n in gone or re.sub(r" \((C\+\+|C|Rust)\)$", "", n) in gone or before is not None and n not in before)]
     for n in left:
         o["trials"] -= o["configs"].pop(n)["trials"]
     if left:
