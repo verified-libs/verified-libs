@@ -7,6 +7,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 
 ## December 2026
 
+- <span id="log-PUBDAY-shorter-texts"></span>**PUBDAY, Shorter texts on the site**, and this change log on a page of its own. No result changed.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27, Fewer rows in the tables, the comparison and the counts.** No other number
   changes.
 - <span id="log-2026-12-27-records-that-do-not-rebuild"></span>**2026-12-27, Records that do not rebuild with the plain command.**
