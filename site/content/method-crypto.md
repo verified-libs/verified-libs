@@ -3,10 +3,11 @@
 <!-- written by site/kinds_page.py: opening -->
 <!-- end of opening -->
 
-The jobs of this kind are SHA-256, ChaCha20-Poly1305 and AES-GCM: software implementations, each built with one set of its own
-options per configuration, run against published known answers on the host and on up to six boards, with the cycles and the
+The jobs of this kind are SHA-256, ChaCha20-Poly1305, AES-GCM and AES-CCM: software implementations, each built with
+one set of its own options per configuration, run against published known answers on the host and on up to six boards, with the cycles and the
 bytes each takes. The numbers are on the [results page](results-crypto.md). What follows is about SHA-256; what is
-different for [ChaCha20-Poly1305](#chacha20-poly1305) and for [AES-GCM](#aes-gcm) has a section of its own.
+different for [ChaCha20-Poly1305](#chacha20-poly1305), for [AES-GCM](#aes-gcm) and for [AES-CCM](#aes-ccm) has a section of
+its own.
 
 ## What is not measured
 
@@ -248,6 +249,48 @@ aes-gcm's two configurations, and at most 86 with any other.
 <!-- table:crypto-timing-aes-gcm -->
 <!-- /table:crypto-timing-aes-gcm -->
 
+## AES-CCM
+
+AES-CCM uses the same AES as AES-GCM and is checked, timed and shown in the same way. This section says what is different.
+
+**The message's length comes first.** AES-CCM puts the lengths of the message, of the additional data and of the tag into
+its calculation before the first byte. So a streamed form is given them at the start, where one of AES-GCM can take a
+message whose length is not known yet. AES-CCM also runs AES twice for each block of the message, once for the tag and once to
+encrypt; it has no GHASH.
+
+**The nonce** is 7 to 13 bytes. The longer it is, the shorter the longest message: with 13 bytes a message can have at most
+65,535 bytes. The cycles are those of a nonce of 13 bytes, a tag of 16 and 12 bytes of additional data.
+
+**Known answers.** The published ones are NIST's five files for AES-CCM from the same program (CAVP) and those of Project
+Wycheproof, with tags of 4 to 16 bytes and nonces of 7 to 13. Beside them, on the host, our own generated messages for keys of
+128 and 256 bits, with answers from OpenSSL, which was first checked against every valid published case; among them
+messages up to the longest that a nonce of 13 bytes allows, and additional data around 65,280 bytes, where the way its
+length is written changes. On the boards, in the image that is timed: one case for each of the 26 combinations of key
+length (128 and 256 bits), nonce length and tag length that Wycheproof has, our generated messages, and a change of each of the
+tag's 128 bits. A length that a library does not take by its own documentation, of the key, the nonce, the tag, the
+message or the additional data, is named under the host's table and is in no count.
+
+**One configuration of each library** shown here is timed: the library's default or, where a library leaves the choice to the
+caller, the one that its own protocol layer takes. The library's other options for AES, such as smaller tables or
+assembly, are shown as "supported, not tested". Both modes use the same AES, so the library's AES-GCM rows show what such an
+option costs; where a row there changes GHASH too, the difference holds both.
+
+**Long calls** are counted and timed as for AES-GCM. N
+
+**The two runs.** N
+
+**Text strings.** N
+
+**What each library says.** Quoted as the libraries say it, with the place.
+
+<!-- table:crypto-words-aes-ccm -->
+<!-- /table:crypto-words-aes-ccm -->
+
+**Each library's own words on timing.** As for SHA-256: quoted, with the place; none of it was tested by this series.
+
+<!-- table:crypto-timing-aes-ccm -->
+<!-- /table:crypto-timing-aes-ccm -->
+
 ## Each library's own words on timing
 
 Quoted as the libraries say it, with the place; none of it was tested by this series.
@@ -260,6 +303,12 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
+- <span id="log-PUBDAY-aes-ccm"></span>**PUBDAY, AES-CCM beside the three others.** By the rules in the [section on AES-CCM](#aes-ccm):
+  one configuration of each of N libraries, with a nonce of 13 bytes, the cycles with a 128-bit key and, at one length,
+  with a 256-bit key where the library takes one. TinyCrypt, from Zephyr's fork, is new in this kind. N options
+  of the libraries' AES are shown as "supported, not tested"; the AES-GCM rows show what they cost. Each measured
+  configuration gives every known answer on the boards it is measured on and on the host. No number of the three other jobs
+  moved because of it.
 - <span id="log-2026-12-25-aes-gcm"></span>**2026-12-25, AES-GCM beside the two others.** By the rules in the [section on AES-GCM](#aes-gcm):
   known answers for keys of 128, 192 and 256 bits, the cycles with a 128-bit key and, at one length, with a 256-bit key, and
   where each configuration keeps its AES tables, as a column and a filter. Each configuration is measured on all six boards

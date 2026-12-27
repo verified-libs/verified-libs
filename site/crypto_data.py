@@ -22,8 +22,9 @@ import tools_version   # noqa: E402
 
 KIND = "crypto"   # the kind's directory under libs/<lib>/ and its unit_kind (site/kinds.json)
 OUT = os.path.join(HERE, "data/crypto.json")
-PRIMITIVES = {"sha256": "SHA-256", "chacha20-poly1305": "ChaCha20-Poly1305", "aes-gcm": "AES-GCM"}   # the jobs, in the pages' order, and
-#   their names; the data names a job once a configuration of it is in the tree
+PRIMITIVES = {"sha256": "SHA-256", "chacha20-poly1305": "ChaCha20-Poly1305", "aes-gcm": "AES-GCM",
+              "aes-ccm": "AES-CCM"}   # the jobs, in the pages' order, and their names;
+#   the data names a job once a configuration of it is in the tree
 # the timed operations of the cycles test: one:L a one-shot hash of L bytes, stream:L/C L bytes fed in pieces of C
 OPS = ["one:0", "one:64", "one:1024", "one:4096", "stream:4096/64", "stream:4096/1"]
 TESTS = ("kat", "cycles", "size")
@@ -60,7 +61,7 @@ def aead_tables(aes=False):
     return [aead_table("seal", "Seal", [["stream:4096/64", "4096 B in 64-byte pieces"]], aes), aead_table("open", "Open", [], aes)]
 
 
-TABLES = {"chacha20-poly1305": aead_tables(), "aes-gcm": aead_tables(aes=True)}
+TABLES = {"chacha20-poly1305": aead_tables(), "aes-gcm": aead_tables(aes=True), "aes-ccm": aead_tables(aes=True)}
 AES = tuple(p for p, ts in TABLES.items() if ts[0].get("aes_tables"))
 # where an AES configuration keeps the tables its AES reads while it works: its use file's word (aead.tables), one of these
 AES_TABLES = ("none", "in flash", "in RAM, made at the start", "in RAM, one set per context")
@@ -91,6 +92,8 @@ LICENCES = {
     "ISC": ["ISC"], "MIT": ["MIT"], "MIT License": ["MIT"], "CC0-1.0": ["CC0-1.0"], "CC0 1.0 Universal": ["CC0-1.0"],
     "Project code is licensed under GPL-2.0-or-later, with an additional permission to link": ["GPL-2.0-or-later"],
     "This is free and unencumbered software released into the public domain.": ["Unlicense"],
+    "Neither the name of Intel Corporation nor the names of its contributors may be used to endorse or promote products "
+    "derived from this software without specific prior written permission.": ["BSD-3-Clause"],
     "MIT OR Apache-2.0": ["MIT", "Apache-2.0"], "Apache-2.0 OR MIT": ["MIT", "Apache-2.0"],
     "In conclusion, you should consider the combined work MIT licensed.": ["MIT"],
     "Monocypher as a whole is dual-licensed. ... The first licence is a regular 2-clause BSD licence. The second licence is "
@@ -394,19 +397,22 @@ def build_refusals():
 def counts():
     """the overview's counts (site/kinds_page.py, site/kinds.json "counts")"""
     D = build()
-    return {"libraries": len({c["library"] for c in D["configs"]}), "configurations": len(D["configs"]),
+    tried = {r["config"] for r in D["rows"] if len(r.get("not_tested") or []) < len(TESTS)}
+    return {"libraries": len({c["library"] for c in D["configs"]}), "configurations": len(tried),
+            "untried": len({c["id"] for c in D["configs"]} - tried),
             "boards": len(D["boards"]), "primitives": len({c["primitive"] for c in D["configs"]}),
             "jobs": ", ".join(p["name"] for p in D["primitives"])}
 
 
 def block(n):
     """the kind's block of the overview, site/content/kinds.md (site/kinds.json "block"); ends with a newline"""
+    more = f"; {n['untried']} more are supported, not tested" if n["untried"] else ""
     return f"""## Cryptographic primitives
 
 - **What is measured:** whether each implementation gives the published answers (known-answer test vectors), the
   cycles of a hash, or of sealing and opening a message, at several lengths, and the bytes of flash and RAM.
 - **What is not measured:** whether the time taken depends on the data or the key.
-- **Libraries:** {n['libraries']}, in {n['configurations']} configurations ({n['jobs']}).
+- **Libraries:** {n['libraries']}, in {n['configurations']} configurations ({n['jobs']}){more}.
 - **Boards:** {n['boards']}.
 - **Results:** [results page](results-crypto.md)
 - **Method:** [method page](method-crypto.md)
