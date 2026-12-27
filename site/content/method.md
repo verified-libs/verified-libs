@@ -335,6 +335,8 @@ push that succeeds on a full buffer or fails with room left.
 - **Not run:** Nordic's `nrf_ringbuf`. Its licence (clause 4 of
   `nrf_ringbuf.h`) says it "must only be used with a Nordic Semiconductor ASA
   integrated circuit", so it is not run on the lab host.
+- In this release the Rust part of `verify/wrap` does not
+  build from a fresh clone; the C and C++ parts do.
 - **What the check does not see:**
   - interrupts and a second core (the stress tests and the contract check
     do);
