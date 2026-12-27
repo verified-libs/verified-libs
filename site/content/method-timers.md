@@ -259,7 +259,7 @@ It is not a proof: a trial covers the states it tried.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Two libraries are not shown at
+- <span id="log-2026-12-27-not-shown"></span>**2026-12-27, Two libraries are not shown at
   present.** Their rows are out of the tables, the comparison and the counts.
   No other number changes.
 - <span id="log-2026-12-23-versions"></span>**2026-12-23, The versions of NuttX and ThreadX corrected.** The table named 13.1.0

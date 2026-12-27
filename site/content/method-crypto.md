@@ -312,13 +312,13 @@ Quoted as the libraries say it, with the place; none of it was tested by this se
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-aes-ccm"></span>**PUBDAY, AES-CCM beside the three others.** By the rules in the [section on AES-CCM](#aes-ccm):
+- <span id="log-2026-12-27-aes-ccm"></span>**2026-12-27, AES-CCM beside the three others.** By the rules in the [section on AES-CCM](#aes-ccm):
   one configuration of each of seven libraries, with a nonce of 13 bytes, the cycles with a 128-bit key and, at one length,
   with a 256-bit key where the library takes one. TinyCrypt, from Zephyr's fork, is new in this kind. Five options
   of the libraries' AES are shown as "supported, not tested"; the AES-GCM rows show what they cost. Each measured
   configuration gives every known answer on the boards it is measured on and on the host. No number of the three other jobs
   moved because of it.
-- <span id="log-PUBDAY-tiny-crypto-c"></span>**PUBDAY, tiny-crypto-c 3.0.0 to 3.0.1.** Its code is the same in what we build. Its two
+- <span id="log-2026-12-27-tiny-crypto-c"></span>**2026-12-27, tiny-crypto-c 3.0.0 to 3.0.1.** Its code is the same in what we build. Its two
   AES-GCM configurations were measured again on the NUCLEO-G0B1RE and the SAM D20 Xplained Pro, now built without
   `-ffreestanding` as on the four other boards ([compiler flags](#compiler-flags)). No timed operation moved by more than 0.2 %; the
   flash is 76 to 84 bytes larger and the stack 8 bytes. Sealing 4,096 bytes with the cache on, lowest to highest over the

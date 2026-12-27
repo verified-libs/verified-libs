@@ -136,9 +136,7 @@ and compares here too, and [the section
 below](#records-that-do-not-rebuild-from-a-release-tree) says how to rebuild
 the record with its own version. With no ledger line saying `MATCH`, the
 script stops for that record (`this tree is not known to rebuild it`) and
-names the library's commit to check it at. Our own reference and control
-configurations have no such line: for them the script says so and ends with
-an error code, and goes on with the others. The bytes in flash, the address
+names the library's commit to check it at. The bytes in flash, the address
 and the record's own pins decide, as before; the ledger only says which
 sources to take. Run the scripts from the top of a release tree, or of a
 library's branch with the record at its path under `libs/` (the script first
@@ -258,7 +256,7 @@ the library's branch under `libs/<library>/<kind>/<unit>/files/`.
 
 **Our own reference and test configurations** (the reference pools and timers, the boards' CRC units, and the
 deliberately wrong ones that show that a test can fail) have no ledger line, since they belong to no library. For
-them the script says `this tree is not known to rebuild it` and ends with exit code 2.
+them the script says `this tree is not known to rebuild it`, goes on with the others and ends with exit code 2.
 
 ## 2. Run it on your own board
 

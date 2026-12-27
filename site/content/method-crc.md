@@ -302,7 +302,7 @@ run.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are on the <a href="method.html#change-log">ring buffers' method page</a></summary>
 
-- <span id="log-PUBDAY-crcpp"></span>**PUBDAY, CRC++ 1.2.3.0 to commit `62d4791`.** Its images
+- <span id="log-2026-12-27-crcpp"></span>**2026-12-27, CRC++ 1.2.3.0 to commit `62d4791`.** Its images
   are the same byte for byte. No number changed.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22, A value exactly halfway between two shown numbers is rounded up.**
   The results page rounded it to the even digit and the comparison page up, so the two could differ by one in the last
