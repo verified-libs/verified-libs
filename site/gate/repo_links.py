@@ -22,7 +22,7 @@ TEXT = (".md", ".html", ".py", ".js", ".json", ".txt", ".conf", ".sh", ".tsv", "
 DATA_KEYS = ("record", "records", "rec")
 content = os.path.join(T, "site/content")
 PAGES = {os.path.splitext(f)[0] for f in os.listdir(content)} if os.path.isdir(content) else set()
-SERVED = {"reports", "findings", "capabilities", "wrap", "index", "404", "compare", "results", "method", "kinds"}
+SERVED = {"reports", "findings", "capabilities", "wrap", "index", "404", "compare", "results", "method", "kinds", "mcp-server"}
 
 
 def exists(p):
