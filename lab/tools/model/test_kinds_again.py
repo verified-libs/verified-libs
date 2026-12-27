@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """test_kinds_again.py: kinds.py others with a tree without the library's change, and kinds.py again (tools of 2026-12-24), and
-kind-first.sh take --again, on small made-up trees: two libraries a and b, a kind "k", the images named by their checksums. No
+kind-first.sh take --again, and take_written.py, on small made-up trees: two libraries a and b, a kind "k", the images named by their checksums. No
 build, no board, no repository. Prints ok/FAIL lines; exit 1 when one fails."""
 import json, os, shutil, subprocess, sys, tempfile
 W = tempfile.mkdtemp(prefix="kinds-again.")
@@ -117,6 +117,25 @@ rc, o, got, done, _ = take("firstnoline", ledger=rest[:1], again=False)
 check("take: a stored record without a MATCH line: nothing taken", rc == 2 and not done and "stm32g0b1: its stored record has no MATCH line" in o, o)
 rc, o, got, done, _ = take("firstother", made="b9", again=False)
 check("take: the new records are of other images: nothing taken", rc == 2 and not done and "are not the 2 built" in o, o)
+# take_written.py: the writers' files into the work tree
+def written(name, have, made):
+    """have: the work tree's files, made: the writer's, both {path under libs/b/k/b/configs: text}"""
+    d = f"{W}/written-{name}"; cf = "libs/b/k/b/configs"
+    for root, files in (("wt", have), ("out", made)):
+        os.makedirs(f"{d}/{root}")
+        for p, t in files.items(): put(f"{d}/{root}/{cf}/{p}", t)
+    put(f"{d}/out/libs/a/k/a/configs/a/use.json", "another library's")
+    r = subprocess.run([sys.executable, "-I", f"{H}/take_written.py", f"{d}/wt", "b", f"{d}/taken", f"{d}/out"], capture_output=True, text=True)
+    read = lambda p: open(f"{d}/wt/{cf}/{p}").read() if os.path.isfile(f"{d}/wt/{cf}/{p}") else None
+    return r.returncode, r.stdout + r.stderr, read, [x.replace(cf + "/", "") for x in open(f"{d}/taken").read().split("\n") if x], os.path.exists(f"{d}/wt/libs/a")
+
+
+rc, o, read, log, other = written("good", {"b/use.json": "old", "b/results/r1.json": "stored"}, {"b/use.json": "new", "b/results/r1.json": "again", "b/results/r2.json": "2", "b/x.txt": "x", "b-named/use.json": "named"})
+check("take_written: a configuration that has only its use.json is taken; a use.json that differs too; a stored result stays",
+      rc == 0 and read("b-named/use.json") == "named" and read("b/use.json") == "new" and read("b/results/r1.json") == "stored" and read("b/results/r2.json") == "2"
+      and read("b/x.txt") is None and not other and log == ["changed b/use.json", "new b/results/r2.json", "new b-named/use.json"], o + str(log))
+rc, o, read, log, _ = written("bad", {"b-named": "a file where the directory belongs"}, {"b-named/use.json": "named"})
+check("take_written: a copy that cannot be made ends it", rc == 1 and "b-named/use.json" in o and not log, o + str(log))
 shutil.rmtree(W)
 print(f"test_kinds_again: {fails} cases not as expected")
 sys.exit(1 if fails else 0)
