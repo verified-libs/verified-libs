@@ -6,8 +6,7 @@ of every library would have left it, for decode.py.
 Usage: merge_mp.py [--magic 0xMAGIC] [--slot WORDS] OUT_WORDS WORDS_FILE...
 (--magic: another test with the same layout, 12 header words and 12 words
 per library, e.g. ../rb-dma-stress, magic 0x564C4431; --slot: words per
-library if not 12, e.g. ../rb-xcore-stress 16; a slot counts as absent if
-its first word is NOT_IN_IMAGE)
+library if not 12; a slot counts as absent if its first word is NOT_IN_IMAGE)
 Each block holds one library's slot (the others are NOT_IN_IMAGE, main.c);
 the headers (mode, transfers, seeds, board, clock, ...) must all be the same.
 A block that is not finished (done != 1: a library that did not end in
