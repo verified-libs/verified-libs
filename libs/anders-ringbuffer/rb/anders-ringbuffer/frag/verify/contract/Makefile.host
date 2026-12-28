@@ -1,0 +1,6 @@
+000120	ANDERS = $(BENCH)/build/libs/anders-ringbuffer
+000190	build/adapter_anders.o: $(BENCH)/adapter_anders.c | build
+000200		$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
+000210	build/anders_ringbuffer.o: $(ANDERS)/ringbuffer.c | build
+000220		$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
+000274	LIBOBJS += build/adapter_anders.o build/anders_ringbuffer.o
