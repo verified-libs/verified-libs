@@ -1,0 +1,32 @@
+# The owner moves of tools-v1.21.48 (LAYOUT.md): what the shared build files still said of single libraries leaves the tools for
+# the library: the stress images' rules (now firmware/common/stress-libs.mk) and the lines of kinds/crc, kinds/pools,
+# kinds/pools-isr, kinds/timers, kinds/protobuf and verify/contract; the crc crate's adapter and crate (kinds/crc) are its
+# library's own files. Until a library has rolled to tools-v1.21.48 its lines are in no released tree, so release.sh waits for its
+# roll. A list that named several libraries was split into one line each, under new keys, so the lines are not carried by
+# carry.py: they are committed on the library's branch before its roll.
+lib/acecrc	kinds/crc
+lib/anders-ringbuffer	firmware/common/stress-libs.mk, verify/contract
+lib/atomic-pool	kinds/pools, kinds/pools-isr
+lib/c-allocator	kinds/pools, kinds/pools-isr
+lib/cmsis-rtx-mempool	kinds/pools, kinds/pools-isr
+lib/crc-rs	kinds/crc
+lib/crcany	kinds/crc
+lib/crcpp	kinds/crc
+lib/deaod-spsc-queue	firmware/common/stress-libs.mk
+lib/embassy	kinds/timers
+lib/etl	kinds/crc
+lib/heapless	kinds/pools
+lib/libcrc	kinds/crc
+lib/lwip	kinds/pools, kinds/pools-isr, kinds/timers
+lib/lwrb	firmware/common/stress-libs.mk
+lib/memorypool	kinds/pools, kinds/pools-isr
+lib/micoring	verify/contract
+lib/micropb-cpp	kinds/protobuf
+lib/multitimer	kinds/timers
+lib/nanopb	kinds/protobuf
+lib/pbview	kinds/protobuf
+lib/pxq-ringbuffer-cortex	firmware/common/stress-libs.mk, verify/contract
+lib/riot	kinds/pools
+lib/roo_pb	kinds/protobuf
+lib/threadx	kinds/pools
+lib/zlib	kinds/crc
