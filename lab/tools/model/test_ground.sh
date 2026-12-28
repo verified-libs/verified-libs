@@ -37,11 +37,14 @@ NOPROOF="ground: ledger: MATCH at [0-9a-f]+ \(tools-v[0-9.]+\); this tree's tool
 # a proof speaks only for the series it rebuilt (ground.py, 2026-12-09): "the release's tools prove series S" is a line
 # of records/S/ in their proof file, not the file's being there
 proves() { [ -f "$rel/lab/tools/model/proofs/$tag.tsv" ] && grep -q "^records/$1/" "$rel/lab/tools/model/proofs/$tag.tsv"; }
+# files that left the tools for a library: a release has them from the library's part, so the older tree keeps its own
+OWNED="kinds/crc/adapter_rust.c kinds/crc/rust/*"   # lib/crc-rs, tools-v1.21.48
+owned() { local p; set -f; for p in $OWNED; do [[ $1 == $p ]] && { set +f; return 0; }; done; set +f; return 1; }
 # a tree with this checkout's changed tools files laid over the ones its RELEASE names (BASE: that tools tag or commit)
 overlay() {   # SRC DST BASE
     cp -a "$1" "$2" || exit 2
     for f in $(git -C "$H" diff --name-only "$3" HEAD -- . ':!*.tools' ':!libs') ; do
-        if [ -f "$H/$f" ]; then mkdir -p "$(dirname "$2/$f")"; cp "$H/$f" "$2/$f"; else rm -f "$2/$f"; fi
+        if [ -f "$H/$f" ]; then mkdir -p "$(dirname "$2/$f")"; cp "$H/$f" "$2/$f"; elif ! owned "$f"; then rm -f "$2/$f"; fi
     done
 }
 overlay "$rel" "$T/rel" "$tag"

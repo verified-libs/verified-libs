@@ -3,13 +3,13 @@
 # sorts at its anchor, a line of the .tools file (never a library's line). C and C++; Rust is refused (one crate in
 # the tools). The input names the configurations with their name (configs.txt), CRC and class words (loops.py).
 forms	c cpp
-refuse	rust	the Rust side is one crate in the tools (kinds/crc/rust, adapter_rust.c): by hand, a tools change (RUNBOOK 4.7)
+refuse	rust	the kind has one Rust crate (kinds/crc/rust, adapter_rust.c), the crc crate's own files: a second one by hand (RUNBOOK 4.7)
 columns	name crc class
 hand	the adapter's body (files/kinds/crc/{{adapter}}: the library's own words, each with its lines at the pin; remove its #error)
 hand	the class words of each configuration (the input's crc and class: loops.py), read from the library
 hand	use-read.tsv's rows (configuration, field, words, where), as kinds/crc/README.md step 2 says
 # the host build and the boards' (Makefile; bench/onecrc.py; bench/crcsizecheck.py; cross.sh)
-line	kinds/crc/Makefile	before:^INC \+= -Ibuild/gen/src$	inc	*	INC += -I$(LIBS)/{{incpath}}
+line	kinds/crc/Makefile	before:^# The libraries' own source files	inc	*	INC += -I$(LIBS)/{{incpath}}
 line	kinds/crc/Makefile	before:^LIBOBJ :=$	src	*	LIBSRC_{{obj}} := $(LIBS)/{{lib}}/{{src}}
 line	kinds/crc/Makefile	before:^OWN_C   := 	srcs	*	LIBOBJ += {{objs}}
 line	kinds/crc/Makefile	before:^OWN_CXX :=$	lib	c	OWN_C   += {{adapter}}
