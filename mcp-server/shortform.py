@@ -107,7 +107,8 @@ NOTES = {
     "compare_pools": [
         RANGE + " " + NO_RANKING,
         "cycles: one pool of 32 blocks of 32 bytes, in one context; bytes at -O2, ram_bytes beyond the blocks.",
-        "use_from_interrupts_observed: an interrupt at every cycle of a call. Its class is from the library's own "
+        "use_from_interrupts_observed: an interrupt at every cycle of a call; on the Pico 2 with the cache off a call "
+        "longer than about 2,900 cycles is covered in its first part only. Its class is from the library's own "
         "documentation: 'within' it (passed, or a finding), 'outside' it (only what was observed: never call it failing), "
         "'ours', 'control' (must be caught); not_applicable where the library documents no use from interrupts. In no score.",
         "ours_not_a_library and the reference free list are our code.",

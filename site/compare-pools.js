@@ -376,10 +376,10 @@
       box.textContent = "";
       box.appendChild(el("strong", "Use from interrupts was tested"));
       box.appendChild(el("span", " in a series of its own, the concurrency series: an interrupt at every cycle of a call, " +
-        "on every board, with controls that must be caught ("));
+        "on every board (one limit for long calls on the Pico 2: "));
       a.href = "method-pools.html#use-from-interrupts";
       box.appendChild(a);
-      box.appendChild(el("span", "). The last column says what it observed. A library is tested only in the use its " +
+      box.appendChild(el("span", "), with controls that must be caught. The last column says what it observed. A library is tested only in the use its " +
         "documentation covers: where it documents no use from interrupts, the column says not documented. The column is " +
         "part of no score. The cycles are of one context."));
     }

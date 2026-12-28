@@ -73,8 +73,8 @@ CLAIM_HEAD = "Documented use from interrupts (not tested)"
 # With records of the concurrency series (site/pools_isr.py) the box says where the test is, and the claims
 # column is what each library documents beside what was observed.
 ISR_CONTEXT_HTML = ('<div class="onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the '
-                    'concurrency series: an interrupt at every cycle of a call, on every board, with controls that must '
-                    'be caught (<a href="method-pools.html#use-from-interrupts">method</a>). What it observed is in each '
+                    'concurrency series: an interrupt at every cycle of a call, on every board (one limit for long '
+                    'calls on the Pico 2: <a href="method-pools.html#use-from-interrupts">method</a>), with controls that must be caught. What it observed is in each '
                     'board\'s fold-out "Use from interrupts"; a library used in a way it does not document is never '
                     'called failing. The numbers in the tables are of one context.</div>')
 CLAIM_HEAD_ISR = "Documented use from interrupts"
