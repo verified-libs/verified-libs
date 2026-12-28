@@ -1,0 +1,30 @@
+000010	# The host test's one static library of the Rust pools (../../test_pool.c, `make test`): both crates by path, so
+000020	# that the host binary links one Rust library (tools; the boards' images link each crate alone).
+000030	[package]
+000040	name = "vl-pools-host"
+000050	version = "0.0.0"
+000060	edition = "2021"
+000070	publish = false
+000080	
+000090	[lib]
+000100	crate-type = ["staticlib"]
+000110	path = "src/lib.rs"
+000120	
+000130	[dependencies]
+000160	
+000170	[profile.release]
+000180	panic = "abort"
+000190	codegen-units = 1
+000200	debug = true
+000210	lto = false
+000220	
+000230	[patch.crates-io]
+000270	stable_deref_trait = { path = "/libs/rs-stable-deref-trait" }
+000280	portable-atomic = { path = "/libs/rs-portable-atomic" }
+000290	as-slice-01 = { package = "as-slice", path = "/libs/as-slice-01" }
+000300	as-slice-02 = { package = "as-slice", path = "/libs/as-slice-02" }
+000310	generic-array-012 = { package = "generic-array", path = "/libs/rs-generic-array-012" }
+000320	generic-array-013 = { package = "generic-array", path = "/libs/rs-generic-array-013" }
+000330	generic-array-014 = { package = "generic-array", path = "/libs/rs-generic-array-014" }
+000340	typenum = { path = "/libs/rs-typenum" }
+000350	version_check = { path = "/libs/rs-version-check" }

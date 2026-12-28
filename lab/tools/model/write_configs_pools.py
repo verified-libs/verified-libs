@@ -30,7 +30,8 @@ results/<test>-<board>-none-1c-<date>.json (vl-result/1), values as the pages sh
           board as the record names it (board, board_decoded, core, clock_hz) under "run"
   size    the same record's sizes: flash_bytes, ram_bytes (RAM beyond the blocks and canaries)
   isr     records/pools-isr/<board>/<adapter>.json, and a variant's from a bundle directory (b<nnn>/<board>/; of those
-          only variants: the bundle's controls proved its run and are bundle 300's names): class, trials, inside,
+          only variants, and a configuration that kinds/pools-isr/slots.txt places in no bundle 300 on that board (the
+          SAM D20's 256 KB, tools-v1.21.9): the bundle's controls proved its run and are bundle 300's names): class, trials, inside,
           faults {text: trials}, observed_trials, irq_wait_cycles {off, on}, coverage [reached, instructions], stopped
   ours "ref" cycles: the baseline, timed inside the libraries' images: per board the range over every library
           record's baseline (its source lists them)
@@ -165,6 +166,22 @@ def placed_tools(f):
     return open(t).read().strip() or None if os.path.isfile(t) else None
 
 
+def config_tools(tree):
+    """(configuration id, bench commit) -> the tools tag its measuring tree ran with: configs/<id>/records/tools.txt,
+    lines "<bench_commit> <tools tag>", written when the configuration's records are placed (from the measuring tree's
+    RELEASE), as write_configs_timers.py config_tools() reads it: the tag of a record that no ledger line names yet (the
+    reviewer, 2026-12-18)"""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(tree, "libs/*/pools/*/configs/*/records", "tools.txt")) +
+                    glob.glob(os.path.join(tree, "kinds/pools/ours/configs/*/records", "tools.txt"))):
+        cid = f.split(os.sep)[-3]
+        for l in open(f):
+            w = l.split()
+            if len(w) == 2 and not l.startswith("#"):
+                out[(cid, w[0][:12])] = w[1]
+    return out
+
+
 def newest_per(files, schema):
     """(adapter, board) -> the path of its newest record of that schema (by the earliest run time in it)"""
     best = {}
@@ -185,7 +202,7 @@ def ledger_tools(tree):
         for l in open(f):
             w = l.rstrip("\n").split("\t")
             if len(w) >= 5 and not l.startswith("#"):
-                out[w[0]] = w[4]
+                out[w[0]] = (w[2][:12], w[4])   # measured with (the record's bench commit), tools
     return out
 
 
@@ -240,7 +257,12 @@ def main(tree, out):
     U = units(tree)
     uses = use_files(tree, U)
     LT, PT = ledger_tools(tree), proof_tools(tree)
-    tools = lambda rel: LT.get(rel) or PT.get(rel)   # noqa: E731
+    CT = config_tools(tree)
+    # a ledger line names a record by its path: it holds for the record measured with the commit it names, not for a
+    # record that replaced it at the same path (app_timer v1.0.0's, 2026-12-20: its line still named v0.9.0's)
+    lt = lambda rel, rec: (LT[rel][1] if rel in LT and LT[rel][0] == str(rec.get("bench_commit") or "")[:12] else None)   # noqa: E731
+    tools = lambda rel, rec: (lt(rel, rec) or PT.get(rel)   # noqa: E731
+                              or CT.get((slug(rec["adapter"]), str(rec.get("bench_commit") or "")[:12])))
     R, left = [], []   # R: (adapter, test, board, date, body)
     base = {}          # board -> {(adapter, place): baseline results}, and the records
     # tools-v1.18: a newer run placed under its configuration (configs/<id>/records/pools-<date>/<board>.json, its
@@ -258,7 +280,7 @@ def main(tree, out):
         pp = per_place(rec)
         date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
         run = {k: rec[k] for k in ("board", "board_decoded", "core", "clock_hz")}
-        common = {"source": [rel], "records_in_release": True, "tools": tools(rel) or placed_tools(f)}
+        common = {"source": [rel], "records_in_release": True, "tools": tools(rel, rec) or placed_tools(f)}
         R.append((ad, "cycles", b, date, dict(common, values=ranges({p: x["results"] for p, x in pp.items()}), run=run)))
         s = rec.get("sizes") or {}
         R.append((ad, "size", b, date, dict(common, values={"flash_bytes": s.get("flash_bytes"),
@@ -273,15 +295,19 @@ def main(tree, out):
                       {"source": sorted(d["src"]), "records_in_release": True, "values": ranges(d["res"]), "run": d["run"],
                        "tools": None, "baseline": "timed inside the libraries' images: the range over every image above"}))
     variants = {c for c, u in uses.items() if u.get("variant_of")}
+    sp = os.path.join(tree, "kinds/pools-isr/slots.txt")   # a tree without it: every bundle record as before, left out
+    in300 = {(w[0], w[1]) for w in (l.split() for l in open(sp) if not l.startswith("#")) if len(w) >= 4 and w[2] == "300"} \
+        if os.path.isfile(sp) else None
     isr_files = [(f, False, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/*/*.json")))] + \
                 [(f, True, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/b[0-9]*/*/*.json")))] + \
-                [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")]
+                [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")] + \
+                [(f, True, fw) for f, fw in placed_records(tree, "pools-isr-b301")]   # tools-v1.21.23: bundle 301's, dated
     for f, bundle, fw in isr_files:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != ISR:
             continue
         ad, b = rec["adapter"], FW[fw]
-        if bundle and ad not in variants:
+        if bundle and ad not in variants and (in300 is None or (ad, fw) in in300):
             left.append((ad, "isr", b, f"a bundle's own run of a configuration shown from bundle 300 ({rel})")); continue
         if ad not in U:
             left.append((ad, "isr", b, f"no unit names this adapter ({rel})")); continue
@@ -294,7 +320,7 @@ def main(tree, out):
             left.append((ad, "isr", b, f"no use from interrupts declared at the pin: {d.get('quote')} ({d.get('where')}) ({rel})"))
             continue
         R.append((ad, "isr", b, rec["time"][:10],
-                  {"values": v, "source": [rel], "records_in_release": True, "tools": tools(rel) or placed_tools(f)}))
+                  {"values": v, "source": [rel], "records_in_release": True, "tools": tools(rel, rec) or placed_tools(f)}))
     for c, u in sorted(uses.items()):
         dump(os.path.join(out, U[c][1], "configs", u["id"], "use.json"), u)
     counts = {}

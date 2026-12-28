@@ -18,14 +18,3 @@
 000180	try() { name=$1; shift; if $CC "$@" -o "$O/$name.o" 2> "$O/$name.err"; then echo "ok   $name"; else echo "FAIL $name: $(grep -m1 error "$O/$name.err")"; fi; }
 000190	try ref -c adapter_ref.c
 000200	try ref_primask -DTIMER_PRIMASK=1 -c adapter_ref.c
-000210	try multitimer -I$L/multitimer -c adapter_multitimer.c
-000220	try lwip -Ishims/lwip -I$L/lwip/src/include -I$L/lwip/src -c adapter_lwip.c
-000230	try lwip_port -Ishims/lwip -I$L/lwip/src/include -c shims/lwip/sys_arch.c
-000240	try lwip_memp -w -Ishims/lwip -I$L/lwip/src/include -c $L/lwip/src/core/memp.c
-000250	try riot -Ishims/riot -I$L/riot/sys/include -I$L/riot/core/include -I$L/riot/core/lib/include -c adapter_riot_ztimer.c
-000260	try riot_core -w -Ishims/riot -I$L/riot/sys/include -I$L/riot/core/include -I$L/riot/core/lib/include -c $L/riot/sys/ztimer/core.c
-000320	try nuttx -w -nostdinc -Ishims/nuttx -Ibuild/nuttx_inc -isystem $L/nuttx/include -isystem $GCC_INC -I$L/nuttx/sched -I. -c adapter_nuttx.c
-000330	try threadx -w -I$L/threadx -I$L/threadx/common/inc -Iports/host -DTX_TIMER_PROCESS_IN_ISR -DTX_DISABLE_ERROR_CHECKING -c adapter_threadx.c
-000340	try contiki -w -Ishims/contiki -I$L/contiki-ng/os -c adapter_contiki.c
-000350	try embassy -c adapter_embassy.c
-000360	try rtic -c adapter_rtic.c

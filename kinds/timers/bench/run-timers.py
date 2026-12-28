@@ -169,7 +169,7 @@ def main():
         if rc == 0 and "Verification successful" in out:
             say("boot stub: on the board, the bundle's")
         elif flash and boot_w:
-            out = v2.must(["download"] + pr + ["--preverify", boot], "the boot stub: flash write", limit=300)
+            out = v2.download(board, pr, boot, "boot stub", ["--preverify"], "the boot stub: flash write", limit=300)
             state["writes"] += 1
             say(f"boot stub: FLASH WRITE {state['writes']} of this run (it was not the bundle's): "
                 f"{(out.strip().splitlines() or [''])[-1]}")
@@ -190,7 +190,7 @@ def main():
                 if rc != 0 or "Verification successful" not in out:
                     raise v2.ProbeError(f"{name}: written in parts, but the flash is not the bundle: {out.strip()[-200:]}")
             else:
-                out = v2.must(["download"] + pr + ["--preverify", elf], f"{name}: flash write", limit=900)
+                out = v2.download(board, pr, elf, name, ["--preverify"], f"{name}: flash write", limit=900)
             state["writes"] += 1
             say(f"{name}: FLASH WRITE {state['writes']} of this run, {man['flash_pages_written']} units of {man['unit']} bytes, "
                 f"{time.time() - t0:.0f} s: {(out.strip().splitlines() or [''])[-1]}")

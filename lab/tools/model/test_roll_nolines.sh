@@ -32,6 +32,9 @@ subj=$(git log -1 --format=%s); count=$(git rev-list --first-parent --count $bef
 [ $rc = 0 ] && grep -q "rebuilds identical at" <<<"$out" && [ $count = 2 ] && [ "$subj" = "lib/x: ledger: each record rebuilds identical at $(git rev-parse --short=12 HEAD^) (tools-v9)" ] \
     && ok "lines: the merge and the ledger commit" || bad "lines: rc $rc, '$out', '$subj', $count commits"
 [ "$(releasable lib/x)" = "$led" ] && ok "releasable: the ledger commit" || bad "releasable after lines: '$(releasable lib/x)'"
+# (tools-v1.21.26) the merge and the ledger commit are the project's, though git's identity here is another (t <t@t>)
+[ "$(git log -2 --format='%an <%ae> %cn <%ce>' | sort -u)" = "verified-libs <contact@verified-libs.org> verified-libs <contact@verified-libs.org>" ] \
+    && ok "the roll's merge and ledger commit: the project's identity" || bad "the roll's commits: $(git log -2 --format='%an <%ae>' | sort -u | paste -sd,)"
 # 2 no new line: the merge and the empty commit of the passed check; released at it
 before=$(git rev-parse HEAD); out=$(roll 0 b tools-v10); rc=$?
 subj=$(git log -1 --format=%s); count=$(git rev-list --first-parent --count $before..HEAD); m=$(git rev-parse HEAD^)
