@@ -3,8 +3,9 @@
 # the pools kind's kinds/pools/repeat.sh, for the timers concurrency series.
 #
 #   kinds/timers/repeat.sh                 quick: five images (our two controls, our reference with interrupts
-#                                          off, NuttX, embassy-time) at 1 pending alarm, the cache off and on:
-#                                          about a minute on five boards, about 40 minutes on the Pico 2
+#                                          off, the first C and the first Rust library of the board's bundle:
+#                                          bench/smokelist.py) at 1 pending alarm, the cache off and on: about a
+#                                          minute on five boards, up to about 40 minutes on the Pico 2
 #   kinds/timers/repeat.sh --level full    every image of the board, as our series: 1, 10 and 100 pending alarms
 #                                          (on the Pico 2: 1 only, as our series there); the time our series took
 #                                          on the board is printed before it starts
@@ -35,7 +36,6 @@ set -uo pipefail
 KIND=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$KIND/../.." && pwd)
 LEVEL=quick; BOARD=; OUT=; CHECK_ONLY=0; BUILD_ONLY=
-SMOKE=adapter_ref,adapter_broken_unmask,adapter_ref_primask,adapter_nuttx,adapter_embassy
 while [ $# -gt 0 ]; do
     case $1 in
         --level) LEVEL=$2; shift ;;
@@ -43,7 +43,7 @@ while [ $# -gt 0 ]; do
         --out) OUT=$2; shift ;;
         --check) CHECK_ONLY=1 ;;
         --build-only) BUILD_ONLY=$2; shift ;;
-        -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
         *) echo "unknown argument $1 (--help)" >&2; exit 2 ;;
     esac
     shift
@@ -115,7 +115,11 @@ SRC=$(src_kind) || exit 2
 build "$SRC" "$FWB" "$OUT/logs/build.log" || { note "FAILED: the build (logs/build.log)"; drop_src; exit 1; }
 # the mode of the run: the quick level is a smoke (1 pending alarm, five images); the full level is the board's
 # series (on the Pico 2 at 1 pending alarm, as ours there)
-if [ "$LEVEL" = quick ]; then MODE="--smoke --adapter $SMOKE"; PART=--part
+if [ "$LEVEL" = quick ]; then
+    SMOKE=$(python3 -I "$KIND/bench/smokelist.py" "$FWB" 2> "$OUT/logs/smokelist.log") \
+        || { note "FAILED: the quick level's list of images (logs/smokelist.log)"; drop_src; exit 1; }
+    while read -r l; do note "$l"; done < "$OUT/logs/smokelist.log"
+    MODE="--smoke --adapter $SMOKE"; PART=--part
 elif [ "$FWB" = rp2350 ]; then MODE=--n1; PART=
 else MODE=; PART=; fi
 mkdir -p "$OUT/runs"

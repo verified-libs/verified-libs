@@ -52,9 +52,8 @@
 000520	extern const rb_adapter adapter_mut_count_nolock, adapter_mut_count_poplock, adapter_mut_full_nowrap,
 000530	                        adapter_mut_drain_reread;
 000540	extern const rb_adapter adapter_mut_popn_nocopy;   /* mutant_block.c */
-000550	/* the own rows of 2026-12-05 (the benchmark's adapters_own/): ETL queue_mpmc_mutex is not here, its lock
-000560	 * (etl::mutex, a spin lock) is for threads and cores, not an interrupt */
-000570	extern const rb_adapter adapter_pxq_xcore, adapter_etl_lockable;
+000550	/* the own rows of 2026-12-05 (the benchmark's adapters_own/) */
+000570	extern const rb_adapter adapter_pxq_xcore;
 000580	}
 000590	
 000600	enum Kind { PUSH, POP, PUSHN, POPN, DMAW, DMAR };
@@ -399,44 +398,26 @@
 003990	                Block block = FIT; const char *why = nullptr; };
 004000	static const Target targets[] = {
 004010	    { "pxq SPSC", &adapter_pxq, "spsc", 1 },
-004020	    { "lwrb", &adapter_lwrb, "spsc", 1 },
 004030	    { "AndersKaloer Ring-Buffer", &adapter_anders, "spsc", 1 },
-004050	    { "ETL queue_spsc_isr", &adapter_etl_isr, "spsc", 1 },
-004060	    { "ETL queue_spsc_atomic", &adapter_etl_atomic, "spsc", 1 },
-004070	    { "ETL queue_spsc_locked", &adapter_etl_locked, "spsc", 1 },
 004080	    { "QuantumLeaps LFRB", &adapter_qp_lfrb, "spsc", 1 },
-004090	    { "EmbeddedArtistry cbuf threadsafe", &adapter_ea_cbuf, "spsc", 1 },
 004110	    { "micoring SPSC mode", &adapter_micoring, "spsc", 1 },
-004120	    { "kostyk348 lf_spsc", &adapter_kostyk, "spsc", 1 },
-004130	    { "diffstorm cb", &adapter_diffstorm, "spsc", 1 },
 004140	    { "RIOT tsrb", &adapter_riot_tsrb, "spsc", 1 },
-004150	    { "Contiki-NG ringbuf", &adapter_contiki, "spsc", 1 },
 004160	    { "rigtorp SPSCQueue", &adapter_rigtorp, "spsc", 1 },
 004170	    { "wizard97 as shipped", &adapter_wizard97_plain, "spsc", -1 },
 004180	    { "wizard97 + PRIMASK macros", &adapter_wizard97_primask, "spsc", 1 },
 004190	    { "polycratia spscring", &adapter_polycratia, "spsc", 1 },
 004200	    { "rt-spsc", &adapter_rtspsc, "spsc", 1 },
-004220	    { "Zephyr ring_buf", &adapter_zephyr, "spsc", 1 },
-004230	    { "Zephyr ring_buf, CONFIG_SMP", &adapter_zephyr_smp, "spsc", 1 },
-004240	    { "DNedic lockfree spsc::RingBuf", &adapter_lockfree, "spsc", 1 },
-004250	    { "FreeRTOS stream buffer", &adapter_freertos_sb, "spsc", 1 },
 004270	    { "Arduino RingBufferN as shipped", &adapter_arduino_plain, "spsc", -1 },
-004280	    { "Arduino SafeRingBufferN", &adapter_arduino_safe, "spsc", 1 },
 004290	    { "RT-Thread rt_ringbuffer, no lock", &adapter_rtthread_plain, "spsc", -1 },
 004300	    { "RT-Thread rt_ringbuffer + interrupt lock", &adapter_rtthread_locked, "spsc", 1 },
 004310	    { "Mbed CE CircularBuffer", &adapter_mbed_cb, "spsc", 1 },
 004320	    { "moodycamel ReaderWriterQueue", &adapter_moodycamel, "spsc", 1 },
-004330	    { "heapless spsc::Queue (Rust)", &adapter_heapless, "spsc", 1 },
-004340	    { "bbqueue (Rust)", &adapter_bbqueue, "spsc", 1, true },
-004350	    { "embassy-sync Pipe (Rust)", &adapter_embassy_pipe, "spsc", 1 },
-004360	    { "heapless mpmc::Queue (Rust)", &adapter_heapless_mpmc, "mpmc", 1 },
 004370	    { "pxq MPSC", &adapter_pxq_h_mpsc, "mpsc", 1 },
 004380	    { "pxq SPMC", &adapter_pxq_h_spmc, "spmc", 1 },
 004390	    { "pxq MPMC", &adapter_pxq_h_mpmc, "mpmc", 1 },
 004400	    { "pxq MPSC reserve/commit", &adapter_pxq_h_mpscr, "mpsc", 1, false, UP_TO,
 004410	      "pxq README.md:328 (and :255): reserve(max) reserves up to max contiguous slots (stops at the array end)" },
 004420	    { "pxq Topology::CrossCore", &adapter_pxq_xcore, "spsc", 1 },   /* its one-core use: an interrupt and main */
-004430	    { "ETL queue_lockable + PRIMASK lock", &adapter_etl_lockable, "spsc", 1 },   /* one producer, one consumer: queue_lockable.h:270 */
 004440	    { "control: broken", &adapter_broken, "spsc", 0 },
 004450	    { "mutant: count_nolock", &adapter_mut_count_nolock, "spsc", 0 },
 004460	    { "mutant: count_poplock", &adapter_mut_count_poplock, "spsc", 0 },
