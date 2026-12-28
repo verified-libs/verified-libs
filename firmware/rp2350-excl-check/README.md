@@ -6,7 +6,7 @@ between the RP2350's two cores? Both cores add 1 to the same SRAM word
 `compare_exchange` compile to); the result must be 2 000 000.
 
 ```
-PROBE=2e8a:000c:<serial> bash run.sh      # on lib-lab1, Pico 2 + Debug Probe
+PROBE=2e8a:000c:<serial> bash run.sh      # on the lab's machine, Pico 2 + Debug Probe
 ```
 
 Result (2026-11-12, Pico 2, 150 MHz, run twice):

@@ -8,9 +8,9 @@
 # kinds/timers/bench/onebuild.sh); read-options.py first, into the job's run directory; then run-timers.py.
 # Output ~/vl-wt-timers-runs/<board>/<job>/.
 # A smoke (xS) writes the board's bundle 400 if it is not there (beside bundle 301; on the SAM D20 in its place)
-# and runs, at N = 1 (--smoke): the two controls, the reference with interrupts off, one C configuration (NuttX)
-# and one Rust configuration (embassy). The series jobs are added after the smoke: their waits and timeouts
-# come from its measured rate, and the sweep at 100 pending (T7) is the owner's decision (2026-11-28: full on five
+# and runs, at N = 1 (--smoke): the two controls, the reference with interrupts off, the first C and the first
+# Rust library of the board's bundle 400 (smokelist.py). The series jobs are added after the smoke: their waits and
+# timeouts come from its measured rate, and the sweep at 100 pending (T7) is the owner's decision (2026-11-28: full on five
 # boards, N = 1 only on the Pico 2; a rate run on each of the five first: xR).
 set -eu
 W=$HOME/vl-wt-timers-series
@@ -20,7 +20,6 @@ C="${C:?set C to the series commit (40 hex digits)}"
 BQ="python3 -I ${VL_LAB:-$HOME/vl-wt-kind-pools}/lab/tools/boardqueue.py"   # the lab's checkout (VL_LAB)
 OUT=$HOME/vl-wt-timers-runs
 OK="${OK:?set OK to who gave it}"
-SMOKE=adapter_ref,adapter_broken_unmask,adapter_ref_primask,adapter_nuttx,adapter_embassy
 job() {   # JOB LAB BOARD WRITES RUNS WAIT TIMEOUT EXTRA
     local j=$1 lab=$2 b=$3 w=$4 runs=$5 wait=$6 to=$7 extra=$8 d
     d="$OUT/$b/$j"
@@ -32,20 +31,25 @@ job() {   # JOB LAB BOARD WRITES RUNS WAIT TIMEOUT EXTRA
         "${nowrite[@]}" \
         -- bash -c "mkdir -p '$d' && python3 -I ../../lab/tools/read-options.py $b '$d/options.json' && python3 -I bench/run-timers.py $b '$d' --wait $wait $([ $w = 1 ] && echo --flash) $extra"
 }
+smoke() {   # JOB LAB BOARD WRITES WAIT TIMEOUT: the board's smoke images (smokelist.py, which says the libraries it took)
+    local list
+    list=$(python3 -I "$W/kinds/timers/bench/smokelist.py" "$3") || exit 2
+    job "$1" "$2" "$3" "$4" "$(tr ',' '\n' <<< "$list" | wc -l)" "$5" "$6" "--smoke --adapter $list"
+}
 case "${1:?job}" in
-  GS) job GS nucleo-g474re stm32g474 1 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  BS) job BS nucleo-g0b1re stm32g0b1 1 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  DS) job DS sam-d20-xpro  samd20    1 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  HS) job HS nucleo-h723zg stm32h723 1 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  NS) job NS nrf5340dk     nrf5340   1 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  PS) job PS pico2         rp2350    1 5 60 5000 "--smoke --adapter $SMOKE" ;;
+  GS) smoke GS nucleo-g474re stm32g474 1 10 1500 ;;
+  BS) smoke BS nucleo-g0b1re stm32g0b1 1 10 1500 ;;
+  DS) smoke DS sam-d20-xpro samd20 1 10 1500 ;;
+  HS) smoke HS nucleo-h723zg stm32h723 1 10 1500 ;;
+  NS) smoke NS nrf5340dk nrf5340 1 10 1500 ;;
+  PS) smoke PS pico2 rp2350 1 60 5000 ;;
   # the same smokes without a write, for a board that holds bundle 400 already (verified first, as every run)
-  GS0) job GS0 nucleo-g474re stm32g474 0 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  BS0) job BS0 nucleo-g0b1re stm32g0b1 0 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  DS0) job DS0 sam-d20-xpro  samd20    0 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  HS0) job HS0 nucleo-h723zg stm32h723 0 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  NS0) job NS0 nrf5340dk     nrf5340   0 5 10 1500 "--smoke --adapter $SMOKE" ;;
-  PS0) job PS0 pico2         rp2350    0 5 60 5000 "--smoke --adapter $SMOKE" ;;
+  GS0) smoke GS0 nucleo-g474re stm32g474 0 10 1500 ;;
+  BS0) smoke BS0 nucleo-g0b1re stm32g0b1 0 10 1500 ;;
+  DS0) smoke DS0 sam-d20-xpro samd20 0 10 1500 ;;
+  HS0) smoke HS0 nucleo-h723zg stm32h723 0 10 1500 ;;
+  NS0) smoke NS0 nrf5340dk nrf5340 0 10 1500 ;;
+  PS0) smoke PS0 pico2 rp2350 0 60 5000 ;;
   # the rate runs (decided 2026-11-28): the reference with interrupts off in series mode, zero-write, a short look
   GR) job GR nucleo-g474re stm32g474 0 1 10 10800 "--adapter adapter_ref_primask --poll 2" ;;
   BR) job BR nucleo-g0b1re stm32g0b1 0 1 10 10800 "--adapter adapter_ref_primask --poll 2" ;;

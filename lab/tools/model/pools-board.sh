@@ -12,6 +12,7 @@
 #   the cost series: per bundle that holds one of ADAPTERS (kinds/pools/build/v2/FWBOARD/bundle<N>.json): a smoke
 #     (--flash, the first of its images, one pass) through poolrecords.py --check, then the real run (its images,
 #     passes 1 and 2), which must write nothing.
+# KB_SPEED set (update.sh --speed, tools-v1.21.42): the cost series alone.
 # Waits and time limits as the queue's jobs (kinds/pools-isr/enqueue.sh). Writes are the runners' own count. Step
 # markers (W/boards/LABBOARD/<step>.done, the measuring commit) let a restart skip a finished step. Any fault: this
 # board stops and writes W/STOP; a board that finds W/STOP stops before its next step. Exit 0 done, 2 stopped.
@@ -44,6 +45,7 @@ log "start: worktree ${MCW:0:9}; $ADS"
 for IB in 300 301; do
 [ $IB = 300 ] && { ID=v1; IS=isr; } || { ID=b$IB; IS=isr$IB; }
 IADS=$(cd "$I" && for a in ${ADS//,/ }; do awk -v a="$a" -v b="$FB" '$1 == a && $2 == b && $3 == '"$IB"' {print a}' slots.txt; done | paste -sd,)
+[ -z "${KB_SPEED:-}" ] || { log "$IS: not run (--speed: the cost series alone)"; continue; }
 if [ -z "$IADS" ]; then log "$IS: none of $ADS in bundle $IB on $FB"
 elif sdone $IS; then log "$IS: done earlier"; else
     halted
@@ -62,7 +64,8 @@ elif sdone $IS; then log "$IS: done earlier"; else
     tw=0; tr=0
     for s in $sets; do
         halted
-        ( cd "$I" && timeout -k 60 "$ITR" python3 -I run-isr.py "$FB" "$R" --from "build/$ID/$FB" --wait "$IW" --max-wait "$ITR" --adapter "$s" ) >> "$O/log/$IS-real.out" 2>&1; rc=$?
+        ns=$(echo ${s//,/ } | wc -w)   # the limit per configuration, times the configurations of the run (tools-v1.21.22)
+        ( cd "$I" && timeout -k 60 "$((ITR * ns))" python3 -I run-isr.py "$FB" "$R" --from "build/$ID/$FB" --wait "$IW" --max-wait "$ITR" --adapter "$s" ) >> "$O/log/$IS-real.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/$IS-real.out"); nr=$(runs_of "$O/log/$IS-real.out"); nf=$(nofile_of "$O/log/$IS-real.out")
         [ $rc = 0 ] && [ -n "$nw" ] && [ "$nf" = 0 ] || stop "$IS real ($s): rc $rc, ${nf:-?} without a file ($O/log/$IS-real.out)"
         [ "$nw" = 0 ] || stop "$IS real ($s): it wrote ($nw)"
@@ -99,7 +102,7 @@ print(sum(1 for i in json.load(open('../build/v2/$FB/bundle$b.json'))['images'] 
         halted
         R=$O/cost-$b-$PHASE; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
         if [ $PHASE = smoke ]; then a=(--flash --only 1 --adapter "${CADS%%,*}"); wt=$CWS; to=$CTS; want=1
-        else a=(--passes 2 --adapter "$CADS"); wt=$CWF; to=$CTF; want=$((2 * n)); fi
+        else a=(--passes 2 --adapter "$CADS"); wt=$CWF; to=$((CTF * $(echo ${CADS//,/ } | wc -w))); want=$((2 * n)); fi   # per configuration (tools-v1.21.22)
         ( cd "$B" && timeout -k 60 "$to" python3 -I run-pools.py "$FB" "$R" --wait "$wt" --bundle "$b" "${a[@]}" ) > "$O/log/cost-$b-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/cost-$b-$PHASE.out"); nr=$(runs_of "$O/log/cost-$b-$PHASE.out"); nf=$(nofile_of "$O/log/cost-$b-$PHASE.out")
         log "cost $b $PHASE: rc $rc, ${nr:-?} runs (want $want), ${nw:-?} writes"
@@ -135,3 +138,6 @@ grep -qE "^$NC records.*, 0 configurations left out, 0 other problems$" "$O/log/
 log "cost records: $(tail -n 1 "$O/log/cost-records.out" | cut -c1-100)"
 git -C "$WT" rev-parse HEAD > "$O/done"
 log "done"
+# the last line, for update.sh (kind-boards.sh, tools-v1.21.22): the runners' own writes over this board's run logs
+nw=0; for f in "$O"/log/*.out; do x=$(writes_of "$f"); nw=$((nw + ${x:-0})); done
+echo "pools-board $LB: done, $nw writes"

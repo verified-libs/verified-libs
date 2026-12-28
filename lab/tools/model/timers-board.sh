@@ -123,7 +123,7 @@ for b in $BS; do
             if [ $PHASE = smoke ]; then
                 p0=$(python3 -I -c "import json; print(min(i['place'] for i in json.load(open('build/c1/$FB/bundle$b.json'))['images'] if i['adapter'] == '$A'))")
                 a=(--flash --smoke --place "$p0"); wt=$CWS; to=$CTS; want=1
-            else a=(--passes 2); wt=$CWF; to=$CTF; want=$((2 * n)); fi
+            else a=(--passes 2); wt=$CWF; to=$((CTF * NBA)); want=$((2 * n)); fi   # the limit per configuration (tools-v1.21.22)
             timeout -k 60 "$to" python3 -I bench/run-cost.py "$FB" "$R" --wait "$wt" --bundle "$b" --adapter "$A" "${a[@]}" > "$O/log/$C.out" 2>&1; rc=$?
             nw=$(writes_of "$O/log/$C.out"); nf=$(nofile_of "$O/log/$C.out")
             nr=$(sed -n 's/.*done: \([0-9]*\) runs,.*/\1/p' "$O/log/$C.out" | tail -n 1)
@@ -148,3 +148,6 @@ for b in $BS; do
 done
 git -C "$WT" rev-parse HEAD > "$O/done"
 log "done"
+# the last line, for update.sh (kind-boards.sh, tools-v1.21.22): the runners' own writes over this board's run logs
+nw=0; for f in "$O"/log/*.out; do x=$(writes_of "$f"); nw=$((nw + ${x:-0})); done
+echo "timers-board $LB: done, $nw writes"

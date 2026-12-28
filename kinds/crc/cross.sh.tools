@@ -10,19 +10,12 @@
 000100	cd "$(dirname "$0")"
 000110	LIBS=${LIBS:-/libs}
 000120	GEN=build/gen/src
-000130	CONFIGS="ref32 ref16 ref8
-000140	etl_crc32_t256 crcany_crc32_byte libcrc_crc32 rust_crc32_table1 etl_crc32_t16 zephyr_crc32_ieee
-000150	crcany_crc32_word zlib_crc32 crcany_crc32_bit
-000160	etl_crc16_t256 crcany_crc16_byte libcrc_ccitt_ffff crcpp_ccittfalse_table etl_crc16_t16 zephyr_crc16_itu_t
-000170	etl_crc8_t256 crcany_crc8_byte acecrc_crc8_byte etl_crc8_t16 zephyr_crc8_ccitt"
-000180	INC="-I. -I$LIBS/etl/include -I$LIBS/zlib -I$LIBS/libcrc/include -Ishims/zephyr -I$LIBS/zephyr/include
-000190	     -Ishims/acecrc -I$LIBS/acecrc/src -I$LIBS/crcpp/inc -I$GEN"
-000200	OWN_C="ref_crc.c adapter_zlib.c adapter_libcrc.c adapter_zephyr.c adapter_crcany.c adapter_rust.c"
-000210	OWN_CXX="adapter_etl.cpp adapter_acecrc.cpp adapter_crcpp.cpp"
-000220	LIB_C="$LIBS/zlib/crc32.c $LIBS/libcrc/src/crc32.c $LIBS/libcrc/src/crcccitt.c
-000230	       $LIBS/zephyr/subsys/crc/crc32_sw.c $LIBS/zephyr/subsys/crc/crc16_sw.c $LIBS/zephyr/subsys/crc/crc8_sw.c
-000240	       $GEN/crc32iso_hdlc.c $GEN/crc16ibm_3740.c $GEN/crc8smbus.c"
-000250	LIB_CXX="$LIBS/acecrc/src/ace_crc/crc8_byte.cpp"
+000130	CONFIGS="ref32 ref16 ref8"   # and each library's, by its own lines
+000180	INC="-I."
+000200	OWN_C="ref_crc.c"
+000210	OWN_CXX=""
+000220	LIB_C=""
+000225	LIB_CXX=""
 000260	
 000270	for core in m0plus m4 m7 m33; do
 000280	    case $core in
@@ -49,18 +42,12 @@
 000490	            arm-none-eabi-g++ ${COMMONF/-ffreestanding/} -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics -w -c "$f" -o "$o"
 000500	            objs="$objs $o"
 000510	        done
-000520	        # The Rust configuration: the crate for the core's soft-float target,
-000530	        # opt-level from the C build's (-Os -> s, -O2 -> 2), as common/rust.mk.
-000540	        ( cd rust && CARGO_PROFILE_RELEASE_OPT_LEVEL=${opt#-O} RUSTFLAGS="-C target-cpu=$cpu" \
-000550	            cargo build -q --offline --locked --release --target $rt --target-dir "$OLDPWD/$d/rust" )
-000560	        rlib=$d/rust/$rt/release/libvl_crc_rust.a
 000570	        LD="arm-none-eabi-g++ $ARCH $opt --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections"
 000580	        arm-none-eabi-gcc $COMMONF -std=c11 -c cross_main.c -o "$d/o/main_none.o"
 000590	        $LD -Wl,-Map="$d/none.map" -o "$d/none.elf" "$d/o/main_none.o"
 000600	        for c in $CONFIGS; do
 000610	            arm-none-eabi-gcc $COMMONF -std=c11 -DONE="adapter_$c" -c cross_main.c -o "$d/o/main_$c.o"
 000620	            extra=""
-000630	            [ "$c" = rust_crc32_table1 ] && extra="$rlib"
 000640	            $LD -Wl,-Map="$d/$c.map" -o "$d/$c.elf" "$d/o/main_$c.o" $objs $extra
 000650	        done
 000660	        echo "built $core $opt"
