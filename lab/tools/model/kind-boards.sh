@@ -9,7 +9,8 @@
 # script (<records> KW LABBOARD FWBOARD W/boards/<labboard>/records-<kind>). Each kind runs in a work directory of its
 # own, KW = W/k-<kind> (its boards/<labboard>/ run directories; m-<labboard> a link to the board's worktree), so that two
 # kinds of one library (ThreadX's pools and timers) never share a run directory. The nRF5340 first, then the other boards
-# in parallel. A runner's last line says its writes ("<name> <labboard>: done, N writes"); a board that writes more than
+# in parallel, and the Pico 2 last and alone, when they are all through: a write to it can stop a short probe read on
+# another board. A runner's last line says its writes ("<name> <labboard>: done, N writes"); a board that writes more than
 # its plan, a runner or records script that fails, or a STOP (any board's fault, written into W/STOP and every
 # KW/STOP, which the board scripts read) stops every board. A board done at
 # this measuring commit (W/boards/<labboard>/kinds.done) is not run again. After the boards: a kind's shared_build
@@ -18,7 +19,7 @@
 # start (tools-v1.21.24). Prints one line per board and the total.
 # Exit 0 done; 3 stopped (W/STOP says why); 2 a failure of its own.
 set -u
-[ $# = 1 ] || { sed -n '2,19p' "$0" >&2; exit 2; }
+[ $# = 1 ] || { sed -n '2,20p' "$0" >&2; exit 2; }
 W=$1
 HERE=$(cd "$(dirname "$0")" && pwd)
 TOOLS=$(cd "$HERE/../../.." && pwd)
@@ -84,12 +85,12 @@ board() {   # LB FB: one board, whole; its own log; exits 0 done, 3 stopped
 }
 
 rm -f "$W/STOP" "$W"/k-*/STOP
-FIRST= ; REST=()
+FIRST= ; LAST= ; REST=()
 for p in $PAIRS; do
     LB=${p%:*} FB=${p#*:}
     chosen "$LB" || continue
     [ "$(planned "$FB")" -gt 0 ] || { echo "$LB: nothing planned"; continue; }
-    if [ "$FB" = nrf5340 ]; then FIRST=$p; else REST+=("$p"); fi
+    case $FB in nrf5340) FIRST=$p ;; rp2350) LAST=$p ;; *) REST+=("$p") ;; esac
 done
 if [ -n "$FIRST" ]; then
     ( board "${FIRST%:*}" "${FIRST#*:}" ) || { echo "stopped: $(cat "$W/STOP" 2>/dev/null | head -n 1)"; exit 3; }
@@ -97,10 +98,11 @@ fi
 pids=()
 for p in "${REST[@]}"; do ( board "${p%:*}" "${p#*:}" ) & pids+=($!); done
 bad=0; for pid in "${pids[@]}"; do wait "$pid" || bad=1; done
+if [ -n "$LAST" ] && [ $bad = 0 ]; then ( board "${LAST%:*}" "${LAST#*:}" ) || bad=1; fi
 [ $bad = 0 ] && ! stopped || { echo "stopped: $(cat "$W/STOP" "$W"/k-*/STOP 2>/dev/null | head -n 1)"; exit 3; }
 # a kind's shared records made once (the CRC kind's sizes records: crcsizes.sh over the four cores), in the first board's
 # worktree, under the host lock
-FB0=$(for p in $FIRST "${REST[@]}"; do echo "${p%:*}"; break; done)
+FB0=$(for p in $FIRST "${REST[@]}" $LAST; do echo "${p%:*}"; break; done)
 while read -r KIND KADS; do
     while IFS= read -r c; do
         S=$W/kind-$KIND-shared; rm -rf "${S:?}"; mkdir -p "$S"

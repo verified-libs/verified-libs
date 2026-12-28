@@ -23,7 +23,9 @@
 #     (exit 1, nothing committed); the files it changed are named;
 #   - the commit, and the tag RELEASE_TAG (e.g. release-4; optional) on it, are made as the project (verified-libs
 #     <contact@verified-libs.org>) whatever git's own identity is; the tag's tagger is checked, and on any fault neither
-#     the tag nor BRANCH_REF is set. Environment: TMPDIR (default OUT/tmp), RELEASE_TAG.
+#     the tag nor BRANCH_REF is set. Environment: TMPDIR (default OUT/tmp), RELEASE_TAG;
+#     RELEASE_TOOLS (a tools-v* tag to take instead of the newest one; a library whose check passed on a newer tag than
+#     it stops the release, exit 4: its commits would bring that tag's in).
 set -u
 PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
 export GIT_AUTHOR_NAME=$PROJ_NAME GIT_AUTHOR_EMAIL=$PROJ_EMAIL GIT_COMMITTER_NAME=$PROJ_NAME GIT_COMMITTER_EMAIL=$PROJ_EMAIL
@@ -43,7 +45,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); t0=$SECONDS
 g() { git -C "$repo" "$@"; }
 libs=("$@"); [ ${#libs[@]} -gt 0 ] || mapfile -t libs < <(grep '^lib/' "$pushable")
 for b in "${libs[@]}"; do grep -qx "$b" "$pushable" || { echo "release: $b is not pushable; never in a release" >&2; exit 3; }; done
-if [ -n "${TOOLS_REF:-}" ]; then tag=$TOOLS_REF; else tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); fi
+if [ -n "${TOOLS_REF:-}" ]; then tag=$TOOLS_REF; else tag=${RELEASE_TOOLS:-$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1)}; fi
+[ -z "${RELEASE_TOOLS:-}" ] || { [[ $tag == tools-v* ]] && g rev-parse -q --verify "refs/tags/$tag" >/dev/null; } || { echo "release: RELEASE_TOOLS $tag is no tools tag" >&2; exit 2; }
 tc=$(g rev-parse "$tag^{commit}")
 mkdir -p "$out/parts"
 x() { mkdir -p "$out/parts/$1"; g archive "$2" ${3:-} | tar -x -C "$out/parts/$1"; }
@@ -105,6 +108,8 @@ for b in "${libs[@]}"; do
     [ "$ref" = "$(g rev-parse "refs/heads/$b")" ] || echo "release: $b at its last passed check ${ref:0:12}, not its tip"
     l=$(ledgercommit "$b"); [ "$ref" = "$l" ] || echo "release: $b at its tip ${ref:0:12}: page fragments only since its ledger commit ${l:0:12}"
     d=$(g describe --tags --abbrev=0 --match 'tools-v*' "$ref")
+    [ -z "${RELEASE_TOOLS:-}" ] || [ "$(printf '%s\n' "$d" "$tag" | sort -V | tail -n 1)" = "$tag" ] \
+        || { echo "release: $b passed on $d, newer than the named $tag: it would bring that version in" >&2; exit 4; }
     x "${b//\//_}" "$ref" libs; dirs+=("$out/parts/${b//\//_}"); parents+=(-p "$ref")
     if printf '%s\n' "${overlay[@]}" | grep -qx "$b"; then
         cy=$(mktemp -d "$out/carry.XXXXXX")

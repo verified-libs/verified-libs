@@ -46,6 +46,7 @@ endif
 
 include $(COMMON)/../compiler.mk
 include $(BENCH)/libs.mk
+include ../common/libobjs.mk
 # OWN=1 (main.c WITH_OWN; run.sh OWN=1; the owner's yes of 2026-12-09): the bench's own rows that had no stress
 # result of their own, as MP library indices 9-11, with the bench's adapters (adapters_own, compiled as the bench
 # compiles them). Per-library images only (ONLY=n). Without it the firmware of every board is unchanged.
@@ -55,7 +56,7 @@ $(error OWN=1 and WITH_EXTRA=1: one at a time)
 endif
 COMMONF += -DWITH_OWN
 LIB_9  = build/own_lwrb_lock.o build/lwrb.o
-LIB_10 = build/own_freertos_sb_crit.o build/freertos_stream_buffer.o build/freertos_shim.o
+LIB_10 = build/own_freertos_sb_crit.o $(filter-out build/w2_%,$(call lib_objs,w2_freertos_sb))
 LIB_11 = build/own_pxq_xcore_mp.o
 build/own_lwrb_lock.o: $(BENCH)/adapters_own/adapter_lwrb_lock.c $(BENCH)/bench.h | build
 	$(CC_LIB) $(CFLAGS) -c $< -o $@
@@ -118,8 +119,8 @@ include ../common/rust.mk
 HARNESS = build/main.o build/startup.o build/bench_heap.o build/bench_heap_cpp.o $(LIB_RT_OBJS)
 LIB_0 = build/adapters_mp.o
 LIB_1 = build/adapters_mp.o
-LIB_2 = build/w2_riot_tsrb.o build/riot_tsrb.o
-LIB_3 = build/w2_wizard97_primask.o
+LIB_2 = $(call lib_objs,w2_riot_tsrb)
+LIB_3 = $(call lib_objs,w2_wizard97_primask)
 LIB_4 = build/adapter_lockfree_mpmc.o
 LIB_5 = build/rust_heapless.o
 LIB_6 = build/adapters_mp.o

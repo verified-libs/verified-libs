@@ -1,4 +1,4 @@
-"""aeadsets.py: which answers a board owes for an AEAD configuration that takes only some of a primitive's key and nonce
+"""aeadsets.py: which answers a board owes for an AEAD configuration that takes only some of a primitive's key, nonce and tag
 lengths: kat_aead.c and main_aead.c leave the others out. One rule for run-crypto.py (as a run comes in) and
 cryptorecords.py (from the run files). e: a primitive of build/gen/kat_aead_expected.json."""
 import hashlib
@@ -9,7 +9,7 @@ def nonce_takes(lens):
     return lambda n: n in lens if n < 32 else "longer" in lens
 
 
-def sets(e, key_lens, nonce_lens):
+def sets(e, key_lens, nonce_lens, tag_lens):
     """the board's five sets in their order, each {name, source, vectors, fold} for exactly the cases the library takes"""
     if "by_keys" not in e:              # ChaCha20-Poly1305: one key length, one nonce length
         return e["sets"]
@@ -18,7 +18,7 @@ def sets(e, key_lens, nonce_lens):
     if ours is None:
         raise ValueError(f"no expected answers for key lengths {key_lens}")
     takes = nonce_takes(nonce_lens)
-    rows = [bytes.fromhex(c["answer"]) for c in e["stored"] if c["key_len"] in have and takes(c["nonce_len"])]
+    rows = [bytes.fromhex(c["answer"]) for c in e["stored"] if c["key_len"] in have and takes(c["nonce_len"]) and c.get("tag_len", 16) in tag_lens]
     first = dict(e["sets"][0], vectors=len(rows), fold=hashlib.sha256(b"".join(rows)).hexdigest())
     return [first] + [dict(a, **b) for a, b in zip(e["sets"][1:], ours)]
 

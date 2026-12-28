@@ -11,16 +11,15 @@
 000110	LIBS=${LIBS:-/libs}
 000120	GEN=build/gen/src
 000130	CONFIGS="ref32 ref16 ref8
-000140	etl_crc32_t256 crcany_crc32_byte libcrc_crc32 rust_crc32_table1 etl_crc32_t16 zephyr_crc32_ieee
+000140	etl_crc32_t256 crcany_crc32_byte libcrc_crc32 rust_crc32_table1 etl_crc32_t16
 000150	crcany_crc32_word zlib_crc32 crcany_crc32_bit
-000160	etl_crc16_t256 crcany_crc16_byte libcrc_ccitt_ffff crcpp_ccittfalse_table etl_crc16_t16 zephyr_crc16_itu_t
-000170	etl_crc8_t256 crcany_crc8_byte acecrc_crc8_byte etl_crc8_t16 zephyr_crc8_ccitt"
+000160	etl_crc16_t256 crcany_crc16_byte libcrc_ccitt_ffff crcpp_ccittfalse_table etl_crc16_t16
+000170	etl_crc8_t256 crcany_crc8_byte acecrc_crc8_byte etl_crc8_t16"
 000180	INC="-I. -I$LIBS/etl/include -I$LIBS/zlib -I$LIBS/libcrc/include -Ishims/zephyr -I$LIBS/zephyr/include
 000190	     -Ishims/acecrc -I$LIBS/acecrc/src -I$LIBS/crcpp/inc -I$GEN"
-000200	OWN_C="ref_crc.c adapter_zlib.c adapter_libcrc.c adapter_zephyr.c adapter_crcany.c adapter_rust.c"
+000200	OWN_C="ref_crc.c adapter_zlib.c adapter_libcrc.c adapter_crcany.c adapter_rust.c"
 000210	OWN_CXX="adapter_etl.cpp adapter_acecrc.cpp adapter_crcpp.cpp"
 000220	LIB_C="$LIBS/zlib/crc32.c $LIBS/libcrc/src/crc32.c $LIBS/libcrc/src/crcccitt.c
-000230	       $LIBS/zephyr/subsys/crc/crc32_sw.c $LIBS/zephyr/subsys/crc/crc16_sw.c $LIBS/zephyr/subsys/crc/crc8_sw.c
 000240	       $GEN/crc32iso_hdlc.c $GEN/crc16ibm_3740.c $GEN/crc8smbus.c"
 000250	LIB_CXX="$LIBS/acecrc/src/ace_crc/crc8_byte.cpp"
 000260	
