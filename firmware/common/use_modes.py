@@ -4,7 +4,7 @@
 assignments for the campaign script to eval, or refuses (exit 2) with the reason.
 
 TEST isr (../nrf5340-rb-stress, overnight.sh): every configuration must declare interrupt use and SPSC; prints
-  LIBS (their slots), BUNDLE_LIBS (those and the control), LIBS_BUNDLE=1, PER_LIB=1, OWN=1 / NORDIC=1 / BIP=1 (tools-v1.9)
+  LIBS (their slots), BUNDLE_LIBS (those and the control), LIBS_BUNDLE=1, PER_LIB=1, OWN=1 / NORDIC=1 / BIP=1 (tools-v1.9) / DQ=1 / MI=1
   where a slot needs that firmware (never typed), ISR_ZERO_COPY (1 when every one declares zero-copy, 0 when none; a mix is refused), ISR_ONE_CORE and
   ISR_TWO_CORES (the cores they declare; a mix is refused), and CONFIG_DIRS (their directories, for the records).
 TEST mp (../rb-mp-stress, campaign.sh): every configuration must declare interrupt use; prints LIBS and BUNDLE_LIBS (each
@@ -61,6 +61,7 @@ def isr(tree, ids):
     out = {"LIBS": ",".join(map(str, sorted(slots))), "BUNDLE_LIBS": ",".join(map(str, sorted(set(slots) | {ISR_CONTROL}))),
            "LIBS_BUNDLE": 1, "PER_LIB": 1, "OWN": int(any(42 <= s <= 44 for s in slots)), "NORDIC": int(40 in slots),
            "BIP": int(any(45 <= s <= 46 for s in slots)), "DQ": int(47 in slots),
+           "MI": int(any(48 <= s <= 50 for s in slots)),
            "ISR_ZERO_COPY": int(zc.pop()), "ISR_ONE_CORE": int("1" in c), "ISR_TWO_CORES": int("2" in c),
            "CONFIG_DIRS": " ".join(dirs)}
     if not out["ISR_ONE_CORE"]:

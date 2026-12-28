@@ -169,7 +169,7 @@ def placed_tools(f):
 def config_tools(tree):
     """(configuration id, bench commit) -> the tools tag its measuring tree ran with: configs/<id>/records/tools.txt,
     lines "<bench_commit> <tools tag>", written when the configuration's records are placed (from the measuring tree's
-    RELEASE), as write_configs_timers.py placed_tools() reads it: the tag of a record that no ledger line names yet (the
+    RELEASE), as write_configs_timers.py config_tools() reads it: the tag of a record that no ledger line names yet (the
     reviewer, 2026-12-18)"""
     out = {}
     for f in sorted(glob.glob(os.path.join(tree, "libs/*/pools/*/configs/*/records", "tools.txt")) +
@@ -202,7 +202,7 @@ def ledger_tools(tree):
         for l in open(f):
             w = l.rstrip("\n").split("\t")
             if len(w) >= 5 and not l.startswith("#"):
-                out[w[0]] = w[4]
+                out[w[0]] = (w[2][:12], w[4])   # measured with (the record's bench commit), tools
     return out
 
 
@@ -258,7 +258,10 @@ def main(tree, out):
     uses = use_files(tree, U)
     LT, PT = ledger_tools(tree), proof_tools(tree)
     CT = config_tools(tree)
-    tools = lambda rel, rec: (LT.get(rel) or PT.get(rel)   # noqa: E731
+    # a ledger line names a record by its path: it holds for the record measured with the commit it names, not for a
+    # record that replaced it at the same path (app_timer v1.0.0's, 2026-12-20: its line still named v0.9.0's)
+    lt = lambda rel, rec: (LT[rel][1] if rel in LT and LT[rel][0] == str(rec.get("bench_commit") or "")[:12] else None)   # noqa: E731
+    tools = lambda rel, rec: (lt(rel, rec) or PT.get(rel)   # noqa: E731
                               or CT.get((slug(rec["adapter"]), str(rec.get("bench_commit") or "")[:12])))
     R, left = [], []   # R: (adapter, test, board, date, body)
     base = {}          # board -> {(adapter, place): baseline results}, and the records
@@ -297,7 +300,8 @@ def main(tree, out):
         if os.path.isfile(sp) else None
     isr_files = [(f, False, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/*/*.json")))] + \
                 [(f, True, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/b[0-9]*/*/*.json")))] + \
-                [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")]
+                [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")] + \
+                [(f, True, fw) for f, fw in placed_records(tree, "pools-isr-b301")]   # tools-v1.21.23: bundle 301's, dated
     for f, bundle, fw in isr_files:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != ISR:
