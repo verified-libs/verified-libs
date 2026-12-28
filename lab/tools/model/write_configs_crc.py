@@ -9,7 +9,7 @@ else kinds/crc/configs.txt, whose second column is the language and third the li
 
 use.json (vl-use/1) from the unit's use-read.tsv alone: crc, class, table (plain words, kinds/crc/README.md step 2),
 variant_of (a "base" row: the configuration whose table this one has in RAM), boards (a "boards" row: the ids, then why
-not on the others), notes, role (ours: row for a board's CRC unit, baseline for a reference), own false. A CRC is a
+not on the others), licence (the short name, from the library's own licence file), notes, role (ours: row for a board's CRC unit, baseline for a reference), own false. A CRC is a
 function of one context: no concurrent use, no interrupt use, no modes; not written.
 results/<test>-<board>-none-1c-<date>.json (vl-result/1):
   cycles  records/crc/<board>/<adapter>.json, or (tools-v1.21.23) configs/<id>/records/crc-<date>/<board>.json, its
@@ -31,7 +31,7 @@ FW = {"nrf5340": "nrf5340dk", "rp2350": "pico2", "samd20": "sam-d20-xpro", "stm3
 LANG = {"c": "C", "cpp": "C++", "rust": "Rust"}
 LENS = (1, 4, 16, 64, 256, 1024)
 CORE = {"Cortex-M0+": "m0plus", "Cortex-M4": "m4", "Cortex-M4F": "m4", "Cortex-M7": "m7", "Cortex-M33": "m33"}
-PLAIN = ("name", "crc", "class", "table", "role")
+PLAIN = ("name", "crc", "class", "table", "role", "licence")   # licence: the short name, from the library's own licence file
 
 
 def slug(ad):

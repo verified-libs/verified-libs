@@ -62,6 +62,9 @@ ALIAS = {
 
 # verify/genmc/run.sh's check labels -> (configuration, mode, cores, scenario): the run's own words, matched from the start;
 # a label not here is listed in not-migrated.tsv (a control, a probe, a variant that is not a shown configuration)
+# A new check needs no row here: its label in the library's own line of run.sh ends with what the row would say,
+# "NAME {CONFIGURATION | MODE | CORES | SCENARIO}", e.g. 'x put_n/get_n {x (C) | SPSC | 1 | block}'; the stored check is NAME
+GENMC_NAMED = re.compile(r"^(?P<name>.+?) \{(?P<c>[^|{}]+) \| (?P<mode>[A-Z]+) \| (?P<cores>[12]) \| (?P<sc>[^|{}]+)\}$")
 GENMC = [
     (r"lwrb v3\.4\.0 \(C11 atomics\)$", "lwrb (C)", "SPSC", 1, "single"),
     (r"lwrb v3\.4\.0 lwrb_write_byte/lwrb_read_byte$", "lwrb (C)", "SPSC", 1, "lwrb_write_byte/lwrb_read_byte"),
@@ -76,6 +79,10 @@ GENMC = [
     (r"polycratia try_push_n/try_pop_n$", "polycratia spscring (C++)", "SPSC", 1, "block"),
     (r"rt-spsc \S+$", "rt-spsc (C++)", "SPSC", 1, "single"),
     (r"kostyk348 lf_spsc \S+$", "kostyk348 lf_spsc (C)", "SPSC", 1, "single"),
+    # tools-v1.21.44: LFRB's block calls, before its row that takes any one word
+    (r"QuantumLeaps LFRB put_block/get_block$", "QuantumLeaps LFRB (C)", "SPSC", 1, "block"),
+    (r"QuantumLeaps LFRB put_block, single get$", "QuantumLeaps LFRB (C)", "SPSC", 1, "put_block, single get"),
+    (r"QuantumLeaps LFRB single put, get_block$", "QuantumLeaps LFRB (C)", "SPSC", 1, "single put, get_block"),
     (r"QuantumLeaps LFRB \S+$", "QuantumLeaps LFRB (C)", "SPSC", 1, "single"),
     (r"micoring \S+ \(SPSC mode\)$", "micoring SPSC mode (C)", "SPSC", 1, "single"),
     (r"micoring push_many/pop_many$", "micoring SPSC mode (C)", "SPSC", 1, "block"),
@@ -609,7 +616,13 @@ def results(tree, known, contract_runs, genmc_log):
             if not m or m["e"] != "pass":
                 continue
             lab = m["label"].strip()
-            hit = next(((c, mode, cores, sc) for rx, c, mode, cores, sc in GENMC if re.match(rx, lab)), None)
+            n = GENMC_NAMED.match(lab)
+            if n and n["c"] not in known:
+                sys.exit(f"write_configs: GenMC check {lab!r} names no configuration of the tree")
+            if n:
+                lab = n["name"]
+            hit = (n["c"], n["mode"], int(n["cores"]), n["sc"]) if n else \
+                next(((c, mode, cores, sc) for rx, c, mode, cores, sc in GENMC if re.match(rx, lab)), None)
             if not hit:
                 R.append(("genmc-label:" + lab, "genmc", "host", None, 1, date, {"values": {}, "source": [label]}))
                 continue
