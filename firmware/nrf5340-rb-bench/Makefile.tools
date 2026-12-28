@@ -58,9 +58,13 @@
 000630	ifeq ($(SIZE),1)
 000640	SETF    += -DBENCH_NO_ALIGN
 000650	endif
-000660	COMMONF  = $(ARCH) $(OPT) $(LTOF) $(SETF) $(EXTRA) -g -MD $(WARN) -DNDEBUG -ffreestanding -ffunction-sections -fdata-sections \
+000652	# The libraries' sources and the adapters are compiled without -ffreestanding, as a user builds them (2026-12-25): it also
+000654	# takes the compiler's own memcpy and memset away, and a copy of one byte is then a call. Our own files keep it (OWNF, OWN_CFLAGS)
+000660	COMMONF  = $(ARCH) $(OPT) $(LTOF) $(SETF) $(EXTRA) -g -MD $(WARN) -DNDEBUG -ffunction-sections -fdata-sections \
 000670	           -I. -I$(COMMON)
 000680	CFLAGS   = $(COMMONF) -std=c11
+000684	OWNF     = -ffreestanding
+000686	OWN_CFLAGS = $(CFLAGS) $(OWNF)
 000700	CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 000720	# newlib-nano from the toolchain image provides memcpy (used by lwrb).
 000730	LDBASE   = $(ARCH) $(OPT) $(LTOF) $(LD_LIB_EXTRA) -nostartfiles --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections
@@ -128,9 +132,9 @@
 001460	endif
 001470	
 001480	build/main.o: main.c bench.h sets.h $(wildcard $(COMMON)/*.h)
-001490		arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
+001490		arm-none-eabi-gcc $(OWN_CFLAGS) -c $< -o $@
 001500	build/startup.o: $(COMMON)/startup.c
-001510		arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
+001510		arm-none-eabi-gcc $(OWN_CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
 001670	
 001680	# size.sh: one flash firmware per configuration (build/size/<adapter>.elf:
 001690	# main.c with only that entry in its table, everything else as above, so
@@ -139,8 +143,8 @@
 001720	# so they count for none.
 001730	build/size/%.elf: $(OBJS) $(LINK_DEPS) $(LIBC_A) $(LD_FLASH) size_none.c
 001740		mkdir -p build/size
-001750		arm-none-eabi-gcc $(CFLAGS) -DBENCH_ONLY=$* -c main.c -o build/size/main_$*.o
-001760		arm-none-eabi-gcc $(CFLAGS) -c size_none.c -o build/size/none.o
+001750		arm-none-eabi-gcc $(OWN_CFLAGS) -DBENCH_ONLY=$* -c main.c -o build/size/main_$*.o
+001760		arm-none-eabi-gcc $(OWN_CFLAGS) -c size_none.c -o build/size/none.o
 001770		rm -f build/size/objs_$*.a
 001780		arm-none-eabi-ar rcs build/size/objs_$*.a $(filter-out build/main.o,$(OBJS))
 001790		arm-none-eabi-g++ $(LDBASE) -T $(LD_FLASH) -Wl,-u,memcpy -Wl,-u,memmove -Wl,-u,memset -Wl,-Map=build/size/$*.map \
@@ -215,7 +219,7 @@
 002500		grep -q 'ORIGIN = $(SLOT_BASE), LENGTH = $(SLOT_LEN)' $(OD)/slot.ld || { echo "$(LD_FLASH): no FLASH region to move" >&2; exit 1; }
 002510		grep -qF '_bench_near_end = .;' $(OD)/slot.ld || { echo "$(LD_FLASH): no place for the adapter" >&2; exit 1; }
 002520		grep -qF '*libc_a-memcpy.o(.text*)' $(OD)/slot.ld || { echo "$(LD_FLASH): no place for the fixed part" >&2; exit 1; }
-002530		arm-none-eabi-gcc $(CFLAGS) -DBENCH_ONE=$(ONE) -DBENCH_SHIFT=$(shell expr $(FAR) + $(PLACE)) -c main.c -o $(OD)/main.o
+002530		arm-none-eabi-gcc $(OWN_CFLAGS) -DBENCH_ONE=$(ONE) -DBENCH_SHIFT=$(shell expr $(FAR) + $(PLACE)) -c main.c -o $(OD)/main.o
 002540		arm-none-eabi-g++ $(LDBASE) -Wl,-n -T $(OD)/slot.ld -Wl,-Map=$(OD)/fw.map $(ONE_U) \
 002550		    $(OD)/main.o build/startup.o -Wl,--start-group build/one/objs.a $(ONE_NORDIC_A) -Wl,--end-group $(ONE_TAIL) -o $@
 002560	.PHONY: one

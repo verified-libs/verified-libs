@@ -1,0 +1,45 @@
+# kinds/timers/update.tsv: the timers kind's descriptor for update.sh (tools-v1.21.21; lab/RUNBOOK.md 4.1 "Adding a kind").
+# One field per line, "field<TAB>value"; build, fetch and series may repeat. In values: {FB} a board (nrf5340 rp2350
+# samd20 stm32g0b1 stm32g474 stm32h723; empty in the host stage: every board), {A} an adapter. Commands run in
+# kinds/<kind> with LIBS set. The fields (kinds/update.tsv.example says each in full):
+#   adapters    the configs.txt names of a library's configurations (a regular expression)
+#   libs_from   the environment variable of the kind's library copies, then its default directory
+#   fetch       the libraries at the tree's pins into LIBS
+#   build       the images, per board ({FB}) or every board
+#   sizes       every configuration's size once (for the slot program)
+#   slots       the slot program's assign, over the sizes
+#   slot_table  the table the slot program writes (one line per slot, its adapter first)
+#   series      NAME BUILD RECORD[ | RECORD...] PLACE RUNNER RECORDS: one record series: its bundles' directory,
+#               its records' paths, where its records go (fixed: files/records/... as made; dated:<dir> not read yet),
+#               its board script (W LABBOARD FWBOARD ADAPTERS) and its records script (W LABBOARD FWBOARD OUT)
+#   shared      DIR COPYDIR: a shared record (records/DIR/<file>.json, every configuration) and the directory of its
+#               cut per configuration (configs/<id>/records/COPYDIR/; lab/tools/model/kind_copies.py, shared_copies.py)
+#   shared_build  a command that makes a shared record once per update, after the boards ({OUT}: where; COMMITS
+#               the measuring tree's commits)
+#   tools_txt   each configuration's records/tools.txt: this head line, then "<measuring commit> <its tools tag>"; no: none
+#   writers     write_configs.py --kind
+#   check       reserved: a host check with a verdict (the ring buffers' step); not read by this version
+#   boot_stub   yes: the kind's runners share a boot stub (one more write where a board held another kind)
+adapters	^adapter
+libs_from	VL_TIMERS_LIBS_FROM	~/vl-scratch/kind-timers-libs
+fetch	bash fetch.sh
+build	for tb in $(awk -v b="{FB}" '!/^#/ && $1 != "slot" && (b == "" || $2 == b) {print $3}' isr-slots.txt | sort -u); do BUNDLE=$tb bash bench/onebuild.sh {FB} || exit 1; done
+build	bash bench/costbuild.sh table {FB}
+sizes	bash bench/costbuild.sh sizes
+slots	python3 -I bench/timerslots.py assign build/c1/*/sizes.json
+slot_table	slots.txt
+series	b40[0-9]	build/b40[0-9]/{FB}	libs/*/timers/*/configs/*/records/timers-isr-2*/{FB}.json | records/timers-isr/*/{FB}/{A}.json	dated:timers-isr	lab/tools/model/timers-board.sh	bench/board-records.sh
+series	c1	build/c1/{FB}	libs/*/timers/*/configs/*/records/timers-2*/{FB}.json | records/timers/{FB}/{A}.json	dated:timers	lab/tools/model/timers-board.sh	bench/board-records.sh
+sizes_record	records/timers-sizes/{FB}/{A}.json	dated:timers-sizes	c1
+tools_txt	# the tools tag of each measuring tree whose records this configuration holds (its RELEASE); write_configs_timers.py placed_tools()
+writers	timers
+measured	cycles, ISR stress, size
+boot_stub	yes
+# (tools-v1.21.28) its entries in the shared tools' registry (kinds/update.tsv.example: order, verify, readinv, lock, no_inventory, series_dir)
+order	4
+verify	timers-isr	kinds/timers/bench/timersverify.sh
+verify	timers	kinds/timers/bench/costverify.sh
+readinv	kinds/timers/build/b40[0-9]/*/img/*/fw.map	kinds/timers	-	kinds/timers/libs.lock	records/timers-isr	kinds/timers/isr-slots.txt
+readinv	kinds/timers/build/c1work/*/one/*/fw.map	kinds/timers	-	kinds/timers/libs.lock	records/timers	kinds/timers/configs.txt
+lock	kinds/timers/libs.lock
+series_dir	^timers-sizes(-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9])?$	timers

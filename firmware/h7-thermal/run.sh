@@ -12,7 +12,7 @@ EXTRA=""
 for v in IDLE_S LOAD_S COOL_S LIMIT_C SAMPLE_MS; do [ -n "${!v:-}" ] && EXTRA="$EXTRA -D$v=${!v}"; done
 if [ "${FOLLOW:-0}" != 1 ]; then   # FOLLOW=1: only follow a run already going on the board
 podman run --rm -v "$PWD/..":/work:Z -w /work/h7-thermal "$IMG" sh -c "make clean >/dev/null; make EXTRA='$EXTRA'" > /dev/null
-probe-rs download $PR --preverify build/fw.elf 2>&1 | tail -n 1
+python3 -I ../common/flashlog.py download "h7-thermal fw.elf" $PR --preverify build/fw.elf 2>&1 | tail -n 1
 probe-rs reset $PR 2>&1 | tail -n 1
 fi
 OUT=${OUTDIR:-$HOME/lab-runs}/stm32h723-thermal-$(date -u +%Y%m%dT%H%M%SZ).json

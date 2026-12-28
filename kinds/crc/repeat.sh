@@ -29,10 +29,12 @@
 # be rebuilt, and this tree is not written to. The copy is removed before the
 # archive is packed (--build-only keeps it). In a git checkout everything
 # happens in this tree, at its HEAD.
-# The records name the commit they were measured at; this tree builds the
-# images of our records byte for byte if its CRC test sources are those of
-# that commit (bash kinds/crc/bench/crcverify.sh checks that without a
-# board), and the comparison says for every image whether yours is the same.
+# Whether this tree builds the images of our records byte for byte, bash
+# kinds/crc/bench/crcverify.sh says per record without a board: a record's
+# ledger line names the version of the tools and the library's commit that
+# rebuild it (../../site/content/reproduce.md, "Records that do not rebuild
+# from a release tree"). The comparison says for every image whether yours is
+# the same.
 #
 # Needs: Linux, git, podman, jq, python3, probe-rs 0.32 (OpenOCD 0.12 for the
 # SAM D20) and the toolchain image verified-libs/toolchain:2026-11-13, as
@@ -51,7 +53,7 @@ while [ $# -gt 0 ]; do
         --out) OUT=$2; shift ;;
         --check) CHECK_ONLY=1 ;;
         --build-only) BUILD_ONLY=$2; shift ;;
-        -h|--help) sed -n '2,42p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,44p' "$0"; exit 0 ;;
         *) echo "unknown argument $1 (--help)" >&2; exit 2 ;;
     esac
     shift

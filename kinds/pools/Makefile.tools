@@ -1,0 +1,82 @@
+000010	# The pools kind (README.md). Runs inside the toolchain image (run.sh), with
+000020	# the libraries fetched by fetch.sh mounted at LIBS.
+000030	#   make test     the host test (host gcc/g++), plain
+000040	#   make san      the same, built with the address and undefined-behaviour sanitizers
+000050	#   make proof    CBMC on the reference pool (proof/)
+000060	#   make rust     the Rust adapters' static library for the host (needed by test/san)
+000070	#   make miri     the Rust adapters' own tests under Miri
+000080	#   make cross    every adapter for the four cores at -Os and -O2, and the sizes
+000090	LIBS ?= /libs
+000100	WARN := -Wall -Wextra
+000110	
+000210	
+000270	
+000280	# Per library: its include paths and defines, the same on the host and the boards.
+000380	
+000390	# The Rust pools: one crate per library (rust/heapless, rust/atomic-pool; the reviewer's ruling of 2026-12-14); the host
+000400	# test links both through rust/host, one static library.
+000402	RUST_POOLS :=   # each Rust pool's library adds its own
+000410	RUST_WITH := $(if $(RUST_POOLS),-DPOOL_WITH_RUST,)
+000420	RUST_HOST_LIB := build/rust/release/libvl_pools_host.a
+000430	$(RUST_HOST_LIB): rust/host/Cargo.toml rust/host/src/lib.rs rust/common.rs $(wildcard rust/*/Cargo.toml rust/*/src/lib.rs)
+000440		# --cap-lints warn: the dependencies come in by path, so cargo does not cap their lints as it does for
+000450		# crates from crates.io; as-slice 0.1.5 denies warnings, and this rustc warns on its old cfg values.
+000460		cd rust/host && RUSTFLAGS="--cap-lints warn" cargo build -q --offline --release --target-dir $(CURDIR)/build/rust
+000470	
+000480	define host_rules
+000490	# $(1) = build directory, $(2) = extra flags (sanitizers)
+000500	$(1)/adapter_ref.o: adapter_ref.c pool.h | $(1)
+000510		gcc -O2 -g $(WARN) $(2) -I. -c $$< -o $$@
+000520	$(1)/adapter_ref_primask.o: adapter_ref.c pool.h | $(1)
+000530		gcc -O2 -g $(WARN) $(2) -I. -DPOOL_PRIMASK=1 -c $$< -o $$@
+000540	$(1)/broken_%.o: adapter_ref.c pool.h | $(1)
+000550		gcc -O2 -g $(WARN) $(2) -I. -DPOOL_BROKEN=$$(BROKEN_$$*) -c $$< -o $$@
+000560	$(1)/test_pool.o: test_pool.c pool.h | $(1)
+000570		gcc -O2 -g $(WARN) $(2) -I. $(RUST_WITH) -DPOOL_WITH_LWIP -c $$< -o $$@
+000980	$(1)/test_pool: $(addprefix $(1)/,$(HOST_OBJS)) $(if $(RUST_WITH),$(RUST_HOST_LIB))
+000990		g++ $(2) -o $$@ $$^ -lpthread -ldl
+001000	$(1):
+001010		mkdir -p $$@
+001020	endef
+001030	
+001040	BROKEN_double := 1
+001050	BROKEN_lost := 2
+001060	BROKEN_overrun := 3
+001070	BROKEN_misaligned := 4
+001080	HOST_OBJS := test_pool.o adapter_ref.o adapter_ref_primask.o broken_double.o broken_lost.o broken_overrun.o \
+001090	             broken_misaligned.o   # and each library's, by its own lines
+001130	
+001140	COMMA := ,
+001150	$(eval $(call host_rules,build/host,))
+001160	$(eval $(call host_rules,build/san,-fsanitize=address$(COMMA)undefined -fno-sanitize-recover=all -fno-omit-frame-pointer))
+001170	
+001180	test: build/host/test_pool
+001190		./build/host/test_pool
+001200	san: build/san/test_pool
+001210		ASAN_OPTIONS=detect_leaks=0 ./build/san/test_pool
+001220	
+001230	clean:
+001240		rm -rf build
+001250	.PHONY: test san clean
+001260	
+001270	# The Rust adapters' tests under Miri (the image's nightly toolchain, as the CRC kind's `make miri`), with
+001280	# Miri's default provenance: the C interface passes block addresses as integers (as time_call does),
+001290	# which -Zmiri-strict-provenance does not allow.
+001290-tools-01	MIRI :=
+001300	miri:
+001310		for k in $(MIRI); do \
+001320		    ( cd rust/$$k && MIRI_SYSROOT=/root/.cache/miri RUSTFLAGS="--cap-lints warn" \
+001330		        cargo +nightly-2026-11-05 miri test -q --offline --locked --target-dir $(CURDIR)/build/miri/$$k ) || exit 1; \
+001340		done
+001350	.PHONY: miri
+001360	
+001370	# CBMC on the reference pool, and on two broken builds of it that it must refute.
+001380	proof:
+001390		bash proof/run.sh
+001400	.PHONY: proof
+001410	
+001470	
+001480	# Every adapter for the four cores at -Os and -O2, and the sizes (cross.sh, sizes.py).
+001490	cross:
+001500		bash cross.sh
+001510	.PHONY: cross
