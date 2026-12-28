@@ -161,7 +161,9 @@ class Answers(unittest.TestCase):
             self.assertEqual(st, server.state_from_args(self.D, args), args)
             page = q.compare(self.D, st)
             self.assertEqual([r["name"] for r in out["rows"]], [r["lib"]["name"] for r in page], args)
-            self.assertEqual(out["shown"], q.count_text(self.D, st, len(page)))
+            self.assertEqual(out["shown"], server.shown_text(self.D, st, len(page)))
+            if not st["cores"]:   # the shown, and every other configuration under one reason
+                self.assertEqual(sum(int(n) for n in re.findall(r"(?:^|: |; )(\d+) ", out["shown"])), len(self.D["libs"]), out["shown"])
             self.assertEqual(sum(out["groups"].values()), len(out["rows"]))
             order = [q.GROUP[r["stress_group"]] for r in out["rows"]]
             self.assertEqual(order, sorted(order), "the three groups come in their order, whatever the sort")
@@ -325,7 +327,7 @@ class Answers(unittest.TestCase):
         p = subprocess.run([sys.executable, SERVER, "--call", "compare_ring_buffers", '{"board": "pico2"}'],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(p.returncode, 0)
-        self.assertEqual(json.loads(p.stdout), self.tool("compare_ring_buffers", {"board": "pico2"}))
+        self.assertEqual(json.loads(p.stdout), server.answer(self.D, self.prov, "compare_ring_buffers", {"board": "pico2"}))
         p = subprocess.run([sys.executable, SERVER, "--call", "compare_ring_buffers", '{"board": "x"}'],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual((p.returncode, p.stdout), (2, ""))

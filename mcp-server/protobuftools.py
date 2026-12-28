@@ -71,29 +71,21 @@ def host_out(h):
 def tool_defs():
     P = protobuf_data()[0]
     boards = _boards(P)
-    board = {"type": "string",
-             "description": ("The board whose rows are shown. " +
-                             ("Boards: " + "; ".join(f"{b['name']} ({b['core']}, {b['mhz']} MHz)" for b in P["boards"])
-                              + f". Default: {boards[0]}." if boards else "No board yet: the series has no records."))}
-    if boards:
-        board["enum"] = boards
+    board = {"type": "string"} if boards else {"type": "string", "description": "No board yet: the series has no records."}
     return [
         {
             "name": "list_protobuf_configurations",
             "title": "List the Protocol Buffers configurations",
-            "description": "The tested Protocol Buffers encoders and decoders without a heap (one configuration per "
-                           "library), with language, licence, version and the messages each claims, and the boards. "
-                           "No results and no ranking; use compare_protobuf for those.",
+            "description": "The tested Protocol Buffers encoders and decoders without a heap: language, licence, the messages each "
+                           "claims, the verdicts of its host tests. No speeds.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "compare_protobuf",
             "title": "Compare Protocol Buffers encoders and decoders",
-            "description": "The table of verified-libs.org/compare-protobuf.html: on one board and one message, every "
-                           "configuration that claims the message with its licence, flash and static RAM, the stack of "
-                           "encode and decode, the cycles of encode and of decode-then-read (cache on or off), the "
-                           "checks on the board, the host tests and fuzzing, and the link to the record; our reference beside them. Optional "
-                           "weights give a score range, as the page; without them there is no ranking.",
+            "description": "Protocol Buffers codecs on one board and one message (verified-libs.org/compare-protobuf.html): those that claim "
+                           "the message, with licence, flash, static RAM, stack, cycles of encode and of decode-then-read, the checks on "
+                           "the board, the host tests and fuzzing; our reference beside them.",
             "inputSchema": {
                 "type": "object", "additionalProperties": False,
                 "properties": {
@@ -105,12 +97,8 @@ def tool_defs():
                     "weights": {"type": "object", "additionalProperties": False,
                                 "properties": {w: {"type": "integer", "minimum": 0, "maximum": 10}
                                                for w in pq.weight_ids()},
-                                "description": "How much each value matters to the user, 0 (ignore) to 10: flash, ram "
-                                               "(static RAM), stack (encode and decode of the message), encode, decode "
-                                               "(their cycles for the message and cache). With a weight above 0 each "
-                                               "row gets a score range (as the page) and the rows are ordered by its "
-                                               "highest end; leave out for no ranking. The checks and the licence are "
-                                               "in no score."},
+                                "description": "0 (ignore) to 10. ram: static RAM; stack: encode and decode of the message; encode, decode: "
+                                               "their cycles. Rows then get a score range and are ordered by its highest end. Leave out for no ranking."},
                 },
             },
         },

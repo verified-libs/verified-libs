@@ -154,7 +154,7 @@ def data(root=ROOT):
         if mine and use["role"] == "baseline" and not any(r["test"] == "isr" for r in res.values()):
             continue
         c = {"adapter": use["config"], "id": i, "name": use["full_name"], "library": None if mine else use["_lib"],
-             "ours": mine, "masks": bool(use.get("masks")),
+             "licence": None if mine else use.get("licence"), "ours": mine, "masks": bool(use.get("masks")),
              "version": None if mine else lock_pin.version(root, "timers", use),
              "tools": tools_version.tools_of(rel, lmap, "timers", use["config"])}
         c["use"] = {k: reading(use.get(k)) for k in ("interrupts", "concurrent_contexts", "masks", "not_timed")}

@@ -42,6 +42,16 @@ class CryptoAnswers(unittest.TestCase):
         shown = json.dumps(server.call_tool(self.D, self.prov, "compare_crypto", {}), ensure_ascii=False)
         self.assertNotIn("what was built and timed", shown)   # the fold is the page's, not an answer's
 
+    def test_every_row_says_what_its_library_says_of_its_timing(self):
+        """asked for some of the libraries only, an agent took the others' words for none (a try, 2026-12-27)"""
+        by = {c["name"]: c for c in self.C["configs"]}
+        for p in self.C["primitives"]:
+            for r in server.answer(self.D, self.prov, "compare_crypto", {"primitive": p["id"], "board": "nrf5340dk"})["rows"]:
+                c = by[r["name"]]
+                self.assertEqual(r["its_own_words_on_its_timing"], c.get("documented_timing") or "none found in the files searched")
+                self.assertTrue(c.get("documented_timing") or c.get("timing_searched"), c["name"])
+                self.assertEqual("other_key_lengths" in r, bool(c.get("keys_limited")))
+
     def test_compare_is_the_data(self):
         prim = {c["id"]: c["primitive"] for c in self.C["configs"]}
         for p in self.C["primitives"]:

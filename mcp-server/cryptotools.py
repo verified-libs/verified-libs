@@ -319,34 +319,26 @@ def tool_defs():
                  + " and ".join(p["name"] for p in D["primitives"] if p.get("tables")) + " only: " + " or ".join(t["id"] for t in ts)}} if ts else {}
     return [
         {"name": "list_crypto_configurations", "title": "List the cryptographic primitives' configurations",
-         "description": "The cryptographic primitives' configurations (jobs: SHA-256, ChaCha20-Poly1305, AES-GCM and AES-CCM; one library built with "
-                        "one set of its own options each): library, language, licence, the job, the options as "
-                        "built, the boards its use file declares, its known answers on the host, and the library's own words on its "
-                        "timing (documented_timing: quoted with their source, never graded and never tested by this "
-                        "series; absent where it says nothing, with timing_searched naming what was searched). No numbers and "
-                        "no ranking; use compare_crypto. With 'configuration' (an id of this list) that one alone, with its notes: "
-                        "what was built and timed, each with its place. " + NOT_MEASURED + " " + NOT_A_REVIEW,
+         "description": "The cryptographic primitives' configurations (SHA-256, ChaCha20-Poly1305, AES-GCM, AES-CCM; one library built "
+                        "with one set of its own options each): version, language, licence, job. With 'configuration' also its options, "
+                        "boards, known answers on the host, notes, and the library's own words on its timing (quoted with "
+                        "their source, never tested by this series). No numbers.",
          "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
-             "configuration": {"type": "string", "enum": [c["id"] for c in D["configs"]]}}}},
+             "configuration": {"type": "string"}}}},
         {"name": "compare_crypto", "title": "Compare the cryptographic primitives",
-         "description": "The comparison table of compare-crypto.html for one job, board and cache, with the page's "
-                        "filters: per configuration whose use file declares the board, its known answers on the "
-                        "board and on the host, cycles per byte and the cycles of each timed operation as "
-                        "{min, max} over the placements of the code, flash, RAM, context and stack bytes, its licence, its record, and "
-                        "not_tested (a configuration without a result on the board: supported, not tested; with not_measured, a board "
-                        "it is not measured on, for the reason in its build_note). The "
-                        "configurations by name; no ranking unless you give weights: then a score range, as the page. " + NOT_MEASURED + " " + NOT_A_REVIEW,
+         "description": "One job on one board (verified-libs.org/compare-crypto.html): known answers on the board and on the host, "
+                        "cycles per byte and per message, flash, RAM, context and stack bytes, licence; for the ciphers who compares "
+                        "the tag and what a refused one leaves. By name. Whether the time depends on the data or the key is not "
+                        "measured, and the results are not a review of a library's security.",
          "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
              "primitive": {"type": "string", "enum": [p["id"] for p in D["primitives"]]},
-             "board": {"type": "string", "enum": D["boards"]},
+             "board": {"type": "string"},
              **direction,
              "cache": {"type": "string", "enum": ["on", "off"], "default": "on"},
              **{ARGS[k]: {"type": "string", "enum": every_value(D, k)} for k in fkeys(D)},
              "weights": {"type": "object", "additionalProperties": False,
                          "properties": {m["id"]: {"type": "integer", "minimum": 0, "maximum": 10, "description": m["name"]} for m in D["weights"]},
-                         "description": "How much each value matters to the user, 0 (ignore) to 10. With a weight above 0 each "
-                                        "row gets a score range (as the page) and the rows are ordered by its highest end; "
-                                        "leave out for no ranking."}}}},
+                         "description": "0 (ignore) to 10. Rows then get a score range and are ordered by its highest end. Leave out for no ranking."}}}},
     ]
 
 
@@ -393,7 +385,7 @@ def tool_compare_crypto(args, check_args, choice):
     for j, (x, cells) in enumerate(zip(v["xs"], v["rows"])):
         r = x["r"]
         c = by[r["config"]]
-        row = {"name": c["name"], "options": c.get("options"), "licence": c["licence_short"], "build": c["filters"]["build"][0], "known_answers_board": r.get("kat"),
+        row = {"name": c["name"], "version": c.get("version"), "options": c.get("options"), "licence": c["licence_short"], "build": c["filters"]["build"][0], "known_answers_board": r.get("kat"),
                "known_answers_host": c.get("host_kat"), "no_known_answers_on_host": c.get("host_known_answers"),
                "cycles_per_byte": (r.get(tab["cpb"]) or {}).get(st["cache"]),
                "cycles": {o: ((r.get("cycles") or {}).get(st["cache"]) or {}).get(o) for o, _ in tab["ops"]},
@@ -412,6 +404,12 @@ def tool_compare_crypto(args, check_args, choice):
             left = [o for o, _ in tab["ops"] if untimed(r, o, st["cache"])]
             if left:
                 row.update(not_timed=left, not_timed_why=NOT_TIMED_NOTE)
+        if c.get("keys_limited"):   # other key lengths are the library's, not in this build
+            row["other_key_lengths"] = "the library supports them, this build does not have them: not tested"
+        if c.get("documented_timing"):   # beside the numbers: asked for one library at a time, the others' words were taken for none
+            row["its_own_words_on_its_timing"] = c["documented_timing"]
+        elif c.get("timing_searched"):
+            row["its_own_words_on_its_timing"] = "none found in the files searched"
         if build_note(c):
             row["build_note"] = build_note(c)
         if c_note(c):

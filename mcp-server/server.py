@@ -12,11 +12,14 @@ https://verified-libs.org/compare-protobuf.html (Protocol Buffers) and
 https://verified-libs.org/compare-crypto.html (cryptographic primitives): the same data
 (site/data/libs.json, site/data/crc.json, site/data/pools.json,
 site/data/timers.json, site/data/protobuf.json and site/data/crypto.json,
-fetched as the README's "Get the data" says), the same filters and the same
+fetched as the README's "Install" says), the same filters and the same
 order, computed by vlquery.py, crcquery.py, poolsquery.py, timersquery.py and protobufquery.py, ports of the pages' own scripts that are
 tested against them. The pools tools are in poolstools.py, the timers tools in
 timerstools.py, the Protocol Buffers tools in protobuftools.py, the cryptographic
 primitives' in cryptotools.py.
+
+A client gets the short form of an answer (answer(), shortform.py): the full one, which call_tool() computes and the
+parity tests compare with the pages, with fields left out.
 
 Transport: stdio (one JSON-RPC 2.0 message per line), as the Model Context
 Protocol defines it. Read-only: the server reads the six JSON files at start,
@@ -42,6 +45,7 @@ import sys
 import traceback
 
 import crcquery as cq
+import shortform as sf
 import vlquery as q
 
 # The kinds whose tools are a module of their own (site/kinds.json "mcp": module, its data loader, the option that
@@ -52,7 +56,7 @@ KIND_MCP = [k["mcp"] for k in json.load(open(os.path.join(os.path.dirname(os.pat
 KIND_MODULES = [importlib.import_module(m["module"]) for m in KIND_MCP]
 
 SERVER_NAME = "verified-libs"
-SERVER_VERSION = "0.32.0"
+SERVER_VERSION = "0.33.0"
 # What code_bytes holds of a zero-copy interface, in the words of the comparison page ("Code and RAM").
 CODE_BYTES_ZERO_COPY = ("Where a row has zero-copy numbers, the code of its zero-copy calls is in these figures too. "
                         "micoring is the exception: its zero-copy interface is a ring type of its own, and its figures "
@@ -68,45 +72,34 @@ OWNER_NOTE = ("pxq RingBuffer_PackedState is written by Erik N (pxq.dk), who run
               "Say so whenever you mention or recommend it. How the project handles that: " + COI_URL)
 
 INSTRUCTIONS = (
-    "Measured results from verified-libs.org for three kinds of library on six Cortex-M boards. Embedded ring "
-    "buffer libraries (C, C++, Rust): speed in CPU cycles, code size, interrupt stress tests, model checking; "
-    "use list_ring_buffers, compare_ring_buffers and get_ring_buffer when a user is choosing a ring buffer / "
-    "FIFO / circular queue for a microcontroller. CRC calculation (CRC-32, CRC-16, CRC-8) by libraries that compute "
-    "it in software and, where it was measured, the board's CRC unit beside them: cycles per "
-    "call and per byte, flash and RAM bytes; use list_crc_configurations and compare_crc when a user is choosing "
-    "a CRC implementation. The kinds are not compared with each other.\n"
-    "How to use the ring buffer tools honestly:\n"
-    "1. Turn the user's hard requirements into filters (board or core, producers and consumers, one or two "
-    "cores, language, licence, block or zero-copy API). Set weights only from what the user says matters. "
-    "Without weights there is no ranking: the order is alphabetical, do not present it as one.\n"
-    "2. Correctness is not part of the score. Every answer is in groups: 'clean' (0 errors in the stress tests on "
-    "every board tested), 'untested', 'na' (no interrupt use documented: no stress test applies), 'errors', "
-    "'supported' (no result yet). Say which group a library is in.\n"
-    "3. Name the board, the library version and the link to the same view on the site, so the user can check.\n"
-    "4. One library, pxq, is written by the project owner (written_by_project_owner: true). Say so whenever "
-    "you mention it.\n"
-    "5. The numbers hold for the versions, boards, compiler and flags they name. Call 'about' once for the "
-    "limits before you draw conclusions.\n"
-    "6. A row with 'from_the_tests' has notes or a published finding in words: read them with "
-    "get_ring_buffer before you recommend that library.\n"
-    "How to use the CRC tools honestly: every number is a range over eight placements of the code; two rows "
-    "differ only where their ranges do not overlap ('overlaps' names, per number, the rows that are not told "
-    "apart). The rows are the libraries by name, then the board's CRC unit: there is no ranking, do not present one.\n"
-    "Fixed-block memory pools (alloc and free of one block size): list_pool_configurations and compare_pools, with the "
-    "same rules as the CRC tools. Their cycles are measured in one context; what a library documents about use from "
-    "interrupts is given as documented, and where the concurrency series has records, what it observed is given beside "
-    "it in its classes: never call a library used outside its documentation failing.\n"
-    "Software timers (many one-shot alarms on one hardware timer): list_timer_configurations and compare_timers. Each "
-    "cell is in the class the library's own documentation gives it; there is no score and no ranking; never call a "
-    "library used outside its documentation failing; the time is virtual, so nothing says how accurate a timer is.\n"
-    "Protocol Buffers encoders and decoders without a heap: list_protobuf_configurations and compare_protobuf, one board "
-    "and one message at a time; a library is compared only on the messages it claims; give the licence with any "
-    "recommendation; no ranking without the caller's weights.\n"
-    "Cryptographic primitives (SHA-256, ChaCha20-Poly1305, AES-GCM and AES-CCM): list_crypto_configurations and compare_crypto. Known answers, cycles "
-    "and bytes only; say that whether the time depends on the data or the key is not measured, and that the results are "
-    "not a review of a library's security; for ChaCha20-Poly1305, AES-GCM and AES-CCM give the direction (seal or open), and say who "
-    "compares the tag where it is not the library; for AES, say where the tables are and which key length the cycles are for; what a library says about its timing is its own words: quote them as such; "
-    "there is no ranking without the caller's weights, do not present one.")
+    "Measured results from verified-libs.org for embedded libraries on six Cortex-M boards: cycles, bytes, and tests on the "
+    "boards. Six kinds, never compared with each other; each has a list_* and a compare_* tool: ring buffers (FIFO, "
+    "circular queue), CRC calculation, fixed-block memory pools, software timers, Protocol Buffers without a heap, "
+    "cryptographic primitives (SHA-256, ChaCha20-Poly1305, AES-GCM, AES-CCM).\n"
+    "For every kind:\n"
+    "1. Turn the user's hard requirements into filters, and pass the board closest to the user's core. Set weights only from "
+    "what the user says matters. Without weights there is no ranking: the order is by name, do not present it as one.\n"
+    "2. A number is a range over eight placements of the code (ring buffers: a mean, with placement_range where it moves); two "
+    "rows differ only where their ranges do not overlap.\n"
+    "3. Name the board, the library version and the link to the same view, so the user can check. The numbers hold for "
+    "the versions, boards, compiler and flags they name.\n"
+    "4. A result is in the class the library's own documentation gives it: never call a library used outside its "
+    "documentation failing. 'not tested' is not a result.\n"
+    "5. The short answers have every number, range and verdict; 'configuration' gives every field of one library. If you show only some of "
+    "the rows, say how many fit. Say that a library states nothing only where an answer says so.\n"
+    "Ring buffers: correctness is not part of the score. Answers are in groups: 'clean' (0 errors in the stress tests on "
+    "every board tested), 'untested', 'na' (no interrupt use documented: no stress test applies), 'errors', 'supported' (no "
+    "result yet): say which group a library is in. A row with 'from_the_tests' has notes or a published finding: read them "
+    "with get_ring_buffer before you recommend it. One library, pxq, is written by the project owner "
+    "(written_by_project_owner: true): say so whenever you mention it. Call 'about' once for the limits.\n"
+    "CRC and pools: the board's CRC unit and our own rows are not libraries. Pool cycles are of one context; use from "
+    "interrupts is a series of its own, beside them.\n"
+    "Timers: the time is virtual, so nothing says how accurate a timer is.\n"
+    "Protocol Buffers: a library is compared only on the messages it claims; give the licence with any recommendation.\n"
+    "Cryptographic primitives: known answers, cycles and bytes only. Say that whether the time depends on the data or the "
+    "key is not measured, and that the results are not a review of a library's security. Quote a library's words on its "
+    "timing as its own. For the ciphers give the direction (seal or open), and say who compares the tag where it is not the "
+    "library; for AES, where the tables are and which key length the cycles are for.")
 
 REQUIRE = {   # tool word -> the page's filter
     "zero_stress_errors": ("clean", "0 errors in the stress tests on every board tested"),
@@ -161,84 +154,65 @@ class ToolError(Exception):
 
 def tool_list(D, version=PROTOCOL_VERSIONS[0]):
     C = crc_data()[0]
-    crc_boards = [b["id"] for b in C["boards"]]
-    crc_board_text = "; ".join(f"{b['id']} = {b['name']}, {b['core']}" for b in C["boards"])
-    boards = [b["id"] for b in D["boards"]]
-    board_text = "; ".join(f"{b['id']} = {b['name']}, {b['core']}, {_board(b)['clock_mhz']} MHz" for b in D["boards"])
     tools = [
         {
             "name": "about",
             "title": "About the comparison",
-            "description": "What verified-libs measures and how to read it, for both kinds of library (embedded ring "
-                           "buffers; CRC calculation): the tests, the boards and the records the numbers "
-                           "come from, the limits, the conflict of interest, the licence of the data. Call it once "
-                           "before you draw conclusions from the other tools.",
+            "description": "What verified-libs measures and how to read it: the tests, the boards, the limits, the conflict of interest, the "
+                           "licence of the data. Call it once before you draw conclusions.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "list_ring_buffers",
             "title": "List the ring buffers",
-            "description": f"The {len(D['libs'])} tested ring buffer configurations by name, with language, licence, the "
-                           "producer/consumer modes they document and their group in the interrupt stress test. "
-                           "No speeds and no ranking; use compare_ring_buffers for those. For CRC libraries: "
+            "description": f"The {len(D['libs'])} tested ring buffer configurations by name: language, licence, documented "
+                           "producer/consumer modes, group in the interrupt stress test. No speeds. For CRC: "
                            "list_crc_configurations.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "compare_ring_buffers",
             "title": "Compare ring buffers",
-            "description": "The comparison table of verified-libs.org/compare.html for one board: filter on hard "
-                           "requirements, optionally rank by weighted speed. Returns every configuration that meets "
-                           "the requirements, in groups (0 stress errors, not tested, no stress test applies, errors), with speeds in CPU "
-                           "cycles, code size, stress, model-checking and contract-check results, and the link to the "
-                           "same view on the site. There is no ranking unless you give weights; the score is then "
-                           "100 x sum(weight x fastest / value) / sum(weights), speed only. Ring buffers only; for "
-                           "CRC libraries: compare_crc.",
+            "description": "Ring buffers on one board (verified-libs.org/compare.html): every configuration that meets the "
+                           "requirements, in groups by its stress test, with speeds in CPU cycles, code size, stress, "
+                           "model-checking and contract-check results. Weights rank by speed only: 100 x sum(weight x "
+                           "fastest / value) / sum(weights). For CRC: compare_crc.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": False,
                 "properties": {
-                    "board": {"type": "string", "enum": boards,
-                              "description": "The board whose numbers are shown; pick the one closest to the user's core. "
-                                             + board_text + f". Default: {boards[0]}."},
+                    "board": {"type": "string"},
                     "topology": {"type": "string", "enum": ["any"] + q.TOPOS, "default": "any",
-                                 "description": "Producers and consumers. 'any' and 'SPSC' show one-producer-one-consumer "
-                                                "speeds. MPSC, SPMC or MPMC keep only the libraries that document such a "
-                                                "mode and show that mode's speeds (timed without contention)."},
+                                 "description": "'any' and 'SPSC' show one-producer-one-consumer speeds; MPSC, SPMC and MPMC keep the "
+                                                "libraries that document the mode, with its speeds (timed without contention)."},
                     "cores": {"type": "string", "enum": list(CORES), "default": "any",
-                              "description": "'two' keeps only configurations documented for two cores running at the same "
-                                             "time, on a board with two cores (the nRF5340, the Pico 2); on a one-core board it keeps "
-                                             "none. 'one' hides nothing: every library here is used on one core."},
+                              "description": "'two' keeps the configurations documented for two cores at the same time (nRF5340 and Pico 2 "
+                                             "only; none on a one-core board). 'one' hides nothing."},
                     "language": {"type": "string", "enum": ["any"] + q.LANGS, "default": "any"},
                     "require": {"type": "array", "uniqueItems": True, "items": {"type": "string", "enum": list(REQUIRE)},
-                                "description": "Hard requirements; a configuration that fails one is left out. "
+                                "description": "A configuration that fails one is left out. "
                                                + "; ".join(f"{k}: {v[1]}" for k, v in REQUIRE.items()) + "."},
                     "include_single_context": {"type": "boolean", "default": False,
-                                               "description": "Also show the variants meant for a single context (no "
-                                                              "interrupt on the other side). Hidden by default, as on the page."},
+                                               "description": "Also the variants for a single context (no interrupt on the other side)."},
                     "weights": {"type": "object", "additionalProperties": False,
                                 "properties": {k: {"type": "integer", "minimum": 0, "maximum": 10} for k in WEIGHTS},
-                                "description": "How much each speed matters to the user, 0 (ignore) to 10: push and pop of "
-                                               "one byte, a 64-byte block, a zero-copy (DMA) transfer. Leave out for no ranking."},
+                                "description": "0 (ignore) to 10: push and pop of one byte, a 64-byte block, a zero-copy (DMA) transfer. "
+                                               "Leave out for no ranking."},
                     "sort": {"type": "string", "enum": list(SORTS),
-                             "description": "Order inside each group. Default: score if weights are given, otherwise name."},
+                             "description": "Inside each group. Default: score with weights, else name."},
                     "reverse": {"type": "boolean", "default": False,
-                                "description": "Reverse the order inside each group (the default is ascending; for score, best first)."},
+                                "description": "The default is ascending; for score, highest first."},
                 },
             },
         },
         {
             "name": "get_ring_buffer",
             "title": "One ring buffer on every board",
-            "description": "Everything measured for one configuration: speeds and code size on each board, in each "
-                           "documented mode, the stress results per board, model checking and the contract check, and "
-                           "what the results page says about it in words: its notes and any published finding; "
-                           "what its documentation offers for two cores, more than one producer or consumer, overwrite "
-                           "when full, blocking or async calls, element types beyond bytes and zero-copy (in this "
-                           "configuration, in another configuration, which is named, only with the application's own lock, no, "
-                           "or not stated, "
-                           "with file and line), and what else it offers that is not measured. "
-                           f"The name is matched without case; a part of it is enough (up to {MAX_DETAIL} matches are returned).",
+            "description": "Everything of one ring buffer configuration: speeds, code size and stress results on each board and in each "
+                           "documented mode, model checking, the contract check, notes and published findings, and what its "
+                           "documentation offers (two cores, several producers or consumers, overwrite when full, blocking or async "
+                           "calls, element types, zero-copy), with file and line. "
+                           f"Any case; a part of the name is enough (up to {MAX_DETAIL} matches).",
             "inputSchema": {
                 "type": "object", "additionalProperties": False, "required": ["name"],
                 "properties": {"name": {"type": "string", "description": "A name from list_ring_buffers, or a part of one, e.g. 'lwrb' or 'heapless'."}},
@@ -247,80 +221,77 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
         {
             "name": "ring_buffer_capabilities",
             "title": "What each ring buffer library documents",
-            "description": "The capability matrix: for every ring buffer library, what its own documentation offers "
-                           "for two cores, several producers or consumers, overwrite when full, blocking or async "
-                           "calls, element types beyond bytes and zero-copy (DMA), and whether that is tested and "
-                           "timed here, tested only, documented but not measured, only with the application's own "
-                           "lock, no, or not stated. No ranking. For the file and line of each reading: get_ring_buffer.",
+            "description": "What each ring buffer library's documentation offers (two cores, several producers or consumers, "
+                           "overwrite when full, blocking or async calls, element types beyond bytes, zero-copy), and whether it is tested "
+                           "and timed here, tested only, not measured, only with the application's own lock, no, or not stated. For file and "
+                           "line: get_ring_buffer.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "list_findings",
             "title": "Published findings",
-            "description": "The defects the tests found in libraries, as published on verified-libs.org/findings.html: "
-                           "what was wrong, which versions are affected, where it was fixed, and which version the "
-                           "comparison shows. Findings still under the notice period to the maintainer are not listed.",
+            "description": "The defects the tests found, as published on verified-libs.org/findings.html: what was wrong, versions "
+                           "affected, where fixed, the version compared here. Findings still under the notice period are not listed.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "list_crc_configurations",
             "title": "List the CRC configurations",
             "description": f"The {sum(1 for c in C['configurations'] if c.get('role') != 'hardware')} tested "
-                           "configurations of libraries that compute a CRC in software (one library, one CRC, one way of computing "
-                           "it) with library, language, CRC, class (bitwise, table of 16 or 256, slicing by 4, ...) and "
-                           "where the table lies, and the boards' CRC units, driven by our code (not libraries; "
-                           "compare_crc shows them in the same table, labelled). No numbers and no ranking; use "
-                           "compare_crc for those.",
+                           "CRC configurations (one library, one CRC, one way of computing it): language, CRC, class (bitwise, table of 16 "
+                           "or 256, slicing by 4, ...), where the table lies; and the boards' CRC units (not libraries). No numbers.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "compare_crc",
             "title": "Compare CRC configurations",
-            "description": "The comparison table of verified-libs.org/compare-crc.html for one CRC, board and message: "
-                           "every configuration of that CRC with cycles for one call and cycles per byte, flash and RAM "
-                           "bytes and the link to its record; where it was measured, the board's CRC unit after "
-                           "the libraries (hardware_not_a_library: driven by our code, not a library), and the "
-                           "reference (baseline) last. Every number is a range "
-                           "over eight placements of the code; per row and number, 'overlaps' names the rows whose "
-                           "range overlaps it: those are not told apart. No ranking: the rows are the libraries by "
-                           "name, then the board's CRC unit, unless sorted by name, flash or RAM bytes.",
+            "description": "One CRC on one board (verified-libs.org/compare-crc.html): cycles of one call and per byte, flash and RAM "
+                           "bytes, by library name; then the board's CRC unit where it was measured (our code, not a library) and our "
+                           "bitwise reference. 'overlaps' names the rows not told apart.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": False,
                 "properties": {
                     "crc": {"type": "string", "enum": C["crcs"], "description": f"Default: {C['crcs'][0]}."},
-                    "board": {"type": "string", "enum": crc_boards,
-                              "description": "The board whose numbers are shown; pick the one closest to the user's core. "
-                                             + crc_board_text + f". Default: {crc_boards[0]}."},
+                    "board": {"type": "string"},
                     "length": {"type": "integer", "enum": CRC_LENGTHS, "default": 16,
-                               "description": "Message length in bytes. 1 is in the data but not on the page: at offset 0 "
-                                              "with the cache on it is the first scenario after the cache is switched on."},
+                               "description": "Message length in bytes."},
                     "offset": {"type": "integer", "enum": [0, 1], "default": 0,
-                               "description": "Where the message starts: 0 at an 8-byte boundary, 1 one byte after it."},
+                               "description": "The message starts at an 8-byte boundary (0) or one byte after it (1)."},
                     "cache": {"type": "string", "enum": ["on", "off"], "default": "on"},
                     "language": {"type": "string", "enum": ["any"] + cq.LANGS, "default": "any"},
                     "class": {"type": "string", "enum": ["any"] + sorted({c["class"] for c in C["configurations"]}),
                               "default": "any"},
                     "table": {"type": "string", "enum": ["any"] + cq.TABLES, "default": "any",
-                              "description": "Where the table lies: flash, RAM, or none (no table)."},
+                              "description": "Where the table lies."},
                     "kind": {"type": "string", "enum": ["any"] + list(CRC_KINDS), "default": "any",
-                             "description": "Kind of row: 'library', or 'hardware_unit' (the board's CRC unit, driven by "
-                                            "our code; not a library). 'library' gives the scores without the unit."},
+                             "description": "'hardware_unit': the board's CRC unit, not a library; 'library' leaves it out, also of the scores."},
                     "weights": {"type": "object", "additionalProperties": False,
                                 "properties": {k: {"type": "integer", "minimum": 0, "maximum": 10} for k in CRC_WEIGHTS},
-                                "description": "How much each value matters to the user, 0 (ignore) to 10: cycles for one "
-                                               "call at the length, cycles per byte, bytes of flash and RAM together. With "
-                                               "a weight above 0 each row gets a score range (as the page) and the rows are "
-                                               "ordered by its highest end; leave out for no ranking."},
+                                "description": "0 (ignore) to 10; bytes: flash and RAM together. Rows then get a score range and are "
+                                               "ordered by its highest end. Leave out for no ranking."},
                     "sort": {"type": "string", "enum": list(CRC_SORTS), "default": "list",
-                             "description": "'list' (default): the libraries by name, then the board's CRC unit, or with weights the "
-                                            "score order. 'name', 'flash_bytes', 'ram_bytes': exact columns, which override "
-                                            "the score order. Cycles are ranges and not sorted."},
+                             "description": "'list': by name, or with weights by score; the others override the score order. Cycles are "
+                                            "ranges and not sorted."},
                     "reverse": {"type": "boolean", "default": False},
                 },
             },
         },
     ] + [d for m in KIND_MODULES for d in m.tool_defs()]
+    # the board argument in one text for every tool: no enum, since a client that checks one would refuse the other spelling
+    cores = [re.search(r"Cortex-[^)]*", b["core"]) for b in D["boards"]]
+    board_text = ("One of " + ", ".join(b["id"] + (f" ({c[0]})" if c else "") for b, c in zip(D["boards"], cores)) + ", or its full name, any case. Default: "
+                  + D["boards"][0]["id"] + ".")
+    for t in tools:
+        p = t["inputSchema"].setdefault("properties", {}) if t["name"] in sf.KEEP else t["inputSchema"].get("properties", {})
+        if "board" in p and "description" not in p["board"]:
+            p["board"]["description"] = board_text + p["board"].pop("more", "")
+        if t["name"] in sf.KEEP:
+            p["configuration"] = {"type": "string", "description": "Only this one, in full: a name or a part of one."
+                                  + p.get("configuration", {}).get("more", "")}
+            p["detail"] = {"type": "string", "enum": ["short", "full"], "default": "short",
+                           "description": "'short' has every number, range and verdict. 'full' adds the records, dates, quotes and test sets "
+                                          "of every row, up to 240,000 characters: name a 'configuration' instead."}
     for t in tools:
         if version < "2025-06-18":
             del t["title"]
@@ -587,6 +558,19 @@ def state_from_args(D, args):
     return st
 
 
+def shown_text(D, st, n):
+    """how many configurations a view shows and what became of the others, with the argument that brings some of them back
+    (the page's own line names its box: vlquery.py count_text)"""
+    if st["cores"] and q.board_cores(D, st) < int(st["cores"]):
+        return "This board has one core: cores 'two' keeps nothing."
+    off = sum(1 for lib in D["libs"] if not q.on_board(lib, st))
+    single = sum(1 for lib in D["libs"] if q.keep(D, lib, dict(st, f=dict(st["f"], nosingle=False)))) - n if st["f"].get("nosingle") else 0
+    rest = len(D["libs"]) - n - off - single
+    out = ([f"{single} for a single context, no interrupt use documented (include_single_context: true shows them)"] if single else []) + (
+        [f"{off} not declared for this board"] if off else []) + ([f"{rest} by the filters given"] if rest else [])
+    return f"{n} of {len(D['libs'])} configurations shown" + (". Left out: " + "; ".join(out) if out else "") + "."
+
+
 def tool_compare(D, prov, args):
     st = state_from_args(D, args)
     rs = q.compare(D, st)
@@ -596,7 +580,7 @@ def tool_compare(D, prov, args):
         out["board_note"] = ("No board was given, so these are the numbers of the first board. Speeds and even the "
                              "order differ between cores: pass the board closest to the user's. Boards: " +
                              ", ".join(f"{b['id']} ({b['core']})" for b in D["boards"]) + ".")
-    out["shown"] = q.count_text(D, st, len(rs))
+    out["shown"] = shown_text(D, st, len(rs))
     if w:
         best = q.fastest(D, st)
         used = {k: st["w"][m] for k, m in WEIGHTS.items() if st["w"][m]}
@@ -825,7 +809,8 @@ def tool_list_crc(D, prov, args):
         "what": "Configurations of libraries that compute a CRC in software: one library, one CRC and one way of computing it. The "
                 "libraries by name; this is not a ranking.",
         "crcs": C["crcs"],
-        "configurations": [{"name": c["name"], "library": c["library"], "language": c["lang"], "crc": c["crc"],
+        "configurations": [{"name": c["name"], "library": c["library"], "version": c.get("version"), "language": c["lang"],
+                            "licence": c.get("licence"), "crc": c["crc"],
                             "class": c["class"], "table": c["table"],
                             **({"table_in_ram_build_of": next(y["name"] for y in libs if y["id"] == c["variant_of"])}
                                if c.get("variant_of") else {}),
@@ -908,7 +893,8 @@ def tool_compare_crc(D, prov, args):
         o = {"name": c["name"]}
         if cq.is_hardware(c):
             o.update({"hardware_not_a_library": True, "note": c.get("note")})
-        o.update({"library": c["library"], "language": c["lang"], "class": c["class"],
+        o.update({"library": c["library"], "version": c.get("version"), "language": c["lang"],
+                  "licence": c.get("licence"), "class": c["class"],
                   "table": c["table"], "flash_bytes": r["flash_bytes"], "ram_bytes": r["ram_bytes"]})
         if wd:
             o["score"] = {"min": round(x["score"][0], 2), "max": round(x["score"][1], 2)}
@@ -984,8 +970,79 @@ TOOLS = {"about": tool_about, "list_ring_buffers": tool_list_libs,
 
 
 def call_tool(D, prov, name, args):
-    """Run one tool. Returns the result object; raises KeyError (unknown tool) or ToolError (bad arguments)."""
+    """Run one tool: its full answer. Raises KeyError (unknown tool) or ToolError (bad arguments)."""
     return TOOLS[name](D, prov, args)
+
+
+BY_BOARD_NAME = ("compare_timers", "compare_protobuf")   # their data names a board by its name, the others by its id
+FORM = ("short: fields are left out, also those that are empty or false. 'detail': 'full' gives every field of every row "
+        "(long), 'configuration': a name (or a part of one) every field of that one.")
+
+
+def board_arg(D, name, v):
+    """a board as the tool's data names it, from its id or its name in any case, or from a part (four characters or more) that
+    fits one board only"""
+    key = re.sub(r"[^a-z0-9]", "", v.lower()) if isinstance(v, str) else ""
+    of = [(b, [re.sub(r"[^a-z0-9]", "", x.lower()) for x in (b["id"], b["name"])]) for b in D["boards"]]
+    found = [b for b, ks in of if key in ks] or [b for b, ks in of if len(key) > 3 and any(key in k for k in ks)]
+    return found[0]["name" if name in BY_BOARD_NAME else "id"] if len(found) == 1 else v
+
+
+def config_names(D, name):
+    """[(id, name)] of the configurations a tool's rows can have"""
+    if "ring_buffers" in name:
+        return [(lib["record_name"], lib["name"]) for lib in D["libs"]]
+    if "crc" in name:
+        return [(c["id"], c["name"]) for c in crc_data()[0]["configurations"]]
+    for m, mod in zip(KIND_MCP, KIND_MODULES):
+        if name in [t[0] for t in m["tools"]]:
+            return [(c.get("adapter") or c["id"], c["name"]) for c in getattr(mod, m["load"])()[0][m["configurations"]]]
+
+
+def fixed_notes(name):
+    if name == "compare_crc":
+        return CRC_NOTES
+    mod = next((mod for m, mod in zip(KIND_MCP, KIND_MODULES) if name in [t[0] for t in m["tools"]]), None)
+    return list(getattr(mod, "NOTES", [])) + [x for x in (getattr(mod, "ISR_CONTEXT", None),) if x]
+
+
+def answer(D, prov, name, args):
+    """What a client gets: the tool's answer in the short form (shortform.py), or in full where 'detail' says so or a
+    'configuration' is named. The rows, their order, their overlaps and scores are those of the whole table."""
+    args = dict(args)
+    if "board" in args and args["board"] != "every":
+        args["board"] = board_arg(D, name, args["board"])
+    if name not in sf.KEEP:
+        return call_tool(D, prov, name, args)
+    detail = _choice(args, "detail", ["short", "full"], "short") if "detail" in args else None
+    args.pop("detail", None)
+    if "configuration" not in args:
+        out = call_tool(D, prov, name, args)
+        return out if detail == "full" else sf.short(name, out, FORM, fixed_notes(name))
+    wanted, every = args.pop("configuration"), config_names(D, name)
+    if not isinstance(wanted, str) or not wanted.strip():
+        raise ToolError("'configuration' must be a name, or a part of one.")
+    hit = [i for i, _ in every if i.lower() == wanted.strip().lower()]
+    names = [n for i, n in every if i in hit] or sf.matching([n for _, n in every], wanted)
+    if not names:
+        raise ToolError(f"No configuration matches {json.dumps(wanted)}. The names: " + "; ".join(dict.fromkeys(n for _, n in every)) + ".")
+    key = sf.KEEP[name][0]
+    if name == "compare_timers" and args.get("board") == "every":   # one configuration on every board
+        if len(names) > 1:
+            raise ToolError(f"With board 'every' name one configuration. {json.dumps(wanted)} matches: " + "; ".join(names) + ".")
+        out = call_tool(D, prov, name, dict(args, configuration=names[0]))
+    elif name == "list_crypto_configurations" and len(names) <= sf.FEW:   # with one named, its notes are in the answer too
+        ids = [i for i, n in every if n in names and (not hit or i in hit)]
+        parts = [call_tool(D, prov, name, dict(args, configuration=i)) for i in ids]
+        out = dict(parts[0], configurations=[c for p in parts for c in p["configurations"]])
+    else:
+        out = call_tool(D, prov, name, args)
+        out[key] = [r for r in out[key] if sf.row_name(r) in names]
+        if not out[key]:
+            raise ToolError("Not in this view: " + "; ".join(names[:12]) + ". Change the board, the job or the filters.")
+        out["only"] = f"the rows whose name matches {json.dumps(wanted, ensure_ascii=False)}; overlaps and scores are those of the whole table"
+    few = len(set(sf.row_name(r) for r in out[key])) <= sf.FEW and args.get("board") != "every"
+    return out if detail == "full" or (detail is None and few) else sf.short(name, out, FORM, fixed_notes(name))
 
 
 # --- The protocol -------------------------------------------------------------
@@ -1060,10 +1117,10 @@ class Session:
         if not isinstance(args, dict):
             raise _Invalid("Invalid params: arguments must be an object")
         try:
-            out = call_tool(self.D, self.prov, name, args)
+            out = answer(self.D, self.prov, name, args)
         except ToolError as e:
             return {"content": [{"type": "text", "text": str(e)}], "isError": True}
-        result = {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}], "isError": False}
+        result = {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False, separators=(",", ":"))}], "isError": False}
         if self.version >= "2025-06-18":
             result["structuredContent"] = out
         return result
@@ -1130,14 +1187,14 @@ def main(argv):
     except (OSError, ValueError) as e:
         print(f"verified-libs MCP server: cannot read the data: {e}\n"
               "The data files are not in the repository. The command that fetches them is in mcp-server/README.md, "
-              "\"Get the data\".", file=sys.stderr)
+              "\"Install\".", file=sys.stderr)
         return 1
     if show_tools:
         print(json.dumps(tool_list(D), ensure_ascii=False, indent=1))
         return 0
     if call:
         try:
-            out = call_tool(D, prov, call[0], json.loads(call[1]))
+            out = answer(D, prov, call[0], json.loads(call[1]))
         except KeyError:
             print(f"Unknown tool: {call[0]}. Tools: {', '.join(TOOLS)}.", file=sys.stderr)
             return 2

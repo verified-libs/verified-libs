@@ -63,73 +63,48 @@ def _boards(T):
 def tool_defs():
     T = timers_data()[0]
     boards = _boards(T)
-    board = {"type": "string",
-             "description": ("The board whose rows are shown, or 'every' for one configuration on every board. "
-                             + ("Boards: " + "; ".join(f"{b['name']} ({b['desc']}, {b['mhz']} MHz)" for b in T["boards"])
-                                + f". Default: {boards[0]}." if boards else "No board yet: the series has no records."))}
-    if boards:
-        board["enum"] = boards + ["every"]
+    board = {"type": "string", **({"more": " 'every': one configuration on every board."} if boards else
+                                  {"description": "No board yet: the series has no records."})}
     return [
         {
             "name": "list_timer_configurations",
             "title": "List the software timer configurations",
-            "description": "The tested configurations of software-timer libraries (many one-shot alarms on one hardware "
-                           "timer), our rows (not libraries), the boards with the sweep each ran, and what each library "
-                           "documents of each point of the contract with its source. No results and no ranking; use "
-                           "compare_timers for those.",
+            "description": "The tested software-timer configurations (many one-shot alarms on one hardware timer), our rows (not "
+                           "libraries) and the boards. No results.",
             "inputSchema": {"type": "object", "additionalProperties": False},
         },
         {
             "name": "compare_timers",
             "title": "Compare software timer configurations",
-            "description": "The table of verified-libs.org/compare-timers.html: for one board every configuration (or "
-                           "for one configuration every board), what the interrupt sweep found or observed in S1 and S2, "
-                           "each in its class from the library's own documentation, the longest wait of an interrupt "
-                           "where the configuration takes interrupts off, the coverage, the flash and RAM it takes "
-                           "on the board (the cost per call), and the link to the record. Optional weights on "
-                           "the bytes and cycles of view 'one_context' on one board give a score range, as the page; "
-                           "without them there is no ranking.",
+            "description": "Software timers on one board, or one configuration on every board (verified-libs.org/compare-timers.html): "
+                           "what an interrupt at every cycle of a start or stop found (S1: the timer interrupt runs the expiry; S2: "
+                           "the interrupt starts or stops an alarm), each in its class from the library's own documentation, the "
+                           "longest wait of an interrupt, bytes, and cycles per call in two of the views.",
             "inputSchema": {
                 "type": "object", "additionalProperties": False,
                 "properties": {
                     "board": board,
-                    "configuration": {"type": "string",
-                                      "description": "With board 'every': the configuration, by its adapter name or its "
-                                                     "name (" + ", ".join(c["name"] for c in T["configs"]) + ")."},
+                    "configuration": {"type": "string", "more": " Needed with board 'every'."},
                     "language": {"type": "string", "enum": ["any"] + tq.LANGS, "default": "any"},
                     "view": {"type": "string", "enum": ["sweep", "one_context", "one_operation"], "default": "sweep",
-                             "description": "'sweep': the interrupt sweep (with the bytes); 'one_context' (on the page "
-                                            "'bytes and cycles per call'): the values the "
-                                            "weights score, at pending_alarms and cache: flash, RAM at N (static + N x "
-                                            "per alarm), and the cycles of one call where nothing interrupts it for "
-                                            "each operation of start, stop, and expiry and poll; 'one_operation': the "
-                                            "bytes and one operation's cycles at 1, 10 and 100 pending alarms."},
+                             "description": "'sweep': the interrupt sweep, with the bytes; 'one_context': flash, RAM and the cycles of "
+                                            "start, stop, expiry and poll at pending_alarms, nothing interrupting (the "
+                                            "weights score these); 'one_operation': one operation at 1, 10 and 100 pending alarms."},
                     "operation": {"type": "string", "enum": [o["op"] for o in T.get("ops") or []],
-                                  "description": "With view 'one_operation': the operation ("
-                                                 + "; ".join(f"{o['op']}: {o['name']}" for o in T.get("ops") or [])
-                                                 + "). Default: the first."},
+                                  "description": "With view 'one_operation': "
+                                                 + "; ".join(f"{o['op']}: {o['name']}" for o in T.get("ops") or []) + "."},
                     "cache": {"type": "string", "enum": ["on", "off"], "default": "on"},
                     "pending_alarms": {"type": "integer", "enum": T.get("ns") or [1],
                                        "default": (T.get("ns") or [1])[0],
-                                       "description": "With view 'one_context': the number of pending alarms "
-                                                      "whose RAM (static + N x per alarm) and cycles are shown and "
-                                                      "scored."},
+                                       "description": "With view 'one_context': RAM (static + N x per alarm) and cycles at N."},
                     "weights": {"type": "object", "additionalProperties": False,
                                 "properties": {m: {"type": "integer", "minimum": 0, "maximum": 10}
                                                for m in tq.weight_ids(T)},
-                                "description": "How much each value matters to the user, 0 (ignore) to 10, with view "
-                                               "'one_context' on one board: flash: flash bytes; ram: static RAM + "
-                                               "pending_alarms x RAM per alarm; start, stop: the cycles of the three "
-                                               "start or stop operations; expiry: the expiry and poll operations (a "
-                                               "group: the mean of its operations the configuration has, at "
-                                               "pending_alarms and cache). With a weight above 0 "
-                                               "each row gets a score range (as the page) and the rows are ordered by "
-                                               "its highest end; leave out for no ranking. The S1/S2 classes and the "
-                                               "kernel stubs counted apart are in no score."},
+                                "description": "0 (ignore) to 10, with view 'one_context' on one board. ram: static + pending_alarms x per "
+                                               "alarm; start, stop, expiry: the mean cycles of the group's operations the "
+                                               "configuration has. Rows then get a score range and are ordered by its highest end. Leave out for no ranking."},
                     "class": {"type": "string", "enum": list(CLASS_ARG), "default": "any",
-                              "description": "Keep the rows with a scenario in this class: 'within' the "
-                                             "library's documentation, or 'ours' (our rows and controls). A filter, "
-                                             "never a score."},
+                              "description": "Rows with a scenario in this class: 'within' the library's documentation, or 'ours'."},
                 },
             },
         },
@@ -144,7 +119,7 @@ def tool_list_timers(args, check_args):
         "what": "Configurations of software-timer libraries: many one-shot alarms on one hardware timer, checked with "
                 "an interrupt at every cycle of a start or a stop. The libraries by name, then ours; this is not "
                 "a ranking.",
-        "configurations": [{"adapter": c["adapter"], "name": c["name"], "language": tq.lang(c),
+        "configurations": [{"adapter": c["adapter"], "name": c["name"], "version": c.get("version"), "language": tq.lang(c), "licence": c.get("licence"),
                             "ours_not_a_library": c["ours"], "takes_interrupts_off_as_built": c["masks"],
                             "declared_use": _declared(c), "notes": [{"text": n["text"], "where": n["where"]} for n in c.get("notes") or []]}
                            for c in T["configs"]],
@@ -212,7 +187,7 @@ def tool_compare_timers(args, check_args, choice):
     out_rows = []
     rs = tq.rows(T, st)
     for j, (first, c, bd, cell, sc) in enumerate(rs):
-        o = {"board": bd["name"] if bd else None, "configuration": c["name"], "language": tq.lang(c),
+        o = {"board": bd["name"] if bd else None, "configuration": c["name"], "version": c.get("version"), "language": tq.lang(c), "licence": c.get("licence"),
              "ours_not_a_library": c["ours"]}
         o["declared_use"] = _declared(c)
         if cell:

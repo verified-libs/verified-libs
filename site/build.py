@@ -453,12 +453,15 @@ DESCRIPTIONS = {
     "reproduce.html": "How to rebuild the firmware of a record and repeat the measurements: every number comes from a "
                       "record that names the commit, the toolchain, the flags and the pinned library versions.",
     "repeats.html": "Repeats of the tests by people outside the project, and how to send in your own.",
+    # its address is given outside this site: it stays
+    "mcp-server.html": "MCP server for AI agents: measured cycles, flash, RAM and test results of embedded C, C++ and Rust libraries on six Cortex-M boards.",
 }
 TITLES = {   # for search engines and the browser's tab; a page not here has its heading
     "index.html": "Embedded library benchmarks on Cortex-M",
     "kinds.html": "All benchmark results on Cortex-M",
     "method.html": "How we benchmark ring buffers on Cortex-M",
     "results.html": "Ring buffer results on Cortex-M",
+    "mcp-server.html": "MCP server: embedded C library benchmarks on Cortex-M",
     "changes.html": "Change log of the ring buffer benchmarks",
 }
 for _k in kinds_registry.KINDS:   # each kind's results and method page (site/kinds.json "descriptions", "titles")
@@ -680,7 +683,7 @@ def main():
                "site/content/changes.md": "changes.html",
                "site/content/reproduce.md": "reproduce.html", "site/content/repeats.md": "repeats.html",
                "site/content/compare.html": "compare.html", "site/content/kinds.md": "kinds.html",
-               "RESULTS.md": "results.html"}
+               "RESULTS.md": "results.html", "mcp-server/README.md": "mcp-server.html"}
     for k in kinds_registry.KINDS:   # each kind's comparison (built below; here as a link target), results and method
         if k.get("compare_page"):
             pagemap[f"site/content/{k['compare']}"] = k["compare"]
@@ -713,7 +716,7 @@ def main():
         nav_on = {"index.html": "index", "method.html": "method", "changes.html": "method", "results.html": "kinds", "kinds.html": "kinds",
                   **{pg: nav for k in kinds_registry.KINDS if k.get("compare_page")
                      for pg, nav in ((k["results"], "kinds"), (k["method"], "method"))},
-                  "reproduce.html": "reproduce", "repeats.html": "repeats"}.get(
+                  "reproduce.html": "reproduce", "repeats.html": "repeats", "mcp-server.html": ""}.get(
             dst, "reports" if dst.startswith("report-") else "findings")
         title = TITLES.get(dst) or title_of(text, dst)
         body = front(text, c, pagemap) if dst == "index.html" else render(text, src, c, pagemap)

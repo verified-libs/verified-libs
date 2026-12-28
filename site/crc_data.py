@@ -52,7 +52,8 @@ ABOUT = {
     "configurations": "per configuration (libs/<lib>/crc/<unit>/configs/<id>/use.json; the board's CRC units, our rows "
                       "of role 'row', from kinds/crc/ours/configs/), the libraries by name, then the board's CRC units: "
                       "adapter, id, variant_of (the configuration whose table this one copies to RAM), its name "
-                      "(full_name), language, library, its CRC, class and table place (the use file's, from steps 2 and "
+                      "(full_name), language, library, licence (by its short name, from the library's licence file; "
+                      "null where the use file has none), its CRC, class and table place (the use file's, from steps 2 and "
                       "11 of kinds/crc/README.md), notes (text as one line, md as written, where), boards; role: "
                       "'library', or 'hardware' for the board's CRC unit, driven by "
                       "our code and not a library (its library is null and its note says so, in its name cell every time); "
@@ -121,7 +122,8 @@ def build(root=ROOT):
             continue
         hw = mine
         c = {"adapter": use["config"], "id": i, "variant_of": use.get("variant_of"), "name": use["full_name"],
-             "lang": use["lang"], "library": None if hw else use["library"], "crc": use["crc"], "class": use["class"],
+             "lang": use["lang"], "library": None if hw else use["library"],
+             "licence": None if hw else use.get("licence"), "crc": use["crc"], "class": use["class"],
              "table": use["table"], "role": "hardware" if hw else "library"}
         if hw:
             c["note"] = crc_tables.HW_TEXT

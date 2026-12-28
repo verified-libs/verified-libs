@@ -2,7 +2,7 @@
 """The Python port (vlquery.py) against the website's own script (site/compare.js).
 
 site/compare.js is run as it is, under gjs with a stand-in for the page
-(page_harness.js), for a few thousand views: every board, every producer/
+(page_harness.js), for 3841 views (2500 of them drawn): every board, every producer/
 consumer mode, with filters, weights and sort orders drawn with a fixed seed.
 For each view the port must give the same rows in the same order, the same
 text in every cell, the same three groups, the same count line, the same
