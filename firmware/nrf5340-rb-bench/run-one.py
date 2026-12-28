@@ -43,6 +43,7 @@ lab/boards.conf); VL_BOARD_LOCKED=1 if the caller holds the board's lock
 Exit: 0 every run gave a file, 1 not, 2 the probe or the board failed.
 """
 import fcntl
+import importlib.util
 import json
 import os
 import random
@@ -95,6 +96,28 @@ def must(args, what, **kw):
     if rc != 0:
         raise ProbeError(f"{what}: {out.strip()[-300:]}")
     return out
+
+
+# the flash wear store (firmware/common/flashlog.py): every write's erase units, appended at write time; a failure to
+# load or to log it never stops a run (flashlog warns)
+try:
+    _fl = importlib.util.spec_from_file_location(
+        "flashlog", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common", "flashlog.py"))
+    flashlog = importlib.util.module_from_spec(_fl)
+    _fl.loader.exec_module(flashlog)
+except Exception as _e:  # noqa: BLE001
+    flashlog = None
+    print(f"flashlog: not loaded ({_e!r}); flash writes are not in the wear store", file=sys.stderr)
+
+
+def download(board, pr, path, what, extra, label, **kw):
+    """the flash write of path (probe-rs download PR EXTRA PATH, as must()), its erase units into the wear store"""
+    fw = flashlog.Write(board, pr, path, what, probe) if flashlog else None
+    try:
+        return must(["download"] + pr + (fw.args() if fw else []) + extra + [path], label, **kw)
+    finally:   # a failed write too: what it erased is in probe-rs's log
+        if fw:
+            fw.done()
 
 
 def lab_board(board):
@@ -198,7 +221,7 @@ def main():
             else:
                 # No --allow-erase-all: only the pages of the bundle are erased and written.
                 t0 = time.time()
-                out = must(["download"] + pr + ["--preverify", elf], f"{name}: flash write", limit=900)
+                out = download(board, pr, elf, name, ["--preverify"], f"{name}: flash write", limit=900)
                 state["writes"] += 1
                 say(f"{name}: FLASH WRITE {state['writes']} of this run, {man['flash_pages_written']} units of {man['unit']} bytes, "
                     f"{time.time() - t0:.0f} s: {(out.strip().splitlines() or [''])[-1]}")
