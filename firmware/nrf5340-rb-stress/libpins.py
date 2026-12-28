@@ -48,6 +48,9 @@ PINS = {
     # tools-v1.9: the ISR test's BIP=1 slots 45-46 and the two-interrupt test's XLOCK=1 slots 12-17
     "DNedic lockfree spsc::BipartiteBuf (C++)": ["lockfree-dnedic"], "ETL bip_buffer_spsc_atomic (C++)": ["etl"],
     "deaod spsc_queue (C++)": ["deaod-spsc-queue"],   # DQ=1 slot 47
+    # MI=1 slots 48-50
+    "micoring SPSC padded mode (C)": ["micoring"], "micoring SPSC shadow mode (C)": ["micoring"],
+    "micoring SPSC padded + shadow mode (C)": ["micoring"],
     "pxq Topology::CrossCore MPSC, LDREX/STREX lock (C++)": ["pxq-ringbuffer-cortex"],
     "pxq Topology::CrossCore MPSC, SIO spinlock (C++)": ["pxq-ringbuffer-cortex"],
     "pxq Topology::CrossCore MPSC reserve/commit, LDREX/STREX lock (C++)": ["pxq-ringbuffer-cortex"],

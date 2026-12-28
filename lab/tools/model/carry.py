@@ -2,7 +2,8 @@
 """carry.py REPO TAG BRANCH OUT [--onto DIR]: an owner move's carry for one library, made from the tools themselves (tools-v1.20.0;
 before it, the carry was a directory made by hand for each roll).
 
-moves/TAG.carry.tsv (in the tools at TAG) says what leaves the tools for which library:
+moves/TAG.carry.tsv (in the tools at TAG; and the lab branch's lab/model/moves/TAG.carry.tsv for the rows that name
+a held unit) says what leaves the tools for which library:
     # from <commit>            the tools commit the lines and files are taken from (the last one that still held them)
     BRANCH  UNIT  line  PATH  KEYS     the keyed lines of PATH.tools whose keys are in KEYS (a comma list; a..b is every
                                        key from a to b in the file's order, both included)
@@ -63,6 +64,12 @@ def main():
     repo, tag, branch, out = args
     ref = os.environ.get("VL_CARRY_REF") or tag   # before TAG exists (a trial tree): the tools commit to read
     spec = git(repo, "show", f"{ref}:lab/tools/model/moves/{tag}.carry.tsv")
+    # the rows that name a unit the held register lists live on lab (lab/model/moves/TAG.carry.tsv, rows only; the
+    # reviewer, 2026-12-16: a tools file never names such a unit); the tools spec gives "# from"
+    held = subprocess.run(["git", "-C", repo, "show", f"refs/heads/lab:lab/model/moves/{tag}.carry.tsv"],
+                          capture_output=True, text=True)
+    if held.returncode == 0:
+        spec += "\n" + "\n".join(l for l in held.stdout.split("\n") if not l.startswith("# from "))
     src, rows = None, []
     for line in spec.split("\n"):
         if line.startswith("# from "):
@@ -71,7 +78,7 @@ def main():
             rows.append(line.split("\t"))
     if not src:
         sys.exit("carry: the spec names no '# from <commit>'")
-    mine = [r for r in rows if r[0] == branch]
+    mine = [r for i, r in enumerate(rows) if r[0] == branch and r not in rows[:i]]   # a row on both (a tag before the move) once
     if not mine:
         print(f"carry: {tag} moves nothing to {branch}"); return
     lib = branch.split("/", 1)[1]
