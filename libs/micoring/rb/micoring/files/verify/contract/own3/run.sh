@@ -30,7 +30,6 @@ open(dst, "w").write("\n".join(out))
 print(f"contract_own3.cpp: contract.cpp lines {start[0] + 1}-{end + 1} replaced by own3/targets.inc")
 PY
 F="-O2 -g -mno-red-zone ${CONTRACT_DEFS:-} -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -Iown3 -I$H -include host_irq.h"
-P=$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState
 gcc $F -std=c11 -c $B/host/nrf5340-rb-stress/mutants.c -o $B/mutants.o
 gcc $F -std=c11 -c $B/host/nrf5340-rb-stress/broken.c -o $B/broken.o
 # micoring's three further SPSC modes, built as the benchmark builds them (its libs.mk lines): the mode's generated
