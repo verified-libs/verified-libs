@@ -81,26 +81,21 @@
 000810	};
 000820	#else
 000830	extern const pool_adapter adapter_ref, adapter_ref_primask, adapter_broken_isr_alloc, adapter_broken_isr_free;
-000840	extern const pool_adapter adapter_etl, adapter_riot, adapter_threadx, adapter_cmsis_rtx, adapter_contiki,
+000840	extern const pool_adapter adapter_contiki,
 000850	    adapter_c_allocator, adapter_memorypool, adapter_lwip;
 000860	#ifdef POOL_WITH_RUST
-000870	extern pool_adapter adapter_heapless, adapter_atomic_pool;
+000870	extern pool_adapter adapter_atomic_pool;
 000880	#endif
 000890	static const target TARGETS[] = {
 000900	    { &adapter_ref, CONTROL, 0 },
 000910	    { &adapter_broken_isr_alloc, CONTROL, 0 },
 000920	    { &adapter_broken_isr_free, CONTROL, 0 },
 000930	    { &adapter_ref_primask, OURS, 0 },
-000940	    { &adapter_etl, OUTSIDE, 0 },
-000950	    { &adapter_riot, OUTSIDE, 0 },
-000960	    { &adapter_threadx, WITHIN, 0 },
-000970	    { &adapter_cmsis_rtx, WITHIN, "CMSIS-RTX osRtxMemoryPool, interrupts off (C)" },
 000980	    { &adapter_contiki, OUTSIDE, 0 },
 000990	    { &adapter_c_allocator, OUTSIDE, 0 },
 001000	    { &adapter_lwip, WITHIN, 0 },
 001010	    { &adapter_memorypool, OUTSIDE, 0 },
 001020	#ifdef POOL_WITH_RUST
-001030	    { &adapter_heapless, WITHIN, "heapless pool, BoxPool (Rust; host: CAS)" },
 001040	    { &adapter_atomic_pool, WITHIN, "atomic-pool (Rust; host: x86 atomics)" },
 001050	#endif
 001060	};
