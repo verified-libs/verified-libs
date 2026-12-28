@@ -92,10 +92,10 @@ The method version and the clock of each board's records ([method version 3](sit
 <summary><strong>Notes on the speed table</strong>: where the code lies, the call to a library, version 1, the clocks, Rust's <code>memcpy</code>, single-context variants</summary>
 
 - Where a library's code lies in flash can change a mean: every image is
-  built at eight placements (moved by 0, 4 ... 28 bytes) and run twice. 743
-  of the 1,007 numbers on the comparison page move by 0.05 % or less, the
-  largest range is 14 % (FreeRTOS stream buffer, 1-byte push on the H723:
-  197 to 225 cycles). The table shows the value at placement 0; the
+  built at eight placements (moved by 0, 4 ... 28 bytes) and run twice. About
+  two thirds of the numbers on the comparison page move by 0.05 % or less, the
+  largest range is 15 % (pxq ⚠ `CrossCore` MPSC with `OneCoreLock`, 64 bytes on
+  the G474: 3.06 to 3.51 cycles per byte). The table shows the value at placement 0; the
   comparison page shows the range under each number. Two numbers within
   each other's range are not measurably different. A range is a lower
   bound: another build can land outside it.
@@ -514,16 +514,16 @@ library configurations' block numbers move by more than 5 %:
 <details id="what-the-numbers-say" markdown="1">
 <summary><strong>What the numbers say</strong>: single bytes, blocks, zero-copy, correctness</summary>
 
-- **Single bytes:** on the nRF5340 one push or pop takes 17 to 307 cycles,
+- **Single bytes:** on the nRF5340 one push or pop takes 17 to 364 cycles,
   depending on the library. The general stream APIs (FreeRTOS stream
   buffer, bbqueue) need about 155–310 there, because one
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
-- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->RT-Thread, lwrb, the
-  FreeRTOS stream buffer, Mbed CE, bbqueue<!-- /v -->) need 2.5–6
-  cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
-  M0+; the ones that copy element by element 6–130.
-- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb and bbqueue<!-- /v --> have such an API. Its cost is fixed per transfer,
+- **Blocks:** the libraries that copy with `memcpy` (among them <!-- v:blocks -->RT-Thread, lwrb, micoring, the
+  FreeRTOS stream buffer, Mbed CE, bbqueue<!-- /v -->) need 2.7–9
+  cycles per byte at 64 bytes on the M4, M7 and M33, about 12–15 on the
+  M0+; over all libraries it is 2.5–75 and 9–140.
+- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, micoring, Nordic nrf_ringbuf and bbqueue<!-- /v --> have such an API for both sides. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The
