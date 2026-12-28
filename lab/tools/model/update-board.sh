@@ -3,7 +3,7 @@
 # made from the hand scripts of diffstorm cb 1.5, 2026-12-15). In its own worktree of the measuring commit (W/m-LABBOARD,
 # decision rule 8) and build directories:
 #   bench v2 (ADAPTERS, comma list; empty: none): the bundles that hold them (W/host/bundles.txt); the Pico 2's bundle
-#     written in parts first (lab/tools/pico2-write.py); a smoke (--only 1, --passes 1, --flash: its write is the run's),
+#     written in parts first (lab/tools/pico2-write.py); a smoke (every placement, --passes 1, --flash: its write is the run's; through onerecords.py --check),
 #     then --passes 2, which must write nothing; onerecords.py;
 #   ISR stress (CONFIGS, comma list; CODES, the code locations of the records it replaces, decision rule 3): one
 #     campaign over all of them, as the replaced campaign ran: a shrunk smoke over every entry of the order
@@ -21,7 +21,12 @@ WT=$W/m-$LB; O=$W/boards/$LB; mkdir -p "$O/log"
 log() { echo "$(date -u +%FT%TZ) $LB: $*" | tee -a "$O/log/run.log"; }
 stop() { log "STOPPED: $*"; echo "$LB: $*" >> "$W/STOP"; exit 2; }
 halted() { [ -e "$W/STOP" ] && { log "halted: another board stopped ($(head -n 1 "$W/STOP"))"; exit 2; }; }
-eval "$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || stop "lib-mirror env"
+# step markers inside a board: a step done at this measuring commit is not run again (lost on 2026-12-16 by 92a2f6d3; the
+# calls stood, so every step ran and a restart began again)
+MCW=$(git -C "$WT" rev-parse HEAD) || stop "no measuring commit in $WT"
+sdone() { [ "$(cat "$O/$1.done" 2>/dev/null)" = "$MCW" ]; }
+mark() { echo "$MCW" > "$O/$1.done"; }
+ME=$(timeout 300 python3 -I "$WT/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || stop "lib-mirror env"; eval "$ME"   # an eval of a failed $(...) would pass
 log "start: worktree $(git -C "$WT" rev-parse --short HEAD); bench ${ADS:-none}; stress ${CFGS:-none} at ${CODES:-none}"
 if [ -n "$ADS" ] && sdone bench; then
     log "bench: done earlier at ${MCW:0:8}"
@@ -64,9 +69,18 @@ elif [ -n "$ADS" ]; then
                 bw=$((bw + 1)) ;;
             esac
         fi
-        timeout 1800 python3 -I run-one.py "$FB" "$O/rb-smoke-$b" --bundle "$b" $FLASH --adapter "$ADS" --passes 1 --only 1 > "$O/log/rb-smoke-$b.out" 2>&1 || stop "bench smoke, bundle $b (rc $?)"
+        # every placement in one pass, so that the smoke goes through onerecords.py as the real run does (the reviewer,
+        # 2026-12-17: a smoke runs every step shrunk, the records step too)
+        timeout 3600 python3 -I run-one.py "$FB" "$O/rb-smoke-$b" --bundle "$b" $FLASH --adapter "$ADS" --passes 1 > "$O/log/rb-smoke-$b.out" 2>&1 || stop "bench smoke, bundle $b (rc $?)"
         grep -qE 'errors [1-9]' "$O/log/rb-smoke-$b.out" && stop "bench smoke, bundle $b: errors"
         bw=$((bw + $(grep -c 'FLASH WRITE [0-9]' "$O/log/rb-smoke-$b.out")))
+        python3 -I onerecords.py --check "$O/rb-smoke-$b" > "$O/log/rb-smoke-$b-records.out" 2>&1
+        # whole records of the configurations whose placements are all in this bundle; one whose placements lie in another
+        # bundle of the board too is whole only over every bundle (the records step below wants each whole), as crypto-board.sh
+        grep -qE 'done: [1-9][0-9]* runs, 0 without a file' "$O/log/rb-smoke-$b.out" \
+            && grep -qE '^[0-9]+ records .* [0-9]+ configurations left out, 0 other problems$' "$O/log/rb-smoke-$b-records.out" \
+            && ! grep 'left out:' "$O/log/rb-smoke-$b-records.out" | grep -qvE 'left out: placement [0-9]+: passes \[\] of \[1\]$' \
+            || stop "bench smoke, bundle $b: records not clean ($O/log/rb-smoke-$b-records.out)"
         halted
         timeout 7200 python3 -I run-one.py "$FB" "$O/rb-$b" --bundle "$b" --adapter "$ADS" --passes 2 > "$O/log/rb-$b.out" 2>&1 || stop "bench real, bundle $b (rc $?)"
         grep -qE 'errors [1-9]' "$O/log/rb-$b.out" && stop "bench real, bundle $b: a run with errors"
@@ -136,6 +150,7 @@ if [ -n "$CFGS" ] && [ -n "$CODES" ]; then
             [ $rc = 0 ] || stop "ISR $GN $PHASE rc $rc"
             [ "$nr" = "$N" ] || stop "ISR $GN $PHASE: $nr runs, not $N"
             grep -q 'build failed' "$d/campaign.log" && stop "ISR $GN $PHASE: a build failed"
+            [ $PHASE = smoke ] && { find "$R" -name '*.json' | grep -q . || stop "ISR $GN smoke: no record from it ($R)"; }
             grep -q 'error-free: False' "$d/campaign.log" && stop "ISR $GN $PHASE: errors ($(grep -m1 'error-free: False' "$d/campaign.log" | cut -c1-120))"
             if [ $PHASE = real ]; then
                 # the control: in the real phase only (a shrunk smoke gives it too few chances: 2 of 9 caught, 2026-12-16)
@@ -185,6 +200,7 @@ if [ -n "$MPCFGS" ] && [ -n "$MPCODES" ]; then
             [ "$nr" = "$N" ] || stop "MP $C $PHASE: $nr runs, not $N"
             grep -qE 'CAMPAIGN STOPPED|build failed' "$d/campaign.log" && stop "MP $C $PHASE: $(grep -m1 -E 'CAMPAIGN STOPPED|build failed' "$d/campaign.log" | cut -c1-120)"
             grep -qiE 'errors: [1-9]|starved: [1-9]' "$d/campaign.log" && stop "MP $C $PHASE: errors or a starved run"
+            [ $PHASE = smoke ] && { find "$R" -name '*.json' | grep -q . || stop "MP $C smoke: no record from it ($R)"; }
             if [ $PHASE = real ]; then
                 grep -qi 'control caught: False' "$d/campaign.log" && stop "MP $C real: the control was not caught"
                 grep -qE 'images written|FLASH WRITE [0-9]' "$d/campaign.log" && stop "MP $C real: it wrote"
