@@ -1,5 +1,5 @@
 /* tiny-crypto-c's AES-CCM adapter of the cryptographic-primitives kind (https://github.com/mistial-dev/tiny-crypto-c.git, pinned
- * in libs.lock at dd91d63e0fc30b8af0b11e2cd43d033eb53741a1, 3.0.1). Compiled once per configuration with -DVL_ADAPTER=<adapter>,
+ * in libs.lock at 5ac55ab2e92671b144c27b715441ffb235d86389, 4.0.0). Compiled once per configuration with -DVL_ADAPTER=<adapter>,
  * -DVL_NAME="<its name>" and its defines (build.txt): TC_AES_ENABLE_CCM, which the default build has off. The library's own calls
  * only (src/tiny_crypto/aes.h at the pin):
  *   seal: TC_AES_CCM_encrypt, open: TC_AES_CCM_decrypt, "Use plaintext only on TC_OK", TC_MISMATCH for "a tag that fails to
