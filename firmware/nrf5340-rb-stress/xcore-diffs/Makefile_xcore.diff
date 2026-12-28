@@ -9,7 +9,7 @@
  # Build inside the pinned toolchain image (after ../nrf5340-rb-bench/fetch-libs.sh):
  #   podman run --rm -v "$PWD/..":/work:Z -w /work/nrf5340-rb-stress \
  #       verified-libs/toolchain:2026-11-05 make
-@@ -60,33 +65,6 @@
+@@ -57,45 +62,7 @@
  LIB_40 = $(NORDIC_OBJS)
  OBJS += $(NORDIC_OBJS)
  endif
@@ -19,14 +19,8 @@
 -ifeq ($(OWN),1)
 -COMMONF += -DWITH_OWN
 -LIB_42 = build/own_lwrb_lock.o build/lwrb.o
--LIB_43 = build/own_freertos_sb_crit.o build/freertos_stream_buffer.o build/freertos_shim.o
+-LIB_43 = build/own_freertos_sb_crit.o $(filter-out build/w2_%,$(LIB_24))
 -LIB_44 = build/own_etl_mp.o
--build/own_lwrb_lock.o: $(BENCH)/adapters_own/adapter_lwrb_lock.c $(BENCH)/bench.h | build
--	$(CC_LIB) $(CFLAGS) -c $< -o $@
--build/own_freertos_sb_crit.o: $(BENCH)/adapters_own/adapter_freertos_sb_crit.c $(BENCH)/bench.h | build
--	$(CC_LIB) $(CFLAGS) $(FRS_I) -c $< -o $@
--build/own_etl_mp.o: $(BENCH)/adapters_own/adapter_etl_mp.cpp $(BENCH)/bench.h | build
--	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 -endif
 -# BIP=1 (main.c WITH_BIP; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9):
 -# the bipartite buffers as libraries 45-46, with the bench's adapters (adapters_own, compiled as the bench compiles
@@ -35,15 +29,44 @@
 -COMMONF += -DWITH_BIP
 -LIB_45 = build/own_lockfree_bip.o
 -LIB_46 = build/own_etl_bip.o
--build/own_lockfree_bip.o: $(BENCH)/adapters_own/adapter_lockfree_bip.cpp $(BENCH)/bench.h | build
--	$(CXX_LIB) $(CXXW2) $(LF_D) -I$(L)/lockfree-dnedic -c $< -o $@
--build/own_etl_bip.o: $(BENCH)/adapters_own/adapter_etl_bip.cpp $(BENCH)/bench.h | build
--	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
+-endif
+-# DQ=1 (main.c WITH_DQ; derived by ../common/use_modes.py from the configuration's slot, never typed): deaod
+-# spsc_queue as library 47, with the bench's adapter (adapters_own, compiled as the bench compiles it). Per-library
+-# images only (ONLY=n). Without it the firmware of every board is unchanged.
+-ifeq ($(DQ),1)
+-COMMONF += -DWITH_DQ
+-LIB_47 = build/own_deaod.o
+-endif
+-# MI=1 (main.c WITH_MI; derived by ../common/use_modes.py from the configurations' slots, never typed): micoring's three
+-# further SPSC modes as libraries 48-50, with the bench's adapters and objects (their rules are the library's own lines
+-# of ../nrf5340-rb-bench/libs.mk). Per-library images only (ONLY=n). Without it the firmware of every board is unchanged.
+-ifeq ($(MI),1)
+-COMMONF += -DWITH_MI
+-LIB_48 = build/own_micoring_padded.o build/micoring_padded_mring.o build/micoring_padded_zc.o
+-LIB_49 = build/own_micoring_shadow.o build/micoring_shadow_mring.o build/micoring_shadow_zc.o
+-LIB_50 = build/own_micoring_both.o build/micoring_both_mring.o build/micoring_both_zc.o
 -endif
  # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
+-# one Rust crate per library (../rust-adapters/<crate>, the reviewer's ruling of 2026-12-14): an image's crate by its index
+-RUST_CRATE_32 = heapless
+-RUST_CRATE_33 = bbqueue
+-RUST_CRATE_34 = embassy
+-RUST_CRATE ?= $(RUST_CRATE_$(ONLY))
  include ../common/rust.mk
  
-@@ -134,13 +112,18 @@
+ # One firmware per library: ONLY=n (an index into decode.py's LIBS) links
+@@ -134,21 +101,26 @@
+ LIB_29 = $(call lib_objs,w2_rtthread_locked)
+ LIB_30 = $(call lib_objs,w2_mbed_cb)
+ LIB_31 = $(call lib_objs,w2_moodycamel)
+-LIB_32 = build/rust_heapless.o
+-LIB_33 = build/rust_bbqueue.o
+-LIB_34 = build/rust_embassy.o
++LIB_32 = $(RUST_OBJS)
++LIB_33 = $(RUST_OBJS)
++LIB_34 = $(RUST_OBJS)
+ LIB_35 = build/broken.o
+ LIB_36 = build/mutants.o
  LIB_37 = build/mutants.o
  LIB_38 = build/mutants.o
  LIB_39 = build/mutants.o
@@ -55,7 +78,7 @@
  ELF = build/fw.elf
  else
  ifeq ($(LIB_$(ONLY)),)
--$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1))
+-$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1; 47 with DQ=1; 48-50 with MI=1))
 +$(error ONLY=$(ONLY) is not a library index (0..39))
 +endif
 +ifeq ($(ONLY)$(filter rp2350,$(BOARD)),41)
@@ -63,7 +86,7 @@
  endif
  # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
  # SLOT_LEN: the flash region the image is linked for (bundle.sh: several
-@@ -171,6 +154,10 @@
+@@ -179,6 +151,10 @@
  
  build/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
@@ -74,12 +97,3 @@
  build/lib%/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	mkdir -p $(dir $@)
  	arm-none-eabi-gcc $(CFLAGS) -DONLY_LIB=$*u -c $< -o $@
-@@ -182,6 +169,8 @@
- 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
- build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp $(BENCH)/bench.h | build
- 	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
-+build/adapter_pxq_xcore.o: adapter_pxq_xcore.cpp $(BENCH)/bench.h | build
-+	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
- build/adapter_lwrb.o: $(BENCH)/adapter_lwrb.c $(BENCH)/bench.h | build
- 	$(CC_LIB) $(CFLAGS) -c $< -o $@
- build/lwrb.o: $(LWRB)/lwrb/lwrb.c | build
