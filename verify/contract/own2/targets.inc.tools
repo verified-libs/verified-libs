@@ -1,0 +1,19 @@
+000010	/* The one-core contract check's table for the configurations measured on 2026-12-08/09 (the owner's go for that
+000020	 * night): run.sh builds contract.cpp with this table in place of its own and changes nothing else in it, so
+000030	 * contract.cpp, its stored runs (../run.sh, ../own/run.sh) and the results they gave stay as they are.
+000060	 *   - lwrb + PRIMASK lock (the application's lock, every write and read): several producers and consumers;
+000070	 *   - FreeRTOS stream buffer in critical sections, block time 0 (include/stream_buffer.h:41-47): the same.
+000090	 * The control and the mutants are contract.cpp's own, as in ../own/targets.inc, so the run shows that the check
+000100	 * finds what it should. */
+000110	extern "C" {
+000130	extern const rb_adapter adapter_broken;
+000140	extern const rb_adapter adapter_mut_count_nolock, adapter_mut_count_poplock, adapter_mut_full_nowrap,
+000150	                        adapter_mut_drain_reread;
+000160	}
+000170	static const Target targets[] = {
+000220	    { "control: broken", &adapter_broken, "spsc", 0 },
+000230	    { "mutant: count_nolock", &adapter_mut_count_nolock, "spsc", 0 },
+000240	    { "mutant: count_poplock", &adapter_mut_count_poplock, "spsc", 0 },
+000250	    { "mutant: full_nowrap", &adapter_mut_full_nowrap, "spsc", 0 },
+000260	    { "mutant: drain_reread", &adapter_mut_drain_reread, "spsc", 0 },
+000270	};

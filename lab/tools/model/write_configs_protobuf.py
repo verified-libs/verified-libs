@@ -133,7 +133,7 @@ def ledger_tools(tree):
         for l in open(f):
             w = l.rstrip("\n").split("\t")
             if len(w) >= 5 and not l.startswith("#"):
-                out[w[0]] = w[4]
+                out[w[0]] = (w[2][:12], w[4])   # measured with (the record's bench commit), tools
     return out
 
 
@@ -204,7 +204,17 @@ def main(tree, out):
     U = units(tree)
     uses = use_files(tree, U)
     LT, PT = ledger_tools(tree), proof_tools(tree)
-    tools = lambda rel: LT.get(rel) or PT.get(rel)   # noqa: E731
+    # a ledger line names a record by its path: it holds for the record measured with the commit it names, not for a
+    # record that replaced it at the same path (app_timer v1.0.0's, 2026-12-20: its line still named v0.9.0's)
+    def lt(rel):
+        if rel not in LT:
+            return None
+        try:
+            bc = str(json.load(open(os.path.join(tree, rel))).get("bench_commit") or "")[:12]
+        except (OSError, ValueError):
+            return None
+        return LT[rel][1] if LT[rel][0] == bc else None
+    tools = lambda rel: lt(rel) or PT.get(rel)   # noqa: E731
     R, left, ref = [], [], {}
     held = lambda rel: "/held/" in rel   # noqa: E731
     # tools-v1.18: a newer run placed under its configuration (configs/<id>/records/protobuf-<date>/<board>.json, its
