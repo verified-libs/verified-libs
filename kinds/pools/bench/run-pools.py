@@ -210,7 +210,7 @@ def main():
                     if rc != 0 or "Verification successful" not in out:
                         raise v2.ProbeError(f"{name}: written in parts, but the flash is not the bundle: {out.strip()[-200:]}")
                 else:
-                    out = v2.must(["download"] + pr + ["--preverify", elf], f"{name}: flash write", limit=900)
+                    out = v2.download(board, pr, elf, name, ["--preverify"], f"{name}: flash write", limit=900)
                 state["writes"] += 1
                 say(f"{name}: FLASH WRITE {state['writes']} of this run, {man['flash_pages_written']} units of {man['unit']} bytes, "
                     f"{time.time() - t0:.0f} s: {(out.strip().splitlines() or [''])[-1]}")
@@ -342,7 +342,7 @@ def write_parts(elf, pr, outdir, name, say):
         else:
             raise v2.ProbeError(f"{name} part {n}: the board does not answer")
         t0 = time.time()
-        out = v2.must(["download"] + pr + ["--preverify", "--binary-format", "hex", hexfile], f"{name} part {n}: flash write",
+        out = v2.download("rp2350", pr, hexfile, f"{name} part {n}", ["--preverify", "--binary-format", "hex"], f"{name} part {n}: flash write",
                       limit=300)
         say(f"{name} part {n}: {units(part)} units {part[0][0]:#x}..{part[-1][0] + len(part[-1][1]):#x}, "
             f"{time.time() - t0:.0f} s: {(out.strip().splitlines() or [''])[-1]}")

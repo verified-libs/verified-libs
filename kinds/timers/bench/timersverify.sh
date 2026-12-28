@@ -73,7 +73,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img bundle <<<"$key"
     recs=${group["$commit $board $img $bundle"]}
     name() { echo "$(basename "$(dirname "$(dirname "$1")")")/$(basename "$(dirname "$1")")/$(basename "$1" .json)"; }
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(name "$r"): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(name "$r"): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-timersverify.XXXXXX")
     src=$commit
@@ -146,10 +146,10 @@ else:
         elif im["image_sha256"] != rec["image_sha256"]:
             bad.append(f"flash bytes differ (record {rec['image_sha256'][:16]}, rebuilt {im['image_sha256'][:16]})")
         elif im["sha256"] != rec.get("fw_sha256"):
-            note += "; ELF file differs (flash bytes the same)"
+            note += "\n  note: the ELF file differs; the flash bytes are the same, and they decide"
     if man.get("bundle") != rec["bundle"] or man["bundle_sha256"] != rec["bundle_sha256"]:
         # reported, not deciding (tools-v1.1): the bundle is every image of the board, other libraries' too
-        note += (f"; the bundle differs (record {rec['bundle']} {rec['bundle_sha256'][:16]}, "
+        note += (f"\n  note: the bundle differs (record {rec['bundle']} {rec['bundle_sha256'][:16]}, "
                  f"rebuilt {man.get('bundle')} {man['bundle_sha256'][:16]}), reported")
     if man["boot_image_sha256"] != rec["boot_image_sha256"]:
         bad.append("the boot stub differs")
@@ -166,13 +166,14 @@ own = ownpins.own([sys.argv[4]] + [x for x in sys.argv[6].split(":") if x], "tim
                   [os.path.join(sys.argv[4], "kinds/timers/libs.lock")])
 b_, n_ = ownpins.decide(have, want, own)
 bad += b_
-note += "".join("; " + x for x in n_)
+note += "".join("\n  note: " + x for x in n_)
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
-print(f"{base}: MATCH  1 image, bundle {rec['bundle']}  ({src}){note}")
+print(f"{base}: MATCH\n  1 image, bundle {rec['bundle']}  ({src}){note}")
 EOF
         case $? in 0) ;; 3) note 1 ;; *) echo "$(name "$rec"): could not be compared (error above)"; note 2 ;; esac
+        ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done
