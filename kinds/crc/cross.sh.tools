@@ -10,18 +10,13 @@
 000100	cd "$(dirname "$0")"
 000110	LIBS=${LIBS:-/libs}
 000120	GEN=build/gen/src
-000130	CONFIGS="ref32 ref16 ref8
-000140	etl_crc32_t256 crcany_crc32_byte libcrc_crc32 rust_crc32_table1 etl_crc32_t16
-000150	crcany_crc32_word zlib_crc32 crcany_crc32_bit
-000160	etl_crc16_t256 crcany_crc16_byte libcrc_ccitt_ffff crcpp_ccittfalse_table etl_crc16_t16
-000170	etl_crc8_t256 crcany_crc8_byte acecrc_crc8_byte etl_crc8_t16"
-000180	INC="-I. -I$LIBS/etl/include -I$LIBS/zlib -I$LIBS/libcrc/include -Ishims/zephyr -I$LIBS/zephyr/include
-000190	     -Ishims/acecrc -I$LIBS/acecrc/src -I$LIBS/crcpp/inc -I$GEN"
-000200	OWN_C="ref_crc.c adapter_zlib.c adapter_libcrc.c adapter_crcany.c adapter_rust.c"
-000210	OWN_CXX="adapter_etl.cpp adapter_acecrc.cpp adapter_crcpp.cpp"
-000220	LIB_C="$LIBS/zlib/crc32.c $LIBS/libcrc/src/crc32.c $LIBS/libcrc/src/crcccitt.c
-000240	       $GEN/crc32iso_hdlc.c $GEN/crc16ibm_3740.c $GEN/crc8smbus.c"
-000250	LIB_CXX="$LIBS/acecrc/src/ace_crc/crc8_byte.cpp"
+000130	CONFIGS="ref32 ref16 ref8 rust_crc32_table1"   # and each library's, by its own lines
+000180	INC="-I."
+000200	OWN_C="ref_crc.c"
+000210	OWN_CXX=""
+000220	LIB_C=""
+000225	LIB_CXX=""
+000234	OWN_C="$OWN_C adapter_rust.c"
 000260	
 000270	for core in m0plus m4 m7 m33; do
 000280	    case $core in
