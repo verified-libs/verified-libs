@@ -166,8 +166,8 @@ rules (OpenOCD 0.12 for the SAM D20 Xplained Pro) and the toolchain image (`./re
 | `--only bench`, `--only stress` | runs one of the two |
 | `--nrf5-sdk PATH` | Nordic's nRF5 SDK zip, which the nRF5340 DK's benchmark needs and we may not redistribute (`firmware/nrf5340-rb-bench/nrf5-sdk.lock` names the file and its checksum) |
 
-Three other kinds have a script of their own that works the same way. `--help` lists the options, the times and the flash
-writes:
+Three other kinds have a script of their own, with the same `--check`, `--level full` and `--board`. `--help` lists the
+options, the times and the flash writes:
 
 | Kind | Script | Quick level |
 |---|---|---|
