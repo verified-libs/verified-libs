@@ -70,7 +70,7 @@ if [ "$(cat "$NETSTATE" 2>/dev/null)" = "$NETSHA" ]; then
 else
     [ "${NET_ERASE:-0}" = 1 ] || { echo "the network core image changed: NET_ERASE=1 to write it (erases both cores' flash)" >&2; exit 2; }
     rm -f "$NETSTATE"
-    timeout 300 probe-rs download $PRN --allow-erase-all build/net/fw.elf 2>&1 | strip | tail -n 2 \
+    timeout 300 python3 -I ../common/flashlog.py download "xcore net fw.elf" $PRN --allow-erase-all build/net/fw.elf 2>&1 | strip | tail -n 2 \
         || { echo "probe failure: flashing the network core failed" >&2; exit 2; }
     mkdir -p "$(dirname "$NETSTATE")"; echo "$NETSHA" > "$NETSTATE"
     # the application flash was erased too: the state of its bundle is gone
