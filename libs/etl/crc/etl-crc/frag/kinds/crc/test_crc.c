@@ -1,0 +1,6 @@
+000430	    { &adapter_etl_crc32_t256, -1 },
+000450	    { &adapter_etl_crc32_t16, -1 },
+000480	    { &adapter_etl_crc16_t256, -1 },
+000500	    { &adapter_etl_crc16_t16, -1 },
+000510	    { &adapter_etl_crc8_t256, -1 },
+000520	    { &adapter_etl_crc8_t16, -1 },

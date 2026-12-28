@@ -1,0 +1,6 @@
+000380	    "etl_crc32_t256": ("CRC-32", "table of 256"),
+000400	    "etl_crc32_t16": ("CRC-32", "table of 16"),
+000430	    "etl_crc16_t256": ("CRC-16", "table of 256"),
+000450	    "etl_crc16_t16": ("CRC-16", "table of 16"),
+000470	    "etl_crc8_t256": ("CRC-8", "table of 256"),
+000490	    "etl_crc8_t16": ("CRC-8", "table of 16"),
