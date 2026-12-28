@@ -13,9 +13,6 @@ BENCH   = ../nrf5340-rb-bench
 LIBS    = $(BENCH)/build/libs
 PXQ     = $(LIBS)/pxq-ringbuffer-cortex/RingBuffer_PackedState
 LWRB    = $(LIBS)/lwrb/lwrb/src
-ANDERS  = $(LIBS)/anders-ringbuffer
-JNK0LE  = $(LIBS)/jnk0le-ringbuffer
-ETL     = $(LIBS)/etl/include
 
 include $(COMMON)/board.mk
 # Optimisation: OPT (default -O2), LTO=1 for link-time optimisation; the
@@ -49,6 +46,7 @@ OBJS = build/main.o build/startup.o build/broken.o build/mutants.o build/adapter
 include $(COMMON)/../compiler.mk
 include $(BENCH)/libs.mk
 include ../common/libobjs.mk
+include ../common/stress-libs.mk
 # NORDIC=1 (BOARD=nrf5340 only, Nordic's licence): Nordic's nrf_ringbuf as
 # library 40 (main.c WITH_NORDIC; run.sh NORDIC=1). Without it the firmware
 # is the one every board runs, unchanged.
@@ -69,12 +67,6 @@ COMMONF += -DWITH_OWN
 LIB_42 = build/own_lwrb_lock.o build/lwrb.o
 LIB_43 = build/own_freertos_sb_crit.o $(filter-out build/w2_%,$(LIB_24))
 LIB_44 = build/own_etl_mp.o
-build/own_lwrb_lock.o: $(BENCH)/adapters_own/adapter_lwrb_lock.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/own_freertos_sb_crit.o: $(BENCH)/adapters_own/adapter_freertos_sb_crit.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) $(FRS_I) -c $< -o $@
-build/own_etl_mp.o: $(BENCH)/adapters_own/adapter_etl_mp.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 endif
 # BIP=1 (main.c WITH_BIP; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9):
 # the bipartite buffers as libraries 45-46, with the bench's adapters (adapters_own, compiled as the bench compiles
@@ -83,10 +75,6 @@ ifeq ($(BIP),1)
 COMMONF += -DWITH_BIP
 LIB_45 = build/own_lockfree_bip.o
 LIB_46 = build/own_etl_bip.o
-build/own_lockfree_bip.o: $(BENCH)/adapters_own/adapter_lockfree_bip.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) $(LF_D) -I$(L)/lockfree-dnedic -c $< -o $@
-build/own_etl_bip.o: $(BENCH)/adapters_own/adapter_etl_bip.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 endif
 # DQ=1 (main.c WITH_DQ; derived by ../common/use_modes.py from the configuration's slot, never typed): deaod
 # spsc_queue as library 47, with the bench's adapter (adapters_own, compiled as the bench compiles it). Per-library
@@ -94,8 +82,6 @@ endif
 ifeq ($(DQ),1)
 COMMONF += -DWITH_DQ
 LIB_47 = build/own_deaod.o
-build/own_deaod.o: $(BENCH)/adapters_own/adapter_deaod.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) -I$(L)/deaod-spsc-queue/include -c $< -o $@
 endif
 # MI=1 (main.c WITH_MI; derived by ../common/use_modes.py from the configurations' slots, never typed): micoring's three
 # further SPSC modes as libraries 48-50, with the bench's adapters and objects (their rules are the library's own lines
@@ -204,21 +190,6 @@ build/mutants.o: mutants.c $(BENCH)/bench.h | build
 	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
 build/startup.o: $(COMMON)/startup.c | build
 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
-build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
-build/adapter_lwrb.o: $(BENCH)/adapter_lwrb.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/lwrb.o: $(LWRB)/lwrb/lwrb.c | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/adapter_anders.o: $(BENCH)/adapter_anders.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
-build/anders_ringbuffer.o: $(ANDERS)/ringbuffer.c | build
-	$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
-build/adapter_jnk0le.o: $(BENCH)/adapter_jnk0le.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -I$(JNK0LE) -c $< -o $@
-# ETL pulls in hosted STL headers (<cmath> etc.), so no -ffreestanding here.
-build/adapter_etl.o: $(BENCH)/adapter_etl.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(filter-out -ffreestanding,$(CXXFLAGS)) -I$(ETL) -c $< -o $@
 
 build:
 	mkdir -p build

@@ -18,9 +18,6 @@ BENCH   = ../nrf5340-rb-bench
 LIBS    = $(BENCH)/build/libs
 PXQ     = $(LIBS)/pxq-ringbuffer-cortex/RingBuffer_PackedState
 LWRB    = $(LIBS)/lwrb/lwrb/src
-ANDERS  = $(LIBS)/anders-ringbuffer
-JNK0LE  = $(LIBS)/jnk0le-ringbuffer
-ETL     = $(LIBS)/etl/include
 
 include $(COMMON)/board.mk
 # Optimisation: OPT (default -O2), LTO=1 for link-time optimisation; the
@@ -54,6 +51,7 @@ OBJS = build/main.o build/startup.o build/broken.o build/mutants.o build/adapter
 include $(COMMON)/../compiler.mk
 include $(BENCH)/libs.mk
 include ../common/libobjs.mk
+include ../common/stress-libs.mk
 # NORDIC=1 (BOARD=nrf5340 only, Nordic's licence): Nordic's nrf_ringbuf as
 # library 40 (main.c WITH_NORDIC; run.sh NORDIC=1). Without it the firmware
 # is the one every board runs, unchanged.
@@ -168,23 +166,8 @@ build/mutants.o: mutants.c $(BENCH)/bench.h | build
 	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
 build/startup.o: $(COMMON)/startup.c | build
 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
-build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 build/adapter_pxq_xcore.o: adapter_pxq_xcore.cpp $(BENCH)/bench.h | build
 	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
-build/adapter_lwrb.o: $(BENCH)/adapter_lwrb.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/lwrb.o: $(LWRB)/lwrb/lwrb.c | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/adapter_anders.o: $(BENCH)/adapter_anders.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
-build/anders_ringbuffer.o: $(ANDERS)/ringbuffer.c | build
-	$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
-build/adapter_jnk0le.o: $(BENCH)/adapter_jnk0le.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -I$(JNK0LE) -c $< -o $@
-# ETL pulls in hosted STL headers (<cmath> etc.), so no -ffreestanding here.
-build/adapter_etl.o: $(BENCH)/adapter_etl.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(filter-out -ffreestanding,$(CXXFLAGS)) -I$(ETL) -c $< -o $@
 
 build:
 	mkdir -p build
