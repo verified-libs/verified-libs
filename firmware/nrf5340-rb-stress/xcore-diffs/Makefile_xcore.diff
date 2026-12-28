@@ -9,7 +9,7 @@
  # Build inside the pinned toolchain image (after ../nrf5340-rb-bench/fetch-libs.sh):
  #   podman run --rm -v "$PWD/..":/work:Z -w /work/nrf5340-rb-stress \
  #       verified-libs/toolchain:2026-11-05 make
-@@ -59,45 +64,7 @@
+@@ -57,45 +62,7 @@
  LIB_40 = $(NORDIC_OBJS)
  OBJS += $(NORDIC_OBJS)
  endif
@@ -55,7 +55,7 @@
  include ../common/rust.mk
  
  # One firmware per library: ONLY=n (an index into decode.py's LIBS) links
-@@ -136,21 +103,26 @@
+@@ -134,21 +101,26 @@
  LIB_29 = $(call lib_objs,w2_rtthread_locked)
  LIB_30 = $(call lib_objs,w2_mbed_cb)
  LIB_31 = $(call lib_objs,w2_moodycamel)
@@ -86,7 +86,7 @@
  endif
  # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
  # SLOT_LEN: the flash region the image is linked for (bundle.sh: several
-@@ -181,6 +153,10 @@
+@@ -179,6 +151,10 @@
  
  build/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
@@ -97,12 +97,3 @@
  build/lib%/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.h) | build
  	mkdir -p $(dir $@)
  	arm-none-eabi-gcc $(CFLAGS) -DONLY_LIB=$*u -c $< -o $@
-@@ -190,6 +166,8 @@
- 	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
- build/startup.o: $(COMMON)/startup.c | build
- 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
-+build/adapter_pxq_xcore.o: adapter_pxq_xcore.cpp $(BENCH)/bench.h | build
-+	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
- 
- build:
- 	mkdir -p build

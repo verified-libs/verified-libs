@@ -10,8 +10,6 @@ MP_MODE ?= 1
 COMMON   = ../common/$(BOARD)
 BENCH    = ../nrf5340-rb-bench
 LIBS     = $(BENCH)/build/libs
-PXQ      = $(LIBS)/pxq-ringbuffer-cortex/RingBuffer_PackedState
-LWRB     = $(LIBS)/lwrb/lwrb/src
 
 include $(COMMON)/board.mk
 OPT     ?= -O2
@@ -21,8 +19,8 @@ LTOF     = -flto
 endif
 COMMONF  = $(ARCH) $(OPT) $(LTOF) -g -Wall -Wextra -Wno-missing-field-initializers -DNDEBUG -ffreestanding \
            -ffunction-sections -fdata-sections -I. -I$(BENCH) -I$(COMMON) -DMP_MODE=$(MP_MODE) $(EXTRA)
-CFLAGS   = $(COMMONF) -std=c11 -I$(LWRB)/include
-CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics -I$(PXQ)
+CFLAGS   = $(COMMONF) -std=c11
+CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 LD_flash = $(LD_FLASH)
 LD_sram  = $(LD_SRAM)
 ifneq ($(VAR3),)
@@ -173,8 +171,6 @@ build/startup.o: $(COMMON)/startup.c | build
 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
 build/adapter_control.o: adapter_control.c $(BENCH)/bench.h | build
 	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/adapters_mp.o: adapters_mp.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 
 build:
 	mkdir -p build

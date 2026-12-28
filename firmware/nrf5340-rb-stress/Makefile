@@ -11,8 +11,6 @@ CODE   ?= flash
 COMMON  = ../common/$(BOARD)
 BENCH   = ../nrf5340-rb-bench
 LIBS    = $(BENCH)/build/libs
-PXQ     = $(LIBS)/pxq-ringbuffer-cortex/RingBuffer_PackedState
-LWRB    = $(LIBS)/lwrb/lwrb/src
 
 include $(COMMON)/board.mk
 # Optimisation: OPT (default -O2), LTO=1 for link-time optimisation; the
@@ -25,8 +23,8 @@ endif
 # -DNDEBUG: release build; assert() would pull in fprintf and the heap.
 COMMONF  = $(ARCH) $(OPT) $(LTOF) -g -Wall -Wextra -Wno-missing-field-initializers -DNDEBUG -ffreestanding -ffunction-sections -fdata-sections \
            -I. -I$(BENCH) -I$(COMMON) $(EXTRA)
-CFLAGS   = $(COMMONF) -std=c11 -I$(LWRB)/include
-CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics -I$(PXQ)
+CFLAGS   = $(COMMONF) -std=c11
+CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 LD_flash = $(LD_FLASH)
 LD_sram  = $(LD_SRAM)
 ifneq ($(VAR3),)
