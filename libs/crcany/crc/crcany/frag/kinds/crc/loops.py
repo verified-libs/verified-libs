@@ -1,0 +1,5 @@
+000381	    "crcany_crc32_byte": ("CRC-32", "table of 256"),
+000410	    "crcany_crc32_word": ("CRC-32", "slicing by 4"),
+000420	    "crcany_crc32_bit": ("CRC-32", "bitwise"),
+000431	    "crcany_crc16_byte": ("CRC-16", "table of 256"),
+000471	    "crcany_crc8_byte": ("CRC-8", "table of 256"),

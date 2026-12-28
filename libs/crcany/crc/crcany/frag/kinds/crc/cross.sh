@@ -1,0 +1,1 @@
+000233	CONFIGS="$CONFIGS crcany_crc32_byte crcany_crc32_word crcany_crc32_bit crcany_crc16_byte crcany_crc8_byte"; INC="$INC -I$GEN"; OWN_C="$OWN_C adapter_crcany.c"; LIB_C="$LIB_C $GEN/crc32iso_hdlc.c $GEN/crc16ibm_3740.c $GEN/crc8smbus.c"

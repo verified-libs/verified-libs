@@ -1,0 +1,5 @@
+000431	    { &adapter_crcany_crc32_byte, -1 },
+000460	    { &adapter_crcany_crc32_word, -1 },
+000470	    { &adapter_crcany_crc32_bit, -1 },
+000481	    { &adapter_crcany_crc16_byte, -1 },
+000511	    { &adapter_crcany_crc8_byte, -1 },
