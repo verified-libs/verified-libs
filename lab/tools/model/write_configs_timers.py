@@ -18,6 +18,7 @@ use.json (vl-use/1) from the unit's use-read.tsv alone:
   interrupts  the first scenario's statement whose class is "within its documentation", else null; concurrent_contexts
               and cores "1" the same
   masks       {quote, where}: takes interrupts off as built
+  licence     its short name, from the library's own licence file
   not_timed   {text, where}: why it has no cycles on the boards (our words)
   role        ours only: baseline, row or control; own false (vl-use/1: the project owner's library)
 results/<test>-<board>-<mode>-1c-<date>.json (vl-result/1):
@@ -133,6 +134,8 @@ def use_files(tree, U):
         st = {"quote": within[0]["quote"], "where": within[0]["where"]} if within else None
         use["interrupts"] = use["concurrent_contexts"] = st
         use["cores"] = {"1": st} if st else {}
+        if rd.get("licence"):   # the short name, from the library's own licence file
+            use["licence"] = rd["licence"]["quote"]
         if rd.get("masks"):
             use["masks"] = rd["masks"]
         if rd.get("not-timed"):   # our words, why it has no cycles: a note {text, where}, never a quote (tools-v1.12.1)

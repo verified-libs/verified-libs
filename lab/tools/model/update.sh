@@ -453,33 +453,25 @@ if [ ! -f "$W/host.done" ]; then
     done
     [ -z "$SPEED" ] || log "host: --speed $SPEED: no wrap, GenMC or contract run (their results stay)"
     if [ -z "$SPEED" ]; then
-    if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then
-        for af in x86_64:plain i386:plain x86_64:asan; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
-            (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$LIB")
-            grep -q 'gate met' "$H/wrap-$a-$f/$LIB.log" 2>/dev/null || { grep -qiE 'error:|failed' "$H/wrap-$a-$f/$LIB.log" && stop a "the wrap unit does not build at $P8 ($H/wrap-$a-$f/$LIB.log)"; die "wrap $a $f: no gate line ($H/wrap-$a-$f/$LIB.log)"; }
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/$LIB.log" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" "$H/wrap-$a-$f.held.tsv" > /dev/null || die "results.py $a $f"
-        done
-    elif grep -qs '^# wrap check results, machine-written by verify/wrap/results.py from rust.log' "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-*-plain.tsv; then
-        # a Rust library: its rows come from the tools' one "rust" unit (plain only, x86_64 and i386); the run split
-        # (results.py split=), this library's file kept. A stored file measured at this pin (its commit's lock) is the
-        # result already (compare says so), so the unit is not run again for it.
-        own=$(grep -hv '^#' "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-*-plain.tsv | cut -f1 | grep -vx 'control\|library' | sort -u | paste -sd,)
-        [ -n "$own" ] || die "no library rows in $LIB's stored Rust wrap files"
-        for a in x86_64 i386; do f=plain
+    # the library's wrap unit, from the tree: its compile lines (verify/wrap/units/<lib>.sh), or a Rust library's crate
+    # (verify/wrap/rust/<lib>/, plain only). A Rust library's stored file measured at this pin (its commit's lock) is the
+    # result already (compare says so), so its unit is not run again for it.
+    WU=; WAF="x86_64:plain i386:plain x86_64:asan"
+    if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then WU=$LIB
+    elif [ -f "$T/verify/wrap/rust/$LIB/Cargo.toml" ]; then WU=rust-$LIB WAF="x86_64:plain i386:plain"; fi
+    for af in ${WU:+$WAF}; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
+        if [ "$WU" != "$LIB" ]; then
             s=$(ls "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-$a-$f.tsv 2>/dev/null | sort | tail -n 1)
-            c=$(grep -v '^#' "$s" 2>/dev/null | awk -F'\t' 'NR==1{for(i=1;i<=NF;i++) if($i=="commit") k=i; next} k{print $k; exit}'); c=${c%+dirty}
+            c=; [ -z "$s" ] || c=$(grep -v '^#' "$s" | awk -F'\t' 'NR==1{for(i=1;i<=NF;i++) if($i=="commit") k=i; next} k{print $k; exit}'); c=${c%+dirty}
             if [ -n "$c" ] && git -C "$REPO" show "$c:firmware/nrf5340-rb-bench/libs.lock" 2>/dev/null | awk -v n="$NAME" -v p="$PINFULL" '$1==n && index(p, substr($3,1,12))==1 {f=1} END{exit !f}'; then
-                echo "wrap rust $a $f: $(basename "$s") was measured at this pin: not run again" >> "$H/wrap-rust.txt"; continue
+                echo "wrap $WU $a $f: $(basename "$s") was measured at this pin: not run again" >> "$H/wrap-rust.txt"; continue
             fi
-            (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh rust)
-            grep -q 'gate met' "$H/wrap-$a-$f/rust.log" 2>/dev/null || { grep -qiE 'error:|failed' "$H/wrap-$a-$f/rust.log" && stop a "the Rust wrap unit does not build at $P8 ($H/wrap-$a-$f/rust.log)"; die "wrap rust $a $f: no gate line ($H/wrap-$a-$f/rust.log)"; }
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/rust.log" "$H/wrap-$a-$f/all.tsv" "$H/wrap-$a-$f/all.held.tsv" > /dev/null || die "results.py rust $a $f"
-            sp=$(grep -v '^#' "$H/wrap-$a-$f/all.tsv" | tail -n +2 | cut -f1 | grep -vx control | sort -u | while read -r n; do
-                case ",$own," in *",$n,"*) echo "$n:$LIB" ;; *) echo "$n:other" ;; esac; done | paste -sd,)
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/rust.log" "$H/wrap-$a-$f/{lib}.tsv" "$H/wrap-$a-$f.held.tsv" "split=$sp" > /dev/null || die "results.py rust split $a $f"
-            cp "$H/wrap-$a-$f/$LIB.tsv" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" || die "no $LIB rows in the Rust unit's run ($a $f)"
-        done
-    fi
+        fi
+        l=$H/wrap-$a-$f/$WU.log
+        (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$WU")
+        grep -q 'gate met' "$l" 2>/dev/null || { grep -qiE 'error:|failed' "$l" && stop a "the wrap unit does not build at $P8 ($l)"; die "wrap $a $f: no gate line ($l)"; }
+        python3 -I "$T/verify/wrap/results.py" "$l" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" "$H/wrap-$a-$f.held.tsv" > /dev/null || die "results.py $a $f"
+    done
     if grep -rqs . "$WT/libs/$LIB"/*/*/frag/verify/genmc/run.sh; then
         # in a tree of the tools and this library alone (its own checks and the tools' controls only)
         TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$BR" > "$H/one.log" 2>&1
@@ -847,9 +839,10 @@ if [ ! -f "$W/writers.done" ]; then
     TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$WTREE" "$W/host/pushable.txt" refs/scratch/unused > "$W/wtree.log" 2>&1 \
         || die "the writers' tree ($W/wtree.log)"
     python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
-    # the kinds with a descriptor whose images differed (host/kinds-differ.txt): each one's writer too (--kind, the
-    # descriptor's writers field) into W/wout-<kind>; its results are taken as the ring buffers' (tools-v1.21.26: until
-    # then only the ring buffers' writer ran here)
+    # the library's kinds with a descriptor (host/kinds.txt), also one whose images all carried, since its notes may have
+    # changed (until tools-v1.21.46 only those whose images differed): each one's writer too (--kind, the descriptor's
+    # writers field) into W/wout-<kind>; its results are taken as the ring buffers' (tools-v1.21.26: until then only the
+    # ring buffers' writer ran here)
     WOUTS=("$W/wout")
     while read -r KIND KADS; do
         [ -n "$KIND" ] || continue
@@ -858,7 +851,7 @@ if [ ! -f "$W/writers.done" ]; then
         python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout-$KIND" --kind "$wk" > "$W/writers-$KIND.log" 2>&1 \
             || die "write_configs --kind $wk ($W/writers-$KIND.log)"
         WOUTS+=("$W/wout-$KIND")
-    done < <(cat "$W/host/kinds-differ.txt" 2>/dev/null)
+    done < <(cat "$W/host/kinds.txt" 2>/dev/null)
     # a byte-identical image measured again must give the same shown numbers (the reviewer, 2026-12-15): each new speed
     # result against the same board's previous one, where every image its records name has the same sha256
     python3 -I - "$W/wout" "$WT" "$WTREE/tree" "$LIB" > "$W/same-image.txt" <<'PY'; src=$?
@@ -894,15 +887,8 @@ PY
     [ $src = 0 ] || { [ $src = 3 ] && stop c "the same images measured again give other numbers ($W/same-image.txt): nothing committed, not rolled"; die "the same-image compare failed"; }
     # only result files the branch does not have, and use.json where the writers changed it; an existing result file
     # is never rewritten (a record keeps its tools version: no restamping; the reviewer, 2026-12-15)
-    : > "$W/writers-taken.txt"
-    for WO in "${WOUTS[@]}"; do
-    (cd "$WO" && find "libs/$LIB" -type f 2>/dev/null) | while read -r f; do
-        case $f in
-            */results/*) [ -e "$WT/$f" ] || { mkdir -p "$(dirname "$WT/$f")"; cp "$WO/$f" "$WT/$f"; echo "new $f" >> "$W/writers-taken.txt"; } ;;
-            */use.json) cmp -s "$WO/$f" "$WT/$f" || { cp "$WO/$f" "$WT/$f"; echo "changed $f" >> "$W/writers-taken.txt"; } ;;
-        esac
-    done
-    done
+    # and a copy that fails stops here (take_written.py)
+    python3 -I "$HERE/take_written.py" "$WT" "$LIB" "$W/writers-taken.txt" "${WOUTS[@]}" || die "take_written.py"
     # the fixed-path kinds (timers, pools, CRC, protobuf): a result whose record was replaced at its path by a newer
     # one goes (drop_replaced.py: an older result of the same test, board, mode, cores and source paths; RUNBOOK 4.1)
     python3 -I "$HERE/drop_replaced.py" "$WT" "$LIB" > "$W/writers-dropped.txt" || die "drop_replaced.py"
