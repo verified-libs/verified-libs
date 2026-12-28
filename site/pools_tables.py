@@ -111,7 +111,9 @@ def isr_fold(board, bid, data, D, page_dir):
             if r["board"] == bid and r["adapter"] == c["adapter"]]
     vnotes = [n["md"] for c, r in mine if c.get("variant_of") and r.get("isr") for n in c["notes"]]
     lines = ["**Use from interrupts.** What the concurrency series observed with an interrupt at every cycle of "
-             "the main context's alloc or free, cache off and on, in the classes of its method: within the "
+             "the main context's alloc or free, cache off and on"
+             + (" (except as said below for long calls with the cache off)" if bdir in pools_isr.BOARD_NOTE and has else "")
+             + ", in the classes of its method: within the "
              "library's documentation (passed, or a finding), ours, outside the library's documentation (only what "
              "was observed), and our controls, which must be caught. The longest wait of an interrupt is shown "
              "where the configuration takes interrupts off as built. Not part of any score. A library is tested "

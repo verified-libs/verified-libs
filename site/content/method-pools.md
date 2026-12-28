@@ -135,8 +135,10 @@ headers, no kernel, `-D__PROGRAM_START=_start`; bundle 301). That build is not t
   library turns interrupts on again: it was taken only after it. On the Cortex-M0+ boards and the M7 one
   landed there. The architecture allows both (Armv7-M B5.2.3, Armv8-M B3.18); the host check covers it;
 - on the Pico 2 with the cache off, the later part of a call longer than about 2,900 cycles: the sweep reaches
-  4,096 cycles, about 1,200 of them before the call. That concerns the longest calls of pool-allocator (a mean
-  of up to 11,902 cycles) and Contiki-NG (up to 7,436). The sweeps of the others, and all on the other boards,
+  4,096 cycles, about 1,200 of them before the call. It leaves
+  out the end of at least 177 of the 244 cases of pool-allocator with interrupts off (the build that passed
+  there), of at least 174 of the build without a lock (its calls take a mean of up to 11,902 cycles),
+  and of at least 60 of Contiki-NG's (up to 7,436). With the cache on, and on the other boards, every sweep
   went on past the end of the call.
 
 Each record lists the instructions that no interrupt landed on (`unreached`).
@@ -176,8 +178,8 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
-- <span id="log-PUBDAY-long-calls"></span>**PUBDAY**: the limit of the interrupt sweep on the Pico 2 with the cache off names pool-allocator, whose longest
-  calls it does not cover to the end either ([above](#use-from-interrupts)). No number changed.
+- <span id="log-PUBDAY-long-calls"></span>**PUBDAY**: the limit of the interrupt sweep on the Pico 2 with the cache off names pool-allocator, whose
+  calls it does not cover to the end in most of its cases ([above](#use-from-interrupts)). No number changed.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-26-measured-again"></span>**2026-12-26**: RIOT memarray measured again without `-ffreestanding` on the four boards that are not
   Cortex-M0+: free 60 to 84 % fewer cycles, alloc from 11 % fewer to 1 % more, init 62 to 81 % fewer, flash
