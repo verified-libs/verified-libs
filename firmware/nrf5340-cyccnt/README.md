@@ -5,7 +5,7 @@ First cycle-count measurement on the nRF5340 DK application core
 toolchain image → probe-rs → DWT `CYCCNT` → results read back from RAM.
 
 ## Run
-On lib-lab1, with the nRF5340 DK on J2:
+On the lab's machine, with the nRF5340 DK on J2:
 ```sh
 bash run.sh
 ```

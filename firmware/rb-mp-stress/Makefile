@@ -10,9 +10,6 @@ MP_MODE ?= 1
 COMMON   = ../common/$(BOARD)
 BENCH    = ../nrf5340-rb-bench
 LIBS     = $(BENCH)/build/libs
-PXQ      = $(LIBS)/pxq-ringbuffer-cortex/RingBuffer_PackedState
-LWRB     = $(LIBS)/lwrb/lwrb/src
-JNK0LE   = $(LIBS)/jnk0le-ringbuffer
 
 include $(COMMON)/board.mk
 OPT     ?= -O2
@@ -22,8 +19,8 @@ LTOF     = -flto
 endif
 COMMONF  = $(ARCH) $(OPT) $(LTOF) -g -Wall -Wextra -Wno-missing-field-initializers -DNDEBUG -ffreestanding \
            -ffunction-sections -fdata-sections -I. -I$(BENCH) -I$(COMMON) -DMP_MODE=$(MP_MODE) $(EXTRA)
-CFLAGS   = $(COMMONF) -std=c11 -I$(LWRB)/include
-CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics -I$(PXQ)
+CFLAGS   = $(COMMONF) -std=c11
+CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 LD_flash = $(LD_FLASH)
 LD_sram  = $(LD_SRAM)
 ifneq ($(VAR3),)
@@ -46,6 +43,8 @@ endif
 
 include $(COMMON)/../compiler.mk
 include $(BENCH)/libs.mk
+include ../common/libobjs.mk
+include ../common/stress-libs.mk
 # OWN=1 (main.c WITH_OWN; run.sh OWN=1; the owner's yes of 2026-12-09): the bench's own rows that had no stress
 # result of their own, as MP library indices 9-11, with the bench's adapters (adapters_own, compiled as the bench
 # compiles them). Per-library images only (ONLY=n). Without it the firmware of every board is unchanged.
@@ -55,16 +54,8 @@ $(error OWN=1 and WITH_EXTRA=1: one at a time)
 endif
 COMMONF += -DWITH_OWN
 LIB_9  = build/own_lwrb_lock.o build/lwrb.o
-LIB_10 = build/own_freertos_sb_crit.o build/freertos_stream_buffer.o build/freertos_shim.o
+LIB_10 = build/own_freertos_sb_crit.o $(filter-out build/w2_%,$(call lib_objs,w2_freertos_sb))
 LIB_11 = build/own_pxq_xcore_mp.o
-build/own_lwrb_lock.o: $(BENCH)/adapters_own/adapter_lwrb_lock.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/lwrb.o: $(LWRB)/lwrb/lwrb.c | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/own_freertos_sb_crit.o: $(BENCH)/adapters_own/adapter_freertos_sb_crit.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) $(FRS_I) -c $< -o $@
-build/own_pxq_xcore_mp.o: $(BENCH)/adapters_own/adapter_pxq_crosscore_mp.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
 endif
 # XLOCK=1 (main.c WITH_XLOCK; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9):
 # pxq's two-core forms with a lock that excludes the other core, as MP library indices 12-17, from the bench's adapter
@@ -91,8 +82,6 @@ LIB_14 = build/own_pxq_xcl.o
 LIB_15 = build/own_pxq_xcl.o
 LIB_16 = build/own_pxq_xcl.o
 LIB_17 = build/own_pxq_xcl.o
-build/own_pxq_xcl.o: $(BENCH)/adapters_own/adapter_pxq_crosscore_lock.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -DPXQ_SIO=$(if $(filter rp2350,$(BOARD)),1,0) -c $< -o $@
 endif
 # EMBCH=1 (main.c WITH_EMBCH; derived by ../common/use_modes.py from the configuration's slot, never typed;
 # tools-v1.10.6): embassy-sync Channel as MP library 18, from ../rust-adapters built with --cfg vl_embch
@@ -118,8 +107,8 @@ include ../common/rust.mk
 HARNESS = build/main.o build/startup.o build/bench_heap.o build/bench_heap_cpp.o $(LIB_RT_OBJS)
 LIB_0 = build/adapters_mp.o
 LIB_1 = build/adapters_mp.o
-LIB_2 = build/w2_riot_tsrb.o build/riot_tsrb.o
-LIB_3 = build/w2_wizard97_primask.o
+LIB_2 = $(call lib_objs,w2_riot_tsrb)
+LIB_3 = $(call lib_objs,w2_wizard97_primask)
 LIB_4 = build/adapter_lockfree_mpmc.o
 LIB_5 = build/rust_heapless.o
 LIB_6 = build/adapters_mp.o
@@ -180,16 +169,8 @@ build/lib%/main.o: main.c $(BENCH)/bench.h $(wildcard $(COMMON)/*.h ../common/*.
 	arm-none-eabi-gcc $(CFLAGS) $(CONTROL_DEF) -DONLY_LIB=$*u -c $< -o $@
 build/startup.o: $(COMMON)/startup.c | build
 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
-# DNedic/lockfree MPMC queue, with the settings its README gives for embedded.
-LOCKFREE = $(LIBS)/lockfree-dnedic
-build/adapter_lockfree_mpmc.o: adapter_lockfree_mpmc.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(filter-out -ffreestanding,$(CXXFLAGS)) -DLOCKFREE_CACHE_COHERENT=false -DLOCKFREE_CACHELINE_LENGTH=64 -I$(LOCKFREE) -c $< -o $@
 build/adapter_control.o: adapter_control.c $(BENCH)/bench.h | build
 	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/adapters_mp.o: adapters_mp.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
-build/adapter_jnk0le.o: $(BENCH)/adapter_jnk0le.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -I$(JNK0LE) -c $< -o $@
 
 build:
 	mkdir -p build

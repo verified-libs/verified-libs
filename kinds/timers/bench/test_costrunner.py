@@ -119,7 +119,7 @@ def main():
         for mode in ("smoke", "series", "late", "errors", "mode", "absent", "flash", "maxwait"):
             out = os.path.join(t, mode)
             state = os.path.join(t, f"state-{mode}.json")
-            env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
+            env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
                        VL_TEST_SEL=man["select_addr"], VL_TEST_RES=man["results_addr"], VL_TEST_MODE=mode, VL_BOARD_LOCKED="1")
             extra = ([] if mode in ("series", "late", "maxwait") else ["--smoke"]) + (["--flash"] if mode == "flash" else []) \
             + (["--max-wait", "0.015"] if mode == "maxwait" else [])

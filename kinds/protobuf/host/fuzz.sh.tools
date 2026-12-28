@@ -1,0 +1,75 @@
+000010	#!/bin/sh
+000020	# The fuzzing of step A (lab/plans/2026-11-29-protobuf-kind.md, sections 4 and 11), inside the toolchain image
+000030	# verified-libs/toolchain:2026-11-29, offline: libFuzzer on each library's decode of each message it claims (host/fuzz.c),
+000040	# seeds from host/cases.py --seeds, a fixed budget per target (SECONDS, default 1200), the corpus kept.
+000050	# Mounts: /k this directory (kinds/protobuf, read-only), /libs the libraries, /d the work directory with gen/ (the
+000060	# reference's generated code), the generated code of each library (as the host tests have it: g_nanopb, micropb_cpp3/1,
+000070	# and a held library's as ../held/fuzz.sh names it) and seeds/. Output in /d/fuzz/ (a run's part in FUZZ_RUN if set): bin/, corpus/<lib>-<msg>/, crash/<lib>-<msg>/,
+000080	# log/<lib>-<msg>.log and summary.tsv (lib, msg, exit, execs, corpus files, crash files).
+000090	# The C and C++ side with clang 21 (libFuzzer and its sanitizers), as the plan says.
+000100	# A held library's parts (lab/plans/2026-11-29-protobuf-kind.md, section 12) are in ../held/fuzz.sh, read here when it
+000110	# is there: HELD_LIBS, held_msgs and held_build.
+000120	# Usage: sh host/fuzz.sh [build|run|all] [LIB...]    (LIB: one of SHOWN or HELD_LIBS)
+000130	set -u
+000140	HELD_LIBS=""
+000150	[ -f /k/held/fuzz.sh ] && . /k/held/fuzz.sh
+000160	MODE=${1:-all}; [ $# -gt 0 ] && shift
+000161	SHOWN=   # the libraries of this tree, each by its own line
+000170	LIBS=${*:-$SHOWN $HELD_LIBS}
+000180	SECONDS_PER=${SECONDS_PER:-1200}
+000190	D=/d; F=$D/fuzz; L=/libs
+000200	R=${FUZZ_RUN:-$F}   # where a run's corpus, crashes, logs and summary go (FUZZ_RUN: a smoke apart)
+000210	mkdir -p $F/bin $F/obj $R/corpus $R/crash $R/log
+000220	SAN="-O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined"
+000230	OBJ="-O1 -g -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=undefined"
+000240	NAMES="reading config nested choice table reading2 config2"
+000250	msgs() {   # the messages a library claims (codec.h bits, as its pb_codec says)
+000260	    case " $HELD_LIBS " in *" $1 "*) held_msgs $1; return ;; esac
+000270	    case $1 in nanopb|roo_pb) echo "0 1 2 3 4 5 6" ;; *) echo "0 1 2 3 4" ;; esac
+000280	}
+000290	codec() { case $1 in micropb_cpp) echo pb_micropb_cpp ;; *) echo pb_$1 ;; esac; }
+000300	build_lib() {   # lib -> the objects of the library and its adapter, in $F/obj/<lib>/
+000310	    o=$F/obj/$1; mkdir -p $o
+000320	    clang -std=c11 $OBJ -I/k -c /k/values.c -o $o/values.o || return 1
+000330	    case $1 in
+000470	    *)
+000480	        held_build $1 || return 1 ;;
+000490	    esac
+000500	}
+000510	rust_lib() {   # crate supported workspace: the crate with libFuzzer's coverage on stable Rust (sancov passes), into a
+000520	               # target directory of its own, and adapter_rust.c for it
+000530	        sup=$2
+000540	        ( cd $3 && CARGO_TARGET_DIR=$F/rtarget CARGO_HOME=$D/cargo-home RUSTFLAGS="-Cpasses=sancov-module -Cllvm-args=-sanitizer-coverage-level=3 -Cllvm-args=-sanitizer-coverage-inline-8bit-counters -Cllvm-args=-sanitizer-coverage-pc-table -Cllvm-args=-sanitizer-coverage-trace-compares" \
+000550	            cargo build -q -j4 --release --locked --offline --target x86_64-unknown-linux-gnu -p vl_$1 --features vl_$1/host ) || return 1
+000560	        # (--target: RUSTFLAGS then reach the crate and its dependencies only, not the build scripts)
+000570	        cp $F/rtarget/x86_64-unknown-linux-gnu/release/libvl_$1.a $o/ || return 1
+000580	        clang -std=c11 $OBJ -I/k -DRUST_LIB=$1 "-DRUST_NAME=\"$1\"" -DRUST_SUPPORTED=$sup -c /k/adapter_rust.c -o $o/adapter_rust.o || return 1
+000590	}
+000600	link_target() {   # lib msg
+000610	    o=$F/obj/$1
+000620	    clang -std=c11 $OBJ -I/k -DCODEC=$(codec $1) -DMSG=$2 -c /k/host/fuzz.c -o $o/fuzz_$2.o || return 1
+000630	    clang++ $SAN $o/fuzz_$2.o $(ls $o/*.o | grep -v '/fuzz_') $(ls $o/*.a 2>/dev/null) -lpthread -ldl -lm -o $F/bin/$1-$2 || return 1
+000640	}
+000650	if [ "$MODE" = build ] || [ "$MODE" = all ]; then
+000660	    for lib in $LIBS; do
+000670	        build_lib $lib || { echo "BUILD FAILED $lib"; continue; }
+000680	        for m in $(msgs $lib); do link_target $lib $m || echo "LINK FAILED $lib $m"; done
+000690	        echo "built $lib"
+000700	    done
+000710	fi
+000720	if [ "$MODE" = run ] || [ "$MODE" = all ]; then
+000730	    for lib in $LIBS; do
+000740	        for m in $(msgs $lib); do
+000750	            n=$(echo $NAMES | cut -d' ' -f$((m + 1))); t=$lib-$n
+000760	            [ -x $F/bin/$lib-$m ] || { printf '%s\t%s\tnot built\t\t\t\n' $lib $n >> $R/summary.tsv; continue; }
+000770	            mkdir -p $R/corpus/$t $R/crash/$t
+000780	            [ -d $D/seeds/$n ] && cp -n $D/seeds/$n/* $R/corpus/$t/ 2>/dev/null
+000790	            $F/bin/$lib-$m -max_total_time=$SECONDS_PER -rss_limit_mb=2048 -timeout=10 -print_final_stats=1 \
+000800	                -artifact_prefix=$R/crash/$t/ $R/corpus/$t > $R/log/$t.log 2>&1
+000810	            rc=$?
+000820	            ex=$(grep -o -E 'stat::number_of_executed_units: *[0-9]+' $R/log/$t.log | grep -o -E '[0-9]+$')
+000830	            printf '%s\t%s\t%s\t%s\t%s\t%s\n' $lib $n $rc "${ex:-?}" $(ls $R/corpus/$t | wc -l) $(ls $R/crash/$t | wc -l) >> $R/summary.tsv
+000840	            echo "$t: exit $rc, ${ex:-?} runs"
+000850	        done
+000860	    done
+000870	fi
